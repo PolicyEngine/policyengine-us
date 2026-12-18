@@ -32,14 +32,12 @@ class mt_dependent_gross_income(Variable):
 
     def formula(person, period, parameters):
         federal_gross_income = person("dependent_gross_income", period)
-        # Remove only the part still in federal income after IRC 85(c).
+        # dependent_gross_income counts a dependent's unemployment
+        # compensation in full whenever it is a federal gross income source.
         sources = parameters(period).gov.irs.gross_income.sources
         unemployment_compensation_counted = (
             "taxable_unemployment_compensation" in sources
-        ) * (
-            max_(0, person("total_unemployment_compensation", period))
-            - person("dependent_unemployment_compensation_exclusion", period)
-        )
+        ) * max_(0, person("total_unemployment_compensation", period))
         # dependent_gross_income is zero for the head and spouse.
         is_dependent = ~person("is_tax_unit_head_or_spouse", period)
         return federal_gross_income - is_dependent * unemployment_compensation_counted

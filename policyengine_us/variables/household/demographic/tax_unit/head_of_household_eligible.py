@@ -30,23 +30,13 @@ class head_of_household_eligible(Variable):
         related_relative = person("is_qualifying_relative_dependent", period) & person(
             "is_related_to_head_or_spouse", period
         )
-        residence = "eitc_child_lived_with_taxpayer_more_than_half_year"
-        lived_with_filer = person(residence, period)
+        lived_with_filer = person(
+            "eitc_child_lived_with_taxpayer_more_than_half_year", period
+        )
         # IRC 2(b)(1)(B) permits a separate home for a parent. A
         # grandparent must qualify as a resident relative under (A)(ii).
         grandparent = person("is_grandparent_of_filer_or_spouse", period)
-        if np.any(related_relative & grandparent):
-            # Use current membership only when annual residence is unknown.
-            simulation = person.simulation
-            holder = simulation.get_holder(residence)
-            resident = lived_with_filer
-            if period not in holder.get_input_periods(simulation.branch_name):
-                home = person.household.reference_entity.members_entity_id
-                head_home = person.tax_unit.max(
-                    where(person("is_tax_unit_head", period), home, -1)
-                )
-                resident = home == head_home
-            related_relative &= ~grandparent | resident
+        related_relative &= ~grandparent | lived_with_filer
         has_qualifying_person = tax_unit.any(is_qualifying_child | related_relative)
         # IRC 7703(b) treated-unmarried status supports HoH only through the
         # child-abode path, not the broader qualifying-relative route.

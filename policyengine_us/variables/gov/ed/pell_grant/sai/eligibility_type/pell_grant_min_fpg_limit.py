@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person.is_irs_qualifying_child import (
+    fails_child_relationship_test,
+)
 
 
 class pell_grant_min_fpg_percent_limit(Variable):
@@ -15,13 +18,19 @@ class pell_grant_min_fpg_percent_limit(Variable):
     def formula(person, period, parameters):
         household_type = person("pell_grant_household_type", period)
         limits = parameters(period).gov.ed.pell_grant.sai.fpg_fraction.min_pell_limits
-        # A supported parent or grandparent still contributes to family
-        # size even though the tax unit no longer counts them as a child.
-        supported_ancestor = person("is_tax_unit_dependent", period) & person(
-            "is_parent_or_grandparent_of_filer_or_spouse", period
+        # Family size includes dependents excluded from the child count
+        # solely by relationship. Keep the age, disability and income tests.
+        other_dependent = (
+            person("is_tax_unit_dependent", period)
+            & fails_child_relationship_test(person, period)
+            & (
+                person("is_qualifying_child_dependent", period)
+                | person("is_permanently_and_totally_disabled", period)
+                | person("is_qualifying_relative_dependent", period)
+            )
         )
         no_children = person.tax_unit("tax_unit_child_dependents", period) == 0
-        not_parent = no_children & ~person.tax_unit.any(supported_ancestor)
+        not_parent = no_children & ~person.tax_unit.any(other_dependent)
 
         independent = (
             household_type == household_type.possible_values.INDEPENDENT_SINGLE

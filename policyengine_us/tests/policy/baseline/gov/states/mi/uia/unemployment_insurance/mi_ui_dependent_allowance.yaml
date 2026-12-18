@@ -232,3 +232,32 @@
     people:
       claimant:
         mi_ui_dependent_allowance: 38.66
+
+- name: A spouse's parent link does not make the spouse's mother the claimant's parent.
+  period: 2026
+  input:
+    people:
+      claimant:
+        person_id: 1
+        age: 45
+        employment_income: 50_000
+        is_tax_unit_head: true
+        mi_ui_monetarily_eligible: true
+      spouse:
+        person_id: 2
+        parent_1_id: 3
+        age: 44
+        employment_income: 20_000
+        is_tax_unit_spouse: true
+        mi_ui_monetarily_eligible: false
+      mother:
+        person_id: 3
+        age: 70
+        is_tax_unit_dependent: true
+    tax_units:
+      unit: {members: [claimant, spouse, mother]}
+    households:
+      home: {members: [claimant, spouse, mother], state_code: MI}
+  output:
+    # MCL 421.27(b)(4)(c) covers the claimant's own legal parents.
+    mi_ui_dependent_allowance: [0, 0, 0]

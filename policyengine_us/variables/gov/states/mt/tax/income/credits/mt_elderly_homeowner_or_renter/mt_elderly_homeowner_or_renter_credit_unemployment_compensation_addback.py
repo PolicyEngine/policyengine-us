@@ -8,7 +8,7 @@ class mt_elderly_homeowner_or_renter_credit_unemployment_compensation_addback(Va
     documentation = (
         "Unemployment compensation a household member received that neither "
         "federal adjusted gross income nor a dependent's own gross income "
-        "counts. This is the part excluded from 2020 federal "
+        "counts. For a filer this is the part excluded from 2020 federal "
         "gross income under IRC 85(c), which gross household income counts as "
         "nontaxable income. For a person recorded as both a dependent and the "
         "head or spouse, whom neither income path counts, it is all of their "
@@ -34,17 +34,15 @@ class mt_elderly_homeowner_or_renter_credit_unemployment_compensation_addback(Va
     )
 
     def formula(person, period, parameters):
-        # Add back only compensation omitted from each income measure.
-        # Neither measure counts a dependent who is also a filer.
+        # Gross household income counts all the unemployment compensation a
+        # member received, taxable or not. Federal AGI already counts the
+        # taxable part of a filer's (irs_gross_income counts people who are
+        # not dependents), and a dependent's own gross income counts all of a
+        # dependent's (dependent_gross_income counts people who are not the
+        # head or spouse, without the IRC 85(c) exclusion). Add the rest.
         received = max_(0, person("total_unemployment_compensation", period))
         is_dependent = person("is_tax_unit_dependent", period)
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         taxable = max_(0, person("taxable_unemployment_compensation", period))
-        dependent_exclusion = person(
-            "dependent_unemployment_compensation_exclusion", period
-        )
-        return where(
-            is_dependent,
-            where(head_or_spouse, received, dependent_exclusion),
-            max_(received - taxable, 0),
-        )
+        counted = where(is_dependent, ~head_or_spouse * received, taxable)
+        return max_(received - counted, 0)

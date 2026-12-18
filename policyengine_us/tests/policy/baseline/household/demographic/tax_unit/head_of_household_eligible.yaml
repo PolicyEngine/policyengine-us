@@ -556,33 +556,71 @@
     filing_status: SEPARATE
     ctc_value: 500
 
-- name: A grandparent in a separate home cannot qualify the filer after the 2020 unemployment exclusion.
-  period: 2020
+- name: A disabled grandparent living elsewhere all year cannot qualify the filer.
+  period: 2023
   input:
     people:
-      filer:
-        age: 50
-        is_tax_unit_head: true
-        employment_income: 50_000
+      filer: {age: 50, is_tax_unit_head: true, employment_income: 50_000}
       grandparent:
-        age: 80
+        age: 90
         is_tax_unit_dependent: true
         is_grandparent_of_filer_or_spouse: true
-        unemployment_compensation: 5_000
+        is_permanently_and_totally_disabled: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
     tax_units:
-      unit:
-        members: [filer, grandparent]
+      unit: {members: [filer, grandparent]}
     households:
-      first:
-        members: [filer]
-      second:
-        members: [grandparent]
+      first: {members: [filer]}
+      second: {members: [grandparent]}
   output:
-    # IRC 85(c) leaves $0 gross income, but 2(b)(1)(B) allows a
-    # separate home for a parent only. The filer is single.
-    dependent_gross_income: [0, 0]
+    # IRC 2(b)(1)(B) permits a separate home only for a parent.
     is_qualifying_relative_dependent: [false, true]
     filing_status: SINGLE
+
+- name: A grandparent who moved out after August qualifies with the default annual residence input.
+  period: 2024
+  input:
+    people:
+      filer: {age: 50, is_tax_unit_head: true, employment_income: 50_000}
+      grandparent:
+        age: 90
+        is_tax_unit_dependent: true
+        is_grandparent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+    tax_units:
+      unit: {members: [filer, grandparent]}
+    households:
+      first: {members: [filer]}
+      second: {members: [grandparent]}
+  output:
+    filing_status: HEAD_OF_HOUSEHOLD
+    standard_deduction: 21_900
+
+- name: Another family's annual residence input leaves the grandparent's default unchanged.
+  period: 2024
+  input:
+    people:
+      filer: {age: 50, is_tax_unit_head: true, employment_income: 50_000}
+      grandparent:
+        age: 90
+        is_tax_unit_dependent: true
+        is_grandparent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+      other_filer: {age: 35, is_tax_unit_head: true}
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: true
+    tax_units:
+      unit: {members: [filer, grandparent]}
+      other_unit: {members: [other_filer, child]}
+    households:
+      first: {members: [filer]}
+      second: {members: [grandparent]}
+      other: {members: [other_filer, child]}
+  output:
+    filing_status: [HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD]
+    standard_deduction: [21_900, 21_900]
 
 - name: Only a dependent parent can qualify a filer without sharing the home for more than half the year.
   period: 2023
