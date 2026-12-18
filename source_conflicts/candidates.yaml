@@ -14222,8 +14222,8 @@ candidates:
     citation: "Nebraska LB108 (2021), passed over the Governor's veto May 26, 2021, with an emergency clause #page 1-3"
     url: https://nebraskalegislature.gov/FloorDocs/107/PDF/Slip/LB108.pdf#page=1
   - kind: agency-practice
-    citation: Nebraska DHHS, Supplemental Nutrition Assistance Program Report, December 31, 2022
-    url: https://nebraskalegislature.gov/FloorDocs/108/PDF/Agencies/Health_and_Human_Services__Department_of/803_20230127-093102.pdf#page=2
+    citation: "Nebraska DHHS, Supplemental Nutrition Assistance Program Report, December 31, 2022 #page 1-2,4-5"
+    url: https://nebraskalegislature.gov/FloorDocs/108/PDF/Agencies/Health_and_Human_Services__Department_of/803_20230127-093102.pdf#page=1
   - kind: statute
     citation: 7 U.S.C. 2014(a)-(c), eligible households
     url: https://www.law.cornell.edu/uscode/text/7/2014
@@ -18605,9 +18605,9 @@ candidates:
       and (e)(2), Gross and Net Income Eligibility Standards #page 63,66,204,208,209"
     url: https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_13456_20260316083651496.pdf#page=63
   - kind: regulation
-    citation: Rhode Island SNAP Rules and Regulations, sections 1000 through 1083 (effective October 1, 2015), section
-      1038.25
-    url: https://risos-apa-production-public.s3.amazonaws.com/DHS/8210.pdf#page=285
+    citation: "Rhode Island SNAP Rules and Regulations, sections 1000 through 1083 (effective October 1, 2015), sections
+      1008.05, 1016.40.05 and 1038.25 #page 108,204,285"
+    url: https://risos-apa-production-public.s3.amazonaws.com/DHS/8210.pdf#page=108
   - kind: agency-practice
     citation: Rhode Island EOHHS hearing decision, docket 24-0806 (hearing of July 31, 2024)
     url: https://eohhsdocs.ri.gov/eohhs/docs/2024/24-806_Redacted.pdf#page=3
