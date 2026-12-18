@@ -69,7 +69,8 @@
         age:
           2026: 35
         # $1,609 a month, less the $209 deduction, is $95 above the one-person
-        # FY 2026 net standard of $1,305 and under the $1,696 gross standard.
+        # FY 2026 net standard of $1,305. It is under the regular $1,696 gross
+        # standard (130%), and so under Nebraska's 165% ERP limit.
         alimony_income:
           2026: 1_609 * 12
         meets_snap_work_requirements_person: true
@@ -237,7 +238,7 @@
     is_snap_eligible: false
     snap: 0
 
-- name: Louisiana one-person BBCE household above the FY 2022 net standard gets the minimum allotment in June 2022.
+- name: Louisiana one-person BBCE household above the FY 2022 net standard gets the minimum as its normal allotment, before emergency allotments, in June 2022.
   period: 2022-06
   absolute_error_margin: 0.01
   input:
@@ -263,4 +264,8 @@
     snap_net_income: 1_200
     meets_tanf_non_cash_net_income_test: true
     is_snap_eligible: true
+    # The $20 minimum is the normal allotment. Emergency allotments, still paid
+    # in June 2022, raise the benefit to the $250 one-person maximum.
     snap_normal_allotment: 20
+    snap_emergency_allotment: 230
+    snap: 250
