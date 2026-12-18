@@ -1,3 +1,10 @@
+## [2.238.12] - 2026-12-18
+
+### Fixed
+
+- Start Colorado CHP+'s $5 and $10 copay bands at 156% and 213% of the poverty line, as the approved state plan does, from July 1, 2023.
+
+
 ## [2.238.11] - 2026-12-18
 
 ### Fixed
