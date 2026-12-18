@@ -1,3 +1,24 @@
+## [2.238.10] - 2026-12-18
+
+### Changed
+
+- Added tests for Colorado's under-55 Social Security subtraction at the cap and with no benefits, and for Rhode Island's Social Security modification when an aged head repays benefits.
+
+
+## [2.238.9] - 2026-12-18
+
+### Fixed
+
+- Allow Georgia's 40% SNAP self-employment deduction only to households that establish at least one allowable business cost, from 2022.
+
+
+## [2.238.8] - 2026-12-18
+
+### Fixed
+
+- Corrected New York TANF's initial needs test, exempted a student child's earnings, applied the earned income disregard rates set each June from 2011 to 2021 and the 65% rate from June 2026, rounded need and grants down to whole dollars from budgets kept to the cent, withheld grants below $10, and compared gross income with 185% of need to the cent.
+
+
 ## [2.238.7] - 2026-12-18
 
 ### Changed
