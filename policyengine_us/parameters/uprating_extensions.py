@@ -23,8 +23,12 @@ LONG_RUN_CBO_INCOME_BY_SOURCE_PARAMETERS = (
 
 
 def get_irs_cpi(parameters: ParameterNode, year: int) -> float:
-    """Calculate IRS CPI based on Chained CPI-U average from Sep to Aug."""
-    cpi = parameters.gov.bls.cpi.c_cpi_u
+    """Calculate the IRS index from the chained CPI-U."""
+    return _irs_cpi_average(parameters.gov.bls.cpi.c_cpi_u, year)
+
+
+def _irs_cpi_average(cpi: Parameter, year: int) -> float:
+    """Use the release line's existing August-to-July window for both series."""
     end = instant(f"{year}-08-01")
     start = end.offset(-MONTHS_IN_YEAR, MONTH)
     monthly_cpi_values = []
@@ -74,6 +78,50 @@ def get_or_ctc_cola(parameters: ParameterNode, tax_year: int) -> float:
             sum(cpi(month) for month in observed) + cpi(observed[-1]) * unobserved_tail
         ) / MONTHS_IN_YEAR
     return max(window / base - 1, 0)
+
+
+# 26 U.S.C. 62(d)(3) indexing of the 62(a)(2)(D) educator expense cap:
+# statutory dollar amount and 1(f)(3) base year.
+EDUCATOR_EXPENSE_CAP_STATUTORY_BASE = (250, 2014)
+
+
+def extend_educator_expense_cap(parameters: ParameterNode, end_year: int) -> None:
+    """Project the per-educator cap on the educator expense deduction.
+
+    26 U.S.C. 62(d)(3) increases the $250 amount in 62(a)(2)(D) by the
+    1(f)(3) cost-of-living adjustment, substituting calendar year 2014 for
+    2016, and rounds the increase to the nearest multiple of $50. Each year
+    is computed from the statutory base rather than chained from the last
+    rounded value, which can put a $50 step a year or more early or late;
+    IRS values encoded in the YAML take precedence for their own years.
+    """
+    ROUNDING_INTERVAL = 50
+    base, base_year = EDUCATOR_EXPENSE_CAP_STATUTORY_BASE
+    cap = parameters.gov.irs.ald.educator_expense.cap
+    first_projected_year = 1 + max(
+        int(value.instant_str[:4]) for value in cap.values_list
+    )
+    if first_projected_year > end_year:
+        return
+
+    # Section 1(f)(3)(B) puts the 2014 CPI-U on the chained scale using
+    # the 2016 ratio. The IRS index for tax year 2017 covers calendar 2016.
+    index = parameters.gov.irs.uprating
+    cpi_u = parameters.gov.bls.cpi.cpi_u
+    base_index = (
+        _irs_cpi_average(cpi_u, base_year)
+        * index("2017-01-01")
+        / _irs_cpi_average(cpi_u, 2016)
+    )
+    for year in range(first_projected_year, end_year + 1):
+        cola = max(index(f"{year}-01-01") / base_index - 1, 0)
+        # Nearest multiple of $50; an exact half rounds up.
+        increase = math.floor(base * cola / ROUNDING_INTERVAL + 0.5) * ROUNDING_INTERVAL
+        cap.update(period=f"year:{year}-01-01:1", value=float(base + increase))
+    cap.update(
+        start=instant(f"{end_year}-01-01"),
+        value=cap(f"{end_year}-01-01"),
+    )
 
 
 def extend_or_ctc_parameters(parameters: ParameterNode, end_year: int) -> None:
@@ -449,6 +497,9 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
             irs_cpi = uprating_index(f"{year - 1}-01-01") * growth_rate
         uprating_index.update(period=f"year:{year}-01-01:1", value=irs_cpi)
     uprating_index.update(start=instant(f"{END_YEAR}-01-01"), value=irs_cpi)
+
+    # The educator cap uses the completed IRS index through END_YEAR.
+    extend_educator_expense_cap(parameters, end_year=END_YEAR)
 
     # SNAP uprating (October values, last projection year 2034)
     extend_parameter_values(
