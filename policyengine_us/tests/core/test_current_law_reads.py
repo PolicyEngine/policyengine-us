@@ -250,7 +250,8 @@ def test_formulas_use_the_numbers_of_the_supplied_values():
             simulation.calculate(variable, YEAR), expected, err_msg=variable
         )
 
-    # The family reports 14,000 of payments. They rise by the subsidy it loses.
+    # The family reports 14,000 of payments. They fall by the subsidy it gains
+    # over the 1,000 supplied for current law.
     reform_subsidy = simulation.calculate("child_care_subsidies", YEAR)
     assert (reform_subsidy > current_law_subsidy).all()
     np.testing.assert_allclose(
