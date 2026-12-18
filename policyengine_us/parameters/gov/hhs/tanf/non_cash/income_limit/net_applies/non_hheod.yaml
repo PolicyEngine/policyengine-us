@@ -149,9 +149,9 @@ LA:
   # which 7 CFR 273.9(a) frees from the net standard. LAC 67:III.1987.E.6 and
   # E-285-SNAP-PO deny BBCE households of three or more only if income
   # "exceeds the level at which benefits are" issued or paid, that is, when
-  # the allotment is zero (zero_benefit_denial_states.yaml), and the June 2022
-  # rule added to 1987.E: "One- and two-person households will receive a
-  # minimum benefit".
+  # the allotment is zero (zero_benefit_denial_states.yaml), and from July 1,
+  # 2022 1987.E adds: "One- and two-person households will receive a minimum
+  # benefit".
   # The date is the model's BBCE start (gross.yaml).
   2020-04-01: false
 MA:

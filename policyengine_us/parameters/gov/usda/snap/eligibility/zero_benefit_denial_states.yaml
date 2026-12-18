@@ -79,7 +79,7 @@ values:
     # LAC 67:III.1957.C (effective November 1, 2019): for eligible households
     # of three or more "entitled to no benefits except for the initial month
     # due to proration, the eligibility worker shall deny the household's
-    # participation". The June 2022 rule added to the BBCE section, 1987.E,
+    # participation". From July 1, 2022 the BBCE section, 1987.E, also says
     # "Households of three or more shall be denied if net income exceeds the
     # level at which benefits are issued." Listed from the model's Louisiana
     # BBCE start (gross.yaml).

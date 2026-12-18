@@ -1,0 +1,77 @@
+Source: https://risos-apa-production-public.s3.amazonaws.com/DHS/8210.pdf#page=149
+Pages 149-149, fetched 2026-12-07, text extracted with pdftotext (poppler), reading order.
+
+3.
+
+For individuals to be considered disabled under 1010.30.05
+- items # 4 or 5, the agency must use the Social Security
+Administration's (SSA) most current list of disabilities
+considered permanent under the SSA. If it is obvious to the
+agency representative that the individual has one of the
+listed disabilities, the household is considered to have
+verified disability. If the disability is not obvious to the
+agency representative, the household must provide a
+statement from a physician or licensed or certified
+psychologist certifying that the individual has one of the
+listed disabilities.
+
+4.
+
+For an individual to be considered disabled under 1010.30.05
+- item # 6, the household must present a statement from the
+VA which clearly indicates that the disabled individual is
+receiving VA disability benefits for a service or non-service
+connected disability and that the disability is rated as
+total or paid at the total rate by the VA.
+
+5.
+
+For an individual to be considered disabled under 1010.30.05
+- items # 7 and 8, proof by the household that the disabled
+individual is receiving VA disability benefits is sufficient
+verification of disability.
+
+6.
+
+For individuals to be considered disabled under 1010.30.05
+- item # 9, proof must be provided that the individual
+receives a Railroad Retirement disability annuity from the
+Railroad Retirement Board and has been determined to qualify
+for Medicare.
+
+1010.30.10 (7 CFR 273.10)
+
+Destitute Households
+
+REV:08/1986
+The agency representative determines the eligibility for a household considered
+destitute in accordance with Section 1016.10.05 by computing the gross and net
+income according to procedures specified in Section 1016.10.25 and comparing,
+as appropriate, the gross and/or net income to the corresponding income
+eligibility standards.
+
+1010.30.15 (7 CFR 273.10)
+
+Entitlement in Initial Month Only
+
+REV:08/1986
+For an eligible household, with three (3) or more members that is entitled to no
+benefits in months other than the initial month, the agency representative denies
+the household's application on the grounds that its net income exceeds the level
+at which benefits are issued.
+
+1010.30.20 (7 CFR 273.10)
+
+Entitlement in Subsequent Months Only
+
+REV:08/1986
+For an eligible household that is entitled to no benefits in the initial month
+of application (in accordance with 1010.05) but is entitled to benefits in
+subsequent months, the agency representative certifies the household beginning
+with the month of application.
+
+Supplemental Nutrition Assistance Program Rules and Regulations
+
+133
+
+
