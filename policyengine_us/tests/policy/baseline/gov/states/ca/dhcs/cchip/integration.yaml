@@ -318,8 +318,11 @@
     chip_category: [NONE, NONE, NONE]
     chip: [0, 0, 0]
 
-- name: Case 9, available employer coverage excludes an uninsured child from CCHIP.
+# 42 CFR 457.310(b)(2)(ii) excludes only a child who is covered, so an
+# employer offer the child has not taken does not exclude the child.
+- name: Case 9, an uninsured child offered affordable employer coverage gets CCHIP.
   period: 2025
+  absolute_error_margin: 0.01
   input:
     people:
       person1:
@@ -353,11 +356,14 @@
   output:
     is_medicaid_eligible: [false, false, false]
     has_chip_disqualifying_health_coverage: [false, false, false]
-    ca_cchip_eligible: [false, false, false]
-    chip_category: [NONE, NONE, NONE]
-    is_chip_eligible: [false, false, false]
-    chip_enrolled: [false, false, false]
-    chip: [0, 0, 0]
+    ca_cchip_eligible: [false, false, true]
+    chip_category: [NONE, NONE, CHILD_CCHIP]
+    is_chip_eligible: [false, false, true]
+    chip_enrolled: [false, false, true]
+    # The Case 1 household: 678,088,532 / 51,684 = 13,119.89
+    chip: [0, 0, 13_119.89]
+    # The supplied offer and CCHIP each bar the child from the premium tax
+    # credit.
     is_aca_ptc_eligible: [true, true, false]
 
 # The child stays PTC eligible because the 2025 parameters are read at
