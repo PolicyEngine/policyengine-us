@@ -283,19 +283,3 @@
   output:
     # min(2_000, 500) counts; the cap follows the 2026 dependent deduction.
     hud_annual_income: 500
-
-- name: Military retirement pay counts alongside a civilian pension.
-  period: 2026
-  input:
-    people:
-      head:
-        age: 60
-        taxable_public_pension_income: 6_000
-        military_retirement_pay: 24_000
-    spm_units:
-      spm_unit:
-        members: [head]
-        tanf: 0
-  output:
-    # 6,000 civilian pension + 24,000 retired pay + 0 TANF = 30,000.
-    hud_annual_income: 30_000

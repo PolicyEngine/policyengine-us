@@ -9,7 +9,6 @@ values:
     - ca_state_disability_insurance
     - veterans_benefits
     - pension_income
-    - military_retirement_income
     - retirement_distributions
     - financial_assistance
     - educational_assistance

@@ -9,7 +9,6 @@ values:
     - total_unemployment_compensation
     # Pension or annuity payments.
     - pension_income
-    - military_retirement_income
     # Military income. The exclusions for hostile fire or imminent danger
     # pay (37 U.S.C. 310) and the basic allowance for housing (37 U.S.C. 403)
     # are not separately modeled.

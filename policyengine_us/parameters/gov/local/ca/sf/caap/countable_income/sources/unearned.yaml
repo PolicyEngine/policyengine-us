@@ -5,7 +5,6 @@ values:
     - total_unemployment_compensation
     - veterans_benefits
     - pension_income
-    - military_retirement_income
     - child_support_received
     - workers_compensation
     - railroad_benefits

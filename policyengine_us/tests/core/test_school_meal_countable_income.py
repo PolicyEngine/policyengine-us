@@ -226,9 +226,9 @@ def test_ancillary_income_measures_add_their_sources(people, tanf):
         + tanf
     )
     alimony = sum(person["alimony_income"] for person in people)
-    # Federal CSFP and California CVRP count military retired pay and Survivor
-    # Benefit Plan annuities. Texas CSFP keeps them out until its formula counts
-    # only the economic unit (#12675).
+    # Federal CSFP counts military retired pay and Survivor Benefit Plan
+    # annuities. Texas CSFP and California CVRP keep them out until their formulas
+    # count only the people their rules name (#12675).
     military = sum(
         person["military_retirement_pay"] + person["military_retirement_pay_survivors"]
         for person in people
@@ -237,7 +237,7 @@ def test_ancillary_income_measures_add_their_sources(people, tanf):
     for variable, expected in (
         ("csfp_countable_income", legacy_sum + military),
         ("tx_dta_csfp_countable_income", legacy_sum + alimony),
-        ("ca_cvrp_countable_income", legacy_sum + military),
+        ("ca_cvrp_countable_income", legacy_sum),
     ):
         actual = np.asarray(simulation.calculate(variable, YEAR), dtype=float)
         np.testing.assert_allclose(actual, [expected], atol=0.01)

@@ -269,6 +269,53 @@ PENSION_EXCEPTIONS = {
         "Texas CSFP handbook 3 requires a common economic unit; the formula sums the "
         "SPM unit",
     ),
+    # These programs count pensions, but their formulas sum the whole SPM unit,
+    # which can hold someone whose income the rule leaves out (#12675).
+    "gov/hhs/head_start/income/sources.yaml": PensionException(
+        {"2021-01-01"},
+        "45 CFR 1305.2 defines the family by support, relationship and caregiving, "
+        "excluding a self-supporting grandparent's pension, which the formula counts",
+    ),
+    "gov/hud/annual_income/sources/unearned.yaml": PensionException(
+        {"2024-01-01"},
+        "24 CFR 5.609(b)(8) excludes a live-in aide's income, which the formula counts",
+    ),
+    "gov/states/ca/calepa/carb/cvrp/income/sources.yaml": PensionException(
+        {"2009-01-01"},
+        "The CVRP Implementation Manual counts members 18 or older, excluding a "
+        "minor's Survivor Benefit Plan annuity, which the formula counts",
+    ),
+    "gov/states/il/isbe/income/countable_sources.yaml": PensionException(
+        {"2015-01-01"},
+        "The ISBE Preschool for All manual counts parents' and guardians' income, "
+        "excluding a grandparent's pension, which the formula counts",
+    ),
+    "gov/local/ca/oc/general_relief/income/sources/unearned.yaml": PensionException(
+        {"2024-11-01"},
+        "Orange County General Relief 20.4(a) makes separate cases by economic unit, "
+        "excluding a separate sibling's pension, which the formula counts",
+    ),
+    "gov/local/ca/scc/general_assistance/countable_income/unearned_sources.yaml": PensionException(
+        {"2016-04-01"},
+        "Santa Clara GA 160, 200 and 201 count responsible relatives' and available "
+        "income, excluding an independent sibling's pension, which the formula counts",
+    ),
+    "gov/local/ca/sf/caap/countable_income/sources/unearned.yaml": PensionException(
+        {"2017-01-01"},
+        "San Francisco CAAP manual 99.3-1 builds the family around the applicant, a "
+        "spouse or partner and minor children, excluding an adult sibling's pension, "
+        "which the formula counts",
+    ),
+    "gov/local/ca/riv/cap/liheap/countable_income/sources.yaml": PensionException(
+        {"2024-01-01"},
+        "California's LIHEAP state plan excludes a qualifying live-in aide's income, "
+        "which the formula counts",
+    ),
+    "gov/states/tx/tdhca/ceap/income/sources.yaml": PensionException(
+        {"2023-10-01"},
+        "TDHCA's CEAP FAQ uses a room renter's own household income, excluding a "
+        "separately renting sibling's pension, which the formula counts",
+    ),
 }
 
 

@@ -10,7 +10,6 @@ values:
     - workers_compensation
     - taxable_pension_income
     - tax_exempt_pension_income
-    - military_retirement_income
     - taxable_interest_income
     - tax_exempt_interest_income
     - qualified_dividend_income
