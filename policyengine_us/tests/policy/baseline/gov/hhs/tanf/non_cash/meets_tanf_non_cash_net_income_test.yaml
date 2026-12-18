@@ -1170,14 +1170,17 @@
   output:
     meets_tanf_non_cash_net_income_test: false
 
-# Oklahoma: since 10-2-23 a household is categorically eligible "upon
-# certification" (OAC 340:50-11-111(c)), after it meets the income limits
-# of OAC 340:50-9-1(b). Before then households were "immediately
-# classified as categorically eligible" (OAC 340:50-11-112, revised
-# 6-1-11), except that OAC 340:50-11-113(b) gave households with an
-# elderly or disabled member the net standard as their income limit, so
-# they face the net test throughout. A monthly period reads the parameter
-# on its first day, so October 2023 takes the earlier value.
+# Oklahoma: under OAC 340:50-11-113(b), revised 6-1-11, households without
+# an elderly or disabled member had a gross BBCE limit only, and households
+# with such a member had the net standard as their income limit, so they
+# face the net test throughout. From 9-15-17 the instructions to staff for
+# OAC 340:50-11-111 require households to meet the Appendix C-3 income
+# guidelines before the certification notice authorizes 2-1-1 Oklahoma
+# services, and 113(b) sends them to OAC 340:50-9-1(b), which tests gross
+# and then net income. Since 10-2-23 a household is categorically eligible
+# "upon certification" (OAC 340:50-11-111(c)), after those limits. A
+# monthly period reads the parameter on its first day, so September 2017
+# takes the earlier value.
 - name: Oklahoma BBCE household without an elderly or disabled member above the FY 2017 net standard meets the net income test in September 2017, before the 9-15-17 rules apply in the model.
   period: 2017-09
   input:
