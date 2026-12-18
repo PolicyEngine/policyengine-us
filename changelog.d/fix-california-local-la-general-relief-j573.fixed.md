@@ -1,1 +1,1 @@
-Correct the Los Angeles County General Relief continuing-recipient income limit for married couples to $775 per month.
+Apply the $775 monthly income limit and $774 grant phase-out endpoint to Los Angeles County General Relief recipients when both spouses qualify.

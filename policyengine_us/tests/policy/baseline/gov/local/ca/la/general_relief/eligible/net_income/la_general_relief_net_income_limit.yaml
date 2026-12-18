@@ -1,10 +1,28 @@
-- name: Married applicant
+- name: Two-person applicant in 2022
   period: 2022-01
   input:
-    in_la: true
-    is_married: true 
-    la_general_relief_recipient: false
+    people:
+      head:
+        age: {2022: 40}
+      spouse:
+        age: {2022: 40}
+    families:
+      family:
+        members: [head, spouse]
+        is_married: {2022: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    spm_units:
+      spm_unit:
+        members: [head, spouse]
+        la_general_relief_recipient: {2022: false}
+    households:
+      household:
+        members: [head, spouse]
+        in_la: {2022: true}
   output:
+    # GR 44-301 gives a $375 basic budget for two.
     la_general_relief_net_income_limit: 375
 
 - name: Single applicant
@@ -25,23 +43,58 @@
   output:
     la_general_relief_net_income_limit: 621
 
-- name: Married recipient
+- name: Two-person recipient in 2022
   period: 2022-01
   input:
-    in_la: true
-    is_married: true 
-    la_general_relief_recipient: true
+    people:
+      head:
+        age: {2022: 40}
+      spouse:
+        age: {2022: 40}
+    families:
+      family:
+        members: [head, spouse]
+        is_married: {2022: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    spm_units:
+      spm_unit:
+        members: [head, spouse]
+        la_general_relief_recipient: {2022: true}
+    households:
+      household:
+        members: [head, spouse]
+        in_la: {2022: true}
   output:
-    la_general_relief_net_income_limit: 621
+    # GR 44-301 and County Code 2.102.100(I) give $375 + $400 = $775.
+    la_general_relief_net_income_limit: 775
 
-- name: Married recipient in 2025
+- name: Two-person recipient in 2025
   period: 2025-01
   input:
-    in_la: true
-    is_married: true
-    la_general_relief_recipient: true
+    people:
+      head:
+        age: {2025: 40}
+      spouse:
+        age: {2025: 40}
+    families:
+      family:
+        members: [head, spouse]
+        is_married: {2025: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    spm_units:
+      spm_unit:
+        members: [head, spouse]
+        la_general_relief_recipient: {2025: true}
+    households:
+      household:
+        members: [head, spouse]
+        in_la: {2025: true}
   output:
-    # County Code section 2.102.100: $375 grant plus $400 maximum disregard for one earner.
+    # One earner can exempt up to $400, so $375 + $400 = $775.
     la_general_relief_net_income_limit: 775
 
 - name: Single recipient in 2026
@@ -53,11 +106,88 @@
   output:
     la_general_relief_net_income_limit: 621
 
-- name: Married applicant in 2026
+- name: Two-person applicant in 2026
   period: 2026-06
   input:
-    in_la: {2026: true}
-    is_married: {2026: true}
-    la_general_relief_recipient: {2026: false}
+    people:
+      head:
+        age: {2026: 40}
+      spouse:
+        age: {2026: 40}
+    families:
+      family:
+        members: [head, spouse]
+        is_married: {2026: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    spm_units:
+      spm_unit:
+        members: [head, spouse]
+        la_general_relief_recipient: {2026: false}
+    households:
+      household:
+        members: [head, spouse]
+        in_la: {2026: true}
   output:
+    # ABP 392, p. 4, gives $375 for two people applying together.
     la_general_relief_net_income_limit: 375
+
+- name: Married recipient with a spouse ineligible on immigration status
+  period: 2026-06
+  input:
+    people:
+      head:
+        age: {2026: 40}
+      spouse:
+        age: {2026: 40}
+        immigration_status: {2026: UNDOCUMENTED}
+    families:
+      family:
+        members: [head, spouse]
+        is_married: {2026: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    spm_units:
+      spm_unit:
+        members: [head, spouse]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 2_400}
+    households:
+      household:
+        members: [head, spouse]
+        in_la: {2026: true}
+  output:
+    # GR 44-203 counts one recipient. $221 + $400 = $621.
+    la_general_relief_net_income_limit: 621
+    # $2,400 / 12 = $200, below $201, so the full $221 remains.
+    la_general_relief_base_amount: 221
+
+- name: Married applicant with a spouse ineligible on immigration status
+  period: 2026-06
+  input:
+    people:
+      head:
+        age: {2026: 40}
+      spouse:
+        age: {2026: 40}
+        immigration_status: {2026: UNDOCUMENTED}
+    families:
+      family:
+        members: [head, spouse]
+        is_married: {2026: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    spm_units:
+      spm_unit:
+        members: [head, spouse]
+        la_general_relief_recipient: {2026: false}
+    households:
+      household:
+        members: [head, spouse]
+        in_la: {2026: true}
+  output:
+    # GR 44-203 and GR 44-301 give the one-person budget of $221.
+    la_general_relief_net_income_limit: 221

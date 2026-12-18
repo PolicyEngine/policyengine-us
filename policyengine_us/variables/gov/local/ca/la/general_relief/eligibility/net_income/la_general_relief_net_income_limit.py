@@ -14,13 +14,8 @@ class la_general_relief_net_income_limit(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.local.ca.la.general_relief.eligibility.limit.income
-        married = add(spm_unit, period, ["is_married"])
-        applicant_limit = where(
-            married,
-            p.applicant.married,
-            p.applicant.single,
-        )
+        spouse_case = spm_unit("la_general_relief_spouse_case", period)
+        applicant_limit = where(spouse_case, p.applicant.married, p.applicant.single)
         recipient = spm_unit("la_general_relief_recipient", period)
-        # ABP 392 distinguishes one- and two-person recipient income limits.
-        recipient_limit = where(married, p.recipient_married, p.recipient)
+        recipient_limit = where(spouse_case, p.recipient_married, p.recipient)
         return where(recipient, recipient_limit, applicant_limit)

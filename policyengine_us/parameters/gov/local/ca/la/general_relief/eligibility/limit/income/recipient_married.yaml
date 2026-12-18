@@ -6,10 +6,10 @@ metadata:
   reference:
     - title: ABP 392 General Relief Information Sheet (Rev. 05/2026)
       href: https://file.lacounty.gov/SDSInter/dpss/1147880_intake-packet-gr-english.pdf#page=7
+    - title: Los Angeles County DPSS GR 44-301 Aid Payments, Basic Budget Table
+      href: https://my.dpss.lacounty.gov/public/en/home/epolicy/program/gr/issuance/aid-payments.html
     - title: "Los Angeles County Code section 2.102.100(A) and (I), reproduced in the DPSS Income Exemption Assessment #page 2-4"
       href: https://dpss.lacounty.gov/content/dam/dpss/documents/en/gr/gr-redesign/assessments/Income%20Exemption%20Assessment.pdf#page=2
-    - title: 2025 DPSS General Relief Overview
-      href: https://dpss.lacounty.gov/content/dam/dpss/documents/en/gr/gr-redesign/powerpoint-presentations/2025%20General%20Relief%20Overview%20Powerpoint_DPSS%20ADA%20APPROVED.pdf#page=3
 values:
-  2021-07-01: 621 # Preserve pre-audit model behavior.
-  2025-01-01: 775 # $375 grant plus the $400 maximum earned income disregard.
+  # $775 matches County Code 2.102.100(A) and (I) only when all income is earned by one spouse (see #3269).
+  2021-07-01: 775
