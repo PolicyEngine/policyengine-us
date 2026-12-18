@@ -1,1 +1,1 @@
-Subtract unreimbursed employee business expenses from each person's Pennsylvania compensation, including taxable dependent-care benefits, apply individual 529 deduction limits where contributions and income can be attributed, exclude dependent contributors from their parents' deduction, and correct the allocation of Pennsylvania Tax Forgiveness.
+Subtract each Pennsylvania taxpayer's unreimbursed employee business expenses from their own compensation, including taxable dependent care benefits.
