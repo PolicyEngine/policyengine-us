@@ -12,6 +12,7 @@ values:
     - railroad_benefits_excluding_retroactive_lump_sum
     - veterans_benefits
     - pension_income
+    - military_retirement_income
     - retirement_distributions
     - interest_income
     - dividend_income

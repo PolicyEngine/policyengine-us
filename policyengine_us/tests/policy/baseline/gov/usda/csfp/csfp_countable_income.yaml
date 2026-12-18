@@ -51,7 +51,7 @@
     tx_dta_csfp_countable_income: 25_000
     ca_cvrp_countable_income: 25_000
 
-- name: The independent income approximations retain their existing alimony omission.
+- name: Texas CSFP includes alimony independently of the other income approximations.
   period: 2026
   input:
     age: 35
@@ -59,9 +59,10 @@
     employment_income_before_lsr: 30_000
     alimony_income: 60_000
   output:
-    # Preserve the existing approximation: only 30,000 wages enter the sum.
+    # Federal CSFP and California CVRP retain the existing approximations.
     csfp_countable_income: 30_000
-    tx_dta_csfp_countable_income: 30_000
+    # Texas CSFP Handbook, Section 3, p. 14: $30,000 + $60,000.
+    tx_dta_csfp_countable_income: 90_000
     ca_cvrp_countable_income: 30_000
 
 - name: The independent income approximations retain their existing state supplement omission.

@@ -79,6 +79,7 @@ values:
   - railroad_benefits_excluding_retroactive_lump_sum
   # Pensions
   - pension_income
+  - military_retirement_income
   - retirement_distributions
   # Housing subsidies
   - housing_assistance
@@ -122,6 +123,7 @@ values:
   - railroad_benefits_excluding_retroactive_lump_sum
   # Pensions
   - pension_income
+  - military_retirement_income
   - retirement_distributions
   # Veterans benefits and military service income. These broad inputs do not
   # identify the separately excluded military subsidies.

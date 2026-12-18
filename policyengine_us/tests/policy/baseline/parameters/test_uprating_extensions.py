@@ -19,6 +19,7 @@ from policyengine_core.variables.variable import QuantityType
 from policyengine_us.model_api import calculate_output_add, calculate_output_divide
 from policyengine_us.system import system
 from policyengine_us.tools.default_uprating import (
+    DATA_YEAR_AMOUNTS,
     NO_DEFAULT_UPRATING_DATED_FLOWS,
     NO_DEFAULT_UPRATING_VARIABLES,
 )
@@ -355,7 +356,7 @@ def test_retirement_distribution_inputs_use_pension_upraters():
 def test_float_dollar_inputs_have_long_run_upraters():
     """Require a resolvable non-flat 2100 uprater for float USD inputs.
 
-    Exempt held stocks and dated flows.
+    Exempt held stocks, dated flows and amounts stated for one data year.
     """
     missing = []
     unresolvable = []
@@ -371,6 +372,7 @@ def test_float_dollar_inputs_have_long_run_upraters():
         if (
             variable.name in NO_DEFAULT_UPRATING_VARIABLES
             or variable.name in NO_DEFAULT_UPRATING_DATED_FLOWS
+            or variable.name in DATA_YEAR_AMOUNTS
         ):
             continue
 
@@ -432,6 +434,15 @@ def test_dated_flows_are_listed_with_no_uprater_and_a_calculate_output():
         assert getattr(variable.calculate_output, "__name__", None) == (
             expected_output.__name__
         ), name
+
+
+def test_data_year_amounts_are_unuprated_inputs():
+    """Each amount stated for one data year exists, is an input and declares
+    no uprater, so the exemption cannot go stale."""
+    for name in DATA_YEAR_AMOUNTS:
+        variable = system.variables[name]
+        assert variable.is_input_variable(), name
+        assert variable.uprating is None, name
 
 
 def test_ssa_nawi_and_payroll_cap_extend_to_2100():
@@ -659,8 +670,10 @@ CBO_2026_02_CBB = {
 
 # The latest actuals that each projection grows from.
 SSA_2026Q3_CPI_W = 328.746  # BLS CWUR0000SA0, July-September 2026 mean
-JUNE_2026_CPI_W = 327.075  # BLS CWUR0000SA0
 JUNE_2026_CPI_U = 333.952  # BLS CUUR0000SA0
+# November 2026 unadjusted BLS observations for the CPI-W projection ratio.
+NOVEMBER_2026_CPI_W = 328.896  # https://data.bls.gov/timeseries/CWUR0000SA0
+NOVEMBER_2026_CPI_U = 336.040  # https://data.bls.gov/timeseries/CUUR0000SA0
 NAWI_2025 = 72_800.33  # SSA AWI series
 HHS_2026 = 328.4  # CBO January 2025 calendar-2026 CPI-U (328.446)
 CALENDAR_2025_CPI_U = 321.943  # BLS CUUR0000SA0 annual average (11 months)
@@ -693,17 +706,17 @@ def _cbo_2026_02_projection_cases():
         cases.append(
             ("gov.hhs.fpg_uprating", f"{year}-01-01", CALENDAR_2025_CPI_U * growth, 3)
         )
-    # CPI-W: each CBO CPI-U quarter at the June 2026 CPI-W / CPI-U ratio, at
+    # CPI-W: each CBO CPI-U quarter at the November 2026 CPI-W / CPI-U ratio, at
     # the quarter's middle month.
     for quarter, cpi_u in quarterly.items():
-        if quarter < "2026Q3":
+        if quarter < "2027Q1":
             continue
         year, month = int(quarter[:4]), 3 * int(quarter[-1]) - 1
         cases.append(
             (
                 "gov.bls.cpi.cpi_w",
                 f"{year}-{month:02d}-01",
-                cpi_u * JUNE_2026_CPI_W / JUNE_2026_CPI_U,
+                cpi_u * NOVEMBER_2026_CPI_W / NOVEMBER_2026_CPI_U,
                 3,
             )
         )
@@ -744,10 +757,18 @@ def test_upraters_encode_cbo_february_2026_projections(path, date, expected, dec
     A monthly BLS refresh writes observed values over projection instants (see
     get_average_for_12_months_ending_august). When it does, start the CPI-W
     cases after the last observed quarter and the CPI-U and chained CPI-U cases
-    after the last observed February, and update JUNE_2026_CPI_W and
-    JUNE_2026_CPI_U if the projections are re-anchored.
+    after the last observed February, and update NOVEMBER_2026_CPI_W and
+    NOVEMBER_2026_CPI_U if the projections are re-anchored.
     """
     assert PARAMETERS.get_child(path)(date) == round(expected, decimals)
+
+
+@pytest.mark.parametrize(
+    "date, expected", [("2026-08-01", 328.481), ("2026-11-01", NOVEMBER_2026_CPI_W)]
+)
+def test_cpi_w_actuals_replace_2026_quarterly_projections(date, expected):
+    """The built series keeps the BLS CWUR0000SA0 observations after extension."""
+    assert PARAMETERS.gov.bls.cpi.cpi_w(date) == expected
 
 
 def test_projected_payroll_caps_follow_430b_through_2036():
