@@ -1,4 +1,33 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.social_security_inputs import holds_dataset_inputs
+
+
+def reported_childcare_expenses(spm_unit, period):
+    """Adjust reported payments by the reform's change in subsidies."""
+    reported = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
+    simulation = spm_unit.simulation
+    if not simulation.compares_with_current_law:
+        return reported
+    # A supplied value was checked against this simulation's IDs when it was
+    # supplied; otherwise current law's value comes from the current-law copy.
+    if simulation.supplied_current_law_value("child_care_subsidies", period) is None:
+        current_law_spm_unit = simulation.current_law_simulation().populations[
+            "spm_unit"
+        ]
+        if not (
+            np.array_equal(spm_unit.ids, current_law_spm_unit.ids)
+            and np.array_equal(spm_unit.members.ids, current_law_spm_unit.members.ids)
+            and np.array_equal(
+                spm_unit.members_entity_id, current_law_spm_unit.members_entity_id
+            )
+        ):
+            raise ValueError(
+                "The reform and baseline SPM-unit populations do not match."
+            )
+    subsidy_change = spm_unit("child_care_subsidies", period) - spm_unit.current_law(
+        "child_care_subsidies", period
+    )
+    return reported - subsidy_change
 
 
 class childcare_expenses(Variable):
@@ -17,3 +46,10 @@ class childcare_expenses(Variable):
         )
         subsidies = spm_unit("child_care_subsidies", period)
         return max_(pre_subsidy_childcare_expenses - subsidies, 0)
+
+    def formula_2024(spm_unit, period, parameters):
+        if holds_dataset_inputs(spm_unit.simulation):
+            has_child = add(spm_unit, period, ["is_child"]) > 0
+            paid = max_(reported_childcare_expenses(spm_unit, period), 0)
+            return where(has_child, paid, 0)
+        return childcare_expenses.formula(spm_unit, period, parameters)
