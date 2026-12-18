@@ -227,22 +227,31 @@ NY:
 OH:
   2015-10-01: false
 OK:
-  # Until 10-1-23, households were "immediately classified as categorically
-  # eligible" (OAC 340:50-11-112, revised 6-1-11), and households authorized
-  # for the conferring service were then subject to the income limits (OAC
-  # 340:50-11-113(b)); from 9-15-17, to those of OAC 340:50-9-1(b), which
-  # compares gross income and then net income for households without an
-  # elderly or disabled member. 7 CFR 273.9(a) frees categorically eligible
-  # households from the net standard, and those limits bind households
-  # already categorically eligible.
+  # OAC 340:50-11-113(b), revised 6-1-11, makes households authorized for
+  # Oklahoma Marriage Initiative services subject to Appendix C-3's "Maximum
+  # gross income standards without elderly/disabled members or Maximum net
+  # income standards for households with elderly/disabled members". For
+  # households without such a member the BBCE income limit is gross income
+  # only, so they have no net test.
   2015-10-01: false
+  # From 9-15-17 the instructions to staff for OAC 340:50-11-111 require
+  # households not all on SSI or TANF "to meet the income guidelines per ...
+  # Appendix C-3 ..., Table 1 through Table 3" (item 1), and the
+  # certification notice then authorizes 2-1-1 Oklahoma services (item 2),
+  # which confer categorical eligibility (340:50-11-111(b)(1)(C)). 113(b),
+  # revised 9-15-17, makes 2-1-1 households "subject to the income limits per
+  # OAC 340:50-9-1(b)", which compares gross income and then net income for
+  # households without an elderly or disabled member. Net income is a
+  # condition of becoming categorically eligible. Two points are inferred:
+  # no C-3 edition from 2017 to 2019 is on file (340:50-9-1(b), revised
+  # 9-16-19, names Table I as gross and Table II as net), and the text of
+  # 111(b)(1)(C) is on file only as revised 5-22-20.
   # Since 10-2-23 a household is categorically eligible "upon certification"
   # (OAC 340:50-11-111(c)), and households categorically eligible through
   # 2-1-1 "obtain categorical eligibility when they receive the SNAP
   # certification notice" (Appendix C-3), so an applicant without an
-  # elderly or disabled member first meets both standards of OAC
-  # 340:50-9-1(b); one with such a member meets the net standard only.
-  # Households "remain categorically eligible until the next
+  # elderly or disabled member still first meets both standards of OAC
+  # 340:50-9-1(b). Households "remain categorically eligible until the next
   # certification" (340:50-11-111(c)), and the minimum allotment for one-
   # and two-person households over the standards applies during the
   # certification period. The model has no certification state: it treats
@@ -252,7 +261,7 @@ OK:
   # 340:50-9-1 on that benefit; its rule impact statement says it "does not
   # expand or reduce SNAP eligibility". Its adopted text has not been
   # checked.
-  2023-10-02: true
+  2017-09-15: true
 OR:
   2015-10-01: false
 PA:
@@ -369,6 +378,8 @@ metadata:
       href: https://digitalprairie.ok.gov/digital/api/collection/stgovpub/id/415915/download#page=1
     - title: OKDHS policy, OAC 340:50-11-113, Financial eligibility factors (revised 9-15-17), archived December 2023
       href: https://web.archive.org/web/20231204034000/https://oklahoma.gov/okdhs/library/policy/current/oac-340/chapter-50/subchapter-11/financial-eligibility-factors.html
+    - title: OKDHS policy, OAC 340:50-11-111, Categorically eligible household (revised 5-22-20), and its instructions to staff (revised 9-15-17), archived June 2022
+      href: https://web.archive.org/web/20220630004018/https://oklahoma.gov/okdhs/library/policy/current/oac-340/chapter-50/subchapter-11/parts-12/categorically-eligible-household.html
     - title: OKDHS policy, OAC 340:50-9-1, Determining the food benefit allotment (revised 7-1-12), archived October 2015
       href: https://web.archive.org/web/20151029222023/http://www.okdhs.org/library/policy/oac340/050/09/0001000.htm
     - title: OKDHS policy, OAC 340:50-9-1, Determining the food benefit allotment (revised 9-16-19), archived December 2020

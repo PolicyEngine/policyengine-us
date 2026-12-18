@@ -1178,8 +1178,8 @@
 # elderly or disabled member the net standard as their income limit, so
 # they face the net test throughout. A monthly period reads the parameter
 # on its first day, so October 2023 takes the earlier value.
-- name: Oklahoma BBCE household without an elderly or disabled member above the FY 2023 net standard meets the net income test in September 2023.
-  period: 2023-09
+- name: Oklahoma BBCE household without an elderly or disabled member above the FY 2017 net standard meets the net income test in September 2017, before the 9-15-17 rules apply in the model.
+  period: 2017-09
   input:
     people:
       person1: {}
@@ -1188,19 +1188,19 @@
         members: [person1]
         snap_unit_size: 1
         is_tanf_non_cash_hheod: false
-        # $117 above the one-person FY 2023 net standard of $1,133, and below
-        # the $1,473 gross standard (130%).
-        snap_net_income: 1_250
+        # $110 above the one-person FY 2017 net standard of $990, and below the
+        # $1,287 gross standard (130%). The 6-1-11 rules set a gross limit only.
+        snap_net_income: 1_100
     households:
       household:
         members: [person1]
         state_code:
-          2023: OK
+          2017: OK
   output:
     meets_tanf_non_cash_net_income_test: true
 
-- name: Oklahoma BBCE household without an elderly or disabled member above the FY 2024 net standard meets the net income test in October 2023.
-  period: 2023-10
+- name: Oklahoma BBCE household without an elderly or disabled member above the FY 2018 net standard fails the net income test in October 2017.
+  period: 2017-10
   input:
     people:
       person1: {}
@@ -1209,16 +1209,37 @@
         members: [person1]
         snap_unit_size: 1
         is_tanf_non_cash_hheod: false
-        # $85 above the one-person FY 2024 net standard of $1,215, and below
-        # the $1,580 gross standard (130%).
-        snap_net_income: 1_300
+        # $95 above the one-person FY 2018 net standard of $1,005, and below the
+        # $1,307 gross standard (130%).
+        snap_net_income: 1_100
     households:
       household:
         members: [person1]
         state_code:
-          2023: OK
+          2017: OK
   output:
-    meets_tanf_non_cash_net_income_test: true
+    meets_tanf_non_cash_net_income_test: false
+
+- name: Oklahoma BBCE household without an elderly or disabled member above the FY 2020 net standard fails the net income test in June 2020.
+  period: 2020-06
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        # $59 above the one-person FY 2020 net standard of $1,041, and below the
+        # $1,354 gross standard (130%).
+        snap_net_income: 1_100
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2020: OK
+  output:
+    meets_tanf_non_cash_net_income_test: false
 
 - name: Oklahoma BBCE household without an elderly or disabled member above the FY 2024 net standard fails the net income test in November 2023.
   period: 2023-11
