@@ -38,7 +38,7 @@ class meets_snap_parent_exception(Variable):
         cap = p.child_care_claim_cap
         caps_per_household = cap.per_household[state].astype(bool)
         needs_claim = is_higher_ed_student & ~person(
-            "meets_snap_non_parent_student_exception", year
+            "meets_snap_non_parent_student_exception", period
         )
         # Allocate to students needing this exception, then member order.
         # This is a modeling assumption, not a determination of actual care.

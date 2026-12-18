@@ -814,7 +814,8 @@
     households:
       unit: {members: [noncitizen, citizen, child], state_code: GA}
   output:
-    meets_snap_non_parent_student_exception: [false, false, false]
+    meets_snap_non_parent_student_exception:
+      2026-01: [false, false, false]
     meets_snap_parent_exception:
       2026-01: [true, true, false]
     is_snap_excluded_member:
