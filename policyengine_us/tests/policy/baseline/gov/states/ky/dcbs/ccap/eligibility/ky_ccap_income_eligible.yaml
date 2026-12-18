@@ -1,5 +1,5 @@
-# KY CCAP income eligibility: monthly countable income <= 85% Kentucky SMI
-# by family size (DCC-113, effective 2023-10-01).
+# KY CCAP income eligibility: monthly countable income by family size.
+# From October 2023, HHS CCDF Table 14 lists these 85% SMI limits.
 # Size 2 limit = $4,217/mo; size 3 = $5,210/mo; size 4 = $6,202/mo.
 # DCC-113 R.12/24 raised the limits effective 2025-10-01:
 # size 2 = $4,862/mo; size 3 = $6,005/mo; size 4 = $7,149/mo;
@@ -347,3 +347,367 @@
         state_code: KY
   output:
     ky_ccap_income_eligible: false
+
+- name: Case 17, a new applicant qualifies at the July and December 2022 SMI limit.
+  period: 2022
+  input:
+    people:
+      person1:
+        employment_income: 55_476
+        is_enrolled_in_ccdf: false
+      person2:
+        age: 4
+      person3:
+        age: 6
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KY
+  output:
+    # HB 7 report, Table 2. Section 8(1) makes the $4,623 limit inclusive
+    # for new applicants from July 1, up from $3,660 at intake.
+    ky_ccap_countable_income:
+      2022-07: 4_623
+    ky_ccap_income_eligible:
+      2022-06: false
+      2022-07: true
+      2022-12: true
+
+- name: Case 18, a family of three earning $4,624 fails both June and July intake limits.
+  period: 2022
+  input:
+    people:
+      person1:
+        employment_income: 55_488
+      person2:
+        age: 4
+      person3:
+        age: 6
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KY
+  output:
+    ky_ccap_countable_income:
+      2022-07: 4_624
+    ky_ccap_income_eligible:
+      # HB 7 report, Table 2. $55,488 / 12 exceeds both $3,660 and $4,623.
+      2022-06: false
+      2022-07: false
+
+- name: Case 19, October 2023 raises the limit for a family of three.
+  period: 2023
+  input:
+    people:
+      person1:
+        employment_income: 55_488
+      person2:
+        age: 4
+      person3:
+        age: 6
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KY
+  output:
+    # HHS CCDF Table 14 lists $5,210 for three, up from $4,623.
+    ky_ccap_income_eligible:
+      2023-09: false
+      2023-10: true
+
+- name: Case 20, an enrolled family of three qualifies at the SMI limit before and after July 2022.
+  period: 2022
+  input:
+    people:
+      person1: {employment_income: 55_476, is_enrolled_in_ccdf: true}
+      person2: {age: 4}
+      person3: {age: 6}
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KY
+  output:
+    # Recertification already used 85% SMI, or $55,476 / 12 = $4,623.
+    ky_ccap_income_eligible:
+      2022-01: true
+      2022-06: true
+      2022-07: true
+
+- name: Case 21, a family of nine qualifies at the September 2023 SMI limit.
+  period: 2023
+  input:
+    people:
+      person1: {employment_income: 93_132}
+      person2: {age: 38}
+      person3: {age: 12}
+      person4: {age: 11}
+      person5: {age: 10}
+      person6: {age: 8}
+      person7: {age: 6}
+      person8: {age: 4}
+      person9: {age: 2}
+    spm_units:
+      spm_unit:
+        members:
+          [person1, person2, person3, person4, person5, person6, person7, person8, person9]
+    households:
+      household:
+        members:
+          [person1, person2, person3, person4, person5, person6, person7, person8, person9]
+        state_code: KY
+  output:
+    ky_ccap_countable_income:
+      2023-09: 7_761
+    ky_ccap_income_eligible:
+      2023-09: true
+
+- name: Case 22, a family of nine fails one dollar above the September 2023 SMI limit.
+  period: 2023
+  input:
+    people:
+      person1: {employment_income: 93_144}
+      person2: {age: 38}
+      person3: {age: 12}
+      person4: {age: 11}
+      person5: {age: 10}
+      person6: {age: 8}
+      person7: {age: 6}
+      person8: {age: 4}
+      person9: {age: 2}
+    spm_units:
+      spm_unit:
+        members:
+          [person1, person2, person3, person4, person5, person6, person7, person8, person9]
+    households:
+      household:
+        members:
+          [person1, person2, person3, person4, person5, person6, person7, person8, person9]
+        state_code: KY
+  output:
+    ky_ccap_countable_income:
+      2023-09: 7_762
+    ky_ccap_income_eligible:
+      2023-09: false
+
+- name: Case 23, a family of ten qualifies after two increments in September 2023.
+  period: 2023
+  input:
+    people:
+      person1: {employment_income: 95_124}
+      person2: {age: 38}
+      person3: {age: 12}
+      person4: {age: 11}
+      person5: {age: 10}
+      person6: {age: 8}
+      person7: {age: 6}
+      person8: {age: 4}
+      person9: {age: 2}
+      person10: {age: 1}
+    spm_units:
+      spm_unit:
+        members:
+          [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10]
+    households:
+      household:
+        members:
+          [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10]
+        state_code: KY
+  output:
+    ky_ccap_countable_income:
+      2023-09: 7_927
+    ky_ccap_income_eligible:
+      2023-09: true
+
+- name: Case 24, verified child care employment with funding excludes all income.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: {2022: 31, 2023: 32}
+        employment_income: {2022: 60_000, 2023: 60_000}
+        weekly_hours_worked_before_lsr: {2022: 30, 2023: 30}
+      person2:
+        age: {2022: 3, 2023: 4}
+        immigration_status: {2022: CITIZEN, 2023: CITIZEN}
+      person3:
+        age: {2022: 5, 2023: 6}
+        immigration_status: {2022: CITIZEN, 2023: CITIZEN}
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        ky_ccap_child_care_worker_income_exclusion:
+          2022-09: true
+          2022-10: true
+          2023-07: true
+          # The composite input is omitted in August and explicitly false in September.
+          2023-09: false
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: {2022: KY, 2023: KY}
+  output:
+    # $60,000 / 12 = $5,000, above $4,623. The exclusion lowers it to $0
+    # for eligibility starting October 24, 2022, when both conditions hold.
+    ky_ccap_countable_income: {2023-07: 5_000}
+    ky_ccap_income_eligible:
+      2022-09: false
+      2022-10: true
+      2023-07: true
+      2023-08: false
+      2023-09: false
+    ky_ccap_eligible:
+      2022-09: false
+      2022-10: true
+      2023-07: true
+      2023-08: false
+      2023-09: false
+
+- name: Case 25, a family of ten fails one dollar above the September 2023 SMI limit.
+  period: 2023
+  input:
+    people:
+      person1: {employment_income: 95_136}
+      person2: {age: 38}
+      person3: {age: 12}
+      person4: {age: 11}
+      person5: {age: 10}
+      person6: {age: 8}
+      person7: {age: 6}
+      person8: {age: 4}
+      person9: {age: 2}
+      person10: {age: 1}
+    spm_units:
+      spm_unit:
+        members:
+          [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10]
+    households:
+      household:
+        members:
+          [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10]
+        state_code: KY
+  output:
+    # $95,136 / 12 = $7,928, above $7,595 + 2 * $166 = $7,927.
+    ky_ccap_countable_income: {2023-09: 7_928}
+    ky_ccap_income_eligible: {2023-09: false}
+
+- name: Case 26, funded worker eligibility excludes both wages and interest.
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 32
+        employment_income: 120_000
+        taxable_interest_income: 12_000
+        weekly_hours_worked_before_lsr: 30
+      person2:
+        age: 4
+        immigration_status: CITIZEN
+      person3:
+        age: 6
+        immigration_status: CITIZEN
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        ky_ccap_child_care_worker_income_exclusion: {2024-11: true}
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KY
+  output:
+    # ($120,000 + $12,000) / 12 = $11,000. The funded pathway excludes
+    # the full $11,000 in November. In December $11,000 exceeds $5,210.
+    ky_ccap_countable_income: {2024-11: 11_000, 2024-12: 11_000}
+    ky_ccap_income_eligible: {2024-11: true, 2024-12: false}
+    ky_ccap_activity_eligible: {2024-11: true, 2024-12: true}
+    ky_ccap_eligible: {2024-11: true, 2024-12: false}
+
+- name: Case 27, a new applicant qualifies at the January through June 2022 intake limit.
+  period: 2022
+  input:
+    people:
+      person1: {employment_income: 43_920}
+      person2: {age: 4}
+      person3: {age: 6}
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KY
+  output:
+    # HB 7 report, Table 2. $43,920 / 12 = $3,660 at 200% of the poverty guideline.
+    ky_ccap_income_eligible: {2022-01: true, 2022-06: true}
+
+- name: Case 28, a new applicant one dollar above the intake limit qualifies in July.
+  period: 2022
+  input:
+    people:
+      person1: {employment_income: 43_932}
+      person2: {age: 4}
+      person3: {age: 6}
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KY
+  output:
+    # $43,932 / 12 = $3,661, above $3,660 but below $4,623.
+    ky_ccap_income_eligible: {2022-01: false, 2022-06: false, 2022-07: true}
+
+- name: Case 29, an enrolled family fails one dollar above the 2022 recertification limit.
+  period: 2022
+  input:
+    people:
+      person1: {employment_income: 55_488, is_enrolled_in_ccdf: true}
+      person2: {age: 4}
+      person3: {age: 6}
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KY
+  output:
+    # $55,488 / 12 = $4,624, above the $4,623 renewal limit throughout 2022.
+    ky_ccap_income_eligible: {2022-01: false, 2022-06: false, 2022-07: false}
+
+- name: Case 30, the eight-person intake limit uses twice the 2021 poverty guideline.
+  period: 2022
+  input:
+    people:
+      person1: {age: 32}
+      person2: {age: 30}
+      person3: {age: 12}
+      person4: {age: 11}
+      person5: {age: 10}
+      person6: {age: 8}
+      person7: {age: 6}
+      person8: {age: 4}
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8]
+        ky_ccap_countable_income: {2022-01: 7_443, 2022-06: 7_444, 2022-07: 7_444}
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8]
+        state_code: KY
+  output:
+    # Former Section 8(1)(a). 2 * ($12,880 + 7 * $4,540) / 12 rounds to $7,443.
+    # The July SMI limit is $7,595.
+    ky_ccap_income_eligible: {2022-01: true, 2022-06: false, 2022-07: true}

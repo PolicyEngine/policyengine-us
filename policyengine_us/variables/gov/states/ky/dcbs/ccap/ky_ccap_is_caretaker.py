@@ -1,0 +1,45 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_couple_total,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    is_parent_of_any,
+)
+
+
+class ky_ccap_is_caretaker(Variable):
+    value_type = bool
+    entity = Person
+    label = "Kentucky CCAP caretaker for the income and activity tests"
+    definition_period = MONTH
+    defined_for = StateCode.KY
+    reference = (
+        # PDF pages 1-3, 5, 7
+        "https://apps.legislature.ky.gov/law/kar/downloads/docs/13685/document.engrossed.pdf#page=1",
+        # PDF pages 1-3, 5, 7
+        "https://apps.legislature.ky.gov/law/kar/downloads/docs/15544/document.engrossed.pdf#page=1",
+    )
+
+    def formula(person, period, parameters):
+        year = period.this_year
+        role = person("ky_ccap_is_applicant_or_responsible_adult", period)
+        child = person("ky_ccap_eligible_child", period)
+        # Section 1(1), (11), (28): a dependent can be the child's parent.
+        # Use parent links or own-child counts before estimating from tax roles.
+        parent = is_parent_of_any(person, year, child)
+        known = (role == 1) | ((role == -1) & parent)
+
+        # Without a known caregiver, adults in the child's tax unit may be
+        # applying, including a dependent parent. This can include nonparents.
+        # Keep the tax-role estimate for standalone units without eligible children.
+        filer = person("is_tax_unit_head_or_spouse", year)
+        fallback = where(
+            person.spm_unit.any(child),
+            person.tax_unit.any(child) & (filer | person("is_adult", year)),
+            filer,
+        )
+        # An inferred marital unit can pair a parent with their adult child.
+        # The co-resident spouse calculation rules out those parent links.
+        caretaker_or_spouse = _ssi_couple_total(person, year, known) > 0
+        estimated = where(person.spm_unit.any(known), caretaker_or_spouse, fallback)
+        return where(role == -1, estimated, role == 1)
