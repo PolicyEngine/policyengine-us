@@ -1,0 +1,86 @@
+from datetime import date
+
+from policyengine_us.model_api import *
+
+
+class az_tanf_qualified_entry_date(Variable):
+    value_type = date
+    entity = Person
+    label = "Date the Arizona TANF qualified-residence clock began"
+    documentation = (
+        "Enter the start of continuous U.S. residence in qualifying status. If "
+        "omitted, Arizona TANF uses years_since_us_entry, including its default."
+    )
+    definition_period = YEAR
+    default_value = date.max
+
+
+class az_tanf_immigration_bar_exception(Variable):
+    value_type = bool
+    entity = Person
+    label = "Meets an Arizona TANF five-year bar exception this month"
+    documentation = (
+        "Supply true for a verified individual exception in effect this month, "
+        "such as refugee-equivalent humanitarian parole or military connection. "
+        "Ordinary parole for at least a year does not establish an exception."
+    )
+    definition_period = MONTH
+    reference = "https://dbmefaapolicy.azdes.gov/FAA3/CA_Qualified_Noncitizens.html"
+
+    def formula(person, period, parameters):
+        return person.filled_array(False)
+
+
+class az_tanf_immigration_eligible(Variable):
+    value_type = bool
+    entity = Person
+    label = "Meets the Arizona TANF citizenship or immigration requirement"
+    definition_period = MONTH
+    reference = (
+        "https://www.azleg.gov/ars/46/00292.htm",
+        "https://dbmefaapolicy.azdes.gov/FAA3/CA_Qualified_Noncitizens.html",
+        "https://dbmefaapolicy.azdes.gov/FAA3/LPR_Additional_Requirements.html",
+        "https://www.govinfo.gov/content/pkg/PLAW-104publ193/pdf/PLAW-104publ193.pdf#page=161",
+    )
+    defined_for = StateCode.AZ
+
+    def formula_1997_08_01(person, period, parameters):
+        year = period.this_year
+        status = person("immigration_status", year)
+        statuses = status.possible_values
+        tanf = parameters(period).gov.hhs.tanf
+        exempt = (
+            np.isin(status.decode_to_str(), tanf.bar_exempt_immigration_statuses)
+            & (status != statuses.PAROLED_ONE_YEAR)
+        ) | person("az_tanf_immigration_bar_exception", period)
+
+        entry = person("az_tanf_qualified_entry_date", year)
+        cutoff = np.datetime64("1996-08-22")
+        month = np.datetime64(str(period), "M")
+        wait = np.timedelta64(int(tanf.five_year_bar_years * MONTHS_IN_YEAR), "M")
+        past_bar_from_date = (entry < cutoff) | (
+            month >= entry.astype("datetime64[M]") + wait
+        )
+
+        # Estimate pre-cutoff entry from elapsed years when only the annual clock is supplied.
+        elapsed = person("years_since_us_entry", year)
+        days_since_cutoff = (month.astype("datetime64[D]") - cutoff).astype(int)
+        past_bar_from_years = (elapsed >= tanf.five_year_bar_years) | (
+            elapsed * 365.2425 > days_since_cutoff
+        )
+        past_bar = where(
+            entry == np.datetime64(date.max), past_bar_from_years, past_bar_from_date
+        )
+        qualified = person("is_citizen_or_legal_immigrant", year)
+        return (status == statuses.CITIZEN) | (qualified & (exempt | past_bar))
+
+
+class az_tanf_immigration_excluded_members(Variable):
+    value_type = int
+    entity = SPMUnit
+    label = "SPM unit members excluded from Arizona TANF by immigration status"
+    definition_period = MONTH
+    defined_for = StateCode.AZ
+
+    def formula_1997_08_01(spm_unit, period, parameters):
+        return spm_unit.sum(~spm_unit.members("az_tanf_immigration_eligible", period))

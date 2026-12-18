@@ -7,7 +7,10 @@ class az_tanf(Variable):
     label = "Arizona TANF"
     unit = USD
     definition_period = MONTH
-    reference = "https://www.azleg.gov/ars/46/00207-01.htm"
+    reference = (
+        "https://www.azleg.gov/ars/46/00207-01.htm",
+        "https://apps.azsos.gov/public_services/Title_06/6-12.pdf#page=33",
+    )
     defined_for = "az_tanf_eligible"
 
     def formula(spm_unit, period, parameters):
@@ -16,4 +19,6 @@ class az_tanf(Variable):
         benefit = max_(payment_standard - countable_income, 0)
         # Cap benefit at payment standard to prevent negative income
         # from inflating benefits above the maximum.
-        return min_(benefit, payment_standard)
+        benefit = min_(benefit, payment_standard)
+        mixed_status = spm_unit("az_tanf_immigration_excluded_members", period) > 0
+        return where(mixed_status, np.floor(benefit), benefit)

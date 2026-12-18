@@ -6,7 +6,12 @@ class az_tanf_eligible(Variable):
     entity = SPMUnit
     label = "Eligible for Arizona TANF"
     definition_period = MONTH
-    reference = "https://www.azleg.gov/ars/46/00292.htm"
+    reference = (
+        "https://www.azleg.gov/ars/46/00292.htm",
+        "https://www.azleg.gov/ars/46/00101.htm",
+        "https://dbmefaapolicy.azdes.gov/FAA3/CA_Dependent_Child.html",
+        "https://dbmefaapolicy.azdes.gov/FAA3/LPR_Additional_Requirements.html",
+    )
     defined_for = StateCode.AZ
 
     def formula(spm_unit, period, parameters):
@@ -24,4 +29,14 @@ class az_tanf_eligible(Variable):
             & immigration_eligible
             & income_eligible
             & resources_eligible
+        )
+
+    def formula_1997_08_01(spm_unit, period, parameters):
+        person = spm_unit.members
+        dependent_child = person("az_tanf_dependent_child", period)
+        immigration_eligible = person("az_tanf_immigration_eligible", period)
+        return (
+            spm_unit.any(dependent_child & immigration_eligible)
+            & spm_unit("az_tanf_income_eligible", period)
+            & spm_unit("az_tanf_resources_eligible", period)
         )

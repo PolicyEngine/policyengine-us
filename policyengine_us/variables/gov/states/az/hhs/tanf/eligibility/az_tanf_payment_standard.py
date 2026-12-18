@@ -21,7 +21,14 @@ class az_tanf_payment_standard(Variable):
         p = parameters(period).gov.states.az.hhs.tanf.payment_standard
 
         # Base payment standard (A1) per A.R.S. § 46-207.01
-        base_standard = p.rate * monthly_fpg_baseline
+        excluded = spm_unit("az_tanf_immigration_excluded_members", period)
+        size = spm_unit("spm_unit_size", period.this_year)
+        state_group = spm_unit.household("state_group_str", period.this_year)
+        additional_person = parameters("1992-01-01").gov.hhs.fpg.additional_person
+        excluded_needs = additional_person[state_group] * min_(excluded, size - 1)
+        base_standard = p.rate * (
+            monthly_fpg_baseline - excluded_needs / MONTHS_IN_YEAR
+        )
 
         # A2 = A1 reduced by 37% for those without shelter costs per A.R.S. § 46-207
         # Uses pre-subsidy rent to avoid circular dependency:
