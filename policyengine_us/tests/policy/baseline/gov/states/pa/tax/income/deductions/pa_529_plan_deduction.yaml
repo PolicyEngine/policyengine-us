@@ -238,7 +238,7 @@
     pa_529_plan_deduction_allowed: [19_000, 1_039.22]
     pa_tax_deductions: 20_039.22
 
-- name: A beneficiary count entered for a dependent who contributes nothing goes to the head
+- name: A parent who contributes counts a beneficiary entered for a dependent who contributes nothing
   period: 2025
   input:
     people:
@@ -296,3 +296,185 @@
     # The head's 3,000 of income is all deducted, so all the tax is the spouse's.
     pa_529_plan_deduction_allowed: [3_000, 0]
     pa_tax_forgiveness_eligible_share: 1
+
+- name: A 529 amount entered for the tax unit is shared with the spouse whose beneficiary count is entered
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      head:
+        age: 50
+        employment_income: 50_000
+      spouse:
+        age: 50
+        employment_income: 50_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        investment_in_529_plan: 4_000
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    # The 4,000 is split as the spouses' incomes are; each spouse counts the
+    # beneficiary.
+    pa_529_plan_deduction_person: [2_000, 2_000]
+    pa_tax_deductions: 4_000
+    # 96,000 x 3.07%
+    pa_income_tax_before_forgiveness: 2_947.20
+
+- name: A line 9 amount entered below the spouses' own incomes limits each spouse's deduction
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      head:
+        age: 50
+        employment_income: 20_000
+        investment_in_529_plan_indv: 19_000
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        age: 50
+        employment_income: 20_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        pa_total_taxable_income: 30_000
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    # The 30,000 is split as the spouses' own incomes are.
+    pa_taxable_income_attributed: [15_000, 15_000]
+    pa_529_plan_deduction_allowed: [15_000, 0]
+    pa_tax_deductions: 15_000
+    # 15,000 x 3.07%
+    pa_income_tax_before_forgiveness: 460.50
+
+- name: A spouse who contributes counts a beneficiary entered for a dependent
+  period: 2025
+  input:
+    people:
+      head:
+        age: 50
+        employment_income: 50_000
+      spouse:
+        age: 50
+        employment_income: 50_000
+        investment_in_529_plan_indv: 10_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+    marital_units:
+      marital_unit1:
+        members: [head, spouse]
+      marital_unit2:
+        members: [child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: PA
+  output:
+    pa_529_plan_deduction_person: [0, 10_000, 0]
+    pa_tax_deductions: 10_000
+
+- name: Each spouse counts a beneficiary entered for a dependent against their own limit
+  period: 2025
+  input:
+    people:
+      head:
+        age: 50
+        employment_income: 50_000
+        investment_in_529_plan_indv: 25_000
+      spouse:
+        age: 50
+        employment_income: 50_000
+        investment_in_529_plan_indv: 25_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+    marital_units:
+      marital_unit1:
+        members: [head, spouse]
+      marital_unit2:
+        members: [child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: PA
+  output:
+    pa_529_plan_deduction_person: [19_000, 19_000, 0]
+    pa_tax_deductions: 38_000
+
+- name: A 529 amount entered for the tax unit goes to the spouse with income
+  period: 2025
+  input:
+    people:
+      head:
+        age: 50
+      spouse:
+        age: 50
+        employment_income: 50_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        investment_in_529_plan: 4_000
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    pa_529_plan_deduction_person: [0, 4_000]
+    pa_529_plan_deduction_allowed: [0, 4_000]
+    pa_tax_deductions: 4_000
+
+- name: A 529 deduction entered for the tax unit goes to the spouse with income
+  period: 2025
+  input:
+    people:
+      head:
+        age: 50
+      spouse:
+        age: 50
+        employment_income: 50_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        pa_529_plan_deduction: 4_000
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    pa_529_plan_deduction_allowed: [0, 4_000]
+    pa_tax_deductions: 4_000

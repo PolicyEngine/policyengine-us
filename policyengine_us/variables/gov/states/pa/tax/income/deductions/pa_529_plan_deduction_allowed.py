@@ -10,8 +10,8 @@ class pa_529_plan_deduction_allowed(Variable):
         "Each taxpayer's part of pa_529_plan_deduction, limited to the income "
         "that taxpayer would report on a separate return. The tax unit's "
         "deduction is shared out as each taxpayer's own capped contributions "
-        "are, or goes to the head when neither has any, so a value entered "
-        "directly for the tax unit still counts."
+        "are, or as pa_taxable_income_share sets out when neither has any, "
+        "so a value entered directly for the tax unit still counts."
     )
     definition_period = YEAR
     reference = (
@@ -25,8 +25,8 @@ class pa_529_plan_deduction_allowed(Variable):
         own = person("pa_529_plan_deduction_person", period)
         total_own = person.tax_unit.project(person.tax_unit.sum(own))
         unit_deduction = person.tax_unit("pa_529_plan_deduction", period)
-        is_head = person("is_tax_unit_head", period)
+        income_share = person("pa_taxable_income_share", period)
         has_own = total_own > 0
-        share = where(has_own, own / where(has_own, total_own, 1), is_head)
+        share = where(has_own, own / where(has_own, total_own, 1), income_share)
         income = person("pa_taxable_income_attributed", period)
         return min_(unit_deduction * share, max_(income, 0))
