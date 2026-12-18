@@ -1,4 +1,4 @@
-from policyengine_us.model_api import YEAR, StateCode, TaxUnit, Variable, max_, where
+from policyengine_us.model_api import *
 
 
 class pa_tax_forgiveness_eligible_share(Variable):
@@ -12,9 +12,9 @@ class pa_tax_forgiveness_eligible_share(Variable):
         "spouse can be claimed, the spouses must file separate Pennsylvania "
         "returns and each spouse's Tax Forgiveness is determined separately, "
         "so it applies only to the tax on the eligible spouse's own income. "
-        "Use each spouse's share of income after deductions when the "
-        "individual amounts reconcile with line 11. Otherwise use the "
-        "share before deductions, leaving out tax-unit sources."
+        "Each spouse's tax is approximated by that spouse's share of the "
+        "spouses' Pennsylvania taxable income, leaving out amounts recorded "
+        "only for the tax unit."
     )
     unit = "/1"
     definition_period = YEAR
@@ -34,19 +34,25 @@ class pa_tax_forgiveness_eligible_share(Variable):
         person = tax_unit.members
         filer = person("is_tax_unit_head_or_spouse", period)
         eligible = person("pa_tax_forgiveness_eligible", period)
-        # Schedule SP combines eligibility income but uses each spouse's
-        # own tax, proportional to PA-40 line 11. Allow $1 for float32
-        # rounding when comparing the individual amounts to the return.
-        adjusted = person("pa_adjusted_taxable_income_indiv", period) * filer
-        line_11 = tax_unit("pa_adjusted_taxable_income", period)
-        reconciles = abs(tax_unit.sum(adjusted) - line_11) <= 1
-        # Otherwise keep main's split before deductions. It includes
-        # elective deferrals and excluded Medicaid waiver pay, and takes
-        # out only the exclusions recorded at the person level.
-        before = person("pa_income_before_tax_unit_exclusions", period)
-        # A spouse's separate tax is never below zero, even when their
-        # deductions exceed their own income.
-        own = max_(0, where(tax_unit.project(reconciles), adjusted, before)) * filer
+        # Each filer's own Pennsylvania taxable income: federal gross income
+        # plus the elective deferrals and the excluded Medicaid waiver pay
+        # Pennsylvania taxes, less the person-level amounts Pennsylvania does
+        # not tax.
+        sources = parameters(period).gov.states.pa.tax.income.nontaxable_income_sources
+        person_sources = [
+            source
+            for source in sources
+            if tax_unit.entity.get_variable(
+                source, check_existence=True
+            ).entity.is_person
+        ]
+        nontaxable = add(person, period, person_sources)
+        gross_income = person("irs_gross_income", period)
+        taxable_deferrals = person("pa_taxable_elective_deferrals", period)
+        waiver_pay = person("excluded_medicaid_waiver_payments", period)
+        own = (
+            max_(0, gross_income + taxable_deferrals + waiver_pay - nontaxable) * filer
+        )
         total = tax_unit.sum(own)
         eligible_income = tax_unit.sum(own * eligible)
         # With no taxable income there is no tax; split evenly.
