@@ -4,22 +4,21 @@ from policyengine_us.model_api import MONTHS_IN_YEAR, where
 def age_in_month(person, period):
     age = person("monthly_age", period)
     annual_age = person("age", period.this_year)
-    # A partial monthly input fills the remaining people with zero.
-    return where((age == 0) & (annual_age >= 2), annual_age, age)
+    # Core pads missing rows with zero. The model marks explicit ages per
+    # person, so a newborn's reported zero wins over the default annual age.
+    reported = person("medicaid_ltss_monthly_age_explicit_marker", period)
+    return where((age == 0) & ~reported, annual_age, age)
 
 
 def is_dependent_child(person, period, age_limit):
     year = period.this_year
     age = age_in_month(person, period)
-    monthly_age = person("monthly_age", period)
-    monthly_age_reported = period in person.get_holder("monthly_age").get_input_periods(
-        person.simulation.branch_name
-    )
-    precise_age = monthly_age_reported | (age != person("age", year))
+    reported = person("medicaid_ltss_monthly_age_explicit_marker", period)
+    precise_age = reported | (age != person("age", year))
     turns_18 = (
         precise_age
-        & (monthly_age >= age_limit.non_student)
-        & (monthly_age < age_limit.non_student + 1 / MONTHS_IN_YEAR)
+        & (age >= age_limit.non_student)
+        & (age < age_limit.non_student + 1 / MONTHS_IN_YEAR)
     )
     exit_month = person("ri_works_secondary_school_exit_month", year)
     month = period.start.month
@@ -38,7 +37,9 @@ def is_dependent_child(person, period, age_limit):
 
 def is_dependent_child_in_case(person, period, age_limit):
     child = is_dependent_child(person, period, age_limit)
-    is_parent = person("is_parent", period.this_year) | person("is_pregnant", period)
+    is_parent = person("is_parent", period.this_year) | person(
+        "is_pregnant", period.this_year
+    )
     # In a unit with only children, a parent or pregnant minor can head a case.
     inferred_head = is_parent & ~person.spm_unit.any(~child)
     case_head = person("ri_works_is_case_head", period) | inferred_head

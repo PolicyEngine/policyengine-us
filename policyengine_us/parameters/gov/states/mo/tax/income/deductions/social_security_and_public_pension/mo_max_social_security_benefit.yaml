@@ -6,12 +6,18 @@ values:
   2023-01-01: 44_683
   2024-01-01: 46_381
   2025-01-01: 47_633
+  # Missouri DOR Pension FAQs, maximum social security benefit table.
+  2026-01-01: 48_967
 metadata:
-  uprating: gov.irs.uprating
+  # RSMo 143.124(5) indexes the cap to CPI-U, not chained CPI-U.
+  # Project unpublished years using the prior calendar year's average CPI-U.
+  uprating: gov.hhs.fpg_uprating
   unit: currency-USD
   period: year
   label: Missouri max social security benefit
   reference:
+    - title: Missouri Department of Revenue - Pension FAQs
+      href: https://dor.mo.gov/faq/taxation/individual/pension.html
     - title: 2025 MO-1040 Book - Individual Income Tax Long Form
       href: https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf#page=29
     - title: 2025 Form MO-A - Individual Income Tax Adjustments, Part 3 - Section A, line 2
@@ -26,5 +32,5 @@ metadata:
       href: https://dor.mo.gov/forms/MO-A_2021.pdf#page=3
     - title: 2020 Individual Income Tax Adjustments Form MO-A
       href: https://dor.mo.gov/forms/MO-A_2020.pdf#page=3
-    - title: MO Revisor 143.124
+    - title: RSMo 143.124(5)
       href: https://revisor.mo.gov/main/OneSection.aspx?section=143.124

@@ -5,6 +5,42 @@ from policyengine_us.variables.gov.states.ri.dhs.works.income._dependent_child i
 )
 
 
+def _care_categories(person, period, parameters):
+    limit = parameters(period).gov.states.ri.dhs.works.income.dependent_child_age_limit
+    age = age_in_month(person, period)
+    adult = (age >= limit.non_student) & person(
+        "is_incapable_of_self_care", period.this_year
+    )
+    child = is_dependent_child_in_case(person, period, limit) & ~adult
+    return child, adult
+
+
+def _monthly_estimates(spm_unit, period, parameters):
+    person = spm_unit.members
+    year = period.this_year
+    childcare = spm_unit("childcare_expenses", year)
+    adult_care = person("care_expenses", year)
+    child_months = adult_months = MONTHS_IN_YEAR
+    expense = "ri_works_verified_dependent_care_expenses"
+    reports = person.get_holder(expense).get_input_periods(
+        person.simulation.branch_name
+    )
+    # Estimate this month only from the unreported balance. Subtract full
+    # payments before caps or exclusions, even for a child outside the case.
+    for month in reports:
+        if month.this_year != year or month == period:
+            continue
+        child, adult = _care_categories(person, month, parameters)
+        reported = person(expense, month)
+        paid = max_(reported, 0)
+        childcare = childcare - spm_unit.sum(child * paid)
+        adult_care = adult_care - adult * paid
+        # Childcare is a unit total. Each adult has a separate annual bill.
+        child_months = child_months - spm_unit.any(child & (reported != -1))
+        adult_months = adult_months - (adult & (reported != -1))
+    return max_(childcare, 0) / child_months, max_(adult_care, 0) / adult_months
+
+
 class ri_works_dependent_care_deduction(Variable):
     value_type = float
     entity = SPMUnit
@@ -43,46 +79,31 @@ class ri_works_dependent_care_deduction(Variable):
         return min_(childcare_expenses + adult_care_expenses, total_max_deduction)
 
     def formula_2008_10_01(spm_unit, period, parameters):
-        p = parameters(period).gov.states.ri.dhs.works.income
+        p = parameters(period).gov.states.ri.dhs.works.income.dependent_care
         person = spm_unit.members
-        age = age_in_month(person, period)
-        incapacitated_adult = (age >= p.dependent_child_age_limit.non_student) & person(
-            "is_incapable_of_self_care", period.this_year
-        )
-        dependent_child = is_dependent_child_in_case(
-            person, period, p.dependent_child_age_limit
-        )
-        child = dependent_child & ~incapacitated_adult
-        excluded = (
-            person("ri_works_is_excluded_from_assistance_unit", period)
-            | person("receives_ssi", period)
-            | (person("ssi", period) > 0)
-            | (dependent_child & person("is_in_foster_care", period))
-        )
-        child_recipient = child & ~excluded
-        adult_recipient = incapacitated_adult & ~excluded
+        child, adult = _care_categories(person, period, parameters)
+        member = person("ri_works_is_assistance_unit_member", period)
+        child_recipient = child & member
+        adult_recipient = adult & member
 
         reported = person("ri_works_verified_dependent_care_expenses", period)
         has_reported_care = reported != -1
         paid_care = max_(reported, 0)
-        child_cap = p.dependent_care.amount.calc(age)
+        child_estimate, adult_estimate = _monthly_estimates(
+            spm_unit, period, parameters
+        )
+        child_cap = p.amount.calc(age_in_month(person, period))
         itemized_child_care = spm_unit.sum(
             where(child_recipient, min_(paid_care, child_cap), 0)
         )
         # Annual unit totals lack recipient allocations. Use them only when
         # there is no itemized childcare for the month.
-        legacy_child_care = min_(
-            max_(spm_unit("childcare_expenses", period), 0),
-            spm_unit.sum(where(child_recipient, child_cap, 0)),
-        )
         childcare = where(
             spm_unit.any(child & has_reported_care),
             itemized_child_care,
-            legacy_child_care,
+            min_(child_estimate, spm_unit.sum(where(child_recipient, child_cap, 0))),
         )
-        adult_care = where(
-            has_reported_care, paid_care, max_(person("care_expenses", period), 0)
-        )
+        adult_care = where(has_reported_care, paid_care, adult_estimate)
         return childcare + spm_unit.sum(
-            where(adult_recipient, min_(adult_care, p.dependent_care.adult_amount), 0)
+            where(adult_recipient, min_(adult_care, p.adult_amount), 0)
         )

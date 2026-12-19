@@ -213,13 +213,17 @@
   output:
     # At 18.02 the birthday was less than one month ago. Exclude all $1,000.
     ri_works_earned_income_after_disregard_person: [0, 0]
+    ri_works: 701
 
 - name: Monthly age controls even if the annual age is still 17.
   period: 2026-02
   input: *birthday
   output:
     # At 18.1 the birthday month has passed. Count ($1,000 - $525) / 2.
+    # The parent has no other child and is not pregnant.
     ri_works_earned_income_after_disregard_person: [0, 237.5]
+    ri_works: 0
+    ri_works_eligible: false
 
 - name: A full-time student qualifies before the month they leave school.
   period: 2026-01
@@ -237,6 +241,7 @@
   output: &enrolled
     # Full-time enrollment excludes all $1,000 before and through the exit month.
     ri_works_earned_income_after_disregard_person: [0, 0]
+    ri_works: 701
 
 - name: A full-time student qualifies through the month they leave school.
   period: 2026-02
@@ -249,6 +254,7 @@
   output:
     # The reported school exit was last month. Count ($1,000 - $525) / 2.
     ri_works_earned_income_after_disregard_person: [0, 237.5]
+    ri_works: 0
 
 - name: A prior year's school exit month does not shorten current enrollment.
   period: 2026-03
@@ -283,6 +289,32 @@
   output:
     # Under the original definition, the youth counts ($1,000 - $170) / 2 = $415.
     ri_works_earned_income_after_disregard_person: [0, 415]
+
+- name: The July 2021 month-start lookup still requires expected completion before 19.
+  period: 2021-07
+  input: &late_completion
+    people:
+      parent: {age: {"2021": 35}}
+      youth:
+        age: {"2021": 18}
+        is_in_secondary_school: {"2021": true}
+        is_full_time_student: {"2021": true}
+        ri_works_expects_to_finish_secondary_school_before_19: {"2021-07": false, "2021-08": false}
+        tanf_gross_earned_income: {"2021-07": 1_000, "2021-08": 1_000}
+    spm_units: {family: {members: [parent, youth]}}
+    households: {family: {members: [parent, youth], state_code: {"2021": RI}}}
+  output:
+    # The flat disregard increased July 1. Count ($1,000 - $300) / 2 = $350.
+    ri_works_earned_income_after_disregard_person: [0, 350]
+    ri_works_eligible: false
+
+- name: The August 2021 month-start lookup covers a student expecting late completion.
+  period: 2021-08
+  input: *late_completion
+  output:
+    # Full-time enrollment now excludes all $1,000 and the two-person grant is $584.
+    ri_works_earned_income_after_disregard_person: [0, 0]
+    ri_works: 584
 
 - name: The current statute covers a full-time secondary student expecting to finish after 19.
   period: 2026-01

@@ -10,8 +10,9 @@ class ri_works_verified_dependent_care_expenses(Variable):
         "outside the recipient's household. Enter zero if no payment qualifies. "
         "A reported amount for any child replaces the annual childcare total for "
         "the unit that month. Unreported children then count as having no paid "
-        "care. For an adult, a reported amount replaces that person's annual "
-        "care estimate. The default of -1 indicates that no amount was reported."
+        "care. An adult's report replaces that person's monthly estimate. "
+        "The model spreads remaining annual expenses across unreported "
+        "months. The default of -1 indicates that no amount was reported."
     )
     unit = USD
     definition_period = MONTH

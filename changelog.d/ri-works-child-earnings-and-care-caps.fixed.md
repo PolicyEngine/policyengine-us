@@ -1,1 +1,1 @@
-Excluded dependent children’s earnings and applied individual caps to qualifying care payments in Rhode Island Works.
+Updated Rhode Island Works to exclude dependent children’s earnings, use the same child rules for eligibility and payment size, and cap each participant’s care expenses without counting reported payments twice.

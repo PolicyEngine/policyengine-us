@@ -2,6 +2,7 @@ description: Federal taxes included in CBO household income after transfers and 
 values:
   0000-01-01:
     - income_tax
+    - dependent_income_tax
     - employee_social_security_tax
     - employee_medicare_tax
     - additional_medicare_tax
@@ -16,3 +17,6 @@ metadata:
   unit: list
   period: year
   label: Modeled CBO federal taxes
+  reference:
+    - title: "Congressional Budget Office, The Distribution of Household Income in 2021, Appendix D (federal taxes: individual income, payroll, corporate income and excise taxes) #page 41-42"
+      href: https://www.cbo.gov/system/files/2024-09/60341-income.pdf#page=41

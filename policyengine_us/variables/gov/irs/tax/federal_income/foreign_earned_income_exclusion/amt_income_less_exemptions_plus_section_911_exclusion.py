@@ -19,7 +19,7 @@ class amt_income_less_exemptions_plus_section_911_exclusion(Variable):
     reference = [
         dict(
             title="26 U.S. Code § 911(f)(1)(B)(i)",
-            href="https://www.law.cornell.edu/uscode/text/26/911#f_1_B_i",
+            href="https://uscode.house.gov/us/usc/t26/s911/#f-1-B-i",
         ),
         dict(
             title="2025 Form 6251 instructions, Foreign Earned Income Tax Worksheet—Line 7, line 3",

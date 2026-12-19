@@ -5,7 +5,7 @@
 - name: Case 1, eligible with all criteria.
   period: 2025-01
   input:
-    is_demographic_tanf_eligible: true
+    is_pregnant: true
     ri_works_income_eligible: true
     ri_works_resource_eligible: true
     state_code: RI
@@ -15,7 +15,7 @@
 - name: Case 2, ineligible due to no demographic eligibility.
   period: 2025-01
   input:
-    is_demographic_tanf_eligible: false
+    is_pregnant: false
     ri_works_income_eligible: true
     ri_works_resource_eligible: true
     state_code: RI
@@ -25,7 +25,7 @@
 - name: Case 3, ineligible due to income.
   period: 2025-01
   input:
-    is_demographic_tanf_eligible: true
+    is_pregnant: true
     ri_works_income_eligible: false
     ri_works_resource_eligible: true
     state_code: RI
@@ -35,7 +35,7 @@
 - name: Case 4, ineligible due to resources.
   period: 2025-01
   input:
-    is_demographic_tanf_eligible: true
+    is_pregnant: true
     ri_works_income_eligible: true
     ri_works_resource_eligible: false
     state_code: RI
@@ -45,7 +45,7 @@
 - name: Case 5, ineligible due to income and resources.
   period: 2025-01
   input:
-    is_demographic_tanf_eligible: true
+    is_pregnant: true
     ri_works_income_eligible: false
     ri_works_resource_eligible: false
     state_code: RI
@@ -55,9 +55,23 @@
 - name: Case 6, ineligible due to all criteria.
   period: 2025-01
   input:
-    is_demographic_tanf_eligible: false
+    is_pregnant: false
     ri_works_income_eligible: false
     ri_works_resource_eligible: false
     state_code: RI
   output:
     ri_works_eligible: false
+
+- name: Case 7, no eligible child or pregnant person remains in the assistance unit.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, immigration_status: UNDOCUMENTED}
+      child: {age: 6, immigration_status: UNDOCUMENTED}
+    spm_units: {family: {members: [parent, child]}}
+    households: {family: {members: [parent, child], state_code: RI}}
+  output:
+    # Neither household member qualifies for cash assistance.
+    ri_works_payment_standard: 0
+    ri_works_eligible: false
+    ri_works: 0

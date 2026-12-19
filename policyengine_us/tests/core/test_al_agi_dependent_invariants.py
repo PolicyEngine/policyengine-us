@@ -58,6 +58,8 @@ DEPENDENT_INPUTS = [
     "rental_income",
     "long_term_capital_gains",
     "taxable_public_pension_income",
+    "taxable_private_pension_income",
+    "tax_exempt_private_pension_income",
     # Alabama miscellaneous itemized deduction sources.
     "unreimbursed_business_employee_expenses",
     "tax_preparation_fees",

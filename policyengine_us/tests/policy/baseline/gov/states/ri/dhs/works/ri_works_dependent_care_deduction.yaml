@@ -473,15 +473,18 @@
   period: 2026-02
   input:
     people:
-      worker: {age: {"2026": 35}}
+      worker: {age: {"2026": 35}, tanf_gross_earned_income: 1_525}
       child:
         age: {"2026": 6}
-        ri_works_verified_dependent_care_expenses: {"2026-01": 350}
-    spm_units: {family: {members: [worker, child]}}
+        ri_works_verified_dependent_care_expenses: {"2026-01": 1_200}
+    spm_units: {family: {members: [worker, child], childcare_expenses: {"2026": 1_200}}}
     households: {family: {members: [worker, child], state_code: {"2026": RI}}}
   output:
-    # February has $0 paid and no annual expenses to estimate. min($0, $175) = $0.
+    # January's payment used the entire $1,200 even though only $175 was deductible.
+    # Count ($1,525 - $525) / 2 = $500 in February. The grant is $701 - $500.
     ri_works_dependent_care_deduction: 0
+    ri_works_countable_earned_income: 500
+    ri_works: 201
 
 - name: Verified adult care is capped in the month paid.
   period: 2026-01
@@ -517,3 +520,69 @@
   output:
     # The foster child's $175 is excluded. The participating child has $0 paid.
     ri_works_dependent_care_deduction: 0
+
+- name: Only the unpaid balance of annual adult care is available for other months.
+  period: 2026-02
+  input:
+    people:
+      worker: {age: {"2026": 35}}
+      partner:
+        age: {"2026": 34}
+        is_incapable_of_self_care: {"2026": true}
+        care_expenses: {"2026": 1_200}
+        ri_works_verified_dependent_care_expenses: {"2026-01": 650}
+      child: {age: {"2026": 6}}
+    spm_units: {family: {members: [worker, partner, child]}}
+    households: {family: {members: [worker, partner, child], state_code: {"2026": RI}}}
+  output:
+    # Split ($1,200 - $650) over the 11 unreported months. min($50, $175) = $50.
+    ri_works_dependent_care_deduction: 50
+
+- name: Two itemized children in one month replace one month of the annual estimate.
+  period: 2026-03
+  input:
+    people:
+      worker: {age: {"2026": 35}}
+      child:
+        age: {"2026": 6}
+        ri_works_verified_dependent_care_expenses: {"2026-01": 175, "2026-02": 0}
+      infant:
+        age: {"2026": 1}
+        ri_works_verified_dependent_care_expenses: {"2026-01": 175}
+    spm_units: {family: {members: [worker, child, infant], childcare_expenses: {"2026": 1_200}}}
+    households: {family: {members: [worker, child, infant], state_code: {"2026": RI}}}
+  output:
+    # January and February are reported. ($1,200 - $175 - $175) / 10 = $85.
+    ri_works_dependent_care_deduction: 85
+
+- name: Care for an incapacitated adult who fails the immigration test is excluded.
+  period: 2026-01
+  input:
+    people:
+      worker: {age: 35, immigration_status: CITIZEN}
+      partner:
+        age: 34
+        immigration_status: UNDOCUMENTED
+        is_incapable_of_self_care: true
+        ri_works_verified_dependent_care_expenses: 175
+      child: {age: 6, immigration_status: CITIZEN}
+    spm_units: {family: {members: [worker, partner, child]}}
+    households: {family: {members: [worker, partner, child], state_code: RI}}
+  output:
+    # Only the parent and child participate. Neither has paid care.
+    ri_works_dependent_care_deduction: 0
+    ri_works_payment_standard: 701
+
+- name: An explicit monthly age of zero identifies a newborn without an annual age.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, tanf_gross_earned_income: 1_525}
+      newborn: {monthly_age: 0, ri_works_verified_dependent_care_expenses: 200}
+    spm_units: {family: {members: [parent, newborn]}}
+    households: {family: {members: [parent, newborn], state_code: RI}}
+  output:
+    # Keep the parent's annual age. Count ($1,525 - $525) / 2 - $200 = $300.
+    ri_works_dependent_care_deduction: 200
+    ri_works_countable_earned_income: 300
+    ri_works: 401

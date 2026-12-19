@@ -219,3 +219,23 @@
     # Under 218-RICR-20-00-2.15.5(B)(1)(b), each counts ($1,000 - $525) / 2.
     # $237.50 + $237.50 = $475.
     ri_works_countable_earned_income: 475
+
+- name: A sibling outside the assistance unit cannot use the participating child's care cap.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, immigration_status: CITIZEN, tanf_gross_earned_income: 1_525}
+      child: {age: 7, immigration_status: CITIZEN}
+      sibling:
+        age: 6
+        immigration_status: UNDOCUMENTED
+        ri_works_verified_dependent_care_expenses: 175
+    spm_units: {family: {members: [parent, child, sibling], childcare_expenses: 2_100}}
+    households: {family: {members: [parent, child, sibling], state_code: RI}}
+  output:
+    # The participating child has no bill. Count ($1,525 - $525) / 2 = $500.
+    # The two-person grant is $701 - $500 = $201.
+    ri_works_dependent_care_deduction: 0
+    ri_works_countable_earned_income: 500
+    ri_works_payment_standard: 701
+    ri_works: 201

@@ -120,10 +120,9 @@
         msp: 9_214.8
         msp_eligible: true
         # SSI recipient -> categorically Medicaid-eligible (TX is a 1634 state).
-        # Dollar value = TX total Medicaid spending ($50.975B, calibration
-        # .gov.hhs.medicaid.totals.spending) allocated by the person's SLCSP-age-rated
-        # cost index / state denominator (medicaid_cost_if_enrolled) = 11,867.90.
-        medicaid: 11_867.90
+        # Community non-LTSS Medicare dual wraparound (42 U.S.C. 1396a(a)(25)):
+        # 2026 NHE-uprated Medicare premiums + TX-scaled acute wraparound = 7,169.51.
+        medicaid: 7_169.51
         is_medicaid_eligible: true
         chip: 0.0
         # Medicare/Medicaid coverage: not PTC-eligible.
@@ -184,9 +183,9 @@
         is_ssi_aged: false
         msp: 0.0
         msp_eligible: false
-        # SSI recipient -> categorically Medicaid-eligible (TX 1634 state); same
-        # calibration allocation as the aged case (AGED_DISABLED group) = 11,867.90.
-        medicaid: 11_867.90
+        # SSI recipient -> categorically Medicaid-eligible (TX 1634 state);
+        # 2026 TX DISABLED non-institutional anchor ($29,953.97 x 0.89 x 1.18889012) = 31,694.66.
+        medicaid: 31_694.66
         is_medicaid_eligible: true
         chip: 0.0
         is_aca_ptc_eligible: false
@@ -286,9 +285,8 @@
         msp: 0.0
         msp_eligible: false
         # Children at 75.1% FPL are below the TX child Medicaid limits: eligible.
-        # Dollar value = TX total Medicaid spending ($50.975B) allocated by the child's
-        # SLCSP-based cost index (medicaid_cost_if_enrolled) = 10,220.08 per child.
-        medicaid: 10_220.08
+        # Dollar value = 2026 NHE-uprated TX CHILD anchor ($4,298.71 x 1.18889012) = 5,110.69 per child.
+        medicaid: 5_110.69
         is_medicaid_eligible: true
         chip: 0.0
         is_aca_ptc_eligible: false
@@ -298,7 +296,7 @@
         is_ssi_aged: false
         msp: 0.0
         msp_eligible: false
-        medicaid: 10_220.08
+        medicaid: 5_110.69
         is_medicaid_eligible: true
         chip: 0.0
         is_aca_ptc_eligible: false
