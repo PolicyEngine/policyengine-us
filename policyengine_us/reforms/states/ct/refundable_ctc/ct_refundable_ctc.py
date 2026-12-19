@@ -49,11 +49,19 @@ def create_ct_refundable_ctc() -> Reform:
             return income_eligible * credit_amount
 
     def modify_parameters(parameters):
-        parameters.gov.states.ct.tax.income.credits.refundable.update(
-            start=instant("2026-01-01"),
-            stop=instant("2035-12-31"),
-            value=["ct_eitc", "ct_refundable_ctc"],
-        )
+        refundable = parameters.gov.states.ct.tax.income.credits.refundable
+        # Add the credit to each year's baseline list for 2026-2035, so the
+        # baseline's refundable credits (the family child care home credit
+        # from 2026) stay. add_to_list_parameter would add it to every year,
+        # and the reform's parameters also apply before 2026 and after 2035.
+        for year in range(2026, 2036):
+            credits = list(refundable(instant(f"{year}-01-01")))
+            if "ct_refundable_ctc" not in credits:
+                refundable.update(
+                    start=instant(f"{year}-01-01"),
+                    stop=instant(f"{year}-12-31"),
+                    value=credits + ["ct_refundable_ctc"],
+                )
         return parameters
 
     class reform(Reform):

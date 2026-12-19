@@ -357,6 +357,7 @@
     monthly_age: 19
     is_tax_unit_dependent: true
     is_in_secondary_school: true
+    is_in_k12_school: true
     state_code: MT
   output:
     # age 19 >= student_dependent threshold (19) => ineligible
@@ -369,6 +370,7 @@
     monthly_age: 18
     is_tax_unit_dependent: true
     is_in_secondary_school: true
+    is_in_k12_school: true
     state_code: MT
   output:
     # age 18 < student_dependent threshold (19) => eligible
@@ -401,10 +403,12 @@
   period: 2024-01
   absolute_error_margin: 0.1
   input:
+    state_code: MT
     mt_tanf_eligible: true
     mt_tanf_payment_standard: 575.17
     mt_tanf_countable_income: 575.17
   output:
+    state_code: MT
     # max(575.17 - 575.17, 0) = 0
     mt_tanf: 0
 
@@ -412,10 +416,12 @@
   period: 2024-01
   absolute_error_margin: 0.1
   input:
+    state_code: MT
     mt_tanf_eligible: true
     mt_tanf_payment_standard: 575.17
     mt_tanf_countable_income: 574.17
   output:
+    state_code: MT
     # max(575.17 - 574.17, 0) = 1.00
     mt_tanf: 1.00
 

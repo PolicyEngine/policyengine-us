@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_couple_total,
+    _ssi_spouse_index,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed.ssi_resources_deemed_from_ineligible_parent import (
     _ssi_parental_resource_pool,
 )
@@ -14,8 +18,11 @@ class is_optional_senior_or_disabled_asset_eligible(Variable):
     label = "Asset-eligibility for State’s optional Medicaid pathway for seniors or people with disabilities"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1396a#m",
-        "https://www.law.cornell.edu/uscode/text/42/1396d#p",
+        "https://uscode.house.gov/us/usc/t42/s1396a/#m",
+        "https://uscode.house.gov/us/usc/t42/s1396d/#p",
+        "https://www.ecfr.gov/current/title-42/section-435.601#p-435.601(b)",
+        "https://www.ecfr.gov/current/title-20/section-416.1202",
+        "https://regs.maryland.gov/us/md/exec/comar/10.09.24.06",
         "https://revisor.mo.gov/main/OneSection.aspx?section=208.010",
         "https://www.law.cornell.edu/regulations/california/22-CCR-50420",
         "https://dssmanuals.mo.gov/mo-healthnet-for-the-aged-blind-and-disabled/0805-000-00/0805-020-00/0805-020-05/",
@@ -28,7 +35,7 @@ class is_optional_senior_or_disabled_asset_eligible(Variable):
         # SSI financial responsibility rules (42 CFR 435.602): the unit is
         # the individual or the married couple, not the tax filing unit.
         personal_assets = person("ssi_countable_resources", period)  # $
-        is_couple = person.marital_unit.nb_persons() == 2
+        is_couple = _ssi_spouse_index(person, period) >= 0
         state = person.household("state_code_str", period)
 
         #  Parameters
@@ -61,19 +68,27 @@ class is_optional_senior_or_disabled_asset_eligible(Variable):
         own_row = unlinked_parent(person, month) & ~has_parent_ids(person, month)
         parental_resources = parent_resources - own_row * resources
         parent_count = parents - own_row
+        deems_entire = p.assets.deems_entire_parental_resources[state].astype(bool)
         deems_parents = (
-            p.assets.deems_entire_parental_resources[state].astype(bool)
+            deems_entire
             & person("is_ssi_aged_blind_disabled", period)
             & person("is_child", period)
-            & (person.marital_unit.nb_persons() == 1)
+            & ~is_couple
             & ~person("ssi_lives_in_medical_treatment_facility", month)
             & ~person("is_in_foster_care", month)
         )
+        # COMAR 10.09.24.06(B)(3) counts parental resources without specifying
+        # an amount. Use SSI's excess over the parental allowance by default
+        # (42 CFR 435.601(b), 20 CFR 416.1202(b)). The child keeps the
+        # individual limit even with two parents.
+        deemed_resources = where(
+            deems_entire,
+            where(deems_parents, parental_resources, 0),
+            person("ssi_resources_deemed_from_ineligible_parent", month),
+        )
         # Inputs are stored as float32, so compare whole cents with the limit.
         assets = np.round(
-            person.marital_unit.sum(personal_assets)
-            + where(deems_parents, parental_resources, 0),
-            2,
+            _ssi_couple_total(person, period, personal_assets) + deemed_resources, 2
         )
 
         # Maine excludes savings up to a set amount (22 M.R.S. § 3174-AA(2)).

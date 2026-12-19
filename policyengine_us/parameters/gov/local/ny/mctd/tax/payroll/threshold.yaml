@@ -1,0 +1,15 @@
+description: New York taxes an employer's payroll under the Metropolitan Commuter Transportation Mobility Tax only when its quarterly payroll expense across the whole district exceeds this amount.
+values:
+  2012-04-01: 312_500
+
+metadata:
+  unit: currency-USD
+  period: quarter
+  label: New York MCTMT district payroll expense threshold
+  reference:
+    - title: New York Tax Law Section 801(a)(1)
+      href: https://www.nysenate.gov/legislation/laws/TAX/801
+    - title: New York MCTMT for employers, Calculating the tax
+      href: https://www.tax.ny.gov/bus/mctmt/emp.htm
+    - title: New York Form MTA-305-I (4/12), Line 1
+      href: https://www.tax.ny.gov/pdf/2012/mctmt/mta305i_412.pdf#page=3

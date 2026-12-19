@@ -1,13 +1,13 @@
 """Properties of the Medicaid income standard for aged, blind, and disabled
 people who do not receive SSI, in states that set it at the SSI rate.
 
-Nine states set that standard at the SSI federal benefit rate, a monthly
+Ten states set that standard at the SSI federal benefit rate, a monthly
 dollar amount for an individual or a couple, not a share of the poverty
 guideline. They are flagged in the parameter
 `gov.hhs.medicaid.eligibility.categories.senior_or_disabled.income.limit.uses_ssi_federal_benefit_rate`.
-Eight of them have not elected the poverty-level group of 42 U.S.C. 1396a(m)
-(Montana's state plan marks the group of 42 CFR 435.210 instead); Louisiana
-has elected that group and pegs its level to the same rate. North Dakota, a
+Maryland and Montana elect the group under 42 CFR 435.210. Louisiana
+elects the poverty-level group under 42 U.S.C. 1396a(m) and sets its
+standard at the same rate. North Dakota, a
 section 209(b) state, sets the level for its categorically needy aged,
 blind, or disabled recipients at "that which establishes supplemental
 security income eligibility" (N.D.A.C. 75-02-02.1-40(1)(a)(2)), and the
@@ -22,13 +22,13 @@ categorically needy eligible".
 The states' rules differ on income exactly at the standard. Oregon's
 excludes it: an individual "must have adjusted income (see OAR
 461-001-0000) below the standard in this section" (OAR 461-155-0250(3)).
-The other eight include it. Oregon is flagged in
+The other nine include it. Oregon is flagged in
 `gov.hhs.medicaid.eligibility.categories.senior_or_disabled.income.limit.requires_income_below_limit`.
 
 The state sets and comparisons below are written from those rules, not
 read from the parameters, so the first three tests check the parameters
 against them. Each later test evaluates a grid of households in one
-vectorized simulation and checks, for every one of the nine states and
+vectorized simulation and checks, for every one of the ten states and
 every year from 2018 to 2026:
 
 - the limit equals twelve times the rate SSA published for that year, for an
@@ -42,14 +42,16 @@ every year from 2018 to 2026:
   of income gets Medicaid without SSI at or above the rate.
 
 A last test checks that states which are not flagged keep the share of the
-poverty guideline that their parameter gives, with New Jersey's monthly
-amount rounded down to the whole dollar. States with a dollar standard
-of their own (`uses_state_standard`) are tested in
+poverty guideline that their parameter gives, with the monthly amount put in
+whole dollars the way each state's rule or published standard does (rounded
+down, up or to the nearest dollar; `ROUNDING_METHODS` below). States with a
+dollar standard of their own (`uses_state_standard`) are tested in
 medicaid_optional_senior_or_disabled_income_limit.yaml.
 """
 
 import numpy as np
 import pytest
+from policyengine_core.reforms import Reform
 
 from policyengine_us import CountryTaxBenefitSystem, Simulation
 from policyengine_us.variables.household.demographic.geographic.state_code import (
@@ -78,19 +80,20 @@ STATES = [
 ]
 # States whose own rules set the standard at the SSI rate (cited in
 # uses_ssi_federal_benefit_rate.yaml).
-SSI_RATE_STATES = sorted(["CO", "IA", "LA", "MT", "ND", "OH", "OR", "WA", "WV"])
+SSI_RATE_STATES = sorted(["CO", "IA", "LA", "MD", "MT", "ND", "OH", "OR", "WA", "WV"])
 # States whose rules require income below the standard rather than at or
 # below it. Oregon: "must have adjusted income (see OAR 461-001-0000) below
 # the standard in this section" (OAR 461-155-0250(3); every version since
-# 1-01-14 says "below", in section (4) until April 2017). The other eight
+# 1-01-14 says "below", in section (4) until April 2017). The other nine
 # include the standard: Montana "equal to or less than these income
 # standards" (ABD 008); Louisiana "income equal to or less than the federal
 # benefit rate (FBR)" (LAC 50:III.2305(B)); Ohio "countable income ... which
 # does not exceed the income standard" (OAC 5160:1-3-02.4(B)(3));
 # Washington "at or below the SSI-related WAH CN medical monthly standard"
-# (WAC 182-512-0100(2)(a)); Colorado and Iowa cover people who meet SSI's
-# income requirements (10 CCR 2505-10 § 8.100.3.F.1.d; 441 IAC 75.1(17)),
-# and SSI covers income "at a rate of not more than" the benefit rate (42
+# (WAC 182-512-0100(2)(a)). Colorado, Iowa and Maryland cover people who
+# meet SSI's income requirements (10 CCR 2505-10 § 8.100.3.F.1.d, 441 IAC
+# 75.1(17), Maryland State Plan Attachment 2.2-A B.1, PDF p. 40).
+# SSI covers income "at a rate of not more than" the benefit rate (42
 # U.S.C. 1382(a)(1)(A) and (2)(A)): "If the CI is equal to or less than the
 # FBR ... the individual, based on income, is eligible" (POMS SI
 # 02005.001.C.3); West Virginia's group (IMM § 23.11.4, "under" the SSI
@@ -113,9 +116,28 @@ OFFSETS = [-6_000, -12, -1, 0, 1, 12, 42, 600, 6_000]
 # "their allowances ... are more than their income" (IDAPA 16.03.05.500).
 STATE_STANDARD_STATES = ["AK", "ID", "NH", "VT", "WI"]
 STATE_STANDARD_BELOW_ONLY_STATES = ["ID"]
-# States that round the monthly poverty-guideline standard down to the whole
-# dollar (rounds_monthly_limit_down.yaml).
-ROUNDS_DOWN_STATES = ["NJ"]
+# How each state puts its share of the monthly poverty guideline in whole
+# dollars, keyed by the first year of each method (sources cited in
+# rounds_monthly_limit_down.yaml, rounds_monthly_limit_up.yaml and
+# rounds_monthly_limit_to_nearest.yaml). New Jersey rounds down (N.J.A.C.
+# 10:72-4.1(a)) and Massachusetts up (130 CMR 520.009(B)). The other entries
+# follow the monthly dollars a state publishes where no more than 100 percent
+# of the poverty line results (42 U.S.C. 1396a(m)(2)(A)): Florida, Missouri
+# and Virginia below a 100% share, California from its 138% share, and
+# Illinois, which drops the cents from 2025. States not listed keep the
+# cents, including those that publish a rounded-up standard at a 100% share.
+ROUNDING_METHODS = {
+    "CA": {2021: "up"},
+    "FL": {2018: "up", 2023: "nearest", 2024: "up"},
+    "IL": {2025: "down"},
+    "MA": {2018: "up"},
+    "MO": {2018: "up"},
+    "NJ": {2018: "down"},
+    "VA": {2018: "up"},
+}
+# States that round the monthly guideline up before applying their share, by
+# first year (rounds_monthly_guideline_up.yaml).
+ROUNDS_GUIDELINE_UP_FROM = {"CA": 2022, "FL": 2025}
 
 SYSTEM = CountryTaxBenefitSystem()
 
@@ -130,7 +152,17 @@ def states_where(flags):
     return sorted(state for state in STATES if flags[state])
 
 
-def unit_simulation(year, states, couple, per_person_inputs=None):
+def rounding_method(state, year):
+    methods = ROUNDING_METHODS.get(state, {})
+    starts = [start for start in methods if start <= year]
+    return methods[max(starts)] if starts else "cents"
+
+
+def rounds_guideline_up(state, year):
+    return ROUNDS_GUIDELINE_UP_FROM.get(state, year + 1) <= year
+
+
+def unit_simulation(year, states, couple, per_person_inputs=None, reform=None):
     """One marital unit per entry of `states`; two spouses when `couple`."""
     per_person_inputs = per_person_inputs or {}
     situation = {
@@ -153,7 +185,7 @@ def unit_simulation(year, states, couple, per_person_inputs=None):
             "members": members,
             "state_code": {year: state},
         }
-    return Simulation(situation=situation)
+    return Simulation(situation=situation, reform=reform)
 
 
 @pytest.mark.parametrize("year", YEARS)
@@ -174,9 +206,19 @@ def test_below_only_states_match_their_rules(year):
 def test_state_standard_states_match_their_rules(year):
     flags = limit_parameters(year).uses_state_standard
     assert states_where(flags) == STATE_STANDARD_STATES
-    # The rounding list used by the poverty-guideline test below.
-    rounds_down = limit_parameters(year).rounds_monthly_limit_down
-    assert states_where(rounds_down) == ROUNDS_DOWN_STATES
+    # The rounding lists used by the poverty-guideline test below.
+    p = limit_parameters(year)
+    for method, flags in (
+        ("down", p.rounds_monthly_limit_down),
+        ("up", p.rounds_monthly_limit_up),
+        ("nearest", p.rounds_monthly_limit_to_nearest),
+    ):
+        assert states_where(flags) == sorted(
+            state for state in STATES if rounding_method(state, year) == method
+        )
+    assert states_where(p.rounds_monthly_guideline_up) == sorted(
+        state for state in STATES if rounds_guideline_up(state, year)
+    )
 
 
 @pytest.mark.parametrize("couple", [False, True])
@@ -230,9 +272,8 @@ def test_no_medicaid_without_ssi_above_the_ssi_rate(year):
     ).gov.hhs.medicaid.eligibility.categories
     classification = categories.ssi_recipient.classification
     states = [state for state in SSI_RATE_STATES for _ in OFFSETS]
-    # States without a group for people who do not receive SSI give the
-    # pathway to nobody in this citizen grid. All seven states here have the
-    # group; the mask matters once North Dakota joins the grid (#10373).
+    # North Dakota alone among these ten states has no group for citizens
+    # who do not receive SSI.
     covers = np.array(
         [
             bool(categories.senior_or_disabled.covers_non_ssi_recipients[state])
@@ -281,12 +322,12 @@ def test_no_medicaid_without_ssi_above_the_ssi_rate(year):
 @pytest.mark.parametrize("year", YEARS)
 def test_unflagged_states_keep_their_share_of_the_poverty_guideline(year, couple):
     p = limit_parameters(year)
-    # Missouri publishes whole-dollar monthly standards and is tested in
-    # medicaid_optional_senior_or_disabled_income_limit.yaml.
+    # Missouri's higher share for blind people is tested in
+    # medicaid_optional_senior_or_disabled_income_limit.yaml; nobody here is blind.
     states = [
         state
         for state in STATES
-        if state not in SSI_RATE_STATES + STATE_STANDARD_STATES and state != "MO"
+        if state not in SSI_RATE_STATES + STATE_STANDARD_STATES
     ]
     # States without a group for people who do not receive SSI use the SSI
     # rate for the noncitizens their pathway still reaches.
@@ -300,27 +341,67 @@ def test_unflagged_states_keep_their_share_of_the_poverty_guideline(year, couple
     )[:: 2 if couple else 1]
     fpg = SYSTEM.parameters(f"{year}-01-01").gov.hhs.fpg
     group = {"AK": "AK", "HI": "HI"}
-    expected = np.array(
+    share = np.array(
+        [(p.couple if couple else p.individual)[state] for state in states]
+    )
+    guideline = np.array(
         [
-            (p.couple if couple else p.individual)[state]
-            * (
-                fpg.first_person[group.get(state, "CONTIGUOUS_US")]
-                + couple * fpg.additional_person[group.get(state, "CONTIGUOUS_US")]
-            )
+            fpg.first_person[group.get(state, "CONTIGUOUS_US")]
+            + couple * fpg.additional_person[group.get(state, "CONTIGUOUS_US")]
             for state in states
         ]
     )
-    # New Jersey's monthly standard is 1/12 of the guideline "rounded down to
-    # the next whole dollar amount" (N.J.A.C. 10:72-4.1(a)).
-    rounds_down = np.isin(states, ROUNDS_DOWN_STATES)
-    expected = np.where(rounds_down, np.floor(expected / 12) * 12, expected)
+    # Each monthly amount is taken to the cent before it is put in whole
+    # dollars, so an exact dollar or half dollar is not moved by float noise.
+    monthly_guideline = guideline / 12
+    guideline_first = np.array([rounds_guideline_up(state, year) for state in states])
+    monthly_guideline = np.where(
+        guideline_first, np.ceil(np.round(monthly_guideline, 2)), monthly_guideline
+    )
+    monthly = np.round(share * monthly_guideline, 2)
+    method = np.array([rounding_method(state, year) for state in states])
+    expected = np.select(
+        [method == "down", method == "up", method == "nearest"],
+        [
+            np.floor(monthly) * 12,
+            np.ceil(monthly) * 12,
+            # Half a dollar rounds up.
+            np.floor(monthly + 0.5) * 12,
+        ],
+        # A state that rounds only the guideline keeps the cents of its share
+        # of the rounded monthly guideline.
+        default=np.where(
+            guideline_first, share * monthly_guideline * 12, share * guideline
+        ),
+    )
+    np.testing.assert_allclose(limit, expected, rtol=1e-6)
+
+
+@pytest.mark.parametrize("couple", [False, True])
+def test_guideline_rounding_applies_without_limit_rounding(couple):
+    # No state does this today: California and Florida also round the limit
+    # up. With Florida's limit rounding switched off for 2025, its 88% applies
+    # to the monthly guideline rounded up (15,650 / 12 = 1,304.17 to 1,305;
+    # 21,150 / 12 = 1,762.50 to 1,763) and the limit keeps its cents.
+    limit_rounding_off = Reform.from_dict(
+        {
+            "gov.hhs.medicaid.eligibility.categories.senior_or_disabled.income.limit"
+            ".rounds_monthly_limit_up.FL": {"2025-01-01.2025-12-31": False}
+        },
+        country_id="us",
+    )
+    simulation = unit_simulation(2025, ["FL"], couple, reform=limit_rounding_off)
+    limit = simulation.calculate(
+        "medicaid_optional_senior_or_disabled_income_limit", 2025
+    )
+    expected = 0.88 * (1_763 if couple else 1_305) * 12
     np.testing.assert_allclose(limit, expected, rtol=1e-6)
 
 
 # States whose rules cover aged, blind, or disabled people as categorically
 # needy only if they receive SSI (cited in covers_non_ssi_recipients.yaml).
 SSI_ONLY_STATES = sorted(
-    ["AL", "DE", "GA", "KS", "KY", "MD", "MS", "ND", "NM", "NV", "SD", "TN", "TX", "WY"]
+    ["AL", "DE", "GA", "KS", "KY", "MS", "ND", "NM", "NV", "SD", "TN", "TX", "WY"]
 )
 
 

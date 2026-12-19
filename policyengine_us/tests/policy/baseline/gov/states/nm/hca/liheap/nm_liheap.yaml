@@ -1,7 +1,8 @@
-# Benefit = total points x point value (8.150.620.10 A NMAC): 35 a point in FFY2026 and
-# 40 in FFY2027 (Point and Income Guides). Energy burden = monthly bill (annual heating
-# fuel or electric bill / 12, raised to the energy standard allowance of 291 in FFY2026
-# and 298 in FFY2027 when lower) / monthly countable income: 0 points below 6%, 1 from
+# Benefit = total points x point value (8.150.620.10 A NMAC): 35 a point in FFY2025
+# and FFY2026, and 40 in FFY2027 (Point and Income Guides). Energy burden = monthly
+# bill (annual heating fuel or electric bill / 12, raised to the energy standard
+# allowance of 283 in FFY2025, 291 in FFY2026 and 298 in FFY2027 when lower) /
+# monthly countable income: 0 points below 6%, 1 from
 # 6%, 2 from 11%, 3 from 16%; zero income receives 3; the bill giving more points is used
 # (LHP 602); no energy points without a direct bill or with gathered wood (8.150.620.9 A).
 # Propane adds 2 on the propane bill (8.150.620.9 A(2)). Income points: 3 at or below
@@ -730,3 +731,48 @@
     # 291 / 1,000 = 0.291 -> 3 energy; 12,000 <= 15,650 (1,000 <= 1,304.17 a month)
     # -> 3 income; SSI on the basis of blindness -> 2 vulnerable; 8 points x 35
     nm_liheap: 280
+
+- name: Case 30, FFY2025 uses the 283 allowance and receives 2 energy points at income of 21,825.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 21_825
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: ELECTRICITY
+        pre_subsidy_electricity_expense: 1_080
+    households:
+      household:
+        members: [person1]
+        state_code: NM
+  output:
+    # FFY2025 benefit matrix: 283 monthly allowance and 35 per point.
+    # max(1,080 / 12, 283) / (21,825 / 12) = 283 / 1,818.75 = 0.1556 -> 2 energy
+    # Eligible (21,825 <= 22,590); above the low-income cutoff -> 2 income.
+    nm_liheap: 140
+
+- name: Case 31, FFY2025 awards 3 energy points at the exact 16 percent burden with the 283 allowance.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 21_225
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: ELECTRICITY
+        pre_subsidy_electricity_expense: 1_080
+    households:
+      household:
+        members: [person1]
+        state_code: NM
+  output:
+    # 283 / (21,225 / 12) = 283 / 1,768.75 = 0.16 -> 3 energy
+    # 2 income points; 5 points x 35 (FFY2025 benefit matrix).
+    nm_liheap: 175

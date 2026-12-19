@@ -10,7 +10,7 @@ class mi_alternate_home_heating_credit_eligible(Variable):
     reference = (
         "https://web.archive.org/web/20220523121258/https://www.michigan.gov/-/media/Project/Websites/taxes/2022RM/IIT/MI-1040CR7.pdf?rev=84f72df3f8664b96903aa6b655dc34d2",
         "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-206-527a",
-        "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040CR-7-Book.pdf#page=10",
+        "https://www.michigan.gov/taxes/iit/tax-guidance/credits-exemptions/home-heating-credit/table-b-home-heating-credit-mi-1040cr-7-alternate-credit-computation",
     )
 
     def formula(tax_unit, period, parameters):
@@ -24,5 +24,7 @@ class mi_alternate_home_heating_credit_eligible(Variable):
 
         p = parameters(period).gov.states.mi.tax.income.credits.home_heating.alternate
         resource_cap = p.household_resources.cap.calc(exemptions)
-        resource_eligible = household_resources < resource_cap
+        # MCL 206.527a(1)(c)(ii): resources that "do not exceed" the cap
+        # qualify, so a claimant exactly at the cap is eligible.
+        resource_eligible = household_resources <= resource_cap
         return heat_not_in_rent & resource_eligible

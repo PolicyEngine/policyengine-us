@@ -114,6 +114,60 @@
     medicaid_optional_senior_or_disabled_income_limit: [17_892, 17_892]
     is_optional_senior_or_disabled_for_medicaid: [true, true]
 
+# $12,167 - 12 x $20 = $11,927, one dollar below 12 x $994.
+- name: Maryland senior one annual dollar below the SSI limit
+  period: 2026
+  input:
+    age: 70
+    state_code: MD
+    social_security_retirement: 12_167
+    takes_up_ssi_if_eligible: false
+  output:
+    medicaid_optional_senior_or_disabled_countable_income: 11_927
+    is_optional_senior_or_disabled_for_medicaid: true
+
+# $12,169 - 12 x $20 = $11,929, one dollar above 12 x $994.
+- name: Maryland senior one annual dollar above the SSI limit
+  period: 2026
+  input:
+    age: 70
+    state_code: MD
+    social_security_retirement: 12_169
+    takes_up_ssi_if_eligible: false
+  output:
+    medicaid_optional_senior_or_disabled_countable_income: 11_929
+    is_optional_senior_or_disabled_for_medicaid: false
+
+# Disability qualifies before age 65. After 24 months of SSDI, Medicare
+# rules out the expansion group. $10,800 - $240 = $10,560 < $11,928.
+- name: Maryland disabled adult under 65 with Medicare and no SSI
+  period: 2026
+  input:
+    age: 50
+    state_code: MD
+    meets_ssi_disability_criteria: true
+    social_security_disability: 10_800
+    months_receiving_social_security_disability: 24
+    takes_up_ssi_if_eligible: false
+  output:
+    is_optional_senior_or_disabled_for_medicaid: true
+    medicaid_category: SENIOR_OR_DISABLED
+    is_medicaid_eligible: true
+
+# SSI pays $11,928 - ($10,800 - $240) = $1,368. The SSI category takes
+# precedence over the optional group.
+- name: Maryland SSI recipient retains categorical coverage
+  period: 2026
+  input:
+    age: 70
+    state_code: MD
+    social_security_retirement: 10_800
+    takes_up_ssi_if_eligible: true
+  output:
+    ssi: 1_368
+    medicaid_category: SSI_RECIPIENT
+    is_medicaid_eligible: true
+
 # North Dakota covers aged, blind, or disabled people who do not receive SSI
 # only as medically needy (N.D. Admin. Code 75-02-02.1-05(3)(e)).
 - name: Case 5, disabled North Dakotan who does not take up SSI is not covered by the pathway.
