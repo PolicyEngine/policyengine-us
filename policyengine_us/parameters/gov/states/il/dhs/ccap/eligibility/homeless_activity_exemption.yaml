@@ -1,0 +1,13 @@
+description: Illinois approves eligible families experiencing homelessness for Child Care Assistance Program benefits before they have a qualifying activity.
+
+values:
+  0000-01-01: false
+  2025-06-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Illinois CCAP activity exemption for families experiencing homelessness
+  reference:
+    - title: Illinois CCAP Policy 01.03.10.a, Activity Requirements, revised June 1, 2025
+      href: https://www.dhs.state.il.us/page.aspx?item=145161
