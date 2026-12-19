@@ -633,3 +633,312 @@
   output:
     vt_aabd_ep_is_spouse: [false, false, false]
     vt_aabd_ep: [91.5, 91.5, 0]
+
+- name: State Essential Person grant without SSI take-up above the SSI/AABD level
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        social_security: 14_640
+        takes_up_ssi_if_eligible: false
+        vt_aabd_ep_level: FULL
+        vt_aabd_ep_passes_state_resource_test: true
+      spouse:
+        age: 60
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: VT
+  output:
+    ssi: [0, 0]
+    vt_aabd_federal: [0, 0]
+    vt_aabd_ep_resources_eligible: [true, true]
+    # $14,640 / 12 - $20 = $1,200, above the $1,049.68 SSI/AABD level.
+    vt_aabd_ep_countable_income: [1_200, 1_200]
+    # Rule 2780(B)(1) and Bulletin 25-26, PDF p. 12:
+    # floor($1,596.80 - $1,200) = $396 for the claimant.
+    vt_aabd_ep: [396, 0]
+    vt_aabd: [396, 0]
+
+- name: State Essential Person grant requires SSI take-up below the SSI/AABD level
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        social_security: 12_240
+        takes_up_ssi_if_eligible: false
+        vt_aabd_ep_level: FULL
+        vt_aabd_ep_passes_state_resource_test: true
+      spouse:
+        age: 60
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: VT
+  output:
+    ssi: [0, 0]
+    vt_aabd_federal: [0, 0]
+    vt_aabd_ep_resources_eligible: [true, true]
+    # $12,240 / 12 - $20 = $1,000, below the $1,049.68 SSI/AABD level.
+    vt_aabd_ep_countable_income: [1_000, 1_000]
+    # Rule 2780(B)(1) requires income above the level for the waiver.
+    vt_aabd_ep: [0, 0]
+    vt_aabd: [0, 0]
+
+- name: State Essential Person grant requires SSI take-up at the SSI/AABD level
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        social_security: 12_836.16
+        takes_up_ssi_if_eligible: false
+        vt_aabd_ep_level: FULL
+        vt_aabd_ep_passes_state_resource_test: true
+      spouse:
+        age: 60
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: VT
+  output:
+    ssi: [0, 0]
+    vt_aabd_federal: [0, 0]
+    vt_aabd_ep_resources_eligible: [true, true]
+    # $12,836.16 / 12 - $20 = $1,049.68, equal to the SSI/AABD level.
+    vt_aabd_ep_countable_income: [1_049.68, 1_049.68]
+    # Rule 2780(B)(1) requires income above the level for the waiver.
+    vt_aabd_ep: [0, 0]
+    vt_aabd: [0, 0]
+
+- name: SSI-eligible applicant with nonspouse Essential Person income must receive SSI
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: 70
+        takes_up_ssi_if_eligible: false
+        vt_aabd_ep_level: FULL
+        vt_aabd_ep_nonspouse_essential_person: true
+        vt_aabd_ep_additional_countable_income: 1_200
+        vt_aabd_ep_passes_state_resource_test: true
+      helper: {age: 45}
+    marital_units: {claimant: {members: [claimant]}, helper: {members: [helper]}}
+    households: {home: {members: [claimant, helper], state_code: VT}}
+  output:
+    # Federal SSI would be $994 - $0. EP counts $1,200, above $1,049.68,
+    # but 33 V.S.A. § 1301(3) bars the grant because the claimant declines SSI.
+    ssi_if_takes_up: [994, 0]
+    ssi: [0, 0]
+    vt_aabd_ep_countable_income: [1_200, 0]
+    vt_aabd_ep: [0, 0]
+    vt_aabd: [0, 0]
+
+- name: 2022 another-household applicant above the applicable level
+  period: 2022-01
+  input:
+    people:
+      claimant:
+        age: 70
+        social_security: 7_452
+        takes_up_ssi_if_eligible: false
+        vt_aabd_ep_level: FULL
+        vt_aabd_ep_passes_state_resource_test: true
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+      spouse: &ep_other_spouse
+        age: 60
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+    marital_units: &ep_other_units {couple: {members: [claimant, spouse]}}
+    households: &ep_other_house {home: {members: [claimant, spouse], state_code: VT}}
+  output:
+    # Bulletin 21-16, PDF pp. 2–3: $7,452 / 12 - $20 = $601.
+    # $601 > $560.67 + $39.30. floor($893.04 - $601) = $292.
+    vt_aabd_ep_countable_income: [601, 601]
+    vt_aabd_ep: [292, 0]
+    vt_aabd: [292, 0]
+
+- name: 2023 another-household applicant above the applicable level
+  period: 2023-01
+  input:
+    people:
+      claimant:
+        age: 70
+        social_security: 8_040
+        takes_up_ssi_if_eligible: false
+        vt_aabd_ep_level: FULL
+        vt_aabd_ep_passes_state_resource_test: true
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+      spouse: *ep_other_spouse
+    marital_units: *ep_other_units
+    households: *ep_other_house
+  output:
+    # Bulletin 23-38, PDF pp. 10–11: $8,040 / 12 - $20 = $650.
+    # $650 > $609.33 + $39.30. floor($966.04 - $650) = $316.
+    vt_aabd_ep_countable_income: [650, 650]
+    vt_aabd_ep: [316, 0]
+    vt_aabd: [316, 0]
+
+- name: 2022 full-care couple above its SSI/AABD level
+  period: 2022-01
+  input:
+    people:
+      claimant:
+        age: 70
+        social_security: 17_040
+        takes_up_ssi_if_eligible: false
+        vt_aabd_ep_level: FULL
+        vt_aabd_ep_nonspouse_essential_person: true
+        vt_aabd_ep_passes_state_resource_test: true
+      spouse: &ep_aged_spouse {age: 70, takes_up_ssi_if_eligible: false}
+      helper: &ep_helper {age: 45}
+    marital_units: &ep_shared_units {couple: {members: [claimant, spouse]}, helper: {members: [helper]}}
+    households: &ep_shared_house {home: {members: [claimant, spouse, helper], state_code: VT}}
+  output:
+    # Bulletin 21-16, PDF p. 3: $17,040 / 12 - $20 = $1,400.
+    # floor($1,531.69 - $1,400) / 2 = $65.50 per spouse.
+    vt_aabd_ep_countable_income: [1_400, 1_400, 0]
+    vt_aabd_ep: [65.50, 65.50, 0]
+    vt_aabd: [65.50, 65.50, 0]
+
+- name: 2023 full-care couple above its SSI/AABD level
+  period: 2023-01
+  input:
+    people:
+      claimant:
+        age: 70
+        social_security: 18_240
+        takes_up_ssi_if_eligible: false
+        vt_aabd_ep_level: FULL
+        vt_aabd_ep_nonspouse_essential_person: true
+        vt_aabd_ep_passes_state_resource_test: true
+      spouse: *ep_aged_spouse
+      helper: *ep_helper
+    marital_units: *ep_shared_units
+    households: *ep_shared_house
+  output:
+    # Bulletin 23-38, PDF p. 11: $18,240 / 12 - $20 = $1,500.
+    # floor($1,641.69 - $1,500) / 2 = $70.50 per spouse.
+    vt_aabd_ep: [70.50, 70.50, 0]
+    vt_aabd: [70.50, 70.50, 0]
+
+- name: 2024 full-care couple above its SSI/AABD level
+  period: 2024-01
+  input:
+    people:
+      claimant:
+        age: 70
+        social_security: 18_840
+        takes_up_ssi_if_eligible: false
+        vt_aabd_ep_level: FULL
+        vt_aabd_ep_nonspouse_essential_person: true
+        vt_aabd_ep_passes_state_resource_test: true
+      spouse: *ep_aged_spouse
+      helper: *ep_helper
+    marital_units: *ep_shared_units
+    households: *ep_shared_house
+  output:
+    # Bulletin 23-38, PDF p. 11: $18,840 / 12 - $20 = $1,550.
+    # floor($1,696.25 - $1,550) / 2 = $73 per spouse.
+    vt_aabd_ep: [73, 73, 0]
+    vt_aabd: [73, 73, 0]
+
+- name: 2025 67 percent care couple above its SSI/AABD level
+  period: 2025-01
+  input:
+    people:
+      claimant:
+        age: 70
+        social_security: 19_440
+        takes_up_ssi_if_eligible: false
+        vt_aabd_ep_level: PARTIAL_67
+        vt_aabd_ep_nonspouse_essential_person: true
+        vt_aabd_ep_passes_state_resource_test: true
+      spouse: *ep_aged_spouse
+      helper: *ep_helper
+    marital_units: *ep_shared_units
+    households: *ep_shared_house
+  output:
+    # Bulletin 25-04, PDF p. 3: $19,440 / 12 - $20 = $1,600.
+    # floor($1,673.35 - $1,600) / 2 = $36.50 per spouse.
+    vt_aabd_ep: [36.50, 36.50, 0]
+    vt_aabd: [36.50, 36.50, 0]
+
+- name: 2025 full-care couple uses the maximum effective in January 2025
+  period: 2025-01
+  input:
+    people:
+      claimant:
+        age: 70
+        social_security: 19_440
+        takes_up_ssi_if_eligible: false
+        vt_aabd_ep_level: FULL
+        vt_aabd_ep_nonspouse_essential_person: true
+        vt_aabd_ep_passes_state_resource_test: true
+      spouse: *ep_aged_spouse
+      helper: *ep_helper
+    marital_units: *ep_shared_units
+    households: *ep_shared_house
+  output:
+    # Bulletin 25-04, PDF p. 3: $19,440 / 12 - $20 = $1,600.
+    # floor($1,731.25 - $1,600) / 2 = $65.50 per spouse.
+    vt_aabd_ep: [65.50, 65.50, 0]
+    vt_aabd: [65.50, 65.50, 0]
+
+- name: Floor the Essential Person grant after cent-accurate subtraction
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 70
+        social_security: 12_560.16
+        takes_up_ssi_if_eligible: false
+        vt_aabd_ep_level: FULL
+        vt_aabd_ep_passes_state_resource_test: true
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+      spouse: *ep_other_spouse
+    marital_units: *ep_other_units
+    households: *ep_other_house
+  output:
+    # Bulletin 25-26, PDF p. 12: $12,560.16 / 12 - $20 = $1,026.68.
+    # floor($1,049.68 - $1,026.68) = $23 under the Rule 2786 memo.
+    vt_aabd_ep_countable_income: [1_026.68, 1_026.68]
+    vt_aabd_ep: [23, 0]
+    vt_aabd: [23, 0]
+
+- name: 2026 couple one cent above its threshold shares one grant
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 70
+        social_security: 19_401.72
+        takes_up_ssi_if_eligible: false
+        vt_aabd_ep_level: FULL
+        vt_aabd_ep_nonspouse_essential_person: true
+        vt_aabd_ep_passes_state_resource_test: true
+      spouse: *ep_aged_spouse
+      helper: *ep_helper
+    marital_units: *ep_shared_units
+    households: *ep_shared_house
+  output:
+    # Bulletin 25-26, PDF p. 12: $19,401.72 / 12 - $20 = $1,596.81.
+    # $1,596.81 > $1,596.80. floor($1,780.64 - $1,596.81) / 2 = $91.50.
+    vt_aabd_ep_countable_income: [1_596.81, 1_596.81, 0]
+    vt_aabd_ep: [91.50, 91.50, 0]
+    vt_aabd: [91.50, 91.50, 0]
