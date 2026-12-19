@@ -519,6 +519,11 @@ NO_RAILROAD_INCOME = {
     # Supplemental Security Income".
     _STATE_CODE + "ga/psc/iqd/ga_power_iqd_eligible.py": SIGNAL,
     _STATE_CODE + "il/hfs/hbwd/eligibility/il_hbwd_disability_eligible.py": SIGNAL,
+    # 89 Ill. Adm. Code 120.73(d) leaves "the annual Retirement Survivors
+    # Disability Insurance (RSDI) Cost of Living Adjustment (COLA)" out of SLIB
+    # and QI-1 income through the month after the poverty guidelines change.
+    # The income test counts railroad benefits through ssi_unearned_income.
+    _STATE_CODE + "il/hfs/smib/eligibility/il_smib_eligible.py": SOCIAL_SECURITY_ONLY,
     _STATE_CODE + "in/ihcda/eap/in_eap.py": SIGNAL,
     _STATE_CODE + "la/lhc/liheap/la_liheap_matrix_amount.py": SIGNAL,
     _STATE_CODE + "ms/dom/wd/eligibility/ms_wd_disability_eligible.py": SIGNAL,
@@ -784,12 +789,13 @@ FEDERAL_GAPS = {
     "chip_income_level": "CHIP MAGI ratio: Colorado CHP+, MS HMW other coverage",
     "aca_magi": "ACA MAGI: CA, CO, CT, MA, MD, NM, RI, VT and WA premium help",
     "aca_magi_fraction": "ACA MAGI ratio: CA, CT, MD, NJ and NM premium help",
+    # aca_ptc and aca_required_contribution_percentage still take ACA MAGI.
+    # Since PolicyEngine/policyengine-us#12673, aca_magi reaches Social Security
+    # through medicaid_magi, so R5 would find them only at a third formula step.
     # These take ACA MAGI, or Medicare eligibility through ACA's list of
     # coverage that rules out the credit.
     "gov.aca.ineligible_coverage": "ACA coverage list: NM Puente Health",
-    "aca_ptc": "ACA PTC: premium help in ten states",
     "aca_ptc_slcsp": "ACA benchmark premium: premium help in nine states",
-    "aca_required_contribution_percentage": "ACA contribution share: VT",
     "files_return_for_aca_ptc": "ACA filing test: CA, CT, MD, NM and RI premium help",
     "is_aca_coverage_family_member": "ACA coverage family: NM and RI premium help",
     "is_aca_marketplace_enrollee": "Marketplace enrollment: WA Cascade Care",
@@ -808,6 +814,7 @@ FEDERAL_GAPS = {
     # premiums, enrollment and Medicaid tests below read it.
     "is_medicare_eligible": "Medicare test: IL SMIB and fares, MBTA, MS HMW, DART",
     "base_part_b_premium": "Part B premium: IL SMIB",
+    "is_qmb_eligible": "QMB test: IL SMIB",
     "medicare_enrolled": "Medicare enrollment: RI Medicaid third-party coverage",
     "medicare_part_a_premium": "Part A premium: energy aid income in eight states",
     "medicare_part_b_premium": "Part B premium: energy aid in 28 states, WA exemption",
