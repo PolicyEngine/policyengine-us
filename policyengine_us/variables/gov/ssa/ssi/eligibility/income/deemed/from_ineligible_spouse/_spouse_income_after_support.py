@@ -1,6 +1,9 @@
 """An ineligible spouse's income before child allocations, net of support paid."""
 
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed._income_after_support import (
+    income_after_support,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
 )
@@ -26,15 +29,14 @@ def ineligible_spouse_income_after_support(person, period):
     has_ineligible_spouse = (spouse >= 0) & person("is_ssi_ineligible_spouse", period)[
         safe_spouse
     ]
-    unearned = person("ssi_unearned_income", period)[safe_spouse]
-    earned = person("ssi_earned_income", period)[safe_spouse]
-    # Annual expenses read for a month come back as a twelfth of the year.
-    support = max_(
-        0, add(person, period, ["child_support_expense", "alimony_expense"])
-    )[safe_spouse]
-    unearned_after_support = max_(0, unearned - support)
-    remaining_support = max_(0, support - unearned)
-    earned_after_support = max_(0, earned - remaining_support)
+    unearned_after_support, earned_after_support = income_after_support(
+        person,
+        period,
+        person("ssi_unearned_income", period),
+        person("ssi_earned_income", period),
+    )
+    unearned_after_support = unearned_after_support[safe_spouse]
+    earned_after_support = earned_after_support[safe_spouse]
     return (
         where(has_ineligible_spouse, unearned_after_support, 0),
         where(has_ineligible_spouse, earned_after_support, 0),

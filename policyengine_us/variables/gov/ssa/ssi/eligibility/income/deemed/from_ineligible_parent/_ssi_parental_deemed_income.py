@@ -4,6 +4,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed._income_after_support import (
+    income_after_support,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._parent_pool import (
     _spouse_filing_elsewhere,
     _with_spouse_unit,
@@ -61,9 +64,14 @@ def ssi_parental_deemed_income(
     spouse, spouse_files_elsewhere = _spouse_filing_elsewhere(
         person, period, ineligible_parent
     )
-    earned = person("ssi_earned_income", period)
     if unearned is None:
         unearned = person("ssi_unearned_income", period)
+    # 416.1165(a) starts from each parent's income "using the appropriate
+    # exclusions in § 416.1161(a)", which include the support the parent pays
+    # (416.1161(a)(10)). It comes off before the child allocations.
+    unearned, earned = income_after_support(
+        person, period, unearned, person("ssi_earned_income", period)
+    )
 
     prereduction_parental_earned_income = eligible_child * tax_unit.sum(
         earned * ineligible_parent + where(spouse_files_elsewhere, earned[spouse], 0)

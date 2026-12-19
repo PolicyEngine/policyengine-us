@@ -1,0 +1,1 @@
+Left the child support and alimony an ineligible parent pays out of the income SSI deems from that parent, as 20 CFR 416.1161(a)(10) requires, and applied the same exclusion to the spouse income in Iowa's SMME budget (8-E p.12).

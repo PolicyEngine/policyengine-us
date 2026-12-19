@@ -657,3 +657,118 @@
   output:
     is_ssi_ineligible_parent: [false, true, true]
     ssi_unearned_income_deemed_from_ineligible_parent: [65_598, 0, 0]
+
+# --- 20 CFR 416.1161(a)(10): support an ineligible parent pays ---
+# 416.1165(a) determines the parent's income using the exclusions in
+# 416.1161(a), which include court-ordered or title IV-D support, before the
+# allocations for ineligible children. POMS SI 01320.145 C.3 takes the support
+# from unearned income first, then from earned income.
+
+- name: Child support the parent pays comes off the parent's earnings before deeming.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        is_tax_unit_head: true
+        employment_income: 4_000 * 12
+        child_support_expense: 1_500 * 12
+      claimant:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        immigration_status: CITIZEN
+    tax_units:
+      family:
+        members: [parent, claimant]
+    marital_units:
+      parent_unit:
+        members: [parent]
+      claimant_unit:
+        members: [claimant]
+    households:
+      home:
+        members: [parent, claimant]
+        state_code: TX
+  output:
+    # $4,000 - $1,500 = $2,500; ($2,500 - $20 - $65) / 2 = $1,207.50;
+    # less the $994 parent allocation = $213.50.
+    ssi_unearned_income_deemed_from_ineligible_parent_monthly: [0, 213.5]
+    # $994 - ($213.50 - $20).
+    ssi: [0, 800.5]
+
+- name: Without support paid, the same parent's earnings are deemed in full.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        is_tax_unit_head: true
+        employment_income: 4_000 * 12
+      claimant:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        immigration_status: CITIZEN
+    tax_units:
+      family:
+        members: [parent, claimant]
+    marital_units:
+      parent_unit:
+        members: [parent]
+      claimant_unit:
+        members: [claimant]
+    households:
+      home:
+        members: [parent, claimant]
+        state_code: TX
+  output:
+    # ($4,000 - $20 - $65) / 2 = $1,957.50, less $994 = $963.50.
+    ssi_unearned_income_deemed_from_ineligible_parent_monthly: [0, 963.5]
+    # $994 - ($963.50 - $20).
+    ssi: [0, 50.5]
+
+- name: Alimony comes off the parent's unearned income first, then earnings.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        is_tax_unit_head: true
+        pension_income: 1_000 * 12
+        employment_income: 3_000 * 12
+        alimony_expense: 1_500 * 12
+      claimant:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        immigration_status: CITIZEN
+    tax_units:
+      family:
+        members: [parent, claimant]
+    marital_units:
+      parent_unit:
+        members: [parent]
+      claimant_unit:
+        members: [claimant]
+    households:
+      home:
+        members: [parent, claimant]
+        state_code: TX
+  output:
+    # The $1,500 uses up the $1,000 pension, and the other $500 comes off the
+    # $3,000 of earnings, leaving $2,500 of earnings as in the first case.
+    ssi_unearned_income_deemed_from_ineligible_parent_monthly: [0, 213.5]
+    ssi: [0, 800.5]
