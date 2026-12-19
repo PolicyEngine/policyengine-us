@@ -1,11 +1,12 @@
-# IL FPP uses applicant's income only with fixed household size of 2
+# IL FPP uses the applicant's Medicaid MAGI only with fixed household size of 2.
+# IDHS MR #22.28, Financial Eligibility: https://www.dhs.state.il.us/page.aspx?item=146077
 # 2024 FPL for household size 2 in contiguous US: $15,060 + $5,380 = $20,440
 
 - name: Case 1, income at 100% FPL.
   period: 2024
   input:
     state_code: IL
-    adjusted_gross_income_person: 20_440
+    employment_income: 20_440
   output:
     il_fpp_income_level: 1.0
 
@@ -13,7 +14,7 @@
   period: 2024
   input:
     state_code: IL
-    adjusted_gross_income_person: 43_537
+    employment_income: 43_537
   output:
     # 43,537 / 20,440 = 2.13
     il_fpp_income_level: 2.13
@@ -22,7 +23,7 @@
   period: 2024
   input:
     state_code: IL
-    adjusted_gross_income_person: 0
+    employment_income: 0
   output:
     il_fpp_income_level: 0
 
@@ -49,6 +50,40 @@
     # Before: [27_000, 17_000].
     adjusted_gross_income_person: [24_000, 20_000]
     il_fpp_income_level: [1.1742, 0.9785]
+
+- name: Applicant's tax-exempt interest counts toward the income limit.
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      head:
+        age: 30
+        is_tax_unit_head: true
+        employment_income: 45_000
+        tax_exempt_interest_income: 2_000
+        is_pregnant: false
+        receives_medicaid: false
+      spouse:
+        age: 30
+        is_tax_unit_spouse: true
+        employment_income: 30_000
+        is_pregnant: false
+        receives_medicaid: false
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: IL
+  output:
+    # 42 CFR 435.603(e), (k) and 26 USC 36B(d)(2)(B)(ii):
+    # add the applicant's own tax-exempt interest to AGI.
+    # 2026 two-person FPG: $21,640; 213% = $46,093.20.
+    medicaid_magi_person: [47_000, 30_000]
+    il_fpp_income_level: [2.171904, 1.386322]
+    il_fpp_income_eligible: [false, true]
+    il_fpp_eligible: [false, true]
 
 # This component exercises the shared FPG helper's scalar-size call through
 # an existing consumer. It does not assert that IL FPP operated in 2016.
