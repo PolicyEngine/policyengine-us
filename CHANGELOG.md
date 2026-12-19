@@ -1,3 +1,10 @@
+## [2.238.41] - 2026-12-19
+
+### Fixed
+
+- Corrected Maryland Child Care Scholarship payments for partially itemized bills, service units, income limits, exempt child earnings and property sales. Copays apply to the three youngest eligible children in care, stay between zero and 7% of family income and are waived at or below the federal poverty guideline from July 2026.
+
+
 ## [2.238.40] - 2026-12-19
 
 ### Fixed
