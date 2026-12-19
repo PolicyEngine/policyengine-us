@@ -1,3 +1,165 @@
+## [2.238.36] - 2026-12-19
+
+### Fixed
+
+- Count a dependent's modified adjusted gross income in ACA and Medicaid household income only when the dependent must file a tax return.
+
+
+## [2.238.35] - 2026-12-19
+
+### Fixed
+
+- Updated Texas Child Care Services rates for October 2026, capped provider payments by enrollment and day type, and corrected household subsidies and out-of-pocket costs for families reporting daily prices or partial expenses. Negative day counts now yield zero payment.
+
+
+## [2.238.34] - 2026-12-19
+
+### Fixed
+
+- Applied Oklahoma's child care asset rules and school-age pause at application and renewal, protected approved copayments, and updated the October 2026 income limits. Corrected Oklahoma LIHEAP student earnings and limited copay deductions to subsidized months.
+
+
+## [2.238.33] - 2026-12-19
+
+### Fixed
+
+- Excluded qualifying dependent students’ earnings from Montana TANF income and corrected how the program counts young parents and children who file separately for payments, work requirements and dependent care.
+- Cap Montana's US government interest subtraction at each filer's taxable interest and dividends. With supplied federal AGI, keep the classified amount when both are zero. Recalculate the subtraction when a simulation branch overrides AGI.
+
+
+## [2.238.32] - 2026-12-19
+
+### Fixed
+
+- Base the SNAP broad-based categorical eligibility income limits for Guam and the Virgin Islands on the 48-state poverty guidelines instead of a zero placeholder.
+
+
+## [2.238.31] - 2026-12-19
+
+### Fixed
+
+- Allocate pooled Missouri Child Care Subsidy bills among attending children in each family and preserve itemized charges. Fully fund protective-services care, apply family fee waivers and the income-based minimum, and retain assigned sliding fee tiers until renewal or adjustment.
+
+
+## [2.238.30] - 2026-12-19
+
+### Fixed
+
+- Restore Minnesota CCAP’s October 2023 provider rates, correct Aitkin County’s legal nonlicensed preschool rate to $3.06 per hour, and apply the new schedule from January 6, 2025. Round quality-adjusted rates to cents before multiplying by attendance.
+
+
+## [2.238.29] - 2026-12-19
+
+### Fixed
+
+- Require a member who meets the immigration rules for Rhode Island Works. Exclude SSI recipients and people who fail the immigration rules from the payment standard size, and exclude SSI recipients’ own income from the grant calculation.
+- Correct Maine’s 2027 sales tax fairness credit amounts and single-filer income threshold, and adjust each credit tier for inflation in later years.
+
+
+## [2.238.28] - 2026-12-19
+
+### Fixed
+
+- Let Michigan alternate home heating credit claimants whose household resources equal the maximum qualify, as MCL 206.527a(1)(c)(ii) provides.
+
+
+## [2.238.27] - 2026-12-19
+
+### Changed
+
+- Set Montana's 2027 age-65 subtraction to $6,020, the amount MCA 15-30-2120(7) gives from the June 2026 CPI-U.
+
+### Fixed
+
+- Cap Alaska Temporary Assistance Program payments at the family maximum, count qualifying children and parents for both need and payment, and correct need standards for large families.
+- Include Medicare Savings Program beneficiaries in Illinois SMIB eligibility, exclude identifiable Social Security cost-of-living increases for SLIB and QI-1 in January and February, and require reported or modeled SSI receipt with full AABD Medicaid coverage for the SSI route.
+- For October 2024 through September 2025, New Hampshire's Fuel Assistance Program uses the season's heating cost tiers and $242 minimum delivered-fuel award and rounds utility and heat-in-rent awards to the nearest dollar, with ties up.
+
+
+## [2.238.26] - 2026-12-19
+
+### Fixed
+
+- Apply Alaska’s December 2026 child care assistance age bands and reimbursement rates for licensed group homes and licensed or military family homes. Extend regular assistance to qualifying children ages 13–17 with developmental disabilities while keeping the Alaska IN! supplement limited to children under 13.
+- Use Michigan’s county-based Medicaid spend-down income limits and statutory minimum for individuals and couples.
+- Restore Minnesota CCAP copayment schedules from October 2023 and correct their effective dates for families of 4 to 12 people. Prevent copayment increases within each 12-month period of reported continuous enrollment.
+
+
+## [2.238.25] - 2026-12-19
+
+### Fixed
+
+- Apply New York MCTMT rates by calendar quarter and use reported payroll for the district threshold and each worker's applicable rate.
+
+
+## [2.238.24] - 2026-12-19
+
+### Fixed
+
+- Cover Oregon's CHIP children through Medicaid from January 2024.
+
+
+## [2.238.23] - 2026-12-19
+
+### Fixed
+
+- Limit Colorado Child Care Assistance Program payments to covered children’s charges less the family fee. Use each child’s age at application and review, and respect reported custody during authorized care between reviews. Count bills attributed to all eligible children when calculating fees and household benefits.
+
+
+## [2.238.22] - 2026-12-19
+
+### Fixed
+
+- Use town-level provider regions for Connecticut Care 4 Kids payment rates when the town is available.
+
+
+## [2.238.21] - 2026-12-19
+
+### Fixed
+
+- Fix Arizona child care assistance so a foster placement no longer waives the income, activity, or copay requirements for the foster parent's own children.
+- Apply Wisconsin's head-of-household standard deduction and tax brackets to qualifying surviving spouses.
+
+
+## [2.238.20] - 2026-12-19
+
+### Fixed
+
+- Keep the qualifying-child relationship test when disability waives the age limit. Identified parents, grandparents and unrelated dependents no longer count as children for the EITC, `is_child_dependent` (and so `tax_unit_child_dependents`), Montana's dependent exemptions through 2023, or the unemployment dependent allowances in Michigan, Ohio and, for dependents without a parent link, Massachusetts; New York's exemption counts them as qualifying relatives. The federal child tax credit's own child count is unchanged. When such a dependent otherwise qualified, an independent student still gets the minimum Pell Grant's poverty-line percentage for a student with dependents. Let head of household count a parent who lives apart from the filer, including a grandparent who legally adopted the filer; other grandparents must live with the filer.
+- Use kindergarten enrollment to choose between preschool and school-age billing for Arkansas School Readiness Assistance at 60-71 months when the authorized category is unknown.
+- Stop calculating California Clean Vehicle Rebate Project benefits for new applications from 2024 onward after the program's November 2023 closure.
+- Update CalWORKs maximum aid payments in both regions for the October 2026 increase.
+- Correct Delaware CHIP premiums to reflect the COVID-19 waiver and subsequent permanent removal.
+- Apply local public school cutoffs and compulsory attendance ages to Head Start Preschool eligibility when supplied. Count children who transition to Preschool only once that year.
+- Correct monthly WIC package values for partially breastfed infants under six months.
+- Correct Florida's OSS Redesign couple maximum payment to $386.80 per month starting July 1, 2024.
+- Correct Illinois CTA child free-ride eligibility to exclude seven-year-olds, who qualify for reduced fares instead.
+- Correct the 2026 annual income tax rates for seven Indiana counties and add the 2027 rates for LaPorte, Miami, Monroe and Tippecanoe Counties.
+- Updated the Massachusetts Senior Circuit Breaker income limits, assessed home value limit and maximum credit to the published 2026 amounts.
+- Correct Utah’s 2026 my529 credit rate and contribution caps and apply the individual cap to qualifying surviving spouses starting in 2022.
+
+
+## [2.238.19] - 2026-12-19
+
+### Fixed
+
+- Apply California's and South Carolina's ordinary children's Medicaid income limits to children with employer, Marketplace or other direct-purchase coverage (their higher limits cover uninsured children only), and align California's Medicaid infant age limit to under age 1.
+
+
+## [2.238.18] - 2026-12-19
+
+### Fixed
+
+- Raise small Maryland SNAP benefits to $50 a month from age 60, starting October 2024. Maryland's top-up now goes only to a household with a federal benefit of at least $1 whose older member gets SNAP, and not from April 2020 through February 2023, while emergency allotments raised benefits to the maximum. SNAP's age rules, the student age exception included, now use the monthly age where one was entered, including one entered for a whole year, and the yearly age otherwise, so an adult is no longer treated as a newborn.
+
+
+## [2.238.17] - 2026-12-19
+
+### Fixed
+
+- Count only the head's and spouse's personal property taxes in Minnesota's itemized property tax deduction, leaving a dependent's own payment for the dependent's return, and keep the deduction from going below zero.
+
+
 ## [2.238.16] - 2026-12-18
 
 ### Changed

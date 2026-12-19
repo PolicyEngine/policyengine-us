@@ -316,3 +316,101 @@
     state_code: OH
   output:
     pa_unreimbursed_employee_business_expenses: 0
+
+- name: Tax-unit Treasury interest is added back to Schedule SP eligibility income after expenses.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      person:
+        age: 40
+        employment_income: 9_000
+        unreimbursed_business_employee_expenses: 1_000
+        taxable_interest_income: 1_000
+    tax_units:
+      tax_unit:
+        members: [person]
+        us_govt_interest: 1_000
+    households:
+      household:
+        members: [person]
+        state_code: PA
+  output:
+    # Line 9 is 9,000 - 1,000 = 8,000; Schedule SP adds back 1,000 Treasury interest -> 9,000 (0% forgiveness).
+    pa_unreimbursed_employee_business_expenses: 1_000
+    pa_total_taxable_income: 8_000
+    pa_eligibility_income: 9_000
+    pa_tax_forgiveness_rate: 0
+    # 8,000 x 3.07% = 245.60
+    pa_income_tax_after_forgiveness: 245.60
+
+- name: A dependent's Treasury interest does not compound the parent's expense subtraction.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 50_000
+        unreimbursed_business_employee_expenses: 1_000
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        taxable_interest_income: 1_000
+        us_govt_interest_person: 1_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    marital_units:
+      parent_unit:
+        members: [parent]
+      child_unit:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: PA
+  output:
+    # Only the parent's 1,000 of expenses comes off; the child's Treasury interest belongs on the child's return.
+    pa_unreimbursed_employee_business_expenses: [1_000, 0]
+    pa_total_taxable_income: 49_000
+    # 49,000 x 3.07% = 1,504.30
+    pa_income_tax_after_forgiveness: 1_504.30
+
+- name: An eligible spouse whose wages are offset by expenses receives zero forgiveness share when both spouses hold Treasury interest.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 3_000
+        taxable_interest_income: 1_000
+        us_govt_interest_person: 1_000
+        claimable_as_dependent_on_another_return: true
+      spouse:
+        age: 40
+        employment_income: 3_000
+        taxable_interest_income: 1_000
+        us_govt_interest_person: 1_000
+        unreimbursed_business_employee_expenses: 3_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    # Line 9 is 3,000 (head wages); eligibility income is 5,000; spouse's taxable share is 0.
+    pa_unreimbursed_employee_business_expenses: [0, 3_000]
+    pa_total_taxable_income: 3_000
+    pa_eligibility_income: 5_000
+    pa_tax_forgiveness_eligible_share: 0
+    pa_tax_forgiveness_amount: 0
+    # 3,000 x 3.07% = 92.10
+    pa_income_tax_after_forgiveness: 92.10
