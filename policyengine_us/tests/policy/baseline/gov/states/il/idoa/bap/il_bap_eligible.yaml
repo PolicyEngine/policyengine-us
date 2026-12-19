@@ -45,3 +45,110 @@
     state_code: IL
   output:
     il_bap_eligible: false
+
+# 320 ILCS 25/4(a-5) and the Department on Aging require income below
+# the applicable limit, not equal to it.
+# https://ilaging.illinois.gov/benefitsaccess.html
+- name: One-person household one dollar below income limit
+  period: 2026
+  input:
+    age: 65
+    adjusted_gross_income_person: 33_561
+    state_code: IL
+  output:
+    il_bap_eligible: true
+
+- name: One-person household exactly at income limit
+  period: 2026
+  input:
+    age: 65
+    adjusted_gross_income_person: 33_562
+    state_code: IL
+  output:
+    il_bap_eligible: false
+
+- name: Two-person household one dollar below income limit
+  period: 2026
+  input:
+    people:
+      senior:
+        age: 65
+        adjusted_gross_income_person: 30_000
+      spouse:
+        age: 60
+        adjusted_gross_income_person: 14_532
+    spm_units:
+      unit:
+        members: [senior, spouse]
+    households:
+      household:
+        members: [senior, spouse]
+        state_code: IL
+  output:
+    il_bap_eligible: [true, false]
+
+- name: Two-person household exactly at income limit
+  period: 2026
+  input:
+    people:
+      senior:
+        age: 65
+        adjusted_gross_income_person: 30_000
+      spouse:
+        age: 60
+        adjusted_gross_income_person: 14_533
+    spm_units:
+      unit:
+        members: [senior, spouse]
+    households:
+      household:
+        members: [senior, spouse]
+        state_code: IL
+  output:
+    il_bap_eligible: [false, false]
+
+- name: Three-person household one dollar below income limit
+  period: 2026
+  input:
+    people:
+      senior:
+        age: 65
+        adjusted_gross_income_person: 40_000
+      spouse:
+        age: 60
+        adjusted_gross_income_person: 15_499
+      dependent:
+        age: 12
+        adjusted_gross_income_person: 0
+    spm_units:
+      unit:
+        members: [senior, spouse, dependent]
+    households:
+      household:
+        members: [senior, spouse, dependent]
+        state_code: IL
+  output:
+    il_bap_eligible: [true, false, false]
+
+- name: Three-person household exactly at income limit
+  period: 2026
+  input:
+    people:
+      senior:
+        age: 65
+        adjusted_gross_income_person: 40_000
+      spouse:
+        age: 60
+        adjusted_gross_income_person: 15_500
+      dependent:
+        age: 12
+        adjusted_gross_income_person: 0
+    spm_units:
+      unit:
+        members: [senior, spouse, dependent]
+    households:
+      household:
+        members: [senior, spouse, dependent]
+        state_code: IL
+  output:
+    il_bap_eligible: [false, false, false]
