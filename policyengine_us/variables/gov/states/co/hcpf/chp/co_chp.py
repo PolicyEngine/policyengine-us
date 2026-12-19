@@ -15,12 +15,22 @@ class co_chp(Variable):
         saving = 0
         income_level = person("chip_income_level", period)
         is_pregnant = person("is_pregnant", period)
+        schedule = person("co_chp_copay_schedule", period)
         p = parameters(period).gov.states.co.hcpf.chp
         # 10 CCR 2505-3 § 330.4 exempts Prenatal Care Program clients.
-        pregnancy_exemption = is_pregnant & (income_level <= p.income_limit)
+        in_income_range = income_level <= p.income_limit
+        pregnancy_exemption = is_pregnant & in_income_range
+        plan_limits = p.copays.managed_care_limit[schedule]
         elements = p.expenses
         for element in elements:
-            scheduled_copay = p.copays[element].calc(income_level)
+            state_copay = p.copays[element].calc(income_level)
+            # HCPF CHP+ contract 23-176731A5, section 11.10.1, authorizes
+            # copays up to the statewide schedule, not mandatory charges.
+            # Preserve the program's upper income limit. A member within
+            # the eligibility disregard can still have a plan-specific
+            # copay even above the last finite statewide bracket.
+            plan_copay = min_(state_copay, plan_limits[element])
+            scheduled_copay = where(in_income_range, plan_copay, np.inf)
             # Multiplying an infinite scheduled copay by zero yields NaN.
             copay = where(pregnancy_exemption, 0, scheduled_copay)
             expense = person(element + "_expense", period)
