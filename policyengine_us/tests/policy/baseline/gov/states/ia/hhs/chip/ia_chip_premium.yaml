@@ -82,6 +82,83 @@
   output:
     ia_chip_premium: 240
 
+# 441 IAC 86.8(2): https://www.legis.iowa.gov/docs/iac/rule/02-05-2025.441.86.8.pdf
+- name: Iowa Hawki immediately below 181 percent FPL pays no premium.
+  period: 2026
+  input:
+    people:
+      child:
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child]
+        tax_unit_medicaid_income_level: 1.809999
+    households:
+      household:
+        members: [child]
+        state_code: IA
+  output:
+    ia_chip_premium: 0
+
+- name: Iowa Hawki at exactly 181 percent FPL pays 10 dollars monthly for one child.
+  period: 2026
+  input:
+    people:
+      child:
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child]
+        tax_unit_medicaid_income_level: 1.81
+    households:
+      household:
+        members: [child]
+        state_code: IA
+  output:
+    # $10 per month for 12 months.
+    ia_chip_premium: 120
+
+- name: Iowa Hawki at exactly 181 percent FPL caps three eligible children at 20 dollars monthly.
+  period: 2026
+  input:
+    people:
+      child1:
+        is_chip_eligible_child: true
+      child2:
+        is_chip_eligible_child: true
+      child3:
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child1, child2, child3]
+        tax_unit_medicaid_income_level: 1.81
+    households:
+      household:
+        members: [child1, child2, child3]
+        state_code: IA
+  output:
+    # $20 monthly family maximum for 12 months.
+    ia_chip_premium: 240
+
+# The Iowa HHS income table keeps income below the higher cutoff in tier one:
+# https://hhs.iowa.gov/medicaid/plans-programs/hawki
+- name: Iowa Hawki immediately below 243 percent FPL remains in tier one.
+  period: 2026
+  input:
+    people:
+      child:
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child]
+        tax_unit_medicaid_income_level: 2.429999
+    households:
+      household:
+        members: [child]
+        state_code: IA
+  output:
+    ia_chip_premium: 120
+
 - name: Iowa Hawki tax unit at 242 percent FPL stays in tier 1 at 10 dollars monthly per child.
   period: 2026
   input:
