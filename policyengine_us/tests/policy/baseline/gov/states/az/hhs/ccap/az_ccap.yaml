@@ -129,3 +129,156 @@
     is_ccdf_asset_eligible: false
     az_ccap_eligible: false
     az_ccap: 0
+
+- name: Case 6, above the two-person limit only the foster infant receives assistance.
+  # $36,000 / 12 = $3,000 exceeds $2,909 for two but is below $3,665 for three.
+  # Adding the parent's own child leaves the foster payment at $64.15 * 20.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 30
+        employment_income: 36_000
+        weekly_hours_worked_before_lsr: 40
+      foster1:
+        age: 0
+        is_in_foster_care: true
+        childcare_attending_days_per_month: 20
+        az_ccap_provider_type: CENTER
+      parent2:
+        age: 30
+        employment_income: 36_000
+        weekly_hours_worked_before_lsr: 40
+      foster2:
+        age: 0
+        is_in_foster_care: true
+        childcare_attending_days_per_month: 20
+        az_ccap_provider_type: CENTER
+      own_child:
+        age: 4
+        childcare_attending_days_per_month: 10
+        az_ccap_provider_type: CENTER
+    tax_units:
+      tax_unit1:
+        members: [parent1, foster1]
+      tax_unit2:
+        members: [parent2, foster2, own_child]
+    spm_units:
+      foster_only:
+        members: [parent1, foster1]
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+      mixed:
+        members: [parent2, foster2, own_child]
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households:
+      household1:
+        members: [parent1, foster1]
+        state_code: AZ
+      household2:
+        members: [parent2, foster2, own_child]
+        state_code: AZ
+  output:
+    az_ccap: [1_283, 1_283]
+    az_ccap_income_eligible: [false, false]
+    az_ccap_categorically_eligible: [true, false]
+    az_ccap_copay_exempt: [true, false]
+    az_ccap_copay: [0, 0]
+
+- name: Case 7, below the limit only the foster parent's own child owes a copay.
+  # $24,000 / 12 = $2,000 is level 3 for two ($1,763 < $2,000 <= $2,381)
+  # and level 2 for three. Only the own child's 10 days cost $1.50 each.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 24_000
+        weekly_hours_worked_before_lsr: 40
+      foster_infant:
+        age: 0
+        is_in_foster_care: true
+        childcare_attending_days_per_month: 20
+        az_ccap_provider_type: CENTER
+      own_child:
+        age: 4
+        childcare_attending_days_per_month: 10
+        az_ccap_provider_type: CENTER
+    spm_units:
+      spm_unit:
+        members: [parent, foster_infant, own_child]
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households:
+      household:
+        members: [parent, foster_infant, own_child]
+        state_code: AZ
+  output:
+    # min($2,000, $64.15 * 20 + $42 * 10) - $15 = $1,688.
+    az_ccap: 1_688
+    az_ccap_income_limit: 2_909
+    az_ccap_income_eligible: true
+    az_ccap_fee_level: 3
+    az_ccap_copay_exempt: false
+    az_ccap_copay: 15
+
+- name: Case 8, a foster case plan covers one child and a protective referral covers both.
+  # Neither parent works. The foster infant gets $64.15 * 20 = $1,283.
+  # A family referral covers both children despite $5,000 monthly income,
+  # adding $42 * 10 = $420 for the sibling with no copay.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      foster_parent:
+        age: 30
+        weekly_hours_worked_before_lsr: 0
+        is_disabled: false
+      foster_infant:
+        age: 0
+        is_in_foster_care: true
+        childcare_attending_days_per_month: 20
+        az_ccap_provider_type: CENTER
+      own_child:
+        age: 4
+        childcare_attending_days_per_month: 10
+        az_ccap_provider_type: CENTER
+      other_parent:
+        age: 30
+        weekly_hours_worked_before_lsr: 0
+      referred_infant:
+        age: 0
+        receives_or_needs_protective_services: true
+        childcare_attending_days_per_month: 20
+        az_ccap_provider_type: CENTER
+      sibling:
+        age: 4
+        childcare_attending_days_per_month: 10
+        az_ccap_provider_type: CENTER
+    tax_units:
+      tax_unit1:
+        members: [foster_parent, foster_infant, own_child]
+      tax_unit2:
+        members: [other_parent, referred_infant, sibling]
+    spm_units:
+      mixed:
+        members: [foster_parent, foster_infant, own_child]
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+      referred:
+        members: [other_parent, referred_infant, sibling]
+        az_ccap_countable_income: 5_000
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households:
+      household1:
+        members: [foster_parent, foster_infant, own_child]
+        state_code: AZ
+      household2:
+        members: [other_parent, referred_infant, sibling]
+        state_code: AZ
+  output:
+    az_ccap: [1_283, 1_703]
+    az_ccap_activity_eligible: [false, true]
+    az_ccap_income_eligible: [true, false]
+    az_ccap_categorically_eligible: [false, true]
+    az_ccap_copay_exempt: [false, true]
+    az_ccap_copay: [0, 0]

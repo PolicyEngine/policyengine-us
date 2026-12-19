@@ -15,14 +15,14 @@
     filing_status: SEPARATE
     state_code: NJ
   output:
-    # $74.573.75 + .1075 * (1,100,000-1,000,000) = 85,323.75
+    # $74,573.75 + .1075 * (1,100,000-1,000,000) = 85,323.75
     nj_main_income_tax: 85_323.75
 
 - name: Joint filer, taxable income is $25k in 2022 then tax is $367.50.
   period: 2022
   input:
     nj_taxable_income: 25_000
-    filing_status: SINGLE
+    filing_status: JOINT
     state_code: NJ
   output:
     # .014 * 20,000 + .0175 * (25,000-20,000) = 367.5
@@ -45,7 +45,7 @@
     filing_status: SURVIVING_SPOUSE
     state_code: NJ
   output:
-    # $72,657.60 + .1075 * (1,100,000-1,000,000) = 83,407.50
+    # $72,657.50 + .1075 * (1,100,000-1,000,000) = 83,407.50
     nj_main_income_tax: 83_407.50
 
 - name: Single filer, outside of NJ then tax is $0.
@@ -83,3 +83,164 @@
     nj_agi: 54_000
     nj_taxable_income: 53_000
     nj_main_income_tax: 1_435.75
+
+- name: Joint filers at exactly $70,000 pay the rate schedule's tax.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    nj_taxable_income: 70_000
+    filing_status: JOINT
+    state_code: NJ
+  output:
+    # N.J.S.A. 54A:2-1(a)(7): $805 + .0245 * 20,000 = 1,295.
+    # Income not over $70,000 gets no base tax adjustment.
+    nj_main_income_tax: 1_295
+
+- name: Joint filers one dollar over $70,000 use the $1,295.50 statutory base.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    nj_taxable_income: 70_001
+    filing_status: JOINT
+    state_code: NJ
+  output:
+    # N.J.S.A. 54A:2-1(a)(7): $1,295.50 + .035 * 1 = 1,295.535.
+    nj_main_income_tax: 1_295.535
+
+- name: Joint filers with $75,000 pay $1,470.50.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    nj_taxable_income: 75_000
+    filing_status: JOINT
+    state_code: NJ
+  output:
+    # N.J.S.A. 54A:2-1(a)(7): $1,295.50 + .035 * 5,000 = 1,470.50.
+    # 2026 NJ-1040 Table B: 75,000 * .035 - 1,154.50 = 1,470.50.
+    nj_main_income_tax: 1_470.50
+
+- name: Joint filers at exactly $80,000 stay in the $70,000-$80,000 bracket.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    nj_taxable_income: 80_000
+    filing_status: JOINT
+    state_code: NJ
+  output:
+    # N.J.S.A. 54A:2-1(a)(7): "over $70,000 but not over $80,000"
+    # $1,295.50 + .035 * 10,000 = 1,645.50.
+    nj_main_income_tax: 1_645.50
+
+- name: Joint filers one dollar over $80,000 use the $1,645 statutory base.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    nj_taxable_income: 80_001
+    filing_status: JOINT
+    state_code: NJ
+  output:
+    # N.J.S.A. 54A:2-1(a)(7): $1,645 + .05525 * 1 = 1,645.05525.
+    # The statute's base over $80,000 equals the rate schedule's tax, so no adjustment.
+    nj_main_income_tax: 1_645.05525
+
+- name: Joint filers with $100,000 pay $2,750.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    nj_taxable_income: 100_000
+    filing_status: JOINT
+    state_code: NJ
+  output:
+    # N.J.S.A. 54A:2-1(a)(7): $1,645 + .05525 * 20,000 = 2,750.
+    # 2026 NJ-1040 Table B: 100,000 * .05525 - 2,775 = 2,750.
+    nj_main_income_tax: 2_750
+
+- name: Joint filers with $1,100,000 pay $83,407.50.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    nj_taxable_income: 1_100_000
+    filing_status: JOINT
+    state_code: NJ
+  output:
+    # N.J.S.A. 54A:2-1(a)(7): $72,657.50 + .1075 * 100,000 = 83,407.50.
+    # 2026 NJ-1040 Table B: 1,100,000 * .1075 - 34,842.50 = 83,407.50.
+    nj_main_income_tax: 83_407.50
+
+- name: Head of household filers with $75,000 pay $1,470.50.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    nj_taxable_income: 75_000
+    filing_status: HEAD_OF_HOUSEHOLD
+    state_code: NJ
+  output:
+    # N.J.S.A. 54A:2-1(a)(7): $1,295.50 + .035 * 5,000 = 1,470.50.
+    nj_main_income_tax: 1_470.50
+
+- name: Surviving spouse filers with $75,000 pay $1,470.50.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    nj_taxable_income: 75_000
+    filing_status: SURVIVING_SPOUSE
+    state_code: NJ
+  output:
+    # N.J.S.A. 54A:2-1(a)(7): $1,295.50 + .035 * 5,000 = 1,470.50.
+    nj_main_income_tax: 1_470.50
+
+- name: Single filers with $75,000 get no base tax adjustment.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    nj_taxable_income: 75_000
+    filing_status: SINGLE
+    state_code: NJ
+  output:
+    # N.J.S.A. 54A:2-1(b)(7): $717.50 + .05525 * 35,000 = 2,651.25.
+    nj_main_income_tax: 2_651.25
+
+- name: Joint filers with $50,000 in 2000 pay $805.
+  period: 2000
+  absolute_error_margin: 0.001
+  input:
+    nj_taxable_income: 50_000
+    filing_status: JOINT
+    state_code: NJ
+  output:
+    # N.J.S.A. 54A:2-1(a)(4): $280 + .0175 * 30,000 = 805.
+    nj_main_income_tax: 805
+
+- name: Head of household filers with $35,000 in 2000 pay $542.50.
+  period: 2000
+  absolute_error_margin: 0.001
+  input:
+    nj_taxable_income: 35_000
+    filing_status: HEAD_OF_HOUSEHOLD
+    state_code: NJ
+  output:
+    # N.J.S.A. 54A:2-1(a)(4): $280 + .0175 * 15,000 = 542.50.
+    nj_main_income_tax: 542.50
+
+- name: Joint filers with $75,000 in 2000 pay $1,470.50.
+  period: 2000
+  absolute_error_margin: 0.001
+  input:
+    nj_taxable_income: 75_000
+    filing_status: JOINT
+    state_code: NJ
+  output:
+    # N.J.S.A. 54A:2-1(a)(4): $1,295.50 + .035 * 5,000 = 1,470.50.
+    nj_main_income_tax: 1_470.50
+
+- name: Joint filers with $75,000 in 1995 get no base tax adjustment.
+  period: 1995
+  absolute_error_margin: 0.001
+  input:
+    nj_taxable_income: 75_000
+    filing_status: JOINT
+    state_code: NJ
+  output:
+    # N.J.S.A. 54A:2-1(a)(3): $1,572.50 + .0425 * 5,000 = 1,785,
+    # which equals the rate schedule's tax.
+    nj_main_income_tax: 1_785

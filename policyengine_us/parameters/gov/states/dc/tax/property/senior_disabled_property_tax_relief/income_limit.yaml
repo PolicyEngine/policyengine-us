@@ -1,11 +1,20 @@
 description: The District of Columbia limits household adjusted gross income to this amount under the Senior Citizen or Disabled Property Owner Tax Relief program.
 values:
-  2025-01-01: 159_750
-  2026-01-01: 163_500
+  2024-10-01: 159_750
+  2025-10-01: 163_500
+  2026-10-01: 169_050
 metadata:
   unit: currency-USD
   period: year
   label: DC senior disabled property tax relief income limit
   reference:
-    - title: Office of Tax and Revenue Real Property Tax Reliefs, Credits, and Deductions, Senior Citizen or Disabled Property Owner Tax Relief
+    - title: D.C. Code Section 47-802(7) and (16), property tax year and cost-of-living adjustment
+      href: https://code.dccouncil.gov/us/dc/council/code/sections/47-802
+    - title: D.C. Code Section 47-863(a)(1A), income limit for senior and disabled property owners
+      href: https://code.dccouncil.gov/us/dc/council/code/sections/47-863
+    - title: Office of Tax and Revenue ASD-100 Instructions, tax year 2025
+      href: https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/ASD%20100%20Instructions.pdf#page=1
+    - title: Mayor's Office of Community Affairs, Disabled Veterans Homestead Deduction, Senior/Disabled Tax Relief limit for tax year 2026
+      href: https://communityaffairs.dc.gov/page/disabled-veterans-homestead-deduction
+    - title: Office of Tax and Revenue, Senior Citizen or Disabled Property Owner Tax Relief, tax year 2027
       href: https://otr.cfo.dc.gov/page/real-property-tax-reliefs-credits-and-deductions

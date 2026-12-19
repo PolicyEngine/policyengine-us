@@ -11,5 +11,7 @@ metadata:
       href: https://www.revenue.wi.gov/TaxForms2025/2025-Form1-inst.pdf#page=18
     - title: Wisconsin Statutes 71.07 (9)(a)(4)
       href: https://docs.legis.wisconsin.gov/2023/statutes/statutes/71/i/07/9/b/5
+    - title: "2026 Wisconsin Form 1 instructions, line 17a and Renter's School Property Tax Credit Table #page 18-19"
+      href: https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf#page=18
 values:
   2021-01-01: 0.20  # assuming rent includes heat

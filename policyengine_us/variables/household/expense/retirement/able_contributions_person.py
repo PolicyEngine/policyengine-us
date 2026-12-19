@@ -11,7 +11,8 @@ class able_contributions_person(Variable):
         "person's own account as designated beneficiary, but PE-US has no "
         "separate input for those, so its saver's credit counts this whole "
         "amount. Arizona and Colorado subtract ABLE contributions through "
-        "able_contributions."
+        "able_contributions; Connecticut sums this input over the head and "
+        "spouse only."
     )
     reference = "https://uscode.house.gov/us/usc/t26/s25B/#d-1"
     unit = USD

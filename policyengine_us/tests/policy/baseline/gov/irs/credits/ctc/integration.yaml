@@ -586,6 +586,36 @@
     income_tax_before_refundable_credits: 0
     income_tax: 0
 
+# Line 43 bars both credits. Counted only for the EITC, it would leave the
+# three-child alternative at $153 (7.65% x $2,000 of payroll tax, less a $0
+# EITC) of refundable credit.
+- name: Form 2555 line 43 alone bars the EITC and the additional child tax credit with three children in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 2_000
+      child1:
+        age: 2
+      child2:
+        age: 5
+      child3:
+        age: 8
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2, child3]
+        foreign_earned_income_exclusion_gross: 1_000
+    households:
+      household:
+        members: [parent, child1, child2, child3]
+        state_code: NJ
+  output:
+    eitc: 0
+    refundable_ctc_barred_by_section_911_exclusion: true
+    refundable_ctc: 0
+
 - name: A household with the same included income and no foreign earnings gets an $825 additional child tax credit in 2025.
   period: 2025
   absolute_error_margin: 0.01
