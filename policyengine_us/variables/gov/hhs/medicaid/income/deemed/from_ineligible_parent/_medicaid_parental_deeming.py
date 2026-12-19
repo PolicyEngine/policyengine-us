@@ -14,9 +14,23 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.status.is_ssi_ineligible_
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     has_parent_ids,
+    household_member_indices,
     is_parent_of_any,
     unlinked_parent,
 )
+
+
+def medicaid_deeming_age(person, period, state):
+    """Age before this month's birthday for Missouri and Virginia deeming."""
+    year = period.this_year
+    age = person("age", year)
+    # MHABD 0805.020.05 and M0530.002 keep deeming through the
+    # attainment month. Virginia counts the day before the birthday.
+    # With no birth month the annual age still stands for the year.
+    birth_month = person("social_security_birth_month", year)
+    day_one = person("social_security_birth_day", year) == 1
+    attainment = birth_month - ((state == "VA") & day_one)
+    return age - (period.start.month <= attainment)
 
 
 def medicaid_parental_deeming_children(person, period, state):
@@ -24,14 +38,15 @@ def medicaid_parental_deeming_children(person, period, state):
     year = period.this_year
     children = _ssi_parental_deeming_child(person, year)
     missouri = state == "MO"
+    age = medicaid_deeming_age(person, period, state)
     if np.any(missouri):
         # MHABD 0805.020.05 excludes a married child living with their spouse.
-        missouri_children = person("is_child", year) & ~_ssi_is_married(
+        missouri_children = (age < 18) & ~_ssi_is_married(
             person, year, co_resident=True
         )
         children = where(missouri, missouri_children, children)
     # M0530.002(B) uses age 21 for ABD deeming.
-    children = where(state == "VA", person("age", year) < 21, children)
+    children = where(state == "VA", age < 21, children)
     return (
         children
         & person("is_ssi_aged_blind_disabled", year)
@@ -45,12 +60,14 @@ def medicaid_parental_deeming_parents(person, period, parameters, state, childre
     virginia = state == "VA"
     missouri = state == "MO"
     ineligible_parent = person("is_ssi_ineligible_parent", year)
-    if np.any(missouri & children):
-        if annual_input(person, period, "is_ssi_ineligible_parent") is None:
-            state_parents = _ssi_ineligible_parent(
-                person, year, parameters, missouri & children
-            )
-            ineligible_parent = where(missouri, state_parents, ineligible_parent)
+    if (
+        np.any(missouri & children)
+        and annual_input(person, period, "is_ssi_ineligible_parent") is None
+    ):
+        state_parents = _ssi_ineligible_parent(
+            person, year, parameters, missouri & children
+        )
+        ineligible_parent = where(missouri, state_parents, ineligible_parent)
     if np.any(missouri):
         # MHABD 0805.020.15 uses natural or adoptive parents.
         ineligible_parent = ineligible_parent & (
@@ -66,31 +83,45 @@ def medicaid_parental_deeming_parents(person, period, parameters, state, childre
 
 
 def va_deeming_parent_rows(person, period, parents, children):
-    """Resolve named parents and share a budget with unlinked siblings."""
+    """Resolve Virginia's co-resident parents once for each child's budget."""
     year = period.this_year
     first, second = co_resident_parent_indices(person, year)
-    first = where((first >= 0) & parents[first], first, -1)
-    second = where((second >= 0) & parents[second], second, -1)
-    named = children & has_parent_ids(person, year)
-    mixed = children & ~named & person.household.any(named)
-    if not np.any(mixed):
-        return first, second, named
+    first = where(children & (first >= 0) & parents[first], first, -1)
+    second = where(children & (second >= 0) & parents[second], second, -1)
+    unlinked = children & ~has_parent_ids(person, year)
+    if np.any(unlinked):
+        # Without IDs require both a shared household and a shared return.
+        # The unlinked-parent proxy cannot resolve more than two candidates.
+        possible = parents & unlinked_parent(person, year)
+        tax_unit = person.tax_unit.reference_entity.members_entity_id
+        own_row = np.arange(person.count)
+        count = np.zeros(person.count, dtype=int)
+        for member in household_member_indices(person):
+            matches = (
+                unlinked
+                & (member >= 0)
+                & (member != own_row)
+                & possible[member]
+                & (tax_unit[member] == tax_unit)
+            )
+            count += matches
+            first = where(matches & (count == 1), member, first)
+            second = where(matches & (count == 2), member, second)
+        first = where(count > 2, -1, first)
+        second = where(count > 2, -1, second)
+    # The order of the parents' IDs must not affect the sharing group.
+    return np.sort(np.column_stack((first, second)), axis=1)
 
-    # Keep the tax-unit proxy for missing links. When it identifies up to
-    # two co-resident parents, use their rows so the linked and unlinked
-    # children share the same budget.
-    possible = parents & unlinked_parent(person, year)
-    tax_unit = person.tax_unit
-    count = tax_unit.sum(possible)
-    indices = np.arange(person.count)
-    first_proxy = tax_unit.min(where(possible, indices, person.count)).astype(int)
-    last_proxy = tax_unit.max(where(possible, indices, -1)).astype(int)
-    household = person.household.reference_entity.members_entity_id
-    co_resident = (last_proxy >= 0) & (household[last_proxy] == household)
-    co_resident &= household[min_(first_proxy, person.count - 1)] == household
-    use_proxy = mixed & co_resident & (count <= 2)
-    return (
-        where(use_proxy, first_proxy, first),
-        where(use_proxy & (count == 2), last_proxy, second),
-        named | use_proxy,
+
+def va_parent_total(rows, amounts):
+    return np.sum(where(rows >= 0, amounts[rows], 0), axis=1)
+
+
+def va_deeming_child_count(rows, children):
+    """Count children with the same set of responsible parents."""
+    _, pair, counts = np.unique(
+        rows[children], axis=0, return_inverse=True, return_counts=True
     )
+    result = np.zeros(len(rows), dtype=int)
+    result[children] = counts[pair]
+    return result

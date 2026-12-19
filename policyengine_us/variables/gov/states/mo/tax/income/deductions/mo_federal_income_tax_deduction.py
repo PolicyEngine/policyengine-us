@@ -28,7 +28,9 @@ class mo_federal_income_tax_deduction(Variable):
         )
         # Apply rate based on MO AGI.
         tax_unit_mo_agi = add(tax_unit, period, ["mo_adjusted_gross_income"])
-        rate = p.rate.calc(tax_unit_mo_agi)
+        # Missouri returns use whole dollars, with 50 cents rounded up (2021
+        # instructions, page 4), and the bands start at whole dollars.
+        rate = p.rate.calc(np.floor(tax_unit_mo_agi + 0.5))
         uncapped = federal_income_tax_ignoring_credits * rate
         # Apply cap based on filing status.
         cap = p.cap[tax_unit("filing_status", period)]

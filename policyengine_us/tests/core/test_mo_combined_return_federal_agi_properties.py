@@ -201,7 +201,7 @@ PERSON_OUTPUTS = [
     "mo_federal_adjusted_gross_income",
     "mo_adjusted_gross_income",
     "mo_taxable_income",
-    "mo_agi_subtractions",
+    "mo_subtractions",
     "mo_529_deduction",
     "self_employment_tax_ald_person",
     "traditional_ira_deduction",
@@ -305,7 +305,7 @@ def _check(units, year):
         line_1, _reference_line_1(person, n, floor_applies), atol=TOLERANCE
     )
     most = person["mo_529_deduction"]
-    other = person["mo_agi_subtractions"] - most
+    other = person["mo_subtractions"] - most
     before_subtractions = line_1 + person["mo_additions"]
     if most_limited:
         most = np.minimum(most, np.maximum(0, before_subtractions - other))

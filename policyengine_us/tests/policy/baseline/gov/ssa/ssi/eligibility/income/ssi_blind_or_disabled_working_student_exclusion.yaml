@@ -105,3 +105,315 @@
     is_ssi_blind_or_disabled_working_student_exclusion_eligible: true
     ssi_blind_or_disabled_working_student_exclusion: 9_460
     ssi_countable_income: 2_857.50
+
+- name: Student earnings before June eligibility do not use the annual limit.
+  period: 2026
+  input:
+    age: 19
+    state_code: TX
+    is_blind: true
+    is_full_time_student: true
+    takes_up_ssi_if_eligible: true
+    ssi_earned_income: 12_000
+    is_ssi_eligible: &june_entry
+      2026-01: false
+      2026-02: false
+      2026-03: false
+      2026-04: false
+      2026-05: false
+      2026-06: true
+  output:
+    # SI 00820.510 B.4-5. Only seven months use $1,000 apiece.
+    ssi_blind_or_disabled_working_student_exclusion_monthly:
+      2026-05: 0
+      2026-06: 1_000
+      2026-11: 1_000
+    ssi_blind_or_disabled_working_student_exclusion: 7_000
+    ssi_countable_income_monthly:
+      2026-11: 0
+    ssi:
+      2026-11: 994
+
+- name: A June entrant exhausts the limit in October and starts again in January.
+  period: 2026
+  input:
+    age:
+      2026: 19
+      2027: 20
+    is_blind:
+      2026: true
+      2027: true
+    is_full_time_student:
+      2026: true
+      2027: true
+    ssi_earned_income:
+      2026: 24_000
+      2027: 24_000
+    is_ssi_eligible: *june_entry
+  output:
+    # June through September use $8,000. October uses the last $1,730.
+    ssi_blind_or_disabled_working_student_exclusion_monthly:
+      2026-09: 2_000
+      2026-10: 1_730
+      2026-11: 0
+      2027-01: 2_000
+
+- name: A student sibling starts using the limit in the recipient's first eligible month.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        is_tax_unit_head: true
+      recipient:
+        age: 9
+        is_ssi_disabled: true
+        is_ssi_eligible: *june_entry
+      sibling:
+        age: 17
+        is_full_time_student: true
+        ssi_earned_income: 18_000
+    tax_units:
+      family:
+        members: [parent, recipient, sibling]
+  output:
+    # SI 01320.185 B.3. June through November use $9,000. December's
+    # $730 exclusion leaves $770 of wages, exceeding the $497 allocation.
+    ssi_ineligible_child_allocation_monthly:
+      2026-11: [0, 0, 497]
+      2026-12: [0, 0, 0]
+
+- name: A student parent under age 22 excludes their own wages without a disability.
+  period: 2026
+  input: &student_parent
+    people:
+      parent: &parent
+        person_id: 1
+        age: 21
+        is_tax_unit_head: true
+        is_full_time_student: true
+        ssi_earned_income: 2_410 * 12
+      child: &infant
+        person_id: 2
+        parent_1_id: 1
+        age: 0
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+    tax_units:
+      family:
+        members: [parent, child]
+    marital_units:
+      parent_unit:
+        members: [parent]
+      child_unit:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+  output:
+    # SI 00820.510 E.1. Four months use $9,640, leaving $90 for May.
+    ssi_unearned_income_deemed_from_ineligible_parent_monthly:
+      2026-01: [0, 0]
+      2026-05: [0, 123.50] # ($2,410 - $90 - $85) / 2 - $994
+      2026-06: [0, 168.50]
+
+- name: A student parent aged 22 gets no student exclusion.
+  period: 2026
+  input:
+    <<: *student_parent
+    people:
+      parent:
+        <<: *parent
+        age: 22
+      child: *infant
+  output:
+    ssi_unearned_income_deemed_from_ineligible_parent_monthly:
+      2026-01: [0, 168.50] # ($2,410 - $85) / 2 - $994
+
+- name: Two student parents share a single exclusion on their combined wages.
+  period: 2026
+  input:
+    people:
+      mother:
+        <<: *parent
+        ssi_earned_income: 36_000
+      father:
+        person_id: 3
+        age: 21
+        is_tax_unit_spouse: true
+        is_full_time_student: true
+        ssi_earned_income: 36_000
+      child:
+        <<: *infant
+        parent_2_id: 3
+    tax_units:
+      family:
+        members: [mother, father, child]
+    marital_units:
+      parents:
+        members: [mother, father]
+      child_unit:
+        members: [child]
+    households:
+      household:
+        members: [mother, father, child]
+        state_code: TX
+  output:
+    # ($6,000 - $2,410 - $85) / 2 - $1,491.
+    ssi_unearned_income_deemed_from_ineligible_parent_monthly:
+      2026-01: [0, 0, 261.50]
+
+- name: An ineligible student spouse excludes their own wages before deeming.
+  period: 2026
+  input: &student_spouses
+    people:
+      claimant: &claimant
+        age: 20
+        is_tax_unit_head: true
+        is_blind: true
+        is_full_time_student: true
+        ssi_earned_income: 12_000
+      spouse: &spouse
+        age: 20
+        is_tax_unit_spouse: true
+        is_full_time_student: true
+        ssi_earned_income: 12_000
+    tax_units:
+      family:
+        members: [claimant, spouse]
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    households:
+      household:
+        members: [claimant, spouse]
+        state_code: TX
+  output:
+    # SI 00820.510 E.1. Each student has a separate exclusion.
+    ssi_earned_income_deemed_from_ineligible_spouse_monthly:
+      2026-01: [0, 0]
+      2026-10: [270, 0]
+    ssi_countable_income_monthly:
+      2026-01: [0, 0]
+
+- name: Both eligible spouses receive the same budget with one student exclusion.
+  period: 2026
+  input:
+    <<: *student_spouses
+    people:
+      claimant: *claimant
+      spouse:
+        <<: *spouse
+        is_blind: true
+  output:
+    # SI 00820.510 E.2. Four months use $8,000 of the couple's $9,730.
+    ssi_countable_income_monthly:
+      2026-01: [0, 0]
+      2026-05: [46.25, 46.25] # ($2,000 - $1,730 - $85) / 2 / 2
+
+- name: Unequal student earnings above the joint limit use one monthly maximum.
+  period: 2026
+  input:
+    <<: *student_spouses
+    people:
+      claimant: *claimant
+      spouse:
+        <<: *spouse
+        is_blind: true
+        ssi_earned_income: 24_000
+  output:
+    ssi_countable_income_monthly:
+      2026-01: [126.25, 126.25] # ($3,000 - $2,410 - $85) / 2 / 2
+      2026-05: [706.25, 706.25] # ($3,000 - $90 - $85) / 2 / 2
+
+- name: An eligible spouse who is not a student has no exclusion on their own wages.
+  period: 2026
+  input:
+    <<: *student_spouses
+    people:
+      claimant: *claimant
+      spouse:
+        <<: *spouse
+        is_blind: true
+        is_full_time_student: false
+  output:
+    ssi_countable_income_monthly:
+      2026-01: [228.75, 228.75] # ($2,000 - $1,000 - $85) / 2 / 2
+
+- name: The claimant's own student wages remain excluded when a student spouse deems income.
+  period: 2026
+  input:
+    <<: *student_spouses
+    people:
+      claimant: *claimant
+      spouse:
+        <<: *spouse
+        ssi_earned_income: 36_000
+  output:
+    # SI 00820.510 E.1. The spouse's $590 exceeds the $497 difference.
+    # The claimant has no remaining wages. ($590 - $85) / 2 = $252.50.
+    ssi_earned_income_deemed_from_ineligible_spouse_monthly:
+      2026-01: [590, 0]
+    ssi_countable_income_monthly:
+      2026-01: [252.50, 0]
+
+- name: The student exclusion first applies to spouse deemors in April 2005.
+  period: 2005
+  input: *student_spouses
+  output:
+    # SI 00820.510 A. The monthly limit is $1,410. April through August
+    # use $5,000, leaving $670 of the $5,670 cap for September.
+    ssi_earned_income_deemed_from_ineligible_spouse_monthly:
+      2005-03: [1_000, 0]
+      2005-04: [0, 0]
+      2005-09: [330, 0]
+
+- name: A supplied exclusion on a prior SSI record reduces this year's remaining limit.
+  period: 2026
+  input:
+    age: 19
+    is_blind: true
+    is_full_time_student: true
+    ssi_earned_income: 12_000
+    ssi_blind_or_disabled_working_student_exclusion_monthly:
+      2026-01: 500
+  output:
+    # SI 00820.510 B.5. January used $500. February through October
+    # use another $9,000, leaving $230 for November.
+    ssi_blind_or_disabled_working_student_exclusion_monthly:
+      2026-10: 1_000
+      2026-11: 230
+
+- name: Two children share a student parent's budget when one starts SSI in June.
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      infant:
+        <<: *infant
+        is_ssi_eligible:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+      sibling:
+        <<: *infant
+        person_id: 3
+        age: 2
+        is_ssi_eligible: *june_entry
+    tax_units:
+      family: {members: [parent, infant, sibling]}
+    marital_units:
+      parent_unit: {members: [parent]}
+      infant_unit: {members: [infant]}
+      sibling_unit: {members: [sibling]}
+    households:
+      home: {members: [parent, infant, sibling], state_code: TX}
+  output:
+    # The first child used the parent's exclusion through May. In June
+    # the children split ($2,410 - $85) / 2 - $994 = $168.50.
+    ssi_unearned_income_deemed_from_ineligible_parent_monthly:
+      2026-06: [0, 84.25, 84.25]

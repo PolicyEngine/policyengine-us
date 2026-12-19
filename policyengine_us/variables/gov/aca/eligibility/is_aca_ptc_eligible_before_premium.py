@@ -7,7 +7,7 @@ class is_aca_ptc_eligible_before_premium(Variable):
     label = "Person meets ACA premium tax credit conditions before premium payment"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/36B#c_1",
+        "https://uscode.house.gov/us/usc/t26/s36B/#c-1",
         "https://www.law.cornell.edu/cfr/text/26/1.36B-2#b",
     )
     documentation = (

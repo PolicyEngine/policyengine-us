@@ -308,3 +308,166 @@
     medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent_monthly:
       2025-01: [0, 495.25, 495.25]
     medicaid_parental_medical_expense_share: [0, 600, 600]
+
+- name: Missouri allocates for a disabled minor outside the Medicaid application.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: *missouri_mother
+      daughter:
+        <<: *missouri_daughter
+        immigration_status: UNDOCUMENTED
+        is_medicaid_immigration_status_eligible: false
+      son:
+        <<: *missouri_son
+        is_medicaid_immigration_status_eligible: true
+    tax_units:
+      family: {members: [mother, daughter, son]}
+    marital_units:
+      mother_unit: {members: [mother]}
+      daughter_unit: {members: [daughter]}
+      son_unit: {members: [son]}
+    households:
+      family_home: {members: [mother, daughter, son], state_code: MO}
+  output:
+    # ($4,000 - $483 - $85) / 2 - $967 = $749.
+    medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent_monthly:
+      2025-01: [0, 0, 749]
+
+- name: Virginia allocates for a married nondisabled minor sibling.
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &va_married_sibling
+    <<: *missouri_spouse_away
+    people:
+      mother: &va_sibling_mother
+        <<: *missouri_mother
+        va_medicaid_parent_eligible: false
+      daughter: &va_sibling
+        <<: *missouri_daughter
+        is_ssi_disabled: false
+      son: *missouri_son
+      husband: *missouri_husband
+    households:
+      family_home: {members: [mother, daughter, son], state_code: VA}
+      husband_home: {members: [husband], state_code: VA}
+  output:
+    # ($4,000 - $483 - $85) / 2 - $967 = $749.
+    medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent_monthly:
+      2025-01: [0, 0, 749, 0]
+
+- name: Virginia also allocates for a married nondisabled student sibling under 21.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *va_married_sibling
+    people:
+      mother: *va_sibling_mother
+      daughter:
+        <<: *va_sibling
+        age: 20
+        is_full_time_student: true
+      son: *missouri_son
+      husband: *missouri_husband
+  output:
+    # The student qualifies for the same $483 allocation until age 21.
+    medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent_monthly:
+      2025-01: [0, 0, 749, 0]
+
+- name: Missouri deems through the month of a child's eighteenth birthday.
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &deeming_birthday
+    people:
+      mother: *missouri_mother
+      daughter:
+        <<: *missouri_daughter
+        age: 18
+        social_security_birth_month: 2
+        social_security_birth_day: 10
+    tax_units:
+      family: {members: [mother, daughter]}
+    marital_units:
+      mother_unit: {members: [mother]}
+      daughter_unit: {members: [daughter]}
+    households:
+      home: {members: [mother, daughter], state_code: MO}
+  output:
+    # MHABD 0805.020.05: a February 10 birthday ends deeming in March.
+    medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent_monthly:
+      2025-02: [0, 990.50]
+      2025-03: [0, 0]
+
+- name: Virginia uses the day before a child's twenty-first birthday for age attainment.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *deeming_birthday
+    people:
+      mother: *va_sibling_mother
+      daughter:
+        <<: *missouri_daughter
+        age: 21
+        social_security_birth_month: 3
+        social_security_birth_day: 1
+    households:
+      home: {members: [mother, daughter], state_code: VA}
+  output:
+    # M0530.002: the child attains 21 in February and deeming ends in March.
+    medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent_monthly:
+      2025-02: [0, 990.50]
+      2025-03: [0, 0]
+
+- name: Virginia uses the working student's monthly exclusion in both Medicaid budgets.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *deeming_birthday
+    people:
+      mother: *va_sibling_mother
+      daughter:
+        <<: *missouri_daughter
+        age: 10
+        meets_ssi_disability_criteria: true
+        is_full_time_student: true
+        ssi_earned_income: 12_000
+    households:
+      home: {members: [mother, daughter], state_code: VA}
+  output:
+    # ($4,000 - $85) / 2 - $994 = $963.50 deemed. Count $943.50 after $20.
+    # September exhausts $9,000 of $9,730. October adds ($1,000 - $730 - $65) / 2.
+    medicaid_optional_senior_or_disabled_countable_income_monthly:
+      2026-01: [0, 943.50]
+      2026-10: [0, 1_046]
+    medicaid_medically_needy_ssi_countable_income_monthly:
+      2026-01: [0, 943.50]
+      2026-10: [0, 1_046]
+
+- name: Virginia applies a single working student exclusion to joint Medicaid earnings.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 20
+        is_tax_unit_head: true
+        is_blind: true
+        is_full_time_student: true
+        ssi_earned_income: 12_000
+      spouse:
+        age: 20
+        is_tax_unit_spouse: true
+        is_blind: true
+        is_full_time_student: true
+        ssi_earned_income: 24_000
+    tax_units:
+      family: {members: [claimant, spouse]}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: VA}
+  output:
+    # ($3,000 - $2,410 - $85) / 2 / 2 = $126.25 per spouse.
+    medicaid_optional_senior_or_disabled_countable_income_monthly:
+      2026-01: [126.25, 126.25]

@@ -1,4 +1,19 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._monthly_input import (
+    monthly_input,
+)
+
+
+def ok_ssp_receives_public_assistance(person, period):
+    """Check reported receipt without calculating TANF, which depends on SSP."""
+    receipt = person("ssi_receives_public_income_maintenance", period.this_year)
+    unit = person.spm_unit.reference_entity
+    payment = monthly_input(unit, period, "ok_tanf")
+    if payment is None:
+        return receipt
+    # A grant for a multi-person unit cannot identify which children
+    # receive TANF. Rely on the individual flag for those children.
+    return receipt | unit.project((unit.nb_persons() == 1) & (payment > 0))
 
 
 class ok_ssp_ineligible_child(Variable):

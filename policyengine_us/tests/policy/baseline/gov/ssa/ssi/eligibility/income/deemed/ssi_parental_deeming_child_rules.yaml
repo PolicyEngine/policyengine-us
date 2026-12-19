@@ -274,3 +274,124 @@
     # (($4,000 - $20 - $65) / 2 - $967) / 2 = $495.25 each.
     ok_ssp_unearned_income_deemed_from_ineligible_parent:
       2025-01: [0, 495.25, 495.25, 0]
+
+- name: A married minor living apart from their spouse receives no parental resources.
+  period: 2025-01
+  input:
+    people:
+      mother:
+        <<: *separate_spouse_mother
+        ssi_resources_for_deeming: 4_001
+      daughter: *separate_spouse_daughter
+      husband: *separate_spouse_husband
+    tax_units:
+      family: {members: [mother, daughter]}
+      husband_tax_unit: {members: [husband]}
+    marital_units:
+      mother_unit: {members: [mother]}
+      couple: {members: [daughter, husband]}
+    households:
+      family_home: {members: [mother, daughter], state_code: TX}
+      husband_home: {members: [husband], state_code: TX}
+  output:
+    is_ssi_resource_deeming_child: [false, false, false]
+    ssi_resources_deemed_from_ineligible_parent: [0, 0, 0]
+
+- name: A home care waiver removes a child from parental income deeming for that month.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {person_id: 1, age: 42, is_tax_unit_head: true, ssi_earned_income: 72_000}
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 12
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        ssi_resource_deeming_waiver: {2026-01: true, 2026-02: false}
+      sibling: *separate_spouse_son
+    tax_units:
+      family: {members: [mother, child, sibling]}
+    marital_units:
+      mother_unit: {members: [mother]}
+      child_unit: {members: [child]}
+      sibling_unit: {members: [sibling]}
+    households:
+      home: {members: [mother, child, sibling], state_code: TX}
+  output:
+    # ($6,000 - $85) / 2 - $994 = $1,963.50, shared only in February.
+    ssi_unearned_income_deemed_from_ineligible_parent_monthly:
+      2026-01: [0, 0, 1_963.50]
+      2026-02: [0, 981.75, 981.75]
+
+- name: SSA redistributes the excess share of a twin who received a gift.
+  # POMS SI 01320.630 E.2, November budget. Annual inputs represent
+  # twelve times the wages, unearned income and gift in that month.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      clifford:
+        person_id: 1
+        age: 65
+        is_tax_unit_head: true
+        ssi_earned_income: 35_292
+        ssi_unearned_income: 6_384
+      john: {person_id: 2, parent_1_id: 1, age: 17, is_tax_unit_dependent: true, ssi_unearned_income: 3_480}
+      tim: {person_id: 3, parent_1_id: 1, age: 9, is_tax_unit_dependent: true, is_ssi_disabled: true, ssi_unearned_income: 7_500}
+      tom: {person_id: 4, parent_1_id: 1, age: 9, is_tax_unit_dependent: true, is_ssi_disabled: true}
+    tax_units:
+      family: {members: [clifford, john, tim, tom]}
+    marital_units:
+      parent: {members: [clifford]}
+      john_unit: {members: [john]}
+      tim_unit: {members: [tim]}
+      tom_unit: {members: [tom]}
+    households:
+      home: {members: [clifford, john, tim, tom], state_code: TX}
+  output:
+    # $532 - $20 + ($2,941 - $65) / 2 - $967 - ($483 - $290) = $790.
+    # Tim needs only $967 + $20 - $625 = $362. Tom gets $790 - $362.
+    ssi_unearned_income_deemed_from_ineligible_parent_monthly:
+      2025-11: [0, 0, 362, 428]
+    ssi_countable_income_monthly:
+      2025-11: [1_950, 0, 967, 408]
+
+- name: A second child reaches a zero payment after the first redistribution.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {person_id: 1, age: 42, is_tax_unit_head: true, ssi_unearned_income: 2_187 * 12}
+      first:
+        person_id: 2
+        parent_1_id: 1
+        age: 12
+        is_ssi_disabled: true
+        ssi_unearned_income: 887 * 12
+      second:
+        person_id: 3
+        parent_1_id: 1
+        age: 17
+        is_ssi_disabled: true
+        is_full_time_student: false
+        ssi_earned_income: 1_039 * 12
+      third: {person_id: 4, parent_1_id: 1, age: 9, is_ssi_disabled: true}
+    tax_units:
+      family: {members: [parent, first, second, third]}
+    marital_units:
+      parent_unit: {members: [parent]}
+      first_unit: {members: [first]}
+      second_unit: {members: [second]}
+      third_unit: {members: [third]}
+    households:
+      home: {members: [parent, first, second, third], state_code: TX}
+  output:
+    # $2,187 - $20 - $967 = $1,200, initially $400 each.
+    # The first needs only $987 - $887 = $100. The second can take
+    # $987 - ($1,039 - $65) / 2 = $500 of $550. The third gets $600.
+    ssi_unearned_income_deemed_from_ineligible_parent_monthly:
+      2025-11: [0, 100, 500, 600]
+    ssi_countable_income_monthly:
+      2025-11: [0, 967, 967, 580]

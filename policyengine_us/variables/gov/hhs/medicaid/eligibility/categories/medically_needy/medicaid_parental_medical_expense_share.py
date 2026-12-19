@@ -3,9 +3,7 @@ from policyengine_us.variables.gov.hhs.medicaid.income.deemed.from_ineligible_pa
     medicaid_parental_deeming_children,
     medicaid_parental_deeming_parents,
     va_deeming_parent_rows,
-)
-from policyengine_us.variables.household.demographic.person._parent_links import (
-    unlinked_parent,
+    va_parent_total,
 )
 
 
@@ -36,26 +34,16 @@ class medicaid_parental_medical_expense_share(Variable):
         expenses = person("medicaid_medically_needy_medical_expenses", period)
         virginia = state == "VA"
         va_children = virginia & eligible_child
-        uses_parent_rows = np.zeros_like(eligible_child)
-        tax_unit_parent = responsible_parent
+        parental_expenses = tax_unit.sum(expenses * responsible_parent)
+        eligible_children = tax_unit.sum(eligible_child & ~virginia)
+        share = parental_expenses / max_(eligible_children, 1)
         if np.any(va_children):
-            first, second, uses_parent_rows = va_deeming_parent_rows(
+            rows = va_deeming_parent_rows(
                 person, period, responsible_parent, va_children
             )
-            tax_unit_parent = responsible_parent & (
-                ~virginia | unlinked_parent(person, period)
-            )
-        parental_expenses = tax_unit.sum(expenses * tax_unit_parent)
-        eligible_children = tax_unit.sum(eligible_child & ~uses_parent_rows)
-        share = parental_expenses / max_(eligible_children, 1)
-        if np.any(uses_parent_rows):
-            rows = np.concatenate((first[uses_parent_rows], second[uses_parent_rows]))
+            # Count each parent's own children so half-siblings cannot
+            # deduct the same medical bill twice (M0530.001 D).
             siblings = np.bincount(rows[rows >= 0], minlength=person.count)
             parent_share = expenses / max_(siblings, 1)
-            share = where(
-                uses_parent_rows,
-                where(first >= 0, parent_share[first], 0)
-                + where(second >= 0, parent_share[second], 0),
-                share,
-            )
+            share = where(va_children, va_parent_total(rows, parent_share), share)
         return where(eligible_child, share, 0)

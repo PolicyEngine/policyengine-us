@@ -1,9 +1,15 @@
+from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
     annual_input,
 )
-from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._ssi_parental_deemed_income import (
     ssi_parental_deemed_income,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.ssi_ineligible_child_allocation_monthly import (
+    ssi_child_allocation,
+)
+from policyengine_us.variables.gov.states.ok.dhs.ssp.ok_ssp_ineligible_child import (
+    ok_ssp_receives_public_assistance,
 )
 
 
@@ -15,13 +21,18 @@ class ok_ssp_unearned_income_deemed_from_ineligible_parent(Variable):
     definition_period = MONTH
     defined_for = StateCode.OK
     reference = (
+        # OAC 317:35-5-42(b)(9)(A), (i) and (n)(1).
+        "https://www.oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/eligibility-and-countable-income/countable-income-and-resources/determination-of-countable-income-for-individuals-categorically-.html",
         "https://www.law.cornell.edu/regulations/oklahoma/OAC-340-15-1-6",
-        # OKDHS circulation WF 22-15, PDF pages 7 and 14.
+        # OKDHS Appendix C-1, Schedule VIII.C.
+        "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=4",
+        # OKDHS circulation WF 22-15, PDF pages 7-8.
         "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/policy/proposed-policy/2022-perms/22-15%20Circulation.pdf#page=7",
     )
     documentation = (
         "Monthly SSP parental deeming for applicants younger than 18, with "
-        "ineligible-child allocations limited to children younger than 18."
+        "allocations limited to children younger than 18 (OAC 340:15-1-2) "
+        "and monthly gross wages rounded before exclusions."
     )
 
     def formula(person, period, parameters):
@@ -32,13 +43,32 @@ class ok_ssp_unearned_income_deemed_from_ineligible_parent(Variable):
             return supplied / MONTHS_IN_YEAR
         # OAC 340:15-1-6(b)(1) imports the state parental-deeming procedure.
         # The state procedure deems to blind or disabled children under 18.
-        allocations = person(
-            "ssi_ineligible_child_allocation_monthly", period
-        ) * person("ok_ssp_ineligible_child", period)
+        siblings = person("ok_ssp_ineligible_child", period)
+        allocations = siblings * ssi_child_allocation(
+            person,
+            period,
+            parameters,
+            ineligible_child=siblings,
+            base_amount=parameters(period).gov.states.ok.dhs.ssp.child_allocation,
+            receives_public_assistance=ok_ssp_receives_public_assistance(
+                person, period
+            ),
+        )
+        earned_income = None
+        if annual_input(person, period, "ssi_earned_income") is None:
+            # OAC 317:35-5-42(b)(9)(A) and (i) round monthly gross wages
+            # before exclusions and before pooling earnings across parents.
+            wages = person("employment_income", period)
+            sources = parameters(period).gov.ssa.ssi.income.sources.earned
+            other_sources = [
+                source for source in sources if source != "employment_income"
+            ]
+            earned_income = np.floor(wages + 0.5) + add(person, period, other_sources)
         return ssi_parental_deemed_income(
             person,
             period,
             parameters,
             allocations,
             deeming_children=person("is_child", period.this_year),
+            earned_income=earned_income,
         )

@@ -1,1 +1,1 @@
-Excluded married minors and minors who head a household from SSI parental income deeming, and applied state recipient rules for Medicaid and state supplements.
+Corrected how SSI applies working students’ monthly and annual earnings exclusions and divides parental income and resources among children. Updated parental deeming in Medicaid and state supplements, including Oklahoma’s gross wage, sibling allowance and public assistance rules.

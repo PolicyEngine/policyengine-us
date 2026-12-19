@@ -791,13 +791,13 @@
         members: [parent, child, student]
         state_code: OK
   output:
-    # Under 18, the sibling is an Oklahoma ineligible child. Federal and state
-    # allocations agree: January's 2_000 of student earnings are excluded, so
-    # the allocation is 497 and deeming is (2_600 - 497 - 85) / 2 - 994 = 15.
+    # Both exclude January's 2_000 of student earnings. Federal SSI
+    # deems (2_600 - 497 - 85) / 2 - 994 = 15. Oklahoma allocates 498,
+    # so it deems (2_600 - 498 - 85) / 2 - 994 = 14.50.
     ssi_unearned_income_deemed_from_ineligible_parent_monthly: [0, 15, 0]
-    ok_ssp_unearned_income_deemed_from_ineligible_parent: [0, 15, 0]
+    ok_ssp_unearned_income_deemed_from_ineligible_parent: [0, 14.50, 0]
     ssi: [0, 994, 0]
-    # Child: max(15 - 20, 0) + 994 = 994; min(1_034 - 994, 40) = 40.
+    # The $20 exclusion covers 14.50, leaving 1_034 - 994 = 40.
     ok_ssp: [0, 40, 0]
 
 - name: Case 24, an 18-year-old student sibling gets no Oklahoma allocation.
@@ -884,3 +884,113 @@
     # Combined: (3_467 - 498 - 85) / 2 = 1_442 + 297.17 = 1_739.17 > 1_532.
     # Allocating for the student too gave 1_193 + 297.17 = 1_490.17 and $40.
     ok_ssp: [0, 0, 0, 0]
+
+- name: A parent's cafeteria-plan deductions do not reduce Oklahoma wages
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {"2026": 40}
+        person_id: {"2026": 1}
+        employment_income: {"2026": 33_612}
+        pre_tax_health_insurance_premiums: {"2026": 2_880}
+      claimant:
+        age: {"2026": 9}
+        person_id: {"2026": 2}
+        parent_1_id: {"2026": 1}
+        meets_ssi_disability_criteria: {"2026": true}
+    marital_units:
+      parent_unit:
+        members: [parent]
+      claimant_unit:
+        members: [claimant]
+    families:
+      family:
+        members: [parent, claimant]
+    households:
+      home:
+        members: [parent, claimant]
+        state_code: {"2026": OK}
+  output:
+    # Oklahoma deems (33_612 / 12 - 20 - 65) / 2 - 994 = 364.
+    ok_ssp_unearned_income_deemed_from_ineligible_parent: [0, 364]
+    # Federal SSI deems ((33_612 - 2_880) / 12 - 20 - 65) / 2 - 994
+    # = 244. SSI pays 994 - (244 - 20) = 770.
+    ssi: [0, 770]
+    people:
+      claimant:
+        # Oklahoma counts 364 - 20 + 770 = 1_114, above 1_034.
+        ok_ssp_own_countable_income: 1_114
+    ok_ssp: [0, 0]
+
+- name: A child receiving TANF gets no Oklahoma spousal allocation
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: {"2026": 45}
+        meets_ssi_disability_criteria: {"2026": true}
+      spouse:
+        age: {"2026": 43}
+        employment_income: {"2026": 12_000}
+      child:
+        age: {"2026": 10}
+        ssi_receives_public_income_maintenance: {"2026": true}
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+      child_unit:
+        members: [child]
+    families:
+      family:
+        members: [claimant, spouse, child]
+    households:
+      home:
+        members: [claimant, spouse, child]
+        state_code: {"2026": OK}
+  output:
+    ok_ssp_ineligible_child: [false, false, true]
+    # TANF bars the entire 498 allocation. Countable earnings rise by
+    # 498 / 2 = 249, from (1_000 - 498 - 85) / 2 to (1_000 - 85) / 2.
+    ok_ssp_spouse_child_allocation: [0, 0, 0]
+    ok_ssp: [40, 0, 0]
+
+- name: Oklahoma uses the January 2027 sibling allowance and gross wages
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        employment_income: 33_600
+        pre_tax_health_insurance_premiums: 720
+      claimant:
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+        meets_ssi_disability_criteria: true
+      sibling:
+        age: 17
+        person_id: 3
+        parent_1_id: 1
+    marital_units:
+      adult: {members: [parent]}
+      child: {members: [claimant]}
+      other_child: {members: [sibling]}
+    families:
+      family: {members: [parent, claimant, sibling]}
+    households:
+      home: {members: [parent, claimant, sibling], state_code: OK}
+  output:
+    # SSI allocates 1_544 - 1_029 = 515 and excludes the $60 premium.
+    # (2_800 - 60 - 515 - 85) / 2 - 1_029 = 41 deemed.
+    ssi_unearned_income_deemed_from_ineligible_parent_monthly: [0, 41, 0]
+    ssi: [0, 1_008, 0]
+    # Appendix C-1, Schedule VIII.C, p. 4 allocates 516.
+    # (2_800 - 516 - 85) / 2 - 1_029 = 70.50 deemed.
+    ok_ssp_unearned_income_deemed_from_ineligible_parent: [0, 70.50, 0]
+    # Schedule VIII.A, p. 3 gives 1_069 - (70.50 - 20 + 1_008) = 10.50.
+    ok_ssp: [0, 10.50, 0]

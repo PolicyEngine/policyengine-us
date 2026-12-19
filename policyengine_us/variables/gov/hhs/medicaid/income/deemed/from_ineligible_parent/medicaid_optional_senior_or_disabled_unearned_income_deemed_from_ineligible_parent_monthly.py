@@ -1,14 +1,17 @@
-from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
-    annual_input,
-)
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.hhs.medicaid.income.deemed.from_ineligible_parent._medicaid_parental_deeming import (
-    medicaid_parental_deeming_children,
-    medicaid_parental_deeming_parents,
-    va_deeming_parent_rows,
-)
 from policyengine_us.variables.gov.hhs.medicaid.income._apply_medicaid_optional_senior_or_disabled_exclusions import (
     _apply_medicaid_optional_senior_or_disabled_exclusions,
+)
+from policyengine_us.variables.gov.hhs.medicaid.income.deemed.from_ineligible_parent._medicaid_parental_deeming import (
+    medicaid_deeming_age,
+    medicaid_parental_deeming_children,
+    medicaid_parental_deeming_parents,
+    va_deeming_child_count,
+    va_deeming_parent_rows,
+    va_parent_total,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
+    annual_input,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions,
@@ -22,9 +25,6 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_inelig
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.ssi_ineligible_child_allocation_monthly import (
     ssi_child_allocation,
-)
-from policyengine_us.variables.household.demographic.person._parent_links import (
-    unlinked_parent,
 )
 
 
@@ -64,15 +64,6 @@ class medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligibl
             person, period, parameters, state, eligible_child
         )
         va_children = virginia & eligible_child
-        uses_parent_rows = np.zeros_like(eligible_child)
-        if np.any(va_children):
-            first, second, uses_parent_rows = va_deeming_parent_rows(
-                person, period, ineligible_parent, va_children
-            )
-            # Use the tax-unit pool for children without resolved parent rows.
-            ineligible_parent = ineligible_parent & (
-                ~virginia | unlinked_parent(person, period.this_year)
-            )
         tax_unit = person.tax_unit
         # A deeming spouse who files in another tax unit joins the pool, as in
         # SSI's parental deeming.
@@ -81,7 +72,11 @@ class medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligibl
         )
         spouse_files_elsewhere = spouse_files_elsewhere & ~virginia
         earned = person("ssi_earned_income", period)
-        unearned = person("ssi_unearned_income", period)
+        # A state that counts the interest and dividends SSI excludes counts
+        # a parent's too. Connecticut deems "the deemor's gross unearned
+        # income" (UPM 5020.70), which UPM 5020.75 C applies to medical
+        # assistance.
+        unearned = person("medicaid_senior_or_disabled_unearned_income", period)
 
         parental_earned_income = eligible_child * tax_unit.sum(
             earned * ineligible_parent
@@ -95,7 +90,7 @@ class medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligibl
 
         # Non-209(b) states retain SSI's allocation scope under
         # 42 USC 1396a(r)(2) and 42 CFR 435.601(d)(2)-(3).
-        age = person("age", period.this_year)
+        age = medicaid_deeming_age(person, period, state)
         p = parameters(
             period
         ).gov.hhs.medicaid.eligibility.categories.senior_or_disabled.income.deeming
@@ -104,17 +99,23 @@ class medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligibl
             | ~person("is_ssi_aged_blind_disabled", period)
         )
         allocations = person("ssi_ineligible_child_allocation_monthly", period)
-        if np.any(missouri):
-            # MHABD 0805.020.15 step 1 allocates for a minor nonapplicant,
-            # including a married sibling. Use the Medicaid child class.
-            mo_sibling = (
-                missouri
-                & allocation_child
-                & ~person("is_ssi_aged_blind_disabled", period)
+        if np.any(missouri | virginia):
+            # MHABD 0805.020.15 step 1 allocates for minor nonapplicants.
+            # Without an application flag, treat blind or disabled children
+            # meeting Medicaid's immigration test as applicants. The shared
+            # allocation also excludes reported public maintenance payments.
+            mo_applicant = person("is_ssi_aged_blind_disabled", period) & person(
+                "is_medicaid_immigration_status_eligible", period
             )
+            mo_sibling = ~mo_applicant & ~person("receives_ssi", period)
+            # M0530.002 B.2 and F.1 allow nondisabled minors and students
+            # under 21, including married children. The state age limit and
+            # disability condition are already in allocation_child.
+            va_sibling = (age < 18) | person("is_full_time_student", period.this_year)
+            sibling = allocation_child & where(missouri, mo_sibling, va_sibling)
             allocations = where(
-                missouri,
-                ssi_child_allocation(person, period, parameters, mo_sibling),
+                missouri | virginia,
+                ssi_child_allocation(person, period, parameters, sibling) * sibling,
                 allocations,
             )
         allocations = allocations * allocation_child
@@ -133,35 +134,26 @@ class medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligibl
             person,
             spouse,
             spouse_files_elsewhere,
-            tax_unit.sum(eligible_child & ~uses_parent_rows),
+            tax_unit.sum(eligible_child & ~virginia),
         )
-        if np.any(uses_parent_rows):
+        if np.any(va_children):
+            rows = va_deeming_parent_rows(
+                person, period, ineligible_parent, va_children
+            )
             parental_earned_income = where(
-                uses_parent_rows,
-                where(first >= 0, earned[first], 0)
-                + where(second >= 0, earned[second], 0),
-                parental_earned_income,
+                va_children, va_parent_total(rows, earned), parental_earned_income
             )
             parental_unearned_income = where(
-                uses_parent_rows,
-                where(first >= 0, unearned[first], 0)
-                + where(second >= 0, unearned[second], 0),
-                parental_unearned_income,
+                va_children, va_parent_total(rows, unearned), parental_unearned_income
             )
             deeming_parents = where(
-                uses_parent_rows,
-                (first >= 0).astype(int) + (second >= 0),
-                deeming_parents,
+                va_children, np.sum(rows >= 0, axis=1), deeming_parents
             )
-            # Children with the same parents share their combined budget.
-            parent_pairs = np.sort(
-                np.column_stack((first[uses_parent_rows], second[uses_parent_rows])),
-                axis=1,
+            count_eligible_children = where(
+                va_children,
+                va_deeming_child_count(rows, va_children),
+                count_eligible_children,
             )
-            _, pair, counts = np.unique(
-                parent_pairs, axis=0, return_inverse=True, return_counts=True
-            )
-            count_eligible_children[uses_parent_rows] = counts[pair]
         state_allowance = where(
             deeming_parents == 2, ssi.couple, deeming_parents * ssi.individual
         )

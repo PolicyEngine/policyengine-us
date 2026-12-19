@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.aca.slspc.aca_ptc_slcsp_family_tier_category import (
+    coverage_family_tier_members,
+)
 from policyengine_us.variables.gov.aca.slspc.slcsp_family_tier_multiplier import (
     family_tier_multiplier,
 )
@@ -15,7 +18,9 @@ class aca_ptc_slcsp_family_tier_multiplier(Variable):
 
     def formula(tax_unit, period, parameters):
         family_category = tax_unit("aca_ptc_slcsp_family_tier_category", period)
-        covered = tax_unit.members("is_aca_coverage_family_member", period.this_year)
+        covered, child = coverage_family_tier_members(
+            tax_unit.members, period, parameters
+        )
         return family_tier_multiplier(
-            tax_unit, period, parameters, family_category, covered
+            tax_unit, period, parameters, family_category, covered, child
         )

@@ -1,0 +1,20 @@
+description: Indiana provides this additional exemption amount, in place of the regular additional amount, for a qualifying dependent child in the first taxable year in which the additional exemption is allowed for that child.
+values:
+  2023-01-01: 3_000
+metadata:
+  unit: currency-USD
+  period: year
+  label: Indiana first-year additional exemption amount for dependent children
+  reference:
+    - title: IC 6-3-1-3.5(a)(5)(A)
+      href: https://iga.in.gov/laws/2024/ic/titles/6#6-3-1-3.5
+    - title: HEA 1001-2023, Section 94, IC 6-3-1-3.5(a)(5)(A)
+      href: https://iga.in.gov/pdf-documents/123/2023/house/bills/HB1001/HB1001.06.ENRS.pdf#page=125
+    - title: Indiana Income Tax Information Bulletin 117, Special Rule for First-Year Qualifying Children
+      href: https://www.in.gov/dor/files/ib117.pdf#page=4
+    - title: 2023 IT-40 Income Tax Form Instruction Booklet, Schedule IN-DEP Instructions
+      href: https://forms.in.gov/Download.aspx?id=15792#page=26
+    - title: 2024 IT-40 Income Tax Form Instruction Booklet, Schedule IN-DEP Instructions
+      href: https://forms.in.gov/Download.aspx?id=16379#page=26
+    - title: 2025 IT-40 Income Tax Form Instruction Booklet, Schedule IN-DEP Instructions
+      href: https://forms.in.gov/Download.aspx?id=16915#page=26
