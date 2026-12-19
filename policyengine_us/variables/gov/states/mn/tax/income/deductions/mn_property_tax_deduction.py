@@ -33,4 +33,6 @@ class mn_property_tax_deduction(Variable):
             period
         ).gov.states.mn.tax.income.deductions.itemized.property_taxes
         filing_status = tax_unit("filing_status", period)
-        return min_(property_taxes, p.cap[filing_status])
+        # A net amount below zero, as when refunds exceed the taxes paid,
+        # gives no deduction rather than reducing other itemized deductions.
+        return min_(max_(property_taxes, 0), p.cap[filing_status])

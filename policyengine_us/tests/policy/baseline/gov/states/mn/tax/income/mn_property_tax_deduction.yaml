@@ -321,3 +321,48 @@
     tax_units:
       unit:
         mn_property_tax_deduction: 2_400
+
+# Without the dependent's own 300, the head's net real estate tax of -300
+# (refunds above the taxes paid) gives no deduction, not a negative one.
+- name: A dependent's tax does not offset the filer's excess refund in 2025
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        real_estate_taxes: -300
+      dependent:
+        age: 17
+        mn_personal_property_taxes: 300
+    tax_units:
+      unit:
+        members: [head, dependent]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 50_000
+        itemized_deductions_less_salt: 0
+    households:
+      household:
+        members: [head, dependent]
+        state_code: MN
+  output:
+    tax_units:
+      unit:
+        mn_property_tax_deduction: 0
+
+- name: An over-rebate cannot reduce otherwise deductible mortgage interest in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    filing_status: SINGLE
+    age: 40
+    employment_income: 100_000
+    real_estate_taxes: -1_000
+    home_mortgage_interest: 16_000
+    first_home_mortgage_balance: 200_000
+    first_home_mortgage_origination_year: 2020
+  output:
+    # A net property tax of -$1,000 gives a $0 deduction, so all $16,000
+    # of interest stays in the itemized total.
+    mn_property_tax_deduction: 0
+    mn_itemized_deductions: 16_000
