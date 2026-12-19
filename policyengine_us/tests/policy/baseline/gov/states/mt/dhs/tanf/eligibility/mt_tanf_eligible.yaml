@@ -139,6 +139,36 @@
     # year is less than five; a parent alone is insufficient.
     mt_tanf_eligible: false
 
+- name: A barred child receiving SSI qualifies the parent alone for TANF.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, immigration_status: CITIZEN, is_pregnant: false}
+      child:
+        age: 8
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 1
+        receives_ssi: true
+        ssi: 0
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit:
+        members: [parent, child]
+        mt_tanf_income_eligible: true
+        mt_tanf_resources_eligible: true
+        mt_tanf_meets_work_requirements: true
+    households:
+      unit: {members: [parent, child], state_code: MT}
+  output:
+    # TANF 201-1, p. 2. The only child counts for the parent's eligibility
+    # but receives no TANF. The parent gets 35% x $14,580 / 12.
+    mt_tanf_eligible: true
+    mt_tanf_payment_eligible_requirements: [true, false]
+    mt_tanf_assistance_unit_size: 1
+    mt_tanf: 425.25
+
 - name: Barred parent with an eligible child.
   period: 2026-01
   input:

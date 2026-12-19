@@ -4,6 +4,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
 )
 from policyengine_us.variables.gov.states.mt.dphhs.liheap.eligibility._application import (
     application_months,
+    heating_season,
     receives_tanf,
 )
 
@@ -26,7 +27,6 @@ class mt_liheap_benefit_income(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.mt.dphhs.liheap.categorical
         categorical = spm_unit("mt_liheap_categorical_eligibility", period)
         # Other households, including SNAP categorical ones, use countable
         # income; for SNAP households it carries no premium deduction and
@@ -37,12 +37,9 @@ class mt_liheap_benefit_income(Variable):
         standard = spm_unit.empty_array()
         for applies, application in application_months(spm_unit, period):
             prior = application.offset(-1)
-            # The heating season beginning in October ends the following
-            # year. Use SSI rates in effect at the start of that season.
-            season_year = period.start.offset(
-                int(application.start.month >= 10), "year"
-            )
-            ssi_date = season_year.offset(-int(p.ssi_year_lag), "year")
+            season = heating_season(application)
+            p = parameters(season).gov.states.mt.dphhs.liheap.categorical
+            ssi_date = season.start.offset(-int(p.ssi_year_lag), "year")
             p_ssi = parameters(ssi_date).gov.ssa.ssi.amount
             # Two SSI recipients who are spouses share the couple rate.
             recipients = _ssi_couple_total(person, prior.this_year, receives_ssi)

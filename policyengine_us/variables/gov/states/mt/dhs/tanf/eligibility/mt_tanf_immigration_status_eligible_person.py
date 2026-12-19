@@ -7,6 +7,28 @@ def _anniversary(start, years):
     return month + np.timedelta64(int(years), "Y") + (start - month)
 
 
+def _reported_duration(person, year):
+    # Core tracks whole input arrays. In a household situation, distinguish
+    # an explicit five years from a missing person's default in that array.
+    name = "years_since_us_entry"
+    simulation = person.simulation
+    if not has_input_for_period(simulation, name, year):
+        return False
+    situation = getattr(simulation, "situation_input", None) or getattr(
+        simulation, "_ltss_builder_input", None
+    )
+    people = situation.get("people") if isinstance(situation, dict) else None
+    if not people:
+        return True
+    reported = []
+    for inputs in people.values():
+        value = inputs.get(name)
+        if isinstance(value, dict):
+            value = value.get(str(year), value.get(year.start.year))
+        reported.append(value is not None)
+    return np.tile(reported, person.count // len(people))
+
+
 class mt_tanf_immigration_status_eligible_person(Variable):
     value_type = bool
     entity = Person
@@ -77,9 +99,15 @@ class mt_tanf_immigration_status_eligible_person(Variable):
         # The remaining listed statuses expire the first month beginning
         # on or after the seventh anniversary of admission or designation.
         limit = p.refugee_eligibility_years
+        # A designation can follow arrival. Without its date, a shorter
+        # reported duration can still establish a current window. Refugees
+        # enter as refugees, so a known admission date controls.
+        designation = (status != statuses.REFUGEE) & (qualified == missing)
+        use_duration = designation & _reported_duration(person, year)
         within_limit = where(
             start != missing,
-            first_day < _anniversary(start, limit),
+            (first_day < _anniversary(start, limit))
+            | (use_duration & (duration < limit)),
             duration < limit,
         )
         eligible = qualified_status & where(
@@ -89,8 +117,10 @@ class mt_tanf_immigration_status_eligible_person(Variable):
         cofa = (status == statuses.COFA_RESIDENT) & (
             assessment_date >= np.datetime64("2024-03-09")
         )
+        # An independent basis may predate a later adjustment, but never entry.
+        entered = (entry == missing) | (assessment_date >= entry)
         return (
             (status == statuses.CITIZEN)
-            | individual_exemption
+            | (entered & individual_exemption)
             | (status_started & (cofa | eligible))
         )

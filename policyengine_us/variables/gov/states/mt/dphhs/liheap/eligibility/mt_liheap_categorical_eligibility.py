@@ -7,6 +7,7 @@ from policyengine_us.variables.gov.states.mt.dphhs.liheap.eligibility._applicati
     receives_tanf,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
     has_parent_ids,
     linked_child_count,
 )
@@ -18,6 +19,20 @@ def _parents(person, year, children):
     return (linked_child_count(person, year, children) > 0) | (
         person("is_tax_unit_head_or_spouse", year) & person.tax_unit.any(unlinked)
     )
+
+
+def _siblings(person, prior, parent_or_spouse):
+    # TANF 201-1 includes minor siblings and stepsiblings even when they
+    # fail the payment screen. Use tax roles only when parent IDs are absent.
+    year = prior.this_year
+    sibling = (
+        ~has_parent_ids(person, year)
+        & person("is_related_to_head_or_spouse", year)
+        & person.tax_unit.any(parent_or_spouse)
+    )
+    for parent in co_resident_parent_indices(person, year):
+        sibling |= (parent >= 0) & parent_or_spouse[parent]
+    return sibling & person("mt_tanf_eligible_child", prior)
 
 
 class MTLIHEAPCategoricalEligibility(Enum):
@@ -55,7 +70,10 @@ class mt_liheap_categorical_eligibility(Variable):
             # Section 3.11 checks SNAP in the application month.
             snap_categorical |= (
                 applies
-                & (spm_unit("snap", application) > 0)
+                & (
+                    (spm_unit("snap", application) > 0)
+                    | spm_unit("receives_snap", application)
+                )
                 & spm_unit.all(~person("is_snap_excluded_member", application))
             )
 
@@ -69,19 +87,25 @@ class mt_liheap_categorical_eligibility(Variable):
             # not be a parent of any child receiving the grant.
             filing_parent = _parents(person, year, child)
             parent_or_spouse = _ssi_couple_total(person, year, filing_parent) > 0
-            # Some units, such as a pregnant applicant, have no paid child.
-            adult_only = ~person.spm_unit.any(child) & person(
-                "mt_tanf_payment_eligible_parent", prior
+            sibling = _siblings(person, prior, parent_or_spouse)
+            # Without a paid child, a tax head needs an independent basis.
+            # Parents of an SSI child are covered through the child's SSI.
+            adult_only = (
+                ~person.spm_unit.any(child)
+                & person("is_pregnant", year)
+                & person("mt_tanf_payment_eligible_parent", prior)
             )
             tanf_covered = spm_unit.project(tanf) & (
-                child | parent_or_spouse | adult_only
+                child | sibling | parent_or_spouse | adult_only
             )
 
-            # SSA considers a spouse's income and both parents' income for a minor.
-            ssi_child = receives_ssi & (person("age", year) < p.minor_child_age)
-            ssi_covered = (
-                _ssi_couple_total(person, year, receives_ssi) > 0
-            ) | _parents(person, year, ssi_child)
+            # SSA considers spouses of both recipients and resident parents
+            # of minors (20 CFR 416.1160(d) and 416.1202(b)).
+            ssi_child = receives_ssi & (
+                person("monthly_age", prior) < p.minor_child_age
+            )
+            ssi_parent = _parents(person, year, ssi_child)
+            ssi_covered = _ssi_couple_total(person, year, receives_ssi | ssi_parent) > 0
             ssi_tanf_categorical |= (
                 applies
                 & (spm_unit.any(receives_ssi) | tanf)

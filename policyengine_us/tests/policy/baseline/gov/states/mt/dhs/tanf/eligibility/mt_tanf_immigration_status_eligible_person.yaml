@@ -42,6 +42,7 @@
         mt_tanf_qualifying_quarters: 40
         immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
       recent_refugee:
+        mt_tanf_qualifying_quarters: 0
         immigration_status: {2026: REFUGEE}
         years_since_us_entry: {2026: 1}
       recent_conditional_entrant:
@@ -107,6 +108,7 @@
   input:
     people:
       continuous:
+        mt_tanf_qualifying_quarters: {2024-11: 0}
         immigration_status: {2024: LEGAL_PERMANENT_RESIDENT}
         mt_tanf_us_entry_date: {2024: "1995-01-01"}
         mt_tanf_qualified_status_date: {2024: "2023-11-01"}
@@ -123,6 +125,7 @@
         mt_tanf_qualified_status_date: {2024: "2023-11-01"}
         mt_tanf_continuous_presence_until_qualified: {2024: true}
       already_qualified:
+        mt_tanf_qualifying_quarters: {2024-11: 0}
         immigration_status: {2024: LEGAL_PERMANENT_RESIDENT}
         mt_tanf_us_entry_date: {2024: "1995-01-01"}
         mt_tanf_qualified_status_date: {2024: "1995-01-01"}
@@ -142,15 +145,18 @@
   input:
     people:
       veteran:
+        mt_tanf_qualifying_quarters: {2026-01: 0, 2026-02: 0}
         immigration_status: LEGAL_PERMANENT_RESIDENT
         years_since_us_entry: 1
         is_veteran: true
         mt_tanf_immigration_exempt_from_five_year_bar: {2026-01: true, 2026-02: true}
       survivor:
+        mt_tanf_qualifying_quarters: {2026-01: 0, 2026-02: 0}
         immigration_status: LEGAL_PERMANENT_RESIDENT
         years_since_us_entry: 1
         mt_tanf_immigration_exempt_from_five_year_bar: {2026-01: true, 2026-02: true}
       adjusted_refugee:
+        mt_tanf_qualifying_quarters: {2026-01: 0, 2026-02: 0}
         immigration_status: LEGAL_PERMANENT_RESIDENT
         years_since_us_entry: 1
         mt_tanf_immigration_exempt_from_five_year_bar: {2026-01: true}
@@ -272,6 +278,10 @@
   period: 2026-01
   input:
     people:
+      no_quarters:
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        mt_tanf_us_entry_date: "2020-01-01"
+        mt_tanf_qualifying_quarters: 0
       below:
         immigration_status: LEGAL_PERMANENT_RESIDENT
         mt_tanf_us_entry_date: "2020-01-01"
@@ -288,12 +298,12 @@
         immigration_status: LEGAL_PERMANENT_RESIDENT
         mt_tanf_us_entry_date: "2020-01-01"
     households:
-      household: {members: [below, at_limit, above, unreported], state_code: MT}
+      household: {members: [no_quarters, below, at_limit, above, unreported], state_code: MT}
   output:
     # TANF 301-2, pp. 5, 9–10. All entered six years ago. 40 and 41 meet
     # the threshold after allowable family credits and exclusions. An
     # unreported count defaults to 40.
-    mt_tanf_immigration_status_eligible_person: [false, true, true, true]
+    mt_tanf_immigration_status_eligible_person: [false, false, true, true, true]
 
 - name: Lawful COFA residents qualify starting on the enactment date.
   period: 2024-03
@@ -304,6 +314,7 @@
         years_since_us_entry: {2024: 1}
         mt_tanf_immigration_screen_date: {2024-03: "2024-03-08"}
       on_date:
+        mt_tanf_qualifying_quarters: {2024-03: 0}
         immigration_status: {2024: COFA_RESIDENT}
         years_since_us_entry: {2024: 1}
         mt_tanf_immigration_screen_date: {2024-03: "2024-03-09"}
@@ -323,6 +334,7 @@
   input:
     people:
       resident:
+        mt_tanf_qualifying_quarters: {2026-10: 0}
         immigration_status: {2026: COFA_RESIDENT}
         years_since_us_entry: {2026: 1}
       qualified:
@@ -361,6 +373,7 @@
   input:
     people:
       refugee:
+        mt_tanf_qualifying_quarters: {2026-01: 0, 2026-02: 0, 2026-03: 0}
         immigration_status: REFUGEE
         mt_tanf_us_entry_date: "2019-02-01"
       asylee:
@@ -397,3 +410,61 @@
       2026-01: [true, true, true, false, false, true, true]
       2026-02: [false, true, false, false, false, true, false]
       2026-03: [false, false, false, false, false, true, false]
+
+- name: A reported asylum duration dates the seven-year window when only arrival is known.
+  period: 2026-01
+  input:
+    people:
+      reported:
+        immigration_status: ASYLEE
+        mt_tanf_us_entry_date: "2018-01-01"
+        years_since_us_entry: 2
+      dated:
+        immigration_status: ASYLEE
+        mt_tanf_us_entry_date: "2018-01-01"
+        mt_tanf_qualified_status_date: "2024-01-01"
+      reported_five:
+        immigration_status: ASYLEE
+        mt_tanf_us_entry_date: "2018-01-01"
+        years_since_us_entry: {2026: 5}
+      unreported:
+        immigration_status: ASYLEE
+        mt_tanf_us_entry_date: "2018-01-01"
+      refugee:
+        immigration_status: REFUGEE
+        mt_tanf_us_entry_date: "2018-01-01"
+    households:
+      household: {members: [reported, dated, reported_five, unreported, refugee], state_code: MT}
+  output:
+    # TANF 301-2, pp. 10–11. Two and five years are within the window.
+    # Without a grant date or duration, eight years since entry exceeds it.
+    mt_tanf_immigration_status_eligible_person: [true, true, true, false, false]
+
+- name: Covered Ukrainian parole starts on entry even with an exemption for the whole month.
+  period: 2023-03
+  input:
+    people:
+      before:
+        immigration_status: {2023: PAROLED_ONE_YEAR}
+        mt_tanf_us_entry_date: {2023: "2023-03-15"}
+        mt_tanf_qualified_status_date: {2023: "2023-03-15"}
+        mt_tanf_immigration_screen_date: {2023-03: "2023-03-14"}
+        mt_tanf_immigration_exempt_from_five_year_bar: {2023-03: true}
+      on_entry:
+        immigration_status: {2023: PAROLED_ONE_YEAR}
+        mt_tanf_us_entry_date: {2023: "2023-03-15"}
+        mt_tanf_qualified_status_date: {2023: "2023-03-15"}
+        mt_tanf_immigration_screen_date: {2023-03: "2023-03-15"}
+        mt_tanf_immigration_exempt_from_five_year_bar: {2023-03: true}
+      later_adjustment:
+        immigration_status: {2023: LEGAL_PERMANENT_RESIDENT}
+        mt_tanf_us_entry_date: {2023: "2023-03-15"}
+        mt_tanf_qualified_status_date: {2023: "2024-01-01"}
+        mt_tanf_immigration_screen_date: {2023-03: "2023-03-15"}
+        mt_tanf_immigration_exempt_from_five_year_bar: {2023-03: true}
+    households:
+      household: {members: [before, on_entry, later_adjustment], state_code: {2023: MT}}
+  output:
+    # TANF 301-2, p. 6. The March 15 parole cannot cover March 14.
+    # A later adjustment does not postpone the independent exemption.
+    mt_tanf_immigration_status_eligible_person: [false, true, true]

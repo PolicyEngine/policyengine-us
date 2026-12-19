@@ -9,8 +9,9 @@ class mt_tanf_qualified_status_date(Variable):
         "Date of first qualified status for the five-year wait or of admission "
         "or designation for seven-year eligibility. Without this date the wait "
         "uses years_since_us_entry bounded by time since known entry. The "
-        "seven-year limit uses entry, then years_since_us_entry if both dates "
-        "are missing."
+        "seven-year limit uses known refugee admission or the reported time "
+        "since designation capped by time since entry. Without a report it "
+        "uses entry, then the default duration if entry is unknown."
     )
     definition_period = YEAR
     default_value = date.max

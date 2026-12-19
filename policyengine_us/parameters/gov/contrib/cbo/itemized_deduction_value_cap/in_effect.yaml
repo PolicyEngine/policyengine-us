@@ -1,0 +1,10 @@
+description: The Congressional Budget Office's option to limit the tax benefit of itemized deductions to a share of their total value applies if this is true.
+values:
+  0000-01-01: false
+metadata:
+  unit: bool
+  period: year
+  label: CBO itemized deduction value cap in effect
+  reference:
+    - title: CBO, Options for Reducing the Deficit, 2027 to 2036, Option 40, Eliminate or Limit Itemized Deductions
+      href: https://www.cbo.gov/system/files/2026-12/62259-budget-options.pdf#page=58
