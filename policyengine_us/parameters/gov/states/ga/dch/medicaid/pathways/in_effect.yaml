@@ -1,0 +1,19 @@
+description: Georgia models Pathways to Coverage eligibility for months covered by the current CMS waiver approval.
+values:
+  0000-01-01: false
+  2023-07-01: true
+  # January 2027 onward is not modeled pending waiver extension.
+  2027-01-01: false
+metadata:
+  unit: bool
+  period: month
+  label: Georgia Pathways eligibility modeled
+  reference:
+    - title: Georgia Medicaid Manual, Section 2195, Pathways
+      href: https://pamms.dhs.ga.gov/dfcs/medicaid/2195/
+    - title: CMS Georgia Pathways demonstration approval period
+      href: https://www.medicaid.gov/medicaid/section-1115-demonstrations/downloads/ga-pthwys-to-cvrge-wftc-overlay-09252026.pdf#page=1
+    - title: CMS Georgia Pathways to Coverage extension application status
+      href: https://www.medicaid.gov/medicaid/section-1115-demo/demonstration-and-waiver-list/81441
+    - title: Georgia Pathways eligibility changes and timing for current members
+      href: https://pathways.georgia.gov/hr-1-changes-pathways

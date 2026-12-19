@@ -8,7 +8,8 @@ class is_federal_medicaid_immigration_status_eligible(Variable):
     documentation = (
         "Whether a person's immigration status allows federally funded Medicaid: "
         "a citizen, a qualified noncitizen who is exempt from or past the "
-        "five-year bar, or a lawfully residing child or pregnant person in a "
+        "five-year bar, a covered Compact of Free Association migrant, or a "
+        "lawfully residing child or pregnant person in a "
         "state that takes the option in 42 U.S.C. 1396b(v)(4). The bar "
         "exemptions include qualified noncitizens with a military connection: "
         "veterans, active duty members and their spouses and dependent "
@@ -39,30 +40,44 @@ class is_federal_medicaid_immigration_status_eligible(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.hhs.medicaid.eligibility
-        immigration_status = person("immigration_status", period)
-        immigration_status_str = immigration_status.decode_to_str()
+        return meets_federal_medicaid_immigration_test(person, period, parameters)
 
-        eligible_immigration_status = np.isin(
-            immigration_status_str, p.eligible_immigration_statuses
-        )
-        citizen = immigration_status == immigration_status.possible_values.CITIZEN
-        bar_exempt_status = np.isin(
-            immigration_status_str, p.bar_exempt_immigration_statuses
-        )
-        years_since_entry = person("years_since_us_entry", period.this_year)
-        past_five_year_bar = years_since_entry >= p.five_year_bar_years
-        # 8 USC 1613(b)(2) exempts veterans, active duty members and their
-        # spouses and dependent children from the five-year bar, the same
-        # exemption SNAP applies.
-        military_connected = person("is_snap_alien_military_connected", period)
-        federally_eligible_status = citizen | (
+
+def meets_federal_medicaid_immigration_test(person, period, parameters):
+    """Use the federal status list in effect for the requested eligibility period."""
+    year = period.this_year
+    p = parameters(period).gov.hhs.medicaid.eligibility
+    immigration_status = person("immigration_status", year)
+    immigration_status_str = immigration_status.decode_to_str()
+
+    eligible_immigration_status = np.isin(
+        immigration_status_str, p.eligible_immigration_statuses
+    )
+    citizen = immigration_status == immigration_status.possible_values.CITIZEN
+    bar_exempt_status = np.isin(
+        immigration_status_str, p.bar_exempt_immigration_statuses
+    )
+    years_since_entry = person("years_since_us_entry", year)
+    past_five_year_bar = years_since_entry >= p.five_year_bar_years
+    # 8 USC 1613(b)(2) exempts veterans, active duty members and their
+    # spouses and dependent children from the five-year bar, the same
+    # exemption SNAP applies.
+    military_connected = person("is_snap_alien_military_connected", year)
+    cofa = immigration_status == immigration_status.possible_values.COFA_RESIDENT
+    if cofa.any():
+        state = person.household("state_code_str", year)
+        cofa = cofa & np.isin(state, p.cofa_eligible_locations)
+    federally_eligible_status = (
+        citizen
+        | cofa
+        | (
             eligible_immigration_status
             & (bar_exempt_status | past_five_year_bar | military_connected)
         )
-        # 42 USC 1396b(v)(4) lets states cover lawfully residing children and
-        # pregnant individuals without the qualified-alien limit or five-year bar.
-        lawfully_residing_option_eligible = person(
-            "is_medicaid_lawfully_residing_option_eligible", period
-        )
-        return federally_eligible_status | lawfully_residing_option_eligible
+    )
+    # 42 USC 1396b(v)(4) lets states cover lawfully residing children and
+    # pregnant individuals without the qualified-alien limit or five-year bar.
+    lawfully_residing_option_eligible = person(
+        "is_medicaid_lawfully_residing_option_eligible", year
+    )
+    return federally_eligible_status | lawfully_residing_option_eligible

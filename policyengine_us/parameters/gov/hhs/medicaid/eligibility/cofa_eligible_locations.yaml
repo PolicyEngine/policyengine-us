@@ -1,0 +1,27 @@
+description: The United States provides full Medicaid benefits without a waiting period to otherwise eligible Compact of Free Association migrants living in these states and territories.
+values:
+  0000-01-01: []
+  2020-12-27: [
+    AK, AL, AR, AZ, CA, CO, CT, DC, DE, FL, GA, HI, IA, ID, IL, IN, KS,
+    KY, LA, MA, MD, ME, MI, MN, MO, MS, MT, NC, ND, NE, NH, NJ, NM, NV,
+    NY, OH, OK, OR, PA, RI, SC, SD, TN, TX, UT, VA, VT, WA, WI, WV, WY,
+  ]
+  2021-01-01: [
+    AK, AL, AR, AZ, CA, CO, CT, DC, DE, FL, GA, GU, HI, IA, ID, IL, IN,
+    KS, KY, LA, MA, MD, ME, MI, MN, MO, MP, MS, MT, NC, ND, NE, NH, NJ,
+    NM, NV, NY, OH, OK, OR, PA, RI, SC, SD, TN, TX, UT, VA, VT, WA, WI,
+    WV, WY,
+  ]
+metadata:
+  label: Medicaid locations covering Compact of Free Association migrants
+  unit: list
+  period: month
+  reference:
+    - title: "CMS State Health Official Letter 21-005, Medicaid Eligibility for COFA Migrants #page 1,4"
+      href: https://www.medicaid.gov/federal-policy-guidance/downloads/sho21005.pdf#page=1
+    - title: CMS, Guam State Plan Amendment GU-21-0003
+      href: https://www.medicaid.gov/medicaid-spa/2021-05-20/108476
+    - title: CMS, Northern Mariana Islands State Plan Amendment MP-21-0001
+      href: https://www.medicaid.gov/medicaid-spa/2021-06-02/108866
+    - title: "CMS State Health Official Letter 26-001, section 71109 #page 4,6"
+      href: https://www.medicaid.gov/federal-policy-guidance/downloads/sho26001.pdf#page=4

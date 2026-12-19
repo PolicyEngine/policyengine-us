@@ -10,3 +10,7 @@ class is_medicaid_1115_mec_adult(Variable):
         "https://www.congress.gov/bill/119th-congress/house-bill/1/text",
         "https://www.medicaid.gov/federal-policy-guidance/downloads/cib12082025.pdf",
     )
+
+    def formula_2023(person, period, parameters):
+        # Medicaid eligibility is annual. Use the year-end demonstration rules.
+        return person("ga_pathways_eligible", period.get_subperiods(MONTH)[-1])

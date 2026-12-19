@@ -1,0 +1,10 @@
+description: Georgia requires this many hours of qualifying activity per month for Pathways to Coverage.
+values:
+  2023-07-01: 80
+metadata:
+  unit: hour
+  period: month
+  label: Georgia Pathways required hours
+  reference:
+    - title: Georgia Medicaid Manual, Section 2256, Pathways Qualifying Activities Reporting
+      href: https://pamms.dhs.ga.gov/dfcs/medicaid/2256/
