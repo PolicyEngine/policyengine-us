@@ -117,3 +117,47 @@ def test_person_outside_multiple_households_gets_the_default_state():
         }
     )
     assert simulation.calculate("state_code_str", 2024).tolist() == ["MA", "NY", "CA"]
+
+
+def test_cross_year_state_fips_sweep_preserves_fixed_household_state():
+    simulation = Simulation(
+        situation={
+            "people": {"one": {}, "two": {}},
+            "households": {
+                "first": {"members": ["one"], "state_code": {"2024": "MA"}},
+                "second": {"members": ["two"], "state_code": {"2024": "NY"}},
+            },
+            "axes": [
+                [
+                    {
+                        "name": "state_fips",
+                        "index": 1,
+                        "period": "2025",
+                        "min": 6,
+                        "max": 36,
+                        "count": 2,
+                    }
+                ]
+            ],
+        }
+    )
+    # Household 1 must remain MA in 2024 across both 2025 sweep points.
+    assert simulation.calculate("state_code_str", 2024).tolist() == [
+        "MA",
+        "NY",
+        "MA",
+        "NY",
+    ]
+
+
+def test_empty_state_code_str_on_other_household_does_not_wipe_resolved_state():
+    simulation = Simulation(
+        situation={
+            "people": {"one": {}, "two": {}},
+            "households": {
+                "first": {"members": ["one"], "state_code_str": {"2024": "MA"}},
+                "second": {"members": ["two"], "state_code_str": {"2024": ""}},
+            },
+        }
+    )
+    assert simulation.calculate("state_code_str", 2024).tolist() == ["MA", "CA"]

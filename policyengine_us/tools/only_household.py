@@ -22,7 +22,9 @@ def put_everyone_in_only_household(situation):
     if not isinstance(household, dict):
         return situation
     members = household.get("members", [])
-    if isinstance(members, (str, int)):
+    if isinstance(members, str) or (
+        isinstance(members, int) and not isinstance(members, bool)
+    ):
         members = [members]
     if not isinstance(members, (list, tuple)):
         # Core reports what is wrong.

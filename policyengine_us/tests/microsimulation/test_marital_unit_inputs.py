@@ -776,3 +776,33 @@ def test_parallel_age_and_student_axes_match_separate_situations():
     # Only independent axes can reach age 23 with full-time student status.
     sweep["axes"] = [[axis] for axis in sweep["axes"][0]]
     assert _fallback_pairs(sweep["people"], axes=sweep["axes"]) == []
+
+
+def test_monthly_age_axis_still_splits_minor_alongside_is_married_axis():
+    people = {
+        "a": {"age": {"2026": 30}},
+        "b": {"monthly_age": {"2026-01": 25}},
+    }
+    axes = [
+        [
+            {
+                "name": "monthly_age",
+                "index": 1,
+                "period": "2026-01",
+                "min": 15,
+                "max": 25,
+                "count": 2,
+            }
+        ],
+        [
+            {
+                "name": "is_married",
+                "index": 0,
+                "period": "2026",
+                "min": 0,
+                "max": 1,
+                "count": 2,
+            }
+        ],
+    ]
+    assert _fallback_pairs(people, axes=axes) == []

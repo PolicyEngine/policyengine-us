@@ -1,4 +1,13 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_irs_gross_income import (
+    magi_dependents,
+)
+from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
+    dependent_positive_income,
+)
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_ss_magi import (
+    dependent_income_and_deductions,
+)
 
 
 class medicaid_adjusted_gross_income_person(Variable):
@@ -7,20 +16,11 @@ class medicaid_adjusted_gross_income_person(Variable):
     label = "Federal adjusted gross income for Medicaid MAGI household rules"
     unit = USD
     documentation = (
-        "Each person's AGI for Medicaid MAGI-based income: their own gross "
-        "income less their own above-the-line deductions "
-        "(above_the_line_deductions_person). On a joint return a deduction "
-        "that belongs to one spouse, such as their IRA deduction, lowers only "
-        "that spouse's amount. A business loss is divided between the spouses "
-        "as loss_ald_person divides it (see that variable), so it can lower "
-        "both spouses' amounts. The head's and spouse's amounts add up to the "
-        "return's AGI. "
-        "A tax unit dependent's amount is "
-        "their own income less their own person-level deductions, alimony "
-        "paid included; the dependent's own business and capital losses are "
-        "not modeled. It can be negative; "
-        "medicaid_household_income floors the household's total, not each "
-        "person's amount."
+        "Each person's Medicaid gross income less their above-the-line "
+        "deductions, plus taxable basic income. The head and spouse share "
+        "return deductions. Where tax roles agree a dependent deducts "
+        "their own allowable capital and business losses. A loss can "
+        "offset other household income before the household floor."
     )
     definition_period = YEAR
     reference = (
@@ -36,4 +36,16 @@ class medicaid_adjusted_gross_income_person(Variable):
         if parameters(period).gov.contrib.ubi_center.basic_income.taxable:
             agi += person("basic_income_person", period)
 
-        return agi
+        dependent = magi_dependents(person, period)
+        if not dependent.any():
+            return agi
+
+        # Both income measures below omit Social Security and care benefits
+        # and use the same wages and unemployment compensation. The difference
+        # accounts for allowable losses and taxable basic income. Apply it to
+        # Medicaid gross income so supplied amounts and the Medicaid treatment
+        # of taxable benefits and waiver payments survive.
+        positive = dependent_positive_income(person, period, parameters)
+        income, _ = dependent_income_and_deductions(person, period, parameters)
+        dependent_agi = gross_income + (income - positive) - deductions
+        return where(dependent, dependent_agi, agi)

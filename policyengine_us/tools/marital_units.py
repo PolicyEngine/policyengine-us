@@ -229,10 +229,42 @@ def infer_missing_marital_units(situation, default_period=None, system=None):
     return situation
 
 
-def _pairing_points(people, axes, default_period):
-    """Apply each reachable sweep point as ordinary dated role inputs.
+_MAX_PAIRING_POINTS = 256
 
-    Core uses one index for all axes in a dimension, so an age and a
+
+def _sample_dimension_indices(count, updates, max_steps):
+    """Return representative step indices including endpoints and age boundaries."""
+    if count <= max_steps:
+        return list(range(count))
+    chosen = {0, count - 1}
+    for _, variable, _, values in updates:
+        if variable in ("age", "monthly_age"):
+            for threshold in (18, 19, 24):
+                below = np.flatnonzero(values < threshold)
+                above = np.flatnonzero(values >= threshold)
+                if below.size:
+                    chosen.add(int(below[-1]))
+                if above.size:
+                    chosen.add(int(above[0]))
+        else:
+            false_idx = np.flatnonzero(values <= 0)
+            true_idx = np.flatnonzero(values > 0)
+            if false_idx.size:
+                chosen.add(int(false_idx[0]))
+                chosen.add(int(false_idx[-1]))
+            if true_idx.size:
+                chosen.add(int(true_idx[0]))
+                chosen.add(int(true_idx[-1]))
+    if len(chosen) < max_steps:
+        for idx in np.linspace(0, count - 1, max_steps, dtype=int):
+            chosen.add(int(idx))
+    return sorted(chosen)
+
+
+def _pairing_points(people, axes, default_period):
+    """Yield people dicts across the sweep points that can affect pairing.
+
+    Only axes for inputs that affect pairing matter; an age and a
     student flag swept together must change together. Copy the caller's
     dated inputs before updating them.
     """
@@ -240,7 +272,6 @@ def _pairing_points(people, axes, default_period):
         yield people
         return
 
-    original_people = people
     people = people.copy()
     names = list(people)
     pairing_inputs = _FALLBACK_INPUTS + ("monthly_age",)
@@ -251,33 +282,39 @@ def _pairing_points(people, axes, default_period):
         if not isinstance(dimension[0], dict):
             continue
         count = dimension[0].get("count")
-        if not isinstance(count, numbers.Integral) or count < 1:
+        if (
+            isinstance(count, bool)
+            or not isinstance(count, numbers.Integral)
+            or count < 1
+        ):
             continue
         updates = []
         for axis in dimension:
             if not isinstance(axis, dict):
                 continue
             variable = axis.get("name")
-            date = axis.get("period") or default_period
-            # A group index isn't a person index, and a month-dated age
-            # needn't replace the annual age. Infer from the original inputs
-            # for the whole situation in either case.
-            try:
-                if variable in ("is_married", "filing_status") or (
-                    variable == "age"
-                    and date is not None
-                    and periods.period(date).unit == periods.MONTH
-                ):
-                    yield original_people
-                    return
-            except ValueError as error:
-                raise _LeaveToCore from error
             if variable not in pairing_inputs:
                 continue
+            date = axis.get("period") or default_period
+            try:
+                if (
+                    variable != "monthly_age"
+                    and date is not None
+                    and periods.period(date).unit != periods.YEAR
+                ):
+                    # A sub-annual axis on a YEAR variable does not replace
+                    # the annual value; skip only this axis.
+                    continue
+            except (ValueError, TypeError) as error:
+                raise _LeaveToCore from error
             index = axis.get("index")
             if index is None:
                 index = 0
-            if not isinstance(index, numbers.Integral) or not 0 <= index < len(names):
+            if (
+                isinstance(index, bool)
+                or not isinstance(index, numbers.Integral)
+                or not 0 <= index < len(names)
+            ):
                 continue
             boolean = variable not in ("age", "monthly_age")
             start = _to_age_number(axis.get("min"), allow_bool=boolean)
@@ -285,24 +322,54 @@ def _pairing_points(people, axes, default_period):
             if start is None or end is None:
                 continue
             name = names[index]
-            inputs = people[name].get(variable, {})
-            if not isinstance(inputs, dict):
-                inputs = {default_period: inputs}
+            raw_inputs = people[name].get(variable, {})
+            if not isinstance(raw_inputs, dict):
+                inputs = {default_period: raw_inputs}
+            else:
+                inputs = dict(raw_inputs)
             try:
                 key = _axis_period(variable, date)
-                inputs = {_axis_period(variable, p): v for p, v in inputs.items()}
-            except ValueError as error:
+                # Remove alternate spellings of the swept key only, leaving
+                # unrelated periods untouched.
+                if key is not None:
+                    for existing_key in list(inputs):
+                        if (
+                            existing_key != key
+                            and _axis_period(variable, existing_key) == key
+                        ):
+                            del inputs[existing_key]
+            except (ValueError, TypeError) as error:
                 raise _LeaveToCore from error
             people[name] = {**people[name], variable: inputs}
-            values = np.linspace(start, end, count, dtype=np.float32)
+            values = np.linspace(start, end, int(count), dtype=np.float32)
             updates.append((name, variable, key, values))
         if updates:
-            dimensions.append((count, updates))
+            dimensions.append((int(count), updates))
 
-    for indices in np.ndindex(*(count for count, _ in dimensions)):
-        for index, (_, updates) in zip(indices, dimensions):
+    if not dimensions:
+        yield people
+        return
+
+    # Bound the Cartesian product on large sweeps by sampling critical
+    # breakpoints and endpoints per dimension.
+    total_points = 1
+    for count, _ in dimensions:
+        total_points *= count
+    if total_points > _MAX_PAIRING_POINTS:
+        per_dim = max(4, int(round(_MAX_PAIRING_POINTS ** (1 / len(dimensions)))))
+        dim_indices = [
+            _sample_dimension_indices(count, updates, per_dim)
+            for count, updates in dimensions
+        ]
+    else:
+        dim_indices = [list(range(count)) for count, _ in dimensions]
+
+    from itertools import product
+
+    for point_indices in product(*dim_indices):
+        for step_index, (_, updates) in zip(point_indices, dimensions):
             for name, variable, key, values in updates:
-                people[name][variable][key] = values[index]
+                people[name][variable][key] = values[step_index]
         yield people
 
 
