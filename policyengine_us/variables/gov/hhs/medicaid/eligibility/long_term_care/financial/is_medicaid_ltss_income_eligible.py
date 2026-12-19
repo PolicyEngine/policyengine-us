@@ -766,6 +766,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                     ssi_u_reformed = (
                         getattr(_su_v, "is_neutralized", False)
                         or getattr(_su_v, "is_deleted", False)
+                        or _su_v.definition_period != _su_b.definition_period
                         or _su_adds != _su_badds
                         or getattr(_su_v, "subtracts", None)
                         != getattr(_su_b, "subtracts", None)
@@ -834,7 +835,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                     if (
                         getattr(_su_v, "is_neutralized", False)
                         or getattr(_su_v, "is_deleted", False)
-                        or _su_abolished
+                        or (_su_v.definition_period != MONTH and _su_abolished)
                     ):
                         _net_ssi_u = Counter()
                         _active_ssi_u_sources = set()
@@ -850,7 +851,12 @@ class is_medicaid_ltss_income_eligible(Variable):
                         _expanded_ssi_u_adds = _expand_decl_spec(
                             _su_adds, target_period.this_year
                         )
-                        if not ssi_u_reformed:
+                        if _su_v.definition_period == MONTH:
+                            # Keep the monthly parent in both traversals so its
+                            # active months constrain gross income and exclusions.
+                            _expanded_ssi_u_adds = ["ssi_unearned_income"]
+                            _expanded_ssi_u_subs = []
+                        elif not ssi_u_reformed:
                             # SSI's list leaves out interest and dividends
                             # (20 CFR 416.1124(c)(22)); gross income keeps
                             # them, as ssi_gross_unearned_sources does.
@@ -980,7 +986,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                             if _cv is None:
                                 return
                             _cv_is_mo = getattr(_cv, "definition_period", None) == MONTH
-                            if (not _cv_is_mo) or (not from_monthly_parent):
+                            if not _cv_is_mo:
                                 try:
                                     _ab_ce = parameters(
                                         target_period.this_year
@@ -1324,7 +1330,7 @@ class is_medicaid_ltss_income_eligible(Variable):
 
                 _av = sim_chk.tax_benefit_system.variables.get(v_name)
                 _abv = _ann_base_sys.variables.get(v_name)
-                if _av is None or _abv is None:
+                if _av is None or _abv is None or _av.definition_period == MONTH:
                     return True
                 _afn = _av.get_formula(yr_p)
                 _abfn = _abv.get_formula(yr_p)
@@ -1466,20 +1472,13 @@ class is_medicaid_ltss_income_eligible(Variable):
                                     if _ch_ent == "person"
                                     else sim_chk.populations[_ch_ent]
                                 )
-                                _ch_ab = False
-                                try:
-                                    _ab_ch = parameters(yr_p).gov.abolitions
-                                    _ch_ab = _ch in _ab_ch and bool(_ab_ch[_ch])
-                                except Exception:
-                                    pass
                                 _ch_end = getattr(_ch_v, "end", None)
                                 _ch_is_decl = bool(
                                     getattr(_ch_v, "adds", None)
                                     or getattr(_ch_v, "subtracts", None)
                                 )
                                 if (
-                                    _ch_ab
-                                    or getattr(_ch_v, "is_neutralized", False)
+                                    getattr(_ch_v, "is_neutralized", False)
                                     or getattr(_ch_v, "is_deleted", False)
                                     or (
                                         (not _ch_is_decl)
@@ -1840,7 +1839,7 @@ class is_medicaid_ltss_income_eligible(Variable):
                             except Exception:
                                 pass
                             if (
-                                _sv_ab
+                                (_sv.definition_period != MONTH and _sv_ab)
                                 or getattr(_sv, "is_neutralized", False)
                                 or getattr(_sv, "is_deleted", False)
                             ):

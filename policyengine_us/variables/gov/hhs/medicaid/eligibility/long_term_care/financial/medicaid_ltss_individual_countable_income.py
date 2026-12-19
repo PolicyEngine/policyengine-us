@@ -238,6 +238,8 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             var_obj, "is_deleted", False
         ):
             return False
+        if var_obj.definition_period != target_period.unit:
+            return False
         try:
             abolitions = parameters(target_period).gov.abolitions
             if var_name in abolitions and bool(abolitions[var_name]):
@@ -694,7 +696,8 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
 
             yr_num = year.start.year
             all_ab = True
-            for m in range(1, 13):
+            months = (12,) if ssi_u_obj.quantity_type == STOCK else range(1, 13)
+            for m in months:
                 _ab_m = parameters(pe_period(f"{yr_num}-{m:02d}")).gov.abolitions
                 if not (
                     "ssi_unearned_income" in _ab_m
@@ -915,7 +918,10 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         )
     )
 
-    def _collect_nested_adds(source_list, path_stack, chain):
+    def _is_monthly_stock(variable):
+        return variable.definition_period == MONTH and variable.quantity_type == STOCK
+
+    def _collect_nested_adds(source_list, path_stack, chain, parent_is_monthly=False):
         for src in source_list:
             if src in path_stack:
                 continue
@@ -930,6 +936,9 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             dm_2d = (
                 direct_months[:, None] if np.ndim(direct_months) == 1 else direct_months
             )
+            if not parent_is_monthly and _is_monthly_stock(src_obj):
+                step_months[:-1] = False
+                dm_2d[:-1] = False
             eff_months = step_months | dm_2d
             if not np.any(eff_months):
                 continue
@@ -962,6 +971,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
                                     [sub_name],
                                     path_stack | {src},
                                     chain + ((src_entity_key, sub_rm),),
+                                    parent_is_monthly=src_is_m,
                                 )
 
     ssi_u_root_months = (
@@ -969,6 +979,9 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         if ssi_u_reformed_adds
         else np.ones((12, n_people), dtype=bool)
     ) & (~ssi_u_opaque_months[:, None])
+    ssi_u_is_stock = ssi_u_is_monthly_def and ssi_u_obj.quantity_type == STOCK
+    if ssi_u_is_stock:
+        ssi_u_root_months[:-1] = False
     if ssi_u_reformed_adds and resolved_ssi_u_adds_per_m is not None:
         for top_src in dict.fromkeys(effective_unearned_sources):
             top_counts_m = [
@@ -985,6 +998,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
                         [top_src],
                         frozenset(),
                         (("person", top_rm),),
+                        parent_is_monthly=ssi_u_is_monthly_def,
                     )
     else:
         _collect_nested_adds(
@@ -1670,7 +1684,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
                 and getattr(ssi_u_obj, "definition_period", None) == MONTH
             )
             _ssi_u_yr_direct = _has_direct_input("ssi_unearned_income", year)
-            if _ssi_u_is_mo and not _ssi_u_yr_direct:
+            if _ssi_u_is_mo and not ssi_u_is_stock and not _ssi_u_yr_direct:
                 _yr_n = year.start.year
                 _mo_sum_az = np.zeros_like(unearned, dtype=np.float64)
                 _mo_sum_std = np.zeros_like(unearned, dtype=np.float64)
@@ -2046,6 +2060,11 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             if _wrapper_is_inactive(src_name, src_obj):
                 return np.zeros((12, n_people), dtype=np.float64), src_ent
             src_is_monthly = getattr(src_obj, "definition_period", None) == MONTH
+            if not parent_is_monthly and _is_monthly_stock(src_obj):
+                # Core selects December, including any direct input or default.
+                pop = person if src_ent == "person" else getattr(person, src_ent)
+                value = _recover_cents_az(pop(src_name, year))
+                return np.broadcast_to(value, (12, n_people)), src_ent
             raw_default = getattr(src_obj, "default_value", 0.0)
             try:
                 src_def_val = (
@@ -2188,7 +2207,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
                 and getattr(ssi_u_obj, "definition_period", None) == MONTH
             )
             _az_ssi_u_yr_direct = _has_direct_input("ssi_unearned_income", year)
-            if _az_ssi_u_is_mo and not _az_ssi_u_yr_direct:
+            if _az_ssi_u_is_mo and not ssi_u_is_stock and not _az_ssi_u_yr_direct:
                 _az_yr_n = year.start.year
                 ssi_u_val = np.zeros_like(unearned, dtype=np.float64)
                 for _mi in range(1, 13):
@@ -2226,7 +2245,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
                 ssi_u_val = ssi_u_val + added
         az_annual_unearned = (
             ssi_u_val
-            if (ssi_u_opaque or not az_all_unearned_supported)
+            if (ssi_u_opaque or ssi_u_is_stock or not az_all_unearned_supported)
             else (
                 where(ssi_u_direct_row_mask, ssi_u_val, az_unearned_sum)
                 if ssi_u_partial_year_direct
@@ -2435,9 +2454,14 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             ar_ltci_end = getattr(ar_ltci_var, "end", None)
             if ar_ltci_end is not None and str(ar_ltci_end) < str(period.start):
                 ar_ltci_abolished = True
+    ar_ltci_period = (
+        period.this_year
+        if getattr(ar_ltci_var, "definition_period", None) == YEAR
+        else period
+    )
     if not ar_ltci_abolished:
         try:
-            _ab_ltci = parameters(period).gov.abolitions
+            _ab_ltci = parameters(ar_ltci_period).gov.abolitions
             if "medicaid_ltss_long_term_care_insurance_income" in _ab_ltci and bool(
                 _ab_ltci["medicaid_ltss_long_term_care_insurance_income"]
             ):
@@ -2479,7 +2503,7 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
         if not ar_ltci_abolished:
             try:
                 ar_ltci_abolished = bool(
-                    parameters(period).gov.abolitions[
+                    parameters(ar_ltci_period).gov.abolitions[
                         "medicaid_ltss_long_term_care_insurance_income"
                     ]
                 )

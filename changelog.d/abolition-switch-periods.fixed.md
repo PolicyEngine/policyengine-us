@@ -1,0 +1,1 @@
+Apply abolition switches to monthly flows month by month, to monthly stocks in December for annual totals, and to yearly variables on January 1 in Medicaid long-term care, SSI and Georgia child care calculations.

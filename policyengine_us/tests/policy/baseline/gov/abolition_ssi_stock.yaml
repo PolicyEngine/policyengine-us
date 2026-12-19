@@ -1,0 +1,22 @@
+- name: Case 1, Arizona uses only December when reading a monthly SSI stock for the year.
+  period: 2026-07
+  reforms: policyengine_us.tests.core.abolition_ssi_income.AbolishDecemberStock
+  input:
+    state_code:
+      2026: AZ
+    age:
+      2026: 75
+    is_ssi_aged_blind_disabled:
+      2026: true
+    medicaid_ltss_setting: INSTITUTIONAL
+    medicaid_ltss_waiver: NONE
+    medicaid_ltss_non_delaware_assistance_unit_size: 1
+    taxable_private_pension_income:
+      2026: 48000
+  output:
+    # The $4,000 July value contributes nothing to the abolished December snapshot.
+    ssi_unearned_income:
+      2026-07: 4000
+      2026: 0
+    medicaid_ltss_gross_unearned_income: 0
+    medicaid_ltss_individual_countable_income: 0

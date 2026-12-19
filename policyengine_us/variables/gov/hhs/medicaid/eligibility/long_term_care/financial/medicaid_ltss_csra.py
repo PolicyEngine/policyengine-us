@@ -1,6 +1,7 @@
 from contextvars import ContextVar
 
 from policyengine_us.model_api import *
+from policyengine_us.tools.ltss_mn_inputs import ltss_is_abolished
 
 _RESIDUAL_PROBE_STACK = ContextVar("ltss_residual_probe_stack", default=frozenset())
 _SNAP_MARKER_VAR = "medicaid_ltss_couple_countable_resources_at_first_institutionalization_explicit_marker"
@@ -18,16 +19,7 @@ def _is_variable_abolished(sim, var_name, period):
         or getattr(var_obj, "is_deleted", False)
     ):
         return True
-    try:
-        from policyengine_core.simulations.simulation import _untraced
-
-        return bool(
-            _untraced(sim.tax_benefit_system.parameters(period)).gov.abolitions[
-                var_name
-            ]
-        )
-    except Exception:
-        return False
+    return ltss_is_abolished(var_obj, period, sim.tax_benefit_system.parameters)
 
 
 def _core_latest_input_key(p_item, def_period):
@@ -892,13 +884,7 @@ def _resolve_snapshot_exact64(
     snap_default = float(getattr(snap_v, "default_value", 0.0))
     shape = (person.count,)
     # Check neutralization / abolition / end date before inspecting inputs or probing reforms
-    snap_abol = False
-    try:
-        ab_p = parameters(target_period).gov.abolitions
-        snap_abol = snap_var_name in ab_p and bool(ab_p[snap_var_name])
-    except Exception:
-        pass
-    if snap_abol:
+    if ltss_is_abolished(snap_v, target_period, parameters):
         return np.full(shape, snap_default, dtype=np.float64)
     if getattr(snap_v, "is_neutralized", False):
         return np.full(shape, snap_default, dtype=np.float64)
