@@ -24,9 +24,9 @@
         state_code: GA
   output:
     is_medicaid_caretaker_of_dependent_child: [true, true, false]
-    # Georgia's parent and caretaker relative group requires a deprived
-    # child, which married parents do not have.
-    is_parent_for_medicaid_nfc: [false, false, false]
+    # Georgia requires a deprived child. Neither parent works, so the
+    # child is deprived through unemployment.
+    is_parent_for_medicaid_nfc: [true, true, false]
 
 - name: Case 2, parents whose only child has reached Georgia's dependent child age limit of 19 are not caretakers.
   period: 2026

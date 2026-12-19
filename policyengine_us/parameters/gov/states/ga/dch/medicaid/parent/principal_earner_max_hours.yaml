@@ -1,0 +1,13 @@
+description: Georgia counts the principal earner of a two-parent family as unemployed up to this number of hours worked a month under the Medicaid parent and caretaker relative program.
+# The state plan page lets the principal earner "work 100 or more hours per
+# month and still qualify as unemployed" and enters 100, so exactly 100 hours
+# qualifies.
+values:
+  2014-01-01: 100
+metadata:
+  unit: hour
+  period: month
+  label: Georgia Medicaid principal earner maximum monthly hours
+  reference:
+    - title: Georgia approved state plan S25 (GA-13-0020-MM1)
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/GA/GA-13-0020-MM1.pdf#page=17
