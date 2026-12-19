@@ -287,7 +287,10 @@
       unit:
         members: [head, spouse]
   output:
-    # One exclusion for the couple, capped at the $9,730 yearly limit
-    # ($810.83 a month as the model spreads it): ($3,000 - $810.83 - $20 -
-    # $65) / 2 = $1,052.08 a month, or $526.04 each: $6,312.50 a year.
+    # One exclusion for the couple: $2,410 a month until the $9,730 yearly
+    # limit is used up (POMS SI 00820.510 B.5 and E.2), so $2,410 in January
+    # to April and $90 in May. Couple countable income: ($3,000 - $2,410 -
+    # $85) / 2 = $252.50 in January to April, ($3,000 - $90 - $85) / 2 =
+    # $1,412.50 in May, and ($3,000 - $85) / 2 = $1,457.50 in June to
+    # December: $12,625 a year, or $6,312.50 for each spouse.
     ssi_countable_income: [6_312.50, 6_312.50]

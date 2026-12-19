@@ -96,10 +96,117 @@
     employment_income: 18_000
     pre_tax_health_insurance_premiums: 2_400
   output:
-    # POMS SI 00820.102C.2: SSI wages = 18,000 - 2,400 = 15,600.
-    # 20 CFR 416.1112(c)(3)-(7): student exclusion is capped at 9,460,
-    # then (15,600 - 9,460 - 20 * 12 - 65 * 12) / 2 = 2,560.
+    # POMS SI 00820.102C.2: SSI wages = 18,000 - 2,400 = 15,600, or 1,300 a
+    # month. POMS SI 00820.510 B.5 uses the 9,460 yearly amount month by
+    # month: 1,300 in January to July (9,100), 360 in August, then nothing.
+    # Countable: 0 in January to July, (1,300 - 360 - 20 - 65) / 2 = 427.50
+    # in August, and (1,300 - 20 - 65) / 2 = 607.50 in September to
+    # December: 427.50 + 4 * 607.50 = 2,857.50.
     ssi_earned_income: 15_600
     is_ssi_blind_or_disabled_working_student_exclusion_eligible: true
     ssi_blind_or_disabled_working_student_exclusion: 9_460
-    ssi_countable_income: 2_560
+    ssi_countable_income: 2_857.5
+
+# --- POMS SI 00820.510 B.5: the yearly amount is used month by month ---
+# A disabled full-time student aged 20 with $1,200 of wages a month and no
+# other income, 2026: $2,410 a month, $9,730 a year.
+
+- name: August 2026, the student exclusion still covers all of a $1,200 month.
+  period: 2026-08
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age:
+          2026: 20
+        is_ssi_disabled:
+          2026: true
+        meets_ssi_disability_criteria:
+          2026: true
+        is_full_time_student:
+          2026: true
+        employment_income:
+          2026: 14_400
+    households:
+      household:
+        members: [student]
+        state_code:
+          2026: TX
+  output:
+    # January to July use 7 * 1,200 = 8,400 of the 9,730 yearly amount.
+    ssi_blind_or_disabled_working_student_exclusion_monthly: 1_200
+    ssi: 994
+
+- name: September 2026, the yearly amount runs out partway through the month.
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age:
+          2026: 20
+        is_ssi_disabled:
+          2026: true
+        meets_ssi_disability_criteria:
+          2026: true
+        is_full_time_student:
+          2026: true
+        employment_income:
+          2026: 14_400
+    households:
+      household:
+        members: [student]
+        state_code:
+          2026: TX
+  output:
+    # 9,730 - 8 * 1,200 = 130 is left. SSI: 994 - (1,200 - 130 - 20 - 65) / 2
+    # = 994 - 492.50 = 501.50.
+    ssi_blind_or_disabled_working_student_exclusion_monthly: 130
+    ssi: 501.5
+
+- name: October 2026, the yearly amount is used up.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age:
+          2026: 20
+        is_ssi_disabled:
+          2026: true
+        meets_ssi_disability_criteria:
+          2026: true
+        is_full_time_student:
+          2026: true
+        employment_income:
+          2026: 14_400
+    households:
+      household:
+        members: [student]
+        state_code:
+          2026: TX
+  output:
+    # SSI: 994 - (1,200 - 20 - 65) / 2 = 436.50.
+    ssi_blind_or_disabled_working_student_exclusion_monthly: 0
+    ssi: 436.5
+
+- name: A student earning $1,200 a month uses the yearly amount from January.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 20
+        is_ssi_disabled: true
+        meets_ssi_disability_criteria: true
+        is_full_time_student: true
+        employment_income: 1_200 * 12
+    households:
+      household:
+        members: [student]
+        state_code: TX
+  output:
+    # $994 in January to August, $501.50 in September and $436.50 in October
+    # to December: 8 * 994 + 501.50 + 3 * 436.50 = 9,763.
+    ssi_blind_or_disabled_working_student_exclusion: 9_730
+    ssi: 9_763

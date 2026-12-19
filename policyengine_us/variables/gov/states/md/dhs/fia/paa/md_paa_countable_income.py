@@ -31,7 +31,7 @@ class md_paa_countable_income(Variable):
         # counts each spouse's own income (20 CFR 416.414(b)(3)).
         earned = _ssi_couple_income(person, period, "ssi_earned_income")
         student_exclusion = person(
-            "ssi_blind_or_disabled_working_student_exclusion", period
+            "ssi_blind_or_disabled_working_student_exclusion_monthly", period
         )
         adjusted_earned = max_(earned - student_exclusion, 0)
         # COMAR 07.03.07.07 B(10) counts "dividends, interest", which SSI

@@ -47,7 +47,7 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
 
         pre_reduction_earned_income = person("ssi_marital_earned_income", period)
         blind_disabled_working_student_income = person(
-            "ssi_blind_or_disabled_working_student_exclusion", period
+            "ssi_blind_or_disabled_working_student_exclusion_monthly", period
         )
         earned_income = max_(
             pre_reduction_earned_income - blind_disabled_working_student_income,
