@@ -647,3 +647,42 @@
   output:
     # Center 2-Star Infant new base 1_200 x 0.75 (PT1) x 1.10 (+10%) = 990.
     nm_ccap_monthly_rate: 990
+
+- name: Case 32, September 2026 family home full time preschool rates by star level.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      two_star:
+        age: {2026: 3}
+        childcare_hours_per_week: {2026: 40}
+        nm_ccap_provider_type: FAMILY_HOME
+        nm_ccap_focus_level: TWO_STAR
+      two_plus_star:
+        age: {2026: 3}
+        childcare_hours_per_week: {2026: 40}
+        nm_ccap_provider_type: FAMILY_HOME
+        nm_ccap_focus_level: TWO_PLUS_STAR
+      three_star:
+        age: {2026: 3}
+        childcare_hours_per_week: {2026: 40}
+        nm_ccap_provider_type: FAMILY_HOME
+        nm_ccap_focus_level: THREE_STAR
+      four_star:
+        age: {2026: 3}
+        childcare_hours_per_week: {2026: 40}
+        nm_ccap_provider_type: FAMILY_HOME
+        nm_ccap_focus_level: FOUR_STAR
+      five_star:
+        age: {2026: 3}
+        childcare_hours_per_week: {2026: 40}
+        nm_ccap_provider_type: FAMILY_HOME
+        nm_ccap_focus_level: FIVE_STAR
+    households:
+      household:
+        members: [two_star, two_plus_star, three_star, four_star, five_star]
+        state_code: {2026: NM}
+  output:
+    # 8.9.3.19(G), (J) NMAC (pp. 18, 20). Each published full-time
+    # preschool amount is multiplied by 1.0, with no supplement.
+    nm_ccap_monthly_rate: [1_046.78, 1_142.98, 1_142.98, 1_293.01, 1_396.08]

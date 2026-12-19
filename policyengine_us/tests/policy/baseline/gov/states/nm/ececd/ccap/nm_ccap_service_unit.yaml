@@ -110,3 +110,23 @@
   output:
     # 0 hours falls in the lowest bracket [0, 8) -> PART_TIME_3.
     nm_ccap_service_unit: PART_TIME_3
+
+- name: Case 8, twenty nine hours becomes full time after the November 2025 amendment.
+  period: 2025-12
+  input:
+    people:
+      person1:
+        age:
+          2025: 3
+        childcare_hours_per_week:
+          2025: 29
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2025: NM
+  output:
+    # The November snapshot still uses 30 hours. December uses 29 hours.
+    nm_ccap_service_unit:
+      2025-11: PART_TIME_1
+      2025-12: FULL_TIME
