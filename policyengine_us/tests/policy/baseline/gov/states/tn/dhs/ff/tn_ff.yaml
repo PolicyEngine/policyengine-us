@@ -150,3 +150,68 @@
     # Deficit: $1,370 - $1,361 = $9
     # Benefit: $9 < $10 minimum → $0
     tn_ff: 0
+
+- name: A 70-year-old caretaker receives the differential grant
+  period: 2026-01
+  input:
+    people:
+      caretaker:
+        age: 70
+      child1:
+        age: 5
+      child2:
+        age: 7
+    households:
+      household:
+        members: [caretaker, child1, child2]
+        state_code: TN
+  output:
+    # Differential standard: $387 + $100 = $487.
+    # Grant: min($487, $1,549 - $0) = $487.
+    tn_ff_payment_standard: 487
+    tn_ff: 487
+
+- name: July 2021 replaces the December 2018 standard grant
+  period: 2021-06
+  input:
+    people:
+      caretaker:
+        age: {2021: 35}
+      child1:
+        age: {2021: 5}
+      child2:
+        age: {2021: 7}
+    households:
+      household:
+        members: [caretaker, child1, child2]
+        state_code: {2021: TN}
+  output:
+    # With zero income, the grant equals the standard in each month.
+    tn_ff_payment_standard:
+      2021-06: 277  # $1,066 x 26% = $277.16, rounded to $277.
+      2021-07: 387  # $1,549 x 25% = $387.25, rounded to $387.
+    tn_ff:
+      2021-06: 277
+      2021-07: 387
+
+- name: The differential supplement follows the December 2018 and July 2021 schedules
+  period: 2021-06
+  input:
+    people:
+      caretaker:
+        age: {2018: 70, 2021: 70}
+      child1:
+        age: {2018: 5, 2021: 5}
+      child2:
+        age: {2018: 7, 2021: 7}
+    households:
+      household:
+        members: [caretaker, child1, child2]
+        state_code: {2018: TN, 2021: TN}
+  output:
+    # The need standard exceeds the differential amount with zero income.
+    tn_ff:
+      2018-11: 185  # The November standard grant was $185.
+      2018-12: 327  # $277 + $50 = $327.
+      2021-06: 327  # $277 + $50 = $327.
+      2021-07: 487  # $387 + $100 = $487.
