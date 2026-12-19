@@ -32634,3 +32634,30 @@ candidates:
   state: ruled
   note: PolicyEngine follows the statute over HRA's worksheet, which is guidance. The worksheet's rounding of the
     semimonthly deficit to 50 cents matches the statute's whole-dollar grant for a monthly budget.
+- id: us-mn:ccap-aitkin-preschool-legal-nonlicensed-rate
+  program: ccap
+  years:
+    from: 2023
+    to: 2025
+    type: calendar
+  question: What hourly maximum applied to legal nonlicensed preschool care in Aitkin County from October 30, 2023
+    through January 5, 2025?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. § 142E.17, subds. 1(a)-(b) and 2(b)
+    url: https://www.revisor.mn.gov/statutes/2025/cite/142E.17#stat.142E.17.1
+  - kind: form
+    citation: Minnesota CCAP Standard Maximum Rates, DHS-6441E, Aitkin County (PDF page 2)
+    url: https://edocs.dhs.state.mn.us/lfserver/Public/DHS-6441E-ENG#page=2
+  readings:
+    statute: The maximum is 90% of the lesser of the licensed family hourly rate ($5) and the weekly rate
+      divided by 50 ($170 / 50). This gives $3.06 per hour.
+    other: DHS-6441E prints $3.03 in the preschool column of the Aitkin County LNL/Hourly row.
+  example: At 40 hours per week, the December 2024 maximum is $530.40 under the statute and $525.20 under the form.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/mn/dcyf/ccap/rates/lnl_hourly.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12291
+  state: ruled
