@@ -12816,6 +12816,39 @@ candidates:
     bls-cpi-u-june-2023-2025.txt).
     The Department had published no 2026 tax tables page or 2026 Form 2 instructions by November 11, 2026. If its
     2026 Form 2 prints a different figure, recheck the CPI values and the rounding before changing the parameter.
+- id: us-mt:age-65-subtraction-2027-indexed-amount
+  program: income-tax
+  years:
+    from: 2027
+    to: 2027
+    type: tax
+  question: Is Montana's 2027 age-65 subtraction the $6,020 that MCA 15-30-2120(7) and 15-30-2101(12) give from
+    the June 2026 CPI-U, or the $5,660 that the Department's 2027 Publication 1 lists?
+  sources:
+  - kind: statute
+    citation: MCA 15-30-2120(3)(g) and (7)
+    url: https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
+  - kind: statute
+    citation: MCA 15-30-2101(1) and (12)
+    url: https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0010/0150-0300-0210-0010.html
+  - kind: guidance
+    citation: 2027 Montana Publication 1, estimated tax subtractions list, PDF page 11 (printed page 9)
+    url: https://revenuefiles.mt.gov/files/Forms/Publication-1/Publication-1-2027.pdf#page=11
+  - kind: guidance
+    citation: BLS CPI-U, U.S. city average, all items, not seasonally adjusted (CUUR0000SA0), June 2023 through 2026
+    url: https://api.bls.gov/publicAPI/v2/timeseries/data/CUUR0000SA0?startyear=2023&endyear=2026
+  readings:
+    statute: For each taxpayer aged 65 or older, multiply $5,500 by the previous June's CPI-U divided by the
+      June 2023 CPI-U and round to the nearest $10. For 2027, 5,500 x 333.952 / 305.109 = 6,019.93, or $6,020.
+    other: Publication 1 for 2027 repeats the 2025 amount of $5,660 for taxpayers aged 65 or older, as the
+      2026 guide did.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/mt/tax/income/subtractions/old_age/amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12497
+  state: ruled
 - id: us-mt:elderly-credit-homestead-costs
   program: income-tax
   years:
