@@ -1,4 +1,11 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.states.tx.twc.ccs.tx_ccs_family_member import (
+    ccs_head_or_spouse,
+)
+from policyengine_us.variables.gov.states.tx.twc.ccs.tx_ccs_school_attendance import (
+    TXCCSSchoolAttendance,
+)
 
 
 class tx_ccs_countable_income(Variable):
@@ -6,8 +13,63 @@ class tx_ccs_countable_income(Variable):
     entity = SPMUnit
     definition_period = MONTH
     label = "Texas Child Care Services countable income"
-    reference = "https://texas-sos.appianportalsgov.com/rules-and-meetings?interface=VIEW_TAC_SUMMARY&recordId=210290"
+    reference = (
+        "https://www.twc.texas.gov/sites/default/files/ogc/docs/rules-chapter-809-child-care-services-twc.pdf#page=28",
+        "https://www.twc.texas.gov/sites/default/files/ogc/docs/fr-809-ch-rev-12-12-twc.pdf#page=21",
+    )
     unit = USD
     defined_for = StateCode.TX
 
-    adds = "gov.states.tx.twc.ccs.income.sources"
+    def formula(spm_unit, period, parameters):
+        p = parameters(period).gov.states.tx.twc.ccs.income
+        person = spm_unit.members
+        year = period.this_year
+
+        age = np.floor(person("age", year))
+        school = person("tx_ccs_school_attendance", period)
+        exclude_student_income = (
+            (age >= p.student_income_exclusion.minimum_age)
+            & (age <= p.student_income_exclusion.maximum_age)
+            & (school != TXCCSSchoolAttendance.NONE)
+            & is_household_child(person, year)
+        )
+        # We read the 2012 clarification as counting a teen parent's income
+        # on their own application. Other dependent students keep the exclusion.
+        teen_applicant = person("tx_ccs_teen_parent_applicant", period)
+        count_member_income = where(
+            person.spm_unit.any(teen_applicant), teen_applicant, ~exclude_student_income
+        )
+        income = add(person, period, p.sources)
+        return spm_unit.sum(where(count_member_income, income, 0))
+
+
+def is_household_child(person, year):
+    child = person("is_child", year) | person("is_tax_unit_dependent", year)
+    inferred_dependent = ~ccs_head_or_spouse(person, year)
+    return child | (inferred_dependent & dependency_unspecified(person, year))
+
+
+def dependency_unspecified(person, year):
+    # Core fills omitted rows with False when another person supplies a
+    # dependency flag. Only infer a role for people who omitted theirs.
+    simulation = person.simulation
+    name = "is_tax_unit_dependent"
+    if not has_input_for_period(simulation, name, year):
+        return True
+    situation = (
+        getattr(simulation, "situation_input", None)
+        or getattr(simulation, "_ltss_builder_input", None)
+        or {}
+    )
+    people = situation.get("people", {})
+    if not people or person.count % len(people):
+        # A directly supplied array specifies a value for every person.
+        return False
+    omitted = []
+    for inputs in people.values():
+        value = inputs.get(name)
+        if isinstance(value, dict):
+            value = value.get(str(year), value.get(year.start.year))
+        omitted.append(value is None)
+    # Axes repeat the original people in order.
+    return np.tile(omitted, person.count // len(people))
