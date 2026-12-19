@@ -1,0 +1,1 @@
+Apply California's and South Carolina's ordinary children's Medicaid income limits to children with employer, Marketplace or other direct-purchase coverage. Their higher limits cover uninsured children only.
