@@ -14,7 +14,7 @@ class ga_caps_age_group(Variable):
     possible_values = GACAPSAgeGroup
     default_value = GACAPSAgeGroup.PRESCHOOL
     definition_period = MONTH
-    defined_for = "ga_caps_eligible_child"
+    defined_for = "ga_caps_age_eligible_child"
     label = "Georgia CAPS child age group"
     reference = "https://caps.decal.ga.gov/assets/downloads/CAPS/AppendixC-CAPS%20Reimbursement%20Rates.pdf#page=1"
 
