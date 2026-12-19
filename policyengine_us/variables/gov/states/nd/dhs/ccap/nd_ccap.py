@@ -18,7 +18,7 @@ class nd_ccap(Variable):
         # co-payment (400-28-100-30).
         base_subsidy = spm_unit("nd_ccap_base_subsidy", period)
         person = spm_unit.members
-        in_care = person("nd_ccap_child_in_care", period)
+        in_care = person("nd_ccap_child_in_payable_care", period)
         qris_step_bonus = spm_unit.sum(
             person("nd_ccap_qris_step_bonus", period) * in_care
         )
