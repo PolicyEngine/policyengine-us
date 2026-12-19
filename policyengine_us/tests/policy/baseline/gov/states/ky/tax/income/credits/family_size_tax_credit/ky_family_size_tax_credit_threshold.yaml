@@ -1,0 +1,127 @@
+# Issue #12611: KRS 141.066(1)(b) counts only qualifying children under IRC 152(c).
+- name: Couple with a 19-year-old dependent who is not a student; the child is not a qualifying child, so the family size is two.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 12_500
+        is_tax_unit_head: true
+      spouse:
+        age: 40
+        employment_income: 12_500
+        is_tax_unit_spouse: true
+      child:
+        age: 19
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: KY
+  output:
+    # KRS 141.066(1)(e): federal poverty level for the couple plus
+    # qualifying dependent children, at most four people.
+    ky_family_size_tax_credit_family_size: 2
+    ky_family_size_tax_credit_threshold: 21_150
+    ky_income_tax: 369.20
+
+- name: Couple with an 18-year-old dependent; the family size is three.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 12_500
+        is_tax_unit_head: true
+      spouse:
+        age: 40
+        employment_income: 12_500
+        is_tax_unit_spouse: true
+      child:
+        age: 18
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: KY
+  output:
+    # KRS 141.066(1)(e): federal poverty level for the couple plus
+    # qualifying dependent children, at most four people.
+    ky_family_size_tax_credit_threshold: 26_650
+    ky_income_tax: 0
+
+- name: Couple with a permanently and totally disabled 19-year-old dependent; IRC 152(c)(3)(B) waives the age test, so the family size is three.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 12_500
+        is_tax_unit_head: true
+      spouse:
+        age: 40
+        employment_income: 12_500
+        is_tax_unit_spouse: true
+      child:
+        age: 19
+        is_tax_unit_dependent: true
+        is_permanently_and_totally_disabled: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: KY
+  output:
+    # KRS 141.066(1)(e): federal poverty level for the couple plus
+    # qualifying dependent children, at most four people.
+    ky_family_size_tax_credit_threshold: 26_650
+
+- name: Single parent with two 10-year-olds and a 19-year-old dependent who is not a student; the family size is three.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 36_000
+        is_tax_unit_head: true
+      child1:
+        age: 10
+        is_tax_unit_dependent: true
+      child2:
+        age: 10
+        is_tax_unit_dependent: true
+      child3:
+        age: 19
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child1, child2, child3]
+    households:
+      household:
+        members: [head, child1, child2, child3]
+        state_code: KY
+  output:
+    ky_family_size_tax_credit_family_size: 3
+    ky_family_size_tax_credit_threshold: 26_650
+    ky_income_tax: 1_309.20
