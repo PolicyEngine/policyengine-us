@@ -8,7 +8,10 @@ from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.finan
     ltss_reported_unearned_income,
     sources_added_to_entered_ssi_unearned_income,
 )
-from policyengine_us.tools.ltss_mn_inputs import ltss_is_hospital_inpatient_at
+from policyengine_us.tools.ltss_mn_inputs import (
+    ltss_is_abolished,
+    ltss_is_hospital_inpatient_at,
+)
 
 
 def _b8_row_explicit_at(person, tp, var_name, branch_name="default"):
@@ -1472,13 +1475,25 @@ class is_medicaid_ltss_income_eligible(Variable):
                                     if _ch_ent == "person"
                                     else sim_chk.populations[_ch_ent]
                                 )
+                                _ch_h = sim_chk.get_holder(_ch)
+                                _ch_has_exact_yr = (
+                                    _ch_h is not None
+                                    and yr_p
+                                    in _ch_h.get_input_periods(branch_name=branch_name)
+                                )
                                 _ch_end = getattr(_ch_v, "end", None)
                                 _ch_is_decl = bool(
                                     getattr(_ch_v, "adds", None)
                                     or getattr(_ch_v, "subtracts", None)
                                 )
                                 if (
-                                    getattr(_ch_v, "is_neutralized", False)
+                                    ltss_is_abolished(
+                                        _ch_v,
+                                        yr_p,
+                                        parameters,
+                                        exact_input=_ch_has_exact_yr,
+                                    )
+                                    or getattr(_ch_v, "is_neutralized", False)
                                     or getattr(_ch_v, "is_deleted", False)
                                     or (
                                         (not _ch_is_decl)

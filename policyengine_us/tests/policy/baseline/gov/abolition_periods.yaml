@@ -94,3 +94,25 @@
     # the budget. The regular dividend exclusion leaves $36,000 / 12.
     strike_benefits: {2026: 0}
     medicaid_ltss_individual_countable_income: 3_000
+
+- name: Pennsylvania uses only December for a monthly stock in the annual SSI source list.
+  period: 2026-07
+  reforms: *switches
+  input:
+    state_code: {2026: PA}
+    age: {2026: 75}
+    is_ssi_aged_blind_disabled: {2026: true}
+    medicaid_ltss_setting: INSTITUTIONAL
+    medicaid_ltss_waiver: NONE
+    medicaid_ltss_non_delaware_assistance_unit_size: 1
+    alimony_income: {2026: 36_000}
+    dividend_income: {2026: 1_440}
+    medicaid_ltss_cost_of_care: 2_555
+  output:
+    # December is off, so strike_benefits adds nothing.
+    # PA countable income includes dividends ($3,000 + $120 = $3,120),
+    # while PA's 6-month spenddown excludes dividends:
+    # 6 * ($3,000 - $20 - $2,555) = $2,550, meeting the limit.
+    strike_benefits: {2026: 0}
+    medicaid_ltss_individual_countable_income: 3_120
+    is_medicaid_ltss_income_eligible: true

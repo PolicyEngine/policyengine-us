@@ -937,6 +937,8 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
                 direct_months[:, None] if np.ndim(direct_months) == 1 else direct_months
             )
             if not parent_is_monthly and _is_monthly_stock(src_obj):
+                step_months = step_months.copy()
+                dm_2d = dm_2d.copy()
                 step_months[:-1] = False
                 dm_2d[:-1] = False
             eff_months = step_months | dm_2d
@@ -2455,9 +2457,12 @@ def _compute_individual_income_and_id_non_fsi_cp(person, period, parameters):
             if ar_ltci_end is not None and str(ar_ltci_end) < str(period.start):
                 ar_ltci_abolished = True
     ar_ltci_period = (
-        period.this_year
-        if getattr(ar_ltci_var, "definition_period", None) == YEAR
-        else period
+        period
+        if (
+            period in ar_ltci_periods
+            or getattr(ar_ltci_var, "definition_period", None) != YEAR
+        )
+        else period.this_year
     )
     if not ar_ltci_abolished:
         try:

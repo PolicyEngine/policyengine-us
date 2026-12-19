@@ -19,7 +19,17 @@ def _is_variable_abolished(sim, var_name, period):
         or getattr(var_obj, "is_deleted", False)
     ):
         return True
-    return ltss_is_abolished(var_obj, period, sim.tax_benefit_system.parameters)
+    holder = sim.get_holder(var_name)
+    branch_name = getattr(sim, "branch_name", "default")
+    exact_input = holder is not None and period in holder.get_input_periods(
+        branch_name=branch_name
+    )
+    return ltss_is_abolished(
+        var_obj,
+        period,
+        sim.tax_benefit_system.parameters,
+        exact_input=exact_input,
+    )
 
 
 def _core_latest_input_key(p_item, def_period):
@@ -883,8 +893,14 @@ def _resolve_snapshot_exact64(
     )
     snap_default = float(getattr(snap_v, "default_value", 0.0))
     shape = (person.count,)
+    snap_has_exact_input = (
+        snap_h is not None
+        and target_period in snap_h.get_input_periods(branch_name=branch_name)
+    )
     # Check neutralization / abolition / end date before inspecting inputs or probing reforms
-    if ltss_is_abolished(snap_v, target_period, parameters):
+    if ltss_is_abolished(
+        snap_v, target_period, parameters, exact_input=snap_has_exact_input
+    ):
         return np.full(shape, snap_default, dtype=np.float64)
     if getattr(snap_v, "is_neutralized", False):
         return np.full(shape, snap_default, dtype=np.float64)
