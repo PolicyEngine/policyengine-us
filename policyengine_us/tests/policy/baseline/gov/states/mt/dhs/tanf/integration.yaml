@@ -25,9 +25,7 @@
     mt_tanf_countable_income: 0
     # Benefit standard = 1_643.33 * 0.30 = 493.00
     mt_tanf_benefit_standard: 493.00
-    # Net income standard = 493.00 / 0.785 = 628.03
-    mt_tanf_net_income_standard: 628.03
-    # Gross income standard = 628.03 * 1.85, rounded to 1,162.
+    mt_tanf_net_income_standard: 628
     mt_tanf_gross_income_standard: 1_162
     mt_tanf_gross_income: 0
     mt_tanf_payment_standard_eligible: true
@@ -76,9 +74,7 @@
     mt_tanf_countable_income: 412.50 - 200
     # Benefit standard = 1_643.33 * 0.30 = 493.00
     mt_tanf_benefit_standard: 493.00
-    # Net income standard = 493.00 / 0.785 = 628.03
-    mt_tanf_net_income_standard: 628.03
-    # Gross income standard = 628.03 * 1.85, rounded to 1,162.
+    mt_tanf_net_income_standard: 628
     mt_tanf_gross_income_standard: 1_162
     mt_tanf_gross_income: 750.00
     mt_tanf_payment_standard_eligible: true
@@ -124,9 +120,7 @@
     mt_tanf_countable_income: 600.00
     # Benefit standard = 1_643.33 * 0.30 = 493.00
     mt_tanf_benefit_standard: 493.00
-    # Net income standard = 493.00 / 0.785 = 628.03
-    mt_tanf_net_income_standard: 628.03
-    # Gross income standard = 628.03 * 1.85, rounded to 1,162.
+    mt_tanf_net_income_standard: 628
     mt_tanf_gross_income_standard: 1_162
     mt_tanf_gross_income: 1_000.00
     mt_tanf_payment_standard_eligible: false
@@ -183,9 +177,7 @@
     mt_tanf_countable_income: 262.50
     # Benefit standard = 2_500.00 * 0.30 = 750.00
     mt_tanf_benefit_standard: 750.00
-    # Net income standard = 750.00 / 0.785 = 955.41
-    mt_tanf_net_income_standard: 955.41
-    # Gross income standard = 955.41 * 1.85, rounded to 1,768.
+    mt_tanf_net_income_standard: 955
     mt_tanf_gross_income_standard: 1_768
     mt_tanf_gross_income: 750.00
     mt_tanf_payment_standard_eligible: true
@@ -243,9 +235,7 @@
     mt_tanf_countable_income: 761.25
     # Benefit standard = 2_500.00 * 0.30 = 750.00
     mt_tanf_benefit_standard: 750.00
-    # Net income standard = 750.00 / 0.785 = 955.41
-    mt_tanf_net_income_standard: 955.41
-    # Gross income standard = 955.41 * 1.85, rounded to 1,768.
+    mt_tanf_net_income_standard: 955
     mt_tanf_gross_income_standard: 1_768
     mt_tanf_gross_income: 1_415.00
     mt_tanf_payment_standard_eligible: true
@@ -364,7 +354,7 @@
 
     mt_tanf_gross_earned_income: 1_500.00
     mt_tanf_gross_income: 1_500.00
-    # GMI standard = 493.00 / 0.785 * 1.85, rounded to 1,162.
+    # TANF 001 p. 1 lists a gross limit of 1,162 for two people.
     # Gross income 1_500 > 1_162 = FAIL
     mt_tanf_gmi_eligible: false
     mt_tanf_income_eligible: false
@@ -434,15 +424,10 @@
         state_code: MT
   output:
     mt_tanf_assistance_unit_size: 3
-    # FPL pinned to 2023: (14_580 + 2 * 5_140) / 12 = 2_071.67
-    # Same as 2024 despite being in 2025 because of FPL year pinning
-    # Payment standard = 2_071.67 * 0.35 = 725.08, rounded to 725.
+    # TANF 001 pp. 1-3 give each three-person standard independently.
     mt_tanf_payment_standard: 725
-    # Benefit standard = 2_071.67 * 0.30 = 621.50
-    mt_tanf_benefit_standard: 621.50
-    # Net income standard = 621.50 / 0.785 = 791.72
-    mt_tanf_net_income_standard: 791.72
-    # Gross income standard = 791.72 * 1.85, rounded to 1,465.
+    mt_tanf_benefit_standard: 622
+    mt_tanf_net_income_standard: 792
     mt_tanf_gross_income_standard: 1_465
     mt_tanf_countable_income: 0
     mt_tanf_payment_standard_eligible: true

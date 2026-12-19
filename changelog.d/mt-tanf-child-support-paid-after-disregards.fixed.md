@@ -1,1 +1,1 @@
-Deduct qualifying child support paid by Montana TANF assistance-unit members from combined income after earned income disregards. Apply the published gross income and payment standards and allow income equal to the gross or benefit eligibility limit.
+Deduct qualifying monthly child support from combined Montana TANF income after earned income disregards. Use Montana’s published gross, net, benefit and payment standards and allow income equal to the gross or benefit limit.

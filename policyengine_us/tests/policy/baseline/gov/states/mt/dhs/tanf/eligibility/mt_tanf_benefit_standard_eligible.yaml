@@ -53,3 +53,38 @@
     mt_tanf_benefit_standard_eligible: true
     # 575 - 493 = 82.
     mt_tanf: 82
+
+- name: A parent with two children receives a grant at the published benefit limit
+  period: 2026-10
+  absolute_error_margin: 0
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        alimony_income: {2026: 7_464}
+        is_tax_unit_head_or_spouse: {2026: true}
+      child1:
+        age: {2026: 10}
+        is_tax_unit_dependent: {2026: true}
+      child2:
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      unit:
+        members: [parent, child1, child2]
+        mt_tanf_meets_work_requirements: true
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: {2026: MT}
+  output:
+    # Alimony is 7,464 / 12 = 622. TANF 604-1 p. 2 allows equality.
+    mt_tanf_countable_income: 622
+    # The grant is the payment standard less countable income, 725 - 622.
+    mt_tanf: 103
+    mt_tanf_benefit_standard_eligible: true
+    # TANF 001 pp. 1-3, three-person row in each table.
+    mt_tanf_benefit_standard: 622
+    mt_tanf_net_income_standard: 792
+    mt_tanf_gross_income_standard: 1_465
+    mt_tanf_payment_standard: 725

@@ -1,0 +1,12 @@
+description: New Hampshire limits the maximum benefit amount to this many times the weekly benefit amount under the Unemployment Insurance program.
+values:
+  2007-07-01: 26
+metadata:
+  unit: week
+  period: year
+  label: New Hampshire UI maximum benefit weeks
+  reference:
+    - title: New Hampshire Revised Statutes Annotated § 282-A:25
+      href: https://gc.nh.gov/rsa/html/XXIII/282-A/282-A-25.htm
+    - title: "NHES 0188, Unemployment Insurance, A Guide to Collecting Benefits #page 13,15"
+      href: https://mm.nh.gov/files/uploads/nhes/documents/nhes0188.pdf#page=13

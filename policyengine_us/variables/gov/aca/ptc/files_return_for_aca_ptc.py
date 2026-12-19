@@ -18,7 +18,7 @@ class files_return_for_aca_ptc(Variable):
     """
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/36B#a",
+        "https://uscode.house.gov/us/usc/t26/s36B/#a",
         "https://www.law.cornell.edu/cfr/text/26/1.6011-8#a",
         # Chart C, item 5: a return is required if advance payments of the
         # premium tax credit were made.
@@ -27,6 +27,9 @@ class files_return_for_aca_ptc(Variable):
 
     def formula(tax_unit, period, parameters):
         files = tax_unit("tax_unit_is_filer", period)
-        takes_up = tax_unit("takes_up_aca_if_eligible", period)
+        ab = getattr(parameters(period).gov, "abolitions", None)
+        if ab is not None and "aca_ptc" in ab and bool(ab["aca_ptc"]):
+            return files
+        takes_up = tax_unit("effective_takes_up_aca", period)
         credit = tax_unit("aca_ptc_before_filing_gate", period)
         return files | (takes_up & (credit > 0))

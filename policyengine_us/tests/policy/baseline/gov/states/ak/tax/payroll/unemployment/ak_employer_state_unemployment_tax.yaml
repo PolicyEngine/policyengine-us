@@ -1,3 +1,31 @@
+- name: Alaska 2015 employer UI uses the published wage base and average rate.
+  period: 2015
+  absolute_error_margin: 0.001
+  input:
+    state_code: [AK, AK, AK, AK]
+    employment_income: [38_699, 38_700, 38_701, 100_000]
+  output:
+    # Taxable wages are the lesser of gross wages and $38,700.
+    taxable_earnings_for_state_unemployment_tax: [38_699, 38_700, 38_700, 38_700]
+    # $38,699 × 1.53% = $592.0947. At and above $38,700, $38,700 × 1.53% = $592.11.
+    ak_employer_state_unemployment_tax: [592.0947, 592.11, 592.11, 592.11]
+
+- name: Alaska 2016 and 2017 employer UI uses the published wage bases and average rates.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2016: AK
+      2017: AK
+    employment_income:
+      2016: 100_000
+      2017: 100_000
+  output:
+    # Alaska actuarial report, PDF p. 11: $39,700 × 1.28% and $39,800 × 1.01%.
+    ak_employer_state_unemployment_tax:
+      2016: 508.16
+      2017: 401.98
+
 - name: Alaska 2018, its 1% average employer rate on the $39,500 wage base.
   period: 2018
   absolute_error_margin: 0.01

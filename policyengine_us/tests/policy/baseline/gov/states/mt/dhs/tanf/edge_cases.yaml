@@ -28,9 +28,7 @@
         state_code: MT
   output:
     mt_tanf_assistance_unit_size: 2
-    # Gross income standard for AU=2:
-    # net_income_standard = 493.00 / 0.785 = 628.03
-    # gross_income_standard = 628.03 * 1.85, rounded to 1,162.
+    # TANF 001 p. 1 lists a gross limit of 1,162 for two people.
     mt_tanf_gross_income: 1_162
     # GMI test: gross_income <= gross_income_standard => PASS (<=)
     mt_tanf_gmi_eligible: true
@@ -98,11 +96,9 @@
     state_code: MT
     mt_tanf_assistance_unit_size: 1
   output:
-    # FPG(1) = 14_580 / 12 = 1_215.00
-    # Payment = 1_215.00 * 0.35 = 425.25, rounded to 425.
+    # TANF 001 p. 2 lists separate payment and benefit standards.
     mt_tanf_payment_standard: 425
-    # Benefit = 1_215.00 * 0.30 = 364.50
-    mt_tanf_benefit_standard: 364.50
+    mt_tanf_benefit_standard: 365
 
 - name: Case 8, AU size 20 maximum per max_unit_size parameter.
   period: 2024-01
@@ -402,10 +398,12 @@
   period: 2024-01
   absolute_error_margin: 0.1
   input:
+    state_code: MT
     mt_tanf_eligible: true
     mt_tanf_payment_standard: 575
     mt_tanf_countable_income: 575
   output:
+    state_code: MT
     # max(575 - 575, 0) = 0
     mt_tanf: 0
 
@@ -413,10 +411,12 @@
   period: 2024-01
   absolute_error_margin: 0.1
   input:
+    state_code: MT
     mt_tanf_eligible: true
     mt_tanf_payment_standard: 575
     mt_tanf_countable_income: 574
   output:
+    state_code: MT
     # max(575 - 574, 0) = 1.00
     mt_tanf: 1.00
 

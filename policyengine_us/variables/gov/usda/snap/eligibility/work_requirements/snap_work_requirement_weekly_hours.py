@@ -30,9 +30,9 @@ class snap_work_requirement_weekly_hours(Variable):
         "policyengine-us-data did before March 2026) would be deflated twice."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/7/2015#o_2",
-        "https://www.law.cornell.edu/cfr/text/7/273.24#a_1_i",
-        "https://www.law.cornell.edu/cfr/text/7/273.7#b_1_vii",
+        "https://uscode.house.gov/us/usc/t7/s2015/#o-2",
+        "https://www.ecfr.gov/current/title-7/section-273.24#p-273.24(a)(1)(i)",
+        "https://www.ecfr.gov/current/title-7/section-273.7#p-273.7(b)(1)(vii)",
     )
 
     def formula(person, period, parameters):

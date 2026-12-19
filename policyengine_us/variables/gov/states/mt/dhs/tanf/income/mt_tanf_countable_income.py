@@ -26,10 +26,9 @@ class mt_tanf_countable_income(Variable):
         in_assistance_unit = person("mt_tanf_payment_eligible_parent", period) | person(
             "mt_tanf_payment_eligible_child", period
         )
-        # Treat annual expenses as recurring payments of qualifying support
-        # to people outside the household.
+        reported = person("mt_tanf_qualifying_child_support", period)
+        # Only an omitted report falls back to recurring annual expenses.
         annual_support = max_(person("child_support_expense", period.this_year), 0)
-        monthly_support = (
-            spm_unit.sum(in_assistance_unit * annual_support) / MONTHS_IN_YEAR
-        )
+        support = where(reported >= 0, reported, annual_support / MONTHS_IN_YEAR)
+        monthly_support = spm_unit.sum(in_assistance_unit * support)
         return max_(combined_income - monthly_support, 0)

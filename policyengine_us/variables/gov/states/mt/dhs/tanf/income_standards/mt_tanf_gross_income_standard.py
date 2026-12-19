@@ -13,6 +13,8 @@ class mt_tanf_gross_income_standard(Variable):
         "https://rules.mt.gov/gateway/RuleNo.asp?RN=37.78.420",
         "https://dphhs.mt.gov/hcsd/TANF",
         "https://dphhs.mt.gov/assets/hcsd/TANF/TANFStatePlan.pdf#page=10",
+        # PDF pages 1-2
+        "https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF001.pdf#page=1",
     )
 
     defined_for = StateCode.MT
@@ -24,6 +26,7 @@ class mt_tanf_gross_income_standard(Variable):
         return net_income_standard * p.net_to_gross_rate
 
     def formula_2023_07_01(spm_unit, period, parameters):
-        standard = mt_tanf_gross_income_standard.formula(spm_unit, period, parameters)
-        # Round to the whole-dollar values in the published schedule.
-        return np.floor(standard + 0.5)
+        p = parameters(period).gov.states.mt.dhs.tanf
+        size = spm_unit("mt_tanf_assistance_unit_size", period)
+        table = p.income_standards.cash_standards_table
+        return where(size > 0, table.gross[clip(size, 1, p.max_unit_size)], 0)

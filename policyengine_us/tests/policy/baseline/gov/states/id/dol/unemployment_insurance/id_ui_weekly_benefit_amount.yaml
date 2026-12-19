@@ -1,0 +1,24 @@
+- name: Minimum WBA
+  # floor($1872 / 26) = $72.
+  period: 2026
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 1872
+  output:
+    id_ui_weekly_benefit_amount: 72
+- name: Rounded down WBA
+  # floor($8007 / 26) = floor($307.96) = $307.
+  period: 2026
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 8007
+  output:
+    id_ui_weekly_benefit_amount: 307
+- name: Maximum WBA
+  # floor($20000 / 26) exceeds the 2026 $624 cap.
+  period: 2026
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 20000
+  output:
+    id_ui_weekly_benefit_amount: 624
