@@ -1,3 +1,16 @@
+## [2.238.27] - 2026-12-19
+
+### Changed
+
+- Set Montana's 2027 age-65 subtraction to $6,020, the amount MCA 15-30-2120(7) gives from the June 2026 CPI-U.
+
+### Fixed
+
+- Cap Alaska Temporary Assistance Program payments at the family maximum, count qualifying children and parents for both need and payment, and correct need standards for large families.
+- Include Medicare Savings Program beneficiaries in Illinois SMIB eligibility, exclude identifiable Social Security cost-of-living increases for SLIB and QI-1 in January and February, and require reported or modeled SSI receipt with full AABD Medicaid coverage for the SSI route.
+- For October 2024 through September 2025, New Hampshire's Fuel Assistance Program uses the season's heating cost tiers and $242 minimum delivered-fuel award and rounds utility and heat-in-rent awards to the nearest dollar, with ties up.
+
+
 ## [2.238.26] - 2026-12-19
 
 ### Fixed
