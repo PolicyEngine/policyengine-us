@@ -6,11 +6,15 @@ class il_tanf_payment_eligible_parent(Variable):
     entity = Person
     definition_period = MONTH
     label = "Eligible parent for Illinois Temporary Assistance for Needy Families (TANF) payment"
-    reference = "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-112.300"
+    reference = (
+        "https://ftp.ilga.gov/JCAR/AdminCode/089/08900112sections.html",  # 89 Ill. Adm. Code 112.300
+        "https://www.dhs.state.il.us/page.aspx?item=13494",  # PM 04-01-04
+        "https://www.dhs.state.il.us/page.aspx?item=13506",  # PM 04-01-07-a
+    )
     defined_for = StateCode.IL
 
     def formula(person, period, parameters):
-        is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        adult = person("il_tanf_adult_in_filing_unit", period)
         eligible_requirements = person("il_tanf_payment_eligible_requirements", period)
 
-        return is_head_or_spouse & eligible_requirements
+        return adult & eligible_requirements
