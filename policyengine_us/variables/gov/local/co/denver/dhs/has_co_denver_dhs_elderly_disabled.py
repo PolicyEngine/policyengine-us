@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.local.co.denver.dhs.property_tax_relief._co_denver_property_tax_relief_scaled_amount import (
+    co_denver_property_tax_relief_applicants,
+)
 
 
 class has_co_denver_dhs_elderly_disabled(Variable):
@@ -7,8 +10,9 @@ class has_co_denver_dhs_elderly_disabled(Variable):
     definition_period = YEAR
     label = "Denver property tax relief applicant meets the age or disability test"
     documentation = (
-        "The tax unit head or spouse represents the homeowner or renter. "
-        "Annual age and disability stand in for full-year status."
+        "From 2025, identifies the housing payer and their married spouse "
+        "(falling back to tax-unit head/spouse when housing payments are "
+        "omitted) and checks full-year age 62+ or qualifying benefit disability."
     )
     reference = "https://denvergov.org/files/assets/public/v/1/housing-stability/documents/property-tax-relief-program-guidelines-2026.pdf#page=2"
 
@@ -21,19 +25,7 @@ class has_co_denver_dhs_elderly_disabled(Variable):
     def formula_2025(spm_unit, period, parameters):
         person = spm_unit.members
         payer = (person("real_estate_taxes", period) > 0) | (person("rent", period) > 0)
-        has_payer = spm_unit.any(payer)
-        # Identify the applicant (property owner or renter) and their married
-        # spouse; fall back to tax-unit head/spouse when standalone tests omit
-        # housing payment inputs.
-        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-        spouse_of_payer = (
-            person.marital_unit.any(payer & head_or_spouse) & head_or_spouse
-        )
-        applicant = where(
-            spm_unit.project(has_payer),
-            payer | spouse_of_payer,
-            head_or_spouse,
-        )
+        applicant = co_denver_property_tax_relief_applicants(spm_unit, period, payer)
         elderly = person("is_co_denver_dhs_elderly", period)
         disabled = person("is_co_denver_dhs_disabled", period)
         return spm_unit.any(applicant & (elderly | disabled))

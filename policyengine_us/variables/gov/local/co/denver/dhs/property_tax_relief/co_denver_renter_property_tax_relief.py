@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.local.co.denver.dhs.property_tax_relief._co_denver_property_tax_relief_scaled_amount import (
+    co_denver_property_tax_relief_household_eligible_units,
     co_denver_property_tax_relief_scaled_amount,
 )
 
@@ -31,6 +32,13 @@ class co_denver_renter_property_tax_relief(Variable):
         scaled_amount = co_denver_property_tax_relief_scaled_amount(
             spm_unit, period, parameters, income_limit, p.amount.renter
         )
+        if period.start.year >= 2025:
+            scaled_amount = (
+                scaled_amount
+                / co_denver_property_tax_relief_household_eligible_units(
+                    spm_unit, period
+                )
+            )
         # The cap applies to the rounded amount (D.R.M.C. 53-497(d), now (b)).
         rent_paid = add(spm_unit, period, ["rent"])
         return min_(scaled_amount, rent_paid)

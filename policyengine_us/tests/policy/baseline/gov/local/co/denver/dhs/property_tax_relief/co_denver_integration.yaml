@@ -366,3 +366,156 @@
   output:
     co_denver_property_tax_relief_renter_eligible: true
     co_denver_property_tax_relief: 1_000
+
+- name: Case 13, a non-owning relative's minor child in a separate tax unit does not qualify a younger homeowner.
+  period: 2025
+  input:
+    people:
+      owner:
+        age: 55
+        real_estate_taxes: 3_000
+        rent: 0
+        employment_income: 30_000
+      adult_child:
+        age: 30
+        real_estate_taxes: 0
+        rent: 0
+        employment_income: 20_000
+      grandchild:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      owner_unit:
+        members: [owner]
+      child_unit:
+        members: [adult_child, grandchild]
+    spm_units:
+      spm_unit:
+        members: [owner, adult_child, grandchild]
+    households:
+      household:
+        members: [owner, adult_child, grandchild]
+        state_code: CO
+        in_denver: true
+        county_fips: "08031"
+  output:
+    co_denver_property_tax_relief_homeowner_eligible: false
+    co_denver_property_tax_relief: 0
+
+- name: Case 14, eligible split SPM units in one dwelling share a single household rebate.
+  period: 2025
+  input:
+    people:
+      roommate_1:
+        age: 65
+        rent: 6_000
+        real_estate_taxes: 0
+        employment_income: 0
+        co_oap: 0
+        ssi: 0
+      roommate_2:
+        age: 66
+        rent: 6_000
+        real_estate_taxes: 0
+        employment_income: 0
+        co_oap: 0
+        ssi: 0
+    tax_units:
+      unit_1:
+        members: [roommate_1]
+      unit_2:
+        members: [roommate_2]
+    spm_units:
+      spm_1:
+        members: [roommate_1]
+      spm_2:
+        members: [roommate_2]
+    households:
+      household:
+        members: [roommate_1, roommate_2]
+        state_code: CO
+        in_denver: true
+        county_fips: "08031"
+  output:
+    co_denver_property_tax_relief_renter_eligible: [true, true]
+    co_denver_property_tax_relief: [500, 500]
+
+- name: Case 15, an elderly relative paying rent does not qualify a younger homeowner under the homeowner limit.
+  period: 2025
+  input:
+    people:
+      owner:
+        age: 58
+        real_estate_taxes: 3_000
+        rent: 0
+        employment_income: 50_000
+      elderly_relative:
+        age: 68
+        real_estate_taxes: 0
+        rent: 4_000
+        employment_income: 0
+    tax_units:
+      owner_unit:
+        members: [owner]
+      relative_unit:
+        members: [elderly_relative]
+    spm_units:
+      spm_unit:
+        members: [owner, elderly_relative]
+    households:
+      household:
+        members: [owner, elderly_relative]
+        state_code: CO
+        in_denver: true
+        county_fips: "08031"
+  output:
+    co_denver_property_tax_relief_homeowner_eligible: false
+    co_denver_property_tax_relief_renter_eligible: false
+    co_denver_property_tax_relief: 0
+
+- name: Case 16, a married homeowner couple claimed as dependents still qualifies through the 65-year-old spouse.
+  period: 2025
+  input:
+    people:
+      adult_child:
+        age: 35
+        employment_income: 40_000
+        real_estate_taxes: 0
+        rent: 0
+      owner:
+        age: 61
+        is_tax_unit_dependent: true
+        real_estate_taxes: 3_000
+        rent: 0
+        employment_income: 0
+      elderly_spouse:
+        age: 65
+        is_tax_unit_dependent: true
+        real_estate_taxes: 0
+        rent: 0
+        employment_income: 0
+        co_oap: 0
+        ssi: 0
+    tax_units:
+      tax_unit:
+        members: [adult_child, owner, elderly_spouse]
+    marital_units:
+      child_mu:
+        members: [adult_child]
+      parents_mu:
+        members: [owner, elderly_spouse]
+    spm_units:
+      spm_unit:
+        members: [adult_child, owner, elderly_spouse]
+    households:
+      household:
+        members: [adult_child, owner, elderly_spouse]
+        state_code: CO
+        in_denver: true
+        county_fips: "08031"
+  absolute_error_margin: 0.01
+  output:
+    # 3-person 2025 homeowner limit = $93,800; income = $40,000 ->
+    # 372 + 1,428 * (93,800 - 40,000) / 93,800 = $1,191.04.
+    co_denver_property_tax_relief_homeowner_eligible: true
+    co_denver_property_tax_relief: 1_191.04
