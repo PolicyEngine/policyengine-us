@@ -1,0 +1,16 @@
+description: Alaska begins distribution of the combined Permanent Fund Dividend and taxable energy relief in this month. Zero means no scheduled combined payment for the year.
+values:
+  2010-01-01: 0
+  2024-01-01: 10
+  2025-01-01: 0
+  2026-01-01: 10
+  2027-01-01: 0
+metadata:
+  unit: month
+  period: year
+  label: Alaska scheduled combined dividend payment month
+  reference:
+    - title: Alaska Department of Revenue 2024 dividend announcement and October distribution dates
+      href: https://dor.alaska.gov/department-of-revenue/news-detail/2024/09/19/department-of-revenue-announces-2024-permanent-fund-dividend-amount-and-energy-relief
+    - title: Alaska Department of Revenue 2026 dividend announcement and October distribution dates
+      href: https://dor.alaska.gov/department-of-revenue/news-detail/2026/09/28/department-of-revenue-announces-2026-permanent-fund-dividend-amount
