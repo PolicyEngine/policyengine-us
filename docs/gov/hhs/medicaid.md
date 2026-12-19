@@ -22,14 +22,18 @@ PolicyEngine determines Medicaid eligibility and enrollment for each person and 
 
 `is_medicaid_eligible` (`policyengine_us/variables/gov/hhs/medicaid/eligibility/is_medicaid_eligible.py`) requires a category and an eligible immigration status. Where federal or Arkansas work requirements apply, it also requires the person to meet them. It also counts people eligible for California's Former Foster Youth Program (`ca_ffyp_eligible`), Illinois's Health Benefits for Immigrants (`il_hbi_eligible`) and Rhode Island's state-funded postpartum coverage (`ri_medicaid_state_funded_postpartum_eligible`).
 
-`medicaid_enrolled` marks an eligible person as enrolled when `takes_up_medicaid_if_eligible` is true, except for Rhode Island postpartum enrollees who take up CHIP postpartum coverage. `takes_up_medicaid_if_eligible` is a data-seeded input that defaults to true, so household calculations enroll every eligible person unless overridden; in population runs, the microdata supply it.
+`medicaid_enrolled` marks an eligible person as enrolled when `takes_up_medicaid_if_eligible` is true, subject to covered months, Rhode Island postpartum CHIP enrollment and the exclusion for Marketplace coverage with advance premium tax credit payments. `takes_up_medicaid_if_eligible` is a data-seeded input that defaults to true, so household calculations enroll every eligible person unless overridden; in population runs, the microdata supply it.
+
+### Working disabled Buy-In
+
+The annual Buy-In category considers eligibility in any month. The model selects one Medicaid category for the year. An eligible worker taking up Medicaid purchases each eligible Buy-In month by default. Use the monthly `takes_up_medicaid_buy_in` input to exclude declined or unpurchased months and set it back to true when coverage starts. An ordinary Medicaid category takes priority. A quoted state premium can be positive even if the person declines the offer. The household pays only for purchased months in the selected Buy-In category.
 
 ## Value per enrollee
 
 Three variables carry the value:
 
 - `medicaid` adds `medicaid_cost`.
-- `medicaid_cost` equals `medicaid_cost_if_enrolled` for people with `medicaid_enrolled` and 0 for everyone else.
+- `medicaid_cost` is zero for people who do not enroll. For an enrollee the model multiplies `medicaid_cost_if_enrolled` by `medicaid_coverage_months_if_enrolled` divided by 12. This uses an even monthly cost approximation. Categories with annual eligibility retain a full year of costs.
 - `medicaid_cost_if_enrolled` (`policyengine_us/variables/gov/hhs/medicaid/costs/medicaid_cost_if_enrolled.py`) computes the annual value for person $i$ in state $s$ in year $t$:
 
 $$
