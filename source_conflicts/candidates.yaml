@@ -6498,6 +6498,71 @@ candidates:
     component (31) and an unearned component (38), which cannot represent a cell that departs from that sum. Issue
     10471, which encodes the full 21 x 21 table, will make PE-US follow the ruling. The other 440 cells of the
     regulation and the chart agree.'
+- id: us-il:ipass-assist-2023-guideline-year
+  program: ipass-assist
+  years:
+    from: 2023
+    to: 2023
+    type: calendar
+  question: Which federal poverty guidelines set the Illinois Tollway I-PASS Assist income limit in 2023?
+  sources:
+  - kind: guidance
+    citation: Illinois Tollway I-PASS Assist summary, updated June 10, 2023, Eligibility Criteria (PDF page 1)
+    url: https://agency.illinoistollway.com/documents/20184/1344218/2023-06_IPASS%20Assist%20One%20Pager.pdf/11051bbf-1809-6d1b-de08-90ba3d931b23#page=1
+  - kind: guidance
+    citation: Illinois Tollway I-PASS Assist, Qualifications, archived June 29, 2023
+    url: https://web.archive.org/web/20230629133120/https://illinoistollway.com/assist
+  - kind: guidance
+    citation: Illinois Tollway I-PASS Assist, Qualifications, archived June 24, 2022
+    url: https://web.archive.org/web/20220624012516/https://illinoistollway.com/assist
+  readings:
+    statute: No statutory guideline year is supplied. The dated summary gives $13,590 for one person, matching
+      the 2022 guidelines.
+    other: The June 2023 qualifications page gives $12,880 for one person, matching the 2021 guidelines.
+  example: A single Illinois resident earning $33,975 with no SNAP or TANF meets the summary's limit of
+    $13,590 x 2.5 = $33,975 but exceeds the web page's limit of $12,880 x 2.5 = $32,200.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/il/tollway/ipass_assist/eligibility/fpg_year_lag.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12169
+  state: ruled
+  note: Ruled 2026-12-18. The dated June 10, 2023 summary governs 2023. No statute sets the guideline year, and the
+    June 29, 2023 web table repeats the amounts shown in June 2022. Both tables come from the Tollway, and neither
+    says which table governed applications.
+- id: us-il:ipass-assist-2026-six-person-limit
+  program: ipass-assist
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: Is the Illinois Tollway I-PASS Assist income limit for a household of six in 2026 the printed $104,875 or
+    250% of the $43,150 guideline, $107,875?
+  sources:
+  - kind: guidance
+    citation: Illinois Tollway I-PASS Assist fact sheet, updated May 21, 2026, Qualifications and Eligibility Criteria
+      table (PDF page 1)
+    url: https://agency.illinoistollway.com/documents/d/guest/2026-05_ipass-assist-one-pager-english#page=1
+  - kind: guidance
+    citation: Illinois Tollway I-PASS Assist, Qualifications
+    url: https://agency.illinoistollway.com/assist
+  readings:
+    statute: No statute is supplied. The fact sheet's table prints $104,875 for a household of six.
+    other: Both sources limit household income to 250% of the federal poverty guidelines, and the table's rows for one
+      to five people each equal 250% of their guideline. For six, $43,150 x 2.5 = $107,875.
+  example: A six-person Illinois household with $107,875 of income and no SNAP or TANF is eligible under the 250% rule
+    and over the printed $104,875 limit.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/il/tollway/ipass_assist/eligibility/fpg_year_lag.yaml
+    - policyengine_us/tests/policy/baseline/gov/states/il/tollway/ipass_assist/il_ipass_assist_income_eligible.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12169
+  state: ruled
+  note: Ruled 2026-12-18. PE-US applies the stated 250% rule to every household size, so six people get $107,875 (Case
+    20 in il_ipass_assist_income_eligible.yaml). The printed cell reads as an arithmetic slip in one row of the table.
 - id: us-il:joint-childless-eitc-dependency-skip
   program: income-tax
   years:
