@@ -18,4 +18,9 @@ class me_tanf_resources_eligible(Variable):
         # One vehicle per licensed driver is exempt
         p = parameters(period).gov.states.me.dhhs.tanf
         countable_resources = spm_unit("spm_unit_cash_assets", period.this_year)
+        lump_sum = "me_tanf_workers_compensation_lump_sum"
+        if has_input_for_period(spm_unit.simulation, lump_sum, period):
+            countable_resources = countable_resources + spm_unit.sum(
+                max_(spm_unit.members(lump_sum, period), 0)
+            )
         return countable_resources <= p.resource_limit
