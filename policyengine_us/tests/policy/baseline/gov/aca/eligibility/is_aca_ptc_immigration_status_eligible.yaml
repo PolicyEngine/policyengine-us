@@ -109,3 +109,75 @@
     state_code: KY
   output:
     is_aca_ptc_immigration_status_eligible: false
+
+# The prior 45 CFR 152.2 definition required 180 days for applicants under 14
+# without employment authorization; 89 FR 39392 removed that wait in November 2024.
+- name: The 180-day Marketplace wait for children still applies on January 1, 2024.
+  period: 2024
+  input:
+    people:
+      below_wait:
+        age: 13
+        immigration_status: ASYLUM_APPLICANT
+        asylum_application_pending_days: 179
+      at_wait:
+        age: 13
+        immigration_status: ASYLUM_APPLICANT
+        asylum_application_pending_days: 180
+  output:
+    is_aca_ptc_immigration_status_eligible: [false, true]
+
+- name: In 2026 Marketplace lawful presence covers valid nonimmigrants and qualifying asylum applicants.
+  period: 2026
+  input:
+    people:
+      nonimmigrant:
+        age: 40
+        immigration_status_str: NONIMMIGRANT
+      young_applicant:
+        age: 13
+        immigration_status_str: ASYLUM_APPLICANT
+        asylum_application_pending_days: 179
+      older_applicant:
+        age: 14
+        immigration_status_str: ASYLUM_APPLICANT
+        asylum_application_pending_days: 240
+      authorized_applicant:
+        age: 40
+        immigration_status_str: ASYLUM_APPLICANT
+        has_asylum_application_employment_authorization: true
+    households:
+      household:
+        members: [nonimmigrant, young_applicant, older_applicant, authorized_applicant]
+        state_code: PA
+  output:
+    is_aca_ptc_immigration_status_eligible: [true, true, false, true]
+    is_basic_health_program_immigration_status_eligible: [true, true, false, true]
+    is_medicaid_lawfully_residing_option_eligible: [false, false, false, false]
+
+- name: In 2027 the credit uses the immigration categories in section 71301.
+  period: 2027
+  input:
+    people:
+      citizen:
+        immigration_status: CITIZEN
+      permanent_resident:
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+      cuban_haitian_entrant:
+        immigration_status: CUBAN_HAITIAN_ENTRANT
+      compact_resident:
+        immigration_status: COFA_RESIDENT
+      nonimmigrant:
+        immigration_status: NONIMMIGRANT
+      authorized_applicant:
+        age: 40
+        immigration_status: ASYLUM_APPLICANT
+        has_asylum_application_employment_authorization: true
+      conditional_entrant:
+        immigration_status: CONDITIONAL_ENTRANT
+      trafficking_survivor:
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+      abuse_survivor:
+        immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+  output:
+    is_aca_ptc_immigration_status_eligible: [true, true, true, true, false, false, false, false, false]
