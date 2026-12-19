@@ -229,12 +229,10 @@
     filing_status: SINGLE
     me_sales_and_property_tax_fairness_credit_income: 0
   output:
-    # Project from 2025 using the September-August index averages.
-    # 155 x 182.500667 / 173.093417 x 185.881 / 181.654 = 167.23 -> 165.
+    # 125 x 1.318 x 185.881 / 181.654 = 168.58, rounded down to 165.
     me_sales_tax_fairness_credit: 165
 
-# Project each 2027 total using the tax-year chained CPI-U. With rising
-# prices, no tier should fall, and each extra dependent up to two raises it.
+# Apply the same projected chained CPI-U growth to each unrounded total.
 - name: Case 19, joint filers with zero, one or two dependents in 2028.
   period: 2028
   absolute_error_margin: 0.01
@@ -245,7 +243,7 @@
     filing_status: [JOINT, JOINT, JOINT]
     me_sales_and_property_tax_fairness_credit_income: [25_000, 25_000, 25_000]
   output:
-    # [230, 260, 295] x 185.881 / 181.654, each rounded down to $5.
+    # [175, 200, 225] x 1.318 x 185.881 / 181.654, each rounded down to $5.
     me_sales_tax_fairness_credit: [235, 265, 300]
 
 - name: Case 20, joint filers with zero, one or two dependents in 2029.
@@ -258,8 +256,8 @@
     filing_status: [JOINT, JOINT, JOINT]
     me_sales_and_property_tax_fairness_credit_income: [25_000, 25_000, 25_000]
   output:
-    # [230, 260, 295] x 189.775 / 181.654, each rounded down to $5.
-    me_sales_tax_fairness_credit: [240, 270, 305]
+    # [175, 200, 225] x 1.318 x 189.775 / 181.654, each rounded down to $5.
+    me_sales_tax_fairness_credit: [240, 275, 305]
 
 - name: Case 21, joint filers with zero, one or two dependents in 2030.
   period: 2030
@@ -271,8 +269,8 @@
     filing_status: [JOINT, JOINT, JOINT]
     me_sales_and_property_tax_fairness_credit_income: [25_000, 25_000, 25_000]
   output:
-    # [230, 260, 295] x 193.6 / 181.654, each rounded down to $5.
-    me_sales_tax_fairness_credit: [245, 275, 310]
+    # [175, 200, 225] x 1.318 x 193.6 / 181.654, each rounded down to $5.
+    me_sales_tax_fairness_credit: [245, 280, 315]
 
 - name: Case 22, joint filers with zero, one or two dependents in 2031.
   period: 2031
@@ -284,5 +282,18 @@
     filing_status: [JOINT, JOINT, JOINT]
     me_sales_and_property_tax_fairness_credit_income: [25_000, 25_000, 25_000]
   output:
-    # [230, 260, 295] x 197.44 / 181.654, each rounded down to $5.
-    me_sales_tax_fairness_credit: [245, 280, 320]
+    # [175, 200, 225] x 1.318 x 197.44 / 181.654, each rounded down to $5.
+    me_sales_tax_fairness_credit: [250, 285, 320]
+
+- name: Case 23, single filer with $25,000 of income in 2030.
+  period: 2030
+  absolute_error_margin: 0.01
+  input:
+    state_code: ME
+    me_sales_tax_fairness_credit_eligible: true
+    me_fairness_credit_qualifying_children: 0
+    filing_status: SINGLE
+    me_sales_and_property_tax_fairness_credit_income: 25_000
+  output:
+    # 125 x 1.318 x 193.6 / 181.654 = 175.58, rounded down to 175.
+    me_sales_tax_fairness_credit: 175

@@ -8,7 +8,7 @@ class capped_count_cdcc_eligible(Variable):
     definition_period = YEAR
     reference = (
         "https://uscode.house.gov/us/usc/t26/s21/#c",
-        "https://www.law.cornell.edu/uscode/text/26/21#d_1",
+        "https://uscode.house.gov/us/usc/t26/s21/#d-1",
     )
 
     def formula(tax_unit, period, parameters):

@@ -1,4 +1,4 @@
-description: Maine provides these sales tax fairness credit amounts to joint filers, surviving spouses and heads of household based on their qualifying dependents.
+description: Maine uses these sales tax fairness credit totals for joint filers, surviving spouses and heads of household with qualifying dependents, before rounding to a multiple of $5.
 # One qualifying dependent on a joint or surviving spouse return, or two
 # on a head of household return.
 lower:
@@ -10,8 +10,8 @@ lower:
     2025-01-01: 250
     # $200 x 1.279 = $255.80, rounded down to $255.
     2026-01-01: 255
-    # $200 x 1.318 = $263.60, rounded down to $260.
-    2027-01-01: 260
+    # (175 + 25) x 1.318
+    2027-01-01: 263.60
 # Two or more qualifying dependents on a joint or surviving spouse return,
 # or three or more on a head of household return.
 higher:
@@ -23,15 +23,11 @@ higher:
     2025-01-01: 280
     # $225 x 1.279 = $287.775, rounded down to $285.
     2026-01-01: 285
-    # $225 x 1.318 = $296.55, rounded down to $295.
-    2027-01-01: 295
+    # (175 + 50) x 1.318
+    2027-01-01: 296.55
 metadata:
   propagate_metadata_to_children: true
-  uprating:
-    parameter: gov.irs.uprating
-    rounding:
-      type: downwards
-      interval: 5
+  uprating: gov.irs.uprating
   unit: currency-USD
   reference:
   - title: §5213-A. Sales tax fairness credit (1)(A-1)(2)(a) and (b)

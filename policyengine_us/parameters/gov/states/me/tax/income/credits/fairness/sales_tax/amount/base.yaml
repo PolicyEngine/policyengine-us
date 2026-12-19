@@ -1,14 +1,16 @@
-description: Maine provides this sales tax fairness credit base amount to filers, based on the filing status.
+description: Maine uses this sales tax fairness credit base amount by filing status, before rounding to a multiple of $5.
+# Keep the unrounded 2027 amounts so later years project from each
+# statutory amount multiplied by the same inflation factor.
 SINGLE:
   values:
     2021-01-01: 130
     2023-01-01: 140
     2024-01-01: 150
     2025-01-01: 155
-    # Uprating the 2025 value gives the 2026 and 2027 amounts:
-    # 125 x 1.279 = 159.88, rounded down to 155, and
-    # 125 x 1.318 = 164.75, rounded down to 160.
-    # Listing 160 for 2027 would make the 2028 projection $5 too low.
+    # 125 x 1.279 = 159.875, rounded down to 155.
+    2026-01-01: 155
+    # 125 x 1.318
+    2027-01-01: 164.75
 JOINT:
   values:
     2021-01-01: 180
@@ -18,8 +20,8 @@ JOINT:
     2025-01-01: 215
     # 175 x 1.279 = 223.83, rounded down to a multiple of $5.
     2026-01-01: 220
-    # 175 x 1.318 = 230.65, rounded down to a multiple of $5.
-    2027-01-01: 230
+    # 175 x 1.318
+    2027-01-01: 230.65
 SEPARATE:
   values:
     2021-01-01: 0
@@ -32,8 +34,8 @@ HEAD_OF_HOUSEHOLD:
     2025-01-01: 215
     # 175 x 1.279 = 223.83, rounded down to a multiple of $5.
     2026-01-01: 220
-    # 175 x 1.318 = 230.65, rounded down to a multiple of $5.
-    2027-01-01: 230
+    # 175 x 1.318
+    2027-01-01: 230.65
 SURVIVING_SPOUSE:
   values:
     2021-01-01: 180
@@ -43,15 +45,11 @@ SURVIVING_SPOUSE:
     2025-01-01: 215
     # 175 x 1.279 = 223.83, rounded down to a multiple of $5.
     2026-01-01: 220
-    # 175 x 1.318 = 230.65, rounded down to a multiple of $5.
-    2027-01-01: 230
+    # 175 x 1.318
+    2027-01-01: 230.65
 metadata:
   propagate_metadata_to_children: true
-  uprating:
-    parameter: gov.irs.uprating
-    rounding:
-      type: downwards
-      interval: 5
+  uprating: gov.irs.uprating
   unit: currency-USD
   reference:
     # Legal specifies inflation unadjusted amounts

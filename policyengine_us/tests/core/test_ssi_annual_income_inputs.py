@@ -54,6 +54,8 @@ def make_small_system(parameters):
         "is_ssi_ineligible_spouse",
         "ssi_earned_income",
         "ssi_unearned_income",
+        "child_support_expense",
+        "alimony_expense",
         "ssi_spousal_deeming_child_allocations",
         *ANNUAL_INPUT_VARIABLES,
         *(f"{name}_monthly" for name in ANNUAL_INPUT_VARIABLES),
