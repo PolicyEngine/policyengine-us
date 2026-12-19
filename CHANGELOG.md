@@ -1,3 +1,10 @@
+## [2.238.40] - 2026-12-19
+
+### Fixed
+
+- Include everyone in a situation's only household. Match state names and codes for the same period and use annual age and student status together when inferring couples across a sweep.
+
+
 ## [2.238.39] - 2026-12-19
 
 ### Fixed
