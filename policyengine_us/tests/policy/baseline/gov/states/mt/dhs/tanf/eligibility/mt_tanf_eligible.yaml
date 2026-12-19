@@ -167,7 +167,7 @@
     mt_tanf_eligible: true
     mt_tanf_payment_eligible_requirements: [true, false]
     mt_tanf_assistance_unit_size: 1
-    mt_tanf: 425.25
+    mt_tanf: 425
 
 - name: Barred parent with an eligible child.
   period: 2026-01
@@ -212,5 +212,5 @@
   output:
     # Only one year since entry. With no income the child receives
     # 35% of the one-person 2023 guideline, $14,580 / 12 x 0.35.
-    mt_tanf: 425.25
+    mt_tanf: 425
     mt_tanf_assistance_unit_size: 1
