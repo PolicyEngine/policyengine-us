@@ -1,0 +1,29 @@
+- name: Educational assistance without a VA amount contributes $0.
+  period: 2025
+  input:
+    educational_assistance: 1_000
+  output:
+    capped_va_educational_assistance_cash: 0
+
+- name: The VA amount is limited to reported educational assistance.
+  period: 2025
+  input:
+    educational_assistance: 999
+    va_educational_assistance_cash: 1_000
+  output:
+    capped_va_educational_assistance_cash: 999
+
+- name: A negative VA amount contributes $0.
+  period: 2025
+  input:
+    educational_assistance: 1_000
+    va_educational_assistance_cash: -100
+  output:
+    capped_va_educational_assistance_cash: 0
+
+- name: A VA amount without educational assistance contributes $0.
+  period: 2025
+  input:
+    va_educational_assistance_cash: 1_000
+  output:
+    capped_va_educational_assistance_cash: 0

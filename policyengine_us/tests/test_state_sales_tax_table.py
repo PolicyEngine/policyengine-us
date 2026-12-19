@@ -100,8 +100,10 @@ TABLE_INCOME_SOURCES = [
     "adjusted_gross_income",
     "tax_exempt_interest_income",
     "veterans_benefits",
+    "capped_va_educational_assistance_cash",
     "workers_compensation",
-    "tax_exempt_social_security",
+    # Below the section 86 base amount, so none of it is taxable.
+    "social_security",
     "tax_exempt_pension_income",
     "tax_exempt_retirement_distributions",
     "tanf",

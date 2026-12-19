@@ -16,6 +16,8 @@ values:
     - workers_compensation
     # (A)(xiii): "Veteran's benefits."
     - veterans_benefits
+    # 2025 Publication OR-17, page 128, includes GI Bill education benefits.
+    - capped_va_educational_assistance_cash
     # (A)(xiv): "Payments received under the federal Social Security Act that
     # are excluded from federal gross income." Subsection (2)(b) leaves out
     # only Social Security benefits as defined in IRC 86 ((2)(f): Title II
