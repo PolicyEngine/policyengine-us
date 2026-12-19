@@ -2626,10 +2626,11 @@
     ia_ssa_category: SMME
     ia_ssa_smme_coverage_eligible: true
   output:
-    # 20 CFR 416.1112(c)(3): min(min(2,410, 2,000) * 12, 9,730) = 9,730 a
-    # year, or 810.83 a month. SMME income 880 + (2,000 - 810.83 - 65) / 2 =
-    # 1,442.08 is below 1,596.
-    ia_ssa_smme_countable_income: 1_442.08
+    # 20 CFR 416.1112(c)(3) and POMS SI 00820.510 B.5: up to 2,410 a month
+    # until the 9,730 yearly amount is used up. January to March use 6,000,
+    # so all 2,000 of April's wages are excluded. SMME income 880 + 0 = 880
+    # is below 1,596.
+    ia_ssa_smme_countable_income: 880
     ia_ssa: 0
 
 - name: Case 88, an SMME worker above the SGA level counts outside shelter support.
@@ -3498,16 +3499,18 @@
   output:
     # person2, a disabled full-time student under 22 below the SGA level, is
     # someone SSI counts, so person2 is not an ineligible spouse (8-E p.12).
-    # 20 CFR 416.1112(c)(3): min(min(2,410, 1,200) * 12, 9,730) = 9,730 a
-    # year, or 810.83 a month, comes off person2's wages before the couple
-    # is combined: (3,277 + 1,200 - 810.83 - 20 - 65) / 2 = 1,790.58, below
-    # the two-person 2,164. Without the exclusion, 2,196 would qualify.
-    # SSI's own deeming from person1 gives person2 the same 1,790.58
-    # ((1,200 - 810.83 - 85) / 2 + 1,638.50), so SSI is 0.
+    # 20 CFR 416.1112(c)(3) and POMS SI 00820.510 B.5: up to 2,410 a month
+    # until the 9,730 yearly amount is used up. January to March use 3,600,
+    # so all 1,200 of April's wages come off person2's wages before the
+    # couple is combined: (3,277 + 1,200 - 1,200 - 20 - 65) / 2 = 1,596,
+    # below the two-person 2,164. Without the exclusion, 2,196 would qualify.
+    # The year's exclusion is 9,730, or 810.83 a month on average. SSI's own
+    # deeming from person1 gives person2 1,638.50 - 20 = 1,618.50 with no
+    # countable wages, so SSI is 0.
     ssi_blind_or_disabled_working_student_exclusion: [0, 810.83]
     ssi: [0, 0]
     ia_ssa_smme_spousal_deeming_applies: [true, false]
-    ia_ssa_smme_countable_income: [1_790.58, 1_790.58]
+    ia_ssa_smme_countable_income: [1_596, 1_596]
     ia_ssa: [0, 0]
 
 - name: Case 107, child allocations come off the wages of a disabled spouse working above the SGA level who is not eligible for Medicaid before deeming to an SMME applicant.

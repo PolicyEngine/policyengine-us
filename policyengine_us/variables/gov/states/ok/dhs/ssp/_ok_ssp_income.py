@@ -44,7 +44,7 @@ def ok_ssp_income(person, period, parameters, *, combined):
     )
     earned = max_(
         earned
-        - person("ssi_blind_or_disabled_working_student_exclusion", period)
+        - person("ssi_blind_or_disabled_working_student_exclusion_monthly", period)
         - person("is_blind", period.this_year) * p.blind_earned_exclusion,
         0,
     )

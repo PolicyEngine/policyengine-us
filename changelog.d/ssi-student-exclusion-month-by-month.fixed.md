@@ -1,0 +1,1 @@
+Applied the SSI student earned income exclusion month by month until the yearly amount is used up (POMS SI 00820.510 B.5), for each student and for an eligible couple, instead of spreading the yearly amount evenly over the year.

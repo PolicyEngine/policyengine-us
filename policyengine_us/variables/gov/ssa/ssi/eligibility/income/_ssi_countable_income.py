@@ -1,8 +1,14 @@
 """Monthly countable income under SSI methodology."""
 
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
+    annual_input,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._working_student_exclusion import (
+    working_student_exclusion_by_month,
 )
 
 
@@ -17,23 +23,33 @@ def ssi_countable_income(
     # Apply the student exclusion to the individual's earned income.
     pre_reduction_earned_income = person("ssi_marital_earned_income", period)
     own_student_exclusion = person(
-        "ssi_blind_or_disabled_working_student_exclusion", period
+        "ssi_blind_or_disabled_working_student_exclusion_monthly", period
     )
     # An eligible couple's income is counted together (20 CFR 416.1802(b)(1)),
     # and the student exclusion comes before the $20, $65 and one-half
     # exclusions (416.1112(c)(3)). POMS SI 00820.510 E.2: "The SEIE applies
     # only once to the combined earnings of the couple, even if both members
     # of the couple are students and are working." So both spouses' halves
-    # take the couple's exclusion: each student's own exclusion, together
-    # capped at one person's monthly amount and yearly limit.
+    # take the couple's exclusion: one monthly amount and one yearly amount
+    # for the couple's combined earnings, used up month by month (POMS SI
+    # 00820.510 B.5).
     both_eligible = person("ssi_couple_computation_applies", period)
-    p = parameters(
-        period
-    ).gov.ssa.ssi.income.exclusions.blind_or_disabled_working_student
-    couple_student_exclusion = min_(
-        person.marital_unit.sum(own_student_exclusion * both_eligible),
-        min_(p.amount, p.cap / MONTHS_IN_YEAR),
+    supplied = annual_input(
+        person, period, "ssi_blind_or_disabled_working_student_exclusion"
     )
+    if supplied is None:
+        couple_student_exclusion = working_student_exclusion_by_month(
+            person, period, parameters, combine_couple=True
+        )
+    else:
+        # A supplied yearly exclusion keeps its even monthly spread.
+        p = parameters(
+            period
+        ).gov.ssa.ssi.income.exclusions.blind_or_disabled_working_student
+        couple_student_exclusion = min_(
+            person.marital_unit.sum(own_student_exclusion * both_eligible),
+            min_(p.amount, p.cap / MONTHS_IN_YEAR),
+        )
     blind_disabled_working_student_income = where(
         both_eligible, couple_student_exclusion, own_student_exclusion
     )

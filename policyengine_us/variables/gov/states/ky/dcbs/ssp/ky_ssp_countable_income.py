@@ -23,7 +23,7 @@ class ky_ssp_countable_income(Variable):
         # §8(8). The $65 earned exclusion and 50% earned share still apply.
         earned = max_(
             person("ssi_marital_earned_income", period)
-            - person("ssi_blind_or_disabled_working_student_exclusion", period),
+            - person("ssi_blind_or_disabled_working_student_exclusion_monthly", period),
             0,
         )
         unearned = (
