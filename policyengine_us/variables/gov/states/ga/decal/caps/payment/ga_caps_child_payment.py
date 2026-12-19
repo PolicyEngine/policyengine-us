@@ -22,7 +22,7 @@ class ga_caps_child_payment(Variable):
     def formula(person, period, parameters):
         spm_unit = person.spm_unit
         max_weekly = person("ga_caps_maximum_weekly_benefit", period)
-        # Each child's charge. Where the household reports child care expenses
+        # Each child's charge. Where a family reports child care expenses
         # child by child, a child's own bill is the charge. Where only the SPM
         # unit's total is known, the total splits among the children of CAPS age in
         # proportion to each child's maximum rate. A family whose total is within
@@ -31,24 +31,31 @@ class ga_caps_child_payment(Variable):
         # cover for immigration status still takes one. A part-time child with no
         # days reported has a zero rate and takes no share while a sibling has a
         # rate. Where no child has a rate, the total splits evenly.
+        expenses = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
+        has_rate = spm_unit.sum(max_weekly) > 0
+        weight = where(
+            has_rate, max_weekly, person("ga_caps_age_eligible_child", period)
+        )
+        total_weight = spm_unit.sum(weight)
+        share = np.divide(
+            weight,
+            total_weight,
+            out=np.zeros_like(max_weekly),
+            where=total_weight > 0,
+        )
+        split_charge = expenses * share
+        # The choice is made family by family. An input supplied for one family
+        # applies to the whole simulation, so every other family reads zero
+        # child by child. A family itemizes when one of its members has a
+        # charge above zero; any other family's total is split.
         if has_input_for_period(
             person.simulation, "pre_subsidy_childcare_expenses", period.this_year
         ):
-            charge = person("pre_subsidy_childcare_expenses", period)
+            own_charge = person("pre_subsidy_childcare_expenses", period)
+            itemizes = spm_unit.any(own_charge > 0)
+            charge = where(itemizes, own_charge, split_charge)
         else:
-            expenses = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
-            has_rate = spm_unit.sum(max_weekly) > 0
-            weight = where(
-                has_rate, max_weekly, person("ga_caps_age_eligible_child", period)
-            )
-            total_weight = spm_unit.sum(weight)
-            share = np.divide(
-                weight,
-                total_weight,
-                out=np.zeros_like(max_weekly),
-                where=total_weight > 0,
-            )
-            charge = expenses * share
+            charge = split_charge
 
         # CAPS/00-5, 5.4.1 and CAPS/00-7, 7.5: each child in DFCS custody forms a
         # family unit of one and owes no family fee. The family's own case covers

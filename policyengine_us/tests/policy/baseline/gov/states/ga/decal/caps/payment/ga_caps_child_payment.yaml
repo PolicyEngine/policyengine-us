@@ -209,3 +209,43 @@
     # $2,600.00 and be paid 2,600.00 - 82.3333 = $2,517.67.
     ga_caps_child_payment: [0, 1_142.83, 0]
     ga_caps: 1_142.83
+
+- name: A family's pooled bill pays the same beside a family that itemizes.
+  # Both families have a four-year-old in full-time family care and a $6,000
+  # annual bill, or $500 a month. The first enters it for the child, the
+  # second for the SPM unit. Run alone, the second family gets $500.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_a: {age: 30, immigration_status: CITIZEN}
+      child_a: {age: 4, immigration_status: CITIZEN, ga_caps_provider_type: FAMILY, ga_caps_care_type: FULL_TIME, ga_caps_quality_rating: NONE, pre_subsidy_childcare_expenses: 6_000}
+      parent_b: {age: 30, immigration_status: CITIZEN}
+      child_b: {age: 4, immigration_status: CITIZEN, ga_caps_provider_type: FAMILY, ga_caps_care_type: FULL_TIME, ga_caps_quality_rating: NONE}
+    tax_units:
+      ta: {members: [parent_a, child_a]}
+      tb: {members: [parent_b, child_b]}
+    spm_units:
+      sa: {members: [parent_a, child_a], ga_caps_family_eligible: true, ga_caps_family_fee: 0}
+      sb: {members: [parent_b, child_b], ga_caps_family_eligible: true, ga_caps_family_fee: 0, spm_unit_pre_subsidy_childcare_expenses: 6_000}
+    households:
+      ha: {members: [parent_a, child_a], state_code: GA, county_str: FULTON_COUNTY_GA}
+      hb: {members: [parent_b, child_b], state_code: GA, county_str: FULTON_COUNTY_GA}
+  output:
+    ga_caps_child_payment: [0, 500, 0, 500]
+
+- name: The pooled family alone gets the same $500.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_b: {age: 30, immigration_status: CITIZEN}
+      child_b: {age: 4, immigration_status: CITIZEN, ga_caps_provider_type: FAMILY, ga_caps_care_type: FULL_TIME, ga_caps_quality_rating: NONE}
+    tax_units:
+      tb: {members: [parent_b, child_b]}
+    spm_units:
+      sb: {members: [parent_b, child_b], ga_caps_family_eligible: true, ga_caps_family_fee: 0, spm_unit_pre_subsidy_childcare_expenses: 6_000}
+    households:
+      hb: {members: [parent_b, child_b], state_code: GA, county_str: FULTON_COUNTY_GA}
+  output:
+    ga_caps_child_payment: [0, 500]
