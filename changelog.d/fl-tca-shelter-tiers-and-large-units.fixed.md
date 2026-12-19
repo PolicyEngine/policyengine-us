@@ -1,0 +1,1 @@
+Corrected Florida Temporary Cash Assistance shelter tiers for families experiencing homelessness or living in shelters, families with reported subsidized rent, and homeowners with only property costs, and applied the $50 boundary to costs in cents.
