@@ -17,6 +17,13 @@ class oh_owf(Variable):
         # Get countable income (after all disregards)
         countable_income = spm_unit("oh_owf_countable_income", period)
 
-        # Per OAC 5101:1-23-40: benefit = payment standard - countable income
-        benefit = max_(payment_standard - countable_income, 0)
-        return min_(benefit, payment_standard)
+        benefit = min_(max_(payment_standard - countable_income, 0), payment_standard)
+        p = parameters(period).gov.states.oh.odjfs.owf.payment
+        if "nonpayment_lower_bound" not in p:
+            return benefit
+
+        # OAC 5101:1-23-40(E) prohibits payments in this interval.
+        prohibited = (benefit >= p.nonpayment_lower_bound) & (
+            benefit < p.nonpayment_upper_bound
+        )
+        return where(prohibited, 0, benefit)

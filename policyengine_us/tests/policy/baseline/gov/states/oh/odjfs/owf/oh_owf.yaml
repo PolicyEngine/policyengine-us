@@ -1,0 +1,48 @@
+- name: A five-dollar difference after private care generates no OWF payment.
+  period: 2026-01
+  input: &family
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 16_704
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit: &unit
+        members: [parent, child]
+        is_tanf_enrolled: true
+        oh_owf_verified_private_child_care: 55
+    households:
+      household:
+        members: [parent, child]
+        state_code: OH
+  output:
+    # ($1,392 - $250) x 50% - $55 = $516. $521 - $516 = $5.
+    oh_owf_countable_income: 516
+    oh_owf_income_eligible: true
+    oh_owf: 0
+
+- name: A difference of exactly one dollar generates no OWF payment.
+  period: 2026-01
+  input:
+    <<: *family
+    spm_units:
+      spm_unit:
+        <<: *unit
+        oh_owf_verified_private_child_care: 51
+  output:
+    # ($1,392 - $250) x 50% - $51 = $520. $521 - $520 = $1.
+    oh_owf: 0
+
+- name: A difference of exactly ten dollars generates a ten-dollar OWF payment.
+  period: 2026-01
+  input:
+    <<: *family
+    spm_units:
+      spm_unit:
+        <<: *unit
+        oh_owf_verified_private_child_care: 60
+  output:
+    # ($1,392 - $250) x 50% - $60 = $511. $521 - $511 = $10.
+    oh_owf: 10

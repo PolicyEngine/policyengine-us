@@ -30,9 +30,8 @@ class oh_owf_countable_income(Variable):
         # Countable earned income = gross - flat disregard - percent of remainder
         countable_earned = max_(remainder - percent_disregarded, 0)
 
-        # Get gross unearned income from federal variable
-        # Per ORC 5107.10(D)(3): "No disregards apply to gross unearned income"
         gross_unearned = add(spm_unit, period, ["tanf_gross_unearned_income"])
+        dependent_care = max_(spm_unit("oh_owf_dependent_care_deduction", period), 0)
 
-        # Total countable income
-        return countable_earned + gross_unearned
+        # ORC 5107.10(D)(3) protects all gross unearned income.
+        return max_(countable_earned - dependent_care, 0) + gross_unearned

@@ -1,0 +1,179 @@
+- name: Verified care in April 2017 precedes the documented rule revision.
+  period: 2017-04
+  input: &historical
+    state_code:
+      2017: OH
+      2022: OH
+    tanf_gross_earned_income: 500
+    oh_owf_verified_private_child_care: 100
+  output:
+    # No modeled deduction in April. ($500 - $250) x 50% = $125.
+    oh_owf_dependent_care_deduction: 0
+    oh_owf_countable_income: 125
+
+- name: Verified care in May 2017 qualifies under the May 1 rule revision.
+  period: 2017-05
+  input: *historical
+  output: &deducted
+    # ($500 - $250) x 50% - $100 verified private care = $25.
+    oh_owf_dependent_care_deduction: 100
+    oh_owf_countable_income: 25
+
+- name: Verified care in June 2022 qualifies under the 2017 rule.
+  period: 2022-06
+  input: *historical
+  output: *deducted
+
+- name: Verified care in July 2022 qualifies before and after the July 7 revision.
+  period: 2022-07
+  input: *historical
+  output: *deducted
+
+- name: Verified care in August 2022 still qualifies.
+  period: 2022-08
+  input: *historical
+  output: *deducted
+
+- name: PFCC payments from February through December leave January private care intact.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 11_400
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+        spm_unit_pre_subsidy_childcare_expenses: 1_200
+        oh_owf_verified_private_child_care:
+          2026-01: 100
+          2026-02: 0
+        oh_ccap:
+          2026-01: 0
+          2026-02: 100
+          2026-03: 100
+          2026-04: 100
+          2026-05: 100
+          2026-06: 100
+          2026-07: 100
+          2026-08: 100
+          2026-09: 100
+          2026-10: 100
+          2026-11: 100
+          2026-12: 100
+    households:
+      household:
+        members: [parent, child]
+        state_code: OH
+  output:
+    # January: ($950 - $250) x 50% - $100 = $250. Grant: $521 - $250 = $271.
+    # February: ($950 - $250) x 50% - $0 = $350. Grant: $521 - $350 = $171.
+    oh_owf_dependent_care_deduction:
+      2026-01: 100
+      2026-02: 0
+    oh_owf_countable_income:
+      2026-01: 250
+      2026-02: 350
+    oh_owf:
+      2026-01: 271
+      2026-02: 171
+
+- name: A modeled PFCC subsidy leaves the amount the family actually paid intact.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 11_400
+        weekly_hours_worked_before_lsr: 40
+      child:
+        age: 2
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        oh_ccap_provider_type: CENTER
+        oh_ccap_quality_tier: NONE
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 1_200
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        oh_owf_verified_private_child_care: 100
+    households:
+      household:
+        members: [parent, child]
+        state_code: OH
+        county_str: FRANKLIN_COUNTY_OH
+  output:
+    # The family paid $100. The modeled subsidy is capped at the $100 charge.
+    # Countable: ($950 - $250) x 50% - $100 = $250. Grant: $521 - $250 = $271.
+    oh_ccap: 100
+    oh_owf_dependent_care_deduction: 100
+    oh_owf_countable_income: 250
+    oh_owf: 271
+
+- name: Publicly paid adult care generates no private deduction.
+  period: 2026-01
+  input: &adult_family
+    people:
+      parent: &adult_parent
+        age: 35
+        employment_income_before_lsr: 6_000
+      child: &adult_child
+        age: 5
+        is_tax_unit_dependent: true
+      adult: &adult
+        age: 68
+        is_disabled: true
+        is_incapable_of_self_care: true
+        pre_subsidy_care_expenses: 2_400
+    spm_units:
+      spm_unit:
+        members: [parent, child, adult]
+    households:
+      household:
+        members: [parent, child, adult]
+        state_code: OH
+  output: &no_adult_deduction
+    # The $200 charge yields $0 eligible private care.
+    # Countable: ($500 - $250) x 50% - $0 = $125.
+    oh_owf_dependent_care_deduction: 0
+    oh_owf_countable_income: 125
+
+- name: Privately paid care for an adult capable of self-care generates no deduction.
+  period: 2026-01
+  input:
+    <<: *adult_family
+    people:
+      parent: *adult_parent
+      child: *adult_child
+      adult:
+        <<: *adult
+        is_incapable_of_self_care: false
+        oh_owf_verified_private_adult_care: 200
+  output: *no_adult_deduction
+
+- name: Negative verified child care cannot offset an eligible adult care payment.
+  period: 2026-01
+  input:
+    <<: *adult_family
+    people:
+      parent: *adult_parent
+      child: *adult_child
+      adult:
+        <<: *adult
+        oh_owf_verified_private_adult_care: 100
+    spm_units:
+      spm_unit:
+        members: [parent, child, adult]
+        oh_owf_verified_private_child_care: -100
+  output:
+    # max(-$100, $0) + $100 = $100. Countable: ($500 - $250) x 50% - $100 = $25.
+    oh_owf_dependent_care_deduction: 100
+    oh_owf_countable_income: 25

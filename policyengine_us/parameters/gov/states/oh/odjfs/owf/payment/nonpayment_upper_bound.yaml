@@ -1,0 +1,14 @@
+description: Ohio Works First does not authorize calculated monthly payments below this amount and at or above the nonpayment lower bound.
+
+values:
+  2016-10-01: 10
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Ohio Works First nonpayment upper bound
+  reference:
+    - title: Ohio Administrative Code 5101:1-23-40(F), October 2016 revision
+      href: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/1/23/5101$1-23-40_20161001.pdf#page=6
+    - title: Ohio Administrative Code 5101:1-23-40(E), October 2023 revision
+      href: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/1/23/5101$1-23-40_20231001.pdf#page=5
