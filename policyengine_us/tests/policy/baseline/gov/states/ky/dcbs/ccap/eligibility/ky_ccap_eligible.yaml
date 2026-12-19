@@ -1,6 +1,3 @@
-# KY CCAP overall eligibility: an eligible child, income eligibility (85% SMI),
-# and an activity pathway must all hold. KY has no asset/resource test.
-
 - name: Case 1, working parent with eligible child and low income is eligible.
   period: 2025-01
   input:
@@ -99,3 +96,70 @@
         state_code: KY
   output:
     ky_ccap_eligible: false
+
+- name: Case 5, federal assets at the limit, above the limit, and on categorical pathways.
+  period: 2026-01
+  input:
+    people:
+      at_limit_parent: &working_parent
+        age: 30
+        employment_income: 0
+        weekly_hours_worked_before_lsr: 30
+      at_limit_child: &child_in_care
+        age: 4
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 240
+        ky_ccap_daily_rate: 30
+      over_limit_parent: *working_parent
+      over_limit_child: *child_in_care
+      protective_services_parent:
+        <<: *working_parent
+        receives_or_needs_protective_services: true
+      protective_services_child: *child_in_care
+      ktap_parent: *working_parent
+      ktap_child: *child_in_care
+    tax_units:
+      at_limit:
+        members: [at_limit_parent, at_limit_child]
+      over_limit:
+        members: [over_limit_parent, over_limit_child]
+      protective_services:
+        members: [protective_services_parent, protective_services_child]
+      ktap:
+        members: [ktap_parent, ktap_child]
+    spm_units:
+      at_limit:
+        members: [at_limit_parent, at_limit_child]
+        spm_unit_assets: 1_000_000
+      over_limit:
+        members: [over_limit_parent, over_limit_child]
+        spm_unit_assets: 1_000_001
+      protective_services:
+        members: [protective_services_parent, protective_services_child]
+        spm_unit_assets: 1_000_001
+      ktap:
+        members: [ktap_parent, ktap_child]
+        spm_unit_assets: 1_000_001
+        is_tanf_enrolled: true
+    households:
+      at_limit: &jefferson_county
+        members: [at_limit_parent, at_limit_child]
+        state_code: KY
+        county_str: JEFFERSON_COUNTY_KY
+      over_limit:
+        <<: *jefferson_county
+        members: [over_limit_parent, over_limit_child]
+      protective_services:
+        <<: *jefferson_county
+        members: [protective_services_parent, protective_services_child]
+      ktap:
+        <<: *jefferson_county
+        members: [ktap_parent, ktap_child]
+  output:
+    # $1,000,000 qualifies. $1,000,001 exceeds the limit by $1.
+    # The protective-services pathway waives the limit for the family.
+    ky_ccap_eligible: [true, false, true, false]
+    # Eligible families: min($30, $240 / 12 / 20) x 20 - $0 copay = $20.
+    # Ineligible families receive $0.
+    ky_ccap: [20, 0, 20, 0]
