@@ -381,8 +381,11 @@
         ok_ccs_eligible: false
         ok_ccs: 0
       foster_family:
-        # The foster family remains eligible with $1,000,001 in assets.
+        # The foster family remains eligible with $1,000,001 in assets and $0 copay.
+        # Full benefit is min($1,000, 12 * $31.50) - $0 = $378.
         ok_ccs_eligible: true
+        ok_ccs_copay: 0
+        ok_ccs: 378
 
 - name: Case 13, the October 2026 income increase admits a family at the asset ceiling.
   period: 2026-10

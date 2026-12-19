@@ -123,9 +123,12 @@
         spm_unit_assets: {2026: 1_000_001}
         spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
   output: &income_and_asset_exempt
-    # $72,000 / 12 = $6,000 and $1,000,001 in assets. Both tests are waived.
+    # $72,000 / 12 = $6,000 and $1,000,001 in assets. Both tests and copay are waived.
+    # Full benefit is min($1,000, 12 * $31.50) - $0 = $378.
     ok_ccs_income_eligible: false
     ok_ccs_eligible: true
+    ok_ccs_copay: 0
+    ok_ccs: 378
 
 - name: A qualifying nonparent caretaker exempts the family from both tests
   period: 2026-10
