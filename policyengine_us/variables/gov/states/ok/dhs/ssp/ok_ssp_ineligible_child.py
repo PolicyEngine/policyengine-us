@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
+    annual_input,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._monthly_input import (
     monthly_input,
 )
@@ -9,6 +12,8 @@ def ok_ssp_receives_public_assistance(person, period):
     receipt = person("ssi_receives_public_income_maintenance", period.this_year)
     unit = person.spm_unit.reference_entity
     payment = monthly_input(unit, period, "ok_tanf")
+    if payment is None:
+        payment = annual_input(unit, period, "ok_tanf")
     if payment is None:
         return receipt
     # A grant for a multi-person unit cannot identify which children

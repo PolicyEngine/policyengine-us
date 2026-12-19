@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
     annual_input,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._monthly_input import (
+    monthly_input,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._ssi_parental_deemed_income import (
     ssi_parental_deemed_income,
 )
@@ -54,21 +57,28 @@ class ok_ssp_unearned_income_deemed_from_ineligible_parent(Variable):
                 person, period
             ),
         )
-        earned_income = None
-        if annual_input(person, period, "ssi_earned_income") is None:
+
+        def earned_for_month(month):
+            monthly_supplied = monthly_input(person, month, "ssi_earned_income")
+            if monthly_supplied is not None:
+                return monthly_supplied
+            if annual_input(person, month, "ssi_earned_income") is not None:
+                return person("ssi_earned_income", month)
             # OAC 317:35-5-42(b)(9)(A) and (i) round monthly gross wages
             # before exclusions and before pooling earnings across parents.
-            wages = person("employment_income", period)
-            sources = parameters(period).gov.ssa.ssi.income.sources.earned
+            wages = person("employment_income", month)
+            sources = parameters(month).gov.ssa.ssi.income.sources.earned
             other_sources = [
                 source for source in sources if source != "employment_income"
             ]
-            earned_income = np.floor(wages + 0.5) + add(person, period, other_sources)
+            return np.floor(wages + 0.5) + add(person, month, other_sources)
+
         return ssi_parental_deemed_income(
             person,
             period,
             parameters,
             allocations,
+            # OAC 317:35-5-42(b)(9) deems parental income to blind/disabled applicants under 18.
             deeming_children=person("is_child", period.this_year),
-            earned_income=earned_income,
+            earned_income=earned_for_month,
         )

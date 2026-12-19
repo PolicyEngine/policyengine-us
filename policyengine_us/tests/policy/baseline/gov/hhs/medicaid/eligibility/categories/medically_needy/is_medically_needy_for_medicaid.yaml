@@ -1967,3 +1967,76 @@
     # M0530.301 B: ($4,001 - $2,000) / 2 + $1,000 = $2,000.50 for the son.
     # The daughter then receives all $2,001 and also exceeds the limit.
     is_medically_needy_for_medicaid: [false, false, false]
+
+- name: Virginia Medically Needy resource redistribution tests a married disabled child against the couple asset limit.
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 45
+        ssi_resources_for_deeming: 6_600
+      married_child:
+        person_id: 2
+        parent_1_id: 1
+        age: 19
+        is_ssi_disabled: true
+        ssi_countable_resources: 0
+      spouse_of_child:
+        person_id: 3
+        age: 20
+        ssi_countable_resources: 0
+      unmarried_child:
+        person_id: 4
+        parent_1_id: 1
+        age: 15
+        is_ssi_disabled: true
+        ssi_countable_resources: 0
+    tax_units:
+      parent_unit: {members: [parent, unmarried_child]}
+      married_unit: {members: [married_child, spouse_of_child]}
+    marital_units:
+      parent_mu: {members: [parent]}
+      married_mu: {members: [married_child, spouse_of_child]}
+      unmarried_mu: {members: [unmarried_child]}
+    households:
+      home:
+        members: [parent, married_child, spouse_of_child, unmarried_child]
+        state_code: VA
+  output:
+    # Excess parental resources = $6,600 - $2,000 = $4,600.
+    # Pass 1 splits $2,300 each: unmarried_child fails ($2,300 > $2,000),
+    # married_child passes ($2,300 <= $3,000 couple limit).
+    # Pass 2 redistributes all $4,600 to married_child, who now fails ($4,600 > $3,000).
+    is_medically_needy_for_medicaid: [false, false, false, false]
+
+- name: Missouri Medically Needy spenddown excludes a stepparent's income under Missouri's parental deeming budget.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        ssi_unearned_income: 0
+      stepparent:
+        person_id: 2
+        age: 36
+        is_tax_unit_spouse: true
+        ssi_unearned_income: 5_000 * 12
+      child:
+        person_id: 3
+        parent_1_id: 1
+        age: 10
+        is_ssi_disabled: true
+    tax_units:
+      family: {members: [parent, stepparent, child]}
+    marital_units:
+      couple: {members: [parent, stepparent]}
+      child_unit: {members: [child]}
+    households:
+      home: {members: [parent, stepparent, child], state_code: MO}
+  output:
+    medicaid_medically_needy_ssi_countable_income_monthly:
+      2026-01: [0, 0, 0]

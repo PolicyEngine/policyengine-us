@@ -16,6 +16,8 @@ metadata:
       type: nearest
       interval: 1
   reference:
+    - title: OKDHS Appendix C-1 (7/1/2026), Schedule VIII.C
+      href: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=4
     - title: OKDHS Appendix C-1 (1/1/2027), Schedule VIII.C
       href: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=4
     - title: OAC 340:15-1-4(9)

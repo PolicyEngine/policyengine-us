@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input impo
     annual_input,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_student_exclusion import (
+    ssi_earned_in_month,
     ssi_student_exclusion,
 )
 
@@ -26,7 +27,11 @@ class ssi_blind_or_disabled_working_student_exclusion_monthly(Variable):
             "is_ssi_blind_or_disabled_working_student_exclusion_eligible",
             period.this_year,
         )
-        earned = max_(0, person("ssi_earned_income", period))
         return ssi_student_exclusion(
-            person, period, parameters, where(eligible, earned, 0)
+            person,
+            period,
+            parameters,
+            lambda month: where(
+                eligible, max_(0, ssi_earned_in_month(person, month)), 0
+            ),
         )

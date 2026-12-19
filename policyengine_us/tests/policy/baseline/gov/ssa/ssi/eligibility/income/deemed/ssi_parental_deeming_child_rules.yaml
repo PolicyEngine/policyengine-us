@@ -395,3 +395,38 @@
       2025-11: [0, 100, 500, 600]
     ssi_countable_income_monthly:
       2025-11: [0, 967, 967, 580]
+
+- name: Redistributing parental excess conserves total deemed income when the last sibling is pushed over the SSI limit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 40
+        ssi_unearned_income: 2_947 * 12
+      first:
+        person_id: 2
+        parent_1_id: 1
+        age: 10
+        is_ssi_disabled: true
+        ssi_unearned_income: 487 * 12
+      second:
+        person_id: 3
+        parent_1_id: 1
+        age: 9
+        is_ssi_disabled: true
+    tax_units:
+      family: {members: [parent, first, second]}
+    marital_units:
+      parent_unit: {members: [parent]}
+      first_unit: {members: [first]}
+      second_unit: {members: [second]}
+    households:
+      home: {members: [parent, first, second], state_code: TX}
+  output:
+    # Net parental deemed income = $2,947 - $20 - $967 = $1,960, initial split $980 each.
+    # First child limit = $987 - $487 = $500; $480 excess moves to second child ($1,460),
+    # which exceeds second child's $987 limit, but total deemed income ($1,960) is conserved.
+    ssi_unearned_income_deemed_from_ineligible_parent_monthly:
+      2025-11: [0, 500, 1_460]

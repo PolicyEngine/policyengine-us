@@ -100,11 +100,13 @@ class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
                 + with_interest_and_dividends
                 - without_interest_and_dividends
             )
-            if np.any(state == "VA"):
-                # M0530.300 B uses Virginia's own parental budget. Apply it
-                # before the child's exclusions, only in unsupplied months.
+            state_own_parental = (state == "VA") | (state == "MO")
+            if np.any(state_own_parental):
+                # M0530.300 B (VA) and MHABD 0805.020.15 (MO) use each state's
+                # own parental budget. Apply it before the child's exclusions,
+                # only in unsupplied months.
                 parent_deemed = where(
-                    state == "VA",
+                    state_own_parental,
                     person(
                         "medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent_monthly",
                         period,

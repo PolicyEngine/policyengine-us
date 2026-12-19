@@ -6,6 +6,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._monthly_input imp
     monthly_input,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_student_exclusion import (
+    ssi_earned_in_month,
     ssi_student_earnings,
     ssi_student_exclusion,
 )
@@ -65,13 +66,15 @@ def ssi_child_allocation(
         base_amount = rates.couple - rates.individual
     # SI 01320.185: apply only the student exclusion to sibling earnings,
     # regardless of disability. No general or earned exclusion applies.
-    earned = max_(0, person("ssi_earned_income", period))
+    earned = max_(0, ssi_earned_in_month(person, period))
     unearned = max_(0, person("ssi_unearned_income", period))
     exclusion = ssi_student_exclusion(
         person,
         period,
         parameters,
-        ssi_student_earnings(person, period, parameters, earned),
+        lambda month: ssi_student_earnings(
+            person, month, parameters, max_(0, ssi_earned_in_month(person, month))
+        ),
         family_budget=True,
     )
     return allocated * max_(0, base_amount - (earned - exclusion + unearned))

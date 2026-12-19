@@ -417,3 +417,82 @@
     # the children split ($2,410 - $85) / 2 - $994 = $168.50.
     ssi_unearned_income_deemed_from_ineligible_parent_monthly:
       2026-06: [0, 84.25, 84.25]
+
+
+- name: Eligible couple shares one annual student exclusion cap even when spouses start eligibility in different months.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      spouse_a:
+        age: 20
+        is_tax_unit_head: true
+        is_blind: true
+        is_full_time_student: true
+        ssi_earned_income: 2_410 * 12
+        is_ssi_eligible:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+      spouse_b:
+        age: 20
+        is_tax_unit_spouse: true
+        is_blind: true
+        is_full_time_student: true
+        ssi_earned_income: 2_410 * 12
+        is_ssi_eligible:
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: true
+    tax_units:
+      family: {members: [spouse_a, spouse_b]}
+    marital_units:
+      couple: {members: [spouse_a, spouse_b]}
+    households:
+      home: {members: [spouse_a, spouse_b], state_code: TX}
+  output:
+    # Spouse A used 4 * $2,410 = $9,640 of the $9,730 annual cap in Jan-Apr.
+    # In May, only $90 remains for the couple ($45 each).
+    ssi_blind_or_disabled_working_student_exclusion_monthly:
+      2026-05: [45, 45]
+
+- name: Spousal-deeming child allocation still applies student exclusion when a non-eligible disabled minor lives in the tax unit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        is_tax_unit_head: true
+        is_ssi_disabled: true
+        is_ssi_eligible: {2026-01: true}
+      spouse:
+        age: 39
+        is_tax_unit_spouse: true
+        is_ssi_eligible: {2026-01: false}
+      disabled_minor:
+        age: 12
+        is_ssi_disabled: true
+        is_ssi_eligible: {2026-01: false}
+      student_child:
+        age: 17
+        is_full_time_student: true
+        ssi_earned_income: 500 * 12
+        is_ssi_eligible: {2026-01: false}
+    tax_units:
+      family: {members: [claimant, spouse, disabled_minor, student_child]}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+      minor_unit: {members: [disabled_minor]}
+      student_unit: {members: [student_child]}
+    households:
+      home: {members: [claimant, spouse, disabled_minor, student_child], state_code: TX}
+  output:
+    # Adult claimant is eligible in Jan; student child's $500 wages are excluded,
+    # leaving the full 2026 child allocation of $497.
+    ssi_ineligible_child_allocation_monthly:
+      2026-01: [0, 0, 0, 497]

@@ -46,6 +46,9 @@ def make_small_system(parameters):
     names = (
         "parent_1_id",
         "parent_2_id",
+        "age",
+        "is_full_time_student",
+        "is_ssi_eligible",
         "person_id",
         "is_tax_unit_head_or_spouse",
         "is_tax_unit_dependent",
@@ -184,7 +187,18 @@ def test_disabled_annual_interface_reaches_monthly_budget(mode, expected):
         "",
         data={
             "gov": {
-                "abolitions": {name: {"values": {"2026-01-01": mode == "abolished"}}}
+                "abolitions": {name: {"values": {"2026-01-01": mode == "abolished"}}},
+                "ssa": {
+                    "ssi": {
+                        "income": {
+                            "exclusions": {
+                                "blind_or_disabled_working_student": {
+                                    "age_limit": {"values": {"2026-01-01": 22}}
+                                }
+                            }
+                        }
+                    }
+                },
             }
         },
     )

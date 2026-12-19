@@ -520,6 +520,7 @@ def test_couple_food_pmv_uses_payment_rate_and_splits_countable_income(month):
         "ssi_shelter_support_value": zero,
         "ssi_marital_earned_income": zero,
         "ssi_blind_or_disabled_working_student_exclusion": zero,
+        "ssi_blind_or_disabled_working_student_exclusion_monthly": zero,
         "ssi_marital_unearned_income": zero,
         "ssi_earned_income": zero,
         "ssi_unearned_income": zero,

@@ -9,6 +9,14 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
 )
 
 
+def ssi_earned_in_month(person, month):
+    """Honor monthly-supplied ssi_earned_income before falling back to year/12."""
+    supplied = monthly_input(person, month, "ssi_earned_income")
+    if supplied is not None:
+        return supplied
+    return person("ssi_earned_income", month)
+
+
 def ssi_student_earnings(person, period, parameters, earned):
     """Deemors and ineligible children need not be blind or disabled."""
     p = parameters(
@@ -19,68 +27,107 @@ def ssi_student_earnings(person, period, parameters, earned):
     return where(student, max_(0, earned), 0)
 
 
-def _eligible_month(person, month, family_budget):
+def _eligible_month(person, month, family_budget, *, pool_any=None):
     # Calculated eligibility depends on countable income through resource
     # deeming. Only supplied months can establish gaps without a cycle.
     eligible = monthly_input(person, month, "is_ssi_eligible")
     if eligible is None:
-        return True
+        return np.ones(person.count, dtype=bool)
     if family_budget:
-        # A parent has one exclusion across all child recipients. Sibling
-        # allocations also start with recipient eligibility (SI 01320.185
-        # B.3). In spousal deeming the recipient may be an adult.
-        child = person("is_child", month.this_year) & person(
-            "is_ssi_aged_blind_disabled", month.this_year
-        )
-        recipient = child | ~person.tax_unit.any(child)
-        return person.tax_unit.any(recipient & eligible)
+        # A parent has one exclusion across all child recipients, including
+        # children in a co-resident spouse's separate tax unit. Sibling
+        # allocations also start with recipient eligibility (SI 01320.185 B.3),
+        # whether the recipient is a child or an adult claimant.
+        if pool_any is not None:
+            return pool_any(eligible)
+        return person.tax_unit.any(eligible)
     return eligible
 
 
 def ssi_student_exclusion(
-    person, period, parameters, student_earnings, *, family_budget=False, deemor=False
+    person,
+    period,
+    parameters,
+    student_earnings,
+    *,
+    family_budget=False,
+    deemor=False,
+    pool_any=None,
 ):
     """Apply one monthly and yearly limit to the student's or pair's earnings."""
-    if not np.any(student_earnings):
-        return student_earnings
+    earnings_for = (
+        student_earnings
+        if callable(student_earnings)
+        else (lambda _m: student_earnings)
+    )
+    own_period = earnings_for(period)
+    if not np.any(own_period):
+        return own_period
 
     claimant = not (family_budget or deemor)
-    own = student_earnings
-    joint = False
-    if claimant and np.any(person.marital_unit.nb_persons() > 1):
-        joint = person("ssi_couple_computation_applies", period)
-        student_earnings = where(
-            joint, _ssi_couple_total(person, period.this_year, own), own
-        )
+    has_couple = claimant and np.any(person.marital_unit.nb_persons() > 1)
+    joint_period = (
+        person("ssi_couple_computation_applies", period) if has_couple else False
+    )
 
-    def month_amount(month):
+    def month_data(month):
+        own = earnings_for(month)
+        p = parameters(
+            month
+        ).gov.ssa.ssi.income.exclusions.blind_or_disabled_working_student
+        eligible = _eligible_month(person, month, family_budget, pool_any=pool_any)
+        joint = person("ssi_couple_computation_applies", month) if has_couple else False
+        if not p.extended:
+            eligible = eligible & np.logical_not(deemor | joint)
+        own_elig = where(eligible, own, 0)
+        if has_couple:
+            pooled_elig = where(
+                joint,
+                _ssi_couple_total(person, period.this_year, own_elig),
+                own_elig,
+            )
+        else:
+            pooled_elig = own_elig
         # SI 00820.510 B.5 carries over actual use on a terminated record.
         if claimant and month != period:
             prior = monthly_input(
                 person, month, "ssi_blind_or_disabled_working_student_exclusion_monthly"
             )
             if prior is not None:
-                return where(
-                    joint, _ssi_couple_total(person, period.this_year, prior), prior
+                amt = where(
+                    joint,
+                    _ssi_couple_total(person, period.this_year, prior),
+                    prior,
                 )
-        p = parameters(
-            month
-        ).gov.ssa.ssi.income.exclusions.blind_or_disabled_working_student
-        eligible = _eligible_month(person, month, family_budget)
-        if not p.extended:
-            eligible = eligible & np.logical_not(deemor | joint)
-        return where(eligible, min_(p.amount, student_earnings), 0)
+                return amt, own_elig, pooled_elig, joint
+        return min_(p.amount, pooled_elig), own_elig, pooled_elig, joint
 
-    # Annual wages and school attendance are constant across months. Count
-    # only eligible months and start again in January.
+    def prior_usage(month):
+        amt, _, _, joint_m = month_data(month)
+        if has_couple:
+            return where(
+                joint_period & ~joint_m,
+                _ssi_couple_total(person, period.this_year, amt),
+                amt,
+            )
+        return amt
+
+    # Count only eligible months using each month's earnings, resetting in January.
     p = parameters(
         period
     ).gov.ssa.ssi.income.exclusions.blind_or_disabled_working_student
     previous = period.this_year.get_subperiods(MONTH)[: period.start.month - 1]
-    used = sum(month_amount(month) for month in previous)
-    exclusion = min_(month_amount(period), max_(0, p.cap - used))
-    if not np.any(joint):
+    used = sum(prior_usage(month) for month in previous)
+    period_amt, own_elig_period, pooled_elig_period, _ = month_data(period)
+    exclusion = min_(period_amt, max_(0, p.cap - used))
+    if not np.any(joint_period):
         return exclusion
-    # Allocate the single exclusion in proportion to each student's wages.
-    # Each spouse's share is bounded by their own earnings.
-    return exclusion * own / where(student_earnings > 0, student_earnings, 1)
+    # Allocate the single couple exclusion in proportion to each eligible
+    # student spouse's wages in this month.
+    return where(
+        joint_period,
+        exclusion
+        * own_elig_period
+        / where(pooled_elig_period > 0, pooled_elig_period, 1),
+        exclusion,
+    )

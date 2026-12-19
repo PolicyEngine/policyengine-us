@@ -3,6 +3,12 @@ from policyengine_us.variables.gov.hhs.medicaid.income._couple_standard import (
     couple_budget_total,
     spouses_split_by_facility,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
+    annual_input,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._monthly_input import (
+    monthly_input,
+)
 from policyengine_us.variables.gov.hhs.medicaid.income.deemed.from_ineligible_parent._medicaid_parental_deeming import (
     medicaid_parental_deeming_children,
     medicaid_parental_deeming_parents,
@@ -89,7 +95,19 @@ class is_medically_needy_for_medicaid(Variable):
         deemed = person(
             "ssi_resources_deemed_from_ineligible_parent", period.first_month
         )
-        if np.any(state == "VA"):
+        if (
+            np.any(state == "VA")
+            and monthly_input(
+                person,
+                period.first_month,
+                "ssi_resources_deemed_from_ineligible_parent",
+            )
+            is None
+            and annual_input(
+                person, period, "ssi_resources_deemed_from_ineligible_parent"
+            )
+            is None
+        ):
             va_deemed = _va_parental_resources(
                 person, period, parameters, state, own_resources
             )
@@ -139,12 +157,16 @@ def _va_parental_resources(person, period, parameters, state, own_resources):
     excess = max_(0, va_parent_total(rows, resources) - allowance)
     # If a child fails the resource test, keep the disqualifying amount
     # and divide the excess again among the remaining children.
+    marital_unit = person.marital_unit
+    child_limit = where(
+        marital_unit.nb_persons() == 2, limits.couple[state], individual
+    )
     active = children
     for _ in range(int(np.max(person.household.nb_persons()))):
         count = va_deeming_child_count(rows, active)
         deemed = where(active, excess / max_(1, count), deemed)
-        remaining = active & (own_resources + deemed <= individual)
-        if np.array_equal(active, remaining):
+        remaining = active & (marital_unit.sum(own_resources + deemed) <= child_limit)
+        if not np.any(remaining) or np.array_equal(active, remaining):
             break
         active = remaining
     return deemed

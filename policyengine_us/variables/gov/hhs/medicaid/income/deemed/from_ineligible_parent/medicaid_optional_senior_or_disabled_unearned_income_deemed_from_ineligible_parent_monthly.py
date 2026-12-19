@@ -6,6 +6,7 @@ from policyengine_us.variables.gov.hhs.medicaid.income.deemed.from_ineligible_pa
     medicaid_deeming_age,
     medicaid_parental_deeming_children,
     medicaid_parental_deeming_parents,
+    va_child_allocation_total,
     va_deeming_child_count,
     va_deeming_parent_rows,
     va_parent_total,
@@ -15,6 +16,14 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input impo
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_student_exclusion import (
+    ssi_earned_in_month,
+    ssi_student_earnings,
+    ssi_student_exclusion,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_is_married,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._parent_pool import (
     _spouse_filing_elsewhere,
@@ -71,22 +80,47 @@ class medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligibl
             person, period, ineligible_parent
         )
         spouse_files_elsewhere = spouse_files_elsewhere & ~virginia
-        earned = person("ssi_earned_income", period)
+        earned = ssi_earned_in_month(person, period)
         # A state that counts the interest and dividends SSI excludes counts
         # a parent's too. Connecticut deems "the deemor's gross unearned
         # income" (UPM 5020.70), which UPM 5020.75 C applies to medical
         # assistance.
         unearned = person("medicaid_senior_or_disabled_unearned_income", period)
 
-        parental_earned_income = eligible_child * tax_unit.sum(
-            earned * ineligible_parent
-            + where(spouse_files_elsewhere, earned[spouse], 0)
+        def parent_total(values):
+            return eligible_child * tax_unit.sum(
+                values * ineligible_parent
+                + where(spouse_files_elsewhere, values[spouse], 0)
+            )
+
+        def pool_any(mask):
+            return (
+                _with_spouse_unit(
+                    person,
+                    spouse,
+                    spouse_files_elsewhere,
+                    tax_unit.sum(mask & eligible_child & ~virginia),
+                )
+                > 0
+            )
+
+        # 42 CFR 435.601(b)/(d) & 20 CFR 416.1161(a)(27): exclude an
+        # ineligible working student parent's earnings before deeming.
+        parental_earned_income = parent_total(earned) - ssi_student_exclusion(
+            person,
+            period,
+            parameters,
+            lambda month: parent_total(
+                ssi_student_earnings(
+                    person, month, parameters, ssi_earned_in_month(person, month)
+                )
+            ),
+            family_budget=True,
+            deemor=True,
+            pool_any=pool_any,
         )
 
-        parental_unearned_income = eligible_child * tax_unit.sum(
-            unearned * ineligible_parent
-            + where(spouse_files_elsewhere, unearned[spouse], 0)
-        )
+        parental_unearned_income = parent_total(unearned)
 
         # Non-209(b) states retain SSI's allocation scope under
         # 42 USC 1396a(r)(2) and 42 CFR 435.601(d)(2)-(3).
@@ -107,7 +141,11 @@ class medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligibl
             mo_applicant = person("is_ssi_aged_blind_disabled", period) & person(
                 "is_medicaid_immigration_status_eligible", period
             )
-            mo_sibling = ~mo_applicant & ~person("receives_ssi", period)
+            mo_sibling = (
+                ~mo_applicant
+                & ~person("receives_ssi", period)
+                & ~_ssi_is_married(person, period.this_year, co_resident=True)
+            )
             # M0530.002 B.2 and F.1 allow nondisabled minors and students
             # under 21, including married children. The state age limit and
             # disability condition are already in allocation_child.
@@ -140,11 +178,35 @@ class medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligibl
             rows = va_deeming_parent_rows(
                 person, period, ineligible_parent, va_children
             )
+            va_earned = va_parent_total(rows, earned) - ssi_student_exclusion(
+                person,
+                period,
+                parameters,
+                lambda month: va_parent_total(
+                    rows,
+                    ssi_student_earnings(
+                        person, month, parameters, ssi_earned_in_month(person, month)
+                    ),
+                ),
+                family_budget=True,
+                deemor=True,
+            )
             parental_earned_income = where(
-                va_children, va_parent_total(rows, earned), parental_earned_income
+                va_children, va_earned, parental_earned_income
             )
             parental_unearned_income = where(
                 va_children, va_parent_total(rows, unearned), parental_unearned_income
+            )
+            va_siblings = virginia & sibling
+            sib_rows = va_deeming_parent_rows(
+                person, period, ineligible_parent, va_siblings
+            )
+            child_allocations = where(
+                va_children,
+                va_child_allocation_total(
+                    person, rows, sib_rows, allocations, va_children, va_siblings
+                ),
+                child_allocations,
             )
             deeming_parents = where(
                 va_children, np.sum(rows >= 0, axis=1), deeming_parents

@@ -119,9 +119,32 @@ def va_parent_total(rows, amounts):
 
 def va_deeming_child_count(rows, children):
     """Count children with the same set of responsible parents."""
+    result = np.zeros(len(rows), dtype=int)
+    if not np.any(children):
+        return result
     _, pair, counts = np.unique(
         rows[children], axis=0, return_inverse=True, return_counts=True
     )
-    result = np.zeros(len(rows), dtype=int)
     result[children] = counts[pair]
     return result
+
+
+def va_child_allocation_total(
+    person, child_rows, sib_rows, allocations, va_children, va_siblings
+):
+    """Sum allocations of VA siblings who share a resolved deeming parent."""
+    total = np.zeros(person.count)
+    if not (np.any(va_children) and np.any(va_siblings)):
+        return total
+    c0, c1 = child_rows[:, 0], child_rows[:, 1]
+    s0, s1 = sib_rows[:, 0], sib_rows[:, 1]
+    for member in household_member_indices(person):
+        valid = (member >= 0) & va_children
+        safe = np.maximum(member, 0)
+        is_sib = valid & va_siblings[safe]
+        ms0, ms1 = s0[safe], s1[safe]
+        shares_parent = ((ms0 >= 0) & ((ms0 == c0) | (ms0 == c1))) | (
+            (ms1 >= 0) & ((ms1 == c0) | (ms1 == c1))
+        )
+        total = total + where(is_sib & shares_parent, allocations[safe], 0)
+    return total
