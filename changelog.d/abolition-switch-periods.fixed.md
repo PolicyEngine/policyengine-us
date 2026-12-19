@@ -1,1 +1,1 @@
-Apply abolition switches to monthly flows month by month, to monthly stocks in December for annual totals, and to yearly variables on January 1 in Medicaid long-term care, SSI and Georgia child care calculations.
+Align Medicaid long-term care, SSI and Georgia child care calculations with Core’s abolition switches. When Core converts between months and years, it sums active months for flows, uses December for monthly stocks and checks January 1 for yearly variables. An exact input follows the requested period’s switch, even if a formula sets it during calculation.

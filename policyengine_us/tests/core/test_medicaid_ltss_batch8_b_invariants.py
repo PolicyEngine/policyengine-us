@@ -2256,6 +2256,17 @@ def test_batch8_round33_regressions():
     assert sim_r38_1.calculate("r38_jan_ab_mo", YEAR)[0] == 1_320
     assert sim_r38_1.calculate("ssi_unearned_income", YEAR)[0] == 36_000 + 1_320
     assert not bool(sim_r38_1.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # Excluding the dividends leaves 6 × ($3,000 - $20 - $2,555) = $2,550,
+    # exactly Pennsylvania's inclusive limit.
+    sim_r38_1.set_input("medicaid_ltss_cost_of_care", PERIOD, [2_555.0])
+    assert bool(sim_r38_1.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    # Counting all $1,320 / 12 = $110 per month raises the balance to $3,210.
+    sim_r38_1.set_input(
+        "medicaid_ltss_countable_interest_and_dividend_income", PERIOD, [110.0]
+    )
+    assert not bool(sim_r38_1.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
     del sim_r38_1
     gc.collect()
 
