@@ -1,5 +1,37 @@
 from policyengine_us.model_api import *
 from policyengine_core.periods import period as period_
+from policyengine_us.variables.gov.states.ga.tax.income.credits.ctc.ga_ctc import (
+    ga_ctc as baseline_ga_ctc,
+)
+from policyengine_us.variables.gov.states.ga.tax.income.credits.ga_itemizer_credit import (
+    ga_itemizer_credit as baseline_ga_itemizer_credit,
+)
+from policyengine_us.variables.gov.states.ga.tax.income.ga_non_refundable_credits import (
+    ga_non_refundable_credits as baseline_ga_non_refundable_credits,
+)
+from policyengine_us.variables.gov.states.ga.tax.income.deductions.ga_deductions import (
+    ga_deductions as baseline_ga_deductions,
+)
+from policyengine_us.variables.gov.states.ga.tax.income.deductions.ga_standard_deduction import (
+    ga_standard_deduction as baseline_ga_standard_deduction,
+)
+from policyengine_us.variables.gov.states.ga.tax.income.ga_income_tax_before_non_refundable_credits import (
+    ga_income_tax_before_non_refundable_credits as baseline_ga_income_tax_before_non_refundable_credits,
+)
+from policyengine_us.variables.gov.states.tax.income.non_refundable_credit_cap import (
+    applied_state_non_refundable_credit,
+    ordered_capped_state_non_refundable_credits,
+)
+
+
+def sb520_non_refundable_credits(period, parameters):
+    """Georgia's ordered nonrefundable credits without the child tax credit.
+
+    SB 520 makes the child tax credit refundable, so it must not use up tax
+    liability before the credits that follow it.
+    """
+    ordered_credits = parameters(period).gov.states.ga.tax.income.credits.non_refundable
+    return [credit for credit in ordered_credits if credit != "ga_ctc"]
 
 
 def create_ga_sb520() -> Reform:
@@ -9,39 +41,23 @@ def create_ga_sb520() -> Reform:
         label = "Georgia standard deduction"
         unit = USD
         definition_period = YEAR
+        defined_for = StateCode.GA
         reference = (
             "https://www.legis.ga.gov/api/legislation/document/20252026/242809#page=5",
         )
-        defined_for = StateCode.GA
 
         def formula(tax_unit, period, parameters):
-            p = parameters(period).gov.states.ga.tax.income.deductions.standard
             p_sb520 = parameters(period).gov.contrib.states.ga.sb520
-            filing_status = tax_unit("filing_status", period)
-
-            sb520_active = p_sb520.in_effect
-
-            sb520_base = p_sb520.deductions.standard.amount[filing_status]
-            sb520_threshold = p_sb520.deductions.standard.phase_out.threshold[
-                filing_status
-            ]
-            sb520_rate = p_sb520.deductions.standard.phase_out.rate
-
-            agi = tax_unit("adjusted_gross_income", period)
-            excess_income = max_(agi - sb520_threshold, 0)
-            phase_out_amount = excess_income * sb520_rate
-            sb520_deduction = max_(sb520_base - phase_out_amount, 0)
-
-            baseline_base = p.amount[filing_status]
-            if p.applies:
-                additional_standard = tax_unit(
-                    "ga_additional_standard_deduction", period
+            if not p_sb520.in_effect:
+                return baseline_ga_standard_deduction.formula(
+                    tax_unit, period, parameters
                 )
-                baseline_deduction = baseline_base + additional_standard
-            else:
-                baseline_deduction = baseline_base
-
-            return where(sb520_active, sb520_deduction, baseline_deduction)
+            p = p_sb520.deductions.standard
+            filing_status = tax_unit("filing_status", period)
+            agi = tax_unit("adjusted_gross_income", period)
+            excess_income = max_(agi - p.phase_out.threshold[filing_status], 0)
+            phase_out_amount = excess_income * p.phase_out.rate
+            return max_(p.amount[filing_status] - phase_out_amount, 0)
 
     class ga_deductions(Variable):
         value_type = float
@@ -49,28 +65,18 @@ def create_ga_sb520() -> Reform:
         label = "Georgia deductions"
         unit = USD
         definition_period = YEAR
+        defined_for = StateCode.GA
         reference = (
             # SB 520 Section 4 eliminates itemized deduction option
             "https://www.legis.ga.gov/api/legislation/document/20252026/242809#page=5",
         )
-        defined_for = StateCode.GA
 
         def formula(tax_unit, period, parameters):
             p_sb520 = parameters(period).gov.contrib.states.ga.sb520
-
-            sb520_active = p_sb520.in_effect
-
+            if not p_sb520.in_effect:
+                return baseline_ga_deductions.formula(tax_unit, period, parameters)
             # SB 520 Section 4 eliminates the option to itemize - standard deduction only
-            sb520_deduction = tax_unit("ga_standard_deduction", period)
-
-            # Baseline: itemize if federal itemizes
-            itemizes = tax_unit("tax_unit_itemizes", period)
-            sd = tax_unit("ga_standard_deduction", period)
-            p = parameters(period).gov.irs.deductions
-            itemized = add(tax_unit, period, p.itemized_deductions)
-            baseline_deduction = where(itemizes, itemized, sd)
-
-            return where(sb520_active, sb520_deduction, baseline_deduction)
+            return tax_unit("ga_standard_deduction", period)
 
     class ga_ctc(Variable):
         value_type = float
@@ -84,19 +90,34 @@ def create_ga_sb520() -> Reform:
         )
 
         def formula(tax_unit, period, parameters):
-            p = parameters(period).gov.states.ga.tax.income.credits.ctc
             p_sb520 = parameters(period).gov.contrib.states.ga.sb520
-
-            sb520_active = p_sb520.in_effect
-
-            # SB 520 preserves the baseline GA CTC child test (under 6)
+            if not p_sb520.in_effect:
+                return baseline_ga_ctc.formula(tax_unit, period, parameters)
+            # SB 520 preserves the baseline GA CTC child test (under 6) and makes
+            # the credit refundable, so tax liability does not limit it.
             eligible_children = add(tax_unit, period, ["ga_ctc_eligible_child"])
+            return eligible_children * p_sb520.credits.ctc.amount
 
-            sb520_amount = p_sb520.credits.ctc.amount
-            baseline_amount = p.amount
+    class ga_itemizer_credit(Variable):
+        value_type = float
+        entity = TaxUnit
+        label = "Georgia itemizer tax credit"
+        unit = USD
+        definition_period = YEAR
+        defined_for = StateCode.GA
 
-            amount_per_child = where(sb520_active, sb520_amount, baseline_amount)
-            return eligible_children * amount_per_child
+        def formula(tax_unit, period, parameters):
+            p_sb520 = parameters(period).gov.contrib.states.ga.sb520
+            if not p_sb520.in_effect:
+                return baseline_ga_itemizer_credit.formula(tax_unit, period, parameters)
+            return applied_state_non_refundable_credit(
+                tax_unit,
+                period,
+                sb520_non_refundable_credits(period, parameters),
+                "ga_income_tax_before_non_refundable_credits",
+                "ga_itemizer_credit",
+                "ga_itemizer_credit_potential",
+            )
 
     class ga_eitc(Variable):
         value_type = float
@@ -111,15 +132,9 @@ def create_ga_sb520() -> Reform:
 
         def formula(tax_unit, period, parameters):
             p_sb520 = parameters(period).gov.contrib.states.ga.sb520
-
-            sb520_active = p_sb520.in_effect
-
-            federal_eitc = tax_unit("eitc", period)
-            match_rate = p_sb520.credits.eitc.match
-
-            ga_eitc_amount = federal_eitc * match_rate
-
-            return where(sb520_active, ga_eitc_amount, 0)
+            if not p_sb520.in_effect:
+                return 0
+            return tax_unit("eitc", period) * p_sb520.credits.eitc.match
 
     class ga_refundable_credits(Variable):
         value_type = float
@@ -130,16 +145,12 @@ def create_ga_sb520() -> Reform:
         defined_for = StateCode.GA
 
         def formula(tax_unit, period, parameters):
-            p_sb520 = parameters(period).gov.contrib.states.ga.sb520
-
-            sb520_active = p_sb520.in_effect
-
-            ga_ctc_amount = tax_unit("ga_ctc", period)
-            ga_eitc_amount = tax_unit("ga_eitc", period)
-
-            sb520_refundable = ga_ctc_amount + ga_eitc_amount
-
-            return where(sb520_active, sb520_refundable, 0)
+            credits = list(
+                parameters(period).gov.states.ga.tax.income.credits.refundable
+            )
+            if parameters(period).gov.contrib.states.ga.sb520.in_effect:
+                credits += ["ga_ctc", "ga_eitc"]
+            return add(tax_unit, period, credits)
 
     class ga_non_refundable_credits(Variable):
         value_type = float
@@ -150,19 +161,16 @@ def create_ga_sb520() -> Reform:
         defined_for = StateCode.GA
 
         def formula(tax_unit, period, parameters):
-            p = parameters(period).gov.states.ga.tax.income.credits.non_refundable
             p_sb520 = parameters(period).gov.contrib.states.ga.sb520
-
-            sb520_active = p_sb520.in_effect
-
-            baseline_credits = add(tax_unit, period, p)
-
-            ga_ctc_amount = tax_unit("ga_ctc", period)
-
-            return where(
-                sb520_active,
-                max_(baseline_credits - ga_ctc_amount, 0),
-                baseline_credits,
+            if not p_sb520.in_effect:
+                return baseline_ga_non_refundable_credits.formula(
+                    tax_unit, period, parameters
+                )
+            return ordered_capped_state_non_refundable_credits(
+                tax_unit,
+                period,
+                sb520_non_refundable_credits(period, parameters),
+                "ga_income_tax_before_non_refundable_credits",
             )
 
     class ga_income_tax_before_non_refundable_credits(Variable):
@@ -177,33 +185,17 @@ def create_ga_sb520() -> Reform:
         )
 
         def formula(tax_unit, period, parameters):
-            p = parameters(period).gov.states.ga.tax.income.main
-            p_sb520 = parameters(period).gov.contrib.states.ga.sb520
-
-            sb520_2027_active = p_sb520.brackets.in_effect
-
+            p = parameters(period).gov.contrib.states.ga.sb520.brackets
+            # SB 520 replaces the rates from 2027. Until then, and wherever the
+            # bill's rates are off, current law's flat rate applies.
+            if not p.in_effect:
+                return baseline_ga_income_tax_before_non_refundable_credits.formula(
+                    tax_unit, period, parameters
+                )
             filing_status = tax_unit("filing_status", period)
             status = filing_status.possible_values
             income = tax_unit("ga_taxable_income", period)
-
-            sb520_tax = select(
-                [
-                    filing_status == status.SINGLE,
-                    filing_status == status.SEPARATE,
-                    filing_status == status.JOINT,
-                    filing_status == status.HEAD_OF_HOUSEHOLD,
-                    filing_status == status.SURVIVING_SPOUSE,
-                ],
-                [
-                    p_sb520.brackets.single.calc(income),
-                    p_sb520.brackets.separate.calc(income),
-                    p_sb520.brackets.joint.calc(income),
-                    p_sb520.brackets.head_of_household.calc(income),
-                    p_sb520.brackets.surviving_spouse.calc(income),
-                ],
-            )
-
-            baseline_tax = select(
+            return select(
                 [
                     filing_status == status.SINGLE,
                     filing_status == status.SEPARATE,
@@ -220,13 +212,12 @@ def create_ga_sb520() -> Reform:
                 ],
             )
 
-            return where(sb520_2027_active, sb520_tax, baseline_tax)
-
     class reform(Reform):
         def apply(self):
             self.update_variable(ga_standard_deduction)
             self.update_variable(ga_deductions)
             self.update_variable(ga_ctc)
+            self.update_variable(ga_itemizer_credit)
             self.update_variable(ga_eitc)
             self.update_variable(ga_refundable_credits)
             self.update_variable(ga_non_refundable_credits)
