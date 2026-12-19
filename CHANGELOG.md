@@ -1,3 +1,10 @@
+## [2.238.43] - 2026-12-19
+
+### Fixed
+
+- Count Maryland state and county income tax when choosing whether to itemize federally, since Maryland allows itemized deductions only to filers who itemize federally.
+
+
 ## [2.238.42] - 2026-12-19
 
 ### Fixed
