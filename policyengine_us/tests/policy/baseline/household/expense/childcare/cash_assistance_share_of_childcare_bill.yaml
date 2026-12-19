@@ -65,6 +65,30 @@
     # 900 / (900 + 300)
     cash_assistance_share_of_childcare_bill: 0.75
 
+- name: A charge entered for a parent keeps the whole bill.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        pre_subsidy_childcare_expenses: 1_200
+      child: {age: 8}
+    spm_units:
+      unit:
+        members: [parent, child]
+  output:
+    # Only the charges of members who share the bill weight it.
+    cash_assistance_share_of_childcare_bill: 1
+    dependent_care_share_of_childcare_bill: 1
+
+- name: A charge entered for the only member keeps the whole bill.
+  period: 2026
+  input:
+    pre_subsidy_childcare_expenses: 1_200
+  output:
+    cash_assistance_share_of_childcare_bill: 1
+    dependent_care_share_of_childcare_bill: 1
+
 - name: A family with a child under 18 keeps the whole bill.
   period: 2026
   input:

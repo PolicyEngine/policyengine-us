@@ -16,8 +16,7 @@ class dependent_care_share_of_childcare_bill(Variable):
         "child or an incapacitated person covers, weighted by each member's "
         "pre-subsidy charge. It is below 1 only where the bill pays for an "
         "18-year-old who is under court supervision and can care for "
-        "themselves, or where a charge entered for a member pays for someone "
-        "else of that kind."
+        "themselves."
     )
     reference = "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(d)(4)"
 
