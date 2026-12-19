@@ -9,7 +9,6 @@ metadata:
     - ak_ccap_rate_region
     - ak_ccap_age_group
   reference:
-<<<<<<< 2ba2773d598917014a2673c0b4402fd7f2663cb5
     - title: Alaska CCAP Provider Rate Schedule (December 1, 2021), Aleutians East through Haines
       href: https://health.alaska.gov/media/wsvhl3v3/ccap-rate-schedule.pdf#page=1
     - title: Alaska CCAP Provider Rate Schedule (December 1, 2021), Hoonah-Angoon through North Slope
@@ -28,12 +27,6 @@ metadata:
       href: https://aws.state.ak.us/OnlinePublicNotices/Notices/Attachment.aspx?id=164623#page=4
     - title: Alaska CCAP Provider Rate Schedule (July 13, 2026), age groups
       href: https://aws.state.ak.us/OnlinePublicNotices/Notices/Attachment.aspx?id=164623#page=5
-=======
-    - title: "Child Care Assistance Program Rate Schedule (Revised December 1, 2021) #page 1-4"
-      href: https://health.alaska.gov/media/wsvhl3v3/ccap-rate-schedule.pdf#page=1
-    - title: "Child Care Assistance Program Rate Schedule (Revised July 13, 2026) #page 1-5"
-      href: https://aws.state.ak.us/OnlinePublicNotices/Notices/Attachment.aspx?id=164623#page=1
->>>>>>> refs/pr/12089
     - title: 7 AAC 41.025(a), Register 260
       href: https://aws.state.ak.us/OnlinePublicNotices/Notices/Attachment.aspx?id=164625#page=7
     - title: Alaska Department of Law file 2026200112 (effective December 1, 2026)

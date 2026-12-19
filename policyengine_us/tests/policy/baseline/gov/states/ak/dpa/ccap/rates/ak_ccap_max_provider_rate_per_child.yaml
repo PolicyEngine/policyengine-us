@@ -245,7 +245,6 @@
       2026-11: [462, 280]  # $462 per month and $28 per day
       2026-12: [453, 270]  # $453 per month and $27 per day
 
-<<<<<<< b6616efa49ed37a9b3a8ca127990a00585c86fe9
 # Licensed or Military Home, Valdez-Cordova. Both census areas share this row.
 # https://health.alaska.gov/media/wsvhl3v3/ccap-rate-schedule.pdf#page=3
 - name: Chugach and Copper River retain the licensed home toddler rates in December 2026 and January 2027.
@@ -289,9 +288,6 @@
       2026-11: [744, 45, 744, 45]
       2026-12: [744, 45, 744, 45]
       2027-01: [744, 45, 744, 45]
-
-=======
->>>>>>> refs/pr/12114
 - name: Case 6, approved relative Anchorage infant FT month.
   period: 2022-01
   absolute_error_margin: 0.01
@@ -584,7 +580,6 @@
       2026-11: 1_208
       2026-12: 1_232
 
-<<<<<<< 2ba2773d598917014a2673c0b4402fd7f2663cb5
 - name: Aleutians East licensed group homes use the infant rate for a 15-month-old from December 2026.
   period: 2026
   input:
@@ -609,9 +604,6 @@
     ak_ccap_max_provider_rate_per_child:
       2026-11: 1_107
       2026-12: 1_232
-
-=======
->>>>>>> refs/pr/12089
 - name: Kusilvak preschool part-time monthly group home rate in December 2026.
   period: 2026-12
   input:
