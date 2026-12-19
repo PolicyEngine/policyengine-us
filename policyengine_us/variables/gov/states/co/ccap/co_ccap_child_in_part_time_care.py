@@ -48,7 +48,7 @@ class co_ccap_child_in_part_time_care(Variable):
         after_school_only = (
             no_schedule
             & (person("after_school_expenses", year) > 0)
-            & (person("pre_subsidy_childcare_expenses", year) == 0)
+            & (person("co_ccap_childcare_charges", period) == 0)
         )
         return part_time_units | (
             in_grade_one_or_above & (part_time_days | after_school_only)

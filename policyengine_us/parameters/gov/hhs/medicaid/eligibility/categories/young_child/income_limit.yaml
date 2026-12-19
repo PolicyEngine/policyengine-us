@@ -38,6 +38,8 @@ AR:
 AZ:
   2018-01-01: 1.46
 CA:
+  # Uninsured children only (plan page S54); income_limit_with_other_coverage
+  # holds the ordinary standard for a child with other health coverage.
   2018-01-01: 2.66
 CO:
   2018-01-01: 1.47
@@ -123,6 +125,8 @@ PA:
 RI:
   2018-01-01: 2.66
 SC:
+  # Uninsured children only (plan page S54); income_limit_with_other_coverage
+  # holds the ordinary standard for a child with other health coverage.
   2018-01-01: 2.13
 SD:
   2018-01-01: 1.87
