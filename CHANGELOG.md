@@ -1,3 +1,10 @@
+## [2.238.46] - 2026-12-19
+
+### Fixed
+
+- Updated Rhode Island Works to exclude dependent children’s earnings, use the same child rules for eligibility and payment size, and cap each participant’s care expenses without counting reported payments twice.
+
+
 ## [2.238.45] - 2026-12-19
 
 ### Fixed
