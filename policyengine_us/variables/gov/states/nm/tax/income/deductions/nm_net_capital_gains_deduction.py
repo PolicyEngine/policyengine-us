@@ -35,6 +35,7 @@ class nm_net_capital_gains_deduction(Variable):
             tax_unit, period, ["long_term_capital_gains", "non_sch_d_capital_gains"]
         )
         unit_short_term_gain = add(tax_unit, period, ["short_term_capital_gains"])
+        unit_business_gain = tax_unit("nm_business_sale_net_capital_gain", period)
         filing_status = tax_unit("filing_status", period)
         separate = filing_status == filing_status.possible_values.SEPARATE
         # NMSA 7-2-34(B) (2019 HB6, section 14(B); 2024 HB252, section 8(B))
@@ -59,8 +60,12 @@ class nm_net_capital_gains_deduction(Variable):
         couple_short_term_gain = tax_unit.sum(
             couple * person.marital_unit.sum(tax_unit.project(unit_short_term_gain))
         )
+        couple_business_gain = tax_unit.sum(
+            couple * person.marital_unit.sum(tax_unit.project(unit_business_gain))
+        )
         long_term_gain = where(pooled, couple_long_term_gain, unit_long_term_gain)
         short_term_gain = where(pooled, couple_short_term_gain, unit_short_term_gain)
+        business_gain = where(pooled, couple_business_gain, unit_business_gain)
         # NMSA 7-2-34 defines "net capital gain" by IRC Section 1222(11): net
         # long-term capital gain less any net short-term capital loss, so
         # short-term gains are excluded. The definition is in subsection (D)
@@ -70,6 +75,12 @@ class nm_net_capital_gains_deduction(Variable):
         net_capital_gains = max_(0, long_term_gain - net_short_term_loss)
         uncapped_element = p.uncapped_element_percent * net_capital_gains
         capped_element = p.capped_element.calc(net_capital_gains)
-        joint_return_deduction = max_(uncapped_element, capped_element)
+        # From 2025, NMSA 7-2-34(A)(2) limits the percentage option to
+        # net gains from business sales allocated or apportioned to New Mexico.
+        qualifying_business_gain = max_(0, min_(business_gain, net_capital_gains))
+        business_sale_element = p.business_sale_element.calc(qualifying_business_gain)
+        joint_return_deduction = max_(
+            max_(uncapped_element, business_sale_element), capped_element
+        )
         share = where(separate, p.separate_filer_share, 1)
         return share * joint_return_deduction

@@ -16,7 +16,7 @@ class il_tanf_lpr_admission_date(Variable):
         "establish completion of the wait."
     )
     reference = (
-        "https://www.ilga.gov/commission/jcar/admincode/089/089001120A00100R.html",
+        "https://ftp.ilga.gov/JCAR/AdminCode/089/089001120B00100R.html",
         "https://www.dhs.state.il.us/page.aspx?item=13183",
     )
     defined_for = StateCode.IL

@@ -1,1 +1,1 @@
-Fixed Illinois TANF eligibility, child-only payments, and Medicare buy-in categorization for mixed-status families and recent lawful permanent residents.
+Fixed Illinois TANF eligibility, wage deductions and grants for mixed-status families, recent permanent residents, Cuban and Haitian entrants, and pregnant tax dependents. Corrected TANF participation checks for Illinois Medicare buy-in.

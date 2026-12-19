@@ -1,3 +1,5 @@
+from datetime import date
+
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.il.dhs.tanf.il_tanf_county_group import (
     ILTANFCountyGroup,
@@ -14,7 +16,7 @@ class il_tanf_payment_level_for_grant_calculation(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
-        "https://www.ilga.gov/commission/jcar/admincode/089/089001120D02510R.html",
+        "https://ftp.ilga.gov/JCAR/AdminCode/089/08900112sections.html",  # 89 Ill. Adm. Code 112.251
         "https://www.dhs.state.il.us/page.aspx?item=12673",
         "https://www.dhs.state.il.us/page.aspx?item=24040",
     )
@@ -50,10 +52,16 @@ class il_tanf_payment_level_for_grant_calculation(Variable):
         parent_and_child_present = (parent_count > 0) & (child_count > 0)
         base_payment = p.rate * fpg
         parent_only_payment = p.parent_only_rate * base_payment
-        # The child-only schedule applies 75% to the whole-dollar adult
-        # and child standard, then rounds the result to a whole dollar.
+        # Calculate child-only levels from the whole-dollar family standard.
         whole_base_payment = np.floor(base_payment + 0.5)
         child_only_payment = np.floor(p.child_only_rate * whole_base_payment + 0.5)
+        # WAG 25-03-05 publishes whole-dollar family levels and a separate
+        # four-child amount starting with the October 2026 schedule.
+        if period.start.date >= date(2026, 10, 1):
+            base_payment = whole_base_payment
+            child_only_payment = where(
+                child_count == 4, p.four_child_amount, child_only_payment
+            )
 
         return select(
             [parent_only, child_only, parent_and_child_present],

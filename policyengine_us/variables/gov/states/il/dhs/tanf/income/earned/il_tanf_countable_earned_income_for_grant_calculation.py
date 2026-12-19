@@ -32,11 +32,8 @@ class il_tanf_countable_earned_income_for_grant_calculation(Variable):
         )
 
         person = spm_unit.members
-        status = person("immigration_status", period.this_year)
-        excluded_parent = (
-            person("is_tax_unit_head_or_spouse", period)
-            & (status == status.possible_values.LEGAL_PERMANENT_RESIDENT)
-            & ~person("il_tanf_immigration_status_eligible_person", period)
+        excluded_parent = person("il_tanf_adult_in_filing_unit", period) & ~person(
+            "il_tanf_payment_eligible_parent", period
         )
         gross_excluded_earnings = spm_unit.sum(
             excluded_parent * person("il_tanf_gross_earned_income", period)
@@ -50,9 +47,14 @@ class il_tanf_countable_earned_income_for_grant_calculation(Variable):
         included_earnings = adjusted_earned_income - excluded_earnings
         disregard = p.income.disregard.rate * included_earnings
 
-        # Divert a per-person share of the payment level for the combined
-        # size to parents excluded by the lawful permanent resident wait.
-        excluded_count = spm_unit.sum(excluded_parent)
+        # WAG 10-04-02 counts excluded dependents under 18 for diversion
+        # without adding them to the payable assistance unit.
+        excluded_child = (
+            person("is_tax_unit_dependent", period)
+            & (person("monthly_age", period) < p.age_threshold.minor_child)
+            & ~person("il_tanf_payment_eligible_child", period)
+        )
+        excluded_count = spm_unit.sum(excluded_parent | excluded_child)
         unit_size = spm_unit("il_tanf_assistance_unit_size", period)
         combined_size = unit_size + excluded_count
         payment_level = p.payment_level

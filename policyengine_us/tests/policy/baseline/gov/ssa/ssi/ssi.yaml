@@ -56,3 +56,54 @@
     # 11,928 - 43,392 = -31,464.
     uncapped_ssi: -31_464
     ssi: 0
+
+- name: Union strike benefits count as unearned income and reduce an aged person's SSI.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    strike_benefits: 10_000
+  output:
+    # 20 CFR 416.1120: strike benefits are not wages, so they are unearned.
+    ssi_unearned_income: 10_000
+    # (10,000 / 12 - 20 general exclusion) x 12 = 813.33 x 12 = 9,760.
+    ssi_countable_income: 9_760
+    # 2025 federal benefit rate of 967 x 12 = 11,604; 11,604 - 9,760 = 1,844.
+    uncapped_ssi: 1_844
+    ssi: 1_844
+
+- name: Interest on savings within the resource limit does not reduce an aged person's SSI.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    # 600 a month of Social Security.
+    social_security_retirement: 7_200
+    # 1,800 of savings, under the 2,000 resource limit, at 4% pays 72 a year.
+    bank_account_assets: 1_800
+    taxable_interest_income: 72
+  output:
+    # 42 U.S.C. 1382a(b)(23) excludes the interest.
+    ssi_unearned_income: 7_200
+    # (600 - 20 general exclusion) x 12 = 6,960.
+    ssi_countable_income: 6_960
+    # 11,928 - 6,960 = 4,968. Counting the interest would give 4,896.
+    uncapped_ssi: 4_968
+    ssi: 4_968
+
+- name: An aged person whose only income is bank interest receives the full federal benefit rate.
+  # The household in issue 10079's reproduction.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    taxable_interest_income: 2_400
+    state_code: TX
+  output:
+    # 42 U.S.C. 1382a(b)(23) excludes the interest.
+    ssi_unearned_income: 0
+    # Programs that count interest read the amount before the exclusion.
+    ssi_gross_unearned_income: 2_400
+    ssi_countable_income: 0
+    # 994 x 12 = 11,928. Counting the interest would give 9,768.
+    ssi: 11_928

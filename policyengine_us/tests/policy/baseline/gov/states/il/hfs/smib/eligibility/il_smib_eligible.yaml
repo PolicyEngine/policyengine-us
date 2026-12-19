@@ -119,3 +119,48 @@
     # 1 < 5 years excludes the parent. Only 1 member gets the TANF category.
     il_tanf_eligible: true
     il_smib_categorical_eligible: [false, true]
+
+- name: Illinois SMIB excludes a family that declines TANF
+  period: 2026-10
+  input: &declined
+    people:
+      parent:
+        age: {2026: 30}
+        immigration_status: {2026: CITIZEN}
+        il_aabd_eligible_person: false
+        is_ssi_eligible: false
+      child:
+        age: {2026: 5}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        il_aabd_eligible_person: false
+        is_ssi_eligible: false
+    households:
+      household:
+        members: *members
+        state_code: {2026: IL}
+    spm_units:
+      unit:
+        members: *members
+        takes_up_tanf_if_eligible: {2026: false}
+    tax_units:
+      unit:
+        members: *members
+  output:
+    # PM 22-07-02-b requires participation even though both qualify.
+    il_tanf_eligible: true
+    il_smib_categorical_eligible: [false, false]
+
+- name: Illinois SMIB continues for members of an active zero-grant TANF case
+  period: 2026-10
+  input:
+    <<: *declined
+    spm_units:
+      unit:
+        members: *members
+        is_tanf_enrolled: true
+        il_tanf_countable_income_for_grant_calculation: 631
+  output:
+    # $631 - $631 = $0. PM 22-07-02-b protects the enrolled members.
+    il_tanf: 0
+    il_smib_categorical_eligible: [true, true]

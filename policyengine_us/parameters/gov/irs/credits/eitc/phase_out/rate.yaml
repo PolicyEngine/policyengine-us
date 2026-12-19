@@ -6,7 +6,7 @@ metadata:
   label: EITC phase-out rate by number of children
   reference:
     - title: 26 U.S. Code § 32 - Earned income
-      href: https://www.law.cornell.edu/uscode/text/26/32#b_1
+      href: https://uscode.house.gov/us/usc/t26/s32/#b-1
 brackets:
   - threshold:
       values:
@@ -21,7 +21,7 @@ brackets:
           metadata:
             reference:
               - title: 26 U.S. Code § 32(n)(3)
-                href: https://www.law.cornell.edu/uscode/text/26/32#n_3
+                href: https://uscode.house.gov/us/usc/t26/s32/#n-3
         2022-01-01: 0.0765
       metadata:
         unit: /1

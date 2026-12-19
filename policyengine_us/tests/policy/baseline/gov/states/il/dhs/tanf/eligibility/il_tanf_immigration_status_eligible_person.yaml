@@ -131,3 +131,36 @@
       1996-07: [true, true]
       1996-08: [false, true]
       1996-09: [false, true]
+
+- name: Illinois TANF covers Cuban and Haitian entrants for the first five years
+  period: 2026-10
+  input:
+    people:
+      recent:
+        immigration_status: &entrant {2026: CUBAN_HAITIAN_ENTRANT}
+        years_since_us_entry: {2026: 2}
+      at_threshold:
+        immigration_status: *entrant
+        years_since_us_entry: {2026: 5}
+      longer_term:
+        immigration_status: *entrant
+        years_since_us_entry: {2026: 8}
+    households:
+      household:
+        members: [recent, at_threshold, longer_term]
+        state_code: {2026: IL}
+  output:
+    # 8 USC 1612(b)(2)(A)(ii) covers 2 < 5 years since the status grant.
+    # At 5 and 8 years the state rule remains under review.
+    il_tanf_immigration_status_eligible_person: [true, false, false]
+
+- name: Illinois applies federal entrant coverage from the first TANF month
+  period: 1997-07
+  input:
+    immigration_status: {1997: CUBAN_HAITIAN_ENTRANT}
+    years_since_us_entry: {1997: 1}
+    state_code: {1997: IL}
+  output:
+    il_tanf_immigration_status_eligible_person:
+      1997-06: false
+      1997-07: true

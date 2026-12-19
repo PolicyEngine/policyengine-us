@@ -22,7 +22,11 @@ class il_smib_categorical_eligible(Variable):
         in_tanf_case = person("il_tanf_payment_eligible_parent", period) | person(
             "il_tanf_payment_eligible_child", period
         )
-        is_tanf = in_tanf_case & person.spm_unit("il_tanf_eligible", period)
+        # Active enrollment includes authorized zero-grant months (PM 22-07-02-b).
+        enrolled = person.spm_unit("is_tanf_enrolled", period)
+        takes_up = person.spm_unit("takes_up_tanf_if_eligible", period.this_year)
+        paid = person.spm_unit("il_tanf", period) > 0
+        is_tanf = in_tanf_case & (enrolled | (takes_up & paid))
         # SSI recipient
         is_ssi = person("is_ssi_eligible", period)
         return is_aabd | is_tanf | is_ssi

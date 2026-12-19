@@ -106,3 +106,86 @@
     il_tanf_non_financial_eligible: true
     il_tanf_eligible: true
     il_tanf: 116
+
+- name: A citizen parent can qualify through a recent Cuban or Haitian entrant child
+  period: 2026-10
+  input:
+    <<: *ssi_case
+    people:
+      parent:
+        age: {2026: 30}
+        immigration_status: {2026: CITIZEN}
+        is_pregnant: false
+      child:
+        age: {2026: 5}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CUBAN_HAITIAN_ENTRANT}
+        years_since_us_entry: {2026: 1}
+  output:
+    # Within five years of the grant, both qualify for $631 (WAG 25-03-05).
+    il_tanf_non_financial_eligible: true
+    il_tanf_assistance_unit_size: 2
+    il_tanf: 631
+
+- name: A pregnant adult who is a tax dependent qualifies for an adult-only case
+  period: 2026-10
+  input:
+    <<: *ssi_case
+    people:
+      parent:
+        age: {2026: 40}
+        immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+        il_tanf_lpr_admission_date: {2026: '2025-10-01'}
+      child: &pregnant_dependent
+        age: {2026: 20}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        is_pregnant: {2026: true}
+  output:
+    # At 20 she cannot qualify as a TANF child (PM 04-01-07-a).
+    # Only she qualifies as an adult. Floor($465.50 x 25%) = $116.
+    il_tanf_payment_eligible_parent: [false, true]
+    il_tanf_assistance_unit_size: 1
+    il_tanf_eligible: true
+    il_tanf: 116
+
+- name: A pregnant tax dependent's own wages count in her adult-only case
+  period: 2026-10
+  input:
+    <<: *ssi_case
+    people:
+      parent:
+        age: {2026: 40}
+        immigration_status: {2026: CITIZEN}
+        veterans_benefits: {2026: 3600}
+      child:
+        <<: *pregnant_dependent
+        employment_income: {2026: 6000}
+  output:
+    # PM 04-01-07-a: the claiming parent's $300 monthly benefit is outside her case.
+    # PM 10-02-02-c: $500 - $199.50 = $300.50 at intake. At the second
+    # test $500 x 25% = $125 exceeds the one-adult payment level.
+    il_tanf_payment_eligible_parent: [false, true]
+    il_tanf_countable_unearned_income: 0
+    il_tanf_countable_income_for_initial_eligibility: 300.5
+    il_tanf_countable_income_for_grant_calculation: 125
+    il_tanf_eligible: false
+    il_tanf: 0
+
+- name: A pregnant minor who qualifies as a TANF child counts only as a child
+  period: 2026-10
+  input:
+    <<: *ssi_case
+    people:
+      parent:
+        age: {2026: 40}
+        immigration_status: {2026: CITIZEN}
+      child:
+        <<: *pregnant_dependent
+        age: {2026: 16}
+  output:
+    # PM 04-01-07-a keeps the 16-year-old in the parent's case.
+    il_tanf_payment_eligible_parent: [true, false]
+    il_tanf_payment_eligible_child: [false, true]
+    il_tanf_assistance_unit_size: 2
+    il_tanf: 631

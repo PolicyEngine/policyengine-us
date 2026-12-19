@@ -50,7 +50,7 @@
 
 - name: Case 3, only child eligible for payment. 
   period: 2023-01
-  absolute_error_margin: 0.2
+  absolute_error_margin: 0.01
   input:
     people:
       person1:
@@ -71,7 +71,7 @@
         state_code: IL
   output:
     il_tanf_assistance_unit_fpg: 1_132.5
-    # WAG 25-06-02, October 2022 schedule: round($340 x 75%) = $255.
+    # Round($1,132.50 x 30%) = $340. Round($340 x 75%) = $255.
     il_tanf_payment_level_for_grant_calculation: 255
 
 - name: Case 4, only parent eligible for payment. 
@@ -285,13 +285,13 @@
   period: 2026-10
   input:
     people:
-      parent:
+      parent: &recent_lpr
         age: {2026: 30}
         is_tax_unit_head_or_spouse: {2026: true}
         immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
         years_since_us_entry: {2026: 1}
         il_tanf_lpr_admission_date: {2026: '2025-10-01'}
-      child:
+      child: &citizen_child
         age: {2026: 5}
         is_tax_unit_dependent: {2026: true}
         immigration_status: {2026: CITIZEN}
@@ -310,3 +310,58 @@
     # With $0 countable income, $350 - $0 = $350.
     il_tanf_payment_level_for_grant_calculation: 350
     il_tanf: 350
+
+- name: Illinois TANF uses the published child-only payment level for four children
+  period: 2026-10
+  input:
+    people:
+      parent: *recent_lpr
+      child1: *citizen_child
+      child2: *citizen_child
+      child3: *citizen_child
+      child4: *citizen_child
+    households:
+      household:
+        members: &five [parent, child1, child2, child3, child4]
+        state_code: {2026: IL}
+    spm_units:
+      unit:
+        members: *five
+    tax_units:
+      unit:
+        members: *five
+  output:
+    # September uses the prior formula. Round($938 x 75%) = $704.
+    # WAG 25-03-05, child-only row 4, takes effect on October 1, 2026.
+    il_tanf_assistance_unit_size: 4
+    il_tanf_payment_level_for_grant_calculation:
+      2026-09: 704
+      2026-10: 702
+    il_tanf: 702
+
+- name: Illinois TANF uses the whole-dollar standard for a parent and two children
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        is_tax_unit_head_or_spouse: {2026: true}
+        immigration_status: {2026: CITIZEN}
+      spouse: *recent_lpr
+      child1: *citizen_child
+      child2: *citizen_child
+    households:
+      household:
+        members: &four [parent, spouse, child1, child2]
+        state_code: {2026: IL}
+    spm_units:
+      unit:
+        members: *four
+    tax_units:
+      unit:
+        members: *four
+  output:
+    # WAG 25-03-05, adult and child row 3. The spouse is in the LPR wait.
+    il_tanf_assistance_unit_size: 3
+    il_tanf: 797
+    il_tanf_payment_level_for_grant_calculation: 797
