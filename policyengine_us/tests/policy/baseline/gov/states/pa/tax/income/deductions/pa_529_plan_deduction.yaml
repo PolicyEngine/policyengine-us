@@ -664,3 +664,128 @@
     # min(4,000, 1,000) + 3,000 = 4,000. 47,000 * 3.07% = 1,442.90.
     pa_tax_deductions: 4_000
     pa_income_tax_before_forgiveness: 1_442.90
+
+# High-income joint return above $65,536 with fractional cents keeps the
+# per-spouse line 9 limit active under float32 precision: head has $200,000
+# taxable after $100.01 Treasury interest, spouse has $1,000.005 after
+# $2,000.005 Schedule UE expenses -> $19,000 + $1,000.005 = $20,000.005.
+- name: High-income joint return with fractional cents keeps per-spouse limit
+  period: 2025
+  absolute_error_margin: 0.05
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 200_000
+        taxable_interest_income: 100.01
+        us_govt_interest_person: 100.01
+        investment_in_529_plan_indv: 19_000
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        age: 39
+        employment_income: 3_000.01
+        unreimbursed_business_employee_expenses: 2_000.005
+        investment_in_529_plan_indv: 3_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    pa_separate_incomes_available: true
+    pa_tax_deductions: 20_000.01
+    pa_income_tax: 5_556.70
+
+# Person-level Treasury interest reduces only that spouse's separate line 9
+# once (no double subtraction with #12649): spouse has $5,000 wages + $4,000
+# interest - $4,000 US govt interest = $5,000 line 9, capping their $8,000
+# 529 contribution to $5,000 (total deduction = $10,000 + $5,000 = $15,000).
+- name: Person-level US government interest caps only that spouse without double subtraction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 50_000
+        investment_in_529_plan_indv: 10_000
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        age: 39
+        employment_income: 5_000
+        taxable_interest_income: 4_000
+        us_govt_interest_person: 4_000
+        investment_in_529_plan_indv: 8_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    pa_separate_incomes_available: true
+    pa_tax_deductions: 15_000
+    pa_income_tax: 1_228.00
+
+# Unattributed tax-unit US government interest disables separate line 9
+# attribution so pooled deductions remain untouched.
+- name: Unattributed tax-unit US government interest keeps pooled line 10 limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 50_000
+        taxable_interest_income: 4_000
+        investment_in_529_plan_indv: 10_000
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        age: 39
+        employment_income: 2_000
+        investment_in_529_plan_indv: 5_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        us_govt_interest: 4_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    pa_separate_incomes_available: false
+    pa_tax_deductions: 15_000
+    pa_income_tax: 1_135.90
+
+# Direct pa_tax_deductions override keeps Schedule SP eligible share on
+# pre-deduction incomes (head $3,000 claimable, spouse $3,000 eligible -> 50%).
+- name: Direct pa_tax_deductions override preserves pre-deduction forgiveness share
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 22
+        employment_income: 3_000
+        claimable_as_dependent_on_another_return: true
+        investment_in_529_plan_indv: 3_000
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        age: 22
+        employment_income: 3_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        pa_tax_deductions: 3_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    pa_tax_forgiveness_eligible_share: 0.5

@@ -103,7 +103,8 @@ class pa_separate_incomes_available(Variable):
         # A direct input has no owner even if it equals the calculated total.
         if has_input_for_period(tax_unit.simulation, "pa_total_taxable_income", period):
             return np.zeros_like(joint)
-        if has_input_for_period(tax_unit.simulation, "us_govt_interest", period):
+        sources = parameters(period).gov.states.pa.tax.income.nontaxable_income_sources
+        if "pa_unattributed_us_govt_interest" in sources:
             joint = joint & (tax_unit("pa_unattributed_us_govt_interest", period) == 0)
         additions = tax_unit("pa_other_additions", period)
         total = tax_unit("pa_total_taxable_income", period)
@@ -112,5 +113,7 @@ class pa_separate_incomes_available(Variable):
         )
         # A residual on line 9 cannot be assigned to either spouse.
         return (
-            joint & (additions == 0) & np.isclose(separate, total, rtol=0, atol=0.005)
+            joint
+            & (additions == 0)
+            & np.isclose(separate, total, rtol=1e-6, atol=0.005)
         )

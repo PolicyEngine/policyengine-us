@@ -63,7 +63,7 @@ class pa_tax_forgiveness_eligible_share(Variable):
             known = (
                 separate
                 & (deductions > 0)
-                & np.isclose(attributed, deductions, rtol=0, atol=0.005)
+                & np.isclose(attributed, deductions, rtol=1e-6, atol=0.005)
             )
             own = where(tax_unit.project(known), income * filer - allowed, own)
         total = tax_unit.sum(own)
