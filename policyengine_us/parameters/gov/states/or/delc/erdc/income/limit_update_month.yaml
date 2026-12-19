@@ -1,0 +1,15 @@
+description: Oregon updates the income standards for Employment Related Day Care in this month each year.
+values:
+  # Zero uses the calculation month.
+  2015-01-01: 0
+  2025-03-01: 3
+
+metadata:
+  unit: month
+  period: year
+  label: Oregon ERDC income standards update month
+  reference:
+    - title: OAR 414-175-0050(1)(b), Income Limits and Copay Amounts
+      href: https://secure.sos.state.or.us/oard/view.action?ruleNumber=414-175-0050
+    - title: "Oregon Eligibility Partnership Transmittal OEP-PT-25-004 #page 1-2,6-7"
+      href: https://www.oregon.gov/odhs/transmittals/oeptransmittals/pt25004.pdf#page=1

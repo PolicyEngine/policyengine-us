@@ -1,0 +1,16 @@
+description: Delaware limits total benefits in a benefit year to this share of base period wages under the Unemployment Insurance program.
+
+values:
+  # 19 Del. C. § 3313(o) applies to claims for weeks of unemployment beginning
+  # July 1975 and later.
+  1975-07-01: 0.5
+
+metadata:
+  unit: /1
+  period: year
+  label: Delaware UI maximum benefit amount share of base period wages
+  reference:
+    - title: 19 Del. C. § 3313(o)
+      href: https://delcode.delaware.gov/title19/c033/sc02/index.html
+    - title: Delaware Division of Unemployment Insurance, UI Claimant Handbook
+      href: https://laborfiles.delaware.gov/main/dui/handbook/UI%20Claimant%20Handbook.pdf#page=17

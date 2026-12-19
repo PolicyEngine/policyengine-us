@@ -6,7 +6,7 @@ values:
     - sstb_self_employment_income
     - tx_ccs_recurring_workers_compensation
     - dividend_income
-    - interest_income 
+    - interest_income
     - rental_income
     - pension_income
     - alimony_income
@@ -23,3 +23,7 @@ metadata:
   reference:
     - title: "40 TAC 809.44(b) and (c), Calculating Family Income #page 71-72"
       href: https://www.twc.texas.gov/sites/default/files/ogc/mtg22/commission-meeting-materials-09.13.22-item8-fr-ch809-child-care-services-twc.pdf#page=71
+    - title: Texas Workforce Commission Chapter 809 final rules, periodic workers' compensation
+      href: https://www.twc.texas.gov/sites/default/files/ogc/docs/fr-809-ch-rev-12-12-twc.pdf#page=58
+    - title: Texas Workforce Commission Child Care Services Guide D-107.e, Calculating Unearned Income
+      href: https://www.twc.texas.gov/sites/default/files/wf/docs/child-care-services-guide-twc.pdf#page=82

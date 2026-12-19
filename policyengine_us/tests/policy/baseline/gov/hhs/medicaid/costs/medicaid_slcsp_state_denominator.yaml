@@ -12,9 +12,10 @@
         slcsp_age_0:
           2026-01: 1_000
   output:
-    # TX January 2024 enrollment (4,295,157) x the household's index (1,670.6).
-    # Main had 6,980,976,640 from October 2024 enrollment (4,178,724).
-    medicaid_slcsp_state_denominator: 7_175_489_284
+    # TX January 2024 enrollment (4,295,157) projected to 2026 by CBO total
+    # population growth (352,304,000 / 346,588,000) = 4,365,993.61, times the
+    # household's index (1,670.6) = 7,293,828,917.
+    medicaid_slcsp_state_denominator: 7_293_828_917
 
 - name: Missing premium falls back to a unit index, so the denominator stays positive.
   period: 2026
@@ -30,6 +31,6 @@
         slcsp_age_0:
           2026-01: 0
   output:
-    # No positive index -> state average falls back to 1, so denominator = TX enrollment.
-    # January 2024 (4,295,157); main had October 2024 (4,178,724).
-    medicaid_slcsp_state_denominator: 4_295_157
+    # No positive index -> state average falls back to 1, so denominator = TX
+    # enrollment projected to 2026: 4,295,157 x (352,304,000 / 346,588,000) = 4,365,994.
+    medicaid_slcsp_state_denominator: 4_365_994

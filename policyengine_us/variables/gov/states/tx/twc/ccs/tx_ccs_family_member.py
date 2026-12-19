@@ -1,7 +1,25 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.states.tx.twc.ccs.tx_ccs_teen_parent_applicant import (
     ccs_parent_indices,
 )
+
+
+def ccs_head_or_spouse(person, year):
+    # A parent link rules out the generic spouse inference within a tax
+    # unit. Keep explicitly supplied roles.
+    head_or_spouse = person("is_tax_unit_head_or_spouse", year)
+    first, second = ccs_parent_indices(person, year)
+    tax_unit = person.tax_unit.reference_entity.members_entity_id
+    head = person("is_tax_unit_head", year)
+    has_parent_head = ((first >= 0) & (tax_unit[first] == tax_unit) & head[first]) | (
+        (second >= 0) & (tax_unit[second] == tax_unit) & head[second]
+    )
+    role = person("tax_unit_role_input", year)
+    inferred = role == role.possible_values.UNSPECIFIED
+    if has_input_for_period(person.simulation, "is_tax_unit_spouse", year):
+        inferred &= ~person("is_tax_unit_spouse", year)
+    return head_or_spouse & ~(has_parent_head & inferred)
 
 
 class tx_ccs_family_member(Variable):

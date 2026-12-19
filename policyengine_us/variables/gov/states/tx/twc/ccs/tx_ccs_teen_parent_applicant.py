@@ -37,7 +37,7 @@ class tx_ccs_teen_parent_applicant(Variable):
 
     def formula_2013_01_08(person, period, parameters):
         year = period.this_year
-        age = person("age", year)
+        age = np.floor(person("age", year))
         school = person("tx_ccs_school_attendance", period)
         p = parameters(period).gov.states.tx.twc.ccs.income.teen_parent
         teen = (age <= p.maximum_age_without_secondary_school) | (

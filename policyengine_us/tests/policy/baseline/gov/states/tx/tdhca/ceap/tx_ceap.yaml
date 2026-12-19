@@ -5,6 +5,10 @@
     employment_income: 0
     spm_unit_size: 1
     state_code: TX
+    # Age 62 is an Elderly Person for CEAP (10 TAC 6.2(22)(B)), a Vulnerable
+    # Population member: no six-bill limit (10 TAC 6.309(i)(1)(B)). Age 62 is
+    # below the SSI age of 65, so SSI does not change eligibility or income.
+    age: 62
     electricity_expense: 3_000
     gas_expense: 0
   output:
@@ -17,6 +21,10 @@
     employment_income: 5_000
     spm_unit_size: 4
     state_code: TX
+    # Age 62 is an Elderly Person for CEAP (10 TAC 6.2(22)(B)), a Vulnerable
+    # Population member: no six-bill limit (10 TAC 6.309(i)(1)(B)). Age 62 is
+    # below the SSI age of 65, so SSI does not change eligibility or income.
+    age: 62
     electricity_expense: 1_000
     gas_expense: 500
   output:
@@ -29,6 +37,10 @@
     employment_income: 20_000
     spm_unit_size: 4
     state_code: TX
+    # Age 62 is an Elderly Person for CEAP (10 TAC 6.2(22)(B)), a Vulnerable
+    # Population member: no six-bill limit (10 TAC 6.309(i)(1)(B)). Age 62 is
+    # below the SSI age of 65, so SSI does not change eligibility or income.
+    age: 62
     electricity_expense: 2_500
     gas_expense: 500
   output:
@@ -41,6 +53,10 @@
     employment_income: 40_000
     spm_unit_size: 4
     state_code: TX
+    # Age 62 is an Elderly Person for CEAP (10 TAC 6.2(22)(B)), a Vulnerable
+    # Population member: no six-bill limit (10 TAC 6.309(i)(1)(B)). Age 62 is
+    # below the SSI age of 65, so SSI does not change eligibility or income.
+    age: 62
     electricity_expense: 3_000
     gas_expense: 500
   output:
@@ -53,6 +69,10 @@
     employment_income: 80_000
     spm_unit_size: 1
     state_code: TX
+    # Age 62 is an Elderly Person for CEAP (10 TAC 6.2(22)(B)), a Vulnerable
+    # Population member: no six-bill limit (10 TAC 6.309(i)(1)(B)). Age 62 is
+    # below the SSI age of 65, so SSI does not change eligibility or income.
+    age: 62
     electricity_expense: 3_000
     gas_expense: 500
     is_snap_eligible: false
@@ -66,6 +86,10 @@
     employment_income: 0
     spm_unit_size: 1
     state_code: TX
+    # Age 62 is an Elderly Person for CEAP (10 TAC 6.2(22)(B)), a Vulnerable
+    # Population member: no six-bill limit (10 TAC 6.309(i)(1)(B)). Age 62 is
+    # below the SSI age of 65, so SSI does not change eligibility or income.
+    age: 62
     electricity_expense: 0
     gas_expense: 0
   output:
@@ -78,6 +102,10 @@
     employment_income: 0
     spm_unit_size: 1
     state_code: TX
+    # Age 62 is an Elderly Person for CEAP (10 TAC 6.2(22)(B)), a Vulnerable
+    # Population member: no six-bill limit (10 TAC 6.309(i)(1)(B)). Age 62 is
+    # below the SSI age of 65, so SSI does not change eligibility or income.
+    age: 62
     electricity_expense: 0
     gas_expense: 1_800
   output:
@@ -90,6 +118,10 @@
     employment_income: 0
     spm_unit_size: 1
     state_code: TX
+    # Age 62 is an Elderly Person for CEAP (10 TAC 6.2(22)(B)), a Vulnerable
+    # Population member: no six-bill limit (10 TAC 6.309(i)(1)(B)). Age 62 is
+    # below the SSI age of 65, so SSI does not change eligibility or income.
+    age: 62
     electricity_expense: 3_000
     gas_expense: 0
   output:
@@ -103,6 +135,10 @@
     employment_income: 15_600
     spm_unit_size: 4
     state_code: TX
+    # Age 62 is an Elderly Person for CEAP (10 TAC 6.2(22)(B)), a Vulnerable
+    # Population member: no six-bill limit (10 TAC 6.309(i)(1)(B)). Age 62 is
+    # below the SSI age of 65, so SSI does not change eligibility or income.
+    age: 62
     electricity_expense: 3_000
     gas_expense: 0
   output:
@@ -115,6 +151,10 @@
     employment_income: 0
     spm_unit_size: 1
     state_code: TX
+    # Age 62 is an Elderly Person for CEAP (10 TAC 6.2(22)(B)), a Vulnerable
+    # Population member: no six-bill limit (10 TAC 6.309(i)(1)(B)). Age 62 is
+    # below the SSI age of 65, so SSI does not change eligibility or income.
+    age: 62
     electricity_expense: 3_000
     gas_expense: 0
   output:
@@ -129,6 +169,10 @@
     employment_income: 10_000
     spm_unit_size: 1
     state_code: TX
+    # Age 62 is an Elderly Person for CEAP (10 TAC 6.2(22)(B)), a Vulnerable
+    # Population member: no six-bill limit (10 TAC 6.309(i)(1)(B)). Age 62 is
+    # below the SSI age of 65, so SSI does not change eligibility or income.
+    age: 62
     electricity_expense: 3_000
     gas_expense: 0
   output:
@@ -144,6 +188,10 @@
     employment_income: 20_000
     spm_unit_size: 1
     state_code: TX
+    # Age 62 is an Elderly Person for CEAP (10 TAC 6.2(22)(B)), a Vulnerable
+    # Population member: no six-bill limit (10 TAC 6.309(i)(1)(B)). Age 62 is
+    # below the SSI age of 65, so SSI does not change eligibility or income.
+    age: 62
     electricity_expense: 1_000
     gas_expense: 500
   output:
@@ -159,6 +207,10 @@
     employment_income: 0
     spm_unit_size: 1
     state_code: TX
+    # Age 62 is an Elderly Person for CEAP (10 TAC 6.2(22)(B)), a Vulnerable
+    # Population member: no six-bill limit (10 TAC 6.309(i)(1)(B)). Age 62 is
+    # below the SSI age of 65, so SSI does not change eligibility or income.
+    age: 62
     electricity_expense: 3_000
     gas_expense: 0
   output:
@@ -173,6 +225,10 @@
     employment_income: 10_000
     spm_unit_size: 1
     state_code: TX
+    # Age 62 is an Elderly Person for CEAP (10 TAC 6.2(22)(B)), a Vulnerable
+    # Population member: no six-bill limit (10 TAC 6.309(i)(1)(B)). Age 62 is
+    # below the SSI age of 65, so SSI does not change eligibility or income.
+    age: 62
     electricity_expense: 3_000
     gas_expense: 0
   output:
@@ -188,6 +244,10 @@
     employment_income: 20_000
     spm_unit_size: 1
     state_code: TX
+    # Age 62 is an Elderly Person for CEAP (10 TAC 6.2(22)(B)), a Vulnerable
+    # Population member: no six-bill limit (10 TAC 6.309(i)(1)(B)). Age 62 is
+    # below the SSI age of 65, so SSI does not change eligibility or income.
+    age: 62
     electricity_expense: 1_000
     gas_expense: 500
   output:
@@ -195,3 +255,104 @@
     # FY2027 plan maximum 1,200. Energy costs 1,000 + 500 = 1,500.
     # min(1,200, 1,500) = 1,200.
     tx_ceap: 1_200
+
+# Six-bill limit for households without a Vulnerable Population member
+# (10 TAC 6.309(i)(1)(B)-(C); FY2027 plan sections 2.4 and 3.4). Bills are
+# monthly, so six bills cover 6 / 12 of annual energy costs.
+
+- name: Case 16, FY2027 non-vulnerable adult is limited to six bills.
+  absolute_error_margin: 0.1
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 30
+    spm_units:
+      spm_unit:
+        members: [person1]
+        electricity_expense: 3_000
+        gas_expense: 0
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    # No member is 60 or older, 5 or younger, or disabled: not vulnerable.
+    tx_ceap_vulnerable_household: false
+    # 0% FPG: maximum 1,800. Six bills = 3,000 * 6 / 12 = 1,500.
+    # min(1,800, 1,500) = 1,500.
+    tx_ceap: 1_500
+
+- name: Case 17, FY2027 adult aged 60 is elderly and not limited to six bills.
+  absolute_error_margin: 0.1
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 60
+    spm_units:
+      spm_unit:
+        members: [person1]
+        electricity_expense: 3_000
+        gas_expense: 0
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    # Age 60 meets the Elderly Person age (10 TAC 6.2(22)(B)): vulnerable.
+    tx_ceap_vulnerable_household: true
+    # 0% FPG: maximum 1,800. All bills: min(1,800, 3,000) = 1,800.
+    tx_ceap: 1_800
+
+- name: Case 18, FY2027 elderly Unqualified Alien does not lift the six-bill limit.
+  absolute_error_margin: 0.1
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 35
+        immigration_status: CITIZEN
+      person2:
+        age: 66
+        immigration_status: UNDOCUMENTED
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        electricity_expense: 1_800
+        gas_expense: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # The only member aged 60 or older is an Unqualified Alien, so the
+    # household is not vulnerable (10 TAC 6.309(d)).
+    tx_ceap_vulnerable_household: false
+    # No income: 0% FPG, maximum 1,800. Six bills = 1,800 * 6 / 12 = 900.
+    # min(1,800, 900) = 900.
+    tx_ceap: 900
+
+- name: Case 19, FY2027 non-vulnerable six-bill share covers two fuel sources.
+  absolute_error_margin: 0.1
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 20_000
+    spm_units:
+      spm_unit:
+        members: [person1]
+        electricity_expense: 1_000
+        gas_expense: 500
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    # 20,000 / 16,426.79 = 122% FPG: maximum 1,200.
+    # The TDHCA CEAP FAQ (TAC 6.311 Q5) counts electricity and gas paid for one
+    # month as one month's payment, so six months cover both fuels.
+    # Six bills = (1,000 + 500) * 6 / 12 = 750. min(1,200, 750) = 750.
+    tx_ceap: 750
