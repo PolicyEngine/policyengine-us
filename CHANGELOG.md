@@ -1,3 +1,10 @@
+## [2.238.25] - 2026-12-19
+
+### Fixed
+
+- Apply New York MCTMT rates by calendar quarter and use reported payroll for the district threshold and each worker's applicable rate.
+
+
 ## [2.238.24] - 2026-12-19
 
 ### Fixed
