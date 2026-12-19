@@ -239,3 +239,219 @@
     # Child who is both blind AND disabled -> blind pathway makes them eligible
     # Per CGS 17b-600: Only blind children eligible; blind trumps disabled exclusion
     ct_ssp_eligible_person: true
+
+- name: Only applicants with income to supplement qualify.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      no_income:
+        age: 70
+        immigration_status: CITIZEN
+        takes_up_ssi_if_eligible: false
+        rent: 12_000
+      ssi_only:
+        age: 70
+        immigration_status: CITIZEN
+        takes_up_ssi_if_eligible: true
+        rent: 12_000
+      social_security_only:
+        age: 70
+        immigration_status: CITIZEN
+        takes_up_ssi_if_eligible: false
+        social_security_retirement: 13_200
+        rent: 12_000
+    households:
+      no_income: {members: [no_income], state_code: CT}
+      ssi_only: {members: [ssi_only], state_code: CT}
+      social_security_only: {members: [social_security_only], state_code: CT}
+    spm_units:
+      no_income: {members: [no_income]}
+      ssi_only: {members: [ssi_only]}
+      social_security_only: {members: [social_security_only]}
+    tax_units:
+      no_income: {members: [no_income]}
+      ssi_only: {members: [ssi_only]}
+      social_security_only: {members: [social_security_only]}
+    marital_units:
+      no_income: {members: [no_income]}
+      ssi_only: {members: [ssi_only]}
+      social_security_only: {members: [social_security_only]}
+    families:
+      no_income: {members: [no_income]}
+      ssi_only: {members: [ssi_only]}
+      social_security_only: {members: [social_security_only]}
+  output:
+    # Monthly need is min($12,000 / 12, $400) + $197.35 = $597.35.
+    # With $0 gross income there is no supplement.
+    # SSI alone leaves $994 - $562 = $432 countable.
+    # The supplement is $597.35 - $432 = $165.35.
+    # Social Security alone leaves $13,200 / 12 - $562 = $538 countable.
+    # The supplement is $597.35 - $538 = $59.35.
+    ssi: [0, 994, 0]
+    ct_ssp_categorically_eligible: [true, true, true]
+    ct_ssp_gross_income: [0, 994, 1_100]
+    ct_ssp_countable_income: [0, 432, 538]
+    ct_ssp_eligible_person: [false, true, true]
+    ct_ssp: [0, 165.35, 59.35]
+
+- name: Social Security remains an income source when the signed sum is zero.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 70
+        immigration_status: CITIZEN
+        rent: 12_000
+        takes_up_ssi_if_eligible: false
+        social_security_retirement: 13_200
+        self_employment_income: -13_200
+    households:
+      household: {members: [applicant], state_code: CT}
+  output:
+    # Social Security pays $13,200 / 12 = $1,100 a month.
+    # The business loss is also $1,100 a month. Social Security still qualifies.
+    # Countable income is $1,100 - $562 = $538.
+    # The supplement is $400 + $197.35 - $538 = $59.35.
+    ct_ssp_eligible_person: true
+    ct_ssp_countable_income: 538
+    ct_ssp_person: 59.35
+    ct_ssp: 59.35
+
+- name: Income deemed from an eligible spouse can satisfy the source requirement.
+  period: 2026-01
+  input:
+    people:
+      applicant:
+        age: 70
+        immigration_status: CITIZEN
+        rent: 12_000
+        ssi: 0
+      spouse:
+        age: 68
+        immigration_status: CITIZEN
+        ssi: 0
+        taxable_pension_income: 7_200
+    households:
+      household: {members: [applicant, spouse], state_code: CT}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    tax_units:
+      couple: {members: [applicant, spouse]}
+    spm_units:
+      couple: {members: [applicant, spouse]}
+  output:
+    # UPM 5020.70 C.2: $7,200 / 12 - $562 = $38 available to deem.
+    # The pension qualifies its recipient and the $38 qualifies the spouse.
+    ct_ssp_eligible_person: [true, true]
+
+- name: A fully disregarded pension provides no deemed income to a spouse.
+  period: 2026-01
+  input:
+    people:
+      applicant:
+        age: 70
+        immigration_status: CITIZEN
+        rent: 12_000
+        ssi: 0
+      spouse:
+        age: 68
+        immigration_status: CITIZEN
+        ssi: 0
+        taxable_pension_income: 6_744
+    households:
+      household: {members: [applicant, spouse], state_code: CT}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    tax_units:
+      couple: {members: [applicant, spouse]}
+    spm_units:
+      couple: {members: [applicant, spouse]}
+  output:
+    # $6,744 / 12 - $562 = $0 to deem. The recipient still has a pension.
+    ct_ssp_eligible_person: [false, true]
+
+- name: A positive VA payment qualifies even when fully disregarded.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      applicant:
+        age: 70
+        immigration_status: CITIZEN
+        rent: 12_000
+        ssi: 0
+        veterans_benefits: 0.12
+    households:
+      household: {members: [applicant], state_code: CT}
+  output:
+    # $0.12 / 12 = $0.01 of VA income. max($0.01 - $562, $0) = $0 countable.
+    # The supplement is $400 + $197.35 = $597.35.
+    ct_ssp_gross_income: 0.01
+    ct_ssp_countable_income: 0
+    ct_ssp_eligible_person: true
+    ct_ssp_person: 597.35
+
+- name: A roommate's income provides no deemed income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant: {age: 70, immigration_status: CITIZEN, rent: 12_000, ssi: 0}
+      roommate:
+        age: 68
+        immigration_status: CITIZEN
+        rent: 12_000
+        ssi: 0
+        social_security_retirement: 1_200
+    households:
+      household: {members: [applicant, roommate], state_code: CT}
+    marital_units:
+      applicant: {members: [applicant]}
+      roommate: {members: [roommate]}
+    tax_units:
+      applicant: {members: [applicant]}
+      roommate: {members: [roommate]}
+    spm_units:
+      household: {members: [applicant, roommate]}
+  output:
+    # Only the roommate has $1,200 / 12 = $100. It is fully disregarded.
+    # The supplement is $400 + $197.35 = $597.35 for the roommate alone.
+    ct_ssp_eligible_person: [false, true]
+    ct_ssp_person: [0, 597.35]
+    ct_ssp: 597.35
+
+- name: The source requirement uses SSI receipt for the month.
+  period: 2026-02
+  input:
+    people:
+      applicant:
+        age: 70
+        immigration_status: CITIZEN
+        rent: 12_000
+        ssi: {"2026-01": 994, "2026-02": 0}
+    households:
+      household: {members: [applicant], state_code: CT}
+  output:
+    # February receipt is $0, so the applicant has $0 from all sources.
+    ct_ssp_gross_income: 0
+    ct_ssp_eligible_person: false
+    ct_ssp_person: 0
+
+- name: A business loss alone supplies no income.
+  period: 2026-01
+  input:
+    people:
+      applicant:
+        age: 70
+        immigration_status: CITIZEN
+        rent: 12_000
+        ssi: 0
+        self_employment_income: -6_000
+    households:
+      household: {members: [applicant], state_code: CT}
+  output:
+    # The $6,000 / 12 = $500 monthly loss and $0 SSI yield no income source.
+    ct_ssp_eligible_person: false
+    ct_ssp_person: 0
