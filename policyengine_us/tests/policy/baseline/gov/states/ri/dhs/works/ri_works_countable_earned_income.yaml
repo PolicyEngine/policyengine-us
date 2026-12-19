@@ -205,3 +205,27 @@
   output:
     # Negative SE income floors at 0
     ri_works_countable_earned_income: 0
+
+
+- name: A parent's own wages are excluded while the parent receives SSI
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        ssi: 550
+        employment_income_before_lsr: 8_400
+      child:
+        age: 6
+    spm_units:
+      unit:
+        members: &ssi_family [parent, child]
+        receives_housing_assistance: false
+    households:
+      home:
+        members: *ssi_family
+        state_code: RI
+  output:
+    # The parent's $8,400 / 12 = $700 in monthly wages is excluded.
+    ri_works_countable_earned_income: 0
+    ri_works_countable_income: 0
