@@ -7,7 +7,7 @@ class eitc_child_lived_with_taxpayer_more_than_half_year(Variable):
     label = "Child lived with the EITC filer for more than half the tax year"
     definition_period = YEAR
     default_value = True
-    reference = "https://www.law.cornell.edu/uscode/text/26/32#d_2_B_ii"
+    reference = "https://uscode.house.gov/us/usc/t26/s32/#d-2-B-ii"
     documentation = """
     Whether this person resided with the tax unit filer for more than
     half the tax year, including applicable temporary-absence exceptions.

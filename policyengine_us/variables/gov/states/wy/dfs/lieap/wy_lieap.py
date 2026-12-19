@@ -36,7 +36,7 @@ class wy_lieap(Variable):
         "https://www.law.cornell.edu/regulations/wyoming/agency-049/subagency-0024/chapter-1/049-1-Wyo-Code-R-SSSS-1-13",
         # FY2026 State Plan, section 2.3.
         "https://dfs.wyo.gov/wp-content/uploads/2025/10/FFY2026-LIEAP-State-Model-Plan.pdf#page=8",
-        "https://www.law.cornell.edu/uscode/text/42/8624#b_2_B",
+        "https://uscode.house.gov/us/usc/t42/s8624/#b-2-B",
     )
     defined_for = "wy_lieap_eligible"
 

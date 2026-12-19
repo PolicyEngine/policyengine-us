@@ -71,6 +71,8 @@
         members: [parent, child]
         spm_unit_assets: {2025: 999_999, 2026: 1_000_001}
         ok_ccs_certified_assets: {2025-10: 999_999, 2026-10: 1_000_000.01}
+        # The original approval used the same $2,500 as in 2026.
+        ok_ccs_countable_income: {2025-10: 2_500}
         spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
       other:
         members: [other_parent, other_child]
@@ -184,3 +186,71 @@
     # $1,000,001 > $1,000,000 and the eligible child has no exemption.
     ok_ccs_eligible: false
     ok_ccs: 0
+
+- name: The family keeps its approved copayment after a raise until renewal
+  period: 2027
+  input:
+    people:
+      parent:
+        age: {2026: 30, 2027: 31}
+        weekly_hours_worked_before_lsr: {2026: 40, 2027: 40}
+        employment_income: {2026: 24_000, 2027: 30_000}
+        ok_liheap_income_deductions: 0
+      child:
+        age: {2026: 2, 2027: 3}
+        ok_ccs_star_level: STAR_3
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 12
+        ok_liheap_income_deductions: 0
+    households:
+      family: {members: [parent, child], state_code: {2026: OK, 2027: OK}}
+    spm_units:
+      family:
+        members: [parent, child]
+        ok_ccs_certified_assets: {2026-10: 999_999, 2027-10: 999_999}
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+        tanf: 0
+  output:
+    # C-4 pp. 1-2. The $2,000 approval fixes a $142 ceiling even after
+    # earnings reach $2,500. At renewal the new $169 copay applies.
+    ok_ccs_copay: {2026-10: 142, 2027-01: 142, 2027-09: 142, 2027-10: 169}
+    # 12 * $31.50 = $378, less $142 before renewal and $169 after.
+    ok_ccs: {2027-01: 236, 2027-09: 236, 2027-10: 209}
+    # LIHEAP deducts 9 * $142 + 3 * $169 from $30,000.
+    ok_liheap_net_income: 28_215
+
+- name: An expired certification falls back to assets already excluding the home
+  period: 2026-10
+  input:
+    people:
+      parent: {<<: *parent, home_equity: {2026: 900_000}}
+      child: *child
+    households:
+      family: {members: [parent, child], state_code: {2025: OK, 2026: OK}}
+    spm_units:
+      family:
+        members: [parent, child]
+        ok_ccs_certified_assets: {2025-10: 0}
+        spm_unit_assets: {2026: 1_000_001}
+  output:
+    # Month 12 uses the $0 certification. Month 13 uses $1,000,001 of
+    # non-home assets, without subtracting $900,000 of home equity again.
+    ok_ccs_eligible: {2026-09: true, 2026-10: false}
+
+- name: The federal asset ceiling also applies before the 2022-2024 state plan
+  period: 2021-09
+  input:
+    people:
+      parent: {age: {2021: 30}}
+      child: {age: {2021: 3}}
+    households:
+      family: {members: [parent, child], state_code: {2021: OK}}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_assets: {2021: 1_000_001}
+        ok_ccs_activity_eligible: {2021-09: true, 2021-10: true}
+        ok_ccs_income_eligible: {2021-09: true, 2021-10: true}
+  output:
+    # Both months fall after the federal $1,000,000 ceiling took effect.
+    ok_ccs_eligible: {2021-09: false, 2021-10: false}

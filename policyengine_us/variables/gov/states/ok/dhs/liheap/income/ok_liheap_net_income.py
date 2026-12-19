@@ -7,6 +7,12 @@ class ok_liheap_net_income(Variable):
     definition_period = YEAR
     unit = USD
     label = "Oklahoma LIHEAP net income for regular heating and cooling assistance"
+    documentation = (
+        "The heating and cooling calculations divide calendar-year net income "
+        "by twelve. Without an application month, both use the same average "
+        "copay deduction, even when subsidies stop during the year. The "
+        "calendar year differs from the October-September federal fiscal year."
+    )
     defined_for = StateCode.OK
     reference = (
         # OAC 340:20-1-11(a)(4), (c): do not repeat deductions already

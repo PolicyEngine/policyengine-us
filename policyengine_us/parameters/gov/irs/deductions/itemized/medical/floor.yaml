@@ -5,7 +5,7 @@ metadata:
   label: Medical expense deduction floor
   reference:
     - title: 26 U.S. Code § 213 - Medical, dental, etc., expenses (a)
-      href: https://www.law.cornell.edu/uscode/text/26/213
+      href: https://uscode.house.gov/us/usc/t26/s213/
 values:
   2013-01-01: 0.1
   2017-01-01: 0.075

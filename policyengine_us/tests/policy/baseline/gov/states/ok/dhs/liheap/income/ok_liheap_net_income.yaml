@@ -315,6 +315,8 @@
       family:
         members: [parent, child]
         ok_ccs_certified_assets: {2026-02: 999_999, 2027-02: 1_000_001}
+        # The prior approval set the copay at $142 for $2,000 monthly income.
+        ok_ccs_countable_income: {2026-02: 2_000}
         tanf: 0
         spm_unit_pre_subsidy_childcare_expenses: 12_000
     households:

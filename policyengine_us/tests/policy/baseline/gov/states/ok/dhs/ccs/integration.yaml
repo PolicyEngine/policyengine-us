@@ -383,3 +383,45 @@
       foster_family:
         # The foster family remains eligible with $1,000,001 in assets.
         ok_ccs_eligible: true
+
+- name: Case 13, the October 2026 income increase admits a family at the asset ceiling.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {<<: *working_parent, employment_income: {2026: 55_200}}
+      child: *preschooler
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_assets: {2026: 1_000_000}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+    households:
+      family: {members: [parent, child], state_code: {2026: OK}}
+  output:
+    # Appendix C-4 p. 2 puts $55,200 / 12 = $4,600 in the $3,093-$4,649 band.
+    ok_ccs_income_eligible: {2026-09: false, 2026-10: true}
+    ok_ccs_copay: 223
+    # 12 * $31.50 - $223 = $155.
+    ok_ccs: 155
+
+- name: Case 14, the school-age pause blocks a new application for a ten-year-old.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *working_parent
+      child: {<<: *preschooler, age: {2026: 10}}
+    spm_units:
+      family:
+        members: [parent, child]
+        ok_ccs_certified_assets: {2026-01: 0}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+    households:
+      family: {members: [parent, child], state_code: {2026: OK}}
+  output:
+    # The January reopening covered ages 6-8 only. Even with $0 in assets,
+    # the family cannot receive 12 * $18.80 - $169 = $56.60 for this child.
+    ok_ccs_eligible_child: [false, false]
+    ok_ccs_eligible: {2026-01: false, 2026-02: false}
+    ok_ccs: 0
