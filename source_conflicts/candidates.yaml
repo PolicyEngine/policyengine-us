@@ -1,27 +1,83 @@
-040000 tree 2657dfa11fb7766f9e4ce15aaeaeeede29c299f2	.claude
-100644 blob 0e3bf94a6f420d125b49362e53d2ac4d8a98e0c0	.coveragerc
-040000 tree 4c193a284fa1fa7cddb3a9c4361b921089c2e896	.github
-100644 blob 0dd53ed79dc72d170dc2190d49e297852bb30554	.gitignore
-100644 blob 6324d401a069f4020efcf0ff07442724b52f47c2	.python-version
-040000 tree 7d776233d93cae79cc97ed7eaa16c808ef711a2e	.vscode
-100644 blob 4ddef18e378cb7942af05dbe759a0a90225b36bb	AGENTS.md
-100644 blob 13557b7dcd2d55ef56e259b8a3eb99789b6c3431	CHANGELOG.md
-100644 blob 3c038c6c28ff7c777b6d66d4f17f05ed3c3ceee7	CLAUDE.md
-100644 blob 1ff91d5095a6111fc3e13992903298674da760e2	CONTRIBUTING.md
-100644 blob 1ce875873d862b9c6b8583c6be32a864921ba551	LICENSE
-100644 blob 488dc1d03f31d92fc74dc4b8347d9e2dbc6fdc07	MANIFEST.in
-100644 blob 2a6a0af66aa6a01ea407149f474a87eb81b69819	Makefile
-100644 blob bf718925449d17016a57755bb0224bbe34c15756	PSL_catalog.json
-100644 blob c01b82139f78b53189ec46adb13b35199841f629	README.md
-040000 tree 291e6d4eb226862bf1b3192b1e80d55ebbe49ec8	changelog.d
-100644 blob ca3e8f945be80bb77adfe979fc6e8fdb964c6ba8	codecov.yml
-040000 tree 4fed89eb66bf69d779d48445c346a5e43ff15a5e	docs-quarto
-040000 tree 28256b751f94f9881e64562d1dee2235077032cf	docs
-100644 blob 335a8cd4b7db23ec0cced5c69232db4745e5abf3	environment.yml
-040000 tree 808450f076219bd4867d9c87b501586ed09cf172	policyengine_us
-100644 blob 07de7ba65b8dcfaeadbbae9471800f6a914767b9	pyproject.toml
-040000 tree 00d6571ffb65c11354984e19cbadab10abccdc83	scripts
-040000 tree 7eaee3bef9016076f33c746493f8160e600cdd66	source_conflicts
-100644 blob bbbd6688f21be237467c28d5cc7c2648a41b3503	test.py
-100755 blob c1f2e5fedc3a70eb4233b625ca20630a52b3784b	update_itemization.sh
-100644 blob 6f3d44dcda19a7d8300d0f8d6e88358f011634a1	uv.lock
+commit f9b5cd502bbd62d3799d5e9eadb802f3ab87c38d
+Author: Github Actions[bot] <MaxGhenis@users.noreply.github.com>
+Date:   Sat Dec 19 20:49:54 2026 +0000
+
+    Update PolicyEngine US
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 8faba4bf40d..13557b7dcd2 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,3 +1,10 @@
++## [2.238.40] - 2026-12-19
++
++### Fixed
++
++- Include everyone in a situation's only household. Match state names and codes for the same period and use annual age and student status together when inferring couples across a sweep.
++
++
+ ## [2.238.39] - 2026-12-19
+ 
+ ### Fixed
+diff --git a/changelog.d/only-household.fixed.md b/changelog.d/only-household.fixed.md
+deleted file mode 100644
+index aca18544f40..00000000000
+--- a/changelog.d/only-household.fixed.md
++++ /dev/null
+@@ -1 +0,0 @@
+-Include everyone in a situation's only household. Match state names and codes for the same period and use annual age and student status together when inferring couples across a sweep.
+diff --git a/pyproject.toml b/pyproject.toml
+index 62540bdb414..07de7ba65b8 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -1,6 +1,6 @@
+ [project]
+ name = "policyengine-us"
+-version = "2.238.39"
++version = "2.238.40"
+ description = "US federal and state tax-benefit microsimulation model."
+ readme = "README.md"
+ authors = [
+diff --git a/uv.lock b/uv.lock
+index 35361b5e889..6f3d44dcda1 100644
+--- a/uv.lock
++++ b/uv.lock
+@@ -1813,7 +1813,7 @@ wheels = [
+ 
+ [[package]]
+ name = "policyengine-us"
+-version = "2.238.39"
++version = "2.238.40"
+ source = { editable = "." }
+ dependencies = [
+     { name = "microdf-python" },
+- id: us-md:medicaid-ssi-related-non-cash-coverage
+  program: medicaid
+  years:
+    from: 2008
+    type: calendar
+  question: Does Maryland cover aged, blind, or disabled applicants who meet SSI financial requirements without receiving SSI as optionally categorically needy?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1396a(a)(10)(A)(ii)(I)
+    url: https://uscode.house.gov/us/usc/t42/s1396a/
+  - kind: regulation
+    citation: 42 CFR 435.201 and 435.210
+    url: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/xhtml/CFR-2025-title42-vol4-part435-subpartC.html
+  - kind: plan
+    citation: Maryland Medicaid State Plan, Attachment 2.2-A B.1, TN 09-01, effective October 1, 2008
+    url: https://health.maryland.gov/mmcp/Documents/State%20Plan/Current%20Section%202%20to%20Attachment%202.2A_5_23_2025.pdf#page=40
+  - kind: regulation
+    citation: COMAR 10.09.24.03(B), (D)(1), and (E)(4)
+    url: https://regs.maryland.gov/us/md/exec/comar/10.09.24.03
+  readings:
+    statute: The federal statute and regulations allow coverage without receipt of SSI for people who meet its financial requirements. Maryland expressly elects that group in Attachment 2.2-A B.1.
+    other: Reading the COMAR coverage group list as exhaustive would limit the ordinary noninstitutional categorically needy route without SSI to the exceptions in .03(D), and leave other aged, blind, or disabled applicants in the medically needy group.
+  example: In 2026 a 70-year-old Maryland resident with $900 per month in Social Security, no countable resources, and no SSI can qualify under the elected optional group because $880 in countable monthly income is below $994.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/covers_non_ssi_recipients.yaml
+    prs: []
+  state: unreviewed
+  note: The federal criteria and approved State Plan determine this group's eligibility.
