@@ -22,6 +22,7 @@
         age: 4
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
     tax_units:
       tax_unit:
@@ -49,11 +50,13 @@
         age: 4
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
       person3:
         age: 6
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
     tax_units:
       tax_unit:
@@ -81,21 +84,25 @@
         age: 9
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
       person3:
         age: 7
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
       person4:
         age: 5
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
       person5:
         age: 3
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
     tax_units:
       tax_unit:
@@ -123,6 +130,7 @@
         age: 4
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_3
     tax_units:
       tax_unit:
@@ -151,6 +159,7 @@
         age: 4
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         is_in_foster_care: true
         mi_ccap_star_rating: STAR_1
     tax_units:
@@ -179,6 +188,7 @@
         age: 4
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
     tax_units:
       tax_unit:
@@ -208,6 +218,7 @@
         age: 4
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
     tax_units:
       tax_unit:
@@ -235,6 +246,7 @@
         age: 4
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
     tax_units:
       tax_unit:
@@ -262,6 +274,7 @@
         age: 4
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
     tax_units:
       tax_unit:
@@ -289,21 +302,25 @@
         age: 9
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
       person3:
         age: 7
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
       person4:
         age: 5
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
       person5:
         age: 3
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
     tax_units:
       tax_unit:
@@ -337,6 +354,7 @@
         age: 4
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
       person3:
         age: 14
@@ -370,6 +388,7 @@
         age: 4
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
       person3:
         age: 14
@@ -409,6 +428,7 @@
         age: 4
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
       person3:
         age: 14
@@ -451,6 +471,7 @@
         age: 4
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
       person3:
         age: 14
@@ -496,6 +517,7 @@
         age: 4
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
       person3:
         age: 14
@@ -544,6 +566,7 @@
         age: 4
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
       person3:
         age: 14
@@ -606,3 +629,45 @@
     # A one-person program group has no tax-unit-dependent child, so no child
     # pays even though the size-1 band column is exercised -> 0
     mi_ccap_family_contribution: 0
+
+- name: The infant pays the family contribution when the foster preschooler is waived.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 34}
+        employment_income: {2026: 48_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      spouse:
+        age: {2026: 32}
+        weekly_hours_worked_before_lsr: {2026: 20}
+      infant:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        mi_ccap_provider_type: CENTER
+        mi_ccap_star_rating: STAR_1
+        pre_subsidy_childcare_expenses: {2026: 30_000}
+      preschooler:
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        mi_ccap_provider_type: CENTER
+        mi_ccap_star_rating: STAR_1
+        pre_subsidy_childcare_expenses: {2026: 30_000}
+        is_in_foster_care: true
+    tax_units:
+      tax_unit:
+        members: [parent, spouse, infant, preschooler]
+    spm_units:
+      spm_unit:
+        members: [parent, spouse, infant, preschooler]
+    households:
+      household:
+        members: [parent, spouse, infant, preschooler]
+        state_code: {2026: MI}
+  output:
+    # $48,000 / 12 = $4,000 puts size 4 in the $15 band (RFT 270 p. 3).
+    # The contribution is min($45, $15 x 1 + $0 x 1) per pay period.
+    mi_ccap_family_contribution: 15
