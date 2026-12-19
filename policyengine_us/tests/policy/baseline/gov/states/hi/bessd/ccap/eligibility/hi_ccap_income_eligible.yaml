@@ -1,12 +1,7 @@
-# HI CCAP income-eligibility tests (HAR 17-798.2-9(b)(1)).
-# Monthly gross income must not exceed 85% of the State Median Income for
-# the family size. The income test is waived for families receiving child
-# protective services (b)(1)(B).
-#
-# 2025 HI SMI (family of 2): base 129,108 x size adjustment 0.68 = 87,793.44.
-# 85% SMI / 12 = 87,793.44 x 0.85 / 12 = 6,218.70 monthly limit.
+# HAR 17-798.3-9(b)(1) uses the Exhibit II monthly income limits.
+# The court-ordered protective-care waiver is in paragraph (b)(1)(B).
 
-- name: Case 1, income below the limit is eligible.
+- name: Case 1, $6,000 a month exceeds the Exhibit II limit for two.
   period: 2025-01
   input:
     people:
@@ -28,8 +23,8 @@
         members: [person1, person2]
         state_code: HI
   output:
-    # 6,000 <= 6,218.70 monthly limit -> eligible
-    hi_ccap_income_eligible: true
+    # 72,000 / 12 = 6,000 > 4,749.
+    hi_ccap_income_eligible: false
 
 - name: Case 2, income above the limit is ineligible.
   period: 2025-01
@@ -53,7 +48,7 @@
         members: [person1, person2]
         state_code: HI
   output:
-    # 6,500 > 6,218.70 monthly limit -> ineligible
+    # 6,500 > 4,749.
     hi_ccap_income_eligible: false
 
 - name: Case 3, protective services waives the income test.
@@ -67,6 +62,7 @@
       person2:
         age: 6
         receives_or_needs_protective_services: true
+        is_under_court_supervision: true
         immigration_status: CITIZEN
     tax_units:
       tax_unit:
@@ -79,7 +75,7 @@
         members: [person1, person2]
         state_code: HI
   output:
-    # Income far above limit, but CPS waiver -> income eligible
+    # $200,000 / 12 exceeds $4,749. The child has court-ordered protective care.
     hi_ccap_income_eligible: true
 
 - name: Case 4, high income without protective services is ineligible.
@@ -124,21 +120,13 @@
     hi_ccap_countable_income: 0
     hi_ccap_income_eligible: true
 
-# === Edge cases: 85% SMI ceiling and family-size extremes ===
-# Family of 2 monthly ceiling = 129,108 x 0.68 x 0.85 / 12 = 6,218.7017.
-# The test uses "<=", so income at or just under the ceiling is eligible and
-# a dollar over is not. The "at the ceiling" case sits a few cents under the
-# ceiling (not exactly on it) so float32 round-trip drift cannot flip the
-# inclusive boundary assertion.
-
-- name: Case 6, income at the 85 percent SMI ceiling is eligible.
+- name: Case 6, income at the Exhibit II limit for two is eligible.
   period: 2025-01
   input:
     people:
       person1:
         age: 30
-        # 74,624/yr = 6,218.667/mo (~3.5 cents under the 6,218.7017 ceiling)
-        employment_income_before_lsr: 74_624
+        employment_income_before_lsr: 56_988  # 56,988 / 12 = 4,749
         immigration_status: CITIZEN
       person2:
         age: 4
@@ -154,7 +142,7 @@
         members: [person1, person2]
         state_code: HI
   output:
-    # 6,218.667 <= 6,218.7017 monthly ceiling -> eligible
+    # Exhibit II includes $4,749 for a family of two.
     hi_ccap_income_eligible: true
 
 - name: Case 7, income one dollar per month over the ceiling is ineligible.
@@ -163,8 +151,7 @@
     people:
       person1:
         age: 30
-        # 74,648.42/yr = 6,220.7017/mo (= ceiling + 2/mo, clearly over)
-        employment_income_before_lsr: 74_648.42
+        employment_income_before_lsr: 57_000  # 57,000 / 12 = 4,750
         immigration_status: CITIZEN
       person2:
         age: 4
@@ -180,18 +167,16 @@
         members: [person1, person2]
         state_code: HI
   output:
-    # 6,220.70 > 6,218.7017 monthly ceiling -> ineligible
+    # $4,750 is $1 above the Exhibit II limit for two.
     hi_ccap_income_eligible: false
 
-- name: Case 8, family of one at its 85 percent SMI ceiling is eligible.
+- name: Case 8, family of one at the Exhibit II limit is eligible.
   period: 2025-01
   input:
     people:
       person1:
         age: 30
-        # Family-of-1 ceiling = 129,108 x 0.52 x 0.85 / 12 = 4,755.4780/mo.
-        # 57,060/yr = 4,755.00/mo (just under the ceiling) -> eligible
-        employment_income_before_lsr: 57_060
+        employment_income_before_lsr: 43_584  # 43,584 / 12 = 3,632
         immigration_status: CITIZEN
     spm_units:
       spm_unit:
@@ -203,16 +188,13 @@
   output:
     hi_ccap_income_eligible: true
 
-- name: Case 9, large family of eight uses the higher per-person SMI increment.
+- name: Case 9, family of eight at the Exhibit II limit is eligible.
   period: 2025-01
   input:
     people:
       person1:
         age: 40
-        # Family-of-8 ceiling = 129,108 x 1.38 x 0.85 / 12 = 12,620.3070/mo.
-        # adj = 0.52 + 0.16x5 + 0.03x2 = 1.38 (the 7th/8th use 0.03 each).
-        # 151,000/yr = 12,583.33/mo, just under the ceiling -> eligible.
-        employment_income_before_lsr: 151_000
+        employment_income_before_lsr: 115_668  # 115,668 / 12 = 9,639
         immigration_status: CITIZEN
       person2:
         age: 38
@@ -245,7 +227,7 @@
           [person1, person2, person3, person4, person5, person6, person7, person8]
         state_code: HI
   output:
-    # 12,583.33 <= 12,620.31 family-of-8 monthly ceiling -> eligible
+    # Exhibit II includes $9,639 for a family of eight.
     hi_ccap_income_eligible: true
 
 - name: Case 10, large family of eight just over its ceiling is ineligible.
@@ -254,8 +236,7 @@
     people:
       person1:
         age: 40
-        # 152,000/yr = 12,666.67/mo > 12,620.31 ceiling -> ineligible
-        employment_income_before_lsr: 152_000
+        employment_income_before_lsr: 115_680  # 115,680 / 12 = 9,640
         immigration_status: CITIZEN
       person2:
         age: 38
@@ -288,4 +269,38 @@
           [person1, person2, person3, person4, person5, person6, person7, person8]
         state_code: HI
   output:
+    hi_ccap_income_eligible: false
+
+- name: Exhibit II limits for families of 15 and 16 include the last dollar.
+  period: 2026-09
+  input:
+    state_code:
+      2026: [HI, HI, HI, HI]
+    spm_unit_size:
+      2026: [15, 15, 16, 16]
+    hi_ccap_countable_income: [11_106, 11_107, 11_315, 11_316]
+  output:
+    # Size 15 has a $11,106 limit. Size 16 adds $209 for a $11,315 limit.
+    hi_ccap_income_eligible: [true, false, true, false]
+
+- name: One child must have both protective services and court supervision.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        is_under_court_supervision: {2026: true}
+      child:
+        age: {2026: 1}
+        receives_or_needs_protective_services: {2026: true}
+    spm_units:
+      unit:
+        members: [parent, child]
+        hi_ccap_countable_income: 7_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: HI}
+  output:
+    # $7,000 exceeds $4,749. The child has services without a court order.
     hi_ccap_income_eligible: false

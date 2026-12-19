@@ -1,15 +1,5 @@
-# HI CCAP integration tests (HAR Title 17 Chapter 798.2).
-# Rates from Exhibit I (HAR 17-798.3, eff. 2020-01-02); copay scale from
-# Exhibit II (eff. 2020-01-02). All cases use 2025 values.
-#
-# 2025 Hawaii FPG (state_group HI):
-#   first_person 17,990; additional_person 6,330.
-#   Family of 2: 24,320/yr = 2,026.67/mo.
-#   Family of 3: 30,650/yr = 2,554.17/mo.
-# 2025 Hawaii SMI base 129,108; 85% SMI / 12 monthly limit:
-#   Family of 2: 129,108 x 0.68 x 0.85 / 12 = 6,218.70.
-# Copay rate bands (income as % FPG): 0-100% -> 0%, ..., 231%+ -> 9%.
-# Hours tier: monthly hours = weekly x 52/12 (x 4.3333).
+# HAR 17-798.3 uses Exhibit I for provider caps and Exhibit II for income
+# limits and co-payment bands. Monthly care hours are weekly hours x 52/12.
 
 - name: Case 1, low-income family with infant in center care, zero copay.
   period: 2025-01
@@ -42,7 +32,7 @@
     # === Eligibility ===
     # Child age 1 < 13, citizen -> eligible child
     hi_ccap_eligible_child: [false, true]
-    # Income 1,500/mo <= 6,218.70 (85% SMI family of 2) -> eligible
+    # Income $1,500/mo <= $4,749 for a family of two -> eligible
     hi_ccap_income_eligible: true
     # Parent works 40 hrs -> activity eligible
     hi_ccap_activity_eligible: true
@@ -52,7 +42,7 @@
     hi_ccap_hours_tier: [PART_TIME, FULL_TIME]
     hi_ccap_maximum_monthly_rate: [0, 1_733]
     # === Copay ===
-    # FPG ratio = 1,500 / 2,026.67 = 0.74 -> 0% band
+    # $1,500 is within the 0% band through $1,621
     hi_ccap_copay_rate: 0
     hi_ccap_copay: 0
     # === Benefit ===
@@ -66,7 +56,7 @@
     people:
       person1:
         age: 32
-        employment_income_before_lsr: 60_000  # 5,000/mo
+        employment_income_before_lsr: 48_000  # 4,000/mo
         weekly_hours_worked_before_lsr: 40
         is_tax_unit_head_or_spouse: true
         immigration_status: CITIZEN
@@ -89,17 +79,17 @@
         state_code: HI
   output:
     hi_ccap_eligible_child: [false, true]
-    # 5,000/mo <= 6,218.70 -> income eligible
+    # $4,000/mo <= $4,749 -> income eligible
     hi_ccap_income_eligible: true
     hi_ccap_eligible: true
     # FULL_TIME licensed center or group home = 795
     hi_ccap_maximum_monthly_rate: [0, 795]
-    # FPG ratio = 5,000 / 2,026.67 = 2.4671 -> 9% band
+    # $3,728 < $4,000 <= $4,749 -> 9% band
     hi_ccap_copay_rate: 0.09
-    # copay = 5,000 x 0.09 = 450.00
-    hi_ccap_copay: 450
-    # capped = min(1,000 expenses, 795 rate) = 795; subsidy = 795 - 450.00
-    hi_ccap: 345
+    # copay = $4,000 x 0.09 = $360
+    hi_ccap_copay: 360
+    # capped = min(1,000 expenses, 795 rate) = 795; subsidy = 795 - 360
+    hi_ccap: 435
 
 - name: Case 3, protective-services child with income test waived.
   period: 2025-01
@@ -115,6 +105,7 @@
       person2:
         age: 6
         receives_or_needs_protective_services: true
+        is_under_court_supervision: true
         is_in_k12_school: false
         immigration_status: CITIZEN
         childcare_hours_per_week: 30
@@ -131,13 +122,13 @@
         members: [person1, person2]
         state_code: HI
   output:
-    # Child under 13; CPS waives the income test despite high income
+    # Court-ordered protective care waives the income test
     hi_ccap_eligible_child: [false, true]
     hi_ccap_income_eligible: true
     hi_ccap_eligible: true
     # FULL_TIME accredited center = 980
     hi_ccap_maximum_monthly_rate: [0, 980]
-    # FPG ratio far above 230% -> 9% band
+    # Income above the final band top retains the 9% rate
     hi_ccap_copay_rate: 0.09
     # copay = 16,666.67 x 0.09 = 1,500.00 (scales with income, so the
     # high-income family owes more than the capped rate)
@@ -183,12 +174,12 @@
     # Before/after-school FULL_TIME licensed = 155
     hi_ccap_hours_tier: [PART_TIME, FULL_TIME]
     hi_ccap_maximum_monthly_rate: [0, 155]
-    # FPG ratio = 2,500 / 2,026.67 = 1.2336 -> 2% band
-    hi_ccap_copay_rate: 0.02
-    # copay = 2,500 x 0.02 = 50.00
-    hi_ccap_copay: 50
-    # capped = min(250 expenses, 155 rate) = 155; subsidy = 155 - 50.00
-    hi_ccap: 105
+    # $2,350 < $2,500 <= $2,593 -> 4% band
+    hi_ccap_copay_rate: 0.04
+    # copay = $2,500 x 0.04 = $100
+    hi_ccap_copay: 100
+    # capped = min(250 expenses, 155 rate) = 155; subsidy = 155 - 100
+    hi_ccap: 55
 
 - name: Case 5, two children at different provider types.
   period: 2025-01
@@ -226,21 +217,20 @@
         state_code: HI
   output:
     hi_ccap_eligible_child: [false, true, true]
-    # 3,000/mo <= 85% SMI family of 3 -> eligible
+    # $3,000/mo <= $5,867 for a family of three -> eligible
     hi_ccap_income_eligible: true
     hi_ccap_eligible: true
     # child2: exempt infant/toddler FULL_TIME = 400
     # child3: licensed before/after-school PART_TIME = 86
     hi_ccap_hours_tier: [PART_TIME, FULL_TIME, PART_TIME]
     hi_ccap_maximum_monthly_rate: [0, 400, 86]
-    # FPG family of 3 = 30,650/yr = 2,554.17/mo
-    # ratio = 3,000 / 2,554.17 = 1.1746 -> 2% band
-    hi_ccap_copay_rate: 0.02
-    # copay = 3,000 x 0.02 = 60.00, assessed once per family unit
+    # $2,965 < $3,000 <= $3,272 for a family of three -> 4% band
+    hi_ccap_copay_rate: 0.04
+    # copay = $3,000 x 0.04 = $120, assessed once per family unit
     # regardless of the number of children in care
-    hi_ccap_copay: 60
-    # capped = min(750 expenses, 486 rates) = 486; subsidy = 486 - 60.00
-    hi_ccap: 426
+    hi_ccap_copay: 120
+    # capped = min(750 expenses, 486 rates) = 486; subsidy = 486 - 120
+    hi_ccap: 366
 
 - name: Case 6, two-parent family with one idle parent is ineligible.
   period: 2025-01
@@ -284,14 +274,14 @@
     hi_ccap_eligible: false
     hi_ccap: 0
 
-- name: Case 7, income above 85 percent SMI is ineligible.
+- name: Case 7, income above the Exhibit II limit is ineligible.
   period: 2025-01
   absolute_error_margin: 0.01
   input:
     people:
       person1:
         age: 35
-        employment_income_before_lsr: 78_000  # 6,500/mo > 6,218.70 limit
+        employment_income_before_lsr: 78_000  # 6,500/mo > 4,749 limit
         weekly_hours_worked_before_lsr: 40
         is_tax_unit_head_or_spouse: true
         immigration_status: CITIZEN
@@ -312,7 +302,7 @@
         members: [person1, person2]
         state_code: HI
   output:
-    # 6,500/mo > 6,218.70 monthly 85% SMI limit -> income ineligible
+    # 6,500/mo > 4,749 monthly Exhibit II limit -> income ineligible
     hi_ccap_income_eligible: false
     hi_ccap_eligible: false
     hi_ccap: 0

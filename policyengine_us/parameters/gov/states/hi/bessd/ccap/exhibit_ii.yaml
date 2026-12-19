@@ -1,0 +1,65 @@
+description: Hawaii Child Care Subsidy monthly income limits and co-payment bands by family size.
+metadata:
+  reference:
+    - title: "Hawaii Administrative Rules Chapter 17-798.3, Child Care Payments, Exhibit II #page 19,35,73"
+      href: https://humanservices.hawaii.gov/bessd/files/2021/09/CHAPTER-17-798.3-Child-Care-Payments.pdf#page=19
+
+income_limits:
+  description: Maximum gross monthly income for each family size from 1 through 15.
+  metadata:
+    label: Hawaii CCAP monthly gross income limits
+    unit: currency-USD
+    period: month
+  values:
+    2021-08-06: [3632, 4749, 5867, 6985, 8102, 9220, 9429, 9639, 9848, 10058, 10267, 10477, 10687, 10896, 11106]
+
+additional_person_income_limit:
+  description: Increase in the monthly income limit for each person beyond the final row.
+  metadata:
+    label: Hawaii CCAP monthly income limit increase per additional person
+    unit: currency-USD
+    period: month
+  values:
+    2021-08-06: 209
+
+copay_rates:
+  description: Co-payment rates for the columns in the Exhibit II sliding fee scale.
+  metadata:
+    label: Hawaii CCAP co-payment rates
+    unit: /1
+  values:
+    2021-08-06: [0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09]
+
+copay_band_tops:
+  description: Inclusive monthly income tops for the co-payment rates, by family size from 1 through 15. Null entries are blank in Exhibit II.
+  metadata:
+    label: Hawaii CCAP monthly co-payment band tops
+    unit: currency-USD
+    period: month
+  values:
+    2021-08-06:
+      # 0%,   1%,   2%,   3%,   4%,   5%,   6%,   7%,   8%,   9%
+      - [1198, 1377, 1557, 1737, 1916, 2096, 2276, 2455, 2755, 3632]  # 1
+      - [1621, 1864, 2107, 2350, 2593, 2836, 3079, 3323, 3728, 4749]  # 2
+      - [2045, 2351, 2658, 2965, 3272, 3578, 3885, 4192, 4703, 5867]  # 3
+      - [2468, 2838, 3208, 3578, 3948, 4319, 4689, 5059, 5676, 6985]  # 4
+      - [2891, 3324, 3758, 4191, 4625, 5059, 5492, 5926, 6649, 8102]  # 5
+      - [3315, 3812, 4309, 4806, 5304, 5801, 6298, 6795, 7624, 9220]  # 6
+      - [3738, 4298, 4859, 5420, 5980, 6541, 7102, 7662, 8597, 9429]  # 7
+      - [4161, 4785, 5409, 6033, 6657, 7281, 7905, 8530, 9570, 9639]  # 8
+      - [4585, 5272, 5960, 6648, 7336, 8023, 8711, 9399, 9848, null]  # 9
+      - [5008, 5759, 6510, 7261, 8012, 8764, 9515, 10058, null, null]  # 10
+      - [5431, 6245, 7060, 7874, 8689, 9504, 10267, null, null, null]  # 11
+      - [5855, 6733, 7611, 8489, 9368, 10246, 10477, null, null, null]  # 12
+      - [6278, 7219, 8161, 9103, 10044, 10687, null, null, null, null]  # 13
+      - [6701, 7706, 8711, 9716, 10721, 10896, null, null, null, null]  # 14
+      - [7125, 8193, 9262, 10331, 11106, null, null, null, null, null]  # 15
+
+additional_person_copay_band_tops:
+  description: Increase in each co-payment band top for each person beyond the final row.
+  metadata:
+    label: Hawaii CCAP monthly co-payment band increases per additional person
+    unit: currency-USD
+    period: month
+  values:
+    2021-08-06: [423, 486, 549, 613, 209, 0, 0, 0, 0, 0]
