@@ -1,6 +1,6 @@
-# California and South Carolina cover children above their ordinary Medicaid
-# standards only through the optional targeted low-income children group,
-# which takes uninsured children only (plan page S54 in each state).
+# California's and South Carolina's only income-based route for children above
+# their ordinary Medicaid standards is the optional targeted low-income children
+# group, which takes uninsured children only (plan page S54 in each state).
 
 - name: California child aged 10 at 200% FPL with employer coverage is above the ordinary 138% limit
   period: 2026
@@ -165,6 +165,27 @@
   output:
     is_older_child_for_medicaid_fc: true
 
+- name: New York child at 160% FPL with employer coverage stays above the 154% limit
+  period: 2026
+  input:
+    age: 10
+    state_code: NY
+    medicaid_income_level: 1.6
+    has_esi: true
+  output:
+    is_older_child_for_medicaid_fc: false
+
+- name: California one-year-old at 160% FPL with employer coverage is neither an eligible infant nor young child
+  period: 2026
+  input:
+    age: 1
+    state_code: CA
+    medicaid_income_level: 1.6
+    has_esi: true
+  output:
+    is_infant_for_medicaid: false
+    is_young_child_for_medicaid: false
+
 # 2026 poverty guideline for three people: $27,320; $45,000 is 164.7% FPL.
 - name: California family of three at 165% FPL, children with employer coverage are not Medicaid eligible
   period: 2026
@@ -216,3 +237,28 @@
         state_code: CA
   output:
     is_medicaid_eligible: [false, true, true]
+
+- name: California family of three at 165% FPL, only the child with direct-purchase coverage loses Medicaid
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 45_000
+      child1:
+        age: 7
+        has_non_marketplace_direct_purchase_health_coverage_at_interview: true
+      child2:
+        age: 10
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2]
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: CA
+  output:
+    is_medicaid_eligible: [false, false, true]

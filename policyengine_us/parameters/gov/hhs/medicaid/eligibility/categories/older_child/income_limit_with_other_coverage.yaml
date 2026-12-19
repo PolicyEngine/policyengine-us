@@ -1,4 +1,4 @@
-description: Maximum family income for a older child with other health coverage to qualify for Medicaid, where a state covers children above its ordinary standard only through the optional targeted low-income children group.
+description: Maximum family income for an older child with other health coverage to qualify for Medicaid, where a state's only income-based route for children above its ordinary standard is the optional targeted low-income children group.
 metadata:
   unit: /1
   label: Medicaid older child income limit with other health coverage
@@ -18,6 +18,8 @@ metadata:
 # Values include the five-percentage-point MAGI disregard, as income_limit does.
 # A state without an uninsured-only group above its ordinary standard has no
 # separate limit (.inf), so income_limit applies to every child there.
+# List every key income_limit lists: the parameter loader fills a missing
+# key with 0, which would give insured children a zero limit there.
 AK:
   0000-01-01: .inf
 AL:
