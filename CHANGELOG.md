@@ -1,3 +1,10 @@
+## [2.238.48] - 2026-12-19
+
+### Fixed
+
+- Applied New Jersey's half-share property tax deduction to married renters who file separately and live apart.
+
+
 ## [2.238.47] - 2026-12-19
 
 ### Fixed
