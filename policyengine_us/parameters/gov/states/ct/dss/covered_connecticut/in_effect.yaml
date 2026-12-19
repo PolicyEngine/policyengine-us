@@ -3,10 +3,11 @@ values:
   # Covered Connecticut is a standing statutory obligation under June Sp. Sess.
   # Public Act No. 21-2 (2021), Sec. 16, which is "Effective from passage." The
   # program launched under the statute on July 1, 2021 (parents and caretaker
-  # relatives) and July 1, 2022 (all adults, then aged 18 to 64; 19 to 64
-  # under Public Act 26-68, Sec. 462), and is funded on an ongoing basis
-  # with no sunset date. The 2026-01-01 toggle is the modeled
-  # verified-coverage-start floor, not the year the program became standing.
+  # relatives) and expanded on July 1, 2022 (including childless adults).
+  # This toggle tracks the expanded program. The eligibility formula reads
+  # the parameter at the start of each calendar year, so the first modeled
+  # year is 2023. The partial-year, cohort-specific launches in 2021 and
+  # 2022 are not modeled.
   # Public Act 26-68, Sec. 462, re-enacts C.G.S. 19a-754c with no sunset. Under
   # Sec. 454(b)(2), if the program's Section 1115 waiver renewal is denied or
   # not approved by July 1, 2027, the Department of Social Services must
@@ -17,15 +18,17 @@ values:
   # because the statute sets none, not because the program is certain to
   # run past 2027.
   0000-01-01: false
-  2026-01-01: true
+  2022-07-01: true
 
 metadata:
   unit: bool
   period: year
   label: Covered Connecticut Program in effect
   reference:
-    - title: June Sp. Sess., Public Act No. 21-2 (2021), Sec. 16(b)(1)
+    - title: "June Sp. Sess., Public Act No. 21-2 (2021), Sec. 16(b)(1) #page 22-23"
       href: https://www.cga.ct.gov/2021/act/pa/pdf/2021PA-00002-R00SB-01202SS1-PA.pdf#page=22
+    - title: Governor Lamont Announces Covered Connecticut Expands to Adults Without Children (July 1, 2022)
+      href: https://portal.ct.gov/governor/news/press-releases/2022/07-2022/governor-lamont-announces-covered-connecticut-expands-to-adults-without-children
     - title: "Public Act No. 26-68 (2026), Sec. 454(b)(2) and Sec. 462 (C.G.S. 19a-754c(b)) #page 694,706"
       href: https://www.cga.ct.gov/2026/ACT/PA/PDF/2026PA-00068-R00SB-00001-PA.PDF#page=694
     - title: Covered Connecticut Program (CT DSS)
