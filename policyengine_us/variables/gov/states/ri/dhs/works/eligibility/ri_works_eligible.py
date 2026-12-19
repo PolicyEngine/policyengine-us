@@ -22,5 +22,21 @@ class ri_works_eligible(Variable):
 
     def formula_2008_10_01(spm_unit, period, parameters):
         otherwise_eligible = ri_works_eligible.formula(spm_unit, period, parameters)
+        person_demographic = spm_unit.members(
+            "is_person_demographic_tanf_eligible", period
+        )
+        immigration_eligible = spm_unit.members(
+            "ri_works_immigration_status_eligible", period
+        )
+        # Under R.I. Gen. Laws 40-5.2-8(a)(9), 40-5.2-10(a), and 218-RICR-20-00-2
+        # sections 2.4.1-2.4.3 and 2.5.6(C), the qualifying child or pregnant
+        # person must meet immigration rules (an eligible SSI child can still
+        # qualify a needy caretaker relative). Preserve unit-level overrides when
+        # tests set is_demographic_tanf_eligible directly without a modeled child.
+        qualifying_member_eligible = where(
+            spm_unit.any(person_demographic),
+            spm_unit.any(person_demographic & immigration_eligible),
+            True,
+        )
         member = spm_unit.members("ri_works_assistance_unit_member", period)
-        return otherwise_eligible & spm_unit.any(member)
+        return otherwise_eligible & qualifying_member_eligible & spm_unit.any(member)

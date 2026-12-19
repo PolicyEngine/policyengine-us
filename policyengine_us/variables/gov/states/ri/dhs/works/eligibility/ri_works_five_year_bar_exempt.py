@@ -50,16 +50,20 @@ class ri_works_five_year_bar_exempt(Variable):
             | (status == statuses.COFA_RESIDENT)
         )
 
-        # Section 2.5.6(C)(5)(e)-(f) extends the active duty exemption to
-        # the service member's spouse and unmarried dependent children.
+        # 8 U.S.C. 1613(b)(2) incorporates 8 U.S.C. 1612(b)(2)(C)(iii),
+        # exempting honorably discharged veterans, active-duty service members,
+        # and their spouses and unmarried dependent children. Federal statute
+        # controls where 218-RICR-20-00-2 section 2.5.6(C)(5)(e) omits a living
+        # veteran's spouse and dependents.
         veteran = person("is_veteran", year)
         survivor = person("is_surviving_spouse_of_disabled_veteran", year) & (
             person.marital_unit.nb_persons() == 1
         )
         active = person("is_military", year)
-        self_or_spouse_active = person.marital_unit.any(active)
-        parent_active = person.tax_unit.any(
-            active & person("is_tax_unit_head_or_spouse", year)
+        service_member = active | veteran
+        self_or_spouse_service = person.marital_unit.any(service_member)
+        parent_service = person.tax_unit.any(
+            service_member & person("is_tax_unit_head_or_spouse", year)
         )
         # Sections 2.2(A)(9) and 40-5.2-8(a)(7) as enacted in 2008 use the
         # same limits. The federal TANF age parameters start later than RI Works.
@@ -78,10 +82,9 @@ class ri_works_five_year_bar_exempt(Variable):
         )
         return (
             exempt_status
-            | veteran
             | survivor
-            | self_or_spouse_active
-            | (parent_active & unmarried_dependent)
+            | self_or_spouse_service
+            | (parent_service & unmarried_dependent)
         )
 
 
