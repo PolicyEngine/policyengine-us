@@ -32,9 +32,12 @@ brackets:
        1994-01-01: 4_440
        2021-01-01: 6_220
        2022-01-01: 16_040
-       2023-01-01: 16_680
-       2024-01-01: 17_330
-       2025-01-01: 17_830
+       # 2023-2025 match the department's tax tables and the constants
+       # in its tax rate schedules (SC1040TT): 6.4% minus $670, 6.2% minus
+       # $659, and 6% minus $642.
+       2023-01-01: 16_770
+       2024-01-01: 17_350
+       2025-01-01: 17_840
        2026-01-01: .inf
      metadata:
       uprating:
@@ -78,6 +81,12 @@ metadata:
       href: https://www.scstatehouse.gov/sess126_2025-2026/bills/4216.htm
     - title: SC 1040 Instructions 2025
       href: https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf#page=1
+    - title: SC1040TT 2023 Tax Tables and Tax Rate Schedule
+      href: https://dor.sc.gov/sites/dor/files/forms/SC1040TT_2023.pdf#page=4
+    - title: SC1040TT 2024 Tax Tables and Tax Rate Schedule
+      href: https://dor.sc.gov/sites/dor/files/forms/SC1040TT_2024.pdf#page=4
+    - title: SC1040TT 2025 Tax Tables and Tax Rate Schedule
+      href: https://dor.sc.gov/sites/dor/files/forms/SC1040TT_2025.pdf#page=4
     - title: SC 2024 Income Tax Chart
       href: https://dor.sc.gov/forms-site/Forms/SC1040TT_2024.pdf#page=1
     - title: SC 1040ES Instructions 2023

@@ -113,3 +113,45 @@
     # No income has crossed into the 6% bracket yet
     # Total tax = $428.10
     sc_income_tax_before_non_refundable_credits: 428
+
+- name: 2023 tax rate schedule example, $101,000 of taxable income.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    sc_taxable_income: 101_000
+    state_code: SC
+  output:
+    # SC1040TT 2023: 6.4% of line 5 minus $670 gives $5,794. The
+    # bracket edges give a constant of $670.08, which rounds to $670.
+    sc_income_tax_before_non_refundable_credits: 5_793.92
+
+- name: 2024 tax rate schedule example, $101,000 of taxable income.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    sc_taxable_income: 101_000
+    state_code: SC
+  output:
+    # SC1040TT 2024: 6.2% of line 5 minus $659 gives $5,603.
+    sc_income_tax_before_non_refundable_credits: 5_603
+
+- name: 2024 tax table row $84,100 to $84,200.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    sc_taxable_income: 84_150
+    state_code: SC
+  output:
+    # The table prints $4,558 for this row; the model gives $4,558.30
+    # at the row's midpoint.
+    sc_income_tax_before_non_refundable_credits: 4_558.30
+
+- name: 2025 tax rate schedule example, $101,000 of taxable income.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    sc_taxable_income: 101_000
+    state_code: SC
+  output:
+    # SC1040TT 2025: 6% of line 5 minus $642 gives $5,418.
+    sc_income_tax_before_non_refundable_credits: 5_418
