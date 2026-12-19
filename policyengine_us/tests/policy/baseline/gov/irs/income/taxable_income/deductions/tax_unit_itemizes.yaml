@@ -306,3 +306,120 @@
     ok_itemized_deductions: 0
     tax_unit_itemizes: false
     ok_income_tax: 3_410.03
+
+- name: 2026 Maryland joint filers keep itemizing with a $100 cash gift
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: &homeowner
+        age: 45
+        employment_income: 149_950
+        deductible_mortgage_interest: 12_000
+        real_estate_taxes: 4_950
+      spouse:
+        age: 40
+    tax_units: &near_tie
+      tax_unit:
+        members: [head, spouse]
+        state_withheld_income_tax: 15_300
+    households: &montgomery
+      household:
+        members: [head, spouse]
+        state_code: MD
+        county_str: MONTGOMERY_COUNTY_MD
+    axes:
+      - - name: charitable_cash_donations
+          min: 0
+          max: 100
+          count: 2
+  output:
+    # The gift is below the 0.5% floor (749.75). Itemizers deduct
+    # 12_000 + 4_950 + 15_300, non-itemizers 32_200 plus the gift.
+    itemized_taxable_income_deductions: [32_250, 32_250]
+    charitable_deduction_for_non_itemizers: [0, 100]
+    # Federal tax on 117_700 = 24_800 * 10% + 76_000 * 12% + 16_900 * 22%.
+    # The standard method changes taxable income by +50 then -50.
+    tax_liability_if_itemizing: [15_318, 15_318]
+    tax_liability_if_not_itemizing: [15_329, 15_307]
+    tax_unit_itemizes: [true, true]
+    income_tax: [15_318, 15_318]
+    # Maryland excludes income taxes. Taxable income is
+    # 149_950 - 16_950 - 2 * 3_200 = 126_600 in both cases.
+    md_deductions: [16_950, 16_950]
+    md_income_tax: [5_961, 5_961]  # 90 + (126_600 - 3_000) * 4.75%
+    md_local_income_tax_before_refundable_credits: [4_051.20, 4_051.20]  # 3.2% of 126_600
+
+- name: 2026 Maryland joint filers itemize only when state and county savings cover the federal cost
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: &donors
+      head:
+        <<: *homeowner
+        charitable_cash_donations: 100
+      spouse:
+        age: 40
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households: *montgomery
+    axes:
+      - - name: state_withheld_income_tax
+          min: 10_000
+          max: 12_550
+          count: 2
+  output:
+    # Federal cost = 22% of (32_300 - itemized), or 1_177 and 616.
+    itemized_taxable_income_deductions: [26_950, 29_500]
+    # Maryland's 6_850 standard deduction leaves 136_700 taxable.
+    # Itemizing saves 10_100 * (4.75% + 3.2%) = 802.95. Neither
+    # the 479.75 state saving nor the 323.20 county saving covers 616 alone.
+    tax_unit_itemizes: [false, true]
+    md_deductions: [6_850, 16_950]
+    md_income_tax: [6_440.75, 5_961]
+    md_local_income_tax_before_refundable_credits: [4_374.40, 4_051.20]
+
+- name: 2026 Virginia joint filers at the same federal near tie take the standard deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: *donors
+    tax_units: *near_tie
+    households:
+      household:
+        members: [head, spouse]
+        state_code: VA
+  output:
+    # 32_200 + 100 exceeds 32_250 by 50, saving 50 * 22% = 11 federally.
+    itemized_taxable_income_deductions: 32_250
+    tax_unit_itemizes: false
+    income_tax: 15_307
+
+- name: 2021 Montgomery County joint filers count the refundable county EITC match
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 45
+        employment_income: 16_500
+        deductible_mortgage_interest: 11_400
+      spouse:
+        age: 40
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        state_withheld_income_tax: 1_100
+    households: *montgomery
+  output:
+    # Itemizing costs 10% of (16_500 - 11_400 - 1_100) = 400 federally.
+    # The 3_100 Maryland standard deduction leaves 7_000 after two
+    # 3_200 exemptions. Itemizing cuts state tax from 90 + 4_000 * 4.75%
+    # to zero before credits. The nonrefundable EITCs cover both taxes.
+    # Maryland refunds 45% of the 1_502 federal EITC less state tax.
+    # Montgomery matches the refund, doubling the saving from 280 to 560.
+    tax_unit_itemizes: true
+    md_income_tax: -675.90
+    md_local_income_tax_before_refundable_credits: 0
+    md_montgomery_eitc: 675.90
