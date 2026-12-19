@@ -5,6 +5,16 @@ from policyengine_us.variables.gov.states.ri.dhs.works.income._dependent_child i
 )
 
 
+def _base_member(person, period, parameters):
+    p = parameters(period).gov.states.ri.dhs.works.income
+    child = is_dependent_child_in_case(person, period, p.dependent_child_age_limit)
+    caregiver = is_ri_works_caregiver(person, period, child)
+    excluded = person("ri_works_is_excluded_from_assistance_unit", period) | (
+        child & person("is_in_foster_care", period)
+    )
+    return (child | caregiver) & ~excluded
+
+
 class ri_works_assistance_unit_member(Variable):
     value_type = bool
     entity = Person
@@ -19,17 +29,8 @@ class ri_works_assistance_unit_member(Variable):
     )
     defined_for = StateCode.RI
 
-    def _base_member(person, period, parameters):
-        p = parameters(period).gov.states.ri.dhs.works.income
-        child = is_dependent_child_in_case(person, period, p.dependent_child_age_limit)
-        caregiver = is_ri_works_caregiver(person, period, child)
-        excluded = person("ri_works_is_excluded_from_assistance_unit", period) | (
-            child & person("is_in_foster_care", period)
-        )
-        return (child | caregiver) & ~excluded
-
     def formula_2008_07_01(person, period, parameters):
-        base = ri_works_assistance_unit_member._base_member(person, period, parameters)
+        base = _base_member(person, period, parameters)
         ssi_excluded = person("receives_ssi", period) | (person("ssi", period) > 0)
         return base & ~ssi_excluded
 
@@ -37,7 +38,7 @@ class ri_works_assistance_unit_member(Variable):
         # Section 2.18.3(A) applies the assistance-unit rules in section 2.4,
         # which exclude people who do not meet the immigration requirements or
         # who receive SSI.
-        base = ri_works_assistance_unit_member._base_member(person, period, parameters)
+        base = _base_member(person, period, parameters)
         immigration_eligible = person("ri_works_immigration_status_eligible", period)
         excluded_for_ssi = person("ri_works_excluded_for_ssi", period)
         return base & immigration_eligible & ~excluded_for_ssi
