@@ -291,3 +291,198 @@
     income_tax_before_credits: 5_632
     # The 18-year-old dependent qualifies for the 500 credit for other dependents.
     income_tax: 5_132
+
+- name: Widowed parent of an adult child with $12,000 of wages files as surviving spouse.
+  period: 2025
+  input:
+    people:
+      head:
+        age: 58
+        is_surviving_spouse: true
+        is_tax_unit_head: true
+      adult_child:
+        age: 31
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+        surviving_spouse_dependent_relationship: CHILD
+        # $12,000 of wages exceeds $5,200, but IRC 2(a)(1)(B) waives
+        # that limit for this child. The 2025 basic deduction is $31,500.
+        employment_income: 12_000
+    tax_units:
+      tax_unit:
+        members: [head, adult_child]
+    households:
+      household:
+        members: [head, adult_child]
+  output:
+    # $12,000 >= $5,200 gives zero ordinary child dependents.
+    tax_unit_child_dependents: 0
+    surviving_spouse_eligible: true
+    filing_status: SURVIVING_SPOUSE
+    basic_standard_deduction: 31_500
+
+- name: Widowed filer with a dependent mother files as head of household, not surviving spouse.
+  period: 2025
+  input:
+    people:
+      head:
+        age: 67
+        is_surviving_spouse: true
+        is_tax_unit_head: true
+      mother:
+        age: 88
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+    tax_units:
+      tax_unit:
+        members: [head, mother]
+    households:
+      household:
+        members: [head, mother]
+  output:
+    # $0 of gross income is below $5,200. A dependent mother qualifies
+    # for head of household but is outside IRC 2(a)(1)(B).
+    filing_status: HEAD_OF_HOUSEHOLD
+
+- name: Widowed grandparent of a dependent grandchild files as head of household, not surviving spouse.
+  period: 2025
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 60
+        is_tax_unit_head: true
+        is_surviving_spouse: true
+      mother:
+        person_id: 2
+        parent_1_id: 1
+        age: 35
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      grandchild:
+        person_id: 3
+        parent_1_id: 2
+        age: 8
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+    tax_units:
+      head_unit:
+        members: [head, grandchild]
+      mother_unit:
+        members: [mother]
+    households:
+      household:
+        members: [head, mother, grandchild]
+  output:
+    filing_status: [HEAD_OF_HOUSEHOLD, SINGLE]
+
+- name: Widow whose own parent id is set still files as surviving spouse with a dependent child without ids.
+  period: 2025
+  input:
+    people:
+      head:
+        person_id: 1
+        parent_1_id: 90
+        age: 67
+        is_surviving_spouse: true
+        is_tax_unit_head: true
+      adult_child:
+        person_id: 2
+        age: 29
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+        employment_income: 3_000
+    tax_units:
+      tax_unit:
+        members: [head, adult_child]
+    households:
+      household:
+        members: [head, adult_child]
+  output:
+    filing_status: SURVIVING_SPOUSE
+    basic_standard_deduction: 31_500
+
+- name: A co-resident adult child filing jointly can qualify a widowed parent
+  period: 2025
+  input:
+    people:
+      widow: {person_id: 1, age: 58, is_surviving_spouse: true}
+      son: {person_id: 2, age: 25, parent_1_id: 1, employment_income: 12000}
+      sons_spouse: {person_id: 3, age: 24, employment_income: 30000}
+    tax_units:
+      parent_return:
+        members: [widow]
+        # The widow paid $18,000 of $30,000 in support (60%).
+        surviving_spouse_joint_return_child_id: 2
+      child_return: {members: [son, sons_spouse], tax_unit_married: true}
+    households:
+      home: {members: [widow, son, sons_spouse]}
+  output:
+    # $12,000 >= $5,200 and one joint return are both waived.
+    # One otherwise qualifying co-resident son gives the widow $31,500.
+    tax_unit_child_dependents: [0, 0]
+    filing_status: [SURVIVING_SPOUSE, JOINT]
+    basic_standard_deduction: [31_500, 31_500]
+
+- name: A joint-return child who supports himself does not qualify a widowed parent
+  period: 2025
+  input:
+    people:
+      widow: {person_id: 1, age: 58, is_surviving_spouse: true}
+      son: {person_id: 2, age: 25, parent_1_id: 1, employment_income: 12000}
+      sons_spouse: {person_id: 3, age: 24, employment_income: 30000}
+    tax_units:
+      parent_return: {members: [widow]}
+      child_return: {members: [son, sons_spouse], tax_unit_married: true}
+    households:
+      home: {members: [widow, son, sons_spouse]}
+  output:
+    # The widow contributed $0 of $12,000 in support (0%).
+    # The parent link alone gives zero otherwise qualifying children.
+    filing_status: [SINGLE, JOINT]
+
+- name: A child living elsewhere all year cannot qualify either home-based filing status
+  period: 2025
+  input:
+    people:
+      widow: {person_id: 1, age: 58, is_surviving_spouse: true}
+      child: {person_id: 2, age: 10, parent_1_id: 1, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [widow, child]}
+    households:
+      widows_home: {members: [widow]}
+      childs_home: {members: [child]}
+  output:
+    # Zero days at the widow's home fails both residence tests.
+    # Single gives $15,750, which is $7,875 below the HOH amount.
+    surviving_spouse_eligible: false
+    head_of_household_eligible: false
+    filing_status: SINGLE
+    basic_standard_deduction: 15_750
+
+- name: A remarried cohabiting couple with separate tax units files separately
+  period: 2025
+  input:
+    people:
+      widow: {person_id: 1, age: 58, is_surviving_spouse: true}
+      child: {person_id: 2, age: 10, parent_1_id: 1, is_tax_unit_dependent: true}
+      new_spouse: {person_id: 3, age: 56}
+    tax_units:
+      first: {members: [widow, child]}
+      second: {members: [new_spouse]}
+    marital_units:
+      couple: {members: [widow, new_spouse]}
+      child_alone: {members: [child]}
+    households:
+      home: {members: [widow, child, new_spouse]}
+  output:
+    # Two married filers, one household and two returns give each $15,750.
+    head_of_household_eligible: [false, false]
+    surviving_spouse_eligible: [false, false]
+    filing_status: [SEPARATE, SEPARATE]
+    basic_standard_deduction: [15_750, 15_750]

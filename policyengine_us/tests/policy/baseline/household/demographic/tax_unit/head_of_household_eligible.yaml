@@ -341,3 +341,20 @@
     # Zero base amounts give each parent 5,100 of taxable benefits, not
     # below 4,400, so neither is a qualifying relative.
     head_of_household_eligible: false
+
+- name: A dependent mother in a separate home can qualify a widowed head of household.
+  period: 2025
+  input:
+    people:
+      widow: {person_id: 1, age: 58, parent_1_id: 2, is_surviving_spouse: true}
+      mother: {person_id: 2, age: 80, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [widow, mother]}
+    households:
+      widows_home: {members: [widow]}
+      mothers_home: {members: [mother]}
+  output:
+    # $0 < $5,200 gives one qualifying relative. The widow paid $8,000 of
+    # $12,000 (two-thirds) to keep up her mother's home for the full year.
+    head_of_household_eligible: true
+    filing_status: HEAD_OF_HOUSEHOLD
