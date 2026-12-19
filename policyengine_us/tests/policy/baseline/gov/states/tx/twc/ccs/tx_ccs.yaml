@@ -584,12 +584,7 @@
   input:
     people:
       parent: {age: 30}
-      infant:
-        age: 1
-        tx_ccs_provider_type: LICENSED_CENTER
-        tx_ccs_provider_star_level: TRS_4
-        tx_ccs_care_schedule: FULL_TIME
-        childcare_attending_days_per_month: 10
+      infant: *alamo_infant
       child:
         <<: *alamo_full_time_child
         pre_subsidy_childcare_expenses: 6000
