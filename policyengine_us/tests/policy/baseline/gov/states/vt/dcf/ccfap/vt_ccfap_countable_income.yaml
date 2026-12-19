@@ -1,0 +1,275 @@
+- name: A resident non-caretaker minor files on their own.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 40}, employment_income: {2026: 156_000}}
+      infant: {age: {2026: 1}}
+      teen:
+        age: {2026: 17}
+        employment_income: {2026: 6_000}
+        is_tax_unit_dependent: {2026: false}
+    tax_units:
+      parent_return: {members: [parent, infant]}
+      teen_return: {members: [teen], filing_status: {2026: SINGLE}}
+    spm_units:
+      family: {members: [parent, infant, teen]}
+    households:
+      home: {members: [parent, infant, teen], state_code: {2026: VT}}
+  output:
+    # $156,000 / 12 = $13,000, under the $27,320 * 5.75 / 12 limit.
+    vt_ccfap_countable_income: 13_000
+    vt_ccfap_income_eligible: true
+
+- name: A tax-dependent legal guardian pays regular support outside the household.
+  period: 2026-04
+  input:
+    people:
+      grandparent: {age: {2026: 50}, employment_income: {2026: 36_000}}
+      guardian:
+        age: {2026: 22}
+        employment_income: {2026: 12_000}
+        is_tax_unit_dependent: {2026: true}
+        vt_ccfap_primary_caretaker_status: PRIMARY_CARETAKER
+        vt_ccfap_child_support_history_total: 6_000
+        vt_ccfap_child_support_history_months: 12
+      child: {age: {2026: 1}}
+    spm_units:
+      family: {members: [grandparent, guardian, child]}
+    households:
+      home: {members: [grandparent, guardian, child], state_code: {2026: VT}}
+  output:
+    # ($36,000 + $12,000 - $6,000) / 12 = $3,500, below 175% FPL.
+    vt_ccfap_countable_income: 3_500
+    vt_ccfap_family_share: 0
+
+- name: Support paid within the household does not qualify.
+  period: 2025-12
+  input:
+    people:
+      payer:
+        age: {2025: 40}
+        own_children_in_household: {2025: 1}
+        employment_income: {2025: 48_000}
+        child_support_expense: {2025: 6_000}
+      recipient: {age: {2025: 40}, child_support_received: {2025: 6_000}}
+      child: {age: {2025: 1}}
+    spm_units:
+      family: {members: [payer, recipient, child]}
+    households:
+      home: {members: [payer, recipient, child], state_code: {2025: VT}}
+  output:
+    # The recipient is in the same household. ($48,000 + $6,000) / 12 = $4,500.
+    vt_ccfap_countable_income: 4_500
+
+- name: A one-off support payment to another household does not qualify.
+  period: 2026-04
+  input:
+    people:
+      payer:
+        age: {2026: 40}
+        own_children_in_household: {2026: 1}
+        employment_income: {2026: 48_000}
+        child_support_expense: {2026: 6_000}
+      child: {age: {2026: 1}}
+    spm_units:
+      family: {members: [payer, child]}
+    households:
+      home: {members: [payer, child], state_code: {2026: VT}}
+  output:
+    # The payment is not regular. $48,000 / 12 = $4,000.
+    vt_ccfap_countable_income: 4_000
+
+- name: Weekly scheduled payments use Vermont's monthly conversion factor.
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input: &weekly_input
+    people: &weekly_people
+      parent:
+        age: {2026: 40}
+        own_children_in_household: {2026: 2}
+        employment_income: {2026: 52_992}
+        vt_ccfap_child_support_paid_weekly: 100
+      infant: {age: {2026: 1}}
+      child: {age: {2026: 8}}
+    spm_units:
+      family: {members: [parent, infant, child]}
+    households:
+      home: {members: [parent, infant, child], state_code: {2026: VT}}
+  output:
+    # $52,992 / 12 - $100 * 4.3 = $3,986, above $27,320 * 1.75 / 12.
+    # The $50 weekly share is $50 * 52 / 12 = $216.67 per month.
+    vt_ccfap_countable_income: 3_986
+    vt_ccfap_family_share: 216.67
+
+- name: A short payment history uses the number of full months.
+  period: 2026-04
+  input:
+    <<: *weekly_input
+    people:
+      <<: *weekly_people
+      parent:
+        age: {2026: 40}
+        own_children_in_household: {2026: 2}
+        employment_income: {2026: 48_000}
+        vt_ccfap_child_support_paid_weekly: 100
+        vt_ccfap_child_support_history_total: 1_800
+        vt_ccfap_child_support_history_months: 3
+  output:
+    # Use the selected history. $48,000 / 12 - $1,800 / 3 = $3,400.
+    vt_ccfap_countable_income: 3_400
+
+- name: Caretakers can report scheduled or verified monthly support in the same household.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        own_children_in_household: {2026: 1}
+        employment_income: {2026: 48_000}
+        vt_ccfap_child_support_paid_weekly: 20
+        vt_ccfap_child_support_paid_biweekly: 70
+      guardian:
+        age: {2026: 32}
+        vt_ccfap_primary_caretaker_status: PRIMARY_CARETAKER
+        vt_ccfap_child_support_paid_weekly: -10
+        vt_ccfap_child_support_paid_semimonthly: 50
+        vt_ccfap_child_support_paid_monthly: 80
+      other_parent:
+        age: {2026: 44}
+        own_children_in_household: {2026: 1}
+        vt_ccfap_primary_caretaker_status: NOT_PRIMARY_CARETAKER
+        vt_ccfap_child_support_paid_monthly: 100
+      foster_parent:
+        age: {2026: 38}
+        vt_ccfap_primary_caretaker_status: PRIMARY_CARETAKER
+        vt_ccfap_child_support_verified_monthly: 40
+      child: {age: {2026: 1}}
+    spm_units:
+      family: {members: [parent, guardian, other_parent, foster_parent, child]}
+    households:
+      home:
+        members: [parent, guardian, other_parent, foster_parent, child]
+        state_code: {2026: VT}
+  output:
+    # Ignore the negative payment and the payment by the non-caretaker.
+    # $4,000 - ($20 * 4.3 + $70 * 2.15 + $50 * 2 + $80 + $40) = $3,543.50.
+    vt_ccfap_countable_income: 3_543.50
+
+- name: Exclude a minor's business losses and keep unearned income.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 40}, employment_income: {2026: 48_000}}
+      teen:
+        age: {2026: 17}
+        is_tax_unit_dependent: {2026: true}
+        self_employment_income: {2026: -6_000}
+        sstb_self_employment_income: {2026: -2_400}
+        child_support_received: {2026: 1_200}
+    spm_units:
+      family: {members: [parent, teen]}
+    households:
+      home: {members: [parent, teen], state_code: {2026: VT}}
+  output:
+    # Keep the receipt and remove both signed losses. ($48,000 + $1,200) / 12 = $4,100.
+    vt_ccfap_countable_income: 4_100
+
+- name: Negative paid support does not increase income.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        own_children_in_household: {2026: 1}
+        employment_income: {2026: 48_000}
+        child_support_expense: {2026: -6_000}
+        vt_ccfap_child_support_verified_monthly: -500
+      child: {age: {2026: 1}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: VT}}
+  output:
+    # $48,000 / 12 - max(-$500, $0) = $4,000.
+    vt_ccfap_countable_income: 4_000
+
+- &effective
+  name: February 2009 models circumstances after the regulation takes effect.
+  period: 2009-02
+  input:
+    people:
+      parent:
+        age: {2009: 40}
+        own_children_in_household: {2009: 1}
+        employment_income: {2009: 48_000}
+        vt_ccfap_child_support_verified_monthly: {2009-02: 500, 2009-03: 500}
+      child: {age: {2009: 1}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2009: VT}}
+  output:
+    # $48,000 / 12 - $6,000 / 12 = $3,500 in both modeled months.
+    vt_ccfap_countable_income: 3_500
+
+- <<: *effective
+  name: March 2009 is the first full month after the regulation takes effect.
+  period: 2009-03
+
+- &threshold
+  name: Support leaves income exactly at 175 percent of FPL.
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input: &threshold_input
+    people: &threshold_people
+      parent: &threshold_parent
+        age: {2026: 40}
+        own_children_in_household: {2026: 2}
+        employment_income: {2026: 53_810}
+        vt_ccfap_child_support_history_total: 6_000
+        vt_ccfap_child_support_history_months: 12
+      older: {age: {2026: 12}}
+      younger: {age: {2026: 5}}
+    tax_units:
+      return_1: {members: [parent, older, younger], filing_status: {2026: SINGLE}}
+    spm_units:
+      family: {members: [parent, older, younger]}
+    households:
+      home: {members: [parent, older, younger], state_code: {2026: VT}}
+  output:
+    # ($53,810 - $6,000) / 12 = $27,320 * 1.75 / 12 = $3,984.17.
+    vt_ccfap_countable_income: 3_984.17
+    vt_ccfap_income_eligible: true
+    vt_ccfap_family_share: 0
+
+- <<: *threshold
+  name: Support leaves income exactly at 575 percent of FPL.
+  input:
+    <<: *threshold_input
+    people:
+      <<: *threshold_people
+      parent:
+        <<: *threshold_parent
+        employment_income: {2026: 163_090}
+  output:
+    # ($163,090 - $6,000) / 12 = $27,320 * 5.75 / 12 = $13,090.83.
+    # The $425 weekly share is $425 * 52 / 12 = $1,841.67 per month.
+    vt_ccfap_countable_income: 13_090.83
+    vt_ccfap_income_eligible: true
+    vt_ccfap_family_share: 1_841.67
+
+- <<: *threshold
+  name: Income is one annual dollar above 575 percent of FPL after support.
+  input:
+    <<: *threshold_input
+    people:
+      <<: *threshold_people
+      parent:
+        <<: *threshold_parent
+        employment_income: {2026: 163_091}
+  output:
+    # ($163,091 - $6,000) / 12 = $13,090.92, above the $13,090.83 limit.
+    vt_ccfap_countable_income: 13_090.92
+    vt_ccfap_income_eligible: false
+    vt_ccfap_family_share: 1_841.67
