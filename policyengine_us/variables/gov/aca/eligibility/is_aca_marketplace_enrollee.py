@@ -18,11 +18,16 @@ class is_aca_marketplace_enrollee(Variable):
         # for Medicaid, CHIP or a similar program holds for the credit.
         "https://www.ecfr.gov/current/title-26/section-1.36B-2#p-1.36B-2(c)(2)(v)",
         "https://www.ecfr.gov/current/title-45/section-155.305#p-155.305(f)(1)(ii)(B)",
+        # An incarcerated person, other than one held pending the disposition
+        # of charges, is not a qualified individual.
+        "https://uscode.house.gov/us/usc/t42/s18032/#f-1-B",
+        "https://www.ecfr.gov/current/title-45/section-155.305#p-155.305(a)(2)",
     )
     documentation = (
         "Whether a person meets the model's Marketplace enrollment conditions. "
-        "These include the TIN, immigration-status, other-minimum-essential-"
-        "coverage and Medicaid coverage-gap conditions of pays_aca_premium, "
+        "These include the TIN, immigration-status, incarceration, "
+        "other-minimum-essential-coverage and Medicaid coverage-gap "
+        "conditions of pays_aca_premium, "
         "without its premium condition, outside Puerto Rico, Guam and the "
         "Virgin Islands, which have no Exchange. A supplied pays_aca_premium "
         "of true still marks an enrollee there, as it does for every other "
@@ -56,7 +61,24 @@ class is_aca_marketplace_enrollee(Variable):
                 return supplied_pays
         immigration_eligible = person("is_aca_ptc_immigration_status_eligible", period)
         taxpayer_has_tin = person.tax_unit("taxpayer_has_tin", period)
-        is_status_eligible = taxpayer_has_tin & immigration_eligible
+        # 42 U.S.C. 18032(f)(1)(B): an individual "shall not be treated as a
+        # qualified individual" who may enroll through an Exchange "if, at
+        # the time of enrollment, the individual is incarcerated, other than
+        # incarceration pending the disposition of charges" (also 45 CFR
+        # 155.305(a)(2)). The model is annual, so a person incarcerated in
+        # every month of the year is not an enrollee. Release from
+        # incarceration opens a special enrollment period (45 CFR
+        # 155.420(d)(7)), so someone incarcerated for only part of the year
+        # can still enroll and is left as an enrollee. The model has no input
+        # for detention pending charges, which leaves is_incarcerated false.
+        incarcerated_all_year = person("is_incarcerated", period.first_month)
+        for month in period.get_subperiods(MONTH)[1:]:
+            incarcerated_all_year = incarcerated_all_year & person(
+                "is_incarcerated", month
+            )
+        is_status_eligible = (
+            taxpayer_has_tin & immigration_eligible & ~incarcerated_all_year
+        )
 
         p = parameters(period).gov.aca
         has_barring_coverage = add(person, period, p.ineligible_coverage) > 0
