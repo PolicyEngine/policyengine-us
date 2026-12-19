@@ -53,7 +53,7 @@ def _simulate(year, filers):
             members = [f"{name}_f"]
             people[f"{name}_f"] = {
                 "age": {year: 40 if variant == "adult_alone" else filer["age"]},
-                "is_full_time_student": {year: filer["student"]},
+                "is_full_time_college_student": {year: filer["student"]},
                 "ssn_card_type": {year: "CITIZEN"},
                 "employment_income": {year: filer["earnings"]},
             }

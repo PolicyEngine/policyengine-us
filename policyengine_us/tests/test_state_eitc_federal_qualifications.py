@@ -52,7 +52,7 @@ def build_situation(households, year):
             "age": {year: h["head_age"]},
             "employment_income": {year: h["wages"]},
             "unemployment_compensation": {year: h["unemployment"]},
-            "is_full_time_student": {year: h["student"]},
+            "is_full_time_college_student": {year: h["student"]},
             "ssn_card_type": {year: "CITIZEN" if h["ssn"] else "OTHER_NON_CITIZEN"},
         }
         members = [head]
@@ -342,7 +342,7 @@ def test_grid_invariants_2021():
     # In 2021 the federal childless minimum age was 19 (24 for students) and
     # there was no maximum (26 U.S.C. 32(n), as added by ARPA section 9621).
     r, entitled = check(GRID, 2021)
-    # A full-time student aged 20 fails the 2021 student minimum and takes
+    # A full-time college student aged 20 fails the 2021 student minimum and takes
     # the age path in both New Jersey and Maine.
     assert (entitled["nj"] & (r["nj_eitc"] > 0)).any()
     assert (entitled["md"] & (r["federal_eitc_without_age_minimum"] > 0)).any()
