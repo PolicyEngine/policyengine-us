@@ -1,6 +1,5 @@
 from policyengine_us.model_api import USD
 
-
 DEFAULT_DOLLAR_INPUT_UPRATING = (
     "calibration.gov.cbo.income_by_source.adjusted_gross_income"
 )
@@ -123,7 +122,15 @@ NO_DEFAULT_UPRATING_VARIABLES = {
     # calendar-year boundaries without AGI uprating absent a qualifying revision.
     "nm_medicaid_ltss_prior_csra_award",
     "nm_medicaid_ltss_prior_csra_award_precision_residual",
+    # Keep each Oklahoma CCS certification at its reported nominal amount.
+    "ok_ccs_certified_assets",
 }
+
+
+# Data-year amounts are flows stated for one past year. The data-year
+# projection reads each as paid in its stated year, so no index may move it
+# when a file is extended or a later year is calculated.
+DATA_YEAR_AMOUNTS = {"social_security_retirement_data_year_reported"}
 
 
 def _is_float_dollar_input(variable) -> bool:
@@ -138,6 +145,7 @@ def add_default_uprating(system):
     for variable in system.variables.values():
         should_default = (
             variable.name not in NO_DEFAULT_UPRATING_VARIABLES
+            and variable.name not in DATA_YEAR_AMOUNTS
             and variable.is_input_variable()
             and (variable.name in INPUT_VARIABLES or _is_float_dollar_input(variable))
         )

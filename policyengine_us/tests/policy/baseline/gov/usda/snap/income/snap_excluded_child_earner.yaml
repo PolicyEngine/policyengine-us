@@ -1,10 +1,23 @@
-- name: Case 1, is income exclusion child.
+- name: Case 1, a student under 18 who lives with a parent is an income exclusion child.
   period: 2024-01
   input:
-    age: 17
-    is_in_k12_school: true
+    people:
+      parent:
+        age: 40
+      child:
+        age: 17
+        is_in_k12_school: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
   output:
-    snap_excluded_child_earner: true
+    snap_excluded_child_earner: [false, true]
 
 - name: Case 2, not an income exclusion child due to age.
   period: 2024-01
@@ -27,3 +40,22 @@
   input:
   output:
     snap_excluded_child_earner: false
+
+# 7 CFR 273.9(c)(7): the student must live with a parent or under the
+# parental control of another household member.
+- name: Case 5, a student under 18 who lives alone and heads their own household is not an income exclusion child.
+  period: 2024-01
+  input:
+    age: 17
+    is_in_k12_school: true
+  output:
+    snap_excluded_child_earner: false
+
+- name: Case 6, a lone 17-year-old student's wages count as SNAP earned income.
+  period: 2024-01
+  input:
+    age: 17
+    is_in_k12_school: true
+    employment_income: 1_000 * 12
+  output:
+    snap_earned_income: 1_000

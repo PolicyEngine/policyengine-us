@@ -49,6 +49,47 @@
     or_healthier_oregon_eligible: [false]
     or_healthier_oregon_cost: [0]
 
+- name: Child with TPS gets Medicaid expansion CHIP without a second Healthier Oregon benefit
+  period: 2024
+  input:
+    people:
+      child:
+        age: 10
+        immigration_status: TPS
+        medicaid_income_level: 2.0  # 200% FPL
+        has_medicaid_health_coverage_at_interview: true
+        takes_up_medicaid_if_eligible: true
+        medicaid_cost_if_enrolled: 1_000
+        or_healthier_oregon_cost_if_enrolled: 1_000
+    households:
+      household:
+        members: [child]
+        state_code: OR
+  output:
+    # CMS SHO 10-006, pp. 2–3, includes TPS under the lawfully residing option.
+    medicaid_category: [OPTIONAL_TARGETED_CHILD]
+    medicaid_cost: [1_000]
+    or_healthier_oregon_cost: [0]
+    or_healthier_oregon_eligible: [false]
+
+- name: Separate CHIP pregnancy coverage excludes Healthier Oregon
+  period: 2024
+  input:
+    people:
+      person:
+        age: 25
+        immigration_status: DACA
+        is_pregnant: true
+        medicaid_income_level: 1.0  # Within both programs' income limits
+    households:
+      household:
+        members: [person]
+        state_code: OR
+  output:
+    is_medicaid_eligible: [false]
+    is_chip_eligible: [true]
+    or_healthier_oregon_eligible: [false]
+
 - name: Program not available before July 2023
   period: 2022
   input:
