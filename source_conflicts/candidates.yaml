@@ -16478,7 +16478,6 @@ candidates:
   program: income-tax
   years:
     from: 2021
-    to: null
     type: tax
   question: Is the applicable amount for a married taxpayer filing separately half the adjusted joint threshold, or is it rounded down again?
   sources:
