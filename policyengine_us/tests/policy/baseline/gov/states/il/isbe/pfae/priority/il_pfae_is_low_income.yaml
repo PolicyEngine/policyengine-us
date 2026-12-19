@@ -13,3 +13,38 @@
     employment_income: 50_000
   output:
     il_pfae_is_low_income: false
+
+- name: Parent link excludes a sibling inferred to be a tax unit spouse.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        person_id: 11
+        employment_income: 10_000
+      child:
+        age: 4
+        person_id: 12
+        parent_1_id: 11
+      sibling:
+        age: 19
+        person_id: 13
+        parent_1_id: 11
+        employment_income: 25_000
+    households:
+      household:
+        members: [parent, child, sibling]
+        state_code: IL
+    spm_units:
+      family:
+        members: [parent, child, sibling]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      family:
+        members: [parent, child, sibling]
+  output:
+    # $10,000 ≤ $27,320 < $10,000 + $25,000.
+    il_pfae_is_low_income: [false, true, false]
+    # $10,000 ≤ 0.5 × $27,320 = $13,660.
+    il_pfae_is_deep_poverty: [false, true, false]
+    il_pfae_eligible: [false, true, false]

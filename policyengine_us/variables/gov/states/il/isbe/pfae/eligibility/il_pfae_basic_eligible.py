@@ -4,16 +4,27 @@ from policyengine_us.model_api import *
 class il_pfae_basic_eligible(Variable):
     value_type = bool
     entity = Person
-    label = "Meets basic eligibility for Illinois PFAE (age and income)"
+    label = "Meets basic eligibility for Illinois PFAE"
     definition_period = YEAR
     reference = (
+        "https://www.isbe.net/Documents/Preschool_for_All_Implementation_Manual.pdf#page=73",
         "https://idec.illinois.gov/forproviders/preschool-for-all.html",
         "https://www.isbe.net/Documents/pdg-eg-grant-enrollment-form.pdf",
     )
     defined_for = StateCode.IL
 
     def formula(person, period, parameters):
-        # Basic eligibility: age 3-5 and income <= 400% FPL
         age_eligible = person("il_pfae_age_eligible_child", period)
         income_eligible = person("il_isbe_income_eligible", period)
         return age_eligible & income_eligible
+
+    def formula_2022(person, period, parameters):
+        age_eligible = person("il_pfae_age_eligible_child", period)
+        p = parameters(period).gov.states.il.isbe.income
+        fpg = person.spm_unit("spm_unit_fpg", period)
+        income = person("il_pfae_countable_income", period)
+        income_eligible = income <= fpg * p.income_limit_rate
+
+        is_homeless = person.household("is_homeless", period)
+        in_foster_care = person("is_in_foster_care", period)
+        return age_eligible & (is_homeless | in_foster_care | income_eligible)

@@ -1,0 +1,36 @@
+- name: Count each child's own resident parents' wages and child support.
+  period: 2026
+  input:
+    people:
+      parent_1:
+        age: 42
+        person_id: 11
+        employment_income: 10_000
+        child_support_received: 2_500
+      parent_2:
+        age: 40
+        person_id: 12
+        employment_income: 5_000
+      child_with_two_parents:
+        age: 4
+        person_id: 13
+        parent_1_id: 11
+        parent_2_id: 12
+      child_with_one_parent:
+        age: 4
+        person_id: 14
+        parent_1_id: 11
+    households:
+      household:
+        members: [parent_1, parent_2, child_with_two_parents, child_with_one_parent]
+        state_code: IL
+    spm_units:
+      family:
+        members: [parent_1, parent_2, child_with_two_parents, child_with_one_parent]
+    tax_units:
+      family:
+        members: [parent_1, parent_2, child_with_two_parents, child_with_one_parent]
+  output:
+    # Count $10,000 wages + $2,500 child support for both children,
+    # plus $5,000 wages for the child with two linked parents.
+    il_pfae_countable_income: [17_500, 17_500, 17_500, 12_500]
