@@ -1,0 +1,10 @@
+description: Massachusetts applies its October income eligibility chart using the federal fiscal year's state median income.
+values:
+  2020-01-01: false
+  2026-10-01: true
+metadata:
+  unit: bool
+  label: Massachusetts CCFA uses the fiscal year income eligibility chart
+  reference:
+    - title: EEC FY2027 Parent Fee Table, Parent Fee Chart row 3 and 2027 SMI rows 17 and 22
+      href: https://www.mass.gov/doc/fy27-parent-fee-chart/download

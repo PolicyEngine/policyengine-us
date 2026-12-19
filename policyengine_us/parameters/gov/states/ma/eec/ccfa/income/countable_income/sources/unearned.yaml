@@ -29,12 +29,25 @@ values:
     - alimony_income
     - total_unemployment_compensation
     - workers_compensation
+  # Railroad retirement is countable retirement income for the July 2024 fee cap.
+  2024-07-01:
+    - farm_rent_income
+    - estate_income
+    - dividend_income
+    - rental_income
+    - pension_income
+    - railroad_benefits
+    - military_retirement_income
+    - alimony_income
+    - total_unemployment_compensation
+    - workers_compensation
   2025-04-01:
     - farm_rent_income
     - estate_income
     - dividend_income
     - rental_income
     - pension_income
+    - railroad_benefits
     - military_retirement_income
     - alimony_income
     - total_unemployment_compensation

@@ -27,7 +27,8 @@ class ma_ccfa_base_copay(Variable):
         # subtracts the FPG "found as the upper income limit of Fee
         # Level 1", i.e., rounded to the nearest dollar (half up).
         income = spm_unit("ma_ccfa_countable_income", period)
-        fpg = np.floor(spm_unit("ma_ccfa_fpg", period) + 0.5)
-        income_above_poverty_level = max_(income - fpg, 0)
+        chart_fpg = spm_unit("ma_ccfa_copay_chart_fpg", period)
+        income_above_chart_fpg = max_(income - chart_fpg, 0)
+        exact_fpg = spm_unit("ma_ccfa_fpg", period)
 
-        return income_above_poverty_level * fee_percentage
+        return where(income <= exact_fpg, 0, income_above_chart_fpg * fee_percentage)
