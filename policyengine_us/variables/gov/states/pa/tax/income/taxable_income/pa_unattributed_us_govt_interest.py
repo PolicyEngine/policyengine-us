@@ -42,4 +42,4 @@ class pa_unattributed_us_govt_interest(Variable):
         # dependent can be identified. Keep any ambiguous excess on the return.
         dependent_room = tax_unit.sum(room * dependent)
         dependent_interest = max_(0, dependent_room - non_treasury)
-        return excess - dependent_interest
+        return max_(0, excess - dependent_interest)

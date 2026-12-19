@@ -253,9 +253,50 @@
     # The filers must own 3,000 - 2,000 = 1,000 and keep the ambiguous 1,000.
     pa_total_taxable_income: 3_500  # 5,500 - 2,000
     pa_eligibility_income: 5_500  # 3,500 + 2,000
-    # Only the spouse must own any individually, 3,000 - (500 + 2,000) = 500.
-    pa_tax_forgiveness_eligible_share: 0.6  # (3,500 - 500) / (5,500 - 500)
-    pa_tax_forgiveness_amount: 64.47  # 3,500 x 3.07% x 1 x 0.6
+    # Line 9 excludes all 2,000 of the filers' interest room, leaving 1,500
+    # of taxable wages on the claimable head and 2,000 on the eligible spouse.
+    pa_tax_forgiveness_eligible_share: 0.5714  # 2,000 / 3,500
+    pa_tax_forgiveness_amount: 61.40  # 3,500 x 3.07% x 1 x (2,000 / 3,500)
+    pa_income_tax_after_forgiveness: 46.05  # 1,500 x 3.07%
+
+- name: Claimable head with wages cannot get forgiveness when all unit Treasury interest covers spouse and child interest.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        claimable_as_dependent_on_another_return: true
+        employment_income: 5_000
+      spouse:
+        age: 38
+        taxable_interest_income: 5_000
+      child:
+        age: 15
+        is_tax_unit_dependent: true
+        taxable_interest_income: 5_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+        us_govt_interest: 5_000
+    marital_units:
+      couple:
+        members: [head, spouse]
+      child_mu:
+        members: [child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: PA
+  output:
+    # Line 9 excludes all 5,000 of the spouse's interest, leaving 5,000 of wages
+    # entirely on the claimable head.
+    pa_unattributed_us_govt_interest: 5_000
+    pa_total_taxable_income: 5_000
+    pa_tax_forgiveness_eligible_share: 0
+    pa_tax_forgiveness_amount: 0
+    pa_income_tax_after_forgiveness: 153.50  # 5,000 x 3.07%
 
 - name: A tax-unit total below the filer's own Treasury interest still excludes all of the filer's.
   period: 2025

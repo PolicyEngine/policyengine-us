@@ -7,9 +7,6 @@ from policyengine_us.model_api import (
     max_,
     where,
 )
-from policyengine_us.variables.gov.states.pa.tax.income.taxable_income import (
-    pa_unattributed_us_govt_interest as treasury,
-)
 
 
 class pa_tax_forgiveness_eligible_share(Variable):
@@ -59,10 +56,20 @@ class pa_tax_forgiveness_eligible_share(Variable):
         ]
         nontaxable = add(person, period, person_sources)
         # The person sources already include each spouse's reported Treasury
-        # interest. Subtract only the extra amount that must be theirs.
-        _, room, non_treasury = treasury.interest_limits(tax_unit, period)
-        inferred = max_(0, room - tax_unit.project(non_treasury))
-        nontaxable = nontaxable + inferred.astype(nontaxable.dtype)
+        # interest. Condition on the unattributed amount excluded on line 9 so
+        # each spouse's weight removes any extra Treasury interest that must be
+        # theirs within the filers' remaining room.
+        if "pa_unattributed_us_govt_interest" in sources:
+            unattributed = tax_unit("pa_unattributed_us_govt_interest", period)
+            reported = person("us_govt_interest_person", period)
+            room = max_(0, person("taxable_interest_income", period) - reported)
+            non_dependent = ~person("is_tax_unit_dependent", period)
+            filer_room = tax_unit.sum(room * non_dependent)
+            filer_non_treasury = max_(0, filer_room - unattributed)
+            inferred = max_(
+                0, room * non_dependent - tax_unit.project(filer_non_treasury)
+            )
+            nontaxable = nontaxable + inferred.astype(nontaxable.dtype)
         gross_income = person("irs_gross_income", period)
         taxable_deferrals = person("pa_taxable_elective_deferrals", period)
         waiver_pay = person("excluded_medicaid_waiver_payments", period)
