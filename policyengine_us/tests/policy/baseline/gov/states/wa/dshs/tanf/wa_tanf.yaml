@@ -139,3 +139,35 @@
   output:
     # Benefit = $521 - $200 = $321
     wa_tanf: 321
+
+- name: Vehicle-secured debt can make a family eligible for Washington TANF.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {"2026": 30}
+        bank_account_assets: {"2026": 5_000}
+      spouse:
+        age: {"2026": 28}
+      child:
+        age: {"2026": 5}
+        is_tax_unit_dependent: {"2026": true}
+    households:
+      household:
+        members: [parent, spouse, child]
+        state_code: WA
+        household_vehicles_owned: {"2026": 2}
+        household_vehicles_value: {"2026": 16_000}
+    axes:
+      - - name: household_vehicles_debt
+          period: "2026"
+          count: 2
+          min: 0
+          max: 16_000
+  output:
+    # $5,000 cash + ($16,000 - debt) / 2 for one countable vehicle.
+    wa_tanf_countable_resources:
+      "2026": [13_000, 5_000]
+    # $13,000 > $12,000 >= $5,000. The eligible family gets $706 - $0.
+    wa_tanf_resources_eligible: [false, true]
+    wa_tanf: [0, 706]
