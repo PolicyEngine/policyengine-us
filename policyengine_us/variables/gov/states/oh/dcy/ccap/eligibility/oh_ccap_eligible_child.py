@@ -9,18 +9,21 @@ class oh_ccap_eligible_child(Variable):
     defined_for = StateCode.OH
     reference = (
         "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5180/2/16/5180$2-16-01_20221211.pdf",
-        "https://codes.ohio.gov/ohio-administrative-code/rule-5180:6-1-02",
+        "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5180/6/1/5180$6-1-02_20251102.pdf#page=5",
     )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.oh.dcy.ccap.eligibility
         age = person("age", period.this_year)
         special_needs = person("oh_ccap_special_needs", period)
-        age_eligible = where(
-            special_needs,
-            age < p.special_needs_child_age_limit,
-            age < p.child_age_limit,
+        application_age_limit = where(
+            special_needs, p.special_needs_child_age_limit, p.child_age_limit
         )
+        # Enrollment stands in for the current eligibility period because
+        # the model has no redetermination date.
+        enrolled = person.spm_unit("oh_ccap_enrolled", period)
+        age_limit = application_age_limit + enrolled * p.continuing_child_age_extension
+        age_eligible = age < age_limit
         immigration_eligible = person(
             "is_ccdf_immigration_eligible_child", period.this_year
         )
