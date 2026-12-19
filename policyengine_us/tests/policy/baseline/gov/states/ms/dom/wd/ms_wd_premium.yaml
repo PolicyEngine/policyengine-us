@@ -74,3 +74,85 @@
     # At 23 without student status and 24 with it, the couple limit is
     # $21,640 / 12 * 150% = $2,705. Neither point incurs a premium.
     ms_wd_premium: [0, 0, 0, 0]
+
+- name: Case 6, Boolean student bounds keep the same couple as numeric bounds.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: {2026: 45}
+        ms_wd_eligible: true
+        ms_wd_countable_earned_income: 2_000
+      person2:
+        age: {2026: 24}
+        is_full_time_student: {2026: true}
+        ms_wd_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MS
+    axes:
+      - - {name: age, period: 2026, index: 1, min: 23, max: 24, count: 2}
+        - {name: is_full_time_student, period: 2026, index: 1, min: false, max: true, count: 2}
+  output:
+    # At 23 without student status and 24 with it, the couple limit is
+    # $21,640 / 12 * 150% = $2,705. Neither point incurs a premium.
+    ms_wd_premium: [0, 0, 0, 0]
+
+- name: Case 7, a January age sweep leaves the student's annual age in place.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: {2026: 45}
+        ms_wd_eligible: true
+        ms_wd_countable_earned_income: 2_000
+      person2:
+        age: {2026: 24}
+        is_full_time_student: {2026: true}
+        ms_wd_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MS
+    axes:
+      - - {name: age, period: 2026-01, index: 1, min: 22, max: 23, count: 2}
+  output:
+    # The annual age of 24 keeps the couple limit of $2,705 at both points.
+    ms_wd_premium: [0, 0, 0, 0]
+
+- name: Case 8, a family marriage sweep leaves the initial marital units in place.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: {2026: 45}
+        ms_wd_eligible: true
+        ms_wd_countable_earned_income: 2_000
+      person2:
+        age: {2026: 23}
+        is_full_time_student: {2026: true}
+        ms_wd_eligible: false
+    families:
+      family:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MS
+    axes:
+      - - {name: age, period: 2026, index: 1, min: 24, max: 25, count: 2}
+      - - {name: is_married, period: 2026, index: 0, min: 0, max: 1, count: 2}
+  output:
+    # The 23-year-old student starts in a separate unit. At each point,
+    # $2,000 exceeds the single limit of $1,995 and 5% is $100.
+    ms_wd_premium: [100, 0, 100, 0, 100, 0, 100, 0]

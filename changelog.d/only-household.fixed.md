@@ -1,1 +1,1 @@
-Put anyone a situation leaves out of its only household in that household. Preserve each household's state when inputs differ and use matching ages and student status when inferring couples across a sweep.
+Include everyone in a situation's only household. Match state names and codes for the same period and use annual age and student status together when inferring couples across a sweep.

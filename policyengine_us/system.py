@@ -23,6 +23,9 @@ from policyengine_us.variables.household.demographic.geographic.state.in_state i
 from policyengine_us.variables.household.demographic.geographic.state_code import (
     StateCode,
 )
+from policyengine_us.variables.household.demographic.geographic.state_name import (
+    StateName,
+)
 from policyengine_us.tools.parameters import (
     EARLIEST_STRUCTURAL_REFORM_YEAR,
     FIRST_MODELED_YEAR,
@@ -1468,7 +1471,10 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                 situation["axes"] = norm_axes
 
             _normalize_household_states(
-                people, situation.get("households"), default_period
+                people,
+                situation.get("households"),
+                default_period,
+                situation.get("axes"),
             )
             _normalize_mixed_wage_inputs(people, situation.get("axes"), default_period)
 
@@ -4056,13 +4062,31 @@ def _state_codes_by_fips():
     }
 
 
-def _normalize_household_states(people, households, default_period):
+def _normalize_household_states(people, households, default_period, axes=None):
     """Resolve state inputs by household and year before Core fills missing rows."""
+    from numbers import Integral
+
     from policyengine_core.periods import period
 
     if not isinstance(households, dict):
         return
     source, target = _STATE_CODE_BACKFILL
+    swept = {
+        axis.get("index") or 0: axis["name"]
+        for dimension in (axes if isinstance(axes, (list, tuple)) else ())
+        if isinstance(dimension, (list, tuple))
+        for axis in dimension
+        if isinstance(axis, dict)
+        and axis.get("name") in (target, "state_name", "state_fips")
+    }
+    if len(set(swept.values())) > 1:
+        return
+
+    def member_name(value, enum):
+        # DC occupies different positions in StateName and StateCode.
+        if isinstance(value, Integral) and 0 <= value < len(enum):
+            return enum._member_names_[value]
+        return value
 
     def dated_values(household, variable):
         values = household.get(variable, {})
@@ -4075,48 +4099,77 @@ def _normalize_household_states(people, households, default_period):
             if value is not None and not (variable == source and value == "")
         }
 
+    rows = []
+    state_periods = {}
     code_periods = set()
-    for household in households.values():
+    for index, household in enumerate(households.values()):
         if not isinstance(household, dict):
             return
-        if source not in household and target not in household:
+        if index in swept:
+            # Core supplies this row at each point of the sweep.
             continue
-        # An explicit enum wins. Let state_code_str derive from it for everyone.
         try:
             states = dated_values(household, source)
             states.update(dated_values(household, target))
-        except ValueError:
+            names = dated_values(household, "state_name")
+            fips = dated_values(household, "state_fips")
+            # Core builds one array across households. A monthly input and
+            # a yearly input can overwrite each other, even on different rows.
+            for date in states.keys() | names.keys() | fips.keys():
+                year = period(date).start.year
+                if state_periods.setdefault(year, date) != date:
+                    return
+        except (ValueError, TypeError):
             # Leave invalid periods to Core's validation.
             return
         code_periods.update(states)
-        household[target] = states
-        household.pop(source, None)
+        rows.append((household, states, names, fips))
 
     if not code_periods:
         return
     # A code input disables the state_name -> state_code formula for the
     # whole period. Resolve missing rows before Core fills them with CA.
-    for household in households.values():
+    for household, states, names, fips in rows:
         try:
-            names = dated_values(household, "state_name")
-            fips = dated_values(household, "state_fips")
             fips = {date: int(value) for date, value in fips.items()}
         except (ValueError, TypeError, OverflowError):
             # Core validates the original state inputs.
             continue
-        states = household.get(target, {})
         for date in code_periods:
             if date in states:
-                names.setdefault(date, states[date])
+                names.setdefault(date, member_name(states[date], StateCode))
             elif date in names:
-                states[date] = names[date]
+                states[date] = member_name(names[date], StateName)
             elif date in fips:
                 code = _state_codes_by_fips().get(fips[date])
                 if code is not None:
                     states[date] = names[date] = code
-        if states:
+        if not states:
+            continue
+        # A fixed code array would mask a name or FIPS sweep on another
+        # row. Supply fixed rows at the same level and let Core derive the
+        # downstream variables after expanding the axis.
+        if "state_fips" in swept.values():
+            from .tools.geography.county_helpers import state_fips_by_state_code
+
+            by_code = state_fips_by_state_code()
+            try:
+                for date, name in names.items():
+                    code = member_name(name, StateName)
+                    fips.setdefault(date, int(by_code[code]))
+            except KeyError:
+                # Leave codes without a FIPS equivalent untouched.
+                continue
+            household["state_fips"] = fips
+            household.pop("state_name", None)
+            household.pop(target, None)
+        elif "state_name" in swept.values():
+            household["state_name"] = names
+            household.pop(target, None)
+        else:
             household[target] = states
             household["state_name"] = names
+        household.pop(source, None)
 
     if len(households) < 2:
         return

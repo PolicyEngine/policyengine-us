@@ -49,9 +49,9 @@ def _periods_overlap(first, second):
     return any(a.contains(b) or b.contains(a) for a in first for b in second)
 
 
-def _to_age_number(value):
+def _to_age_number(value, *, allow_bool=False):
     if isinstance(value, (bool, np.bool_)):
-        return None
+        return float(value) if allow_bool else None
     if isinstance(value, numbers.Number):
         return float(value)
     if isinstance(value, str):
@@ -240,6 +240,8 @@ def _pairing_points(people, axes, default_period):
         yield people
         return
 
+    original_people = people
+    people = people.copy()
     names = list(people)
     pairing_inputs = _FALLBACK_INPUTS + ("monthly_age",)
     dimensions = []
@@ -253,23 +255,41 @@ def _pairing_points(people, axes, default_period):
             continue
         updates = []
         for axis in dimension:
-            if not isinstance(axis, dict) or axis.get("name") not in pairing_inputs:
+            if not isinstance(axis, dict):
+                continue
+            variable = axis.get("name")
+            date = axis.get("period") or default_period
+            # A group index isn't a person index, and a month-dated age
+            # needn't replace the annual age. Infer from the original inputs
+            # for the whole situation in either case.
+            try:
+                if variable in ("is_married", "filing_status") or (
+                    variable == "age"
+                    and date is not None
+                    and periods.period(date).unit == periods.MONTH
+                ):
+                    yield original_people
+                    return
+            except ValueError as error:
+                raise _LeaveToCore from error
+            if variable not in pairing_inputs:
                 continue
             index = axis.get("index")
             if index is None:
                 index = 0
             if not isinstance(index, numbers.Integral) or not 0 <= index < len(names):
                 continue
-            start = _to_age_number(axis.get("min"))
-            end = _to_age_number(axis.get("max"))
+            boolean = variable not in ("age", "monthly_age")
+            start = _to_age_number(axis.get("min"), allow_bool=boolean)
+            end = _to_age_number(axis.get("max"), allow_bool=boolean)
             if start is None or end is None:
                 continue
-            name, variable = names[index], axis["name"]
+            name = names[index]
             inputs = people[name].get(variable, {})
             if not isinstance(inputs, dict):
                 inputs = {default_period: inputs}
             try:
-                key = _axis_period(variable, axis.get("period") or default_period)
+                key = _axis_period(variable, date)
                 inputs = {_axis_period(variable, p): v for p, v in inputs.items()}
             except ValueError as error:
                 raise _LeaveToCore from error
