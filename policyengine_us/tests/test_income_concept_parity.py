@@ -388,6 +388,11 @@ SCHOOL_MEAL_SHARE = (
     "allocates the net school meal subsidy by the value of breakfast and "
     "lunch at a single price tier, using separate free and reduced-price tiers"
 )
+REDUCED_PRICE_SCHOOL_MEAL_SHARE = (
+    f"{SCHOOL_MEAL_SHARE}; it reads free school meals only to calculate them "
+    "first and to test whether a caller supplied them, which keeps the "
+    "full-year tiers, and adds none of their value"
+)
 SOCIAL_SECURITY_LEVERS = (
     "applies the benefit levers to its own benefit type's base, reading that "
     "type's base, source and factors by names built from the type"
@@ -438,7 +443,7 @@ FORMULA_READS = {
     "or_ssp": RECEIPT,
     "pa_ssp": RECEIPT,
     "pa_tanf": INCOME_TEST,
-    "reduced_price_school_meals": SCHOOL_MEAL_SHARE,
+    "reduced_price_school_meals": REDUCED_PRICE_SCHOOL_MEAL_SHARE,
     "ri_ssp": RECEIPT,
     "sc_ssi_state_supplement": OFFSET,
     "sd_ssp_care": OFFSET,
@@ -507,6 +512,9 @@ RULED_READS = {
     "ny_ssp": {"ssi"},
     "or_ssp": {"ssi", "veterans_benefits"},
     "pa_ssp": {"ssi"},
+    # Reduced-price meals calculate free meals first, so that a branch that
+    # supplies them drops the value, and test whether a caller supplied them.
+    "reduced_price_school_meals": {"free_school_meals"},
     "ri_ssp": {"ssi"},
     "sc_ssi_state_supplement": {"ssi"},
     "sd_ssp_care": {"ssi"},

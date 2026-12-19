@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_income_level import (
+    medicaid_child_income_limit,
     medicaid_income_eligible,
 )
 
@@ -30,6 +31,7 @@ class is_infant_for_medicaid_fc(Variable):
             year_end = parameters(period.stop).gov.hhs.medicaid.eligibility.categories
             income_limit = where(in_iowa, year_end.infant.income_limit.IA, income_limit)
 
+        income_limit = medicaid_child_income_limit(person, period, p, income_limit)
         return medicaid_income_eligible(
             person, period, parameters, income_limit, florida_category="infant"
         )

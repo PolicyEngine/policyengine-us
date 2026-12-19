@@ -513,3 +513,15 @@
     unreported_payroll_tax: 400
   output:
     al_federal_income_tax_deduction: 10_587.5
+
+- name: Alabama uses the pre-ARPA age floor for qualified youth
+  # IRC 32(n) applies only to 2021. The 2020 minimum remains 25.
+  # Alabama Act 2022-37, Part II preserves the $245 federal tax deduction.
+  period: 2021
+  input:
+    state_code: AL
+    age: 18
+    employment_income: 15_000
+    is_eitc_qualified_youth: true
+  output:
+    al_federal_income_tax_deduction: 245
