@@ -217,9 +217,7 @@ def test_flat_input_length_error_names_the_public_field(first):
 
 
 def test_a_twelve_month_flat_input_keeps_cores_consistency_check():
-    with pytest.raises(
-        ValueError, match=r"Inconsistent input.*employment_income\b"
-    ):
+    with pytest.raises(ValueError, match=r"Inconsistent input.*employment_income\b"):
         SimulationBuilder().build_from_variables(
             system,
             {"employment_income": {"2026-01": [500], "month:2026-01:12": [12_000]}},
