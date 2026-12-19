@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_spouse_index,
+)
 
 
 class in_ssp_rcap_eligible(Variable):
@@ -9,7 +12,7 @@ class in_ssp_rcap_eligible(Variable):
     defined_for = StateCode.IN
     reference = (
         "https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/in.html",
-        "https://law.justia.com/codes/indiana/title-12/article-10/chapter-6/section-12-10-6-2-1/",
+        "https://www.in.gov/fssa/ddars/files/RCAP-Provider-Guide.pdf#page=10",
     )
 
     def formula(person, period, parameters):
@@ -32,3 +35,39 @@ class in_ssp_rcap_eligible(Variable):
             living_arrangement == arrangements.UNLICENSED_RESIDENTIAL
         )
         return is_abd & is_recipient & age_eligible & in_residential
+
+    def formula_2017_09_07(person, period, parameters):
+        otherwise_eligible = in_ssp_rcap_eligible.formula(person, period, parameters)
+        p = parameters(period)
+        rcap = p.gov.states["in"].fssa.ssp.rcap
+        year = period.this_year
+
+        arrangement = person("in_ssp_living_arrangement", period)
+        is_licensed = arrangement == arrangement.possible_values.LICENSED_RESIDENTIAL
+        income_limit = where(
+            is_licensed,
+            rcap.gross_income_limit.licensed,
+            rcap.gross_income_limit.county_home,
+        )
+        # Use income before SSI disregards and include the month's federal SSI.
+        gross_earnings = add(person, year, p.gov.ssa.ssi.income.sources.earned)
+        unearned_income = person("ssi_unearned_income", year)
+        gross_monthly_income = (
+            max_(gross_earnings, 0).astype(float) + max_(unearned_income, 0)
+        ) / MONTHS_IN_YEAR + person("ssi", period)
+        income_eligible = np.round(gross_monthly_income, 2) <= income_limit
+
+        spouse = _ssi_spouse_index(person, year)
+        lives_with_spouse = spouse >= 0
+        own_resources = person("ssi_countable_resources", year).astype(float)
+        resources = own_resources + where(
+            lives_with_spouse, own_resources[max_(spouse, 0)], 0
+        )
+        resource_limit = where(
+            lives_with_spouse,
+            rcap.resource_limit.with_spouse,
+            rcap.resource_limit.individual,
+        )
+        resource_eligible = np.round(resources, 2) < resource_limit
+
+        return otherwise_eligible & income_eligible & resource_eligible
