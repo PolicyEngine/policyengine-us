@@ -1,7 +1,7 @@
 - name: 2021 national guard pay subtraction lower than threshold
   period: 2021
   input:
-    military_service_income: 2_000
+    va_national_guard_pay: 2_000
     state_code: VA
   output:
     va_national_guard_subtraction: 2_000
@@ -9,7 +9,7 @@
 - name: 2021 national guard pay subtraction higher than threshold
   period: 2021
   input:
-    military_service_income: 4_000
+    va_national_guard_pay: 4_000
     state_code: VA
   output:
     va_national_guard_subtraction: 3_000
@@ -17,7 +17,7 @@
 - name: 2023 national guard pay subtraction lower than threshold
   period: 2023
   input:
-    military_service_income: 4_000
+    va_national_guard_pay: 4_000
     state_code: VA
   output:
     va_national_guard_subtraction: 4_000
@@ -25,7 +25,59 @@
 - name: 2023 national guard pay subtraction higher than threshold
   period: 2023
   input:
-    military_service_income: 6_000
+    va_national_guard_pay: 6_000
     state_code: VA
   output:
+    va_national_guard_subtraction: 5_500
+
+- name: 2026 each spouse subtracts their own Guard pay up to the cap
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 30_000
+        va_national_guard_pay: 5_000
+      person2:
+        age: 40
+        employment_income: 30_000
+        va_national_guard_pay: 5_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: VA
+  output:
+    # Va. Code § 58.1-322.02(8) caps the pay "received by any person" at
+    # $5,500, so each spouse subtracts $5,000: $10,000 in all. No federal EITC
+    # at $60,000 without children, so the couple keeps the subtraction.
+    va_national_guard_subtraction_person: [5_000, 5_000]
+    va_national_guard_subtraction: 10_000
+    va_claims_eitc_or_low_income_credit: false
+
+- name: 2026 Guard pay above the cap for one spouse only
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 40_000
+        va_national_guard_pay: 7_000
+      person2:
+        age: 40
+        employment_income: 20_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: VA
+  output:
+    # min(7,000, 5,500) = 5,500 for the head; the spouse has no Guard pay.
+    va_national_guard_subtraction_person: [5_500, 0]
     va_national_guard_subtraction: 5_500

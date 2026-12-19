@@ -891,3 +891,68 @@
   output:
     # DHS-6413L p.8: $84,622-$87,109 -> $160 biweekly.
     mn_ccap_copay: 346.67
+
+- name: Case 20, ten-person family crosses the $63,480 threshold during continuous enrollment.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2024: MN
+      2025: MN
+    spm_unit_size:
+      2024: 10
+      2025: 10
+    mn_ccap_countable_income:
+      2024: 63_479
+      2025: 63_480
+    mn_ccap_enrolled:
+      2024-10: false
+      2024-11: true
+      2024-12: true
+      2025-01: true
+    mn_ccap_eligible: true
+    mn_ccap_max_rate: 220
+    spm_unit_pre_subsidy_childcare_expenses: 2_640  # $220/month
+  output:
+    # DHS-6413M p.10: $2 biweekly at $63,479, $73 at $63,480.
+    # Minn. Stat. 142E.15, subd. 2 protects the November fee for 12 months.
+    mn_ccap: 215.67  # $220 - $2 * 26 / 12, with no registration fee.
+    mn_ccap_copay:
+      2024-11: 4.33
+      2025-01: 4.33
+
+- name: Case 21, ten-person family keeps a lower copay until annual redetermination.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2024: MN
+      2025: MN
+    spm_unit_size:
+      2024: 10
+      2025: 10
+    mn_ccap_countable_income:
+      2024: 63_479
+      2025: 63_480
+    mn_ccap_enrolled:
+      2024-10: true
+      2024-11: true
+      2024-12: true
+      2025-01: true
+      2025-02: true
+      2025-03: true
+      2025-04: true
+      2025-05: true
+      2025-06: true
+      2025-07: true
+      2025-08: true
+      2025-09: true
+      2025-10: true
+  output:
+    # CCAP Policy Manual § 6.21 allows decreases during the eligibility period.
+    mn_ccap_copay:
+      2024-10: 156     # DHS-6413L p.7: $72 biweekly.
+      2024-11: 4.33    # DHS-6413M p.10: $2 biweekly.
+      2025-01: 4.33
+      2025-09: 4.33    # Last protected month.
+      2025-10: 158.17  # DHS-6413M p.10: $73 biweekly at redetermination.

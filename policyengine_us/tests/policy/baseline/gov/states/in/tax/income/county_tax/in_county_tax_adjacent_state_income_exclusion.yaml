@@ -1,0 +1,145 @@
+# IC 6-3.6-2-2(2) and 6-3.6-8-7; Schedule CT-40 lines 5-6; IC 6-3-2-31(c) and
+# 6-3-2-32(c) (2026 only; booklet pages 22, 24 and 53).
+
+- name: Perry County resident excludes income taxed locally in an adjacent Kentucky county
+  period: 2026
+  input:
+    state_code_str: IN
+    county_str: PERRY_COUNTY_IN
+    in_adjacent_state_locally_taxed_income: 60_000
+  output:
+    in_county_tax_adjacent_state_income_exclusion: 60_000
+
+- name: Resident of another county gets no exclusion
+  period: 2026
+  input:
+    state_code_str: IN
+    county_str: CLARK_COUNTY_IN
+    in_adjacent_state_locally_taxed_income: 60_000
+  output:
+    in_county_tax_adjacent_state_income_exclusion: 0
+
+- name: Exclusion applies from 2021, the start of the modeled county tax
+  period: 2021
+  input:
+    state_code_str: IN
+    county_str: PERRY_COUNTY_IN
+    in_adjacent_state_locally_taxed_income: 10_000
+  output:
+    in_county_tax_adjacent_state_income_exclusion: 10_000
+
+- name: Booklet example, deducted tips in the Kentucky income reduce the exclusion
+  # Booklet page 24: $60,000 taxed locally, $3,000 of it qualified tips
+  # deducted under code 649, so $57,000 is excluded. IC 6-3-2-31(c): the
+  # IC 6-3.6 deduction is 3,000 x (0 / 3,000) = 0, the same result.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        tip_income: 3_000
+        tip_income_deduction_occupation_requirement_met: true
+    tax_units:
+      tax_unit:
+        members: [head]
+        in_adjacent_state_locally_taxed_income: 60_000
+        in_adjacent_state_locally_taxed_qualified_tips: 3_000
+        in_tip_income_deduction: 3_000
+    households:
+      household:
+        members: [head]
+        state_code_str: IN
+        county_str: PERRY_COUNTY_IN
+  output:
+    in_county_tax_adjacent_state_income_exclusion: 57_000
+
+- name: Capped tips deduction is prorated by the excluded share of qualified tips
+  # 25,000 deduction x 3,000 / 30,000 = 2,500 in the excluded income.
+  # 60,000 - 2,500 = 57,500.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        tip_income: 30_000
+        tip_income_deduction_occupation_requirement_met: true
+    tax_units:
+      tax_unit:
+        members: [head]
+        in_adjacent_state_locally_taxed_income: 60_000
+        in_adjacent_state_locally_taxed_qualified_tips: 3_000
+        in_tip_income_deduction: 25_000
+    households:
+      household:
+        members: [head]
+        state_code_str: IN
+        county_str: PERRY_COUNTY_IN
+  output:
+    in_county_tax_adjacent_state_income_exclusion: 57_500
+
+- name: Overtime deduction is prorated by the excluded share of qualified overtime
+  # Booklet page 22. 4,000 deduction x 1,000 / 4,000 = 1,000.
+  # 60,000 - 1,000 = 59,000.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        fsla_overtime_premium: 4_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        in_adjacent_state_locally_taxed_income: 60_000
+        in_adjacent_state_locally_taxed_qualified_overtime: 1_000
+        in_overtime_income_deduction: 4_000
+    households:
+      household:
+        members: [head]
+        state_code_str: IN
+        county_str: PERRY_COUNTY_IN
+  output:
+    in_county_tax_adjacent_state_income_exclusion: 59_000
+
+- name: No tips proration in 2027, when the Indiana tips deduction no longer applies
+  period: 2027
+  input:
+    people:
+      head:
+        age: 40
+        tip_income: 3_000
+        tip_income_deduction_occupation_requirement_met: true
+    tax_units:
+      tax_unit:
+        members: [head]
+        in_adjacent_state_locally_taxed_income: 60_000
+        in_adjacent_state_locally_taxed_qualified_tips: 3_000
+        in_tip_income_deduction: 3_000
+    households:
+      household:
+        members: [head]
+        state_code_str: IN
+        county_str: PERRY_COUNTY_IN
+  output:
+    in_county_tax_adjacent_state_income_exclusion: 60_000
+
+- name: Exclusion does not go below zero
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        tip_income: 3_000
+        tip_income_deduction_occupation_requirement_met: true
+    tax_units:
+      tax_unit:
+        members: [head]
+        in_adjacent_state_locally_taxed_income: 2_000
+        in_adjacent_state_locally_taxed_qualified_tips: 3_000
+        in_tip_income_deduction: 3_000
+    households:
+      household:
+        members: [head]
+        state_code_str: IN
+        county_str: PERRY_COUNTY_IN
+  output:
+    in_county_tax_adjacent_state_income_exclusion: 0

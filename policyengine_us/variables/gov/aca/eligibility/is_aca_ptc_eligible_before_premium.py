@@ -7,7 +7,7 @@ class is_aca_ptc_eligible_before_premium(Variable):
     label = "Person meets ACA premium tax credit conditions before premium payment"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/36B#c_1",
+        "https://uscode.house.gov/us/usc/t26/s36B/#c-1",
         "https://www.law.cornell.edu/cfr/text/26/1.36B-2#b",
     )
     documentation = (
@@ -24,9 +24,9 @@ class is_aca_ptc_eligible_before_premium(Variable):
         separate = fstatus == fstatus.possible_values.SEPARATE
 
         standard_income_eligible = person.tax_unit("aca_ptc_income_eligible", period)
-        below_fpl_exception = person.tax_unit(
-            "aca_ptc_below_fpl_immigration_exception", period
-        )
+        # Below the poverty line, 26 CFR 1.36B-2(b)(5) and (b)(6) treat
+        # some taxpayers as applicable taxpayers.
+        below_fpl_exception = person.tax_unit("aca_ptc_below_fpl_exception", period)
         is_income_eligible = standard_income_eligible | below_fpl_exception
 
         # Someone another taxpayer can claim is not an applicable taxpayer

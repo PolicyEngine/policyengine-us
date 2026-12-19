@@ -1,0 +1,15 @@
+description: Wisconsin subtracts National Guard and reserve pay for service other than active duty if this is true.
+metadata:
+  unit: bool
+  label: Wisconsin National Guard and reserve inactive-duty pay subtraction in effect
+  period: year
+  reference:
+    - title: Wis. Stat. 71.05(6)(b)57m
+      href: https://docs.legis.wisconsin.gov/statutes/statutes/71/i/05/6/b/57m
+    - title: 2025 Wisconsin Act 205
+      href: https://docs.legis.wisconsin.gov/2025/related/acts/205.pdf#page=1
+    - title: 2026 Wisconsin Schedule SB instructions, line 18
+      href: https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleSB-Inst.pdf#page=8
+values:
+  2021-01-01: false
+  2026-01-01: true
