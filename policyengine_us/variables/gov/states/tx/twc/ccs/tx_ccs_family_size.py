@@ -3,7 +3,7 @@ from policyengine_us.variables.gov.hhs.hhs_smi import smi
 
 
 def ccs_monthly_smi(spm_unit, period, parameters):
-    size = spm_unit("tx_ccs_family_size", period)
+    size = max_(spm_unit("tx_ccs_family_size", period), 1)
     year = period.this_year
     state = spm_unit.household("state_code_str", year)
     return where(

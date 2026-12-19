@@ -163,3 +163,71 @@
     tx_ccs_countable_income: 1_000
     # The applicant is not a child in care, even with a disability.
     tx_ccs_eligible_child: [false, false, true, false]
+
+- name: A married teen parent applicant includes their spouse in family size and countable income
+  period: 2026-09
+  input:
+    people:
+      grandparent: {age: {2026: 45}, person_id: {2026: 1}, employment_income: {2026: 72_000}}
+      teen:
+        age: {2026: 18}
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+        tx_ccs_school_attendance: NONE
+        employment_income: {2026: 12_000}
+        weekly_hours_worked: {2026: 25}
+      spouse:
+        age: {2026: 21}
+        person_id: {2026: 3}
+        employment_income: {2026: 24_000}
+        weekly_hours_worked: {2026: 25}
+      child: {age: {2026: 2}, parent_1_id: {2026: 2}}
+    marital_units:
+      gp_mu: {members: [grandparent]}
+      couple_mu: {members: [teen, spouse]}
+      child_mu: {members: [child]}
+    spm_units:
+      family: {members: [grandparent, teen, spouse, child]}
+    households:
+      home: {members: [grandparent, teen, spouse, child], state_code: {2026: TX}}
+  output:
+    # Teen, spouse, and child = 3; ($12,000 + $24,000) / 12 = $3,000. Grandparent excluded.
+    tx_ccs_family_size: 3
+    tx_ccs_countable_income: 3_000
+    tx_ccs_work_requirement_eligible: true
+
+- name: Unmarried co-resident parents count both parents in teen family size, income, and work test
+  period: 2026-09
+  input:
+    people:
+      grandparent: {age: {2026: 45}, person_id: {2026: 1}, employment_income: {2026: 72_000}}
+      teen:
+        age: {2026: 18}
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+        tx_ccs_school_attendance: NONE
+        employment_income: {2026: 12_000}
+        weekly_hours_worked: {2026: 25}
+      coparent:
+        age: {2026: 22}
+        person_id: {2026: 3}
+        employment_income: {2026: 24_000}
+        weekly_hours_worked: {2026: 10}
+      child:
+        age: {2026: 2}
+        parent_1_id: {2026: 2}
+        parent_2_id: {2026: 3}
+    marital_units:
+      gp_mu: {members: [grandparent]}
+      teen_mu: {members: [teen]}
+      coparent_mu: {members: [coparent]}
+      child_mu: {members: [child]}
+    spm_units:
+      family: {members: [grandparent, teen, coparent, child]}
+    households:
+      home: {members: [grandparent, teen, coparent, child], state_code: {2026: TX}}
+  output:
+    # Teen, co-parent, and child = 3; ($12,000 + $24,000) / 12 = $3,000; 35 combined hours < 50.
+    tx_ccs_family_size: 3
+    tx_ccs_countable_income: 3_000
+    tx_ccs_work_requirement_eligible: false

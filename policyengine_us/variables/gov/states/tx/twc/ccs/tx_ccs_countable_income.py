@@ -1,7 +1,9 @@
+from policyengine_core.periods import period as to_period
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.states.tx.twc.ccs.tx_ccs_family_member import (
     ccs_head_or_spouse,
+    ccs_teen_family_parents,
 )
 from policyengine_us.variables.gov.states.tx.twc.ccs.tx_ccs_school_attendance import (
     TXCCSSchoolAttendance,
@@ -22,6 +24,10 @@ class tx_ccs_countable_income(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.tx.twc.ccs.income
+        return spm_unit.sum(add(spm_unit.members, period, p.sources))
+
+    def formula_2013_01_08(spm_unit, period, parameters):
+        p = parameters(period).gov.states.tx.twc.ccs.income
         person = spm_unit.members
         year = period.this_year
 
@@ -33,20 +39,46 @@ class tx_ccs_countable_income(Variable):
             & (school != TXCCSSchoolAttendance.NONE)
             & is_household_child(person, year)
         )
-        # We read the 2012 clarification as counting a teen parent's income
-        # on their own application. Other dependent students keep the exclusion.
+        # We read the 2012 clarification as counting a teen parent's and
+        # co-parent's/spouse's income on their own application. Other
+        # dependent students in the family keep the exclusion.
         teen_applicant = person("tx_ccs_teen_parent_applicant", period)
+        family_member = person("tx_ccs_family_member", period)
+        teen_parent_member = ccs_teen_family_parents(person, period)
         count_member_income = where(
-            person.spm_unit.any(teen_applicant), teen_applicant, ~exclude_student_income
+            person.spm_unit.any(teen_applicant),
+            family_member & (teen_parent_member | ~exclude_student_income),
+            ~exclude_student_income,
         )
         income = add(person, period, p.sources)
         return spm_unit.sum(where(count_member_income, income, 0))
 
 
 def is_household_child(person, year):
-    child = person("is_child", year) | person("is_tax_unit_dependent", year)
-    inferred_dependent = ~ccs_head_or_spouse(person, year)
-    return child | (inferred_dependent & dependency_unspecified(person, year))
+    dependent = person("is_tax_unit_dependent", year)
+    head_or_spouse = ccs_head_or_spouse(person, year)
+    inferred_dependent = ~head_or_spouse & person.tax_unit.any(head_or_spouse)
+    return dependent | (inferred_dependent & dependency_unspecified(person, year))
+
+
+def _has_period_value(value, year):
+    if value is None:
+        return False
+    if not isinstance(value, dict):
+        return True
+    target_year = year.start.year
+    for key, item in value.items():
+        if item is None:
+            continue
+        if key == target_year or str(key) == str(target_year):
+            return True
+        try:
+            key_period = to_period(key)
+        except Exception:
+            continue
+        if key_period.start.year == target_year:
+            return True
+    return False
 
 
 def dependency_unspecified(person, year):
@@ -65,11 +97,12 @@ def dependency_unspecified(person, year):
     if not people or person.count % len(people):
         # A directly supplied array specifies a value for every person.
         return False
-    omitted = []
-    for inputs in people.values():
-        value = inputs.get(name)
-        if isinstance(value, dict):
-            value = value.get(str(year), value.get(year.start.year))
-        omitted.append(value is None)
+    omitted = [
+        not _has_period_value(inputs.get(name), year) for inputs in people.values()
+    ]
+    if all(omitted):
+        # The holder has an input for `year` (for example via set_input)
+        # without matching situation_input entries, so every person was supplied.
+        return False
     # Axes repeat the original people in order.
     return np.tile(omitted, person.count // len(people))

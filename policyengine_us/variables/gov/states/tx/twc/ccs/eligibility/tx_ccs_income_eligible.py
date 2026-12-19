@@ -25,7 +25,7 @@ class tx_ccs_income_eligible(Variable):
     def formula_2026_10(spm_unit, period, parameters):
         p = parameters(period).gov.states.tx.twc.ccs.income
         monthly_income = spm_unit("tx_ccs_countable_income", period)
-        size = spm_unit("tx_ccs_family_size", period)
+        size = max_(spm_unit("tx_ccs_family_size", period), 1)
         state = spm_unit.household("state_code_str", period)
         monthly_smi = smi(size, state, period, parameters) / MONTHS_IN_YEAR
         published_limit = p.published_monthly_income_limit.calc(size)

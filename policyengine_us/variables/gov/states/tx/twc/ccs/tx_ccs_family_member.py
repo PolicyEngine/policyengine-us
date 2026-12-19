@@ -22,6 +22,30 @@ def ccs_head_or_spouse(person, year):
     return head_or_spouse & ~(has_parent_head & inferred)
 
 
+def ccs_teen_family_parents(person, period):
+    year = period.this_year
+    applicant = person("tx_ccs_teen_parent_applicant", period)
+    first, second = ccs_parent_indices(person, year)
+    linked_child = ((first >= 0) & applicant[first]) | (
+        (second >= 0) & applicant[second]
+    )
+    parents = np.concatenate((first[applicant], second[applicant]))
+    is_applicants_parent = (
+        np.bincount(parents[parents >= 0], minlength=person.count) > 0
+    )
+    child_parents = np.concatenate((first[linked_child], second[linked_child]))
+    is_childs_parent = (
+        np.bincount(child_parents[child_parents >= 0], minlength=person.count) > 0
+    )
+    # A parent link takes precedence over an inferred marital pairing.
+    spouse_or_coparent = (
+        (person.marital_unit.any(applicant) | is_childs_parent)
+        & person.spm_unit.any(applicant)
+        & ~(is_applicants_parent | linked_child)
+    )
+    return applicant | spouse_or_coparent
+
+
 class tx_ccs_family_member(Variable):
     value_type = bool
     entity = Person
@@ -41,16 +65,8 @@ class tx_ccs_family_member(Variable):
         dependent = person("is_tax_unit_dependent", year)
         linked_dependent = linked_child & (person("is_child", year) | dependent)
         claimed_by_applicant = dependent & person.tax_unit.any(
-            applicant & person("is_tax_unit_head", year)
+            applicant & ccs_head_or_spouse(person, year)
         )
-
-        # A parent link takes precedence over an inferred marital pairing.
-        parents = np.concatenate((first[applicant], second[applicant]))
-        is_applicants_parent = (
-            np.bincount(parents[parents >= 0], minlength=person.count) > 0
-        )
-        spouse = person.marital_unit.any(applicant) & ~(
-            is_applicants_parent | linked_child
-        )
-        teen_family = applicant | linked_dependent | claimed_by_applicant | spouse
+        teen_family_parent = ccs_teen_family_parents(person, period)
+        teen_family = teen_family_parent | linked_dependent | claimed_by_applicant
         return ~person.spm_unit.any(applicant) | teen_family

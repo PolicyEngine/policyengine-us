@@ -1,6 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.states.tx.twc.ccs.tx_ccs_family_member import (
     ccs_head_or_spouse,
+    ccs_teen_family_parents,
 )
 from policyengine_us.variables.gov.states.tx.twc.ccs.tx_ccs_school_attendance import (
     TXCCSSchoolAttendance,
@@ -24,21 +26,23 @@ class tx_ccs_work_requirement_eligible(Variable):
         is_exempt = person("tx_ccs_work_exempt", year)
         teen_applicant = person("tx_ccs_teen_parent_applicant", period)
         teen_family = person.spm_unit.any(teen_applicant)
-        teen_family_parent = person.marital_unit.any(teen_applicant) & person(
-            "tx_ccs_family_member", period
-        )
+        teen_family_parent = ccs_teen_family_parents(person, period)
         is_parent = where(
             teen_family, teen_family_parent, ccs_head_or_spouse(person, year)
         )
         school = person("tx_ccs_school_attendance", period)
         # Monthly attendance overrides the annual student flag for a teen
-        # applicant. A disability can qualify independently of attendance.
-        is_exempt = where(
-            teen_applicant
-            & (school == TXCCSSchoolAttendance.NONE)
-            & person("is_full_time_student", year),
-            person("is_disabled", year),
-            is_exempt | (teen_applicant & (school == TXCCSSchoolAttendance.SECONDARY)),
+        # applicant when tx_ccs_work_exempt was not explicitly supplied.
+        if not has_input_for_period(person.simulation, "tx_ccs_work_exempt", year):
+            is_exempt = where(
+                teen_applicant
+                & (school == TXCCSSchoolAttendance.NONE)
+                & person("is_full_time_student", year),
+                person("is_disabled", year),
+                is_exempt,
+            )
+        is_exempt = is_exempt | (
+            teen_applicant & (school == TXCCSSchoolAttendance.SECONDARY)
         )
         work_hours = person("weekly_hours_worked", year)
 

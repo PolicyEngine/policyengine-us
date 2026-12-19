@@ -149,3 +149,24 @@
         state_code: OK
   output:
     ok_ccs_income_eligible: false
+
+# Appendix C-4 p. 2, effective October 1, 2026. Larger families use size ten.
+- name: Case 7, each family size qualifies at the last dollar of the highest band.
+  period: 2026-10
+  input:
+    state_code: &states
+      2026: [OK, OK, OK, OK, OK, OK, OK, OK, OK, OK, OK]
+    spm_unit_size: &sizes
+      2026: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    ok_ccs_countable_income: [3_555, 4_649, 5_743, 6_837, 7_931, 9_025, 9_230, 9_436, 9_641, 9_846, 9_846]
+  output:
+    ok_ccs_income_eligible: [true, true, true, true, true, true, true, true, true, true, true]
+
+- name: Case 8, one dollar above each October 2026 threshold fails.
+  period: 2026-10
+  input:
+    state_code: *states
+    spm_unit_size: *sizes
+    ok_ccs_countable_income: [3_556, 4_650, 5_744, 6_838, 7_932, 9_026, 9_231, 9_437, 9_642, 9_847, 9_847]
+  output:
+    ok_ccs_income_eligible: [false, false, false, false, false, false, false, false, false, false, false]

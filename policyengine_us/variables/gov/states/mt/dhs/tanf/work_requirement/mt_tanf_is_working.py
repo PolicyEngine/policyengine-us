@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mt.dhs.tanf.assistance_unit.mt_tanf_payment_eligible_parent import (
+    is_tanf_parent,
+)
 
 
 class mt_tanf_is_working(Variable):
@@ -13,13 +16,13 @@ class mt_tanf_is_working(Variable):
         p = parameters(period).gov.states.mt.dhs.tanf.work_requirement.required_hours
         weekly_hours_worked = person("weekly_hours_worked", period.this_year)
         age = person("monthly_age", period)
-        is_head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
+        parent = is_tanf_parent(person, period)
         is_disabled = person("is_disabled", period.this_year)
         spm_unit = person.spm_unit
         is_youngest_member = person.get_rank(spm_unit, age, spm_unit) == 0
         youngest_age = spm_unit.sum(is_youngest_member * age)
 
-        able_parents = is_head_or_spouse & ~is_disabled
+        able_parents = parent & ~is_disabled
         is_two_parent_unit = spm_unit.sum(able_parents) > 1
         # Single-parent hours depend on youngest child's age per the scale parameter.
         # Two-parent hours are a flat requirement per the two_parents parameter.
@@ -28,4 +31,4 @@ class mt_tanf_is_working(Variable):
             p.two_parents.amount,
             p.single_parent.amount.calc(youngest_age),
         )
-        return is_head_or_spouse & (weekly_hours_worked >= required_hours)
+        return parent & (weekly_hours_worked >= required_hours)

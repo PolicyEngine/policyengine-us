@@ -4,7 +4,7 @@ from policyengine_us.model_api import *
 class ok_gross_income(Variable):
     value_type = float
     entity = TaxUnit
-    label = "Oklahoma gross household income for the sales tax and property tax credits"
+    label = "Oklahoma gross household income"
     unit = USD
     definition_period = YEAR
     documentation = (
@@ -13,7 +13,9 @@ class ok_gross_income(Variable):
         "taxable or not, received by all persons occupying the same household. "
         "Each tax unit's own gross income is computed from the sources list, "
         "and every tax unit in a household gets the sum over all the tax units "
-        "in that household, so co-residents who file their own returns count."
+        "in that household, so co-residents who file their own returns count. "
+        "The property tax credit uses this amount; the sales tax credit leaves "
+        "out deferred income (ok_stc_gross_income)."
     )
     reference = (
         "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2021/511-Pkt-2021.pdf",
@@ -21,16 +23,24 @@ class ok_gross_income(Variable):
         # 2025 Form 538-S, Part 3 (lines 1 to 14) and the definition of total
         # gross household income.
         # PDF pages 1-3
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/538-S-2025.pdf#page=1",
+        # 2026 Form 538-S, Part 3 and the definition of total gross household
+        # income.
+        # PDF pages 1-3
         "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/538-S.pdf#page=1",
         # 2025 Form 538-H, Part 2 (lines 1 to 14) and the definition of gross
         # household income.
         # PDF pages 1, 3
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/538-H-2025.pdf#page=1",
+        # 2026 Form 538-H, Part 2 and the definition of gross household income.
+        # PDF pages 1, 3
         "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/538-H.pdf#page=1",
         # 68 O.S. 2904(3) (property tax credit) and 68 O.S. 5012 (sales tax
         # credit) define gross household income.
-        # PDF pages 1373, 1635
-        "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf#page=1373",
-        "https://www.law.cornell.edu/regulations/oklahoma/OAC-710-50-15-96",
+        "https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=93066",
+        "https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=93283",
+        # OAC 710:50-15-96(c)
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/rules-and-policies/agency-rules/2026/Chapter50-Income-2026.pdf#page=81",
     )
     defined_for = StateCode.OK
 
