@@ -12,8 +12,8 @@ class il_tanf_lpr_admission_date(Variable):
     documentation = (
         "Supply the date permanent residence was granted for each modeled year. "
         "Illinois TANF uses this date to determine the five-year wait for "
-        "nonexempt lawful permanent residents. An unspecified date does not "
-        "establish completion of the wait."
+        "nonexempt lawful permanent residents, falling back to "
+        "years_since_us_entry when no admission date is provided."
     )
     reference = (
         "https://ftp.ilga.gov/JCAR/AdminCode/089/089001120B00100R.html",

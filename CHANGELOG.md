@@ -1,3 +1,61 @@
+## [2.238.35] - 2026-12-19
+
+### Fixed
+
+- Updated Texas Child Care Services rates for October 2026, capped provider payments by enrollment and day type, and corrected household subsidies and out-of-pocket costs for families reporting daily prices or partial expenses. Negative day counts now yield zero payment.
+
+
+## [2.238.34] - 2026-12-19
+
+### Fixed
+
+- Applied Oklahoma's child care asset rules and school-age pause at application and renewal, protected approved copayments, and updated the October 2026 income limits. Corrected Oklahoma LIHEAP student earnings and limited copay deductions to subsidized months.
+
+
+## [2.238.33] - 2026-12-19
+
+### Fixed
+
+- Excluded qualifying dependent students’ earnings from Montana TANF income and corrected how the program counts young parents and children who file separately for payments, work requirements and dependent care.
+- Cap Montana's US government interest subtraction at each filer's taxable interest and dividends. With supplied federal AGI, keep the classified amount when both are zero. Recalculate the subtraction when a simulation branch overrides AGI.
+
+
+## [2.238.32] - 2026-12-19
+
+### Fixed
+
+- Base the SNAP broad-based categorical eligibility income limits for Guam and the Virgin Islands on the 48-state poverty guidelines instead of a zero placeholder.
+
+
+## [2.238.31] - 2026-12-19
+
+### Fixed
+
+- Allocate pooled Missouri Child Care Subsidy bills among attending children in each family and preserve itemized charges. Fully fund protective-services care, apply family fee waivers and the income-based minimum, and retain assigned sliding fee tiers until renewal or adjustment.
+
+
+## [2.238.30] - 2026-12-19
+
+### Fixed
+
+- Restore Minnesota CCAP’s October 2023 provider rates, correct Aitkin County’s legal nonlicensed preschool rate to $3.06 per hour, and apply the new schedule from January 6, 2025. Round quality-adjusted rates to cents before multiplying by attendance.
+
+
+## [2.238.29] - 2026-12-19
+
+### Fixed
+
+- Require a member who meets the immigration rules for Rhode Island Works. Exclude SSI recipients and people who fail the immigration rules from the payment standard size, and exclude SSI recipients’ own income from the grant calculation.
+- Correct Maine’s 2027 sales tax fairness credit amounts and single-filer income threshold, and adjust each credit tier for inflation in later years.
+
+
+## [2.238.28] - 2026-12-19
+
+### Fixed
+
+- Let Michigan alternate home heating credit claimants whose household resources equal the maximum qualify, as MCL 206.527a(1)(c)(ii) provides.
+
+
 ## [2.238.27] - 2026-12-19
 
 ### Changed

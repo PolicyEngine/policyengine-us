@@ -1,41 +1,65 @@
 # Unit tests for Rhode Island TANF payment standard by family size
-# 218-RICR-20-00-2.18: Payment standards effective 2025
+# 218-RICR-20-00-2.18: Payment standards by number of eligible members
 # Subsidized housing: $65 reduction
 # https://dhs.ri.gov/programs-and-services/ri-works-program
 
 - name: Case 1, family size 1.
   period: 2025-01
   input:
-    spm_unit_size: 1
-    receives_housing_assistance: false
-    state_code: RI
+    people: {person1: {}}
+    spm_units:
+      unit:
+        members: &members_1_false [person1]
+        receives_housing_assistance: false
+    households:
+      home:
+        members: *members_1_false
+        state_code: RI
   output:
     ri_works_payment_standard: 510
 
 - name: Case 2, family size 3.
   period: 2025-01
   input:
-    spm_unit_size: 3
-    receives_housing_assistance: false
-    state_code: RI
+    people: {person1: {}, person2: {}, person3: {}}
+    spm_units:
+      unit:
+        members: &members_3_false [person1, person2, person3]
+        receives_housing_assistance: false
+    households:
+      home:
+        members: *members_3_false
+        state_code: RI
   output:
     ri_works_payment_standard: 865
 
 - name: Case 3, family size 8 max in table.
   period: 2025-01
   input:
-    spm_unit_size: 8
-    receives_housing_assistance: false
-    state_code: RI
+    people: {person1: {}, person2: {}, person3: {}, person4: {}, person5: {}, person6: {}, person7: {}, person8: {}}
+    spm_units:
+      unit:
+        members: &members_8_false [person1, person2, person3, person4, person5, person6, person7, person8]
+        receives_housing_assistance: false
+    households:
+      home:
+        members: *members_8_false
+        state_code: RI
   output:
     ri_works_payment_standard: 1_490
 
 - name: Case 4, family size 9 incremental formula.
   period: 2025-01
   input:
-    spm_unit_size: 9
-    receives_housing_assistance: false
-    state_code: RI
+    people: {person1: {}, person2: {}, person3: {}, person4: {}, person5: {}, person6: {}, person7: {}, person8: {}, person9: {}}
+    spm_units:
+      unit:
+        members: &members_9_false [person1, person2, person3, person4, person5, person6, person7, person8, person9]
+        receives_housing_assistance: false
+    households:
+      home:
+        members: *members_9_false
+        state_code: RI
   output:
     # Size 8: $1,490 + $125 = $1,615
     ri_works_payment_standard: 1_615
@@ -43,9 +67,15 @@
 - name: Case 5, family size 12 large family.
   period: 2025-01
   input:
-    spm_unit_size: 12
-    receives_housing_assistance: false
-    state_code: RI
+    people: {person1: {}, person2: {}, person3: {}, person4: {}, person5: {}, person6: {}, person7: {}, person8: {}, person9: {}, person10: {}, person11: {}, person12: {}}
+    spm_units:
+      unit:
+        members: &members_12_false [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10, person11, person12]
+        receives_housing_assistance: false
+    households:
+      home:
+        members: *members_12_false
+        state_code: RI
   output:
     # Size 8: $1,490 + 4 additional * $125 = $1,990
     ri_works_payment_standard: 1_990
@@ -53,9 +83,15 @@
 - name: Case 6, family size 1 with subsidized housing.
   period: 2025-01
   input:
-    spm_unit_size: 1
-    receives_housing_assistance: true
-    state_code: RI
+    people: {person1: {}}
+    spm_units:
+      unit:
+        members: &members_1_true [person1]
+        receives_housing_assistance: true
+    households:
+      home:
+        members: *members_1_true
+        state_code: RI
   output:
     # $510 - $65 reduction = $445
     ri_works_payment_standard: 445
@@ -63,9 +99,15 @@
 - name: Case 7, family size 8 with subsidized housing.
   period: 2025-01
   input:
-    spm_unit_size: 8
-    receives_housing_assistance: true
-    state_code: RI
+    people: {person1: {}, person2: {}, person3: {}, person4: {}, person5: {}, person6: {}, person7: {}, person8: {}}
+    spm_units:
+      unit:
+        members: &members_8_true [person1, person2, person3, person4, person5, person6, person7, person8]
+        receives_housing_assistance: true
+    households:
+      home:
+        members: *members_8_true
+        state_code: RI
   output:
     # $1,490 - $65 reduction = $1,425
     ri_works_payment_standard: 1_425
@@ -73,9 +115,81 @@
 - name: Case 8, family size 10 with subsidized housing.
   period: 2025-01
   input:
-    spm_unit_size: 10
-    receives_housing_assistance: true
-    state_code: RI
+    people: {person1: {}, person2: {}, person3: {}, person4: {}, person5: {}, person6: {}, person7: {}, person8: {}, person9: {}, person10: {}}
+    spm_units:
+      unit:
+        members: &members_10_true [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10]
+        receives_housing_assistance: true
+    households:
+      home:
+        members: *members_10_true
+        state_code: RI
   output:
     # Size 10: $1,490 + 2*$125 = $1,740 - $65 = $1,675
     ri_works_payment_standard: 1_675
+
+
+- name: A parent who receives SSI is excluded from the payment standard
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, ssi: 550}
+      child: {age: 6}
+    spm_units:
+      unit:
+        members: &parent_child [parent, child]
+        receives_housing_assistance: false
+    households:
+      home:
+        members: *parent_child
+        state_code: RI
+  output:
+    # SSI contributes $0 to countable income. The grant for one member is $510 - $0.
+    ri_works_countable_income: 0
+    ri_works_payment_standard: 510
+    ri_works: 510
+
+- name: A family whose members all receive SSI has no payment standard or grant
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, ssi: 550}
+      child: {age: 6, ssi: 550}
+    spm_units:
+      unit:
+        members: *parent_child
+        receives_housing_assistance: false
+    households:
+      home:
+        members: *parent_child
+        state_code: RI
+  output:
+    # Two people minus two SSI recipients leaves zero eligible members and a $0 grant.
+    ri_works_payment_standard: 0
+    ri_works: 0
+
+- name: Reported SSI reduces the additional-person amount in subsidized housing
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, receives_ssi: true, ssi: 0}
+      child_1: {age: 17}
+      child_2: {age: 15}
+      child_3: {age: 13}
+      child_4: {age: 11}
+      child_5: {age: 9}
+      child_6: {age: 7}
+      child_7: {age: 5}
+      child_8: {age: 3}
+      child_9: {age: 1}
+    spm_units:
+      unit:
+        members: &large_family [parent, child_1, child_2, child_3, child_4, child_5, child_6, child_7, child_8, child_9]
+        receives_housing_assistance: true
+    households:
+      home:
+        members: *large_family
+        state_code: RI
+  output:
+    # Nine eligible members: $1,490 + $125 - $65 = $1,550.
+    ri_works_payment_standard: 1_550

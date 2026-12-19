@@ -13420,6 +13420,34 @@ candidates:
     are captured under source_conflicts/sources/us-mt/ in the surviving-spouse files. The historical YAML
     cases compare the single and doubled limits at both deduction boundaries. Federal-tax and senior-interest
     limits do not differ between single and head-of-household filing.
+- id: us-mt:tanf-student-earnings-at-age-18
+  program: tanf
+  years:
+    from: 2023
+    type: calendar
+  question: Does part-time high school attendance at age 18 qualify a Montana TANF child for the earned income exclusion?
+  sources:
+  - kind: regulation
+    citation: ARM 37.78.415(2)(a) and ARM 37.78.103(35)
+    url: https://rules.mt.gov/gateway/ruleno.asp?RN=37.78.415
+  - kind: regulation
+    citation: ARM 37.78.103(35)
+    url: https://rules.mt.gov/gateway/ruleno.asp?RN=37.78.103
+  - kind: manual
+    citation: Montana TANF 502-1, page 2
+    url: https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF502.12.23.pdf#page=2
+  readings:
+    statute: The exclusion incorporates the ARM minor-child definition, which requires full-time secondary school at age 18.
+    other: The manual says any elementary or high school attendance qualifies and describes the child as age 18 or younger.
+  example: A part-time high school student aged 18 with $800 monthly wages has $800 countable gross earnings under ARM.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/eligibility/mt_tanf_eligible_child.py
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/income/earned/mt_tanf_gross_earned_income_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11366
+  state: unreviewed
 - id: us-mt:ui-tip-reporting
   program: unemployment-insurance
   years:
@@ -18955,6 +18983,72 @@ candidates:
     by repeating the prior year's 3.7% increase instead of September 2024's 2.4%. The 2026 amounts can be reproduced
     by compounding from 2022 and rounding only the final result. The Division's advisory gives the amounts without
     specifying either calculation. Source extracts are in source_conflicts/sources/us-ri/.
+- id: us-ri:ri-works-parole-five-year-bar
+  program: tanf
+  years:
+    from: 2025
+    type: calendar
+    note: Both provisions appear in the February 2025 filing and the November 2026 amendment.
+  question: Does the Rhode Island Works five-year wait apply when DHS grants parole for at least one year under INA section 212(d)(5)?
+  sources:
+  - kind: statute
+    citation: R.I. Gen. Laws section 40-5.2-10(a)(2)
+    url: https://webserver.rilegislature.gov/Statutes/TITLE40/40-5.2/40-5.2-10.htm
+  - kind: statute
+    citation: 8 U.S.C. 1613(a) and (b)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title8/pdf/USCODE-2024-title8-chap14-subchapI-sec1613.pdf
+  - kind: statute
+    citation: Public Law 117-43 section 2502(b)(1)
+    url: https://www.govinfo.gov/content/pkg/PLAW-117publ43/pdf/PLAW-117publ43.pdf#page=35
+  - kind: statute
+    citation: Public Law 117-128 section 401(b)(1)
+    url: https://www.govinfo.gov/content/pkg/PLAW-117publ128/pdf/PLAW-117publ128.pdf#page=8
+  - kind: regulation
+    citation: 218-RICR-20-00-2 section 2.5.6(C)(5)(j), PDF page 46
+    url: https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_13277_20250226153243922.pdf#page=46
+  - kind: regulation
+    citation: 218-RICR-20-00-2 section 2.5.6(C)(6)(b)
+    url: https://rules.sos.ri.gov/Regulations/part/218-20-00-2
+  readings:
+    statute: Section 40-5.2-10(a)(2) bars a noncitizen who does not meet PRWORA's alienage requirements. Its section 402(b), 8 U.S.C. 1612(b), applies "except as provided in section 1613", which makes a qualified alien who entered on or after August 22, 1996 wait five years. Section 1613(b) has no exception for parolees as a group, so they wait, as the rule's paragraph (6)(b) says. Public Law 117-43 section 2502(b)(1) and Public Law 117-128 section 401(b)(1) give certain Afghan and Ukrainian parolees the benefits available to refugees, who do not wait, so paragraph (5)(j) can cover them.
+    other: Read alone, paragraph (5)(j) exempts every qualified noncitizen granted parole by DHS for at least one year, whatever law applies to the parolee.
+  example: In January 2026 an undocumented parent lives with a child newly paroled for one year under INA section 212(d)(5), outside the Afghan and Ukrainian laws. Neither receives SSI or housing assistance. The statute counts neither person, for a $0 standard. Paragraph (5)(j) read alone counts the child, for a $510 standard. A child covered by either law counts under both readings.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/ri/dhs/works/eligibility/ri_works_five_year_bar_exempt.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11589
+  state: ruled
+  note: "Ruled December 17, 2026: exempt by default. PAROLED_ONE_YEAR does not record which law applies, so the model cannot separate the two groups. From September 30, 2021 it exempts everyone with that status, as the federal TANF list does, and over-grants to parolees outside the two laws. Setting ri_works_five_year_bar_exempt to false makes them wait. Cases 4 and 8 of ri_works_immigration_status_eligible.yaml pin the default and that setting. Cuban and Haitian entrants have their own status."
+- id: us-ri:ri-works-veteran-family-five-year-bar
+  program: tanf
+  years:
+    from: 2008
+    type: calendar
+  question: Does the Rhode Island Works five-year waiting period exemption for honorably discharged veterans extend to a living veteran's spouse and unmarried dependent children?
+  sources:
+  - kind: statute
+    citation: 8 U.S.C. 1613(b)(2) and 8 U.S.C. 1612(b)(2)(C)(iii)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title8/pdf/USCODE-2024-title8-chap14-subchapI-sec1613.pdf
+  - kind: statute
+    citation: R.I. Gen. Laws section 40-5.2-10(a)(2)
+    url: https://webserver.rilegislature.gov/Statutes/TITLE40/40-5.2/40-5.2-10.htm
+  - kind: regulation
+    citation: 218-RICR-20-00-2 section 2.5.6(C)(5)(e)-(f), PDF page 46
+    url: https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_13277_20250226153243922.pdf#page=46
+  readings:
+    statute: 8 U.S.C. 1613(b)(2) incorporates 8 U.S.C. 1612(b)(2)(C)(iii), which exempts the spouse and unmarried dependent child of an honorably discharged veteran (as well as an active-duty service member) from the five-year TANF bar.
+    other: 218-RICR-20-00-2 section 2.5.6(C)(5)(e) names only the veteran and an unremarried surviving spouse, while paragraph (5)(f) names the spouse and unmarried dependent children only for active-duty service members.
+  example: In January 2026 a qualified permanent-resident veteran, spouse, and child who entered four years earlier apply for RI Works. Federal statute exempts all three from the five-year bar; reading paragraph (5)(e) without federal law exempts only the veteran.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ri/dhs/works/eligibility/ri_works_five_year_bar_exempt.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11589
+  state: ruled
+  note: Federal statute (8 U.S.C. 1613(b)(2) / 1612(b)(2)(C)(iii)) controls over the narrower state regulation wording.
 - id: us-ri:ssp-category-d-without-federal-ssi
   program: ssi-state-supplement
   years:
@@ -20513,26 +20607,43 @@ candidates:
   - kind: guidance
     citation: TWC Board Contract Year 2026 Child Care Provider Payment Rates
     url: https://www.twc.texas.gov/sites/default/files/ccel/docs/bcy26-board-max-provider-payment-rates-twc.pdf
+  - kind: regulation
+    citation: 40 TAC §809.20(b) and amendment history, Texas Workforce Commission Chapter 809 compilation, pp. 22–23
+    url: https://www.twc.texas.gov/sites/default/files/ogc/docs/rules-chapter-809-child-care-services-twc.pdf#page=22
+  - kind: guidance
+    citation: TWC WD Letter 16-26, Attachment 1, Board Contract Year 2027 Child Care Provider Payment Rates, pp. 1–28
+    url: https://www.childcare.texas.gov/sites/default/files/providers/documents/bcy27-provider-payment-rates-wd-16-26-att1-twc.pdf#page=1
+  - kind: guidance
+    citation: TWC WD Letter 16-26, Board Contract Year 2027 Child Care Provider Payment Rates, pp. 2–3
+    url: https://www.twc.texas.gov/sites/default/files/wf/policy-letter/wd/16-26-twc.pdf#page=2
   readings:
     statute: No statute is supplied; under §809.20(b)(2), Boards set TSR enhanced rates only for infant, toddler and
       preschool-age children, so a TSR provider gets the regular rate for school-age children. In WD 09-23, TWC told
       Boards to set rates for the same three groups at or above the 2-star rate.
-    other: In its BCY 2024, 2025 and 2026 tables, TWC gives TSR school-age care the 2-star Texas Rising Star rate.
-  example: For BCY 2024, TWC printed Alamo's licensed center rates for full-time school-age care as $36.80 a day for
-    regular providers and $38.65 for both TSR and 2-star providers.
+    other: In its BCY 2024 through BCY 2027 tables, TWC gives TSR school-age care the Two-Star Texas Rising Star
+      rate. WD 16-26 directs Boards to keep rates at or above the approved BCY 2027 levels and says TWC enters the
+      rates into Texas Child Care Connections.
+  example: For BCY 2027, TWC printed Alamo's licensed center rates for full-time school-age care as $46.80 a day for
+    regular providers and $49.15 for both TSR and Two-Star providers.
   pe_us:
     follows: conflicting-source
     code:
     - policyengine_us/parameters/gov/states/tx/twc/ccs/payment/rates.yaml
     - policyengine_us/parameters/gov/states/tx/twc/ccs/payment/rates_expanded_age_groups/bcy2025.csv
     - policyengine_us/parameters/gov/states/tx/twc/ccs/payment/rates_expanded_age_groups/bcy2026.csv
+    - policyengine_us/parameters/gov/states/tx/twc/ccs/payment/rates_expanded_age_groups/bcy2027.csv
+    - policyengine_us/variables/gov/states/tx/twc/ccs/payment/tx_ccs_payment_rate.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10598
     - https://github.com/PolicyEngine/policyengine-us/pull/10622
-  state: unreviewed
-  note: PE-US follows TWC's tables. Before changing the model, check whether Boards pay TSR providers the 2-star rate
-    for school-age care because those providers hold Texas Rising Star certification, for which Boards set enhanced
-    rates at all ages under §809.20(b)(1).
+    - https://github.com/PolicyEngine/policyengine-us/pull/11301
+  state: open
+  note: PE-US follows the published TSR school-age rates across BCY 2024 through BCY 2027.
+    WD 16-26 directs Boards to maintain approved minimum rates and says TWC enters the rates for each
+    category of care. Chapter 809, p. 23, lists July 29, 2024 as the last amendment to §809.20.
+    Neither source establishes a change in TSR eligibility in October 2026. The model uses the schedules
+    to estimate payments while the interpretation of §809.20(b)(2) remains open. Certified Texas Rising
+    Star providers use their star rating for all ages under §809.20(b)(1).
 - id: us-tx:family-planning-unearned-income-exclusions
   program: family-planning-program
   years:
@@ -32568,6 +32679,33 @@ candidates:
   state: ruled
   note: PolicyEngine follows the statute over HRA's worksheet, which is guidance. The worksheet's rounding of the
     semimonthly deficit to 50 cents matches the statute's whole-dollar grant for a monthly budget.
+- id: us-mn:ccap-aitkin-preschool-legal-nonlicensed-rate
+  program: ccap
+  years:
+    from: 2023
+    to: 2025
+    type: calendar
+  question: What hourly maximum applied to legal nonlicensed preschool care in Aitkin County from October 30, 2023
+    through January 5, 2025?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. § 142E.17, subds. 1(a)-(b) and 2(b)
+    url: https://www.revisor.mn.gov/statutes/2025/cite/142E.17#stat.142E.17.1
+  - kind: form
+    citation: Minnesota CCAP Standard Maximum Rates, DHS-6441E, Aitkin County (PDF page 2)
+    url: https://edocs.dhs.state.mn.us/lfserver/Public/DHS-6441E-ENG#page=2
+  readings:
+    statute: The maximum is 90% of the lesser of the licensed family hourly rate ($5) and the weekly rate
+      divided by 50 ($170 / 50). This gives $3.06 per hour.
+    other: DHS-6441E prints $3.03 in the preschool column of the Aitkin County LNL/Hourly row.
+  example: At 40 hours per week, the December 2024 maximum is $530.40 under the statute and $525.20 under the form.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/mn/dcyf/ccap/rates/lnl_hourly.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12291
+  state: ruled
 - id: us-il:tanf-cuban-haitian-entrants-after-five-years
   program: Illinois TANF
   question: >-
@@ -32605,27 +32743,27 @@ candidates:
 - id: us-il:tanf-four-child-child-only-fy27-amount
   program: tanf
   years:
-    from: 2026
+    from: 2027
     to: 2027
     type: federal-fiscal
-  question: Is the FY2027 Illinois TANF child-only payment level for four children $702 (WAG 25-03-05 table) or $722 (75% of the $963 four-person adult-and-child level under 305 ILCS 5/4-2 and 89 Ill. Adm. Code 112.251)?
+  question: Is the FY2027 Illinois TANF child-only payment level for four children $702 (WAG 25-03-05 table) or $722 (75% of the $963 four-person adult-and-child level under 89 Ill. Adm. Code 112.251)?
   sources:
-  - kind: statute
-    citation: 305 ILCS 5/4-2 and 89 Ill. Adm. Code 112.251
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 112.251
     url: https://ftp.ilga.gov/JCAR/AdminCode/089/08900112sections.html
   - kind: manual
     citation: Illinois DHS WAG 25-03-05, TANF Table of Monthly Allowances (effective October 1, 2026)
     url: https://www.dhs.state.il.us/page.aspx?item=12673
   readings:
-    statute: 75% of the FY2027 four-person adult-and-child level ($963) rounded to the nearest dollar is $722.
+    regulation: 75% of the FY2027 four-person adult-and-child level ($963) rounded to the nearest dollar is $722.
     other: WAG 25-03-05 prints $702 for a four-child child-only unit, $2 below the FY2026 level of $704 and $20 below 75% of $963.
   example: In October 2026 a four-child child-only Illinois TANF unit with no countable income receives $702 under WAG 25-03-05 and $722 under the 75% formula.
   pe_us:
     follows: conflicting-source
     code:
-    - policyengine_us/parameters/gov/states/il/dhs/tanf/payment_level/child_only/four_child_amount.yaml
+    - policyengine_us/parameters/gov/states/il/dhs/tanf/payment_level/four_child_amount.yaml
     - policyengine_us/variables/gov/states/il/dhs/tanf/il_tanf_payment_level_for_grant_calculation.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11391
   state: open
-  note: Scoped strictly to FY2027 (2026-10 through 2027-09); FY2028 onward resumes the statutory 75% FPG formula.
+  note: Scoped strictly to FY2027 (2026-10 through 2027-09); FY2028 onward resumes the 75% FPG formula.
