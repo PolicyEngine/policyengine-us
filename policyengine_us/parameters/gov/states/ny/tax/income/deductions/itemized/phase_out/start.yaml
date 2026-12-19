@@ -40,12 +40,12 @@ SURVIVING_SPOUSE:
       rounding: {type: downwards, interval: 50}
 SEPARATE:
   values:
-    2021-01-01: 169_400
-    2022-01-01: 174_500
-    2023-01-01: 187_900
-    2024-01-01: 198_100
     # Candidate: us-ny:separate-itemized-phase-out-rounding
     # Former IRC § 68(b)(1)(D) halves the joint amount after its adjustment.
+    2021-01-01: 169_425
+    2022-01-01: 174_500
+    2023-01-01: 187_925
+    2024-01-01: 198_125
     2025-01-01: 204_425
     2026-01-01: 209_850
   metadata:

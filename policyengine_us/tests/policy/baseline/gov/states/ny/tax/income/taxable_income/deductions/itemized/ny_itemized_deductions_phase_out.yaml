@@ -187,6 +187,21 @@
 # multiply the statutory base by 319.205 / 228.1494167 (BLS September–August
 # CPI-U averages) and round down to $50. Halve the rounded joint amount for
 # separate filers. Each case has $250 of excess AGI, so 3% is $7.50.
+- name: 2025 separate filer above the 204425 statutory threshold
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: SEPARATE
+    adjusted_gross_income: 204_675
+    ny_itemized_deductions_max: 100_000
+    state_sales_tax: 0
+    local_sales_tax: 0
+  output:
+    # 3% of ($204,675 - $204,425) = $7.50.
+    ny_itemized_deductions_phase_out_applies: true
+    ny_itemized_deductions_phase_out: 7.50
+
 - name: 2026 single filer above the 349750 threshold
   period: 2026
   absolute_error_margin: 0.01
@@ -195,6 +210,8 @@
     filing_status: SINGLE
     adjusted_gross_income: 350_000
     ny_itemized_deductions_max: 100_000
+    state_sales_tax: 0
+    local_sales_tax: 0
   output:
     ny_itemized_deductions_phase_out: 7.50
 
@@ -206,6 +223,8 @@
     filing_status: JOINT
     adjusted_gross_income: 419_950
     ny_itemized_deductions_max: 100_000
+    state_sales_tax: 0
+    local_sales_tax: 0
   output:
     ny_itemized_deductions_phase_out: 7.50
 
@@ -217,6 +236,8 @@
     filing_status: SURVIVING_SPOUSE
     adjusted_gross_income: 419_950
     ny_itemized_deductions_max: 100_000
+    state_sales_tax: 0
+    local_sales_tax: 0
   output:
     ny_itemized_deductions_phase_out: 7.50
 
@@ -228,6 +249,8 @@
     filing_status: SEPARATE
     adjusted_gross_income: 210_100
     ny_itemized_deductions_max: 100_000
+    state_sales_tax: 0
+    local_sales_tax: 0
   output:
     ny_itemized_deductions_phase_out: 7.50
 
@@ -239,5 +262,7 @@
     filing_status: HEAD_OF_HOUSEHOLD
     adjusted_gross_income: 385_000
     ny_itemized_deductions_max: 100_000
+    state_sales_tax: 0
+    local_sales_tax: 0
   output:
     ny_itemized_deductions_phase_out: 7.50

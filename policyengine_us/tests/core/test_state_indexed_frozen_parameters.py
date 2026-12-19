@@ -17,7 +17,7 @@ Sources (one per state; see the parameter YAML ``reference`` blocks for the rest
   * ND -- 2026 North Dakota Form ND-1ES tax rate schedules (SFN 28709,
     Dec. 2025), page 2.
   * NY -- Form IT-196-I "Table 1" applicable amounts, tax years 2024 and 2025,
-    and former 26 U.S.C. 68(b)(1)(D) for 2025 married filing separately.
+    and former 26 U.S.C. 68(b)(1)(D) for married filing separately (half of adjusted joint).
 """
 
 import pytest
@@ -155,7 +155,7 @@ NY_ITEMIZED_START = {
         "SINGLE": 330_200,
         "JOINT": 396_250,
         "SURVIVING_SPOUSE": 396_250,
-        "SEPARATE": 198_100,
+        "SEPARATE": 198_125,
         "HEAD_OF_HOUSEHOLD": 363_250,
     },
     "2025-01-01": {
@@ -174,3 +174,38 @@ def test_ny_itemized_phase_out_start(date):
     node = _p(date).gov.states.ny.tax.income.deductions.itemized.phase_out.start
     for status, value in NY_ITEMIZED_START[date].items():
         assert node[status] == value, f"{status} @ {date}"
+
+
+def test_ny_itemized_phase_out_cpi_and_projected_uprating():
+    import math
+    from policyengine_us.system import system
+
+    cpi = system.parameters.gov.states.ny.tax.income.deductions.itemized.phase_out.cpi
+    assert cpi("2013-01-01") == pytest.approx(228.14941666666667, rel=1e-9)
+    assert cpi("2025-01-01") == pytest.approx(310.955, abs=0.05)
+    assert cpi("2026-01-01") == pytest.approx(319.205, abs=0.05)
+
+    start = (
+        system.parameters.gov.states.ny.tax.income.deductions.itemized.phase_out.start
+    )
+    base_cpi = cpi("2013-01-01")
+    bases = {
+        "SINGLE": 250_000,
+        "JOINT": 300_000,
+        "SURVIVING_SPOUSE": 300_000,
+        "HEAD_OF_HOUSEHOLD": 275_000,
+    }
+    saw_odd_fifty_joint = False
+    for year in range(2027, 2035):
+        date = f"{year}-01-01"
+        ratio = cpi(date) / base_cpi
+        for status, base_amt in bases.items():
+            expected = max(base_amt, math.floor(base_amt * ratio / 50) * 50)
+            assert getattr(start, status)(date) == expected
+        joint = start.JOINT(date)
+        separate = start.SEPARATE(date)
+        assert separate == joint / 2
+        if joint % 100 == 50:
+            saw_odd_fifty_joint = True
+            assert separate % 50 == 25
+    assert saw_odd_fifty_joint
