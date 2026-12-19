@@ -1,0 +1,15 @@
+Source: https://www.law.cornell.edu/regulations/maine/10-144-C-M-R-ch-332-SS-16-4
+Extraction: Text extracted from the Cornell LII HTML page with tags removed (Python re and html.unescape), whitespace collapsed; Section 4.47 only, one line per paragraph or list item.
+
+10-144 C.M.R. ch. 332, § 16-4 - TYPES OF ASSETS
+Section 4.47 : Savings Exclusion - excluded for SSI-Related categories, except State Supplement
+Up to $8,000 of savings for an individual, $12,000 for an assistance unit of two or more. Any amount over the excluded amount is counted toward the asset limit. Savings is defined as an account which earns interest or dividends except that a checking account does not need to earn interest/dividends. "Savings" includes:
+savings or checking account including those in a credit union;
+IRA;
+Keogh;
+available cash value of an annuity;
+stocks;
+bonds;
+mutual funds; and
+cash surrender value of life insurance.
+The $8,000/$12,000 exclusion applies to all accounts subject to the exclusion. The exclusion is not applied to each account.

@@ -1,0 +1,9 @@
+- name: CT disregards all MSP resources beginning in October 2009.
+  period: 2009
+  input:
+    state_code: CT
+    ssi_countable_resources: 100_000
+  output:
+    msp_asset_eligible:
+      2009-09: false
+      2009-10: true

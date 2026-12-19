@@ -11,6 +11,138 @@
 # unreviewed.
 version: 1
 candidates:
+- id: us-dc:msp-resource-waiver-october-2008
+  program: medicare-savings-programs
+  years:
+    from: 2008
+    type: calendar
+  question: Did the District disregard all MSP resources from October 2008, QI included, or remove only the QMB and
+    SLMB limits from November 2008 and keep a QI-1 limit of twice the SSI resource standard?
+  sources:
+  - kind: plan
+    citation: DC Medicaid State Plan, Supplement 8b to Attachment 2.6-A, page 5, § IV, TN 08-01
+    url: https://dhcf.dc.gov/sites/default/files/dc/sites/dhcf/publication/attachments/DHCFStatePlanAttach2-6aSup8b.pdf#page=6
+  - kind: manual
+    citation: DC DHS Economic Security Administration Policy Manual, Special MA groups (PDF p. 13) and Exhibit VII-1
+      Income and Asset Standards (PDF p. 353)
+    url: https://dhs.dc.gov/sites/default/files/dc/sites/dhs/page_content/attachments/ESA_Policy_Manual_Combined_Revised.pdf#page=13
+  readings:
+    statute: 'No statute is supplied; the approved amendment (approved September 15, 2008, effective 10/01/2008) reads
+      "For individuals eligible as QMBs, SLMBs, and QIs under Section 1902(a)(10)(E)(i), 1905(p)(1), 1902(a)(10)(E)(iii)
+      or (iv), of the Social Security Act (the Act):" and directs "Disregard all resources".'
+    other: 'The manual: "Note that effective November 1, 2008, there is no asset limit for QMB." and the same sentence
+      for SLIMB. Its QI-1 entry keeps a resource test: "A Medicare beneficiary whose income is at least 120 percent of
+      the FPL and less than 135 percent of the FPL and whose resources are no more than twice the SSI resource standard
+      is called a QI-1." Exhibit VII-1 lists QI-1 asset limits of $4,000 for one and $6,000 for two.'
+  example: A DC QMB applicant with $100,000 in savings passes the October 2008 resource test under the approved plan and
+    fails under the manual. A DC beneficiary at 125% of the poverty line with $5,000 of resources in 2009 passes the QI
+    resource test under the plan and fails the manual's $4,000 QI-1 limit.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicare/savings_programs/eligibility/asset/applies.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12403
+  state: ruled
+  note: 'PE-US follows the approved plan, which decides what the District elected: QMB, SLMB and QI disregard all
+    resources from 2008-10-01 (applies.yaml). The manual also says "effective July 1, 2005, there are no QI-1 eligible
+    customers, since the QMB and SLMB income limits have been increased to include these customers"; the QI income band
+    here is the federal one. Captures are in source_conflicts/sources/us-dc/ (msp-plan-supplement-8b-tn-08-01-p6.txt
+    and esa-policy-manual-msp-p13-p353.txt).'
+- id: us-me:msp-savings-exclusion-definition
+  program: medicare-savings-programs
+  years:
+    from: 2014
+    to: 2023
+    type: calendar
+  question: Does Maine's $8,000 / $12,000 savings exclusion in the 2014-2023 Medicare Savings Program liquid asset test
+    reach checking accounts, stocks, bonds and mutual funds, as the rule defines savings, or only accounts that earn
+    interest, as the approved plan defines it?
+  sources:
+  - kind: statute
+    citation: 22 M.R.S. § 3174-AA(2)
+    url: https://legislature.maine.gov/statutes/22/title22sec3174-AA.html
+  - kind: regulation
+    citation: 10-144 C.M.R. ch. 332, § 16-4, Section 4.47
+    url: https://www.law.cornell.edu/regulations/maine/10-144-C-M-R-ch-332-SS-16-4
+  - kind: plan
+    citation: Maine State Plan Amendment TN 13-016, Supplement 8b to Attachment 2.6-A, Addendum page 2
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ME/ME-13-016.pdf#page=4
+  - kind: plan
+    citation: Maine State Plan Amendment ME-19-0001, Qualified Medicare Beneficiaries, Savings Exclusion
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ME/ME-19-0001_0.pdf#page=22
+  readings:
+    statute: 'Section 3174-AA directs rules that exempt "Savings. An amount up to $8,000 for an individual and up to
+      $12,000 for a household of more than one person." Section 4.47 of the rule defines savings as "an account which
+      earns interest or dividends except that a checking account does not need to earn interest/dividends" and lists
+      "savings or checking account including those in a credit union", "stocks", "bonds" and "mutual funds".'
+    other: 'TN 13-016 (effective 1/1/14): "Savings is defined as an account that earns interest or a savings plan with a
+      penalty for early or late withdrawal." ME-19-0001 (effective 2/1/2020): "Savings is defined as an account that
+      earns interest".'
+  example: A single Maine Medicare beneficiary in November 2023 with $50,001 in a checking account that pays no interest
+    counts $42,001 and passes the $50,000 liquid asset limit under Section 4.47, and counts $50,001 and fails under the
+    plan's definition.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/me/dhhs/msp/me_msp_countable_liquid_assets.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/is_optional_senior_or_disabled_asset_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12403
+  state: open
+  note: 'PE-US applies Section 4.47: bank accounts, stocks and bonds all count as savings, for the Medicare Savings
+    Program as for Maine Medicaid, where TN 13-016 states the same exclusion "For all eligibility groups subject
+    1902(r)(2)". The Section 4.47 text read is the current Cornell LII version; the 2014-2023 wording was not obtained.
+    Captures are in source_conflicts/sources/us-me/ (22-mrs-3174-aa-2.txt, 10-144-cmr-332-16-4-section-4-47.txt,
+    tn-13-016-supplement-8b-addendum-p4.txt and me-19-0001-qmb-p22-23.txt).'
+- id: us-me:msp-liquid-asset-disregard-or-limit
+  program: medicare-savings-programs
+  years:
+    from: 2014
+    to: 2023
+    type: calendar
+  question: Is Maine's $50,000 / $75,000 amount for QMB, SLMB and QI in 2014-2023 the countable liquid asset limit, as
+    the agency's guidelines state, or a disregard applied before the federal resource standard, as the approved plan
+    can be read?
+  sources:
+  - kind: plan
+    citation: Maine State Plan Amendment ME-19-0001, Qualified Medicare Beneficiaries, MSP Liquid Assets and D. Resource
+      Standard Used (PDF pp. 22-23)
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ME/ME-19-0001_0.pdf#page=22
+  - kind: plan
+    citation: Maine State Plan Amendment TN 13-016, Supplement 8b to Attachment 2.6-A, Addendum page 2
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ME/ME-13-016.pdf#page=4
+  - kind: guidance
+    citation: Maine DHHS 2020 MaineCare Eligibility Guidelines
+    url: https://www.maine.gov/dhhs/documents/2020-MaineCare-Eligibility-Guidelines.pdf#page=2
+  - kind: guidance
+    citation: Maine Legislature report, Attachment 1, asset limits for the Medicare Savings Program
+    url: https://www.legislature.maine.gov/doc/3584#page=7
+  readings:
+    statute: 'No statute is supplied; ME-19-0001 lists "MSP Liquid Assets" among the disregards: "Disregard all countable
+      liquid resources up to $50,000 for an individual or up to $75,000 for a couple. Non-liquid assets are excluded."
+      Its next page keeps "D. Resource Standard Used", which is "three times the SSI resource standard, adjusted
+      annually in accordance with the consumer price index." TN 13-016: "Disregard all countable resources up to
+      $50,000 for an individual or up to $75,000 for a couple."'
+    other: 'The 2020 guidelines: "Asset Limit: $50,000 per individual or $75,000 per couple" and "Only liquid assets
+      count." The Legislature report: "Liquid assets* only of no more than $50,000 for individual or $75,000 for a
+      couple".'
+  example: A single Maine Medicare beneficiary in 2020 with $62,000 in an interest-bearing savings account counts $54,000
+    after the $8,000 savings exclusion and fails the $50,000 limit, and passes if $50,000 is disregarded first and the
+    $4,000 left is compared with the $7,860 federal standard.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/states/me/dhhs/msp/liquid_asset_limit.yaml
+    - policyengine_us/variables/gov/hhs/medicare/savings_programs/eligibility/msp_asset_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12403
+  state: open
+  note: PE-US compares countable liquid assets after the savings exclusion with $50,000 for one person and $75,000 for a
+    couple, as every agency statement found does. "Disregard all countable resources up to $50,000" can also be read as
+    an all-or-nothing ceiling. The 2014-2023 text of 10-144 C.M.R. ch. 332, Part 8 was not obtained. Captures are in
+    source_conflicts/sources/us-me/ (me-19-0001-qmb-p22-23.txt, tn-13-016-supplement-8b-addendum-p4.txt,
+    mainecare-eligibility-guidelines-2020-p2.txt and dhhs-asset-limits-report-2019-p7.txt).
 - id: us-ca:expectant-parent-payment-residential-rate
   program: foster-care
   years:

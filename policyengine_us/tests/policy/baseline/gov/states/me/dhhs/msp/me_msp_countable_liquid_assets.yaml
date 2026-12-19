@@ -1,0 +1,39 @@
+- name: Maine applies one savings exclusion across bank accounts, bonds and stocks
+  period: 2023-11
+  input:
+    state_code: {2023: ME}
+    age: {2023: 68}
+    bank_account_assets: {2023: 45_000}
+    bond_assets: {2023: 7_500}
+    stock_assets: {2023: 2_000}
+  output:
+    # 45,000 + 7,500 + 2,000 = 54,500, less one 8,000 exclusion.
+    me_msp_countable_liquid_assets: 46_500
+    msp_asset_eligible: true
+
+- name: Maine counts regular bonds in the savings pool
+  period: 2023-11
+  input:
+    state_code: {2023: ME}
+    age: {2023: 68}
+    bond_assets: {2023: 52_000}
+    msp_countable_income: 600
+    is_medicare_eligible: {2023: true}
+    is_premium_free_part_a: {2023: true}
+    is_federal_medicaid_immigration_status_eligible: {2023: true}
+  output:
+    me_msp_countable_liquid_assets: 44_000
+    is_qmb_eligible: true
+
+- name: Maine removes savings drawn by voucher only in the month the voucher is reported
+  period: 2023
+  input:
+    state_code: ME
+    age: 68
+    bank_account_assets: 61_000
+    me_msp_vouchered_savings: {2023-03: 6_000}
+  output:
+    me_msp_vouchered_savings: {2023-03: 6_000, 2023-04: 0}
+    # March: 61,000 - 6,000 - 8,000 = 47,000. April: 61,000 - 8,000 = 53,000.
+    me_msp_countable_liquid_assets: {2023-03: 47_000, 2023-04: 53_000}
+    msp_asset_eligible: {2023-03: true, 2023-04: false}

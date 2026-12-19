@@ -1,0 +1,31 @@
+- name: Rhode Island SLMB historically omitted a nonapplicant spouse’s resources
+  period: 2025-05
+  input:
+    people:
+      applicant:
+        age: {2025: 68}
+        is_medicare_eligible: {2025: true}
+        is_premium_free_part_a: {2025: true}
+        is_medicaid_eligible: {2025: false}
+        msp_countable_income: 1_900
+        msp_tests_as_couple: true
+        bank_account_assets: {2025: 10_000}
+      spouse:
+        age: {2025: 67}
+        is_medicare_eligible: {2025: true}
+        ri_msp_is_applicant: false
+        bank_account_assets: {2025: 30_000}
+    tax_units:
+      family:
+        members: [applicant, spouse]
+    marital_units:
+      married:
+        members: [applicant, spouse]
+    households:
+      household:
+        members: [applicant, spouse]
+        state_code: {2025: RI}
+  output:
+    people:
+      applicant:
+        is_slmb_eligible: true

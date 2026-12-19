@@ -1,0 +1,19 @@
+description: Indiana budgets only the resources of the applicant and a co-resident community spouse under its Medicare Savings Programs.
+values:
+  0000-01-01: false
+  # The December 2023 transmittal added the married-couple budgeting language
+  # to sections 3225.00.00 and 3470.05.00. No earlier dated source was found.
+  2023-12-01: true
+metadata:
+  unit: bool
+  period: month
+  label: Indiana MSP community spouse resource budget
+  reference:
+    - title: "Indiana Health Coverage Program Policy Manual, Manual Transmittals #18 2023, sections 3225.00.00 and 3470.05.00"
+      href: https://www.in.gov/fssa/ompp/files/Medicaid-Transmittal-2023.pdf#page=18
+    - title: Indiana Medicaid Policy Manual 2635.10.05, MSP resource determinations
+      href: https://www.in.gov/fssa/ompp/files/Medicaid_PM_2600.pdf#page=67
+    - title: Indiana Medicaid Policy Manual 3225.00.00, MSP assistance groups
+      href: https://www.in.gov/fssa/ompp/files/Medicaid_PM_3200.pdf#page=20
+    - title: Indiana Medicaid Policy Manual 3470.05.00, MSP budgeting
+      href: https://www.in.gov/fssa/ompp/files/Medicaid_PM_3400.pdf#page=44

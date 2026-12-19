@@ -12,6 +12,14 @@ metadata:
       href: https://www.medicareinteractive.org/understanding-medicare/cost-saving-programs/medicare-savings-programs-qmb-slmb-qi/medicare-savings-program-income-and-asset-limits
     - title: Maine Revised Statutes Title 22, Section 3174-LLL, Medicare savings program
       href: https://legislature.maine.gov/statutes/22/title22sec3174-LLL.html
+    - title: Medicare Part D program evaluation for CMS, Maine's elimination of the Medicare Savings Program asset test
+      href: https://www.cms.gov/research-statistics-data-and-systems/statistics-trends-and-reports/reports/downloads/laschober_2009.pdf#page=48
+    - title: CMS Maine State Plan Amendment 13-016, reinstating the resource test January 2014
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ME/ME-13-016.pdf#page=2
+    - title: Vermont Human Services Board, Fair Hearing 20,434, finding 11
+      href: https://outside.vermont.gov/agency/AHSHSB/Orders/Documents/PRIOR%20YEARS/FH-20002%20to%20FH-/FH-20434.pdf#page=3
+    - title: "Vermont Department for Children and Families Medicaid manual, sections 4204.1 to 4204.4 #page 12,14-15"
+      href: https://humanservices.vermont.gov/sites/ahsnew/files/document%2811%29.pdf#page=12
     - title: MassHealth EOM 24-03, Medicare Savings Programs
       href: https://www.mass.gov/doc/eom-24-03-medicare-savings-programs-formerly-known-as-masshealth-senior-buy-in-and-masshealth-buy-in-programs-0/download
     - title: California DHCS All County Welfare Directors Letter 22-25, Elimination of Asset Limits for Non-MAGI Medi-Cal Programs
@@ -30,9 +38,12 @@ metadata:
       href: https://lawfilesext.leg.wa.gov/biennium/2021-22/Pdf/Bills/Session%20Laws/Senate/5693-S.SL.pdf#page=274
     - title: California Welfare and Institutions Code 14005.62(a), (c), (d)
       href: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WIC&sectionNum=14005.62
-# Federal MSP rules apply the asset test by default. States that have
-# eliminated it are set to false from 2024 where no state source dates the
-# change; WA, CA and MS follow their own sources.
+    - title: Connecticut DSS Uniform Policy Manual § 4005.10(A)(3)
+      href: https://www.cga.ct.gov/2011/rrdata/rr/2011RR-2011-0007-R00.pdf#page=13
+    - title: District of Columbia Medicaid State Plan, Attachment 2.6-A, Supplement 8b, section IV (TN 08-01)
+      href: https://dhcf.dc.gov/sites/default/files/dc/sites/dhcf/publication/attachments/DHCFStatePlanAttach2-6aSup8b.pdf#page=6
+# The federal resource test applies by default. State entries use the
+# documented waiver date, or 2024 where the earlier date is unknown.
 AL:
   0000-01-01: true
   2024-01-01: false
@@ -54,13 +65,13 @@ CO:
   2024-01-01: true
 CT:
   0000-01-01: true
-  2024-01-01: false
+  2009-10-01: false
 DE:
   0000-01-01: true
   2024-01-01: false
 DC:
   0000-01-01: true
-  2024-01-01: false
+  2008-10-01: false
 FL:
   0000-01-01: true
   2024-01-01: true
@@ -93,6 +104,8 @@ LA:
   2024-01-01: false
 ME:
   0000-01-01: true
+  2006-02-01: false
+  2014-01-01: true
   2024-01-01: false
 MD:
   0000-01-01: true
@@ -172,7 +185,7 @@ UT:
   2024-01-01: true
 VT:
   0000-01-01: true
-  2024-01-01: false
+  2006-01-01: false
 VA:
   0000-01-01: true
   2024-01-01: true

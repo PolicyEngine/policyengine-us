@@ -1,0 +1,63 @@
+Source: https://dhs.dc.gov/sites/default/files/dc/sites/dhs/page_content/attachments/ESA_Policy_Manual_Combined_Revised.pdf#page=13
+Extraction: pdftotext -layout, PDF pages 13 and 353 of the DC DHS Economic Security Administration Policy Manual; lines verbatim, with the list bullet dropped. Page 353 keeps the table header and the QMB, SLIMB and QI-1 rows. The page 13 QI-1 paragraph is repeated at the end with its lines joined by single spaces.
+
+=== PDF page 13, Special MA groups ===
+        QMB: A Medicare beneficiary whose income does not exceed 300 percent of the Federal
+            Poverty Level is called a Qualified Medicare Beneficiary (QMB). For an individual eligible
+            for Medicaid in the QMB category, the Medicaid program pays the following:
+                 Medicare Part A deductible*,
+                 Medicare Part B premium,
+                 Annual Part B deductible*, and
+                 Annual Part B Copayments*
+
+            * The District's policy restricts reimbursement to those infrequent situations where the total
+            Medicare payment is less than the Medicaid fee schedule. Consequently, Medicaid rarely
+            if ever pays these amounts.
+
+            Note that effective November 1, 2008, there is no asset limit for QMB.
+
+        SLIMB: A Medicare beneficiary whose income is at least 100 percent of the FPL and less
+            than 300 percent of the Federal Poverty Level is called a Special Low-Income Medicare
+            Beneficiary (SLIMB). For an individual eligible for Medicaid in the SLIMB category, the
+            Medicaid program pays the Medicare Part B premium. (Note that effective July 1, 2005,
+            SLIMB eligibility applies only to the month of application and the three months prior to the month of
+            application, since the QMB income limit has been increased to include these customers for the
+            period beginning with the month following the month of application.)
+
+            Note that effective November 1, 2008, there is no asset limit for SLIMB.
+
+        QI-1: A Medicare beneficiary whose income is at least 120 percent of the FPL and less
+            than 135 percent of the FPL and whose resources are no more than twice the SSI resource
+            standard is called a QI-1. For an individual eligible for Medicaid in the QI-1 category,
+            the Medicaid program pays the Medicare Part B premium. (Note that effective July 1,
+            2005, there are no QI-1 eligible customers, since the QMB and SLMB income limits have
+            been increased to include these customers.)
+
+=== PDF page 353, Exhibit VII-1 Income and Asset Standards ===
+EXHIBIT VII-1 INCOME AND ASSET STANDARDS
+
+                                                    Monthly Income Limit       Asset Limit
+                                       Size of      (generally effective
+Special MA Group Program               Assistance   February 2007, but see
+                                       Unit         individual Special MA      (effective March 1,
+                                                    Group Program notes)       2004)
+                                       1            $2,600.00
+                                                                               None, effective
+QMB (effective February 1, 2008)
+                                                                               November 1, 2008
+                                       2            $3,500.00
+SLIMB (effective February 1,
+2008)(Note that effective July 1, 2005, 1           $2,600.00
+                                                                               None, effective
+SLIMB eligibility applies only to the
+                                                                               November 1, 2008
+month of application and the three      2           $3,500.00
+month retroactive period.)
+QI-1 (effective January 1, 2006)(Note
+that effective July 1, 2005, there are 1            $2,552.50                  $4,000
+no QI-1 eligible customers, since the
+QM and SLMB income limits have been 2               $3,422.50                  $6,000
+increased to include these customers.)
+
+=== PDF page 13, QI-1 paragraph with lines joined ===
+QI-1: A Medicare beneficiary whose income is at least 120 percent of the FPL and less than 135 percent of the FPL and whose resources are no more than twice the SSI resource standard is called a QI-1. For an individual eligible for Medicaid in the QI-1 category, the Medicaid program pays the Medicare Part B premium. (Note that effective July 1, 2005, there are no QI-1 eligible customers, since the QMB and SLMB income limits have been increased to include these customers.)

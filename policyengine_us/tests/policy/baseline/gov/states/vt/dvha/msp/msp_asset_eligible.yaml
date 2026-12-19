@@ -1,0 +1,17 @@
+- name: Vermont removes its asset test from January 2006
+  period: 2005
+  input:
+    state_code:
+      2005: VT
+      2006: VT
+    age:
+      2005: 68
+      2006: 68
+    bank_account_assets:
+      2005: 90_000
+      2006: 90_000
+  output:
+    # $90,000 exceeds the $6,600 federal limit in December 2005.
+    msp_asset_eligible:
+      2005-12: false
+      2006-01: true

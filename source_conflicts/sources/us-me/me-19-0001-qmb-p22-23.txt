@@ -1,0 +1,19 @@
+Source: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ME/ME-19-0001_0.pdf#page=22
+Extraction: pdftotext (poppler), reading order, PDF pages 22-23; excerpts. Lines within a table cell or paragraph are joined by single spaces, and the fi and ff ligatures the text layer drops ("de ned", "bene t", "E ective") are restored from the rendered pages.
+
+=== PDF page 22 ===
+Name of disregard:
+Description:
+MSP Liquid Assets
+Disregard all countable liquid resources up to $50,000 for an individual or up to $75,000 for a couple. Non-liquid assets are excluded.
+Savings Exclusion
+Exclude up to $8,000 of savings for an individual; $12,000 for a household of 2 or more. Savings is defined as an account that earns interest..
+
+=== PDF page 23 ===
+Qualified Medicare Beneficiaries
+MEDICAID | Medicaid State Plan | Eligibility | ME2019MS0010O | ME-19-0001
+Approval Date 3/2/2020
+Effective Date 2/1/2020
+Superseded SPA ID 10-005; 12-010A; 13-016
+D. Resource Standard Used
+The resource standard is the same used to determine eligibility for the Medicare Part D full-benefit low-income subsidy (LIS) (but without regard to the life insurance policy exclusion applied in LIS resource eligibility determinations). This standard is three times the SSI resource standard, adjusted annually in accordance with the consumer price index.
