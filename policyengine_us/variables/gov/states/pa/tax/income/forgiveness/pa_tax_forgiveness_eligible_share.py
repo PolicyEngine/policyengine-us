@@ -1,4 +1,15 @@
-from policyengine_us.model_api import *
+from policyengine_us.model_api import (
+    StateCode,
+    TaxUnit,
+    Variable,
+    YEAR,
+    add,
+    max_,
+    where,
+)
+from policyengine_us.variables.gov.states.pa.tax.income.taxable_income import (
+    pa_unattributed_us_govt_interest as treasury,
+)
 
 
 class pa_tax_forgiveness_eligible_share(Variable):
@@ -13,8 +24,8 @@ class pa_tax_forgiveness_eligible_share(Variable):
         "returns and each spouse's Tax Forgiveness is determined separately, "
         "so it applies only to the tax on the eligible spouse's own income. "
         "Each spouse's tax is approximated by that spouse's share of the "
-        "spouses' Pennsylvania taxable income, leaving out amounts recorded "
-        "only for the tax unit."
+        "spouses' Pennsylvania taxable income, leaving out tax-unit amounts "
+        "that cannot be traced to either spouse."
     )
     unit = "/1"
     definition_period = YEAR
@@ -47,6 +58,11 @@ class pa_tax_forgiveness_eligible_share(Variable):
             ).entity.is_person
         ]
         nontaxable = add(person, period, person_sources)
+        # The person sources already include each spouse's reported Treasury
+        # interest. Subtract only the extra amount that must be theirs.
+        _, room, non_treasury = treasury.interest_limits(tax_unit, period)
+        inferred = max_(0, room - tax_unit.project(non_treasury))
+        nontaxable = nontaxable + inferred.astype(nontaxable.dtype)
         gross_income = person("irs_gross_income", period)
         taxable_deferrals = person("pa_taxable_elective_deferrals", period)
         waiver_pay = person("excluded_medicaid_waiver_payments", period)

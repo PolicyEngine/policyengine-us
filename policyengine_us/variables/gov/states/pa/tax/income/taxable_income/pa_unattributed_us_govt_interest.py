@@ -1,4 +1,18 @@
-from policyengine_us.model_api import *
+from policyengine_us.model_api import StateCode, TaxUnit, USD, Variable, YEAR, max_
+
+
+def interest_limits(tax_unit, period):
+    """Return the unit excess, each member's room and the maximum non-Treasury part."""
+    person = tax_unit.members
+    total = tax_unit("us_govt_interest", period)
+    reported = person("us_govt_interest_person", period)
+    # Include dependents and compare at the precision of the stored unit total.
+    excess = max_(0, total - tax_unit.sum(reported).astype(total.dtype))
+    room = max_(0, person("taxable_interest_income", period) - reported)
+    # Even if all remaining non-Treasury interest belonged to one member
+    # or group, any room they have above this limit must be Treasury interest.
+    non_treasury = max_(0, tax_unit.sum(room) - excess)
+    return excess, room, non_treasury
 
 
 class pa_unattributed_us_govt_interest(Variable):
@@ -9,10 +23,10 @@ class pa_unattributed_us_govt_interest(Variable):
     definition_period = YEAR
     defined_for = StateCode.PA
     documentation = (
-        "U.S. government interest reported for the tax unit in excess of all "
-        "members' individual amounts. The model excludes this excess from "
-        "PA taxable income and adds it back on Schedule SP line 2 without "
-        "allocating it to either spouse for the forgiveness share."
+        "U.S. government interest reported only for the tax unit, less any "
+        "amount that must belong to dependents. PA-40 line 9 excludes this "
+        "amount and Schedule SP line 2 adds it back. The forgiveness share "
+        "separately accounts for interest traceable to each spouse."
     )
     reference = (
         # 2025 PA-40 instructions: a dependent files their own return.
@@ -22,9 +36,10 @@ class pa_unattributed_us_govt_interest(Variable):
     )
 
     def formula(tax_unit, period, parameters):
-        total = tax_unit("us_govt_interest", period)
-        # Match the default total, including dependents, so their interest
-        # cannot reappear as unattributed interest on the filer's return.
-        attributed = add(tax_unit, period, ["us_govt_interest_person"])
-        # Compare at the precision of the stored tax-unit total.
-        return max_(0, total - attributed.astype(total.dtype))
+        excess, room, non_treasury = interest_limits(tax_unit, period)
+        dependent = tax_unit.members("is_tax_unit_dependent", period)
+        # Dependents can own interest collectively even if no particular
+        # dependent can be identified. Keep any ambiguous excess on the return.
+        dependent_room = tax_unit.sum(room * dependent)
+        dependent_interest = max_(0, dependent_room - non_treasury)
+        return excess - dependent_interest

@@ -1,1 +1,1 @@
-Count Pennsylvania's exclusion of U.S. government interest for the head and spouse who received it, not for a dependent, and add back interest entered for the whole tax unit in Tax Forgiveness eligibility income.
+Correct Pennsylvania taxable income and Tax Forgiveness by attributing U.S. government interest to the filers and dependents who received it when their reported interest identifies them.
