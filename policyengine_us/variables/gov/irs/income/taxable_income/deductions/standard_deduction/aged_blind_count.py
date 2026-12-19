@@ -7,7 +7,7 @@ class aged_blind_count(Variable):
     label = "Aged and or blind head and spouse count"
     unit = USD
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/63#f"
+    reference = "https://uscode.house.gov/us/usc/t26/s63/#f"
 
     def formula(tax_unit, period, parameters):
         blind_head = tax_unit("blind_head", period).astype(int)

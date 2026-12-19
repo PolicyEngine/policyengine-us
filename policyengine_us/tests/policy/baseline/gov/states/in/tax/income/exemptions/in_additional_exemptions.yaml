@@ -13,3 +13,106 @@
     in_qualifying_child_count: 0
   output:
     in_additional_exemptions: 0
+
+- name: Case 3, one first-year child and one other qualifying child in 2023.
+  period: 2023
+  input:
+    state_code: IN
+    in_qualifying_child_count: 2
+    in_first_year_qualifying_child_count: 1
+  output:
+    # 1 * 1,500 + 1 * 3,000
+    in_additional_exemptions: 4_500
+
+- name: Case 4, joint filers with a newborn and a five-year-old in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 30
+      person3:
+        age: 0
+      person4:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: IN
+  output:
+    in_qualifying_child_count: 2
+    in_first_year_qualifying_child_count: 1
+    # Newborn: 3,000; five-year-old: 1,500.
+    in_additional_exemptions: 4_500
+
+- name: Case 5, the same family in 2022, before the first-year rule.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 30
+      person3:
+        age: 0
+      person4:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: IN
+  output:
+    in_qualifying_child_count: 2
+    in_first_year_qualifying_child_count: 0
+    # 2 * 1,500
+    in_additional_exemptions: 3_000
+
+- name: Case 6, adopted three-year-old who was never eligible before.
+  # Information Bulletin 117, Example 3: the adoptive parent claims 3,000.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+      person2:
+        age: 3
+        in_is_first_year_child_other_reason: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: IN
+  output:
+    in_additional_exemptions: 3_000
+
+- name: Case 7, child born the year before gets the regular amount.
+  # Information Bulletin 117, Example 1: a child born in 2022 gets 1,500 in 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 1
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: IN
+  output:
+    in_additional_exemptions: 1_500

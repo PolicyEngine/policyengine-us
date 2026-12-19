@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
+    get_childcare_bill,
+)
 
 
 class household_child_care_subsidies(Variable):
@@ -23,9 +26,7 @@ class household_child_care_subsidies(Variable):
     def formula(spm_unit, period, parameters):
         subsidies = spm_unit("child_care_subsidies", period)
         # Colorado's subsidy pays for after-school care too (co_ccap_subsidy).
-        bill = add(
-            spm_unit,
-            period,
-            ["pre_subsidy_childcare_expenses", "after_school_expenses"],
+        bill = get_childcare_bill(spm_unit, period) + add(
+            spm_unit, period, ["after_school_expenses"]
         )
         return where(bill > 0, min_(subsidies, bill), subsidies)

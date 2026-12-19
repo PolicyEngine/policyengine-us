@@ -17,77 +17,94 @@ class tx_ccs(Variable):
         person = spm_unit.members
         caps = person("tx_ccs_payment_rate", period)
         total_expense = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
-        capped_expense = min_(total_expense, spm_unit.sum(caps))
+        annual = _annual_charges(person, period.this_year)
+        # Omitted entries use -0.0. Check before arithmetic removes the sign.
+        itemized = ~np.signbit(annual)
+        charges = max_(annual, 0) / MONTHS_IN_YEAR
+        prices = _blended_prices(person, period)
 
-        simulation = spm_unit.simulation
-        has_itemized_charges = has_input_for_period(
-            simulation, "pre_subsidy_childcare_expenses", period.this_year
-        )
-        has_blended_charges = has_input_for_period(
-            simulation, "tx_ccs_provider_full_day_charge", period
-        ) and has_input_for_period(
-            simulation, "tx_ccs_provider_part_day_charge", period
-        )
+        if prices is not None:
+            full_day, part_day, days, schedule = prices
+            schedules = schedule.possible_values
+            charges, complete = _apply_blended_prices(charges, prices)
+            itemized = itemized | complete
 
-        if has_itemized_charges or has_blended_charges:
-            charges = (
-                max_(person("pre_subsidy_childcare_expenses", period.this_year), 0)
-                / MONTHS_IN_YEAR
-                if has_itemized_charges
-                else np.zeros_like(caps)
+            # §809.21(c) caps each price before blending. An unknown price
+            # can contribute at most its Board rate to the aggregate estimate.
+            def capped_rate(price, day_schedule):
+                day_type = schedules.encode(np.full(price.shape, day_schedule.index))
+                limit = get_tx_ccs_daily_rate(person, period, parameters, day_type)
+                return where(price >= 0, min_(price, limit), limit)
+
+            daily_cap = _blend_daily_rates(
+                capped_rate(full_day, schedules.FULL_TIME),
+                capped_rate(part_day, schedules.PART_TIME),
             )
-            itemized = charges > 0
-            capped_charges = min_(charges, caps)
-
-            if has_blended_charges:
-                full_day = person("tx_ccs_provider_full_day_charge", period)
-                part_day = person("tx_ccs_provider_part_day_charge", period)
-                schedule = person("tx_ccs_care_schedule", period)
-                schedules = schedule.possible_values
-                itemized_blend = (
-                    (schedule == schedules.BLENDED) & (full_day >= 0) & (part_day >= 0)
-                )
-                full_day_schedule = schedules.encode(
-                    np.full(schedule.shape, schedules.FULL_TIME.index)
-                )
-                part_day_schedule = schedules.encode(
-                    np.full(schedule.shape, schedules.PART_TIME.index)
-                )
-                full_day_cap = get_tx_ccs_daily_rate(
-                    person, period, parameters, full_day_schedule
-                )
-                part_day_cap = get_tx_ccs_daily_rate(
-                    person, period, parameters, part_day_schedule
-                )
-                days = max_(
-                    person("childcare_attending_days_per_month", period.this_year), 0
-                )
-                blended_charge = _blend_daily_rates(full_day, part_day) * days
-                # 40 TAC §809.21(c) caps each component before weighting it.
-                blended_payment = (
-                    _blend_daily_rates(
-                        min_(full_day, full_day_cap), min_(part_day, part_day_cap)
-                    )
-                    * days
-                )
-                charges = where(itemized_blend, blended_charge, charges)
-                capped_charges = where(
-                    itemized_blend, min_(blended_payment, caps), capped_charges
-                )
-                itemized = itemized | itemized_blend
-
-            # Apply the reported remainder only against caps without itemized charges.
-            unitemized_expense = max_(total_expense - spm_unit.sum(charges), 0)
-            unitemized_cap = spm_unit.sum(where(itemized, 0, caps))
-            capped_expense = spm_unit.sum(capped_charges) + min_(
-                unitemized_expense, unitemized_cap
+            priced = (schedule == schedules.BLENDED) & (
+                (full_day >= 0) | (part_day >= 0)
             )
+            caps = where(priced, min_(caps, daily_cap * days), caps)
 
+        # Only the remainder can use caps on enrollments without a reported price.
+        remainder = max_(total_expense - spm_unit.sum(charges), 0)
+        unitemized_cap = spm_unit.sum(where(itemized, 0, caps))
+        payment = spm_unit.sum(min_(charges, caps)) + min_(remainder, unitemized_cap)
         copay = spm_unit("tx_ccs_copay", period)
-        return max_(capped_expense - copay, 0)
+        return max_(payment - copay, 0)
+
+
+def _annual_charges(person, period):
+    # Ignore the automatic equal split of a household total across children.
+    if has_input_for_period(
+        person.simulation, "pre_subsidy_childcare_expenses", period
+    ):
+        return person("pre_subsidy_childcare_expenses", period)
+    return np.full(person.count, -0.0)
+
+
+def _blended_prices(person, period):
+    # Check each price separately so a previous month's value cannot fill a gap.
+    full = "tx_ccs_provider_full_day_charge"
+    part = "tx_ccs_provider_part_day_charge"
+    has_full = has_input_for_period(person.simulation, full, period)
+    has_part = has_input_for_period(person.simulation, part, period)
+    if not (has_full or has_part):
+        return None
+    full_day = person(full, period) if has_full else np.full(person.count, -1.0)
+    part_day = person(part, period) if has_part else np.full(person.count, -1.0)
+    days = max_(person("childcare_attending_days_per_month", period.this_year), 0)
+    return full_day, part_day, days, person("tx_ccs_care_schedule", period)
+
+
+def _apply_blended_prices(charges, prices):
+    # Complete daily prices replace any aggregate for the same enrollment.
+    full_day, part_day, days, schedule = prices
+    complete = (
+        (schedule == schedule.possible_values.BLENDED)
+        & (full_day >= 0)
+        & (part_day >= 0)
+    )
+    gross = _blend_daily_rates(full_day, part_day) * days
+    return where(complete, gross, charges), complete
+
+
+def get_tx_ccs_gross_expenses(spm_unit, period):
+    person = spm_unit.members
+    annual = max_(_annual_charges(person, period), 0)
+    monthly = annual / MONTHS_IN_YEAR
+    for month in period.get_subperiods(MONTH):
+        prices = _blended_prices(person, month)
+        if prices is not None:
+            charges, _ = _apply_blended_prices(monthly, prices)
+            annual = annual + (charges - monthly)
+    # The annual total includes itemized charges, even when only some are known.
+    return max_(
+        spm_unit.sum(annual),
+        spm_unit("spm_unit_pre_subsidy_childcare_expenses", period),
+    )
 
 
 def _blend_daily_rates(full_day, part_day):
-    # These school-year weights reproduce TWC's published blended rates.
+    # We infer the school-year weights from TWC's published blended rates.
     weighted_rate = (30 * full_day.astype(float) + 175 * part_day.astype(float)) / 205
     return np.floor(weighted_rate * 100 + 0.5) / 100

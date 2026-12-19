@@ -29,8 +29,7 @@ description: Texas caps Child Care Services reimbursement rates at this daily ra
 # TWC printed all six tables in the four age groups of 40 TAC §809.20(a)(2),
 # which applied until December 1, 2023: 0-17 months, 18-35 months,
 # 36-71 months, and 72 months and over. TWC also printed infant, toddler and
-# preschool blended rates in WD 12-18 and in its BCY 2021 workbook, and in
-# WD 02-20 it says it calculates a blended rate for full-day pre-K children.
+# preschool blended rates in WD 12-18 and in its BCY 2021 workbook.
 # We store no cells for them, so PolicyEngine gives a child under school age
 # on a blended schedule a rate of zero. Some Coastal Bend and Southeast
 # part-time rates in the October 2016 table, WD 12-18, 23-19 and 25-20 exceed
@@ -49,13 +48,10 @@ description: Texas caps Child Care Services reimbursement rates at this daily ra
 #   preschool children only. Every TSR rate TWC printed in these six tables
 #   outside the enhanced ages equals the regular rate.
 # - TWC printed no blended column in the October 2016 table or in the WD 23-19,
-#   25-20 and 24-21 attachments, so we compute the school-age blended rate with
-#   TWC's school-year formula from WD 02-20:
-#   (175 x part-time + 30 x full-time) / 205, rounding half up to the cent.
-#   Every blended rate TWC printed in WD 12-18 and WD 22-22 matches it. In its
-#   2026 rule adoption, TWC's Commission dated to 2010 the method of weighting
-#   the part-day rate by estimated school days and the full-day rate by
-#   estimated non-school days.
+#   25-20 and 24-21 attachments. Section 809.21(c) weights part days by
+#   estimated school days and full days by estimated non-school days.
+#   We infer the weights from TWC's published schedules and round
+#   (175 x part-time + 30 x full-time) / 205 half up to the cent.
 # - TWC dashed Texoma's RCCH TSR preschool part-time rate in WD 24-21, although
 #   Boards must set it under §809.20(b)(2). We set it at the higher of the
 #   §809.20(c)(1)(B) floor, 5 percent above the regular rate, and its BCY 2021
@@ -38777,8 +38773,8 @@ metadata:
       href: https://web.archive.org/web/20210930004510/https://www.twc.texas.gov/files/policy_letters/attachments/24-21-att1-twc.pdf
     - title: TWC WD Letter 22-22, Attachment 1 - Fiscal Year 2023 Child Care Provider Reimbursement Rates
       href: https://www.twc.texas.gov/sites/default/files/wf/policy-letter/wd/22-22-att1-twc.pdf
-    - title: Texas Register, September 18, 2026 - 40 TAC §809.21(c), Blended-Day Payment Rates
-      href: https://www.sos.state.tx.us/texreg/archive/September182026/Adopted%20Rules/40.SOCIAL%20SERVICES%20AND%20ASSISTANCE.html
+    - title: 40 TAC §809.21(c), Determining the Amount of the Provider Payment
+      href: https://www.twc.texas.gov/sites/default/files/ogc/docs/rules-chapter-809-child-care-services-twc.pdf#page=23
     - title: 40 TAC §809.20 as amended effective October 1, 2016, 41 TexReg 7574 (archived)
       href: https://web.archive.org/web/20170304015504/https://www.sos.state.tx.us/texreg/archive/September232016/Adopted%20Rules/40.SOCIAL%20SERVICES%20AND%20ASSISTANCE.html
     - title: 40 TAC §809.20 as amended effective October 3, 2022, 47 TexReg 6459 (archived)

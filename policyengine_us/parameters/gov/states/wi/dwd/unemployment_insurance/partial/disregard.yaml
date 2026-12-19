@@ -1,0 +1,16 @@
+description: Wisconsin disregards this amount of weekly earnings when calculating partial benefits under the Unemployment Insurance program.
+
+values:
+  1994-05-08: 30
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Wisconsin UI partial benefit earnings disregard
+  reference:
+    - title: Wis. Stat. § 108.05(3)(a)
+      href: https://docs.legis.wisconsin.gov/statutes/statutes/108/05/3/a
+    - title: Wisconsin DWD 2026 Unemployment Insurance Employer Handbook
+      href: https://www.dwd.wi.gov/ui201/pdf/ucb201print.pdf#page=16
+    - title: "1993 Wis. Act 373 §§ 47, 79(11), 80 #page 17,24"
+      href: https://docs.legis.wisconsin.gov/1993/related/acts/373.pdf#page=17

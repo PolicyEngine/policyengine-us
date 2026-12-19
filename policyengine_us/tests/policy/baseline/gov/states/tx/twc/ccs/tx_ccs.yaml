@@ -334,7 +334,7 @@
     tx_ccs: 1000
 
 - name: Alamo full-time siblings with partial expense reporting
-  period: 2027-01
+  period: 2027
   absolute_error_margin: 0.01
   input:
     people:
@@ -342,11 +342,38 @@
       infant: *alamo_itemized_infant
       child: *alamo_full_time_child
     households: *alamo_household
-    spm_units: *alamo_full_time_expenses
+    spm_units:
+      spm_unit:
+        members: [parent, infant, child]
+        tx_ccs_eligible: true
+        tx_ccs_copay: 0
+        spm_unit_pre_subsidy_childcare_expenses: 10800
   output:
-    # $1,080 - $600 leaves $480 for the second child.
-    # BCY27 p. 1: min($600, 10 × $52) + min($480, 10 × $48) = $1,000.
-    tx_ccs: 1000
+    # $900 - $600 leaves $300 for the second child.
+    # BCY27 p. 1: min($600, 10 × $52) + min($300, 10 × $48) = $820.
+    tx_ccs: {2027-01: 820}
+    # 12 × $820 = $9,840. The family pays $10,800 - $9,840 = $960.
+    household_child_care_subsidies: 9840
+    childcare_expenses: 960
+
+- name: Alamo full-time siblings with a free infant enrollment and an unitemized charge
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30}
+      infant: {<<: *alamo_infant, pre_subsidy_childcare_expenses: 0}
+      child: *alamo_full_time_child
+    households: *alamo_household
+    spm_units:
+      spm_unit:
+        members: [parent, infant, child]
+        tx_ccs_eligible: true
+        tx_ccs_copay: 0
+        spm_unit_pre_subsidy_childcare_expenses: 7200
+  output:
+    # BCY27 p. 1: the infant costs $0. The other child gets min($600, 10 × $48).
+    tx_ccs: 480
 
 - name: Alamo full-time siblings with only a household expense total
   period: 2027-01
@@ -425,3 +452,128 @@
   output:
     # BCY27 p. 1: (175 × $0 + 30 × $48) / 205 rounds to $7.02. 10 × $7.02 = $70.20.
     tx_ccs: 70.20
+
+- name: Alamo blended care with only the part-day price and an itemized expense
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    <<: &alamo_blended_care
+      age: 4
+      is_tax_unit_dependent: true
+      is_citizen_or_legal_immigrant: true
+      state_code: TX
+      tx_ccs_workforce_board_region: ALAMO
+      tx_ccs_provider_type: LCCC
+      tx_ccs_provider_rating: REG
+      tx_ccs_care_schedule: BLENDED
+      childcare_attending_days_per_month: 10
+      tx_ccs_eligible: true
+      tx_ccs_copay: 0
+    pre_subsidy_childcare_expenses: 4680
+    tx_ccs_provider_part_day_charge: 33
+  output:
+    # BCY27 p. 1: (175 × $33 + 30 × $48) / 205 rounds to $35.20.
+    # The full-day price cannot raise payment above min($390, 10 × $35.20).
+    tx_ccs: 352
+    tx_ccs_maximum_payment: 420.20
+
+- name: Alamo blended care with only the full-day price and a household expense
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *alamo_blended_care
+    spm_unit_pre_subsidy_childcare_expenses: 5760
+    tx_ccs_provider_full_day_charge: 33
+  output:
+    # BCY27 p. 1: (175 × $41 + 30 × $33) / 205 rounds to $39.83.
+    # The part-day price cannot raise payment above min($480, 10 × $39.83).
+    tx_ccs: 398.30
+
+- name: Alamo blended care with different prices reported in separate months
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *alamo_blended_care
+    pre_subsidy_childcare_expenses: 4680
+    tx_ccs_provider_full_day_charge: {2027-01: 0}
+    tx_ccs_provider_part_day_charge: {2027-02: 33}
+  output:
+    # BCY27 p. 1: January uses (175 × $41 + 30 × $0) / 205 = $35.
+    # February uses (175 × $33 + 30 × $48) / 205 = $35.20 rounded.
+    tx_ccs: {2027-01: 350, 2027-02: 352, 2027-03: 390}
+
+- name: Alamo blended care with only daily prices and a monthly copay
+  period: 2027
+  absolute_error_margin: 0.01
+  input: &alamo_daily_prices
+    <<: *alamo_blended_care
+    tx_ccs_provider_full_day_charge: &daily_price
+      2027-01: 39
+      2027-02: 39
+      2027-03: 39
+      2027-04: 39
+      2027-05: 39
+      2027-06: 39
+      2027-07: 39
+      2027-08: 39
+      2027-09: 39
+      2027-10: 39
+      2027-11: 39
+      2027-12: 39
+    tx_ccs_provider_part_day_charge: *daily_price
+    tx_ccs_copay:
+      2027-01: 25
+      2027-02: 25
+      2027-03: 25
+      2027-04: 25
+      2027-05: 25
+      2027-06: 25
+      2027-07: 25
+      2027-08: 25
+      2027-09: 25
+      2027-10: 25
+      2027-11: 25
+      2027-12: 25
+  output:
+    # BCY27 p. 1: both prices are below the caps. 12 × (10 × $39 - $25) = $4,380.
+    tx_ccs: {2027-01: 365, 2027: 4380}
+    household_child_care_subsidies: 4380
+    # The family pays $4,680 - $4,380 = $300, or $25 a month.
+    childcare_expenses: 300
+    tx_tanf_dependent_care_deduction: {2027-01: 25}
+
+- name: Alamo blended care with daily prices and complete expense reporting
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *alamo_daily_prices
+    pre_subsidy_childcare_expenses: 4680
+    spm_unit_pre_subsidy_childcare_expenses: 4680
+  output:
+    # All three reports describe the same 12 × 10 × $39 bill.
+    household_child_care_subsidies: 4380
+    childcare_expenses: 300
+
+- name: Alamo siblings with an annual infant charge and daily preschool prices
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30}
+      infant: *alamo_itemized_infant
+      child:
+        <<: *alamo_full_time_child
+        tx_ccs_care_schedule: BLENDED
+        tx_ccs_provider_full_day_charge: *daily_price
+        tx_ccs_provider_part_day_charge: *daily_price
+    households: *alamo_household
+    spm_units:
+      spm_unit:
+        members: [parent, infant, child]
+        tx_ccs_eligible: true
+        tx_ccs_copay: 0
+  output:
+    # BCY27 p. 1: 12 × ($520 + 10 × $39) = $10,920.
+    # The charges cover different children. $7,200 + $4,680 - $10,920 = $960.
+    household_child_care_subsidies: 10920
+    childcare_expenses: 960

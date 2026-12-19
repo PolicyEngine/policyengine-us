@@ -1,0 +1,77 @@
+Source: https://www.dhs.wisconsin.gov/forms/f0/f01297.pdf ; https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/27/27.5.htm ; https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/27/27.6.htm ; https://doa-dha.wisconsin.gov/Shared%20Documents/202611.pdf ; https://www.dhs.wisconsin.gov/dms/memos/ops/dms-ops-2025-24.pdf
+Extracted: Verbatim Wisconsin DHS Medicaid Eligibility Handbook, DHA Decision MGE-202611, & Operations Memo DMS-OPS-2025-24 excerpts on 2026-12-04
+
+=== WI MEH 27.5.2 & 27.6.1-27.6.3 (Release 26-03, Aug. 12, 2026) — ILTC Monthly Need & Combined Spousal Test ===
+27.5.2: If income is greater than Institutions Categorically Needy Income Limit (39.4 EBD Assets and Income Tables) the person is ineligible for categorically needy Medicaid. If the income is greater than need (see 27.6 ILTC Monthly Need) the person is ineligible for medical needy Medicaid.
+27.6.1: Monthly need is the amount by which the institutionalized person’s expenses exceed his or her income. It is computed by adding together the following monthly costs: Personal needs allowance (Section 39.4 EBD Assets and Income Tables). Cost of institutional care (use the private care rate of the institution where the applicant or member resides). Cost of health insurance (Section 27.6.4 Health Insurance). Support payments (Section 15.7.2.1 Support Payments). Out-of-pocket medical costs. Work related expenses (Section 15.7.4 Impairment Related Work Expenses (IRWE)). Self-support plan (Section 15.7.2.2 Self-Support Plan). Expenses for establishing and maintaining a court-ordered guardianship or protective placement, including court ordered attorney or guardian fees. Other medical expenses.
+27.6.2: When you determine a hospitalized person’s monthly need use the average daily charge for the hospital the person is in. See Section 39.7 Hospital Daily Rates. If his or her hospital is not on the list, enter $2,318.08 on Long Term Care Gatepost/ Institutions screen.
+27.6.3: If both spouses are institutionalized and one has income greater than his or her monthly need, calculate the couple’s combined monthly need and compare it to their monthly income. If their combined monthly need exceeds their combined monthly income, both spouses may become eligible.
+
+=== WI DHS 103.075(4)(b) & DHA Decision MGE-202611 — First vs. Most Recent Continuous Period of Institutionalization ===
+Wis. Admin. Code § DHS 103.075(4)(b) (verbatim, https://docs.legis.wisconsin.gov/code/admin_code/dhs/101/103/075):
+(b) Both the institutionalized spouse and the community spouse shall verify the assets that they own, jointly or individually, and the value of those assets at the beginning of the most recent continuous period of institutionalization.
+
+=== WI MEH 16.8.1.4 (https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/16/16.8.htm) — Jan. 1, 2009 Grandfathering Cutoff ===
+This policy does not apply to individuals who have been continuously enrolled in LTC Medicaid for every month since January 1, 2009.
+
+=== WI DHS Operations Memo DMS-OPS-2025-24 (Dec. 18, 2025, p. 2, verbatim) — $752,000 Federal Minimum vs. $750,000 Wis. Stat. § 49.47(4)(bc)1 ===
+In response to the DRA, Wisconsin enacted a fixed LTC home equity limit of $750,000. As of January 1, 2026, Wisconsin’s existing LTC home equity limit will be below the 2026 federal minimum of $752,000, which is equivalent to the minimum DRA base amount of $500,000, adjusted for inflation starting in 2011.
+The Wisconsin Department of Health Services (DHS) is updating the LTC home equity limit effective January 1, 2026, so it is not lower than the federal minimum, and will make necessary adjustments in the future.
+POLICY
+Effective January 1, 2026, the LTC home equity limit is $752,000.
+
+=== Approved Wisconsin Medicaid State Plan SPA WI-25-0005 (Approved 06/09/2025, PDF p. 88, verbatim, https://www.dhs.wisconsin.gov/mandatoryreports/mastateplan/macproforms.pdf#page=88) — Medically Needy Populations Based on Age, Blindness or Disability ===
+C. Financial Methodologies
+1. The state uses the same financial methodology for all individuals covered. Yes
+2. The financial methodology used is:
+a. SSI methodologies. Please refer as necessary to Non-MAGI Methodologies, completed by the state.
+b. Less restrictive methodologies are used in calculating countable income. Yes
+
+=== Wis. Stat. § 49.47(4)(c)1.-2. (verbatim, https://docs.legis.wisconsin.gov/statutes/statutes/49/iv/47/4/c) ===
+1. To the extent approved by the federal government and except as provided in par. (am), eligibility exists if income does not exceed 100 percent of the poverty line for the applicant’s family size. In this subdivision “income” includes earned or unearned income that would be included in determining eligibility for the individual or family under s. 49.19 or 49.77, or for the aged, blind or disabled under 42 USC 1381 to 1385. “Income” does not include earned or unearned income which would be excluded in determining eligibility for the individual or family under s. 49.19 or 49.77, or for the aged, blind or disabled individual under 42 USC 1381 to 1385.
+2. Whenever an applicant has excess income under subd. 1. or par. (am), no certification may be issued until the excess income above the applicable limits has been obligated or expended for medical care or for any other type of remedial care recognized under state law or for personal health insurance premiums or both.
+
+=== Approved Wisconsin Medicaid State Plan SPA WI-19-0011 & SPA WI-25-0005 (verbatim, https://www.dhs.wisconsin.gov/mandatoryreports/mastateplan/macproforms.pdf#page=29 & #page=93) — 6-Month Spenddown Budget, Projected Institutional Care & Medically Needy Income Standard ===
+SPA WI-19-0011 (Handling of Excess Income (Spenddown), pp. 29-30):
+A. Budget Periods
+1. In determining income eligibility, countable income is reduced by the amount of incurred medical or remedial care expenses during the budget period specified below:
+a. One budget period of: [x] i. 6 months
+B. Types of Eligible Expenses
+2. The state also includes medical institutional expenses projected to the end of the budget period at the Medicaid reimbursement rate. [x] Yes
+SPA WI-25-0005 (Medically Needy Populations Based on Age, Blindness or Disability, p. 93):
+D. Income Standard Used
+The income standard used for this group is described in the Medically Needy Income Level RU.
+
+=== Approved Wisconsin Medicaid State Plan SPA WI-25-0005 (pp. 65-66) vs. WI MEH §§ 16.1 & 27.5.1 (Release 26-03) — Under-19 Resource Disregard in Special Income Institutional Group ===
+Approved State Plan SPA WI-25-0005 (Individuals in Institutions Eligible under a Special Income Level, PDF pp. 65-66, verbatim, https://www.dhs.wisconsin.gov/mandatoryreports/mastateplan/macproforms.pdf#page=65):
+2. In calculating household resources, the methodologies of the most closely related cash assistance program are used Please refer as necessary to Non-MAGI Methodologies, completed by the state.
+3. Less restrictive methodologies are used in calculating countable resources. Yes
+The less restrictive resource methodologies are:
+Irrevocable burial trust interest. Interest from irrevocable burial trusts is counted as an asset unless it has been specifically declared irrevocable in writing.
+Availability of assets. Assets are not considered available unless they will be available in cash within 30 days (e.g., cash value of life insurance); value is suspended until asset becomes available.
+Exclusion of real property: Nonexempt real property is considered unavailable when the property owner lists it for sale with a realtor at its fair market value or a joint owner who is outside the fiscal test group refuses to sell the property.
+Disregard of the "first moment of the month" rule for counting of resources. The state considers persons eligible if their resources are at or below the resource standard at any time in the month.
+Reimbursement of incorrectly collected cost shares or personal liability amounts. Reimbursement of cost share for home and community based waivers or personal liability amounts for institutional care incorrectly collected from a member are disregarded as a resource for nine (9) months beginning the month after the month in which the amount is reimbursed.
+Independence Accounts: Accounts meeting the criteria described in the reviewable unit for the Work Incentives eligibility group.
+Medicare Advantage Special Supplemental Benefits: Medicare Advantage Special Supplemental Benefits are disregarded as a resource.
+Disregard assistance received in conjunction with medical or social services: Assistance received in conjunction with governmental or nongovernmental medical or social services that is not counted as income under 20 CFR 416.1103(a) and (b) is also not counted as a resource.
+Exemption of Certain Burial Trusts: For burial agreements funded by trusts, which Wisconsin state law permits only $3,000 of the funds within which to be irrevocable, $1,500 of funds in excess of the limit, which would otherwise be deemed revocable by operation of the irrevocable limit imposed by state law and thereby a countable resource under SSI policy, shall be disregarded.
+A beneficiary of a "qualified state long-term care insurance partnership" policy (partnership policy), as defined in section 1917(b)(1)(C) of the Social Security Act and 45 CFR 144.200 et seq., is provided a resource disregard, equal to the amount of the insurance benefit payments made to or on behalf of the individual from the partnership policy.
+Approved State Plan SPA WI-20-0016 (Medically Needy Children under Age 18, Approval Date 11/23/2020, Effective Date 7/1/2020, Supersedes TN# 13-033, 20-0013, MACPro PDF p. 83, verbatim, https://www.dhs.wisconsin.gov/mandatoryreports/mastateplan/macproforms.pdf#page=83):
+3. Less restrictive methodologies are used in calculating countable resources. [x] Yes
+The less restrictive resource methodologies are: All resources are disregarded. No resource test is applied.
+Approved State Plan SPA WI-25-0005 (Medically Needy Populations Based on Age, Blindness or Disability, MACPro PDF p. 94, verbatim, https://www.dhs.wisconsin.gov/mandatoryreports/mastateplan/macproforms.pdf#page=94):
+E. Resource Standard Used: The resource standard used for this group is described in the Medically Needy Resource Level RU. (SPA WI-20-0013, Approval Date 11/6/2020, Effective Date 7/1/2020, p. 4, https://www.medicaid.gov/medicaid/spa/downloads/wi-20-0013.pdf#page=4, superseded prior Attachment 2.6-A ABD medically needy resource pages.)
+WI MEH § 16.1 (Assets Introduction, verbatim, https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/16/16.1.htm):
+Children under the age of 19 are not subject to an asset test for any category of EBD Medicaid, including MAPP, community waivers, FamilyCare, etc.
+WI MEH § 27.5.1 (ILTC Assets, verbatim, https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/27/27.5.htm):
+Refer to 16.1 Assets Introduction to determine when an asset is countable. If countable assets exceed the appropriate limit, the Medicaid applicant/member is ineligible. Note: Prepayment to a nursing home for the extra cost of a private room is an available asset. The applicant has the legal ability to make the prepayment available for his or her support and maintenance (16.2 Assets Availability). Unmarried member - See 39.4 EBD Assets and Income Tables or the EBT asset limits for an unmarried member. Married member (Spousal Impoverishment) -The assets of both the institutionalized person and his or her community spouse are counted in the initial asset test. For information about how to determine a married member's asset limit and the community spouse asset share refer to 18.4 Spousal Impoverishment Assets.
+
+=== Approved WI State Plan SPA WI-25-0005 p. 90 & WI MEH §§ 15.3.35 & 24.6.1 — Temporary Social Security COLA Disregard & Notified Deductible Non-Increase ===
+Approved WI State Plan SPA WI-25-0005 p. 90 (https://www.dhs.wisconsin.gov/mandatoryreports/mastateplan/macproforms.pdf#page=90, verbatim):
+"Description: Income increases which occur after a spenddown amount is initially certified are disregarded for the remainder of the spenddown budget period."
+"Income increases due to the cost of living adjustment received from Social Security are disregarded. Description: The annual COLA is disregarded until the month following the month in which the new federal poverty levels are published."
+WI MEH § 15.3.35 (Temporary COLA Disregard for Social Security Recipients, Release 26-01, https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/15/15.3.htm#15.3.35, verbatim):
+"The annual Cost of Living Adjustment (COLA) increase to Social Security benefits is disregarded in certain months for the following programs and categories, which have income limits that are tied to the Federal Poverty Level (FPL): Medically Needy SSI-Related Medicaid (including deductibles)... The disregard begins the month of the COLA increase (usually January) and ends when the new FPL amounts are in effect (usually February 1 for new applications and March 1 for ongoing cases)."
+WI MEH § 24.6.1 (Income or Deduction Changes, Release 26-03, https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/24/24.6.htm, verbatim):
+"If there are income or deduction changes during the Medicaid deductible period, that result in a decrease in the deductible amount, recalculate the Medicaid deductible amount. Beginning July 1, 2020, the deductible amount will no longer be increased when an unmet deductible assistance group has an increase in income or a decrease in deductions. Once a deductible period and deductible amount are determined and the member has been notified of his or her deductible amount, the deductible amount will never increase during the same deductible period. At the time of initially determining a deductible period, the amount of the deductible must be determined by taking into account all changes in income, deductions and household composition known at the time the deductible is created. To determine the amount of a decreased deductible: Add together the monthly excess income of the months of the Medicaid deductible period that have already gone by. Subtract the medically needy income limit from the new monthly income. This will give the excess income for the month when the income changed. Using prospective net income, find the excess income of the months in the deductible period after the month when income changed. Add the results of #1, #2, and #3."

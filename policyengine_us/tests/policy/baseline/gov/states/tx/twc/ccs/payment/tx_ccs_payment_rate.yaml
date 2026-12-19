@@ -691,9 +691,8 @@
     tx_ccs_care_schedule: FULL_TIME
     childcare_attending_days_per_month: 10
   output:
-    # 40 TAC 809.20(b)(2) excludes school-age TSR from the enhancement.
-    # TWC BCY27 p. 1: regular $46.80 * 10 = $468.00.
-    tx_ccs_payment_rate: {2026-10: 468.00}
+    # TWC BCY27 p. 1: the published school-age TSR rate is $49.15 * 10 = $491.50.
+    tx_ccs_payment_rate: {2026-10: 491.50}
 
 - name: BCY27 Alamo school-age Two-Star provider gets the enhanced rate
   period: 2026
@@ -1077,7 +1076,7 @@
     tx_ccs_workforce_board_region: COASTAL_BEND
   output:
     # TWC printed no blended rate in its October 2016 table, so we compute
-    # WD 02-20's school-year blend: (175 * 19.95 + 30 * 16.62) / 205 = 19.46 * 15
+    # Inferred school-year blend: (175 * 19.95 + 30 * 16.62) / 205 = 19.46 * 15
     # = 291.90
     # WD 12-18 Att. 1 school-age BT = 19.85 * 15 = 297.75
     tx_ccs_payment_rate:
@@ -1118,8 +1117,8 @@
     state_code: TX
     tx_ccs_workforce_board_region: COASTAL_BEND
   output:
-    # TWC printed no blended rate in WD 23-19 or WD 25-20, so we compute WD 02-20's
-    # school-year blend, (175 * PT + 30 * FT) / 205, rounded half up to the cent.
+    # TWC printed no blended rate in WD 23-19 or WD 25-20. Use the inferred
+    # school-year weights, (175 * PT + 30 * FT) / 205, rounded half up to the cent.
     # BCY20: (175 * 20.35 + 30 * 18.08) / 205 = 20.02 * 15 = 300.30
     # BCY21: (175 * 20.35 + 30 * 18.61) / 205 = 20.10 * 15 = 301.50
     tx_ccs_payment_rate:
@@ -1255,8 +1254,16 @@
   input: *alamo_school_age_tsr
   output:
     # BCY26 p. 1: published TSR $42.85 × 10 = $428.50 in September.
-    # BCY27 p. 1 and 40 TAC 809.20(b)(2): regular $46.80 × 10 = $468 in October.
-    tx_ccs_payment_rate: {2026-09: 428.50, 2026-10: 468.00}
+    # BCY27 p. 1: published TSR $49.15 × 10 = $491.50 in October.
+    tx_ccs_payment_rate: {2026-09: 428.50, 2026-10: 491.50}
+
+- name: Concho Valley school-age Texas School Ready and the BCY27 boundary
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {<<: *alamo_school_age_tsr, tx_ccs_workforce_board_region: CONCHO_VALLEY}
+  output:
+    # BCY26 and BCY27 p. 8: $28.57 × 10 = $285.70, then $29.20 × 10 = $292.
+    tx_ccs_payment_rate: {2026-09: 285.70, 2026-10: 292.00}
 
 - name: Alamo school-age Two-Star and the BCY27 boundary
   period: 2026

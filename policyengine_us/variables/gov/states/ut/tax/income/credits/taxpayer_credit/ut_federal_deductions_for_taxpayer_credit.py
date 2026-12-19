@@ -50,7 +50,7 @@ class ut_federal_deductions_for_taxpayer_credit(Variable):
         income_tax = add(
             tax_unit, period, ["state_withheld_income_tax", "local_income_tax"]
         )
-        sales_tax = add(tax_unit, period, ["state_sales_tax", "local_sales_tax"])
+        sales_tax = tax_unit("state_and_local_sales_tax", period)
         # Sales-tax election only where the SALT amount the federal side used
         # equals the sales tax and not the income tax, whether the formula
         # (the larger of the two) or an input supplied it. A tie or a supplied
