@@ -37,7 +37,7 @@ class ri_works_countable_earned_income(Variable):
         child = is_dependent_child_in_case(person, period, p.dependent_child_age_limit)
         caregiver = is_ri_works_caregiver(person, period, child)
         member = person("ri_works_assistance_unit_member", period)
-        if period.start >= "2008-10-01":
+        if (period.start.year, period.start.month) >= (2008, 10):
             excluded_for_ssi = person("ri_works_excluded_for_ssi", period)
         else:
             excluded_for_ssi = person("receives_ssi", period) | (

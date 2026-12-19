@@ -28,7 +28,11 @@ def _monthly_estimates(spm_unit, period, parameters):
     # Estimate this month only from the unreported balance. Subtract full
     # payments before caps or exclusions, even for a child outside the case.
     for month in reports:
-        if month.this_year != year or month == period or month.start < "2008-10-01":
+        if (
+            month.this_year != year
+            or month == period
+            or (month.start.year, month.start.month) < (2008, 10)
+        ):
             continue
         child, adult = _care_categories(person, month, parameters)
         reported = person(expense, month)
