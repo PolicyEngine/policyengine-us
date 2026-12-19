@@ -7,7 +7,7 @@ class va_tanf_income_eligibility(Variable):
     label = "VA TANF income eligibility"
     definition_period = MONTH
     defined_for = StateCode.VA
-    reference = "https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfx2fview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=51"
+    reference = "https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=31"
 
     def formula(spm_unit, period, parameters):
         # Two-step income test per Virginia TANF Manual Section 305.1
@@ -18,6 +18,15 @@ class va_tanf_income_eligibility(Variable):
 
         # Step 2: Countable income (after all deductions) <= Grant Standard
         countable_income = spm_unit("va_tanf_countable_income", period)
+        # Expected DCSE collections reserve part of the disregard for payment
+        # only. Apply the full eligibility disregard at the second screen.
+        expected_by_dcse = spm_unit("va_tanf_child_support_expected_by_dcse", period)
+        unearned = spm_unit("va_tanf_unearned_income_before_deductions", period)
+        disregard = spm_unit("va_tanf_child_support_disregard", period)
+        payment_unearned = spm_unit("va_tanf_countable_unearned_income", period)
+        countable_income = countable_income + where(
+            expected_by_dcse > 0, max_(unearned - disregard, 0) - payment_unearned, 0
+        )
         # Two-parent (TANF-UP) units are screened at the TANF standard unless
         # the separate TANF-UP standards are in effect.
         p_up = parameters(period).gov.states.va.dss.tanf.payment.up_grant_standard

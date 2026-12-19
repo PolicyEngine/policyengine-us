@@ -1,6 +1,7 @@
 # VA TANF Countable Unearned Income Tests
 # Formula: gross_unearned - child_support_disregard
-# Child support disregard: min(child_support, $100/month)
+# Current support may use the applicable cap, reduced for initial payment
+# by the amount DCSE is expected to collect after approval.
 # tanf_gross_unearned_income includes: veterans_benefits, rental_income, child_support_received,
 #   alimony_income, dividend_income, interest_income, pension_income, unemployment_compensation,
 #   gi_cash_assistance, social_security (NOT ssi)
@@ -187,3 +188,70 @@
     # Countable monthly: $500 - $100 = $400
     # Annual: $400 * 12 = $4,800
     va_tanf_countable_unearned_income: 4_800
+
+- name: The $100 monthly child support disregard applies in 2011
+  period: 2011-01
+  input:
+    state_code:
+      2011: VA
+    child_support_received:
+      2011: 1_800
+  output:
+    # $1,800 / 12 = $150. Gross and net unearned income count $150 - $100.
+    va_tanf_gross_income: 50
+    va_tanf_countable_unearned_income: 50
+
+- name: Virginia disregards $50 of current child support in September 2004
+  period: 2004-09
+  input:
+    people:
+      parent: {age: {2004: 39}, child_support_received: {2004: 1_800}}
+      child: {age: {2004: 10}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2004: VA}}
+  output:
+    # $1,800 / 12 - $50 = $100 at both screens.
+    va_tanf_gross_income: 100
+    va_tanf_countable_unearned_income: 100
+
+- name: Virginia disregards $50 of current child support in September 2008
+  period: 2008-09
+  input: &historical_support
+    people:
+      parent: {age: {2008: 39}, child_support_received: {2008: 1_800}}
+      child: {age: {2008: 10}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2008: VA}}
+  output:
+    # $1,800 / 12 - $50 = $100 at both screens.
+    va_tanf_gross_income: 100
+    va_tanf_countable_unearned_income: 100
+
+- name: Virginia disregards $100 of current child support in October 2008
+  period: 2008-10
+  input: *historical_support
+  output:
+    # $1,800 / 12 - $100 = $50 at both screens.
+    va_tanf_gross_income: 50
+    va_tanf_countable_unearned_income: 50
+
+- name: Virginia counts wages and other unearned income along with historical support
+  period: 2008-10
+  input:
+    <<: *historical_support
+    people:
+      parent:
+        age: {2008: 39}
+        employment_income_before_lsr: {2008: 3_600}
+        pension_income: {2008: 600}
+        child_support_received: {2008: 1_800}
+      child: {age: {2008: 10}}
+  output:
+    # Unearned income is $600 / 12 + $1,800 / 12 - $100 = $100.
+    # Gross adds $3,600 / 12 = $300 wages to the $100 unearned.
+    va_tanf_gross_income: 400
+    va_tanf_countable_unearned_income: 100
