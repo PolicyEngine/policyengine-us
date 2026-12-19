@@ -50,7 +50,7 @@ class ia_ssa_care_countable_income(Variable):
         # change (6-B p.59).
         earned = max_(
             person("ssi_earned_income", period)
-            - person("ssi_blind_or_disabled_working_student_exclusion", period),
+            - person("ssi_blind_or_disabled_working_student_exclusion_monthly", period),
             0,
         )
         # 20 CFR 416.1124(c)(22) excludes "Interest and dividend income from a

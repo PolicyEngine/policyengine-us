@@ -11,9 +11,7 @@ class ssi_blind_or_disabled_working_student_exclusion(Variable):
     defined_for = "is_ssi_blind_or_disabled_working_student_exclusion_eligible"
 
     def formula(person, period, parameters):
-        p = parameters(
-            period
-        ).gov.ssa.ssi.income.exclusions.blind_or_disabled_working_student
-        monthly_earned_income = person("ssi_earned_income", period) / MONTHS_IN_YEAR
-        max_amount = min_(p.amount, monthly_earned_income) * MONTHS_IN_YEAR
-        return min_(max_amount, p.cap)
+        # 20 CFR 416.1112(c)(3) and POMS SI 00820.510 B.5: the yearly amount is
+        # used up month by month, so the year's exclusion is the sum of the
+        # monthly ones.
+        return person("ssi_blind_or_disabled_working_student_exclusion_monthly", period)

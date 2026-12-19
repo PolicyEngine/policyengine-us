@@ -25,7 +25,7 @@ class oh_rss_countable_income(Variable):
         couple = _ssi_couple_total(person, period.this_year, eligible.astype(int)) == 2
         earned = max_(
             person("ssi_earned_income", period)
-            - person("ssi_blind_or_disabled_working_student_exclusion", period),
+            - person("ssi_blind_or_disabled_working_student_exclusion_monthly", period),
             0,
         )
         # 5160:1-3-03.2(D)(2)(v) excludes interest and dividends, as SSI does

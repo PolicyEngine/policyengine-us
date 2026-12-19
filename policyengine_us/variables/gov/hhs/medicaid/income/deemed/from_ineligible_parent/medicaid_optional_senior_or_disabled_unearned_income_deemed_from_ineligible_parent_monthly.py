@@ -80,7 +80,7 @@ class medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligibl
             + where(spouse_files_elsewhere, earned[spouse], 0)
         )
         blind_disabled_working_student_income = person(
-            "ssi_blind_or_disabled_working_student_exclusion", period
+            "ssi_blind_or_disabled_working_student_exclusion_monthly", period
         )
         parental_earned_income = max_(
             prereduction_parental_earned_income - blind_disabled_working_student_income,

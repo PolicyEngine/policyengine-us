@@ -24,7 +24,7 @@ class nc_sa_countable_income(Variable):
         # rules; they match SSI's, so the SSI exclusion helper applies them.
         earned = max_(
             person("ssi_earned_income", period)
-            - person("ssi_blind_or_disabled_working_student_exclusion", period),
+            - person("ssi_blind_or_disabled_working_student_exclusion_monthly", period),
             0,
         )
         # 10A NCAC 71P .0905 determines eligibility "using the income rules
