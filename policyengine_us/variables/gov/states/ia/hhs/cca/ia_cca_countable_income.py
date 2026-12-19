@@ -15,14 +15,19 @@ class ia_cca_countable_income(Variable):
         person = spm_unit.members
         # Iowa excludes the earnings of a child age 14 or younger, and the
         # earnings of a child 18 or younger who is a full-time student
-        # (IAC 441-170.2(1)"d"(13) and (35)). Both exclusions cover a child's
-        # earnings, so they never apply to a tax-unit head or spouse — a
-        # teen parent's own wages stay counted. `age` is YEAR-defined, so
-        # read the annual value inside this monthly formula.
+        # (IAC 441-170.2(1)"d"(13) and (35)). From January 1, 2027 (ARC
+        # 0773D), it excludes the earnings of any minor unless the minor is
+        # the parent on the application; the parameters carry both rules.
+        # The exclusions cover a child's earnings, so they never apply to a
+        # tax-unit head or spouse or to a parent — a teen parent's own wages
+        # stay counted even when no adult heads the tax unit.
+        # `age` is YEAR-defined, so read the annual value inside this
+        # monthly formula.
         age = person("age", period.this_year)
         is_full_time_student = person("is_full_time_student", period.this_year)
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
-        excluded_minor = ~is_head_or_spouse & (
+        is_parent = person("is_parent", period.this_year)
+        excluded_minor = ~(is_head_or_spouse | is_parent) & (
             (age <= p.minor_earnings_age)
             | ((age <= p.minor_student_age) & is_full_time_student)
         )
