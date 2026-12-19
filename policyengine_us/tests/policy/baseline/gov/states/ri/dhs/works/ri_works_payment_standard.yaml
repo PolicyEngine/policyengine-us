@@ -6,7 +6,7 @@
 - name: Case 1, family size 1.
   period: 2025-01
   input:
-    people: {person1: {}}
+    people: {person1: {age: 35}}
     spm_units:
       unit:
         members: &members_1_false [person1]
@@ -21,7 +21,7 @@
 - name: Case 2, family size 3.
   period: 2025-01
   input:
-    people: {person1: {}, person2: {}, person3: {}}
+    people: {person1: {age: 35}, person2: {age: 6}, person3: {age: 6}}
     spm_units:
       unit:
         members: &members_3_false [person1, person2, person3]
@@ -36,7 +36,7 @@
 - name: Case 3, family size 8 max in table.
   period: 2025-01
   input:
-    people: {person1: {}, person2: {}, person3: {}, person4: {}, person5: {}, person6: {}, person7: {}, person8: {}}
+    people: {person1: {age: 35}, person2: {age: 6}, person3: {age: 6}, person4: {age: 6}, person5: {age: 6}, person6: {age: 6}, person7: {age: 6}, person8: {age: 6}}
     spm_units:
       unit:
         members: &members_8_false [person1, person2, person3, person4, person5, person6, person7, person8]
@@ -51,7 +51,7 @@
 - name: Case 4, family size 9 incremental formula.
   period: 2025-01
   input:
-    people: {person1: {}, person2: {}, person3: {}, person4: {}, person5: {}, person6: {}, person7: {}, person8: {}, person9: {}}
+    people: {person1: {age: 35}, person2: {age: 6}, person3: {age: 6}, person4: {age: 6}, person5: {age: 6}, person6: {age: 6}, person7: {age: 6}, person8: {age: 6}, person9: {age: 6}}
     spm_units:
       unit:
         members: &members_9_false [person1, person2, person3, person4, person5, person6, person7, person8, person9]
@@ -67,7 +67,7 @@
 - name: Case 5, family size 12 large family.
   period: 2025-01
   input:
-    people: {person1: {}, person2: {}, person3: {}, person4: {}, person5: {}, person6: {}, person7: {}, person8: {}, person9: {}, person10: {}, person11: {}, person12: {}}
+    people: {person1: {age: 35}, person2: {age: 6}, person3: {age: 6}, person4: {age: 6}, person5: {age: 6}, person6: {age: 6}, person7: {age: 6}, person8: {age: 6}, person9: {age: 6}, person10: {age: 6}, person11: {age: 6}, person12: {age: 6}}
     spm_units:
       unit:
         members: &members_12_false [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10, person11, person12]
@@ -83,7 +83,7 @@
 - name: Case 6, family size 1 with subsidized housing.
   period: 2025-01
   input:
-    people: {person1: {}}
+    people: {person1: {age: 35}}
     spm_units:
       unit:
         members: &members_1_true [person1]
@@ -99,7 +99,7 @@
 - name: Case 7, family size 8 with subsidized housing.
   period: 2025-01
   input:
-    people: {person1: {}, person2: {}, person3: {}, person4: {}, person5: {}, person6: {}, person7: {}, person8: {}}
+    people: {person1: {age: 35}, person2: {age: 6}, person3: {age: 6}, person4: {age: 6}, person5: {age: 6}, person6: {age: 6}, person7: {age: 6}, person8: {age: 6}}
     spm_units:
       unit:
         members: &members_8_true [person1, person2, person3, person4, person5, person6, person7, person8]
@@ -115,7 +115,7 @@
 - name: Case 8, family size 10 with subsidized housing.
   period: 2025-01
   input:
-    people: {person1: {}, person2: {}, person3: {}, person4: {}, person5: {}, person6: {}, person7: {}, person8: {}, person9: {}, person10: {}}
+    people: {person1: {age: 35}, person2: {age: 6}, person3: {age: 6}, person4: {age: 6}, person5: {age: 6}, person6: {age: 6}, person7: {age: 6}, person8: {age: 6}, person9: {age: 6}, person10: {age: 6}}
     spm_units:
       unit:
         members: &members_10_true [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10]
