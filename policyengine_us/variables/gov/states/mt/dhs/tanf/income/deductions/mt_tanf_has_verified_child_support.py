@@ -17,3 +17,7 @@ class mt_tanf_has_verified_child_support(Variable):
         "https://dphhs.mt.gov/assets/hcsd/tanfmanual/tanf602-1jan012018.pdf#page=2",
         "https://dphhs.mt.gov/assets/hcsd/TANF/TANFStatePlan.pdf#page=11",
     )
+
+    def formula(person, period):
+        # Prevent prior-month flags from carrying forward to unreported months.
+        return person.filled_array(False)
