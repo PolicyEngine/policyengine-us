@@ -50,10 +50,10 @@ class mo_ccs(Variable):
             & eligible_child
             & person("mo_ccs_protective_services", period)
         )
-        ordinary_eligible = (
-            spm_unit("mo_ccs_income_eligible", period)
-            & spm_unit("mo_ccs_activity_eligible", period)
-            & spm_unit("is_ccdf_asset_eligible", year)
+        # mo_ccs_eligible already applies the asset test and its exemption
+        # for applicants with a protective-services child (Manual sec. 4.8).
+        ordinary_eligible = spm_unit("mo_ccs_income_eligible", period) & spm_unit(
+            "mo_ccs_activity_eligible", period
         )
         covered = protective | (eligible_child & spm_unit.project(ordinary_eligible))
         reimbursable = (not p.payment_rules_in_effect) | (covered & (days > 0))

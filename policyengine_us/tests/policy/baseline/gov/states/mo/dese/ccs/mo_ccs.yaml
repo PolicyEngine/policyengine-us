@@ -4,7 +4,9 @@
 # or the monthly charge, whichever is lower. Transitional funding applies
 # to ordinary reimbursement after the copay. Protective care uses the full rate.
 # From October 2024, divide a pooled bill over children with days of care.
-# Keep supplied person charges and use the default split when nobody attends.
+# Keep itemized charges if any is nonzero. Core fills missing charges with
+# zeros, so all zeros with a positive family bill also count as a pooled bill.
+# Use the default split when nobody attends.
 #
 # 2025 values (test period 2025-01): FPG size 2 = 21,150/yr (1,762.50/mo);
 #   150% FPL = 2,643.75/mo. MO SMI size 2 = 71,961/yr; 25%/12 floor = $1,499.19/mo.
@@ -121,6 +123,35 @@
   output:
     # The infant's bill is $30,000 / 12 = $2,500. The sibling has no care.
     # The subsidy is min($96 * 20, $2,500) - $5 * 20 = $1,820.
+    mo_ccs: 1_820
+
+- name: A disabled sibling can waive the family fee without qualifying for payment.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *pooled_bill
+    people:
+      parent: *working_parent
+      infant: *attending_infant
+      sibling: {<<: *absent_sibling, is_disabled: true, immigration_status: UNDOCUMENTED}
+  output:
+    # The citizen infant receives min($96 * 20, $2,500) with no family fee.
+    mo_ccs_eligible_child: [false, true, false]
+    mo_ccs: 1_920
+    mo_ccs_copay: 0
+
+- name: A parent's disability alone does not waive the family fee.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *pooled_bill
+    people:
+      parent: {<<: *working_parent, is_disabled: true}
+      infant: *attending_infant
+      sibling: *absent_sibling
+  output:
+    # Neither child has special needs. The family pays $5 * 20.
+    mo_ccs_copay: 100
     mo_ccs: 1_820
 
 - name: Case 3, ineligible family receives zero.
@@ -498,6 +529,20 @@
     # min($96 * 20, $4,800 / 12) - $5 * 20 = $300.
     mo_ccs: 300
 
+- name: All zero child charges leave a positive family bill pooled.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *pooled_bill
+    people:
+      parent: *working_parent
+      infant: {<<: *attending_infant, pre_subsidy_childcare_expenses: 0}
+      sibling: *absent_sibling
+    spm_units: *twelve_thousand_bill
+  output:
+    # Only the infant attends. min($96 * 20, $12,000 / 12) - $100 = $900.
+    mo_ccs: 900
+
 - name: Negative days do not reduce another child's reimbursement.
   period: 2026-01
   absolute_error_margin: 0.01
@@ -529,6 +574,36 @@
     # Each charge is $60,000 / 2 / 12 = $2,500. $120 * 20 + $96 * 20 - $0 = $4,320.
     mo_ccs: 4_320
     mo_ccs_copay: 0
+
+- name: The protective family asset exemption also covers the ordinary sibling.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *mixed_protective_family
+    spm_units:
+      unit:
+        members: [parent, infant, sibling]
+        spm_unit_pre_subsidy_childcare_expenses: 60_000
+        is_ccdf_asset_eligible: false
+  output:
+    # Manual sec. 4.8 exempts the applicant. Both $2,500 charges exceed
+    # the daily limits, so $120 * 20 + $96 * 20 = $4,320.
+    mo_ccs: 4_320
+
+- name: An inactive parent qualifies for care only for the protective infant.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *mixed_protective_family
+    people:
+      parent: {age: 30, weekly_hours_worked: 0}
+      infant: *protective_infant
+      sibling: *attending_infant
+  output:
+    # Both infants attend, but only the protective infant gets $120 * 20.
+    mo_ccs_income_eligible: true
+    mo_ccs_activity_eligible: false
+    mo_ccs: 2_400
 
 - name: A negative protective-services charge cannot reduce a sibling's payment.
   period: 2026-01
@@ -578,6 +653,18 @@
     # $3,600/month puts the enrolled family in Transitional Level 1.
     # Both bills are $2,500/month. $120 * 20 + 0.8 * ($96 * 20 - $0) = $3,936.
     mo_ccs: 3_936
+
+- name: The pooled bill allocation changes in October 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *pooled_bill
+    spm_units: *twelve_thousand_bill
+  output:
+    # $73 * 20 exceeds both caps. September divides $12,000 / 12 between
+    # two children. October gives the infant the full $1,000 before the fee.
+    mo_ccs_copay: {2024-09: 100, 2024-10: 100}
+    mo_ccs: {2024-09: 400, 2024-10: 900}
 
 - name: The pooled bill allocation continues after September 2027.
   period: 2027-09

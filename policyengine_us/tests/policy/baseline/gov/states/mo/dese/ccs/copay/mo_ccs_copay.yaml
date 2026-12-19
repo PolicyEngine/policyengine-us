@@ -899,6 +899,51 @@
     # The new chart then charges $5 * 20 on the same $2,466 income.
     mo_ccs_copay: {2025-10: 150, 2025-11: 150, 2025-12: 100}
 
+- name: Two enrolled families renew their October awards in different months.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &tier_eight_parent {age: 30, employment_income: 29_592}
+      child: *full_time_child
+      other_parent: *tier_eight_parent
+      other_child: *full_time_child
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, other_child]}
+    spm_units:
+      first:
+        members: [parent, child]
+        mo_ccs_enrolled: {2025-10: true}
+        mo_ccs_assigned_fee_tier: {2025-10: 8, 2025-12: -1}
+      second:
+        members: [other_parent, other_child]
+        mo_ccs_enrolled: {2025-10: true}
+        mo_ccs_assigned_fee_tier: {2025-10: 8, 2025-11: -1}
+    households:
+      first: {members: [parent, child], state_code: MO}
+      second: {members: [other_parent, other_child], state_code: MO}
+  output:
+    # At $2,466/month, only the renewing family moves from $7.50 to $5 a day.
+    mo_ccs_copay:
+      2025-10: [150, 150]
+      2025-11: [150, 100]
+      2025-12: [100, 100]
+
+- name: An invalid assignment cannot select the highest sliding fee.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *first_transitional_dollar
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        mo_ccs_enrolled: {2025-11: true}
+        mo_ccs_assigned_fee_tier: {2025-11: 11}
+  output:
+    # Tier 11 is outside the chart. With no prior award, $2,466 gives $5 * 20.
+    mo_ccs_copay: {2025-11: 100}
+
 - name: Case 24, size two at the October 2023 chart's first TCC2 dollar
   period: 2025
   absolute_error_margin: 0.01
@@ -1266,7 +1311,7 @@
     mo_ccs_copay: 100
 
 - name: A protective services family owes no copay under either state plan.
-  period: 2024-09
+  period: 2024
   absolute_error_margin: 0.001
   input:
     people:
@@ -1282,17 +1327,18 @@
         childcare_attending_days_per_month: {2024: 20}
         receives_or_needs_protective_services: {2024: true}
         mo_ccs_provider_type: {2024-09: LICENSED_CENTER, 2024-10: LICENSED_CENTER}
+      sibling: *ordinary_infant
     tax_units:
-      unit: {members: [parent, infant]}
+      unit: {members: [parent, infant, sibling]}
     spm_units:
-      unit: {members: [parent, infant], spm_unit_pre_subsidy_childcare_expenses: {2024: 30_000}}
+      unit: {members: [parent, infant, sibling], spm_unit_pre_subsidy_childcare_expenses: {2024: 30_000}}
     households:
       home:
-        members: [parent, infant]
+        members: [parent, infant, sibling]
         state_code: {2024: MO}
         county: {2024: JACKSON_COUNTY_MO}
   output:
-    # Both plans waive the $1 / 12 minimum fee, so each month's fee is $0.
+    # The ordinary sibling would trigger the $1 / 12 minimum without the family waiver.
     mo_ccs_eligible: {2024-09: true, 2024-10: true}
     mo_ccs_copay: {2024-09: 0, 2024-10: 0}
 
@@ -1433,6 +1479,20 @@
     # zero replaces the daily fee with $1 / 12.
     mo_ccs_copay: {2025-11: 100, 2025-12: 0.083333}
 
+- name: An enrolled family keeps tier zero above the income floor until renewal.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *tanf_family
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        mo_ccs_enrolled: {2025-11: true}
+        mo_ccs_assigned_fee_tier: {2025-11: 0, 2025-12: -1}
+  output:
+    # At $2,000/month only the assignment gives $1 / 12. Renewal gives $5 * 20.
+    mo_ccs_copay: {2025-11: 0.083333, 2025-12: 100}
+
 - name: Income at exactly 25 percent of SMI pays the daily fee.
   period: 2025-01
   absolute_error_margin: 0.01
@@ -1445,6 +1505,34 @@
     # $17,990.25 / 12 = $105,825 * 0.68 * 0.25 / 12 = $1,499.1875.
     # Only incomes below the floor qualify. The fee is $5 * 20.
     mo_ccs_copay: 100
+
+- name: Only earnings below the November 25 percent SMI floor get the minimum.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent1: {age: 30, employment_income: 18_568.99}
+      child1: *full_time_child
+      parent2: {age: 30, employment_income: 18_569}
+      child2: *full_time_child
+      parent3: {age: 30, employment_income: 18_569.01}
+      child3: *full_time_child
+    tax_units:
+      below: {members: [parent1, child1]}
+      at: {members: [parent2, child2]}
+      above: {members: [parent3, child3]}
+    spm_units:
+      below: {members: [parent1, child1]}
+      at: {members: [parent2, child2]}
+      above: {members: [parent3, child3]}
+    households:
+      below: {members: [parent1, child1], state_code: MO}
+      at: {members: [parent2, child2], state_code: MO}
+      above: {members: [parent3, child3], state_code: MO}
+  output:
+    # Round $109,229 * 0.68 to $74,276. A quarter is $18,569 a year.
+    # One cent below costs $1 / 12. At and above the floor, pay $5 * 20.
+    mo_ccs_copay: {2025-11: [0.083333, 100, 100]}
 
 - name: A low-income family owes no minimum without attendance.
   period: 2026-01

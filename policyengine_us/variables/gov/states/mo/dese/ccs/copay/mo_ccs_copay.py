@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
+from policyengine_us.variables.gov.states.mo.dese.ccs.copay.mo_ccs_assigned_fee_tier import (
+    latest_assigned_fee_tier,
+)
 from policyengine_us.variables.gov.states.mo.dese.ccs.mo_ccs_time_category import (
     MOCCSTimeCategory,
 )
@@ -23,9 +26,10 @@ class mo_ccs_copay(Variable):
         person = spm_unit.members
         is_eligible_child = person("mo_ccs_eligible_child", period)
         is_special_needs = person("mo_ccs_special_needs", period)
-        protective_child = is_eligible_child & person(
-            "mo_ccs_protective_services", period
-        )
+        # Family waivers include children who cannot receive a payment, as
+        # well as eligible 18-year-olds covered by the extended age limit.
+        family_child = person("is_child", period.this_year) | is_eligible_child
+        protective_child = family_child & person("mo_ccs_protective_services", period)
         homeless = spm_unit.household("is_homeless", period.this_year)
         waiver = p.family_fee_waiver
         waives_fee = (
@@ -34,10 +38,7 @@ class mo_ccs_copay(Variable):
                 waiver.protective_services_or_homelessness
                 & (homeless | spm_unit.any(protective_child))
             )
-            | (
-                waiver.special_needs
-                & spm_unit.any(is_eligible_child & is_special_needs)
-            )
+            | (waiver.special_needs & spm_unit.any(family_child & is_special_needs))
         )
 
         # The sliding fee tier is read from the household-size ladder by
@@ -64,12 +65,15 @@ class mo_ccs_copay(Variable):
         # Use the SMI in effect this month. The chart's SMI row uses annual
         # amounts rounded to whole dollars before applying the percentage.
         annual_smi = np.round(smi(size, state, period, parameters))
-        smi_floor = annual_smi * p.smi_minimum_rate / MONTHS_IN_YEAR
+        # Compare monthly amounts at the same precision so equality pays the daily fee.
+        smi_floor = (annual_smi * p.smi_minimum_rate / MONTHS_IN_YEAR).astype(
+            gross_income.dtype
+        )
         tier = where(tanf_only | (gross_income < smi_floor), 0, tier)
 
         # A continuing award keeps its assigned tier across chart and SMI
         # updates. Without an assignment, model a determination this month.
-        assigned_tier = spm_unit("mo_ccs_assigned_fee_tier", period)
+        assigned_tier = latest_assigned_fee_tier(spm_unit, period)
         continuing = spm_unit("mo_ccs_enrolled", period) & (assigned_tier >= 0)
         tier = where(continuing, assigned_tier, tier)
 
