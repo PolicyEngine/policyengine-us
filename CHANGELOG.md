@@ -1,3 +1,10 @@
+## [2.238.18] - 2026-12-19
+
+### Fixed
+
+- Raise small Maryland SNAP benefits to $50 a month from age 60, starting October 2024. Maryland's top-up now goes only to a household with a federal benefit of at least $1 whose older member gets SNAP, and not from April 2020 through February 2023, while emergency allotments raised benefits to the maximum. SNAP's age rules, the student age exception included, now use the monthly age where one was entered, including one entered for a whole year, and the yearly age otherwise, so an adult is no longer treated as a newborn.
+
+
 ## [2.238.17] - 2026-12-19
 
 ### Fixed
