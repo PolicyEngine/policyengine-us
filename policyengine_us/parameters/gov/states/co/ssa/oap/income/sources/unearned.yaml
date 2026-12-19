@@ -8,6 +8,7 @@ values:
   # received for another person (N) or arrears received for the client (P).
   2020-03-01:
     - pension_income
+    - military_retirement_income
     - social_security
     - railroad_benefits
     - disability_benefits

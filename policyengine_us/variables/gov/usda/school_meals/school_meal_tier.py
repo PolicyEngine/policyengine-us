@@ -39,12 +39,20 @@ class SchoolMealTier(Enum):
     PAID = "Paid"
 
 
-def compute_school_meal_tier(spm_unit, period, parameters, include_federal_waiver=True):
+def compute_school_meal_tier(
+    spm_unit,
+    period,
+    parameters,
+    include_federal_waiver=True,
+    include_household_category=True,
+):
     """Return the common SPM-unit school meal tier.
 
     With include_federal_waiver=False, the 2020-2022 federal pandemic
     universal free meal waivers are left out, which gives the tier a
-    household was approved for.
+    household was approved for. With include_household_category=False,
+    the household's categorical eligibility is left out, which gives the
+    tier before that eligibility starts.
     """
     fpg_ratio = spm_unit("school_meal_fpg_ratio", period)
     fpg = spm_unit("school_meal_fpg", period)
@@ -69,9 +77,12 @@ def compute_school_meal_tier(spm_unit, period, parameters, include_federal_waive
     state_free_income_limit = p.state_free_income_limit[state].astype(fpg_ratio.dtype)
     free_income_limit = max_(federal_free_income_limit, state_free_income_limit)
     # Categorical eligibility provides free school meals.
-    categorical_eligibility = spm_unit(
-        "meets_school_meal_categorical_eligibility", period
-    )
+    if include_household_category:
+        categorical_eligibility = spm_unit(
+            "meets_school_meal_categorical_eligibility", period
+        )
+    else:
+        categorical_eligibility = False
     # States with universal free meal policies provide the free tier
     # to all students regardless of household income.
     state_universal = spm_unit("state_has_universal_free_school_meals", period)
