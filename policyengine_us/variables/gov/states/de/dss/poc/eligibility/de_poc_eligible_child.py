@@ -34,11 +34,13 @@ class de_poc_eligible_child(Variable):
             "is_ccdf_immigration_eligible_child", period.this_year
         )
         standard_eligible = age_eligible & is_dependent & immigration_eligible
-        # Foster care, protective services (DFS referral), and homeless
-        # children are eligible regardless of dependency or immigration
-        # status (DSSM 11003.7.x).
+        # These categorical routes waive dependency and immigration tests
+        # (DSSM 11003.7, including 11003.7.8(1)(D) for DFS referrals).
         foster = person("is_in_foster_care", period)
         protective = person("receives_or_needs_protective_services", period)
         homeless = person.household("is_homeless", period.this_year)
-        categorical_eligible = age_eligible & (foster | protective | homeless)
+        dfs_referral = person("de_poc_has_active_dfs_referral", period)
+        categorical_eligible = age_eligible & (
+            foster | protective | homeless | dfs_referral
+        )
         return standard_eligible | categorical_eligible

@@ -17,7 +17,6 @@ class de_poc_age_group(Variable):
     default_value = DEPOCAgeGroup.NONE
     definition_period = MONTH
     label = "Delaware Purchase of Care child care age group"
-    defined_for = "is_tax_unit_dependent"
     reference = "https://web.archive.org/web/20260614012446/https://dhss.delaware.gov/dss/childcr/"
 
     def formula(person, period, parameters):
@@ -29,8 +28,12 @@ class de_poc_age_group(Variable):
         is_school_age_part_time = (base_group == school_age) & (
             hours_per_day < p.full_time_hours_per_day
         )
-        return where(
+        age_group = where(
             is_school_age_part_time,
-            DEPOCAgeGroup.SCHOOL_AGE_PART_TIME,
+            DEPOCAgeGroup.SCHOOL_AGE_PART_TIME.index,
             base_group,
         )
+        has_rate = person("is_tax_unit_dependent", period.this_year) | person(
+            "de_poc_dfs_referred_child", period
+        )
+        return where(has_rate, age_group, DEPOCAgeGroup.NONE.index)
