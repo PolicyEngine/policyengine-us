@@ -191,9 +191,9 @@
         members: [teacher]
         state_code: TX
   output:
-    # 26 USC 62(d)(3) on the model's CPI projection: the increase on the $250
-    # base is $250 x the 2030 COLA (0.451) = $112.80, which rounds to the
-    # nearest $50 at $100. Chaining from the rounded 2026 $350 gave $400.
+    # Under 26 USC 62(d)(3), the 2030 COLA is 193.0 / 134.159834 - 1,
+    # about 0.43858. The $250 base increases by about $109.65, rounded
+    # to the nearest $50 for a $100 increase.
     educator_expense_ald_person: 350
     educator_expense_ald: 350
     adjusted_gross_income: 49_650
@@ -222,7 +222,7 @@
         state_code: TX
   output:
     # The head's $450 is capped at $300; the spouse's $250 is below the cap.
-    # The head's unused room does not carry to the spouse: 300 + 250 = 550.
+    # The spouse's unused $50 cannot carry over to the head. 300 + 250 = 550.
     educator_expense_ald_person: [300, 250]
     educator_expense_ald: 550
     above_the_line_deductions: 550
