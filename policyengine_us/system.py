@@ -66,6 +66,7 @@ from .tools.ltss_inputs import (
     LTSS_PRECISION_PAIRS as _LTSS_PRECISION_PAIRS,
     install_ltss_input_sync,
 )
+from .tools.ne_child_care_inputs import install_ne_child_care_input_tracking
 from .tools.part_d_lis_payment_inputs import (
     install_part_d_lis_payment_allocation_tracking,
 )
@@ -134,6 +135,7 @@ install_ltss_home_share_sync()
 install_ltss_input_sync()
 install_ltss_mn_input_hooks()
 install_part_d_lis_payment_allocation_tracking()
+install_ne_child_care_input_tracking()
 
 COUNTRY_DIR = Path(__file__).parent
 

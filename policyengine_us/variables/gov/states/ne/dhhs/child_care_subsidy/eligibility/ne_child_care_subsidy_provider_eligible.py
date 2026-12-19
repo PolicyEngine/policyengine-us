@@ -32,7 +32,12 @@ class ne_child_care_subsidy_provider_eligible(Variable):
         enough_children = (
             person.spm_unit.sum(in_home_children) >= p.in_home_min_children
         )
-        in_home_condition = ~in_home | special_needs | enough_children
+        nontraditional_hours = person(
+            "ne_child_care_subsidy_verified_nontraditional_hours", period
+        )
+        in_home_condition = (
+            ~in_home | special_needs | enough_children | nontraditional_hours
+        )
         daily_unit = (
             (rate_unit == NEChildCareSubsidyRateUnit.PARTIAL_DAY)
             | (rate_unit == NEChildCareSubsidyRateUnit.FULL_DAY)

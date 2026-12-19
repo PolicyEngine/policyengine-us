@@ -20,9 +20,13 @@ class ne_child_care_subsidy_eligible_child(Variable):
         age = person("age", period.this_year)
         has_special_needs = person("ne_dhhs_has_special_needs", period.this_year)
         enrolled = person.spm_unit("ne_child_care_subsidy_enrolled", period)
+        at_redetermination = person.spm_unit(
+            "ne_child_care_subsidy_at_redetermination", period
+        )
+        continuing = enrolled & ~at_redetermination
         age_eligible = (
             (age < p.base + 1)
-            | (enrolled & (age < p.enrolled + 1))
+            | (continuing & (age < p.enrolled + 1))
             | (has_special_needs & (age < p.special_needs + 1))
         )
         immigration_eligible = person(
