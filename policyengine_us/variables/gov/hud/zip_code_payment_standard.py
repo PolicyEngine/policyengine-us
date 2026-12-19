@@ -20,6 +20,7 @@ class zip_code_payment_standard(Variable):
     )
     definition_period = YEAR
     reference = [
+        "https://dca.georgia.gov/housing-choice-voucher/participants/participant-info-documents-downloads",
         "https://www.tdhca.texas.gov/programs/housing-choice-voucher-section8-housing",
         "https://web.archive.org/web/20251109130455/https://housingforhouston.com/residents/housing-choice-voucher/payment-standards/",
         # A single room uses 75 percent of the zero-bedroom standard.
@@ -54,4 +55,6 @@ class zip_code_payment_standard(Variable):
         bedroom_adjustment = where(
             sro, sro_share, 1 + EXTRA_BEDROOM_INCREMENT * extra_bedrooms
         )
-        return monthly_standard * bedroom_adjustment * MONTHS_IN_YEAR
+        texas_standard = monthly_standard * bedroom_adjustment * MONTHS_IN_YEAR
+        dca_standard = household("ga_dca_payment_standard", period)
+        return where(dca_standard > 0, dca_standard, texas_standard)

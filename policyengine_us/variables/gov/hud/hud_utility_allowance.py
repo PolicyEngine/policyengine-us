@@ -14,7 +14,7 @@ class hud_utility_allowance(Variable):
     documentation = (
         "Monthly utility allowance for HUD programs, annualized. Set per public "
         "housing agency by bedroom size; encoded for the counties PolicyEngine "
-        "models (LA County, the Texas TDHCA service area, and four Kansas PHAs). "
+        "models (LA County, Georgia DCA, Texas TDHCA, and four Kansas PHAs). "
         "Each schedule is summed over all tenant-paid utilities assuming a "
         "Multi-Family, all-electric unit. SRO units use the published SRO row "
         "where one exists, otherwise 75% of the zero-bedroom value per 24 CFR "
@@ -31,6 +31,8 @@ class hud_utility_allowance(Variable):
         "https://www.lacda.org/docs/librariesprovider25/shared-content---documents/utility-allowance/lacda-utility-allowance-schedule-7-1-2025.pdf",
         # Texas (TDHCA service area), effective 2026-01-01.
         "https://www.tdhca.texas.gov/section-8-resources",
+        # Georgia Department of Community Affairs, effective 2025 and 2026.
+        "https://dca.georgia.gov/housing-choice-voucher/participants/participant-info-documents-downloads",
         # Wichita Housing Authority (Sedgwick County), effective 2025-07-01.
         "https://www.wichita.gov/DocumentCenter/View/31965/2025-Utility-Allowances",
         # Topeka Housing Authority (Shawnee County), effective 2025.
