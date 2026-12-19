@@ -12,10 +12,10 @@ class medicaid_optional_senior_or_disabled_income_limit(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1396a#m",
+        "https://uscode.house.gov/us/usc/t42/s1396a/#m",
         "https://www.ecfr.gov/current/title-42/section-435.210",
-        "https://www.law.cornell.edu/uscode/text/42/1396b#v",
-        "https://www.law.cornell.edu/uscode/text/42/1382#a",
+        "https://uscode.house.gov/us/usc/t42/s1396b/#v",
+        "https://uscode.house.gov/us/usc/t42/s1382/#a",
         "https://dssmanuals.mo.gov/mo-healthnet-for-the-aged-blind-and-disabled/0805-000-00/0805-015-00/0805-015-45-income-maximum/",
         "https://dssmanuals.mo.gov/wp-content/uploads/2022/07/mhabd-appendix-j.pdf#page=1",
         "https://dssmanuals.mo.gov/wp-content/uploads/2018/10/appendix_k.pdf#page=2",

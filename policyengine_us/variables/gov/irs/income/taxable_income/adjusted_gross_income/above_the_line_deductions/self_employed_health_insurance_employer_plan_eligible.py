@@ -8,9 +8,10 @@ class self_employed_health_insurance_employer_plan_eligible(Variable):
     documentation = (
         "The model identifies people whose employer-plan eligibility bars "
         "their Form 7206 line 1 deduction under 26 U.S.C. 162(l)(2)(B). For "
-        "the head and spouse, the model counts has_esi, "
-        "offered_aca_disqualifying_esi, or employer contributions of SOME or "
-        "ALL as access through their own or their spouse's employer. The "
+        "the head and spouse, the model counts has_esi, offered_esi, a "
+        "supplied offered_aca_disqualifying_esi, or employer contributions of "
+        "SOME or ALL as access through their own or their spouse's employer. "
+        "The "
         "model bars both joint filers if either meets that test. For tax unit "
         "dependents, the model counts only their own employer contributions "
         "of SOME or ALL. It ignores their enrollment and offer flags because "
@@ -28,21 +29,26 @@ class self_employed_health_insurance_employer_plan_eligible(Variable):
         "instructions for partners). Enter that business's eligible premium "
         "payments or reimbursements in health_insurance_premiums, without "
         "recording those payments as employer contributions of SOME or ALL. "
-        "Setting has_esi or offered_aca_disqualifying_esi for that plan still "
-        "bars a filer's deduction in the model, because the inputs cannot "
+        "Setting has_esi or offered_esi, or supplying "
+        "offered_aca_disqualifying_esi, for that plan still bars a filer's "
+        "deduction in the model, because the inputs cannot "
         "distinguish it from another employer's plan. Retain flags for "
         "subsidized coverage through an unrelated employer. Keep coverage "
         "flags accurate for ACA calculations; the current inputs cannot "
         "represent every own-business plan for both calculations. "
-        "The model assumes a subsidy when a filer has ESI or an "
-        "ACA-disqualifying offer, and assumes that each joint filer can join "
-        "the other's plan. The inputs identify neither the employer "
-        "maintaining a plan nor its subsidy or family eligibility. The model "
+        "The model assumes a subsidy when a filer has ESI or an employer "
+        "offer, and assumes that each joint filer can join the other's plan. "
+        "The inputs identify neither the employer maintaining a plan nor its "
+        "subsidy, and the model does not read an offer's family coverage "
+        "(esi_family_coverage_offered) here. The model "
         "cannot distinguish an unsubsidized plan, a spouse's plan the "
         "taxpayer cannot join, or a parent's plan for a nondependent filer, "
-        "such as a 25-year-old. It misses unaffordable subsidized offers "
-        "because offered_aca_disqualifying_esi covers only affordable, "
-        "minimum-value offers. No input records a QSEHRA; the model counts "
+        "such as a 25-year-old. It counts an offer recorded in offered_esi "
+        "whether or not the offer is affordable or provides minimum value, "
+        "because section 162(l)(2)(B) turns on eligibility to participate. It "
+        "reads offered_aca_disqualifying_esi only when that value is supplied: "
+        "the calculated value depends on household income, which includes "
+        "this deduction. No input records a QSEHRA; the model counts "
         "one only through the contribution category. Congress bars premiums "
         "month by month; the model applies annual eligibility to the whole "
         "year. The model cannot see a separately filing spouse in another tax "
@@ -81,13 +87,14 @@ class self_employed_health_insurance_employer_plan_eligible(Variable):
         # Read filers' enrollment and offer flags as access through their own
         # or spouse's employer. A dependent's flags can describe a parent's
         # plan, so require their own employer's contribution instead.
-        own = employer_pays | (
-            filer
-            & (
-                person("has_esi", period)
-                | person("offered_aca_disqualifying_esi", period)
-            )
-        )
+        offered = person("offered_esi", period)
+        # NOTE: The calculated offered_aca_disqualifying_esi reads aca_magi,
+        # which includes this deduction, so only a supplied value is read.
+        if has_input_for_period(
+            person.simulation, "offered_aca_disqualifying_esi", period
+        ):
+            offered = offered | person("offered_aca_disqualifying_esi", period)
+        own = employer_pays | (filer & (person("has_esi", period) | offered))
         # Either joint filer's eligibility bars both filers. A dependent's
         # employer contribution does not establish a parent's access.
         filer_own = own & filer

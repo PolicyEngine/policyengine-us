@@ -76,7 +76,7 @@ class medicaid_ltss_csra_resources_awaiting_transfer(Variable):
         "carry forward into later months."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1396r-5#f_1",
+        "https://uscode.house.gov/us/usc/t42/s1396r-5/#f-1",
         "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-71-4-8",
         "https://ffic.myflfamilies.com/manual/1630.pdf#page=16",
         "https://www.sos.state.co.us/CCR/DisplayRule.do?action=ruleinfo&ruleId=2918",
