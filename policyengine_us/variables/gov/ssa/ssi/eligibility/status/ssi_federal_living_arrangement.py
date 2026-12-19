@@ -27,11 +27,20 @@ class ssi_federal_living_arrangement(Variable):
         # in parental household, then another person's household,
         # then own household as residual.
 
-        # 42 USC § 1382(e)(1)(A), 20 CFR § 416.414:
-        # Medical treatment facility with Medicaid paying >50%
+        # A full-month stay qualifies if Medicaid pays a majority, or if
+        # Medicaid and private health insurance together pay a majority for a child.
+        p = parameters(period).gov.ssa.ssi.eligibility.child
+        child_has_combined_coverage = (
+            p.medical_facility_combined_coverage_applies
+            & person("is_child", period.this_year)
+            & person("ssi_medicaid_and_private_insurance_pay_majority_of_care", period)
+        )
         is_medical_facility = person(
             "ssi_lives_in_medical_treatment_facility", period
-        ) & person("ssi_medicaid_pays_majority_of_care", period)
+        ) & (
+            person("ssi_medicaid_pays_majority_of_care", period)
+            | child_has_combined_coverage
+        )
 
         # 20 CFR § 416.1165: Child under 18 with ineligible parent
         # in the tax unit. Under-22 students are excluded because

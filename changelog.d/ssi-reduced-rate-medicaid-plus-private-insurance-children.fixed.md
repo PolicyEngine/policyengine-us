@@ -1,0 +1,1 @@
+Apply the reduced federal SSI rate to children in medical facilities for a full month when Medicaid and private health insurance together pay more than half the cost of care. Qualifying children in Texas Medicaid-funded facilities can also receive the state supplement.
