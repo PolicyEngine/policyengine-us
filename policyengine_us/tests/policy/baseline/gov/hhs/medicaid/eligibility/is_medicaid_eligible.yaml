@@ -824,3 +824,20 @@
     # and fail. The father has no Medicaid category at this income.
     medicaid_household_size: [4, 4, 4]
     is_medicaid_eligible: [false, true, true]
+
+# $30,000 in 2026 wages leaves no SSI payment: ($2,500 - $20 - $65) / 2 =
+# $1,207.50 a month of countable earnings, above the $994 federal benefit
+# rate. The wages are below Alabama's 2026 section 1619(b) threshold of
+# $40,026 (POMS SI 02302.200). Alabama has not expanded Medicaid, so the
+# person has no other modeled category at this income.
+- name: Case 46, Alabama worker in section 1619(b) status is eligible as an SSI recipient.
+  period: 2026
+  input:
+    state_code: AL
+    age: 40
+    is_disabled: true
+    employment_income: 30_000
+    medicaid_ltss_has_section_1619b_ssi_status: true
+  output:
+    medicaid_category: SSI_RECIPIENT
+    is_medicaid_eligible: true
