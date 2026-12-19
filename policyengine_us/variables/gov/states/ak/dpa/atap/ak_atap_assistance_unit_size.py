@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
-    is_parent_of_any,
+    linked_child_count,
+    unlinked_parent,
 )
 
 
@@ -24,12 +25,28 @@ class ak_atap_assistance_unit_size(Variable):
         # for demographic eligibility but does not make her a child.
         p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
         student = person("is_in_secondary_school", year)
-        child = person("age", year) < where(student, p.student, p.non_student)
+        age_eligible_child = person("age", year) < where(
+            student, p.student, p.non_student
+        )
+        # Resolve known parental roles before counting qualifying children so
+        # an 18-year-old secondary-school student who is a parent is counted
+        # as a parent rather than an additional child.
+        unlinked = unlinked_parent(person, year)
+        has_open_parent_slot = (person("parent_1_id", year) == 0) | (
+            person("parent_2_id", year) == 0
+        )
+        known_parent = (linked_child_count(person, year, age_eligible_child) > 0) | (
+            unlinked
+            & (person.tax_unit.sum(age_eligible_child & has_open_parent_slot) > 0)
+        )
+        child = age_eligible_child & ~known_parent
         children = spm_unit.sum(child)
 
-        # If no parent of a qualifying child is identified, use the same
-        # caretaker proxy as the ATAP childcare deduction.
-        identified_parent = is_parent_of_any(person, year, child)
+        # Identify parents of qualifying children, keeping unlinked parents
+        # when a qualifying child still has an omitted parent ID slot.
+        identified_parent = (linked_child_count(person, year, child) > 0) | (
+            unlinked & (person.tax_unit.sum(child & has_open_parent_slot) > 0)
+        )
         parent = ~child & where(
             person.spm_unit.any(identified_parent),
             identified_parent,
