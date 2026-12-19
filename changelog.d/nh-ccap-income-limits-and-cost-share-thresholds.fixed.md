@@ -1,0 +1,1 @@
+Fix New Hampshire Child Care Scholarship income eligibility and family cost shares. Exclude eligible dependent students’ earnings, apply state median income by month with an inclusive limit, and apply the poverty guidelines each July with exact cost-share thresholds.

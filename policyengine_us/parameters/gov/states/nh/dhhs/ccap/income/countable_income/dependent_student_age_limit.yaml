@@ -1,0 +1,12 @@
+description: New Hampshire excludes earned income for dependent full-time secondary students under this age under the Child Care Scholarship Program.
+values:
+  2024-01-01: 20
+
+metadata:
+  unit: year
+  label: New Hampshire CCAP dependent student age limit
+  reference:
+    - title: He-C 6910.06(c)(7)
+      href: https://gc.nh.gov/rules/state_agencies/he-c6900.html
+    - title: RSA 167:78, VI
+      href: https://gc.nh.gov/rsa/html/XII/167/167-78.htm

@@ -1,0 +1,10 @@
+description: New Hampshire delays the annual federal poverty guideline update by this many months under the Child Care Scholarship Program.
+values:
+  2024-01-01: 6
+
+metadata:
+  unit: month
+  label: New Hampshire CCAP poverty guideline lag
+  reference:
+    - title: He-C 6910.18(e)
+      href: https://gc.nh.gov/rules/state_agencies/he-c6900.html
