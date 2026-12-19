@@ -47,7 +47,7 @@ def _match_reported_value(reported, period, default):
     ):
         return True, None
     if period.unit == YEAR and default.start.year == period.start.year:
-        return True, None
+        return True, float(reported)
     return False, None
 
 
@@ -90,7 +90,7 @@ def reported_amount(population, name, period):
     for axis_group in (situation or {}).get("axes") or ():
         for axis in axis_group or ():
             if isinstance(axis, dict) and axis.get("name") == name:
-                ax_idx = axis.get("index", 0)
+                ax_idx = 0 if axis.get("index") is None else axis.get("index")
                 if isinstance(ax_idx, int) and not isinstance(ax_idx, bool):
                     if 0 <= ax_idx < base_count:
                         base_supplied[ax_idx] = True
