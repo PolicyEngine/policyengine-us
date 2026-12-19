@@ -1,0 +1,1 @@
+Count Pennsylvania's exclusion of U.S. government interest for the head and spouse who received it, not for a dependent, and add back interest entered for the whole tax unit in Tax Forgiveness eligibility income.
