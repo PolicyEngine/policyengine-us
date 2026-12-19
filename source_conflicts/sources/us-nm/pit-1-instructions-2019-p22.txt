@@ -1,0 +1,6 @@
+Source: https://realfile.tax.newmexico.gov/2019pit-1-ins.pdf#page=22
+Retrieved: 2026-11-30 (America/New_York)
+Source PDF SHA-256: d6fe0660d50c6c5feea1e780d3d5999584384a7d33783464ee6e0f038eaf7e1a
+Page 22, PIT-1 line 10 worksheet, line 1. Text extracted with pdftotext; line breaks joined.
+
+Enter the amount of state and local income taxes claimed on federal Schedule A, line 5a.

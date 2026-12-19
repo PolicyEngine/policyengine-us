@@ -722,7 +722,7 @@
 
 # =====================================================
 # Alaska good-faith exemption window - 7 U.S.C. 2015(o)(7)
-# 2025-11-01 through 2026-10-31.
+# 2025-11-01 through 2027-10-31, per the Alaska SNAP FAQ.
 # HR1 is in effect for Alaska from 2025-07-04 (P.L. 119-21 sec. 10102; the model
 # samples month starts, so August 2025 is the first affected month), so during the window the
 # post-HR1 exception set (including the new Alaska Native/Indian exception)
@@ -748,37 +748,37 @@
   output:
     meets_snap_abawd_work_requirements: true
 
-- name: Case 45, Anchorage age 60 not exempt after the window closes (post-HR1 65+ only).
-  period: 2026-11
+- name: Case 45, Anchorage age 60 is subject after the window closes.
+  period: 2027-11
   absolute_error_margin: 0.1
   input:
     age:
-      2026: 60
+      2027: 60
     weekly_hours_worked_before_lsr:
-      2026: 1
+      2027: 1
     is_disabled:
-      2026: false
+      2027: false
     state_code:
-      2026: AK
+      2027: AK
     county_fips:
-      2026: "02020"
+      2027: "02020"
   output:
     meets_snap_abawd_work_requirements: false
 
-- name: Case 46, Anchorage age 60 exempt in the last month of the window (2026-10 boundary).
-  period: 2026-10
+- name: Case 46, Anchorage age 60 exempt in the last month of the window (2027-10 boundary).
+  period: 2027-10
   absolute_error_margin: 0.1
   input:
     age:
-      2026: 60
+      2027: 60
     weekly_hours_worked_before_lsr:
-      2026: 1
+      2027: 1
     is_disabled:
-      2026: false
+      2027: false
     state_code:
-      2026: AK
+      2027: AK
     county_fips:
-      2026: "02020"
+      2027: "02020"
   output:
     meets_snap_abawd_work_requirements: true
 
@@ -832,21 +832,21 @@
     meets_snap_abawd_work_requirements: true
 
 - name: Case 51, Anchorage veteran age 30 NOT exempt after the window (HR1 removed the veteran exception).
-  period: 2026-11
+  period: 2027-11
   absolute_error_margin: 0.1
   input:
     age:
-      2026: 30
+      2027: 30
     weekly_hours_worked_before_lsr:
-      2026: 1
+      2027: 1
     is_disabled:
-      2026: false
+      2027: false
     is_veteran:
-      2026: true
+      2027: true
     state_code:
-      2026: AK
+      2027: AK
     county_fips:
-      2026: "02020"
+      2027: "02020"
   output:
     meets_snap_abawd_work_requirements: false
 
@@ -877,21 +877,21 @@
     meets_snap_abawd_work_requirements: true
 
 - name: Case 54, Anchorage former foster youth age 22 NOT exempt after the window.
-  period: 2026-11
+  period: 2027-11
   absolute_error_margin: 0.1
   input:
     age:
-      2026: 22
+      2027: 22
     weekly_hours_worked_before_lsr:
-      2026: 1
+      2027: 1
     is_disabled:
-      2026: false
+      2027: false
     was_in_foster_care:
-      2026: true
+      2027: true
     state_code:
-      2026: AK
+      2027: AK
     county_fips:
-      2026: "02020"
+      2027: "02020"
   output:
     meets_snap_abawd_work_requirements: false
 
@@ -909,21 +909,21 @@
     meets_snap_abawd_work_requirements: true
 
 - name: Case 56, Anchorage Alaska Native/Indian person age 30 still exempt after the window (permanent HR1 exception).
-  period: 2026-11
+  period: 2027-11
   absolute_error_margin: 0.1
   input:
     age:
-      2026: 30
+      2027: 30
     weekly_hours_worked_before_lsr:
-      2026: 1
+      2027: 1
     is_disabled:
-      2026: false
+      2027: false
     is_snap_abawd_indian_exempt:
-      2026: true
+      2027: true
     state_code:
-      2026: AK
+      2027: AK
     county_fips:
-      2026: "02020"
+      2027: "02020"
   output:
     meets_snap_abawd_work_requirements: true
 
@@ -990,3 +990,23 @@
       2025: HI
   output:
     meets_snap_abawd_work_requirements: false
+
+# The Alaska SNAP FAQ retains the veteran exemption through October 2027.
+- name: Case 61, Anchorage veteran remains exempt after the FY2026 area waiver ends.
+  period: 2026-11
+  input:
+    age:
+      2026: 30
+    weekly_hours_worked_before_lsr:
+      2026: 1
+    is_disabled:
+      2026: false
+    is_veteran:
+      2026: true
+    state_code:
+      2026: AK
+    county_fips:
+      2026: "02020"
+  output:
+    is_in_snap_abawd_waived_area: false
+    meets_snap_abawd_work_requirements: true
