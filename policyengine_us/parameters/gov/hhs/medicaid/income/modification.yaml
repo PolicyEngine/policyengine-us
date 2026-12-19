@@ -4,6 +4,8 @@ values:
     # Form 2555 lines 45 and 50 (Form 8962 Worksheet 1-1 line 3).
     - section_911_excluded_income
     - tax_exempt_interest_income
+    # Includes all dependents' gross benefits. Allocate those separately
+    # using dependent_tax_exempt_social_security on their own returns.
     - tax_exempt_social_security
 metadata:
   unit: list
@@ -13,5 +15,5 @@ metadata:
       href: https://uscode.house.gov/us/usc/t26/s36B/#d-2
     - title: Modified Adjusted Gross Income (MAGI)
       href: https://www.healthcare.gov/glossary/modified-adjusted-gross-income-magi
-    - title: 2024 Instructions for Form 8962, Worksheet 1-1, line 3
-      href: https://www.irs.gov/pub/irs-prior/i8962--2024.pdf#page=8
+    - title: 2025 Instructions for Form 8962, Worksheets 1-1 and 1-2
+      href: https://www.irs.gov/pub/irs-prior/i8962--2025.pdf#page=8

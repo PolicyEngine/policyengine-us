@@ -7,7 +7,8 @@ class is_ca_cvrp_normal_rebate_eligible(Variable):
     definition_period = YEAR
     label = "Eligible for CVRP normal rebate"
     documentation = (
-        "Eligible for California Clean Vehicle Rebate Project (CVRP) normal rebate"
+        "Checks only the income limit for the standard California Clean Vehicle "
+        "Rebate Project (CVRP) rebate. This test ignores the program's closure."
     )
     reference = (
         "https://cleanvehiclerebate.org/en/eligibility-guidelines",

@@ -292,3 +292,26 @@ def test_microsimulation_loads_hdf5_text_geography(tmp_path, numeric_zip):
     simulation = Microsimulation(dataset=dataset)
     assert simulation.calculate("zip_code", YEAR)[0] in {"02134", b"02134"}
     assert simulation.calculate("zcta", YEAR)[0] in {"00002", b"00002"}
+
+
+@pytest.mark.parametrize(
+    ("variable_name", "array", "expected"),
+    [
+        ("three_digit_zip_code", np.array([21], dtype=np.int8), ["021"]),
+        ("three_digit_zip_code", np.array([21], dtype=np.uint8), ["021"]),
+        ("zip_code", np.array([2134], dtype=np.int16), ["02134"]),
+        ("zip_code", np.array([2134], dtype=np.uint16), ["02134"]),
+        ("tract_geoid", np.array([1001020100], dtype=np.int32), ["01001020100"]),
+        ("block_geoid", np.array([1001020100], dtype=np.uint32), ["000001001020100"]),
+    ],
+)
+def test_narrow_integer_dtypes_zero_pad_without_overflow(
+    variable_name, array, expected
+):
+    result = validate_text_geography_input(variable_name, array)
+    assert list(result) == expected
+
+
+def test_mixed_sequence_with_narrow_numpy_integer_scalar():
+    result = validate_text_geography_input("zip_code", ["02134", np.int16(2134)])
+    assert list(result) == ["02134", "02134"]

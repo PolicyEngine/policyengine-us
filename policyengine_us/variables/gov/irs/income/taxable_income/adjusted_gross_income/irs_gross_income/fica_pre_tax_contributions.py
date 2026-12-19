@@ -8,5 +8,6 @@ class fica_pre_tax_contributions(Variable):
     unit = USD
     documentation = "Pre-tax contributions that reduce the FICA wage base."
     definition_period = YEAR
+    current_law_read = True
     adds = "gov.irs.gross_income.fica_pre_tax_contributions"
     reference = "IRC §3121(a)"

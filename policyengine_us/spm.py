@@ -30,6 +30,9 @@ from spm_calculator.policyengine_adapter import (
 )
 from spm_calculator.rolling_forecast import load_forecast
 
+from policyengine_us.tools.social_security_inputs import is_attached_baseline_arm
+
+
 CONFIG_FIELDS = frozenset(
     {
         "forecast_content_sha256",
@@ -131,7 +134,6 @@ def validate_text_geography_input(variable_name, value):
         return value
 
     import h5py
-    import numpy as np
 
     if isinstance(value, h5py.Dataset):
         # HDF5 marks variable-length strings on an object dtype. Both string
@@ -159,15 +161,24 @@ def validate_text_geography_input(variable_name, value):
     if array.dtype.kind in "bc":
         raise ValueError(error)
     if array.dtype.kind in "iuf":
-        missing = np.isnan(array)
-        has_missing = missing.any()
-        codes = array[~missing] if has_missing else array
+        if array.dtype.kind == "f":
+            missing = np.isnan(array)
+            has_missing = missing.any()
+            codes = array[~missing] if has_missing else array
+        else:
+            has_missing = False
+            codes = array
         if not codes.size:
             return value
+        if width is None:
+            raise ValueError(error)
+        limit = code_limit(codes.dtype)
+        exceeds_limit = (
+            codes.dtype.kind == "f" or limit <= np.iinfo(codes.dtype).max
+        ) and (codes >= limit).any()
         if (
-            width is None
-            or (codes < 0).any()
-            or (codes >= code_limit(codes.dtype)).any()
+            (codes < 0).any()
+            or exceeds_limit
             or (codes.dtype.kind == "f" and (codes != np.trunc(codes)).any())
         ):
             raise ValueError(error)
@@ -187,13 +198,19 @@ def validate_text_geography_input(variable_name, value):
             continue
         if isinstance(item, (float, np.floating)) and np.isnan(item):
             continue
+        numeric_item = int(item) if isinstance(item, np.integer) else item
+        item_dtype = (
+            np.asarray(item).dtype
+            if isinstance(item, (float, np.floating))
+            else np.dtype(np.int64)
+        )
         if (
             width is None
             or isinstance(item, (bool, np.bool_))
-            or not isinstance(item, (numbers.Real, Decimal))
-            or (isinstance(item, Decimal) and not item.is_finite())
-            or not 0 <= item < code_limit(np.asarray(item).dtype)
-            or item != int(item)
+            or not isinstance(numeric_item, (numbers.Real, Decimal))
+            or (isinstance(numeric_item, Decimal) and not numeric_item.is_finite())
+            or not 0 <= numeric_item < code_limit(item_dtype)
+            or numeric_item != int(numeric_item)
         ):
             raise ValueError(error)
         if result is None:
@@ -1238,6 +1255,9 @@ class SPMSimulationMixin:
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        # Core applies the reform set to the system after building the
+        # populations, and does not bind them to the result.
+        self._rebind_holders()
         # Core's situation builder writes holders directly on this simulation.
         # Dataset inputs already pass through set_input during loading.
         if not getattr(self, "is_over_dataset", False):
@@ -1260,9 +1280,6 @@ class SPMSimulationMixin:
                         repaired = validate_text_geography_input(variable_name, array)
                         if repaired is not array:
                             holder.set_input(known_period, repaired, self.branch_name)
-        # Core applies the reform set to the system after building the
-        # populations, and does not bind them to the result.
-        self._rebind_holders()
         # Core sets ``trace`` before this simulation owns its policy state.
         self._isolate_parameter_tracing()
         # Every input path - situation builder, dataset loader, direct
@@ -1604,8 +1621,7 @@ class SPMSimulationMixin:
         self, n=None, frac=None, seed=None, time_period=None, quantize_weights=True
     ):
         baseline = getattr(self, "baseline", None)
-        parent = getattr(self, "parent_branch", None)
-        if getattr(parent, "baseline", None) is self:
+        if is_attached_baseline_arm(self):
             raise ValueError(
                 "Cannot subsample an attached baseline arm separately. "
                 "Subsample the reform simulation to keep the populations aligned."
