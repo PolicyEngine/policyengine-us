@@ -126,5 +126,67 @@
         members: [person1, person2]
         state_code: TN
   output:
-    # ($1,000 + $500) - $250 = $1,250
-    tn_ff_earned_income_after_disregard: 1_250
+    # ($1,000 - $250) + ($500 - $250) = $1,000
+    tn_ff_earned_income_after_disregard: 1_000
+
+- name: A family of ten receives the earned income disregard for each earner.
+  period: 2026-07
+  input:
+    people:
+      adult1:
+        age: {"2026": 30}
+        tanf_gross_earned_income: 1_400
+      adult2:
+        age: {"2026": 32}
+        tanf_gross_earned_income: 1_443
+      child1:
+        age: {"2026": 5}
+      child2:
+        age: {"2026": 6}
+      child3:
+        age: {"2026": 7}
+      child4:
+        age: {"2026": 8}
+      child5:
+        age: {"2026": 9}
+      child6:
+        age: {"2026": 10}
+      child7:
+        age: {"2026": 11}
+      child8:
+        age: {"2026": 12}
+    spm_units:
+      family:
+        members: [adult1, adult2, child1, child2, child3, child4, child5, child6, child7, child8]
+    households:
+      home:
+        members: [adult1, adult2, child1, child2, child3, child4, child5, child6, child7, child8]
+        state_code: {"2026": TN}
+  output:
+    # Countable income: ($1,400 - $250) + ($1,443 - $250) = $2,343.
+    # Gross income ($2,843) is below $4,390. Need minus countable income is $30.
+    tn_ff_earned_income_after_disregard: 2_343
+    tn_ff_countable_income: 2_343
+    tn_ff_income_eligible: true
+    tn_ff: 30
+
+- name: An earner cannot transfer unused disregard to another earner.
+  period: 2026-07
+  input:
+    people:
+      adult1:
+        age: {"2026": 30}
+        tanf_gross_earned_income: 1_000
+      adult2:
+        age: {"2026": 32}
+        tanf_gross_earned_income: 150
+    spm_units:
+      family:
+        members: [adult1, adult2]
+    households:
+      home:
+        members: [adult1, adult2]
+        state_code: {"2026": TN}
+  output:
+    # ($1,000 - $250) + max($150 - $250, $0) = $750.
+    tn_ff_earned_income_after_disregard: 750
