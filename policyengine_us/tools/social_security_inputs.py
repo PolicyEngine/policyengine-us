@@ -1562,6 +1562,10 @@ def export_source_inputs(simulation):
                     source.setdefault(name, {})[str(period)] = values[index]
             else:
                 overrides.setdefault(name, {})[str(period)] = values
+    if entered_ages in overrides:
+        # Setting monthly_age marks an age as entered for everyone, so the
+        # record of who entered one is reloaded after it.
+        overrides[entered_ages] = overrides.pop(entered_ages)
     payload = {
         "version": 1,
         "sources": sources,

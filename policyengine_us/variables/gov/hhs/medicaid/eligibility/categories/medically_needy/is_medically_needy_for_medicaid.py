@@ -3,6 +3,19 @@ from policyengine_us.variables.gov.hhs.medicaid.income._couple_standard import (
     couple_budget_total,
     spouses_split_by_facility,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
+    annual_input,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._monthly_input import (
+    monthly_input,
+)
+from policyengine_us.variables.gov.hhs.medicaid.income.deemed.from_ineligible_parent._medicaid_parental_deeming import (
+    medicaid_parental_deeming_children,
+    medicaid_parental_deeming_parents,
+    va_deeming_child_count,
+    va_deeming_parent_rows,
+    va_parent_total,
+)
 
 
 class is_medically_needy_for_medicaid(Variable):
@@ -20,11 +33,13 @@ class is_medically_needy_for_medicaid(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/cfr/text/42/part-435/subpart-D",
+        "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-435/subpart-D",
         "https://www.ecfr.gov/current/title-42/section-435.602#p-435.602(a)(2)(i)",
         "https://www.ecfr.gov/current/title-42/section-435.831#p-435.831(d)",
         "https://www.ecfr.gov/current/title-42/section-435.845#p-435.845(a)",
         "https://www.ecfr.gov/current/title-20/section-416.1202#p-416.1202(b)",
+        # Virginia M0530.300-301, PDF pages 83-85.
+        "https://www.dmas.virginia.gov/media/mghpujpo/m05-1-1-26.pdf#page=83",
     )
 
     def formula(person, period, parameters):
@@ -35,15 +50,8 @@ class is_medically_needy_for_medicaid(Variable):
         personal_income = person(
             "medicaid_medically_needy_ssi_countable_income_monthly", period
         )
+        state = person.household("state_code_str", period)
         medical_expenses = person("medicaid_medically_needy_medical_expenses", period)
-        # A child's resources include the excess of ineligible parents'
-        # resources (20 CFR 416.1202(b)), as SSI countable income already
-        # includes their deemed income. SSI's allocation gates apply: a child
-        # whose own resources exceed the SSI individual limit, or who fails
-        # SSI's immigration test, is deemed nothing.
-        personal_assets = person("ssi_countable_resources", period) + person(
-            "ssi_resources_deemed_from_ineligible_parent", period.first_month
-        )
         # SSI financial responsibility rules (42 CFR 435.602): the unit is
         # the individual or the married couple, plus parents for a child,
         # not the tax filing unit.
@@ -80,11 +88,32 @@ class is_medically_needy_for_medicaid(Variable):
                 parental_expense_share,
             )
         )
-        assets = marital_unit.sum(personal_assets)
         ma = parameters(period).gov.hhs.medicaid
         mn = ma.eligibility.categories.medically_needy
+        own_resources = person("ssi_countable_resources", period)
+        # Most states use SSI parental resource deeming (20 CFR 416.1202(b)).
+        deemed = person(
+            "ssi_resources_deemed_from_ineligible_parent", period.first_month
+        )
+        if (
+            np.any(state == "VA")
+            and monthly_input(
+                person,
+                period.first_month,
+                "ssi_resources_deemed_from_ineligible_parent",
+            )
+            is None
+            and annual_input(
+                person, period, "ssi_resources_deemed_from_ineligible_parent"
+            )
+            is None
+        ):
+            va_deemed = _va_parental_resources(
+                person, period, parameters, state, own_resources
+            )
+            deemed = where(state == "VA", va_deemed, deemed)
+        assets = marital_unit.sum(own_resources + deemed)
         is_joint = marital_unit.nb_persons() == 2
-        state = person.household("state_code_str", period)
         income_limit = person("medicaid_medically_needy_income_limit", period)
         asset_limit = where(
             is_joint,
@@ -104,3 +133,40 @@ class is_medically_needy_for_medicaid(Variable):
             & not_in_other_pathway
             & under_limits
         )
+
+
+def _va_parental_resources(person, period, parameters, state, own_resources):
+    """M0530.301: divide excess resources among the parents' eligible children."""
+    children = (state == "VA") & medicaid_parental_deeming_children(
+        person, period, state
+    )
+    deemed = np.zeros(person.count)
+    if not np.any(children):
+        return deemed
+
+    parents = medicaid_parental_deeming_parents(
+        person, period, parameters, state, children
+    )
+    rows = va_deeming_parent_rows(person, period, parents, children)
+    resources = person("ssi_resources_for_deeming", period.first_month)
+    limits = parameters(
+        period
+    ).gov.hhs.medicaid.eligibility.categories.medically_needy.limit.assets
+    individual = limits.individual[state]
+    allowance = where(np.all(rows >= 0, axis=1), limits.couple[state], individual)
+    excess = max_(0, va_parent_total(rows, resources) - allowance)
+    # If a child fails the resource test, keep the disqualifying amount
+    # and divide the excess again among the remaining children.
+    marital_unit = person.marital_unit
+    child_limit = where(
+        marital_unit.nb_persons() == 2, limits.couple[state], individual
+    )
+    active = children
+    for _ in range(int(np.max(person.household.nb_persons()))):
+        count = va_deeming_child_count(rows, active)
+        deemed = where(active, excess / max_(1, count), deemed)
+        remaining = active & (marital_unit.sum(own_resources + deemed) <= child_limit)
+        if not np.any(remaining) or np.array_equal(active, remaining):
+            break
+        active = remaining
+    return deemed

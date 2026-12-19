@@ -23,6 +23,9 @@ from policyengine_us.variables.household.demographic.geographic.state.in_state i
 from policyengine_us.variables.household.demographic.geographic.state_code import (
     StateCode,
 )
+from policyengine_us.variables.household.demographic.geographic.state_name import (
+    StateName,
+)
 from policyengine_us.tools.parameters import (
     EARLIEST_STRUCTURAL_REFORM_YEAR,
     FIRST_MODELED_YEAR,
@@ -50,6 +53,7 @@ from policyengine_core.parameters.operations.uprate_parameters import (
 from .tools.default_uprating import add_default_uprating
 from .tools.general import record_model_variable_classes
 from .tools.marital_units import infer_missing_marital_units
+from .tools.only_household import put_everyone_in_only_household
 from .tools.tob import TobCalculationMixin
 from .tools.social_security_inputs import (
     SOCIAL_SECURITY_COMPONENTS,
@@ -1371,6 +1375,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         import math
         import numpy as np
 
+        situation = put_everyone_in_only_household(situation)
         situation = infer_missing_marital_units(situation, default_period, self)
         people = situation.get("people")
         if isinstance(people, dict):
@@ -1469,6 +1474,14 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         norm_axes.append(ax_group)
                 situation["axes"] = norm_axes
 
+            normalized_households = _normalize_household_states(
+                people,
+                situation.get("households"),
+                default_period,
+                situation.get("axes"),
+            )
+            if normalized_households is not None:
+                situation = {**situation, "households": normalized_households}
             _normalize_mixed_wage_inputs(people, situation.get("axes"), default_period)
 
             def _tag_omitted_sparse_zero_default_inputs(
@@ -4045,6 +4058,200 @@ def _constructor_input_sources(columns):
     if state_target not in columns:
         sources.add(state_source)
     return sources
+
+
+@lru_cache
+def _state_codes_by_fips():
+    from .tools.geography.county_helpers import state_fips_by_state_code
+
+    return {
+        int(number): code
+        for code, number in state_fips_by_state_code().items()
+        if code in StateCode.__members__
+    }
+
+
+def _normalize_household_states(people, households, default_period, axes=None):
+    """Resolve state inputs by household and year before Core fills missing rows."""
+    from numbers import Integral
+
+    from policyengine_core.periods import period
+
+    if not isinstance(households, dict):
+        return None
+    source, target = _STATE_CODE_BACKFILL
+
+    swept_names = set()
+    swept_periods_by_index = {}
+    state_periods = {}
+    for dimension in axes if isinstance(axes, (list, tuple)) else ():
+        if not isinstance(dimension, (list, tuple)):
+            continue
+        for axis in dimension:
+            if not isinstance(axis, dict):
+                continue
+            ax_name = axis.get("name")
+            if ax_name not in (target, "state_name", "state_fips"):
+                continue
+            raw_index = axis.get("index")
+            ax_index = 0 if raw_index is None else raw_index
+            if isinstance(ax_index, bool) or not isinstance(ax_index, Integral):
+                return None
+            ax_date = axis.get("period") or default_period
+            try:
+                ax_period = str(period(ax_date)) if ax_date is not None else None
+                if ax_period is not None:
+                    year = period(ax_period).start.year
+                    if state_periods.setdefault(year, ax_period) != ax_period:
+                        return None
+            except (ValueError, TypeError):
+                return None
+            swept_names.add(ax_name)
+            swept_periods_by_index.setdefault(int(ax_index), set()).add(ax_period)
+
+    if len(swept_names) > 1:
+        return None
+    swept_field = next(iter(swept_names), None)
+
+    def member_name(value, enum):
+        # DC occupies different positions in StateName and StateCode.
+        if isinstance(value, enum):
+            return value.name
+        if (
+            isinstance(value, Integral)
+            and not isinstance(value, bool)
+            and 0 <= value < len(enum)
+        ):
+            return enum._member_names_[value]
+        return value
+
+    def dated_values(household, variable):
+        values = household.get(variable, {})
+        if not isinstance(values, dict):
+            values = {default_period: values}
+        # Core must find the same input array for equivalent periods.
+        return {
+            str(period(date)): value
+            for date, value in values.items()
+            if value is not None and not (variable == source and value == "")
+        }
+
+    rows = []
+    code_periods = set()
+    for index, (hh_name, household) in enumerate(households.items()):
+        if not isinstance(household, dict):
+            return None
+        try:
+            states = dated_values(household, source)
+            states.update(dated_values(household, target))
+            names = dated_values(household, "state_name")
+            fips = dated_values(household, "state_fips")
+            # Core builds one array across households. A monthly input and
+            # a yearly input can overwrite each other, even on different rows.
+            for date in states.keys() | names.keys() | fips.keys():
+                year = period(date).start.year
+                if state_periods.setdefault(year, date) != date:
+                    return None
+        except (ValueError, TypeError):
+            # Leave invalid periods to Core's validation.
+            return None
+        swept_dates = swept_periods_by_index.get(index, set())
+        if swept_dates:
+            # Bail out if a swept household supplies a conflicting higher-level
+            # state input on a swept period (or any period when the axis period
+            # is unspecified), so we never pop higher-level inputs from fixed
+            # households while leaving them on the swept household.
+            higher = (
+                states.keys() | names.keys()
+                if swept_field == "state_fips"
+                else states.keys()
+                if swept_field == "state_name"
+                else set()
+            )
+            if higher and (None in swept_dates or (higher & swept_dates)):
+                return None
+        code_periods.update(states)
+        rows.append((index, hh_name, household, states, names, fips, swept_dates))
+
+    if not code_periods:
+        return None
+
+    # Build updated copies atomically so caller dicts are never mutated and a
+    # partial failure leaves the original situation intact.
+    updated_households = {hh_name: dict(hh) for hh_name, hh in households.items()}
+    by_code = None
+    if swept_field == "state_fips":
+        from .tools.geography.county_helpers import state_fips_by_state_code
+
+        by_code = state_fips_by_state_code()
+
+    # A code input disables the state_name -> state_code formula for the
+    # whole period. Resolve missing rows before Core fills them with CA.
+    for index, hh_name, _, states, names, fips, swept_dates in rows:
+        try:
+            fips = {date: int(value) for date, value in fips.items()}
+        except (ValueError, TypeError, OverflowError):
+            # Bail out before mutating any row so Core validates originals.
+            return None
+        target_dates = code_periods - swept_dates if None not in swept_dates else set()
+        for date in target_dates:
+            if date in states:
+                names.setdefault(date, member_name(states[date], StateCode))
+            elif date in names:
+                states[date] = member_name(names[date], StateName)
+            elif date in fips:
+                code = _state_codes_by_fips().get(fips[date])
+                if code is not None:
+                    states[date] = names[date] = code
+
+        updated = updated_households[hh_name]
+        if swept_field == "state_fips":
+            try:
+                for date, name in names.items():
+                    code = member_name(name, StateName)
+                    if date in states:
+                        fips[date] = int(by_code[code])
+                    else:
+                        fips.setdefault(date, int(by_code[code]))
+            except KeyError:
+                return None
+            if fips:
+                updated["state_fips"] = fips
+            updated.pop("state_name", None)
+            updated.pop(target, None)
+        elif swept_field == "state_name":
+            if names:
+                updated["state_name"] = names
+            updated.pop(target, None)
+        else:
+            if states:
+                updated[target] = states
+            if names:
+                updated["state_name"] = names
+        # Always drop state_code_str (including empty "" entries) across every
+        # household once state_code/state_name/state_fips has been normalized.
+        updated.pop(source, None)
+
+    if len(updated_households) >= 2:
+        # Core sizes the input arrays before adding a home for each unlisted person.
+        # Include those rows now so they receive state_code's own default.
+        listed = set()
+        for household in updated_households.values():
+            members = household.get("members", [])
+            if isinstance(members, str) or (
+                isinstance(members, int) and not isinstance(members, bool)
+            ):
+                members = [members]
+            if not isinstance(members, (list, tuple)):
+                return updated_households
+            listed.update(map(str, members))
+        for person in people:
+            if str(person) not in listed:
+                name = str(person)
+                while name in updated_households:
+                    name += "_"
+                updated_households[name] = {"members": [person]}
+    return updated_households
 
 
 def _normalize_mixed_wage_inputs(people, axes, default_period):
