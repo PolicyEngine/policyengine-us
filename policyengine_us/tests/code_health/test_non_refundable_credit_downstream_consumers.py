@@ -43,10 +43,6 @@ REVIEWED_APPLIED_CREDIT_EXTERNAL_REFERENCES = {
         # differ between the choices only where the applied credit does.
         "variables/gov/states/ny/tax/income/taxable_income/deductions/itemized/ny_itemizes.py",
     },
-    "ny_geothermal_energy_system_credit": {
-        # Section 606(g-4)(9) refunds the credit amount unused against tax.
-        "variables/gov/states/ny/tax/income/credits/ny_geothermal_energy_system_refund.py",
-    },
     "oh_eitc": {
         "reforms/states/oh/eitc/oh_refundable_eitc_reform.py",
     },

@@ -16206,9 +16206,12 @@ candidates:
     follows: statute
     code:
     - policyengine_us/parameters/gov/states/ny/tax/income/credits/refundable.yaml
+    - policyengine_us/parameters/gov/states/ny/tax/income/credits/geothermal_energy_system/refundable_income_limit.yaml
+    - policyengine_us/variables/gov/states/ny/tax/income/credits/ny_geothermal_energy_system_refund.py
+    - policyengine_us/variables/gov/states/ny/tax/income/credits/ny_geothermal_energy_system_credit.py
     prs: []
   state: ruled
-  note: Item 42 of the New York FY 2027 tax expenditure report confirms the statute's effective date and income limits.
+  note: N.Y. Tax Law § 606(g-4)(9) sets the 2026 effective date, federal AGI limits ($180,000 joint/surviving spouse; $90,000 single/separate/head of household), and carryover refundability; § 606(yy) orders refundable credits after non-refundable credits.
 - id: us-ny:heap-code-c-ssi-household-membership
   program: liheap
   years:

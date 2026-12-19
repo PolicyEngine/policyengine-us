@@ -1,6 +1,18 @@
 Source: https://www.nysenate.gov/legislation/laws/TAX/606
-Extraction: Plain-text excerpts from § 606(g-4)(9) on the New York State Senate website.
+Extraction: Verbatim plain-text excerpt of N.Y. Tax Law § 606(g-4)(9) from the New York State Senate website.
 
-For taxable years beginning on or after January first, two thousand twenty-six, taxpayers who are
-[…]
-may elect to receive such excess amount as a refund.
+(9) Application of credit. If the amount of the credit, and carryovers
+of such credit, allowable under this subsection for any taxable year
+shall exceed the taxpayer's tax for such year, such excess amount may be
+carried over to the five taxable years next following the taxable year
+with respect to which the credit is allowed and may be deducted from the
+taxpayer's tax for such year or years. For taxable years beginning on or
+after January first, two thousand twenty-six, taxpayers who are (A)
+married filing jointly or qualifying surviving spouses with a federal
+adjusted gross income of one hundred eighty thousand dollars or less, or
+(B) single, married filing separate, or heads of household with a
+federal adjusted gross income of ninety thousand dollars or less, may
+elect to receive such excess amount as a refund. Any refund paid
+pursuant to this paragraph shall be deemed to be a refund of an
+overpayment of tax as provided in section six hundred eighty-six of this
+article, provided, however, that no interest shall be paid thereon.
