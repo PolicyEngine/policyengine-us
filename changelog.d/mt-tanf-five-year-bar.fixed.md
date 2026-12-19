@@ -1,0 +1,1 @@
+Corrected Montana TANF immigration waiting periods, qualifying work quarters, refugee time limits and eligibility for lawful COFA residents and qualified battered noncitizens. Montana LIHEAP now checks the relevant months for SNAP, SSI and TANF and includes parents whose finances count toward a child's grant.
