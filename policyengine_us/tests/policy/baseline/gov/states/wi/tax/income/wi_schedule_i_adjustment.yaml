@@ -1,0 +1,58 @@
+# Form 1 line 2 (Schedule I line 3): federal dependent care benefits excluded
+# above Wisconsin's $5,000 ($2,500 separate) cap are added back, and
+# business losses disallowed by IRC 461(l) are subtracted (Wis. Stat.
+# 71.01(6)(n); WTB 234 item 2; 2026 Schedule WI-2441 instructions, line 4).
+
+- name: 2026 single filer adds back the $7,500 federal exclusion above $5,000
+  period: 2026
+  input:
+    dependent_care_assistance_exclusion: 7_500
+    filing_status: SINGLE
+    cdcc_treated_as_unmarried: false
+    state_code: WI
+  output:
+    # 7,500 - 5,000 = 2,500
+    wi_schedule_i_adjustment: 2_500
+
+- name: 2026 excess business loss reduces the adjustment
+  period: 2026
+  input:
+    dependent_care_assistance_exclusion: 7_500
+    excess_business_loss: 4_000
+    filing_status: SINGLE
+    cdcc_treated_as_unmarried: false
+    state_code: WI
+  output:
+    # 2,500 - 4,000 = -1,500
+    wi_schedule_i_adjustment: -1_500
+
+- name: 2025 exclusion at the $5,000 cap needs no adjustment
+  period: 2025
+  input:
+    dependent_care_assistance_exclusion: 5_000
+    filing_status: SINGLE
+    cdcc_treated_as_unmarried: false
+    state_code: WI
+  output:
+    wi_schedule_i_adjustment: 0
+
+- name: The itemized deduction credit uses the same adjustment
+  period: 2026
+  input:
+    dependent_care_assistance_exclusion: 7_500
+    filing_status: SINGLE
+    cdcc_treated_as_unmarried: false
+    state_code: WI
+  output:
+    wi_itemized_deduction_credit_income_adjustment: 2_500
+
+- name: 2021 single filer adds back the ARPA exclusion above $5,000
+  period: 2021
+  input:
+    dependent_care_assistance_exclusion: 10_500
+    filing_status: SINGLE
+    cdcc_treated_as_unmarried: false
+    state_code: WI
+  output:
+    # 2021 Schedule I item 31: 10,500 - 5,000 = 5,500
+    wi_schedule_i_adjustment: 5_500

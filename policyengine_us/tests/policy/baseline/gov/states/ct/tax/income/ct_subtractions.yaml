@@ -171,3 +171,32 @@
     ct_pension_annuity_subtraction: 10_000
     ct_subtractions: 10_000
     ct_agi: 40_000
+
+- name: CHET contributions reduce Connecticut AGI in 2025
+  period: 2025
+  input:
+    state_code: CT
+    filing_status: SINGLE
+    employment_income: 50_000
+    ct_chet_contributions: 4_000
+  output:
+    # Conn. Gen. Stat. § 12-701a, CT-1040 Schedule 1 Line 48.
+    ct_tuition_subtraction: 4_000
+    ct_subtractions: 4_000
+    ct_agi: 46_000
+
+- name: CHET and qualifying funeral honor guard compensation both reduce AGI in 2026
+  period: 2026
+  input:
+    state_code: CT
+    filing_status: SINGLE
+    employment_income: 50_000
+    ct_chet_contributions: 4_000
+    ct_funeral_honor_guard_compensation: 600
+  output:
+    # Section 12-701a and P.A. 26-35 § 18: 4,000 + 600.
+    adjusted_gross_income: 50_000
+    ct_tuition_subtraction: 4_000
+    ct_funeral_honor_guard_subtraction: 600
+    ct_subtractions: 4_600
+    ct_agi: 45_400

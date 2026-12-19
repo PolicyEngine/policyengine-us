@@ -33,12 +33,7 @@ class wi_property_tax_credit_potential(Variable):
         proptax = ptax + rent * p.rent_fraction
         filing_status = tax_unit("filing_status", period)
         statuses = filing_status.possible_values
-        marital_status = tax_unit(
-            "wi_school_property_tax_credit_marital_status", period
-        )
-        married_head_of_household = (filing_status == statuses.HEAD_OF_HOUSEHOLD) & (
-            marital_status == marital_status.possible_values.MARRIED
-        )
+        married_head_of_household = tax_unit("wi_married_head_of_household", period)
         separate_ceiling = (
             filing_status == statuses.SEPARATE
         ) | married_head_of_household

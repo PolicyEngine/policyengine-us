@@ -177,6 +177,64 @@
     msp_federal_cost: 1_435.47
     msp_state_cost: 543.33
 
+- name: Arizona SLMB in April only uses the 5-point FFCRA increase
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: AZ
+    is_medicare_eligible: true
+    medicaid_enrolled: false
+    msp_category: {2023-04: SLMB, 2023-05: NONE, 2023: NONE}
+  output:
+    # Federal = $164.90 × (69.56% + 5%). State = total minus federal.
+    msp_cost: 164.90
+    msp_federal_cost: 122.95
+    msp_state_cost: 41.95
+
+- name: Arizona QMB in April only applies the FFCRA increase to premiums and cost sharing
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: AZ
+    is_medicare_eligible: true
+    medicaid_enrolled: false
+    is_premium_free_part_a: true
+    msp_category: {2023-04: QMB, 2023-05: NONE, 2023: NONE}
+  output:
+    # Total = $164.90 Part B + ($15,915 / 12) × 20% estimated cost sharing.
+    # Federal = $430.15 × (69.56% + 5%). State = total minus federal.
+    msp_cost: 430.15
+    msp_federal_cost: 320.72
+    msp_state_cost: 109.43
+
+- name: Arizona QI in July only remains fully federal during the FFCRA increase
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: AZ
+    is_medicare_eligible: true
+    medicaid_enrolled: false
+    msp_category: {2023-07: QI, 2023-08: NONE, 2023: NONE}
+  output:
+    # Federal = $164.90 × 100% under the QI allocation.
+    msp_cost: 164.90
+    msp_federal_cost: 164.90
+    msp_state_cost: 0
+
+- name: Arizona SLMB in October only uses the new fiscal-year FMAP and FFCRA increase
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: AZ
+    is_medicare_eligible: true
+    medicaid_enrolled: false
+    msp_category: {2023-10: SLMB, 2023-11: NONE, 2023: NONE}
+  output:
+    # Federal = $164.90 × (66.29% + 1.5%). State = total minus federal.
+    msp_cost: 164.90
+    msp_federal_cost: 111.79
+    msp_state_cost: 53.11
+
 - name: California SLMB in January 2020 uses the first quarter FFCRA increase
   period: 2020
   absolute_error_margin: 0.01

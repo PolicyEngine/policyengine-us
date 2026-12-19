@@ -94,6 +94,17 @@
   output:
     aca_required_contribution_percentage: 0.0850
 
+- name: 2024 applicable percentages on a half step round up.
+  # 2021-2025 table: 6% at 300% rising to 8.5% at 400%, so each odd point
+  # from 301% to 399% falls on a half step. 301%: 6.025% -> 6.03%; 391%:
+  # 8.275% -> 8.28%, as in Table 2 of the 2024 Form 8962 instructions.
+  period: 2024
+  absolute_error_margin: 0.000001
+  input:
+    aca_magi_fraction: [3.01, 3.91]
+  output:
+    aca_required_contribution_percentage: [0.0603, 0.0828]
+
 - name: aca_required_contribution_percentage 2026
   period: 2026
   absolute_error_margin: 0.00001
@@ -333,7 +344,9 @@
 # * (final - initial). Above 400 percent, the applicable percentage is zero.
 
 - name: ACA contribution percentages follow the 2014 table on both sides of every boundary.
-  # 26 U.S.C. 36B(b)(3)(A)(i).
+  # 26 U.S.C. 36B(b)(3)(A)(i). Rates between table points are rounded to the
+  # nearest hundredth of a percent, half up (26 CFR 1.36B-3(g)(1); Form 8962
+  # Table 2): 3.0588% at 134% FPL is 3.06%.
   period: 2014
   absolute_error_margin: 0.000001
   input:
@@ -347,11 +360,11 @@
     ]
   output:
     aca_required_contribution_percentage: [
-      0.02, 0.03, 0.0305882353,
-      0.0394117647, 0.04, 0.04046,
-      0.06254, 0.063, 0.06335,
-      0.08015, 0.0805, 0.08079,
-      0.09471, 0.095, 0.095,
+      0.02, 0.03, 0.0306,
+      0.0394, 0.04, 0.0405,
+      0.0625, 0.063, 0.0634,
+      0.0802, 0.0805, 0.0808,
+      0.0947, 0.095, 0.095,
       0.095, 0.095, 0,
     ]
 
@@ -370,11 +383,11 @@
     ]
   output:
     aca_required_contribution_percentage: [
-      0.0201, 0.0302, 0.0307882353,
-      0.0396117647, 0.0402, 0.040664,
-      0.062936, 0.0634, 0.063752,
-      0.080648, 0.081, 0.081292,
-      0.095308, 0.0956, 0.0956,
+      0.0201, 0.0302, 0.0308,
+      0.0396, 0.0402, 0.0407,
+      0.0629, 0.0634, 0.0638,
+      0.0806, 0.081, 0.0813,
+      0.0953, 0.0956, 0.0956,
       0.0956, 0.0956, 0,
     ]
 
@@ -394,10 +407,10 @@
   output:
     aca_required_contribution_percentage: [
       0.0203, 0.0305, 0.0311,
-      0.0401, 0.0407, 0.041168,
-      0.063632, 0.0641, 0.064454,
-      0.081446, 0.0818, 0.082096,
-      0.096304, 0.0966, 0.0966,
+      0.0401, 0.0407, 0.0412,
+      0.0636, 0.0641, 0.0645,
+      0.0814, 0.0818, 0.0821,
+      0.0963, 0.0966, 0.0966,
       0.0966, 0.0966, 0,
     ]
 
@@ -417,10 +430,10 @@
   output:
     aca_required_contribution_percentage: [
       0.0204, 0.0306, 0.0312,
-      0.0402, 0.0408, 0.04127,
-      0.06383, 0.0643, 0.064656,
-      0.081744, 0.0821, 0.082396,
-      0.096604, 0.0969, 0.0969,
+      0.0402, 0.0408, 0.0413,
+      0.0638, 0.0643, 0.0647,
+      0.0817, 0.0821, 0.0824,
+      0.0966, 0.0969, 0.0969,
       0.0969, 0.0969, 0,
     ]
 

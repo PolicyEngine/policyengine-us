@@ -832,16 +832,20 @@ def install_ltss_input_sync():
                         )
                         if ma_mk_h is not None:
                             raw_set_ma = _ORIG_HOLDER_SET_INPUT or Holder.set_input
+                            # Core carries one month's record of who entered an
+                            # age into later months, so set each month to everyone
+                            # who entered one for it or for a longer period.
+                            entered = {}
+                            for (bn_k, po_k), mask_v in ma_map.items():
+                                if bn_k != bn_built:
+                                    continue
+                                mask = np.asarray(mask_v, dtype=bool)
+                                for month in po_k.get_subperiods(pe_periods.MONTH):
+                                    entered[month] = mask | entered.get(month, False)
                             tok_ma = _IN_SYNC.set(True)
                             try:
-                                for (bn_k, po_k), mask_v in ma_map.items():
-                                    if bn_k == bn_built:
-                                        raw_set_ma(
-                                            ma_mk_h,
-                                            po_k,
-                                            np.asarray(mask_v, dtype=bool),
-                                            bn_built,
-                                        )
+                                for month, mask in entered.items():
+                                    raw_set_ma(ma_mk_h, month, mask, bn_built)
                             finally:
                                 _IN_SYNC.reset(tok_ma)
         except Exception:
@@ -1171,14 +1175,13 @@ def install_ltss_input_sync():
                                             # Core's cross-period derived dependency
                                             # so later prior-period inputs invalidate
                                             # warm cached months.
-                                            if hasattr(self, "_get_store_history"):
-                                                from policyengine_core.data_storage.store_history import (
-                                                    next_sequence_number,
-                                                )
+                                            from policyengine_core.data_storage.store_history import (
+                                                next_sequence_number,
+                                            )
 
-                                                self._get_store_history().record_derived(
-                                                    var_name, next_sequence_number()
-                                                )
+                                            self._get_store_history().record_derived(
+                                                var_name, next_sequence_number()
+                                            )
                                             up_factor = (
                                                 float(v_cur) / float(v_last)
                                                 if v_last
@@ -1223,14 +1226,13 @@ def install_ltss_input_sync():
                                             last_in, branch_name=bn_ns
                                         )
                                         if carried is not None:
-                                            if hasattr(self, "_get_store_history"):
-                                                from policyengine_core.data_storage.store_history import (
-                                                    next_sequence_number,
-                                                )
+                                            from policyengine_core.data_storage.store_history import (
+                                                next_sequence_number,
+                                            )
 
-                                                self._get_store_history().record_derived(
-                                                    var_name, next_sequence_number()
-                                                )
+                                            self._get_store_history().record_derived(
+                                                var_name, next_sequence_number()
+                                            )
                                             carried_f32 = np.broadcast_to(
                                                 np.asarray(carried, dtype=np.float32),
                                                 (population.count,),

@@ -78,21 +78,17 @@
         members: [person1]
         state_code: WI
   output:
-    # AGI = $45k → Line 17 ineligible (> $15k), Line 16 = $20k.
-    # The modeled 2025 standard Medicare Part B premium (income is under the
-    # first $106,000 IRMAA tier), $185 x 12 = $2,220, is subtracted on
-    # Schedule SB line 6, so WI income is $42,780 and the
-    # standard deduction is $13,560 - 12% x ($42,780 - $19,550) = $10,772.40.
-    # The $20k Line 16 subtraction lowers WI income to $22,780, where the
-    # standard deduction is $13,172.40 — $2,400 larger. Exclusion taxable
-    # income = ($42,780 - $10,772.40 - $950 exemption) - $20k - $2,400
-    # = $8,657.60; exclusion tax = $8,657.60 * 0.035 = $303.016 → $303.02.
-    # Standard tax = $14,680 * 0.035 + ($31,057.60 - $14,680) * 0.044
-    # = $513.80 + $720.61 = $1,234.41 → min($1,234.41, $303.02) = $303.02
-    # → exclusion path wins.
+    # Schedule SB line 6 subtracts 185 x 12 = 2,220 in Part B premiums.
+    # Wisconsin income is 45,000 - 2,220 = 42,780 (table midpoint 42,750).
+    # Line 16 reduces it by 20,000 to 22,780 (midpoint 22,750).
+    # At those midpoints, 13,560 - 12% x (midpoint - 19,550) gives
+    # deductions of 10,776 and 13,176, respectively.
+    # Exclusion tax is (22,780 - 13,176 - 950) x 3.5% = 302.89.
+    # Standard tax is 14,680 x 3.5% + (42,780 - 10,776 - 950 - 14,680)
+    # x 4.4% = 1,234.26 rounded to cents, so the exclusion wins.
     wi_medical_care_insurance_subtraction: 2_220
     wi_retirement_income_exclusion_amount: 20_000
-    wi_income_tax: 303.02
+    wi_income_tax: 302.89
 
 - name: E2E - Joint both 68, large pension, exclusion zeroes out tax
   absolute_error_margin: 1
@@ -117,9 +113,9 @@
         members: [person1, person2]
         state_code: WI
   output:
-    # AGI = $60k → Line 17 ineligible (> $30k)
-    # Line 16 = min($48k, $50k) = $48k, covers all pension
-    # exclusion_taxinc = taxinc - $48k ≈ $0 → exclusion tax = $0
-    # Standard tax ≈ $1,547 → min($1547, $0) = $0
+    # Line 7 is 60,000 - 2 x 2,220 in Part B premiums = 55,560.
+    # Line 16 subtracts 48,000 of the 50,000 pension, leaving 7,560.
+    # The table gives the full 25,110 joint deduction, so taxable income is
+    # max(0, 7,560 - 25,110 - 1,900) = 0 and the exclusion tax is 0.
     wi_retirement_income_exclusion_amount: 48_000
     wi_income_tax: 0

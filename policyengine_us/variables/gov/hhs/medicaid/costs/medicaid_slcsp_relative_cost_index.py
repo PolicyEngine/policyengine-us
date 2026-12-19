@@ -7,26 +7,33 @@ from policyengine_us.variables.gov.hhs.medicaid.costs.state_aggregate_helpers im
 def _baseline_simulation(simulation):
     """Return the baseline simulation for any reform branch, or None on baseline.
 
-    Handles both constructor reforms (``Simulation(reform=...)``, which exposes
-    ``simulation.baseline``) and named branches created via
+    Handles both constructor reforms (``Simulation(reform=...)``, which
+    compare with current law and read it from
+    ``current_law_simulation()``) and named branches created via
     ``get_branch(..., clone_system=True)`` followed by ``apply_reform`` (even
     if the branch is named ``"baseline"``), while never recursing from a
-    constructor reform's own ``simulation.baseline`` copy back to its owner.
+    constructor reform's own current-law copy back to its owner.
     """
     parent = getattr(simulation, "parent_branch", None)
-    # A constructor reform's internal baseline copy has parent.baseline is simulation.
-    if parent is not None and getattr(parent, "baseline", None) is simulation:
+    # A constructor reform's current-law copy is its parent's
+    # current_law_simulation().
+    if (
+        parent is not None
+        and parent.compares_with_current_law
+        and parent.current_law_simulation() is simulation
+    ):
         return None
-    if simulation.baseline is not None and simulation.baseline is not simulation:
-        return simulation.baseline
+    if simulation.compares_with_current_law:
+        return simulation.current_law_simulation()
     if parent is None:
         return None
     seen = {id(simulation)}
     while parent is not None and id(parent) not in seen:
         seen.add(id(parent))
-        parent_base = getattr(parent, "baseline", None)
-        if parent_base is not None and parent_base is not simulation:
-            return parent_base
+        if parent.compares_with_current_law:
+            parent_base = parent.current_law_simulation()
+            if parent_base is not simulation:
+                return parent_base
         next_parent = getattr(parent, "parent_branch", None)
         if next_parent is None or id(next_parent) in seen:
             return parent
@@ -63,6 +70,7 @@ class medicaid_slcsp_relative_cost_index(Variable):
     label = "Medicaid relative SLCSP cost index within state and valuation cell"
     unit = "/1"
     definition_period = YEAR
+    current_law_read = True
     documentation = (
         "Within-(state, valuation cell) relative SLCSP cost index used by "
         "medicaid_cost_if_enrolled to allocate each state-by-cell MACPAC/MedPAC "
@@ -75,8 +83,8 @@ class medicaid_slcsp_relative_cost_index(Variable):
         "from the cell mean and receive 1.0, the enrollment-weighted mean of "
         "this index within every non-empty cell is identically 1.0 without "
         "reading the weight-dependent medicaid_slcsp_state_average_cost_index "
-        "fallback. On reform branches (both constructor reforms via "
-        "simulation.baseline and named get_branch clones via parent_branch, "
+        "fallback. On reform branches (both constructor reforms, which compare "
+        "with current law, and named get_branch clones via parent_branch, "
         "including subsampled branches aligned by person_id), returns the "
         "frozen baseline array so neither enrollment-sensitive family-tier "
         "numerators (NY/VT) nor cell-mean denominators drift under eligibility "
@@ -90,6 +98,15 @@ class medicaid_slcsp_relative_cost_index(Variable):
         simulation = person.simulation
         if not simulation.is_over_dataset:
             return np.ones(person.count, dtype=float)
+
+        if simulation.compares_with_current_law:
+            supplied = simulation.supplied_current_law_value(
+                "medicaid_slcsp_relative_cost_index", period
+            )
+            if supplied is not None:
+                # Core's supplied array is not writable: return a copy, as
+                # _align_baseline_values does.
+                return np.array(supplied, copy=True)
 
         baseline_sim = _baseline_simulation(simulation)
         if baseline_sim is not None:

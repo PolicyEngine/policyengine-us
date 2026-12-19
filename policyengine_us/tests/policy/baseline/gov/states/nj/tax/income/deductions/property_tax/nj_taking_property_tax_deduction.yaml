@@ -33,3 +33,35 @@
     state_code: NJ
   output:
     nj_taking_property_tax_deduction: false
+
+- name: The $0.50 statutory base makes a $1,420 deduction worth more than the $50 credit.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    nj_property_tax_deduction_eligible: true
+    nj_potential_property_tax_deduction: 1_420
+    nj_taxable_income_before_property_tax_deduction: 71_420
+    filing_status: JOINT
+    state_code: NJ
+  output:
+    # Worksheet H, N.J.S.A. 54A:2-1(a)(7) and 54A:3A-20:
+    # Tax before = 1,295.50 + .035 * 1,420 = 1,345.20.
+    # Tax after (70,000) = 1,295.
+    # Saving = 50.20 > 50 credit, so take the deduction.
+    nj_taking_property_tax_deduction: true
+
+- name: The statutory base drop over $80,000 makes a $1,380 deduction worth less than the $50 credit.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    nj_property_tax_deduction_eligible: true
+    nj_potential_property_tax_deduction: 1_380
+    nj_taxable_income_before_property_tax_deduction: 80_100
+    filing_status: JOINT
+    state_code: NJ
+  output:
+    # Worksheet H, N.J.S.A. 54A:2-1(a)(7) and 54A:3A-20:
+    # Tax before = 1,645 + .05525 * 100 = 1,650.525.
+    # Tax after (78,720) = 1,295.50 + .035 * 8,720 = 1,600.70.
+    # Saving = 49.825, not more than the 50 credit, so take the credit.
+    nj_taking_property_tax_deduction: false
