@@ -1,0 +1,11 @@
+description: Los Angeles County phases out General Relief for two-person recipient cases up to this monthly net income.
+metadata:
+  label: Los Angeles County general relief two-person phase-out end
+  period: month
+  unit: currency-USD
+  reference:
+    - title: ABP 392 General Relief Information Sheet (Rev. 05/2026)
+      href: https://file.lacounty.gov/SDSInter/dpss/1147880_intake-packet-gr-english.pdf#page=7
+values:
+  # The shared $201 start reflects the first $200 exempt under County Code 2.102.100(I). ABP 392 lists $202-$774 for two.
+  2021-07-01: 774

@@ -127,3 +127,35 @@
         members: [person1]
   output:
     la_general_relief_base_amount: 0
+
+- name: Two-person recipient with $680 monthly net income
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: {2026: 40}
+      spouse:
+        age: {2026: 40}
+    families:
+      family:
+        members: [head, spouse]
+        is_married: {2026: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    spm_units:
+      spm_unit:
+        members: [head, spouse]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 8_160}
+    households:
+      household:
+        members: [head, spouse]
+        in_la: {2026: true}
+  output:
+    la_general_relief_eligible: true
+    # $8,160 / 12 = $680. ABP 392, p. 7, gives the $774 endpoint.
+    # $375 * (1 - (680 - 201) / (774 - 201)) = $61.52.
+    la_general_relief_base_amount: 61.52
+    la_general_relief: 61.52
