@@ -42,3 +42,14 @@
     investment_in_529_plan_indv: 0
   output:
     or_529_credit: 0
+
+- name: 2026 qualifying surviving spouse contribution above max credit
+  period: 2026
+  input:
+    state_code: OR
+    filing_status: SURVIVING_SPOUSE
+    investment_in_529_plan_indv: 500
+  output:
+    # ORS 315.650(2): a return other than a joint return has half the joint
+    # maximum, $190 for 2026.
+    or_529_credit: 190
