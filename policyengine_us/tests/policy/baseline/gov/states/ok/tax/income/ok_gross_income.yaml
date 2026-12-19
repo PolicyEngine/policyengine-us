@@ -597,3 +597,180 @@
     # Income received by all persons in the household: 18,000 + 30,000 +
     # 500 = 48,500 on either claim.
     ok_gross_income: [48_500, 48_500]
+
+- name: OK gross income counts pre-tax health premiums and HSA payroll contributions
+  period: 2026
+  input:
+    age: 40
+    employment_income: 21_000
+    pre_tax_health_insurance_premiums: 1_500
+    health_savings_account_payroll_contributions: 500
+    state_code: OK
+  output:
+    # Box 1 wages: 21,000 - 1,500 - 500 = 19,000. 68 O.S. 5012 counts
+    # nontaxable income, and neither payroll deduction is deferred, so
+    # 19,000 + 1,500 + 500 = 21,000.
+    irs_employment_income: 19_000
+    ok_gross_income: 21_000
+    # Single, no dependents, not 65 or disabled: 21,000 > 20,000 limit.
+    # Before the fix the model used 19,000 and gave 1 * 40 = 40.
+    ok_stc: 0
+
+- name: OK gross income boundary, health premiums bring income to exactly the 20,000 limit
+  period: 2026
+  input:
+    age: 40
+    employment_income: 20_000
+    pre_tax_health_insurance_premiums: 1_000
+    state_code: OK
+  output:
+    # 19,000 + 1,000 = 20,000 <= 20,000: 1 * 40 = 40.
+    ok_gross_income: 20_000
+    ok_stc: 40
+
+- name: OK gross income counts 401(k) deferrals, which the sales tax credit leaves out
+  period: 2026
+  input:
+    age: 40
+    employment_income: 21_000
+    traditional_401k_contributions: 1_500
+    pre_tax_health_insurance_premiums: 500
+    state_code: OK
+  output:
+    # 68 O.S. 2904(3) counts income "whether such income was taxable or
+    # nontaxable": 19,000 Box 1 wages + 1,500 deferred + 500 premium = 21,000.
+    ok_gross_income: 21_000
+    # 68 O.S. 5012 counts income "received", and OAC 710:50-15-96(c) leaves
+    # out deferred income until it is distributed: 21,000 - 1,500 = 19,500.
+    # 19,500 <= 20,000: 1 * 40 = 40. Counting the deferral gave 0.
+    ok_stc_gross_income: 19_500
+    ok_stc: 40
+
+- name: OK gross income counts wages paid into a deductible traditional IRA, which the sales tax credit leaves out
+  period: 2026
+  input:
+    age: 40
+    employment_income: 21_000
+    traditional_ira_contributions: 2_000
+    state_code: OK
+  output:
+    # The contribution comes out of wages received in the year.
+    ok_gross_income: 21_000
+    # Form 538-S leaves out "Tax deductible contributions to a 401K or to a
+    # traditional IRA" until distributed: 21,000 - 2,000 = 19,000 <= 20,000,
+    # so 1 * 40 = 40. Counting the contribution gave 0.
+    traditional_ira_deduction: 2_000
+    ok_stc_gross_income: 19_000
+    ok_stc: 40
+
+- name: Worked example, 401(k) deferral pushes a senior over the property tax credit limit
+  period: 2026
+  input:
+    age: 70
+    employment_income: 13_000
+    traditional_401k_contributions: 2_000
+    real_estate_taxes: 400
+    ssi: 0
+    ok_ssp: 0
+    state_code: OK
+  output:
+    # 68 O.S. 2904(3) and Form 538-H line 1: total wages including
+    # nontaxable W-2 income, 11,000 + 2,000 = 13,000.
+    ok_gross_income: 13_000
+    # 13,000 > 12,000 limit, so no credit. Without the deferral the income
+    # would be 11,000: min(200, 400 - 0.01 * 11,000 = 290) = 200.
+    ok_ptc: 0
+
+- name: Boundary, deferral brings income to exactly the property tax credit limit
+  period: 2026
+  input:
+    age: 70
+    employment_income: 12_000
+    traditional_403b_contributions: 2_000
+    real_estate_taxes: 400
+    ssi: 0
+    ok_ssp: 0
+    state_code: OK
+  output:
+    # 10,000 + 2,000 = 12,000 <= 12,000 limit: min(200, 400 - 0.01 * 12,000
+    # = 280) = 200.
+    ok_gross_income: 12_000
+    ok_ptc: 200
+
+- name: Deferrals of another tax unit in the household count
+  period: 2026
+  input:
+    people:
+      head:
+        age: 70
+        real_estate_taxes: 300
+        ssi: 0
+        ok_ssp: 0
+      son:
+        age: 40
+        employment_income: 9_000
+        traditional_401k_contributions: 3_000
+    tax_units:
+      senior:
+        members: [head]
+      son_unit:
+        members: [son]
+    households:
+      household:
+        members: [head, son]
+        state_code: OK
+  output:
+    # 6,000 + 3,000 = 9,000 for the whole household.
+    ok_gross_income: [9_000, 9_000]
+    # Senior: min(200, 300 - 0.01 * 9,000 = 210) = 200. The son is not 65
+    # or disabled.
+    ok_ptc: [200, 0]
+
+- name: OK gross income counts housing assistance, worked example
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 15_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    spm_units:
+      spm_unit:
+        members: [head]
+        housing_assistance: 6_000
+    households:
+      household:
+        members: [head]
+        state_code: OK
+  output:
+    # 68 O.S. 5012 "public assistance payments"; Form 538-H line 10
+    # "public assistance (housing assistance, cash, etc.)".
+    # 15,000 + 6,000 = 21,000 > 20,000, so no credit. Before the fix the
+    # model used 15,000 and gave 1 * 40 = 40.
+    ok_gross_income: 21_000
+    ok_stc: 0
+
+- name: OK gross income counts housing assistance, boundary at the 20,000 limit
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 15_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    spm_units:
+      spm_unit:
+        members: [head]
+        housing_assistance: 5_000
+    households:
+      household:
+        members: [head]
+        state_code: OK
+  output:
+    # 15,000 + 5,000 = 20,000 <= 20,000: 1 * 40 = 40.
+    ok_gross_income: 20_000
+    ok_stc: 40
