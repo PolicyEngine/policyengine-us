@@ -1,3 +1,10 @@
+## [2.238.23] - 2026-12-19
+
+### Fixed
+
+- Limit Colorado Child Care Assistance Program payments to covered children’s charges less the family fee. Use each child’s age at application and review, and respect reported custody during authorized care between reviews. Count bills attributed to all eligible children when calculating fees and household benefits.
+
+
 ## [2.238.22] - 2026-12-19
 
 ### Fixed
