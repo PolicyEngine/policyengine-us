@@ -1,0 +1,16 @@
+description: Louisiana excludes these sources of income from the unearned income counted under the Family Independence Temporary Assistance Program.
+
+values:
+  0000-01-01: []
+  2006-03-01:
+    - interest_income
+
+metadata:
+  unit: list
+  period: month
+  label: Louisiana FITAP excluded unearned income sources
+  reference:
+    - title: Louisiana Administrative Code Title 67, Part III, Section 1229(A)(30), p. 19
+      href: https://www.doa.la.gov/media/oq1j3hys/67.docx
+    - title: "Louisiana Register, September 2006, Section 1229(A)(30) #page 69-70"
+      href: https://www.doa.la.gov/media/l02ion0m/0609.pdf#page=69

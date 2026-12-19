@@ -7,10 +7,11 @@ class la_fitap_countable_income(Variable):
     label = "Louisiana FITAP countable income"
     unit = USD
     definition_period = MONTH
-    reference = "https://www.law.cornell.edu/regulations/louisiana/La-Admin-Code-tit-67-SS-III-1229"
+    reference = "https://www.doa.la.gov/media/oq1j3hys/67.docx"
     defined_for = StateCode.LA
 
     adds = [
         "la_fitap_earned_income_after_disregard",
         "tanf_gross_unearned_income",
     ]
+    subtracts = "gov.states.la.dcfs.fitap.income.excluded_unearned_sources"
