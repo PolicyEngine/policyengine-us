@@ -1,0 +1,12 @@
+description: South Dakota requires a Temporary Assistance for Needy Families grant at least this large before recoupment to issue a payment.
+values:
+  2009-12-21: 10
+metadata:
+  unit: currency-USD
+  period: month
+  label: South Dakota TANF minimum grant
+  reference:
+    - title: ARSD 67:10:05:02 - Computing amount of assistance grant -- Limitation (2009)
+      href: https://sdlegislature.gov/api/Rules/Archived/14007.pdf#page=1
+    - title: ARSD 67:10:05:02 - Computing amount of assistance grant -- Limitation
+      href: https://sdlegislature.gov/api/Rules/67%3A10%3A05%3A02.html

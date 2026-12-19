@@ -1,5 +1,5 @@
 # Unit tests for South Dakota TANF benefit calculation
-# Formula: Benefit = max(Payment Standard - Countable Income, 0)
+# The grant is the whole-dollar difference, with a $10 minimum payment.
 # Source: ARSD 67:10:05:02
 # https://sdlegislature.gov/Rules/Administrative/67:10:05:02
 
@@ -58,4 +58,95 @@
   output:
     # Benefit: 701 - 701 = 0
     # Edge case: exactly at threshold
+    sd_tanf: 0
+
+- name: A preliminary grant below ten dollars is not paid
+  period: 2026-07
+  absolute_error_margin: 0.0001
+  input: &family_household
+    people:
+      parent:
+        age: {2026: 30}
+        own_children_in_household: {2026: 1}
+        employment_income_before_lsr: {2026: 9_960}
+      child: {age: {2026: 8}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: SD}}
+  output:
+    # ($9,960 / 12 - $90) x 0.80 = $592. The $601 standard leaves $9,
+    # below the $10 minimum.
+    sd_tanf_countable_income: 592
+    sd_tanf_payment_standard: 601
+    sd_tanf_eligible: true
+    sd_tanf: 0
+
+- name: A preliminary grant of ten dollars and sixty cents rounds down
+  period: 2026-07
+  absolute_error_margin: 0.0001
+  input:
+    <<: *family_household
+    people:
+      parent:
+        age: {2026: 30}
+        own_children_in_household: {2026: 1}
+        employment_income_before_lsr: {2026: 9_936}
+      child: {age: {2026: 8}}
+  output:
+    # ($9,936 / 12 - $90) x 0.80 = $590.40. The $601 standard leaves $10.60,
+    # which rounds down to $10 and meets the minimum.
+    sd_tanf_countable_income: 590.4
+    sd_tanf_payment_standard: 601
+    sd_tanf_eligible: true
+    sd_tanf: 10
+
+- name: An exact ten-dollar grant after two earned income deductions is paid
+  period: 2026-07
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      parent1: {age: {2026: 30}, employment_income_before_lsr: {2026: 1_080.01}}
+      parent2: {age: {2026: 32}, employment_income_before_lsr: {2026: 11_009.99}}
+      child: {age: {2026: 8}}
+    spm_units:
+      family: {members: [parent1, parent2, child]}
+    households:
+      home: {members: [parent1, parent2, child], state_code: {2026: SD}}
+  output:
+    # ($12,090 / 12 - 2 x $90) x 0.80 = $662. The $672 standard
+    # leaves exactly $10 once both per-person deductions are applied.
+    sd_tanf: 10
+
+- name: Floor genuine fractions before testing the ten-dollar minimum
+  period: 2026-07
+  absolute_error_margin: 0
+  input:
+    state_code: {2026: [SD, SD, SD, SD, SD, SD]}
+    sd_tanf_payment_standard: [601, 601, 601, 601, 601, 601]
+    sd_tanf_countable_income: [591.00006103515625, 591, 592, 601, -1, 588.00006103515625]
+    sd_tanf_eligible: [true, true, true, true, true, true]
+  output:
+    # Subtraction leaves just under $10, $10, $9, $0, $602 and just under $13.
+    # The floor and $10 minimum give $0, $10, $0, $0 and $12; cap $602 at $601.
+    sd_tanf: [0, 10, 0, 0, 601, 12]
+
+- name: December 2009 uses the grant rule in force on the first day
+  period: 2009-12
+  input: &nine_dollar_grant
+    state_code: {2009: SD, 2010: SD}
+    sd_tanf_payment_standard: {2009-12: 601, 2010-01: 601}
+    sd_tanf_countable_income: {2009-12: 592, 2010-01: 592}
+    sd_tanf_eligible: {2009-12: true, 2010-01: true}
+    ssi: {2009-12: 0, 2010-01: 0}
+  output:
+    # $601 - $592 = $9. The December 21 minimum is not in force on December 1.
+    sd_tanf: 9
+
+- name: January 2010 applies the minimum effective December 21
+  period: 2010-01
+  input: *nine_dollar_grant
+  output:
+    # $601 - $592 = $9, below the $10 minimum.
+    sd_tanf_is_shared_living: false
     sd_tanf: 0

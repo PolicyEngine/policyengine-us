@@ -144,3 +144,239 @@
   output:
     # Existing shared schedule and $53 extension; same held-date limitations.
     sd_tanf_payment_standard: [285, 389, 456, 523, 589, 655, 720, 788, 854, 918, 984, 1_050, 1_103]
+
+- name: Child with survivor benefits lives with a grandparent
+  period: 2026-07
+  input: &grandparent_household
+    people:
+      child:
+        age: {2026: 17}
+        social_security_survivors: {2026: 4_968}
+      grandparent:
+        age: {2026: 62}
+    spm_units:
+      child_unit: {members: [child]}
+      caretaker_unit: {members: [grandparent]}
+    households:
+      home: {members: [child, grandparent], state_code: {2026: SD}}
+  output:
+    # The one-child standard is $414. Survivor benefits of $4,968 / 12
+    # leave $414 of countable income and $414 - $414 = $0 of TANF.
+    sd_tanf_payment_standard: [414, 491]
+    sd_tanf_countable_income: [414, 0]
+    sd_tanf_income_eligible: [true, true]
+    sd_tanf: [0, 0]
+
+- name: Child with no income receives the January child-only standard
+  period: 2026-01
+  input:
+    <<: *grandparent_household
+    people: &no_income_child
+      child: {age: {2026: 17}}
+      grandparent: {age: {2026: 62}}
+  output:
+    # The prior one-child standard is $389. The grant is $389 - $0 = $389.
+    sd_tanf_payment_standard: [389, 461]
+    sd_tanf: [389, 0]
+
+- name: Child with no income receives the July child-only standard
+  period: 2026-07
+  input:
+    <<: *grandparent_household
+    people: *no_income_child
+  output:
+    # The July one-child standard is $414. The grant is $414 - $0 = $414.
+    sd_tanf_payment_standard: [414, 491]
+    sd_tanf: [414, 0]
+
+- name: June child-only payment schedule through thirteen children
+  period: 2026-06
+  input: &child_only_sizes
+    # Each component represents a unit of children with the given size.
+    age:
+      2026: [17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17]
+    spm_unit_size:
+      2026: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+    state_code:
+      2026: [SD, SD, SD, SD, SD, SD, SD, SD, SD, SD, SD, SD, SD]
+  output:
+    # ARSD 67:10:05:05 prior table. Child 13 adds $53 to $1,118 = $1,171.
+    sd_tanf_payment_standard: [389, 456, 523, 589, 655, 720, 788, 854, 918, 984, 1_050, 1_118, 1_171]
+
+- name: July child-only payment schedule through thirteen children
+  period: 2026-07
+  input: *child_only_sizes
+  output:
+    # ARSD 67:10:05:05 July table. Child 13 adds $53 to $1,190 = $1,243.
+    sd_tanf_payment_standard: [414, 486, 557, 627, 697, 767, 839, 909, 977, 1_047, 1_118, 1_190, 1_243]
+
+- name: Secondary school student and minor parent use their respective tables
+  period: 2026-07
+  input:
+    people:
+      student:
+        age: {2026: 18}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+      young_parent: {age: {2026: 17}, own_children_in_household: {2026: 1}}
+      baby: {age: {2026: 0}}
+    spm_units:
+      student_unit: {members: [student]}
+      parent_unit: {members: [young_parent, baby]}
+    households:
+      student_home: {members: [student], state_code: {2026: SD}}
+      parent_home: {members: [young_parent, baby], state_code: {2026: SD}}
+  output:
+    # The 18-year-old full-time secondary student uses the $414 one-child rate.
+    # The minor parent and baby use the two-person independent amount of $601.
+    sd_tanf_payment_standard: [414, 601]
+
+- name: Parent and child share a home with an adult roommate
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 30}, own_children_in_household: {2026: 1}}
+      child: {age: {2026: 8}}
+      roommate: {age: {2026: 28}}
+    spm_units:
+      family: {members: [parent, child]}
+      roommate_unit: {members: [roommate]}
+    households:
+      home: {members: [parent, child, roommate], state_code: {2026: SD}}
+  output:
+    # Each unit has one adult outside it. The two-person shared standard is
+    # $414 and the one-person shared standard is $304. The family has $0 income.
+    sd_tanf_is_shared_living: [true, true]
+    sd_tanf_payment_standard: [414, 304]
+    sd_tanf: [414, 0]
+
+- name: SSI and housing subsidies affect the shared standard
+  period: 2026-07
+  input:
+    # Four separate one-person units and households.
+    state_code: {2026: [SD, SD, SD, SD]}
+    ssi: [100, 0, 0, 100]
+    is_in_public_housing: {2026: [false, true, false, false]}
+    receives_housing_assistance: {2026: [false, false, true, false]}
+    is_homeless: {2026: [false, false, false, true]}
+  output:
+    # The non-SSI housing cases each have a one-person shared rate of $304.
+    # Each SSI-only unit has 1 - 1 = 0 eligible members and a $0 standard.
+    sd_tanf_is_shared_living: [true, true, true, false]
+    sd_tanf_payment_standard: [0, 304, 304, 0]
+
+- name: Same-SPM grandmother is outside the TANF assistance unit
+  period: 2026-07
+  input:
+    people:
+      child: {age: {2026: 8}, social_security_survivors: {2026: 6_000}}
+      grandmother: {age: {2026: 62}}
+    spm_units:
+      family: {members: [child, grandmother]}
+    households:
+      home: {members: [child, grandmother], state_code: {2026: SD}}
+  output:
+    # One child qualifies for $414. $6,000 / 12 = $500, which exceeds $414.
+    sd_tanf_payment_standard: 414
+    sd_tanf_income_eligible: false
+    sd_tanf: 0
+
+- name: Known absent parents prevent inferring a same-SPM relative as a parent
+  period: 2026-07
+  input:
+    people:
+      child: {age: {2026: 8}, person_id: {2026: 1}, parent_1_id: {2026: 3}}
+      aunt: {age: {2026: 31}, person_id: {2026: 2}}
+    spm_units:
+      family: {members: [child, aunt]}
+    households:
+      home: {members: [child, aunt], state_code: {2026: SD}}
+  output:
+    # The aunt adds no needs. The grant is the one-child rate, $414 - $0.
+    sd_tanf_payment_standard: 414
+    sd_tanf: 414
+
+- name: SSI child triggers shared living and is excluded from the size
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 30}, own_children_in_household: {2026: 2}}
+      child: {age: {2026: 8}}
+      sibling: {age: {2026: 9}, receives_ssi: true}
+    spm_units:
+      family: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: {2026: SD}}
+  output:
+    # 3 household members - 1 SSI recipient = 2. The shared rate is $414.
+    sd_tanf_is_shared_living: true
+    sd_tanf_payment_standard: 414
+    sd_tanf: 414
+
+- name: Part-time secondary enrollment at 18 does not add a child
+  period: 2026-07
+  input:
+    people:
+      child: {age: {2026: 8}}
+      sibling:
+        age: {2026: 18}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: false}
+      grandmother: {age: {2026: 62}}
+    spm_units:
+      children: {members: [child, sibling]}
+      caretaker: {members: [grandmother]}
+    households:
+      home: {members: [child, sibling, grandmother], state_code: {2026: SD}}
+  output:
+    # 2 people - 1 ineligible student = 1 child. The grant is $414 - $0.
+    spm_units:
+      children: {sd_tanf_payment_standard: 414, sd_tanf: 414}
+
+- name: A homeless parent receiving a shelter subsidy uses the shared rate
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 30}, own_children_in_household: {2026: 1}}
+      child: {age: {2026: 8}}
+    spm_units:
+      family: {members: [parent, child], receives_housing_assistance: {2026: true}}
+    households:
+      home: {members: [parent, child], state_code: {2026: SD}, is_homeless: {2026: true}}
+  output:
+    # A shelter subsidy makes the family shared. Its grant is $414 - $0.
+    sd_tanf_is_shared_living: true
+    sd_tanf_payment_standard: 414
+    sd_tanf: 414
+
+- name: January 2024 child-only rate applies to a child living with a grandmother
+  period: 2024-01
+  input: &historical_grandmother_home
+    people:
+      child: {age: {2024: 8, 2025: 9}}
+      grandmother: {age: {2024: 62, 2025: 63}}
+    spm_units:
+      child_unit: {members: [child]}
+      caretaker: {members: [grandmother]}
+    households:
+      home: {members: [child, grandmother], state_code: {2024: SD, 2025: SD}}
+  output:
+    # The 2023 schedule pays $432 for one child. The grant is $432 - $0.
+    spm_units:
+      child_unit: {sd_tanf_payment_standard: 432, sd_tanf: 432}
+
+- name: August 2025 uses the child-only schedule in force on the first day
+  period: 2025-08
+  input: *historical_grandmother_home
+  output:
+    # On August 1 the one-child rate is $432. The grant is $432 - $0.
+    spm_units:
+      child_unit: {sd_tanf_payment_standard: 432, sd_tanf: 432}
+
+- name: September 2025 uses the August 4 child-only schedule
+  period: 2025-09
+  input: *historical_grandmother_home
+  output:
+    # The August 4 rule supplies $389 for one child. The grant is $389 - $0.
+    spm_units:
+      child_unit: {sd_tanf_payment_standard: 389, sd_tanf: 389}
