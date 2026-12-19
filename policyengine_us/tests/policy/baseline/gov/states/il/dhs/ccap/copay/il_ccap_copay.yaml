@@ -328,3 +328,76 @@
     il_ccap_copay:
       2026-06: 835
       2026-07: 896
+
+- name: Case 27, September ages below and at five select different October copays.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_a:
+        age: 30
+        employment_income: 28_800
+        is_tax_unit_head_or_spouse: true
+      child_a:
+        age: 5
+        monthly_age:
+          2026-04: 4.5
+          2026-05: 4.58
+          2026-09: 4.92
+          2026-10: 5.0
+        is_tax_unit_dependent: true
+        is_in_k12_school: true
+        childcare_provider_type_group: DCC_SACC
+        childcare_hours_per_day: 4
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 12_000
+      parent_b:
+        age: 30
+        employment_income: 28_800
+        is_tax_unit_head_or_spouse: true
+      child_b:
+        age: 5
+        monthly_age:
+          2026-04: 4.92
+          2026-05: 5.0
+          2026-09: 5.0
+          2026-10: 5.0
+        is_tax_unit_dependent: true
+        is_in_k12_school: true
+        childcare_provider_type_group: DCC_SACC
+        childcare_hours_per_day: 4
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 12_000
+    spm_units:
+      family_a:
+        members: [parent_a, child_a]
+      family_b:
+        members: [parent_b, child_b]
+    tax_units:
+      family_a:
+        members: [parent_a, child_a]
+      family_b:
+        members: [parent_b, child_b]
+    households:
+      family_a:
+        members: [parent_a, child_a]
+        state_code: IL
+        county_str: COOK_COUNTY_IL
+      family_b:
+        members: [parent_b, child_b]
+        state_code: IL
+        county_str: COOK_COUNTY_IL
+  output:
+    # $28,800 / 12 = $2,400 a month. Family size two pays $94 in Table A.
+    # September age 4.92 selects Table A. Age 5 selects Table B at $94 / 2 = $47.
+    # With service-month ages in spring, only child_b reaches 5 in May.
+    il_ccap_table_b_applies:
+      2026-04: [false, false]
+      2026-05: [false, true]
+      2026-10: [false, true]
+    il_ccap_copay:
+      2026-10: [94, 47]
+    # The $1,000 monthly bill exceeds the $23 * 20 = $460 cap.
+    # The subsidies are $460 - $94 = $366 and $460 - $47 = $413.
+    il_ccap:
+      2026-10: [366, 413]

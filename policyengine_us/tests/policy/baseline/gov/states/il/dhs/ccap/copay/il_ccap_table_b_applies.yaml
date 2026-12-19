@@ -17,12 +17,15 @@
         members: [parent, child]
         state_code: IL
   output:
+    # Age 8 meets the 5-to-13 range. June through August use Table A.
     il_ccap_table_b_applies:
       2026-01: true
       2026-05: true
       2026-06: false
+      2026-07: false
       2026-08: false
       2026-09: true
+      2026-10: true
 
 - name: Case 2, a full-day sibling in care keeps the family on Table A.
   period: 2026
@@ -162,3 +165,32 @@
       2026-10: [false, true]
     il_ccap_table_b_applies:
       2026-10: false
+
+- name: Case 8, turning five after September keeps the family on Table A that fall.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 5
+        monthly_age:
+          2026-09: 4.92
+          2026-10: 5.0
+          2026-12: 5.0
+        is_tax_unit_dependent: true
+        is_in_k12_school: true
+        childcare_hours_per_day: 4
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: IL
+  output:
+    # September age 4.92 is below 5, so four-hour care uses Table A in the fall.
+    il_ccap_table_b_applies:
+      2026-09: false
+      2026-10: false
+      2026-12: false
