@@ -61,12 +61,13 @@ def is_ri_works_caregiver(person, period, child):
         "is_pregnant", year
     )
     child_tax_unit = person.tax_unit.any(qualifying)
-    has_child_tax_unit = person.spm_unit.any(child_tax_unit)
+    adult_in_child_tax_unit = head_or_spouse & ~child & child_tax_unit
+    has_adult_in_child_tax_unit = person.spm_unit.any(adult_in_child_tax_unit)
     age = age_in_month(person, period)
     oldest = age == person.spm_unit.max(age)
     inferred_caregiver = where(
-        has_child_tax_unit,
-        head_or_spouse & child_tax_unit,
+        has_adult_in_child_tax_unit,
+        adult_in_child_tax_unit,
         head_or_spouse & person.tax_unit.any(oldest),
     )
     return (

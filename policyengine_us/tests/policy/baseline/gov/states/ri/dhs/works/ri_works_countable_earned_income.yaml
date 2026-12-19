@@ -320,5 +320,5 @@
     # Multigen unit identifies parent+child as the 2-person assistance unit ($701),
     # with ($725 - $525) / 2 = $100 countable earned income -> $601 grant.
     ri_works_countable_earned_income: [0, 100]
-    ri_works_payment_standard: [0, 701]
+    ri_works_payment_standard: [701, 701]
     ri_works: [0, 601]
