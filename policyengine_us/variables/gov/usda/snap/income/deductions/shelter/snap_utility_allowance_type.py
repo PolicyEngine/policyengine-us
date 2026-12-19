@@ -29,6 +29,14 @@ class snap_utility_allowance_type(Variable):
         p = parameters(period).gov.usda.snap.income.deductions.utility
         lua = p.limited
         region = spm_unit.household("snap_utility_region_str", period)
+        # Georgia counts water and sewer together as one utility.
+        if parameters(period).gov.states.ga.dfcs.snap.actual_utility_expenses:
+            combined_water_sewer = (
+                (region == "GA")
+                & (spm_unit("water_expense", period) > 0)
+                & (spm_unit("sewage_expense", period) > 0)
+            )
+            distinct_utility_bills = distinct_utility_bills - combined_water_sewer
         always_sua = spm_unit("snap_state_using_standard_utility_allowance", period)
         has_heating_cooling = spm_unit("has_heating_cooling_expense", period)
         # P.L. 119-21 section 10103(a) restricts energy-assistance deeming,

@@ -642,3 +642,102 @@
       - 0
       - 0
       - 0
+
+- name: Georgia uses the verified actual bill for a single utility and groups water with sewer.
+  period: 2026-01
+  input:
+    state_code: [GA, GA, GA, GA, GA, GA, GA]
+    # Each adult works full time, so each stays a counted member and the
+    # actual bill counts at an expense share of 1.
+    weekly_hours_worked_before_lsr: [40, 40, 40, 40, 40, 40, 40]
+    pre_subsidy_electricity_expense: [600, 0, 0, 0, 0, 0, 0]
+    water_expense: [0, 240, 240, 0, 0, 0, 0]
+    sewage_expense: [0, 120, 120, 0, 0, 0, 0]
+    phone_expense: [0, 0, 60, 60, 0, 0, 0]
+    cooking_fuel_expense: [0, 0, 0, 0, 480, 0, 0]
+    trash_expense: [0, 0, 0, 0, 0, 180, 0]
+  output:
+    snap_utility_allowance_type: [IUA, IUA, LUA, IUA, IUA, IUA, NONE]
+    snap_utility_allowance: [50, 30, 358, 47, 40, 15, 0]
+
+- name: Georgia SNAP averages the electricity bill after the Georgia Power tariff credit.
+  period: 2026
+  input:
+    state_code: GA
+    age: 70
+    social_security_retirement: 15_000
+    pre_subsidy_rent: 10_200
+    tenant_pays_utilities: true
+    ga_power_iqd_electricity_provider: GEORGIA_POWER
+    heat_expense_included_in_rent: true
+    pre_subsidy_electricity_expense: 600
+  output:
+    # Electricity 600 / 12 = 50 a month, less the 33.50 credit: 16.50.
+    ga_power_iqd:
+      2026-01: 33.50
+    snap_utility_allowance:
+      2026-01: 16.50
+    snap:
+      2026-01: 89
+
+# The undocumented adult is excluded, so the SNAP unit is 2 of the 3 members
+# and that adult's income counted share is 2 / 3. No input names who pays a
+# bill, so actual shelter costs count at the per capita expense share:
+# 1 - (1 - 2 / 3) / 3 = 8 / 9.
+# January and February, individual allowance (the actual cost):
+#   Water 1,440 / 12 = 120 a month; 120 x 8 / 9 = 106.6667.
+#   Earnings 24,000 / 12 = 2,000, less the 20% earned income deduction (400)
+#   and the standard deduction for two (209): 1,391. Half of it is 695.50.
+#   Shelter: rent 10,800 / 12 = 900, 900 x 8 / 9 = 800; 800 + 106.6667 = 906.6667.
+#   Excess shelter: 906.6667 - 695.50 = 211.1667, under the 744 cap.
+#   Net income: 1,391 - 211.1667 = 1,179.83, rounded to 1,180.
+#   30% of 1,180 = 354. Maximum allotment for two: 546 - 354 = 192.
+# March, limited allowance (set as an input): the 358 standard is not prorated.
+- name: Georgia prorates the actual water bill per capita for an excluded adult and retains the full limited standard.
+  period: 2026
+  input:
+    people:
+      citizen:
+        age: 35
+        employment_income: 24_000
+        pre_subsidy_rent: 10_800
+      noncitizen:
+        age: 36
+        immigration_status: UNDOCUMENTED
+      child: {age: 4}
+    tax_units:
+      unit: {members: [citizen, noncitizen, child]}
+    families:
+      family: {members: [citizen, noncitizen, child]}
+    spm_units:
+      unit:
+        members: [citizen, noncitizen, child]
+        tanf: 0
+        water_expense: 1_440
+        snap_utility_allowance_type: {2026-03: LUA}
+    households:
+      home: {members: [citizen, noncitizen, child], state_code: GA}
+  output:
+    snap_utility_allowance:
+      2026-01: 106.6667
+      2026-02: 106.6667
+      2026-03: 358
+    snap:
+      2026-01: 192
+      2026-02: 192
+
+- name: Georgia averages the benefit year's water bill, whatever earlier years hold.
+  period: 2026-01
+  input:
+    state_code: {2026: GA}
+    age: {2025: 39, 2026: 40}
+    weekly_hours_worked_before_lsr: {2026: 40}
+    water_expense: {2025: 2_400, 2026: 1_200}
+  output:
+    # The 2026 bill counts: 1,200 / 12 = 100. The 2025 inputs change nothing.
+    # The full-time worker is a counted member, so the expense share is 1: no
+    # proration.
+    ga_snap_actual_utility_expense: 100
+    # Water without a sewer bill is one utility: the individual allowance.
+    snap_utility_allowance_type: IUA
+    snap_utility_allowance: 100
