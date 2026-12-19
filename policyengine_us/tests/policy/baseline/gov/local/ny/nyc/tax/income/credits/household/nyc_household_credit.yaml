@@ -548,3 +548,22 @@
   output:
     # $30 x 2.
     nyc_household_credit: 60
+
+- name: 2025 separate filers in one household each use the other spouse's actual AGI for the NYC credit
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    people:
+      person_a: {age: 40, employment_income: 16_000}
+      person_b: {age: 38}
+    marital_units:
+      marital_unit: {members: [person_a, person_b]}
+    tax_units:
+      tax_unit_a: {members: [person_a], filing_status: SEPARATE}
+      tax_unit_b: {members: [person_b], filing_status: SEPARATE}
+    households:
+      household: {members: [person_a, person_b], state_code: NY, in_nyc: true}
+  output:
+    # Combined AGI $16,000 is over $15,000 and not over $17,500: $25 x 2
+    # exemptions, halved on each return.
+    nyc_household_credit: [25, 25]

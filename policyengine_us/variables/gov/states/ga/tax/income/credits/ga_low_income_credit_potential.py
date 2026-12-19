@@ -9,7 +9,10 @@ class ga_low_income_credit_potential(Variable):
     definition_period = YEAR
     reference = (
         "https://dor.georgia.gov/document/document/2022-it-511-individual-income-tax-booklet/download",
-        # 2025 IT-511, Line 17 excludes claimed and claimable filers.
+        # O.C.G.A. 48-7A-3: separate returns (a)(2), SNAP (e), inmates (e.1).
+        "https://law.justia.com/codes/georgia/title-48/chapter-7a/section-48-7a-3/",
+        # 2025 IT-511, Line 17 covers claimed and claimable filers, separate
+        # returns and inmates.
         "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download#page=17",
         "https://dor.georgia.gov/low-income-tax-credit",
         # O.C.G.A. 48-7A-3(a) as amended by HB 1069 (2010), section 5, printed
@@ -39,7 +42,17 @@ class ga_low_income_credit_potential(Variable):
         excluded = person("claimed_as_dependent_on_another_return", period) | person(
             "claimable_as_dependent_on_another_return", period
         )
-        eligible = tax_unit.any(filer & ~excluded)
+        # Subsections (e) and (e.1) bar anyone who received SNAP or was
+        # incarcerated in any month of the year. SNAP counts when the model
+        # pays it or the household reports it.
+        snap = person.spm_unit("snap", period, options=[ADD])
+        snap_months = person.spm_unit("receives_snap", period, options=[ADD])
+        incarcerated_months = person("is_incarcerated", period, options=[ADD])
+        barred = (snap > 0) | (snap_months > 0) | (incarcerated_months > 0)
+        # Subsection (e.1) bars the inmate from claiming. Subsection (b)
+        # counts the units of the taxpayer who claims, so a spouse who can
+        # claim still counts both spouses on a joint return.
+        eligible = tax_unit.any(filer & ~excluded & ~barred)
         p = parameters(period).gov.states.ga.tax.income.credits.low_income
         # age threshold
         age_threshold = p.supplement_age_eligibility
@@ -51,6 +64,12 @@ class ga_low_income_credit_potential(Variable):
         )  # if so, return 1, otherwise return 0
         aged_count = aged_head + aged_spouse
         total_exemptions = aged_count + exemptions
-        federal_agi = tax_unit("adjusted_gross_income", period)
+        # Subsection (a)(2) limits spouses filing separately to the credit on
+        # a joint return, so their combined federal AGI sets the amount.
+        federal_agi = add(
+            tax_unit,
+            period,
+            ["adjusted_gross_income", "spouse_separate_adjusted_gross_income"],
+        )
         amount_per_exemption = p.amount.calc(federal_agi)
         return total_exemptions * amount_per_exemption * eligible
