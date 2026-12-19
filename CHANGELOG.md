@@ -1,3 +1,10 @@
+## [2.238.28] - 2026-12-19
+
+### Fixed
+
+- Let Michigan alternate home heating credit claimants whose household resources equal the maximum qualify, as MCL 206.527a(1)(c)(ii) provides.
+
+
 ## [2.238.27] - 2026-12-19
 
 ### Changed
