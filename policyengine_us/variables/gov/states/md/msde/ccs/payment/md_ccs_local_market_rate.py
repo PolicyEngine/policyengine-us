@@ -12,5 +12,5 @@ class md_ccs_local_market_rate(Variable):
     )
     default_value = -1
     definition_period = MONTH
-    defined_for = "md_ccs_eligible_child"
+    defined_for = StateCode.MD
     reference = "https://regs.maryland.gov/us/md/exec/comar/13A.14.06.11"
