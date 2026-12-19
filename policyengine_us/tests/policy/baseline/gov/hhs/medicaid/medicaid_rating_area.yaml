@@ -14,3 +14,19 @@
   output:
     three_digit_zip_code: ["021", "021"]
     medicaid_rating_area: [5, 5]
+
+- name: Case 3, a numeric ZIP prefix regains its leading zero.
+  period: 2024
+  input:
+    county_str: UNKNOWN
+    three_digit_zip_code: 21
+  output:
+    medicaid_rating_area: 5 # ZIP prefix 021.
+
+- name: Case 4, a whole-number float matches the three-digit ZIP prefix.
+  period: 2024
+  input:
+    county_str: UNKNOWN
+    three_digit_zip_code: 911.0
+  output:
+    medicaid_rating_area: 15 # ZIP prefix 911.
