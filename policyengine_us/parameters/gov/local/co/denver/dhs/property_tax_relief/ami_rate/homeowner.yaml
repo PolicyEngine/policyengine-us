@@ -1,6 +1,8 @@
 description: Denver limits its Property Tax Relief Program to homeowners with income below this fraction of area median income. 
 values:
   2023-01-01: 0.6
+  # The 2025 tax-year program uses the published 80% HUD income limits.
+  2025-01-01: 0.8
 metadata:
   unit: /1
   period: year
@@ -10,3 +12,7 @@ metadata:
       href: https://web.archive.org/web/20240803030400/https://denvergov.org/files/assets/public/v/2/denver-human-services/documents/property-tax-relief/dptr-instructions-2023.pdf#page=1
     - title: Denver, Colorado Code of Ordinances Chapter 53 Article XI Sec. 53-495 (d)(5)
       href: https://library.municode.com/co/denver/codes/code_of_ordinances?nodeId=TITIIREMUCO_CH53TAMIRE_ARTXIREPRTAASELLCOPROWTE_S53-491LEIN
+    - title: Denver Council Bill 26-0096 (enacted February 24, 2026)
+      href: https://denver.legistar.com/LegislationDetail.aspx?GUID=2467DD23-7D47-4FE9-AE78-A8BBD4A693EF&ID=7859259
+    - title: Denver Property Tax Relief Program, 2025 homeowner income limits
+      href: https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Department-of-Housing-Stability/Resident-Resources/Property-Tax-Relief

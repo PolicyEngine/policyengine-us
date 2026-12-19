@@ -11,3 +11,27 @@
     age: 59
   output:
     is_co_denver_dhs_elderly: false
+
+# Denver Property Tax Relief Program Guidelines, effective May 2025 and
+# May 2026, p. 2: the 65-year age threshold for tax year 2024 becomes 62
+# for tax year 2025.
+- name: Age 62 does not qualify as elderly in tax year 2024.
+  period: 2024
+  input:
+    age: 62
+  output:
+    is_co_denver_dhs_elderly: false
+
+- name: Age 61 does not qualify as elderly in tax year 2025.
+  period: 2025
+  input:
+    age: 61
+  output:
+    is_co_denver_dhs_elderly: false
+
+- name: Age 62 qualifies as elderly in tax year 2025.
+  period: 2025
+  input:
+    age: 62
+  output:
+    is_co_denver_dhs_elderly: true
