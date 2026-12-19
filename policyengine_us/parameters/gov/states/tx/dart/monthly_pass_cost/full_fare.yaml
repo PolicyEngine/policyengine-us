@@ -1,11 +1,14 @@
 description: Dallas Area Rapid Transit (DART) charges the full fare 31 Day Pass at this price.
 values:
-  2025-01-01: 126
+  2018-08-01: 96
+  2025-03-01: 126
 
 metadata:
   unit: currency-USD
   period: month
   label: DART 31 Day Pass full cost
   reference:
+    - title: "DART Board of Directors, October 22, 2024, fare structure amendment #page 136,144,146,156"
+      href: https://dartorgcmsblob.dart.org/prod/docs/default-source/about-dart/2024-10-22-dart-board-of-directors-agenda-packet.pdf#page=136
     - title: Dallas Area Rapid Transit (DART) Fares
       href: https://www.dart.org/fare/general-fares-and-overview/fares
