@@ -311,6 +311,7 @@
   period: 2026
   absolute_error_margin: 0.01
   input:
+    gov.simulation.branch_to_determine_itemization: true
     people:
       head: &homeowner
         age: 45
@@ -354,6 +355,7 @@
   period: 2026
   absolute_error_margin: 0.01
   input:
+    gov.simulation.branch_to_determine_itemization: true
     people: &donors
       head:
         <<: *homeowner
@@ -384,6 +386,7 @@
   period: 2026
   absolute_error_margin: 0.01
   input:
+    gov.simulation.branch_to_determine_itemization: true
     people: *donors
     tax_units: *near_tie
     households:
@@ -400,6 +403,7 @@
   period: 2021
   absolute_error_margin: 0.01
   input:
+    gov.simulation.branch_to_determine_itemization: true
     people:
       head:
         age: 45
