@@ -409,3 +409,64 @@
     md_ccs_weekly_copay:
       2026-06: 2.69
       2026-12: 0
+
+- name: An exempt child's wages do not prevent the July poverty waiver.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, employment_income: 20_000}
+      child: {<<: *child_in_care, age: 12, employment_income: 2_000}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    # The child's wages are exempt. $20,000 is below the $21,640 guideline.
+    md_ccs_weekly_copay:
+      2026-07: 0
+
+- name: Annual income just above the guideline does not qualify for a waiver.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 32_299.98
+        md_ccs_business_property_sale_proceeds: 1_000.03
+      child: *child_in_care
+      other: {age: 30, employment_income: 140_920.01}
+      sibling: *child_in_care
+    spm_units:
+      four: {members: [parent, child], spm_unit_size: 4}
+      large: {members: [other, sibling], spm_unit_size: 23}
+    households:
+      first: {members: [parent, child], state_code: MD}
+      second: {members: [other, sibling], state_code: MD}
+  output:
+    # $32,299.98 + $1,000.03 × 0.70 = $33,000.001, just over $33,000.
+    # $140,920.01 exceeds $15,960 + 22 × $5,680 by one cent.
+    md_ccs_weekly_copay:
+      2026-07: [3, 3]
+
+- name: The July waiver uses each family's own reported or calculated income.
+  period: 2026
+  input:
+    people:
+      at: {age: 30, employment_income: 40_000}
+      first: *child_in_care
+      above: {age: 30, employment_income: 20_000}
+      second: *child_in_care
+      omitted: {age: 30, employment_income: 40_000}
+      third: *child_in_care
+    spm_units:
+      at: {members: [at, first], spm_unit_size: 4, md_ccs_countable_income: {2026-07: 2_750}}
+      above: {members: [above, second], spm_unit_size: 4, md_ccs_countable_income: {2026-07: 2_750.0001}}
+      omitted: {members: [omitted, third], spm_unit_size: 4}
+    households:
+      first: {members: [at, first], state_code: MD}
+      second: {members: [above, second], state_code: MD}
+      third: {members: [omitted, third], state_code: MD}
+  output:
+    # $2,750 × 12 equals $33,000. Both $33,000.0012 and $40,000 exceed it.
+    md_ccs_weekly_copay:
+      2026-07: [0, 3, 3]

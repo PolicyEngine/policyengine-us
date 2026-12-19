@@ -200,3 +200,25 @@
     # COMAR .02B(28)(c)(xiii) excludes only the public school pupil's earnings.
     # $6,000 × 0.70 / 12 = $350 per month for the other sellers.
     md_ccs_countable_income: [0, 350, 350]
+
+- name: An exempt child's wages and business earnings leave interest countable.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 20_000}
+      child:
+        age: 12
+        employment_income: 2_000
+        self_employment_income: 6_000
+        md_ccs_business_property_sale_proceeds: 6_000
+        interest_income: 2_000
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    # Only the parent's wages and the child's interest count under .02B(28).
+    # ($20,000 + $2,000) / 12 = $1,833.33.
+    md_ccs_countable_income:
+      2026-07: 1_833.33

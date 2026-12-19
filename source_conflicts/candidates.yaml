@@ -8133,40 +8133,51 @@ candidates:
     to: 2026
     type: program
     note: program year as the program defines it
-  question: Should subsidized-household LIHEAP benefits decrease with income under the regulation or increase under
-    the workbooks' reversed income points?
+  question: For the same household size and fuel, should heating and cooling benefits for households in assisted
+    housing decrease with income under the regulation or increase under the workbooks' formulas?
   sources:
   - kind: regulation
-    citation: 921 KAR 4:116 Sections 4(1)(c) and 4(3)(c)2
+    citation: 921 KAR 4:116 Sections 1(15), 4(1)(b), 4(1)(c), 4(1)(e) and 4(3)(c)2.a
     url: https://apps.legislature.ky.gov/law/kar/titles/921/004/116/
   - kind: plan
-    citation: Kentucky FY2026 LIHEAP State Plan, item 3.4
-    url: https://liheapch.acf.gov/docs/2026/state-plans/KY_Plan_2026.pdf#page=10
+    citation: Kentucky FY2025 LIHEAP State Plan, item 3.4, PDF page 10
+    url: https://liheapch.acf.gov/docs/2025/state-plans/KY_Plan_2025.pdf#page=10
+  - kind: plan
+    citation: Kentucky FY2026 LIHEAP State Plan, items 2.4-2.6 and 3.4-3.6, PDF pages 9-11
+    url: https://liheapch.acf.gov/docs/2026/state-plans/KY_Plan_2026.pdf#page=9
   - kind: calculator
-    citation: Kentucky FY2026 benefit workbook, rev benefit income range worksheet, cells E52-E55 (heating) and
-      K52-K55 (cooling); FY2025 subsidy benefits worksheet, cells E45-E48
+    citation: Kentucky FY2025 benefit workbook, points F2-H5 and subsidy benefits E3-E6, L3 and E45-E48
+    url: https://liheapch.acf.gov/docs/2025/benefits-matricies/KY_BenefitMatrix_2025.xlsx
+  - kind: calculator
+    citation: Kentucky FY2026 benefit workbook, Points Description F2-H5 and rev benefit income range E5-E8,
+      L5, E52-E55 (heating), F52 (gas) and K52-K55 (cooling)
     url: https://liheapch.acf.gov/docs/2026/benefits-matricies/KY_BenefitMatrix_Heat-Cool_2026.xlsx
   readings:
-    statute: The lowest-income household receives the highest benefit (Section 4(1)(c)), and for cooling plan item
-      3.4 says "The highest benefits are awarded to the lowest income household size". Section 4(3)(c)2's cooling
-      ceilings rise with income for subsidized housing ($100 up to 100% of poverty, $200 from 101% to 150%) and fall
-      for nonsubsidized housing ($400, then $300).
-    other: Subsidized income points rise as 1, 2, 3 and 4 with income, for heating and for cooling (cooling of $41,
-      $45, $51 and $56 for one person).
-  example: A one-person subsidized household in the lowest income band gets $41 of cooling under the workbook
-    (points 1 plus 1 plus 6 = 8, ceil(134 x 0.3)); under the regulation's ordering, with 4 income points, it would
-    get ceil(184 x 0.3) = $56.
+    statute: Section 1(15) covers heating and cooling. Section 4(1)(c) gives households with the lowest income and
+      highest fuel cost the highest benefits. Section 4(1)(e) lowers assisted households' benefits but sets neither
+      the share nor which band's award it applies to. Apply the points sheets' 4, 3, 2 and 1 points as income rises.
+    other: Both workbooks reverse the rows in the assisted housing formulas. The lowest band gets 30% of the
+      highest band's award and vice versa, so assistance rises with income.
+  example: For one public housing tenant in the lowest band, the FY2026 cooling formula uses 30% of $134, rounded
+    up to $41. The matching band gives 1 + 4 + 6 = 11 points, $184 after rounding and $56 after the housing reduction.
   pe_us:
-    follows: unknown
+    follows: statute
     code:
     - policyengine_us/parameters/gov/states/ky/dcbs/liheap/payment/income_points/subsidized.yaml
     - policyengine_us/variables/gov/states/ky/dcbs/liheap/ky_liheap.py
     - policyengine_us/variables/gov/states/ky/dcbs/liheap/cooling/ky_liheap_cooling.py
     prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/9725
     - https://github.com/PolicyEngine/policyengine-us/pull/10752
-  state: unreviewed
-  note: PE-US follows the workbooks for heating and cooling; verify actual agency payments and reconcile the
-    FY2025-FY2026 ordering with the regulation.
+  state: ruled
+  note: >-
+    The regulation governs over the reversed workbook references because it sets the income priority for both
+    seasons. The plans support that priority. The $100 and $200 cooling limits in Section 4(3)(c)2.a are ceilings
+    and do not require higher payments at higher incomes. PE-US uses the workbooks for the point values and
+    rounding. It rounds the same band's award up to whole dollars, then rounds 30% of that amount up. Applying the
+    30% rate to the household's own band is the model's reading; no source shows agency payments under it.
+    FY2027 carries forward the FY2026 points as an estimate pending issue #11659, and years before FY2025 reuse
+    them as estimates.
 - id: us-la:blind-deaf-disabled-additional-exemption
   program: income-tax
   years:

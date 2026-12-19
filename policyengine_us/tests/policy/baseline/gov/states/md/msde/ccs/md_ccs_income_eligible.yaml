@@ -355,3 +355,126 @@
   output:
     # $149,249 × 1.32 × 0.75 / 12 = $12,313.0425 per month.
     md_ccs_income_eligible: [true, false]
+
+- name: Two earners qualify at the continuation limit but not one cent above.
+  period: 2026-01
+  input:
+    people:
+      first: &earner {age: 35, employment_income: 40_000.01}
+      second: {age: 33, employment_income: 90_999.44}
+      third: *earner
+      fourth: {age: 33, employment_income: 90_999.45}
+    spm_units:
+      at: {members: [first, second], spm_unit_size: 4, md_ccs_enrolled: true}
+      above: {members: [third, fourth], spm_unit_size: 4, md_ccs_enrolled: true}
+    households:
+      first: {members: [first, second], state_code: MD}
+      second: {members: [third, fourth], state_code: MD}
+  output:
+    # $40,000.01 + $90,999.44 = $154,117 × 0.85 = $130,999.45.
+    md_ccs_income_eligible: [true, false]
+
+- name: Ten applicants qualify at the monthly initial limit but not one cent above.
+  period: 2026-01
+  input:
+    people:
+      at: {age: 30}
+      above: {age: 30}
+    spm_units:
+      at: {members: [at], spm_unit_size: 10, md_ccs_countable_income: 13_870.53}
+      above: {members: [above], spm_unit_size: 10, md_ccs_countable_income: 13_870.54}
+    households:
+      first: {members: [at], state_code: MD}
+      second: {members: [above], state_code: MD}
+  output:
+    # $154,117 × 1.44 × 0.75 = $166,446.36 = $13,870.53 × 12.
+    md_ccs_income_eligible: [true, false]
+
+- name: Taxable interest and total interest give the same initial eligibility.
+  period: 2026-01
+  input:
+    people:
+      total: {age: 30, employment_income: 40_000, interest_income: 38_599.67}
+      part: {age: 30, employment_income: 40_000, taxable_interest_income: 38_599.67}
+      above: {age: 30, employment_income: 40_000, taxable_interest_income: 38_599.68}
+    spm_units:
+      total: {members: [total], spm_unit_size: 2}
+      part: {members: [part], spm_unit_size: 2}
+      above: {members: [above], spm_unit_size: 2}
+    households:
+      first: {members: [total], state_code: MD}
+      second: {members: [part], state_code: MD}
+      third: {members: [above], state_code: MD}
+  output:
+    # $40,000 + $38,599.67 = $154,117 × 0.68 × 0.75 = $78,599.67.
+    md_ccs_income_eligible: [true, true, false]
+
+- name: A parent can report interest through the taxable component at the limit.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, employment_income: 40_000, taxable_interest_income: 38_599.67}
+      child: {age: 3}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    # $40,000 + $38,599.67 exactly meets the two-person limit.
+    md_ccs_income_eligible: true
+
+- name: Pre-response wages retain cents at the initial limit.
+  period: 2026-01
+  input:
+    people:
+      at: {age: 30, employment_income_before_lsr: 38_599.67, taxable_interest_income: 40_000}
+      above: {age: 30, employment_income_before_lsr: 38_599.68, taxable_interest_income: 40_000}
+    spm_units:
+      at: {members: [at], spm_unit_size: 2}
+      above: {members: [above], spm_unit_size: 2}
+    households:
+      first: {members: [at], state_code: MD}
+      second: {members: [above], state_code: MD}
+  output:
+    # $38,599.67 + $40,000 equals the limit. $38,599.68 + $40,000 exceeds it.
+    md_ccs_income_eligible: [true, false]
+
+- name: A supplied median only changes the limit for the reporting family.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, employment_income: 113_000}
+      spouse: {age: 33}
+      child1: {age: 8}
+      child2: {age: 5}
+      other: &income_parent {age: 30, employment_income: 50_000}
+      child3: {age: 3}
+      zero: *income_parent
+      child4: {age: 3}
+    spm_units:
+      given: {members: *four_applicants, hhs_smi: {2026: 149_249}}
+      omitted: {members: [other, child3]}
+      zero: {members: [zero, child4], hhs_smi: {2026: 0}}
+    households:
+      first: {members: *four_applicants, state_code: MD}
+      second: {members: [other, child3], state_code: MD}
+      third: {members: [zero, child4], state_code: MD}
+  output:
+    # The three annual limits are $111,936.75, $78,599.67 and $0.
+    md_ccs_income_eligible: [false, true, false]
+
+- name: A zero monthly assessment overrides only that family's wages.
+  period: 2026-01
+  input:
+    people:
+      given: &high_earner {age: 30, employment_income: 100_000}
+      omitted: *high_earner
+    spm_units:
+      given: {members: [given], spm_unit_size: 2, md_ccs_countable_income: 0}
+      omitted: {members: [omitted], spm_unit_size: 2}
+    households:
+      first: {members: [given], state_code: MD}
+      second: {members: [omitted], state_code: MD}
+  output:
+    # $0 qualifies but $100,000 exceeds the two-person limit of $78,599.67.
+    md_ccs_income_eligible: [true, false]

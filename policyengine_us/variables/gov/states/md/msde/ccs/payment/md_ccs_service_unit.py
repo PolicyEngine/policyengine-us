@@ -20,16 +20,6 @@ class md_ccs_service_unit(Variable):
         "https://regs.maryland.gov/us/md/exec/comar/13A.14.06.11",
     )
 
-    def formula(person, period, parameters):
-        hours_per_day = person("childcare_hours_per_day", period.this_year)
-        p = parameters(period).gov.states.md.msde.ccs.copay
-        units = p.unit_hours.calc(hours_per_day)
-        return select(
-            [units == 3, units == 2],
-            [MDCCSServiceUnit.UNIT_3, MDCCSServiceUnit.UNIT_2],
-            default=MDCCSServiceUnit.UNIT_1,
-        )
-
     def formula_2010_01_04(person, period, parameters):
         hours_per_day = person("childcare_hours_per_day", period.this_year)
         # Non-finite hours use the same unit as zero hours.

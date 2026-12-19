@@ -322,6 +322,31 @@
     # 2,600 / 12 - 3 * 4.338 + (100 - 3) * 4.338 = 624.44.
     md_ccs: 624.44
 
+- name: A missing sibling bill gets the balance of the family charge.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *two_provider_bills
+    people:
+      a: *provider_a_child
+      b: &missing_bill {md_ccs_eligible_child: true, md_ccs_payment_rate: 100}
+  output:
+    # b's $10,400 - $2,600 = $7,800 reaches the provider limit.
+    # 2,600 / 12 - 3 * 4.338 + (100 - 3) * 4.338 = 624.44.
+    md_ccs: 624.44
+
+- name: A reported zero bill leaves the whole family charge for the other child.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *two_provider_bills
+    people:
+      a: {<<: *provider_a_child, pre_subsidy_childcare_expenses: 0}
+      b: *missing_bill
+  output:
+    # Only b has a charge. (100 - 3) * 4.338 = 420.79.
+    md_ccs: 420.79
+
 - name: Ineligible sibling charges cannot fund the eligible voucher.
   period: 2026-01
   absolute_error_margin: 0.01
@@ -483,3 +508,41 @@
   output:
     # b defaults to a licensed center and gets the full $6,000 / 12.
     md_ccs: 500
+
+- name: Monthly deductions stay within the annual family income cap.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &low_earner {age: 30, employment_income: 2_000, weekly_hours_worked: 40}
+      child: &full_time {age: 5, immigration_status: CITIZEN, childcare_hours_per_day: 8}
+    spm_units:
+      family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 6_000}
+    households:
+      home: {members: [parent, child], state_code: MD, county: ALLEGANY_COUNTY_MD}
+  output:
+    # The $183 weekly rate exceeds the bill. $6,000 - $2,000 * 7% = $5,860.
+    md_child_care_subsidies: 5_860
+
+- name: Siblings share a binding income cap in proportion to their service units.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *low_earner
+      child: {<<: *full_time, pre_subsidy_childcare_expenses: 6_000}
+      sibling:
+        age: 3
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 3
+        pre_subsidy_childcare_expenses: 0
+    spm_units:
+      family:
+        members: &capped_siblings [parent, child, sibling]
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+    households:
+      home: {members: *capped_siblings, state_code: MD, county: ALLEGANY_COUNTY_MD}
+  output:
+    # The one-unit sibling has no bill. Only the three-unit share reduces
+    # the award, so the family receives $6,000 - $140 * 3/4 = $5,895.
+    md_child_care_subsidies: 5_895
