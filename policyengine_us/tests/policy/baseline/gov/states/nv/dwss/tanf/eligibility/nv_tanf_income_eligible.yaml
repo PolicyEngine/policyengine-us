@@ -1,11 +1,13 @@
 # Unit tests for nv_tanf_income_eligible
-# Tests gross income (130% FPL) and net income (need standard) tests
+# The January 2025 size-three need standard is $1,299.
+# Set it directly to isolate the gross and net income tests.
 
 - name: Zero income (eligible)
   period: 2025-01
   input:
     state_code: NV
     spm_unit_size: 3
+    nv_tanf_need_standard: 1_299
     tanf_gross_earned_income: 0
     tanf_gross_unearned_income: 0
     nv_tanf_countable_income: 0
@@ -17,6 +19,7 @@
   input:
     state_code: NV
     spm_unit_size: 3
+    nv_tanf_need_standard: 1_299
     tanf_gross_earned_income: 1_000
     tanf_gross_unearned_income: 0
     nv_tanf_countable_income: 800
@@ -28,6 +31,7 @@
   input:
     state_code: NV
     spm_unit_size: 3
+    nv_tanf_need_standard: 1_299
     tanf_gross_earned_income: 3_000
     tanf_gross_unearned_income: 0
     nv_tanf_countable_income: 2_400
@@ -40,6 +44,7 @@
   input:
     state_code: NV
     spm_unit_size: 3
+    nv_tanf_need_standard: 1_299
     tanf_gross_earned_income: 2_000
     tanf_gross_unearned_income: 0
     nv_tanf_countable_income: 1_500
@@ -53,6 +58,7 @@
   input:
     state_code: NV
     spm_unit_size: 3
+    nv_tanf_need_standard: 1_299
     tanf_gross_earned_income: 2_887.08
     tanf_gross_unearned_income: 0
     nv_tanf_countable_income: 0
@@ -66,6 +72,7 @@
   input:
     state_code: NV
     spm_unit_size: 3
+    nv_tanf_need_standard: 1_299
     tanf_gross_earned_income: 2_888.08
     tanf_gross_unearned_income: 0
     nv_tanf_countable_income: 0
@@ -80,6 +87,7 @@
   input:
     state_code: NV
     spm_unit_size: 3
+    nv_tanf_need_standard: 1_299
     tanf_gross_earned_income: 1_000
     tanf_gross_unearned_income: 0
     nv_tanf_countable_income: 1_299
@@ -93,6 +101,7 @@
   input:
     state_code: NV
     spm_unit_size: 3
+    nv_tanf_need_standard: 1_299
     tanf_gross_earned_income: 1_000
     tanf_gross_unearned_income: 0
     nv_tanf_countable_income: 1_300
