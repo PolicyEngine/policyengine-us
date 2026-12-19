@@ -1,0 +1,46 @@
+# 7 CFR 273.9(c)(19) and Ohio Adm. Code 5101:4-4-13(I)(7): Ohio excludes "any
+# interest income from savings or other financial accounts" from SNAP income.
+# A single person aged 70 with $12,000 of Social Security and $1,200 of
+# savings interest, 2025 (issue 12523).
+
+- name: Ohio leaves savings interest out of SNAP unearned income.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 70
+        social_security_retirement: 12_000
+        interest_income: 1_200
+    spm_units:
+      spm_unit:
+        members: [person]
+        takes_up_snap_if_eligible: true
+    households:
+      household:
+        members: [person]
+        state_code: OH
+  output:
+    snap_unearned_income: 12_000
+    snap: 657
+
+- name: A state without the option counts the same interest.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 70
+        social_security_retirement: 12_000
+        interest_income: 1_200
+    spm_units:
+      spm_unit:
+        members: [person]
+        takes_up_snap_if_eligible: true
+    households:
+      household:
+        members: [person]
+        state_code: TX
+  output:
+    snap_unearned_income: 13_200
+    snap: 297
