@@ -1,0 +1,59 @@
+- name: A couple whose child has only an ITIN gets no Kansas EITC, though the federal credit is positive.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 30, employment_income: 20_000, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+      b: {age: 30, is_tax_unit_head: false, is_tax_unit_spouse: true, is_tax_unit_dependent: false}
+      c: {age: 5, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, ssn_card_type: NONE, has_tin: true}
+    tax_units:
+      t: {members: [a, b, c], filing_status: JOINT}
+    households:
+      h: {members: [a, b, c], state_code: KS}
+  output:
+    ks_eitc_ssn_requirement_met: false
+    eitc: 475.35
+    ks_total_eitc: 0
+
+- name: The same couple whose child has a Social Security number meets the requirement.
+  period: 2025
+  input:
+    people:
+      a: {age: 30, employment_income: 20_000, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+      b: {age: 30, is_tax_unit_head: false, is_tax_unit_spouse: true, is_tax_unit_dependent: false}
+      c: {age: 5, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, ssn_card_type: CITIZEN}
+    tax_units:
+      t: {members: [a, b, c], filing_status: JOINT}
+    households:
+      h: {members: [a, b, c], state_code: KS}
+  output:
+    ks_eitc_ssn_requirement_met: true
+
+- name: A dependent with a Social Security number not valid for work still meets the Kansas requirement.
+  period: 2025
+  input:
+    people:
+      a: {age: 30, employment_income: 20_000, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+      c: {age: 5, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, ssn_card_type: OTHER_NON_CITIZEN}
+    tax_units:
+      t: {members: [a, c]}
+    households:
+      h: {members: [a, c], state_code: KS}
+  output:
+    ks_eitc_ssn_requirement_met: true
+
+- name: A 2021 couple whose child has only an ITIN gets no Kansas EITC.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 30, employment_income: 20_000, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+      b: {age: 30, is_tax_unit_head: false, is_tax_unit_spouse: true, is_tax_unit_dependent: false}
+      c: {age: 5, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, ssn_card_type: NONE, has_tin: true}
+    tax_units:
+      t: {members: [a, b, c], filing_status: JOINT}
+    households:
+      h: {members: [a, b, c], state_code: KS}
+  output:
+    ks_eitc_ssn_requirement_met: false
+    ks_total_eitc: 0
