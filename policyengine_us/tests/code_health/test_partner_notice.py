@@ -35,6 +35,7 @@ PR = {
 }
 A = "policyengine_us/tests/policy/baseline/partners/a.yaml"
 B = "policyengine_us/tests/policy/baseline/partners/b.yaml"
+NOTICE_PATH = WORKFLOW.relative_to(REPO).as_posix()
 
 
 class Slack:
@@ -353,6 +354,82 @@ def test_unavailable_history_keeps_partner_notice(tmp_path, monkeypatch, capsys)
     (message,) = messages
     assert A in message
     assert "Reporting all listed partner changes" in capsys.readouterr().out
+
+
+@pytest.mark.skipif(
+    not shutil.which("bash") or not shutil.which("jq"),
+    reason="The workflow state lookup uses bash and jq",
+)
+@pytest.mark.parametrize(
+    "saved, expected",
+    [
+        ([], None),
+        ([("pull_request_target", NOTICE_PATH)], 0),
+        ([("pull_request_target", NOTICE_PATH)] * 2, 1),
+        # The PR can change this workflow's triggers or add a workflow.
+        ([("pull_request", NOTICE_PATH)], None),
+        ([("pull_request", ".github/workflows/pr.yaml")], None),
+        ([("pull_request_target", ".github/workflows/other.yaml")], None),
+        ([("pull_request_target", NOTICE_PATH), ("pull_request", NOTICE_PATH)], 0),
+    ],
+    ids=[
+        "none",
+        "own",
+        "newest-own",
+        "other-event",
+        "other-event-and-workflow",
+        "other-workflow",
+        "own-below-other",
+    ],
+)
+def test_the_last_notice_comes_from_this_workflow(tmp_path, saved, expected):
+    (job,) = yaml.safe_load(WORKFLOW.read_text())["jobs"].values()
+    (restore,) = [
+        step for step in job["steps"] if step["name"] == "Restore the last notice"
+    ]
+    # Run i saved the i-th artifact; an expired artifact is newer than all.
+    artifacts = [
+        {"expired": False, "created_at": f"2026-11-20T0{i}:00:00Z"}
+        | {"workflow_run": {"id": i}}
+        for i in range(len(saved))
+    ] + [
+        {"expired": True, "created_at": "2026-11-21T00:00:00Z"}
+        | {"workflow_run": {"id": 9}}
+    ]
+    (tmp_path / "artifacts").write_text(json.dumps({"artifacts": artifacts}))
+    for i, (event, path) in enumerate(saved):
+        (tmp_path / f"run-{i}").write_text(json.dumps({"event": event, "path": path}))
+    gh = tmp_path / "gh"
+    gh.write_text(
+        "#!/bin/sh\nset -eu\n"
+        'cd "$STUB"\n'
+        'case "$1 $2" in\n'
+        '"api repos/test/repo/actions/artifacts?name=notice-state-pr&per_page=100")\n'
+        '  exec jq -r "$4" artifacts ;;\n'
+        '"api repos/test/repo/actions/runs/"*)\n'
+        '  exec jq -r "$4" "run-${2##*/}" ;;\n'
+        '"run download") echo "$3" >> downloaded ;;\n'
+        "*) exit 1 ;;\n"
+        "esac\n"
+    )
+    gh.chmod(0o755)
+    subprocess.run(
+        ["bash", "-c", restore["run"]],
+        check=True,
+        timeout=10,
+        env={
+            **os.environ,
+            "PATH": f"{tmp_path}{os.pathsep}{os.environ['PATH']}",
+            "GITHUB_REPOSITORY": "test/repo",
+            "STATE_ARTIFACT": "notice-state-pr",
+            "STUB": str(tmp_path),
+        },
+    )
+    downloaded = tmp_path / "downloaded"
+    if expected is None:
+        assert not downloaded.exists()
+    else:
+        assert downloaded.read_text() == f"{expected}\n"
 
 
 def test_the_workflow_runs_trusted_code_once_per_pr_at_a_time():

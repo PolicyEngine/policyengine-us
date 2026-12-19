@@ -387,7 +387,7 @@
       2023: 6_828  # 560 * 9 + 596 * 3
       2024: 7_299  # 596 * 9 + 645 * 3
       2025: 7_794  # 645 * 9 + 663 * 3
-      2026: 7_956  # 663 * 12; no later change is currently encoded
+      2026: 8_025  # 663 * 9 + 686 * 3 (ACIN I-40-26)
 
 - name: Case 19, the bounded FY2017 repair leaves an unmodified state unchanged.
   period: 2017
@@ -798,3 +798,12 @@
       - 0
       - 0
       - 0
+
+- name: California SUA for October 2026 under the FFY 2027 COLA
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: SUA
+    snap_utility_region_str: CA
+  output:
+    snap_standard_utility_allowance: 686  # ACIN I-40-26, PDF page 3
