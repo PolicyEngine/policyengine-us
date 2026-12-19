@@ -1,3 +1,10 @@
+## [2.238.38] - 2026-12-19
+
+### Fixed
+
+- Corrected Montana TANF immigration waiting periods, qualifying work quarters, refugee time limits and eligibility for lawful COFA residents and qualified battered noncitizens. A child receiving SSI can qualify relatives for TANF without receiving a payment. Montana LIHEAP now checks SNAP, SSI and TANF receipt and household membership in the relevant months and uses the application season's limits and benefit rates.
+
+
 ## [2.238.37] - 2026-12-19
 
 ### Fixed
