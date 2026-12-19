@@ -58,3 +58,122 @@
     # Without person-level assets nothing can be attributed to the SSI
     # recipient, so the aggregate stands.
     sc_tanf_countable_resources: 3_000
+
+- name: Available non-home equity over the resource limit
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 10
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_cash_assets: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: SC
+        household_other_real_estate_equity: 2_501
+  output:
+    # $0 + $2,501 = $2,501, above the $2,500 limit.
+    sc_tanf_countable_resources: 2_501
+    sc_tanf_resources_eligible: false
+    sc_tanf_eligible: false
+    sc_tanf: 0
+
+- name: Available non-home equity at the resource limit
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 10
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_cash_assets: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: SC
+        household_other_real_estate_equity: 2_500
+  output:
+    # $0 + $2,500 = $2,500. At the limit, floor($881 x 0.4046) = $356.
+    sc_tanf_countable_resources: 2_500
+    sc_tanf_resources_eligible: true
+    sc_tanf_eligible: true
+    sc_tanf: 356
+
+- name: Cash and available non-home equity at the resource limit
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 10
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_cash_assets: 1_500
+    households:
+      household:
+        members: [parent, child]
+        state_code: SC
+        household_other_real_estate_equity: 1_000
+  output:
+    # $1,500 + $1,000 = $2,500. At the limit, floor($881 x 0.4046) = $356.
+    sc_tanf_countable_resources: 2_500
+    sc_tanf_resources_eligible: true
+    sc_tanf_eligible: true
+    sc_tanf: 356
+
+- name: Cash and available non-home equity over the resource limit
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 10
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_cash_assets: 1_500
+    households:
+      household:
+        members: [parent, child]
+        state_code: SC
+        household_other_real_estate_equity: 1_001
+  output:
+    # $1,500 + $1,001 = $2,501, above the $2,500 limit.
+    sc_tanf_countable_resources: 2_501
+    sc_tanf_resources_eligible: false
+    sc_tanf_eligible: false
+    sc_tanf: 0
+
+- name: Bank account assets at the resource limit without other real estate
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 40
+        bank_account_assets: 2_500
+      child:
+        age: 10
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: SC
+  output:
+    # $2,500 + $0 = $2,500. At the limit, floor($881 x 0.4046) = $356.
+    sc_tanf_countable_resources: 2_500
+    sc_tanf_resources_eligible: true
+    sc_tanf_eligible: true
+    sc_tanf: 356
