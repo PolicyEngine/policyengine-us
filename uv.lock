@@ -1786,7 +1786,7 @@ wheels = [
 
 [[package]]
 name = "policyengine-core"
-version = "3.49.12"
+version = "3.49.22"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "dpath" },
@@ -1806,14 +1806,14 @@ dependencies = [
     { name = "standard-imghdr" },
     { name = "wheel" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/e4/81/48274051dbc1ea342cf75ce2928aa2bcc1a621ef0d0f6a2bdbb2e15b1a77/policyengine_core-3.49.12.tar.gz", hash = "sha256:dc3c28c9fbda9e312167a35607231eabefb83e2cfd336718a841f91fa5570b6b", size = 1370278, upload-time = "2026-12-15T19:04:41.094Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/af/76/dee0a0d308cf06326367e39191548eb0b7bd1dabeedbfccc6ee085dd8240/policyengine_core-3.49.22.tar.gz", hash = "sha256:eef2e9d7682cdbfc39bf3f8ffdd6b7779914e28aaaab9cef439dc855ed291331", size = 1389590, upload-time = "2026-12-18T02:13:55.161Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/25/74/b87fc8cd8791149b2d52dd8c1a7e30b2b0b440c5850e010e9a0c37c4ab1c/policyengine_core-3.49.12-py3-none-any.whl", hash = "sha256:df6022479a9c8c9bafd3527bfbf534bca3dea4191a29ca086a584a1a2754d948", size = 452936, upload-time = "2026-12-15T19:04:39.547Z" },
+    { url = "https://files.pythonhosted.org/packages/65/a9/2e503627ae0020358cf0e9f435c6309bc7246a3c4ade9570f2a9a0757159/policyengine_core-3.49.22-py3-none-any.whl", hash = "sha256:03d90a6f522b01ada6cb55a55da50f3858b422e0b9859899ac55791f9f5643dd", size = 456640, upload-time = "2026-12-18T02:13:53.684Z" },
 ]
 
 [[package]]
 name = "policyengine-us"
-version = "2.235.2"
+version = "2.238.36"
 source = { editable = "." }
 dependencies = [
     { name = "microdf-python" },
@@ -1845,7 +1845,7 @@ requires-dist = [
     { name = "jupyter-book", marker = "extra == 'dev'", specifier = ">=1.0.4.post1" },
     { name = "microdf-python", specifier = ">=1.0.0" },
     { name = "pandas", specifier = ">=3.0" },
-    { name = "policyengine-core", specifier = ">=3.40.0" },
+    { name = "policyengine-core", specifier = ">=3.42.0,!=3.49.19,!=3.49.20,!=3.49.21" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.9.0" },
     { name = "setuptools", marker = "extra == 'dev'", specifier = ">=80.9.0" },
     { name = "spm-calculator", specifier = ">=1.1.0,<1.2" },

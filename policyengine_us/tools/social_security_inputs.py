@@ -1548,6 +1548,7 @@ def export_source_inputs(simulation):
                 group = sources[entity.plural][names[key][int(group_index)]]
                 group.setdefault("members", []).append(names["person"][person_index])
     overrides = {}
+    entered_ages = "medicaid_ltss_monthly_age_explicit_marker"
     for name, variable in simulation.tax_benefit_system.variables.items():
         for period in simulation._get_set_input_periods(name):
             values = simulation._get_recorded_input_array(name, period)
@@ -1555,12 +1556,16 @@ def export_source_inputs(simulation):
                 continue
             if hasattr(values, "decode_to_str"):
                 values = values.decode_to_str()
-            if variable.is_input_variable():
+            if variable.is_input_variable() and name != entered_ages:
                 for index, entity_name in enumerate(names[variable.entity.key]):
                     source = sources[variable.entity.plural][entity_name]
                     source.setdefault(name, {})[str(period)] = values[index]
             else:
                 overrides.setdefault(name, {})[str(period)] = values
+    if entered_ages in overrides:
+        # Setting monthly_age marks an age as entered for everyone, so the
+        # record of who entered one is reloaded after it.
+        overrides[entered_ages] = overrides.pop(entered_ages)
     payload = {
         "version": 1,
         "sources": sources,

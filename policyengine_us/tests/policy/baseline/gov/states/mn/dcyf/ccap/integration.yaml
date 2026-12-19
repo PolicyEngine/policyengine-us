@@ -1,7 +1,7 @@
 # MN CCAP end-to-end integration scenarios. Benefit (per spm unit) =
-#   max(min(pre_subsidy_expenses, sum of per-child max rate x (1 + quality diff))
+#   max(min(pre_subsidy_expenses, sum of quality-adjusted monthly maxima)
 #       - family copay, 0)
-# Rates: DHS-6441F (eff Jan 6 2025). Copay: DHS-6413N (eff Oct 13 2025).
+# 2026 cases use DHS-6441F rates (eff Jan 6 2025) and DHS-6413N copays (eff Oct 13 2025).
 # Weekly-to-monthly conversion = x 52 / 12; copay biweekly-to-monthly = x 26 / 12.
 # spm_unit_pre_subsidy_childcare_expenses is annual; the monthly formula divides
 # it by 12 (e.g. 14,400/year = 1,200/month).
@@ -136,7 +136,7 @@
   output:
     # Copay: 18,000 in size-2 [15,863, 21,150) band -> $2 biweekly -> 4.33/month.
     mn_ccap_copay: 4.33
-    # Max rate 888.33 * 1.20 = 1,066.00; expenses 1,500 -> not capped.
+    # Max rate 205 * 1.20 * 52 / 12 = 1,066.00, below expenses of 1,500.
     # Subsidy = min(1,500, 1,066.00) - 4.33 = 1,061.67.
     mn_ccap: 1_061.67
 
@@ -396,7 +396,7 @@
         state_code: MN
         county: BECKER_COUNTY_MN
   output:
-    # Max rate 888.33 * 1.15 = 1,021.58; expenses 1,000/month cap the subsidy.
+    # Max rate 205 * 1.15 * 52 / 12 = 1,021.58, capped at 1,000/month.
     # Copay 4.33. Subsidy = min(1,000, 1,021.58) - 4.33 = 995.67.
     mn_ccap_copay: 4.33
     mn_ccap: 995.67
@@ -548,3 +548,44 @@
     mn_ccap_copay: 4.33
     # Subsidy = min(1,000, 888.33) - 4.33 = 884.00.
     mn_ccap: 884
+
+- name: Case 17, accredited Aitkin center rounds the preschool hourly rate before multiplying by attendance.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 4
+        childcare_hours_per_day: 3
+        childcare_hours_per_week: 12
+        mn_ccap_provider_type:
+          2024-12: CHILD_CARE_CENTER
+        mn_ccap_quality_rating:
+          2024-12: ACCREDITED_OR_3STAR
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        mn_ccap_eligible:
+          2024-12: true
+        mn_ccap_copay:
+          2024-12: 0
+        mn_ccap_registration_fee:
+          2024-12: 0
+        spm_unit_pre_subsidy_childcare_expenses: 3_232.32  # 269.36/month
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+        county: AITKIN_COUNTY_MN
+  output:
+    # DHS-6441E, p. 2: $4.50 * 12 hours/week * 52 / 12 = $234/month.
+    mn_ccap_provider_rate:
+      2024-12: [0, 234]
+    # DHS-6442E, p. 3: $4.50 * 1.15 rounds to $5.18/hour.
+    # $5.18 * 52 hours = $269.36, equal to the family's monthly expenses.
+    mn_ccap:
+      2024-12: 269.36
+    mn_ccap_max_rate:
+      2024-12: [0, 269.36]

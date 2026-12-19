@@ -113,3 +113,30 @@ resolution must still fail the full PR and publication gates, and passing guard
 tests clears no other release prerequisite. Do not use local wheel links or edit
 lock fields to manufacture a passing lock; the automatic root-version refresh is
 not a general dependency update command.
+
+## Publishing to PyPI
+
+PyPI limits the project's total storage, and each version adds about 28 MB. So a
+release on main runs every test, but its `Publish` job doesn't upload. The
+"Publish latest version" workflow runs every two hours and, about once a day,
+re-runs the newest tested release's `Publish` job, which then uploads
+(`.github/release_cadence.py`). Each scheduled upload includes the changes that skipped
+versions made. So a version in `CHANGELOG.md` might not be on PyPI, and a change
+is on PyPI once any version from its own onward is. Pin a version that PyPI lists.
+
+- **To publish now**, open Actions, choose "Publish latest version" and run it on
+  main. Leave `version` empty for the newest tested release or enter a tested
+  version such as `2.240.3`, even if main or PyPI has a newer one. The workflow
+  waits for the upload. If the release is still running, try again when it finishes.
+  Re-running a `Publish` job yourself doesn't upload.
+- **For a specific version**, the release must be among main's last 1,000
+  `push.yaml` runs, about four weeks' worth, and at most 30 days old, when
+  [GitHub stops allowing job re-runs](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs).
+  Only PyPI's highest version sets the schedule, so uploading an older version
+  doesn't delay the next scheduled upload.
+- **After a failed upload**, run the workflow again with the same `version` to
+  retry now. It can fill in a missing wheel or source distribution. Scheduled
+  checks still take the newest tested release and don't wait for the day if
+  PyPI's highest version has only one file.
+
+Maintenance branches keep their own workflow and aren't spaced out.

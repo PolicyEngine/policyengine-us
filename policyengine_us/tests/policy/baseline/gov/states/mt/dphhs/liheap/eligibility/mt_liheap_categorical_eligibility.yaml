@@ -838,3 +838,103 @@
     # members belong to the October case used for the November application.
     mt_tanf_payment_eligible_child: {2026-10: [false, true], 2026-11: [false, false]}
     mt_liheap_categorical_eligibility: SSI_TANF
+
+- name: A pregnant TANF recipient and her non-pregnant spouse qualify for SSI_TANF.
+  period: 2026
+  input:
+    people:
+      wife: {age: 26, is_pregnant: true, immigration_status: CITIZEN, ssi: 0}
+      husband: {age: 28, immigration_status: CITIZEN, ssi: 0}
+    marital_units:
+      couple: {members: [wife, husband]}
+    tax_units:
+      family: {members: [wife, husband]}
+    spm_units:
+      unit:
+        members: [wife, husband]
+        mt_liheap_application_month: 11
+        mt_tanf: {2026-10: 425}
+        snap: 0
+    households:
+      unit: {members: [wife, husband], state_code: MT}
+  output:
+    mt_liheap_categorical_eligibility: SSI_TANF
+
+- name: A parent with an SSI child and a barred minor sibling qualifies for SSI_TANF.
+  period: 2026
+  input:
+    people:
+      parent: {age: 32, immigration_status: CITIZEN, ssi: 0}
+      ssi_child: {age: 10, immigration_status: CITIZEN, ssi: {2026-10: 500}}
+      barred_sibling: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1, ssi: 0}
+    tax_units:
+      family: {members: [parent, ssi_child, barred_sibling]}
+    spm_units:
+      unit:
+        members: [parent, ssi_child, barred_sibling]
+        mt_liheap_application_month: 11
+        mt_tanf: {2026-10: 425}
+        snap: 0
+    households:
+      unit: {members: [parent, ssi_child, barred_sibling], state_code: MT}
+  output:
+    mt_liheap_categorical_eligibility: SSI_TANF
+
+- name: Single-year January application covers a parent and child with December TANF.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, immigration_status: CITIZEN, ssi: 0}
+      child: {age: 8, immigration_status: CITIZEN, ssi: 0}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      unit:
+        members: [parent, child]
+        mt_liheap_application_month: 1
+        mt_tanf: {2025-12: 575}
+        snap: 0
+    households:
+      unit: {members: [parent, child], state_code: MT}
+  output:
+    mt_liheap_categorical_eligibility: SSI_TANF
+    # Payment standard for 2 people = $575/mo -> $6,900/yr.
+    mt_liheap_benefit_income: 6_900
+
+- name: Single-year January application covers parents of an 8-year-old with December SSI.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, ssi: 0}
+      child: {age: 8, ssi: {2025-12: 100, 2026: 0}}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      unit:
+        members: [parent, child]
+        mt_liheap_application_month: 1
+        mt_tanf: {2025-12: 0}
+        snap: 0
+    households:
+      unit: {members: [parent, child], state_code: MT}
+  output:
+    mt_liheap_categorical_eligibility: SSI_TANF
+
+- name: Explicit annual tanf of zero suppresses simulated TANF categorical eligibility.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, immigration_status: CITIZEN, weekly_hours_worked: 35, ssi: 0}
+      child: {age: 8, immigration_status: CITIZEN, ssi: 0}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      unit:
+        members: [parent, child]
+        mt_liheap_application_month: 11
+        tanf: 0
+        snap: 0
+    households:
+      unit: {members: [parent, child], state_code: MT}
+  output:
+    mt_liheap_categorical_eligibility: NONE

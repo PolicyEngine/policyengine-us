@@ -224,9 +224,9 @@
   output:
     fl_oss_eligible: [true, true]
     # Per person total needs = $1,102.90. Income = $0.
-    # Uncapped per person = $1,102.90. Max per person = $368.80/2 = $184.40.
-    # Capped at $184.40 each.
-    fl_oss: [184.40, 184.40]
+    # Uncapped per person = $1,102.90. Max per person = $386.80/2 = $193.40.
+    # Capped at $193.40 each, per DCF Appendix A-12 (January 2025 column).
+    fl_oss: [193.40, 193.40]
 
 # ──────────────────────────────────────────────────────────────
 # Very high income → $0 benefit (well above income standard)
@@ -580,10 +580,10 @@
         is_ssi_eligible: true
         ssi_claim_is_joint: true
         uncapped_ssi: 12
-        # Per-person max couple OSS = $368.80/2 = $184.40.
-        # Target income = total_needs - max = $1,102.90 - $184.40 = $918.50/month.
-        # $918.50/month * 12 = $11,022/year.
-        ssi_countable_income: {2025: 11_022}
+        # Per-person max couple OSS = $386.80/2 = $193.40.
+        # Target income = total_needs - max = $1,102.90 - $193.40 = $909.50/month.
+        # $909.50/month * 12 = $10,914/year.
+        ssi_countable_income: {2025: 10_914}
       person2:
         fl_oss_community_care_type: AFCH
         fl_oss_program_track: REDESIGN
@@ -591,7 +591,7 @@
         is_ssi_eligible: true
         ssi_claim_is_joint: true
         uncapped_ssi: 12
-        ssi_countable_income: {2025: 11_022}
+        ssi_countable_income: {2025: 10_914}
     marital_units:
       marital_unit:
         members: [person1, person2]
@@ -604,8 +604,8 @@
         state_code: FL
   output:
     fl_oss_eligible: [true, true]
-    # Per person: min(max(0, $1,102.90 - $918.50), $184.40) = min($184.40, $184.40) = $184.40.
-    fl_oss: [184.40, 184.40]
+    # Per person: min(max(0, $1,102.90 - $909.50), $193.40) = $193.40.
+    fl_oss: [193.40, 193.40]
 
 # ──────────────────────────────────────────────────────────────
 # Couple income standard boundary (Redesign)
