@@ -1,0 +1,6 @@
+Source: https://www.childcarenj.gov/ChildCareNJ/media/media_library/CCDF_State_Plan_for_New_Jersey_FFY25-27.pdf#page=40
+Retrieved: 2026-12-01
+Source PDF SHA-256: b87fe97f63540ca7d2f748c55a3117a45013a9fc268525486d79f60340d230d1
+Extraction: pdftotext, PDF page 40, section 3.1, line breaks joined.
+
+Lead Agencies may not use price of care or amount of subsidy payment in determining co-payments.
