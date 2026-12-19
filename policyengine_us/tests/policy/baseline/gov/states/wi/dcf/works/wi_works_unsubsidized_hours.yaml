@@ -248,3 +248,17 @@
         state_code: WI
   output:
     wi_works_unsubsidized_hours: 0
+
+- name: CSJ uses the hours of the qualified custodial applicant.
+  period: 2026-01
+  input:
+    people:
+      applicant: {age: 32, person_id: 1, weekly_hours_worked_before_lsr: 20}
+      coparent: {age: 30, person_id: 2, receives_ssi: true}
+      child: {age: 4, parent_1_id: 1, parent_2_id: 2}
+    households:
+      home: {members: [applicant, coparent, child], state_code: WI}
+  output:
+    # The SSI recipient's zero hours do not count. At 20 hours, $653 / 3 rounds to $218.
+    wi_works_unsubsidized_hours: 20
+    wi_works: 218
