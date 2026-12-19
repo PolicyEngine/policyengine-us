@@ -6,7 +6,10 @@ values:
     - pa_nontaxable_roth_conversions
     - taxable_unemployment_compensation
     - taxable_social_security
-    - us_govt_interest
+    # Split the exclusion so the forgiveness share sees only each
+    # filer's own interest. Schedule SP line 2 adds back both parts.
+    - us_govt_interest_person
+    - pa_unattributed_us_govt_interest
     - salt_refund_income
     - military_retirement_income
     # Alimony is income not taxable for PA PIT purposes. The list subtracts

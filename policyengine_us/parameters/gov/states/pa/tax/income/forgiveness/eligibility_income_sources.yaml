@@ -12,6 +12,7 @@ values:
     # income subtracts this interest (nontaxable_income_sources), so it is
     # added back here.
     - us_govt_interest_person
+    - pa_unattributed_us_govt_interest
     # non-taxable dividends and gains
     # insurance proceeds and inheritances (Schedule SP line 4, includes survivor annuities)
     # Line 4 counts "the total proceeds received from life or other insurance
