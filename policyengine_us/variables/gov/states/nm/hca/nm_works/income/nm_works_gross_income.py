@@ -10,4 +10,4 @@ class nm_works_gross_income(Variable):
     reference = "https://www.srca.nm.gov/parts/title08/08.102.0520.html"
     defined_for = StateCode.NM
 
-    adds = ["tanf_gross_earned_income", "tanf_gross_unearned_income"]
+    adds = ["nm_works_earned_income_person", "tanf_gross_unearned_income"]
