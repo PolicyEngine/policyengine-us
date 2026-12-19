@@ -1,0 +1,14 @@
+description: New York sets each Metropolitan Commuter Transportation Mobility Tax rate from the payroll expense in one zone, rather than in the whole district, if this is true.
+values:
+  2012-04-01: false
+  2023-07-01: true
+
+metadata:
+  unit: bool
+  period: quarter
+  label: New York MCTMT separate zones in effect
+  reference:
+    - title: New York summary of 2023 tax changes, MCTMT rates for employers
+      href: https://www.tax.ny.gov/legal/2023/pit-corp-changes.htm
+    - title: New York MCTMT for employers, Calculating the tax
+      href: https://www.tax.ny.gov/bus/mctmt/emp.htm

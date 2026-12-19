@@ -42,3 +42,147 @@
         members: [head]
   output:
     pell_grant_min_fpg_percent_limit: [2.75]
+
+- name: An independent single parent supporting a disabled mother qualifies for the minimum Pell Grant.
+  period: 2024
+  input:
+    people:
+      student:
+        age: 45
+        is_tax_unit_head: true
+        # The student's own adult child lives independently.
+        is_parent: true
+        is_full_time_college_student: true
+        pell_grant_sai: 8_000
+        cost_of_attending_college: 20_000
+      mother:
+        age: 70
+        is_tax_unit_dependent: true
+        is_tax_unit_spouse: false
+        is_parent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+    tax_units:
+      unit:
+        members: [student, mother]
+        filing_status: {2022: HEAD_OF_HOUSEHOLD}
+        adjusted_gross_income: {2022: 60_000, 2024: 60_000}
+        tax_unit_fpg:
+          2022: 18_310
+    households:
+      home:
+        members: [student, mother]
+  output:
+    filing_status: HEAD_OF_HOUSEHOLD
+    tax_unit_child_dependents: 0
+    # 60,000 / 18,310 = 328%, above 325% but below 400%. SAI exceeds
+    # the $7,395 maximum, leaving the $740 minimum for the student.
+    pell_grant_min_fpg_percent_limit: [4, 3.25]
+    pell_grant_eligibility_type: [MINIMUM, INELIGIBLE]
+    pell_grant: [740, 0]
+
+- name: A spouse alone does not count as a dependent for minimum Pell eligibility.
+  period: 2024
+  input:
+    people:
+      student: {age: 45, is_tax_unit_head: true}
+      spouse: {age: 45, is_tax_unit_spouse: true}
+      second_student: {age: 45, is_tax_unit_head: true}
+      second_spouse: {age: 45, is_tax_unit_spouse: true}
+      parent: {age: 70, is_tax_unit_dependent: true, is_parent_of_filer_or_spouse: true}
+    tax_units:
+      couple: {members: [student, spouse]}
+      family: {members: [second_student, second_spouse, parent]}
+  output:
+    pell_grant_min_fpg_percent_limit: [2.75, 2.75, 3.5, 3.5, 2.75]
+
+- name: The minimum Pell limit still counts an adult son without parent IDs.
+  period: 2024
+  input:
+    people:
+      student:
+        person_id: {2022: 1, 2024: 1}
+        age: {2022: 53, 2024: 55}
+        is_tax_unit_head: {2022: true, 2024: true}
+        is_separated: {2022: true, 2024: true}
+        own_children_in_household: {2022: 1, 2024: 1}
+        is_full_time_college_student: true
+        pell_grant_sai: 8_000
+        cost_of_attending_college: 20_000
+      son:
+        person_id: {2022: 2, 2024: 2}
+        age: {2022: 28, 2024: 30}
+        is_tax_unit_dependent: {2022: true, 2024: true}
+        eitc_child_lived_with_taxpayer_more_than_half_year: {2022: true, 2024: true}
+    tax_units:
+      unit:
+        members: [student, son]
+        eitc_spouses_lived_apart_last_six_months: {2022: true, 2024: true}
+        adjusted_gross_income: {2022: 65_000, 2024: 65_000}
+        tax_unit_fpg: {2022: 18_310}
+        eitc_eligible: {2022: false, 2024: false}
+    households:
+      home:
+        members: [student, son]
+  output:
+    # IRC 7703(b) includes a dependent son of any age. FSA Tables 8-10
+    # treat the separated student as unmarried. 400% gives a $740 award.
+    pell_grant_min_fpg_percent_limit: [4, 3.25]
+    pell_grant_eligibility_type: [MINIMUM, INELIGIBLE]
+    pell_grant: [740, 0]
+
+- name: A married independent student supports an unrelated qualifying relative all year.
+  period: 2024
+  input:
+    people:
+      student:
+        age: 45
+        is_tax_unit_head: true
+        is_full_time_college_student: true
+        pell_grant_sai: 8_000
+        cost_of_attending_college: 20_000
+      spouse: {age: 44, is_tax_unit_spouse: true}
+      adult:
+        age: 30
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+    tax_units:
+      unit:
+        members: [student, spouse, adult]
+        adjusted_gross_income: {2022: 70_000, 2024: 70_000}
+        tax_unit_fpg: {2022: 23_030}
+    households:
+      home: {members: [student, spouse, adult]}
+  output:
+    # FSA 2024-25 Table 9. Family size three gives an $80,605 ceiling.
+    # The SAI exceeds the maximum award, leaving the $740 minimum.
+    tax_unit_child_dependents: 0
+    is_qualifying_relative_dependent: [false, false, true]
+    pell_grant_min_fpg_percent_limit: [3.5, 3.5, 2.75]
+    pell_grant: [740, 0, 0]
+
+- name: A nondisabled parent at the gross income limit does not increase the minimum Pell threshold.
+  period: 2024
+  input:
+    people:
+      student:
+        age: 45
+        is_tax_unit_head: true
+        is_full_time_college_student: true
+        pell_grant_sai: 8_000
+        cost_of_attending_college: 20_000
+      spouse: {age: 44, is_tax_unit_spouse: true}
+      parent:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        employment_income: 5_050
+    tax_units:
+      unit:
+        members: [student, spouse, parent]
+        adjusted_gross_income: {2022: 60_000, 2024: 60_000}
+        tax_unit_fpg: {2022: 18_310}
+  output:
+    # The parent fails the strict income test. $60,000 exceeds 275% of $18,310.
+    is_qualifying_relative_dependent: [false, false, false]
+    pell_grant_min_fpg_percent_limit: [2.75, 2.75, 2.75]
+    pell_grant: [0, 0, 0]

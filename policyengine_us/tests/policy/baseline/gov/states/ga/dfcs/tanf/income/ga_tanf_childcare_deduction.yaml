@@ -362,3 +362,30 @@
     # Person2 is neither a dependent nor incapacitated, so the cap is $0:
     # min(100, 0) = 0.
     ga_tanf_childcare_deduction: 0
+
+- name: Case 16, child and adult care expenses drop fractional cents separately.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income_before_lsr: 7_206
+      person2:
+        age: 35
+        is_incapable_of_self_care: true
+        care_expenses: 598
+      person3:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        childcare_expenses: 1_202
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    ga_tanf_childcare_deduction: 149.99  # $100.16 + $49.83
+    ga_tanf_countable_income: 200.51  # $600.50 - $250 - $149.99
+    ga_tanf: 223  # $424 - $201

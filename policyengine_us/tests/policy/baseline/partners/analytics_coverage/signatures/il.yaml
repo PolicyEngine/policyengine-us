@@ -188,7 +188,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 9482.61
+        aca_ptc: 9_481.76
         ctc_value: 3400.0
         eitc: 3769.5
         il_ctc: 301.56
@@ -260,7 +260,7 @@
         msp_category: 0
         msp_eligible: false
         ssi: 0.0
-        wic: 729.21
+        wic: 728.91
         wic_category: 4
     spm_units:
       spm_unit:
@@ -447,7 +447,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 9482.61
+        aca_ptc: 9_481.76
         ctc_value: 3400.0
         eitc: 3769.5
         il_ctc: 301.56
@@ -511,7 +511,7 @@
         msp: 0.0
         msp_category: 0
         msp_eligible: false
-        wic: 729.21
+        wic: 728.91
         wic_category: 4
     spm_units:
       spm_unit:
@@ -694,7 +694,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 9482.61
+        aca_ptc: 9_481.76
         ctc_value: 3400.0
         eitc: 3769.5
         il_ctc: 301.56
@@ -766,7 +766,7 @@
         msp_category: 0
         msp_eligible: false
         ssi: 0.0
-        wic: 729.21
+        wic: 728.91
         wic_category: 4
     spm_units:
       spm_unit:
@@ -944,7 +944,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 9482.61
+        aca_ptc: 9_481.76
         ctc_value: 3400.0
         eitc: 3769.5
         il_ctc: 301.56
@@ -1016,7 +1016,7 @@
         msp_category: 0
         msp_eligible: false
         ssi: 0.0
-        wic: 729.21
+        wic: 728.91
         wic_category: 4
     spm_units:
       spm_unit:
@@ -1198,7 +1198,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 9482.61
+        aca_ptc: 9_481.76
         ctc_value: 3400.0
         eitc: 3769.5
         il_ctc: 301.56
@@ -1270,7 +1270,7 @@
         msp_category: 0
         msp_eligible: false
         ssi: 0.0
-        wic: 729.21
+        wic: 728.91
         wic_category: 4
     spm_units:
       spm_unit:
@@ -1456,7 +1456,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 9482.61
+        aca_ptc: 9_481.76
         ctc_value: 3400.0
         eitc: 3769.5
         il_ctc: 301.56
@@ -1520,7 +1520,7 @@
         msp: 0.0
         msp_category: 0
         msp_eligible: false
-        wic: 729.21
+        wic: 728.91
         wic_category: 4
     spm_units:
       spm_unit:
@@ -1702,7 +1702,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 9482.61
+        aca_ptc: 9_481.76
         ctc_value: 3400.0
         eitc: 3769.5
         il_ctc: 301.56
@@ -1770,7 +1770,7 @@
         msp: 0.0
         msp_category: 0
         msp_eligible: false
-        wic: 729.21
+        wic: 728.91
         wic_category: 4
     spm_units:
       spm_unit:
