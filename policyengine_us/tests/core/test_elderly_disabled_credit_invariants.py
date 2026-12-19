@@ -5,15 +5,17 @@
    amount for a separate filer never exceeds $3,750.
 2. For every status but separate, the section 22 amount equals the formula
    before the separate-filer change, frozen below as a reference function.
-3. For a separate filer it equals the closed form of 22(c)-(e) with the
-   model's count of qualifying members (which, like the model, includes
-   dependents): zero if the spouses lived together at any time in the
-   year (22(e)(1)); otherwise min($3,750 if any member qualifies, the
-   22(c)(2)(B) cap), less nontaxable pensions and social security
-   (22(c)(3)), less half of AGI over $5,000 (22(d)), floored at zero.
+3. For a separate filer it equals the closed form of 22(c)-(e), counting
+   only the head as a qualifying member (dependents never count): zero
+   if the spouses lived together at any time in the year (22(e)(1));
+   otherwise min($3,750 if any member qualifies, the
+   22(c)(2)(B) cap), less nontaxable social security (22(c)(3); the
+   tax-free part of a pension is a return of cost under section 72 and
+   is not a reduction), less half of AGI over $5,000 (22(d)), floored at
+   zero.
 
-Units may carry a dependent, who can qualify by age, so a separate filer
-can count two qualified individuals.
+Units may carry a dependent aged 65 or older, who must not change the
+count of qualified individuals.
 
 Each Hypothesis example is a batch of tax units run as one vectorized
 simulation, so the test checks the formulas on mixed arrays as well.
@@ -108,21 +110,21 @@ def reduction_and_cap_inputs(sim):
     dependent = sim.calculate("is_tax_unit_dependent", YEAR)
     disability_pay = sim.calculate("total_disability_payments", YEAR)
     elderly = age >= ELDERLY_AGE
-    n = sim.map_result(elderly | disabled, "person", "tax_unit")
+    # Section 22 counts only the head and spouse; dependents never qualify.
+    n = sim.map_result((elderly | disabled) & ~dependent, "person", "tax_unit")
     num_elderly = sim.map_result(elderly & ~dependent, "person", "tax_unit")
-    young_disability = sim.map_result(disability_pay * ~elderly, "person", "tax_unit")
+    young_disability = sim.map_result(
+        disability_pay * ~elderly * ~dependent, "person", "tax_unit"
+    )
     cap = num_elderly * ONE_QUALIFIED + young_disability
-    pensions = sim.map_result(
-        sim.calculate("pension_income", YEAR)
-        - sim.calculate("taxable_pension_income", YEAR),
-        "person",
-        "tax_unit",
-    )
-    social_security = sim.calculate("tax_unit_social_security", YEAR) - sim.calculate(
-        "tax_unit_taxable_social_security", YEAR
-    )
+    # 22(c)(3)(A): the tax-free part of a pension is a return of cost under
+    # section 72 and does not reduce the amount; only nontaxable social
+    # security does here.
+    social_security = sim.calculate(
+        "tax_unit_social_security_for_taxability", YEAR
+    ) - sim.calculate("tax_unit_taxable_social_security", YEAR)
     agi = sim.calculate("adjusted_gross_income", YEAR)
-    return n, cap, pensions + social_security, agi
+    return n, cap, social_security, agi
 
 
 def pre_change_section_22(n, filing_status, cap, nontaxable, agi):
@@ -139,8 +141,7 @@ def pre_change_section_22(n, filing_status, cap, nontaxable, agi):
 
 
 def statute_separate_section_22(n, lived_together, cap, nontaxable, agi):
-    """26 U.S.C. 22(c)-(e) for a married individual filing separately, counting
-    qualifying members as the model does (dependents included)."""
+    """26 U.S.C. 22(c)-(e) for a married individual filing separately."""
     initial = np.where(n >= 1, SEPARATE_INITIAL_AMOUNT, 0)
     reduction = PHASE_OUT_RATE * np.maximum(0, agi - PHASE_OUT_THRESHOLD["SEPARATE"])
     amount = np.maximum(0, np.minimum(initial, cap) - nontaxable - reduction)
