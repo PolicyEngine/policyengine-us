@@ -1,18 +1,71 @@
 from policyengine_us.model_api import *
 
 
+def _is_numeric_scalar(value):
+    return isinstance(value, (int, float, np.number)) and not isinstance(
+        value, (bool, np.bool_)
+    )
+
+
+def _match_reported_value(reported, period, default):
+    """Return (is_supplied, exact_float_or_None) for a situation entry."""
+    if reported is None:
+        return False, None
+    if isinstance(reported, dict):
+        exact = reported.get(str(period))
+        if exact is None and period.unit == YEAR:
+            exact = reported.get(period.start.year)
+        if _is_numeric_scalar(exact):
+            return True, float(exact)
+        target_year = period.start.year
+        for key, item in reported.items():
+            if not _is_numeric_scalar(item):
+                continue
+            try:
+                key_period = to_period(key)
+            except Exception:
+                continue
+            if period.unit == YEAR and key_period.start.year == target_year:
+                return True, None
+            if (
+                period.unit == MONTH
+                and key_period.unit == YEAR
+                and key_period.start.year == target_year
+            ):
+                return True, None
+        return False, None
+    if not _is_numeric_scalar(reported):
+        return False, None
+    if default is None:
+        return False, None
+    if period == default:
+        return True, float(reported)
+    if (
+        period.unit == MONTH
+        and default.unit == YEAR
+        and default.start.year == period.start.year
+    ):
+        return True, None
+    if period.unit == YEAR and default.start.year == period.start.year:
+        return True, None
+    return False, None
+
+
 def reported_amount(population, name, period):
     """Recover reported cents and distinguish omitted rows from explicit zeros."""
     amount = population(name, period).astype(np.float64)
     simulation = population.simulation
+    if not has_input_for_period(simulation, name, period):
+        return amount, np.zeros_like(amount, dtype=bool)
     # Core fills missing rows of an input array with zeros. Only the original
     # situation distinguishes those rows, including for SimulationBuilder.
     situation = getattr(simulation, "situation_input", None) or getattr(
         simulation, "_ltss_builder_input", None
     )
     records = (situation or {}).get(population.entity.plural)
-    if not records or situation.get("axes"):
-        # Without individual records, use the supplied array as stored.
+    if not records or population.count % len(records):
+        # Without matching individual records (e.g., microsimulation), every
+        # row comes from the supplied array.
         return amount, np.ones_like(amount, dtype=bool)
 
     default = (
@@ -21,21 +74,38 @@ def reported_amount(population, name, period):
     )
     if default:
         default = to_period(default)
-        if period.unit == YEAR:
-            default = default.this_year
-    supplied = np.zeros_like(amount, dtype=bool)
-    for i, entity_id in enumerate(population.ids):
-        reported = records.get(entity_id, {}).get(name)
-        if isinstance(reported, dict):
-            key = period.start.year if period.unit == YEAR else str(period)
-            reported = reported.get(str(period), reported.get(key))
-        elif period != default:
-            continue
-        if isinstance(reported, (int, float)):
-            supplied[i] = True
-            # Never undo changes made to the stored value after submission.
-            if np.float32(reported) == amount[i]:
-                amount[i] = reported
+
+    base_count = len(records)
+    repeats = population.count // base_count
+    base_supplied = np.zeros(base_count, dtype=bool)
+    base_exact = [None] * base_count
+    for i, record in enumerate(records.values()):
+        reported = (record or {}).get(name)
+        is_supplied, exact = _match_reported_value(reported, period, default)
+        if is_supplied:
+            base_supplied[i] = True
+            base_exact[i] = exact
+
+    # Mark any entity index targeted by an axis for `name`.
+    for axis_group in (situation or {}).get("axes") or ():
+        for axis in axis_group or ():
+            if isinstance(axis, dict) and axis.get("name") == name:
+                ax_idx = axis.get("index", 0)
+                if isinstance(ax_idx, int) and not isinstance(ax_idx, bool):
+                    if 0 <= ax_idx < base_count:
+                        base_supplied[ax_idx] = True
+                        base_exact[ax_idx] = None
+
+    if not base_supplied.any():
+        # Input exists in the holder for `period` (e.g., via set_input)
+        # without matching situation_input entries; honor all supplied rows.
+        return amount, np.ones_like(amount, dtype=bool)
+
+    supplied = np.tile(base_supplied, repeats)
+    if repeats == 1:
+        for i, exact in enumerate(base_exact):
+            if exact is not None and np.float32(exact) == amount[i]:
+                amount[i] = exact
     return amount, supplied
 
 

@@ -1,0 +1,49 @@
+- name: Provider towns select all five tariff regions independently of the household county.
+  period: 2026-01
+  input:
+    people:
+      eastern:
+        ct_c4k_provider_town: " coventry "
+      north_central:
+        ct_c4k_provider_town: Andover
+      northwest:
+        ct_c4k_provider_town: Beacon Falls
+      south_central:
+        ct_c4k_provider_town: Ansonia
+      southwest:
+        ct_c4k_provider_town: Greenwich
+      unknown:
+        ct_c4k_provider_town: Unknown
+      missing: {}
+    households:
+      household:
+        members: [eastern, north_central, northwest, south_central, southwest, unknown, missing]
+        state_code: CT
+        county_str: FAIRFIELD_COUNTY_CT
+  output:
+    # January 2026 weekly rate schedule, page 3; unknown/missing use the
+    # existing Fairfield County approximation.
+    ct_c4k_provider_region: [EASTERN, NORTH_CENTRAL, NORTHWEST, SOUTH_CENTRAL, SOUTHWEST, SOUTHWEST, SOUTHWEST]
+
+- name: Thompson and the listed town-name variants are recognized.
+  period: 2025-07
+  input:
+    people:
+      thompson:
+        ct_c4k_provider_town: Thompson
+      willimantic:
+        ct_c4k_provider_town: Willimantic
+      barkhamsted:
+        ct_c4k_provider_town: Barkhamsted
+      barkhamstead:
+        ct_c4k_provider_town: Barkhamstead
+    households:
+      household:
+        members: [thompson, willimantic, barkhamsted, barkhamstead]
+        state_code:
+          2025: CT
+        county_str:
+          2025: HARTFORD_COUNTY_CT
+  output:
+    # 2015 schedule (page 2) and July 2025 schedule (page 3).
+    ct_c4k_provider_region: [EASTERN, EASTERN, NORTHWEST, NORTHWEST]

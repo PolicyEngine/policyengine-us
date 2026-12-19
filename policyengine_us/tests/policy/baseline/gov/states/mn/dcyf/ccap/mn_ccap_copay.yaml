@@ -238,6 +238,120 @@
     # $72 biweekly. Monthly = 72 * 26 / 12 = 156.00.
     mn_ccap_copay: 156
 
+# The prior schedule (DHS-6413M pp. 8-9) applies through October 12, 2025.
+# The October 13, 2025 schedule (DHS-6413N pp. 8-9) first applies to the
+# November monthly snapshot, because the formula reads parameters at month start.
+- name: Seven-person family at the 2024 schedule's first nonzero threshold.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 35_505
+      person2:
+        age: 38
+      person3:
+        age: 12
+      person4:
+        age: 10
+      person5:
+        age: 8
+      person6:
+        age: 6
+      person7:
+        age: 4
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4, person5, person6, person7]
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7]
+        state_code: MN
+  output:
+    # DHS-6413M p.8: $35,505-$47,339 -> $2 biweekly.
+    # DHS-6413N p.8: $0-$36,487 -> $0 biweekly.
+    mn_ccap_copay:
+      2025-01: 4.33
+      2025-10: 4.33
+      2025-11: 0
+
+- name: Eight-person family uses the applicable schedule before and after the October 2025 change.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 70_300
+      person2:
+        age: 38
+      person3:
+        age: 14
+      person4:
+        age: 12
+      person5:
+        age: 10
+      person6:
+        age: 8
+      person7:
+        age: 6
+      person8:
+        age: 4
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8]
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8]
+        state_code: MN
+  output:
+    # DHS-6413M p.9: $70,247-$72,774 -> $90 biweekly.
+    # DHS-6413N p.9: $68,220-$70,861 -> $79 biweekly.
+    mn_ccap_copay:
+      2025-01: 195
+      2025-10: 195
+      2025-11: 171.17
+
+- name: Nine-person family uses the applicable schedule before and after the October 2025 change.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 42
+        employment_income: 63_000
+      person2:
+        age: 40
+      person3:
+        age: 15
+      person4:
+        age: 13
+      person5:
+        age: 11
+      person6:
+        age: 9
+      person7:
+        age: 7
+      person8:
+        age: 5
+      person9:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9]
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9]
+        state_code: MN
+  output:
+    # DHS-6413M p.9: $61,524-$64,086 -> $72 biweekly.
+    # DHS-6413N p.9: $61,662-$64,341 -> $65 biweekly.
+    mn_ccap_copay:
+      2025-01: 156
+      2025-10: 156
+      2025-11: 140.83
+
 - name: Case 10, ten-person family in a mid income band uses the size-10 copay table.
   period: 2026-01
   absolute_error_margin: 0.01
@@ -426,3 +540,419 @@
     mn_ccap_copay:
       2025-10: 4.33
       2025-11: 0
+
+- name: Case 11, size-10 family uses the copayment schedule in effect at the start of each month.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 75_000
+      person2:
+        age: 43
+      person3:
+        age: 15
+      person4:
+        age: 13
+      person5:
+        age: 11
+      person6:
+        age: 9
+      person7:
+        age: 7
+      person8:
+        age: 5
+      person9:
+        age: 3
+      person10:
+        age: 1
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10]
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10]
+        state_code: MN
+  output:
+    # DHS-6413M p.10: $94 biweekly until October 12;
+    # DHS-6413N p.10: $86 biweekly from October 13. Monthly = biweekly * 26 / 12.
+    # Monthly calculations retain the schedule in force on the first day.
+    mn_ccap_copay:
+      2025-01: 203.67
+      2025-10: 203.67
+      2025-11: 186.33
+
+- name: Case 12, size-11 family uses the copayment schedule in effect at the start of each month.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 75_000
+      person2:
+        age: 43
+      person3:
+        age: 17
+      person4:
+        age: 15
+      person5:
+        age: 13
+      person6:
+        age: 11
+      person7:
+        age: 9
+      person8:
+        age: 7
+      person9:
+        age: 5
+      person10:
+        age: 3
+      person11:
+        age: 1
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10, person11]
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10, person11]
+        state_code: MN
+  output:
+    # DHS-6413M p.10: $96 biweekly until October 12;
+    # DHS-6413N p.10: $84 biweekly from October 13. Monthly = biweekly * 26 / 12.
+    # Monthly calculations retain the schedule in force on the first day.
+    mn_ccap_copay:
+      2025-01: 208.00
+      2025-10: 208.00
+      2025-11: 182.00
+
+- name: Case 13, size-12 family uses the copayment schedule in effect at the start of each month.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 85_000
+      person2:
+        age: 43
+      person3:
+        age: 19
+      person4:
+        age: 17
+      person5:
+        age: 15
+      person6:
+        age: 13
+      person7:
+        age: 11
+      person8:
+        age: 9
+      person9:
+        age: 7
+      person10:
+        age: 5
+      person11:
+        age: 3
+      person12:
+        age: 1
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10, person11, person12]
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10, person11, person12]
+        state_code: MN
+  output:
+    # DHS-6413M p.11: $129 biweekly until October 12;
+    # DHS-6413N p.11: $106 biweekly from October 13. Monthly = biweekly * 26 / 12.
+    # Monthly calculations retain the schedule in force on the first day.
+    mn_ccap_copay:
+      2025-01: 279.50
+      2025-10: 279.50
+      2025-11: 229.67
+
+# DHS-6413L (effective October 2, 2023), DHS-6413M (effective October 14,
+# 2024), and DHS-6413N (effective October 13, 2025). The monthly calculation
+# uses the schedule in effect on the first day of the month, at 26/12
+# times the biweekly copay. Test both October transitions.
+- name: Four-person family at the DHS-6413M 31,200 income threshold
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age:
+          2024: 29
+          2025: 30
+        employment_income:
+          2024: 31_200
+          2025: 31_200
+      parent2:
+        age:
+          2024: 29
+          2025: 30
+      child1:
+        age:
+          2024: 4
+          2025: 5
+      child2:
+        age:
+          2024: 2
+          2025: 3
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child1, child2]
+    households:
+      household:
+        members: [parent1, parent2, child1, child2]
+        state_code:
+          2024: MN
+          2025: MN
+  output:
+    mn_ccap_copay:
+      2024-10: 75.83  # DHS-6413L: $35 biweekly.
+      2024-11: 82.33  # DHS-6413M: $38 biweekly.
+      2025-01: 82.33
+      2025-10: 82.33
+      2025-11: 4.33  # DHS-6413N: $2 biweekly.
+
+- name: Five-person family at the DHS-6413M 36,580 income threshold
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age:
+          2024: 29
+          2025: 30
+        employment_income:
+          2024: 36_580
+          2025: 36_580
+      parent2:
+        age:
+          2024: 29
+          2025: 30
+      child1:
+        age:
+          2024: 6
+          2025: 7
+      child2:
+        age:
+          2024: 4
+          2025: 5
+      child3:
+        age:
+          2024: 2
+          2025: 3
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child1, child2, child3]
+    households:
+      household:
+        members: [parent1, parent2, child1, child2, child3]
+        state_code:
+          2024: MN
+          2025: MN
+  output:
+    mn_ccap_copay:
+      2024-10: 88.83  # DHS-6413L: $41 biweekly.
+      2024-11: 95.33  # DHS-6413M: $44 biweekly.
+      2025-01: 95.33
+      2025-10: 95.33
+      2025-11: 4.33  # DHS-6413N: $2 biweekly.
+
+- name: Six-person family with 42,500 annual income across schedule changes
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age:
+          2024: 29
+          2025: 30
+        employment_income:
+          2024: 42_500
+          2025: 42_500
+      parent2:
+        age:
+          2024: 29
+          2025: 30
+      child1:
+        age:
+          2024: 8
+          2025: 9
+      child2:
+        age:
+          2024: 6
+          2025: 7
+      child3:
+        age:
+          2024: 4
+          2025: 5
+      child4:
+        age:
+          2024: 2
+          2025: 3
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child1, child2, child3, child4]
+    households:
+      household:
+        members: [parent1, parent2, child1, child2, child3, child4]
+        state_code:
+          2024: MN
+          2025: MN
+  output:
+    mn_ccap_copay:
+      2024-10: 99.67  # DHS-6413L: $46 biweekly.
+      2024-11: 110.50  # DHS-6413M: $51 biweekly.
+      2025-01: 110.50
+      2025-10: 110.50
+      2025-11: 4.33  # DHS-6413N: $2 biweekly.
+
+# DHS-6413L applies through October 13, 2024. Convert biweekly fees by 26 / 12.
+- name: Case 14, seven-person family at the $51,514 threshold across the October 2024 change.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    spm_unit_size: 7
+    mn_ccap_countable_income: 51_514
+  output:
+    # DHS-6413L p.5: $51,514-$53,752 -> $54 biweekly.
+    mn_ccap_copay:
+      2024-09: 117
+      2024-10: 117
+      2024-11: 112.67  # DHS-6413M p.8: $52 biweekly.
+
+- name: Case 15, eight-person family across the October 2024 change.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    spm_unit_size: 8
+    mn_ccap_countable_income: 55_104
+  output:
+    # DHS-6413L p.6: $54,947-$57,235 -> $64 biweekly.
+    mn_ccap_copay:
+      2024-09: 138.67
+      2024-10: 138.67
+      2024-11: 119.17  # DHS-6413M p.9: $55 biweekly.
+
+- name: Case 16, nine-person family across the October 2024 change.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    spm_unit_size: 9
+    mn_ccap_countable_income: 69_703
+  output:
+    # DHS-6413L p.6: $67,852-$70,189 -> $87 biweekly.
+    mn_ccap_copay:
+      2024-09: 188.50
+      2024-10: 188.50
+      2024-11: 173.33  # DHS-6413M p.9: $80 biweekly.
+
+- name: Case 17, ten-person family whose January 2024 copay exceeds capped expenses.
+  period: 2024-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    spm_unit_size: 10
+    mn_ccap_countable_income: 80_000
+    mn_ccap_eligible: true
+    mn_ccap_max_rate: 220
+    spm_unit_pre_subsidy_childcare_expenses: 2_640  # $220/month
+  output:
+    # DHS-6413L p.7: $78,849-$81,236 -> $139 biweekly.
+    mn_ccap: 0  # $220 < $301.17, with no registration fee.
+    mn_ccap_copay: 301.17
+
+- name: Case 18, eleven-person family in January 2024.
+  period: 2024-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    spm_unit_size: 11
+    mn_ccap_countable_income: 75_000
+  output:
+    # DHS-6413L p.7: $73,177-$75,614 -> $93 biweekly.
+    mn_ccap_copay: 201.50
+
+- name: Case 19, twelve-person family in January 2024.
+  period: 2024-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    spm_unit_size: 12
+    mn_ccap_countable_income: 85_000
+  output:
+    # DHS-6413L p.8: $84,622-$87,109 -> $160 biweekly.
+    mn_ccap_copay: 346.67
+
+- name: Case 20, ten-person family crosses the $63,480 threshold during continuous enrollment.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2024: MN
+      2025: MN
+    spm_unit_size:
+      2024: 10
+      2025: 10
+    mn_ccap_countable_income:
+      2024: 63_479
+      2025: 63_480
+    mn_ccap_enrolled:
+      2024-10: false
+      2024-11: true
+      2024-12: true
+      2025-01: true
+    mn_ccap_eligible: true
+    mn_ccap_max_rate: 220
+    spm_unit_pre_subsidy_childcare_expenses: 2_640  # $220/month
+  output:
+    # DHS-6413M p.10: $2 biweekly at $63,479, $73 at $63,480.
+    # Minn. Stat. 142E.15, subd. 2 protects the November fee for 12 months.
+    mn_ccap: 215.67  # $220 - $2 * 26 / 12, with no registration fee.
+    mn_ccap_copay:
+      2024-11: 4.33
+      2025-01: 4.33
+
+- name: Case 21, ten-person family keeps a lower copay until annual redetermination.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2024: MN
+      2025: MN
+    spm_unit_size:
+      2024: 10
+      2025: 10
+    mn_ccap_countable_income:
+      2024: 63_479
+      2025: 63_480
+    mn_ccap_enrolled:
+      2024-10: true
+      2024-11: true
+      2024-12: true
+      2025-01: true
+      2025-02: true
+      2025-03: true
+      2025-04: true
+      2025-05: true
+      2025-06: true
+      2025-07: true
+      2025-08: true
+      2025-09: true
+      2025-10: true
+  output:
+    # CCAP Policy Manual § 6.21 allows decreases during the eligibility period.
+    mn_ccap_copay:
+      2024-10: 156     # DHS-6413L p.7: $72 biweekly.
+      2024-11: 4.33    # DHS-6413M p.10: $2 biweekly.
+      2025-01: 4.33
+      2025-09: 4.33    # Last protected month.
+      2025-10: 158.17  # DHS-6413M p.10: $73 biweekly at redetermination.

@@ -470,3 +470,30 @@
     # $2,750 × 12 equals $33,000. Both $33,000.0012 and $40,000 exceed it.
     md_ccs_weekly_copay:
       2026-07: [0, 3, 3]
+
+- name: Exact July 2026 poverty guideline equality waives copayment without binary rounding drift
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        employment_income: {2026: 16_384.08}
+        interest_income: {2026: 8_192.04}
+        dividend_income: {2026: 2_743.88}
+      child1:
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+      child2:
+        age: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: {2026: MD}
+  output:
+    # Exact sum = $27,320.00 = 2026 FPG for 3 people ($15,960 + 2 * $5,680).
+    md_ccs_weekly_copay: 0

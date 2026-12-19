@@ -546,3 +546,55 @@
     # The one-unit sibling has no bill. Only the three-unit share reduces
     # the award, so the family receives $6,000 - $140 * 3/4 = $5,895.
     md_child_care_subsidies: 5_895
+
+- name: Unitemized childcare expenses are not diluted across ineligible teenage siblings
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        employment_income: {2026: 30_000}
+        weekly_hours_worked: {2026: 40}
+      young_child:
+        age: {2026: 3}
+        is_tax_unit_dependent: {2026: true}
+      teen_sibling:
+        age: {2026: 15}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      spm_unit:
+        members: [parent, young_child, teen_sibling]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 6_000}
+        md_ccs_weekly_copay: {2026-07: 3}
+    households:
+      household:
+        members: [parent, young_child, teen_sibling]
+        state_code: {2026: MD}
+        county: {2026: MONTGOMERY_COUNTY_MD}
+  output:
+    # All $6,000 ($500/mo) goes to the eligible 3-year-old, not split with the 15-year-old.
+    # Monthly copay = $3 * 21.69 / 5 = $13.014 -> $500 - $13.014 = $486.99.
+    md_ccs: 486.99
+
+- name: Monthly-keyed annual employment income counts in Maryland CCS countable income
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        employment_income: {2026-01: 3_000}
+      child:
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MD}
+  output:
+    # $3,000 / 12 = $250/mo; monthly-keyed YEAR income must not be wiped to $0.
+    md_ccs_countable_income: 250

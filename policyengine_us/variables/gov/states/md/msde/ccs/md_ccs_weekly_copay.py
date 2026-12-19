@@ -31,7 +31,9 @@ def annual_copay_limit(spm_unit, period, parameters):
     exempt = is_tca | receives_ssi | is_snap | is_wic
     annual_income = annual_assessment(spm_unit, period, parameters)
     if p.fpg_exempt_in_effect:
-        exempt |= annual_income <= spm_unit("spm_unit_fpg", period.this_year)
+        exempt |= np.rint(annual_income * 10_000) <= np.rint(
+            spm_unit("spm_unit_fpg", period.this_year) * 10_000
+        )
     return where(exempt, 0, max_(annual_income * p.federal_cap_rate, 0))
 
 
