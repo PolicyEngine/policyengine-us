@@ -137,3 +137,21 @@
         state_code: TX
   output:
     meets_snap_asset_test: false
+
+- name: A calendar-year SNAP asset test request returns December's result.
+  period: 2026
+  input:
+    # Both units qualify for the higher limit until the second loses it in December.
+    has_snap_elderly_disabled_member:
+      2026-09: [true, true]
+      2026-10: [true, true]
+      2026-11: [true, true]
+      2026-12: [true, false]
+    snap_assets: [4_650, 4_650]
+  output:
+    meets_snap_asset_test:
+      2026: [true, false]
+      2026-09: [false, false]
+      2026-10: [true, true]
+      2026-11: [true, true]
+      2026-12: [true, false]
