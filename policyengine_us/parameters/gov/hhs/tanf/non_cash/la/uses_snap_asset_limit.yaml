@@ -1,0 +1,27 @@
+description: Louisiana applies the federal Supplemental Nutrition Assistance Program (SNAP) resource limits, which depend on whether the household has an elderly or disabled member, as its broad-based categorical eligibility (BBCE) asset test if this is true.
+values:
+  2015-10-01: false
+  # Louisiana SNAP Policy Manual B-1020 (effective October 1, 2026) and E-280
+  # (effective November 15, 2026) count the resources of broad-based
+  # categorically eligible households and compare them with the applicable
+  # SNAP resource limit (B-1030: $3,000, or $4,750 for a household with a
+  # member aged 60 or over or disabled, from October 1, 2026). The prior E-280
+  # (effective October 1, 2025) excluded them. FNS's BBCE chart (November 2026)
+  # lists Louisiana with the SNAP asset limit. The value takes E-280's date;
+  # monthly formulas read it from December 2026.
+  # Candidate: us-la:snap-bbce-resource-test until registered.
+  2026-11-15: true
+
+metadata:
+  unit: bool
+  period: year
+  label: Louisiana SNAP BBCE asset test uses the federal SNAP resource limits
+  reference:
+    - title: "Louisiana SNAP Policy Manual E-280, Categorically Eligible Households (effective November 15, 2026): BBCE household resources are counted against the resource limit"
+      href: https://public.powerdms.com/LADCFS/documents/398402
+    - title: "Louisiana SNAP Policy Manual B-1020, Whose Resources Are Considered (effective October 1, 2026): BBCE household resources are counted"
+      href: https://public.powerdms.com/LADCFS/documents/398825
+    - title: "Louisiana SNAP Policy Manual B-1030, Resource Limits (effective October 1, 2026)"
+      href: https://public.powerdms.com/LADCFS/documents/398860
+    - title: "USDA FNS, SNAP Broad-Based Categorical Eligibility chart (November 2026), Louisiana row and footnote 3"
+      href: https://www.fns.usda.gov/sites/default/files/resource-files/snap-BBCEstatesChart-Nov2026.pdf#page=2

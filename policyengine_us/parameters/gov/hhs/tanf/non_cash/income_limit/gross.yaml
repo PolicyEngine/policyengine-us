@@ -58,6 +58,9 @@ IL:
 IN:
   2015-10-01: -.inf
   2018-01-01: 1.3
+  # Senate Enrolled Act 1 (2026) amends IC 12-14-30-4 effective July 1,
+  # 2026, which ends BBCE in Indiana (see asset_limit).
+  2026-07-01: -.inf # Non-BBCE.
 IA:
   2015-10-01: 1.6
 KS:
@@ -114,6 +117,11 @@ ND:
   2015-10-01: 2
 OH:
   2015-10-01: 1.3
+  # Ohio Adm. Code 5101:4-2-02(B)(1), effective October 1, 2024: an assistance
+  # group with gross income at or below 200 percent of the federal poverty
+  # level that receives the Ohio careline notice is categorically eligible,
+  # with no distinction for elderly or disabled members.
+  2024-10-01: 2
 OK:
   2015-10-01: 1.3
 OR:
@@ -163,6 +171,14 @@ metadata:
   period: year
   label: SNAP BBCE gross income limit
   reference:
+    - title: "Ohio Adm. Code 5101:4-2-02(B)(1) (effective October 1, 2024): categorically eligible at or below 200 percent of the federal poverty level"
+      href: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/4/2/5101$4-2-02_20241001.pdf#page=1
+    - title: "Ohio Adm. Code 5101:4-2-02 (effective November 1, 2026)"
+      href: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/4/2/5101$4-2-02_20261101.pdf#page=1
+    - title: "Indiana Senate Enrolled Act 1 (2026), Section 5, amending IC 12-14-30-4 (effective July 1, 2026)"
+      href: https://iga.in.gov/pdf-documents/124/2026/senate/bills/SB0001/SB0001.05.ENRH.pdf#page=3
+    - title: "Indiana DFR SNAP/TANF Program Policy Manual Transmittal #11 (2026): April 2026 removal of BBCE from sections 2414.10.05 and 3005.05.00"
+      href: https://www.in.gov/fssa/dfr/files/SNAP-TANF-Transmittal2026.pdf
     - title: "Idaho Code 56-205A(6) and (7), added by House Bill 730 (2026)"
       href: https://legislature.idaho.gov/statutesrules/idstat/title56/t56ch2/sect56-205a/
     - title: "Idaho House Bill 730 (2026), engrossed, Section 3 (effective July 1, 2026)"
