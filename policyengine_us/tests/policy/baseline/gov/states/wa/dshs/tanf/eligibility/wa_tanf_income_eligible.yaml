@@ -27,7 +27,7 @@
     spm_unit_size: 3
     tanf_gross_earned_income: 1_912
   output:
-    # Gross earned ($1,912) at WAC 388-478-0035 limit → passes
+    # Gross earned ($1,912) equals the WAC 388-478-0035 limit → fails
     # Countable earned = max($1,912 - $500, 0) x 0.5 = $706 = PS → fails WAC 388-450-0162
     wa_tanf_income_eligible: false
 
@@ -137,3 +137,59 @@
     tanf_gross_earned_income: 1_309
   output:
     wa_tanf_income_eligible: false
+
+- name: Case 15, only the full-time minor student's wages are disregarded.
+  period: 2026-01
+  input:
+    people:
+      student_parent:
+        age: 35
+        employment_income_before_lsr: 12_000
+      student:
+        age: 16
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income_before_lsr: 8_400
+      nonstudent_parent:
+        age: 35
+        employment_income_before_lsr: 12_000
+      nonstudent:
+        age: 16
+        is_in_secondary_school: false
+        is_full_time_student: false
+        employment_income_before_lsr: 8_400
+    households:
+      student_household:
+        members: [student_parent, student]
+        state_code: WA
+      nonstudent_household:
+        members: [nonstudent_parent, nonstudent]
+        state_code: WA
+    spm_units:
+      student_family:
+        members: [student_parent, student]
+        wa_tanf_countable_income: 250
+      nonstudent_family:
+        members: [nonstudent_parent, nonstudent]
+        wa_tanf_countable_income: 250
+  output:
+    spm_units:
+      # Both supplied net incomes ($250) are below the $570 payment standard.
+      student_family:
+        # Gross: $12,000 / 12 = $1,000, below the $1,640 limit.
+        wa_tanf_income_eligible: true
+      nonstudent_family:
+        # Gross: ($12,000 + $8,400) / 12 = $1,700, above the $1,640 limit.
+        wa_tanf_income_eligible: false
+    wa_tanf_student_earnings_exempt: [false, true, false, false]
+
+- name: Case 16, gross earned income must be below the limit.
+  period: 2026-01
+  input:
+    state_code: [WA, WA, WA]
+    spm_unit_size: [2, 2, 2]
+    tanf_gross_earned_income: [1_639, 1_640, 1_641]
+    wa_tanf_countable_income: [489.50, 490, 490.50]
+  output:
+    # Each supplied net income is below $570. Only $1,639 is below $1,640.
+    wa_tanf_income_eligible: [true, false, false]
