@@ -1,6 +1,5 @@
-# Limits are the 85% SMI column of the LDOE sliding fee scale. January 2026
-# uses the 2025 scale (effective February 3, 2025): $4,614/month for a
-# 2-person household and $5,700/month for a 3-person household.
+# The exact limits are 85% of monthly SMI. January 2026 uses the 2025 scale.
+# The two- and three-person limits for that scale are about $4,614 and $5,700.
 - name: Case 1, three-person household just below the limit.
   period: 2026-01
   input:
@@ -99,3 +98,77 @@
         state_code: LA
   output:
     la_ccap_income_eligible: false
+
+- name: The rounded 2026 cutoff exceeds the exact two-person limit.
+  period: 2026-02
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 56_724}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      child:
+        age: {2026: 2}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 14_400}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: LA}
+  output:
+    # $56,724 / 12 = $4,727, above $98,137 x 0.68 x 0.85 / 12 = $4,726.93217.
+    la_ccap_income_eligible: false
+
+- name: The rounded 2025 cutoff exceeds the exact four-person limit.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 81_432
+      child:
+        age: 2
+      sibling1:
+        age: 15
+      sibling2:
+        age: 15
+    spm_units:
+      spm_unit:
+        members: [parent, child, sibling1, sibling2]
+    households:
+      household:
+        members: [parent, child, sibling1, sibling2]
+        state_code: LA
+  output:
+    # $81,432 / 12 = $6,786, above $95,801 x 0.85 / 12 = $6,785.90417.
+    la_ccap_income_eligible: false
+
+- name: Four-person income above the printed 2026 cutoff can be within the exact limit.
+  period: 2026-02
+  input:
+    people:
+      parent: {age: {2026: 30}, employment_income: {2026: 83_415}}
+      child: {age: {2026: 2}}
+      sibling1: {age: {2026: 15}}
+      sibling2: {age: {2026: 15}}
+    spm_units: {unit: {members: [parent, child, sibling1, sibling2]}}
+    households: {home: {members: [parent, child, sibling1, sibling2], state_code: {2026: LA}}}
+  output:
+    # $83,415 / 12 = $6,951.25, below $98,137 x 0.85 / 12 = $6,951.37083.
+    la_ccap_income_eligible: true
+
+- name: The monthly model uses the new scale for all of February 2025.
+  period: 2025-02
+  input:
+    people:
+      parent: {age: {2025: 30}, employment_income: {2025: 51_600}}
+      child: {age: {2025: 2}}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: {2025: LA}}}
+  output:
+    # $51,600 / 12 = $4,300, between the old $4,187 and new $4,614 table
+    # limits. Louisiana began using the new scale on February 3.
+    la_ccap_income_eligible: {2025-01: false, 2025-02: true}

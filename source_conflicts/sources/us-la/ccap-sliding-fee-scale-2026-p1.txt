@@ -1,0 +1,12 @@
+Source: https://doe.louisiana.gov/docs/default-source/early-childhood/ccap-sliding-fee-scale.pdf#page=1
+Retrieved: 2026-12-01
+Source PDF SHA-256: ff2e13a2708705ac07c675219990c6485cb99338606582208c5f8a18f49bdc39
+Selected text and table cells transcribed from the official PDF, page 1.
+
+85% STATE MEDIAN INCOME 2026 SLIDING FEE SCALE
+
+Copay     2 persons
+$0        $0 - $3,559
+$2.00     $3,560 - $3,837
+
+*All households with a gross monthly income less than 65% of the State Median Income will have a $0 copayment.
