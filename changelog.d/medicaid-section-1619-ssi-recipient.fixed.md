@@ -1,0 +1,1 @@
+Count section 1619(b) status as receiving SSI for the Medicaid SSI-recipient category, and keep Medicaid in Section 209(b) states for people in section 1619(a) or 1619(b) status who were eligible for Medicaid in the month before section 1619.

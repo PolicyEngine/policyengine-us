@@ -89,3 +89,102 @@
         members: [person1, person2]
   output:
     is_ssi_recipient_for_medicaid: [true, false]
+
+# Cases 10 to 15: $30,000 in 2026 wages is $2,500 a month. Countable earnings
+# are ($2,500 - $20 - $65) / 2 = $1,207.50, above the $994 federal benefit
+# rate, so SSI pays nothing. The wages are below SSA's 2026 section 1619(b)
+# thresholds: $66,078 in California, $46,831 in Oklahoma, $53,165 in Texas
+# and $55,480 in Connecticut (POMS SI 02302.200).
+- name: Case 10, California worker in section 1619(b) status qualifies through Section 1634 without an SSI payment.
+  period: 2026
+  input:
+    state_code: CA
+    age: 40
+    is_disabled: true
+    employment_income: 30_000
+    medicaid_ltss_has_section_1619b_ssi_status: true
+  output:
+    ssi: 0
+    is_ssi_recipient_for_medicaid: true
+
+- name: Case 11, Oklahoma worker in section 1619(b) status qualifies through SSI criteria.
+  period: 2026
+  input:
+    state_code: OK
+    age: 40
+    is_disabled: true
+    employment_income: 30_000
+    medicaid_ltss_has_section_1619b_ssi_status: true
+  output:
+    is_ssi_recipient_for_medicaid: true
+
+- name: Case 12, section 1619(b) status in one month places a Texas worker in the category for the year.
+  period: 2026
+  input:
+    state_code: TX
+    age: 40
+    is_disabled: true
+    employment_income: 30_000
+    medicaid_ltss_has_section_1619b_ssi_status:
+      2026-07: true
+  output:
+    is_ssi_recipient_for_medicaid: true
+
+- name: Case 13, Connecticut worker in section 1619(b) status who had Medicaid in the month before keeps the category.
+  period: 2026
+  input:
+    state_code: CT
+    age: 40
+    is_disabled: true
+    employment_income: 30_000
+    medicaid_ltss_has_section_1619b_ssi_status: true
+    was_medicaid_eligible_before_section_1619: true
+  output:
+    is_209b_ssi_recipient_for_medicaid: false
+    is_ssi_recipient_for_medicaid: true
+
+- name: Case 14, Connecticut worker in section 1619(b) status without Medicaid in the month before is not in the category.
+  period: 2026
+  input:
+    state_code: CT
+    age: 40
+    is_disabled: true
+    employment_income: 30_000
+    medicaid_ltss_has_section_1619b_ssi_status: true
+    was_medicaid_eligible_before_section_1619: false
+  output:
+    is_ssi_recipient_for_medicaid: false
+
+- name: Case 15, Connecticut report of Medicaid before section 1619 does not qualify a worker without section 1619 status.
+  period: 2026
+  input:
+    state_code: CT
+    age: 40
+    is_disabled: true
+    employment_income: 30_000
+    was_medicaid_eligible_before_section_1619: true
+  output:
+    is_ssi_recipient_for_medicaid: false
+
+# $21,600 / 12 = $1,800 a month, above the 2026 non-blind SGA amount of
+# $1,690. Countable earnings are ($1,800 - $20 - $65) / 2 = $857.50, so
+# the section 1619(a) payment is ($994 - $857.50) x 12 = $1,638. The case
+# fails Connecticut's 209(b) income test, so only the continuation of
+# Medicaid from the month before section 1619 can place the person.
+- name: Case 16, Connecticut section 1619(a) recipient who had Medicaid in the month before keeps the category.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CT
+    age: 40
+    is_blind: false
+    meets_ssi_disability_criteria: true
+    employment_income: 21_600
+    ssi_section_1619a_continuing_recipient: true
+    is_209b_ssi_recipient_income_eligible_for_medicaid: false
+    was_medicaid_eligible_before_section_1619: true
+  output:
+    is_ssi_disabled_only_under_section_1619a: true
+    ssi: 1_638
+    is_209b_ssi_recipient_for_medicaid: false
+    is_ssi_recipient_for_medicaid: true
