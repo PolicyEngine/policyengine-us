@@ -162,3 +162,50 @@
     # Without the fallback this unit would fail (0 hours, not a student); the
     # meets_ccdf_activity_test flag rescues it.
     nm_ccap_activity_eligible: true
+
+- name: TANF receipt qualifies after the Child Care Assistance Program Act takes effect.
+  period: 2026-10
+  input:
+    people:
+      enrolled_parent: &parent
+        age: {"2026": 30}
+        weekly_hours_worked: {"2026": 0}
+        is_full_time_student: {"2026": false}
+      other_parent: *parent
+      enrolled_child: &child
+        age: {"2026": 3}
+        is_tax_unit_dependent: {"2026": true}
+        childcare_hours_per_week: {"2026": 40}
+        nm_ccap_provider_type: {2026-08: CENTER, 2026-10: CENTER}
+        nm_ccap_focus_level: {2026-08: TWO_STAR, 2026-10: TWO_STAR}
+      other_child: *child
+    tax_units:
+      enrolled_tax_unit:
+        members: [enrolled_parent, enrolled_child]
+      other_tax_unit:
+        members: [other_parent, other_child]
+    spm_units:
+      enrolled_family:
+        members: [enrolled_parent, enrolled_child]
+        is_tanf_enrolled: {2026-05: true, 2026-08: true, 2026-10: true}
+        meets_ccdf_activity_test: {"2026": false}
+        spm_unit_pre_subsidy_childcare_expenses: {"2026": 12_000}
+      other_family:
+        members: [other_parent, other_child]
+        is_tanf_enrolled: {2026-05: false, 2026-08: false, 2026-10: false}
+        meets_ccdf_activity_test: {"2026": false}
+        spm_unit_pre_subsidy_childcare_expenses: {"2026": 12_000}
+    households:
+      enrolled_household:
+        members: [enrolled_parent, enrolled_child]
+        state_code: {"2026": NM}
+      other_household:
+        members: [other_parent, other_child]
+        state_code: {"2026": NM}
+  output:
+    # Neither parent works or studies. The May period starts before the act.
+    # In August and October, the TANF recipient qualifies under Section 4(C)(5).
+    nm_ccap_activity_eligible: {2026-05: [false, false], 2026-08: [true, false], 2026-10: [true, false]}
+    nm_ccap_eligible: {2026-05: [false, false], 2026-08: [true, false], 2026-10: [true, false]}
+    # Eligible care pays min($735, $12,000 / 12) - $0. Ineligible care pays $0.
+    nm_ccap: {2026-05: [0, 0], 2026-08: [735, 0], 2026-10: [735, 0]}
