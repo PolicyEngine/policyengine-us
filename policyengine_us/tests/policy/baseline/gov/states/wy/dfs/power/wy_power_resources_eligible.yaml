@@ -129,6 +129,67 @@
       2016-06: false  # $3,000 > $2,500.
       2016-07: true  # $3,000 <= $5,000.
 
+- name: June 2016 resources of $2,500.00 pass.
+  period: 2016-06
+  input:
+    state_code: {2016: WY}
+    wy_power_reported_cash_assets: 2_500.00
+  output:
+    wy_power_resources_eligible: true
+
+- name: June 2016 resources of $2,500.01 fail.
+  period: 2016-06
+  input:
+    state_code: {2016: WY}
+    wy_power_reported_cash_assets: 2_500.01
+  output:
+    wy_power_resources_eligible: false
+
+- name: July 2016 resources of $5,000.00 pass.
+  period: 2016-07
+  input:
+    state_code: {2016: WY}
+    wy_power_reported_cash_assets: 5_000.00
+  output:
+    wy_power_resources_eligible: true
+
+- name: First-of-month cash reports override annual assets for each reporting unit.
+  period: 2026-07
+  input:
+    people:
+      reporter: {age: {2026: 30}}
+      nonreporter: {age: {2026: 30}}
+    spm_units:
+      reported:
+        members: [reporter]
+        spm_unit_cash_assets: {2026: 6_000}
+        wy_power_reported_cash_assets:
+          2026-07: 4_000
+          2026-08: 6_000
+          2026-09: 0
+      annual_only:
+        members: [nonreporter]
+        spm_unit_cash_assets: {2026: 6_500}
+    households:
+      reporter_household:
+        members: [reporter]
+        state_code: {2026: WY}
+      nonreporter_household:
+        members: [nonreporter]
+        state_code: {2026: WY}
+  output:
+    spm_units:
+      reported:
+        wy_power_resources_eligible:
+          2026-07: true
+          2026-08: false
+          2026-09: true
+          2026-10: false  # No report, so use the annual balance of $6,000.
+      annual_only:
+        wy_power_resources_eligible:
+          2026-07: false
+          2026-09: false
+
 - name: A roommate's separately owned property counts only for the roommate.
   period: 2026-07
   input:
@@ -155,16 +216,41 @@
       roommate_unit:
         wy_power_resources_eligible: false  # $0 cash + $6,000 equity > $5,000.
 
-- name: An underwater parcel cannot offset another parcel's positive equity.
+- name: POWER floors each reported parcel and uses precomputed equity for other units.
   period: 2026-07
   input:
-    state_code: {2026: WY}
-    # Household net equity is $6,000 - $2,000 = $4,000.
-    household_other_real_estate_equity: {2026: 4_000}
-    # The parcel equities count as $6,000 + max(-$2,000, $0) = $6,000.
-    wy_power_countable_real_estate_equity: 6_000
+    people:
+      parcel_owner: {age: {2026: 30}}
+      aggregate_owner: {age: {2026: 30}}
+    spm_units:
+      parcel_unit:
+        members: [parcel_owner]
+        wy_power_nonexempt_parcel_equities:
+          2026-07: '[6000, -2000]'
+          2026-08: '[]'
+        wy_power_countable_real_estate_equity:
+          2026-08: 6_000
+          2026-09: 6_000
+      aggregate_unit:
+        members: [aggregate_owner]
+        wy_power_countable_real_estate_equity: {2026-07: 5_001}
+    households:
+      parcel_household:
+        members: [parcel_owner]
+        state_code: {2026: WY}
+        household_other_real_estate_equity: {2026: 4_000}
+      aggregate_household:
+        members: [aggregate_owner]
+        state_code: {2026: WY}
   output:
-    wy_power_resources_eligible: false  # $0 cash + $6,000 equity > $5,000.
+    spm_units:
+      parcel_unit:
+        wy_power_resources_eligible:
+          2026-07: false  # $6,000 + max(-$2,000, $0) exceeds $5,000.
+          2026-08: true  # The empty parcel report counts $0.
+          2026-09: false  # No parcel report, so use $6,000 of precomputed equity.
+      aggregate_unit:
+        wy_power_resources_eligible: false  # $5,001 of precomputed equity.
 
 - name: Equity acquired during July first counts in August.
   period: 2026-07
