@@ -1,3 +1,13 @@
+## [2.238.39] - 2026-12-19
+
+### Fixed
+
+- Fixed Illinois TANF eligibility, wage deductions and grants for mixed-status families, recent permanent residents, Cuban and Haitian entrants, and pregnant tax dependents. Corrected TANF participation checks for Illinois Medicare buy-in.
+- Subtract each Pennsylvania taxpayer's unreimbursed employee business expenses from their own compensation, including taxable dependent care benefits.
+- Corrected Texas Child Care Services income, work requirements and copays for families with students, teen parents, recurring workers' compensation or nonpositive income. Applied the published monthly income limits for October 2026 through September 2027 using the applicant's family size.
+- US simulations restore leading zeroes on numeric ZIP codes and other fixed-width geography codes. They reject invalid numbers and require text for names and alphanumeric codes. Medicaid rating area lookups now use the ZIP prefix when the county does not match.
+
+
 ## [2.238.38] - 2026-12-19
 
 ### Fixed
