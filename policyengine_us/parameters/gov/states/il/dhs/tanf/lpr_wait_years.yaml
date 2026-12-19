@@ -1,0 +1,10 @@
+description: Illinois requires non-exempt lawful permanent residents to complete this many years of residence after lawful admission to qualify for TANF.
+values:
+  1996-08-22: 5
+
+metadata:
+  label: Illinois TANF lawful permanent resident waiting period
+  unit: year
+  reference:
+    - title: Illinois DHS Policy Manual PM 03-01-02-g, Person Lawfully Admitted for Permanent Residence
+      href: https://www.dhs.state.il.us/page.aspx?item=13183
