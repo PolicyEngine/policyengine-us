@@ -9717,6 +9717,40 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12105
   state: ruled
   note: If applied to every claim, the Board's arithmetic pays $1 a week more than the statute whenever the rounded average weekly wage is an odd number of dollars; the sources checked don't show whether DUA's monetary determinations round the same way. DUA's claimant guide halves the unrounded average weekly wage and says to "round that amount to the nearest dollar", which matches the statute except when the unrounded average weekly wage is an exact odd number of dollars. The code's test of the Board's wages expects $623.
+
+- id: us-md:ccdf-new-applicant-limit-sources-differ
+  program: child-care-assistance
+  years:
+    from: 2026
+    type: federal-fiscal
+  question: Which federal fiscal year's state median income and rounding rule apply to Maryland Child Care Scholarship income tests in 2026?
+  sources:
+  - kind: guidance
+    citation: MSDE Child Care Scholarship Program Briefing, February 4, 2026, pages 4, 20 and 21
+    url: https://mgaleg.maryland.gov/meeting_material/2026/w&m%20-%20134146885147130127%20-%20Briefing%20materials.pdf#page=4
+  - kind: guidance
+    citation: ACF FY 2025 LIHEAP state median income, Attachment 4, page 2
+    url: https://acf.gov/sites/default/files/documents/ocs/COMM_LIHEAP_IM%202024-02_Att4SMITable.pdf#page=2
+  - kind: guidance
+    citation: ACF FY 2026 LIHEAP state median income, Attachment 4, page 2
+    url: https://acf.gov/sites/default/files/documents/ocs/COMM_LIHEAP_IM2025-02_SMIStateTable_Att4.pdf#page=2
+  readings:
+    other: MSDE page 4 gives $154,117 for four people and prints $115,587 at 75%. The product is $115,587.75.
+      Page 21 prints $115,588 and labels it 75% of FY 2025 SMI. Page 20 gives $149,249 for FY 2025,
+      which yields $111,936.75. The briefing does not settle how to round the cutoff.
+  example: In January 2026, two initial applicants with $77,000 qualify on the FY 2026 basis ($78,599.67)
+    and exceed the FY 2025 formula limit ($76,116.99).
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/md/msde/ccs/income/smi_freeze_in_effect.yaml
+    - policyengine_us/variables/gov/states/md/msde/ccs/md_ccs_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10670
+    - https://github.com/PolicyEngine/policyengine-us/pull/11483
+    - https://github.com/PolicyEngine/policyengine-us/pull/11525
+  state: open
+  note: The model uses the unrounded percentage of the FY 2026 amount unless the family supplies its own SMI.
 - id: us-md:ccs-copay-flat-schedule
   program: child-care-assistance
   years:
@@ -9743,21 +9777,86 @@ candidates:
     other: COMAR 13A.14.06.12 still prints regional weekly copayment tables by income level and child order.
   example: md_ccs_weekly_copay.yaml Case 1 (January 2025, one child in full-time care, $50,000 income) gives $3
     a week. COMAR's level A amounts for three units of care run from $4.03 to $7.22 for a youngest child 24 months
-    or older and from $2.42 to $4.33 for a second or third child.
+    or older and from $2.42 to $4.33 for a second or third child. The Region V case in the same test file
+    gives $6 for two children in full-time care at $3 each under the flat schedule.
   pe_us:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/states/md/msde/ccs/copay/weekly_amount.yaml
+    - policyengine_us/variables/gov/states/md/msde/ccs/md_ccs_scheduled_weekly_copay.py
     - policyengine_us/variables/gov/states/md/msde/ccs/md_ccs_weekly_copay.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/7889
+    - https://github.com/PolicyEngine/policyengine-us/pull/11525
   state: unreviewed
   note: 'The model follows MSDE''s flat maximums. If those are the levels in effect, the model meets the cap, and
     restoring COMAR''s tables would raise most copays. If COMAR''s tables are, some flat amounts exceed them: Region
     V''s level A second-child amount is $2.42 for three units and about $0.81 for one, against $3 and $1. From May
     2022 to May 2024 no statute is supplied. The bulletin''s amounts are maximums and some families pay $0, while
-    the model charges the maximum, subject to the 7 percent federal cap. The parameter starts 2022-05-01; the bulletin
+    the model charges the maximum, subject to the modeled family income cap. The parameter starts 2022-05-01; the bulletin
     dates the change May 23, 2022.'
+- id: us-md:ccs-poverty-copay-exemption
+  program: child-care-assistance
+  years:
+    from: 2026
+    type: calendar
+  question: Does the Child Care Scholarship copayment exemption at or below the federal poverty guideline apply
+    from July 1, 2026 despite its omission from COMAR?
+  sources:
+  - kind: statute
+    citation: Md. Code, Educ. §9.5-113(d)(2)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=9.5-113
+  - kind: statute
+    citation: Md. Code, Educ. §9.5-111(d)(4)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=9.5-111
+  - kind: regulation
+    citation: COMAR 13A.14.06.12A(1)
+    url: https://regs.maryland.gov/us/md/exec/comar/13A.14.06.12
+  readings:
+    statute: From July 1, 2026, families at or below the federal poverty guideline owe no copayment.
+      Section 9.5-111(d)(4) expressly excepts §9.5-113(d) from its limit on copayment changes.
+    other: COMAR lists TCA applicants or recipients, SSI recipients and voluntary closure vouchers without a poverty exemption.
+  example: A two-person family earning $21,640 annually with one child in full-time care owes $3 a week
+    in June 2026 and $0 in July under the statute.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/md/msde/ccs/copay/fpg_exempt_in_effect.yaml
+    - policyengine_us/variables/gov/states/md/msde/ccs/md_ccs_weekly_copay.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11525
+  state: ruled
+  note: The statutory exemption controls over the older list in COMAR, independently of the fee schedule.
+- id: us-md:ccs-income-scale-regulation
+  program: child-care-assistance
+  years:
+    from: 2023
+    type: state-fiscal
+  question: Does the COMAR income scale or MSDE's 75% of state median income apply to new applicants?
+  sources:
+  - kind: statute
+    citation: Md. Code, Educ. §9.5-111(d)(2) and (3)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=9.5-111
+  - kind: regulation
+    citation: COMAR 13A.14.06.03F(1) and H
+    url: https://regs.maryland.gov/us/md/exec/comar/13A.14.06.03
+  - kind: guidance
+    citation: MSDE Child Care Scholarship Program Briefing, February 4, 2026, pages 20 and 21
+    url: https://mgaleg.maryland.gov/meeting_material/2026/w&m%20-%20134146885147130127%20-%20Briefing%20materials.pdf#page=20
+  readings:
+    statute: The statute generally bars reductions from the income requirements in effect on January 1, 2023.
+    other: COMAR's scale ends at $60,081 for three people. MSDE reports applying 75% of SMI from state FY 2023.
+  example: Three January 2026 initial applicants with $70,000 pass the modeled income test and exceed COMAR's printed scale.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/states/md/msde/ccs/income/smi_rate/initial.yaml
+    - policyengine_us/variables/gov/states/md/msde/ccs/md_ccs_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10670
+    - https://github.com/PolicyEngine/policyengine-us/pull/11483
+    - https://github.com/PolicyEngine/policyengine-us/pull/11525
+  state: open
 - id: us-md:dependent-exemption-chart-10a
   program: income-tax
   years:
@@ -32792,6 +32891,68 @@ candidates:
   state: open
   note: Scoped strictly to FY2027 (2026-10 through 2027-09); FY2028 onward resumes the 75% FPG formula.
 
+- id: us-mt:tanf-cash-standards-effective-date
+  program: tanf
+  years:
+    from: 2023
+    to: 2026
+    type: calendar
+  question: Which Montana TANF cash standards apply from July 2023 through September 2026, including the month of the reported rule change?
+  sources:
+  - kind: regulation
+    citation: ARM 37.78.420, historical text and amendment date unverified
+    url: https://rules.mt.gov/gateway/RuleNo.asp?RN=37.78.420
+  - kind: agency-practice
+    citation: Montana DPHHS TANF eligibility and payment schedule effective July 1, 2023
+    url: https://dphhs.mt.gov/hcsd/TANF
+  - kind: plan
+    citation: Montana TANF State Plan No. 25, section D, page 10
+    url: https://dphhs.mt.gov/assets/hcsd/TANF/TANFStatePlan.pdf#page=10
+  - kind: manual
+    citation: Montana TANF 001, pages 1–3
+    url: https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF001.pdf#page=1
+  readings:
+    statute: The reported earlier rule would retain the older schedule, including a $504 payment standard for three people, until a September 2026 amendment.
+    other: DPHHS and the State Plan apply the standards based on the 2023 poverty guidelines from July 1, 2023, including a $725 payment standard for three people.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/mt/dhs/tanf/income_standards/cash_standards_table.yaml
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/income_standards/mt_tanf_benefit_standard.py
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/income_standards/mt_tanf_gross_income_standard.py
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/income_standards/mt_tanf_net_income_standard.py
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/income_standards/mt_tanf_payment_standard.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11419
+  state: open
+  note: The model uses the published DPHHS schedule. The historical rule, amendment notices and appropriation need verification before deciding the earlier months and the treatment of September 2026.
+- id: us-mt:tanf-income-standard-equality
+  program: tanf
+  years:
+    from: 2024
+    type: calendar
+  question: Does Montana TANF allow gross or countable income equal to the applicable income eligibility standard?
+  sources:
+  - kind: regulation
+    citation: ARM 37.78.420(3), page 1
+    url: https://rules.mt.gov/gateway/RuleNo.asp?RN=37.78.420
+  - kind: manual
+    citation: Montana TANF 604-1, pages 1–2
+    url: https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF604-1Jan012018.pdf
+  - kind: plan
+    citation: Montana TANF State Plan No. 25, section E, page 10
+    url: https://dphhs.mt.gov/assets/hcsd/TANF/TANFStatePlan.pdf#page=10
+  readings:
+    statute: ARM 37.78.420(3) disqualifies a unit when its gross or countable income exceeds the applicable standard. TANF 604-1 expressly allows equality at both tests.
+    other: State Plan No. 25 disqualifies a unit when income equals or exceeds either standard.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/eligibility/mt_tanf_gmi_eligible.py
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/eligibility/mt_tanf_benefit_standard_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11419
+  state: ruled
 - id: us-ri:ri-works-earned-income-disregard-unit
   program: tanf
   years:

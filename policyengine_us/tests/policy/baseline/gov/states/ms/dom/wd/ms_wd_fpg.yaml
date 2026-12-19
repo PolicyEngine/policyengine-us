@@ -23,3 +23,54 @@
         state_code: MS
   output:
     ms_wd_fpg: [1_803.33, 1_803.33]
+
+- name: Case 3, two ages swept together keep the same two oldest adults paired.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2026: 60}
+        ms_wd_countable_unearned_income: 2_000
+      person2:
+        age: {2026: 40}
+      person3:
+        age: {2026: 35}
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: MS
+    axes:
+      - - {name: age, period: 2026, index: 1, min: 40, max: 50, count: 2}
+        - {name: age, period: 2026, index: 2, min: 35, max: 45, count: 2}
+  output:
+    # ($15,960 + $5,680) / 12 for the couple. The 135% limit is $2,434.50.
+    ms_wd_fpg: [1_803.33, 1_803.33, 1_330, 1_803.33, 1_803.33, 1_330]
+    ms_wd_unearned_income_eligible: [true, true, true, true, true, true]
+
+- name: Case 4, the annual age sweep takes precedence over a student's January age.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2026: 45}
+      person2:
+        age: {2026: 24}
+        monthly_age: 23
+        is_full_time_student: {2026: true}
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MS
+    axes:
+      - - {name: age, period: 2026, index: 1, min: 24, max: 25, count: 2}
+  output:
+    # Neither annual age is under 24, so both points use the couple guideline.
+    ms_wd_fpg: [1_803.33, 1_803.33, 1_803.33, 1_803.33]
