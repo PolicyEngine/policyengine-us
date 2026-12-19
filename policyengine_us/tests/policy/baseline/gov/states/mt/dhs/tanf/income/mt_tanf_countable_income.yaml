@@ -275,7 +275,6 @@
         employment_income_before_lsr: 9_600
         is_tax_unit_head_or_spouse: true
         child_support_expense: 1_200
-        mt_tanf_has_verified_child_support: {2026-02: true}
         mt_tanf_verified_child_support: {2026-02: -50}
       child:
         age: 10

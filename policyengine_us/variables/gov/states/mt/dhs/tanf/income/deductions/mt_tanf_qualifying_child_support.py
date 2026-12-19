@@ -8,7 +8,7 @@ class mt_tanf_qualifying_child_support(Variable):
     documentation = (
         "Monthly qualifying child support deducted from Montana TANF countable "
         "income. Uses mt_tanf_verified_child_support when verified for the "
-        "month (positive amount or mt_tanf_has_verified_child_support=true), "
+        "month (nonzero amount or mt_tanf_has_verified_child_support=true), "
         "otherwise falls back to annual child_support_expense divided by 12."
     )
     unit = USD
@@ -23,7 +23,7 @@ class mt_tanf_qualifying_child_support(Variable):
     def formula(person, period, parameters):
         verified = person("mt_tanf_verified_child_support", period)
         has_verified = person("mt_tanf_has_verified_child_support", period) | (
-            verified > 0
+            verified != 0
         )
         annual_support = max_(person("child_support_expense", period.this_year), 0)
         return where(
