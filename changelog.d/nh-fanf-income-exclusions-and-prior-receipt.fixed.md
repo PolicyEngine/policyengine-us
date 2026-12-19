@@ -1,0 +1,1 @@
+New Hampshire FANF excludes earnings of dependent children in full-time primary or secondary education, counts SSI except for dependent children, and deducts child support paid. The income and monthly asset tests apply recipient rules to families that received FANF in any of the previous six months.
