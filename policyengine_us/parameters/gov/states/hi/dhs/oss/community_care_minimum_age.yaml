@@ -1,0 +1,16 @@
+description: Hawaii uses this minimum age for the community care category of Optional State Supplementation.
+values:
+  0001-01-01: 0
+  2003-01-01: 18
+
+metadata:
+  unit: year
+  period: year
+  label: Hawaii OSS community care minimum age
+  reference:
+    - title: SSA POMS SI SF01415.210 A - Hawaii Optional State Supplementation – Current Living Arrangements
+      href: https://secure.ssa.gov/poms.nsf/lnx/0501415210SF#a
+    - title: Hawaii Administrative Rules § 11-800-6(b) - Required license or certificate of approval
+      href: https://health.hawaii.gov/opppd/files/2026/09/chapter-11-800-HAR-effective-2018.11.13.pdf#page=10
+    - title: Hawaii Revised Statutes § 577-1 - Age of majority
+      href: https://data.capitol.hawaii.gov/hrscurrent/Vol12_Ch0501-0588/HRS0577/HRS_0577-0001.htm
