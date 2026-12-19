@@ -1,0 +1,15 @@
+description: Illinois limits the total Senior Citizens Real Estate Tax Deferral to this share of the taxpayer's equity interest in the qualifying property.
+values:
+  2006-01-01: 0.8
+
+metadata:
+  unit: /1
+  period: year
+  label: Illinois SCRETD maximum deferral share of home equity
+  reference:
+    - title: 320 ILCS 30/3(1) - Senior Citizens Real Estate Tax Deferral Act
+      href: https://www.ilga.gov/documents/legislation/ilcs/documents/032000300K3.htm
+    - title: Form IL-1017 (R-11/25), Worksheet B
+      href: https://cookcountytreasurer.com/pdfs/seniordeferral/IL-1017%20Form%20TY%202025.pdf#page=2
+    - title: Illinois Department of Revenue PIO-64
+      href: https://tax.illinois.gov/research/publications/pio-64.html
