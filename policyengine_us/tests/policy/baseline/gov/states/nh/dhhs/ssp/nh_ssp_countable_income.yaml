@@ -186,3 +186,48 @@
       2012: true
   output:
     nh_ssp_ineligible_child: true
+
+- name: New Hampshire keeps a parent's interest in the income deemed to a blind child.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        is_tax_unit_head: true
+        employment_income: 31_200
+        # 3,000 of savings at 4%.
+        bank_account_assets: 3_000
+        taxable_interest_income: 120
+      child:
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_blind: true
+    marital_units:
+      parent_unit:
+        members: [parent]
+      child_unit:
+        members: [child]
+    tax_units:
+      family_tax_unit:
+        members: [parent, child]
+    families:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: NH
+  output:
+    people:
+      child:
+        # SSI leaves the interest out (20 CFR 416.1161(a)(26)):
+        # (2,600 - 20 - 65) / 2 - 994 = 263.50.
+        ssi_unearned_income_deemed_from_ineligible_parent_monthly: 263.5
+        # New Hampshire counts it. The 10 of interest takes 10 of the 20
+        # general exclusion and the other 10 comes off earnings:
+        # (2,600 - 10 - 65) / 2 - 994 = 268.50.
+        nh_ssp_unearned_income_deemed_from_ineligible_parent: 268.5

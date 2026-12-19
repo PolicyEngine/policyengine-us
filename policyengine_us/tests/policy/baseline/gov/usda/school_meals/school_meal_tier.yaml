@@ -17,6 +17,8 @@
 - name: Between 130% and 185% of FPG provides reduced tier.
   period: 2022
   input:
+      # Turn off the federal pandemic waivers to test the rule they override.
+      federal_universal_free_school_meals: false
       meets_school_meal_categorical_eligibility: false
       school_meal_fpg_ratio: 1.8
   output:
@@ -25,6 +27,8 @@
 - name: 185% of FPL and above is paid.
   period: 2022
   input:
+      # Turn off the federal pandemic waivers to test the rule they override.
+      federal_universal_free_school_meals: false
       meets_school_meal_categorical_eligibility: false
       school_meal_fpg_ratio: 2
   output:
@@ -92,6 +96,8 @@
 - name: North Carolina had no lunch copay provision for the 2021-2022 school year.
   period: 2022
   input:
+      # Turn off the federal pandemic waivers to test the rule they override.
+      federal_universal_free_school_meals: false
       state_code: NC
       meets_school_meal_categorical_eligibility: false
       school_meal_fpg_ratio: 1.8
@@ -179,6 +185,8 @@
 - name: New Jersey and New Mexico cover the reduced-price copay from 2021.
   period: 2021
   input:
+    # Turn off the federal pandemic waivers to test the rule they override.
+    federal_universal_free_school_meals: [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
     state_code: [AR, AZ, CT, DC, DE, GA, HI, LA, MD, NE, NJ, NM, OH, PA, RI, SC, SD, TX, WA, VA, FL]
     school_meal_fpg_ratio: [1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8]
     meets_school_meal_categorical_eligibility: [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
@@ -190,6 +198,8 @@
 - name: Washington covers the reduced-price copay from 2022.
   period: 2022
   input:
+    # Turn off the federal pandemic waivers to test the rule they override.
+    federal_universal_free_school_meals: [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
     state_code: [AR, AZ, CT, DC, DE, GA, HI, LA, MD, NE, NJ, NM, OH, PA, RI, SC, SD, TX, WA, VA, FL]
     school_meal_fpg_ratio: [1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8]
     meets_school_meal_categorical_eligibility: [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
@@ -324,6 +334,8 @@
 - name: No state free-meal income limit applies in 2021.
   period: 2021
   input:
+    # Turn off the federal pandemic waivers to test the rule they override.
+    federal_universal_free_school_meals: [false, false, false, false, false]
     state_code: [NJ, ND, OR, HI, FL]
     school_meal_fpg_ratio: [2.9, 2.9, 2.9, 2.9, 2.9]
     meets_school_meal_categorical_eligibility: [false, false, false, false, false]
@@ -334,6 +346,8 @@
 - name: Oregon's 300% free-meal income limit applies from 2022.
   period: 2022
   input:
+    # Turn off the federal pandemic waivers to test the rule they override.
+    federal_universal_free_school_meals: [false, false, false, false, false]
     state_code: [NJ, ND, OR, HI, FL]
     school_meal_fpg_ratio: [3.0, 3.0, 3.0, 3.0, 3.0]
     meets_school_meal_categorical_eligibility: [false, false, false, false, false]
@@ -750,6 +764,8 @@
 - name: Oregon one dollar below, at and one dollar above 300% of FPG in 2022, its first year.
   period: 2022
   input:
+    # Turn off the federal pandemic waivers to test the rule they override.
+    federal_universal_free_school_meals: [false, false, false]
     state_code: [OR, OR, OR]
     school_meal_countable_income: [40_769, 40_770, 40_771]
     meets_school_meal_categorical_eligibility: [false, false, false]
@@ -987,6 +1003,8 @@
 - name: Maine, Pennsylvania and Connecticut have no universal free meals or breakfast at 300% of FPG in 2022.
   period: 2022
   input:
+    # Turn off the federal pandemic waivers to test the rule they override.
+    federal_universal_free_school_meals: [false, false, false]
     state_code: [ME, PA, CT]
     school_meal_fpg_ratio: [3, 3, 3]
     meets_school_meal_categorical_eligibility: [false, false, false]
@@ -1222,3 +1240,56 @@
     meets_school_meal_categorical_eligibility: [false, false, false, false, false]
   output:
     school_meal_tier: [FREE, FREE, REDUCED, REDUCED, PAID]
+
+# Federal pandemic waivers made school meals free to all students from May 6,
+# 2020 through June 30, 2022. The model reads the waiver on January 1, so the
+# free tier applies in 2021 and 2022 and not in 2020 or 2023.
+- name: Federal pandemic waivers give every Texas student the free tier in 2021.
+  period: 2021
+  input:
+    state_code: [TX, TX, TX]
+    school_meal_fpg_ratio: [0.5, 1.5, 3]
+    meets_school_meal_categorical_eligibility: [false, false, false]
+  output:
+    federal_universal_free_school_meals: [true, true, true]
+    school_meal_tier: [FREE, FREE, FREE]
+
+- name: Federal pandemic waivers give every Texas student the free tier in 2022.
+  period: 2022
+  input:
+    state_code: [TX, TX, TX]
+    school_meal_fpg_ratio: [0.5, 1.5, 3]
+    meets_school_meal_categorical_eligibility: [false, false, false]
+  output:
+    federal_universal_free_school_meals: [true, true, true]
+    school_meal_tier: [FREE, FREE, FREE]
+
+- name: Texas income tiers apply in 2020, before the waivers started on May 6, 2020.
+  period: 2020
+  input:
+    state_code: [TX, TX, TX]
+    school_meal_fpg_ratio: [0.5, 1.5, 3]
+    meets_school_meal_categorical_eligibility: [false, false, false]
+  output:
+    federal_universal_free_school_meals: [false, false, false]
+    school_meal_tier: [FREE, REDUCED, PAID]
+
+- name: Texas income tiers apply in 2023, after the waivers ended on June 30, 2022.
+  period: 2023
+  input:
+    state_code: [TX, TX, TX]
+    school_meal_fpg_ratio: [0.5, 1.5, 3]
+    meets_school_meal_categorical_eligibility: [false, false, false]
+  output:
+    federal_universal_free_school_meals: [false, false, false]
+    school_meal_tier: [FREE, REDUCED, PAID]
+
+- name: Income tiers apply in 2021 for a school that did not use the federal waivers.
+  period: 2021
+  input:
+    state_code: [TX, TX, TX]
+    school_meal_fpg_ratio: [0.5, 1.5, 3]
+    meets_school_meal_categorical_eligibility: [false, false, false]
+    federal_universal_free_school_meals: [false, false, false]
+  output:
+    school_meal_tier: [FREE, REDUCED, PAID]

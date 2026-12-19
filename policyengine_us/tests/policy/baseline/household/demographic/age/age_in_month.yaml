@@ -1,0 +1,19 @@
+- name: A yearly age stands in for a missing monthly one
+  period: 2026-10
+  input:
+    people:
+      without_monthly_age:
+        age:
+          2026: 60
+      with_monthly_age:
+        age:
+          2026: 30
+        monthly_age:
+          2026-10: 29
+      newborn:
+        age:
+          2026: 1
+        monthly_age:
+          2026-10: 0
+  output:
+    age_in_month: [60, 29, 0]

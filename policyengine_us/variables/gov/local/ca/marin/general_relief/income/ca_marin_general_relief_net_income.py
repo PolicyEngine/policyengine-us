@@ -10,10 +10,17 @@ class ca_marin_general_relief_net_income(Variable):
     )
     definition_period = YEAR
     defined_for = "in_marin"
-    reference = "https://marin.granicus.com/DocumentViewer.php?file=marin_ce4ed1aaf509aaf7176c360d26f8f1c6.pdf#page=11"
+    reference = (
+        "https://marin.granicus.com/DocumentViewer.php?file=marin_ce4ed1aaf509aaf7176c360d26f8f1c6.pdf#page=11",
+        "https://marin.granicus.com/MetaViewer.php?clip_id=12591&meta_id=1377147&view_id=33#page=20",
+    )
 
     def formula(spm_unit, period, parameters):
-        gross_income = add(spm_unit, period, ["ca_marin_general_relief_gross_income"])
+        # Section 4.6.1 counts both spouses' income. Add the unit's CAPI
+        # payment once, after CAPI applies its resource test.
+        gross_income = add(
+            spm_unit, period, ["ca_marin_general_relief_gross_income", "ca_capi"]
+        )
         # The Standards allow only mandatory deductions (income tax, Social
         # Security, Medicare, State Disability/Unemployment Insurance). We use
         # paycheck withholdings (FICA + income tax) as the proxy; we do not

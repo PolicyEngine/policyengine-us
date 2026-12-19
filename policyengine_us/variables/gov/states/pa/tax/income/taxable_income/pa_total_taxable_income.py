@@ -14,6 +14,10 @@ class pa_total_taxable_income(Variable):
         # (page 8); contributions to an employer-sponsored retirement plan are
         # PA-taxable compensation (page 12).
         "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf#page=4",
+        # PA PIT Guide, Gross Compensation, "Income Items Always Taxable as
+        # Pennsylvania Compensation": "Medicare waiver payments or
+        # difficulty of care payments".
+        "https://www.pa.gov/agencies/revenue/forms-and-publications/pa-personal-income-tax-guide/gross-compensation#IncomeItemsTaxablePA",
     )
     defined_for = StateCode.PA
 
@@ -25,14 +29,19 @@ class pa_total_taxable_income(Variable):
         # Federal gross income leaves out dependents' income; dependents file
         # their own PA return, so only the head's and spouse's elective
         # deferrals are added and only their nontaxable amounts subtracted.
-        pa_taxable_deferrals = tax_unit_non_dep_add(
-            tax_unit, period, ["pa_taxable_elective_deferrals"]
+        # Pennsylvania taxes Medicaid waiver and difficulty of care payments
+        # as compensation, so the pay federal gross income excludes under
+        # IRS Notice 2014-7 is added back as well.
+        pa_taxable_compensation_additions = tax_unit_non_dep_add(
+            tax_unit,
+            period,
+            ["pa_taxable_elective_deferrals", "excluded_medicaid_waiver_payments"],
         )
         pa_nontaxable_income = tax_unit_non_dep_add(tax_unit, period, sources)
         return max_(
             0,
             us_gross_income
-            + pa_taxable_deferrals
+            + pa_taxable_compensation_additions
             + other_additions
             - pa_nontaxable_income,
         )

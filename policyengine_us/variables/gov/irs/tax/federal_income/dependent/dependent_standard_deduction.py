@@ -23,9 +23,9 @@ class dependent_standard_deduction(Variable):
     definition_period = YEAR
     defined_for = "is_tax_unit_dependent"
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/63#c_5",
-        "https://www.law.cornell.edu/uscode/text/26/63#c_6_A",
-        "https://www.law.cornell.edu/uscode/text/26/63#f",
+        "https://uscode.house.gov/us/usc/t26/s63/#c-5",
+        "https://uscode.house.gov/us/usc/t26/s63/#c-6-A",
+        "https://uscode.house.gov/us/usc/t26/s63/#f",
         "https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=35",
     )
 

@@ -62,7 +62,12 @@ class medicaid_ltss_csra_resources_awaiting_transfer(Variable):
         "documented good-cause extensions) under NV MAM F-115.2.6 (p. 8); "
         "and South "
         "Carolina's 30-day notice transfer period under SC DHHS Form 3229 "
-        "(p. 1)). Callers must supply the state-determined protected amount "
+        "(p. 1); Wyoming's transfer window before the first periodic review "
+        "under WY POL M806 #6 (which tests the applicant's own resources at "
+        "the review); Virginia's 90-day protected transfer period "
+        "from approval under 12VAC30-110-860 and DMAS M1480.240; and "
+        "Pennsylvania's 90-day protected transfer period under 55 Pa. Code "
+        "§ 178.125 and PA LTC Handbook 440.93). Callers must supply the state-determined protected amount "
         "only for months within the applicable transfer window; the screen "
         "caps this input at the modeled CSRA and does not independently "
         "adjudicate those state timing, written-intent, or community-spouse "
@@ -71,7 +76,7 @@ class medicaid_ltss_csra_resources_awaiting_transfer(Variable):
         "carry forward into later months."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1396r-5#f_1",
+        "https://uscode.house.gov/us/usc/t42/s1396r-5/#f-1",
         "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-71-4-8",
         "https://ffic.myflfamilies.com/manual/1630.pdf#page=16",
         "https://www.sos.state.co.us/CCR/DisplayRule.do?action=ruleinfo&ruleId=2918",
@@ -91,6 +96,9 @@ class medicaid_ltss_csra_resources_awaiting_transfer(Variable):
         "https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/nursing-facility-services/determining-financial-eligibility-for-care-in-nursing-facility.html",
         "https://apps.legislature.ky.gov/law/kar/titles/907/020/035/",
         "https://codeofarrules.arkansas.gov/Rules/PartDocument?partID=1333#page=276",
+        "https://ecom.wyo.gov/m800-resources/m806-assessing-spousal-resources",
+        "https://law.lis.virginia.gov/admincode/title12/agency30/chapter110/section860/",
+        "https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter178/s178.125.html",
     )
 
     def formula(person, period, parameters):

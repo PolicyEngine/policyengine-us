@@ -1,0 +1,192 @@
+# End-to-end Ohio UI cases, ORC §§ 4141.01, 4141.29 and 4141.30.
+
+# ODJFS How Ohio's Unemployment Insurance Benefit Amounts Are Calculated,
+# file page 1: $32,000 / 32 weeks = $1,000 average weekly wage.
+# https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/unemployment/PDF/HowOhioUCBenefitsAreCalculated.pdf#page=1
+# 32 >= 20, $1,000 >= $352; WBA = $1,000 * 50% = $500.
+# Duration = min(32, 26) = 26; MBA = 26 * $500 = $13,000.
+# With no earnings, payable = $500; 30 - 1 = 29 paid weeks, so annual
+# UI = min(29 * $500, $13,000) = min($14,500, $13,000) = $13,000.
+- name: Ohio UI agency wage example with maximum duration
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        oh_ui_base_period_wages: 32_000
+        oh_ui_qualifying_weeks: 32
+        oh_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 30
+    tax_units:
+      tax_unit:
+        members: [claimant]
+    spm_units:
+      spm_unit:
+        members: [claimant]
+    households:
+      household:
+        members: [claimant]
+        state_code: OH
+  output:
+    people:
+      claimant:
+        oh_ui_average_weekly_wage: 1_000
+        oh_ui_monetarily_eligible: true
+        oh_ui_dependents_count: 0
+        oh_ui_dependent_allowance: 0
+        oh_ui_weekly_benefit_amount: 500
+        oh_ui_max_weeks: 26
+        oh_ui_maximum_benefit_amount: 13_000
+        oh_ui_weekly_payable: 500
+        oh_ui: 13_000
+
+# Exact eligibility thresholds: 20 qualifying weeks and $7,040 / 20
+# = $352 average weekly wage. WBA = $176, MBA = 20 * $176 = $3,520.
+# The one claimed week is an unpaid waiting week: $176 * 0 = $0.
+- name: Ohio UI minimum wages and weeks with only the waiting week claimed
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 25
+        oh_ui_base_period_wages: 7_040
+        oh_ui_qualifying_weeks: 20
+        oh_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 1
+    tax_units:
+      tax_unit:
+        members: [claimant]
+    spm_units:
+      spm_unit:
+        members: [claimant]
+    households:
+      household:
+        members: [claimant]
+        state_code: OH
+  output:
+    people:
+      claimant:
+        oh_ui_average_weekly_wage: 352
+        oh_ui_monetarily_eligible: true
+        oh_ui_weekly_benefit_amount: 176
+        oh_ui_max_weeks: 20
+        oh_ui_maximum_benefit_amount: 3_520
+        oh_ui_weekly_payable: 176
+        oh_ui: 0
+
+# floor($7,039 / 20) = $351 < $352. No benefit despite 20
+# qualifying weeks and 10 weeks of unemployment.
+- name: Ohio UI one dollar below minimum total wages for 20 weeks
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 30
+        oh_ui_base_period_wages: 7_039
+        oh_ui_qualifying_weeks: 20
+        weeks_unemployed: 10
+    tax_units:
+      tax_unit:
+        members: [claimant]
+    spm_units:
+      spm_unit:
+        members: [claimant]
+    households:
+      household:
+        members: [claimant]
+        state_code: OH
+  output:
+    people:
+      claimant:
+        oh_ui_average_weekly_wage: 351
+        oh_ui_monetarily_eligible: false
+        oh_ui: 0
+
+# Three qualifying dependent children give class C. $52,000 / 26
+# = $2,000 AWW, 50% = $1,000 uncapped. Class A cap $624,
+# class C cap $842, so the allowance is $842 - $624 = $218.
+# 27 - 1 = 26 paid weeks: min(26 * $842, $21,892) = $21,892.
+- name: Ohio UI class C claimant with three dependent children
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 40
+        oh_ui_base_period_wages: 52_000
+        oh_ui_qualifying_weeks: 26
+        oh_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 27
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        age: 10
+        is_tax_unit_dependent: true
+      child3:
+        age: 17
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [claimant, child1, child2, child3]
+    spm_units:
+      spm_unit:
+        members: [claimant, child1, child2, child3]
+    households:
+      household:
+        members: [claimant, child1, child2, child3]
+        state_code: OH
+  output:
+    people:
+      claimant:
+        oh_ui_average_weekly_wage: 2_000
+        oh_ui_monetarily_eligible: true
+        oh_ui_dependents_count: 3
+        oh_ui_dependent_allowance: 218
+        oh_ui_weekly_benefit_amount: 842
+        oh_ui_max_weeks: 26
+        oh_ui_maximum_benefit_amount: 21_892
+        oh_ui_weekly_payable: 842
+        oh_ui: 21_892
+      child1:
+        oh_ui: 0
+      child2:
+        oh_ui: 0
+      child3:
+        oh_ui: 0
+
+# ODJFS How Ohio's Unemployment Insurance Benefit Amounts Are Calculated,
+# file page 3: WBA $400, earnings $200, exemption = 20% * $400 = $80,
+# earnings deduction = $120, benefit paid = $280.
+# https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/unemployment/PDF/HowOhioUCBenefitsAreCalculated.pdf#page=3
+# $16,000 / 20 weeks = $800 AWW; WBA = $400; MBA = 20 * $400 = $8,000.
+# Five weeks claimed less one waiting week gives 4 * $280 = $1,120.
+- name: Ohio UI agency partial earnings example
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 32
+        oh_ui_base_period_wages: 16_000
+        oh_ui_qualifying_weeks: 20
+        oh_ui_gross_weekly_earnings: 200
+        weeks_unemployed: 5
+    tax_units:
+      tax_unit:
+        members: [claimant]
+    spm_units:
+      spm_unit:
+        members: [claimant]
+    households:
+      household:
+        members: [claimant]
+        state_code: OH
+  output:
+    people:
+      claimant:
+        oh_ui_average_weekly_wage: 800
+        oh_ui_monetarily_eligible: true
+        oh_ui_weekly_benefit_amount: 400
+        oh_ui_max_weeks: 20
+        oh_ui_maximum_benefit_amount: 8_000
+        oh_ui_weekly_payable: 280
+        oh_ui: 1_120

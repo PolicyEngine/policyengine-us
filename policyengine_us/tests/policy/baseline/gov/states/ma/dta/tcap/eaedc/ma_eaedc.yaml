@@ -167,7 +167,7 @@
     ma_tafdc_payment_standard: 8_841 # 688*3 + 753*9 (FY25 raise effective 2025-04-01)
     ma_tafdc_eligible_dependent: [False, True]
     ma_tafdc_dependent_care_deduction: 0
-    ma_tafdc: 7_541 # 579.67*3 + 644.67*9
+    ma_tafdc: 7_541 # 8,841 - 1,800 + 500 in September
     ma_eaedc_eligible: false
     ma_eaedc_immigration_status_eligible: true
     # financial_eligible / income_eligible flip true after FY25 raise (standard_assistance > net_income)
@@ -215,7 +215,7 @@
     ma_tafdc_payment_standard: 688
     ma_tafdc_eligible_dependent: [False, True]
     ma_tafdc_dependent_care_deduction: 0
-    ma_tafdc: 580      # In 2025-05: 688 - 300 + 41.7 = 429.7
+    ma_tafdc: 538 # January payment standard of $688 minus $150 in countable income
     ma_eaedc_eligible: true
     ma_eaedc_immigration_status_eligible: true
     ma_eaedc_financial_eligible: true
@@ -455,3 +455,37 @@
     ma_eaedc_assets_limit_eligible: [true, true]
     ma_eaedc_eligible: [true, false]
     ma_eaedc: [72.80, 0]
+
+- name: A disabled adult with roomer income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        is_disabled: true
+        is_tax_unit_head_or_spouse: true
+        roomer_income: 9_600
+    spm_units:
+      spm_unit:
+        members: [person1]
+        ma_eaedc_living_arrangement: A
+        ma_eaedc_countable_assets: 1_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: MA
+  output:
+    # 106 CMR 704.210(F): net roomer income is $800 x 75% = $600 a month.
+    # $600 - $200 - $30 = $370; months 1-4 also get the one-third disregard:
+    # $370 x 0.67 = $247.90. $247.90 x 4 + $370 x 8 = $3,951.60.
+    ma_eaedc_countable_earned_income: 3_951.6
+    # Standard: $401 x 3 + $441.10 x 9 = $5,172.90.
+    ma_eaedc_standard_assistance: 5_172.9
+    # Jan-Mar: ($401 - $247.90) x 3 = $459.30. Apr: $441.10 - $247.90 = $193.20.
+    # May-Dec: ($441.10 - $370) x 8 = $568.80.
+    # $459.30 + $193.20 + $568.80 = $1,221.30.
+    ma_eaedc: 1_221.3

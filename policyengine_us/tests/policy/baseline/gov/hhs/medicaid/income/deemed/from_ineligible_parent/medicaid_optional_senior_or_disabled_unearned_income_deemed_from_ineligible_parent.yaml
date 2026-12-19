@@ -1943,3 +1943,66 @@
           2026-12: 489
       sibling:
         ssi_ineligible_child_allocation: 5_964
+
+# Missouri lists interest income as unearned income (DSS Manual § 0805.015.30). The
+# parent's $10 a month of interest takes the first $10 of the $20 exclusion, and the
+# rest comes off earnings: (3,000 - 10 - 65) / 2 = 1,462.50 x 12 = 17,550, less the
+# parent allowance (994 x 12 = 11,928) -> 5,622. Without the interest: 5,562.
+- name: Missouri counts a parent's interest in deemed income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 12
+        is_ssi_disabled: true
+      person2:
+        age: 40
+        is_parent: true
+        ssi_earned_income: 36_000
+        taxable_interest_income: 120
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      child_marital_unit:
+        members: [person1]
+      parent_marital_unit:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MO
+  output:
+    medicaid_senior_or_disabled_unearned_income: [0, 120]
+    medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent: [5_622, 0]
+
+- name: Hawaii excludes a parent's interest and dividends in optional Medicaid deeming.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 12
+        is_ssi_disabled: true
+      person2:
+        age: 40
+        is_parent: true
+        ssi_earned_income: 36_000
+        taxable_interest_income: 60
+        qualified_dividend_income: 60
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      child_marital_unit:
+        members: [person1]
+      parent_marital_unit:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: HI
+  output:
+    # (3,000 - 20 - 65) / 2 - 994 = 463.50 per month, or 5,562 per year.
+    medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent: [5_562, 0]
