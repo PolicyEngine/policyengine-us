@@ -806,3 +806,33 @@ def test_monthly_age_axis_still_splits_minor_alongside_is_married_axis():
         ],
     ]
     assert _fallback_pairs(people, axes=axes) == []
+
+
+def test_is_married_axis_preserves_initial_student_split_alongside_age_sweep():
+    people = {
+        "a": {"age": {"2026": 30}},
+        "b": {"age": {"2026": 23}, "is_full_time_student": {"2026": True}},
+    }
+    axes = [
+        [
+            {
+                "name": "age",
+                "index": 1,
+                "period": "2026",
+                "min": 24,
+                "max": 25,
+                "count": 2,
+            }
+        ],
+        [
+            {
+                "name": "is_married",
+                "index": 0,
+                "period": "2026",
+                "min": 0,
+                "max": 1,
+                "count": 2,
+            }
+        ],
+    ]
+    assert _fallback_pairs(people, axes=axes) == []

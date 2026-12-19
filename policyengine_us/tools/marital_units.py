@@ -243,9 +243,11 @@ def _sample_dimension_indices(count, updates, max_steps):
                 below = np.flatnonzero(values < threshold)
                 above = np.flatnonzero(values >= threshold)
                 if below.size:
+                    chosen.add(int(below[0]))
                     chosen.add(int(below[-1]))
                 if above.size:
                     chosen.add(int(above[0]))
+                    chosen.add(int(above[-1]))
         else:
             false_idx = np.flatnonzero(values <= 0)
             true_idx = np.flatnonzero(values > 0)
@@ -272,9 +274,11 @@ def _pairing_points(people, axes, default_period):
         yield people
         return
 
+    original_people = people
     people = people.copy()
     names = list(people)
     pairing_inputs = _FALLBACK_INPUTS + ("monthly_age",)
+    has_group_marriage_axis = False
     dimensions = []
     for dimension in axes:
         if not isinstance(dimension, (list, tuple)) or not dimension:
@@ -293,9 +297,17 @@ def _pairing_points(people, axes, default_period):
             if not isinstance(axis, dict):
                 continue
             variable = axis.get("name")
+            date = axis.get("period") or default_period
+            if variable in ("is_married", "filing_status"):
+                if date is not None:
+                    try:
+                        periods.period(date)
+                    except (ValueError, TypeError) as error:
+                        raise _LeaveToCore from error
+                has_group_marriage_axis = True
+                continue
             if variable not in pairing_inputs:
                 continue
-            date = axis.get("period") or default_period
             try:
                 if (
                     variable != "monthly_age"
@@ -346,8 +358,11 @@ def _pairing_points(people, axes, default_period):
         if updates:
             dimensions.append((int(count), updates))
 
+    if has_group_marriage_axis:
+        yield original_people
     if not dimensions:
-        yield people
+        if not has_group_marriage_axis:
+            yield people
         return
 
     # Bound the Cartesian product on large sweeps by sampling critical
