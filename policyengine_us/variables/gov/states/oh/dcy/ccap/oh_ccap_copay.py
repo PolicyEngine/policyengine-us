@@ -9,6 +9,9 @@ class oh_ccap_copay(Variable):
     definition_period = MONTH
     defined_for = StateCode.OH
     reference = (
+        "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5180/6/1/5180$6-1-05_20260801.pdf#page=2",
+        "https://dam.assets.ohio.gov/image/upload/childrenandyouth.ohio.gov/For%20Partners/Rules%20and%20Resources/2025/PL_21.pdf#page=4",
+        "https://dam.assets.ohio.gov/image/upload/childrenandyouth.ohio.gov/For%20Partners%20and%20Providers/Rules%20and%20Resources/2026/PL_45.pdf#page=4",
         "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5180/2/16/5180$2-16-05_20221211.pdf",
         "https://codes.ohio.gov/assets/laws/administrative-code/pdfs/5180/2/16/5180$2-16-05_PH_FF_A_APP5_20221201_0903.pdf",
     )
@@ -35,34 +38,39 @@ class oh_ccap_copay(Variable):
         # shifted down by 1e-4 so that a ratio rounded exactly onto a 5% band
         # (which float32 stores as e.g. 1.0499999) still lands in that band
         # rather than the prior one.
-        rounded_ratio = np.ceil(fpl_ratio / p.rounding_increment) * p.rounding_increment
+        ratio_in_increments = np.round(fpl_ratio / p.rounding_increment, 4)
+        rounded_ratio = np.ceil(ratio_in_increments) * p.rounding_increment
         # PL 21's desk aid makes each band inclusive of its rounded-up dollar
         # endpoint (a family at exactly a band's published maximum stays in
         # that band), so step down one band when income also fits the
         # previous band's ceiled dollar maximum.
         previous_ratio = max_(rounded_ratio - p.rounding_increment, 0)
-        previous_band_max = np.ceil(previous_ratio * fpg_annual / MONTHS_IN_YEAR)
+        # Round the monthly income limits to cents before taking the ceiling.
+        previous_band_max = np.ceil(
+            np.round(previous_ratio * fpg_annual / MONTHS_IN_YEAR, 2)
+        )
         rounded_ratio = where(
             monthly_income <= previous_band_max, previous_ratio, rounded_ratio
         )
         # (B)(4): the band's maximum monthly income is the rounded percentage
         # times the annual FPG, divided by twelve, rounded up to the nearest
         # dollar.
-        band_max_monthly_income = np.ceil(rounded_ratio * fpg_annual / MONTHS_IN_YEAR)
+        band_max_monthly_income = np.ceil(
+            np.round(rounded_ratio * fpg_annual / MONTHS_IN_YEAR, 2)
+        )
         # (B)(5): multiply the band-maximum monthly income by the copay
         # multiplier, round to the nearest dollar, annualize, and divide by
         # the number of weeks in the state fiscal year for the weekly copay.
         multiplier = p.multiplier.calc(rounded_ratio)
-        weekly_copay = (
-            np.round(band_max_monthly_income * multiplier)
-            * MONTHS_IN_YEAR
-            / p.weeks_in_fiscal_year
-        )
+        unrounded_copay = np.round(band_max_monthly_income * multiplier, 2)
+        # The desk aid rounds exact half dollars up.
+        rounded_copay = np.floor(unrounded_copay + 0.5)
+        weekly_copay = rounded_copay * MONTHS_IN_YEAR / p.weeks_in_fiscal_year
         # (A)(3)(a): families at or below 100% FPG have a zero copayment;
         # per the PL 21 desk aid the 100% standard is the ceiled dollar
         # amount.
         waiver_income_limit = np.ceil(
-            p.fpl_waiver_threshold * fpg_annual / MONTHS_IN_YEAR
+            np.round(p.fpl_waiver_threshold * fpg_annual / MONTHS_IN_YEAR, 2)
         )
         weekly_copay = where(monthly_income <= waiver_income_limit, 0, weekly_copay)
         # The model assumes one family care arrangement and retains the

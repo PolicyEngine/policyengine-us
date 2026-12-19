@@ -9,6 +9,7 @@ class oh_ccap_income_eligible(Variable):
     defined_for = StateCode.OH
     reference = (
         "https://dam.assets.ohio.gov/image/upload/childrenandyouth.ohio.gov/For%20Partners/Rules%20and%20Resources/2025/PL_21.pdf#page=2",
+        "https://dam.assets.ohio.gov/image/upload/childrenandyouth.ohio.gov/For%20Partners%20and%20Providers/Rules%20and%20Resources/2026/PL_45.pdf#page=2",
         "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5180/2/16/5180$2-16-03_20220227.pdf",
         "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5180/6/1/5180$6-1-03_20260801.pdf",
         "https://codes.ohio.gov/ohio-administrative-code/rule-5180:6-1-02",
@@ -47,7 +48,6 @@ class oh_ccap_income_eligible(Variable):
         )
         enrolled = spm_unit("oh_ccap_enrolled", period)
         rate = where(enrolled, p.ongoing_eligibility, initial_rate)
-        # PL 21 publishes the monthly dollar standards rounded up to the next
-        # whole dollar.
-        income_limit = np.ceil(fpg * rate)
+        # Round the monthly standard to cents before rounding up to a whole dollar.
+        income_limit = np.ceil(np.round(fpg * rate, 2))
         return countable_income <= income_limit
