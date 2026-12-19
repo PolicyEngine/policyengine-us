@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wa.dcyf.wccc.payment.wa_wccc_day_type import (
+    WAWCCCDayType,
+)
+from policyengine_us.variables.gov.states.wa.dcyf.wccc.payment.wa_wccc_family_home_age_group import (
+    WAWCCCFamilyHomeAgeGroup,
+)
 from policyengine_us.variables.gov.states.wa.dcyf.wccc.payment.wa_wccc_provider_type import (
     WAWCCCProviderType,
 )
@@ -19,30 +25,41 @@ class wa_wccc_max_monthly_reimbursement(Variable):
     )
 
     def formula(person, period, parameters):
-        # We use the FULL_DAY monthly billing unit counts for every day_type
-        # at the moment. WAC 110-15-0190(3)(c)/(6)/(8)(b) defines distinct
-        # half-day / partial-day unit counts, but we don't track those
-        # separately; wa_wccc_day_type defaults to FULL_DAY, so microsim is
-        # unaffected. When day-type-specific units are added, also add the
-        # corresponding parameters (e.g., center_half_days).
         rates = parameters(period).gov.states.wa.dcyf.wccc.rates
         units = rates.monthly_units
         day_type = person("wa_wccc_day_type", period)
+        is_full_day = day_type == WAWCCCDayType.FULL_DAY
 
+        # The day type selects the full-time authorization. Centers treat
+        # partial days as half days.
         center_region = person.household("wa_wccc_center_region", period)
         center_age = person("wa_wccc_center_age_group", period)
-        center_monthly = (
-            rates.center[center_region][center_age][day_type] * units.center_full_days
-        )
+        center_days = where(is_full_day, units.center_full_days, units.center_half_days)
+        center_monthly = rates.center[center_region][center_age][day_type] * center_days
 
         family_home_region = person.household("wa_wccc_region", period)
         family_home_age = person("wa_wccc_family_home_age_group", period)
-        family_home_monthly = (
-            rates.family_home[family_home_region][family_home_age][day_type]
-            * units.family_home_full_days
+        family_home_rates = rates.family_home[family_home_region][family_home_age]
+        # A school-age partial day represents the full-time unit under
+        # WAC 110-15-0190(6). Schedule-based units use the full-day count as
+        # an estimate when only the day type is available.
+        is_full_time_partial_day = (day_type == WAWCCCDayType.PARTIAL_DAY) & (
+            family_home_age == WAWCCCFamilyHomeAgeGroup.SCHOOL_AGE
+        )
+        family_home_monthly = where(
+            is_full_time_partial_day,
+            family_home_rates.PARTIAL_DAY * units.family_home_partial_days
+            + family_home_rates.FULL_DAY
+            * units.family_home_full_days_in_partial_day_unit,
+            family_home_rates[day_type] * units.family_home_full_days,
         )
 
-        in_home_monthly = rates.in_home_relative * units.in_home_relative_full_hours
+        in_home_hours = where(
+            is_full_day,
+            units.in_home_relative_full_hours,
+            units.in_home_relative_half_day_hours,
+        )
+        in_home_monthly = rates.in_home_relative * in_home_hours
 
         provider_type = person("wa_wccc_provider_type", period)
         return select(
