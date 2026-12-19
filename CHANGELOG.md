@@ -1,3 +1,18 @@
+## [2.238.42] - 2026-12-19
+
+### Fixed
+
+- Deduct qualifying monthly child support from combined Montana TANF income after earned income disregards. Use Montana’s published gross, net, benefit and payment standards and allow income equal to the gross or benefit limit.
+- Updated Social Security stage-1 contract tests to compare parameter instants rather than raw strings and removed the reversed-range test case for `policyengine-core` compatibility.
+
+
+## [2.238.41] - 2026-12-19
+
+### Fixed
+
+- Corrected Maryland Child Care Scholarship payments for partially itemized bills, service units, income limits, exempt child earnings and property sales. Copays apply to the three youngest eligible children in care, stay between zero and 7% of family income and are waived at or below the federal poverty guideline from July 2026.
+
+
 ## [2.238.40] - 2026-12-19
 
 ### Fixed

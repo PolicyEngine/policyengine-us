@@ -923,3 +923,23 @@
     medicaid_optional_senior_or_disabled_income_limit: [13_572, 13_572]
     is_optional_senior_or_disabled_for_medicaid: [false, false]
     medicaid_category: [NONE, NONE]
+
+- name: Maryland married couple one dollar above the $3,000 resource limit is ineligible without SSI.
+  period: 2026
+  input:
+    people:
+      spouse1:
+        age: 70
+        ssi_countable_resources: 1_501
+      spouse2:
+        age: 70
+        ssi_countable_resources: 1_500
+    tax_units:
+      couple: {members: [spouse1, spouse2]}
+    marital_units:
+      couple: {members: [spouse1, spouse2]}
+    households:
+      home: {members: [spouse1, spouse2], state_code: MD}
+  output:
+    is_optional_senior_or_disabled_asset_eligible: [false, false]
+    is_optional_senior_or_disabled_for_medicaid: [false, false]

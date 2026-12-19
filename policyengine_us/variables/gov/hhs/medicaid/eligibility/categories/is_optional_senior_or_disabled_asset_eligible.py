@@ -79,12 +79,21 @@ class is_optional_senior_or_disabled_asset_eligible(Variable):
         )
         # COMAR 10.09.24.06(B)(3) counts parental resources without specifying
         # an amount. Use SSI's excess over the parental allowance by default
-        # (42 CFR 435.601(b), 20 CFR 416.1202(b)). The child keeps the
-        # individual limit even with two parents.
+        # (42 CFR 435.601(b), 20 CFR 416.1202(b)), except in states whose
+        # section 1902(r)(2) rules exempt children from ABD asset limits (MA,
+        # MN) or apply state-specific parental exclusions/allowances before
+        # deeming (ME $8k/$12k savings exclusion, NY Medicaid resource standard).
+        uses_federal_ssi_parental_deeming = ~deems_entire & ~np.isin(
+            state, ["MA", "ME", "MN", "NY"]
+        )
         deemed_resources = where(
             deems_entire,
             where(deems_parents, parental_resources, 0),
-            person("ssi_resources_deemed_from_ineligible_parent", month),
+            where(
+                uses_federal_ssi_parental_deeming,
+                person("ssi_resources_deemed_from_ineligible_parent", month),
+                0,
+            ),
         )
         # Inputs are stored as float32, so compare whole cents with the limit.
         assets = np.round(

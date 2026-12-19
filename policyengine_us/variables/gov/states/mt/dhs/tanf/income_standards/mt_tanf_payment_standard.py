@@ -7,7 +7,13 @@ class mt_tanf_payment_standard(Variable):
     label = "Montana Temporary Assistance for Needy Families (TANF) payment standard"
     unit = USD
     definition_period = MONTH
-    reference = "https://dphhs.mt.gov/assets/hcsd/TANF/TANFStatePlan.pdf#page=10"
+    reference = (
+        "https://rules.mt.gov/gateway/RuleNo.asp?RN=37.78.420",
+        "https://dphhs.mt.gov/hcsd/TANF",
+        "https://dphhs.mt.gov/assets/hcsd/TANF/TANFStatePlan.pdf#page=10",
+        # PDF pages 2-3
+        "https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF001.pdf#page=2",
+    )
     defined_for = StateCode.MT
 
     def formula(spm_unit, period, parameters):
@@ -25,3 +31,9 @@ class mt_tanf_payment_standard(Variable):
             + p_fpg.additional_person[state_group] * (capped_size - 1)
         ) / MONTHS_IN_YEAR
         return monthly_fpg * p.income_standards.payment_fpg_rate
+
+    def formula_2023_07_01(spm_unit, period, parameters):
+        p = parameters(period).gov.states.mt.dhs.tanf
+        size = spm_unit("mt_tanf_assistance_unit_size", period)
+        table = p.income_standards.cash_standards_table
+        return where(size > 0, table.payment[clip(size, 1, p.max_unit_size)], 0)

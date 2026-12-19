@@ -10195,6 +10195,43 @@ candidates:
   note: 'PE-US follows COMAR: strike_benefits count, assumed not employee-funded, and the documentation records
     that manual Attachment B excludes funds without employee contributions (income/sources/unearned.yaml, md_meap_countable_income.py).
     Verify the conflicting manual provision and applicable versions.'
+- id: us-md:medicaid-ssi-related-non-cash-coverage
+  program: medicaid
+  years:
+    from: 2008
+    type: calendar
+  question: Does Maryland cover aged, blind, or disabled applicants who meet SSI financial requirements without receiving SSI as optionally categorically needy?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1396a(a)(10)(A)(ii)(I)
+    url: https://uscode.house.gov/us/usc/t42/s1396a/
+  - kind: regulation
+    citation: 42 CFR 435.201 and 435.210
+    url: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/xhtml/CFR-2025-title42-vol4-part435-subpartC.html
+  - kind: plan
+    citation: Maryland Medicaid State Plan, Attachment 2.2-A B.1, TN 09-01, effective October 1, 2008
+    url: https://health.maryland.gov/mmcp/Documents/State%20Plan/Current%20Section%202%20to%20Attachment%202.2A_5_23_2025.pdf#page=40
+  - kind: regulation
+    citation: COMAR 10.09.24.03(B), (D)(1), and (E)(4)
+    url: https://regs.maryland.gov/us/md/exec/comar/10.09.24.03
+  - kind: guidance
+    citation: Maryland Department of Health, Guide to Maryland Medical Assistance Coverage Groups (April 2025), S02 and S98 (PDF pages 12, 14-15)
+    url: https://health.maryland.gov/mmcp/Coverage%20Groups/coverage-group-guide.pdf#page=12
+  readings:
+    statute: Federal law (42 U.S.C. 1396a(a)(10)(A)(ii)(I); 42 CFR 435.210) authorizes the optional non-cash SSI-related group, and Maryland expressly elects it in CMS-approved State Plan Attachment 2.2-A B.1 (TN 09-01).
+    other: Reading COMAR 10.09.24.03(D) and MDH's Coverage Groups Guide as exhaustive would limit ordinary noninstitutional categorically needy coverage without SSI to narrow exceptions and leave other aged, blind, or disabled applicants in the medically needy group.
+  example: In 2026 a 70-year-old Maryland resident with $900 per month in Social Security, no countable resources, and no SSI qualifies under the elected optional group because $880 in countable monthly income is below $994.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/covers_non_ssi_recipients.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/limit/uses_ssi_federal_benefit_rate.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/assets/limit/individual_limit_inclusive.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/assets/limit/couple_limit_inclusive.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12023
+  state: unreviewed
+  note: Maryland's CMS-approved State Plan Attachment 2.2-A B.1 controls over narrower COMAR/manual summaries under Title XIX.
 - id: us-md:medically-needy-non-abd-spouse-unit
   program: medicaid
   years:
@@ -32890,33 +32927,66 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11391
   state: open
   note: Scoped strictly to FY2027 (2026-10 through 2027-09); FY2028 onward resumes the 75% FPG formula.
-- id: us-md:medicaid-ssi-related-non-cash-coverage
-  program: medicaid
+
+- id: us-mt:tanf-cash-standards-effective-date
+  program: tanf
   years:
-    from: 2008
+    from: 2023
+    to: 2026
     type: calendar
-  question: Does Maryland cover aged, blind, or disabled applicants who meet SSI financial requirements without receiving SSI as optionally categorically needy?
+  question: Which Montana TANF cash standards apply from July 2023 through September 2026, including the month of the reported rule change?
   sources:
-  - kind: statute
-    citation: 42 U.S.C. 1396a(a)(10)(A)(ii)(I)
-    url: https://uscode.house.gov/us/usc/t42/s1396a/
   - kind: regulation
-    citation: 42 CFR 435.201 and 435.210
-    url: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/xhtml/CFR-2025-title42-vol4-part435-subpartC.html
+    citation: ARM 37.78.420, historical text and amendment date unverified
+    url: https://rules.mt.gov/gateway/RuleNo.asp?RN=37.78.420
+  - kind: agency-practice
+    citation: Montana DPHHS TANF eligibility and payment schedule effective July 1, 2023
+    url: https://dphhs.mt.gov/hcsd/TANF
   - kind: plan
-    citation: Maryland Medicaid State Plan, Attachment 2.2-A B.1, TN 09-01, effective October 1, 2008
-    url: https://health.maryland.gov/mmcp/Documents/State%20Plan/Current%20Section%202%20to%20Attachment%202.2A_5_23_2025.pdf#page=40
-  - kind: regulation
-    citation: COMAR 10.09.24.03(B), (D)(1), and (E)(4)
-    url: https://regs.maryland.gov/us/md/exec/comar/10.09.24.03
+    citation: Montana TANF State Plan No. 25, section D, page 10
+    url: https://dphhs.mt.gov/assets/hcsd/TANF/TANFStatePlan.pdf#page=10
+  - kind: manual
+    citation: Montana TANF 001, pages 1–3
+    url: https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF001.pdf#page=1
   readings:
-    statute: The federal statute and regulations allow coverage without receipt of SSI for people who meet its financial requirements. Maryland expressly elects that group in Attachment 2.2-A B.1.
-    other: Reading the COMAR coverage group list as exhaustive would limit the ordinary noninstitutional categorically needy route without SSI to the exceptions in .03(D), and leave other aged, blind, or disabled applicants in the medically needy group.
-  example: In 2026 a 70-year-old Maryland resident with $900 per month in Social Security, no countable resources, and no SSI can qualify under the elected optional group because $880 in countable monthly income is below $994.
+    statute: The reported earlier rule would retain the older schedule, including a $504 payment standard for three people, until a September 2026 amendment.
+    other: DPHHS and the State Plan apply the standards based on the 2023 poverty guidelines from July 1, 2023, including a $725 payment standard for three people.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/mt/dhs/tanf/income_standards/cash_standards_table.yaml
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/income_standards/mt_tanf_benefit_standard.py
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/income_standards/mt_tanf_gross_income_standard.py
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/income_standards/mt_tanf_net_income_standard.py
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/income_standards/mt_tanf_payment_standard.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11419
+  state: open
+  note: The model uses the published DPHHS schedule. The historical rule, amendment notices and appropriation need verification before deciding the earlier months and the treatment of September 2026.
+- id: us-mt:tanf-income-standard-equality
+  program: tanf
+  years:
+    from: 2024
+    type: calendar
+  question: Does Montana TANF allow gross or countable income equal to the applicable income eligibility standard?
+  sources:
+  - kind: regulation
+    citation: ARM 37.78.420(3), page 1
+    url: https://rules.mt.gov/gateway/RuleNo.asp?RN=37.78.420
+  - kind: manual
+    citation: Montana TANF 604-1, pages 1–2
+    url: https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF604-1Jan012018.pdf
+  - kind: plan
+    citation: Montana TANF State Plan No. 25, section E, page 10
+    url: https://dphhs.mt.gov/assets/hcsd/TANF/TANFStatePlan.pdf#page=10
+  readings:
+    statute: ARM 37.78.420(3) disqualifies a unit when its gross or countable income exceeds the applicable standard. TANF 604-1 expressly allows equality at both tests.
+    other: State Plan No. 25 disqualifies a unit when income equals or exceeds either standard.
   pe_us:
     follows: statute
     code:
-    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/covers_non_ssi_recipients.yaml
-    prs: []
-  state: unreviewed
-  note: The federal criteria and approved State Plan determine this group's eligibility.
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/eligibility/mt_tanf_gmi_eligible.py
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/eligibility/mt_tanf_benefit_standard_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11419
+  state: ruled
