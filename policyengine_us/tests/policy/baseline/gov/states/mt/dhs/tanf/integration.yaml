@@ -492,3 +492,120 @@
     mt_tanf_eligible: true
     # TANF = 575.17
     mt_tanf: 575.17
+
+- name: Dependent secondary school student's earnings are excluded
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age:
+          2026: 40
+        weekly_hours_worked:
+          2026: 35
+        is_tax_unit_head_or_spouse:
+          2026: true
+        immigration_status:
+          2026: CITIZEN
+      child:
+        age:
+          2026: 16
+        is_tax_unit_dependent:
+          2026: true
+        is_in_secondary_school:
+          2026: true
+        employment_income_before_lsr:
+          2026: 9_600
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: MT
+  output:
+    # TANF 502-1 p. 2 excludes the child's $9,600 / 12 = $800 monthly wages.
+    # The parent has no earnings. Neither person has unearned income.
+    mt_tanf_gross_earned_income_person: [0, 0]
+    mt_tanf_gross_income: 0
+    mt_tanf_countable_income: 0
+    mt_tanf_eligible: true
+
+- name: Monthly full-time high school attendance qualifies an 18-year-old for the grant
+  period: 2026-10
+  absolute_error_margin: 0.5
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        weekly_hours_worked: {2026: 35}
+        immigration_status: {2026: CITIZEN}
+      child:
+        age: {2026: 18.5}
+        is_tax_unit_dependent: {2026: true}
+        mt_tanf_school_attendance: FULL_TIME_HIGH_SCHOOL
+        employment_income_before_lsr: {2026: 9_600}
+    spm_units:
+      spm_unit: {members: [parent, child]}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: {2026: MT}}
+  output:
+    mt_tanf_eligible_child: [false, true]
+    mt_tanf_assistance_unit_size: 2
+    # TANF 502-1 p. 2 excludes $9,600 / 12 = $800 before work deductions.
+    mt_tanf_gross_earned_income_person: [0, 0]
+    mt_tanf_countable_income: 0
+    mt_tanf_eligible: true
+    # TANF 001 p. 2 gives $575 for two people, to the nearest dollar.
+    mt_tanf: 575
+
+- name: A student filing separately or on the parent's return leaves one working parent
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        weekly_hours_worked: {2026: 30}
+      student:
+        age: {2026: 18.5}
+        is_tax_unit_dependent: {2026: false}
+        mt_tanf_school_attendance: FULL_TIME_HIGH_SCHOOL
+        employment_income_before_lsr: {2026: 9_600}
+      toddler:
+        age: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+      other_parent:
+        age: {2026: 40}
+        weekly_hours_worked: {2026: 30}
+      other_student:
+        age: {2026: 18.5}
+        is_tax_unit_dependent: {2026: true}
+        mt_tanf_school_attendance: FULL_TIME_HIGH_SCHOOL
+        employment_income_before_lsr: {2026: 9_600}
+      other_toddler:
+        age: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+    tax_units:
+      parent_return: {members: [parent, toddler]}
+      student_return: {members: [student]}
+      family_return: {members: [other_parent, other_student, other_toddler]}
+    spm_units:
+      separate: {members: [parent, student, toddler]}
+      together: {members: [other_parent, other_student, other_toddler]}
+    households:
+      first: {members: [parent, student, toddler], state_code: {2026: MT}}
+      second: {members: [other_parent, other_student, other_toddler], state_code: {2026: MT}}
+  output:
+    mt_tanf_assistance_unit_size: [3, 3]
+    # With a toddler, 30 hours meets the single-parent 27-hour threshold.
+    mt_tanf_is_working: [true, false, false, true, false, false]
+    mt_tanf_meets_work_requirements: [true, true]
+    # Exclude the students' $800 monthly wages. $24,860 * 0.35 / 12 = $725.08.
+    mt_tanf_countable_income: [0, 0]
+    mt_tanf: [725.08, 725.08]

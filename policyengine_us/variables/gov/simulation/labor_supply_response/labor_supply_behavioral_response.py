@@ -16,7 +16,7 @@ class labor_supply_behavioral_response(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.simulation.labor_supply_responses
         simulation = person.simulation
-        if simulation.baseline is None:
+        if not simulation.compares_with_current_law:
             return 0  # No reform, no impact
 
         substitution_elasticities = p.elasticities.substitution

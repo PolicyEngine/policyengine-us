@@ -1,5 +1,4 @@
-# Rules such as TANF read earnings before any labor supply response. These cases enter
-# each amount under its public name and check that both names give the amount entered.
+# Rules such as TANF read earnings before any labor supply response.
 - name: One person's inputs reach the variables that rules read
   period: 2026
   input:
@@ -73,16 +72,16 @@
     # $18,000 / 12 = $1,500
     tanf_gross_earned_income: [1_500, 0]
 
-- name: The public amount is used when both are entered
+- name: Flat inputs keep the two amounts separate when both names are entered
   period: 2026
   input:
     employment_income: 12_000
     employment_income_before_lsr: 9_000
   output:
-    employment_income_before_lsr: 12_000
+    employment_income_before_lsr: 9_000
     employment_income: 12_000
 
-- name: A public amount of zero is used when both are entered
+- name: A person's public amount of zero takes precedence over the base
   period: 2026
   input:
     people:

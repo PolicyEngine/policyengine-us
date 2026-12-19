@@ -23,6 +23,9 @@ from policyengine_us.variables.household.demographic.geographic.state.in_state i
 from policyengine_us.variables.household.demographic.geographic.state_code import (
     StateCode,
 )
+from policyengine_us.variables.household.demographic.geographic.state_name import (
+    StateName,
+)
 from policyengine_us.tools.parameters import (
     EARLIEST_STRUCTURAL_REFORM_YEAR,
     FIRST_MODELED_YEAR,
@@ -50,6 +53,7 @@ from policyengine_core.parameters.operations.uprate_parameters import (
 from .tools.default_uprating import add_default_uprating
 from .tools.general import record_model_variable_classes
 from .tools.marital_units import infer_missing_marital_units
+from .tools.only_household import put_everyone_in_only_household
 from .tools.tob import TobCalculationMixin
 from .tools.social_security_inputs import (
     SOCIAL_SECURITY_COMPONENTS,
@@ -196,6 +200,9 @@ _PENDING_LTCI_MULTIDIM = ContextVar("_pe_us_pending_ltci_multidim", default=None
 _CSRA_SENTINEL_PERIOD = ContextVar("_ltss_csra_sentinel_period", default=None)
 _IN_CSRA_BUILD = ContextVar("_ltss_in_csra_build", default=False)
 _IN_CSRA_CALC = ContextVar("_ltss_in_csra_calc", default=False)
+# Core passes the system and period to preprocess_situation, but only the
+# builder sees which simulation (if any) is receiving the inputs.
+_ENTITY_BUILD_SIMULATION = ContextVar("_entity_build_simulation", default=None)
 
 
 def _core_latest_input_key(p_obj, def_period="month"):
@@ -303,15 +310,14 @@ def _install_ltci_multidim_hook():
         ):
             raw_input = input_dict
             tok_b = _IN_CSRA_BUILD.set(True)
+            target = _ENTITY_BUILD_SIMULATION.set(simulation)
             try:
                 sim = orig_build(self, tax_benefit_system, input_dict, simulation)
             finally:
+                _ENTITY_BUILD_SIMULATION.reset(target)
                 _IN_CSRA_BUILD.reset(tok_b)
                 _PENDING_LTCI_MULTIDIM.set(None)
                 _CSRA_SENTINEL_PERIOD.set(None)
-            if simulation is not None:
-                people = input_dict.get(tax_benefit_system.person_entity.plural)
-                _forget_replaced_amounts(sim, (people or {}).values(), self)
             if sim is not None:
                 sim._ltss_init_done = True
                 if isinstance(raw_input, dict):
@@ -340,7 +346,7 @@ def _install_ltci_multidim_hook():
         ):
             # Flat input skips preprocess_situation, which does this for the rest.
             renamed_input = _enter_flat_inputs_before_response(
-                input_dict, self.default_period, tax_benefit_system
+                input_dict, self.default_period, tax_benefit_system, simulation
             )
             tok_bv = _IN_CSRA_BUILD.set(True)
             try:
@@ -350,8 +356,6 @@ def _install_ltci_multidim_hook():
             finally:
                 _IN_CSRA_BUILD.reset(tok_bv)
                 _CSRA_SENTINEL_PERIOD.set(None)
-            if simulation is not None:
-                _forget_replaced_amounts(sim, [input_dict], self)
             if sim is not None:
                 sim._ltss_init_done = True
                 # Batch 6 R67 P1 #1: Mark every flat-builder LTCI input period
@@ -598,6 +602,7 @@ def _install_ltci_multidim_hook():
                     dep_holders[id(h_obj)] = h_obj
         for dep_v in (
             "monthly_age",
+            "age_in_month",
             "is_child_of_medicaid_caretaker",
             "medicaid_ltss_csra",
             "medicaid_ltss_csra_resource_eligible",
@@ -855,6 +860,7 @@ def _install_ltci_multidim_hook():
                         "social_security_birth_month",
                         "social_security_birth_day",
                         "monthly_age",
+                        "age_in_month",
                         "is_aged",
                         "is_ssi_aged",
                         "is_ssi_disabled",
@@ -1022,6 +1028,7 @@ def _install_ltci_multidim_hook():
                         "social_security_birth_month",
                         "social_security_birth_day",
                         "monthly_age",
+                        "age_in_month",
                         "is_aged",
                         "is_ssi_aged",
                         "is_ssi_disabled",
@@ -1383,6 +1390,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         import math
         import numpy as np
 
+        situation = put_everyone_in_only_household(situation)
         situation = infer_missing_marital_units(situation, default_period, self)
         people = situation.get("people")
         if isinstance(people, dict):
@@ -1481,6 +1489,14 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         norm_axes.append(ax_group)
                 situation["axes"] = norm_axes
 
+            normalized_households = _normalize_household_states(
+                people,
+                situation.get("households"),
+                default_period,
+                situation.get("axes"),
+            )
+            if normalized_households is not None:
+                situation = {**situation, "households": normalized_households}
             _enter_inputs_before_response(
                 people, situation.get("axes"), default_period, self
             )
@@ -4061,36 +4077,235 @@ def _constructor_input_sources(columns):
     return sources
 
 
-def _response_inputs(system):
-    """List each US input that adds a response, with the input it adds it to.
+@lru_cache
+def _state_codes_by_fips():
+    from .tools.geography.county_helpers import state_fips_by_state_code
 
-    Every country's system uses Core's builder, and the UK's has some of the
-    same names. A reform can also drop or neutralize one of these variables.
-    """
+    return {
+        int(number): code
+        for code, number in state_fips_by_state_code().items()
+        if code in StateCode.__members__
+    }
+
+
+def _normalize_household_states(people, households, default_period, axes=None):
+    """Resolve state inputs by household and year before Core fills missing rows."""
+    from numbers import Integral
+
+    from policyengine_core.periods import period
+
+    if not isinstance(households, dict):
+        return None
+    source, target = _STATE_CODE_BACKFILL
+
+    swept_names = set()
+    swept_periods_by_index = {}
+    state_periods = {}
+    for dimension in axes if isinstance(axes, (list, tuple)) else ():
+        if not isinstance(dimension, (list, tuple)):
+            continue
+        for axis in dimension:
+            if not isinstance(axis, dict):
+                continue
+            ax_name = axis.get("name")
+            if ax_name not in (target, "state_name", "state_fips"):
+                continue
+            raw_index = axis.get("index")
+            ax_index = 0 if raw_index is None else raw_index
+            if isinstance(ax_index, bool) or not isinstance(ax_index, Integral):
+                return None
+            ax_date = axis.get("period") or default_period
+            try:
+                ax_period = str(period(ax_date)) if ax_date is not None else None
+                if ax_period is not None:
+                    year = period(ax_period).start.year
+                    if state_periods.setdefault(year, ax_period) != ax_period:
+                        return None
+            except (ValueError, TypeError):
+                return None
+            swept_names.add(ax_name)
+            swept_periods_by_index.setdefault(int(ax_index), set()).add(ax_period)
+
+    if len(swept_names) > 1:
+        return None
+    swept_field = next(iter(swept_names), None)
+
+    def member_name(value, enum):
+        # DC occupies different positions in StateName and StateCode.
+        if isinstance(value, enum):
+            return value.name
+        if (
+            isinstance(value, Integral)
+            and not isinstance(value, bool)
+            and 0 <= value < len(enum)
+        ):
+            return enum._member_names_[value]
+        return value
+
+    def dated_values(household, variable):
+        values = household.get(variable, {})
+        if not isinstance(values, dict):
+            values = {default_period: values}
+        # Core must find the same input array for equivalent periods.
+        return {
+            str(period(date)): value
+            for date, value in values.items()
+            if value is not None and not (variable == source and value == "")
+        }
+
+    rows = []
+    code_periods = set()
+    for index, (hh_name, household) in enumerate(households.items()):
+        if not isinstance(household, dict):
+            return None
+        try:
+            states = dated_values(household, source)
+            states.update(dated_values(household, target))
+            names = dated_values(household, "state_name")
+            fips = dated_values(household, "state_fips")
+            # Core builds one array across households. A monthly input and
+            # a yearly input can overwrite each other, even on different rows.
+            for date in states.keys() | names.keys() | fips.keys():
+                year = period(date).start.year
+                if state_periods.setdefault(year, date) != date:
+                    return None
+        except (ValueError, TypeError):
+            # Leave invalid periods to Core's validation.
+            return None
+        swept_dates = swept_periods_by_index.get(index, set())
+        if swept_dates:
+            # Bail out if a swept household supplies a conflicting higher-level
+            # state input on a swept period (or any period when the axis period
+            # is unspecified), so we never pop higher-level inputs from fixed
+            # households while leaving them on the swept household.
+            higher = (
+                states.keys() | names.keys()
+                if swept_field == "state_fips"
+                else states.keys()
+                if swept_field == "state_name"
+                else set()
+            )
+            if higher and (None in swept_dates or (higher & swept_dates)):
+                return None
+        code_periods.update(states)
+        rows.append((index, hh_name, household, states, names, fips, swept_dates))
+
+    if not code_periods:
+        return None
+
+    # Build updated copies atomically so caller dicts are never mutated and a
+    # partial failure leaves the original situation intact.
+    updated_households = {hh_name: dict(hh) for hh_name, hh in households.items()}
+    by_code = None
+    if swept_field == "state_fips":
+        from .tools.geography.county_helpers import state_fips_by_state_code
+
+        by_code = state_fips_by_state_code()
+
+    # A code input disables the state_name -> state_code formula for the
+    # whole period. Resolve missing rows before Core fills them with CA.
+    for index, hh_name, _, states, names, fips, swept_dates in rows:
+        try:
+            fips = {date: int(value) for date, value in fips.items()}
+        except (ValueError, TypeError, OverflowError):
+            # Bail out before mutating any row so Core validates originals.
+            return None
+        target_dates = code_periods - swept_dates if None not in swept_dates else set()
+        for date in target_dates:
+            if date in states:
+                names.setdefault(date, member_name(states[date], StateCode))
+            elif date in names:
+                states[date] = member_name(names[date], StateName)
+            elif date in fips:
+                code = _state_codes_by_fips().get(fips[date])
+                if code is not None:
+                    states[date] = names[date] = code
+
+        updated = updated_households[hh_name]
+        if swept_field == "state_fips":
+            try:
+                for date, name in names.items():
+                    code = member_name(name, StateName)
+                    if date in states:
+                        fips[date] = int(by_code[code])
+                    else:
+                        fips.setdefault(date, int(by_code[code]))
+            except KeyError:
+                return None
+            if fips:
+                updated["state_fips"] = fips
+            updated.pop("state_name", None)
+            updated.pop(target, None)
+        elif swept_field == "state_name":
+            if names:
+                updated["state_name"] = names
+            updated.pop(target, None)
+        else:
+            if states:
+                updated[target] = states
+            if names:
+                updated["state_name"] = names
+        # Always drop state_code_str (including empty "" entries) across every
+        # household once state_code/state_name/state_fips has been normalized.
+        updated.pop(source, None)
+
+    if len(updated_households) >= 2:
+        # Core sizes the input arrays before adding a home for each unlisted person.
+        # Include those rows now so they receive state_code's own default.
+        listed = set()
+        for household in updated_households.values():
+            members = household.get("members", [])
+            if isinstance(members, str) or (
+                isinstance(members, int) and not isinstance(members, bool)
+            ):
+                members = [members]
+            if not isinstance(members, (list, tuple)):
+                return updated_households
+            listed.update(map(str, members))
+        for person in people:
+            if str(person) not in listed:
+                name = str(person)
+                while name in updated_households:
+                    name += "_"
+                updated_households[name] = {"members": [person]}
+    return updated_households
+
+
+def _response_inputs(system, simulation=None):
+    """Yield unused US pairs whose public variable still adds the base."""
     if not _is_us_system(system):
-        return []
+        return
 
-    def stores_inputs(name):
-        variable = system.variables.get(name)
-        return variable is not None and not variable.is_neutralized
+    for public, base in PRE_RESPONSE_INPUTS.items():
+        variable = system.variables.get(public)
+        destination = system.variables.get(base)
+        if (
+            variable is None
+            or destination is None
+            or variable.is_neutralized
+            or destination.is_neutralized
+            or variable.formulas
+            or base not in (variable.adds or ())
+        ):
+            continue
+        # The constructor passes itself here while still empty. A later
+        # update must respect values stored on either name on any branch.
+        if simulation is not None and any(
+            simulation.get_known_periods(name) for name in (public, base)
+        ):
+            continue
+        yield public, base
 
-    return [
-        names
-        for names in PRE_RESPONSE_INPUTS.items()
-        if all(stores_inputs(name) for name in names)
-        and names[1] in (system.variables[names[0]].adds or ())
-    ]
 
-
-def _amounts_before_response(entries, names, default_period, system, *, skip_blanks):
-    """Combine the amounts ``entries`` holds under two names, by period.
+def _amounts_before_response(entries, names, default_period, system):
+    """Combine one person's amounts under Core's spelling of each period.
 
     ``names`` gives the public name first. For the same period its amount takes
-    precedence, including zero. Periods get the spelling Core stores them
-    under. Raise ValueError for a period or an amount that Core refuses.
+    precedence, including zero. Leave separately stored multi-year totals
+    on their original variable since an annual formula cannot compute them.
     """
     import numpy as np
-    from policyengine_core.periods import ETERNITY, period
+    from policyengine_core.periods import ETERNITY, YEAR, period
 
     amounts = {}
     for name in reversed(names):
@@ -4101,13 +4316,16 @@ def _amounts_before_response(entries, names, default_period, system, *, skip_bla
             submitted = {default_period: submitted}
         for input_period, amount in submitted.items():
             dated = period(input_period)
-            if amount is None and skip_blanks:
+            if dated.unit == YEAR and dated.size > 1:
+                return None
+            if amount is None:
                 amounts.setdefault(str(dated), None)
                 continue
-            if dated.unit == ETERNITY:
-                raise ValueError(f"{name} needs a dated period.")
-            if np.isnan(system.get_variable(name).check_set_value(amount)).any():
-                raise ValueError(f"{name} needs a number.")
+            if (
+                dated.unit == ETERNITY
+                or np.isnan(system.variables[name].check_set_value(amount)).any()
+            ):
+                return None
             amounts[str(dated)] = amount
     return amounts
 
@@ -4132,7 +4350,9 @@ def _enter_inputs_before_response(people, axes, default_period, system):
         for axis in dimension
         if isinstance(axis, dict)
     ]
-    for public_name, pre_response_name in _response_inputs(system):
+    for public_name, pre_response_name in _response_inputs(
+        system, _ENTITY_BUILD_SIMULATION.get()
+    ):
         public_axes = [axis for axis in axes if axis.get("name") == public_name]
         if not public_axes and not any(public_name in person for person in people):
             continue
@@ -4145,11 +4365,11 @@ def _enter_inputs_before_response(people, axes, default_period, system):
                     (public_name, pre_response_name),
                     default_period,
                     system,
-                    skip_blanks=True,
                 )
             except ValueError:
-                # Core refuses these too. Leaving them lets its error name the
-                # input that was entered.
+                # Let Core report invalid dates and amounts under the original name.
+                continue
+            if amounts is None:
                 continue
             person.pop(public_name, None)
             person[pre_response_name] = amounts
@@ -4157,56 +4377,43 @@ def _enter_inputs_before_response(people, axes, default_period, system):
             axis["name"] = pre_response_name
 
 
-def _enter_flat_inputs_before_response(inputs, default_period, system):
-    """Rename flat inputs to the variables rules read, as for each person above.
+def _enter_flat_inputs_before_response(inputs, default_period, system, simulation=None):
+    """Rename fields without changing order, period keys or value objects."""
+    import numpy as np
+    from policyengine_core.periods import period
+    from policyengine_core.simulations.helpers import _get_person_count
 
-    Return new inputs, in the same order because Core counts people from the
-    first. Renaming what was entered, not what the simulation holds, keeps a
-    calculated response out of the amount before the response.
-    """
     if not isinstance(inputs, dict):
         return inputs
-    for names in _response_inputs(system):
-        public_name, pre_response_name = names
-        if public_name not in inputs:
+
+    count = _get_person_count(inputs)
+    renames = {}
+    for public, base in _response_inputs(system, simulation):
+        if public not in inputs or base in inputs:
             continue
+        value = inputs[public]
         try:
-            # Core skips one person's blank amount but refuses a blank array.
-            amounts = _amounts_before_response(
-                inputs, names, default_period, system, skip_blanks=False
-            )
+            if isinstance(value, dict):
+                if any(date != date.this_year for date in map(period, value)):
+                    continue
+                amounts = value.values()
+            elif default_period is not None:
+                amounts = (value,)
+            else:
+                continue
+            # Let Core diagnose invalid values under the name the caller used.
+            variable = system.variables[public]
+            for amount in amounts:
+                array = np.atleast_1d(variable.check_set_value(amount))
+                if len(array) != count or np.isnan(array).any():
+                    break
+            else:
+                renames[public] = base
         except ValueError:
             continue
-        inputs = {
-            (pre_response_name if name == public_name else name): (
-                amounts if name in names else value
-            )
-            for name, value in inputs.items()
-        }
-    return inputs
-
-
-def _forget_replaced_amounts(simulation, entries, builder):
-    """Drop what a simulation held under each public name just entered again.
-
-    A builder can add inputs to a simulation that has already calculated
-    ``employment_income``. The new amount is on ``employment_income_before_lsr``,
-    and Core keeps calculated values when an input changes.
-    """
-    from policyengine_core.periods import period
-
-    for public_name, _ in _response_inputs(simulation.tax_benefit_system):
-        if not simulation.get_holder(public_name).get_known_periods():
-            continue
-        for entry in entries:
-            if not isinstance(entry, dict) or public_name not in entry:
-                continue
-            submitted = entry[public_name]
-            if not isinstance(submitted, dict):
-                submitted = {builder.default_period: submitted}
-            for input_period, amount in submitted.items():
-                if amount is not None:
-                    simulation.delete_arrays(public_name, period(input_period))
+    if not renames:
+        return inputs
+    return {renames.get(name, name): value for name, value in inputs.items()}
 
 
 def _move_inputs_to_pre_response_variables(simulation):

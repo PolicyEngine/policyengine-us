@@ -1,8 +1,9 @@
 # Tests for md_ccs (main benefit variable)
-# Benefit = min(max(expenses - annual_copay, 0), max_reimbursement) / 12
+# Each weekly payment is the capped charge less the child's copay, floored at zero.
+# Convert weekly rates and copays using 21.69 / 5 = 4.338 weeks per month.
 # COMAR 13A.14.06.11
 
-- name: Case 1, eligible family with expenses under rate cap.
+- name: Case 1, eligible family with expenses above the rate cap.
   period: 2025-01
   absolute_error_margin: 0.1
   input:
@@ -33,12 +34,8 @@
     # Provider: LICENSED_CENTER (set), default county: Allegany = Region Z
     # age 5 = REGULAR, 8hrs = UNIT_3
     # 2025-01 uses 5/23/22 historical schedule (current schedule effective 2026-03-01).
-    # weekly rate: $183, annual max reimbursement: $183 * 52 = $9,516
-    # weekly copay: $3, annual copay: $3 * 52 = $156
-    # uncapped: max(12,000 - 156, 0) = 11,844
-    # capped: min(11,844, 9,516) = 9,516
-    # monthly: 9,516 / 12 = 793.00
-    md_ccs: 793
+    # Monthly: (min(12,000 / (12 * 4.338), 183) - 3) * 4.338 = 780.84.
+    md_ccs: 780.84
 
 - name: Case 2, ineligible family gets zero benefit.
   period: 2025-01
@@ -103,11 +100,8 @@
     # TCA: copay $0
     # 2025-01 uses 5/23/22 historical schedule.
     # weekly rate: $183 (default center, Allegany = Region Z, regular, unit 3)
-    # annual max reimbursement: $183 * 52 = $9,516
-    # uncapped: max(10,000 - 0, 0) = 10,000
-    # capped: min(10,000, 9,516) = 9,516
-    # monthly: 9,516 / 12 = 793.00
-    md_ccs: 793
+    # Monthly: min(10,000 / (12 * 4.338), 183) * 4.338 = 793.85.
+    md_ccs: 793.85
 
 - name: Case 4, benefit capped at max reimbursement rate.
   period: 2026-01
@@ -141,12 +135,8 @@
     # Provider: LICENSED_FAMILY, Region Z (Allegany), REGULAR (age 5), UNIT_2 (4hrs)
     # 2026-01 still uses 5/23/22 historical schedule (current schedule effective 2026-03-01).
     # UNIT_3 base $150 * (2/3) = $100/week for UNIT_2
-    # annual max reimbursement: $100 * 52 = $5,200
-    # weekly copay: $2 (part-time), annual copay: $2 * 52 = $104
-    # uncapped: max(20,000 - 104, 0) = 19,896
-    # capped: min(19,896, 5,200) = 5,200
-    # monthly: 5,200 / 12 = 433.33
-    md_ccs: 433.33
+    # Monthly: (min(20,000 / (12 * 4.338), 100) - 2) * 4.338 = 425.12.
+    md_ccs: 425.12
 
 - name: Case 5, informal provider rate by county.
   period: 2026-01
@@ -179,14 +169,10 @@
   output:
     # Provider: INFORMAL, Howard County, INFANT (age 1 = 12 months < 24), UNIT_3 (8hrs)
     # weekly rate: $195
-    # annual max reimbursement: $195 * 52 = $10,140
-    # weekly copay: $3, annual copay: $3 * 52 = $156
-    # uncapped: max(20,000 - 156, 0) = 19,844
-    # capped: min(19,844, 10,140) = 10,140
-    # monthly: 10,140 / 12 = 845
-    md_ccs: 845
+    # Monthly: (min(20,000 / (12 * 4.338), 195) - 3) * 4.338 = 832.90.
+    md_ccs: 832.90
 
-- name: Case 1 again with no provider named — the default is a licensed center, so the same $793 (the default was NONE, which paid $0)
+- name: Case 1 with no provider named defaults to a licensed center.
   period: 2025-01
   absolute_error_margin: 0.1
   input:
@@ -214,4 +200,401 @@
         state_code: MD
   output:
     md_ccs_provider_type: [LICENSED_CENTER, LICENSED_CENTER]
-    md_ccs: 793
+    # Monthly: (min(12,000 / (12 * 4.338), 183) - 3) * 4.338 = 780.84.
+    md_ccs: 780.84
+
+- name: Annual scholarship subtracts the copay from the voucher rate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 28
+        employment_income: 25_000
+        is_tax_unit_head_or_spouse: true
+        weekly_hours_worked: 40
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        md_ccs_payment_rate:
+          2026-01: 100
+          2026-02: 100
+          2026-03: 100
+          2026-04: 100
+          2026-05: 100
+          2026-06: 100
+          2026-07: 100
+          2026-08: 100
+          2026-09: 100
+          2026-10: 100
+          2026-11: 100
+          2026-12: 100
+    tax_units:
+      family:
+        members: [parent, child]
+    spm_units:
+      family:
+        members: [parent, child]
+        md_ccs_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home:
+        members: [parent, child]
+        state_code: MD
+        county: ALLEGANY_COUNTY_MD
+  output:
+    # 8 hours per day is three units at $3 per week.
+    md_ccs_weekly_copay:
+      2026-01: 3
+    # Monthly: (min(12,000 / (12 * 4.338), 100) - 3) * 4.338 = 420.786.
+    md_ccs:
+      2026-01: 420.79
+    # Annual: 420.786 * 12 = 5,049.432.
+    md_child_care_subsidies: 5_049.43
+
+- name: Weekly voucher and actual charge tie before the copay.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: &weekly_voucher
+    people:
+      child: {md_ccs_eligible_child: true, md_ccs_payment_rate: 100}
+    spm_units:
+      family: &weekly_voucher_family
+        members: [child]
+        md_ccs_eligible: true
+        md_ccs_weekly_copay: 3
+        spm_unit_pre_subsidy_childcare_expenses: 5_205.60
+    households:
+      home: {members: [child], state_code: MD}
+  output:
+    # 5,205.60 / 12 = 100 * 4.338. Subtract 3 * 4.338 to get $420.79.
+    md_ccs: 420.79
+
+- name: A charge equal to the copay leaves no payment.
+  period: 2026-01
+  input:
+    <<: *weekly_voucher
+    spm_units:
+      family:
+        <<: *weekly_voucher_family
+        spm_unit_pre_subsidy_childcare_expenses: 156.168
+  output:
+    # The monthly charge is 156.168 / 12 = 3 * 4.338, the full copay.
+    md_ccs: 0
+
+- name: Negative childcare expenses leave no payment.
+  period: 2026-01
+  input:
+    <<: *weekly_voucher
+    spm_units:
+      family:
+        <<: *weekly_voucher_family
+        spm_unit_pre_subsidy_childcare_expenses: -52
+  output:
+    # Monthly: max(-52 / 12 - 3 * 4.338, 0) = 0.
+    md_ccs: 0
+
+- name: Each provider's charge has its own payment limit.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: &two_provider_bills
+    people:
+      a: &provider_a_child
+        md_ccs_eligible_child: true
+        md_ccs_payment_rate: 100
+        pre_subsidy_childcare_expenses: 2_600
+      b: &provider_b_child
+        md_ccs_eligible_child: true
+        md_ccs_payment_rate: 100
+        pre_subsidy_childcare_expenses: 7_800
+    spm_units:
+      family: &two_provider_family
+        members: [a, b]
+        md_ccs_eligible: true
+        md_ccs_weekly_copay: 6
+        spm_unit_pre_subsidy_childcare_expenses: 10_400
+    households:
+      home: {members: [a, b], state_code: MD}
+  output:
+    # Only the second child reaches the provider cap. Each owes $3 per week.
+    # 2,600 / 12 - 3 * 4.338 + (100 - 3) * 4.338 = 624.44.
+    md_ccs: 624.44
+
+- name: A missing sibling bill gets the balance of the family charge.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *two_provider_bills
+    people:
+      a: *provider_a_child
+      b: &missing_bill {md_ccs_eligible_child: true, md_ccs_payment_rate: 100}
+  output:
+    # b's $10,400 - $2,600 = $7,800 reaches the provider limit.
+    # 2,600 / 12 - 3 * 4.338 + (100 - 3) * 4.338 = 624.44.
+    md_ccs: 624.44
+
+- name: A reported zero bill leaves the whole family charge for the other child.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *two_provider_bills
+    people:
+      a: {<<: *provider_a_child, pre_subsidy_childcare_expenses: 0}
+      b: *missing_bill
+  output:
+    # Only b has a charge. (100 - 3) * 4.338 = 420.79.
+    md_ccs: 420.79
+
+- name: Ineligible sibling charges cannot fund the eligible voucher.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *two_provider_bills
+    people:
+      a: *provider_a_child
+      b:
+        <<: *provider_b_child
+        md_ccs_eligible_child: false
+    spm_units:
+      family:
+        <<: *two_provider_family
+        md_ccs_weekly_copay: 3
+  output:
+    # Only a's charge is eligible. 2,600 / 12 - 3 * 4.338 = 203.65.
+    md_ccs: 203.65
+
+- name: A separately supplied local market rate can limit the payment.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        md_ccs_eligible_child: true
+        md_ccs_payment_rate: 100
+        md_ccs_local_market_rate: 85
+        pre_subsidy_childcare_expenses: 7_800
+    spm_units:
+      family:
+        members: [child]
+        md_ccs_eligible: true
+        md_ccs_weekly_copay: 3
+    households:
+      home: {members: [child], state_code: MD}
+  output:
+    # (min(7,800 / (12 * 4.338), 85, 100) - 3) * 4.338 = 355.72.
+    md_ccs: 355.72
+
+- name: A copay above one provider's bill cannot reduce another provider's payment.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *two_provider_bills
+    people:
+      a:
+        <<: *provider_a_child
+        age: 5
+        childcare_hours_per_day: 6
+        pre_subsidy_childcare_expenses: 52
+      b:
+        <<: *provider_b_child
+        age: 3
+        childcare_hours_per_day: 3
+    spm_units:
+      family:
+        members: [a, b]
+        md_ccs_eligible: true
+        md_ccs_countable_income: 3_000
+        spm_unit_pre_subsidy_childcare_expenses: 7_852
+  output:
+    # a owes $3 and b owes $1. The family income cap does not bind.
+    # max(52 / 12 - 3 * 4.338, 0) + (100 - 1) * 4.338 = 429.46.
+    md_ccs_weekly_copay: 4
+    md_ccs: 429.46
+
+- name: An itemized bill in one family leaves another family's total usable.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: *provider_a_child
+      c: {md_ccs_eligible_child: true, md_ccs_payment_rate: 100}
+    spm_units:
+      itemized:
+        members: [a]
+        md_ccs_eligible: true
+        md_ccs_weekly_copay: 3
+      unitemized:
+        members: [c]
+        md_ccs_eligible: true
+        md_ccs_weekly_copay: 3
+        spm_unit_pre_subsidy_childcare_expenses: 5_200
+    households:
+      first: {members: [a], state_code: MD}
+      second: {members: [c], state_code: MD}
+  output:
+    # Both bills are below the cap. Subtract 3 * 4.338 from 2,600 / 12
+    # for the itemized bill and from 5,200 / 12 for the family bill.
+    md_ccs: [203.65, 420.32]
+
+- name: A zero copay cannot raise annual assistance above the actual bill.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, weekly_hours_worked: 40, employment_income: 0}
+      child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8}
+    spm_units:
+      family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 8_000}
+    households:
+      home: {members: [parent, child], state_code: MD, county: ALLEGANY_COUNTY_MD}
+  output:
+    # Zero income caps the copay at $0. The $183 weekly rate exceeds the bill.
+    md_ccs_weekly_copay:
+      2025-01: 0
+    md_child_care_subsidies: 8_000
+    md_ccs:
+      2025-01: 666.67
+
+- name: A missing market rate falls back to that child's provider rate.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: &mixed_market_rates
+    <<: *two_provider_bills
+    people:
+      a: &full_time_child
+        <<: *provider_b_child
+        childcare_hours_per_day: 8
+        md_ccs_local_market_rate: 85
+      b: &no_market_rate
+        <<: *provider_b_child
+        childcare_hours_per_day: 8
+    spm_units:
+      family:
+        <<: *two_provider_family
+        spm_unit_pre_subsidy_childcare_expenses: 15_600
+  output:
+    # Both bills exceed the rates. (85 - 3 + 100 - 3) * 4.338 = 776.50.
+    md_ccs: 776.50
+
+- name: An explicit zero market rate only zeroes that child's payment.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *mixed_market_rates
+    people:
+      a: {<<: *full_time_child, md_ccs_local_market_rate: 0}
+      b: *no_market_rate
+  output:
+    # Only b receives a payment. (100 - 3) * 4.338 = 420.79.
+    md_ccs: 420.79
+
+- name: A child without a provider takes no share of an unitemized bill.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 2, md_ccs_eligible_child: true, md_ccs_provider_type: NONE}
+      b: {age: 4, md_ccs_eligible_child: true, childcare_hours_per_day: 8}
+    spm_units:
+      family:
+        members: [a, b]
+        md_ccs_eligible: true
+        md_ccs_weekly_copay: 0
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+    households:
+      home: {members: [a, b], state_code: MD, county: ALLEGANY_COUNTY_MD}
+  output:
+    # b defaults to a licensed center and gets the full $6,000 / 12.
+    md_ccs: 500
+
+- name: Monthly deductions stay within the annual family income cap.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &low_earner {age: 30, employment_income: 2_000, weekly_hours_worked: 40}
+      child: &full_time {age: 5, immigration_status: CITIZEN, childcare_hours_per_day: 8}
+    spm_units:
+      family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 6_000}
+    households:
+      home: {members: [parent, child], state_code: MD, county: ALLEGANY_COUNTY_MD}
+  output:
+    # The $183 weekly rate exceeds the bill. $6,000 - $2,000 * 7% = $5,860.
+    md_child_care_subsidies: 5_860
+
+- name: Siblings share a binding income cap in proportion to their service units.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *low_earner
+      child: {<<: *full_time, pre_subsidy_childcare_expenses: 6_000}
+      sibling:
+        age: 3
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 3
+        pre_subsidy_childcare_expenses: 0
+    spm_units:
+      family:
+        members: &capped_siblings [parent, child, sibling]
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+    households:
+      home: {members: *capped_siblings, state_code: MD, county: ALLEGANY_COUNTY_MD}
+  output:
+    # The one-unit sibling has no bill. Only the three-unit share reduces
+    # the award, so the family receives $6,000 - $140 * 3/4 = $5,895.
+    md_child_care_subsidies: 5_895
+
+- name: Unitemized childcare expenses are not diluted across ineligible teenage siblings
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        employment_income: {2026: 30_000}
+        weekly_hours_worked: {2026: 40}
+      young_child:
+        age: {2026: 3}
+        is_tax_unit_dependent: {2026: true}
+      teen_sibling:
+        age: {2026: 15}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      spm_unit:
+        members: [parent, young_child, teen_sibling]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 6_000}
+        md_ccs_weekly_copay: {2026-07: 3}
+    households:
+      household:
+        members: [parent, young_child, teen_sibling]
+        state_code: {2026: MD}
+        county: {2026: MONTGOMERY_COUNTY_MD}
+  output:
+    # All $6,000 ($500/mo) goes to the eligible 3-year-old, not split with the 15-year-old.
+    # Monthly copay = $3 * 21.69 / 5 = $13.014 -> $500 - $13.014 = $486.99.
+    md_ccs: 486.99
+
+- name: Monthly-keyed annual employment income counts in Maryland CCS countable income
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        employment_income: {2026-01: 3_000}
+      child:
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MD}
+  output:
+    # $3,000 / 12 = $250/mo; monthly-keyed YEAR income must not be wiped to $0.
+    md_ccs_countable_income: 250
