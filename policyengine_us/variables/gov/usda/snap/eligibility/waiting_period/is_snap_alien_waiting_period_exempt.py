@@ -66,7 +66,7 @@ class is_snap_alien_waiting_period_exempt(Variable):
         p = parameters(period).gov.usda.snap.eligibility.waiting_period.exceptions
         year = period.this_year
         # 8 USC 1612(a)(2)(J); 7 CFR 273.4(a)(6)(ii)(J).
-        child = person("monthly_age", period) < p.child_age_threshold
+        child = person("age_in_month", period) < p.child_age_threshold
         # 8 USC 1612(a)(2)(F)(ii); 7 USC 2012(j); 7 CFR 273.4(a)(6)(ii)(H)
         # and 271.2: receipt of a benefit listed in gov.usda.disabled_programs.
         disability_benefits = person("is_usda_disabled", year)

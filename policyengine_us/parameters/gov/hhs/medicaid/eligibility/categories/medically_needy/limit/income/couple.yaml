@@ -153,7 +153,9 @@ MD:
 ME:
   2018-01-01: 341
 MI:
-  2018-01-01: 1_372
+  # Shelter Area I statewide minimum (formula uses county shelter-area schedule + FIP floor).
+  2018-01-01: 458
+  2024-12-01: 478
 MO:
   2018-01-01: -.inf
 MS:
