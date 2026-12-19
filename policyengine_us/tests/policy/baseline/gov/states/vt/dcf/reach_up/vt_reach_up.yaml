@@ -1,5 +1,5 @@
 # Vermont TANF Benefit Calculation
-# Formula: Benefit = max(Payment Standard - Countable Income, 0)
+# From February 2020, round the grant down and withhold payments below $10.
 # Source: 33 V.S.A. Section 1103, Rule 2242
 
 - name: Eligible with no income
@@ -20,8 +20,8 @@
     vt_reach_up_payment_standard: 709
     vt_reach_up_countable_income: 487.5
   output:
-    # $709 - $487.50 = $221.50
-    vt_reach_up: 221.5
+    # $709 - $487.50 = $221.50, rounded down to $221.
+    vt_reach_up: 221
 
 - name: Ineligible
   period: 2024-01
@@ -43,3 +43,123 @@
   output:
     # max($709 - $800, 0) = $0
     vt_reach_up: 0
+
+- name: Round down the grant for an eight-person household
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 32
+        immigration_status: CITIZEN
+        pre_subsidy_rent: 7_200
+      child1:
+        age: 8
+      child2:
+        age: 9
+      child3:
+        age: 10
+      child4:
+        age: 11
+      child5:
+        age: 12
+      child6:
+        age: 13
+      child7:
+        age: 14
+    households:
+      home:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7]
+        state_code: VT
+        county: WASHINGTON_COUNTY_VT
+  output:
+    # $600 rent gives $400 housing and $90 special housing.
+    # ($2,458 + $400 + $90) x 0.496 = $1,462.208.
+    vt_reach_up_payment_standard: 1_462.208
+    vt_reach_up_countable_income: 0
+    vt_reach_up_eligible: true
+    # $1,462.208 - $0 rounds down to $1,462.
+    vt_reach_up: 1_462
+
+- name: Withhold a nine-dollar grant and keep the household eligible
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 32
+        immigration_status: CITIZEN
+        employment_income_before_lsr: 12_000
+        taxable_pension_income: 1_482
+        pre_subsidy_rent: 3_696
+      child:
+        age: 8
+    households:
+      home:
+        members: [parent, child]
+        state_code: VT
+        county: WASHINGTON_COUNTY_VT
+  output:
+    # ($942 + $308) x 0.496 = $620.
+    vt_reach_up_payment_standard: 620
+    # ($1,000 - $350) x 0.75 = $487.50. Pension adds $123.50.
+    vt_reach_up_countable_income: 611
+    vt_reach_up_eligible: true
+    # $620 - $611 = $9, below the $10 minimum.
+    vt_reach_up: 0
+
+- name: Pay ten dollars at the minimum and withhold grants below it
+  period: 2026-01
+  input:
+    age: 30
+    state_code: VT
+    immigration_status: CITIZEN
+    is_demographic_tanf_eligible:
+      2026-01: true
+      2026-02: true
+      2026-03: true
+      2026-04: true
+    vt_reach_up_payment_standard:
+      2026-01: 620
+      2026-02: 620
+      2026-03: 620
+      2026-04: 620
+    vt_reach_up_countable_income:
+      2026-01: 610
+      2026-02: 610.01
+      2026-03: 619
+      2026-04: 620
+  output:
+    vt_reach_up_eligible:
+      2026-01: true
+      2026-02: true
+      2026-03: true
+      2026-04: false
+    vt_reach_up:
+      # The $10 difference is payable.
+      2026-01: 10
+      # The $9.99 difference rounds down to $9, below the minimum.
+      2026-02: 0
+      # The $1 difference is below the minimum.
+      2026-03: 0
+      # Income equals the payment standard.
+      2026-04: 0
+
+- name: Preserve an exact whole-dollar grant at the start of rounding
+  period: 2020-01
+  absolute_error_margin: 0.00001
+  input:
+    state_code: VT
+    vt_reach_up_eligible:
+      2020-01: true
+      2020-02: true
+    vt_reach_up_payment_standard:
+      2020-01: 1_024.50
+      2020-02: 1_024.20
+    vt_reach_up_countable_income:
+      2020-01: 404.25
+      2020-02: 404.20
+  output:
+    vt_reach_up:
+      # $1,024.50 - $404.25 = $620.25 before the documented rule.
+      2020-01: 620.25
+      # $1,024.20 - $404.20 = $620.00, despite float32 error.
+      2020-02: 620
