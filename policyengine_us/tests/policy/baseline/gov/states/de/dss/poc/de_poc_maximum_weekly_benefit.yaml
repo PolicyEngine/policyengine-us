@@ -226,3 +226,60 @@
   output:
     # Age 14, not disabled -> not eligible child -> 0
     de_poc_maximum_weekly_benefit: [0, 0]
+
+- name: October weekly provider rates by care setting and special need.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      center_toddler:
+        age: {'2026': 1}
+        de_poc_provider_type: CENTER
+        de_poc_eligible_child: true
+        is_tax_unit_dependent: {'2026': true}
+      center_special_school_age:
+        age: {'2026': 8}
+        childcare_hours_per_day: {'2026': 8}
+        is_disabled: {'2026': true}
+        de_poc_special_needs_approved: true
+        de_poc_provider_type: CENTER
+        de_poc_eligible_child: true
+        is_tax_unit_dependent: {'2026': true}
+      home_infant:
+        age: {'2026': 0}
+        de_poc_provider_type: FAMILY_HOME
+        de_poc_eligible_child: true
+        is_tax_unit_dependent: {'2026': true}
+      home_special_toddler:
+        age: {'2026': 1}
+        is_disabled: {'2026': true}
+        de_poc_special_needs_approved: true
+        de_poc_provider_type: FAMILY_HOME
+        de_poc_eligible_child: true
+        is_tax_unit_dependent: {'2026': true}
+    households:
+      household:
+        members: [center_toddler, center_special_school_age, home_infant, home_special_toddler]
+        state_code: {'2026': DE}
+  output:
+    # Center toddler: 290 * 1.10 = 319. Special-needs school age: 199.50 * 1.20 = 239.40.
+    # Family home infant: 222.50 * 1.10 = 244.75.
+    # Family home special-needs toddler: 216.25 * 1.30 / 5 rounds to 56.23 daily.
+    # The published weekly rate is 56.23 * 5 = 281.15.
+    de_poc_maximum_weekly_benefit: [319, 239.40, 244.75, 281.15]
+
+- name: An IEP and disability use the standard rate until DSS approves special-needs care.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    state_code: {'2026': DE}
+    age: {'2026': 5}
+    is_tax_unit_dependent: {'2026': true}
+    is_disabled: {'2026': true}
+    has_individualized_education_program: {'2026': true}
+    de_poc_provider_type: {2026-10: CENTER, 2026-11: CENTER}
+    de_poc_eligible_child: {2026-10: true, 2026-11: true}
+    de_poc_special_needs_approved: {2026-11: true}
+  output:
+    # Center preschool: 56.10 * 5 = 280.50 standard, 72.40 * 5 = 362.00 approved.
+    de_poc_maximum_weekly_benefit: {2026-10: 280.50, 2026-11: 362.00}
