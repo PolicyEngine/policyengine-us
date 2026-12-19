@@ -1,0 +1,1 @@
+Apply South Carolina's Child Care Scholarship entrance and exit limits by award status, use the published family limits and child-only foster income rules, and protect open CPS cases and continuing awards with temporary income spikes.

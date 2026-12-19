@@ -1,0 +1,17 @@
+description: South Carolina limits income to this share of state median income for families continuing in the Child Care Scholarship Program.
+values:
+  2022-10-01: 0.85
+
+metadata:
+  unit: /1
+  period: year
+  label: South Carolina CCAP SMI exit rate
+  reference:
+    - title: SC CCAP Policy Manual Vol. 038 Section 2.13
+      href: https://www.scchildcare.org/media/ubhdm1at/1-13-2025_policy-manual.pdf#page=89
+    - title: SC CCDF State Plan FFY 2025-2027, Section 2.2.4
+      href: https://www.scchildcare.org/media/cr5dc51w/submitted-version-of-the-ccdf-ffy-2025-2027-for-south-carolina-as-of-7-1-24pdf.pdf#page=25
+    - title: SC Child Care Scholarship Program Policy Manual Vol. 40, Section 3.4
+      href: https://scchildcare.org/media/4ajlv0j0/october2026policymanual.pdf#page=114
+    - title: SC Child Care Income Guidelines Effective October 1, 2026
+      href: https://scchildcare.org/media/l3mj1s4l/income-guidelines-effective-october12026.pdf#page=1

@@ -186,7 +186,7 @@
         state_code: SC
   output:
     # Foster child = protective services -> activity waived
-    # Income 30,000 < 85% SMI for size 2 -> income eligible
+    # The child's own income is $0, below the size-one limit.
     sc_ccap_eligible: true
 
 - name: Case 8, Head Start child with high income and no work is eligible.
@@ -317,3 +317,167 @@
     # Head Start path requires the SAME child to be both enrolled
     # and CCDF-eligible, so unit is ineligible.
     sc_ccap_eligible: false
+
+- name: Foster child at the January 2026 income limit.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: 1
+        immigration_status: CITIZEN
+        is_in_foster_care: true
+        social_security: 45_324
+        childcare_hours_per_week: 30
+        sc_ccap_provider_type: CENTER
+        sc_ccap_quality_level: C
+    tax_units:
+      tax_unit:
+        members: [child]
+    spm_units:
+      family:
+        members: [child]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+        tanf: 0
+    households:
+      household:
+        members: [child]
+        state_code: SC
+        sc_ccap_geography: URBAN
+  output:
+    # January: $45,324 / 12 = $3,777, the size-one monthly limit.
+    # October: $3,777 exceeds the $2,538 monthly entrance limit.
+    sc_ccap_income_eligible:
+      2026-01: true
+      2026-10: false
+    sc_ccap_eligible:
+      2026-01: true
+      2026-10: false
+    # No copay. min($12,000 / 12, ($213 + $30) x 52 / 12) = $1,000 in January.
+    sc_ccap:
+      2026-01: 1_000
+      2026-10: 0
+
+- name: October 2026 foster eligibility uses the child's income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      caregiver:
+        age: 30
+      child:
+        age: 1
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        is_in_foster_care: true
+        childcare_hours_per_week: 30
+        sc_ccap_provider_type: CENTER
+        sc_ccap_quality_level: C
+    spm_units:
+      family:
+        members: &foster_family [caregiver, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household:
+        members: *foster_family
+        state_code: SC
+        sc_ccap_geography: URBAN
+    axes:
+      - - name: employment_income
+          index: 0
+          period: 2026
+          min: 55_000
+          max: 0
+          count: 2
+        - name: social_security
+          index: 1
+          period: 2026
+          min: 0
+          max: 35_000
+          count: 2
+  output:
+    # The caregiver's $55,000 is excluded. The child's $0 qualifies,
+    # but $35,000 / 12 = $2,916.67 exceeds the $2,538 monthly limit.
+    sc_ccap_income_eligible:
+      2026-10: [true, false]
+    sc_ccap_eligible:
+      2026-10: [true, false]
+    # min($1,000, ($213 + $30) x 52 / 12) = $1,000. The copay is $0.
+    sc_ccap:
+      2026-10: [1_000, 0]
+
+- name: October 2026 foster entrance uses the published monthly ceiling.
+  period: 2026
+  input:
+    people:
+      child:
+        age: 1
+        immigration_status: CITIZEN
+        is_in_foster_care: true
+        sc_ccap_provider_type: CENTER
+        sc_ccap_quality_level: C
+    spm_units:
+      family:
+        members: [child]
+    households:
+      household:
+        members: [child]
+        state_code: SC
+    axes:
+      - - name: sc_ccap_countable_income
+          period: 2026-10
+          min: 2_538
+          max: 2_538.01
+          count: 2
+  output:
+    # $2,538 is the inclusive monthly ceiling, even though $2,538 x 12
+    # is $30,456. The monthly ceiling excludes $2,538.01.
+    sc_ccap_income_eligible:
+      2026-10: [true, false]
+    sc_ccap_eligible:
+      2026-10: [true, false]
+
+- name: October 2026 open CPS case waives income and activity for the child.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      caregiver:
+        employment_income: 55_000
+        weekly_hours_worked: 0
+      child:
+        age: 1
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        receives_or_needs_protective_services: true
+        sc_ccap_open_cps_case:
+          2026-10: true
+          2026-11: false
+        childcare_hours_per_week: 30
+        sc_ccap_provider_type: CENTER
+        sc_ccap_quality_level: C
+    spm_units:
+      family:
+        members: [caregiver, child]
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+    households:
+      household:
+        members: [caregiver, child]
+        state_code: SC
+        sc_ccap_geography: URBAN
+  output:
+    # $55,000 exceeds the $39,820 entrance limit in both months.
+    # Only the open treatment case qualifies for the waiver.
+    sc_ccap_income_eligible:
+      2026-10: false
+      2026-11: false
+    sc_ccap_eligible:
+      2026-10: true
+      2026-11: false
+    sc_ccap_maximum_weekly_benefit:
+      2026-10: [0, 213]
+      2026-11: [0, 0]
+    # min($1,200, $213 x 52 / 12) - $0 copay = $923.
+    sc_ccap:
+      2026-10: 923
+      2026-11: 0
