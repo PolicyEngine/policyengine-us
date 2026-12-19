@@ -38,7 +38,9 @@ class md_paa_countable_income(Variable):
         # excludes (20 CFR 416.1124(c)(22)).
         unearned = (
             _ssi_couple_income(person, period, "ssi_gross_unearned_income")
-            + person("ssi_unearned_income_deemed_from_ineligible_parent", period)
+            + person(
+                "ssi_unearned_income_deemed_from_ineligible_parent_monthly", period
+            )
             + person("ssi_in_kind_support_and_maintenance_monthly", period)
         )
         personal_countable = _apply_ssi_exclusions_monthly(
