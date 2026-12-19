@@ -1,6 +1,7 @@
 description: South Carolina sets this maximum family size with positive copay tiers under the Child Care Scholarship Program fee scale.
 values:
   2024-10-01: 14
+  2026-10-01: 15
 
 metadata:
   unit: person
@@ -11,3 +12,5 @@ metadata:
       href: https://www.scchildcare.org/media/ubhdm1at/1-13-2025_policy-manual.pdf#page=182
     - title: SC CCAP Fee Scale 2025-2026
       href: https://www.scchildcare.org/media/ih2mrjw5/fee-scale-2025-2026.pdf#page=1
+    - title: SC Child Care Scholarship Program Policy Manual, Vol. 40, Appendix 2
+      href: https://scchildcare.org/media/4ajlv0j0/october2026policymanual.pdf#page=203

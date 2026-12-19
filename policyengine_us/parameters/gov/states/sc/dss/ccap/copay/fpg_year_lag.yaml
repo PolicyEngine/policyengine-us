@@ -1,0 +1,26 @@
+description: South Carolina uses the poverty guideline from the calendar year in which the Child Development Fee Scale starts.
+values:
+  2024-10-01: 0
+  2025-01-01: 1
+  2025-10-01: 0
+  2026-01-01: 1
+  2026-10-01: 0
+  2027-01-01: 1
+  2027-10-01: 0
+metadata:
+  unit: year
+  period: year
+  label: South Carolina CCAP copay poverty guideline year lag
+  reference:
+    - title: SC Child Care Scholarship Program Policy Manual, Vol. 38, Appendix 2
+      href: https://www.scchildcare.org/media/ubhdm1at/1-13-2025_policy-manual.pdf#page=182
+    - title: SC Child Care Scholarship Program Child Development Fee Scale, 2025-2026
+      href: https://www.scchildcare.org/media/ih2mrjw5/fee-scale-2025-2026.pdf#page=1
+    - title: SC Child Care Scholarship Program Policy Manual, Vol. 40, Appendix 2
+      href: https://scchildcare.org/media/4ajlv0j0/october2026policymanual.pdf#page=203
+    - title: Annual Update of the HHS Poverty Guidelines, 2024
+      href: https://www.govinfo.gov/content/pkg/FR-2024-01-17/pdf/2024-00796.pdf#page=2
+    - title: Annual Update of the HHS Poverty Guidelines, 2025
+      href: https://www.govinfo.gov/content/pkg/FR-2025-01-17/pdf/2025-01377.pdf#page=1
+    - title: Annual Update of the HHS Poverty Guidelines, 2026
+      href: https://www.govinfo.gov/content/pkg/FR-2026-01-15/pdf/2026-00755.pdf#page=2
