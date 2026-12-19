@@ -82,3 +82,16 @@
     # Limit for size 4: $1,196
     # 1,196 <= 1,196 = eligible
     wv_works_income_eligible: true
+
+- name: Exclude part-time secondary enrollment wages before the gross screen
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, taxable_pension_income: 2160}
+      child: {age: 17, is_in_secondary_school: true, is_full_time_student: false, employment_income_before_lsr: 8400}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: WV}}
+  output:
+    # $8,400 / 12 = $700 in excluded earnings. Gross income is
+    # $2,160 / 12 = $180, which passes the $786 standard of need.
+    wv_works_income_eligible: true
