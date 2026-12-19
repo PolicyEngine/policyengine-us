@@ -19,7 +19,7 @@ class ri_works_countable_earned_income(Variable):
     defined_for = StateCode.RI
 
     def formula(spm_unit, period, parameters):
-        # Per 218-RICR-20-00-2.15:  + 50% disregard applies per earner
+        # Per 218-RICR-20-00-2.15: $525 + 50% disregard applies per earner
         person = spm_unit.members
         earned_income = person("ri_works_earned_income_after_disregard_person", period)
         excluded_for_ssi = person("ri_works_excluded_for_ssi", period)
@@ -37,7 +37,12 @@ class ri_works_countable_earned_income(Variable):
         child = is_dependent_child_in_case(person, period, p.dependent_child_age_limit)
         caregiver = is_ri_works_caregiver(person, period, child)
         member = person("ri_works_assistance_unit_member", period)
-        excluded_for_ssi = person("ri_works_excluded_for_ssi", period)
+        if period.start >= "2008-10-01":
+            excluded_for_ssi = person("ri_works_excluded_for_ssi", period)
+        else:
+            excluded_for_ssi = person("receives_ssi", period) | (
+                person("ssi", period) > 0
+            )
         explicitly_excluded = person(
             "ri_works_is_excluded_from_assistance_unit", period
         )

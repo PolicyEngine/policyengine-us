@@ -278,3 +278,47 @@
     ri_works_countable_earned_income: 0
     ri_works_payment_standard: 701
     ri_works: 701
+
+- name: A separate-return aged-out nonstudent sibling's earnings do not reduce the remaining family's grant.
+  period: 2026-02
+  input:
+    people:
+      parent: {age: {"2026": 35}}
+      youth: {age: {"2026": 17}, monthly_age: {"2026-02": 18.1}, tanf_gross_earned_income: {"2026-02": 1_000}}
+      child: {age: {"2026": 6}}
+    tax_units:
+      parent_unit: {members: [parent, child]}
+      youth_unit: {members: [youth]}
+    spm_units: {family: {members: [parent, youth, child]}}
+    households: {family: {members: [parent, youth, child], state_code: {"2026": RI}}}
+  output:
+    ri_works_countable_earned_income: 0
+    ri_works_payment_standard: 701
+    ri_works: 701
+
+- name: Multi-SPM-unit simulation keeps child-tax-unit caregiver separate from an adult-only SPM unit.
+  period: 2026-01
+  input:
+    people:
+      adult_a: {age: 40}
+      adult_b: {age: 42}
+      grandparent: {age: 65, receives_ssi: true}
+      parent: {age: 32, tanf_gross_earned_income: 725}
+      child: {age: 6}
+    tax_units:
+      unit_a: {members: [adult_a, adult_b]}
+      grandparent_unit: {members: [grandparent]}
+      parent_unit: {members: [parent, child]}
+    spm_units:
+      adult_only_unit: {members: [adult_a, adult_b]}
+      multigen_unit: {members: [grandparent, parent, child]}
+    households:
+      hh_a: {members: [adult_a, adult_b], state_code: RI}
+      hh_b: {members: [grandparent, parent, child], state_code: RI}
+  output:
+    # Adult-only unit has no child so ineligible ($0).
+    # Multigen unit identifies parent+child as the 2-person assistance unit ($701),
+    # with ($725 - $525) / 2 = $100 countable earned income -> $601 grant.
+    ri_works_countable_earned_income: [0, 100]
+    ri_works_payment_standard: [0, 701]
+    ri_works: [0, 601]

@@ -50,14 +50,18 @@ def is_dependent_child_in_case(person, period, age_limit):
 def is_ri_works_caregiver(person, period, child):
     """Identify parents and caretaker relatives in the assistance unit.
 
-    Prefer tax-unit heads/spouses whose tax unit contains a dependent child,
-    falling back to the oldest person's tax unit only when no tax unit in the
-    SPM unit contains a dependent child (e.g., synthetic adult-only tests).
+    Prefer tax-unit heads/spouses whose tax unit contains an eligible
+    dependent child (excluding foster children) or a pregnant person, falling
+    back to the oldest person's tax unit only when no tax unit in the SPM
+    unit contains one (e.g., synthetic adult-only tests).
     """
     year = period.this_year
     head_or_spouse = person("is_tax_unit_head_or_spouse", year)
-    child_tax_unit = person.tax_unit.any(child)
-    has_child_tax_unit = person.spm_unit.project(person.spm_unit.any(child_tax_unit))
+    qualifying = (child & ~person("is_in_foster_care", period)) | person(
+        "is_pregnant", year
+    )
+    child_tax_unit = person.tax_unit.any(qualifying)
+    has_child_tax_unit = person.spm_unit.any(child_tax_unit)
     age = age_in_month(person, period)
     oldest = age == person.spm_unit.max(age)
     inferred_caregiver = where(
