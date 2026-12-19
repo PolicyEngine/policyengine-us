@@ -271,3 +271,58 @@ def test_rules_read_age_in_month():
         if count:
             reads[path.relative_to(root).as_posix()] = count
     assert reads == DIRECT_MONTHLY_AGE_READS
+
+
+def test_should_invalidate_ltss_handles_none_simulation():
+    from policyengine_us.tools.ltss_mn_inputs import _should_invalidate_ltss
+
+    assert _should_invalidate_ltss("monthly_age") is False
+    assert _should_invalidate_ltss("age") is False
+
+
+def test_monthly_age_inputs_handles_fractional_totals_and_multimonth_periods():
+    from policyengine_us.tools.ltss_inputs import _monthly_age_inputs
+
+    # 12 * 0.1 == 1.2 suffers binary float drift (~1.11e-16) under subtraction.
+    monthly = {f"2026-{m:02d}": 0.1 for m in range(1, 13)}
+    monthly["2026"] = 1.2
+    allocated = _monthly_age_inputs(monthly, "2026")
+    assert len(allocated) == 12
+    assert allocated["2026-01"] == pytest.approx(0.1)
+
+    # A 3-month total expands before any sibling's 2026-01 input pads it,
+    # and a covering yearly total only fills the remaining 9 months.
+    quarter = _monthly_age_inputs(
+        {"month:2026-01:3": 90, "2026": 360},
+        "2026",
+    )
+    assert len(quarter) == 12
+    assert quarter["2026-01"] == pytest.approx(30.0)
+    assert quarter["2026-04"] == pytest.approx(30.0)
+
+
+def test_dataset_marker_before_yearly_monthly_age_keeps_mask():
+    columns = {
+        "person_id": [1, 2],
+        "household_id": [1, 1],
+        "family_id": [1, 1],
+        "tax_unit_id": [1, 1],
+        "spm_unit_id": [1, 1],
+        "marital_unit_id": [1, 1],
+        "age__2026": [60, 30],
+        "state_code__2026": ["MD", "MD"],
+        f"{MARKER}__{MONTH}": [False, True],
+        "monthly_age__2026": [0, 360],
+    }
+    simulation = Simulation(dataset=pd.DataFrame(columns))
+    assert simulation.calculate("age_in_month", MONTH).tolist() == [60, 30]
+
+
+@pytest.mark.parametrize("via_holder", [False, True])
+def test_live_write_of_explicit_zero_replaces_missing_age(maryland_adults, via_holder):
+    assert maryland_adults.calculate("age_in_month", MONTH).tolist() == [60, 30]
+    if via_holder:
+        maryland_adults.get_holder("monthly_age").set_input(MONTH, [0, 30])
+    else:
+        maryland_adults.set_input("monthly_age", MONTH, [0, 30])
+    assert maryland_adults.calculate("age_in_month", MONTH).tolist() == [0, 30]

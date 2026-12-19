@@ -315,6 +315,8 @@ def _should_invalidate_ltss(var_name, sim=None):
         "_explicit_marker"
     ):
         return False
+    if sim is None:
+        return False
     # On the root simulation even a non-Medicaid calculation (e.g. SNAP)
     # can depend on a previously read monthly or yearly age. Core already
     # invalidates dependencies on branches.

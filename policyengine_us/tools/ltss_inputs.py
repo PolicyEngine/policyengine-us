@@ -2,6 +2,7 @@
 
 from contextvars import ContextVar
 from functools import wraps
+import math
 
 import numpy as np
 
@@ -310,14 +311,18 @@ def _monthly_age_inputs(values, default_period):
         period = pe_periods.period(str(key))
         if period.unit == pe_periods.DAY and period.size == 1 and period.start.day == 1:
             period = period.first_month
-        if period.unit == pe_periods.YEAR:
+        if period.unit == pe_periods.YEAR or (
+            period.unit == pe_periods.MONTH and period.size > 1
+        ):
             totals[period] = value
         else:
             ages[str(period)] = value
 
     # As in Core's set_input_divide_by_period, subtract this person's
     # shorter inputs first, then divide the balance over their other months.
-    for period in sorted(totals, key=lambda p: p.size):
+    for period in sorted(
+        totals, key=lambda p: (p.stop.date - p.start.date, p.start.date)
+    ):
         remaining = _eval_numeric_value(totals[period])
         missing = []
         for month in period.get_subperiods(pe_periods.MONTH):
@@ -328,7 +333,7 @@ def _monthly_age_inputs(values, default_period):
                 missing.append(key)
         if missing:
             ages.update(dict.fromkeys(missing, remaining / len(missing)))
-        elif remaining != 0:
+        elif not math.isclose(remaining, 0.0, rel_tol=1e-9, abs_tol=1e-6):
             raise ValueError(f"Monthly ages do not add up to the total for {period}")
     return ages
 
