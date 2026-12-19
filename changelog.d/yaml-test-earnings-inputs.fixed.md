@@ -1,0 +1,1 @@
+Wages, self-employment income, weekly hours and long-term capital gains entered in a YAML test now reach programs such as TANF, which saw $0. A request that uses both names of one of these inputs, such as `self_employment_income` and `self_employment_income_before_lsr`, now keeps each person's amount.
