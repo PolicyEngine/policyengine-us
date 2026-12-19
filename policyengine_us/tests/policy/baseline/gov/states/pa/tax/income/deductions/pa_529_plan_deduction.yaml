@@ -41,3 +41,626 @@
     count_529_contribution_beneficiaries: 0
   output:
     pa_529_plan_deduction: 0
+
+# Both filers report one beneficiary for their own contributions.
+- name: Each spouse limits line 10 to income after their own employee expenses
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 41
+        employment_income: 50_000
+        investment_in_529_plan_indv: 19_000
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        age: 40
+        employment_income: 3_000
+        unreimbursed_business_employee_expenses: 2_000
+        investment_in_529_plan_indv: 3_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      home:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    # 19,000 + min(3,000, 3,000 - 2,000) = 20,000.
+    # (51,000 - 20,000) * 3.07% = 951.70.
+    pa_total_taxable_income: 51_000
+    pa_tax_deductions: 20_000
+    pa_income_tax_before_forgiveness: 951.70
+
+- name: The head contributes to a 529 with the only beneficiary counted on the spouse
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 41
+        employment_income: 50_000
+        investment_in_529_plan_indv: 4_000
+      spouse:
+        age: 40
+        employment_income: 50_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      home:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    # min(4,000, 19,000) = 4,000. 96,000 * 3.07% = 2,947.20.
+    pa_529_plan_deduction: 4_000
+    pa_tax_deductions: 4_000
+    pa_income_tax_before_forgiveness: 2_947.20
+
+- name: Both spouses contribute for one beneficiary counted only on the head
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 41
+        employment_income: 50_000
+        investment_in_529_plan_indv: 10_000
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        age: 40
+        employment_income: 50_000
+        investment_in_529_plan_indv: 10_000
+    tax_units:
+      unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      home:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    # 2 * min(10,000, 19,000) = 20,000. 80,000 * 3.07% = 2,456.
+    pa_529_plan_deduction: 20_000
+    pa_tax_deductions: 20_000
+    pa_income_tax_before_forgiveness: 2_456
+
+- name: The spouse contributes more than the head who reports the shared beneficiary
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 41
+        employment_income: 50_000
+        investment_in_529_plan_indv: 1_000
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        age: 40
+        employment_income: 50_000
+        investment_in_529_plan_indv: 3_000
+    tax_units:
+      unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      home:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    # 1,000 + 3,000 = 4,000. (100,000 - 4,000) * 3.07% = 2,947.20.
+    pa_529_plan_deduction: 4_000
+    pa_tax_deductions: 4_000
+    pa_income_tax_before_forgiveness: 2_947.20
+
+- name: Each spouse limits line 10 to their own income with a single shared count
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 41
+        employment_income: 50_000
+        investment_in_529_plan_indv: 19_000
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        age: 40
+        employment_income: 3_000
+        unreimbursed_business_employee_expenses: 2_000
+        investment_in_529_plan_indv: 3_000
+    tax_units:
+      unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      home:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    # Both 529 amounts fit their caps, for 19,000 + 3,000 = 22,000.
+    # Line 10 is 19,000 + min(3,000, 3,000 - 2,000) = 20,000.
+    # (51,000 - 20,000) * 3.07% = 951.70.
+    pa_total_taxable_income: 51_000
+    pa_529_plan_deduction: 22_000
+    pa_tax_deductions: 20_000
+    pa_income_tax_before_forgiveness: 951.70
+
+- name: Single filer enters the 529 contribution on the return
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    employment_income: 50_000
+    investment_in_529_plan: 4_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    # min(4,000, 19,000) = 4,000. 46,000 * 3.07% = 1,412.20.
+    pa_tax_deductions: 4_000
+    pa_income_tax_before_forgiveness: 1_412.20
+
+- name: Single filer supplies line 9 and an individual contribution
+  period: 2025
+  input:
+    state_code: PA
+    pa_total_taxable_income: 50_000
+    investment_in_529_plan_indv: 4_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    # min(4,000, 19,000, 50,000) = 4,000.
+    pa_tax_deductions: 4_000
+
+- name: A single filer's return overrides the individual 529 amount
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    employment_income: 50_000
+    investment_in_529_plan_indv: 10_000
+    investment_in_529_plan: 4_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    # min(4,000, 19,000) = 4,000. (50,000 - 4,000) * 3.07% = 1,412.20.
+    pa_tax_deductions: 4_000
+    pa_income_tax_before_forgiveness: 1_412.20
+
+- name: Joint 529 amount with the beneficiary count on the spouse
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 41
+        employment_income: 50_000
+      spouse:
+        age: 40
+        employment_income: 50_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        investment_in_529_plan: 4_000
+    households:
+      home:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    # min(4,000, 19,000) = 4,000. 96,000 * 3.07% = 2,947.20.
+    pa_tax_deductions: 4_000
+    pa_income_tax_before_forgiveness: 2_947.20
+
+- name: Joint 529 total includes the head's partial entry
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 41
+        employment_income: 50_000
+        investment_in_529_plan_indv: 1_000
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        age: 40
+        employment_income: 50_000
+    tax_units:
+      unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        investment_in_529_plan: 4_000
+    households:
+      home:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    # The 4,000 total includes 1,000. (100,000 - 4,000) * 3.07% = 2,947.20.
+    pa_tax_deductions: 4_000
+    pa_income_tax_before_forgiveness: 2_947.20
+
+- name: A joint 529 amount uses the return's combined beneficiary count
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 41
+        employment_income: 50_000
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        age: 40
+        employment_income: 50_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        investment_in_529_plan: 50_000
+    households:
+      home:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    # min(50,000, 2 * 19,000) = 38,000. 62,000 * 3.07% = 1,903.40.
+    pa_tax_deductions: 38_000
+    pa_income_tax_before_forgiveness: 1_903.40
+
+- name: Overridden joint line 9 has no separate income amounts
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 41
+        employment_income: 20_000
+        investment_in_529_plan_indv: 19_000
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        age: 40
+        employment_income: 20_000
+    tax_units:
+      unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        pa_total_taxable_income: 30_000
+    households:
+      home:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    # A 15,000 limit would assume a 50/50 split of the override.
+    # min(19,000, 30,000) = 19,000. 11,000 * 3.07% = 337.70.
+    pa_tax_deductions: 19_000
+    pa_income_tax_before_forgiveness: 337.70
+
+- name: Direct 529 deduction has no owner even with a matching contribution
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 41
+        investment_in_529_plan_indv: 4_000
+      spouse:
+        age: 40
+        employment_income: 50_000
+    tax_units:
+      unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        pa_529_plan_deduction: 4_000
+    households:
+      home:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    # Zero would assign the direct deduction to the head.
+    # min(4,000, 50,000) = 4,000. 46,000 * 3.07% = 1,412.20.
+    pa_tax_deductions: 4_000
+    pa_income_tax_before_forgiveness: 1_412.20
+
+- name: Only the eligible spouse has tax after the claimable head's deduction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 41
+        employment_income: 3_000
+        claimed_as_dependent_on_another_return: true
+        investment_in_529_plan_indv: 6_000
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        age: 40
+        employment_income: 3_000
+    tax_units:
+      unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      home:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    # min(6,000, 3,000) = 3,000. The spouse owes 3,000 * 3.07% = 92.10.
+    # Eligible share = 3,000 / 3,000. Forgiveness = 92.10 * 100%.
+    pa_tax_deductions: 3_000
+    pa_income_tax_before_forgiveness: 92.10
+    pa_tax_forgiveness_eligible_share: 1
+    pa_tax_forgiveness_amount: 92.10
+
+- name: Only joint additions with a claimable head
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 41
+        claimed_as_dependent_on_another_return: true
+      spouse:
+        age: 40
+    tax_units:
+      unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        pa_other_additions: 6_000
+    households:
+      home:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    # 6,000 * 3.07% = 184.20. One of two eligible, 184.20 / 2 = 92.10.
+    pa_tax_forgiveness_eligible_share: 0.5
+    pa_tax_forgiveness_amount: 92.10
+
+- name: Only joint additions with a claimable spouse
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 41
+      spouse:
+        age: 40
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        pa_other_additions: 6_000
+    households:
+      home:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    # The same 6,000 * 3.07% * 1/2 = 92.10 when the eligible filer is head.
+    pa_tax_forgiveness_eligible_share: 0.5
+    pa_tax_forgiveness_amount: 92.10
+
+- name: Each spouse contributes for the same child counted on the child
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 41
+        employment_income: 50_000
+        investment_in_529_plan_indv: 25_000
+      spouse:
+        age: 40
+        employment_income: 50_000
+        investment_in_529_plan_indv: 25_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+    households:
+      home:
+        members: [head, spouse, child]
+        state_code: PA
+  output:
+    # 2 * min(25,000, 19,000) = 38,000. 62,000 * 3.07% = 1,903.40.
+    pa_529_plan_deduction: 38_000
+    pa_tax_deductions: 38_000
+    pa_income_tax_before_forgiveness: 1_903.40
+
+- name: An HSA entered only as joint other subtractions stays pooled
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 41
+        employment_income: 50_000
+      spouse:
+        age: 40
+        employment_income: 3_000
+        unreimbursed_business_employee_expenses: 2_000
+    tax_units:
+      unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        pa_other_subtractions: 3_000
+    households:
+      home:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    # A 1,000 limit would assign all 3,000 to the spouse.
+    # (50,000 + 3,000 - 2,000 - 3,000) * 3.07% = 1,473.60.
+    pa_tax_deductions: 3_000
+    pa_income_tax_before_forgiveness: 1_473.60
+
+- name: Joint additions leave each parent's 529 cap for the same child intact
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 41
+        employment_income: 50_000
+        investment_in_529_plan_indv: 25_000
+      spouse:
+        age: 40
+        employment_income: 50_000
+        investment_in_529_plan_indv: 25_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+        pa_other_additions: 100
+    households:
+      home:
+        members: [head, spouse, child]
+        state_code: PA
+  output:
+    # 2 * min(25,000, 19,000) = 38,000.
+    # (100,000 + 100 - 38,000) * 3.07% = 1,906.47.
+    pa_529_plan_deduction: 38_000
+    pa_tax_deductions: 38_000
+    pa_income_tax_before_forgiveness: 1_906.47
+
+- name: One contributor cannot use the other spouse's unused 529 cap
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 41
+        employment_income: 50_000
+        investment_in_529_plan_indv: 25_000
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        age: 40
+        employment_income: 50_000
+        investment_in_529_plan_indv: 1_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      home:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    # min(25,000, 19,000) + 1,000 = 20,000. 80,000 * 3.07% = 2,456.
+    pa_529_plan_deduction: 20_000
+    pa_tax_deductions: 20_000
+    pa_income_tax_before_forgiveness: 2_456
+
+- name: A dependent's own payments stay off the filer's return
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 41
+        employment_income: 50_000
+        investment_in_529_plan_indv: 1_000
+        count_529_contribution_beneficiaries: 1
+      child:
+        age: 15
+        is_tax_unit_dependent: true
+        investment_in_529_plan_indv: 4_000
+    tax_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: PA
+  output:
+    # Only the parent's 1,000 counts. 49,000 * 3.07% = 1,504.30.
+    pa_529_plan_deduction: 1_000
+    pa_tax_deductions: 1_000
+    pa_income_tax_before_forgiveness: 1_504.30
+
+- name: A joint contribution override can equal the sum of person entries
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 41
+        investment_in_529_plan_indv: 4_000
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        age: 40
+        employment_income: 50_000
+    tax_units:
+      unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        investment_in_529_plan: 4_000
+    households:
+      home:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    # min(4,000, 19,000, 50,000) = 4,000. 46,000 * 3.07% = 1,412.20.
+    pa_tax_deductions: 4_000
+    pa_income_tax_before_forgiveness: 1_412.20
+
+- name: Unattributed additions prevent a separate line 9 calculation
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 41
+        employment_income: 50_000
+      spouse:
+        age: 40
+        investment_in_529_plan_indv: 4_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        pa_other_additions: 5_000
+    households:
+      home:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    # min(4,000, 55,000) = 4,000. 51,000 * 3.07% = 1,565.70.
+    pa_tax_deductions: 4_000
+    pa_income_tax_before_forgiveness: 1_565.70
+
+- name: Joint other subtractions stay pooled alongside an individual 529 income limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 41
+        employment_income: 50_000
+      spouse:
+        age: 40
+        employment_income: 1_000
+        investment_in_529_plan_indv: 4_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        pa_other_subtractions: 3_000
+    households:
+      home:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    # min(4,000, 1,000) + 3,000 = 4,000. 47,000 * 3.07% = 1,442.90.
+    pa_tax_deductions: 4_000
+    pa_income_tax_before_forgiveness: 1_442.90
