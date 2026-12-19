@@ -12,8 +12,8 @@ class ny_mctmt_employer_tax(Variable):
         "using household county as a proxy for work location and spreading "
         "annual wages evenly across quarters. Reported payroll determines "
         "the district threshold and the applicable district or zone rate. "
-        "Missing payroll falls back to the quarterly override or an estimate "
-        "based on wages and headcount."
+        "If payroll in the worker's zone is missing, the quarterly override "
+        "or an estimate based on wages and headcount supplies that zone's payroll."
     )
     definition_period = YEAR
     unit = USD
@@ -29,12 +29,11 @@ class ny_mctmt_employer_tax(Variable):
         in_zone_2 = person.household("in_ny_mctd_zone_2", period)
         zone_1 = person("employer_ny_mctmt_zone_1_quarterly_payroll_expense", period)
         zone_2 = person("employer_ny_mctmt_zone_2_quarterly_payroll_expense", period)
-        # Adding in float32 can round a taxable cent down to the threshold.
-        reported_district = np.add(zone_1, zone_2, dtype=np.float64)
         reported_zone = where(in_zone_1, zone_1, zone_2)
-        # Both payroll inputs default to zero when missing.
-        district_payroll = where(reported_district > 0, reported_district, fallback)
+        other_zone = where(in_zone_1, zone_2, zone_1)
+        # Missing payroll defaults to zero. Only fill in the worker's own zone.
         zone_payroll = where(reported_zone > 0, reported_zone, fallback)
+        district_payroll = zone_payroll + other_zone
         # Tax Law § 801(a)(1) sets rates by calendar quarter, including a
         # schedule change on July 1, 2025.
         quarter_starts = period.get_subperiods(MONTH)[::MONTHS_IN_QUARTER]

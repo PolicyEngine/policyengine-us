@@ -27,10 +27,7 @@ class ny_mctmt_total_employer_tax(Variable):
         zone_2_quarterly_payroll = person(
             "employer_ny_mctmt_zone_2_quarterly_payroll_expense", period
         )
-        # Adding in float32 can round a taxable cent down to the threshold.
-        district_quarterly_payroll = np.add(
-            zone_1_quarterly_payroll, zone_2_quarterly_payroll, dtype=np.float64
-        )
+        district_quarterly_payroll = zone_1_quarterly_payroll + zone_2_quarterly_payroll
         # Tax Law § 801(a)(1) sets rates by calendar quarter, including a
         # schedule change on July 1, 2025.
         quarter_starts = period.get_subperiods(MONTH)[::MONTHS_IN_QUARTER]

@@ -114,6 +114,24 @@
   output:
     ny_mctmt_total_employer_tax: 0
 
+- name: Payroll with cents in both zones is exempt at exactly $312,500.
+  period: 2026
+  input:
+    employer_ny_mctmt_zone_1_quarterly_payroll_expense: 200_000.01
+    employer_ny_mctmt_zone_2_quarterly_payroll_expense: 112_499.99
+  output:
+    # 200,000.01 + 112,499.99 = 312,500.
+    ny_mctmt_total_employer_tax: 0
+
+- name: Payroll in one zone is taxable one cent above $312,500.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    employer_ny_mctmt_zone_1_quarterly_payroll_expense: 312_500.01
+  output:
+    # 4 * 312,500.01 * 0.00055.
+    ny_mctmt_total_employer_tax: 687.50
+
 - name: Payroll split across both zones is taxable one cent above $312,500.
   period: 2026
   absolute_error_margin: 0.01

@@ -60,6 +60,30 @@
   output:
     ny_mctmt_employer_tax: 0
 
+- name: A quarterly payroll override one cent above the threshold makes wages taxable.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    county: NEW_YORK_COUNTY_NY
+    payroll_tax_gross_wages: 100_000
+    employer_quarterly_payroll_expense_override: 312_500.01
+  output:
+    # 100,000 * 0.00055.
+    ny_mctmt_employer_tax: 55
+
+- name: A Zone 2 worker's rate increases one cent above $437,500.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    county: WESTCHESTER_COUNTY_NY
+    payroll_tax_gross_wages: 100_000
+    employer_ny_mctmt_zone_2_quarterly_payroll_expense: 437_500.01
+  output:
+    # 100,000 * 0.0034.
+    ny_mctmt_employer_tax: 340
+
 - name: Payroll in the other zone makes a Zone 2 worker's wages taxable.
   period: 2026
   absolute_error_margin: 0.01
@@ -87,6 +111,18 @@
     # Reported payroll is 312,500 even though wages and headcount imply 500,000.
     ny_mctmt_employer_tax: 0
 
+- name: Cents in both zones bring a Zone 1 worker's employer exactly to the threshold.
+  period: 2026
+  input:
+    state_code: NY
+    county: NEW_YORK_COUNTY_NY
+    payroll_tax_gross_wages: 100_000
+    employer_ny_mctmt_zone_1_quarterly_payroll_expense: 200_000.01
+    employer_ny_mctmt_zone_2_quarterly_payroll_expense: 112_499.99
+  output:
+    # 200,000.01 + 112,499.99 = 312,500.
+    ny_mctmt_employer_tax: 0
+
 - name: A Zone 1 worker's rate follows reported Zone 1 payroll.
   period: 2026
   absolute_error_margin: 0.01
@@ -100,6 +136,33 @@
   output:
     # 100,000 * 0.006.
     ny_mctmt_employer_tax: 600
+
+- name: The quarterly override supplies missing Zone 1 payroll when only Zone 2 reports.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    county: NEW_YORK_COUNTY_NY
+    payroll_tax_gross_wages: 100_000
+    employer_quarterly_payroll_expense_override: 650_000
+    employer_ny_mctmt_zone_2_quarterly_payroll_expense: 200_000
+  output:
+    # 650,000 + 200,000 exceeds the threshold. Zone 1 tax is 100,000 * 0.006.
+    ny_mctmt_employer_tax: 600
+
+- name: Estimated Zone 2 payroll and reported Zone 1 payroll together exceed the threshold.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    county: WESTCHESTER_COUNTY_NY
+    payroll_tax_gross_wages: 100_000
+    employer_headcount: 10
+    employer_ny_mctmt_zone_1_quarterly_payroll_expense: 200_000
+  output:
+    # 100,000 * 10 / 4 + 200,000 = 450,000 district payroll.
+    # Zone 2 payroll is 250,000, so 100,000 * 0.00055.
+    ny_mctmt_employer_tax: 55
 
 - name: A worker's rate switches from district to zone payroll in July 2023.
   period: 2023
