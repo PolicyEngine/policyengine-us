@@ -2,12 +2,18 @@ description: Michigan applies county shelter-area protected income levels and th
 
 values:
   0000-01-01: false
-  2024-12-01: true
+  2017-04-01: true
 
 metadata:
   unit: bool
   period: year
   label: Michigan Medicaid medically needy shelter-area income limit rule in effect
   reference:
+    - title: Michigan Compiled Laws 400.106(1)(b)(iii)
+      href: https://www.legislature.mi.gov/Laws/MCL?objectName=MCL-400-106
+    - title: MDHHS RFT 200 - MA Shelter Areas (effective April 1, 2017)
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/RF/Public/RFT/200.pdf#page=1
+    - title: MDHHS RFT 240 - MA Monthly Protected Income Levels (effective December 1, 2013)
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/RF/Public/RFT/240.pdf#page=1
     - title: MDHHS RFT 210 - FIP Monthly Assistance Payment Standard
       href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/RF/Public/RFT/210.pdf#page=1

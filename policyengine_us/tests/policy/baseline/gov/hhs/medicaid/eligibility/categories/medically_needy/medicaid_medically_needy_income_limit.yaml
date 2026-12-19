@@ -655,46 +655,95 @@
       2025: [4_356, 4_356, 4_356, 4_500, 4_692, 4_896, 4_356, 14_004]
       2026: [4_356, 4_356, 4_356, 4_500, 4_692, 4_896, 4_356, 14_400]
 
-- name: Michigan annual limit applies the December 2024 rule starting in 2025.
+- name: Michigan annual limit uses RFT 240 in 2024 and applies the December 2024 FIP floor starting in 2025.
   period: 2025
   input:
     people:
-      person: {age: 70}
+      alger_person: {age: 70}
+      unknown_person: {age: 70}
     households:
-      household:
-        members: [person]
+      alger:
+        members: [alger_person]
         state_code: {2024: MI, 2025: MI}
         county: {2024: ALGER_COUNTY_MI, 2025: ALGER_COUNTY_MI}
+      no_county:
+        members: [unknown_person]
+        state_code: {2024: MI, 2025: MI}
+        county: {2024: UNKNOWN, 2025: UNKNOWN}
   output:
-    # The annual variable reads parameters on January 1 without proration.
-    # Thus 2024 uses $1,012 monthly, while 2025 uses the $363 FIP floor.
+    # 2024: RFT 240 Area I ($341/mo = $4,092/yr) exceeds the pre-Dec-2024 FIP floor ($306/mo);
+    # unknown county falls back to Area I ($341/mo), not $306/mo.
+    # 2025: Dec 1, 2024 FIP floor ($363/mo = $4,356/yr) applies on January 1.
     medicaid_medically_needy_income_limit:
-      2024: 12_144
-      2025: 4_356
+      2024: [4_092, 4_092]
+      2025: [4_356, 4_356]
 
-- name: Michigan married applicants use the two-person shelter-area limit and FIP floor.
+- name: Michigan married applicants use two-person shelter-area limits in 2024 and the FIP floor from 2025 across all areas.
   period: 2026
   input:
     people:
-      alger_head: {age: 70}
-      alger_spouse: {age: 68}
-      oakland_head: {age: 70}
-      oakland_spouse: {age: 68}
+      i_head: {age: 70}
+      i_spouse: {age: 68}
+      ii_head: {age: 70}
+      ii_spouse: {age: 68}
+      iii_head: {age: 70}
+      iii_spouse: {age: 68}
+      iv_head: {age: 70}
+      iv_spouse: {age: 68}
+      v_head: {age: 70}
+      v_spouse: {age: 68}
+      vi_head: {age: 70}
+      vi_spouse: {age: 68}
+      unk_head: {age: 70}
+      unk_spouse: {age: 68}
     marital_units:
-      alger_couple: {members: [alger_head, alger_spouse]}
-      oakland_couple: {members: [oakland_head, oakland_spouse]}
+      c_i: {members: [i_head, i_spouse]}
+      c_ii: {members: [ii_head, ii_spouse]}
+      c_iii: {members: [iii_head, iii_spouse]}
+      c_iv: {members: [iv_head, iv_spouse]}
+      c_v: {members: [v_head, v_spouse]}
+      c_vi: {members: [vi_head, vi_spouse]}
+      c_unk: {members: [unk_head, unk_spouse]}
     tax_units:
-      alger_couple: {members: [alger_head, alger_spouse]}
-      oakland_couple: {members: [oakland_head, oakland_spouse]}
+      c_i: {members: [i_head, i_spouse]}
+      c_ii: {members: [ii_head, ii_spouse]}
+      c_iii: {members: [iii_head, iii_spouse]}
+      c_iv: {members: [iv_head, iv_spouse]}
+      c_v: {members: [v_head, v_spouse]}
+      c_vi: {members: [vi_head, vi_spouse]}
+      c_unk: {members: [unk_head, unk_spouse]}
     households:
       alger:
-        members: [alger_head, alger_spouse]
-        state_code: MI
-        county: ALGER_COUNTY_MI
+        members: [i_head, i_spouse]
+        state_code: {2024: MI, 2026: MI}
+        county: {2024: ALGER_COUNTY_MI, 2026: ALGER_COUNTY_MI}
+      arenac:
+        members: [ii_head, ii_spouse]
+        state_code: {2024: MI, 2026: MI}
+        county: {2024: ARENAC_COUNTY_MI, 2026: ARENAC_COUNTY_MI}
+      alcona:
+        members: [iii_head, iii_spouse]
+        state_code: {2024: MI, 2026: MI}
+        county: {2024: ALCONA_COUNTY_MI, 2026: ALCONA_COUNTY_MI}
+      wayne:
+        members: [iv_head, iv_spouse]
+        state_code: {2024: MI, 2026: MI}
+        county: {2024: WAYNE_COUNTY_MI, 2026: WAYNE_COUNTY_MI}
+      kent:
+        members: [v_head, v_spouse]
+        state_code: {2024: MI, 2026: MI}
+        county: {2024: KENT_COUNTY_MI, 2026: KENT_COUNTY_MI}
       oakland:
-        members: [oakland_head, oakland_spouse]
-        state_code: MI
-        county: OAKLAND_COUNTY_MI
+        members: [vi_head, vi_spouse]
+        state_code: {2024: MI, 2026: MI}
+        county: {2024: OAKLAND_COUNTY_MI, 2026: OAKLAND_COUNTY_MI}
+      no_county:
+        members: [unk_head, unk_spouse]
+        state_code: {2024: MI, 2026: MI}
+        county: {2024: UNKNOWN, 2026: UNKNOWN}
   output:
-    # Area I: $478 FIP floor times 12. Area VI: $541 from RFT 240 times 12.
-    medicaid_medically_needy_income_limit: [5_736, 5_736, 6_492, 6_492]
+    # 2024 (RFT 240 > $403 FIP): Areas I-VI + UNKNOWN -> $458, $466, $475, $500, $516, $541, $458 / mo * 12.
+    # 2026 ($478 FIP floor): Areas I-III & UNKNOWN -> $478; IV-VI -> $500, $516, $541 / mo * 12.
+    medicaid_medically_needy_income_limit:
+      2024: [5_496, 5_496, 5_592, 5_592, 5_700, 5_700, 6_000, 6_000, 6_192, 6_192, 6_492, 6_492, 5_496, 5_496]
+      2026: [5_736, 5_736, 5_736, 5_736, 5_736, 5_736, 6_000, 6_000, 6_192, 6_192, 6_492, 6_492, 5_736, 5_736]

@@ -152,8 +152,9 @@ MD:
 ME:
   2018-01-01: 315
 MI:
-  # The income limit formula uses the shelter-area schedule from December 2024.
-  2018-01-01: 1_012
+  # Shelter Area I statewide minimum (formula uses county shelter-area schedule + FIP floor).
+  2018-01-01: 341
+  2024-12-01: 363
 MO:
   2018-01-01: -.inf
 MS:

@@ -27,26 +27,32 @@ class medicaid_medically_needy_income_limit(Variable):
         dollar_limit = where(uses_couple_limit, p.couple[state], p.individual[state])
         unit_size = where(uses_couple_limit, 2, 1)
         in_michigan = state == "MI"
-        # MDHHS RFT 210 makes the new standard effective December 1, 2024.
-        # An annual period reads the value in effect on January 1, so this
-        # rule first applies in 2025; the model does not prorate annual limits.
+        # MDHHS RFT 200/240 shelter areas and MCL 400.106(1)(b)(iii) FIP floor.
+        # An annual period reads parameters on January 1, so the December 1, 2024
+        # FIP increase ($363/$478) takes effect in calendar year 2025.
         if in_michigan.any() and p.mi.in_effect:
             county = person.household("county_str", period)
             shelter_areas = p.mi.shelter_areas
             areas = [shelter_areas[area] for area in shelter_areas]
+            area_i_default = where(
+                uses_couple_limit,
+                shelter_areas.I.couple,
+                shelter_areas.I.individual,
+            )
             michigan_limit = select(
                 [np.isin(county, area.counties) for area in areas],
                 [
                     where(uses_couple_limit, area.couple, area.individual)
                     for area in areas
                 ],
-                default=0,
+                default=area_i_default,
             )
             fip_standard = parameters(
                 period
             ).gov.states.mi.mdhhs.fip.payment_standard.base
             # MCL 400.106(1)(b)(iii) sets the FIP minimum. With no matched
-            # county, use that minimum alone.
+            # county, fall back to Shelter Area I (lowest Michigan PIL) floored
+            # by the FIP payment standard.
             # Candidate: us-mi:medicaid-medically-needy-fip-floor
             michigan_limit = max_(michigan_limit, fip_standard.calc(unit_size))
             dollar_limit = where(in_michigan, michigan_limit, dollar_limit)
