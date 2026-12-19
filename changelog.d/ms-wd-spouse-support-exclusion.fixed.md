@@ -1,0 +1,1 @@
+Excluded the income a nonapplying spouse uses for court-ordered support from Mississippi Working Disabled income (Chapter 400, page 47), and counted military retired pay as the manual does (Chapter 200, 200A.07.08C).

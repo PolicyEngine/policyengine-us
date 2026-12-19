@@ -85,11 +85,6 @@ PENSION_EXCEPTIONS = {
         "assistance unit. me_tanf_countable_unearned_income.py sums the whole "
         "SPM unit.",
     ),
-    "gov/states/ms/dom/wd/eligibility/income/sources/unearned.yaml": PensionException(
-        {"1999-07-01"},
-        "Mississippi Chapter 400 may exclude a nonapplying spouse's income paid as "
-        "court-ordered support (unverified, #12676); the formula counts it",
-    ),
     # These programs count military retired pay, but their formulas sum the
     # whole SPM unit, so the total would also count income the rule excludes.
     "gov/states/il/dhs/ccap/income/countable_income/sources.yaml": PensionException(
