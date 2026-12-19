@@ -28,24 +28,39 @@ class ak_atap_assistance_unit_size(Variable):
         age_eligible_child = person("age", year) < where(
             student, p.student, p.non_student
         )
-        # Resolve known parental roles before counting qualifying children so
-        # an 18-year-old secondary-school student who is a parent is counted
-        # as a parent rather than an additional child.
+        # Resolve parental roles before counting qualifying children so an
+        # 18-year-old secondary-school student who is a parent or spouse is
+        # not counted as an additional child.
         unlinked = unlinked_parent(person, year)
         has_open_parent_slot = (person("parent_1_id", year) == 0) | (
             person("parent_2_id", year) == 0
         )
-        known_parent = (linked_child_count(person, year, age_eligible_child) > 0) | (
-            unlinked
-            & (person.tax_unit.sum(age_eligible_child & has_open_parent_slot) > 0)
+        open_age_child = age_eligible_child & has_open_parent_slot
+        other_open_age_child_in_spm = (
+            person.spm_unit.sum(open_age_child) - open_age_child > 0
         )
-        child = age_eligible_child & ~known_parent
+        known_parent = (linked_child_count(person, year, age_eligible_child) > 0) | (
+            unlinked & other_open_age_child_in_spm
+        )
+        # When no parent link or own_children_in_household input identifies a
+        # parent, fall back to tax-unit spouse or a tax-unit head with another
+        # age-eligible child in their tax unit.
+        fallback_caretaker = person("is_tax_unit_spouse", year) | (
+            person("is_tax_unit_head", year)
+            & (person.tax_unit.sum(age_eligible_child) - age_eligible_child > 0)
+        )
+        child = age_eligible_child & ~where(
+            person.spm_unit.any(known_parent),
+            known_parent,
+            fallback_caretaker,
+        )
         children = spm_unit.sum(child)
 
-        # Identify parents of qualifying children, keeping unlinked parents
-        # when a qualifying child still has an omitted parent ID slot.
+        # Identify parents of qualifying children across the SPM unit, keeping
+        # unlinked parents when a qualifying child has an omitted parent slot.
+        open_child = child & has_open_parent_slot
         identified_parent = (linked_child_count(person, year, child) > 0) | (
-            unlinked & (person.tax_unit.sum(child & has_open_parent_slot) > 0)
+            unlinked & (person.spm_unit.sum(open_child) - open_child > 0)
         )
         parent = ~child & where(
             person.spm_unit.any(identified_parent),

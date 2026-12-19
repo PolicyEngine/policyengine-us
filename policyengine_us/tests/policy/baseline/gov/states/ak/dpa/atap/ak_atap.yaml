@@ -411,3 +411,94 @@
     ak_atap_need_standard: 2_149
     ak_atap: 923
     ak_atap_maximum_payment: 923
+
+- name: Unmarried cohabiting parents in separate tax units retain an unlinked incapacitated parent
+  period: 2026-01
+  input:
+    people:
+      parent1:
+        age: 35
+        person_id: 1
+        own_children_in_household: 1
+        pre_subsidy_rent: 12_000
+      parent2:
+        age: 33
+        person_id: 2
+        own_children_in_household: 1
+        is_permanently_and_totally_disabled: true
+        is_incapable_of_self_care: true
+      child1:
+        age: 5
+        person_id: 3
+        parent_1_id: 1
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child1]
+    tax_units:
+      tax_unit1:
+        members: [parent1, child1]
+      tax_unit2:
+        members: [parent2]
+    households:
+      household:
+        members: [parent1, parent2, child1]
+        state_code: AK
+  output:
+    # Both parents share the SPM unit; unlinked incapacitated parent2 counts for size 3.
+    ak_atap_need_standard: 2_149
+    ak_atap: 923
+    ak_atap_maximum_payment: 923
+
+- name: Unlinked sole 18-year-old student parent with an infant qualifies as size two
+  period: 2026-01
+  input:
+    people:
+      student_parent:
+        age: 18
+        is_in_secondary_school: true
+        pre_subsidy_rent: 12_000
+      infant:
+        age: 0
+    spm_units:
+      spm_unit:
+        members: [student_parent, infant]
+    tax_units:
+      tax_unit:
+        members: [student_parent, infant]
+    households:
+      household:
+        members: [student_parent, infant]
+        state_code: AK
+  output:
+    # Without link inputs, the tax-unit head with an infant counts as the parent: size 2.
+    ak_atap_need_standard: 1_908
+    ak_atap: 821
+    ak_atap_maximum_payment: 821
+
+- name: Childless married couple with an 18-year-old student gets no adult-included ATAP
+  period: 2026-01
+  input:
+    people:
+      older_spouse:
+        age: 20
+        pre_subsidy_rent: 12_000
+      student_spouse:
+        age: 18
+        is_in_secondary_school: true
+    spm_units:
+      spm_unit:
+        members: [older_spouse, student_spouse]
+    tax_units:
+      tax_unit:
+        members: [older_spouse, student_spouse]
+    marital_units:
+      couple:
+        members: [older_spouse, student_spouse]
+    households:
+      household:
+        members: [older_spouse, student_spouse]
+        state_code: AK
+  output:
+    # A married 18-year-old student spouse is not a qualifying child: size 0.
+    ak_atap_maximum_payment: 0
+    ak_atap: 0
