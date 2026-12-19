@@ -21,9 +21,8 @@ class meets_snap_asset_test(Variable):
         # the resource limits (273.11(c)(1)(ii)(D), (c)(2)(iv)(D)), so an
         # excluded elderly or disabled member does not confer the higher
         # limit. Nonhousehold members' (ineligible students') resources
-        # are not considered available to the household (273.11(d)), but
-        # assets are modeled at the unit level, so we do not carve out
-        # their share at the moment. Resources of members who receive SSI
+        # are not considered available to the household (273.11(d)), which
+        # is not yet carved out here. Resources of members who receive SSI
         # or TANF cash are excluded in snap_countable_resources
         # (7 CFR 273.8(e)(17)).
         has_elderly_or_disabled = spm_unit("has_snap_elderly_disabled_member", period)

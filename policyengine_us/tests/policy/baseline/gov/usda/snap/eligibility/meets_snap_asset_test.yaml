@@ -138,7 +138,7 @@
   output:
     meets_snap_asset_test: false
 
-- name: Excluding an SSI recipient's resources lets the household pass.
+- name: Excluding an SSI recipient's resources lets the household pass both regular and TX BBCE asset tests.
   period: 2026-01
   input:
     people:
@@ -153,12 +153,37 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        has_snap_elderly_disabled_member: false
+        tanf: 0
     households:
       household:
         members: [person1, person2]
         state_code: TX
   output:
-    # $6,500 in total exceeds the $3,000 limit, but the SSI recipient's
-    # $4,000 is excluded (7 CFR 273.8(e)(17)), leaving $2,500.
+    # $6,500 total exceeds both the $4,500 elderly/disabled limit and TX's $5,000
+    # BBCE limit, but the SSI recipient's $4,000 is excluded (7 CFR 273.8(e)(17)),
+    # leaving $2,500 countable.
     meets_snap_asset_test: true
+    meets_tanf_non_cash_asset_test: true
+
+- name: A mixed SSI household still fails when the non-SSI member's own assets exceed the limit.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 30
+        bank_account_assets: 4_600
+        ssi: 0
+      person2:
+        age: 30
+        bank_account_assets: 4_000
+        ssi: 943
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    meets_snap_asset_test: false

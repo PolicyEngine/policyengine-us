@@ -9,7 +9,7 @@ class meets_tanf_non_cash_asset_test(Variable):
     definition_period = MONTH
 
     def formula(spm_unit, period, parameters):
-        assets = spm_unit("snap_assets", period)
+        assets = spm_unit("snap_countable_resources", period)
         state = spm_unit.household("state_code_str", period)
         limits = parameters(period).gov.hhs.tanf.non_cash
         vehicle_value = spm_unit.household("household_vehicles_value", period)
