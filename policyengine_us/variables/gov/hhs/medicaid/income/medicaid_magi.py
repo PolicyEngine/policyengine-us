@@ -4,6 +4,15 @@ from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_irs_gross_income
 )
 
 
+def filer_social_security_addition(tax_unit, period, dependent):
+    """Keep the return amount unless allocating dependents' benefits."""
+    amount = tax_unit("tax_exempt_social_security", period)
+    # The return includes every member's benefits but subtracts taxable
+    # benefits only for filers. A filer's net repayment adds zero.
+    benefits = tax_unit.sum(dependent * tax_unit.members("social_security", period))
+    return where(tax_unit.any(dependent), max_(0, amount - benefits), amount)
+
+
 def magi_household_income(tax_unit, period, parameters, family=None):
     """Combine the return and required dependents before the zero floor."""
     person = tax_unit.members
@@ -11,28 +20,35 @@ def magi_household_income(tax_unit, period, parameters, family=None):
     additions = parameters(period).gov.hhs.medicaid.income.modification
     total = tax_unit("adjusted_gross_income", period) + add(tax_unit, period, additions)
 
-    # The original return includes all members' exempt interest and gross
-    # Social Security. Remove these before counting a dependent's own MAGI.
-    # Where roles disagree, preserve the original ACA exclusion alone.
-    remove = dependent
     if family is not None:
-        outside = ~person("is_aca_filer", period) & ~family
-        remove = remove | outside
-        dependent = dependent & family
+        # Where roles disagree, the original ACA exclusion applies even
+        # if a reform changes the list of Medicaid additions.
+        outside = ~person("is_aca_filer", period) & ~family & ~dependent
+        total = total - tax_unit.sum(
+            outside
+            * (
+                person("tax_exempt_interest_income", period)
+                + person("social_security", period)
+            )
+        )
 
-    if remove.any():
-        personal = 0
+    if dependent.any():
+        # Remove all agreeing dependents' additions before adding back
+        # the MAGI of those who must file and belong to the family.
         for name in additions:
             if name == "tax_exempt_social_security":
-                personal = personal + person("social_security", period)
+                filer_amount = filer_social_security_addition(
+                    tax_unit, period, dependent
+                )
+                total = total + (filer_amount - tax_unit(name, period))
             elif person.entity.get_variable(
                 name, check_existence=True
             ).entity.is_person:
-                personal = personal + person(name, period)
-        total = total - tax_unit.sum(remove * personal)
+                total = total - tax_unit.sum(dependent * person(name, period))
 
-    if dependent.any():
         required = dependent & person("medicaid_person_is_required_to_file", period)
+        if family is not None:
+            required = required & family
         if required.any():
             total = total + tax_unit.sum(
                 required * person("medicaid_magi_person", period)

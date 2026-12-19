@@ -1,4 +1,4 @@
-# For single dependents under 65 who are not blind, filing starts above
+# In 2025, for single dependents under 65 who are not blind, filing starts above
 # $15,750 earned, $1,350 unearned or the gross income limit, which is
 # earned income plus $450, bounded between $1,350 and $15,750.
 # https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=10
@@ -540,9 +540,9 @@
     medicaid_magi: [40_000, 44_451]
     aca_magi: [40_000, 44_451]
 
-- name: In 2026 a dependent's $4,000 of wages and interest trigger filing above $4,450.
-  # $4,000 + $450 = $4,450 does not exceed the gross income limit.
-  # At $4,451 the child must file, so $40,000 + $4,451 = $44,451.
+- name: In 2026 a dependent's $4,000 of wages and interest trigger filing at $4,450.
+  # Under IRC 6012(a)(1)(A), $4,000 + $450 = $4,450 meets the limit.
+  # Both teens must file, so MAGI is $40,000 plus $4,450 or $4,451.
   period: 2026
   input:
     people:
@@ -557,9 +557,180 @@
       at: {members: [parent1, teen1], state_code: TX}
       above: {members: [parent2, teen2], state_code: TX}
   output:
-    medicaid_person_is_required_to_file: [true, false, true, true]
-    medicaid_magi: [40_000, 44_451]
-    aca_magi: [40_000, 44_451]
+    medicaid_person_is_required_to_file: [true, true, true, true]
+    medicaid_magi: [44_450, 44_451]
+    aca_magi: [44_450, 44_451]
+
+- name: In 2026 a teen with exactly $16,100 of wages must file.
+  # Wages equal the basic standard deduction. MAGI = $40,000 + $16,100.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income: 40_000}
+      teen: {age: 17, employment_income: 16_100}
+    tax_units:
+      tax_unit: {members: [parent, teen]}
+    households:
+      household: {members: [parent, teen], state_code: TX}
+  output:
+    medicaid_person_is_required_to_file: [true, true]
+    medicaid_magi: 56_100
+    aca_magi: 56_100
+
+- name: In 2026 a teen with exactly $1,350 of taxable interest must file.
+  # Gross income equals max($1,350, $0 + $450). MAGI = $40,000 + $1,350.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income: 40_000}
+      teen: {age: 17, taxable_interest_income: 1_350}
+    tax_units:
+      tax_unit: {members: [parent, teen]}
+    households:
+      household: {members: [parent, teen], state_code: TX}
+  output:
+    medicaid_person_is_required_to_file: [true, true]
+    medicaid_magi: 41_350
+    aca_magi: 41_350
+
+- name: A married dependent student with wages must file when their spouse files separately.
+  # IRC 6012(f)(2)(C) rules out the joint exception. $1,000 > $0,
+  # so MAGI = $40,000 + $1,000. The spouse has no gross income.
+  period: 2025
+  input:
+    people:
+      parent: {age: 50, employment_income: 40_000}
+      student: {age: 22, is_full_time_student: true, employment_income: 1_000}
+      spouse: {age: 22}
+    tax_units:
+      parent_unit: {members: [parent, student]}
+      spouse_unit: {members: [spouse], filing_status: SEPARATE}
+    marital_units:
+      parent_mu: {members: [parent]}
+      couple: {members: [student, spouse]}
+    households:
+      household: {members: [parent, student, spouse], state_code: NV}
+  output:
+    medicaid_person_is_required_to_file: [true, true, false]
+    medicaid_magi: [41_000, 0]
+    aca_magi: [41_000, 0]
+
+- name: A parent and child in a default marital unit do not file separately.
+  # The child's $1,000 of interest is below $1,350. MAGI = $40,000 + $0.
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, employment_income: 40_000}
+      child: {age: 10, taxable_interest_income: 1_000}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: NV}
+  output:
+    medicaid_person_is_required_to_file: [true, false]
+    medicaid_magi: 40_000
+    aca_magi: 40_000
+
+- name: A parent's net Social Security repayment cannot reduce household MAGI.
+  # Return benefits are -$5,000 + $5,000 = $0. The child need not file.
+  # MAGI = $40,000 + max(0, $0 - $5,000) = $40,000.
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, employment_income: 40_000, social_security: -5_000}
+      child: {age: 10, social_security: 5_000}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: NV}
+  output:
+    medicaid_magi: 40_000
+    aca_magi: 40_000
+    medicaid_household_income: [40_000, 40_000]
+
+- name: A linked teen's Medicaid household excludes a nonfiling dependent child's benefits.
+  # $12,000 / 2 = $6,000 < $25,000. No benefits are taxable, so the
+  # child need not file. All three count $40,000 + $16,000 = $56,000.
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, employment_income: 40_000, is_tax_unit_head: true}
+      child: {age: 12, social_security: 12_000, is_tax_unit_dependent: true}
+      teen:
+        age: 17
+        employment_income: 16_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        medicaid_claiming_tax_unit_id: 1
+    tax_units:
+      unit1: {members: [parent, child], tax_unit_id: 1}
+      unit2: {members: [teen], tax_unit_id: 2, filing_status: SINGLE}
+    households:
+      household: {members: [parent, child, teen], state_code: NV}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [teen]}
+  output:
+    medicaid_household_income: [56_000, 56_000, 56_000]
+
+- name: Inferred minor joint filers still exclude a child's interest when a reform drops it from MAGI additions.
+  # The ACA exclusion is independent of the Medicaid additions list.
+  # ACA MAGI = $20,000 - $4,000 = $16,000.
+  period: 2025
+  input:
+    gov.hhs.medicaid.income.modification:
+      - section_911_excluded_income
+      - tax_exempt_social_security
+    people:
+      older_spouse: {age: 17, claimable_as_dependent_on_another_return: true}
+      younger_spouse: {age: 16}
+      child: {age: 1, tax_exempt_interest_income: 4_000}
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse, child]
+        filing_status: JOINT
+        adjusted_gross_income: 20_000
+    households:
+      household: {members: [older_spouse, younger_spouse, child], state_code: TX}
+  output:
+    aca_magi: 16_000
+
+- name: A wages-only gross income reform leaves all of a required dependent's benefits to add back.
+  # Teen AGI includes only wages. $16,000 + $36,000 = $52,000 of MAGI.
+  # Household MAGI = $40,000 + $52,000 = $92,000.
+  period: 2025
+  input:
+    gov.irs.gross_income.sources:
+      - irs_employment_income
+    people:
+      parent: {age: 40, employment_income: 40_000}
+      teen: {age: 17, employment_income: 16_000, social_security: 36_000}
+    tax_units:
+      tax_unit: {members: [parent, teen]}
+    households:
+      household: {members: [parent, teen], state_code: NV}
+  output:
+    medicaid_magi_person: [40_000, 52_000]
+    medicaid_magi: 92_000
+    aca_magi: 92_000
+
+- name: A required dependent's traditional IRA deduction reduces household MAGI.
+  # Teen AGI = $16,000 - $1,000 = $15,000. MAGI = $40,000 + $15,000.
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, employment_income: 40_000}
+      teen: {age: 17, employment_income: 16_000, traditional_ira_contributions: 1_000}
+    tax_units:
+      tax_unit: {members: [parent, teen]}
+    households:
+      household: {members: [parent, teen], state_code: NV}
+  output:
+    medicaid_adjusted_gross_income_person: [40_000, 15_000]
+    medicaid_magi: 55_000
+    aca_magi: 55_000
 
 - name: A required dependent's business loss offsets the parent's income before the floor
   # $2,000 interest > $1,350. The child's $2,000 - $7,000 = -$5,000.
