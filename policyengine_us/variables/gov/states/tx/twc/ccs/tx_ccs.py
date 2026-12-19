@@ -19,8 +19,10 @@ class tx_ccs(Variable):
         total_expense = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
         annual = _annual_charges(person, period.this_year)
         # Omitted entries use -0.0. Check before arithmetic removes the sign.
-        itemized = ~np.signbit(annual)
-        charges = max_(annual, 0) / MONTHS_IN_YEAR
+        has_annual = ~((annual == 0) & np.signbit(annual))
+        itemized = has_annual
+        base_charges = max_(annual, 0) / MONTHS_IN_YEAR
+        charges = base_charges
         prices = _blended_prices(person, period)
 
         if prices is not None:
@@ -46,7 +48,10 @@ class tx_ccs(Variable):
             caps = where(priced, min_(caps, daily_cap * days), caps)
 
         # Only the remainder can use caps on enrollments without a reported price.
-        remainder = max_(total_expense - spm_unit.sum(charges), 0)
+        # Account for pre-replacement annual entries so downward daily-price
+        # replacement cannot leak a phantom remainder into unitemized siblings.
+        accounted = where(has_annual, max_(base_charges, charges), charges)
+        remainder = max_(total_expense - spm_unit.sum(accounted), 0)
         unitemized_cap = spm_unit.sum(where(itemized, 0, caps))
         payment = spm_unit.sum(min_(charges, caps)) + min_(remainder, unitemized_cap)
         copay = spm_unit("tx_ccs_copay", period)
@@ -90,18 +95,22 @@ def _apply_blended_prices(charges, prices):
 
 def get_tx_ccs_gross_expenses(spm_unit, period):
     person = spm_unit.members
-    annual = max_(_annual_charges(person, period), 0)
+    raw_annual = _annual_charges(person, period)
+    has_annual = ~((raw_annual == 0) & np.signbit(raw_annual))
+    initial_annual = max_(raw_annual, 0)
+    annual = initial_annual
     monthly = annual / MONTHS_IN_YEAR
     for month in period.get_subperiods(MONTH):
         prices = _blended_prices(person, month)
         if prices is not None:
             charges, _ = _apply_blended_prices(monthly, prices)
             annual = annual + (charges - monthly)
-    # The annual total includes itemized charges, even when only some are known.
-    return max_(
-        spm_unit.sum(annual),
-        spm_unit("spm_unit_pre_subsidy_childcare_expenses", period),
-    )
+    # Add only unitemized household expenses not already accounted for by
+    # person-level annual entries or daily-price overrides.
+    spm_unit_total = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
+    accounted = where(has_annual, max_(initial_annual, annual), annual)
+    unitemized = max_(spm_unit_total - spm_unit.sum(accounted), 0)
+    return spm_unit.sum(annual) + unitemized
 
 
 def _blend_daily_rates(full_day, part_day):

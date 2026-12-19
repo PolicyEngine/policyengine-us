@@ -577,3 +577,35 @@
     # The charges cover different children. $7,200 + $4,680 - $10,920 = $960.
     household_child_care_subsidies: 10920
     childcare_expenses: 960
+
+- name: Alamo downward daily-price replacement does not leak remainder or inflate out-of-pocket cost
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30}
+      infant:
+        age: 1
+        tx_ccs_provider_type: LICENSED_CENTER
+        tx_ccs_provider_star_level: TRS_4
+        tx_ccs_care_schedule: FULL_TIME
+        childcare_attending_days_per_month: 10
+      child:
+        <<: *alamo_full_time_child
+        pre_subsidy_childcare_expenses: 6000
+        tx_ccs_care_schedule: BLENDED
+        tx_ccs_provider_full_day_charge: *daily_price
+        tx_ccs_provider_part_day_charge: *daily_price
+    households: *alamo_household
+    spm_units:
+      spm_unit:
+        members: [parent, infant, child]
+        tx_ccs_eligible: true
+        tx_ccs_copay: 0
+  output:
+    # Daily prices ($39/day × 10 days = $390/mo = $4,680/yr) replace the child's
+    # $6,000 ($500/mo) entry. The $110/mo difference must not leak to the
+    # unitemized infant, and out-of-pocket childcare_expenses must be $0.
+    tx_ccs: {2027-01: 390, 2027: 4680}
+    household_child_care_subsidies: 4680
+    childcare_expenses: 0
