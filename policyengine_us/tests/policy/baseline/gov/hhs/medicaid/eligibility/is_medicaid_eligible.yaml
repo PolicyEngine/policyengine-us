@@ -722,3 +722,25 @@
     # and fail. The father has no Medicaid category at this income.
     medicaid_household_size: [4, 4, 4]
     is_medicaid_eligible: [false, true, true]
+
+- name: Case 46, the Medicaid model includes locally funded DC Alliance coverage in 2025.
+  period: 2025
+  input:
+    people:
+      adult:
+        age: 35
+        employment_income: 15_650
+        immigration_status: UNDOCUMENTED
+        has_esi: false
+        takes_up_medicaid_if_eligible: true
+    households:
+      household:
+        members: [adult]
+        state_code: DC
+  output:
+    # $15,650 is the 2025 poverty guideline for one person.
+    medicaid_income_level: 1
+    is_federal_medicaid_immigration_status_eligible: false
+    is_medicaid_eligible: true
+    medicaid_enrolled: true
+    medicaid_federal_share: 0
