@@ -41,6 +41,33 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10836
   state: open
   note: PolicyEngine pays $900 in every placement from January 2022 through June 2026, as ACL 21-123 directs. From July 2026 it pays $1,429 in group homes and short-term residential therapeutic programs. ACL 26-44 lists that amount for short-term residential therapeutic programs and no amount for group homes. PolicyEngine applies it to group homes as an interpretation of subdivision (d)(2). PolicyEngine has recorded no ruling.
+- id: us-ak:ccap-developmental-disability-verification
+  program: child-care-assistance
+  years:
+    from: 2026
+    type: calendar
+    note: Effective December 1, 2026 under Register 260.
+  question: Which disability and clinical verification satisfy the age exception for new Alaska CCAP determinations for children ages 13 through 17?
+  sources:
+  - kind: statute
+    citation: AS 47.25.095(1) and (5)
+    url: https://www.akleg.gov/basis/statutes.asp#47.25.095
+  - kind: regulation
+    citation: 7 AAC 41.350(a)(1), Register 260
+    url: https://aws.state.ak.us/OnlinePublicNotices/Notices/Attachment.aspx?id=164625#page=10
+  - kind: manual
+    citation: Alaska Family CCAP Policies and Procedures Manual, section 4210-5(c), December 1, 2026
+    url: https://content.govdelivery.com/attachments/AKDHSS/2026/12/01/file_attachments/3878494/FAMILY%20CCAP%20Policies%20and%20Procedures%20Manual%20eff120126.pdf#page=39
+  readings:
+    statute: The disability must leave the child incapable of self-care, with verification after examination by a physician or a licensed or certified psychologist.
+    other: The manual accepts documentation from a health care or educational professional for a condition that may substantially affect an area of development or daily functioning.
+  example: An otherwise eligible 13-year-old with an educator-documented developmental disability and no qualifying clinical verification fails the statutory age test and passes the manual's age test.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ak/dpa/ccap/eligibility/ak_ccap_child_age_eligible.py
+    prs: []
+  state: ruled
 - id: us-ak:hap-fort-wainwright-military-base
   program: liheap
   years:
@@ -10307,6 +10334,31 @@ candidates:
     prs: []
   state: unreviewed
   note: PE-US follows state rules; verify contemporaneous versions and precise years for the report editions.
+- id: us-md:snap-minimum-state-supplement
+  program: snap
+  years:
+    from: 2026
+    type: calendar
+  question: What total monthly SNAP benefit does Maryland's Minimum State Supplement guarantee for qualifying households?
+  sources:
+  - kind: statute
+    citation: Maryland Code, Human Services § 5-501(d)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghu&section=5-501&enactments=false
+  - kind: manual
+    citation: Maryland SNAP Manual § 409.4(F), revised September 2026 (PDF page 4)
+    url: https://dhs.maryland.gov/documents/FIA/Manuals/Supplemental%20Nutrition%20Assistance%20Program%20%28SNAP%29/409%20Income%20Eligibility/409-Income-Standard-rev-September%202026.pdf#page=4
+  readings:
+    statute: Maryland raises the total benefit to $50 for a household with a member age 60 or older that receives less than $50 in federal SNAP per month.
+    other: The manual gives the same age and federal benefit thresholds but says Maryland raises the total to $40 per month.
+  example: A qualifying household with $25 in federal SNAP receives a $25 supplement under the statute and a $15 supplement under the manual's $40 floor.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/md/usda/snap/min_allotment/amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11910
+  state: ruled
+  note: The September 2026 manual conflicts with the $50 minimum that took effect October 1, 2024. Maryland DHS Information Memo 25-02 confirms the statutory date and amount.
 - id: us-md:unmarried-childless-eitc-filing-status
   program: income-tax
   question: Does the statutory term individual permit married separate filers, or may instructions limit this Maryland
@@ -10699,6 +10751,31 @@ candidates:
     health insurance deduction already taken on line 30, so each premium dollar is subtracted once, and Social Security
     and railroad benefits stay gross on line 21 with their Medicare premiums on line 31 (mi_household_resources.py).
     Verify overlapping deductions the inputs cannot identify and annual instruction coverage.'
+- id: us-mi:medicaid-medically-needy-fip-floor
+  program: medicaid
+  years:
+    from: 2024
+    type: calendar
+  question: From December 2024, can Michigan apply the RFT 240 protected income level when it falls below the corresponding Family Independence Program payment standard?
+  sources:
+  - kind: statute
+    citation: MCL 400.106(1)(b)(iii)
+    url: https://www.legislature.mi.gov/Laws/MCL?objectName=MCL-400-106
+  - kind: manual
+    citation: MDHHS RFT 210, Family Independence Program payment standards effective December 1, 2024
+    url: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/RF/Public/RFT/210.pdf#page=1
+  - kind: manual
+    citation: MDHHS RFT 240, Group 2 protected income levels
+    url: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/RF/Public/RFT/240.pdf#page=1
+  readings:
+    statute: The statute makes the FIP payment standard a minimum and requires regional variation. Starting in December 2024, use the higher of the published shelter-area amount and the applicable FIP standard of $363 for one person or $478 for two.
+    other: RFT 240 lists shelter-area amounts below the December 2024 FIP standards in Areas I through III.
+  example: An individual in Alger County (Area I) has a $363 monthly protected income level under the statute and a $341 level in RFT 240. The corresponding couple levels are $478 and $458.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/medicaid_medically_needy_income_limit.py
+  state: ruled
 - id: us-mi:snap-child-support-deduction
   program: snap
   years:
@@ -12739,6 +12816,39 @@ candidates:
     bls-cpi-u-june-2023-2025.txt).
     The Department had published no 2026 tax tables page or 2026 Form 2 instructions by November 11, 2026. If its
     2026 Form 2 prints a different figure, recheck the CPI values and the rounding before changing the parameter.
+- id: us-mt:age-65-subtraction-2027-indexed-amount
+  program: income-tax
+  years:
+    from: 2027
+    to: 2027
+    type: tax
+  question: Is Montana's 2027 age-65 subtraction the $6,020 that MCA 15-30-2120(7) and 15-30-2101(12) give from
+    the June 2026 CPI-U, or the $5,660 that the Department's 2027 Publication 1 lists?
+  sources:
+  - kind: statute
+    citation: MCA 15-30-2120(3)(g) and (7)
+    url: https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
+  - kind: statute
+    citation: MCA 15-30-2101(1) and (12)
+    url: https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0010/0150-0300-0210-0010.html
+  - kind: guidance
+    citation: 2027 Montana Publication 1, estimated tax subtractions list, PDF page 11 (printed page 9)
+    url: https://revenuefiles.mt.gov/files/Forms/Publication-1/Publication-1-2027.pdf#page=11
+  - kind: guidance
+    citation: BLS CPI-U, U.S. city average, all items, not seasonally adjusted (CUUR0000SA0), June 2023 through 2026
+    url: https://api.bls.gov/publicAPI/v2/timeseries/data/CUUR0000SA0?startyear=2023&endyear=2026
+  readings:
+    statute: For each taxpayer aged 65 or older, multiply $5,500 by the previous June's CPI-U divided by the
+      June 2023 CPI-U and round to the nearest $10. For 2027, 5,500 x 333.952 / 305.109 = 6,019.93, or $6,020.
+    other: Publication 1 for 2027 repeats the 2025 amount of $5,660 for taxpayers aged 65 or older, as the
+      2026 guide did.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/mt/tax/income/subtractions/old_age/amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12497
+  state: ruled
 - id: us-mt:elderly-credit-homestead-costs
   program: income-tax
   years:
@@ -13310,6 +13420,34 @@ candidates:
     are captured under source_conflicts/sources/us-mt/ in the surviving-spouse files. The historical YAML
     cases compare the single and doubled limits at both deduction boundaries. Federal-tax and senior-interest
     limits do not differ between single and head-of-household filing.
+- id: us-mt:tanf-student-earnings-at-age-18
+  program: tanf
+  years:
+    from: 2023
+    type: calendar
+  question: Does part-time high school attendance at age 18 qualify a Montana TANF child for the earned income exclusion?
+  sources:
+  - kind: regulation
+    citation: ARM 37.78.415(2)(a) and ARM 37.78.103(35)
+    url: https://rules.mt.gov/gateway/ruleno.asp?RN=37.78.415
+  - kind: regulation
+    citation: ARM 37.78.103(35)
+    url: https://rules.mt.gov/gateway/ruleno.asp?RN=37.78.103
+  - kind: manual
+    citation: Montana TANF 502-1, page 2
+    url: https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF502.12.23.pdf#page=2
+  readings:
+    statute: The exclusion incorporates the ARM minor-child definition, which requires full-time secondary school at age 18.
+    other: The manual says any elementary or high school attendance qualifies and describes the child as age 18 or younger.
+  example: A part-time high school student aged 18 with $800 monthly wages has $800 countable gross earnings under ARM.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/eligibility/mt_tanf_eligible_child.py
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/income/earned/mt_tanf_gross_earned_income_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11366
+  state: unreviewed
 - id: us-mt:ui-tip-reporting
   program: unemployment-insurance
   years:
@@ -18845,6 +18983,72 @@ candidates:
     by repeating the prior year's 3.7% increase instead of September 2024's 2.4%. The 2026 amounts can be reproduced
     by compounding from 2022 and rounding only the final result. The Division's advisory gives the amounts without
     specifying either calculation. Source extracts are in source_conflicts/sources/us-ri/.
+- id: us-ri:ri-works-parole-five-year-bar
+  program: tanf
+  years:
+    from: 2025
+    type: calendar
+    note: Both provisions appear in the February 2025 filing and the November 2026 amendment.
+  question: Does the Rhode Island Works five-year wait apply when DHS grants parole for at least one year under INA section 212(d)(5)?
+  sources:
+  - kind: statute
+    citation: R.I. Gen. Laws section 40-5.2-10(a)(2)
+    url: https://webserver.rilegislature.gov/Statutes/TITLE40/40-5.2/40-5.2-10.htm
+  - kind: statute
+    citation: 8 U.S.C. 1613(a) and (b)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title8/pdf/USCODE-2024-title8-chap14-subchapI-sec1613.pdf
+  - kind: statute
+    citation: Public Law 117-43 section 2502(b)(1)
+    url: https://www.govinfo.gov/content/pkg/PLAW-117publ43/pdf/PLAW-117publ43.pdf#page=35
+  - kind: statute
+    citation: Public Law 117-128 section 401(b)(1)
+    url: https://www.govinfo.gov/content/pkg/PLAW-117publ128/pdf/PLAW-117publ128.pdf#page=8
+  - kind: regulation
+    citation: 218-RICR-20-00-2 section 2.5.6(C)(5)(j), PDF page 46
+    url: https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_13277_20250226153243922.pdf#page=46
+  - kind: regulation
+    citation: 218-RICR-20-00-2 section 2.5.6(C)(6)(b)
+    url: https://rules.sos.ri.gov/Regulations/part/218-20-00-2
+  readings:
+    statute: Section 40-5.2-10(a)(2) bars a noncitizen who does not meet PRWORA's alienage requirements. Its section 402(b), 8 U.S.C. 1612(b), applies "except as provided in section 1613", which makes a qualified alien who entered on or after August 22, 1996 wait five years. Section 1613(b) has no exception for parolees as a group, so they wait, as the rule's paragraph (6)(b) says. Public Law 117-43 section 2502(b)(1) and Public Law 117-128 section 401(b)(1) give certain Afghan and Ukrainian parolees the benefits available to refugees, who do not wait, so paragraph (5)(j) can cover them.
+    other: Read alone, paragraph (5)(j) exempts every qualified noncitizen granted parole by DHS for at least one year, whatever law applies to the parolee.
+  example: In January 2026 an undocumented parent lives with a child newly paroled for one year under INA section 212(d)(5), outside the Afghan and Ukrainian laws. Neither receives SSI or housing assistance. The statute counts neither person, for a $0 standard. Paragraph (5)(j) read alone counts the child, for a $510 standard. A child covered by either law counts under both readings.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/ri/dhs/works/eligibility/ri_works_five_year_bar_exempt.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11589
+  state: ruled
+  note: "Ruled December 17, 2026: exempt by default. PAROLED_ONE_YEAR does not record which law applies, so the model cannot separate the two groups. From September 30, 2021 it exempts everyone with that status, as the federal TANF list does, and over-grants to parolees outside the two laws. Setting ri_works_five_year_bar_exempt to false makes them wait. Cases 4 and 8 of ri_works_immigration_status_eligible.yaml pin the default and that setting. Cuban and Haitian entrants have their own status."
+- id: us-ri:ri-works-veteran-family-five-year-bar
+  program: tanf
+  years:
+    from: 2008
+    type: calendar
+  question: Does the Rhode Island Works five-year waiting period exemption for honorably discharged veterans extend to a living veteran's spouse and unmarried dependent children?
+  sources:
+  - kind: statute
+    citation: 8 U.S.C. 1613(b)(2) and 8 U.S.C. 1612(b)(2)(C)(iii)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title8/pdf/USCODE-2024-title8-chap14-subchapI-sec1613.pdf
+  - kind: statute
+    citation: R.I. Gen. Laws section 40-5.2-10(a)(2)
+    url: https://webserver.rilegislature.gov/Statutes/TITLE40/40-5.2/40-5.2-10.htm
+  - kind: regulation
+    citation: 218-RICR-20-00-2 section 2.5.6(C)(5)(e)-(f), PDF page 46
+    url: https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_13277_20250226153243922.pdf#page=46
+  readings:
+    statute: 8 U.S.C. 1613(b)(2) incorporates 8 U.S.C. 1612(b)(2)(C)(iii), which exempts the spouse and unmarried dependent child of an honorably discharged veteran (as well as an active-duty service member) from the five-year TANF bar.
+    other: 218-RICR-20-00-2 section 2.5.6(C)(5)(e) names only the veteran and an unremarried surviving spouse, while paragraph (5)(f) names the spouse and unmarried dependent children only for active-duty service members.
+  example: In January 2026 a qualified permanent-resident veteran, spouse, and child who entered four years earlier apply for RI Works. Federal statute exempts all three from the five-year bar; reading paragraph (5)(e) without federal law exempts only the veteran.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ri/dhs/works/eligibility/ri_works_five_year_bar_exempt.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11589
+  state: ruled
+  note: Federal statute (8 U.S.C. 1613(b)(2) / 1612(b)(2)(C)(iii)) controls over the narrower state regulation wording.
 - id: us-ri:ssp-category-d-without-federal-ssi
   program: ssi-state-supplement
   years:
@@ -20403,26 +20607,43 @@ candidates:
   - kind: guidance
     citation: TWC Board Contract Year 2026 Child Care Provider Payment Rates
     url: https://www.twc.texas.gov/sites/default/files/ccel/docs/bcy26-board-max-provider-payment-rates-twc.pdf
+  - kind: regulation
+    citation: 40 TAC §809.20(b) and amendment history, Texas Workforce Commission Chapter 809 compilation, pp. 22–23
+    url: https://www.twc.texas.gov/sites/default/files/ogc/docs/rules-chapter-809-child-care-services-twc.pdf#page=22
+  - kind: guidance
+    citation: TWC WD Letter 16-26, Attachment 1, Board Contract Year 2027 Child Care Provider Payment Rates, pp. 1–28
+    url: https://www.childcare.texas.gov/sites/default/files/providers/documents/bcy27-provider-payment-rates-wd-16-26-att1-twc.pdf#page=1
+  - kind: guidance
+    citation: TWC WD Letter 16-26, Board Contract Year 2027 Child Care Provider Payment Rates, pp. 2–3
+    url: https://www.twc.texas.gov/sites/default/files/wf/policy-letter/wd/16-26-twc.pdf#page=2
   readings:
     statute: No statute is supplied; under §809.20(b)(2), Boards set TSR enhanced rates only for infant, toddler and
       preschool-age children, so a TSR provider gets the regular rate for school-age children. In WD 09-23, TWC told
       Boards to set rates for the same three groups at or above the 2-star rate.
-    other: In its BCY 2024, 2025 and 2026 tables, TWC gives TSR school-age care the 2-star Texas Rising Star rate.
-  example: For BCY 2024, TWC printed Alamo's licensed center rates for full-time school-age care as $36.80 a day for
-    regular providers and $38.65 for both TSR and 2-star providers.
+    other: In its BCY 2024 through BCY 2027 tables, TWC gives TSR school-age care the Two-Star Texas Rising Star
+      rate. WD 16-26 directs Boards to keep rates at or above the approved BCY 2027 levels and says TWC enters the
+      rates into Texas Child Care Connections.
+  example: For BCY 2027, TWC printed Alamo's licensed center rates for full-time school-age care as $46.80 a day for
+    regular providers and $49.15 for both TSR and Two-Star providers.
   pe_us:
     follows: conflicting-source
     code:
     - policyengine_us/parameters/gov/states/tx/twc/ccs/payment/rates.yaml
     - policyengine_us/parameters/gov/states/tx/twc/ccs/payment/rates_expanded_age_groups/bcy2025.csv
     - policyengine_us/parameters/gov/states/tx/twc/ccs/payment/rates_expanded_age_groups/bcy2026.csv
+    - policyengine_us/parameters/gov/states/tx/twc/ccs/payment/rates_expanded_age_groups/bcy2027.csv
+    - policyengine_us/variables/gov/states/tx/twc/ccs/payment/tx_ccs_payment_rate.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10598
     - https://github.com/PolicyEngine/policyengine-us/pull/10622
-  state: unreviewed
-  note: PE-US follows TWC's tables. Before changing the model, check whether Boards pay TSR providers the 2-star rate
-    for school-age care because those providers hold Texas Rising Star certification, for which Boards set enhanced
-    rates at all ages under §809.20(b)(1).
+    - https://github.com/PolicyEngine/policyengine-us/pull/11301
+  state: open
+  note: PE-US follows the published TSR school-age rates across BCY 2024 through BCY 2027.
+    WD 16-26 directs Boards to maintain approved minimum rates and says TWC enters the rates for each
+    category of care. Chapter 809, p. 23, lists July 29, 2024 as the last amendment to §809.20.
+    Neither source establishes a change in TSR eligibility in October 2026. The model uses the schedules
+    to estimate payments while the interpretation of §809.20(b)(2) remains open. Certified Texas Rising
+    Star providers use their star rating for all ages under §809.20(b)(1).
 - id: us-tx:family-planning-unearned-income-exclusions
   program: family-planning-program
   years:
@@ -26483,6 +26704,30 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11130
   state: open
   note: PolicyEngine follows the regulation. Before pull request 11130 the model passed every undocumented Massachusetts resident at every age. No source read for this candidate names a federal law that requires the coverage, or says whether Massachusetts claims federal match for it. A regulation that flatly contradicts its statute goes to the project lead (CONTRIBUTING.md, "Source conflicts").
+- id: us-mt:tanf-five-year-bar-calendar-anniversary
+  program: tanf
+  years:
+    from: 2024
+    type: calendar
+  question: Does the five-year wait expire on the fifth calendar anniversary or after 1,825 days?
+  sources:
+  - kind: statute
+    citation: 8 U.S.C. § 1613(a), enacted in Public Law 104-193 § 403(a), PDF page 161
+    url: https://www.govinfo.gov/content/pkg/PLAW-104publ193/pdf/PLAW-104publ193.pdf#page=161
+  - kind: manual
+    citation: Montana TANF 301-2, Alien Status, December 2024, PDF page 9
+    url: https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF301.2.pdf#page=9
+  readings:
+    statute: The waiting period lasts five calendar years from entry with qualified status.
+    other: Montana instructs workers to count 1,825 days from the date qualified status began.
+  example: For a February 15, 2021 grant after entry, 1,825 days elapse on February 14, 2026. Five calendar years elapse on February 15, 2026.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/eligibility/mt_tanf_immigration_status_eligible_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11380
+  state: ruled
 
 - id: us-ca:renter-credit-2016-joint-income-limit
   program: income-tax
@@ -32458,3 +32703,91 @@ candidates:
   state: ruled
   note: PolicyEngine follows the statute over HRA's worksheet, which is guidance. The worksheet's rounding of the
     semimonthly deficit to 50 cents matches the statute's whole-dollar grant for a monthly budget.
+- id: us-mn:ccap-aitkin-preschool-legal-nonlicensed-rate
+  program: ccap
+  years:
+    from: 2023
+    to: 2025
+    type: calendar
+  question: What hourly maximum applied to legal nonlicensed preschool care in Aitkin County from October 30, 2023
+    through January 5, 2025?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. § 142E.17, subds. 1(a)-(b) and 2(b)
+    url: https://www.revisor.mn.gov/statutes/2025/cite/142E.17#stat.142E.17.1
+  - kind: form
+    citation: Minnesota CCAP Standard Maximum Rates, DHS-6441E, Aitkin County (PDF page 2)
+    url: https://edocs.dhs.state.mn.us/lfserver/Public/DHS-6441E-ENG#page=2
+  readings:
+    statute: The maximum is 90% of the lesser of the licensed family hourly rate ($5) and the weekly rate
+      divided by 50 ($170 / 50). This gives $3.06 per hour.
+    other: DHS-6441E prints $3.03 in the preschool column of the Aitkin County LNL/Hourly row.
+  example: At 40 hours per week, the December 2024 maximum is $530.40 under the statute and $525.20 under the form.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/mn/dcyf/ccap/rates/lnl_hourly.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12291
+  state: ruled
+- id: us-il:tanf-cuban-haitian-entrants-after-five-years
+  program: Illinois TANF
+  question: >-
+    Does Illinois continue TANF eligibility for Cuban and Haitian entrants
+    once five years have elapsed since the grant of entrant status?
+  years: {from: 1997, type: calendar}
+  sources:
+    - kind: regulation
+      title: 89 Ill. Adm. Code 112.10
+      url: https://ftp.ilga.gov/JCAR/AdminCode/089/089001120B00100R.html
+    - kind: statute
+      title: 305 ILCS 5/1-11(8)
+      url: https://ftp.ilga.gov/ILCS/Ch%200305/Act%200005/030500050K1-11.html
+    - kind: manual
+      title: IDHS PM 03-01-02-d
+      url: https://www.dhs.state.il.us/page.aspx?item=13175
+    - kind: statute
+      title: 8 USC 1612(b)(2)(A)(ii) and (b)(3)(A)
+      url: https://uscode.house.gov/us/usc/t8/s1612/
+  readings:
+    regulation: >-
+      Section 112.10 omits entrants. After federal protection ends,
+      entrant status alone does not qualify a person for TANF.
+    statute: >-
+      Section 1-11(8) and PM 03-01-02-d include entrants, so eligibility
+      continues after the first five years.
+  pe_us:
+    follows: conflicting-source
+    code:
+      - policyengine_us/variables/gov/states/il/dhs/tanf/eligibility/il_tanf_immigration_status_eligible_person.py
+      - policyengine_us/parameters/gov/states/il/dhs/tanf/qualified_noncitizen_statuses.yaml
+    prs:
+      - https://github.com/PolicyEngine/policyengine-us/pull/11391
+  state: unreviewed
+- id: us-il:tanf-four-child-child-only-fy27-amount
+  program: tanf
+  years:
+    from: 2027
+    to: 2027
+    type: federal-fiscal
+  question: Is the FY2027 Illinois TANF child-only payment level for four children $702 (WAG 25-03-05 table) or $722 (75% of the $963 four-person adult-and-child level under 89 Ill. Adm. Code 112.251)?
+  sources:
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 112.251
+    url: https://ftp.ilga.gov/JCAR/AdminCode/089/08900112sections.html
+  - kind: manual
+    citation: Illinois DHS WAG 25-03-05, TANF Table of Monthly Allowances (effective October 1, 2026)
+    url: https://www.dhs.state.il.us/page.aspx?item=12673
+  readings:
+    regulation: 75% of the FY2027 four-person adult-and-child level ($963) rounded to the nearest dollar is $722.
+    other: WAG 25-03-05 prints $702 for a four-child child-only unit, $2 below the FY2026 level of $704 and $20 below 75% of $963.
+  example: In October 2026 a four-child child-only Illinois TANF unit with no countable income receives $702 under WAG 25-03-05 and $722 under the 75% formula.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/il/dhs/tanf/payment_level/four_child_amount.yaml
+    - policyengine_us/variables/gov/states/il/dhs/tanf/il_tanf_payment_level_for_grant_calculation.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11391
+  state: open
+  note: Scoped strictly to FY2027 (2026-10 through 2027-09); FY2028 onward resumes the 75% FPG formula.

@@ -16,6 +16,7 @@ DD:
     2025-10-01: 338
     2026-10-01: 440
   F:
+    2024-10-01: 242
     2025-10-01: 256
     2026-10-01: 400
 CC:
@@ -78,12 +79,15 @@ AA:
 
 # The operative PY2027 matrix supersedes inconsistent illustrative amounts
 # in the manual's older examples. No actual-heating-cost cap is applied.
-# The 2025-10-01 amounts are the PY26 chart's deliverable-heat table.
+# The 2025-10-01 amounts are the PY26 chart's deliverable-heat table. The PY25
+# matrix's table is the same except DD F, $242.
 metadata:
   unit: currency-USD
   period: year
   label: New Hampshire FAP delivered-fuel scheduled benefit
   reference:
+    - title: 24-25 New Hampshire Fuel Assistance Program income guidelines and benefits, Deliverable Heat Benefits
+      href: https://liheapch.acf.gov/docs/2025/benefits-matricies/NH_BenefitMatrix_2025.pdf#page=1
     - title: PY26 New Hampshire Fuel Assistance Program Benefits, Deliverable Heat Benefits
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/NH_BenefitMatrix_2026.pdf#page=1
     - title: PY2027 New Hampshire Fuel Assistance Program Procedures Manual, Fuel Assistance Program Benefits
