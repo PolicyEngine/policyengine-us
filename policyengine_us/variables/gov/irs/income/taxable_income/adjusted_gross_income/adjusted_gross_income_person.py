@@ -19,9 +19,13 @@ class adjusted_gross_income_person(Variable):
         ]
         person_ald_vars = [f"{ald}_person" for ald in PERSON_ALDS]
         ald_sum_person = add(person, period, person_ald_vars)
-        # split other alds evenly between head and spouse
         all_alds = parameters(period).gov.irs.ald.deductions
-        other_alds = sorted(set(all_alds) - set(PERSON_ALDS))
+        if "educator_expense_ald" in all_alds:
+            ald_sum_person = ald_sum_person + person_share_of_tax_unit_amount(
+                person, period, "educator_expense_ald", "educator_expense_ald_person"
+            )
+        # Split the remaining deductions evenly between head and spouse.
+        other_alds = sorted(set(all_alds) - set(PERSON_ALDS) - {"educator_expense_ald"})
         ald_sum_taxunit = add(person.tax_unit, period, other_alds)
         is_head = person("is_tax_unit_head", period)
         is_spouse = person("is_tax_unit_spouse", period)

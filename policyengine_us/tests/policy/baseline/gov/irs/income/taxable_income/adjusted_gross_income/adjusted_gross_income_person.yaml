@@ -107,3 +107,98 @@
   output:
     adjusted_gross_income: 300_800
     adjusted_gross_income_person: [200_400, 100_400, 0]
+
+- name: Illinois FPP counts the educator deduction against the applicant's own wages
+  period: 2025
+  input:
+    people:
+      head:
+        age: 45
+        employment_income: 45_250
+        educator_expense: 500
+      spouse:
+        age: 43
+        employment_income: 40_000
+    tax_units:
+      joint:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      home:
+        members: [head, spouse]
+        state_code: IL
+  output:
+    # The head's income falls below 213% of $21,150 ($45,049.50).
+    adjusted_gross_income_person: [44_950, 40_000]
+    il_fpp_income_eligible: [true, true]
+
+- name: Ohio joint filing credit when the higher earner is the educator
+  period: 2025
+  input:
+    people:
+      head:
+        age: 45
+        employment_income: 60_000
+        educator_expense: 500
+      spouse:
+        age: 43
+        employment_income: 600
+    tax_units:
+      joint:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      home:
+        members: [head, spouse]
+        state_code: OH
+  output:
+    adjusted_gross_income_person: [59_700, 600]
+    oh_joint_filing_credit_eligible: true
+
+- name: Ohio joint filing credit when the lower earner is the educator
+  period: 2025
+  input:
+    people:
+      head:
+        age: 45
+        employment_income: 60_000
+      spouse:
+        age: 43
+        employment_income: 600
+        educator_expense: 500
+    tax_units:
+      joint:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      home:
+        members: [head, spouse]
+        state_code: OH
+  output:
+    adjusted_gross_income_person: [60_000, 300]
+    oh_joint_filing_credit_eligible: false
+
+- name: A dependent's educator expenses leave the joint filers' shares unchanged
+  period: 2025
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        irs_gross_income: 60_000
+        educator_expense: 500
+      spouse:
+        is_tax_unit_spouse: true
+        irs_gross_income: 40_000
+        educator_expense: 200
+      dependent:
+        is_tax_unit_dependent: true
+        irs_gross_income: 5_000
+        educator_expense: 400
+    tax_units:
+      joint:
+        members: [head, spouse, dependent]
+        filing_status: JOINT
+  output:
+    # The filers deduct $300 + $200. The dependent keeps their own $300.
+    educator_expense_ald: 500
+    adjusted_gross_income_person: [59_700, 39_800, 4_700]

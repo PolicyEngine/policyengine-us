@@ -15,6 +15,41 @@ def tax_unit_non_dep_sum(var, tax_unit, period):
     )
 
 
+def person_share_of_tax_unit_amount(person, period, tax_unit_variable, person_variable):
+    """
+    Attribute a tax unit's amount to its members.
+
+    Dependents keep their own person-level amounts, which a tax-unit amount
+    describing the filer's return leaves out. The head and spouse get their
+    own amounts when those sum to the tax unit's amount. When the tax-unit
+    amount differs, as when it is an input or a reform changes its formula,
+    the head's and spouse's own amounts are scaled to sum to it; if they have
+    no own amounts, the head takes it. With non-negative own amounts and a
+    non-negative tax-unit amount, as for deductions, no share is negative.
+    Every tax unit is assumed to have a head.
+    """
+    # The person-level projector returns tax-unit values for each member.
+    tax_unit = person.tax_unit
+    own = person(person_variable, period)
+    filer = ~person("is_tax_unit_dependent", period)
+    filers_own = tax_unit.sum(own * filer)
+    amount = tax_unit(tax_unit_variable, period)
+    # The tax-unit amount is stored in float32, so compare in its precision.
+    matches = amount == filers_own.astype(amount.dtype)
+    has_own = filers_own > 0
+    scale = np.divide(
+        amount,
+        filers_own,
+        out=np.zeros_like(filers_own, dtype=float),
+        where=has_own,
+    )
+    reconciled = own * scale + person("is_tax_unit_head", period) * where(
+        has_own, 0, amount
+    )
+    filer_share = where(matches, own, reconciled)
+    return where(filer, filer_share, own)
+
+
 def sum_contained_tax_units(var, population, period):
     tax_unit = population.members.tax_unit.reference_entity
     values = tax_unit(var, period)
