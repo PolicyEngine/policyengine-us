@@ -62,10 +62,16 @@ class tx_ccs_family_member(Variable):
         linked_child = ((first >= 0) & applicant[first]) | (
             (second >= 0) & applicant[second]
         )
+        parents = np.concatenate((first[applicant], second[applicant]))
+        is_applicants_parent = (
+            np.bincount(parents[parents >= 0], minlength=person.count) > 0
+        )
         dependent = person("is_tax_unit_dependent", year)
         linked_dependent = linked_child & (person("is_child", year) | dependent)
-        claimed_by_applicant = dependent & person.tax_unit.any(
-            applicant & ccs_head_or_spouse(person, year)
+        claimed_by_applicant = (
+            dependent
+            & ~is_applicants_parent
+            & person.tax_unit.any(applicant & ccs_head_or_spouse(person, year))
         )
         teen_family_parent = ccs_teen_family_parents(person, period)
         teen_family = teen_family_parent | linked_dependent | claimed_by_applicant

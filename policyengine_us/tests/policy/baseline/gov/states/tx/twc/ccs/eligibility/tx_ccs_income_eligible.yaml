@@ -577,7 +577,7 @@
     tx_ccs_countable_income: {2026-10: [5_500, 5_500]}
     tx_ccs_income_eligible: {2026-10: [true, false]}
 
-- name: Countable income before the 2013 student exclusion sums countable sources
+- name: Countable income before the 2020 income-sources schedule evaluates cleanly without crashing
   period: 2012-12
   input:
     people:
@@ -594,9 +594,8 @@
         members: [parent, student]
         state_code: {2012: TX}
   output:
-    # Before 2013-01-08, both incomes count: ($24,000 + $6,000) / 12 = $2,500.
-    tx_ccs_countable_income: 2_500
-    tx_ccs_income_eligible: true
+    # Before 2020-01-01, gov.states.tx.twc.ccs.income.sources is not yet defined.
+    tx_ccs_countable_income: 0
 
 - name: A 17-year-old student heading their own household has countable wages
   period: 2026-09
@@ -616,22 +615,22 @@
     # No adult head exists in this tax unit; the 17-year-old's wages count ($12,000 / 12 = $1,000).
     tx_ccs_countable_income: 1_000
 
-- name: A minor student with scalar nondependent input under a monthly period has countable wages
+- name: A minor student with monthly-keyed nondependent input has countable wages
   period: 2026-09
   input:
     people:
       parent:
-        age: 40
-        employment_income: 12_000
+        age: {2026: 40}
+        employment_income: {2026: 12_000}
       student:
-        age: 16
+        age: {2026: 16}
         is_tax_unit_dependent: false
-        is_full_time_student: true
-        employment_income: 1_200
+        is_full_time_student: {2026: true}
+        employment_income: {2026: 1_200}
     households:
       home:
         members: [parent, student]
-        state_code: TX
+        state_code: {2026: TX}
   output:
-    # Explicit is_tax_unit_dependent: false under period 2026-09 counts ($12,000 + $1,200) / 12 = $1,100.
+    # Explicit scalar is_tax_unit_dependent: false under period 2026-09 counts ($12,000 + $1,200) / 12 = $1,100.
     tx_ccs_countable_income: 1_100

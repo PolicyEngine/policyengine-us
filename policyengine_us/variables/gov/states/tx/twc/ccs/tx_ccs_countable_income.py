@@ -22,11 +22,7 @@ class tx_ccs_countable_income(Variable):
     unit = USD
     defined_for = StateCode.TX
 
-    def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.tx.twc.ccs.income
-        return spm_unit.sum(add(spm_unit.members, period, p.sources))
-
-    def formula_2013_01_08(spm_unit, period, parameters):
+    def formula_2020_01_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.tx.twc.ccs.income
         person = spm_unit.members
         year = period.this_year
@@ -55,10 +51,11 @@ class tx_ccs_countable_income(Variable):
 
 
 def is_household_child(person, year):
-    dependent = person("is_tax_unit_dependent", year)
+    unspecified = dependency_unspecified(person, year)
+    dependent = person("is_tax_unit_dependent", year) & ~unspecified
     head_or_spouse = ccs_head_or_spouse(person, year)
     inferred_dependent = ~head_or_spouse & person.tax_unit.any(head_or_spouse)
-    return dependent | (inferred_dependent & dependency_unspecified(person, year))
+    return dependent | (inferred_dependent & unspecified)
 
 
 def _has_period_value(value, year):
