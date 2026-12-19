@@ -6,6 +6,7 @@ values:
     - is_young_child_for_medicaid
     - is_older_child_for_medicaid
     - is_parent_for_medicaid
+    - is_former_foster_youth_for_medicaid
     - is_adult_for_medicaid
     - is_young_adult_for_medicaid
     - is_ssi_recipient_for_medicaid
@@ -19,3 +20,5 @@ metadata:
   reference:
     - title: 42 U.S. Code § 1396(a)(10)(A)
       href: https://www.law.cornell.edu/uscode/text/42/1396#a_10_A
+    - title: 42 CFR § 435.150 — Former foster care children
+      href: https://www.ecfr.gov/current/title-42/section-435.150
