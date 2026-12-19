@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
+    get_childcare_bill,
+)
 
 
 class household_child_care_subsidies(Variable):
@@ -22,7 +25,7 @@ class household_child_care_subsidies(Variable):
 
     def formula(spm_unit, period, parameters):
         subsidies = spm_unit("child_care_subsidies", period)
-        regular = spm_unit("pre_subsidy_childcare_expenses", period)
+        regular = get_childcare_bill(spm_unit, period)
         attributed_months = spm_unit(
             "co_ccap_aggregate_childcare_for_eligible_children",
             period,
@@ -41,5 +44,6 @@ class household_child_care_subsidies(Variable):
                 total * share + regular * (1 - share),
                 regular,
             )
-        bill = regular + spm_unit("after_school_expenses", period)
+        # Colorado's subsidy pays for after-school care too (co_ccap_subsidy).
+        bill = regular + add(spm_unit, period, ["after_school_expenses"])
         return where(bill > 0, min_(subsidies, bill), subsidies)
