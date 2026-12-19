@@ -1,0 +1,12 @@
+description: Virginia TANF requires a dependent child who attends secondary school or its equivalent full time to be younger than this age.
+
+values:
+  2004-09-01: 19
+
+metadata:
+  unit: year
+  period: year
+  label: Virginia TANF full-time secondary student age limit
+  reference:
+    - title: Code of Virginia § 63.2-602(A)(1)
+      href: https://law.lis.virginia.gov/vacode/title63.2/chapter6/section63.2-602/
