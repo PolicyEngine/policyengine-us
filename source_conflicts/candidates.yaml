@@ -26704,67 +26704,29 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11130
   state: open
   note: PolicyEngine follows the regulation. Before pull request 11130 the model passed every undocumented Massachusetts resident at every age. No source read for this candidate names a federal law that requires the coverage, or says whether Massachusetts claims federal match for it. A regulation that flatly contradicts its statute goes to the project lead (CONTRIBUTING.md, "Source conflicts").
-- id: us-mt:tanf-cash-standards-effective-date
-  program: tanf
-  years:
-    from: 2023
-    to: 2026
-    type: calendar
-  question: Which Montana TANF cash standards apply from July 2023 through September 2026, including the month of the reported rule change?
-  sources:
-  - kind: regulation
-    citation: ARM 37.78.420, historical text and amendment date unverified
-    url: https://rules.mt.gov/gateway/RuleNo.asp?RN=37.78.420
-  - kind: agency-practice
-    citation: Montana DPHHS TANF eligibility and payment schedule effective July 1, 2023
-    url: https://dphhs.mt.gov/hcsd/TANF
-  - kind: plan
-    citation: Montana TANF State Plan No. 25, section D, page 10
-    url: https://dphhs.mt.gov/assets/hcsd/TANF/TANFStatePlan.pdf#page=10
-  - kind: manual
-    citation: Montana TANF 001, pages 1–3
-    url: https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF001.pdf#page=1
-  readings:
-    statute: The reported earlier rule would retain the older schedule, including a $504 payment standard for three people, until a September 2026 amendment.
-    other: DPHHS and the State Plan apply the standards based on the 2023 poverty guidelines from July 1, 2023, including a $725 payment standard for three people.
-  pe_us:
-    follows: conflicting-source
-    code:
-    - policyengine_us/parameters/gov/states/mt/dhs/tanf/income_standards/cash_standards_table.yaml
-    - policyengine_us/variables/gov/states/mt/dhs/tanf/income_standards/mt_tanf_benefit_standard.py
-    - policyengine_us/variables/gov/states/mt/dhs/tanf/income_standards/mt_tanf_gross_income_standard.py
-    - policyengine_us/variables/gov/states/mt/dhs/tanf/income_standards/mt_tanf_net_income_standard.py
-    - policyengine_us/variables/gov/states/mt/dhs/tanf/income_standards/mt_tanf_payment_standard.py
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11419
-  state: open
-  note: The model uses the published DPHHS schedule. The historical rule, amendment notices and appropriation need verification before deciding the earlier months and the treatment of September 2026.
-- id: us-mt:tanf-income-standard-equality
+- id: us-mt:tanf-five-year-bar-calendar-anniversary
   program: tanf
   years:
     from: 2024
     type: calendar
-  question: Does Montana TANF allow gross or countable income equal to the applicable income eligibility standard?
+  question: Does the five-year wait expire on the fifth calendar anniversary or after 1,825 days?
   sources:
-  - kind: regulation
-    citation: ARM 37.78.420(3), page 1
-    url: https://rules.mt.gov/gateway/RuleNo.asp?RN=37.78.420
+  - kind: statute
+    citation: 8 U.S.C. § 1613(a), enacted in Public Law 104-193 § 403(a), PDF page 161
+    url: https://www.govinfo.gov/content/pkg/PLAW-104publ193/pdf/PLAW-104publ193.pdf#page=161
   - kind: manual
-    citation: Montana TANF 604-1, pages 1–2
-    url: https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF604-1Jan012018.pdf
-  - kind: plan
-    citation: Montana TANF State Plan No. 25, section E, page 10
-    url: https://dphhs.mt.gov/assets/hcsd/TANF/TANFStatePlan.pdf#page=10
+    citation: Montana TANF 301-2, Alien Status, December 2024, PDF page 9
+    url: https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF301.2.pdf#page=9
   readings:
-    statute: ARM 37.78.420(3) disqualifies a unit when its gross or countable income exceeds the applicable standard. TANF 604-1 expressly allows equality at both tests.
-    other: State Plan No. 25 disqualifies a unit when income equals or exceeds either standard.
+    statute: The waiting period lasts five calendar years from entry with qualified status.
+    other: Montana instructs workers to count 1,825 days from the date qualified status began.
+  example: For a February 15, 2021 grant after entry, 1,825 days elapse on February 14, 2026. Five calendar years elapse on February 15, 2026.
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/states/mt/dhs/tanf/eligibility/mt_tanf_gmi_eligible.py
-    - policyengine_us/variables/gov/states/mt/dhs/tanf/eligibility/mt_tanf_benefit_standard_eligible.py
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/eligibility/mt_tanf_immigration_status_eligible_person.py
     prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11419
+    - https://github.com/PolicyEngine/policyengine-us/pull/11380
   state: ruled
 
 - id: us-ca:renter-credit-2016-joint-income-limit
@@ -32767,4 +32729,128 @@ candidates:
     - policyengine_us/parameters/gov/states/mn/dcyf/ccap/rates/lnl_hourly.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12291
+  state: ruled
+- id: us-il:tanf-cuban-haitian-entrants-after-five-years
+  program: Illinois TANF
+  question: >-
+    Does Illinois continue TANF eligibility for Cuban and Haitian entrants
+    once five years have elapsed since the grant of entrant status?
+  years: {from: 1997, type: calendar}
+  sources:
+    - kind: regulation
+      title: 89 Ill. Adm. Code 112.10
+      url: https://ftp.ilga.gov/JCAR/AdminCode/089/089001120B00100R.html
+    - kind: statute
+      title: 305 ILCS 5/1-11(8)
+      url: https://ftp.ilga.gov/ILCS/Ch%200305/Act%200005/030500050K1-11.html
+    - kind: manual
+      title: IDHS PM 03-01-02-d
+      url: https://www.dhs.state.il.us/page.aspx?item=13175
+    - kind: statute
+      title: 8 USC 1612(b)(2)(A)(ii) and (b)(3)(A)
+      url: https://uscode.house.gov/us/usc/t8/s1612/
+  readings:
+    regulation: >-
+      Section 112.10 omits entrants. After federal protection ends,
+      entrant status alone does not qualify a person for TANF.
+    statute: >-
+      Section 1-11(8) and PM 03-01-02-d include entrants, so eligibility
+      continues after the first five years.
+  pe_us:
+    follows: conflicting-source
+    code:
+      - policyengine_us/variables/gov/states/il/dhs/tanf/eligibility/il_tanf_immigration_status_eligible_person.py
+      - policyengine_us/parameters/gov/states/il/dhs/tanf/qualified_noncitizen_statuses.yaml
+    prs:
+      - https://github.com/PolicyEngine/policyengine-us/pull/11391
+  state: unreviewed
+- id: us-il:tanf-four-child-child-only-fy27-amount
+  program: tanf
+  years:
+    from: 2027
+    to: 2027
+    type: federal-fiscal
+  question: Is the FY2027 Illinois TANF child-only payment level for four children $702 (WAG 25-03-05 table) or $722 (75% of the $963 four-person adult-and-child level under 89 Ill. Adm. Code 112.251)?
+  sources:
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 112.251
+    url: https://ftp.ilga.gov/JCAR/AdminCode/089/08900112sections.html
+  - kind: manual
+    citation: Illinois DHS WAG 25-03-05, TANF Table of Monthly Allowances (effective October 1, 2026)
+    url: https://www.dhs.state.il.us/page.aspx?item=12673
+  readings:
+    regulation: 75% of the FY2027 four-person adult-and-child level ($963) rounded to the nearest dollar is $722.
+    other: WAG 25-03-05 prints $702 for a four-child child-only unit, $2 below the FY2026 level of $704 and $20 below 75% of $963.
+  example: In October 2026 a four-child child-only Illinois TANF unit with no countable income receives $702 under WAG 25-03-05 and $722 under the 75% formula.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/il/dhs/tanf/payment_level/four_child_amount.yaml
+    - policyengine_us/variables/gov/states/il/dhs/tanf/il_tanf_payment_level_for_grant_calculation.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11391
+  state: open
+  note: Scoped strictly to FY2027 (2026-10 through 2027-09); FY2028 onward resumes the 75% FPG formula.
+
+- id: us-mt:tanf-cash-standards-effective-date
+  program: tanf
+  years:
+    from: 2023
+    to: 2026
+    type: calendar
+  question: Which Montana TANF cash standards apply from July 2023 through September 2026, including the month of the reported rule change?
+  sources:
+  - kind: regulation
+    citation: ARM 37.78.420, historical text and amendment date unverified
+    url: https://rules.mt.gov/gateway/RuleNo.asp?RN=37.78.420
+  - kind: agency-practice
+    citation: Montana DPHHS TANF eligibility and payment schedule effective July 1, 2023
+    url: https://dphhs.mt.gov/hcsd/TANF
+  - kind: plan
+    citation: Montana TANF State Plan No. 25, section D, page 10
+    url: https://dphhs.mt.gov/assets/hcsd/TANF/TANFStatePlan.pdf#page=10
+  - kind: manual
+    citation: Montana TANF 001, pages 1–3
+    url: https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF001.pdf#page=1
+  readings:
+    statute: The reported earlier rule would retain the older schedule, including a $504 payment standard for three people, until a September 2026 amendment.
+    other: DPHHS and the State Plan apply the standards based on the 2023 poverty guidelines from July 1, 2023, including a $725 payment standard for three people.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/mt/dhs/tanf/income_standards/cash_standards_table.yaml
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/income_standards/mt_tanf_benefit_standard.py
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/income_standards/mt_tanf_gross_income_standard.py
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/income_standards/mt_tanf_net_income_standard.py
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/income_standards/mt_tanf_payment_standard.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11419
+  state: open
+  note: The model uses the published DPHHS schedule. The historical rule, amendment notices and appropriation need verification before deciding the earlier months and the treatment of September 2026.
+- id: us-mt:tanf-income-standard-equality
+  program: tanf
+  years:
+    from: 2024
+    type: calendar
+  question: Does Montana TANF allow gross or countable income equal to the applicable income eligibility standard?
+  sources:
+  - kind: regulation
+    citation: ARM 37.78.420(3), page 1
+    url: https://rules.mt.gov/gateway/RuleNo.asp?RN=37.78.420
+  - kind: manual
+    citation: Montana TANF 604-1, pages 1–2
+    url: https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF604-1Jan012018.pdf
+  - kind: plan
+    citation: Montana TANF State Plan No. 25, section E, page 10
+    url: https://dphhs.mt.gov/assets/hcsd/TANF/TANFStatePlan.pdf#page=10
+  readings:
+    statute: ARM 37.78.420(3) disqualifies a unit when its gross or countable income exceeds the applicable standard. TANF 604-1 expressly allows equality at both tests.
+    other: State Plan No. 25 disqualifies a unit when income equals or exceeds either standard.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/eligibility/mt_tanf_gmi_eligible.py
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/eligibility/mt_tanf_benefit_standard_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11419
   state: ruled
