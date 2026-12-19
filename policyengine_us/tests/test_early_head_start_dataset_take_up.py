@@ -5,7 +5,7 @@ inputs across years, and branches that can calculate before an input changes.
 import numpy as np
 import pandas as pd
 import pytest
-from policyengine_core.periods import instant
+from policyengine_core.periods import MONTH, instant
 from policyengine_core.reforms import Reform
 from policyengine_core.tools.simulation_dumper import (
     dump_simulation,
@@ -255,3 +255,52 @@ def test_reform_formula_applies_with_the_switch(order):
 
 def test_reform_formula_alone_does_not_replace_missing_data():
     check_amount(dataset_run(reform=TakeUpForToddlers), [0, 0, 0])
+
+
+def test_reform_formula_takes_priority_over_earlier_flag():
+    simulation = dataset_run(
+        year=YEAR - 1, reform=TakeUpForToddlers, **{FLAG: [False] * 3}
+    )
+    np.testing.assert_array_equal(
+        np.asarray(simulation.calculate(FLAG, YEAR)), [False, True, False]
+    )
+    check_amount(simulation, [0, 0, 0])
+    check_amount(simulation.baseline, [0, 0, 0])
+
+
+def test_exact_flag_takes_priority_over_reform_formula():
+    simulation = dataset_run(reform=TakeUpForToddlers, **{FLAG: [True, False, False]})
+    check_amount(simulation, [SLOT, 0, 0])
+
+
+@pytest.mark.parametrize(
+    "reform, initial, expected",
+    [
+        (TakeUpForToddlers, [0, 0, 0], [0, 0, 0]),
+        (TakeUpForToddlersOnDatasets, [0, SLOT, 0], [0, SLOT, 0]),
+        (None, [0, 0, 0], [0, SLOT, 0]),
+    ],
+)
+def test_branch_earlier_flag_in_both_read_orders(reform, initial, expected):
+    parent = dataset_run(reform=reform)
+    input_first = parent.get_branch("input_first")
+    read_first = parent.get_branch("read_first")
+    check_amount(read_first, initial)
+    for branch in (input_first, read_first):
+        branch.set_input(FLAG, YEAR - 1, np.array([False, True, False]))
+        check_amount(branch, expected)
+
+
+class MonthlyTakeUp(Reform):
+    def apply(self):
+        class takes_up_early_head_start_if_eligible(Variable):
+            definition_period = MONTH
+
+        self.update_variable(takes_up_early_head_start_if_eligible)
+
+
+@pytest.mark.parametrize("month", ["2025-12", "2025-11"])
+def test_monthly_flag_for_december_or_carried_into_december(month):
+    simulation = dataset_run(reform=MonthlyTakeUp)
+    simulation.set_input(FLAG, month, np.array([False, True, False]))
+    check_amount(simulation, [0, SLOT, 0])

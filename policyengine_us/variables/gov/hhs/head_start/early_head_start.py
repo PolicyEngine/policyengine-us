@@ -16,8 +16,8 @@ class early_head_start(Variable):
     documentation = (
         "State spending per funded slot for an eligible participant, prorated "
         "by qualifying months. Household runs assume take-up if omitted. "
-        "A dataset run that supplies no "
-        "takes_up_early_head_start_if_eligible returns zero, unless "
+        "A dataset run returns zero when Core cannot use a supplied "
+        "takes_up_early_head_start_if_eligible flag, unless "
         "gov.simulation.assume_full_early_head_start_take_up_if_missing is on. "
         "This zero means the model does not estimate Early Head Start for the "
         "dataset. It does not imply zero spending."
@@ -27,7 +27,8 @@ class early_head_start(Variable):
     def formula(person, period, parameters):
         simulation = person.simulation
         flag = "takes_up_early_head_start_if_eligible"
-        # Read the flag first so a later input on a branch invalidates this result.
+        # Read the flag first so Core tracks the branch's input dependencies.
+        # A reform formula takes priority over an earlier year's flag.
         takes_up = person(flag, period)
         gov = parameters(period).gov
         if (

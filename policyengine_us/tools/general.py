@@ -40,19 +40,31 @@ def has_input_for_period(simulation, variable, period):
 
 
 def has_input_or_carry_over(simulation, variable, period):
-    """Whether an input-only variable has a visible input for this period
-    or one Core can carry forward. Core excludes calculated values, including
-    defaults and past carry-overs, from the holder's input periods, and
-    never reads the inputs of a neutralized variable.
+    """Whether Core reads a supplied flag for this period on this branch.
+
+    An exact input wins. For a monthly stock, Core reads the last month of
+    the year. An earlier input carries forward only when no formula applies
+    to the period Core reads. Calculated values never count as inputs.
     """
     period = to_period(period)
-    holder = simulation.get_holder(variable)
-    if holder.variable.is_neutralized:
+    system = simulation.tax_benefit_system
+    definition = system.get_variable(variable)
+    if definition.is_neutralized:
         return False
-    inputs = holder.get_input_periods(simulation.branch_name)
+    inputs = simulation.get_holder(variable).get_input_periods(simulation.branch_name)
+    if (
+        definition.definition_period == MONTH
+        and period.unit == YEAR
+        and definition.quantity_type == STOCK
+        and period not in inputs
+    ):
+        period = period.get_subperiods(MONTH)[-1]
     return period in inputs or (
-        simulation.tax_benefit_system.auto_carry_over_input_variables
-        and holder.variable.calculate_output is None
+        system.auto_carry_over_input_variables
+        and definition.calculate_output is None
+        and definition.get_formula(period) is None
+        and not definition.adds
+        and not definition.subtracts
         and any(source.start <= period.start for source in inputs)
     )
 
