@@ -1,0 +1,1 @@
+Apply the Washington TANF, State Family Assistance, and Refugee Cash Assistance pre-approval care deduction per eligible recipient using monthly expenses, work hours, and the applicable historical caps. Require earnings below the gross income limit.
