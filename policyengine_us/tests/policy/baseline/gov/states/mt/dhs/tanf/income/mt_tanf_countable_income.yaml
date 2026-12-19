@@ -197,7 +197,7 @@
         weekly_hours_worked: {2026: 35}
         is_tax_unit_head_or_spouse: {2026: true}
         child_support_expense: {2026: 200}
-        mt_tanf_qualifying_child_support: {2026-02: 200}
+        mt_tanf_verified_child_support: {2026-02: 200}
       child:
         age: {2026: 10}
         is_tax_unit_dependent: {2026: true}
@@ -224,7 +224,8 @@
         weekly_hours_worked: {2026: 35}
         is_tax_unit_head_or_spouse: {2026: true}
         child_support_expense: {2026: 200}
-        mt_tanf_qualifying_child_support: {2026-02: 200, 2026-10: 0}
+        mt_tanf_verified_child_support: {2026-02: 200, 2026-10: 0}
+        mt_tanf_has_verified_child_support: {2026-10: true}
       child:
         age: {2026: 10}
         is_tax_unit_dependent: {2026: true}
@@ -248,7 +249,8 @@
       parent1:
         is_tax_unit_head_or_spouse: {2026: true}
         child_support_expense: {2026: 2_400}
-        mt_tanf_qualifying_child_support: {2026-02: 0}
+        mt_tanf_has_verified_child_support: {2026-02: true}
+        mt_tanf_verified_child_support: {2026-02: 0}
       parent2:
         is_tax_unit_head_or_spouse: {2026: true}
         child_support_expense: {2026: 1_200}
@@ -263,3 +265,34 @@
   output:
     # February deducts only 1,200 / 12. October deducts (2,400 + 1,200) / 12.
     mt_tanf_countable_income: {2026-02: 350, 2026-10: 150}
+
+- name: Unreported and negative verified child support clamp to zero without negative annual sums
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income_before_lsr: 9_600
+        is_tax_unit_head_or_spouse: true
+        child_support_expense: 1_200
+        mt_tanf_has_verified_child_support: {2026-02: true}
+        mt_tanf_verified_child_support: {2026-02: -50}
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: MT
+  output:
+    # Negative verified support in February clamps to $0 (does not fall back to $100).
+    mt_tanf_qualifying_child_support:
+      2026-02: [0, 0]
+      2026-03: [100, 0]
+      2026: [1_100, 0]
+    mt_tanf_countable_income:
+      2026-02: 450
+      2026-03: 350
