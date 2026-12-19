@@ -8,8 +8,11 @@ class mt_dependent_exemptions_person(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        # MCA 15-30-2114(5)(a) (2021): the dependent exemption.
-        "http://web.archive.org/web/20220818141612/https://leg.mt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0140/0150-0300-0210-0140.html",
+        # Former MCA 15-30-2114(5), 2115(1) and 2116, through 2023.
+        "https://mca.legmt.gov/bills/2022/mca/title_0150/chapter_0300/part_0210/section_0140/0150-0300-0210-0140.html",
+        "https://mca.legmt.gov/bills/2022/mca/title_0150/chapter_0300/part_0210/section_0150/0150-0300-0210-0150.html",
+        "https://mca.legmt.gov/bills/2022/mca/title_0150/chapter_0300/part_0210/section_0160/0150-0300-0210-0160.html",
+        "https://www.law.cornell.edu/uscode/text/26/152#c",
         # MCA 15-30-2101(10) (2021): the definition of gross income.
         "http://web.archive.org/web/20220127192023/http://leg.mt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0010/0150-0300-0210-0010.html",
         "https://regulations.justia.com/states/montana/department-42/chapter-42-15/subchapter-42-15-4/rule-42-15-403/",
@@ -17,7 +20,7 @@ class mt_dependent_exemptions_person(Variable):
         # 2023 ($2,960).
         "https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2021_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=13",
         "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2022_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=14",
-        "https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2023_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=16",
+        "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2023_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=16",
     )
     defined_for = StateCode.MT
 
@@ -25,25 +28,18 @@ class mt_dependent_exemptions_person(Variable):
         p = parameters(period).gov.states.mt.tax.income.exemptions
 
         if p.applies:
-            # A qualifying child under IRC 152(c) is a dependent regardless of
-            # income. Any other dependent counts only if their gross income
-            # does not exceed the exemption amount (Form 2 instructions: a
-            # dependent is an individual "who does not have gross income of
-            # more than" the exemption amount "unless the dependent is a
-            # 'qualifying child' according to the federal rules").
+            # Only an IRC 152(c) qualifying child bypasses the income limit.
+            # A parent or grandparent remains subject to it even if disabled.
             dependent = person("is_tax_unit_dependent", period)
-            # A permanently and totally disabled child is a qualifying child
-            # at any age (IRC 152(c)(3)(B)), as in
-            # is_qualifying_relative_dependent.
-            qualifying_child = person("is_qualifying_child_dependent", period) | (
-                dependent & person("is_permanently_and_totally_disabled", period)
-            )
+            qualifying_child = person("is_irs_qualifying_child", period)
             # MCA 15-30-2114(5)(a) tests the dependent's own gross income as
             # defined in MCA 15-30-2101(10): federal gross income excluding
             # unemployment compensation, with only taxable Social Security.
             gross_income = person("mt_dependent_gross_income", period)
             other_dependent = dependent & ~qualifying_child & (gross_income <= p.amount)
-            # Disabled children get an additional exemption.
+            # Former MCA 15-30-2116 requires a dependent child with a
+            # physician-certified permanent disability of at least 50% of
+            # the whole body. No exact input exists, so use is_disabled.
             disabled = person("is_disabled", period)
 
             eligible_dependent = qualifying_child * (1 + disabled) + other_dependent

@@ -94,13 +94,13 @@
 
 # After CMS's last announced year (2026) the premium follows the 2026 Medicare
 # Trustees Report's projected standard premium (Table V.E2).
-- name: 2027 projected Part B premium.
+- name: 2027 announced Part B premium.
   period: 2027
   input:
     age: 65
     is_medicare_eligible: true
   output:
-    base_part_b_premium: 2_514  # $209.50 * 12 months
+    base_part_b_premium: 2_512.80  # $209.40 * 12 months (91 FR 74570)
 
 - name: 2034 projected Part B premium.
   period: 2034
@@ -108,7 +108,9 @@
     age: 65
     is_medicare_eligible: true
   output:
-    base_part_b_premium: 4_062  # $338.50 * 12 months
+    # $209.40 x 338.50 / 209.50 (the Trustees' 2034 and 2027 premiums) =
+    # $338.34, rounded to $338.30.
+    base_part_b_premium: 4_059.60  # $338.30 * 12 months
 
 - name: The modeled standard Part B premium rounds the long-range index monthly
   period: 2050
@@ -117,7 +119,9 @@
     is_medicare_eligible: {2050: true, 2100: true, 2101: true}
   output:
     base_part_b_premium:
-      # Round $751.2601 and $4,612.4579 to the nearest dime, then annualize.
-      2050: 9_015.60  # $751.30 x 12
-      2100: 55_350  # $4,612.50 x 12
-      2101: 55_350  # Holds the 2100 amount.
+      # Scale the index ($751.2601 and $4,612.4579) by $209.40 / $209.50, the
+      # announced 2027 premium over the index's 2027 value, round to the
+      # nearest dime, then annualize.
+      2050: 9_010.80  # $750.90 x 12
+      2100: 55_323.60  # $4,610.30 x 12
+      2101: 55_323.60  # Holds the 2100 amount.

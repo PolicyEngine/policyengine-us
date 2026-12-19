@@ -7,7 +7,7 @@
         age: 35
         ks_ui_high_quarter_wages: 10000
         ks_ui_base_period_wages: 30000
-        ks_ui_quarters_with_wages: 2
+        ks_ui_quarters_with_wages: 4
     households:
       household:
         members: [person]
@@ -25,7 +25,7 @@
         age: 35
         ks_ui_high_quarter_wages: 10000
         ks_ui_base_period_wages: 30000
-        ks_ui_quarters_with_wages: 2
+        ks_ui_quarters_with_wages: 4
     households:
       household:
         members: [person]

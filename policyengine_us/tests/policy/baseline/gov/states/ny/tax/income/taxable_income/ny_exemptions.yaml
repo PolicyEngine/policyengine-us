@@ -140,3 +140,30 @@
         state_code: NY
   output:
     ny_exemptions: 1000
+
+- name: New York keeps the qualifying relative exemption when a disabled parent is excluded from the child count.
+  period: 2023
+  input:
+    people:
+      filer:
+        age: 50
+      parent:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+      child:
+        age: 30
+        is_tax_unit_dependent: true
+        is_permanently_and_totally_disabled: true
+    tax_units:
+      unit:
+        members: [filer, parent, child]
+    households:
+      household:
+        members: [filer, parent, child]
+        state_code: NY
+  output:
+    # NY Tax Law 616(a) allows $1,000 for each IRC 151(c) dependent.
+    tax_unit_child_dependents: 1
+    ny_exemptions: 2_000
