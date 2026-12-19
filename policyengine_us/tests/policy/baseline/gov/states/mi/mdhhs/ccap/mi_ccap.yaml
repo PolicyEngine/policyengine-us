@@ -1,0 +1,203 @@
+- name: One sibling has hours and the other has a separately reported bill.
+  period: &oct 2026-10
+  absolute_error_margin: 0.01
+  input: &family
+    people: &people
+      parent: &parent {age: {2026: 34}, employment_income: {2026: 48000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      spouse: {age: {2026: 32}, weekly_hours_worked_before_lsr: {2026: 20}}
+      infant: &infant {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, mi_ccap_provider_type: CENTER, mi_ccap_star_rating: STAR_1, pre_subsidy_childcare_expenses: {2026: 30000}, childcare_hours_per_week: {2026: 45}}
+      sibling: &sibling {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, mi_ccap_provider_type: CENTER, mi_ccap_star_rating: STAR_1, pre_subsidy_childcare_expenses: {2026: 30000}}
+    tax_units: {tax_unit: {members: &members [parent, spouse, infant, sibling]}}
+    spm_units: {spm_unit: {members: *members}}
+    households: {household: {members: *members, state_code: {2026: MI}}}
+  output:
+    # $4,000/month and size four give $15 per child below the $45 cap.
+    # (90 x (7.15 + 5.05) - 2 x 15) x 26 / 12 = 2,314.
+    mi_ccap_family_contribution: 30
+    mi_ccap: 2_314
+
+- name: Ten hours billed are a 30-hour block even with a 90-hour authorization.
+  period: *oct
+  absolute_error_margin: 0.01
+  input:
+    <<: *family
+    people:
+      <<: *people
+      infant: {<<: *infant, childcare_hours_per_week: {2026: 5}}
+      sibling: {<<: *sibling, pre_subsidy_childcare_expenses: {2026: 0}}
+  output:
+    # 5 x 2 = 10 billed hours. The 30-hour block pays 30 x $7.15.
+    # ($214.50 - $15) x 26 / 12 = $432.25.
+    mi_ccap_block_payment: [0, 0, 214.5, 0]
+    mi_ccap: 432.25
+
+- name: Explicit equal bills stay distinct even if they equal the pooled split.
+  period: *oct
+  absolute_error_margin: 0.01
+  input:
+    <<: *family
+    people:
+      <<: *people
+      infant: {<<: *infant, pre_subsidy_childcare_expenses: {2026: 9000}}
+      sibling: {<<: *sibling, age: {2026: 14}, pre_subsidy_childcare_expenses: {2026: 9000}}
+    spm_units: {spm_unit: {members: *members, spm_unit_pre_subsidy_childcare_expenses: {2026: 18000}}}
+  output:
+    # The 14-year-old does not qualify. The infant's $9,000 / 12 bill
+    # caps its payment at $750, less $15 x 26 / 12 = $32.50.
+    mi_ccap: 717.5
+
+- name: A student with hours and a zero bill cannot take part of the infant's bill.
+  period: *oct
+  absolute_error_margin: 0.01
+  input:
+    <<: *family
+    people:
+      <<: *people
+      infant: {<<: *infant, pre_subsidy_childcare_expenses: {2026: 18000}}
+      sibling: {<<: *sibling, age: {2026: 18}, is_disabled: {2026: true}, is_in_secondary_school: {2026: true}, pre_subsidy_childcare_expenses: {2026: 0}, childcare_hours_per_week: {2026: 45}}
+    spm_units: {spm_unit: {members: *members, spm_unit_pre_subsidy_childcare_expenses: {2026: 18000}}}
+  output:
+    # Both have hours and each owes $15. The infant's own $18,000 bill
+    # covers its block. The student's $0 bill gives $0 after the floor.
+    # Total is (90 x $7.15 - $15) x 26 / 12 = $1,361.75.
+    mi_ccap_family_contribution: 30
+    mi_ccap: 1_361.75
+
+- name: A foster child's payment cannot absorb another child's contribution.
+  period: *oct
+  absolute_error_margin: 0.01
+  input:
+    <<: *family
+    people:
+      <<: *people
+      infant: {<<: *infant, pre_subsidy_childcare_expenses: {2026: 120}}
+      sibling: {<<: *sibling, childcare_hours_per_week: {2026: 45}, is_in_foster_care: true}
+  output:
+    # The infant gets max($120 / 12 - $15 x 26 / 12, $0) = $0.
+    # The foster child's waived payment is $5.05 x 90 x 26 / 12.
+    mi_ccap_family_contribution: 15
+    mi_ccap: 984.75
+
+- name: A negative foster bill does not debit the infant.
+  period: *oct
+  absolute_error_margin: 0.01
+  input:
+    <<: *family
+    people:
+      <<: *people
+      sibling: {<<: *sibling, pre_subsidy_childcare_expenses: {2026: -120}, childcare_hours_per_week: {2026: 45}, is_in_foster_care: true}
+  output:
+    # The foster bill floors at $0. The infant gets (90 x $7.15 - $15) x 26 / 12.
+    mi_ccap: 1_361.75
+
+- name: Sibling SSI does not waive the infant.
+  period: *oct
+  absolute_error_margin: 0.01
+  input:
+    <<: *family
+    people:
+      <<: *people
+      parent: {<<: *parent, employment_income: {2026: 120000}}
+      sibling: {<<: *sibling, age: {2026: 14}, pre_subsidy_childcare_expenses: {2026: 0}, receives_ssi: true}
+  output:
+    # $10,000/month is over the limit. Only the sibling receives SSI,
+    # and that sibling does not meet the age or constant-care test.
+    mi_ccap_child_income_waived: [false, false, false, true]
+    mi_ccap: 0
+
+- name: An enrolled family remains eligible before its first bill.
+  period: *oct
+  absolute_error_margin: 0.01
+  input:
+    <<: *family
+    people:
+      <<: *people
+      infant: {<<: *infant, pre_subsidy_childcare_expenses: {2026: 0}, childcare_hours_per_week: {2026: 0}}
+      sibling: {<<: *sibling, pre_subsidy_childcare_expenses: {2026: 0}}
+    spm_units: {spm_unit: {members: *members, mi_ccap_enrolled: true}}
+  output:
+    # $48,000 / 12 = $4,000, below the ongoing limit. Both bills are $0.
+    mi_ccap_eligible: true
+    mi_ccap_family_contribution: 0
+    mi_ccap: 0
+
+- name: Only the foster preschooler qualifies above the limit in April 2026.
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input:
+    <<: *family
+    people:
+      <<: *people
+      parent: {<<: *parent, employment_income: {2026: 120000}}
+      sibling: {<<: *sibling, is_in_foster_care: true}
+  output:
+    # $120,000 / 12 = $10,000, over the income limit. Only the foster
+    # preschooler is waived and receives $5.05 x 90 x 26 / 12.
+    mi_ccap: 984.75
+
+- name: A qualifying 18-year-old receives care on a pooled bill.
+  period: *oct
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 34}, employment_income: {2026: 36000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      student: {age: {2026: 18}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, is_disabled: {2026: true}, is_in_secondary_school: {2026: true}, mi_ccap_provider_type: CENTER, mi_ccap_star_rating: STAR_1}
+    tax_units: {tax_unit: {members: &two [parent, student]}}
+    spm_units: {spm_unit: {members: *two, spm_unit_pre_subsidy_childcare_expenses: {2026: 18000}}}
+    households: {household: {members: *two, state_code: {2026: MI}}}
+  output:
+    # The only recipient gets the $18,000 / 12 pooled bill share.
+    # ($4.90 x 90 - $15) x 26 / 12 = $923.
+    mi_ccap: 923
+
+- name: A linked parent receiving SSI waives their child in a shared tax unit.
+  period: *oct
+  absolute_error_margin: 0.01
+  input:
+    <<: *family
+    people:
+      <<: *people
+      parent: {<<: *parent, person_id: {2026: 1}, employment_income: {2026: 120000}, receives_ssi: true}
+      spouse: {age: {2026: 32}, weekly_hours_worked_before_lsr: {2026: 20}, person_id: {2026: 2}}
+      infant: {<<: *infant, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      sibling: {<<: *sibling, person_id: {2026: 4}, parent_1_id: {2026: 2}}
+  output:
+    # At $10,000/month only the infant qualifies through its linked parent.
+    # $7.15 x 90 x 26 / 12 = $1,394.25.
+    mi_ccap_child_income_waived: [true, false, true, false]
+    mi_ccap: 1_394.25
+
+- name: License-exempt hourly reimbursement uses reported care hours.
+  period: *oct
+  absolute_error_margin: 0.01
+  input:
+    <<: *family
+    people:
+      <<: *people
+      infant: {<<: *infant, mi_ccap_provider_type: LICENSE_EXEMPT, mi_ccap_exempt_level: LEVEL_1, childcare_hours_per_week: {2026: 5.3}}
+      sibling: {<<: *sibling, pre_subsidy_childcare_expenses: {2026: 0}}
+  output:
+    # Round 2 x 5.3 = 10.6 to 11 hours. Pay 11 x $2.95 per period.
+    # ($32.45 - $15) x 26 / 12 = $37.8083.
+    mi_ccap_block_payment: [0, 0, 32.45, 0]
+    mi_ccap: 37.8083
+
+- name: Four paying children share the capped family contribution.
+  period: *oct
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      spouse: {age: {2026: 32}, weekly_hours_worked_before_lsr: {2026: 20}}
+      child1: *sibling
+      child2: *sibling
+      child3: *sibling
+      child4: *sibling
+    tax_units: {tax_unit: {members: &six [parent, spouse, child1, child2, child3, child4]}}
+    spm_units: {spm_unit: {members: *six}}
+    households: {household: {members: *six, state_code: {2026: MI}}}
+  output:
+    # Size six and $4,000/month give min(4 x $15, $45) = $45 per pay period.
+    # Four children each receive (90 x $5.05 - $45 / 4) x 26 / 12.
+    mi_ccap_family_contribution: 45
+    mi_ccap: 3_841.5
