@@ -947,7 +947,6 @@
     spm_units:
       spm_unit1:
         members: [person1, person2, person3]
-        is_tanf_non_cash_hheod: false
         housing_cost: {2026: 0}
         snap_utility_allowance: 0
     tax_units:
