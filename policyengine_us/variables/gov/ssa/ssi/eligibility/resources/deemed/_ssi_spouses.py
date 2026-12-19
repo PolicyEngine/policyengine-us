@@ -113,6 +113,8 @@ def _ssi_couple_total(person, period, values):
     the same way.
     """
     values = np.asarray(values, dtype=float)
+    if not np.any(values):
+        return values
     spouse = _ssi_spouse_index(person, period)
     return values + where(spouse >= 0, values[np.maximum(spouse, 0)], 0)
 
@@ -131,6 +133,8 @@ def _ssi_couple_income(person, period, variable):
     """
     couple_computation = person("ssi_couple_computation_applies", period)
     income = person(variable, period)
+    if not np.any(income) or not np.any(couple_computation):
+        return income
     spouse = np.maximum(_ssi_spouse_index(person, period.this_year), 0)
     return income + where(couple_computation, income[spouse], 0)
 

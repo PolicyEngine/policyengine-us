@@ -65,7 +65,9 @@ def ssi_student_exclusion(
         return own_period
 
     claimant = not (family_budget or deemor)
-    has_couple = claimant and np.any(person.marital_unit.nb_persons() > 1)
+    has_couple = False
+    if claimant and np.any(person.marital_unit.nb_persons() > 1):
+        has_couple = True
     joint_period = (
         person("ssi_couple_computation_applies", period) if has_couple else False
     )
