@@ -1,10 +1,16 @@
 description: California defines the age limit for infants eligible for Medicaid at this age.
+# California's mandatory Medicaid infant band (208% FPL, 213% with disregard)
+# covers children under age 1; ages 1-5 are in the young child band (142% FPL,
+# 147% with disregard). CMS table footnote 6 ("up to age 2") applies to
+# California's Separate CHIP, not Medicaid.
 values:
-    2015-01-01: 2
+  2015-01-01: 1
 metadata:
   unit: year
   period: year
   label: Medicaid infant age range in California
   reference:
+    - title: California SPA CA-13-0021-MM1, S30 infants and children under 19 (under age 1 vs ages 1-5)
+      href: https://www.dhcs.ca.gov/wp-content/uploads/2025/10/13-0021_20Approved20Package.pdf#page=20
     - title: Medicaid, Children's Health Insurance Program, & Basic Health Program Eligibility Levels | CMS
-      href: https://www.medicaid.gov/medicaid/national-medicaid-chip-program-information/medicaid-childrens-health-insurance-program-basic-health-program-eligibility-levels#footnote6
+      href: https://www.medicaid.gov/medicaid/national-medicaid-chip-program-information/medicaid-childrens-health-insurance-program-basic-health-program-eligibility-levels

@@ -186,6 +186,27 @@
     is_infant_for_medicaid: false
     is_young_child_for_medicaid: false
 
+- name: California one-year-old at 145% FPL with employer coverage qualifies as a young child, not an infant
+  period: 2026
+  input:
+    age: 1
+    state_code: CA
+    medicaid_income_level: 1.45
+    has_esi: true
+  output:
+    is_infant_for_medicaid: false
+    is_young_child_for_medicaid: true
+
+- name: California one-year-old at 160% FPL without other coverage qualifies as a young child, not an infant
+  period: 2026
+  input:
+    age: 1
+    state_code: CA
+    medicaid_income_level: 1.6
+  output:
+    is_infant_for_medicaid: false
+    is_young_child_for_medicaid: true
+
 # 2026 poverty guideline for three people: $27,320; $45,000 is 164.7% FPL.
 - name: California family of three at 165% FPL, children with employer coverage are not Medicaid eligible
   period: 2026
