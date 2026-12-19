@@ -2,7 +2,6 @@ from policyengine_us.model_api import *
 
 
 PERSON_LEVEL_MEDICAID_AGI_ALDS = [
-    "educator_expense_ald_person",
     "self_employment_tax_ald_person",
     "self_employed_health_insurance_ald_person",
     "self_employed_pension_contribution_ald_person",
@@ -28,6 +27,10 @@ class medicaid_adjusted_gross_income_person(Variable):
         gross_income = person("medicaid_irs_gross_income", period)
         ald_sum_person = add(person, period, PERSON_LEVEL_MEDICAID_AGI_ALDS)
         all_alds = parameters(period).gov.irs.ald.deductions
+        if "educator_expense_ald" in all_alds:
+            ald_sum_person = ald_sum_person + person_share_of_tax_unit_amount(
+                person, period, "educator_expense_ald", "educator_expense_ald_person"
+            )
         other_alds = [
             ald
             for ald in all_alds
