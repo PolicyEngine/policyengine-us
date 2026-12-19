@@ -1,4 +1,4 @@
-- name: The 1998 minor-child rule excludes full-time high-school wages at age 18
+- name: The model counts high-school wages at age 18 before the assumed exclusion period
   period: 1999-01
   input:
     state_code: {1999: MT}
@@ -8,8 +8,8 @@
     is_tax_unit_dependent: {1999: true}
     employment_income_before_lsr: {1999: 9_600}
   output:
-    # The $9,600 / 12 = $800 monthly wages are excluded.
-    mt_tanf_gross_earned_income_person: 0
+    # The 1998 proposal gives no start date for excluding the $9,600 / 12.
+    mt_tanf_gross_earned_income_person: 800
 
 - name: Student exclusion applies in January and February 2023
   period: 2023-01
@@ -20,7 +20,7 @@
     is_tax_unit_dependent: {2023: true}
     employment_income_before_lsr: {2023: 9_600}
   output:
-    # ARM 37.78.415(2)(a) excludes $9,600 / 12 = $800 in both months.
+    # The model excludes $9,600 / 12 = $800 in both months.
     mt_tanf_gross_earned_income_person: {2023-01: 0, 2023-02: 0}
 
 - name: Elementary pupil's earnings are excluded before unit aggregation
@@ -82,8 +82,11 @@
   input:
     people:
       parent:
+        person_id: {2026: 11}
         age: {2026: 40}
       child:
+        person_id: {2026: 22}
+        parent_1_id: {2026: 11}
         age: {2026: 16}
         is_tax_unit_dependent: {2026: false}
         is_in_secondary_school: {2026: true}
@@ -180,13 +183,15 @@
     # TANF 602-1 p. 1 leaves ($800 - $200) * 0.75 = $450 after disregards.
     mt_tanf_countable_income: 450
 
-- name: A 17-year-old parent living only with a toddler has countable wages
+- name: A working 17-year-old parent living only with a toddler has countable wages
   period: 2026-10
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
         age: {2026: 17}
         own_children_in_household: {2026: 1}
+        weekly_hours_worked: {2026: 35}
         is_in_k12_school: {2026: true}
         employment_income_before_lsr: {2026: 9_600}
       child:
@@ -201,6 +206,47 @@
     # No caretaker supports the parent as a dependent. Count $9,600 / 12.
     mt_tanf_gross_earned_income_person: [800, 0]
     mt_tanf_eligible_child: [false, true]
+    mt_tanf_payment_eligible_parent: [true, false]
+    mt_tanf_assistance_unit_size: 2
+    mt_tanf_is_working: [true, false]
+    mt_tanf_meets_work_requirements: true
+    # ($800 - $200) * 0.75 = $450, below the two-person $493 benefit standard.
+    mt_tanf_countable_income: 450
+    # $19,720 * 0.35 / 12 - $450 = $125.17.
+    mt_tanf: 125.17
+
+- name: An older spouse filing separately is not the student parent's caretaker
+  period: 2026-10
+  input:
+    people:
+      student:
+        age: {2026: 18.5}
+        is_parent: {2026: true}
+        is_tax_unit_dependent: {2026: false}
+        mt_tanf_school_attendance: FULL_TIME_HIGH_SCHOOL
+        employment_income_before_lsr: {2026: 9_600}
+      spouse:
+        age: {2026: 21}
+        is_parent: {2026: true}
+      toddler:
+        age: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+    marital_units:
+      couple: {members: [student, spouse]}
+      child: {members: [toddler]}
+    tax_units:
+      student_return: {members: [student]}
+      spouse_return: {members: [spouse, toddler]}
+    spm_units:
+      unit: {members: [student, spouse, toddler]}
+    households:
+      household: {members: [student, spouse, toddler], state_code: {2026: MT}}
+  output:
+    # Count the student's $9,600 / 12 and apply ($800 - $200) * 0.75.
+    mt_tanf_gross_earned_income_person: [800, 0, 0]
+    mt_tanf_countable_income: 450
+    mt_tanf_eligible_child: [false, false, true]
+    mt_tanf_payment_eligible_parent: [true, true, false]
 
 - name: Missing K-12 attendance defaults to school at age 16 until monthly NONE
   period: 2026-09
@@ -215,14 +261,26 @@
     # Impute attendance in September. Count $9,600 / 12 = $800 in October.
     mt_tanf_gross_earned_income_person: {2026-09: 0, 2026-10: 800}
 
-- name: The model starts excluding student earnings in January 1999
-  period: 1998-12
+- name: Missing K-12 attendance at age 17.5 requires reported attendance to exclude wages
+  period: 2026-09
   input:
-    state_code: {1998: MT, 1999: MT}
-    age: {1998: 16, 1999: 16}
-    is_tax_unit_dependent: {1998: true, 1999: true}
-    is_in_k12_school: {1998: true, 1999: true}
-    employment_income_before_lsr: {1998: 9_600, 1999: 9_600}
+    state_code: {2026: MT}
+    age: {2026: 17.5}
+    is_tax_unit_dependent: {2026: true}
+    mt_tanf_school_attendance: {2026-10: ATTENDING}
+    employment_income_before_lsr: {2026: 9_600}
+  output:
+    # Annual K-12 imputation ends at 17.0. October attendance excludes $9,600 / 12.
+    mt_tanf_gross_earned_income_person: {2026-09: 800, 2026-10: 0}
+
+- name: The model assumes the student exclusion from calendar year 2023
+  period: 2022-12
+  input:
+    state_code: {2022: MT, 2023: MT}
+    age: {2022: 16, 2023: 16}
+    is_tax_unit_dependent: {2022: true, 2023: true}
+    is_in_k12_school: {2022: true, 2023: true}
+    employment_income_before_lsr: {2022: 9_600, 2023: 9_600}
   output:
     # The same $9,600 / 12 = $800 counts only before the modeled start.
-    mt_tanf_gross_earned_income_person: {1998-12: 800, 1999-01: 0}
+    mt_tanf_gross_earned_income_person: {2022-12: 800, 2023-01: 0}

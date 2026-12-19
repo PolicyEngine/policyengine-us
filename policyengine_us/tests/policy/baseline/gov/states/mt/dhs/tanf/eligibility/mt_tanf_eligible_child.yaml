@@ -18,12 +18,14 @@
   output:
     mt_tanf_eligible_child: false
 
-- name: Case 3, 18 year old in secondary school.
+- name: Case 3, 18 year old in full-time secondary school.
   period: 2023-01
   input:
     monthly_age: 18
     is_tax_unit_dependent: true
     is_in_secondary_school: true
+    is_full_time_student: true
+    is_in_k12_school: true
     state_code: MT
   output:
     mt_tanf_eligible_child: true
@@ -34,6 +36,8 @@
     monthly_age: 19
     is_tax_unit_dependent: true
     is_in_secondary_school: true
+    is_full_time_student: true
+    is_in_k12_school: true
     state_code: MT
   output:
     mt_tanf_eligible_child: false
@@ -72,11 +76,13 @@
     is_in_secondary_school: {2026: true}
     is_in_k12_school: {2026: false}
     is_full_time_student: {2026: true}
+    mt_tanf_school_attendance: {2026-10: NONE}
     employment_income_before_lsr: {2026: 9_600}
   output:
-    mt_tanf_eligible_child: true
+    # Reporting no school attendance in October does not end full-time training.
+    mt_tanf_eligible_child: {2026-09: true, 2026-10: true}
     # TANF 502-1 p. 2 requires actual school attendance to exclude $9,600 / 12.
-    mt_tanf_gross_earned_income_person: 800
+    mt_tanf_gross_earned_income_person: {2026-09: 800, 2026-10: 800}
 
 - name: Case 8, a dependent student filing separately counts once in the assistance unit.
   period: 2026-10
@@ -113,3 +119,18 @@
     is_full_time_student: {2026: false}
   output:
     mt_tanf_eligible_child: false
+
+- name: Case 10, part-time equivalent training at age 18.
+  period: 2026-10
+  input:
+    state_code: {2026: MT}
+    age: {2026: 18.5}
+    is_tax_unit_dependent: {2026: true}
+    is_in_secondary_school: {2026: true}
+    is_in_k12_school: {2026: false}
+    is_full_time_student: {2026: false}
+    employment_income_before_lsr: {2026: 9_600}
+  output:
+    # Part-time training does not extend child status or exclude $9,600 / 12.
+    mt_tanf_eligible_child: false
+    mt_tanf_gross_earned_income_person: 800

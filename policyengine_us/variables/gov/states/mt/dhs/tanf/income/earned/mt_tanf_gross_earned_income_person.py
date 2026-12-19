@@ -18,8 +18,9 @@ class mt_tanf_gross_earned_income_person(Variable):
         sources = parameters(period).gov.states.mt.dhs.tanf.income.sources
         return add(person, period, sources.earned)
 
-    # Start in the first full month covered by the modeled age thresholds.
-    def formula_1999_01_01(person, period, parameters):
+    # Model coverage starts in calendar 2023, the year of the TANF 502-1
+    # manual used here. The manual does not establish the adoption date.
+    def formula_2023_01_01(person, period, parameters):
         earnings = mt_tanf_gross_earned_income_person.formula(
             person, period, parameters
         )
