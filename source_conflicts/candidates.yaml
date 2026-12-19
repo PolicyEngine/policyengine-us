@@ -32602,3 +32602,30 @@ candidates:
     prs:
       - https://github.com/PolicyEngine/policyengine-us/pull/11391
   state: unreviewed
+- id: us-il:tanf-four-child-child-only-fy27-amount
+  program: tanf
+  years:
+    from: 2026
+    to: 2027
+    type: federal-fiscal
+  question: Is the FY2027 Illinois TANF child-only payment level for four children $702 (WAG 25-03-05 table) or $722 (75% of the $963 four-person adult-and-child level under 305 ILCS 5/4-2 and 89 Ill. Adm. Code 112.251)?
+  sources:
+  - kind: statute
+    citation: 305 ILCS 5/4-2 and 89 Ill. Adm. Code 112.251
+    url: https://ftp.ilga.gov/JCAR/AdminCode/089/08900112sections.html
+  - kind: manual
+    citation: Illinois DHS WAG 25-03-05, TANF Table of Monthly Allowances (effective October 1, 2026)
+    url: https://www.dhs.state.il.us/page.aspx?item=12673
+  readings:
+    statute: 75% of the FY2027 four-person adult-and-child level ($963) rounded to the nearest dollar is $722.
+    other: WAG 25-03-05 prints $702 for a four-child child-only unit, $2 below the FY2026 level of $704 and $20 below 75% of $963.
+  example: In October 2026 a four-child child-only Illinois TANF unit with no countable income receives $702 under WAG 25-03-05 and $722 under the 75% formula.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/il/dhs/tanf/payment_level/child_only/four_child_amount.yaml
+    - policyengine_us/variables/gov/states/il/dhs/tanf/il_tanf_payment_level_for_grant_calculation.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11391
+  state: open
+  note: Scoped strictly to FY2027 (2026-10 through 2027-09); FY2028 onward resumes the statutory 75% FPG formula.

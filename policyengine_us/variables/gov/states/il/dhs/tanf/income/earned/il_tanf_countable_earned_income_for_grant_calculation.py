@@ -32,8 +32,13 @@ class il_tanf_countable_earned_income_for_grant_calculation(Variable):
         )
 
         person = spm_unit.members
-        excluded_parent = person("il_tanf_adult_in_filing_unit", period) & ~person(
-            "il_tanf_payment_eligible_parent", period
+        # Under 89 Ill. Adm. Code 112.130/112.150 and PM 04-01-04 / WAG 10-04-02,
+        # SSI recipients are excluded from TANF need and diversion budgeting.
+        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+        excluded_parent = (
+            person("il_tanf_adult_in_filing_unit", period)
+            & ~person("il_tanf_payment_eligible_parent", period)
+            & ~receives_ssi
         )
         gross_excluded_earnings = spm_unit.sum(
             excluded_parent * person("il_tanf_gross_earned_income", period)
@@ -53,6 +58,7 @@ class il_tanf_countable_earned_income_for_grant_calculation(Variable):
             person("is_tax_unit_dependent", period)
             & (person("monthly_age", period) < p.age_threshold.minor_child)
             & ~person("il_tanf_payment_eligible_child", period)
+            & ~receives_ssi
         )
         excluded_count = spm_unit.sum(excluded_parent | excluded_child)
         unit_size = spm_unit("il_tanf_assistance_unit_size", period)

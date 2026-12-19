@@ -340,3 +340,41 @@
     il_tanf_assistance_unit_size: 1
     il_tanf: 350
     il_tanf_countable_earned_income_for_grant_calculation: 0
+
+- name: Excluded parent diversion does not count an SSI child in Illinois TANF
+  period: 2026-10
+  absolute_error_margin: 1
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        is_tax_unit_head_or_spouse: {2026: true}
+        immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+        il_tanf_lpr_admission_date: {2026: '2025-10-01'}
+        employment_income: {2026: 7_200}
+      citizen_child:
+        age: {2026: 6}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+      ssi_child:
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        ssi: {2026: 9_600}
+    tax_units:
+      unit:
+        members: [parent, citizen_child, ssi_child]
+    spm_units:
+      unit:
+        members: [parent, citizen_child, ssi_child]
+    households:
+      household:
+        members: [parent, citizen_child, ssi_child]
+        state_code: {2026: IL}
+  output:
+    # Only the recent-LPR parent is counted for diversion (SSI child excluded):
+    # combined_size = 1 + 1 = 2 -> WAG 25-03-05 level $631; diversion = $631 / 2 = $315.50.
+    # Countable earned = $600 - $315.50 = $284.50; child-only size 1 level = $350 -> grant floor($350 - $284.50) = $65.
+    il_tanf_assistance_unit_size: 1
+    il_tanf_countable_earned_income_for_grant_calculation: 284.50
+    il_tanf: 65

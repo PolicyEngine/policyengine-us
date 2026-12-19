@@ -94,19 +94,21 @@
       midmonth_anniversary:
         immigration_status: *lpr_2026
         il_tanf_lpr_admission_date: {2026: '2021-10-22'}
-      unknown_admission:
+      long_term_without_date:
         immigration_status: *lpr_2026
         years_since_us_entry: {2026: 6}
+      default_years_without_date:
+        immigration_status: *lpr_2026
     households:
       household:
-        members: [former_student, fifth_anniversary, midmonth_anniversary, unknown_admission]
+        members: [former_student, fifth_anniversary, midmonth_anniversary, long_term_without_date, default_years_without_date]
         state_code: {2026: IL}
   output:
-    # Add 5 years to LPR admission. The student's wait ends in October 2030.
-    # The other two waits end in October 2026. Unknown admission cannot establish 5 years.
+    # Add 5 years to LPR admission when provided; fall back to years_since_us_entry
+    # when no admission date is entered (6 >= 5 qualifies; default 0 < 5 waits).
     il_tanf_immigration_status_eligible_person:
-      2026-09: [false, false, false, false]
-      2026-10: [false, true, true, false]
+      2026-09: [false, false, false, true, false]
+      2026-10: [false, true, true, true, false]
 
 - name: Illinois TANF applies the August 22 cutoff in the August 1996 payment month
   period: 1996-08
@@ -119,7 +121,6 @@
       exempt_resident:
         immigration_status: *lpr_1996
         il_tanf_lpr_admission_date: {1996: '1996-08-21'}
-        il_tanf_lpr_wait_exempt: {1996: true}
     households:
       household:
         members: [new_lpr, exempt_resident]

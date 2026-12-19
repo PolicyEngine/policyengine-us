@@ -1,3 +1,5 @@
+from datetime import date
+
 from policyengine_us.model_api import *
 
 
@@ -37,12 +39,22 @@ class il_tanf_immigration_status_eligible_person(Variable):
         lpr = status == status.possible_values.LEGAL_PERMANENT_RESIDENT
         admission = person("il_tanf_lpr_admission_date", year)
         # Model the cutoff and fifth anniversary in their full payment months.
+        # Fall back to years_since_us_entry when no admission date is supplied,
+        # and exempt LPRs admitted before August 22, 1996 (8 USC 1613(a)).
         wait_years = parameters(period.stop).gov.states.il.dhs.tanf.lpr_wait_years
-        first_eligible_month = admission.astype("datetime64[M]") + np.timedelta64(
-            wait_years * MONTHS_IN_YEAR, "M"
+        wait_months = int(round(float(wait_years) * MONTHS_IN_YEAR))
+        has_admission_date = admission < np.datetime64(date.max, "D")
+        safe_admission = where(
+            has_admission_date, admission, np.datetime64("1970-01-01", "D")
+        )
+        pre_prwora = safe_admission < np.datetime64("1996-08-22", "D")
+        first_eligible_month = safe_admission.astype("datetime64[M]") + np.timedelta64(
+            wait_months, "M"
         )
         payment_month = np.datetime64(period.start.date, "M")
-        meets_wait = payment_month >= first_eligible_month
+        meets_date_wait = pre_prwora | (payment_month >= first_eligible_month)
+        meets_years_wait = person("years_since_us_entry", year) >= wait_years
+        meets_wait = where(has_admission_date, meets_date_wait, meets_years_wait)
         exempt = person("il_tanf_lpr_wait_exempt", year)
         return eligible_status & (~lpr | meets_wait | exempt)
 

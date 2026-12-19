@@ -59,8 +59,12 @@ class il_tanf_payment_level_for_grant_calculation(Variable):
         # four-child amount starting with the October 2026 schedule.
         if period.start.date >= date(2026, 10, 1):
             base_payment = whole_base_payment
+            # Apply the published FY2027 four-child table amount while active (> 0);
+            # FY2028+ resumes the statutory 75% FPG formula.
             child_only_payment = where(
-                child_count == 4, p.four_child_amount, child_only_payment
+                (child_count == 4) & (p.four_child_amount > 0),
+                p.four_child_amount,
+                child_only_payment,
             )
 
         return select(

@@ -1,6 +1,7 @@
 description: Illinois sets this monthly Temporary Assistance for Needy Families payment level for a child-only case with four children.
 values:
   2026-10-01: 702
+  2027-10-01: 0
 
 metadata:
   label: Illinois TANF payment level for four children without an eligible adult
