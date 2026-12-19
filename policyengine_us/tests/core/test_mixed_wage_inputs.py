@@ -422,3 +422,170 @@ def test_an_error_names_the_input_that_was_entered(public, pre_response, entry):
 def test_a_flat_error_names_the_input_that_was_entered(public, pre_response, entry):
     with pytest.raises(ValueError, match=f'"{public}"'):
         SimulationBuilder().build_from_variables(system, {public: entry})
+
+
+def test_multi_person_two_year_total_preserves_other_persons_wages():
+    simulation = SimulationBuilder().build_from_dict(
+        system,
+        {
+            "people": {
+                "parent": {
+                    "employment_income": {"year:2026:2": 30_000, "2026": 12_000}
+                },
+                "partner": {"employment_income": {"2026": 9_000}},
+            }
+        },
+    )
+
+    assert simulation.calculate("employment_income", 2026).tolist() == [12_000, 9_000]
+    assert simulation.calculate("employment_income", "year:2026:2").tolist() == [
+        30_000,
+        0,
+    ]
+    assert simulation.calculate("employment_income_before_lsr", 2026).tolist() == [0, 0]
+
+
+def test_axis_with_two_year_total_stays_on_public_name():
+    simulation = SimulationBuilder().build_from_dict(
+        system,
+        {
+            "people": {
+                "parent": {"employment_income": {"year:2026:2": 30_000, "2026": 12_000}}
+            },
+            "axes": [
+                [
+                    {
+                        "name": "employment_income",
+                        "period": "2026",
+                        "min": 10_000,
+                        "max": 20_000,
+                        "count": 2,
+                    }
+                ]
+            ],
+        },
+    )
+
+    assert simulation.calculate("employment_income", 2026).tolist() == [10_000, 20_000]
+    assert simulation.calculate("employment_income_before_lsr", 2026).tolist() == [0, 0]
+
+
+def test_entity_build_does_not_mutate_situation_across_baseline_and_reform():
+    class weekly_hours_worked(Variable):
+        def formula_2026(person, period, parameters):
+            return 5
+
+    class fixed_hours(Reform):
+        def apply(self):
+            self.update_variable(weekly_hours_worked)
+
+    reformed = fixed_hours(system)
+    sit = {
+        "people": {"parent": {"weekly_hours_worked": {"2026": 20}}},
+        "axes": [
+            [
+                {
+                    "name": "employment_income",
+                    "period": "2026",
+                    "min": 10_000,
+                    "max": 20_000,
+                    "count": 2,
+                }
+            ]
+        ],
+    }
+
+    base_sim = SimulationBuilder().build_from_dict(system, sit)
+    assert base_sim.calculate("weekly_hours_worked_before_lsr", 2026).tolist() == [
+        20,
+        20,
+    ]
+    assert "weekly_hours_worked" in sit["people"]["parent"]
+    assert "weekly_hours_worked_before_lsr" not in sit["people"]["parent"]
+    assert sit["axes"][0][0]["name"] == "employment_income"
+
+    reform_sim = SimulationBuilder().build_from_dict(reformed, sit)
+    assert reform_sim.calculate("weekly_hours_worked", 2026).tolist() == [20, 20]
+    assert reform_sim.calculate("weekly_hours_worked_before_lsr", 2026).tolist() == [
+        0,
+        0,
+    ]
+
+
+def test_flat_monthly_and_default_period_validation():
+    # Single-month flat dict moves cleanly to the pre-response variable,
+    # matching entity-path behavior (year total = 1,500 -> 125/month).
+    monthly_flat = SimulationBuilder().build_from_variables(
+        system, {"employment_income": {"2026-01": [1_500]}}
+    )
+    monthly_entity = SimulationBuilder().build_from_dict(
+        system, {"people": {"parent": {"employment_income": {"2026-01": 1_500}}}}
+    )
+    assert monthly_flat.calculate("employment_income_before_lsr", 2026).tolist() == [
+        1_500
+    ]
+    assert (
+        monthly_flat.calculate("employment_income_before_lsr", "2026-01").tolist()
+        == monthly_entity.calculate("employment_income_before_lsr", "2026-01").tolist()
+    )
+
+    # Multi-year default_period stays on the public variable.
+    builder = SimulationBuilder()
+    builder.set_default_period("year:2026:2")
+    two_year = builder.build_from_variables(system, {"employment_income": [30_000]})
+    assert two_year.calculate("employment_income", "year:2026:2").tolist() == [30_000]
+    assert two_year.calculate("employment_income_before_lsr", 2026).tolist() == [0]
+
+
+def test_entity_multi_month_span_and_eternity_none_stay_on_public_name():
+    # Multi-month spans stay on the public variable rather than migrating.
+    sim_span = SimulationBuilder().build_from_dict(
+        system,
+        {
+            "people": {
+                "parent": {
+                    "employment_income": {"month:2026-01:24": 24_000},
+                }
+            }
+        },
+    )
+    assert not sim_span.get_holder("employment_income_before_lsr").get_known_periods()
+    assert sim_span.calculate("employment_income", 2026).tolist() == [12_000]
+    assert sim_span.calculate("employment_income", 2027).tolist() == [12_000]
+
+    sim_12 = SimulationBuilder().build_from_dict(
+        system,
+        {
+            "people": {
+                "parent": {
+                    "employment_income": {
+                        "2026-01": 500,
+                        "month:2026-01:12": 12_000,
+                    }
+                }
+            }
+        },
+    )
+    assert not sim_12.get_holder("employment_income_before_lsr").get_known_periods()
+
+    # ETERNITY: None is not moved.
+    sim = SimulationBuilder().build_from_dict(
+        system, {"people": {"parent": {"employment_income": {"ETERNITY": None}}}}
+    )
+    assert not sim.get_holder("employment_income_before_lsr").get_known_periods()
+
+
+def test_flat_update_length_error_uses_existing_simulation_person_count():
+    sim = SimulationBuilder().build_from_variables(system, {"age": {"2026": [40, 42]}})
+    # Existing simulation has 2 people; a mismatched-length flat update stays on
+    # the public field name, while a matching 2-element update migrates.
+    mismatched = _enter_flat_inputs_before_response(
+        {"employment_income": {"2026": [12_000]}}, "2026", system, sim
+    )
+    assert "employment_income" in mismatched
+    assert "employment_income_before_lsr" not in mismatched
+    matched = _enter_flat_inputs_before_response(
+        {"employment_income": {"2026": [12_000, 15_000]}}, "2026", system, sim
+    )
+    assert "employment_income_before_lsr" in matched
+    assert "employment_income" not in matched

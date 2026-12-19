@@ -392,7 +392,7 @@ def test_a_watched_calculation_while_inputs_load_is_refused(
     def handler(holder, period, array):
         holder.simulation.calculate(f"{PREFIX}_base", 2029)
 
-    variable = switched_system.get_variable("employment_income")
+    variable = switched_system.get_variable("employment_income_before_lsr")
     monkeypatch.setattr(variable, "set_input", handler)
     loading = situation(record(employment_income={"2029-07": 1.0}))
     with pytest.raises(Stage1InputError, match="while a simulation's inputs load"):

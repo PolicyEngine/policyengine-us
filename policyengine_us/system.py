@@ -306,13 +306,15 @@ def _install_ltci_multidim_hook():
 
         @wraps(orig_build)
         def wrapped_build_from_entities(
-            self, tax_benefit_system, input_dict, simulation=None
+            self, tax_benefit_system, input_dict, simulation=None, *args, **kwargs
         ):
             raw_input = input_dict
             tok_b = _IN_CSRA_BUILD.set(True)
             target = _ENTITY_BUILD_SIMULATION.set(simulation)
             try:
-                sim = orig_build(self, tax_benefit_system, input_dict, simulation)
+                sim = orig_build(
+                    self, tax_benefit_system, input_dict, simulation, *args, **kwargs
+                )
             finally:
                 _ENTITY_BUILD_SIMULATION.reset(target)
                 _IN_CSRA_BUILD.reset(tok_b)
@@ -342,7 +344,7 @@ def _install_ltci_multidim_hook():
 
         @wraps(orig_build_vars)
         def wrapped_build_from_variables(
-            self, tax_benefit_system, input_dict, simulation=None
+            self, tax_benefit_system, input_dict, simulation=None, *args, **kwargs
         ):
             # Flat input skips preprocess_situation, which does this for the rest.
             renamed_input = _enter_flat_inputs_before_response(
@@ -351,7 +353,12 @@ def _install_ltci_multidim_hook():
             tok_bv = _IN_CSRA_BUILD.set(True)
             try:
                 sim = orig_build_vars(
-                    self, tax_benefit_system, renamed_input, simulation
+                    self,
+                    tax_benefit_system,
+                    renamed_input,
+                    simulation,
+                    *args,
+                    **kwargs,
                 )
             finally:
                 _IN_CSRA_BUILD.reset(tok_bv)
@@ -1497,9 +1504,14 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
             )
             if normalized_households is not None:
                 situation = {**situation, "households": normalized_households}
-            _enter_inputs_before_response(
+            migrated_people, migrated_axes = _enter_inputs_before_response(
                 people, situation.get("axes"), default_period, self
             )
+            if migrated_people is not None:
+                people = migrated_people
+                situation = {**situation, "people": migrated_people}
+            if migrated_axes is not None:
+                situation = {**situation, "axes": migrated_axes}
 
             def _tag_omitted_sparse_zero_default_inputs(
                 var_name, omitted_sentinel=-0.0
@@ -4297,15 +4309,26 @@ def _response_inputs(system, simulation=None):
         yield public, base
 
 
+def _is_migratable_period(raw_period):
+    """Return whether ``raw_period`` is a single year or single month."""
+    from policyengine_core.periods import MONTH, YEAR, period
+
+    if raw_period is None:
+        return False
+    dated = period(raw_period)
+    return dated.unit in (YEAR, MONTH) and dated.size == 1
+
+
 def _amounts_before_response(entries, names, default_period, system):
     """Combine one person's amounts under Core's spelling of each period.
 
     ``names`` gives the public name first. For the same period its amount takes
-    precedence, including zero. Leave separately stored multi-year totals
-    on their original variable since an annual formula cannot compute them.
+    precedence, including zero. Leave separately stored multi-period spans or
+    ETERNITY values on their original variable so Core reports errors and
+    consistency checks under the caller's field name.
     """
     import numpy as np
-    from policyengine_core.periods import ETERNITY, YEAR, period
+    from policyengine_core.periods import MONTH, YEAR, period
 
     amounts = {}
     for name in reversed(names):
@@ -4313,18 +4336,17 @@ def _amounts_before_response(entries, names, default_period, system):
             continue
         submitted = entries[name]
         if not isinstance(submitted, dict):
+            if default_period is None:
+                return None
             submitted = {default_period: submitted}
         for input_period, amount in submitted.items():
             dated = period(input_period)
-            if dated.unit == YEAR and dated.size > 1:
+            if dated.unit not in (YEAR, MONTH) or dated.size != 1:
                 return None
             if amount is None:
                 amounts.setdefault(str(dated), None)
                 continue
-            if (
-                dated.unit == ETERNITY
-                or np.isnan(system.variables[name].check_set_value(amount)).any()
-            ):
+            if np.isnan(system.variables[name].check_set_value(amount)).any():
                 return None
             amounts[str(dated)] = amount
     return amounts
@@ -4341,22 +4363,57 @@ def _enter_inputs_before_response(people, axes, default_period, system):
     someone else entered under the pre-response name. And a simulation that
     only ``SimulationBuilder`` builds, like a YAML test's, never gets the later
     move. Core then applies axes to the combined inputs.
+
+    Commits atomically per ``(public_name, pre_response_name)`` pair across all
+    people and axes without mutating caller-owned dicts.
     """
-    people = [person for person in people.values() if isinstance(person, dict)]
-    axes = [
-        axis
-        for dimension in (axes if isinstance(axes, (list, tuple)) else ())
-        if isinstance(dimension, (list, tuple))
-        for axis in dimension
-        if isinstance(axis, dict)
-    ]
+    updated_people = None
+    updated_axes = None
+    axes_list = axes if isinstance(axes, (list, tuple)) else None
+
     for public_name, pre_response_name in _response_inputs(
         system, _ENTITY_BUILD_SIMULATION.get()
     ):
-        public_axes = [axis for axis in axes if axis.get("name") == public_name]
-        if not public_axes and not any(public_name in person for person in people):
+        current_people = updated_people if updated_people is not None else people
+        current_axes = updated_axes if updated_axes is not None else axes_list
+
+        matching_axes = []
+        if current_axes is not None:
+            for dim_idx, dimension in enumerate(current_axes):
+                if not isinstance(dimension, (list, tuple)):
+                    continue
+                for ax_idx, axis in enumerate(dimension):
+                    if isinstance(axis, dict) and axis.get("name") == public_name:
+                        matching_axes.append((dim_idx, ax_idx, axis))
+
+        has_public_person = any(
+            isinstance(person, dict) and public_name in person
+            for person in current_people.values()
+        )
+        if not matching_axes and not has_public_person:
             continue
-        for person in people:
+
+        # Validate every matching axis period before committing any change.
+        can_migrate = True
+        for _, _, axis in matching_axes:
+            axis_period = axis.get("period")
+            if axis_period is None:
+                axis_period = default_period
+            try:
+                if not _is_migratable_period(axis_period):
+                    can_migrate = False
+                    break
+            except (ValueError, TypeError):
+                can_migrate = False
+                break
+        if not can_migrate:
+            continue
+
+        # Stage combined amounts for every person before mutating anything.
+        staged = {}
+        for pid, person in current_people.items():
+            if not isinstance(person, dict):
+                continue
             if public_name not in person and pre_response_name not in person:
                 continue
             try:
@@ -4366,27 +4423,53 @@ def _enter_inputs_before_response(people, axes, default_period, system):
                     default_period,
                     system,
                 )
-            except ValueError:
+            except (ValueError, TypeError):
                 # Let Core report invalid dates and amounts under the original name.
-                continue
+                can_migrate = False
+                break
             if amounts is None:
-                continue
-            person.pop(public_name, None)
-            person[pre_response_name] = amounts
-        for axis in public_axes:
-            axis["name"] = pre_response_name
+                can_migrate = False
+                break
+            staged[pid] = amounts
+        if not can_migrate:
+            continue
+
+        if staged:
+            if updated_people is None:
+                updated_people = dict(people)
+            for pid, amounts in staged.items():
+                person_copy = {
+                    k: v for k, v in updated_people[pid].items() if k != public_name
+                }
+                person_copy[pre_response_name] = amounts
+                updated_people[pid] = person_copy
+
+        if matching_axes:
+            if updated_axes is None:
+                updated_axes = [
+                    list(dim) if isinstance(dim, (list, tuple)) else dim
+                    for dim in axes_list
+                ]
+            for dim_idx, ax_idx, axis in matching_axes:
+                updated_axes[dim_idx][ax_idx] = {**axis, "name": pre_response_name}
+
+    return updated_people, updated_axes
 
 
 def _enter_flat_inputs_before_response(inputs, default_period, system, simulation=None):
     """Rename fields without changing order, period keys or value objects."""
     import numpy as np
-    from policyengine_core.periods import period
     from policyengine_core.simulations.helpers import _get_person_count
 
     if not isinstance(inputs, dict):
         return inputs
 
-    count = _get_person_count(inputs)
+    existing_count = (
+        simulation.persons.count
+        if simulation is not None and getattr(simulation, "persons", None) is not None
+        else 0
+    )
+    count = existing_count or _get_person_count(inputs)
     renames = {}
     for public, base in _response_inputs(system, simulation):
         if public not in inputs or base in inputs:
@@ -4394,10 +4477,12 @@ def _enter_flat_inputs_before_response(inputs, default_period, system, simulatio
         value = inputs[public]
         try:
             if isinstance(value, dict):
-                if any(date != date.this_year for date in map(period, value)):
+                if not all(_is_migratable_period(p) for p in value):
                     continue
                 amounts = value.values()
             elif default_period is not None:
+                if not _is_migratable_period(default_period):
+                    continue
                 amounts = (value,)
             else:
                 continue
@@ -4409,7 +4494,7 @@ def _enter_flat_inputs_before_response(inputs, default_period, system, simulatio
                     break
             else:
                 renames[public] = base
-        except ValueError:
+        except (ValueError, TypeError):
             continue
     if not renames:
         return inputs
