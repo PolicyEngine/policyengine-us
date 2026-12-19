@@ -1,3 +1,10 @@
+## [2.238.37] - 2026-12-19
+
+### Fixed
+
+- Correct Pennsylvania taxable income and Tax Forgiveness by attributing U.S. government interest to the filers and dependents who received it when their reported interest identifies them.
+
+
 ## [2.238.36] - 2026-12-19
 
 ### Fixed
