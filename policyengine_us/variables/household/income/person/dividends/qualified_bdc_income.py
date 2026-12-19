@@ -10,5 +10,5 @@ class qualified_bdc_income(Variable):
         "Business Development Company Dividend Income. Part of the QBID calculation."
     )
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/1#h_11"
+    reference = "https://uscode.house.gov/us/usc/t26/s1/#h-11"
     uprating = "calibration.gov.irs.soi.qualified_dividend_income"

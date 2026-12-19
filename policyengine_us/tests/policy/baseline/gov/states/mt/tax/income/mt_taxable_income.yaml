@@ -678,6 +678,164 @@
     mt_taxable_income: 35_400
     mt_income_tax: 1_842.60
 
+- name: 2024 Montana caps Treasury interest with supplied AGI and zero ordinary dividends
+  # Schedule I line 11 = min(1,000, 400 + 0) = 400.
+  # Montana taxable income = 50,400 - 14,600 - 400 = 35,400.
+  # Montana tax = 35,400 x 5.9% - 246 = 1,842.60.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: MT
+    employment_income: 50_000
+    adjusted_gross_income: 50_400
+    taxable_interest_income: 400
+    ordinary_dividend_income: 0
+    us_govt_interest_person: 1_000
+  output:
+    mt_us_govt_interest_subtraction: 400
+    mt_taxable_income: 35_400
+    mt_income_tax: 1_842.60
+
+- name: 2025 Montana caps attributable dividends from components with supplied AGI
+  # Qualified and nonqualified dividends total 0 + 400 = 400.
+  # Schedule I line 9 = min(1,000, 0 + 400) = 400.
+  # Montana taxable income = 50,400 - 15,750 - 400 = 34,250.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: MT
+    employment_income: 50_000
+    adjusted_gross_income: 50_400
+    taxable_interest_income: 0
+    qualified_dividend_income: 0
+    non_qualified_dividend_income: 400
+    us_govt_interest_person: 1_000
+  output:
+    mt_us_govt_interest_subtraction: 400
+    mt_taxable_income: 34_250
+
+- name: 2024 Montana applies the Treasury interest cap independently across households
+  # A subtracts 1,000 included in AGI. B subtracts min(1,000, 400 + 0) = 400.
+  # A's taxable income = 51,000 - 14,600 - 1,000 = 35,400.
+  # B's taxable income = 50,400 - 14,600 - 400 = 35,400.
+  # Each owes 35,400 x 5.9% - 246 = 1,842.60.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, us_govt_interest_person: 1_000}
+      b:
+        age: 40
+        employment_income: 50_000
+        taxable_interest_income: 400
+        dividend_income: 0
+        us_govt_interest_person: 1_000
+    tax_units:
+      a_return: {members: [a], adjusted_gross_income: 51_000}
+      b_return: {members: [b], adjusted_gross_income: 50_400}
+    households:
+      a_home: {members: [a], state_code: MT}
+      b_home: {members: [b], state_code: MT}
+  output:
+    mt_us_govt_interest_subtraction: [1_000, 400]
+    mt_taxable_income: [35_400, 35_400]
+    mt_income_tax: [1_842.60, 1_842.60]
+
+- name: 2024 Montana subtracts both spouses' Treasury interest from supplied joint AGI
+  # Schedule I line 11 = min(400, 400 + 0) + 1,000 = 1,400.
+  # Montana taxable income = 101,400 - 29,200 - 1,400 = 70,800.
+  # Joint tax = 70,800 x 5.9% - 492 = 3,685.20.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 50_000
+        taxable_interest_income: 400
+        dividend_income: 0
+        us_govt_interest_person: 400
+      spouse:
+        age: 40
+        employment_income: 50_000
+        us_govt_interest_person: 1_000
+    tax_units:
+      joint_return: {members: [head, spouse], adjusted_gross_income: 101_400}
+    marital_units:
+      couple: {members: [head, spouse]}
+    households:
+      home: {members: [head, spouse], state_code: MT}
+  output:
+    filing_status: JOINT
+    mt_us_govt_interest_subtraction: [400, 1_000]
+    mt_taxable_income: 70_800
+    mt_income_tax: 3_685.20
+
+- name: 2024 Montana caps negative interest at zero on a separate federal return
+  # Negative interest is known. Schedule I line 11 = min(1,000, max(0, -100) + 0) = 0.
+  # Montana taxable income = 50,000 - 14,600 - 0 = 35,400.
+  # Separate tax = 35,400 x 5.9% - 246 = 1,842.60.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: MT
+    filing_status: SEPARATE
+    employment_income: 50_000
+    adjusted_gross_income: 50_000
+    taxable_interest_income: -100
+    dividend_income: 0
+    us_govt_interest_person: 1_000
+  output:
+    mt_us_govt_interest_subtraction: 0
+    mt_taxable_income: 35_400
+    mt_income_tax: 1_842.60
+
+- name: 2024 Montana keeps Treasury interest with supplied AGI and two explicit zeros
+  # AGI includes 51,000 - 50,000 = 1,000 of Treasury interest.
+  period: 2024
+  input:
+    age: 40
+    state_code: MT
+    employment_income: 50_000
+    adjusted_gross_income: 51_000
+    taxable_interest_income: 0
+    dividend_income: 0
+    us_govt_interest_person: 1_000
+  output:
+    mt_us_govt_interest_subtraction: 1_000
+
+- name: 2023 Montana still subtracts the historical Treasury classification
+  # Before 2024 the subtraction list adds the full 1,000 to other subtractions of 0.
+  period: 2023
+  input:
+    age: 40
+    state_code: MT
+    adjusted_gross_income: 51_000
+    us_govt_interest_person: 1_000
+  output:
+    mt_subtractions: 1_000
+
+- name: 2026 Montana caps Treasury interest with supplied AGI and no dividend input
+  # Subtraction = min(1,000, 400 + 0) = 400.
+  # Montana taxable income = 50,400 - 16,100 - 400 = 33,900.
+  # Below the 47,500 threshold, Montana tax = 33,900 x 4.7% = 1,593.30.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: MT
+    employment_income: 50_000
+    adjusted_gross_income: 50_400
+    taxable_interest_income: 400
+    us_govt_interest_person: 1_000
+  output:
+    mt_us_govt_interest_subtraction: 400
+    mt_taxable_income: 33_900
+    mt_income_tax: 1_593.30
+
 - name: 2024 Montana nets the education savings-bond exclusion with supplied federal AGI
   # AGI=50,000 + 5,000 - 3,000=52,000. Schedule I line 11=5,000 - 3,000=2,000.
   # Montana taxable income=52,000 - 14,600 - 2,000=35,400.

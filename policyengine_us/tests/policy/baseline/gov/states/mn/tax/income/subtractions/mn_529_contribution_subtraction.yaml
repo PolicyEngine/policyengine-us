@@ -42,6 +42,26 @@
     # Subtraction = min(5,000, 3,000) = 3,000
     mn_529_contribution_subtraction: 3_000
 
+- name: Minnesota 529 Contribution Subtraction - surviving spouse just over cap
+  period: 2025
+  input:
+    state_code: MN
+    filing_status: SURVIVING_SPOUSE
+    investment_in_529_plan: 1_501
+  output:
+    # Schedule M1529 line 4 uses the $1,500 cap for this filing status.
+    mn_529_contribution_subtraction: 1_500
+
+- name: Minnesota 529 Contribution Subtraction - surviving spouse with $5,000 contributed
+  period: 2026
+  input:
+    state_code: MN
+    filing_status: SURVIVING_SPOUSE
+    investment_in_529_plan: 5_000
+  output:
+    # Minn. Stat. § 290.0132, subd. 23(c) limits the subtraction to $1,500.
+    mn_529_contribution_subtraction: 1_500
+
 - name: Minnesota 529 Contribution Subtraction - head of household
   period: 2025
   input:

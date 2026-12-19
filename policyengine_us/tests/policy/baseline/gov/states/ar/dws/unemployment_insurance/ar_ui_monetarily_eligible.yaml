@@ -1,0 +1,69 @@
+# Act 587 of 2023, § 2: wages in 2 quarters and BPW >= 35 x WBA.
+- name: One dollar below qualifying wages threshold is ineligible
+  period: 2026
+  input:
+    people:
+      person:
+        ar_ui_base_period_wages: 2_834  # WBA $81; $2,834 < 35 * $81 = $2,835.
+        ar_ui_quarters_with_wages: 2
+    households:
+      household: {members: [person], state_code: AR}
+  output:
+    people:
+      person: {ar_ui_monetarily_eligible: false}
+
+- name: Exactly at qualifying wages threshold is eligible
+  period: 2026
+  input:
+    people:
+      person:
+        ar_ui_base_period_wages: 2_835  # WBA $81; $2,835 = 35 * $81.
+        ar_ui_quarters_with_wages: 2
+    households:
+      household: {members: [person], state_code: AR}
+  output:
+    people:
+      person: {ar_ui_monetarily_eligible: true}
+
+- name: One quarter fails the quarters test
+  period: 2026
+  input:
+    people:
+      person:
+        ar_ui_base_period_wages: 10_400  # WBA $100 and wages exceed 35 * $100.
+        ar_ui_quarters_with_wages: 1
+    households:
+      household: {members: [person], state_code: AR}
+  output:
+    people:
+      person: {ar_ui_monetarily_eligible: false}
+
+- name: Succeeding claim one dollar below requalifying wages threshold is ineligible
+  period: 2026
+  input:
+    people:
+      person:
+        ar_ui_base_period_wages: 10_400  # WBA $100; ordinary wage tests pass.
+        ar_ui_quarters_with_wages: 2
+        ar_ui_is_succeeding_benefit_year_claim: true
+        ar_ui_wages_since_previous_claim: 999  # $999 < 10 * $100 = $1,000.
+    households:
+      household: {members: [person], state_code: AR}
+  output:
+    people:
+      person: {ar_ui_monetarily_eligible: false}
+
+- name: Succeeding claim at requalifying wages threshold is eligible
+  period: 2026
+  input:
+    people:
+      person:
+        ar_ui_base_period_wages: 10_400  # WBA $100; ordinary wage tests pass.
+        ar_ui_quarters_with_wages: 2
+        ar_ui_is_succeeding_benefit_year_claim: true
+        ar_ui_wages_since_previous_claim: 1_000  # $1,000 = 10 * $100.
+    households:
+      household: {members: [person], state_code: AR}
+  output:
+    people:
+      person: {ar_ui_monetarily_eligible: true}

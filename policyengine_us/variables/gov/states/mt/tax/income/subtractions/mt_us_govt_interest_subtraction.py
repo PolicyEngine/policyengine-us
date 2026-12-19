@@ -1,13 +1,4 @@
-from policyengine_core.data_storage.store_history import next_sequence_number
-
 from policyengine_us.model_api import *
-
-
-def _has_supplied_input(simulation, period, name):
-    holder = simulation.get_holder(name)
-    # Record the presence check so Core can invalidate a cached subtraction.
-    holder._record_store(period, next_sequence_number())
-    return period in holder.get_input_periods(simulation.branch_name)
 
 
 class mt_us_govt_interest_subtraction(Variable):
@@ -28,18 +19,22 @@ class mt_us_govt_interest_subtraction(Variable):
             "is_tax_unit_dependent", period
         )
         classified_interest = max_(0, person("us_govt_interest_person", period))
-        simulation = person.simulation
-        supplied_agi = _has_supplied_input(simulation, period, "adjusted_gross_income")
-        # Use the classified amount when supplied AGI lacks interest or dividend inputs.
-        if not supplied_agi or (
-            _has_supplied_input(simulation, period, "taxable_interest_income")
-            and _has_supplied_input(simulation, period, "dividend_income")
-        ):
-            # Match the interest and dividend sources included by irs_gross_income.
-            interest = max_(0, person("taxable_interest_income", period))
-            dividends = max_(0, person("dividend_income", period))
-            classified_interest = min_(classified_interest, interest + dividends)
-        classified_interest = on_return * classified_interest
+        tax_unit = person.tax_unit
+        # Calculate AGI first so a branch override invalidates this subtraction.
+        tax_unit("adjusted_gross_income", period)
+        supplied_agi = has_input_for_period(
+            person.simulation, "adjusted_gross_income", period
+        )
+        interest = person("taxable_interest_income", period)
+        dividends = person("dividend_income", period)
+        # Core fills omitted entries with zeros. With supplied AGI, two zeros
+        # mean unknown components for this person, even if explicitly supplied.
+        unknown_components = supplied_agi & (interest == 0) & (dividends == 0)
+        # Match the positive amounts included by irs_gross_income.
+        cap = max_(0, interest) + max_(0, dividends)
+        classified_interest = on_return * where(
+            unknown_components, classified_interest, min_(classified_interest, cap)
+        )
 
         # Federal AGI deducts section 135 exclusions recorded on any member.
         # Apply each exclusion to that person's classified amount first.
@@ -48,7 +43,6 @@ class mt_us_govt_interest_subtraction(Variable):
 
         # Spread any unmatched exclusion across the filers in proportion to
         # the classified amounts they have left on this return.
-        tax_unit = person.tax_unit
         return_interest = tax_unit.sum(remaining_interest)
         unmatched_exclusion = tax_unit.sum(max_(0, exclusion - classified_interest))
         return_fraction = np.divide(
