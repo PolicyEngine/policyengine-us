@@ -107,6 +107,32 @@
   output:
     nc_tanf_countable_gross_unearned_income: 5_000
 
+- name: Private-insurer workers' compensation counts as unearned income.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 0
+        workers_compensation: 7_200
+      child:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NC
+  output:
+    # WF-114 p. 22 counts $600 * 12 = $7,200 as unearned income.
+    # State Plan p. 19 sets the size-two need standard at $472 * 12 = $5,664.
+    # max($5,664 - $7,200, $0) = $0. Half of $0 is below the $25 monthly minimum.
+    nc_tanf_countable_gross_unearned_income: 7_200
+    nc_tanf_reduced_need_standard: 0
+    nc_tanf_income_eligible: false
+    nc_tanf: 0
+
 - name: An SSI recipient's unearned income is not counted; child support they receive for a child in the unit is.
   period: 2024
   input:
