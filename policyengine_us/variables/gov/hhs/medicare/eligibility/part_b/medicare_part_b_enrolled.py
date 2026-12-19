@@ -10,7 +10,10 @@ class medicare_part_b_enrolled(Variable):
         "medical insurance). Part B is a separate enrollment from Part A, so "
         "a Medicare enrollee can hold Part A only and owe no Part B premium. "
         "Defaults to true for every Medicare enrollee (medicare_enrolled); "
-        "set it to false for a Part A-only enrollee."
+        "set it to false for a Part A-only enrollee. A senior without "
+        "premium-free Part A must hold Part B to buy Part A "
+        "(medicare_part_a_enrolled), so setting it false for that person "
+        "leaves neither Part."
     )
     definition_period = YEAR
     reference = (

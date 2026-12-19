@@ -34,3 +34,20 @@
   output:
     base_part_a_premium: 0
     medicare_part_a_premium: 0
+
+- name: A Part B-only enrollee owes no Part A premium until coverage starts in November.
+  period: 2026
+  input:
+    age: 70
+    medicare_quarters_of_coverage: 20
+    medicare_part_a_enrolled:
+      2026: false
+      2026-11: true
+      2026-12: true
+    pension_income: 80_000
+  output:
+    base_part_a_premium: 6_780
+    gross_medicare_part_a_premium_if_enrolled:
+      2026-10: 0
+      2026-11: 565
+    medicare_part_a_premium: 1_130
