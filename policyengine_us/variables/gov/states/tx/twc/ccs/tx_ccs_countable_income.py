@@ -51,7 +51,7 @@ class tx_ccs_countable_income(Variable):
 
 
 def is_household_child(person, year):
-    unspecified = np.asarray(dependency_unspecified(person, year), dtype=bool)
+    unspecified = dependency_unspecified(person, year)
     dependent = person("is_tax_unit_dependent", year) & ~unspecified
     head_or_spouse = ccs_head_or_spouse(person, year)
     inferred_dependent = ~head_or_spouse & person.tax_unit.any(head_or_spouse)
@@ -60,21 +60,21 @@ def is_household_child(person, year):
 
 def _has_period_value(value, year):
     if value is None:
-        return person.filled_array(False)
+        return False
     if not isinstance(value, dict):
-        return person.filled_array(True)
+        return True
     target_year = year.start.year
     for key, item in value.items():
         if item is None:
             continue
         if key == target_year or str(key) == str(target_year):
-            return person.filled_array(True)
+            return True
         try:
             key_period = to_period(key)
         except Exception:
             continue
         if key_period.start.year == target_year:
-            return person.filled_array(True)
+            return True
     return False
 
 
