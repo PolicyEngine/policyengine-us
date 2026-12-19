@@ -190,3 +190,28 @@
   output:
     # ($6,000 + $12,000)/12 = $1,500.
     az_ccap_countable_income: 1_500
+
+- name: Case 9, a foster child's income is excluded from the parent's application for their own child.
+  # R6-5-4914(C) and (D)(13) count income for the two family members.
+  # $24,000 / 12 = $2,000. The foster child's $800 monthly SSI is excluded.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 24_000
+      own_child:
+        age: 4
+      foster_child:
+        age: 3
+        is_in_foster_care: true
+        ssi: 800
+    spm_units:
+      spm_unit:
+        members: [parent, own_child, foster_child]
+    households:
+      household:
+        members: [parent, own_child, foster_child]
+        state_code: AZ
+  output:
+    az_ccap_countable_income: 2_000

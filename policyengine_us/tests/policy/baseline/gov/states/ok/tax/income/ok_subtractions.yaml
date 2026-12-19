@@ -27,7 +27,10 @@
         members: [person1, person2]
         state_code: OK
   output:
-    ok_subtractions: 24_000 + 10_000   +   14_000 + 9_000
+    # 68 O.S. 2358(E)(8), (E)(9) and (E)(13) take Social Security and the
+    # retirement exclusions after Oklahoma AGI.
+    ok_subtractions: 0
+    ok_adjustments: 24_000 + 10_000   +   14_000 + 9_000
 
 - name: A dependent child's retirement income does not reduce the parent's Oklahoma AGI.
   absolute_error_margin: 0.01

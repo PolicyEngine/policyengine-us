@@ -82,7 +82,7 @@ class ri_works_dependent_care_deduction(Variable):
         p = parameters(period).gov.states.ri.dhs.works.income.dependent_care
         person = spm_unit.members
         child, adult = _care_categories(person, period, parameters)
-        member = person("ri_works_is_assistance_unit_member", period)
+        member = person("ri_works_assistance_unit_member", period)
         child_recipient = child & member
         adult_recipient = adult & member
 

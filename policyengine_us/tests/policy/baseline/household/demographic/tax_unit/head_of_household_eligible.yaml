@@ -341,3 +341,423 @@
     # Zero base amounts give each parent 5,100 of taxable benefits, not
     # below 4,400, so neither is a qualifying relative.
     head_of_household_eligible: false
+
+- name: A disabled parent at the qualifying relative income limit cannot qualify a filer for head of household, but a disabled child can.
+  period: 2024
+  input:
+    people:
+      first_filer:
+        age: 35
+      parent:
+        age: 55
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+        dependent_gross_income: 5_050
+      second_filer:
+        age: 55
+      child:
+        age: 30
+        is_tax_unit_dependent: true
+        is_permanently_and_totally_disabled: true
+        dependent_gross_income: 5_050
+    tax_units:
+      first:
+        members: [first_filer, parent]
+      second:
+        members: [second_filer, child]
+  output:
+    head_of_household_eligible: [false, true]
+
+- name: A separated filer cannot qualify through a disabled parent and retains the ordinary age test for other dependents.
+  period: 2024
+  input:
+    people:
+      first_filer:
+        age: 35
+        is_separated: true
+      parent:
+        age: 55
+        is_parent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+        is_tax_unit_dependent: true
+      second_filer:
+        age: 55
+        person_id: 1
+        is_separated: true
+      child:
+        age: 30
+        person_id: 2
+        parent_1_id: 1
+        is_permanently_and_totally_disabled: true
+        is_tax_unit_dependent: true
+    tax_units:
+      first:
+        members: [first_filer, parent]
+      second:
+        members: [second_filer, child]
+  output:
+    # IRC 7703(b)(1) requires a child even if the parent is a qualifying relative.
+    # The existing age proxy also misses the qualifying adult son (issue 12557).
+    head_of_household_eligible: [false, false]
+
+- name: A separated filer supporting a disabled sibling files separately in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        person_id: 1
+        parent_1_id: 3
+        age: 45
+        is_tax_unit_head: true
+        is_separated: true
+        employment_income: 30_000
+      sibling:
+        person_id: 2
+        parent_1_id: 3
+        age: 25
+        is_tax_unit_dependent: true
+        is_tax_unit_spouse: false
+        is_permanently_and_totally_disabled: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: true
+        is_incapable_of_self_care: true
+        care_expenses: 3_000
+    tax_units:
+      unit:
+        members: [filer, sibling]
+        eitc_spouses_lived_apart_last_six_months: true
+    households:
+      home:
+        members: [filer, sibling]
+  output:
+    # A sibling meets IRC 152(c)(2), but not 7703(b)(1). The separate
+    # return still allows the 27% care credit under 21(e)(4) and full ODC.
+    is_irs_qualifying_child: [false, true]
+    head_of_household_eligible: false
+    filing_status: SEPARATE
+    cdcc: 810
+    ctc_value: 500
+
+- name: A separated filer supporting a disabled sibling files separately in 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        person_id: 1
+        parent_1_id: 3
+        age: 45
+        is_tax_unit_head: true
+        is_separated: true
+        employment_income: 30_000
+      sibling:
+        person_id: 2
+        parent_1_id: 3
+        age: 25
+        is_tax_unit_dependent: true
+        is_tax_unit_spouse: false
+        is_permanently_and_totally_disabled: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: true
+        is_incapable_of_self_care: true
+        care_expenses: 3_000
+    tax_units:
+      unit:
+        members: [filer, sibling]
+        eitc_spouses_lived_apart_last_six_months: true
+    households:
+      home:
+        members: [filer, sibling]
+  output:
+    # A sibling meets IRC 152(c)(2), but not 7703(b)(1). The separate
+    # return still allows the 27% care credit under 21(e)(4) and full ODC.
+    is_irs_qualifying_child: [false, true]
+    head_of_household_eligible: false
+    filing_status: SEPARATE
+    cdcc: 810
+    ctc_value: 500
+
+- name: An explicitly unrelated disabled dependent cannot qualify a separated filer.
+  period: 2024
+  input:
+    people:
+      filer:
+        age: 45
+        is_tax_unit_head: true
+        is_separated: true
+        employment_income: 30_000
+      dependent:
+        age: 25
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_permanently_and_totally_disabled: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: true
+    tax_units:
+      unit:
+        members: [filer, dependent]
+        eitc_spouses_lived_apart_last_six_months: true
+  output:
+    head_of_household_eligible: false
+    filing_status: SEPARATE
+
+- name: A separated filer identifies a disabled mother through the filer's first parent ID.
+  period: 2024
+  input:
+    people:
+      filer:
+        person_id: 1
+        parent_1_id: 2
+        age: 45
+        is_tax_unit_head: true
+        is_separated: true
+        employment_income: 30_000
+      mother:
+        person_id: 2
+        age: 70
+        is_tax_unit_dependent: true
+        is_permanently_and_totally_disabled: true
+        is_incapable_of_self_care: true
+        care_expenses: 3_000
+    tax_units:
+      unit:
+        members: [filer, mother]
+        eitc_spouses_lived_apart_last_six_months: true
+  output:
+    # IRC 7703(b)(1) excludes the filer's mother. Filing separately
+    # leaves enough tax after the care credit for the $500 ODC (24(h)(4)).
+    is_irs_qualifying_child: [false, false]
+    eitc_child_count: 0
+    filing_status: SEPARATE
+    ctc_value: 500
+
+- name: A disabled adult sibling without parent links cannot establish the separated filer's child relationship.
+  period: 2024
+  input:
+    people:
+      filer:
+        age: 45
+        is_tax_unit_head: true
+        is_separated: true
+        employment_income: 30_000
+      sibling:
+        age: 25
+        is_tax_unit_dependent: true
+        is_permanently_and_totally_disabled: true
+        is_incapable_of_self_care: true
+        care_expenses: 3_000
+    tax_units:
+      unit:
+        members: [filer, sibling]
+        eitc_spouses_lived_apart_last_six_months: true
+  output:
+    # Disability waives age under IRC 152(c)(3)(B). It cannot establish
+    # the 152(f)(1) relationship for 7703(b). Separate with $500 ODC.
+    is_irs_qualifying_child: [false, true]
+    filing_status: SEPARATE
+    ctc_value: 500
+
+- name: A disabled grandparent living elsewhere all year cannot qualify the filer.
+  period: 2023
+  input:
+    people:
+      filer: {age: 50, is_tax_unit_head: true, employment_income: 50_000}
+      grandparent:
+        age: 90
+        is_tax_unit_dependent: true
+        is_grandparent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+    tax_units:
+      unit: {members: [filer, grandparent]}
+    households:
+      first: {members: [filer]}
+      second: {members: [grandparent]}
+  output:
+    # IRC 2(b)(1)(B) permits a separate home only for a parent.
+    is_qualifying_relative_dependent: [false, true]
+    filing_status: SINGLE
+
+- name: A grandparent who adopted the filer can live apart when both relationship flags are set.
+  period: 2024
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true, employment_income: 50_000}
+      grandparent:
+        age: 85
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_grandparent_of_filer_or_spouse: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+    tax_units:
+      unit: {members: [filer, grandparent]}
+    households:
+      home: {members: [filer], state_code: NY}
+      other: {members: [grandparent], state_code: NY}
+  output:
+    # The filer maintains the adoptive parent's home under IRC 2(b)(1)(B)
+    # and 26 CFR 1.2-2(b)(4). Main and law give HoH and $21,900.
+    # The pre-fix head gave single and $14,600.
+    head_of_household_eligible: true
+    filing_status: HEAD_OF_HOUSEHOLD
+    standard_deduction: 21_900
+
+- name: A grandparent who adopted the filer can live apart when identified by the filer's parent ID.
+  period: 2024
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true, employment_income: 50_000, person_id: 11, parent_1_id: 12}
+      grandparent:
+        person_id: 12
+        age: 85
+        is_tax_unit_dependent: true
+        is_grandparent_of_filer_or_spouse: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+    tax_units:
+      unit: {members: [filer, grandparent]}
+    households:
+      home: {members: [filer], state_code: NY}
+      other: {members: [grandparent], state_code: NY}
+  output:
+    # The same parent exception applies through the filer's parent link.
+    # Main and law give HoH and $21,900. The pre-fix head gave single and $14,600.
+    head_of_household_eligible: true
+    filing_status: HEAD_OF_HOUSEHOLD
+    standard_deduction: 21_900
+
+- name: A grandparent living apart cannot qualify the filer without a parent relationship.
+  period: 2024
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true, employment_income: 50_000}
+      grandparent:
+        age: 85
+        is_tax_unit_dependent: true
+        is_grandparent_of_filer_or_spouse: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+    tax_units:
+      unit: {members: [filer, grandparent]}
+    households:
+      home: {members: [filer], state_code: NY}
+      other: {members: [grandparent], state_code: NY}
+  output:
+    # IRC 2(b)(1)(A)(ii) requires shared residence here. Main gave HoH
+    # and $21,900. The pre-fix head and law give single and $14,600.
+    head_of_household_eligible: false
+    filing_status: SINGLE
+    standard_deduction: 14_600
+
+- name: A grandparent who moved out after August qualifies with the default annual residence input.
+  period: 2024
+  input:
+    people:
+      filer: {age: 50, is_tax_unit_head: true, employment_income: 50_000}
+      grandparent:
+        age: 90
+        is_tax_unit_dependent: true
+        is_grandparent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+    tax_units:
+      unit: {members: [filer, grandparent]}
+    households:
+      first: {members: [filer]}
+      second: {members: [grandparent]}
+  output:
+    filing_status: HEAD_OF_HOUSEHOLD
+    standard_deduction: 21_900
+
+- name: Another family's annual residence input leaves the grandparent's default unchanged.
+  period: 2024
+  input:
+    people:
+      filer: {age: 50, is_tax_unit_head: true, employment_income: 50_000}
+      grandparent:
+        age: 90
+        is_tax_unit_dependent: true
+        is_grandparent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+      other_filer: {age: 35, is_tax_unit_head: true}
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: true
+    tax_units:
+      unit: {members: [filer, grandparent]}
+      other_unit: {members: [other_filer, child]}
+    households:
+      first: {members: [filer]}
+      second: {members: [grandparent]}
+      other: {members: [other_filer, child]}
+  output:
+    filing_status: [HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD]
+    standard_deduction: [21_900, 21_900]
+
+- name: Only a dependent parent can qualify a filer without sharing the home for more than half the year.
+  period: 2023
+  input:
+    people:
+      first:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 50_000
+      grandparent:
+        age: 90
+        is_grandparent_of_filer_or_spouse: true
+        is_tax_unit_dependent: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+      second:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 50_000
+      parent:
+        age: 70
+        is_parent_of_filer_or_spouse: true
+        is_tax_unit_dependent: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+    tax_units:
+      first_unit: {members: [first, grandparent]}
+      second_unit: {members: [second, parent]}
+  output:
+    # Both relatives have $0 of income. Under IRC 2(b)(1)(A)-(B) the
+    # grandparent's filer is single and the parent's is head of household.
+    filing_status: [SINGLE, HEAD_OF_HOUSEHOLD]
+
+- name: An unrelated minor fails the child requirement for a separated filer.
+  period: 2024
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true, is_separated: true}
+      minor: {age: 8, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units:
+      unit: {members: [filer, minor], eitc_spouses_lived_apart_last_six_months: true}
+  output:
+    head_of_household_eligible: false
+
+- name: A dependent grandparent who moved out after August meets the annual residence requirement.
+  period: 2024
+  input:
+    people:
+      filer: {age: 50, is_tax_unit_head: true}
+      grandparent: {age: 90, is_grandparent_of_filer_or_spouse: true, is_tax_unit_dependent: true, eitc_child_lived_with_taxpayer_more_than_half_year: true}
+    tax_units:
+      unit: {members: [filer, grandparent]}
+    households:
+      first: {members: [filer]}
+      second: {members: [grandparent]}
+  output:
+    head_of_household_eligible: true
+
+- name: A dependent son who moved out after August still meets the annual residence requirement.
+  period: 2024
+  input:
+    people:
+      filer: {age: 55, person_id: 1, is_tax_unit_head: true, employment_income: 50_000}
+      son: {age: 30, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true, eitc_child_lived_with_taxpayer_more_than_half_year: true}
+    tax_units:
+      unit: {members: [filer, son]}
+    households:
+      first: {members: [filer]}
+      second: {members: [son]}
+  output:
+    # IRC 2(b)(1)(A)(ii) requires more than half the year.
+    filing_status: HEAD_OF_HOUSEHOLD
+    standard_deduction: 21_900

@@ -1,11 +1,11 @@
-description: Georgia provides an additional standard deduction for filers and their spouses who are over 65 or blind, if this is true.
+description: Georgia uses this setting to determine whether to increase the standard deduction for a filer or joint-filing spouse who is 65 or older, blind, or both.
 values:
   2021-01-01: true
   2024-01-01: false
 metadata:
   unit: bool
   period: year
-  label: Georgia additional standard deduction for over 65 or blind applies
+  label: Georgia additional standard deduction applies for blindness or age 65 or older
   reference:
     - title: 2023 IT-511 Individual Income Tax Booklet - page 12 - FORM 500, LINE 11a
       href: https://dor.georgia.gov/document/document/2023-it-511-individual-income-tax-booklet/download

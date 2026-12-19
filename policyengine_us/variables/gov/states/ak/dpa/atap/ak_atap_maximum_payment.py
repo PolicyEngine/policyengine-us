@@ -7,28 +7,20 @@ class ak_atap_maximum_payment(Variable):
     label = "Alaska ATAP maximum payment"
     unit = USD
     definition_period = MONTH
-    reference = "https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.45.523&secEnd=7.45.523"
+    reference = (
+        "https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.45.523&secEnd=7.45.523",
+        # PDF pages 2-3
+        "http://dpaweb.hss.state.ak.us/POLICY/PDF/TA-Standards.pdf#page=2",
+    )
     defined_for = StateCode.AK
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ak.dpa.atap.payment
-        person = spm_unit.members
-        dependent = person("is_tax_unit_dependent", period)
-        num_dependents = spm_unit.sum(dependent)
-        additional_children = max_(num_dependents - 1, 0)
-
-        # Check for pregnant woman alone (size 1 with pregnant person)
-        unit_size = spm_unit("spm_unit_size", period)
-        is_pregnant = add(spm_unit, period, ["is_pregnant"]) > 0
-        is_pregnant_woman_alone = (unit_size == 1) & is_pregnant
-
-        # Adult-included: $821 base + $102 per additional child
-        adult_included_payment = p.base + additional_children * p.additional_child
-        adult_included_eligible = num_dependents >= 1
-
-        # Return pregnant woman max payment if alone, otherwise adult-included
+        unit_size = spm_unit("ak_atap_assistance_unit_size", period)
+        # Both family tables add the same amount per member above size two.
+        adult_included_payment = p.base + max_(unit_size - 2, 0) * p.additional_child
         return where(
-            is_pregnant_woman_alone,
+            unit_size == 1,
             p.pregnant_woman,
-            where(adult_included_eligible, adult_included_payment, 0),
+            where(unit_size >= 2, adult_included_payment, 0),
         )

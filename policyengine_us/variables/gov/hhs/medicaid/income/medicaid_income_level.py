@@ -122,3 +122,24 @@ def medicaid_income_eligible(
     # ratio's precision admits the exact limit without an isclose tolerance
     # that could also admit distinguishable income above the limit.
     return income <= np.asarray(effective_limit, dtype=income.dtype)
+
+
+def medicaid_child_income_limit(person, period, category, income_limit):
+    """Return a child's Medicaid income limit, given any other coverage.
+
+    Some states' only income-based route for children above their ordinary
+    Medicaid standard is the optional targeted low-income children group, which
+    takes uninsured children only (42 CFR 435.4 and 435.229). Groups with their
+    own tests, such as children in public foster care, are separate. For those
+    states, ``category.income_limit_with_other_coverage`` holds the ordinary
+    standard, which applies to a child with other coverage. Elsewhere it is
+    infinite.
+    """
+    state = person.household("state_code_str", period)
+    limit_with_other_coverage = category.income_limit_with_other_coverage[state]
+    has_other_coverage = person("medicaid_child_has_other_coverage", period)
+    return where(
+        has_other_coverage,
+        min_(income_limit, limit_with_other_coverage),
+        income_limit,
+    )
