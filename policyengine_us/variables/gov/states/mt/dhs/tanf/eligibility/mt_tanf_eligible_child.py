@@ -25,15 +25,16 @@ class mt_tanf_eligible_child(Variable):
         )
         # Without links, an older related filer can stand in for a caretaker.
         # A spouse alone does not establish a caretaker relationship.
+        related = person("is_related_to_head_or_spouse", year)
         head_or_spouse = person("is_tax_unit_head_or_spouse", year)
-        caretaker_age = person.spm_unit.max(where(head_or_spouse, age, 0))
+        caretaker_age = person.spm_unit.max(where(head_or_spouse & related, age, 0))
         is_parent = person("is_parent", year)
         tax_dependent = person("is_tax_unit_dependent", year)
         has_caretaker = where(
             has_parent_ids(person, year),
             parent_in_unit,
             (age < caretaker_age)
-            & person("is_related_to_head_or_spouse", year)
+            & related
             & (person.marital_unit.nb_persons() != 2)
             & (~is_parent | tax_dependent),
         )

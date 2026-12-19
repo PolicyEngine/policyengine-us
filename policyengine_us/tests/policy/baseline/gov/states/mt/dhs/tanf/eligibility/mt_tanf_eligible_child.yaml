@@ -134,3 +134,36 @@
     # Part-time training does not extend child status or exclude $9,600 / 12.
     mt_tanf_eligible_child: false
     mt_tanf_gross_earned_income_person: 800
+
+- name: Case 11, an unrelated older cohabiting partner does not act as a minor parent's caretaker.
+  period: 2026-10
+  input:
+    people:
+      mother:
+        age: {2026: 17}
+        is_parent: {2026: true}
+        is_related_to_head_or_spouse: {2026: true}
+        is_in_secondary_school: {2026: true}
+        is_in_k12_school: {2026: true}
+        is_full_time_student: {2026: true}
+        employment_income_before_lsr: {2026: 9_600}
+      partner:
+        age: {2026: 20}
+        is_parent: {2026: true}
+        is_related_to_head_or_spouse: {2026: false}
+      toddler:
+        age: {2026: 2}
+        is_related_to_head_or_spouse: {2026: true}
+    tax_units:
+      mother_tax_unit: {members: [mother, toddler]}
+      partner_tax_unit: {members: [partner]}
+    spm_units:
+      unit: {members: [mother, partner, toddler]}
+    households:
+      household: {members: [mother, partner, toddler], state_code: {2026: MT}}
+  output:
+    # The unrelated partner cannot serve as the 17-year-old mother's caretaker,
+    # so the mother remains an independent parent whose $9,600 / 12 = $800/mo counts.
+    mt_tanf_eligible_child: [false, false, true]
+    mt_tanf_payment_eligible_parent: [true, true, false]
+    mt_tanf_gross_earned_income_person: [800, 0, 0]
