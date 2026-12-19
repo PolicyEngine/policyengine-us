@@ -305,6 +305,7 @@
       student:
         age: 18
         is_in_secondary_school: true
+        is_full_time_student: true
         is_tax_unit_dependent: true
         is_incapable_of_self_care: true
         care_expenses: 0

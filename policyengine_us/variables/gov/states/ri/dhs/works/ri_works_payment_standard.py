@@ -21,8 +21,12 @@ class ri_works_payment_standard(Variable):
 
     def formula_2008_07_01(spm_unit, period, parameters):
         member = spm_unit.members("ri_works_assistance_unit_member", period)
-        unit_size = max_(
-            spm_unit("spm_unit_size", period.this_year) - spm_unit.sum(~member), 0
+        unit_size = where(
+            spm_unit.any(member),
+            max_(
+                spm_unit("spm_unit_size", period.this_year) - spm_unit.sum(~member), 0
+            ),
+            0,
         ).astype(int)
         return _payment_standard(spm_unit, period, parameters, unit_size)
 

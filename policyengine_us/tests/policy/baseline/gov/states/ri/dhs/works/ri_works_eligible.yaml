@@ -134,3 +134,32 @@
     ri_works_payment_standard: 0
     ri_works_eligible: false
     ri_works: 0
+
+- name: Case 8, a foster child alone cannot qualify a caregiver for RI Works.
+  period: 2026-01
+  input:
+    people:
+      caregiver: {age: 35, immigration_status: CITIZEN}
+      foster_child: {age: 6, immigration_status: CITIZEN, is_in_foster_care: true}
+    spm_units: {family: {members: [caregiver, foster_child]}}
+    households: {family: {members: [caregiver, foster_child], state_code: RI}}
+  output:
+    ri_works_eligible: false
+    ri_works: 0
+
+- name: Case 9, a parent with a child in a separate tax unit from an older grandparent on SSI stays in the unit.
+  period: 2026-01
+  input:
+    people:
+      grandparent: {age: 65, ssi: 550}
+      parent: {age: 35}
+      child: {age: 6}
+    tax_units:
+      parent_return: {members: [parent, child]}
+      grandparent_return: {members: [grandparent]}
+    spm_units: {family: {members: [grandparent, parent, child]}}
+    households: {family: {members: [grandparent, parent, child], state_code: RI}}
+  output:
+    ri_works_eligible: true
+    ri_works_payment_standard: 701
+    ri_works: 701

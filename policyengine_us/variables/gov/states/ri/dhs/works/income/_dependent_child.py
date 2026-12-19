@@ -25,8 +25,9 @@ def is_dependent_child(person, period, age_limit):
     enrolled_full_time = person("is_in_secondary_school", year) & person(
         "is_full_time_student", year
     )
-    before_exit = (exit_month == 0) | (month < exit_month)
-    full_time_secondary = (enrolled_full_time & before_exit) | (month == exit_month)
+    full_time_secondary = enrolled_full_time & (
+        (exit_month == 0) | (month <= exit_month)
+    )
     completion_eligible = (not age_limit.completion_required) | person(
         "ri_works_expects_to_finish_secondary_school_before_19", period
     )
@@ -44,3 +45,29 @@ def is_dependent_child_in_case(person, period, age_limit):
     inferred_head = is_parent & ~person.spm_unit.any(~child)
     case_head = person("ri_works_is_case_head", period) | inferred_head
     return child & ~case_head
+
+
+def is_ri_works_caregiver(person, period, child):
+    """Identify parents and caretaker relatives in the assistance unit.
+
+    Prefer tax-unit heads/spouses whose tax unit contains a dependent child,
+    falling back to the oldest person's tax unit only when no tax unit in the
+    SPM unit contains a dependent child (e.g., synthetic adult-only tests).
+    """
+    year = period.this_year
+    head_or_spouse = person("is_tax_unit_head_or_spouse", year)
+    child_tax_unit = person.tax_unit.any(child)
+    has_child_tax_unit = person.spm_unit.project(person.spm_unit.any(child_tax_unit))
+    age = age_in_month(person, period)
+    oldest = age == person.spm_unit.max(age)
+    inferred_caregiver = where(
+        has_child_tax_unit,
+        head_or_spouse & child_tax_unit,
+        head_or_spouse & person.tax_unit.any(oldest),
+    )
+    return (
+        person("is_parent", year)
+        | person("ri_works_is_case_head", period)
+        | person("is_pregnant", year)
+        | inferred_caregiver
+    )

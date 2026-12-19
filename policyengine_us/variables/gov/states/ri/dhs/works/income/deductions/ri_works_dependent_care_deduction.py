@@ -36,8 +36,8 @@ def _monthly_estimates(spm_unit, period, parameters):
         childcare = childcare - spm_unit.sum(child * paid)
         adult_care = adult_care - adult * paid
         # Childcare is a unit total. Each adult has a separate annual bill.
-        child_months = child_months - spm_unit.any(child & (reported != -1))
-        adult_months = adult_months - (adult & (reported != -1))
+        child_months = child_months - spm_unit.any(child & (reported >= 0))
+        adult_months = adult_months - (adult & (reported >= 0))
     return max_(childcare, 0) / child_months, max_(adult_care, 0) / adult_months
 
 
@@ -87,7 +87,7 @@ class ri_works_dependent_care_deduction(Variable):
         adult_recipient = adult & member
 
         reported = person("ri_works_verified_dependent_care_expenses", period)
-        has_reported_care = reported != -1
+        has_reported_care = reported >= 0
         paid_care = max_(reported, 0)
         child_estimate, adult_estimate = _monthly_estimates(
             spm_unit, period, parameters

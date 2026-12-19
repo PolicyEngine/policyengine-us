@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ri.dhs.works.income._dependent_child import (
-    age_in_month,
     is_dependent_child_in_case,
+    is_ri_works_caregiver,
 )
 
 
@@ -19,36 +19,25 @@ class ri_works_assistance_unit_member(Variable):
     )
     defined_for = StateCode.RI
 
-    def formula_2008_07_01(person, period, parameters):
-        year = period.this_year
+    def _base_member(person, period, parameters):
         p = parameters(period).gov.states.ri.dhs.works.income
         child = is_dependent_child_in_case(person, period, p.dependent_child_age_limit)
-        # Infer caregivers from the oldest person's tax unit. Filing a separate
-        # return does not make an aged-out sibling a caregiver.
-        age = age_in_month(person, period)
-        oldest = age == person.spm_unit.max(age)
-        head_or_spouse = person("is_tax_unit_head_or_spouse", year)
-        caregiver = (
-            person("is_parent", year)
-            | person("ri_works_is_case_head", period)
-            | person("is_pregnant", year)
-            | (head_or_spouse & person.tax_unit.any(oldest))
-        )
-        excluded = (
-            person("ri_works_is_excluded_from_assistance_unit", period)
-            | person("receives_ssi", period)
-            | (person("ssi", period) > 0)
-            | (child & person("is_in_foster_care", period))
+        caregiver = is_ri_works_caregiver(person, period, child)
+        excluded = person("ri_works_is_excluded_from_assistance_unit", period) | (
+            child & person("is_in_foster_care", period)
         )
         return (child | caregiver) & ~excluded
+
+    def formula_2008_07_01(person, period, parameters):
+        base = ri_works_assistance_unit_member._base_member(person, period, parameters)
+        ssi_excluded = person("receives_ssi", period) | (person("ssi", period) > 0)
+        return base & ~ssi_excluded
 
     def formula_2008_10_01(person, period, parameters):
         # Section 2.18.3(A) applies the assistance-unit rules in section 2.4,
         # which exclude people who do not meet the immigration requirements or
         # who receive SSI.
-        member = ri_works_assistance_unit_member.formula_2008_07_01(
-            person, period, parameters
-        )
+        base = ri_works_assistance_unit_member._base_member(person, period, parameters)
         immigration_eligible = person("ri_works_immigration_status_eligible", period)
         excluded_for_ssi = person("ri_works_excluded_for_ssi", period)
-        return member & immigration_eligible & ~excluded_for_ssi
+        return base & immigration_eligible & ~excluded_for_ssi

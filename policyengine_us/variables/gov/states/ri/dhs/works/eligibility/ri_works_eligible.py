@@ -31,7 +31,9 @@ class ri_works_eligible(Variable):
         person = spm_unit.members
         p = parameters(period).gov.states.ri.dhs.works.income
         child = is_dependent_child_in_case(person, period, p.dependent_child_age_limit)
-        ri_person_demographic = child | person("is_pregnant", period.this_year)
+        ri_person_demographic = (child & ~person("is_in_foster_care", period)) | person(
+            "is_pregnant", period.this_year
+        )
         generic_person_demographic = person(
             "is_person_demographic_tanf_eligible", period
         )
