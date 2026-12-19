@@ -67,7 +67,7 @@ class enrolls_in_aca_marketplace(Variable):
     definition_period = YEAR
     reference = (
         "https://www.law.cornell.edu/cfr/text/45/155.305#a",
-        "https://www.law.cornell.edu/uscode/text/26/36B",
+        "https://uscode.house.gov/us/usc/t26/s36B/",
     )
 
     def formula(tax_unit, period, parameters):

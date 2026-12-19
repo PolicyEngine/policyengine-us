@@ -22,7 +22,7 @@ class meets_medicaid_adult_group_child_coverage_requirement(Variable):
     reference = (
         "https://www.law.cornell.edu/cfr/text/42/435.119#c",
         "https://www.law.cornell.edu/cfr/text/42/435.4",
-        "https://www.law.cornell.edu/uscode/text/42/1396a#k_3",
+        "https://uscode.house.gov/us/usc/t42/s1396a/#k-3",
         "https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NJ/NJ-13-0011-MM1.pdf#page=16",
     )
 

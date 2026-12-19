@@ -1,11 +1,12 @@
 """Reforms for the price-indexing YAML files in this folder.
 
 Frozen price-indexing inputs need an observation dated January 1 of each
-eligibility year (tools/social_security/parameters.py, `_frozen_value`). A
-YAML inline override always spans 2000-2039 from 2000-01-01, so it cannot
-supply them. Core also applies a `reforms:` entry and inline overrides as two
-separate reformed systems, so each reform here sets every parameter its file
-needs and the file adds no inline override.
+eligibility year (tools/social_security/parameters.py, `_frozen_value`).
+Core 3.49.8 applies an inline YAML override without date bounds, but that
+single value creates no observation on the cohort's January 1. These reforms
+supply the dated observations and set the other inputs to avoid building a
+second system for inline overrides. The fixtures choose the 2000-2039 window
+for the bend points, switches and bend-point fraction.
 
 Every value is illustrative test data: none makes a claim about any
 percentile, price index or maximum-taxable career. Bend points for cohorts

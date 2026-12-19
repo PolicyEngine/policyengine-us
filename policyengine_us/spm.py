@@ -6,16 +6,21 @@ county: callers must explicitly select national or a particular metropolitan are
 """
 
 import copyreg
+import numbers
 import re
 import weakref
 from collections.abc import Mapping
 from contextlib import contextmanager
 from copy import copy, deepcopy
+from decimal import Decimal
 from functools import lru_cache, wraps
 from inspect import signature
 
+import numpy as np
 from policyengine_core import periods as periods_
+from policyengine_core.errors.read_only_simulation_error import refuse_on_read_only
 from policyengine_core.parameters import Parameter, ParameterScale
+from policyengine_core.parameters.parameter_node import change_counting_nodes
 from policyengine_core.simulations import Simulation as CoreSimulation
 from policyengine_core.taxbenefitsystems import TaxBenefitSystem
 from spm_calculator.errors import SPMInputError
@@ -24,6 +29,8 @@ from spm_calculator.policyengine_adapter import (
     PolicyEngineSPMProvider,
 )
 from spm_calculator.rolling_forecast import load_forecast
+
+from policyengine_us.tools.social_security_inputs import is_attached_baseline_arm
 
 
 CONFIG_FIELDS = frozenset(
@@ -83,6 +90,136 @@ REJECTED_DATASET_INPUTS = (
 # fallback formula as ownership of the input. This declaration permits source
 # delivery; it does not permit synthesizing a default value when data are absent.
 DATASET_SOURCE_INPUTS = frozenset({"is_spm_independent_minor_role"})
+
+# County FIPS keeps its lazy SPM_GEOGRAPHY_REQUIRED diagnostic.
+GEOGRAPHY_CODE_WIDTHS = {
+    "block_geoid": 15,
+    "cbsa_code": 5,
+    "place_fips": 5,
+    "puma": 5,
+    "three_digit_zip_code": 3,
+    "tract_geoid": 11,
+    "zcta": 5,
+    "zip_code": 5,
+}
+
+TEXT_GEOGRAPHY_INPUT_FORMS = {
+    **{
+        name: f"text or an exact nonnegative whole number with at most {width} digits"
+        for name, width in GEOGRAPHY_CODE_WIDTHS.items()
+    },
+    "county_str": 'a county name string (for example "AUTAUGA_COUNTY_AL")',
+    "sldl": 'a three-character string (for example "001")',
+    "sldu": 'a three-character string (for example "001")',
+    "state_code_str": 'a two-letter string (for example "CA")',
+    "state_group_str": 'a state-group string (for example "CONTIGUOUS_US")',
+    "tax_unit_state": 'a two-letter string (for example "CA")',
+    "vtd": 'a text code (for example "001")',
+}
+
+
+def _is_active_text_geography_variable(variable):
+    return (
+        variable is not None
+        and variable.value_type is str
+        and not variable.is_neutralized
+        and not getattr(variable, "is_deleted", False)
+    )
+
+
+def validate_text_geography_input(variable_name, value):
+    """Restore leading zeroes on numeric codes without changing supplied text."""
+    expected_form = TEXT_GEOGRAPHY_INPUT_FORMS.get(variable_name)
+    if expected_form is None:
+        return value
+
+    import h5py
+
+    if isinstance(value, h5py.Dataset):
+        # HDF5 marks variable-length strings on an object dtype. Both string
+        # encodings can pass through to Core without reading the column here.
+        if h5py.check_string_dtype(value.dtype) is not None:
+            return value
+        # Pass the materialized values to Core if they survive validation.
+        value = value[()]
+    width = GEOGRAPHY_CODE_WIDTHS.get(variable_name)
+    error = f"{variable_name} must be supplied as {expected_form}."
+
+    def code_limit(dtype):
+        # Beyond the consecutive integers of this float type, a rounded
+        # identifier can look integral even though its last digits were lost.
+        limit = 10**width
+        if dtype.kind == "f":
+            limit = min(limit, 2 ** (np.finfo(dtype).nmant + 1))
+        return limit
+
+    # Keep the precision of typed columns and the individual types in
+    # mixed Python sequences (e.g. ["2134", 2134, True]).
+    array = np.asarray(value, dtype=None if hasattr(value, "dtype") else object)
+    if array.dtype.kind in "SUT" or not array.size:
+        return value
+    if array.dtype.kind in "bc":
+        raise ValueError(error)
+    if array.dtype.kind in "iuf":
+        if array.dtype.kind == "f":
+            missing = np.isnan(array)
+            has_missing = missing.any()
+            codes = array[~missing] if has_missing else array
+        else:
+            has_missing = False
+            codes = array
+        if not codes.size:
+            return value
+        if width is None:
+            raise ValueError(error)
+        limit = code_limit(codes.dtype)
+        exceeds_limit = (
+            codes.dtype.kind == "f" or limit <= np.iinfo(codes.dtype).max
+        ) and (codes >= limit).any()
+        if (
+            (codes < 0).any()
+            or exceeds_limit
+            or (codes.dtype.kind == "f" and (codes != np.trunc(codes)).any())
+        ):
+            raise ValueError(error)
+        padded = np.char.zfill(codes.astype(np.int64, copy=False).astype(str), width)
+        if has_missing:
+            # Keep the original missing marker, including pandas.NA.
+            result = np.array(value, dtype=object, copy=True)
+            result[~missing] = padded
+            return result
+        return padded.item() if padded.ndim == 0 else padded
+
+    # Core's situation holders and mixed columns use object arrays. Copy
+    # only when a numeric entry needs replacing, never mutate caller data.
+    result = None
+    for index, item in enumerate(array.flat):
+        if not isinstance(item, (numbers.Number, np.bool_)):
+            continue
+        if isinstance(item, (float, np.floating)) and np.isnan(item):
+            continue
+        numeric_item = int(item) if isinstance(item, np.integer) else item
+        item_dtype = (
+            np.asarray(item).dtype
+            if isinstance(item, (float, np.floating))
+            else np.dtype(np.int64)
+        )
+        if (
+            width is None
+            or isinstance(item, (bool, np.bool_))
+            or not isinstance(numeric_item, (numbers.Real, Decimal))
+            or (isinstance(numeric_item, Decimal) and not numeric_item.is_finite())
+            or not 0 <= numeric_item < code_limit(item_dtype)
+            or numeric_item != int(numeric_item)
+        ):
+            raise ValueError(error)
+        if result is None:
+            result = array.copy()
+        result.flat[index] = str(int(item)).zfill(width)
+    if result is None:
+        return value
+    return result.item() if result.ndim == 0 else result
+
 
 COUNTY_FIPS_PATTERN = re.compile(r"[0-9]{5}")
 
@@ -823,6 +960,60 @@ def bind_private_entities(policy):
     return policy
 
 
+class _TracedParameterCache(dict):
+    """A traced system's dated parameter views, emptied after a shared update.
+
+    ``Parameter.update`` clears the at-instant caches on the updated leaf's
+    ``parent`` chain. A traced simulation's shallow copy of a shared root is
+    not on that chain, because the shared children still name the original
+    root as their parent, and core never clears a system's own cache of
+    views. Every update does raise ``_change_count`` on the nodes at the top
+    of that chain, which ``change_counting_nodes`` finds. So this cache keeps
+    those nodes' counts from when tracing started and empties itself on the
+    first lookup after one has moved. Core looks a view up with ``in`` on a
+    node's cache and with ``get`` on a system's.
+    """
+
+    def __init__(self, nodes, counts=None, views=()):
+        super().__init__(views)
+        self._nodes = tuple(nodes)
+        self._counts = (
+            [node._change_count for node in self._nodes]
+            if counts is None
+            else list(counts)
+        )
+
+    def _refresh(self):
+        counts = [node._change_count for node in self._nodes]
+        if counts != self._counts:
+            self.clear()
+            self._counts = counts
+
+    def __contains__(self, instant):
+        self._refresh()
+        return super().__contains__(instant)
+
+    def get(self, instant, default=None):
+        self._refresh()
+        return super().get(instant, default)
+
+    def __reduce_ex__(self, protocol):
+        # Take the views in one step, as core's own cache does, rather than
+        # walk the dictionary while another thread adds to it.
+        return (type(self), (self._nodes, self._counts, dict.copy(self)))
+
+    def __deepcopy__(self, memo):
+        # Record the copy before its contents, as core's own cache does, so a
+        # view that leads back to this cache finds the copy.
+        copied = type(self)(())
+        memo[id(self)] = copied
+        copied._nodes = deepcopy(self._nodes, memo)
+        copied._counts = list(self._counts)
+        for instant, view in dict.copy(self).items():
+            copied[deepcopy(instant, memo)] = deepcopy(view, memo)
+        return copied
+
+
 def isolate_parameter_tracing(system, tracer, branch_name):
     """Give ``system`` its own root parameter node, primed for ``tracer``.
 
@@ -841,6 +1032,9 @@ def isolate_parameter_tracing(system, tracer, branch_name):
     fields - therefore isolates a request's parameter receipts completely, and
     costs microseconds rather than the seconds a full tree clone takes. The
     children stay shared, so a later reform still detaches the whole tree.
+    Core clears neither that copy's cache nor the system's cache of views
+    when a shared leaf is updated in place, so both are
+    ``_TracedParameterCache`` objects, which empty themselves after one.
 
     Prime the copy as traced rather than waiting for core to mark it. Core sets
     those fields in ``_run_formula``, but ``_calculate`` reads
@@ -851,23 +1045,22 @@ def isolate_parameter_tracing(system, tracer, branch_name):
     root = system.parameters
     if root is None:
         return None
+    nodes = change_counting_nodes(root)
     if tree_is_shared(root):
-        private = copy(root)
-        private._at_instant_cache = {}
-        # The copy shares the original's children, and each child's parent
-        # still points at the original root, so an edit made through a child
-        # would clear the original's at-instant cache and leave this one
-        # stale. Mark the copy shared: any write detaches a real clone first.
-        mark_tree_shared(private)
-        system.parameters = private
-        system._parameters_at_instant_cache = {}
-        root = private
+        # The copy shares the original's children, whose ``parent`` is still
+        # the original root, so an update through either root clears the
+        # original's cache and not the copy's: the copy's cache checks the
+        # counts instead. Mark the copy shared, so a reform takes a clone
+        # before it writes.
+        root = mark_tree_shared(copy(root))
+        root._at_instant_cache = _TracedParameterCache(nodes)
+        system.parameters = root
     else:
         # Nobody else reads this tree, so it can be marked traced where it
         # stands - and leaving it in place keeps each parameter's parent
         # pointing at the root whose at-instant cache an edit has to clear.
         root._at_instant_cache = {}
-        system._parameters_at_instant_cache = {}
+    system._parameters_at_instant_cache = _TracedParameterCache(nodes)
     root.trace = True
     root.tracer = tracer
     root.branch_name = branch_name
@@ -1046,6 +1239,17 @@ def pin_spm_policy(system):
     )
 
 
+def _built_for_another_policy(variable, population, holder):
+    """Whether ``variable`` cannot use ``holder``, which sits in ``population``:
+    the holder is in another entity's population, or has storage for (or not
+    for) an ``ETERNITY`` variable."""
+    return variable is not None and (
+        variable.entity.key != population.entity.key
+        or (variable.definition_period == periods_.ETERNITY)
+        != holder._memory_storage.is_eternal
+    )
+
+
 class SPMSimulationMixin:
     """Keep forecast selection and receipts private to each simulation."""
 
@@ -1054,6 +1258,28 @@ class SPMSimulationMixin:
         # Core applies the reform set to the system after building the
         # populations, and does not bind them to the result.
         self._rebind_holders()
+        # Core's situation builder writes holders directly on this simulation.
+        # Dataset inputs already pass through set_input during loading.
+        if not getattr(self, "is_over_dataset", False):
+            registered = self.tax_benefit_system.variables
+            for variable_name in (
+                TEXT_GEOGRAPHY_INPUT_FORMS.keys() & self.input_variables
+            ):
+                variable = registered.get(variable_name)
+                if not _is_active_text_geography_variable(variable):
+                    continue
+                holder = self.get_holder(variable_name)
+                for known_period in dict.fromkeys(holder.get_known_periods()):
+                    if (
+                        variable.end is not None
+                        and known_period.start.date > variable.end
+                    ):
+                        continue
+                    array = holder.get_array(known_period, self.branch_name)
+                    if array is not None:
+                        repaired = validate_text_geography_input(variable_name, array)
+                        if repaired is not array:
+                            holder.set_input(known_period, repaired, self.branch_name)
         # Core sets ``trace`` before this simulation owns its policy state.
         self._isolate_parameter_tracing()
         # Every input path - situation builder, dataset loader, direct
@@ -1128,6 +1354,44 @@ class SPMSimulationMixin:
         self.tax_benefit_system.simulation = self
         for branch in self.branches.values():
             branch._claim_tax_benefit_systems()
+
+    def _refuse_inputs_baseline_policy_drops(self):
+        """Raise, naming each variable, if this baseline arm drops an input.
+
+        The arm drops each holder built for the reform's definition of a
+        variable that baseline policy's definition cannot use, with its
+        inputs, and calculates the variable
+        (``_bind_to_tax_benefit_system``). Where the caller gave
+        that variable an input, the arm, and the S0 the dataset rule reads
+        from it, would rest on a value the caller never gave, so refuse it.
+
+        This reads the arm's own holders and core's record of the arm's
+        inputs, ``_user_input_keys``, and matches a recorded input by
+        variable name alone: the keys the arm copied from the reform keep the
+        reform's branch name. Only the country simulations' rebuild of the arm
+        (``system._rebuild_baseline_branch``), at the end of construction,
+        hands this an arm that still holds such a holder with its keys. Where
+        core builds the arm, in construction and in ``subsample``, its
+        ``_bind_to_tax_benefit_system`` has already dropped both, so an input
+        set after construction and then subsampled is dropped and calculated,
+        as on main.
+        """
+        variables = self.tax_benefit_system.variables
+        recorded = {key[0] for key in getattr(self, "_user_input_keys", ())}
+        names = sorted(
+            name
+            for population in self.populations.values()
+            for name, holder in population._holders.items()
+            if name in recorded
+            and _built_for_another_policy(variables.get(name), population, holder)
+        )
+        if names:
+            raise ValueError(
+                f"Baseline policy cannot hold the input given for {', '.join(names)}: "
+                "the reform defines it in another entity or with other ETERNITY "
+                "storage than baseline policy, so the reform's baseline arm would "
+                "calculate it in place of the input."
+            )
 
     def apply_reform(self, reform):
         policy = self.tax_benefit_system
@@ -1353,22 +1617,116 @@ class SPMSimulationMixin:
         for branch in getattr(self, "branches", {}).values():
             yield from branch._simulation_family()
 
-    def subsample(self, *args, **kwargs):
-        result = super().subsample(*args, **kwargs)
-        baseline = self.branches.get("baseline")
-        if baseline is not None:
-            # Core rebuilds the baseline arm as a branch of this simulation,
-            # gives it the replaced arm's policy, binds it to that policy and
-            # leaves it no baseline of its own. That policy still names the
-            # replaced arm as its simulation, and its parameter-tracing root is
-            # primed for that arm: this package's state, which core does not
-            # know about.
-            baseline._claim_tax_benefit_systems()
-            baseline._isolate_parameter_tracing()
-        # Core hands the rebuilt baseline arm the previous arm's policy and so
-        # its provider, which recorded the counties the previous arm read.
-        # Record what every simulation in the family reads now.
-        self._record_county_input_types()
+    def subsample(
+        self, n=None, frac=None, seed=None, time_period=None, quantize_weights=True
+    ):
+        baseline = getattr(self, "baseline", None)
+        if is_attached_baseline_arm(self):
+            raise ValueError(
+                "Cannot subsample an attached baseline arm separately. "
+                "Subsample the reform simulation to keep the populations aligned."
+            )
+        if self.branch_name == "baseline" and baseline is not None:
+            raise ValueError(
+                'A simulation named "baseline" with a baseline arm cannot '
+                "subsample. Name the branch something else, such as "
+                'get_branch("trial"), and subsample that.'
+            )
+        options = dict(
+            n=n,
+            frac=frac,
+            seed=seed,
+            time_period=time_period,
+            quantize_weights=quantize_weights,
+        )
+        original = vars(self).copy()
+        system = self.tax_benefit_system
+        data_modified = system.data_modified
+        forecast = system.spm_forecast_provider
+        baseline_policy = None
+        # Core replaces populations before loading the sampled inputs. Keep
+        # the original state and county records until both arms have rebuilt.
+        self._fast_cache = self._fast_cache.copy()
+        self.branches = {}
+        try:
+            system.spm_forecast_provider = forecast.snapshot(copy_receipts=True)
+            if baseline is not None:
+                if seed is None:
+                    options["seed"] = self.dataset.name
+                if time_period is None:
+                    options["time_period"] = self.default_calculation_period
+                weight_period = self._subsample_weight_period(options["time_period"])
+                weights = self.calculate(
+                    "household_weight", weight_period, map_to="person"
+                )
+            result = super().subsample(**options)
+            if baseline is not None:
+                sampled = baseline.clone(clone_tax_benefit_system=False)
+                if getattr(sampled, "dataset", None) is None:
+                    sampled.dataset = original["dataset"]
+                calculate = sampled.calculate
+
+                def calculate_with_sampling_weights(variable, period=None, **kwargs):
+                    # Core uses these weights to choose households. It still
+                    # rescales the baseline's own inputs on the chosen sample.
+                    if (
+                        variable == "household_weight"
+                        and kwargs.get("map_to") == "person"
+                    ):
+                        return weights
+                    return calculate(variable, period, **kwargs)
+
+                # The baseline can lack weights when they were supplied only
+                # to the reform. It uses the reform's selection period too.
+                sampled._subsample_weight_period = lambda _: weight_period
+                sampled.calculate = calculate_with_sampling_weights
+                try:
+                    super(SPMSimulationMixin, sampled).subsample(**options)
+                finally:
+                    del sampled.calculate
+                    del sampled._subsample_weight_period
+                if not all(
+                    np.array_equal(population.ids, sampled.populations[key].ids)
+                    and (
+                        population.entity.is_person
+                        or np.array_equal(
+                            population.members_entity_id,
+                            sampled.populations[key].members_entity_id,
+                        )
+                    )
+                    for key, population in self.populations.items()
+                ):
+                    raise ValueError(
+                        "The reform and baseline samples have different populations."
+                    )
+                sampled.parent_branch = self
+                sampled.trace = self.trace
+                sampled.tracer = self.tracer
+                self.branches["baseline"] = self.baseline = sampled
+            self._record_county_input_types()
+            if baseline is not None:
+                # An owning simulation keeps the same baseline policy across
+                # samples. An inherited arm stays owned by its original parent.
+                if original["branches"].get("baseline") is baseline:
+                    baseline_policy = baseline.tax_benefit_system
+                    baseline_policy_state = vars(baseline_policy).copy()
+                    baseline_policy.spm_forecast_provider = (
+                        sampled.tax_benefit_system.spm_forecast_provider
+                    )
+                    sampled.tax_benefit_system = baseline_policy
+                    sampled._rebind_holders()
+                sampled._isolate_parameter_tracing()
+                if baseline_policy is not None:
+                    vars(baseline).pop(BEHAVIORAL_RESPONSE_CACHE_ATTR, None)
+        except BaseException:
+            vars(self).clear()
+            vars(self).update(original)
+            system.data_modified = data_modified
+            system.spm_forecast_provider = forecast
+            if baseline_policy is not None:
+                vars(baseline_policy).clear()
+                vars(baseline_policy).update(baseline_policy_state)
+            raise
         return result
 
     def set_input(self, variable_name, period, value):
@@ -1376,6 +1734,14 @@ class SPMSimulationMixin:
         # measurement/resource outputs here without loading the population twice.
         # Household situation overrides remain available for model unit tests;
         # public consumers validate their household input contract separately.
+        if variable_name in TEXT_GEOGRAPHY_INPUT_FORMS:
+            refuse_on_read_only(self, "set_input")
+            variable = self.tax_benefit_system.variables.get(variable_name)
+            if _is_active_text_geography_variable(variable) and (
+                variable.end is None
+                or periods_.period(period).start.date <= variable.end
+            ):
+                value = validate_text_geography_input(variable_name, value)
         if (
             getattr(self, "is_over_dataset", False)
             and variable_name in REJECTED_DATASET_INPUTS

@@ -1,5 +1,5 @@
 # Unit tests for Rhode Island TANF eligibility
-# 218-RICR-20-00-2: Eligibility requires demographic, income, and resource eligibility
+# 218-RICR-20-00-2: Eligibility requires demographic, immigration, income, and resource eligibility
 # https://rules.sos.ri.gov/Regulations/part/218-20-00-2
 
 - name: Case 1, eligible with all criteria.
@@ -60,4 +60,63 @@
     ri_works_resource_eligible: false
     state_code: RI
   output:
+    ri_works_eligible: false
+
+
+- name: A family with no immigration-eligible member cannot receive RI Works
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, immigration_status: UNDOCUMENTED}
+      child_1: {age: 8, immigration_status: UNDOCUMENTED}
+      child_2: {age: 4, immigration_status: UNDOCUMENTED}
+      child_3: {age: 8, immigration_status: UNDOCUMENTED}
+    spm_units:
+      unit:
+        members: &four_members [parent, child_1, child_2, child_3]
+        spm_unit_cash_assets: 0
+        receives_housing_assistance: false
+    households:
+      home:
+        members: *four_members
+        state_code: RI
+  output:
+    # Zero immigration-eligible members means no grant.
+    ri_works_eligible: false
+    ri_works_payment_standard: 0
+    ri_works: 0
+
+- name: A citizen child qualifies in a mixed-immigration-status family
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, immigration_status: UNDOCUMENTED}
+      child_1: {age: 8, immigration_status: CITIZEN}
+      child_2: {age: 4, immigration_status: UNDOCUMENTED}
+      child_3: {age: 8, immigration_status: UNDOCUMENTED}
+    spm_units:
+      unit:
+        members: *four_members
+        spm_unit_cash_assets: 0
+        receives_housing_assistance: false
+    households:
+      home:
+        members: *four_members
+        state_code: RI
+  output:
+    # One eligible member and no countable income: $510 - $0 = $510.
+    ri_works_eligible: true
+    ri_works_payment_standard: 510
+    ri_works: 510
+
+- name: Immigration eligibility is required even when the other tests pass
+  period: 2026-01
+  input:
+    state_code: RI
+    immigration_status: UNDOCUMENTED
+    is_demographic_tanf_eligible: true
+    ri_works_income_eligible: true
+    ri_works_resource_eligible: true
+  output:
+    # Zero immigration-eligible members fails the immigration test.
     ri_works_eligible: false

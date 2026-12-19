@@ -102,13 +102,14 @@ REST_POLICY_PARAMETER_TESTS := $(TESTS)/policy/baseline/parameters
 # with 5.7 GiB peak RSS. Its own process keeps that heap apart from the systems
 # remaining-heavy retains (10.5 GiB peak RSS in release run 42082143005).
 REST_REFORM_BENEFIT_LIST_TESTS := $(TESTS)/test_reform_benefit_lists.py
-# The first four files retain three independent full systems (the two CTC
+# The first five files retain four independent full systems (the two CTC
 # files share one). The last two use transient TX simulations and balance
 # elapsed time without warming the NY/AL pinned-system cache.
 REST_REMAINING_HEAVY_TESTS := $(TESTS)/test_niit_section_911_magi.py \
 	$(TESTS)/test_ctc_foreign_earned_income_exclusion.py \
 	$(TESTS)/test_ctc_foreign_earned_income_exclusion_property.py \
 	$(TESTS)/unit/test_medicaid_abd_ssi_rate_standard_properties.py \
+	$(TESTS)/test_spm_child_care_subsidy_invariants.py \
 	$(TESTS)/test_capital_gain_distributions_loss_limit.py \
 	$(TESTS)/test_schedule_d_filer_net_capital_gain.py
 # Isolate per-batch Medicaid LTSS invariant suites in their own processes so

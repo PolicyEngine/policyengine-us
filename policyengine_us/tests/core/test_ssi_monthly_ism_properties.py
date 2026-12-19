@@ -532,6 +532,8 @@ def test_couple_food_pmv_uses_payment_rate_and_splits_countable_income(month):
     def person(name, period):
         return values[name]
 
+    # No one here has a student exclusion, so a couple's total is each row's zero.
+    person.marital_unit = SimpleNamespace(sum=lambda values: values)
     # Direct formula calls supply monthly values and no annual overrides.
     # Keep the normal annual-input check with an empty input receipt store.
     person.simulation = SimpleNamespace(
