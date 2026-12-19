@@ -13,8 +13,12 @@ class household_income_decile(Variable):
         income = household("household_net_income", period)
         count_people = household("household_count_people", period)
         household_weight = household("household_weight", period)
-        weighted_income = MicroSeries(income, weights=household_weight * count_people)
-        decile = weighted_income.decile_rank().values
+        weights = household_weight * count_people
+        if weights.sum(dtype=float) == 0:
+            decile = np.zeros_like(income, dtype=int)
+        else:
+            weighted_income = MicroSeries(income, weights=weights)
+            decile = weighted_income.decile_rank().values
         # Set negatives to -1.
         # This avoids the bottom decile summing to a negative number,
         # which would flip the % change in the interface.

@@ -654,6 +654,33 @@
     is_medicaid_eligible: [false, true, false, false]
     is_chip_eligible_child: [false, false, false, false]
 
+- name: Oregon Medicaid expansion CHIP adds the monthly increment for each person over 20
+  period: 2024
+  input:
+    # OAR 410-200-0315, March 2024 table, PDF page 3. For 22 people,
+    # the monthly limit after the disregard is $29,809 + 2 x $1,368 = $32,545.
+    people:
+      below_limit:
+        age: 10
+        medicaid_household_size: 22
+        medicaid_household_income: 390_528 # $32,544/month
+      at_limit:
+        age: 10
+        medicaid_household_size: 22
+        medicaid_household_income: 390_540 # $32,545/month
+      above_limit:
+        age: 10
+        medicaid_household_size: 22
+        medicaid_household_income: 390_552 # $32,546/month
+    households:
+      below: {members: [below_limit], state_code: OR}
+      at: {members: [at_limit], state_code: OR}
+      above: {members: [above_limit], state_code: OR}
+  output:
+    is_medicaid_eligible: [true, true, false]
+    medicaid_category: [OPTIONAL_TARGETED_CHILD, OPTIONAL_TARGETED_CHILD, NONE]
+    is_chip_eligible_child: [false, false, false]
+
 - name: Oregon Medicaid expansion CHIP covers uninsured children under 19
   period: 2026
   input:
