@@ -181,3 +181,33 @@
     il_smib_eligible: [true]
     il_smib_person: [202.90]
     il_smib: [202.90]
+
+# 89 Ill. Adm. Code 120.73(d) excludes the January Social Security COLA
+# through the month after HHS announces the guidelines (January 2026).
+# https://www.ilga.gov/ftp/JCAR/AdminCode/089/089001200D00730R.html
+# https://aspe.hhs.gov/poverty-guidelines/
+- name: SMIB eligible - QI-1 participant through February before the COLA counts
+  period: 2026
+  input:
+    age: 67
+    immigration_status: CITIZEN
+    medicare_quarters_of_coverage: 40
+    # The only change is the January COLA, from $1,780 to $1,829/month.
+    social_security_retirement:
+      2025: 21360
+      2026: 21948
+    is_medicaid_eligible: false
+    il_aabd_eligible_person: false
+    il_tanf_eligible: false
+    is_ssi_aged_blind_disabled: false
+    state_code: IL
+  output:
+    # $1,780 - $25 = $1,755 through February, below 135% FPL ($1,795.50).
+    # In March, $1,829 - $25 = $1,804 exceeds the limit.
+    il_smib:
+      2026-01: 202.90
+      2026-02: 202.90
+      2026-03: 0
+    # The Illinois exclusion leaves the federal MSP calculation unchanged.
+    msp_countable_income:
+      2026-01: 1804
