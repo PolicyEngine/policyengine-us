@@ -1,0 +1,81 @@
+- name: Children under 18 share the bill and an 18-year-old who needs care does not
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      eighteen: {age: 18, is_disabled: true, is_under_court_supervision: true}
+      seventeen: {age: 17}
+      toddler: {age: 2}
+    spm_units:
+      unit:
+        members: [parent, eighteen, seventeen, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+    households:
+      household: {members: [parent, eighteen, seventeen, toddler]}
+  output:
+    shares_childcare_bill: [false, false, true, true]
+    pre_subsidy_childcare_expenses: [0, 0, 3_000, 3_000]
+
+# 45 CFR 98.20(a)(1)(ii): under 19 and physically or mentally incapable of
+# self-care, or under court supervision.
+- name: With no one under 18, each 18-year-old who needs care takes an equal share
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, is_disabled: true}
+      disabled: {age: 18, is_disabled: true}
+      incapable: {age: 18, is_incapable_of_self_care: true}
+      delayed: {age: 18, has_developmental_delay: true}
+      supervised: {age: 18, is_under_court_supervision: true}
+      other: {age: 18}
+      nineteen: {age: 19, is_disabled: true, is_under_court_supervision: true}
+    spm_units:
+      unit:
+        members: [parent, disabled, incapable, delayed, supervised, other, nineteen]
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+    households:
+      household:
+        members: [parent, disabled, incapable, delayed, supervised, other, nineteen]
+  output:
+    shares_childcare_bill: [false, true, true, true, true, false, false]
+    pre_subsidy_childcare_expenses: [0, 1_500, 1_500, 1_500, 1_500, 0, 0]
+    # Three of the four can't care for themselves; court supervision is not
+    # incapacity (7 CFR 273.9(d)(4)).
+    dependent_care_share_of_childcare_bill: 0.75
+
+- name: A bill with no one who could be in child care belongs to no one
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      other: {age: 18}
+    spm_units:
+      unit:
+        members: [parent, other]
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+    households:
+      household: {members: [parent, other]}
+  output:
+    shares_childcare_bill: [false, false]
+    pre_subsidy_childcare_expenses: [0, 0]
+    childcare_expenses: 0
+    dependent_care_share_of_childcare_bill: 1
+
+- name: An 18-year-old in their own tax unit still takes the bill
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      supervised: {age: 18, is_under_court_supervision: true}
+    tax_units:
+      parents: {members: [parent]}
+      own: {members: [supervised]}
+    spm_units:
+      unit:
+        members: [parent, supervised]
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+    households:
+      household: {members: [parent, supervised]}
+  output:
+    pre_subsidy_childcare_expenses: [0, 6_000]
+    childcare_expenses: 6_000

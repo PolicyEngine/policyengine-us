@@ -15,7 +15,11 @@ class il_aabd_child_care_expense_exemption(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.il.dhs.aabd.income.exemption
-        childcare_expenses = person.spm_unit("childcare_expenses", period)
+        # Count the bill only for a dependent child or an incapacitated person.
+        spm_unit = person.spm_unit
+        childcare_expenses = spm_unit("childcare_expenses", period) * spm_unit(
+            "cash_assistance_share_of_childcare_bill", period.this_year
+        )
         have_childcare_expenses = childcare_expenses > 0
         monthly_hours_worked = person("monthly_hours_worked", period)
         child_count = person.tax_unit("tax_unit_dependents", period)

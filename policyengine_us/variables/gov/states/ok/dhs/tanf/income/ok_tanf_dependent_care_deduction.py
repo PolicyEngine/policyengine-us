@@ -44,7 +44,10 @@ class ok_tanf_dependent_care_deduction(Variable):
         total_max_deduction = spm_unit.sum(max_deduction_per_person * care_recipient)
 
         # Cap at actual care expenses.
-        childcare_expenses = spm_unit("childcare_expenses", period)
+        # Count the bill only for a dependent child or an incapacitated person.
+        childcare_expenses = spm_unit("childcare_expenses", period) * spm_unit(
+            "cash_assistance_share_of_childcare_bill", period.this_year
+        )
         # OAC 340:10-3-57(h)(1) prohibits diverting income to nonmembers.
         person_childcare_expenses = person("pre_subsidy_childcare_expenses", period)
         total_childcare_expenses = spm_unit.sum(person_childcare_expenses)

@@ -9,18 +9,12 @@ class pre_subsidy_childcare_expenses(Variable):
     unit = USD
 
     def formula(person, period, parameters):
-        # distribute the SPM unit's childcare expenses evenly across
-        # children in SPM unit's Tax units
+        # Split the SPM unit's bill evenly among the members it pays for.
         spm_unit = person.spm_unit
-        childcare_expenses = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
-        is_child = person("is_child", period)
-        spm_unit_count_children = add(spm_unit, period, ["is_child"])
-        # avoid array divide-by-zero warning by not using where() function
-        # see the following GitHub issue for more details:
-        # https://github.com/PolicyEngine/policyengine-us/issues/2494
-        prorated_expenses = np.zeros_like(spm_unit_count_children)
-        mask = spm_unit_count_children > 0
-        prorated_expenses[mask] = (
-            childcare_expenses[mask] / spm_unit_count_children[mask]
-        )
-        return prorated_expenses * is_child
+        bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
+        shares_bill = person("shares_childcare_bill", period)
+        sharers = spm_unit.sum(shares_bill)
+        share = np.zeros_like(bill)
+        mask = sharers > 0
+        share[mask] = bill[mask] / sharers[mask]
+        return share * shares_bill

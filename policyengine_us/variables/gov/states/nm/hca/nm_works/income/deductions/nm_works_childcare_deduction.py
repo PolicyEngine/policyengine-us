@@ -19,7 +19,10 @@ class nm_works_childcare_deduction(Variable):
         person = spm_unit.members
         is_dependent = person("is_tax_unit_dependent", period)
         age = person("age", period.this_year)
-        childcare_expenses = spm_unit("childcare_expenses", period)
+        # Count the bill only for a dependent child or an incapacitated person.
+        childcare_expenses = spm_unit("childcare_expenses", period) * spm_unit(
+            "cash_assistance_share_of_childcare_bill", period.this_year
+        )
 
         # Max deduction per child based on age
         childcare_max_per_child = p.amount.calc(age) * is_dependent

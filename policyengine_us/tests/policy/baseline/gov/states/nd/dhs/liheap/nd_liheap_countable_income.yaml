@@ -581,3 +581,53 @@
   output:
     nd_liheap_countable_earned_income: [0, 5_840, 0, 5_840, 0, 0]
     nd_liheap_countable_income: [30_840, 30_840, 25_000]
+
+# Manual 415-25-05-05-20 allows the care of "a child under the age of 18, an
+# incapacitated household member, or other elderly or disabled dependent".
+- name: A disabled 18-year-old's child care bill is deducted.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, immigration_status: CITIZEN, employment_income: 12_000}
+      teen:
+        age: 18
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        is_disabled: true
+    spm_units:
+      spm_unit:
+        members: [parent, teen]
+        spm_unit_pre_subsidy_childcare_expenses: 1_200
+        child_care_subsidies: 0
+        nd_tanf: 0
+    households:
+      household: {members: [parent, teen], state_code: ND}
+  output:
+    childcare_expenses: 1_200
+    # 12_000 * (1 - 27%) - 1_200
+    nd_liheap_countable_income: 7_560
+
+- name: The bill of an 18-year-old who is only under court supervision is not deducted.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, immigration_status: CITIZEN, employment_income: 12_000}
+      teen:
+        age: 18
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        is_under_court_supervision: true
+    spm_units:
+      spm_unit:
+        members: [parent, teen]
+        spm_unit_pre_subsidy_childcare_expenses: 1_200
+        child_care_subsidies: 0
+        nd_tanf: 0
+    households:
+      household: {members: [parent, teen], state_code: ND}
+  output:
+    childcare_expenses: 1_200
+    # 12_000 * (1 - 27%)
+    nd_liheap_countable_income: 8_760

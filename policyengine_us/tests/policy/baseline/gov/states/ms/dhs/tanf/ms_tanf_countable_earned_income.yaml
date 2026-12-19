@@ -176,3 +176,31 @@
   output:
     # (500 - 90) - 1_200 / 12 = 410 - 100 = 310
     ms_tanf_countable_earned_income: 310
+
+- name: Case 9, a child care bill for an 18-year-old is not deducted.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income_before_lsr: 12_000
+      teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_disabled: true
+        is_in_secondary_school: true
+    spm_units:
+      spm_unit:
+        members: [parent, teen]
+        spm_unit_pre_subsidy_childcare_expenses: 1_200
+        child_care_subsidies: 0
+    households:
+      household:
+        members: [parent, teen]
+        state_code: MS
+  output:
+    # Volume III, Chapter 3, Age: a dependent child is under 18, in school or
+    # not. 1_000 - 90 = 910, with none of the 100 bill deducted.
+    childcare_expenses: 100
+    ms_tanf_countable_earned_income: 910
