@@ -1,0 +1,169 @@
+- name: Case 1, child whose parent id names the head qualifies.
+  period: 2026
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 40
+      child:
+        person_id: 2
+        age: 8
+        is_tax_unit_dependent: true
+        parent_1_id: 1
+    tax_units:
+      tax_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: IN
+  output:
+    # The head has no parent ids, so the default is true; only dependents count.
+    in_is_child_or_ward_of_filer: [true, true]
+    in_is_qualifying_dependent_child: [false, true]
+    in_additional_exemptions: 1_500
+
+- name: Case 2, joint filers with the spouse's child, named by the second parent id.
+  period: 2026
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 40
+      spouse:
+        person_id: 2
+        age: 38
+      child:
+        person_id: 3
+        age: 8
+        is_tax_unit_dependent: true
+        parent_1_id: 9
+        parent_2_id: 2
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: IN
+  output:
+    in_is_child_or_ward_of_filer: [true, true, true]
+    in_additional_exemptions: 1_500
+
+- name: Case 3, grandchild whose parent ids name someone else does not qualify.
+  # 2026 IT-40 booklet p.26: a grandson who is not a foster child or ward does
+  # not get the additional exemption. The 1,000 dependent exemption remains.
+  period: 2026
+  input:
+    people:
+      grandparent:
+        person_id: 1
+        age: 62
+      grandchild:
+        person_id: 3
+        age: 8
+        is_tax_unit_dependent: true
+        parent_1_id: 2
+    tax_units:
+      tax_unit:
+        members: [grandparent, grandchild]
+    households:
+      household:
+        members: [grandparent, grandchild]
+        state_code: IN
+  output:
+    in_is_child_or_ward_of_filer: [true, false]
+    in_is_qualifying_dependent_child: [false, false]
+    in_additional_exemptions: 0
+    in_base_exemptions: 2_000
+
+- name: Case 4, grandchild under the filer's legal guardianship qualifies.
+  period: 2026
+  input:
+    people:
+      grandparent:
+        person_id: 1
+        age: 62
+      grandchild:
+        person_id: 3
+        age: 8
+        is_tax_unit_dependent: true
+        parent_1_id: 2
+        in_is_child_or_ward_of_filer: true
+    tax_units:
+      tax_unit:
+        members: [grandparent, grandchild]
+    households:
+      household:
+        members: [grandparent, grandchild]
+        state_code: IN
+  output:
+    in_is_qualifying_dependent_child: [false, true]
+    in_additional_exemptions: 1_500
+
+- name: Case 5, dependent without parent ids is assumed to qualify.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: IN
+  output:
+    in_is_child_or_ward_of_filer: [true, true]
+    in_additional_exemptions: 1_500
+
+- name: Case 6, adopted child of the filer qualifies even when parent ids name birth parents.
+  period: 2026
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 40
+      child:
+        person_id: 2
+        age: 8
+        is_tax_unit_dependent: true
+        parent_1_id: 7
+        in_is_adopted_child_of_filer: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: IN
+  output:
+    in_is_child_or_ward_of_filer: [true, true]
+    in_additional_exemptions: 1_500
+    in_adoption_exemption: 3_000
+
+- name: Case 7, the relationship test also applied in 2021.
+  period: 2021
+  input:
+    people:
+      grandparent:
+        person_id: 1
+        age: 62
+      grandchild:
+        person_id: 3
+        age: 8
+        is_tax_unit_dependent: true
+        parent_1_id: 2
+    tax_units:
+      tax_unit:
+        members: [grandparent, grandchild]
+    households:
+      household:
+        members: [grandparent, grandchild]
+        state_code: IN
+  output:
+    in_additional_exemptions: 0

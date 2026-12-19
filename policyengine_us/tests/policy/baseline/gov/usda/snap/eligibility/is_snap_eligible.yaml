@@ -931,3 +931,40 @@
       2026-06: true
       2026-07: false
       2026-12: false
+
+- name: Case 27, Guam family of three qualifies through BBCE on 3_200 in monthly earnings.
+  period: 2026-10
+  input:
+    people:
+      person1:
+        age: {2026: 35}
+        employment_income_before_lsr: {2026: 38_400}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      person2:
+        age: {2026: 8}
+      person3:
+        age: {2026: 6}
+    spm_units:
+      spm_unit1:
+        members: [person1, person2, person3]
+        is_tanf_non_cash_hheod: false
+        housing_cost: {2026: 0}
+        snap_utility_allowance: 0
+    tax_units:
+      tax_unit1:
+        members: [person1, person2, person3]
+    households:
+      household1:
+        members: [person1, person2, person3]
+        state_code: {2026: GU}
+  output:
+    # $38,400 / 12 = $3,200 exceeds the $2,960 federal gross limit.
+    meets_snap_gross_income_test: false
+    # $3,200 - $640 (20% of earnings) - $435 (Guam standard deduction).
+    snap_net_income: 2_125
+    # Guam's maximum less the household contribution: $1,191 - ceil(30% x $2,125).
+    snap: 553
+    # Guam's BBCE limit is 165% x $27,320 / 12 = $3,756.50.
+    is_tanf_non_cash_eligible: true
+    meets_snap_categorical_eligibility: true
+    is_snap_eligible: true
