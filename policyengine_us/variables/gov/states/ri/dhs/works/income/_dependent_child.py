@@ -56,19 +56,19 @@ def is_ri_works_caregiver(person, period, child):
     unit contains one (e.g., synthetic adult-only tests).
     """
     year = period.this_year
-    head_or_spouse = person("is_tax_unit_head_or_spouse", year)
+    non_child_adult = ~child & ~person("is_qualifying_child_dependent", year)
     qualifying = (child & ~person("is_in_foster_care", period)) | person(
         "is_pregnant", year
     )
     child_tax_unit = person.tax_unit.any(qualifying)
-    adult_in_child_tax_unit = head_or_spouse & ~child & child_tax_unit
+    adult_in_child_tax_unit = non_child_adult & child_tax_unit
     has_adult_in_child_tax_unit = person.spm_unit.any(adult_in_child_tax_unit)
     age = age_in_month(person, period)
     oldest = age == person.spm_unit.max(age)
     inferred_caregiver = where(
         has_adult_in_child_tax_unit,
         adult_in_child_tax_unit,
-        head_or_spouse & person.tax_unit.any(oldest),
+        non_child_adult & person.tax_unit.any(oldest),
     )
     return (
         person("is_parent", year)
