@@ -1,3 +1,10 @@
+## [2.238.24] - 2026-12-19
+
+### Fixed
+
+- Cover Oregon's CHIP children through Medicaid from January 2024.
+
+
 ## [2.238.23] - 2026-12-19
 
 ### Fixed
