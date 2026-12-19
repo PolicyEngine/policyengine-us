@@ -401,3 +401,30 @@
         members: [head, parent]
   output:
     is_qualifying_relative_dependent: [false, true]
+
+- name: Disabled parents must pass the qualifying relative income test while a disabled adult child is a qualifying child.
+  period: 2024
+  input:
+    people:
+      filer:
+        age: 50
+      parent_below_limit:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+        dependent_gross_income: 5_049
+      parent_at_limit:
+        age: 75
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+        dependent_gross_income: 5_050
+      child:
+        age: 30
+        is_tax_unit_dependent: true
+        is_permanently_and_totally_disabled: true
+        dependent_gross_income: 5_049
+  output:
+    # IRC 152(d)(1)(B) and (D), Rev. Proc. 2023-34 section 3.24.
+    is_qualifying_relative_dependent: [false, true, false, false]

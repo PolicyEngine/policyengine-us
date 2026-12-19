@@ -14,7 +14,26 @@ class has_co_denver_dhs_elderly_disabled(Variable):
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
-        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         elderly = person("is_co_denver_dhs_elderly", period)
         disabled = person("is_disabled", period)
-        return spm_unit.any(head_or_spouse & (elderly | disabled))
+        return spm_unit.any(elderly | disabled)
+
+    def formula_2025(spm_unit, period, parameters):
+        person = spm_unit.members
+        payer = (person("real_estate_taxes", period) > 0) | (person("rent", period) > 0)
+        has_payer = spm_unit.any(payer)
+        # Identify the applicant (property owner or renter) and their married
+        # spouse; fall back to tax-unit head/spouse when standalone tests omit
+        # housing payment inputs.
+        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        spouse_of_payer = (
+            person.marital_unit.any(payer & head_or_spouse) & head_or_spouse
+        )
+        applicant = where(
+            spm_unit.project(has_payer),
+            payer | spouse_of_payer,
+            head_or_spouse,
+        )
+        elderly = person("is_co_denver_dhs_elderly", period)
+        disabled = person("is_co_denver_dhs_disabled", period)
+        return spm_unit.any(applicant & (elderly | disabled))

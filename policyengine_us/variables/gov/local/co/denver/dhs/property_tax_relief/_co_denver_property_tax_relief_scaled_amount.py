@@ -1,6 +1,16 @@
 from policyengine_us.model_api import *
 
 
+def co_denver_property_tax_relief_household_income(spm_unit, period):
+    """Sum Denver property tax relief income across all SPM units in the household."""
+    household = spm_unit.household
+    member_spm_income = household.members.spm_unit(
+        "co_denver_property_tax_relief_income", period
+    )
+    member_spm_size = max_(household.members.spm_unit.nb_persons(), 1)
+    return household.sum(member_spm_income / member_spm_size)
+
+
 def co_denver_property_tax_relief_scaled_amount(
     spm_unit, period, parameters, income_limit, maximum
 ):
@@ -14,7 +24,10 @@ def co_denver_property_tax_relief_scaled_amount(
     cap at property taxes or rent paid that the callers apply.
     """
     p = parameters(period).gov.local.co.denver.dhs.property_tax_relief
-    income = spm_unit("co_denver_property_tax_relief_income", period)
+    if period.start.year >= 2025:
+        income = co_denver_property_tax_relief_household_income(spm_unit, period)
+    else:
+        income = spm_unit("co_denver_property_tax_relief_income", period)
     income_below_limit = max_(income_limit - income, 0)
     share_below_limit = np.divide(
         income_below_limit,

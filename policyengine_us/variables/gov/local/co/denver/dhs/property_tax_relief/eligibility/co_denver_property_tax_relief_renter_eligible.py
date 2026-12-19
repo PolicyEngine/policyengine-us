@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.local.co.denver.dhs.property_tax_relief._co_denver_property_tax_relief_scaled_amount import (
+    co_denver_property_tax_relief_household_income,
+)
 
 
 class co_denver_property_tax_relief_renter_eligible(Variable):
@@ -19,6 +22,19 @@ class co_denver_property_tax_relief_renter_eligible(Variable):
             "co_denver_property_tax_relief_renter_income_limit", period
         )
 
+        renter_income_eligible = income <= renter_income_limit
+
+        return renters_with_elderly_or_disabled & renter_income_eligible
+
+    def formula_2025(spm_unit, period, parameters):
+        pays_rent = add(spm_unit, period, ["rent"]) > 0
+        has_elderly_or_disabled = spm_unit("has_co_denver_dhs_elderly_disabled", period)
+        renters_with_elderly_or_disabled = has_elderly_or_disabled & pays_rent
+
+        income = co_denver_property_tax_relief_household_income(spm_unit, period)
+        renter_income_limit = spm_unit(
+            "co_denver_property_tax_relief_renter_income_limit", period
+        )
         renter_income_eligible = income <= renter_income_limit
 
         return renters_with_elderly_or_disabled & renter_income_eligible

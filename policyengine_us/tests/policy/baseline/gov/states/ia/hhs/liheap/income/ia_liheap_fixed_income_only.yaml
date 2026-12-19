@@ -467,3 +467,176 @@
   output:
     # fixed 18,000; other sources max(3,000, 0) = 3,000 > 0, so false.
     ia_liheap_fixed_income_only: false
+
+# Cases 20 to 26 are FY27, where the factor reads "no other countable sources of
+# income" (Appendix I, page 147 of the FY27 manual). Appendix C does not count
+# child support (page 100) or FIP (page 106), and section 6.20 (page 28) counts
+# only members aged 18 and over:
+# https://hhs.iowa.gov/media/19560/download?inline#page=147
+
+- name: Case 20, FY27 SSDI plus child support received is fixed income only.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 45
+        social_security: 14_400
+        child_support_received: 3_600
+      person2:
+        age: 12
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_200
+    households:
+      household:
+        members: [person1, person2]
+        state_code: IA
+  output:
+    # Case 12's household in FY27: the 3,600 of child support is not countable.
+    ia_liheap_countable_income: 14_400
+    ia_liheap_fixed_income_only: true
+
+- name: Case 21, FY27 Social Security plus a grandchild's FIP grant is fixed income only.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 66
+        social_security: 18_000
+      person2:
+        age: 9
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_200
+        # 183 a month, as in Case 13.
+        ia_fip: 2_196
+    households:
+      household:
+        members: [person1, person2]
+        state_code: IA
+  output:
+    # FIP is not countable.
+    ia_liheap_countable_income: 18_000
+    ia_liheap_fixed_income_only: true
+
+- name: Case 22, FY27 Social Security plus a child's wages is fixed income only.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 67
+        social_security: 18_000
+      person2:
+        age: 16
+        employment_income: 4_000
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_200
+    households:
+      household:
+        members: [person1, person2]
+        state_code: IA
+  output:
+    # Case 8's household in FY27: the 16-year-old's wages are not countable.
+    ia_liheap_countable_income: 18_000
+    ia_liheap_fixed_income_only: true
+
+- name: Case 23, FY27 Social Security plus the wages of an 18-year-old is not fixed income only.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 67
+        social_security: 18_000
+      person2:
+        age: 18
+        employment_income: 4_000
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_200
+    households:
+      household:
+        members: [person1, person2]
+        state_code: IA
+  output:
+    # Income counts from age 18: 18,000 + 4,000.
+    ia_liheap_countable_income: 22_000
+    ia_liheap_fixed_income_only: false
+
+- name: Case 24, FY27 Social Security plus alimony is not fixed income only.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 66
+        social_security: 18_000
+        alimony_income: 6_000
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_200
+    households:
+      household:
+        members: [person1]
+        state_code: IA
+  output:
+    # Alimony is countable and not fixed (page 98).
+    ia_liheap_fixed_income_only: false
+
+- name: Case 25, FY27 child support alone is not fixed income only.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 35
+        child_support_received: 6_000
+      person2:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_200
+    households:
+      household:
+        members: [person1, person2]
+        state_code: IA
+  output:
+    # No fixed source.
+    ia_liheap_countable_income: 0
+    ia_liheap_fixed_income_only: false
+
+- name: Case 26, FY27 a child's Social Security with a parent's child support is fixed income only.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 35
+        child_support_received: 3_000
+      person2:
+        age: 10
+        social_security: 9_000
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_200
+    households:
+      household:
+        members: [person1, person2]
+        state_code: IA
+  output:
+    # Section 4.40(3)(a), page 16: a minor's Social Security "provides the fixed
+    # income point" when it is the only source of income. The child support is
+    # not countable.
+    ia_liheap_countable_income: 0
+    ia_liheap_fixed_income_only: true

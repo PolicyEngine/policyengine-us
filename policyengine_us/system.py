@@ -48,10 +48,12 @@ from policyengine_core.parameters.operations.uprate_parameters import (
     uprate_parameters,
 )
 from .tools.default_uprating import add_default_uprating
+from .tools.general import record_model_variable_classes
 from .tools.marital_units import infer_missing_marital_units
 from .tools.tob import TobCalculationMixin
 from .tools.social_security_inputs import (
     SOCIAL_SECURITY_COMPONENTS,
+    holds_dataset_inputs,
     install_social_security_input_compatibility,
     migrate_social_security_inputs,
 )
@@ -581,6 +583,7 @@ def _install_ltci_multidim_hook():
                     dep_holders[id(h_obj)] = h_obj
         for dep_v in (
             "monthly_age",
+            "age_in_month",
             "is_child_of_medicaid_caretaker",
             "medicaid_ltss_csra",
             "medicaid_ltss_csra_resource_eligible",
@@ -838,6 +841,7 @@ def _install_ltci_multidim_hook():
                         "social_security_birth_month",
                         "social_security_birth_day",
                         "monthly_age",
+                        "age_in_month",
                         "is_aged",
                         "is_ssi_aged",
                         "is_ssi_disabled",
@@ -1005,6 +1009,7 @@ def _install_ltci_multidim_hook():
                         "social_security_birth_month",
                         "social_security_birth_day",
                         "monthly_age",
+                        "age_in_month",
                         "is_aged",
                         "is_ssi_aged",
                         "is_ssi_disabled",
@@ -1463,6 +1468,8 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                     else:
                         norm_axes.append(ax_group)
                 situation["axes"] = norm_axes
+
+            _normalize_mixed_wage_inputs(people, situation.get("axes"), default_period)
 
             def _tag_omitted_sparse_zero_default_inputs(
                 var_name, omitted_sentinel=-0.0
@@ -3133,6 +3140,9 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         spm: dict | None = None,
     ):
         super().__init__(entities, reform=reform)
+        # Core has loaded only the model's own variables so far; the checks
+        # for a reformed variable compare against these classes.
+        record_model_variable_classes(self)
         self.spm_forecast_provider = create_spm_provider(spm)
         self.add_variables(*build_policyengine_variables())
         self.load_parameters(COUNTRY_DIR / "parameters")
@@ -4037,6 +4047,60 @@ def _constructor_input_sources(columns):
     return sources
 
 
+def _normalize_mixed_wage_inputs(people, axes, default_period):
+    """Combine wage aliases while each person's submitted values are known.
+
+    Core fills omitted rows with zeros when it builds each input array.
+    Once that happens, moving the public wage array erases wages on rows
+    supplied only through the pre-response name. For fixed inputs on the
+    same person and period, the public wage amount takes precedence, including
+    zero. Core applies axes to the combined inputs.
+    """
+    from policyengine_core.periods import period
+
+    public_name = "employment_income"
+    pre_response_name = PRE_RESPONSE_INPUTS[public_name]
+    people = [person for person in people.values() if isinstance(person, dict)]
+    wage_axes = [
+        axis
+        for dimension in (axes if isinstance(axes, (list, tuple)) else ())
+        if isinstance(dimension, (list, tuple))
+        for axis in dimension
+        if isinstance(axis, dict)
+        and axis.get("name") in (public_name, pre_response_name)
+    ]
+    axis_names = {axis["name"] for axis in wage_axes}
+    if not all(
+        name in axis_names or any(name in person for person in people)
+        for name in (public_name, pre_response_name)
+    ):
+        return
+
+    def dated_values(raw):
+        if not isinstance(raw, dict):
+            raw = {default_period: raw}
+        return {
+            str(period(input_period)): amount
+            for input_period, amount in raw.items()
+            if amount is not None
+        }
+
+    for person in people:
+        if public_name not in person and pre_response_name not in person:
+            continue
+        try:
+            wages = dated_values(person.get(pre_response_name))
+            wages.update(dated_values(person.get(public_name)))
+        except ValueError:
+            # Core reports invalid periods against the original input fields.
+            continue
+        person[pre_response_name] = wages
+        person.pop(public_name, None)
+
+    for axis in wage_axes:
+        axis["name"] = pre_response_name
+
+
 def _move_inputs_to_pre_response_variables(simulation):
     """Store aggregate inputs on the pre-response variables they derive from."""
     for aggregate, pre_response in PRE_RESPONSE_INPUTS.items():
@@ -4089,9 +4153,30 @@ def _rebuild_baseline_branch(simulation):
     ``weekly_hours_worked_before_lsr`` empty, and kept the stale
     ``input_variables``. Its TANF counted no earnings, and the baseline
     marginal tax rate that labor supply responses compare against erased
-    pre-response wages. Branching again from the simulation, as core's
-    ``subsample`` does, gives the baseline the same inputs as the reform.
+    pre-response wages. Branching again from the simulation gives the
+    baseline the same initial inputs as the reform,
+    except those the reform stored for its own definition of a variable in
+    another entity or with other ``ETERNITY`` storage, which core's branch
+    dropped too. Where it would drop such an input, it raises instead,
+    naming the variable (``_refuse_inputs_baseline_policy_drops``).
+
+    A simulation built from a situation marked as a dataset's
+    (``holds_dataset_inputs`` without ``is_over_dataset``) that holds an arm
+    raises ``ValueError`` here, before anything changes.
+    PolicyEngine/policyengine-us#11284 tracks that case.
     """
+    if (
+        simulation.branches.get("baseline") is not None
+        and holds_dataset_inputs(simulation)
+        and not simulation.is_over_dataset
+    ):
+        raise ValueError(
+            "A simulation built from a situation marked `_dataset_inputs: true`, "
+            "such as a snapshot or extracted situation of a dataset simulation, "
+            "does not yet take reform=. Build the dataset simulation with "
+            "reform=, or build this one without it. "
+            "See PolicyEngine/policyengine-us#11284."
+        )
     baseline = simulation.branches.pop("baseline", None)
     if baseline is None:
         return
@@ -4103,8 +4188,14 @@ def _rebuild_baseline_branch(simulation):
     rebuilt.tracer = simulation.tracer
     rebuilt.tax_benefit_system = baseline.tax_benefit_system
     # Cloning bound holders to reform variables. Restoring policy must also
-    # restore those bindings and drop holders and inputs the baseline policy
-    # cannot use, as core does for the baseline it builds.
+    # drop holders whose entity or storage the baseline's variables cannot
+    # use, restore the other bindings and remove inputs that exist only in
+    # the reform. A kept holder would hand the baseline the reform's input:
+    # under a reform that stores ``child_care_subsidies`` for all time, the
+    # baseline read that input in place of its own formula. A dropped holder
+    # takes its inputs with it, and the baseline would calculate one the
+    # caller gave, so it refuses such an input first.
+    rebuilt._refuse_inputs_baseline_policy_drops()
     rebuilt._rebind_holders()
     # As core's own baseline, this one runs under another system than the
     # simulation whose list of input variables it copied, so it keeps its own.

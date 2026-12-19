@@ -237,3 +237,132 @@
     co_denver_property_tax_relief_homeowner_income_limit: 83_400
     co_denver_property_tax_relief_homeowner_eligible: false
     co_denver_property_tax_relief: 0
+
+- name: Case 9, a nonowning 62-year-old sibling heading a separate tax unit cannot qualify a 61-year-old homeowner.
+  period: 2025
+  input:
+    people:
+      owner:
+        age: 61
+        real_estate_taxes: 1_000
+        rent: 0
+        employment_income: 50_000
+      sibling:
+        age: 62
+        real_estate_taxes: 0
+        rent: 0
+        employment_income: 33_400
+    tax_units:
+      owner_unit:
+        members: [owner]
+      sibling_unit:
+        members: [sibling]
+    spm_units:
+      spm_unit:
+        members: [owner, sibling]
+    households:
+      household:
+        members: [owner, sibling]
+        state_code: CO
+        in_denver: true
+        county_fips: "08031"
+  output:
+    co_denver_property_tax_relief_homeowner_income_limit: 83_400
+    co_denver_property_tax_relief_homeowner_eligible: false
+    co_denver_property_tax_relief: 0
+
+- name: Case 10, an adult dependent does not qualify a 61-year-old homeowner under the minor-child route.
+  period: 2025
+  input:
+    people:
+      owner:
+        age: 61
+        real_estate_taxes: 1_000
+        rent: 0
+        employment_income: 83_400
+      sibling:
+        age: 62
+        is_tax_unit_dependent: true
+        real_estate_taxes: 0
+        rent: 0
+    tax_units:
+      tax_unit:
+        members: [owner, sibling]
+    spm_units:
+      spm_unit:
+        members: [owner, sibling]
+    households:
+      household:
+        members: [owner, sibling]
+        state_code: CO
+        in_denver: true
+        county_fips: "08031"
+  output:
+    co_denver_property_tax_relief_homeowner_income_limit: 83_400
+    co_denver_property_tax_relief_homeowner_eligible: false
+    co_denver_property_tax_relief: 0
+
+- name: Case 11, household income and size combine across split SPM units in the same dwelling.
+  period: 2025
+  input:
+    people:
+      owner:
+        age: 70
+        real_estate_taxes: 1_000
+        rent: 0
+        employment_income: 65_000
+      roommate:
+        age: 40
+        real_estate_taxes: 0
+        rent: 0
+        employment_income: 25_000
+    tax_units:
+      owner_unit:
+        members: [owner]
+      roommate_unit:
+        members: [roommate]
+    spm_units:
+      owner_spm:
+        members: [owner]
+      roommate_spm:
+        members: [roommate]
+    households:
+      household:
+        members: [owner, roommate]
+        state_code: CO
+        in_denver: true
+        county_fips: "08031"
+  output:
+    # Two-person household limit is $83,400; combined household income is $90,000.
+    co_denver_property_tax_relief_homeowner_income_limit: [83_400, 83_400]
+    co_denver_property_tax_relief_homeowner_eligible: [false, false]
+    co_denver_property_tax_relief: [0, 0]
+
+- name: Case 12, pre-2025 eligibility for a renter with a disabled dependent child is preserved.
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 50
+        is_disabled: false
+        rent: 6_000
+        real_estate_taxes: 0
+      child:
+        age: 10
+        is_disabled: true
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CO
+        in_denver: true
+        county_fips: "08031"
+  output:
+    co_denver_property_tax_relief_renter_eligible: true
+    co_denver_property_tax_relief: 1_000

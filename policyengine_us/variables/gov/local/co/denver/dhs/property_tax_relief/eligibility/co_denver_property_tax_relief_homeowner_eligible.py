@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.local.co.denver.dhs.property_tax_relief._co_denver_property_tax_relief_scaled_amount import (
+    co_denver_property_tax_relief_household_income,
+)
 
 
 class co_denver_property_tax_relief_homeowner_eligible(Variable):
@@ -29,3 +32,22 @@ class co_denver_property_tax_relief_homeowner_eligible(Variable):
             homeowners_with_elderly_or_disabled_or_dependents
             & homeowner_income_eligible
         )
+
+    def formula_2025(spm_unit, period, parameters):
+        pays_property_taxes = add(spm_unit, period, ["real_estate_taxes"]) > 0
+        has_elderly_or_disabled = spm_unit("has_co_denver_dhs_elderly_disabled", period)
+        person = spm_unit.members
+        has_minor_dependent = spm_unit.any(
+            person("is_tax_unit_dependent", period) & (person("age", period) < 18)
+        )
+        homeowners_with_qualifying_status = (
+            has_elderly_or_disabled | has_minor_dependent
+        ) & pays_property_taxes
+
+        income = co_denver_property_tax_relief_household_income(spm_unit, period)
+        homeowner_income_limit = spm_unit(
+            "co_denver_property_tax_relief_homeowner_income_limit", period
+        )
+        homeowner_income_eligible = income <= homeowner_income_limit
+
+        return homeowners_with_qualifying_status & homeowner_income_eligible

@@ -1,9 +1,9 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.ak.dpa.ccap.rates.ak_ccap_provider_type import (
-    AKCCAPProviderType,
-)
 from policyengine_us.variables.gov.states.ak.dpa.ccap.rates.ak_ccap_care_schedule import (
     AKCCAPCareSchedule,
+)
+from policyengine_us.variables.gov.states.ak.dpa.ccap.rates.ak_ccap_provider_type import (
+    AKCCAPProviderType,
 )
 
 

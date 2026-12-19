@@ -15,6 +15,6 @@ class deceased_spousal_unused_exclusion_amount(Variable):
     quantity_type = STOCK
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/2010#c_4",
+        "https://uscode.house.gov/us/usc/t26/s2010/#c-4",
         "https://www.irs.gov/pub/irs-prior/i706--2024.pdf#page=10",
     )

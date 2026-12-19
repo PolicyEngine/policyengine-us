@@ -87,11 +87,12 @@
     co_denver_property_tax_relief_renter_eligible: false
     co_denver_property_tax_relief: 0
 
-- name: Case 8, a disabled Denver renter under 62 qualifies without a county code.
+- name: Case 8, a disabled Denver renter under 62 with qualifying SSDI benefits qualifies without a county code.
   period: 2025
   input:
     age: 61
     is_disabled: true
+    social_security_disability: 12_000
     co_denver_property_tax_relief_income: 29_450
     real_estate_taxes: 0
     rent: 6_000
@@ -101,3 +102,55 @@
     co_denver_property_tax_relief_renter_income_limit: 29_450
     co_denver_property_tax_relief_renter_eligible: true
     co_denver_property_tax_relief: 372
+
+- name: Case 9, a disabled Denver renter without a qualifying public benefit payment does not qualify.
+  period: 2025
+  input:
+    age: 61
+    is_disabled: true
+    employment_income: 29_450
+    real_estate_taxes: 0
+    rent: 6_000
+    in_denver: true
+    county_fips: "08031"
+  output:
+    # Without an SSA, Colorado, or DHS public benefit payment, disability alone does not qualify.
+    is_co_denver_dhs_disabled: false
+    co_denver_property_tax_relief_renter_eligible: false
+    co_denver_property_tax_relief: 0
+
+- name: Case 10, a renter who turns 62 during the tax year does not meet the full-year age requirement.
+  period: 2025
+  input:
+    people:
+      renter:
+        age: {"2025": 62}
+        monthly_age:
+          "2025-01": 61
+          "2025-02": 61
+          "2025-03": 61
+          "2025-04": 61
+          "2025-05": 61
+          "2025-06": 61
+          "2025-07": 62
+          "2025-08": 62
+          "2025-09": 62
+          "2025-10": 62
+          "2025-11": 62
+          "2025-12": 62
+        is_disabled: {"2025": false}
+        employment_income: {"2025": 29_450}
+        rent: {"2025": 6_000}
+    spm_units:
+      spm_unit:
+        members: [renter]
+    households:
+      household:
+        members: [renter]
+        state_code: {"2025": CO}
+        in_denver: {"2025": true}
+        county_fips: {"2025": "08031"}
+  output:
+    is_co_denver_dhs_elderly: false
+    co_denver_property_tax_relief_renter_eligible: false
+    co_denver_property_tax_relief: 0

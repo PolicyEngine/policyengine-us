@@ -14,8 +14,8 @@ class additional_medicare_tax(Variable):
         "on the dependent's own Form W-2 and own return, so they are left out."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/3101#b_2",
-        "https://www.law.cornell.edu/uscode/text/26/1401#b_2",
+        "https://uscode.house.gov/us/usc/t26/s3101/#b-2",
+        "https://uscode.house.gov/us/usc/t26/s1401/#b-2",
         "https://www.irs.gov/pub/irs-prior/i8959--2024.pdf#page=3",
     )
 
