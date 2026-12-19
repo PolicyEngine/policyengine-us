@@ -1,5 +1,5 @@
-# Tests the MN CCAP quality differential, applied inside mn_ccap_max_rate as
-# standard_rate x (1 + differential) (Minn. Stat. 142E.17 subd. 4-5).
+# Tests the MN CCAP quality differential (Minn. Stat. 142E.17 subd. 4-5).
+# Round the adjusted unit rate to cents before converting to a monthly amount.
 # 4-star Parent Aware = +20%, accredited or 3-star Parent Aware = +15%, none = 0%.
 # Each case uses a Becker family-child-care infant on a weekly rate: standard
 # monthly max rate = 205 * 52 / 12 = 888.33. The differential is capped at the
@@ -25,7 +25,7 @@
         state_code: MN
         county: BECKER_COUNTY_MN
   output:
-    # Standard rate 888.33 * 1.20 = 1,066.00 (parent is not an eligible child).
+    # Weekly rate 205 * 1.20 = 246 -> 246 * 52 / 12 = 1,066.00.
     mn_ccap_max_rate: [0, 1_066]
 
 - name: Case 2, accredited or three-star provider gets a 15 percent differential.
@@ -49,7 +49,7 @@
         state_code: MN
         county: BECKER_COUNTY_MN
   output:
-    # Standard rate 888.33 * 1.15 = 1,021.58.
+    # Weekly rate 205 * 1.15 = 235.75 -> 235.75 * 52 / 12 = 1,021.58.
     mn_ccap_max_rate: [0, 1_021.58]
 
 - name: Case 3, no quality rating gets no differential.

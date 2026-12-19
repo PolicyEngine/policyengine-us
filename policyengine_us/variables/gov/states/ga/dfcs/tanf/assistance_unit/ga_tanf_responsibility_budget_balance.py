@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ga.dfcs.tanf.benefit_standards._standard_for_size import (
     ga_tanf_standard_for_size,
 )
+from policyengine_us.variables.gov.states.ga.dfcs.tanf.eligibility._deprivation import (
+    is_parent_of,
+)
 from policyengine_us.variables.gov.states.ga.dfcs.tanf.income._rounding import (
     sum_monthly_sources,
     truncate_monthly_amount,
@@ -19,6 +22,8 @@ class ga_tanf_responsibility_budget_balance(Variable):
     reference = (
         "https://pamms.dhs.ga.gov/dfcs/tanf/1605/",
         "https://pamms.dhs.ga.gov/dfcs/tanf/1610/",
+        "https://pamms.dhs.ga.gov/dfcs/tanf/1622/",
+        "https://pamms.dhs.ga.gov/dfcs/tanf/1624/",
         "https://pamms.dhs.ga.gov/dfcs/tanf/1626/",
         "https://pamms.dhs.ga.gov/dfcs/tanf/1630/",
         # PDF pages 1,6
@@ -40,6 +45,15 @@ class ga_tanf_responsibility_budget_balance(Variable):
         # and the spouse of a pregnant woman with no dependent children
         # (Section 1630). Both sections budget in the same steps.
         ineligible_adult = ~member & ~receives_ssi & ~is_child
+        # An adult whose own child is not deprived has no child in the unit.
+        # The same steps budget that adult's income as a member's spouse
+        # (Section 1622) or a minor parent's own parent (Section 1624). An
+        # unmarried partner is neither.
+        left_out = person("ga_tanf_is_deprivation_excluded", period)
+        related = person.marital_unit.any(member) | is_parent_of(
+            person, period.this_year, member & is_child
+        )
+        ineligible_adult = ineligible_adult & (~left_out | related)
         # Steps 1-4: earnings less the standard work deduction, plus
         # unearned income.
         earned = person("ga_tanf_earned_income_after_disregard", period)
