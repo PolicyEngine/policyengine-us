@@ -3,12 +3,13 @@
 # https://www.irs.gov/pub/irs-prior/p560--2022.pdf#page=34), with the 25% plan
 # rate (step 4 rate 0.2) and, unless the case says otherwise, elective
 # deferrals (step 9) and catch-up contributions (step 17) equal to the
-# person's remaining section 402(g) room. Step 3 is Schedule C net profit less
-# its share of the deductible part of self-employment tax: half of 15.3% (12.4%
-# only up to the Social Security wage base less wages) of 92.35% of all net
-# profit, split by each business's share of the positive net profits. With more
-# than one business, step 2 is that share, as on Form 7206 lines 5 to 8; the
-# worksheet as printed enters all of Schedule 1 line 15.
+# person's remaining section 402(g) room. Step 3 is the net profit of the
+# plan's businesses less their share of the deductible part of self-employment
+# tax: half of 15.3% (12.4% only up to the Social Security wage base less
+# wages) of 92.35% of all net profit, split by each business's share of the
+# positive net profits, as on Form 7206 lines 5 to 8. Unless the case names one
+# (self_employed_pension_plan_business), every business with a net profit has
+# a plan, and step 2 is all of Schedule 1 line 15, as the worksheet prints it.
 
 - name: Self-employed pension contributions are limited by the 2026 annual additions dollar limit.
   period: 2026
@@ -318,7 +319,7 @@
     self_employed_pension_contribution_limit: 5_102.19
     self_employed_pension_contributions: 5_102.19
 
-- name: Farm earnings take part of the self-employment tax deduction, which is split by net profit.
+- name: Farm earnings take part of the self-employment tax deduction, which is split by net profit, from a plan under the Schedule C business.
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -328,6 +329,7 @@
         self_employment_income: 60_000
         farm_operations_income: 40_000
         self_employed_pension_contributions_desired: 100_000
+        self_employed_pension_plan_business: SCHEDULE_C
   output:
     # Self-employment tax deduction: 92,350 x 15.3% / 2 = 7,064.78, of which
     # 60% (4,238.87) is attributable to the Schedule C business.
@@ -384,6 +386,7 @@
         self_employment_income: 1_000
         partnership_self_employment_net_earnings: 50_000
         self_employed_pension_contributions_desired: 5_000
+        self_employed_pension_plan_business: SCHEDULE_C
   output:
     # Schedule 1 line 15: 51,000 x 0.9235 x 0.153 / 2 = 3,603.04, of which
     # 1 / 51 (70.65) is the Schedule C business's. Step 3: 1,000 - 70.65 =
@@ -441,6 +444,146 @@
     self_employed_pension_contribution_limit: 0
     self_employed_pension_contributions: 0
     self_employed_pension_contribution_ald_person: 0
+
+- name: A farm (Schedule F) is the only business.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        farm_operations_income: 100_000
+        self_employed_pension_contributions_desired: 100_000
+  output:
+    # Steps 1 to 3: 100,000 - 92,350 x 15.3% / 2 = 100,000 - 7,064.775.
+    self_employment_tax_ald_person: 7_064.775
+    self_employed_pension_earned_income: 92_935.225
+    # Step 7: 18,587.045. Steps 13 + 15: 18,587.045 + 23,500.
+    self_employed_pension_contribution_limit: 42_087.045
+    self_employed_pension_contributions: 42_087.045
+    self_employed_pension_contribution_ald_person: 42_087.045
+
+- name: A partnership with K-1 box 14 code A earnings is the only business.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        partnership_self_employment_net_earnings: 100_000
+        self_employed_pension_contributions_desired: 10_000
+  output:
+    # Step 3 and the limit as for the farm alone.
+    self_employed_pension_earned_income: 92_935.225
+    self_employed_pension_contribution_limit: 42_087.045
+    self_employed_pension_contributions: 10_000
+
+- name: By default a Schedule C business and a farm both have plans, and their earned income adds up.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        self_employment_income: 60_000
+        farm_operations_income: 40_000
+        self_employed_pension_contributions_desired: 100_000
+  output:
+    # Steps 1 to 3: 100,000 - 7,064.775 (all of Schedule 1 line 15).
+    self_employed_pension_earned_income: 92_935.225
+    # Steps 13 + 15: 18,587.045 + 23,500, against 34,652.23 with the plan
+    # under the Schedule C business alone.
+    self_employed_pension_contribution_limit: 42_087.045
+
+- name: A plan under the farm alone uses the farm's earned income.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        self_employment_income: 60_000
+        farm_operations_income: 40_000
+        self_employed_pension_contributions_desired: 100_000
+        self_employed_pension_plan_business: SCHEDULE_F
+  output:
+    # Steps 1 to 3: 40,000 - 40% x 7,064.775 = 37,174.09.
+    self_employed_pension_earned_income: 37_174.09
+    # Step 7: 7,434.818. Step 9: 23,500. Step 12: (37,174.09 - 23,500) / 2 =
+    # 6,837.045, the smallest, so step 13 is 6,837.045. Step 19: 30,337.045.
+    self_employed_pension_contribution_limit: 30_337.045
+
+- name: A plan under the partnership alone uses the partnership's earned income.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        self_employment_income: 50_000
+        partnership_self_employment_net_earnings: 50_000
+        self_employed_pension_contributions_desired: 100_000
+        self_employed_pension_plan_business: PARTNERSHIP
+  output:
+    # Steps 1 to 3: 50,000 - 50% x 7,064.775 = 46,467.6125.
+    self_employed_pension_earned_income: 46_467.6125
+    # Steps 13 + 15: 9,293.5225 + 23,500.
+    self_employed_pension_contribution_limit: 32_793.5225
+
+- name: A farm with a net loss has no plan by default and does not reduce the Schedule C business's earned income.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        self_employment_income: 30_000
+        farm_operations_income: -10_000
+        self_employed_pension_contributions_desired: 30_000
+  output:
+    # Line 15: (30,000 - 10,000) x 0.9235 x 15.3% / 2 = 1,412.955, all
+    # attributable to the profitable Schedule C business.
+    self_employment_tax_ald_person: 1_412.955
+    self_employed_pension_earned_income: 28_587.045
+    # Step 12: (28,587.045 - 23,000) / 2 = 2,793.5225, the smallest, so
+    # steps 13 + 15 are 2,793.5225 + 23,000.
+    self_employed_pension_contribution_limit: 25_793.5225
+    self_employed_pension_contributions: 25_793.5225
+
+- name: A plan under a farm with a net loss allows no contribution.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        self_employment_income: 30_000
+        farm_operations_income: -10_000
+        self_employed_pension_contributions_desired: 30_000
+        self_employed_pension_plan_business: SCHEDULE_F
+  output:
+    self_employed_pension_earned_income: 0
+    self_employed_pension_contribution_limit: 0
+    self_employed_pension_contributions: 0
+
+- name: Plans under a sole proprietor's Schedule C business and farm share one dollar limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        self_employment_income: 300_000
+        farm_operations_income: 300_000
+        self_employed_pension_contributions_desired: 150_000
+  output:
+    # The person is the employer for both businesses (26 U.S.C. 401(c)(4)),
+    # and one employer's defined contribution plans count as one plan for the
+    # dollar limit (415(f)(1)(B)). Line 15: (184,500 x 12.4% + 554,100 x
+    # 2.9%) / 2 = 19,473.45. Step 3: 600,000 - 19,473.45 = 580,526.55. Step 7
+    # (116,105.31) exceeds the $72,000 dollar limit, which binds once.
+    self_employment_tax_ald_person: 19_473.45
+    self_employed_pension_contribution_limit: 72_000
 
 - name: Case 1, 2017 annual additions limit is fifty-four thousand dollars.
   # Notice 2016-62, PDF page 1, section 415(c)(1)(A).
@@ -539,3 +682,20 @@
   output:
     self_employed_pension_contribution_limit: 70_000
     self_employed_pension_contributions: 70_000
+
+- name: An independent partnership has its own annual additions cap
+  period: 2026
+  absolute_error_margin: 0.03
+  input:
+    age: 40
+    self_employment_income: 300_000
+    partnership_self_employment_net_earnings: 300_000
+    self_employed_partnership_has_separate_pension_limits: true
+    self_employed_pension_contributions_desired: 150_000
+  output:
+    # Line 15 = (184,500 x .124 + 600,000 x .9235 x .029) / 2 = 19,473.45.
+    # Each earns 290,263.275 after line 15 and has employer room of 58,052.655.
+    # Splitting the shared 24,500 deferral equally gives 70,302.655 per plan,
+    # below each 72,000 cap. Line 16 is 2 x 70,302.655 = 140,605.31.
+    self_employed_pension_contribution_limit: 140_605.31
+    self_employed_pension_contribution_ald_person: 140_605.31

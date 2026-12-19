@@ -35,7 +35,7 @@
   output:
     savers_credit_qualified_contributions: 0
 
-- name: Self-employed pension contributions count after applying the annual additions cap
+- name: Only the elective portion of a capped self-employed pension contribution counts
   period: 2026
   input:
     # 20% of earned income plus the 24,500 deferral limit exceeds the 72,000
@@ -44,7 +44,8 @@
     self_employed_pension_contributions_desired: 100_000
   output:
     self_employed_pension_contributions: 72_000
-    savers_credit_qualified_contributions: 72_000
+    # The remaining 72,000 - 24,500 = 47,500 is an employer contribution.
+    savers_credit_qualified_contributions: 24_500
 
 # Pub. L. 119-21 keeps ABLE contributions by the designated beneficiary in
 # the saver's credit after 2025.
@@ -147,3 +148,22 @@
     savers_credit_relevant_able_distributions: 300
   output:
     savers_credit_qualified_contributions: 1_000
+
+- name: A farm employer contribution does not count after workplace deferrals fill the room
+  period: 2026
+  input:
+    age: 40
+    employment_income: 30_000
+    traditional_401k_contributions_desired: 24_500
+    farm_operations_income: 20_000
+    self_employed_pension_plan_business: SCHEDULE_F
+    self_employed_pension_contributions_desired: 3_000
+    retirement_distributions: 24_500
+  output:
+    # The farm's employer room is .20 x (20,000 - 20,000 x .9235 x .153 / 2)
+    # = 3,717.409, so the 3,000 is allowed. Deferral room is 24,500 -
+    # 24,500 = 0. Distributions offset the 24,500 workplace deferrals.
+    self_employed_pension_contributions: 3_000
+    self_employed_pension_elective_deferrals: 0
+    savers_credit_qualified_contributions: 0
+    savers_credit_person: 0

@@ -124,9 +124,9 @@ partnership or the S corporation named by
 line 13 when none is named.
 
 The reform also replaces `self_employed_pension_earned_income` (Pub. 560
-Deduction Worksheet for Self-Employed, step 3). Step 2 takes the Schedule C
-business's share of the deductible SE tax, split by net profit as above, and
-the same draw profits join the split.
+Deduction Worksheet for Self-Employed, step 3). Step 2 takes the selected
+retirement plan businesses' share of the deductible SE tax. The share uses
+their net profits and includes the same draw profits in the denominator.
 
 ## Benefit credit and active NIIT interaction
 
