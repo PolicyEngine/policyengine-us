@@ -32568,3 +32568,37 @@ candidates:
   state: ruled
   note: PolicyEngine follows the statute over HRA's worksheet, which is guidance. The worksheet's rounding of the
     semimonthly deficit to 50 cents matches the statute's whole-dollar grant for a monthly budget.
+- id: us-il:tanf-cuban-haitian-entrants-after-five-years
+  program: Illinois TANF
+  question: >-
+    Does Illinois continue TANF eligibility for Cuban and Haitian entrants
+    once five years have elapsed since the grant of entrant status?
+  years: {from: 1997, type: calendar}
+  sources:
+    - kind: regulation
+      title: 89 Ill. Adm. Code 112.10
+      url: https://ftp.ilga.gov/JCAR/AdminCode/089/089001120B00100R.html
+    - kind: statute
+      title: 305 ILCS 5/1-11(8)
+      url: https://ftp.ilga.gov/ILCS/Ch%200305/Act%200005/030500050K1-11.html
+    - kind: manual
+      title: IDHS PM 03-01-02-d
+      url: https://www.dhs.state.il.us/page.aspx?item=13175
+    - kind: statute
+      title: 8 USC 1612(b)(2)(A)(ii) and (b)(3)(A)
+      url: https://uscode.house.gov/us/usc/t8/s1612/
+  readings:
+    regulation: >-
+      Section 112.10 omits entrants. After federal protection ends,
+      entrant status alone does not qualify a person for TANF.
+    statute: >-
+      Section 1-11(8) and PM 03-01-02-d include entrants, so eligibility
+      continues after the first five years.
+  pe_us:
+    follows: conflicting-source
+    code:
+      - policyengine_us/variables/gov/states/il/dhs/tanf/eligibility/il_tanf_immigration_status_eligible_person.py
+      - policyengine_us/parameters/gov/states/il/dhs/tanf/qualified_noncitizen_statuses.yaml
+    prs:
+      - https://github.com/PolicyEngine/policyengine-us/pull/11391
+  state: unreviewed
