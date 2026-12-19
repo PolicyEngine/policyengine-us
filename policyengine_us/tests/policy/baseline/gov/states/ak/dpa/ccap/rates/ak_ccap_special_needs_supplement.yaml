@@ -199,3 +199,33 @@
     ak_ccap_max_provider_rate_per_child: 430
     # 7 AAC 41.060(a) limits the supplement to children under 13.
     ak_ccap_special_needs_supplement: 0
+
+- name: Developmental disability flag alone qualifies a 12-year-old for Alaska IN! and stops at age 13.
+  period: 2026-12
+  input:
+    people:
+      child_at_12:
+        age: {2026: 12}
+        immigration_status: {2026: CITIZEN}
+        ak_ccap_has_developmental_disability: true
+        ak_ccap_provider_type: APPROVED_RELATIVE_IN_HOME
+        ak_ccap_care_schedule: FT_MONTH
+      child_at_13:
+        age: {2026: 13}
+        immigration_status: {2026: CITIZEN}
+        ak_ccap_has_developmental_disability: true
+        ak_ccap_provider_type: APPROVED_RELATIVE_IN_HOME
+        ak_ccap_care_schedule: FT_MONTH
+    spm_units:
+      spm_unit:
+        members: [child_at_12, child_at_13]
+    households:
+      household:
+        members: [child_at_12, child_at_13]
+        state_code: {2026: AK}
+        county_str: {2026: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    ak_ccap_child_eligible: [true, true]
+    ak_ccap_authorized_rate_per_child: [430, 430]
+    # 7 AAC 41.060(a)-(b) accepts a diagnosed developmental disability without requiring is_disabled, under age 13 only.
+    ak_ccap_special_needs_supplement: [430, 0]

@@ -9,7 +9,7 @@ class is_young_adult_for_medicaid_fc(Variable):
     entity = Person
     label = "Medicaid young adult financial criteria"
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/cfr/text/42/435.222"
+    reference = "https://www.ecfr.gov/current/title-42/section-435.222"
 
     def formula(person, period, parameters):
         ma = parameters(period).gov.hhs.medicaid.eligibility.categories.young_adult

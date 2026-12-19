@@ -23,13 +23,13 @@ class nm_liheap(Variable):
         "https://www.srca.nm.gov/parts/title08/08.150.0620.html",
         # 8.150.110.8 D NMAC
         "https://www.srca.nm.gov/parts/title08/08.150.0110.html",
-        "https://www.hca.nm.gov/wp-content/uploads/Heating-and-Cooling-Point-and-Income-Guide-2026.pdf",
-        "https://www.hca.nm.gov/wp-content/uploads/NM-LIHEAP-FFY-2027-Point-and-Income-Guidelines.pdf",
+        "https://www.hca.nm.gov/sites/default/files/wp/Heating-and-Cooling-Point-and-Income-Guide-2026.pdf",
+        "https://www.hca.nm.gov/sites/default/files/2026-11/NM%20LIHEAP%20FFY%202027%20Point%20and%20Income%20Guidelines.pdf",
         # PDF pages 9-10
         "https://liheapch.acf.gov/docs/2026/state-plans/NM_Plan_2026.pdf#page=9",
-        "https://www.hca.nm.gov/wp-content/uploads/DETAILED-MODEL-PLAN-LIHEAP_10_01_2026-4.pdf#page=9",
+        "https://liheapch.acf.gov/docs/2027/state-plans/NM_Plan_2027.pdf#page=9",
         # PDF pages 2-3
-        "https://www.hca.nm.gov/wp-content/uploads/LHP-602-English-LIHEAP-Application-05.01.2026.pdf#page=2",
+        "https://web.archive.org/web/20261025010451/https://www.hca.nm.gov/wp-content/uploads/LHP-602-English-LIHEAP-Application-05.01.2026.pdf#page=2",
     )
 
     def formula(spm_unit, period, parameters):

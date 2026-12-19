@@ -99,7 +99,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         "float32 arithmetic rather than asymmetric one-sided cent recovery."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1396r-5#f_2",
+        "https://uscode.house.gov/us/usc/t42/s1396r-5/#f-2",
         "https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396r-5.htm",
         "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-358-323",
         "https://fhb.hhs.texas.gov/sites/default/files/documents/mepd-26-2.pdf#page=465",

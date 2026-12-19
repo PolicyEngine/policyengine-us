@@ -9,7 +9,7 @@ class il_ihwap_income_eligible(Variable):
     definition_period = YEAR
     defined_for = StateCode.IL
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/6862#7",
+        "https://uscode.house.gov/us/usc/t42/s6862/#7",
         "https://dceo.illinois.gov/communityservices/homeweatherization.html",
     )
 

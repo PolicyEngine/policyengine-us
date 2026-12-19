@@ -18,7 +18,10 @@ class ak_ccap_special_needs_supplement(Variable):
         p = parameters(period).gov.states.ak.dpa.ccap.special_needs
         age = person("age", period.this_year)
         is_disabled = person("is_disabled", period.this_year)
+        has_dev_disability = person("ak_ccap_has_developmental_disability", period)
         # 7 AAC 41.060(a) limits Alaska IN! to children under 13.
-        eligible_for_supplement = is_disabled & (age < p.age_limit)
+        eligible_for_supplement = (is_disabled | has_dev_disability) & (
+            age < p.age_limit
+        )
         authorized = person("ak_ccap_authorized_rate_per_child", period)
         return eligible_for_supplement * authorized * (p.supplement_multiplier - 1)
