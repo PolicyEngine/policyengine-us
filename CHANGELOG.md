@@ -1,3 +1,10 @@
+## [2.238.22] - 2026-12-19
+
+### Fixed
+
+- Use town-level provider regions for Connecticut Care 4 Kids payment rates when the town is available.
+
+
 ## [2.238.21] - 2026-12-19
 
 ### Fixed
