@@ -3,30 +3,48 @@ from policyengine_us.tools.social_security_benefit_levers import cola_events
 
 
 def _smib_msp_eligible(person, period, parameters):
+    base_msp = person("msp_eligible", period)
     # 89 Ill. Adm. Code 120.73(d) runs through the month after the
     # guideline announcement. The model dates the new guidelines to January.
     if period.start.month > 2:
-        return person("msp_eligible", period)
+        return base_msp
 
     year = period.this_year
+    in_il = person.household("state_code", year) == StateCode.IL
     current = person("social_security", year)
-    if not current.any():
-        return person("msp_eligible", period)
+    if not (in_il & (current > 0)).any():
+        return base_msp
 
     # Only identify a COLA when the two annual benefit levels match
     # the statutory increase after rounding down to whole monthly dollars.
     previous = person("social_security", year.last_year).astype(float)
-    rate = cola_events(parameters, year.start.year)[-1]["rate"]
+    if not (in_il & (previous > 0)).any():
+        return base_msp
+
+    events = [
+        event
+        for event in cola_events(parameters, year.start.year)
+        if event["payment_year"] == year.start.year
+    ]
+    if not events:
+        return base_msp
+    rate = events[-1]["rate"]
     # Add the increment separately so that rounding 1 + rate in binary
     # cannot push an exact dollar below the floor.
     monthly = previous / MONTHS_IN_YEAR
     adjusted = np.floor(monthly + monthly * rate) * MONTHS_IN_YEAR
-    cola = where((previous > 0) & (current == adjusted), max_(current - previous, 0), 0)
+    cola = where(
+        in_il & (previous > 0) & (current == adjusted),
+        max_(current - previous, 0),
+        0,
+    )
     if not cola.any():
-        return person("msp_eligible", period)
+        return base_msp
 
     # Reuse the MSP spouse and income tests with the increase removed
-    # before exclusions. Only SLIB and QI-1 use this adjusted income.
+    # before exclusions. Only SLIB and QI-1 use this adjusted income;
+    # OR with base_msp so excluding the COLA never revokes eligibility
+    # across the 100% FPL QMB/SLIB boundary.
     simulation = person.simulation
     name = f"{simulation.branch_name}_il_smib_{period}"
     try:
@@ -37,14 +55,14 @@ def _smib_msp_eligible(person, period, parameters):
             {
                 "ssi_unearned_income": (
                     year,
-                    person("ssi_unearned_income", year) - cola,
+                    max_(person("ssi_unearned_income", year) - cola, 0),
                 ),
                 "uncapped_ssi": person("uncapped_ssi", period),
                 "is_medicaid_eligible": (year, person("is_medicaid_eligible", year)),
                 "is_qmb_eligible": person("is_qmb_eligible", period),
             },
         )
-        return branch.calculate("msp_eligible", period)
+        return base_msp | branch.calculate("msp_eligible", period)
     finally:
         simulation.branches.pop(name, None)
 

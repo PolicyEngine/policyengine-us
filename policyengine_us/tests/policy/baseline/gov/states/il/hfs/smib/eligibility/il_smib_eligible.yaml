@@ -211,3 +211,27 @@
     # The Illinois exclusion leaves the federal MSP calculation unchanged.
     msp_countable_income:
       2026-01: 1804
+
+# Crossing the 100% FPL QMB/SLIB boundary via COLA must not revoke SMIB in Jan-Feb.
+- name: SMIB eligible - SLIB participant crossing 100% FPL via COLA retains SMIB in January and February
+  period: 2026
+  input:
+    age: 67
+    immigration_status: CITIZEN
+    medicare_quarters_of_coverage: 40
+    # 2025: $1,330/mo -> 2026 2.8% COLA: floor(1330 + 37.24) = $1,367/mo.
+    social_security_retirement:
+      2025: 15_960
+      2026: 16_404
+    is_medicaid_eligible: false
+    il_aabd_eligible_person: false
+    il_tanf_eligible: false
+    is_ssi_aged_blind_disabled: false
+    state_code: IL
+  output:
+    # Post-COLA countable is $1,342 (SLIB: $1,330 < $1,342 < $1,596);
+    # pre-COLA countable is $1,305 (<= $1,330). SMIB stays $202.90 all three months.
+    il_smib:
+      2026-01: 202.90
+      2026-02: 202.90
+      2026-03: 202.90
