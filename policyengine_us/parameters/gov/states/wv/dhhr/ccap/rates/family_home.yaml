@@ -8,7 +8,7 @@ metadata:
     - wv_ccap_quality_tier
     - wv_ccap_child_age_category
   reference:
-    - title: WV Child Care Subsidy Appendix B — Rate Structure (Oct 1, 2024)
+    - title: WV Child Care Subsidy Appendix B — Rate Structure (Oct 1, 2024), as republished November 4, 2026
       href: https://bfa.wv.gov/media/6831/download?inline#page=1
 
 TIER_I:
@@ -28,7 +28,7 @@ TIER_II:
   PRESCHOOL:
     2024-10-01: 32
   SCHOOL_AGE:
-    2024-10-01: 29
+    2024-10-01: 31
 TIER_III:
   INFANT:
     2024-10-01: 36
