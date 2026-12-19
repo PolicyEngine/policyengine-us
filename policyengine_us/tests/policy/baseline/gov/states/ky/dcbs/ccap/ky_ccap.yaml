@@ -100,3 +100,132 @@
   output:
     # reimbursement $100 < copay $200 -> max(100 - 200, 0) = $0.
     ky_ccap: 0
+
+- name: The October 2026 increase makes a two-person family eligible at the new limit.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        weekly_hours_worked_before_lsr: 30
+        employment_income: 60_192
+      child:
+        age: 4
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 9_600
+        ky_ccap_daily_rate:
+          2026-09: 30
+          2026-10: 30
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: KY
+        county_str: JEFFERSON_COUNTY_KY
+  output:
+    # $60,192 / 12 = $5,016, above September's $4,862 limit
+    # and equal to October's $5,016 limit.
+    ky_ccap_countable_income:
+      2026-09: 5_016
+      2026-10: 5_016
+    ky_ccap_income_eligible:
+      2026-09: false
+      2026-10: true
+    ky_ccap_eligible:
+      2026-09: false
+      2026-10: true
+    # October copay is $15 x 20 days = $300.
+    # The $40 daily charge ($9,600 / 12 / 20) exceeds the $30 rate.
+    # October subsidy is $30 x 20 - $300 = $300.
+    ky_ccap_copay:
+      2026-10: 300
+    ky_ccap:
+      2026-09: 0
+      2026-10: 300
+
+- name: An eight-person family qualifies at the October 2026 limit.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        weekly_hours_worked_before_lsr: 30
+        employment_income: 122_148
+      child:
+        age: 4
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 9_600
+        ky_ccap_daily_rate:
+          2026-10: 30
+      sibling1: {age: 6}
+      sibling2: {age: 7}
+      sibling3: {age: 8}
+      sibling4: {age: 9}
+      sibling5: {age: 10}
+      sibling6: {age: 11}
+    tax_units:
+      tax_unit:
+        members: [parent, child, sibling1, sibling2, sibling3, sibling4, sibling5, sibling6]
+    spm_units:
+      spm_unit:
+        members: [parent, child, sibling1, sibling2, sibling3, sibling4, sibling5, sibling6]
+    households:
+      household:
+        members: [parent, child, sibling1, sibling2, sibling3, sibling4, sibling5, sibling6]
+        state_code: KY
+        county_str: JEFFERSON_COUNTY_KY
+  output:
+    # $122,148 / 12 = $10,179, equal to the October limit.
+    ky_ccap_countable_income:
+      2026-10: 10_179
+    ky_ccap_income_eligible:
+      2026-10: true
+    ky_ccap_eligible:
+      2026-10: true
+    # Daily copay before the cap is $25 + 7 - 6 = $26.
+    # The $25 cap gives a $500 copay and $30 x 20 - $500 = $100 in subsidy.
+    ky_ccap_copay:
+      2026-10: 500
+    ky_ccap:
+      2026-10: 100
+
+- name: A nine-person family gets the October 2026 additional-person amount.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 124_800
+      child: {age: 4}
+      sibling1: {age: 6}
+      sibling2: {age: 7}
+      sibling3: {age: 8}
+      sibling4: {age: 9}
+      sibling5: {age: 10}
+      sibling6: {age: 11}
+      sibling7: {age: 12}
+    tax_units:
+      tax_unit:
+        members: [parent, child, sibling1, sibling2, sibling3, sibling4, sibling5, sibling6, sibling7]
+    spm_units:
+      spm_unit:
+        members: [parent, child, sibling1, sibling2, sibling3, sibling4, sibling5, sibling6, sibling7]
+    households:
+      household:
+        members: [parent, child, sibling1, sibling2, sibling3, sibling4, sibling5, sibling6, sibling7]
+        state_code: KY
+  output:
+    # $124,800 / 12 = $10,400, equal to $10,179 + $221.
+    ky_ccap_countable_income:
+      2026-10: 10_400
+    ky_ccap_income_eligible:
+      2026-10: true
