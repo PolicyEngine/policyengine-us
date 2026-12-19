@@ -37,10 +37,12 @@ class ma_part_b_taxable_income_exemption(Variable):
             "medical_expense_deduction", period
         )
         medical_dental_exemption = itemizes * federal_medical_expense_deduction
+        adoption_fee_exemption = tax_unit("ma_adoption_fee_exemption", period)
         return (
             personal_exemption
             + dependent_exemption
             + aged_exemption
             + blind_exemption
             + medical_dental_exemption
+            + adoption_fee_exemption
         )
