@@ -1,0 +1,1 @@
+Extend Vermont Reach Up eligibility to dependent full-time secondary students under age 22 starting in January 2024. Exclude earnings of eligible full- and part-time student children starting in August 2024.
