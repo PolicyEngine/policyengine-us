@@ -38,3 +38,27 @@
         state_code: HI
   output:
     hi_liheap_disabled_member: [true, true, true, true, true, false]
+
+- name: Case 2, a Railroad Retirement disability annuity identifies a disabled member.
+  period: 2026
+  # FY2027 Policies and Procedures 1.2 (PDF page 58) names "Individuals
+  # receiving Railroad Retirement Disability". The first member receives a
+  # railroad disability annuity and has no disability flag; the second receives
+  # a railroad retirement annuity that isn't based on disability.
+  input:
+    people:
+      person1:
+        age: 50
+        ssi: 0
+        railroad_benefits: 18_000
+        railroad_disability_benefits: 18_000
+      person2:
+        age: 66
+        ssi: 0
+        railroad_benefits: 18_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: HI
+  output:
+    hi_liheap_disabled_member: [true, false]

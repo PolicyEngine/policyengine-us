@@ -163,3 +163,195 @@
     # recipients is counted (State Plan Financial Rules 3 and 4).
     # 1_200 + 600 = 1_800
     nc_tanf_countable_gross_unearned_income: 1_800
+
+- name: Case 9, railroad retirement benefits count as unearned income.
+  # WF-114 lists "Railroad Retirement" as countable unearned income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    railroad_benefits: 12_000
+  output:
+    nc_tanf_countable_gross_unearned_income: 12_000
+
+- name: Case 10, Work First deducts a withheld railroad Medicare premium.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    railroad_benefits: 13_200
+    railroad_benefits_medicare_premium_withheld: 1_200
+  output:
+    nc_tanf_countable_gross_unearned_income: 12_000
+
+- name: Case 11, a negative railroad Medicare withholding does not increase Work First income.
+  period: 2026
+  input:
+    state_code: NC
+    railroad_benefits: 0
+    railroad_benefits_medicare_premium_withheld: -1_200
+  output:
+    nc_tanf_countable_gross_unearned_income: 0
+
+- name: Case 12, Work First floors negative railroad income at zero.
+  period: 2026
+  input:
+    state_code: NC
+    railroad_benefits: -1_200
+    railroad_benefits_medicare_premium_withheld: 0
+  output:
+    nc_tanf_countable_gross_unearned_income: 0
+
+- name: Case 13, Work First leaves a railroad lump sum out of income.
+  # WF-114 section XVI.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    railroad_benefits: 24_000
+    railroad_benefits_retroactive_lump_sum: 12_000
+  output:
+    nc_tanf_countable_gross_unearned_income: 12_000
+
+- name: Case 14, a railroad lump sum stays out of Work First income the next year.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: NC, 2027: NC}
+    railroad_benefits: {2026: 12_000}
+    railroad_benefits_retroactive_lump_sum: {2026: 12_000}
+  output:
+    nc_tanf_countable_gross_unearned_income: 0
+
+- name: Case 15, Work First excludes grandparents' railroad annuities when the child's parent lives elsewhere.
+  period: 2026
+  input:
+    people:
+      grandmother: {person_id: 1, age: 60, railroad_benefits: 12_000}
+      grandfather: {person_id: 2, age: 62, railroad_benefits: 6_000}
+      # No one in the household is person 9.
+      grandchild: {person_id: 3, parent_1_id: 9, age: 8, railroad_benefits: 600}
+    spm_units:
+      spm_unit: {members: [grandmother, grandfather, grandchild]}
+    households:
+      household: {members: [grandmother, grandfather, grandchild], state_code: NC}
+  output:
+    # WF-114 section I: the child's own 600 counts.
+    nc_tanf_countable_gross_unearned_income: 600
+
+- name: Case 16, parentage reported in one household does not change Work First income in another.
+  period: 2026
+  input:
+    people:
+      adult: {age: 40, railroad_benefits: 12_000}
+      child: {age: 8, railroad_benefits: 600}
+      parent: {age: 40, is_parent: true, railroad_benefits: 9_000}
+      other_adult: {age: 66, railroad_benefits: 6_000}
+      other_child: {age: 8}
+    tax_units:
+      tax_unit: {members: [adult, child]}
+      other_tax_unit: {members: [parent, other_child]}
+      other_adult_tax_unit: {members: [other_adult]}
+    marital_units:
+      adult_unit: {members: [adult]}
+      child_unit: {members: [child]}
+      parent_unit: {members: [parent]}
+      other_adult_unit: {members: [other_adult]}
+      other_child_unit: {members: [other_child]}
+    spm_units:
+      spm_unit: {members: [adult, child]}
+      other_spm_unit: {members: [parent, other_adult, other_child]}
+    households:
+      household: {members: [adult, child], state_code: NC}
+      other_household: {members: [parent, other_adult, other_child], state_code: NC}
+  output:
+    # No input identifies the first child's parent, so only the child's own 600
+    # counts. The second household reports the parent, so only theirs does.
+    nc_tanf_countable_gross_unearned_income: [600, 9_000]
+
+- name: Case 17, Work First counts a step-parent's railroad annuity and excludes a grandmother's.
+  period: 2026
+  input:
+    people:
+      mother: {person_id: 1, age: 35}
+      stepfather: {person_id: 2, age: 40, railroad_benefits: 12_000}
+      child: {person_id: 3, parent_1_id: 1, age: 8}
+      grandmother: {person_id: 4, age: 66, railroad_benefits: 6_000}
+    # The couple files separately. Their marriage, not a joint return, makes
+    # the husband a step-parent.
+    tax_units:
+      mother_unit: {members: [mother, child]}
+      stepfather_unit: {members: [stepfather]}
+      grandmother_unit: {members: [grandmother]}
+    marital_units:
+      married: {members: [mother, stepfather]}
+      child_unit: {members: [child]}
+      grandmother_marital_unit: {members: [grandmother]}
+    spm_units:
+      spm_unit: {members: [mother, stepfather, child, grandmother]}
+    households:
+      household: {members: [mother, stepfather, child, grandmother], state_code: NC}
+  output:
+    # WF-114 section I counts parents, "biological, adoptive, step", and not
+    # other adults: the stepfather's 12,000 and none of the grandmother's 6,000.
+    nc_tanf_countable_gross_unearned_income: 12_000
+
+- name: Case 18, parentage reported in another household leaves a caretaker's annuity out of Work First income.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, own_children_in_household: 1, railroad_benefits: 9_000}
+      caretaker: {age: 45, railroad_benefits: 6_000}
+      child: {age: 8}
+      other_parent: {age: 40, is_parent: true}
+      other_child: {age: 8}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+      caretaker_tax_unit: {members: [caretaker]}
+      other_tax_unit: {members: [other_parent, other_child]}
+    marital_units:
+      parent_unit: {members: [parent]}
+      caretaker_unit: {members: [caretaker]}
+      child_unit: {members: [child]}
+      other_parent_unit: {members: [other_parent]}
+      other_child_unit: {members: [other_child]}
+    spm_units:
+      spm_unit: {members: [parent, caretaker, child]}
+      other_spm_unit: {members: [other_parent, other_child]}
+    households:
+      household: {members: [parent, caretaker, child], state_code: NC}
+      other_household: {members: [other_parent, other_child], state_code: NC}
+  output:
+    # The first parent's child count identifies them, so only their annuity
+    # counts.
+    nc_tanf_countable_gross_unearned_income: [9_000, 0]
+
+- name: Case 19, a teen parent does not make another adult a parent in Work First.
+  period: 2026
+  input:
+    people:
+      adult: {age: 45, railroad_benefits: 12_000}
+      teen: {age: 17, own_children_in_household: 1, railroad_benefits: 600}
+      infant: {age: 0}
+    spm_units:
+      spm_unit: {members: [adult, teen, infant]}
+    households:
+      household: {members: [adult, teen, infant], state_code: NC}
+  output:
+    # Nothing identifies the adult as a parent. The teen's own 600 counts.
+    nc_tanf_countable_gross_unearned_income: 600
+
+- name: Case 20, Work First excludes caretakers' railroad annuities in a child-only household without parent ids.
+  period: 2026
+  input:
+    people:
+      grandmother: {age: 60, is_parent: false, railroad_benefits: 12_000}
+      grandfather: {age: 62, is_parent: false, railroad_benefits: 6_000}
+      grandchild: {age: 8}
+    spm_units:
+      spm_unit: {members: [grandmother, grandfather, grandchild]}
+    households:
+      household: {members: [grandmother, grandfather, grandchild], state_code: NC}
+  output:
+    # WF-114 section I does not count a non-parent caretaker's income.
+    nc_tanf_countable_gross_unearned_income: 0

@@ -58,3 +58,15 @@
         state_code: AK
   output:
     ak_ccap_countable_unearned_income: 0
+
+- name: Case 4, Alaska leaves out a railroad lump-sum death payment.
+  # Manual 4080-3 C(2)(f): lump sums count only above $500.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: AK
+    railroad_benefits: 12_255
+    railroad_benefits_nonretroactive_lump_sum: 255
+  output:
+    # (12,255 - 255) / 12 = 1,000.
+    ak_ccap_countable_unearned_income: 1_000

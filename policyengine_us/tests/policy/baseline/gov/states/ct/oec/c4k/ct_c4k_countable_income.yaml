@@ -308,3 +308,15 @@
   output:
     # (24,000 + 6,000) / 12 = 2,500
     ct_c4k_countable_income: 2_500
+
+- name: Case 14, Connecticut leaves out a railroad lump-sum death payment.
+  # 17b-749-05(b)(2)(I): lump sums totaling less than $600 a calendar year.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: CT
+    railroad_benefits: 12_255
+    railroad_benefits_nonretroactive_lump_sum: 255
+  output:
+    # (12,255 - 255) / 12 = 1,000.
+    ct_c4k_countable_income: 1_000
