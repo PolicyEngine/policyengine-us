@@ -29,6 +29,7 @@ def _eval_annual_source_f64(entity, source, year, _depth=0):
         _depth >= 3
         or not isinstance(var.adds, (list, tuple))
         or len(var.adds) == 0
+        or bool(getattr(var, "subtracts", None))
         or var.defined_for is not None
         or var.calculate_output is not None
         or var.end is not None
@@ -73,6 +74,7 @@ def _recover_monthly_f64(values, entity=None, variable_name=None, period=None):
         same_count = np.zeros(values.shape, dtype=np.int32)
         input_count = np.zeros(values.shape, dtype=np.int32)
         other_sum = np.zeros(values.shape, dtype=np.float64)
+        other_err = np.zeros(values.shape, dtype=np.float64)
         for m in period.this_year.get_subperiods(MONTH):
             if has_input_for_period(entity.simulation, variable_name, m):
                 # Read via entity() so child branches see branch-local inputs
@@ -82,29 +84,45 @@ def _recover_monthly_f64(values, entity=None, variable_name=None, period=None):
                 same_count = same_count + is_same.astype(np.int32)
                 input_count = input_count + 1
                 other_sum = other_sum + where(is_same, 0.0, _recover_annual_f64(m_val))
+                other_err = other_err + where(
+                    is_same,
+                    0.0,
+                    np.spacing(np.abs(m_val).astype(np.float32)).astype(np.float64),
+                )
         result = where(is_monthly_cent, monthly_cents, raw_f64)
         matched = is_monthly_cent.copy()
-        for k in range(MONTHS_IN_YEAR, 1, -1):
+        for k in range(MONTHS_IN_YEAR, 0, -1):
             in_k = (~matched) & (same_count == k)
+            if k == 1:
+                in_k = in_k & (input_count == MONTHS_IN_YEAR)
             if not np.any(in_k):
                 continue
             # When all 12 months have inputs (e.g. partial-year monthly input
             # plus annual total), reconstruct the annual total in cents first
             # so float32 subtraction error does not shift remaining/k.
             full_year_in_k = in_k & (input_count == MONTHS_IN_YEAR)
+            annual_est = np.round(other_sum + raw_f64 * k, 2)
             ak = where(
                 full_year_in_k,
-                np.round(other_sum + raw_f64 * k, 2) - other_sum,
+                annual_est - other_sum,
                 np.round(raw_f64 * k, 2),
             )
             prorated = ak / k
             exact_f32 = prorated.astype(np.float32)
-            # Allow 1 float32 ULP when Core subtracts a stored float32 monthly
-            # input from a float64/float32 annual total before dividing by k,
-            # guarded so 1 ULP is strictly less than half a (1/k)-cent step.
-            ulp_ok = (np.spacing(values) < (0.005 / k)) & (
-                np.abs(values - exact_f32) <= np.spacing(values)
+            # Account for accumulated float32 subtraction error when Core
+            # subtracts stored float32 monthly inputs from an annual total
+            # before dividing by k, guarded below half a (1/k)-cent step.
+            sub_err = where(
+                full_year_in_k,
+                (
+                    np.spacing(np.abs(annual_est).astype(np.float32)).astype(np.float64)
+                    + other_err
+                )
+                / k,
+                0.0,
             )
+            tol = 2.0 * sub_err + np.spacing(np.abs(values)).astype(np.float64)
+            ulp_ok = (tol < (0.005 / k)) & (np.abs(raw_f64 - prorated) <= tol)
             mk = in_k & (
                 (exact_f32 == values)
                 | ((ak.astype(np.float32) / np.float32(k)) == values)
@@ -218,6 +236,9 @@ def _countable_earned_income_f64(spm_unit, period, parameters):
         | person("is_in_secondary_school", year)
         | person("is_full_time_student", year)
         | person("is_full_time_college_student", year)
+        | person("is_part_time_college_student", year)
+        | person("four_year_college_student", year)
+        | person("technical_institution_student", year)
     )
     # IDAPA 16.03.08.127: marriage removes dependent-child status permanently,
     # and subsequent separation, divorce, or widowhood does not restore it.
@@ -229,6 +250,13 @@ def _countable_earned_income_f64(spm_unit, period, parameters):
         | (filing_status == FilingStatus.JOINT)
         | (filing_status == FilingStatus.SURVIVING_SPOUSE)
     )
+    divorce_year = person("divorce_year", year)
+    divorce_year_default = person.simulation.tax_benefit_system.variables[
+        "divorce_year"
+    ].default_value
+    is_divorced = (divorce_year != divorce_year_default) & (
+        divorce_year <= period.start.year
+    )
     is_ever_married = (
         (person.marital_unit.nb_persons() >= 2)
         | person("is_tax_unit_spouse", year)
@@ -236,6 +264,7 @@ def _countable_earned_income_f64(spm_unit, period, parameters):
         | person("is_separated", year)
         | person("is_separated_under_decree", year)
         | person("is_surviving_spouse", year)
+        | is_divorced
     )
     is_potential_dependent = age_eligible_child & ~is_ever_married
     # IDAPA 16.03.08.215.03 contains no separate-tax-filing exception; use

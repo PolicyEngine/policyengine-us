@@ -539,7 +539,9 @@ RULED_READS = {
 # constant lists. ia_ssa and sd_ssp_independent loop over SSI's earned and
 # unearned income sources to test for other income. id_tafi loops over
 # Idaho TAFI's earned and unearned income sources in float64 to compute
-# countable income and subtract it from the maximum grant. The school meal
+# countable income, subtract it from the work incentive table for families with
+# earnings (or the maximum grant otherwise), and cap at the maximum grant. The
+# school meal
 # formulas
 # read school_meal_{meal}_tier and school_meal_child_{meal}_tier for breakfast
 # and lunch to allocate the subsidy by meal and tier. The four Social Security

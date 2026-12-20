@@ -36,7 +36,12 @@ class id_tafi(Variable):
                 raw_grant_standard, spm_unit, "id_tafi_grant_standard", period
             )
         else:
-            grant_standard = _id_tafi_grant_standard_f64(spm_unit, period, parameters)
+            in_idaho = spm_unit.household("state_code", period) == StateCode.ID
+            grant_standard = where(
+                in_idaho,
+                _id_tafi_grant_standard_f64(spm_unit, period, parameters),
+                0.0,
+            )
         has_earned_income = _countable_earned_f64(spm_unit, period, parameters) > 0
         rounded_grant = np.floor(grant_standard)
         grant = min_(
