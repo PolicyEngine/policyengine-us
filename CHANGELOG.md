@@ -1,3 +1,10 @@
+## [2.239.20] - 2026-12-20
+
+### Fixed
+
+- North Carolina Work First counts workers' compensation as unearned income.
+
+
 ## [2.239.19] - 2026-12-20
 
 ### Fixed
