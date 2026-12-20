@@ -257,7 +257,7 @@
     # Each spouse's own wages, with no Montana additions or subtractions.
     mt_agi_indiv: [60_000, 40_000]
 
-- name: Charitable allocation agrees across separate paths at default half share
+- name: Charitable deduction splits at default half spouse allocation share and preserves joint total
   period: 2022
   absolute_error_margin: 0.01
   input:
@@ -289,7 +289,7 @@
   output:
     # Donations of 0, 400 and 800 are below the charitable AGI cap.
     # Income is below both federal taxable income and MT withholding thresholds,
-    # so the aggregates contain only charity; the two separate paths must agree.
+    # so the aggregates contain only charity; separate deductions reflect the spouse allocation rate while preserving the joint total.
     charitable_deduction: [0, 400, 800]
     mt_federal_income_tax_deduction_indiv: [0, 0, 0, 0, 0, 0, 0, 0, 0]
     # Each spouse receives 0.5 times charity; dependents receive zero.
@@ -297,7 +297,7 @@
     # Joint charity remains intact regardless of the separate allocation rate.
     mt_itemized_deductions_joint: [0, 0, 0, 400, 0, 0, 800, 0, 0]
 
-- name: Charitable allocation agrees across separate paths at reformed share 0
+- name: Charitable deduction splits at reformed spouse allocation share 0 and preserves joint total
   period: 2022
   absolute_error_margin: 0.01
   input:
@@ -330,7 +330,7 @@
   output:
     # Donations of 0, 400 and 800 are below the charitable AGI cap.
     # Income is below both federal taxable income and MT withholding thresholds,
-    # so the aggregates contain only charity; the two separate paths must agree.
+    # so the aggregates contain only charity; separate deductions reflect the spouse allocation rate while preserving the joint total.
     charitable_deduction: [0, 400, 800]
     mt_federal_income_tax_deduction_indiv: [0, 0, 0, 0, 0, 0, 0, 0, 0]
     # Each spouse receives 0 times charity; dependents receive zero.
@@ -338,7 +338,7 @@
     # Joint charity remains intact regardless of the separate allocation rate.
     mt_itemized_deductions_joint: [0, 0, 0, 400, 0, 0, 800, 0, 0]
 
-- name: Charitable allocation agrees across separate paths at reformed share 0.25
+- name: Charitable deduction splits at reformed spouse allocation share 0 and preserves joint total.25
   period: 2022
   absolute_error_margin: 0.01
   input:
@@ -371,7 +371,7 @@
   output:
     # Donations of 0, 400 and 800 are below the charitable AGI cap.
     # Income is below both federal taxable income and MT withholding thresholds,
-    # so the aggregates contain only charity; the two separate paths must agree.
+    # so the aggregates contain only charity; separate deductions reflect the spouse allocation rate while preserving the joint total.
     charitable_deduction: [0, 400, 800]
     mt_federal_income_tax_deduction_indiv: [0, 0, 0, 0, 0, 0, 0, 0, 0]
     # Each spouse receives 0.25 times charity; dependents receive zero.
@@ -379,7 +379,7 @@
     # Joint charity remains intact regardless of the separate allocation rate.
     mt_itemized_deductions_joint: [0, 0, 0, 400, 0, 0, 800, 0, 0]
 
-- name: Charitable allocation agrees across separate paths at reformed share 0.75
+- name: Charitable deduction splits at reformed spouse allocation share 0 and preserves joint total.75
   period: 2022
   absolute_error_margin: 0.01
   input:
@@ -412,7 +412,7 @@
   output:
     # Donations of 0, 400 and 800 are below the charitable AGI cap.
     # Income is below both federal taxable income and MT withholding thresholds,
-    # so the aggregates contain only charity; the two separate paths must agree.
+    # so the aggregates contain only charity; separate deductions reflect the spouse allocation rate while preserving the joint total.
     charitable_deduction: [0, 400, 800]
     mt_federal_income_tax_deduction_indiv: [0, 0, 0, 0, 0, 0, 0, 0, 0]
     # Each spouse receives 0.75 times charity; dependents receive zero.
@@ -420,7 +420,7 @@
     # Joint charity remains intact regardless of the separate allocation rate.
     mt_itemized_deductions_joint: [0, 0, 0, 400, 0, 0, 800, 0, 0]
 
-- name: Charitable allocation agrees across separate paths at reformed share 1
+- name: Charitable deduction splits at reformed spouse allocation share 1 and preserves joint total
   period: 2022
   absolute_error_margin: 0.01
   input:
@@ -453,11 +453,10 @@
   output:
     # Donations of 0, 400 and 800 are below the charitable AGI cap.
     # Income is below both federal taxable income and MT withholding thresholds,
-    # so the aggregates contain only charity; the two separate paths must agree.
+    # so the aggregates contain only charity; separate deductions reflect the spouse allocation rate while preserving the joint total.
     charitable_deduction: [0, 400, 800]
     mt_federal_income_tax_deduction_indiv: [0, 0, 0, 0, 0, 0, 0, 0, 0]
     # Each spouse receives 1 times charity; dependents receive zero.
     mt_itemized_deductions_indiv: [0, 0, 0, 400, 400, 0, 800, 800, 0]
     # Joint charity remains intact regardless of the separate allocation rate.
     mt_itemized_deductions_joint: [0, 0, 0, 400, 0, 0, 800, 0, 0]
-
