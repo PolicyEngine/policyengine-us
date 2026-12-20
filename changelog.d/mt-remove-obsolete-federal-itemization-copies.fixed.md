@@ -1,1 +1,0 @@
-Removed obsolete Montana `*_for_federal_itemization` variables and pointed `state_itemized_deductions` directly to `mt_itemized_deductions_indiv` and `mt_itemized_deductions_joint`, eliminating the state-withholding proxy and repealed post-2023 federal-tax deduction from Montana `state_itemized_deductions`.
