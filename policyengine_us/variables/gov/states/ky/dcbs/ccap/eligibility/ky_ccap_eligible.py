@@ -24,17 +24,16 @@ class ky_ccap_eligible(Variable):
         assets = spm_unit("spm_unit_assets", period.this_year)
         asset_limit = parameters(period.this_year).gov.hhs.ccdf.asset_limit
         asset_eligible = assets < asset_limit
-        # Per Kentucky CCAP Manual MS 1535 and MS 2000 (and 922 KAR 2:160
-        # §§ 4(5) and 5), only Protection and Permanency protective/preventive
-        # referral cases (CCBP/CCRP) waive the asset test — foster status
-        # alone without a qualifying protective-services referral does not.
-        person = spm_unit.members
-        has_protective_services_referral = spm_unit.any(
-            person("receives_or_needs_protective_services", period.this_year)
+        # Per Kentucky CCAP Manual MS 1535, MS 2000, and MS 3580 (and DCBS
+        # procedure C3.4), only explicit Protection and Permanency CCBP/CCRP
+        # child-care referral cases waive the asset limit — general foster or
+        # protective-services status without a child-care referral does not.
+        has_ccbp_ccrp_referral = spm_unit(
+            "ky_ccap_has_protection_permanency_referral", period
         )
         return (
             has_eligible_child
             & income_eligible
             & activity_eligible
-            & (asset_eligible | has_protective_services_referral)
+            & (asset_eligible | has_ccbp_ccrp_referral)
         )
