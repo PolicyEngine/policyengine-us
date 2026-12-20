@@ -188,3 +188,69 @@
     # $309 - $497 x 60% - $0.80 = $10.
     # $309 - $497.02 x 60% - $0.79 = $9.998, which rounds down to $9.
     id_tafi: [10, 0]
+
+- name: Exact ten-dollar grants survive float32 precision in both earned and unearned branches
+  period: 2026-01
+  input:
+    people:
+      parent_earned:
+        age: 30
+        employment_income_before_lsr: 399
+        alimony_income: 163.32
+        social_security: 3_138.60
+      child_earned:
+        age: 10
+        social_security: 46.68
+      parent_unearned:
+        age: 30
+        social_security: 3_081.60
+      child_unearned:
+        age: 10
+        social_security: 506.40
+    spm_units:
+      unit_earned:
+        members: [parent_earned, child_earned]
+      unit_unearned:
+        members: [parent_unearned, child_unearned]
+    households:
+      hh_earned:
+        members: [parent_earned, child_earned]
+        state_code: ID
+      hh_unearned:
+        members: [parent_unearned, child_unearned]
+        state_code: ID
+  output:
+    # Unit 1: $309 - $19.95 - $279.05 = $10.00 -> pays $10.
+    # Unit 2: $309 - $299.00 = $10.00 -> pays $10.
+    id_tafi_grant_standard: [10, 10]
+    id_tafi: [10, 10]
+
+- name: Grant rounding and ten-dollar minimum apply before March 2022
+  period: 2022-03
+  input:
+    people:
+      parent_min:
+        age: {2022: 30}
+        social_security: {2022: 3_600}
+      child_min:
+        age: {2022: 10}
+      parent_round:
+        age: {2022: 30}
+        employment_income_before_lsr: {2022: 2_412}
+      child_round:
+        age: {2022: 10}
+    spm_units:
+      unit_min:
+        members: [parent_min, child_min]
+      unit_round:
+        members: [parent_round, child_round]
+    households:
+      hh_min:
+        members: [parent_min, child_min]
+        state_code: {2022: ID}
+      hh_round:
+        members: [parent_round, child_round]
+        state_code: {2022: ID}
+  output:
+    # Effective July 1998 per IDAPA 16.03.08 §§ 252, 254 (no March 2022 cliff).
+    id_tafi: [0, 188]

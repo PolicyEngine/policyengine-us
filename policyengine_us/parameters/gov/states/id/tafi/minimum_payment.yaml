@@ -1,12 +1,14 @@
 description: Idaho pays no Temporary Assistance for Families in Idaho grant when the grant amount is below this amount.
 
 values:
-  2022-03-17: 10
+  1998-07-01: 10
 
 metadata:
   unit: currency-USD
   period: month
   label: Idaho TAFI minimum payment
   reference:
-    - title: IDAPA 16.03.08.254 - Grant Less Than Ten Dollars Not Paid
+    - title: IDAPA 16.03.08.254 (7-1-98) - Grant Less Than Ten Dollars Not Paid
+      href: https://adminrules.idaho.gov/rules/2019%20Archive%20C1/16/160308.pdf#page=22
+    - title: IDAPA 16.03.08.254 (3-17-22) - Grant Less Than Ten Dollars Not Paid
       href: https://adminrules.idaho.gov/rules/2025%20Archive/16/160308.pdf#page=21

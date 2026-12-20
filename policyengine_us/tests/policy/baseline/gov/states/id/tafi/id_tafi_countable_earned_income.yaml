@@ -169,3 +169,109 @@
   output:
     # Exclude the dependent's $200/month. Count $2,412 / 12 x 60% = $120.60 for the minor head.
     id_tafi_countable_earned_income: [0, 120.60]
+
+- name: Married minor student does not receive dependent earnings exclusion
+  period: 2026-01
+  input:
+    people:
+      spouse_adult:
+        age: 18
+      minor_student:
+        age: 17
+        is_in_k12_school: true
+        employment_income_before_lsr: 2_400
+      infant:
+        age: 1
+    marital_units:
+      couple:
+        members: [spouse_adult, minor_student]
+      baby_mu:
+        members: [infant]
+    spm_units:
+      unit:
+        members: [spouse_adult, minor_student, infant]
+    households:
+      household:
+        members: [spouse_adult, minor_student, infant]
+        state_code: ID
+  output:
+    # IDAPA 16.03.08.127: married minor is no longer a dependent child.
+    # $200 x 60% = $120 countable; work incentive $389 - $120 = $269.
+    id_tafi_countable_earned_income: 120
+    id_tafi: 269
+
+- name: Separate-filing dependent student retains earnings exclusion
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 38
+      student:
+        age: 17
+        is_in_k12_school: true
+        employment_income_before_lsr: 2_400
+        tax_unit_role_input: HEAD
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      parent_tax:
+        members: [parent]
+      student_tax:
+        members: [student]
+    spm_units:
+      unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: ID
+  output:
+    # IDAPA 16.03.08.215.03 has no separate-filing exception.
+    id_tafi_countable_earned_income: 0
+    id_tafi: 309
+
+- name: Historical dependent-child rule excludes full-time 18-year-old secondary student before April 2019
+  period: 2019-03
+  input:
+    people:
+      parent:
+        age: {2019: 40}
+      student_18:
+        age: {2019: 18}
+        is_in_secondary_school: {2019: true}
+        is_full_time_student: {2019: true}
+        employment_income_before_lsr: {2019: 2_400}
+      younger_child:
+        age: {2019: 10}
+    spm_units:
+      unit:
+        members: [parent, student_18, younger_child]
+    households:
+      household:
+        members: [parent, student_18, younger_child]
+        state_code: {2019: ID}
+  output:
+    # IDAPA 16.03.08.010.07 (3-30-01): 18yo full-time secondary student was a dependent child before 2019-04-11.
+    id_tafi_countable_earned_income: 0
+    id_tafi: 309
+
+- name: Student exclusion applies in March 2022 before the 2022 re-codification
+  period: 2022-03
+  input:
+    people:
+      parent:
+        age: {2022: 38}
+      student:
+        age: {2022: 17}
+        is_in_k12_school: {2022: true}
+        employment_income_before_lsr: {2022: 2_400}
+    spm_units:
+      unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: {2022: ID}
+  output:
+    # Effective July 1998 per IDAPA 16.03.08.215.03.
+    id_tafi_countable_earned_income: 0
+    id_tafi: 309
