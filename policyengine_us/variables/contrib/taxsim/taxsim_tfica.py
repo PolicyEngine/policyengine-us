@@ -7,5 +7,11 @@ class taxsim_tfica(Variable):
     label = "Employee share of FICA + SECA + Additional Medicare Tax"
     unit = USD
     definition_period = YEAR
+    reference = "https://taxsim.nber.org/taxsim35/"
 
-    adds = ["self_employment_tax", "employee_payroll_tax"]
+    adds = [
+        "employee_social_security_tax",
+        "employee_medicare_tax",
+        "additional_medicare_tax",
+        "self_employment_tax",
+    ]
