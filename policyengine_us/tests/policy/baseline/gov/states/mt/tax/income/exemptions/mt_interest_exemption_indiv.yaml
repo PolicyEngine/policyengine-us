@@ -88,3 +88,145 @@
         state_code: MT
   output:
     mt_interest_exemption_indiv: [0, 0]
+
+- name: Negative interest does not create a positive separate-filing deduction
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      elder:
+        age: 69
+        employment_income: 50_000
+        taxable_interest_income: -100
+      younger:
+        age: 64
+        employment_income: 50_000
+        taxable_interest_income: 1_100
+    tax_units:
+      tax_unit:
+        members: [elder, younger]
+    households:
+      household:
+        members: [elder, younger]
+        state_code: MT
+  output:
+    mt_interest_exemption_indiv: [0, 0]
+    mt_agi_indiv: [50_000, 51_100]
+
+- name: Senior interest exemption excludes U.S. government interest already exempt on Line 2
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      elder:
+        age: 69
+        taxable_interest_income: 1_000
+        us_govt_interest_person: 600
+    tax_units:
+      tax_unit:
+        members: [elder]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [elder]
+        state_code: MT
+  output:
+    # ARM 42.15.215: $1,000 total interest - $600 Treasury interest = $400 eligible ordinary interest.
+    mt_interest_exemption_indiv: 400
+
+- name: Separate disability income exclusion phaseout uses separate-column interest exemptions
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      elder:
+        age: 69
+        employment_income: 8_000
+      younger:
+        age: 64
+        retired_on_total_disability: true
+        taxable_disability_benefits: 5_200
+        taxable_interest_income: 3_600
+    tax_units:
+      tax_unit:
+        members: [elder, younger]
+    households:
+      household:
+        members: [elder, younger]
+        state_code: MT
+  output:
+    # Separate columns have $0 interest exemption (elder has $0 interest, younger is <65).
+    # Combined AGI before disability = $16,800 -> excess over $15,000 = $1,800 ->
+    # separate disability exclusion = $5,200 - $1,800 = $3,400 -> younger AGI = $8,800 - $3,400 = $5,400.
+    mt_interest_exemption_indiv: [0, 0]
+    mt_agi_indiv: [8_000, 5_400]
+
+- name: Separate-filing interest substitution honors mt_subtractions override and upstream abolitions
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    gov.abolitions.mt_interest_exemption: true
+    people:
+      elder:
+        age: 69
+        employment_income: 30_000
+        taxable_interest_income: 2_000
+      younger:
+        age: 64
+        employment_income: 30_000
+        taxable_interest_income: 2_000
+    tax_units:
+      tax_unit:
+        members: [elder, younger]
+    households:
+      household:
+        members: [elder, younger]
+        state_code: MT
+  output:
+    mt_agi_indiv: [32_000, 32_000]
+
+- name: Separate-filing interest exemption honors single-filer cap reforms
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    gov.states.mt.tax.income.exemptions.interest.cap.SINGLE: 0
+    people:
+      elder:
+        age: 69
+        employment_income: 30_000
+        taxable_interest_income: 2_000
+    tax_units:
+      tax_unit:
+        members: [elder]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [elder]
+        state_code: MT
+  output:
+    mt_interest_exemption_indiv: 0
+    mt_agi_indiv: 32_000
+
+- name: Separate-filing Montana taxable Social Security uses separate-column senior interest exemption
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      elder:
+        age: 69
+        taxable_interest_income: 14_000
+        social_security: 10_000
+      younger:
+        age: 64
+        taxable_interest_income: 14_000
+        social_security: 10_000
+    tax_units:
+      tax_unit:
+        members: [elder, younger]
+    households:
+      household:
+        members: [elder, younger]
+        state_code: MT
+  output:
+    mt_taxable_social_security: [1_100, 1_500]
+    mt_taxable_social_security_joint: 2_200
