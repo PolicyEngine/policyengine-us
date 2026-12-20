@@ -1112,3 +1112,189 @@
         state_code: AR
   output:
     ar_income_tax: 246
+
+- name: Waiving exemption chooses regular table over low-income table when Additional Tax Credit makes regular cheaper
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    people:
+      head:
+        age: 66
+        employment_income: 27_900
+        taxable_pension_income: 100
+      spouse:
+        age: 66
+    tax_units:
+      tu:
+        members: [head, spouse]
+    households:
+      hh:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_claims_retirement_or_disability_benefits_exemption_person: [false, false]
+    ar_uses_low_income_tax_tables: false
+    ar_income_tax: 202
+
+- name: Exempt Social Security counts toward low-income table cutoff so couple keeps retirement exemptions
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    people:
+      head:
+        age: 66
+        employment_income: 23_000
+        taxable_pension_income: 2_000
+        social_security: 15_000
+      spouse:
+        age: 66
+        taxable_pension_income: 1_500
+    tax_units:
+      tu:
+        members: [head, spouse]
+    households:
+      hh:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_claims_retirement_or_disability_benefits_exemption_person: [true, true]
+    ar_uses_low_income_tax_tables: false
+    ar_income_tax: 90
+
+- name: Railroad retirement benefits count toward low-income table all-source cutoff
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    people:
+      p1:
+        age: 66
+        employment_income: 23_000
+        railroad_benefits: 15_000
+      p2:
+        age: 66
+    tax_units:
+      tu:
+        members: [p1, p2]
+        filing_status: JOINT
+    households:
+      hh:
+        members: [p1, p2]
+        state_code: AR
+  output:
+    ar_uses_low_income_tax_tables: false
+
+- name: Fixed ar_personal_credits_base without 65 Special still allows younger low-income filers to waive pension exemption
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    people:
+      head:
+        age: 63
+        employment_income: 23_000
+        taxable_pension_income: 100
+      spouse:
+        age: 62
+    tax_units:
+      tu:
+        members: [head, spouse]
+        ar_personal_credits_base: 58
+    households:
+      hh:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_claims_retirement_or_disability_benefits_exemption_person: [false, false]
+    ar_income_tax: 0
+
+- name: Supplying calculated waived ar_agi_joint preserves low-income table eligibility
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 26_300
+        taxable_pension_income: 100
+        ar_agi_joint: 26_400
+      spouse:
+        age: 38
+        ar_agi_joint: 0
+    tax_units:
+      tu:
+        members: [head, spouse]
+    households:
+      hh:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_claims_retirement_or_disability_benefits_exemption_person: [false, false]
+    ar_income_tax: 76
+
+- name: Military waiver inference from supplied ar_agi_joint preserves spouse loss netting
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 27_200
+        military_service_income: 100
+        ar_agi_joint: 27_300
+      spouse:
+        age: 38
+        self_employment_income: -1_000
+        ar_agi_joint: -1_000
+    tax_units:
+      tu:
+        members: [head, spouse]
+    households:
+      hh:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_claims_military_service_income_exemption: false
+    ar_income_tax: 65
+
+- name: Directly reported non-Schedule D capital gains count toward all-source low-income cutoff
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    people:
+      p1:
+        age: 40
+        employment_income: 18_000
+        non_sch_d_capital_gains: 12_000
+        ar_agi_joint: 24_000
+      p2:
+        age: 38
+        ar_agi_joint: 0
+    tax_units:
+      tu:
+        members: [p1, p2]
+        filing_status: JOINT
+    households:
+      hh:
+        members: [p1, p2]
+        state_code: AR
+  output:
+    ar_uses_low_income_tax_tables: false
+    ar_income_tax: 182
+
+- name: 2021 taxable 401(k) distributions count toward all-source low-income table cutoff
+  period: 2021
+  absolute_error_margin: 1
+  input:
+    people:
+      p:
+        age: 40
+        employment_income: 21_500
+        taxable_401k_distributions: 10_000
+    tax_units:
+      tu:
+        members: [p]
+    households:
+      hh:
+        members: [p]
+        state_code: AR
+  output:
+    ar_uses_low_income_tax_tables: false

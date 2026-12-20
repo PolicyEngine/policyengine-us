@@ -133,6 +133,7 @@ class ar_low_income_tax_joint(Variable):
             max_(
                 person("long_term_capital_gains", period)
                 + person("short_term_capital_gains", period)
+                + max_(person("non_sch_d_capital_gains", period), 0)
                 - person("ar_taxable_capital_gains_joint", period),
                 0,
             ),
@@ -178,10 +179,15 @@ class ar_low_income_tax_joint(Variable):
         gross_sources = parameters(
             period
         ).gov.states.ar.tax.income.gross_income.sources.joint
-        if "total_unemployment_compensation" not in gross_sources:
-            exempt_other = exempt_other + person(
-                "total_unemployment_compensation", period
-            )
+        for source in (
+            "total_unemployment_compensation",
+            "taxable_401k_distributions",
+            "taxable_403b_distributions",
+            "taxable_sep_distributions",
+            "keogh_distributions",
+        ):
+            if source not in gross_sources:
+                exempt_other = exempt_other + person(source, period)
         all_source_income = (
             base_income
             + extra_agi_adj

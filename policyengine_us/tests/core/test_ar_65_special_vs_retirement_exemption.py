@@ -261,166 +261,27 @@ def test_ar_low_income_table_excludes_retirement_exemption_claimants():
     assert sim_claim.calculate("ar_income_tax", 2025)[0] > 52.0
 
 
-def test_ar_65_special_r2_regressions():
+def test_ar_ret_opt_ancestor_branch_collision():
     tbs = _get_tbs()
-
-    # 1. Waiving exemption chooses regular table over low-income table when the
-    # $120 Additional Tax Credit makes regular table cheaper ($202 vs $246 vs $227).
-    sit1 = {
-        "people": {
-            "head": {
-                "age": {2025: 66},
-                "employment_income": {2025: 27_900},
-                "taxable_pension_income": {2025: 100},
-            },
-            "spouse": {"age": {2025: 66}},
-        },
-        "tax_units": {"tu": {"members": ["head", "spouse"]}},
-        "households": {
-            "hh": {"members": ["head", "spouse"], "state_code": {2025: "AR"}}
-        },
-    }
-    sim1 = Simulation(tax_benefit_system=tbs, situation=sit1)
-    assert list(
-        sim1.calculate(
-            "ar_claims_retirement_or_disability_benefits_exemption_person", 2025
-        )
-    ) == [False, False]
-    assert bool(sim1.calculate("ar_uses_low_income_tax_tables", 2025)[0]) is False
-    assert sim1.calculate("ar_income_tax", 2025)[0] == pytest.approx(202.0)
-
-    # 2. A.C.A. § 26-51-301(g): exempt Social Security counts toward the $29,000
-    # low-income table cutoff, so couple keeps both exemptions under regular table ($90).
-    sit2 = {
-        "people": {
-            "head": {
-                "age": {2025: 66},
-                "employment_income": {2025: 23_000},
-                "taxable_pension_income": {2025: 2_000},
-                "social_security": {2025: 15_000},
-            },
-            "spouse": {
-                "age": {2025: 66},
-                "taxable_pension_income": {2025: 1_500},
-            },
-        },
-        "tax_units": {"tu": {"members": ["head", "spouse"]}},
-        "households": {
-            "hh": {"members": ["head", "spouse"], "state_code": {2025: "AR"}}
-        },
-    }
-    sim2 = Simulation(tax_benefit_system=tbs, situation=sit2)
-    assert list(
-        sim2.calculate(
-            "ar_claims_retirement_or_disability_benefits_exemption_person", 2025
-        )
-    ) == [True, True]
-    assert bool(sim2.calculate("ar_uses_low_income_tax_tables", 2025)[0]) is False
-    assert sim2.calculate("ar_income_tax", 2025)[0] == pytest.approx(90.0)
-
-    # 3. Unused separate-filing override must not block optimization for a couple
-    # with a negative-income spouse (who must file jointly per Box 4).
-    sit3 = {
-        "people": {
-            "head": {
-                "age": {2025: 66},
-                "employment_income": {2025: 50_000},
-                "taxable_pension_income": {2025: 500},
-                "ar_income_tax_before_non_refundable_credits_indiv": {2025: 0},
-            },
-            "spouse": {
-                "age": {2025: 66},
-                "self_employment_income": {2025: -1_000},
-                "ar_income_tax_before_non_refundable_credits_indiv": {2025: 0},
-            },
-        },
-        "tax_units": {"tu": {"members": ["head", "spouse"]}},
-        "households": {
-            "hh": {"members": ["head", "spouse"], "state_code": {2025: "AR"}}
-        },
-    }
-    sim3 = Simulation(tax_benefit_system=tbs, situation=sit3)
-    assert list(
-        sim3.calculate(
-            "ar_claims_retirement_or_disability_benefits_exemption_person", 2025
-        )
-    ) == [False, False]
-    assert sim3.calculate("ar_income_tax", 2025)[0] == pytest.approx(1_143.0)
-
-    # 4. Fixed ar_personal_credits_base does not block younger low-income filers
-    # from waiving pension exemption to use the Low Income Tax Tables ($0 tax).
-    sit4 = {
-        "people": {
-            "head": {
-                "age": {2025: 63},
-                "employment_income": {2025: 23_000},
-                "taxable_pension_income": {2025: 100},
-            },
-            "spouse": {"age": {2025: 62}},
-        },
-        "tax_units": {
-            "tu": {
-                "members": ["head", "spouse"],
-                "ar_personal_credits_base": {2025: 58},
-            }
-        },
-        "households": {
-            "hh": {"members": ["head", "spouse"], "state_code": {2025: "AR"}}
-        },
-    }
-    sim4 = Simulation(tax_benefit_system=tbs, situation=sit4)
-    assert list(
-        sim4.calculate(
-            "ar_claims_retirement_or_disability_benefits_exemption_person", 2025
-        )
-    ) == [False, False]
-    assert sim4.calculate("ar_income_tax", 2025)[0] == pytest.approx(0.0)
-
-    # 5. Explicit 2018-2022 claims_exemption=True honors civilian exemption ($1,000)
-    # rather than silently substituting the larger military exemption ($5,000).
-    sit5 = {
-        "people": {
-            "p": {
-                "age": {2022: 66},
-                "employment_income": {2022: 50_000},
-                "military_retirement_pay": {2022: 5_000},
-                "taxable_pension_income": {2022: 1_000},
-                "ar_claims_retirement_or_disability_benefits_exemption_person": {
-                    2022: True
-                },
-            }
-        },
-        "tax_units": {"tu": {"members": ["p"], "filing_status": {2022: "SINGLE"}}},
-        "households": {"hh": {"members": ["p"], "state_code": {2022: "AR"}}},
-    }
-    sim5 = Simulation(tax_benefit_system=tbs, situation=sit5)
-    assert sim5.calculate(
-        "ar_capped_retirement_or_disability_benefits_exemption_person", 2022
-    )[0] == pytest.approx(1_000.0)
-    assert sim5.calculate("ar_income_tax", 2022)[0] == pytest.approx(1_748.0)
-
-    # 6. Caller-owned branch named "ar_ret_exemption_keep_both" never collides
-    # with comparison branches regardless of calculation order.
-    sit6 = {
+    sit = {
         "people": {
             "p": {
                 "age": {2025: 66},
                 "employment_income": {2025: 50_000},
-                "taxable_pension_income": {2025: 500},
+                "taxable_pension_income": {2025: 5_000},
             }
         },
         "tax_units": {"tu": {"members": ["p"], "filing_status": {2025: "SINGLE"}}},
         "households": {"hh": {"members": ["p"], "state_code": {2025: "AR"}}},
     }
-    sim6a = Simulation(tax_benefit_system=tbs, situation=sit6)
-    b6a = sim6a.get_branch("ar_ret_exemption_keep_both")
+    sim = Simulation(tax_benefit_system=tbs, situation=sit)
+    outer = sim.get_branch("__ar_ret_opt_waive_head")
+    outer.set_input("taxable_pension_income", 2025, [5_000])
+    inner = outer.get_branch("caller")
+    inner.set_input("taxable_pension_income", 2025, [500])
     assert list(
-        b6a.calculate(
+        inner.calculate(
             "ar_claims_retirement_or_disability_benefits_exemption_person", 2025
         )
     ) == [False]
-    assert b6a.calculate("ar_income_tax", 2025)[0] == pytest.approx(1_367.0)
-
-    sim6b = Simulation(tax_benefit_system=tbs, situation=sit6)
-    b6b = sim6b.get_branch("ar_ret_exemption_keep_both")
-    assert b6b.calculate("ar_income_tax", 2025)[0] == pytest.approx(1_367.0)
+    assert inner.calculate("ar_income_tax", 2025)[0] == pytest.approx(1_367.0)

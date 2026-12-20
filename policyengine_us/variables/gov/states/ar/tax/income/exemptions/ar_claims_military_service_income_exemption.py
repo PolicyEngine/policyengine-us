@@ -49,10 +49,8 @@ class ar_claims_military_service_income_exemption(Variable):
                 is_dependent, 0, person("ar_gross_income_joint", period)
             )
             exempt_non_dep = where(is_dependent, 0, person("ar_exemptions", period))
-            unwaived_agi = tax_unit.sum(max_(gross_non_dep - exempt_non_dep, 0))
-            waived_agi = tax_unit.sum(
-                max_(gross_non_dep + mil_non_dep - exempt_non_dep, 0)
-            )
+            unwaived_agi = tax_unit.sum(gross_non_dep - exempt_non_dep)
+            waived_agi = tax_unit.sum(gross_non_dep + mil_non_dep - exempt_non_dep)
             already_waived = (waived_agi > unwaived_agi + 1e-2) & (
                 np.abs(supplied_agi - waived_agi) < np.abs(supplied_agi - unwaived_agi)
             )

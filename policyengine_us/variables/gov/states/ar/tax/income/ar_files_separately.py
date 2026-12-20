@@ -148,8 +148,10 @@ class ar_files_separately(Variable):
         # A couple must file jointly if either spouse had a total negative
         # income. Total income (line 23) is each spouse's column of gross
         # income less the exemptions subtracted within it, before any floor.
-        total_income = person("ar_gross_income_indiv", period) - person(
-            "ar_exemptions", period
+        total_income = (
+            person("ar_gross_income_indiv", period)
+            - person("ar_exemptions", period)
+            + person("ar_other_subtractions", period)
         )
         negative_total_income = tax_unit.any(head_or_spouse & (total_income < 0))
         # Compare after filing-method-sensitive credits.

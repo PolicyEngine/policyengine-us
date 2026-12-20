@@ -15,7 +15,9 @@ class ar_taxable_capital_gains_joint(Variable):
 
     def formula(person, period, parameters):
         # Line 1-3 - long term capital gain or loss
-        lt_capital_gains = person("long_term_capital_gains", period)
+        lt_capital_gains = person("long_term_capital_gains", period) + max_(
+            person("non_sch_d_capital_gains", period), 0
+        )
         # Line 4-6 - short term capital loss
         st_capital_gains = person("short_term_capital_gains", period)
         st_capital_loss = max_(-st_capital_gains, 0)
