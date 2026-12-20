@@ -335,8 +335,16 @@ def test_al_tanf_r12_precision_isolation_and_reforms():
         sim3.set_input(
             "tanf_gross_earned_income", f"2026-{m:02d}", [2_048.11, 0.0, 0.0, 0.0]
         )
-    sim3.set_input("tanf_gross_earned_income", 2026, [19_934.04, 0.0, 98_311.40, 0.0])
-    assert sim3.calculate("al_tanf", "2026-12")[0] == pytest.approx(10.0)
+    sim3.set_input("tanf_gross_earned_income", 2026, [19_934.04, 0.0, 24_577.85, 0.0])
+    assert list(sim3.calculate("al_tanf", "2026-12")) == pytest.approx([10.0, 10.0])
+
+    sim3_alt = Simulation(tax_benefit_system=tbs, situation=sit3)
+    for m in range(1, 10):
+        sim3_alt.set_input(
+            "tanf_gross_earned_income", f"2026-{m:02d}", [0.0, 0.0, 0.0, 0.0]
+        )
+    sim3_alt.set_input("tanf_gross_earned_income", 2026, [0.0, 0.0, 24_577.85, 0.0])
+    assert sim3_alt.calculate("al_tanf", "2026-12")[1] == pytest.approx(10.0)
 
     # 4. Plain-sum and wage-only reforms colliding with exact float32 cents still
     # match baseline ($0 for $50,000.03 + $48,306.96; and $98,304.59 wages).
@@ -414,3 +422,137 @@ def test_al_tanf_r12_precision_isolation_and_reforms():
     sim6.set_input("tanf_gross_earned_income", "2026-01", 2_048.11)
     sim6.set_input("tanf_gross_earned_income", 2026, 7_551.96)
     assert sim6.calculate("al_tanf", "2026-02")[0] == pytest.approx(10.0)
+
+
+def test_al_tanf_r13_boundary_isolation_partial_overrides_and_reform_forms():
+    """Verify R13/R14 edge cases: exact half-dollar budgets, per-person unearned
+    isolation, direct partial-year countable/unearned overrides, float32 scalar
+    inputs, 2-arg and add() reform formulas, and branch.get_holder().set_input."""
+    tbs = CountryTaxBenefitSystem()
+
+    # 1. Exact half-dollar budget ($6,170 wages + $785 childcare -> $294.50 -> $0).
+    sim1 = Simulation(
+        tax_benefit_system=tbs,
+        situation=_base_situation(wages=6_170, childcare=785),
+    )
+    assert sim1.calculate("al_tanf", "2026-01")[0] == pytest.approx(0.0)
+
+    # 2. Changing another household's unearned income never alters eligibility.
+    sit2 = {
+        "people": {
+            "p1": {"age": {2026: 30}},
+            "c1": {"age": {2026: 5}},
+            "p2": {"age": {2026: 30}},
+            "c2": {"age": {2026: 5}},
+        },
+        "spm_units": {
+            "u1": {"members": ["p1", "c1"]},
+            "u2": {"members": ["p2", "c2"]},
+        },
+        "households": {
+            "h1": {"members": ["p1", "c1"], "state_code": {2026: "AL"}},
+            "h2": {"members": ["p2", "c2"], "state_code": {2026: "AL"}},
+        },
+    }
+    sim2a = Simulation(tax_benefit_system=tbs, situation=sit2)
+    sim2a.set_input("tanf_gross_earned_income", "2026-01", [340.03, 0.0, 0.0, 0.0])
+    sim2a.set_input("tanf_gross_unearned_income", "2026-01", [56.48, 0.0, 256.09, 0.0])
+    assert list(sim2a.calculate("al_tanf", "2026-01")) == pytest.approx([0.0, 48.0])
+
+    sim2b = Simulation(tax_benefit_system=tbs, situation=sit2)
+    sim2b.set_input("tanf_gross_earned_income", "2026-01", [340.03, 0.0, 0.0, 0.0])
+    sim2b.set_input(
+        "tanf_gross_unearned_income", "2026-01", [56.48, 0.0, 256.09, 38.41]
+    )
+    assert list(sim2b.calculate("al_tanf", "2026-01")) == pytest.approx([0.0, 0.0])
+
+    # 3. Direct partial-year overrides leaving exact $294.50 pay $0 for all 3 vars.
+    for var_name, is_person in [
+        ("al_tanf_countable_income", False),
+        ("al_tanf_countable_earned_income", False),
+        ("tanf_gross_unearned_income", True),
+    ]:
+        sim3 = Simulation(tax_benefit_system=tbs, situation=_base_situation())
+        jan_val = [4_096.22, 0.0] if is_person else [4_096.22]
+        yr_val = [7_335.72, 0.0] if is_person else [7_335.72]
+        sim3.set_input(var_name, "2026-01", jan_val)
+        sim3.set_input(var_name, 2026, yr_val)
+        assert sim3.calculate("al_tanf", "2026-02")[0] == pytest.approx(0.0)
+
+    # 4. Float32 scalar input matches singleton float32 array ($10).
+    sit4 = {
+        "people": {"p": {"age": {2026: 25}, "is_pregnant": {2026: True}}},
+        "spm_units": {"u": {"members": ["p"], "childcare_expenses": {2026: 466.02}}},
+        "households": {"h": {"members": ["p"], "state_code": {2026: "AL"}}},
+    }
+    sim4 = Simulation(tax_benefit_system=tbs, situation=sit4)
+    sim4.set_input("tanf_gross_earned_income", "2026-01", np.float32(419.05))
+    assert sim4.calculate("al_tanf", "2026-01")[0] == pytest.approx(10.0)
+
+    # 5. 2-arg formula reform preserves precision ($0).
+    def _make_two_arg_reform():
+        class tanf_gross_earned_income(Variable):
+            value_type = float
+            entity = Person
+            label = "TANF gross earned income"
+            unit = USD
+            definition_period = MONTH
+
+            def formula(person, period):
+                return person("employment_income_before_lsr", period)
+
+        return type(
+            "TwoArgWageReform",
+            (Reform,),
+            {"apply": lambda self: self.replace_variable(tanf_gross_earned_income)},
+        )
+
+    sim5 = Simulation(
+        tax_benefit_system=_make_two_arg_reform()(tbs.clone()),
+        situation=_base_situation(wages=98_304.59, childcare=65_279.22),
+    )
+    assert sim5.calculate("al_tanf", "2026-01")[0] == pytest.approx(0.0)
+
+    # 6. Reform formula using Core add() preserves precision ($0).
+    from policyengine_us.model_api import add
+
+    def _make_add_reform():
+        class tanf_gross_earned_income(Variable):
+            value_type = float
+            entity = Person
+            label = "TANF gross earned income"
+            unit = USD
+            definition_period = MONTH
+
+            def formula(person, period, parameters):
+                return add(
+                    person,
+                    period,
+                    [
+                        "employment_income_before_lsr",
+                        "self_employment_income_before_lsr",
+                    ],
+                )
+
+        return type(
+            "AddHelperReform",
+            (Reform,),
+            {"apply": lambda self: self.replace_variable(tanf_gross_earned_income)},
+        )
+
+    sit6 = _base_situation(wages=50_000.03, childcare=65_280.90)
+    sit6["people"]["parent"]["self_employment_income_before_lsr"] = {2026: 48_306.96}
+    sim6 = Simulation(
+        tax_benefit_system=_make_add_reform()(tbs.clone()),
+        situation=sit6,
+    )
+    assert sim6.calculate("al_tanf", "2026-01")[0] == pytest.approx(0.0)
+
+    # 7. Direct branch.get_holder().set_input() records precision under default branch ($10).
+    sim7 = Simulation(
+        tax_benefit_system=tbs,
+        situation=_base_situation(wages=0, childcare=65_284.00),
+    )
+    b7 = sim7.get_branch("holder_direct")
+    b7.get_holder("tanf_gross_earned_income").set_input(2026, [98_311.40, 0.0])
+    assert b7.calculate("al_tanf", "2026-01")[0] == pytest.approx(10.0)
