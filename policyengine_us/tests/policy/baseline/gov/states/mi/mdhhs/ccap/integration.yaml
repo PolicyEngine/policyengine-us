@@ -372,14 +372,14 @@
         members: [person1, person2]
         state_code: MI
   output:
-    # Negative countable income is below the entry limit -> income eligible
+    # Nonfarm self-employment loss is floored at $0 -> countable income is $0
+    mi_ccap_countable_income: 0
     mi_ccap_income_eligible: true
     mi_ccap_eligible: true
     mi_ccap_authorized_hours: 90
     # Authorized 90 -> 61+ block tier 90; 7.15 x 90 = 643.50 per pay period
     mi_ccap_block_payment: [0, 643.50]
-    # Negative income maps to the lowest band -> family contribution 0,
-    # not a negative amount that would inflate the benefit
+    # Zero countable income maps to the lowest band -> family contribution 0
     mi_ccap_family_contribution: 0
     # benefit = 643.50 x 2.16667 = 1,394.25 (block payment only, FC 0)
     mi_ccap: 1_394.25
