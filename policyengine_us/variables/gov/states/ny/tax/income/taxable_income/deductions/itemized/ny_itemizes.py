@@ -40,6 +40,17 @@ def get_ny_itemization_branch(tax_unit, period, itemizes: bool):
     )
 
 
+def restore_ny_itemization_branch(simulation, name: str, branch, previous, sentinel):
+    """Release a temporary NY comparison branch while preserving pre-existing entries."""
+    if previous is sentinel:
+        if branch is None:
+            simulation.branches.pop(name, None)
+        elif branch is not simulation and simulation.branches.get(name) is branch:
+            del simulation.branches[name]
+    else:
+        simulation.branches[name] = previous
+
+
 def coordinated_spouse_heads(tax_unit, period, elects):
     person = tax_unit.members
     no_spouses = np.zeros(person.count, dtype=bool)
@@ -108,7 +119,10 @@ class ny_itemizes(Variable):
     label = "Itemizes New York deductions"
     documentation = (
         "Whether the tax unit elects to itemize on its New York return. "
-        "The deduction must exceed the standard deduction. Before 2018, "
+        "An uncoordinated return must have itemized deductions exceeding "
+        "the standard deduction; linked separate spouses required to file "
+        "must both have itemized deductions at least equal to standard, "
+        "with at least one strictly exceeding standard. Before 2018, "
         "only federal itemizers may elect. For City residents and filers "
         "with tuition expenses, compare State and City tax under both "
         "elections. On a tie, filers with tuition take the standard "
@@ -147,53 +161,89 @@ class ny_itemizes(Variable):
         standard = tax_unit("ny_standard_deduction", period)
         itemized = tax_unit("ny_itemized_deductions", period)
         tuition = tax_unit("ny_allowable_college_tuition_expenses", period)
-        if p.federal_itemization_required:
-            # Before 2018, N.Y. Tax Law 615(a) lets only a filer who itemized
-            # federally elect the New York itemized deduction. The federal
-            # choice is the one made when New York itemizes, as it is taken
-            # from the branch where New York itemizes.
+        simulation = tax_unit.simulation
+        sentinel = object()
+        previous_itemizing = simulation.branches.get("ny_itemizing", sentinel)
+        previous_not_itemizing = simulation.branches.get("ny_not_itemizing", sentinel)
+        itemizing = None
+        not_itemizing = None
+        try:
+            if p.federal_itemization_required:
+                # Before 2018, N.Y. Tax Law 615(a) lets only a filer who itemized
+                # federally elect the New York itemized deduction. The federal
+                # choice is the one made when New York itemizes, as it is taken
+                # from the branch where New York itemizes.
+                itemizing = get_ny_itemization_branch(tax_unit, period, itemizes=True)
+                may_itemize = itemizing.calculate("tax_unit_itemizes", period)
+                if not may_itemize.any():
+                    return may_itemize
+            else:
+                may_itemize = np.ones(tax_unit.count, dtype=bool)
+            exceeds_standard = may_itemize & (itemized > standard)
+            meets_standard = may_itemize & (itemized >= standard)
+            spouse_heads = coordinated_spouse_heads(tax_unit, period, exceeds_standard)
+            marital_unit = tax_unit.members.marital_unit
+            if spouse_heads.any():
+                # Linked separate filers required to coordinate may both
+                # itemize when each has itemized deductions at least equal to
+                # standard and at least one spouse strictly exceeds standard.
+                pair_has_exceeding = marital_unit.any(
+                    spouse_heads & tax_unit.project(exceeds_standard)
+                )
+                in_coordinated_pair = tax_unit.any(spouse_heads)
+                candidates = where(
+                    in_coordinated_pair,
+                    meets_standard & tax_unit.any(spouse_heads & pair_has_exceeding),
+                    exceeds_standard,
+                )
+                candidates = require_matching_spouse_elections(
+                    tax_unit, candidates, spouse_heads
+                )
+            else:
+                candidates = exceeds_standard
+            in_nyc = tax_unit.any(tax_unit.members.household("in_nyc", period))
+            # NYC's refundable school tax credit can shrink with taxable income
+            # even when neither choice includes a tuition benefit.
+            compare_tax = candidates & ((tuition > 0) | in_nyc)
+            if not compare_tax.any():
+                return candidates
+            if spouse_heads.any():
+                comparing_heads = spouse_heads & tax_unit.project(compare_tax)
+                compare_tax |= tax_unit.any(
+                    spouse_heads & marital_unit.any(comparing_heads)
+                )
             itemizing = get_ny_itemization_branch(tax_unit, period, itemizes=True)
-            may_itemize = itemizing.calculate("tax_unit_itemizes", period)
-            if not may_itemize.any():
-                return may_itemize
-        else:
-            may_itemize = np.ones(tax_unit.count, dtype=bool)
-        candidates = may_itemize & (itemized > standard)
-        spouse_heads = coordinated_spouse_heads(tax_unit, period, candidates)
-        candidates = require_matching_spouse_elections(
-            tax_unit, candidates, spouse_heads
-        )
-        marital_unit = tax_unit.members.marital_unit
-        in_nyc = tax_unit.any(tax_unit.members.household("in_nyc", period))
-        # NYC's refundable school tax credit can shrink with taxable income
-        # even when neither choice includes a tuition benefit.
-        compare_tax = candidates & ((tuition > 0) | in_nyc)
-        if not compare_tax.any():
-            return candidates
-        if spouse_heads.any():
-            comparing_heads = spouse_heads & tax_unit.project(compare_tax)
-            compare_tax |= tax_unit.any(
-                spouse_heads & marital_unit.any(comparing_heads)
+            not_itemizing = get_ny_itemization_branch(tax_unit, period, itemizes=False)
+            # The election moves New York taxable income, which New York City
+            # taxable income adds, and it decides the college tuition credit, so
+            # the choices are compared on the State plus City tax they move. The
+            # Yonkers resident surcharge is a fixed share of State tax, so it
+            # cannot change which choice costs less.
+            credits = list(CREDITS_THE_ELECTION_MOVES)
+            # Where the household credit allowed is the same under both choices,
+            # so is the New York EITC, and leaving it out of both sides spares
+            # the branches its federal credit (in 2021, recalculated under the
+            # law before the American Rescue Plan Act).
+            household_credit_moves = itemizing.calculate(
+                "ny_household_credit", period
+            ) != not_itemizing.calculate("ny_household_credit", period)
+            if (compare_tax & household_credit_moves).any():
+                credits += EITCS_THE_ELECTION_MOVES
+            tax_if_itemizing = tax_the_election_moves(itemizing, period, credits)
+            tax_if_not_itemizing = tax_the_election_moves(
+                not_itemizing, period, credits
             )
-        itemizing = get_ny_itemization_branch(tax_unit, period, itemizes=True)
-        not_itemizing = get_ny_itemization_branch(tax_unit, period, itemizes=False)
-        # The election moves New York taxable income, which New York City
-        # taxable income adds, and it decides the college tuition credit, so
-        # the choices are compared on the State plus City tax they move. The
-        # Yonkers resident surcharge is a fixed share of State tax, so it
-        # cannot change which choice costs less.
-        credits = list(CREDITS_THE_ELECTION_MOVES)
-        # Where the household credit allowed is the same under both choices,
-        # so is the New York EITC, and leaving it out of both sides spares
-        # the branches its federal credit (in 2021, recalculated under the
-        # law before the American Rescue Plan Act).
-        household_credit_moves = itemizing.calculate(
-            "ny_household_credit", period
-        ) != not_itemizing.calculate("ny_household_credit", period)
-        if (compare_tax & household_credit_moves).any():
-            credits += EITCS_THE_ELECTION_MOVES
-        tax_if_itemizing = tax_the_election_moves(itemizing, period, credits)
-        tax_if_not_itemizing = tax_the_election_moves(not_itemizing, period, credits)
+        finally:
+            restore_ny_itemization_branch(
+                simulation, "ny_itemizing", itemizing, previous_itemizing, sentinel
+            )
+            restore_ny_itemization_branch(
+                simulation,
+                "ny_not_itemizing",
+                not_itemizing,
+                previous_not_itemizing,
+                sentinel,
+            )
         # Preserve the larger deduction on a tie without a tuition credit.
         tolerance = 0.01
         savings = tax_if_not_itemizing - tax_if_itemizing

@@ -1,0 +1,22 @@
+description: New Mexico allows filers to deduct this percentage of net capital gain from business sales allocated or apportioned to the state, up to the specified gain limit.
+brackets:
+  - threshold:
+      2019-01-01: 0
+    rate:
+      2019-01-01: 0
+      2025-01-01: 0.4
+  - threshold:
+      2025-01-01: 1_000_000
+    rate:
+      2025-01-01: 0
+metadata:
+  label: New Mexico net capital gain deduction business-sale element
+  period: year
+  type: marginal_rate
+  threshold_unit: currency-USD
+  rate_unit: /1
+  reference:
+    - title: "2024 HB252, sections 8 and 42(B), amending NMSA 7-2-34(A)(2) #page 30,147"
+      href: https://www.nmlegis.gov/Sessions/24%20Regular/final/HB0252.pdf#page=30
+    - title: 2025 New Mexico PIT-ADJ instructions, line 16, Net capital gains deduction
+      href: https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/0558a902-6362-47ca-8e3b-7cca3bc69b9d/2025%20PIT%20Packet_Final.pdf#page=50

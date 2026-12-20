@@ -1,0 +1,14 @@
+description: Wisconsin limits cash contributions to 50-percent limit organizations to this fraction of the contribution base when computing the itemized deduction credit.
+metadata:
+  unit: /1
+  period: year
+  label: Wisconsin itemized deduction credit cash contribution limit
+  reference:
+    - title: Wisconsin Tax Bulletin 234, item 8
+      href: https://www.revenue.wi.gov/WisconsinTaxBulletin/234-07-31-WTB.pdf#page=3
+    - title: Wis. Stat. 71.01(6)(n)
+      href: https://docs.legis.wisconsin.gov/statutes/statutes/71/i/01/6/n
+    - title: 26 U.S. Code (2022 edition) § 170(b)(1)(A) and (G)(i)
+      href: https://www.govinfo.gov/content/pkg/USCODE-2022-title26/html/USCODE-2022-title26-subtitleA-chap1-subchapB-partVI-sec170.htm
+values:
+  2026-01-01: 0.5

@@ -1,0 +1,115 @@
+- name: An attributed bill for a court-supervised 18-year-old counts alongside after-school care
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_under_court_supervision: true
+        is_in_k12_school: true
+        after_school_expenses: 3_000
+    spm_units:
+      family:
+        members: [parent, teen]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+        co_ccap_aggregate_childcare_for_eligible_children: true
+        co_ccap_eligible: true
+        co_ccap_parent_fee: 0
+    households:
+      home: {members: [parent, teen], state_code: CO}
+  output:
+    # Twelve months of $1,000 in regular care and $250 after school count.
+    co_ccap_subsidy: 15_000
+    household_child_care_subsidies: 15_000
+
+- name: An attributed bill for a court-supervised 18-year-old counts without after-school care
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_under_court_supervision: true
+        is_in_k12_school: true
+    spm_units:
+      family:
+        members: [parent, teen]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+        co_ccap_aggregate_childcare_for_eligible_children: true
+        co_ccap_eligible: true
+        co_ccap_parent_fee: 0
+    households:
+      home: {members: [parent, teen], state_code: CO}
+  output:
+    co_ccap_subsidy: 12_000
+    household_child_care_subsidies: 12_000
+
+- name: An attributed bill counts for a 19-year-old whose authorization continues
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      teen:
+        age: 19
+        is_tax_unit_dependent: true
+        is_under_court_supervision: true
+        is_in_k12_school: true
+        after_school_expenses: 3_000
+        co_ccap_child_has_authorized_care: true
+    spm_units:
+      family:
+        members: [parent, teen]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+        co_ccap_aggregate_childcare_for_eligible_children: true
+        co_ccap_eligible: true
+        co_ccap_parent_fee: 0
+    households:
+      home: {members: [parent, teen], state_code: CO}
+  output:
+    # The ordinary allocation gives a 19-year-old none of the $12,000 bill.
+    pre_subsidy_childcare_expenses: [0, 0]
+    co_ccap_subsidy: 15_000
+    household_child_care_subsidies: 15_000
+
+- name: Only the months with an attributed Colorado bill replace the ordinary allocation
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      teen:
+        age: 19
+        is_tax_unit_dependent: true
+        is_under_court_supervision: true
+        after_school_expenses: 3_000
+    spm_units:
+      family:
+        members: [parent, teen]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+        co_ccap_aggregate_childcare_for_eligible_children: {2026-09: true}
+        co_child_care_subsidies: 15_000
+    households:
+      home: {members: [parent, teen], state_code: CO}
+  output:
+    # The ordinary allocation gives a 19-year-old none of the bill, so
+    # $12,000 / 12 counts for September plus all $3,000 of after-school care.
+    household_child_care_subsidies: 4_000
+
+- name: An attributed bill replaces charges already allocated to a younger child
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 3}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+        co_ccap_aggregate_childcare_for_eligible_children: true
+        co_child_care_subsidies: 15_000
+    households:
+      home: {members: [parent, child], state_code: CO}
+  output:
+    # The child's $12,000 allocation and the family's bill are the same bill.
+    household_child_care_subsidies: 12_000

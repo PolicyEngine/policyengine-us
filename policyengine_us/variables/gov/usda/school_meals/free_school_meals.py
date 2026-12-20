@@ -1,43 +1,46 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.school_meals.school_meal_daily_subsidy import (
+    school_meal_annual_daily_rate,
+    school_meal_values_reform_changed,
+)
 
 
 class free_school_meals(Variable):
     value_type = float
     entity = SPMUnit
     definition_period = YEAR
+    defined_for = "takes_up_school_meals_if_eligible"
     label = "free school meals"
     unit = USD
     documentation = (
         "Modeled value of meals with no family charge, including state-paid "
         "reduced-price copays and meals made free by state policies that "
         "cover only breakfast or only lunch. This is not a count of federally "
-        "certified free-meal students or an estimate of state spending."
+        "certified free-meal students or an estimate of state spending. "
+        "Free and reduced-price meals split the net subsidy by each tier's "
+        "share of the year's meal value, so a supplied net subsidy splits "
+        "the same way as one the model calculates."
     )
     reference = (
         "https://www.govinfo.gov/content/pkg/FR-2026-07-16/pdf/2026-14252.pdf#page=3",
     )
 
     def formula(spm_unit, period, parameters):
-        # Split the net subsidy by each meal's value above the paid rate, so
-        # each meal counts here only when its own tier is FREE.
-        state_group = spm_unit.household("state_group_str", period)
-        breakfast_tier = spm_unit("school_meal_breakfast_tier", period)
-        lunch_tier = spm_unit("school_meal_lunch_tier", period)
-        p_amount = parameters(period).gov.usda.school_meals.amount
-        breakfast_value = (
-            p_amount.sbp[state_group][breakfast_tier.decode_to_str()]
-            - p_amount.sbp[state_group]["PAID"]
+        # The weights below keep the full year when a reform changes a meal
+        # value or a caller supplies the daily subsidy. Unless a reform
+        # changes one, calculate the daily subsidy first, so that a branch
+        # that supplies it later drops this value.
+        if not school_meal_values_reform_changed(
+            spm_unit.simulation.tax_benefit_system, period
+        ):
+            spm_unit("school_meal_daily_subsidy", period)
+        # Weight each school child's free meals by their value above paid.
+        free_value = school_meal_annual_daily_rate(
+            spm_unit, period, parameters, net=True, tier="FREE"
         )
-        lunch_value = (
-            p_amount.nslp[state_group][lunch_tier.decode_to_str()]
-            - p_amount.nslp[state_group]["PAID"]
+        total_value = school_meal_annual_daily_rate(
+            spm_unit, period, parameters, net=True
         )
-        free_breakfast = breakfast_tier == breakfast_tier.possible_values.FREE
-        free_lunch = lunch_tier == lunch_tier.possible_values.FREE
-        free_value = where(free_breakfast, breakfast_value, 0) + where(
-            free_lunch, lunch_value, 0
-        )
-        total_value = breakfast_value + lunch_value
         free_share = np.divide(
             free_value,
             total_value,

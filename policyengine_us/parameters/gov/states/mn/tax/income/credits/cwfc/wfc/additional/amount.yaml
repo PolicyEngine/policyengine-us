@@ -16,6 +16,10 @@ metadata:
     href: https://www.revisor.mn.gov/statutes/cite/290.0671
   - title: Minnesota Department of Revenue, Tax Year 2026 Inflation-Adjusted Amounts, 290.0671 Subd. 1 Working Family Credit Additional Credit
     href: https://www.revenue.state.mn.us/sites/default/files/2025-12/inflation-adjusted-amounts-2026.pdf#page=3
+  - title: 2026 Schedule M1CWFC, Minnesota Child and Working Family Credits, Line 5
+    href: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1cwfc-26_0.pdf#page=1
+  - title: Minnesota Department of Revenue, Tax Year 2027 Inflation-Adjusted Amounts, Working Family Credit Additional Credit
+    href: https://www.revenue.state.mn.us/sites/default/files/2026-12/inflation-adjusted-amounts-2027.pdf#page=3
 
 brackets:
   - threshold:
@@ -30,6 +34,8 @@ brackets:
         2023-01-01: 925
         2024-01-01: 970
         2025-01-01: 1_000
+        2026-01-01: 1_020
+        2027-01-01: 1_060
       metadata:
         uprating:
           parameter: gov.irs.uprating
@@ -44,6 +50,7 @@ brackets:
         2024-01-01: 2_210
         2025-01-01: 2_270
         2026-01-01: 2_330
+        2027-01-01: 2_400
       metadata:
         uprating:
           parameter: gov.irs.uprating
@@ -57,6 +64,8 @@ brackets:
         2023-01-01: 2_500
         2024-01-01: 2_630
         2025-01-01: 2_710
+        2026-01-01: 2_770
+        2027-01-01: 2_860
       metadata:
         uprating:
           parameter: gov.irs.uprating

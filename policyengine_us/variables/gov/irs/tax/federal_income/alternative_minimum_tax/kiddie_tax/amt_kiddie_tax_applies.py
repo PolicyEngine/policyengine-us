@@ -9,7 +9,9 @@ class amt_kiddie_tax_applies(Variable):
     documentation = (
         "Whether IRC 1(g) applies to the filer, for the IRC 59(j) AMT child "
         "exemption limitation, which IRC 55(d)(4)(A)(iii) turns off for "
-        "taxable years beginning after 2017. The filer must be under 18, or "
+        "taxable years beginning after 2017. California's AMT still applies "
+        "the limitation (Schedule P (540) line 22) and reads this variable. "
+        "The filer must be under 18, or "
         "meet the IRC 152(c)(3) age test with earned income no more than "
         "half of their support (care_and_support_costs; the model treats the "
         "support test as met when nobody reports support), and must not file "
@@ -21,6 +23,12 @@ class amt_kiddie_tax_applies(Variable):
         "https://www.law.cornell.edu/uscode/text/26/1#g_2",
         "https://www.irs.gov/pub/irs-prior/i6251--2017.pdf#page=10",
         "https://www.irs.gov/pub/irs-prior/p929--2021.pdf",
+        # Earned income for the support test, which the model applies
+        # through 2017: "wages, tips, and other payments received for
+        # personal services performed" (page 2). The instructions' sentence
+        # naming Form 1040 lines 7, 12 and 18 covers a child's trade or
+        # business in which capital is not an income-producing factor.
+        "https://www.irs.gov/pub/irs-prior/i8615--2017.pdf#page=2",
     ]
 
     def formula(tax_unit, period, parameters):
@@ -47,7 +55,16 @@ class amt_kiddie_tax_applies(Variable):
         # half of the child's support. Every living person has some support,
         # so zero means nobody reported it, and the model treats the test as
         # met.
-        earned_income = tax_unit.sum(person("adjusted_earnings", period) * is_head)
+        # Form 8615 instructions: "Earned income includes wages, tips, and
+        # other payments received for personal services performed." Strike
+        # benefits, which adjusted_earnings counts for the child and dependent
+        # care credit (Pub. 503), are not, so they come out here.
+        earned = max_(
+            person("adjusted_earnings", period)
+            - person("taxable_strike_benefits", period),
+            0,
+        )
+        earned_income = tax_unit.sum(earned * is_head)
         support = tax_unit.sum(person("care_and_support_costs", period) * is_head)
         support_reported = support > 0
         meets_support_test = ~support_reported | (
