@@ -39,9 +39,6 @@ import pytest
 from hypothesis import example, given
 from hypothesis import strategies as st
 from policyengine_core.parameters import Parameter, ParameterNode, ParameterScale
-from policyengine_core.parameters.operations.uprate_parameters import (
-    uprate_parameters,
-)
 from policyengine_core.taxscales.amount_tax_scale_like import AmountTaxScaleLike
 from policyengine_core.taxscales.rate_tax_scale_like import RateTaxScaleLike
 
@@ -185,54 +182,31 @@ def test_duplicate_threshold_guard_skips_brackets_core_skips():
     ]
 
 
-def _uprated_scale(other_threshold):
-    # Uprating from start_instant writes a second 2022-01-01 entry after the
-    # explicit one; core's lookup takes the explicit 300.
-    root = ParameterNode(
-        "root",
-        data={
-            "index": {"values": {"2021-01-01": 1, "2022-01-01": 2}},
-            "table": {
-                "metadata": {"type": "single_amount"},
-                "brackets": [
-                    {
-                        "threshold": {
-                            "values": {"2021-01-01": 100, "2022-01-01": 300},
-                            "metadata": {
-                                "uprating": {
-                                    "parameter": "index",
-                                    "start_instant": "2021-01-01",
-                                }
-                            },
-                        },
-                        "amount": {"2021-01-01": 10},
-                    },
-                    {
-                        "threshold": {"2021-01-01": other_threshold},
-                        "amount": {"2021-01-01": 20},
-                    },
-                ],
-            },
-        },
-    )
-    uprate_parameters(root)
-    return root.table
-
-
 def test_duplicate_threshold_guard_reads_tied_dates_like_core():
-    colliding = _uprated_scale(300)
-    distinct = _uprated_scale(200)
-    tied = [
-        entry.instant_str
-        for entry in colliding.brackets[0].children["threshold"].values_list
-    ]
+    scale = _scale(
+        [
+            {
+                "threshold": {"2021-01-01": 100, "2022-01-01": 300},
+                "amount": {"2021-01-01": 10},
+            },
+            {"threshold": {"2021-01-01": 300}, "amount": {"2021-01-01": 20}},
+            {"threshold": {"2021-01-01": 200}, "amount": {"2021-01-01": 30}},
+        ]
+    )
+    # Core 3.49.8 skips occupied dates during uprating, so create the tie directly.
+    entries = scale.brackets[0].threshold.values_list
+    second = entries[0].clone()
+    second.value = 200
+    entries.insert(1, second)
 
-    if tied.count("2022-01-01") != 2:
-        pytest.skip("core's uprating no longer writes a tied 2022-01-01 entry")
-    assert _duplicate_threshold_errors(colliding) == [
-        "root.table: brackets [0, 1] share threshold 300 at 2022-01-01"
+    assert [entry.value for entry in entries if entry.instant_str == "2022-01-01"] == [
+        300,
+        200,
     ]
-    assert _duplicate_threshold_errors(distinct) == []
+    # Core takes the first entry. Taking the second would flag bracket 2.
+    assert _duplicate_threshold_errors(scale) == [
+        "test_scale: brackets [0, 1] share threshold 300 at 2022-01-01"
+    ]
 
 
 # Several parameter files key a value at 0000-01-01 to mean "since the
@@ -285,6 +259,9 @@ def test_calendar_date_guard_flags_impossible_dates_only():
         "2025-02-29",
         "2025-04-31",
     ]
+    # Each bad entry is reported, even when a date appears twice.
+    repeated = _loaded_with("2021-06-31", "2021-06-31")
+    assert _non_calendar_instants(repeated) == ["2021-06-31", "2021-06-31"]
     # Forms core's INSTANT_PATTERN or date.fromisoformat accept that are not
     # full YYYY-MM-DD days.
     for instant_str in ["2021", "2021-06", "20210630", "2021-W26-3"]:

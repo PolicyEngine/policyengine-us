@@ -31,8 +31,10 @@ class al_federal_income_tax_deduction(Variable):
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.al.tax.income.deductions.federal_tax
         # Worksheet line 3 adds Form 8960 net investment income tax to
-        # Form 1040 line 22. Exclude the payroll and retirement taxes that
-        # Schedule 2 Part II carries to line 23 (r. 810-3-15-.20(1)(b)3 and 5).
+        # Form 1040 line 22. Schedule 2 Part II carries payroll tax on unreported
+        # tips (Form 4137) and wages (Form 8919), and the early-withdrawal tax, to
+        # line 23, so exclude them. Alabama's rule also names the tip and
+        # withdrawal taxes (r. 810-3-15-.20(1)(b)3 and 5).
         federal_tax = max_(
             tax_unit("income_tax_before_refundable_credits", period)
             - add(

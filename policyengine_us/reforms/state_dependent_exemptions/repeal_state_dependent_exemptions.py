@@ -11,15 +11,15 @@ def create_repeal_state_dependent_exemptions(*, activate=False) -> Reform:
             period
         ).gov.contrib.repeal_state_dependent_exemptions.in_effect
 
-    def repeal_dependent_amount(variable):
+    def repeal_dependent_amount_formula(variable):
         def formula(tax_unit, period, parameters):
             if repeal_in_effect(parameters, period):
                 return 0
             return variable.get_formula(period)(tax_unit, period, parameters)
 
-        return type(variable.name, (Variable,), {"formula": formula})
+        return formula
 
-    def keep_ks_stillbirth_exemptions(variable):
+    def keep_ks_stillbirth_exemptions_formula(variable):
         def formula(tax_unit, period, parameters):
             if not repeal_in_effect(parameters, period):
                 return variable.get_formula(period)(tax_unit, period, parameters)
@@ -32,7 +32,7 @@ def create_repeal_state_dependent_exemptions(*, activate=False) -> Reform:
                 return 0
             return p.amount * tax_unit("tax_unit_stillborn_children", period)
 
-        return type(variable.name, (Variable,), {"formula": formula})
+        return formula
 
     class hi_regular_exemptions(Variable):
         value_type = float
@@ -186,14 +186,24 @@ def create_repeal_state_dependent_exemptions(*, activate=False) -> Reform:
             )
             # spouse exemptions
             age_eligible = tax_unit("age_spouse", period) >= p.special_age_minimum
+            joint_spouse_exemptions = (
+                where(spouse_claimable, 0, 1)
+                + where(tax_unit("blind_spouse", period), 1, 0)
+                + where(agi_eligible & age_eligible, 1, 0)
+            )
+            # As in the baseline: the spouse exemption on a married filing
+            # separate or head of household return (IRC 151(b)).
+            statuses = filing_status.possible_values
+            separate_or_head_of_household = (filing_status == statuses.SEPARATE) | (
+                filing_status == statuses.HEAD_OF_HOUSEHOLD
+            )
+            separate_return_spouse_exemption = separate_or_head_of_household & tax_unit(
+                "separate_filer_spouse_exemption_eligible", period
+            )
             spouse_exemptions = where(
-                filing_status == filing_status.possible_values.JOINT,
-                (
-                    where(spouse_claimable, 0, 1)
-                    + where(tax_unit("blind_spouse", period), 1, 0)
-                    + where(agi_eligible & age_eligible, 1, 0)
-                ),
-                0,
+                filing_status == statuses.JOINT,
+                joint_spouse_exemptions,
+                where(separate_return_spouse_exemption, 1, 0),
             )
             # dependent exemptions
             # total number of exemptions
@@ -518,12 +528,16 @@ def create_repeal_state_dependent_exemptions(*, activate=False) -> Reform:
             ok_cdcc = us_cdcc * p.child.cdcc_fraction
             # determine prorated fraction
             ok_agi = tax_unit("ok_agi", period)
-            # Compute OK AGI as a share of US AGI.
-            # Use a mask rather than where to avoid a divide-by-zero warning.
-            agi_ratio = np.zeros_like(us_agi)
-            mask = us_agi != 0
-            agi_ratio[mask] = ok_agi[mask] / us_agi[mask]
-            prorate = min_(1, max_(0, agi_ratio))
+            # OAC 710:50-15-71(d): the ratio is at most 100%, and 100% when
+            # federal AGI is zero or less.
+            positive_us_agi = us_agi > 0
+            agi_ratio = np.divide(
+                ok_agi,
+                us_agi,
+                out=np.ones_like(us_agi, dtype=float),
+                where=positive_us_agi,
+            )
+            prorate = where(positive_us_agi, min_(1, max_(0, agi_ratio)), 1)
             # receive greater of OK cdcc or OK ctc amounts prorated if AGI eligible
             return agi_eligible * prorate * ok_cdcc
 
@@ -549,20 +563,54 @@ def create_repeal_state_dependent_exemptions(*, activate=False) -> Reform:
             self.neutralize_variable("ar_personal_credit_dependent")
             self.neutralize_variable("id_ctc")
             self.neutralize_variable("me_dependent_exemption_credit")
-            for name in (
-                "de_dependent_personal_credit_units",
-                "mi_dependent_exemptions",
-                "ma_part_b_dependent_exemption",
-                "in_additional_exemptions",
-                "in_adoption_exemption",
-                "ks_dependent_exemptions",
-            ):
-                self.update_variable(repeal_dependent_amount(self.get_variable(name)))
-            self.update_variable(
-                keep_ks_stillbirth_exemptions(
+
+            # Capture the current formulas so earlier reforms still apply
+            # outside the repeal period. Core inherits their variable metadata.
+            class de_dependent_personal_credit_units(Variable):
+                formula = repeal_dependent_amount_formula(
+                    self.get_variable("de_dependent_personal_credit_units")
+                )
+
+            class mi_dependent_exemptions(Variable):
+                formula = repeal_dependent_amount_formula(
+                    self.get_variable("mi_dependent_exemptions")
+                )
+
+            class ma_part_b_dependent_exemption(Variable):
+                formula = repeal_dependent_amount_formula(
+                    self.get_variable("ma_part_b_dependent_exemption")
+                )
+
+            class in_additional_exemptions(Variable):
+                formula = repeal_dependent_amount_formula(
+                    self.get_variable("in_additional_exemptions")
+                )
+
+            class in_adoption_exemption(Variable):
+                formula = repeal_dependent_amount_formula(
+                    self.get_variable("in_adoption_exemption")
+                )
+
+            class ks_dependent_exemptions(Variable):
+                formula = repeal_dependent_amount_formula(
+                    self.get_variable("ks_dependent_exemptions")
+                )
+
+            class ks_unborn_child_exemptions(Variable):
+                formula = keep_ks_stillbirth_exemptions_formula(
                     self.get_variable("ks_unborn_child_exemptions")
                 )
-            )
+
+            for variable in (
+                de_dependent_personal_credit_units,
+                mi_dependent_exemptions,
+                ma_part_b_dependent_exemption,
+                in_additional_exemptions,
+                in_adoption_exemption,
+                ks_dependent_exemptions,
+                ks_unborn_child_exemptions,
+            ):
+                self.update_variable(variable)
             self.update_variable(hi_regular_exemptions)
             self.update_variable(md_total_personal_exemptions)
             self.update_variable(mi_personal_exemptions)

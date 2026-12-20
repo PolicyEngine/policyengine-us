@@ -288,3 +288,76 @@
   output:
     school_meal_tier: PAID
     school_meal_net_subsidy: 0
+
+# Part-year household categorical eligibility. Georgia, 2025, at the
+# January 2025 rates for the contiguous states (SY 2024-25): free breakfast
+# $2.37 and lunch $4.43, reduced price $2.07 and $4.03, paid $0.39 and
+# $0.42, over 180 school days. A child's free meals are worth
+# (6.80 - 0.81) * 180 = $1,078.20 a year above the paid rates, and
+# reduced-price meals (6.10 - 0.81) * 180 = $952.20.
+
+- name: A supplied paid daily subsidy keeps the full-year value.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 8
+        is_in_k12_school: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        school_meal_fpg_ratio: 3
+        school_meal_paid_daily_subsidy: 0.81
+        tanf: 0
+        snap:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 100
+          2025-11: 0
+          2025-12: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: GA
+  output:
+    school_meal_daily_subsidy: 6.80
+    school_meal_net_subsidy: 1_078.20
+    free_school_meals: 1_078.20
+
+- name: Paid-only meals stay at zero and do not qualify a Pell applicant.
+  period: 2023
+  absolute_error_margin: 0.000001
+  input:
+    age: 17
+    state_code: HI
+    is_in_k12_school: true
+    school_meal_fpg_ratio: 3
+    meets_school_meal_categorical_eligibility: true
+    school_meal_categorical_eligibility_months: 3
+    school_meal_child_breakfast_tier: PAID
+    school_meal_child_lunch_tier: PAID
+    pell_grant_primary_income: 49_999
+    snap: 0
+    receives_snap: false
+    tanf: 0
+    receives_tanf: false
+    medicaid_enrolled: false
+    wic: 0
+    receives_wic: false
+    ssi: 0
+    receives_ssi: false
+  output:
+    school_meal_net_subsidy: 0
+    free_school_meals: 0
+    reduced_price_school_meals: 0
+    pell_grant_simplified_formula_applies: false

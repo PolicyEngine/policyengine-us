@@ -244,3 +244,22 @@
       2025-01: [1_196.17, 1_086.60, 1_039.42, 957.24, 1_304.23, 1_217.48, 1_152.04, 1_086.60]
       2025-09: [1_196.17, 1_086.60, 1_039.42, 957.24, 1_304.23, 1_217.48, 1_152.04, 1_086.60]
       2025-10: [1_304.44, 1_239.22, 1_187.91, 1_087.04, 1_521.85, 1_456.63, 1_413.15, 1_304.44]
+
+- name: Licensed group full-time monthly rate for a two-year-old in Rock County in January 2022.
+  period: 2022-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 2
+        childcare_hours_per_week: 40
+        wi_shares_provider_type: LICENSED_GROUP
+    households:
+      household:
+        members: [person1]
+        state_code: WI
+        county_str: ROCK_COUNTY_WI
+  output:
+    # $6.36 an hour x 35 hours x 4.348125 weeks = $967.89, rounded up to the
+    # published $967.90.
+    wi_shares_monthly_max_rate: 967.90
