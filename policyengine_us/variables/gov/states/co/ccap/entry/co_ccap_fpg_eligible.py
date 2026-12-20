@@ -26,7 +26,7 @@ class co_ccap_fpg_eligible(Variable):
         fpg_rate = np.zeros_like(county, dtype=float)
         mask = state_eligible
         if mask.any():
-            valid_counties = np.array(list(p.entry.fpg_rate._children))
+            valid_counties = np.array(list(p.entry.fpg_rate))
             lookup_county = np.where(
                 np.isin(county, valid_counties),
                 county,

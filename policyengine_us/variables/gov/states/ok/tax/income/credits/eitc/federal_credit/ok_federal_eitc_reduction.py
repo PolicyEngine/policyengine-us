@@ -8,8 +8,10 @@ class ok_federal_eitc_reduction(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        # Oklahoma Statutes 68 O.S. Section 2357.43
-        "https://law.justia.com/codes/oklahoma/title-68/section-68-2357-43/",
+        # 68 O.S. 2357.43
+        "https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=407197",
+        # 2026 Form 511-EIC, worksheet
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-EIC.pdf#page=2",
     )
     defined_for = StateCode.OK
     documentation = """
@@ -29,10 +31,10 @@ class ok_federal_eitc_reduction(Variable):
     - (This reduces the maximum credit of $5,920 to $2,620)
 
     Example: Joint filers with 2 children, $30,000 AGI (2020 params)
-    - Phase-out start: $19,330 + $5,980 (joint bonus) = $25,310
+    - Phase-out start: $19,330 + $5,890 (joint bonus) = $25,220
     - Phase-out rate: 21.06%
-    - Excess income: max(0, $30,000 - $25,310) = $4,690
-    - Reduction: $4,690 * 0.2106 = $988
+    - Excess income: max(0, $30,000 - $25,220) = $4,780
+    - Reduction: $4,780 * 0.2106 = $1,007
     """
 
     def formula(tax_unit, period, parameters):

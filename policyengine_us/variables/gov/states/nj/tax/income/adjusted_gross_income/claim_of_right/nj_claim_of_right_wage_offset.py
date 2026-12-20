@@ -21,7 +21,7 @@ class nj_claim_of_right_wage_offset(Variable):
         "https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/53569/53634",
         "https://www.nj.gov/treasury/taxation/pdf/pubs/tams/tam7.pdf",
         # 2025 NJ-1040 instructions, Worksheet D line 4
-        "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=23",
+        "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=23",
     )
     defined_for = StateCode.NJ
 
