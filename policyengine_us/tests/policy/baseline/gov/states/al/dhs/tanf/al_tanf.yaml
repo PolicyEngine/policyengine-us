@@ -446,26 +446,69 @@
     al_tanf_eligible: true
     al_tanf: 304
 
-- name: Round the grant budget from the June 1983 effective month
-  period: 1983-06
+- name: Split pensions totaling $294.50 round half up despite float32 noise
+  period: 2026-01
   input:
-    state_code: {1983: AL}
-    al_tanf_payment_standard: {1983-05: 190, 1983-06: 190, 1983-07: 190}
-    al_tanf_countable_income: {1983-05: 70.5, 1983-06: 70.5, 1983-07: 70.5}
-    al_tanf_eligible: {1983-05: true, 1983-06: true, 1983-07: true}
+    people:
+      parent:
+        age: {2026: 30}
+        pension_income: {2026: 3_104.40}
+      child:
+        age: {2026: 5}
+        pension_income: {2026: 429.60}
+    spm_units: *two_person_spm
+    tax_units: *two_person_tax
+    households: *two_person_household
   output:
-    # With an assumed $190 standard, $190 - $70.50 = $119.50 before the rule.
-    # From June, $70.50 rounds to $71 and $190 - $71 = $119.
-    al_tanf: {1983-05: 119.5, 1983-06: 119, 1983-07: 119}
+    # $3,104.40 / 12 + $429.60 / 12 = $258.70 + $35.80 = $294.50.
+    # Half-up rounding gives $295, leaving a $9 deficit below the $10 minimum.
+    al_tanf_countable_income: 294.5
+    al_tanf_income_eligible: false
+    al_tanf_eligible: false
+    al_tanf: 0
 
-- name: Apply the payment floor in the November 1997 effective month
-  period: 1997-11
+- name: Round single-earner work deduction to cents before grant rounding
+  period: 2026-01
   input:
-    state_code: {1997: AL}
-    al_tanf_payment_standard: {1997-10: 190, 1997-11: 190, 1997-12: 190}
-    al_tanf_countable_income: {1997-10: 181, 1997-11: 181, 1997-12: 181}
-    al_tanf_eligible: {1997-10: true, 1997-11: true, 1997-12: true}
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 5_048.52}
+      child: *five_year_old
+    spm_units: *two_person_spm
+    tax_units: *two_person_tax
+    households: *two_person_household
   output:
-    # With an assumed $190 standard, $190 - $181 = $9.
-    # From November, $9 is below the $10 minimum and the grant is $0.
-    al_tanf: {1997-10: 9, 1997-11: 0, 1997-12: 0}
+    # Monthly wages = $420.71. 30% work deduction = $126.213 -> $126.21.
+    # Countable earned = $420.71 - $126.21 = $294.50 -> rounds to $295.
+    # $304 - $295 = $9, below the $10 minimum.
+    al_tanf_countable_earned_income: 294.5
+    al_tanf_countable_income: 294.5
+    al_tanf_income_eligible: false
+    al_tanf_eligible: false
+    al_tanf: 0
+
+- name: Round work deductions per earner before summing across earners
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 2_524.20}
+      child:
+        age: {2026: 5}
+        employment_income_before_lsr: {2026: 2_524.32}
+    spm_units: *two_person_spm
+    tax_units: *two_person_tax
+    households: *two_person_household
+  output:
+    # Earner 1: $210.35 * 30% = $63.105 -> $63.11.
+    # Earner 2: $210.36 * 30% = $63.108 -> $63.11.
+    # Total deduction = $126.22 (vs $126.21 if aggregated first).
+    # Countable earned = $420.71 - $126.22 = $294.49 -> rounds to $294.
+    # $304 - $294 = $10, meeting the $10 minimum.
+    al_tanf_countable_earned_income: 294.49
+    al_tanf_countable_income: 294.49
+    al_tanf_income_eligible: true
+    al_tanf_eligible: true
+    al_tanf: 10

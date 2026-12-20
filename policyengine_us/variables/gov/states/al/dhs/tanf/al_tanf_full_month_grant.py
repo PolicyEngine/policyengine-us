@@ -17,19 +17,11 @@ class al_tanf_full_month_grant(Variable):
     def formula(spm_unit, period, parameters):
         payment_standard = spm_unit("al_tanf_payment_standard", period)
         countable_income = spm_unit("al_tanf_countable_income", period)
-        return min_(max_(payment_standard - countable_income, 0), payment_standard)
-
-    # Use Rule .32 in the month of its June 28, 1983 effective date.
-    def formula_1983_06_01(spm_unit, period, parameters):
-        payment_standard = spm_unit("al_tanf_payment_standard", period)
-        countable_income = spm_unit("al_tanf_countable_income", period)
-        rounded_income = np.floor(countable_income + 0.5)
-        return min_(max_(payment_standard - rounded_income, 0), payment_standard)
-
-    # Use the minimum in the month of its November 10, 1997 effective date.
-    def formula_1997_11_01(spm_unit, period, parameters):
-        grant = al_tanf_full_month_grant.formula_1983_06_01(
-            spm_unit, period, parameters
-        )
-        minimum_payment = parameters(period.stop).gov.states.al.dhs.tanf.minimum_payment
+        # Normalize float32 representation noise to cents before half-up
+        # whole-dollar rounding per Ala. Admin. Code r. 660-2-2-.32 and
+        # DHR Public Assistance Payment Manual §3115(D).
+        countable_income_cents = np.round(countable_income.astype(np.float64), 2)
+        rounded_income = np.floor(countable_income_cents + 0.5)
+        grant = min_(max_(payment_standard - rounded_income, 0), payment_standard)
+        minimum_payment = parameters(period).gov.states.al.dhs.tanf.minimum_payment
         return where(grant >= minimum_payment, grant, 0)

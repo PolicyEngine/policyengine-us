@@ -7,7 +7,10 @@ class al_tanf_countable_earned_income(Variable):
     unit = USD
     label = "Alabama TANF countable earned income"
     definition_period = MONTH
-    reference = "https://admincode.legislature.state.al.us/api/chapter/660-2-2"
+    reference = (
+        "https://admincode.legislature.state.al.us/api/chapter/660-2-2#page=24",
+        "https://dhr.alabama.gov/wp-content/uploads/2022/04/Appendix-N-Sec-2-Public-Assistance-Payment-Manual.pdf#page=20",
+    )
     defined_for = StateCode.AL
 
     def formula(spm_unit, period, parameters):
@@ -23,8 +26,21 @@ class al_tanf_countable_earned_income(Variable):
         # employment, under which only the 30% work expense and care-cost
         # deductions in (b) and (c) apply.
         p = parameters(period).gov.states.al.dhs.tanf.income
-        gross_earned = add(spm_unit, period, ["tanf_gross_earned_income"])
-        work_expense = gross_earned * p.work_expense_rate
+        person = spm_unit.members
+        person_gross_earned = person("tanf_gross_earned_income", period)
+        # Per DHR Public Assistance Payment Manual §3115(B)(1), compute each
+        # earner's work expense deduction and round fractions of a cent to the
+        # nearest cent before aggregating across earners.
+        raw_work_expense = person_gross_earned.astype(np.float64) * float(
+            p.work_expense_rate
+        )
+        person_work_expense = (
+            np.sign(raw_work_expense)
+            * np.floor(np.round(np.abs(raw_work_expense) * 100, 2) + 0.5)
+            / 100
+        )
+        gross_earned = spm_unit.sum(person_gross_earned)
+        work_expense = spm_unit.sum(person_work_expense)
         # Per r. 660-2-2-.30(2)(c), the cost (on an as-paid basis) of child
         # care or care for an incapacitated adult living in the same home
         # and receiving FA is deducted from earned income, with no cap.
