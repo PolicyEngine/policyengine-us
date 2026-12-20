@@ -46,6 +46,11 @@ def make_small_system(parameters):
     names = (
         "parent_1_id",
         "parent_2_id",
+        "age",
+        "is_full_time_student",
+        "is_full_time_college_student",
+        "is_in_k12_school",
+        "is_ssi_eligible",
         "person_id",
         "is_tax_unit_head_or_spouse",
         "is_tax_unit_dependent",
@@ -54,6 +59,8 @@ def make_small_system(parameters):
         "is_ssi_ineligible_spouse",
         "ssi_earned_income",
         "ssi_unearned_income",
+        "child_support_expense",
+        "alimony_expense",
         "ssi_spousal_deeming_child_allocations",
         *ANNUAL_INPUT_VARIABLES,
         *(f"{name}_monthly" for name in ANNUAL_INPUT_VARIABLES),
@@ -159,14 +166,11 @@ def test_computed_annual_cache_does_not_replace_monthly_budgets(small_system):
         simulation.calculate(f"{name}_monthly", "2026-07"), [800, 0]
     )
 
-    if hasattr(simulation, "_get_store_history"):
-        # Core 3.33+ invalidates inherited calculations on direct set_input.
-        branch = simulation.get_branch("first_annual_override")
-        branch.set_input(name, YEAR, [24_000, 0])
-    else:
-        branch = get_override_branch(
-            simulation, "first_annual_override", YEAR, {name: np.array([24_000, 0])}
-        )
+    # Setting the input on the branch drops the ``_monthly`` values it
+    # inherited: before calculating each of them, ``annual_input`` recorded
+    # a store of this variable for the year.
+    branch = simulation.get_branch("first_annual_override")
+    branch.set_input(name, YEAR, [24_000, 0])
     np.testing.assert_array_equal(
         branch.calculate(f"{name}_monthly", MONTH), [2_000, 0]
     )
@@ -185,7 +189,22 @@ def test_disabled_annual_interface_reaches_monthly_budget(mode, expected):
         "",
         data={
             "gov": {
-                "abolitions": {name: {"values": {"2026-01-01": mode == "abolished"}}}
+                "abolitions": {
+                    name: {"values": {"2026-01-01": mode == "abolished"}},
+                    "ssi_earned_income": {"values": {"2026-01-01": False}},
+                    "is_ssi_eligible": {"values": {"2026-01-01": False}},
+                },
+                "ssa": {
+                    "ssi": {
+                        "income": {
+                            "exclusions": {
+                                "blind_or_disabled_working_student": {
+                                    "age_limit": {"values": {"2026-01-01": 22}}
+                                }
+                            }
+                        }
+                    }
+                },
             }
         },
     )

@@ -33,6 +33,13 @@ class oh_rss_eligible(Variable):
         state_supplement_only = person("is_ssi_eligible", period) & (
             person("uncapped_ssi", period) <= 0
         )
+        # Rule 5160:1-5-01 counts SSI as income ((E)(4)(a)) and does not
+        # require or bar its receipt, and a section 1619(a) recipient is
+        # treated as receiving SSI for Medicaid (42 U.S.C. 1382h(a)(1)), so
+        # that group qualifies like any other SSI recipient. POMS SI 02302.010
+        # B.2.b lists Ohio among the States that do not supplement 1619(a)
+        # payments; the model follows the Ohio rules (candidate
+        # us:ssi-state-supplement-section-1619a-recipients).
         return (
             person("oh_rss_certified", period)
             & (person("age", period.this_year) >= p.minimum_age)

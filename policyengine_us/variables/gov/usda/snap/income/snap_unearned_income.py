@@ -8,8 +8,8 @@ class snap_unearned_income(Variable):
     label = "SNAP unearned income"
     documentation = "Unearned income for calculating the SNAP benefit"
     reference = (
-        "https://www.law.cornell.edu/cfr/text/7/273.9#b_2",
-        "https://www.law.cornell.edu/cfr/text/7/273.11#c",
+        "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(b)(2)",
+        "https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(c)",
     )
     unit = USD
 

@@ -1,0 +1,36 @@
+# floor(.0385 * ($1,000 + $1,000) / 2) = $38, raised to $82 minimum.
+- name: Rhode Island minimum weekly benefit amount
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 1_000
+    ri_ui_second_high_quarter_wages: 1_000
+  output:
+    ri_ui_weekly_benefit_amount: 82
+# floor(.0385 * ($30,000 + $30,000) / 2) = $1,155, capped at $745.
+- name: Rhode Island maximum weekly benefit amount before July annual parameter selection
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 30_000
+    ri_ui_second_high_quarter_wages: 30_000
+  output:
+    ri_ui_weekly_benefit_amount: 745
+# 2025 uses the $723 maximum for benefit years from July 1, 2024.
+- name: Rhode Island maximum weekly benefit amount in 2025
+  period: 2025
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 30_000
+    ri_ui_second_high_quarter_wages: 30_000
+  output:
+    ri_ui_weekly_benefit_amount: 723
+# floor(.0385 * ($1,000 + $1,000) / 2) = $38, raised to the 2025 $77 minimum.
+- name: Rhode Island minimum weekly benefit amount in 2025
+  period: 2025
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 1_000
+    ri_ui_second_high_quarter_wages: 1_000
+  output:
+    ri_ui_weekly_benefit_amount: 77

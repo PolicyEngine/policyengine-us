@@ -1,0 +1,39 @@
+# Benefit-year maximum (820 ILCS 405/403(I)(B)).
+
+# 26 * ($51 + $26) = $2,002. The lesser of $2,002 and $1,600 is $1,600.
+- name: Base-period wage cap applies when the child allowance is included
+  period: 2026
+  input:
+    people:
+      claimant:
+        il_ui_monetarily_eligible: true
+        il_ui_weekly_benefit_amount: 51
+        il_ui_dependent_allowance: 26
+        il_ui_base_period_wages: 1_600
+    households:
+      household:
+        members: [claimant]
+        state_code: IL
+  output:
+    people:
+      claimant:
+        il_ui_maximum_benefit_amount: 1_600
+
+# 26 * ($628 + $231) = $22,334. This is less than $40,000 in base-period wages.
+- name: Twenty-six weeks of the weekly benefit and child allowance bind
+  period: 2026
+  input:
+    people:
+      claimant:
+        il_ui_monetarily_eligible: true
+        il_ui_weekly_benefit_amount: 628
+        il_ui_dependent_allowance: 231
+        il_ui_base_period_wages: 40_000
+    households:
+      household:
+        members: [claimant]
+        state_code: IL
+  output:
+    people:
+      claimant:
+        il_ui_maximum_benefit_amount: 22_334

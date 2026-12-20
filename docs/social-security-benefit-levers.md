@@ -55,14 +55,54 @@ factors once, and perform their earnings test on the resulting payable amount.
 
 `policyengine_us.tools.social_security_inputs.export_source_inputs(simulation)`
 exports all recorded pure-input periods and entity memberships as `sources`,
-with supplied formula-variable values in a separate `overrides` payload. Cached
-calculations are excluded. `reload_source_inputs(payload, ...)` restores sources
-before final overrides. Core's legacy `extract_person` retains every recorded
-input period for the four benefit components and their reported twins, excluding
-formula caches. This keeps later overrides final on reload and preserves their
-source histories and future uprating. Other variables keep Core's usual first
-known period. Neither interface settles the separate API/application metadata
-and field-exposure contract.
+with supplied formula-variable values in a separate `overrides` payload. It
+leaves out cached calculations. `reload_source_inputs(payload, ...)` restores
+sources before final overrides. A snapshot of a simulation over a dataset also
+carries `"_dataset_inputs": true`, so the reloaded simulation and its later
+branches read `spm_unit_capped_work_childcare_expenses` as a dataset simulation
+does. Reloaded with `reform=`, a marked snapshot raises `ValueError`, as does
+any simulation built with `reform=` from a situation that carries the mark;
+PolicyEngine/policyengine-us#11284 tracks support for that case.
+`export_source_inputs` raises `ValueError` for a reform simulation whose inputs
+came from a dataset, and for its branches. Its baseline arm, and a dataset
+simulation built without `reform=`, export as above. The Medicaid state
+denominator (`medicaid_slcsp_state_denominator`), which sums the population
+over a dataset, reads a marked reload as a household. So do Alameda County
+residence for local aid (`in_ala`), the local sales tax's county carryover and
+`county` itself. They can give the reload values that differ from its source's.
+The unemployment calculation reads a marked reload as a household situation.
+It uses a supplied `unemployment_compensation_start_month`. Without that input,
+it starts from the person's household position even when the reload carries
+`person_id`. In a one-person legacy dataset with `person_id=1` and one month of
+benefits, the dataset hash assigns February and the reload assigns January.
+Supplying start month `2` keeps February on reload.
+A reload raises `ValueError` when the snapshot's `_dataset_inputs` key holds
+anything but a Python `bool`. The payload stays at version 1, and a snapshot
+without the key reloads as a household, with its overrides on the reform side
+alone. Core's legacy `extract_person` retains every recorded input period for
+the four benefit components and their reported twins, excluding formula caches.
+This keeps later overrides final on reload and preserves their source histories
+and future uprating. Other variables keep Core's usual first known period. A
+situation extracted from a dataset simulation carries the same key, and like
+the provenance envelope it loads only through this package's builders. A
+simulation built from it reads the expense as a dataset simulation does.
+It uses household unemployment timing, with the same start-month input as a
+marked reload. Built with `reform=`, it raises `ValueError`, as a marked reload
+does, and so does one built from a situation that `sample_person` takes. A
+builder raises `ValueError` when replacing the situation of either arm of a
+paired simulation if either set of inputs comes from a dataset. Build a new
+simulation for the replacement situation. Neither interface settles the
+separate API/application metadata and field-exposure contract.
+
+A dataset simulation without a baseline arm can be dumped through Core's
+`dump_simulation`. The dump stores the mark as JSON true in
+`__entities__/dataset_inputs.json`. After restoring, the simulation continues
+to treat its child care expenses as reported payments. Dumping a dataset
+simulation with a baseline arm raises `ValueError` before creating any
+directories because Core restores only one arm. This guard also applies to
+Core's `dump_simulation` function imported before PolicyEngine US loads.
+Dump the baseline arm on its own for a baseline-only result, or rebuild both
+arms from the source dataset and reform.
 
 Annual benefit inputs retain Core's period normalization. For example, supplying
 `social_security_retirement: {"2024-07": 500}` through a PE-US constructor stores

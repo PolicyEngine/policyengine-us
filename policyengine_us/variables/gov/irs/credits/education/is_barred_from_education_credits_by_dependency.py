@@ -8,8 +8,8 @@ class is_barred_from_education_credits_by_dependency(Variable):
     definition_period = YEAR
     reference = (
         # Subsections (f)(1)(A)(iii) and (g)(3).
-        "https://www.law.cornell.edu/uscode/text/26/25A#g_3",
-        "https://www.law.cornell.edu/uscode/text/26/152#b_1",
+        "https://uscode.house.gov/us/usc/t26/s25A/#g-3",
+        "https://uscode.house.gov/us/usc/t26/s152/#b-1",
         "https://www.ecfr.gov/current/title-26/section-1.25A-1",
     )
 
