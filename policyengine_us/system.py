@@ -54,8 +54,7 @@ from .tools.default_uprating import add_default_uprating
 from .tools.general import record_model_variable_classes
 from .tools.marital_units import infer_missing_marital_units
 from .tools.or_kicker import (
-    OR_TAX_BEFORE_CREDITS,
-    REPORTED_OR_TAX_BEFORE_CREDITS,
+    OR_REPORTED_INPUT_COMPANIONS,
     move_sparse_oregon_tax_inputs,
 )
 from .tools.only_household import put_everyone_in_only_household
@@ -5505,11 +5504,6 @@ class Simulation(
         _sync_ltss_set_input(self, super().set_input, variable_name, period, value)
         _after_ltss_set_input(self, super().set_input, variable_name, period)
 
-    def delete_arrays(self, variable, period=None):
-        super().delete_arrays(variable, period)
-        if variable == OR_TAX_BEFORE_CREDITS:
-            super().delete_arrays(REPORTED_OR_TAX_BEFORE_CREDITS, period)
-
 
 def _is_noop_ltss_sim_set_input(simulation, variable_name, period, value):
     """Return True when writing ``value`` to an existing LTSS input period is
@@ -7730,6 +7724,12 @@ def _install_ltss_core_delete_hook():
         def _delete_arrays_with_ltss_sync(self, variable, period=None):
             result = orig_del(self, variable, period)
             _sync_ltss_marital_separation_delete_arrays(self, variable, period)
+            reported_companion = OR_REPORTED_INPUT_COMPANIONS.get(variable)
+            if (
+                reported_companion is not None
+                and reported_companion in self.tax_benefit_system.variables
+            ):
+                orig_del(self, reported_companion, period)
             return result
 
         _delete_arrays_with_ltss_sync._invalidates_ltss_dependents = True
