@@ -117,11 +117,14 @@ def test_al_tanf_float32_monthly_and_high_dollar_annual_overrides():
     )
     assert sim_f32.calculate("al_tanf", "2026-01")[0] == pytest.approx(10.0)
 
-    # High-dollar annual overrides >$98,304 distinguish $98,311.40 vs $98,311.39.
-    for annual_gross, expected in [(98_311.40, 10.0), (98_311.39, 0.0)]:
+    # Annual overrides preserve single-rounded float32 monthly cent recovery.
+    for annual_gross, childcare, expected in [
+        (65_537.80, 42_342.41, 10.0),
+        (65_536.16, 42_341.36, 0.0),
+    ]:
         sim_hi = Simulation(
             tax_benefit_system=tbs,
-            situation=_base_situation(wages=0, childcare=65_284.00),
+            situation=_base_situation(wages=0, childcare=childcare),
         )
         sim_hi.set_input("tanf_gross_earned_income", 2026, [annual_gross, 0.0])
         assert sim_hi.calculate("al_tanf", "2026-01")[0] == pytest.approx(expected)
@@ -150,6 +153,30 @@ def test_tanf_gross_earned_income_preserves_ohio_and_arkansas_mixed_income():
         bool(sim_oh.calculate("oh_owf_initial_income_eligible", "2026-01")[0]) is True
     )
     assert sim_oh.calculate("oh_owf", "2026-01")[0] == pytest.approx(150.28, abs=0.05)
+
+    # Ohio applicant, Jan 2026, 2 people via annual situation input:
+    # $8,193.48/12 ($682.79) + $2,381.52/12 ($198.46) = $881.25 exact limit.
+    # Preserving Core's default set_input_divide_by_period identity keeps
+    # single-rounded float64->float32 division so the household stays eligible.
+    oh_annual_sit = {
+        "people": {
+            "parent": {
+                "age": {2026: 30},
+                "tanf_gross_earned_income": {2026: 8_193.48},
+                "tanf_gross_unearned_income": {2026: 2_381.52},
+            },
+            "child": {"age": {2026: 5}},
+        },
+        "spm_units": {"unit": {"members": ["parent", "child"]}},
+        "households": {
+            "hh": {"members": ["parent", "child"], "state_code": {2026: "OH"}}
+        },
+    }
+    sim_oh_annual = Simulation(tax_benefit_system=tbs, situation=oh_annual_sit)
+    assert (
+        bool(sim_oh_annual.calculate("oh_owf_initial_income_eligible", "2026-01")[0])
+        is True
+    )
 
     # Arkansas recipient, Jan 2024, 3 people: $915.94 earned + $110.06 unearned = $1,026.
     ar_sit = {

@@ -1,8 +1,5 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import reform_changed_variable
-from policyengine_us.variables.gov.hhs.tanf.cash.income.tanf_gross_earned_income import (
-    _get_exact_tanf_gross_earned_input_f64,
-)
 
 
 def _recover_annual_f64(values):
@@ -101,11 +98,18 @@ def _reformed_person_gross_f64(person, period, parameters, monthly_gross):
         return fallback
 
     source_vals = [_monthly_exact_f64(person, s, period) for s in valid_sources]
-    candidates = [sum(source_vals)] + source_vals
+    total_f64 = sum(source_vals)
+    total_f32_parts = np.zeros(person.count, dtype=np.float32)
+    for sv in source_vals:
+        total_f32_parts = total_f32_parts + sv.astype(np.float32)
+    candidates = [(total_f64, total_f32_parts)] + [(sv, None) for sv in source_vals]
     result = fallback.copy()
     matched = np.zeros(person.count, dtype=bool)
-    for cand in candidates:
-        take = (~matched) & _matches_monthly_f32(cand, monthly_gross)
+    for cand, f32_parts in candidates:
+        is_match = _matches_monthly_f32(cand, monthly_gross)
+        if f32_parts is not None and monthly_gross.dtype == np.float32:
+            is_match = is_match | (f32_parts == monthly_gross)
+        take = (~matched) & is_match
         result = where(take, cand, result)
         matched = matched | take
     return result
@@ -141,14 +145,7 @@ class al_tanf_countable_earned_income(Variable):
         # dependency for branch invalidation when a branch overrides it.
         monthly_gross = person("tanf_gross_earned_income", period)
         if has_input_for_period(person.simulation, "tanf_gross_earned_income", period):
-            exact_input = _get_exact_tanf_gross_earned_input_f64(
-                person.simulation, period, monthly_gross
-            )
-            person_gross_clean = (
-                exact_input
-                if exact_input is not None
-                else _recover_monthly_f64(monthly_gross)
-            )
+            person_gross_clean = _recover_monthly_f64(monthly_gross)
         elif reform_changed_variable(
             person.simulation.tax_benefit_system,
             "tanf_gross_earned_income",
