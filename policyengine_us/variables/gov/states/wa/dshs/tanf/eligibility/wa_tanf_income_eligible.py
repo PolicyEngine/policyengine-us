@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import reform_changed_variable
 
 
 def _monthly_exact_f64(entity, variable_name, period):
@@ -8,12 +9,19 @@ def _monthly_exact_f64(entity, variable_name, period):
         annual = entity(variable_name, period.this_year).astype(np.float64)
         return np.round(annual, 2) / MONTHS_IN_YEAR
     monthly = entity(variable_name, period).astype(np.float64)
-    return np.round(monthly * MONTHS_IN_YEAR, 2) / MONTHS_IN_YEAR
+    return np.round(monthly, 2)
 
 
 def _person_gross_earned_f64(person, period, parameters):
+    # Read tanf_gross_earned_income unconditionally so Core records the
+    # dependency for branch invalidation and honors reforms/abolitions.
+    monthly_gross = person("tanf_gross_earned_income", period)
     if has_input_for_period(person.simulation, "tanf_gross_earned_income", period):
-        return _monthly_exact_f64(person, "tanf_gross_earned_income", period)
+        return np.round(monthly_gross.astype(np.float64), 2)
+    if reform_changed_variable(
+        person.simulation.tax_benefit_system, "tanf_gross_earned_income", period
+    ):
+        return monthly_gross.astype(np.float64)
     sources = parameters(period).gov.hhs.tanf.cash.income.sources.earned
     total = np.zeros(person.count, dtype=np.float64)
     for source in sources:
