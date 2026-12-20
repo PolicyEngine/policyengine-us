@@ -29,45 +29,99 @@ def _validate_override_period(variable, period):
         return period
 
 
-def _canonical_override_period_str(variable, period_str):
-    """Normalize equivalent single-month selectors (e.g. 2026-02-01, day:2026-02-01:28) to YYYY-MM."""
+def _normalize_override_input_buffer(builder, population):
+    """Expand and merge per-unit override inputs by month before Core sets them."""
+    if _OVERRIDE_VAR_NAME not in builder.input_buffer:
+        return
+    try:
+        holder = population.get_holder(_OVERRIDE_VAR_NAME)
+    except ValueError:
+        return
+    variable = holder.variable
+    if variable.is_neutralized:
+        return
+
     from policyengine_core import periods
 
-    period = periods.period(period_str)
-    if period is None:
-        return period_str
-    selected = _validate_override_period(variable, period)
-    end = selected.start.offset(selected.size, selected.unit)
-    if end == selected.start.offset(1, periods.MONTH):
-        return str(selected.start.period(periods.MONTH))
-    if selected.start.month == 1 and end == selected.start.offset(1, periods.YEAR):
-        return str(selected.start.period(periods.YEAR))
-    return period_str
+    plural_key = population.entity.plural
+    count = (
+        builder.get_count(plural_key)
+        if plural_key in builder.entity_counts
+        else population.count
+    )
+    raw_buffer = builder.input_buffer[_OVERRIDE_VAR_NAME]
+    passthrough = {}
+    expanded = []
+
+    for period_str, values in raw_buffer.items():
+        period_value = periods.period(period_str)
+        if period_value is None or period_value.unit == periods.ETERNITY:
+            passthrough[period_str] = values
+            continue
+        if variable.end is not None and period_value.start.date > variable.end:
+            continue
+        selected = _validate_override_period(variable, period_value)
+        months = []
+        sub = selected.start.period(MONTH)
+        while sub.start <= selected.stop:
+            if variable.end is None or sub.start.date <= variable.end:
+                months.append(sub)
+            sub = sub.offset(1)
+        if not months:
+            continue
+        tiled = np.tile(values, count // len(values))
+        arr = np.asarray(tiled, dtype=variable.dtype)
+        # Apply shorter spans first so explicit monthly overrides take
+        # precedence over multi-month spans or full-year overrides, and prefer
+        # axis-expanded arrays (already length `count`) over unexpanded inputs.
+        is_unexpanded = 0 if len(values) == count else 1
+        expanded.append(
+            (
+                (len(months), is_unexpanded, periods.key_period_size(period_value)),
+                months,
+                arr,
+            )
+        )
+
+    expanded.sort(key=lambda item: item[0])
+    merged = dict(passthrough)
+    for _key, months, arr in expanded:
+        for sub in months:
+            sub_str = str(sub)
+            if sub_str not in merged:
+                merged[sub_str] = arr.copy()
+            else:
+                existing = merged[sub_str]
+                merged[sub_str] = np.where(
+                    (existing >= 0) | np.isnan(existing), existing, arr
+                )
+
+    builder.input_buffer[_OVERRIDE_VAR_NAME] = merged
 
 
-def _install_override_period_normalization():
-    """Normalize equivalent period selectors per unit before Core batches inputs."""
+def _install_override_buffer_normalization():
+    """Normalize override period buffers after axes expand and before Core sets inputs."""
+    from policyengine_core.holders.helpers import refuse_on_read_only
     from policyengine_core.simulations.simulation_builder import SimulationBuilder
 
-    orig = SimulationBuilder.add_variable_value
-    if getattr(orig, "_normalizes_sc_tanf_override_period", False):
+    orig = SimulationBuilder.finalize_variables_init
+    if getattr(orig, "_normalizes_sc_tanf_override_buffer", False):
         return
 
     @wraps(orig)
-    def wrapped_add_variable_value(
-        self, entity, variable, instance_index, instance_id, period_str, value
-    ):
-        if variable.name == _OVERRIDE_VAR_NAME and value is not None:
-            period_str = _canonical_override_period_str(variable, period_str)
-        return orig(
-            self, entity, variable, instance_index, instance_id, period_str, value
+    def wrapped_finalize_variables_init(self, population):
+        refuse_on_read_only(
+            getattr(population, "simulation", None),
+            "SimulationBuilder.finalize_variables_init",
         )
+        _normalize_override_input_buffer(self, population)
+        return orig(self, population)
 
-    wrapped_add_variable_value._normalizes_sc_tanf_override_period = True
-    SimulationBuilder.add_variable_value = wrapped_add_variable_value
+    wrapped_finalize_variables_init._normalizes_sc_tanf_override_buffer = True
+    SimulationBuilder.finalize_variables_init = wrapped_finalize_variables_init
 
 
-_install_override_period_normalization()
+_install_override_buffer_normalization()
 
 
 def _set_input_merge_override_by_period(holder, period, array):

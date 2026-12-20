@@ -495,3 +495,58 @@
       2026-01: [0, 0, 0, 356]
       2026-02: [356, 356, 356, 0]
       2026-03: [0, 0, 0, 356]
+
+- name: First-of-month override does not erase another unit's two-month span override
+  period: 2026-02
+  input:
+    people:
+      parent_a:
+        age: {2026: 30}
+      child_a:
+        age: {2026: 5}
+      parent_b:
+        age: {2026: 30}
+      child_b:
+        age: {2026: 5}
+    spm_units:
+      unit_a:
+        members: [parent_a, child_a]
+        sc_tanf_other_real_estate_equity_override: {"day:2026-02-01:59": 0}
+      unit_b:
+        members: [parent_b, child_b]
+        sc_tanf_other_real_estate_equity_override: {2026-02-01: 0}
+    households:
+      hh_a:
+        members: [parent_a, child_a]
+        state_code: {2026: SC}
+        household_other_real_estate_equity: {2026: 2_600}
+      hh_b:
+        members: [parent_b, child_b]
+        state_code: {2026: SC}
+        household_other_real_estate_equity: {2026: 2_600}
+  output:
+    sc_tanf_countable_resources: {2026-02: [0, 0], 2026-03: [0, 2_600]}
+    sc_tanf: {2026-02: [356, 356], 2026-03: [356, 0]}
+
+- name: Explicit monthly override takes precedence over same-unit two-month span
+  period: 2026-02
+  input:
+    people:
+      parent_a:
+        age: {2026: 30}
+      child_a:
+        age: {2026: 5}
+    spm_units:
+      unit_a:
+        members: [parent_a, child_a]
+        sc_tanf_other_real_estate_equity_override:
+          "day:2026-02-01:59": 0
+          2026-02: 3_000
+    households:
+      hh_a:
+        members: [parent_a, child_a]
+        state_code: {2026: SC}
+        household_other_real_estate_equity: {2026: 2_600}
+  output:
+    sc_tanf_countable_resources: {2026-02: 3_000, 2026-03: 0}
+    sc_tanf: {2026-02: 0, 2026-03: 356}
