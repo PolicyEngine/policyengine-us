@@ -99,8 +99,9 @@ class ny_itemizes(Variable):
         itemized = tax_unit("ny_itemized_deductions", period)
         tuition = tax_unit("ny_allowable_college_tuition_expenses", period)
         simulation = tax_unit.simulation
-        itemizing_existed = "ny_itemizing" in simulation.branches
-        not_itemizing_existed = "ny_not_itemizing" in simulation.branches
+        sentinel = object()
+        previous_itemizing = simulation.branches.get("ny_itemizing", sentinel)
+        previous_not_itemizing = simulation.branches.get("ny_not_itemizing", sentinel)
         itemizing = None
         not_itemizing = None
         try:
@@ -144,7 +145,7 @@ class ny_itemizes(Variable):
                 not_itemizing, period, credits
             )
         finally:
-            if not itemizing_existed:
+            if previous_itemizing is sentinel:
                 if itemizing is None:
                     simulation.branches.pop("ny_itemizing", None)
                 elif (
@@ -152,7 +153,9 @@ class ny_itemizes(Variable):
                     and simulation.branches.get("ny_itemizing") is itemizing
                 ):
                     del simulation.branches["ny_itemizing"]
-            if not not_itemizing_existed:
+            else:
+                simulation.branches["ny_itemizing"] = previous_itemizing
+            if previous_not_itemizing is sentinel:
                 if not_itemizing is None:
                     simulation.branches.pop("ny_not_itemizing", None)
                 elif (
@@ -160,6 +163,8 @@ class ny_itemizes(Variable):
                     and simulation.branches.get("ny_not_itemizing") is not_itemizing
                 ):
                     del simulation.branches["ny_not_itemizing"]
+            else:
+                simulation.branches["ny_not_itemizing"] = previous_not_itemizing
         # Itemize only when it saves more than a rounding error: a tie takes
         # the standard deduction, which keeps the college tuition credit.
         TOLERANCE = 0.01

@@ -103,6 +103,10 @@ class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
                     + with_interest_and_dividends
                     - without_interest_and_dividends
                 )
+            else:
+                # Preserve the float64 promotion previously introduced by adding
+                # the two zero-valued float64 parental deeming arrays.
+                parent_deemed = parent_deemed.astype(np.float64, copy=False)
             state_own_parental = (state == "VA") | (state == "MO")
             if np.any(state_own_parental):
                 # M0530.300 B (VA) and MHABD 0805.020.15 (MO) use each state's

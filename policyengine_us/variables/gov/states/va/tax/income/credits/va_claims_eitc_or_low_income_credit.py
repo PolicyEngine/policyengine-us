@@ -53,7 +53,8 @@ class va_claims_eitc_or_low_income_credit(Variable):
         simulation = tax_unit.simulation
         claiming_name = "va_claims_eitc_or_low_income_credit"
         not_claiming_name = "va_forgoes_eitc_or_low_income_credit"
-        claiming_existed = claiming_name in simulation.branches
+        sentinel = object()
+        previous_claiming = simulation.branches.get(claiming_name, sentinel)
         claiming_branch = None
         try:
             claiming_branch = get_override_branch(
@@ -77,7 +78,7 @@ class va_claims_eitc_or_low_income_credit(Variable):
                 return has_choice
             tax_if_claiming = claiming_branch.calculate("va_income_tax", period)
         finally:
-            if not claiming_existed:
+            if previous_claiming is sentinel:
                 if claiming_branch is None:
                     simulation.branches.pop(claiming_name, None)
                 elif (
@@ -85,8 +86,10 @@ class va_claims_eitc_or_low_income_credit(Variable):
                     and simulation.branches.get(claiming_name) is claiming_branch
                 ):
                     del simulation.branches[claiming_name]
+            else:
+                simulation.branches[claiming_name] = previous_claiming
 
-        not_claiming_existed = not_claiming_name in simulation.branches
+        previous_not_claiming = simulation.branches.get(not_claiming_name, sentinel)
         not_claiming_branch = None
         try:
             not_claiming_branch = get_override_branch(
@@ -101,7 +104,7 @@ class va_claims_eitc_or_low_income_credit(Variable):
             )
             tax_if_not_claiming = not_claiming_branch.calculate("va_income_tax", period)
         finally:
-            if not not_claiming_existed:
+            if previous_not_claiming is sentinel:
                 if not_claiming_branch is None:
                     simulation.branches.pop(not_claiming_name, None)
                 elif (
@@ -110,4 +113,6 @@ class va_claims_eitc_or_low_income_credit(Variable):
                     is not_claiming_branch
                 ):
                     del simulation.branches[not_claiming_name]
+            else:
+                simulation.branches[not_claiming_name] = previous_not_claiming
         return has_choice & (tax_if_claiming < tax_if_not_claiming)
