@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.or_kicker import (
+    OR_MISSING_REPORTED_THRESHOLD,
     OR_TAX_BEFORE_CREDITS,
     REPORTED_OR_PRIOR_YEAR_TAX,
     REPORTED_OR_TAX_BEFORE_CREDITS,
@@ -21,16 +22,22 @@ class or_tax_before_credits_in_prior_year(Variable):
         "supplied prior-year tax use current-year pre-credit tax as a proxy."
     )
     definition_period = YEAR
-    reference = "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf#page=20"
+    reference = (
+        "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf#page=20",
+        "https://oregon.public.law/statutes/ors_291.349",
+    )
     defined_for = StateCode.OR
 
     def formula(tax_unit, period, parameters):
         direct = read_or_tax_input(tax_unit, REPORTED_OR_PRIOR_YEAR_TAX, period)
-        has_direct = direct >= 0 if direct is not None else None
+        has_direct = (
+            direct > OR_MISSING_REPORTED_THRESHOLD if direct is not None else None
+        )
         if has_direct is not None and np.all(has_direct):
             return direct
 
-        prior_year = period.last_year
+        # ORS 291.349(5)(c): preceding tax year (preserves fiscal-year start month).
+        prior_year = period.offset(-1, YEAR)
         reported = read_or_tax_input(tax_unit, OR_TAX_BEFORE_CREDITS, prior_year)
         if reported is None:
             reported = read_or_tax_input(

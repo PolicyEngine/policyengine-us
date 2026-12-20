@@ -10,9 +10,11 @@ class or_income_subtractions(Variable):
         "Aggregates Oregon Form OR-40 / Schedule OR-ASC income subtractions "
         "excluding Oregon's federal Schedule 1-A conformity subtractions "
         "(or_schedule_1a_subtractions), which are subtracted separately in "
-        "or_agi. Enter pre-totaled Schedule OR-ASC / Form OR-40 subtractions "
-        "via or_other_subtractions (and set or_schedule_1a_subtraction_overlap "
-        "if that total already includes Schedule 1-A amounts)."
+        "or_agi. To avoid double-counting when entering saved Form OR-40 line "
+        "14 totals, enter only subtractions not already separately modeled "
+        "(e.g. excluding federal tax liability subtraction) in "
+        "or_other_subtractions, and record any Schedule 1-A portion included "
+        "in or_other_subtractions via or_schedule_1a_subtraction_overlap."
     )
     definition_period = YEAR
     reference = (

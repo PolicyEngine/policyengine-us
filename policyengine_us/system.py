@@ -347,11 +347,13 @@ def _install_ltci_multidim_hook():
                                         continue
                                     _vals_b = _tu_b[_vn_b]
                                     if isinstance(_vals_b, dict):
-                                        for _k_b in _vals_b:
+                                        for _k_b, _v_b in _vals_b.items():
+                                            if _v_b is None:
+                                                continue
                                             _ys_b = oregon_kicker_target_years(_k_b)
                                             if _ys_b:
                                                 _touched.update(_ys_b)
-                                    elif _or_def_p is not None:
+                                    elif _vals_b is not None and _or_def_p is not None:
                                         _ys_b = oregon_kicker_target_years(_or_def_p)
                                         if _ys_b:
                                             _touched.update(_ys_b)
@@ -376,7 +378,7 @@ def _install_ltci_multidim_hook():
                                     continue
                                 for _bk in list(_sub_b):
                                     _bys = oregon_kicker_target_years(_bk)
-                                    if _bys and any(_by in _touched for _by in _bys):
+                                    if _bys and all(_by in _touched for _by in _bys):
                                         _saved_or_buf.append((_vn_b, _bk, _sub_b[_bk]))
                                         del _sub_b[_bk]
                                 if not _sub_b:
@@ -1030,11 +1032,7 @@ def _install_ltci_multidim_hook():
                                     sim_s._drop_values_that_may_depend_on(
                                         _or_rep, _or_yr
                                     )
-                                _sync_arr = (
-                                    _np_or.maximum(0.0, _stored_yr)
-                                    if v_name_s == OR_PRIOR_YEAR_TAX
-                                    else _stored_yr
-                                )
+                                _sync_arr = _stored_yr
                                 orig_h_set_input(
                                     _rep_h,
                                     _or_yr,
@@ -1572,6 +1570,8 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
             def _parse_period(raw_p):
                 if raw_p is None:
                     return None
+                if isinstance(raw_p, pe_periods.Period):
+                    return raw_p
                 try:
                     return pe_periods.period(str(raw_p))
                 except Exception:

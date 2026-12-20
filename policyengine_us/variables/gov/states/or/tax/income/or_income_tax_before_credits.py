@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.or_kicker import (
+    OR_MISSING_REPORTED_THRESHOLD,
     REPORTED_OR_TAX_BEFORE_CREDITS,
     read_or_tax_input,
 )
@@ -18,7 +19,7 @@ class or_income_tax_before_credits(Variable):
 
     def formula(tax_unit, period, parameters):
         reported = read_or_tax_input(tax_unit, REPORTED_OR_TAX_BEFORE_CREDITS, period)
-        if reported is not None and np.all(reported >= 0):
+        if reported is not None and np.all(reported > OR_MISSING_REPORTED_THRESHOLD):
             return reported
 
         in_oregon = tax_unit.household(StateCode.OR.value, period)
@@ -47,5 +48,5 @@ class or_income_tax_before_credits(Variable):
             )
             calculated = where(in_oregon, calculated_tax, 0)
         if reported is not None:
-            return where(reported >= 0, reported, calculated)
+            return where(reported > OR_MISSING_REPORTED_THRESHOLD, reported, calculated)
         return calculated

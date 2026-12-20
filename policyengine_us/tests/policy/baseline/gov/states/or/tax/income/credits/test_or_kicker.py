@@ -145,7 +145,8 @@ def test_sparse_direct_kicker_base_preserves_other_unit_prior_year_tax():
 def test_delete_sparse_prior_year_tax_via_simulation_builder_and_microsimulation():
     from policyengine_core.data import Dataset
     from policyengine_core.simulations import SimulationBuilder
-    from policyengine_us import CountryTaxBenefitSystem, Microsimulation
+    from policyengine_us import Microsimulation
+    from policyengine_us.system import system as tbs
 
     situation = {
         "people": {"a": {}, "b": {}},
@@ -164,7 +165,6 @@ def test_delete_sparse_prior_year_tax_via_simulation_builder_and_microsimulation
             },
         },
     }
-    tbs = CountryTaxBenefitSystem()
     builder_sim = SimulationBuilder().build_from_entities(
         tbs, tbs.preprocess_situation(situation, 2025)
     )
@@ -223,9 +223,8 @@ def test_equivalent_12_month_annual_period_format_preserves_other_unit():
 
 def test_build_from_dict_sparse_update_replaces_existing_public_tax():
     from policyengine_core.simulations import SimulationBuilder
-    from policyengine_us import CountryTaxBenefitSystem
+    from policyengine_us.system import system as tbs
 
-    tbs = CountryTaxBenefitSystem()
     sit_init = {
         "people": {"a": {}, "b": {}},
         "households": {
@@ -360,9 +359,8 @@ def test_january_annual_period_selectors_preserve_other_unit(selector):
 
 def test_builder_update_invalidates_warmed_child_branch_and_handles_builder_reuse():
     from policyengine_core.simulations import SimulationBuilder
-    from policyengine_us import CountryTaxBenefitSystem
+    from policyengine_us.system import system as tbs
 
-    tbs = CountryTaxBenefitSystem()
     sit_dense = {
         "people": {"a": {}, "b": {}},
         "households": {
@@ -1090,3 +1088,338 @@ def test_r6_eternity_rejection_preserves_reused_builder_reports():
         )
     sim_after = builder.build_from_entities(tbs, two_units())
     assert sim_after.calculate("or_kicker", 2025) == pytest.approx([98.63, 295.89])
+
+
+def test_r7_all_9_edge_cases():
+    from decimal import Decimal
+    from policyengine_core.errors import PeriodMismatchError, SituationParsingError
+    from policyengine_core.periods import period as as_period
+    from policyengine_core.simulations import SimulationBuilder
+    from policyengine_us.system import system as tbs
+
+    # P1 #1: Overlapping multi-year axis + 2024 YEAR input stays invariant to filer count
+    sit_ax_1 = {
+        "people": {"a": {}},
+        "households": {"a": {"members": ["a"], "state_code": {"2025": "OR"}}},
+        "tax_units": {
+            "a": {
+                "members": ["a"],
+                "or_income_tax_before_credits": {"2024": 1_000, "2025": 3_000},
+            }
+        },
+        "axes": [
+            [
+                {
+                    "name": "or_income_tax_before_credits",
+                    "period": "month:2023-01:24",
+                    "min": 2_000,
+                    "max": 4_000,
+                    "count": 2,
+                    "index": 0,
+                }
+            ]
+        ],
+    }
+    sit_ax_2 = {
+        "people": {"a": {}, "b": {}},
+        "households": {
+            "a": {"members": ["a"], "state_code": {"2025": "OR"}},
+            "b": {"members": ["b"], "state_code": {"2025": "OR"}},
+        },
+        "tax_units": {
+            "a": {
+                "members": ["a"],
+                "or_income_tax_before_credits": {"2024": 1_000, "2025": 3_000},
+            },
+            "b": {
+                "members": ["b"],
+                "or_income_tax_before_credits": {"2025": 3_000},
+            },
+        },
+        "axes": [
+            [
+                {
+                    "name": "or_income_tax_before_credits",
+                    "period": "month:2023-01:24",
+                    "min": 2_000,
+                    "max": 4_000,
+                    "count": 2,
+                    "index": 0,
+                }
+            ]
+        ],
+    }
+    assert Simulation(situation=sit_ax_1).calculate("or_kicker", 2025) == pytest.approx(
+        [98.63, 98.63]
+    )
+    assert Simulation(situation=sit_ax_2).calculate("or_kicker", 2025) == pytest.approx(
+        [98.63, 295.89, 98.63, 295.89]
+    )
+
+    # P1 #2: Negative direct-override axis yields zero kicker (not fallback)
+    sim_neg_ax = Simulation(
+        situation={
+            "people": {"a": {}, "b": {}},
+            "households": {
+                "a": {"members": ["a"], "state_code": {"2025": "OR"}},
+                "b": {"members": ["b"], "state_code": {"2025": "OR"}},
+            },
+            "tax_units": {
+                "a": {
+                    "members": ["a"],
+                    "or_income_tax_before_credits": {"2025": 3_000},
+                },
+                "b": {
+                    "members": ["b"],
+                    "or_income_tax_before_credits": {"2025": 3_000},
+                },
+            },
+            "axes": [
+                [
+                    {
+                        "name": "or_tax_before_credits_in_prior_year",
+                        "period": "2025",
+                        "min": -100,
+                        "max": 1_000,
+                        "count": 2,
+                        "index": 0,
+                    }
+                ]
+            ],
+        }
+    )
+    assert sim_neg_ax.calculate("or_kicker", 2025) == pytest.approx(
+        [0.0, 295.89, 98.63, 295.89]
+    )
+
+    # P1 #3: Equivalent period aliases (2024-01 and month:2024-01:1) keep last value
+    sim_alias = Simulation(
+        situation={
+            "people": {"a": {}, "b": {}},
+            "households": {
+                "a": {"members": ["a"], "state_code": {"2025": "OR"}},
+                "b": {"members": ["b"], "state_code": {"2025": "OR"}},
+            },
+            "tax_units": {
+                "a": {
+                    "members": ["a"],
+                    "or_income_tax_before_credits": {"2024": 2_000, "2025": 3_000},
+                    "or_credit_for_taxes_paid_to_another_state": {
+                        "2024-01": 100,
+                        "month:2024-01:1": 300,
+                    },
+                },
+                "b": {
+                    "members": ["b"],
+                    "or_income_tax_before_credits": {"2024": 2_000, "2025": 3_000},
+                    "or_credit_for_taxes_paid_to_another_state": {"2024-01-01": 500},
+                },
+            },
+        }
+    )
+    assert sim_alias.calculate("or_kicker", 2025) == pytest.approx([167.671, 147.945])
+
+    # P1 #4: Fiscal-year returns look up preceding fiscal year (ORS 291.349(5)(c))
+    sim_fy = Simulation(
+        situation={
+            "people": {"a": {}, "b": {}},
+            "households": {
+                "a": {"members": ["a"], "state_code": {"year:2025-07": "OR"}},
+                "b": {"members": ["b"], "state_code": {"year:2025-07": "OR"}},
+            },
+            "tax_units": {
+                "a": {
+                    "members": ["a"],
+                    "or_income_tax_before_credits": {
+                        "year:2024-07": 1_000,
+                        "year:2025-07": 3_000,
+                    },
+                },
+                "b": {
+                    "members": ["b"],
+                    "or_income_tax_before_credits": {"year:2025-07": 3_000},
+                },
+            },
+        }
+    )
+    assert sim_fy.calculate("or_kicker", "year:2025-07") == pytest.approx(
+        [98.63, 295.89]
+    )
+
+    # P1 #5: Builder reuse updating only 2023 or passing 2024: None preserves 2024
+    builder = SimulationBuilder()
+    sit1 = {
+        "people": {"a": {}},
+        "households": {"a": {"members": ["a"], "state_code": {2025: "OR"}}},
+        "tax_units": {
+            "a": {
+                "members": ["a"],
+                "or_income_tax_before_credits": {
+                    "month:2023-01:24": 2_400,
+                    2025: 3_000,
+                },
+            }
+        },
+    }
+    builder.build_from_entities(tbs, sit1)
+    sim_b2 = builder.build_from_entities(
+        tbs,
+        {
+            "people": {"a": {}},
+            "households": {"a": {"members": ["a"], "state_code": {2025: "OR"}}},
+            "tax_units": {
+                "a": {
+                    "members": ["a"],
+                    "or_income_tax_before_credits": {2023: 500, 2024: None},
+                }
+            },
+        },
+    )
+    assert sim_b2.calculate("or_kicker", 2025) == pytest.approx([118.356])
+
+    # P1 #6: Negative current-year tax survives export and reload
+    sim_curr_neg = Simulation(
+        situation={
+            "people": {
+                "a": {"age": {"2025": 40}, "employment_income": {"2025": 40_000}}
+            },
+            "households": {"a": {"members": ["a"], "state_code": {"2025": "OR"}}},
+            "tax_units": {
+                "a": {
+                    "members": ["a"],
+                    "or_income_tax_before_credits": {"2025": -100},
+                }
+            },
+        }
+    )
+    assert sim_curr_neg.calculate("or_kicker", 2025) == pytest.approx([0.0])
+    reloaded = SimulationBuilder().build_from_dict(tbs, sim_curr_neg.to_input_dict())
+    assert reloaded.calculate("or_kicker", 2025) == pytest.approx([0.0])
+
+    # P1 #7: Tuple axes preserve sparse handling
+    sit_tup = tbs.preprocess_situation(
+        {
+            "people": {"a": {}, "b": {}},
+            "households": {
+                "a": {"members": ["a"], "state_code": {"2025": "OR"}},
+                "b": {"members": ["b"], "state_code": {"2025": "OR"}},
+            },
+            "tax_units": {
+                "a": {
+                    "members": ["a"],
+                    "or_income_tax_before_credits": {"2025": 3_000},
+                },
+                "b": {
+                    "members": ["b"],
+                    "or_income_tax_before_credits": {"2025": 3_000},
+                },
+            },
+            "axes": (
+                (
+                    {
+                        "name": "or_income_tax_before_credits",
+                        "period": "2024",
+                        "min": 1_000,
+                        "max": 2_000,
+                        "count": 2,
+                        "index": 0,
+                    },
+                ),
+            ),
+        },
+        2025,
+    )
+    sim_tup = SimulationBuilder().build_from_entities(tbs, sit_tup)
+    assert sim_tup.calculate("or_kicker", 2025) == pytest.approx(
+        [98.63, 295.89, 197.26, 295.89]
+    )
+
+    # P1 #8: Conflicting 100000 vs 100000.05 raises; Decimal("2400") normalizes cleanly
+    with pytest.raises((PeriodMismatchError, SituationParsingError, ValueError)):
+        Simulation(
+            situation={
+                "people": {"a": {}, "b": {}},
+                "households": {
+                    "a": {"members": ["a"], "state_code": {"2025": "OR"}},
+                    "b": {"members": ["b"], "state_code": {"2025": "OR"}},
+                },
+                "tax_units": {
+                    "a": {
+                        "members": ["a"],
+                        "or_income_tax_before_credits": {
+                            "2024-01-01": 100_000,
+                            "2024-01": 100_000.05,
+                            "2025": 3_000,
+                        },
+                    },
+                    "b": {
+                        "members": ["b"],
+                        "or_income_tax_before_credits": {"2025": 3_000},
+                    },
+                },
+            }
+        )
+    sit_dec = tbs.preprocess_situation(
+        {
+            "people": {"a": {}, "b": {}},
+            "households": {
+                "a": {"members": ["a"], "state_code": {"2025": "OR"}},
+                "b": {"members": ["b"], "state_code": {"2025": "OR"}},
+            },
+            "tax_units": {
+                "a": {
+                    "members": ["a"],
+                    "or_income_tax_before_credits": {
+                        "month:2023-01:24": Decimal("2400"),
+                        "2025": 3_000,
+                    },
+                },
+                "b": {
+                    "members": ["b"],
+                    "or_income_tax_before_credits": {"2025": 3_000},
+                },
+            },
+        },
+        2025,
+    )
+    sim_dec = SimulationBuilder().build_from_entities(tbs, sit_dec)
+    assert sim_dec.calculate("or_kicker", 2025) == pytest.approx([118.356, 295.89])
+
+    # P1 #9: Shifted default Period objects reject null-period axes
+    for bad_p in (as_period("year:2025-01-02:1"), as_period("month:2025-01-02:6")):
+        with pytest.raises((PeriodMismatchError, SituationParsingError, ValueError)):
+            sit_bad = tbs.preprocess_situation(
+                {
+                    "people": {"a": {}, "b": {}},
+                    "households": {
+                        "a": {"members": ["a"], "state_code": {"2025": "OR"}},
+                        "b": {"members": ["b"], "state_code": {"2025": "OR"}},
+                    },
+                    "tax_units": {
+                        "a": {
+                            "members": ["a"],
+                            "or_income_tax_before_credits": {"2025": 3_000},
+                        },
+                        "b": {
+                            "members": ["b"],
+                            "or_income_tax_before_credits": {"2025": 3_000},
+                        },
+                    },
+                    "axes": [
+                        [
+                            {
+                                "name": "or_tax_before_credits_in_prior_year",
+                                "period": None,
+                                "min": 1_000,
+                                "max": 2_000,
+                                "count": 2,
+                                "index": 0,
+                            }
+                        ]
+                    ],
+                },
+                bad_p,
+            )
+            b_bad = SimulationBuilder()
+            b_bad.set_default_period(bad_p)
+            b_bad.build_from_entities(tbs, sit_bad)
