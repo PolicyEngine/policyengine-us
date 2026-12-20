@@ -1,3 +1,10 @@
+## [2.239.11] - 2026-12-20
+
+### Fixed
+
+- Apply the federal $1 million family asset limit to Kentucky Child Care Assistance Program eligibility, including families enrolled in K-TAP. Preserve the Protection and Permanency waiver.
+
+
 ## [2.239.10] - 2026-12-20
 
 ### Fixed
