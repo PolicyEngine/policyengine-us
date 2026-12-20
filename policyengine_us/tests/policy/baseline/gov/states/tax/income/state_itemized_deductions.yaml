@@ -108,7 +108,7 @@
     salt_deduction: 7_000
   output:
     total_itemized_taxable_income_deductions: 20_000
-    mt_itemized_deductions_indiv: 0
+    mt_itemized_deductions_indiv: 2_000
     mt_itemized_deductions_joint: 4_000
     state_itemized_deductions: 4_000
 
