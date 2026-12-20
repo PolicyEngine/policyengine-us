@@ -33236,7 +33236,7 @@ candidates:
     citation: "P.L.2021 c.308, complete act (sections 1 and 2)"
     url: https://pub.njleg.state.nj.us/Bills/2020/PL21/308_.HTM
   readings:
-    statute: "Include exactly $150,000 in the final 10% band: section 1 says $150,000 or less and over $120,000 but not over $150,000; the instructions' eligibility text also says $150,000 or less."
+    statute: "Include exactly $150,000 in the final 10% band: section 1 says $150,000 or less and over $120,000 but not over $150,000; the 2021 instructions' eligibility text also says $150,000 or less."
     other: "2021 and 2022 Worksheet J list both over $120,000 but not over $150,000 at 10% and $150,000 and over as not eligible; 2023 Worksheet J (p. 45) resolves the overlap."
   example: "With an independently known federal child and dependent care credit of $1,000 and New Jersey taxable income of exactly $150,000 in 2021 or 2022, the statute gives $100; the worksheet's final row gives zero."
   pe_us:
