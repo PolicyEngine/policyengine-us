@@ -44,7 +44,9 @@ class ks_ccap_income_eligible(Variable):
         income_limit = np.floor(
             p.smi_income_limit_rate * annual_smi / MONTHS_IN_YEAR + 0.5
         )
-        income_eligible = income <= income_limit
+        # Round to cents in float64 to absorb float32 representation error
+        # at the inclusive F-1 income limit.
+        income_eligible = np.round(income.astype(np.float64), 2) <= income_limit
         # KEESM 7540: a family need not demonstrate financial need (the income
         # test) when someone in the household is a TANF recipient.
         is_tanf = spm_unit("is_tanf_enrolled", period)

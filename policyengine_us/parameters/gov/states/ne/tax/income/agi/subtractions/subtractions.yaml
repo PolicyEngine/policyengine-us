@@ -9,7 +9,10 @@ values:
     - ne_other_subtractions
   2024-01-01:
     - ne_social_security_subtraction
-    - taxable_public_pension_income
+    # Neb. Rev. Stat. § 77-2716(20) (LB 754): federal Civil Service Retirement
+    # System (CSRS) annuities are exempt starting 2024 to the extent included
+    # in federal AGI; state/local public pensions and FERS remain taxable.
+    - ne_csrs_retirement_subtraction
     - ne_military_retirement_subtraction
     - us_govt_interest
     - ne_529_deduction

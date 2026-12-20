@@ -22,9 +22,9 @@ class mo_ccs_special_needs(Variable):
         # is_disabled, (D) via the protective-services category, and (F) via
         # is_under_court_supervision. (B), (E), and written verification remain
         # unmodeled. The same status drives the extended age ceiling
-        # (mo_ccs_eligible_child), the market-rate +25%
-        # special-needs rate column (mo_ccs_maximum_daily_benefit), and the
-        # sliding-fee waiver (mo_ccs_copay), so all three stay consistent.
+        # (mo_ccs_eligible_child), the 25% special-needs rate enhancement
+        # (mo_ccs_maximum_daily_benefit), and the sliding-fee waiver
+        # (mo_ccs_copay), so all three stay consistent.
         # State Plan FFY 2025-2027 2.3.1(d) also lists a child under
         # court-ordered supervision, and 4.3.3(b)(ii) pays such children the
         # 25% special-needs rate differential. The Eligibility Policy Manual's

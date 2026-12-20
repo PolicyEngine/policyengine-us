@@ -231,3 +231,63 @@
     ssi:
       2000-06: [94.5, 94.5]
       2000-07: [0, 333]
+
+# POMS SI 00820.510 E.2: the student earned income exclusion "applies only
+# once to the combined earnings of the couple". 20 CFR 416.1802(b)(1) counts
+# an eligible couple's income together, and 416.1112(c)(3) takes the student
+# exclusion before the $20, $65 and one-half exclusions.
+- name: An eligible couple's countable income takes a student spouse's exclusion once, for both halves.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 24
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        ssi_earned_income: 1_000 * 12
+        is_ssi_aged_blind_disabled: true
+      spouse:
+        age: 20
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        ssi_earned_income: 800 * 12
+        is_ssi_aged_blind_disabled: true
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+    marital_units:
+      unit:
+        members: [head, spouse]
+  output:
+    # The student's $800 a month is within the $2,410 monthly amount and the
+    # $9,730 yearly limit, so it is excluded. Couple: ($1,800 - $800 - $20 -
+    # $65) / 2 = $457.50 a month, or $228.75 for each spouse: $2,745 a year.
+    ssi_countable_income: [2_745, 2_745]
+
+- name: When both spouses are working students, one exclusion covers the couple.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 21
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        ssi_earned_income: 2_000 * 12
+        is_ssi_aged_blind_disabled: true
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+      spouse:
+        age: 20
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        ssi_earned_income: 1_000 * 12
+        is_ssi_aged_blind_disabled: true
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+    marital_units:
+      unit:
+        members: [head, spouse]
+  output:
+    # One exclusion for the couple, capped at the $9,730 yearly limit
+    # ($810.83 a month as the model spreads it): ($3,000 - $810.83 - $20 -
+    # $65) / 2 = $1,052.08 a month, or $526.04 each: $6,312.50 a year.
+    ssi_countable_income: [6_312.50, 6_312.50]

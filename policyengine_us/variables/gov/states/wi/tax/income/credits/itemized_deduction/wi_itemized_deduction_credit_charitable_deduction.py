@@ -40,12 +40,11 @@ class wi_itemized_deduction_credit_charitable_deduction(Variable):
     def formula_2026(tax_unit, period, parameters):
         p = parameters(
             period
-        ).gov.states.wi.tax.income.credits.itemized_deduction.charity.ceiling
+        ).gov.states.wi.tax.income.credits.itemized_deduction.charity
         return charitable_deduction_before_floor_given_contribution_base(
             tax_unit,
             period,
             parameters,
             tax_unit("wi_itemized_deduction_credit_contribution_base", period),
-            ceiling_all=p.all,
-            non_50_pct_cash_add_back=p.non_50_pct_cash_add_back,
+            charity_rules=p,
         )
