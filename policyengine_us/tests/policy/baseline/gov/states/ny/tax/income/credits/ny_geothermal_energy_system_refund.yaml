@@ -1,0 +1,168 @@
+# Tax Law § 606(g-4)(9) and § 606(yy).
+- name: A New York filer with zero liability receives the full credit in 2026
+  period: 2026
+  input:
+    state_code: NY
+    age: 45
+    ny_qualified_geothermal_energy_system_expenditures: 50_000
+  output:
+    adjusted_gross_income: 0
+    ny_income_tax_before_credits: 0
+    ny_geothermal_energy_system_credit: 0
+    ny_geothermal_energy_system_refund: 10_000
+    ny_refundable_credits: 10_000
+    ny_income_tax: -10_000
+
+- name: The refund election is unavailable for the 2025 tax year
+  period: 2025
+  input:
+    state_code: NY
+    age: 45
+    ny_qualified_geothermal_energy_system_expenditures: 50_000
+    ny_geothermal_energy_system_service_date: "2025-07-01"
+    ny_geothermal_energy_system_refund_elected: true
+  output:
+    ny_geothermal_energy_system_credit_potential: 10_000
+    ny_geothermal_energy_system_refund: 0
+    ny_refundable_credits: 0
+
+- name: A single filer at $90,000 of federal AGI claims the full refund-elected credit in the refundable tier
+  period: 2026
+  input:
+    state_code: NY
+    filing_status: SINGLE
+    adjusted_gross_income: 90_000
+    ny_income_tax_before_credits: 4_000
+    ny_qualified_geothermal_energy_system_expenditures: 50_000
+  output:
+    ny_geothermal_energy_system_credit: 0
+    ny_geothermal_energy_system_refund: 10_000
+    ny_income_tax: -6_000
+
+- name: A single filer at $90,001 of federal AGI gets no geothermal refund
+  period: 2026
+  input:
+    state_code: NY
+    filing_status: SINGLE
+    adjusted_gross_income: 90_001
+    ny_income_tax_before_credits: 4_000
+    ny_qualified_geothermal_energy_system_expenditures: 50_000
+  output:
+    ny_geothermal_energy_system_credit: 4_000
+    ny_geothermal_energy_system_refund: 0
+    ny_income_tax: 0
+
+- name: Joint filers at $180,000 of federal AGI can refund an unused carryover
+  period: 2026
+  input:
+    state_code: NY
+    filing_status: JOINT
+    adjusted_gross_income: 180_000
+    ny_income_tax_before_credits: 2_000
+    ny_geothermal_energy_system_credit_carryover: 5_000
+  output:
+    ny_geothermal_energy_system_credit: 0
+    ny_geothermal_energy_system_refund: 5_000
+    ny_income_tax: -3_000
+
+- name: Joint filers at $180,001 of federal AGI get no geothermal refund
+  period: 2026
+  input:
+    state_code: NY
+    filing_status: JOINT
+    adjusted_gross_income: 180_001
+    ny_income_tax_before_credits: 4_000
+    ny_qualified_geothermal_energy_system_expenditures: 50_000
+  output:
+    ny_geothermal_energy_system_credit: 4_000
+    ny_geothermal_energy_system_refund: 0
+
+- name: An eligible filer may decline the refund election
+  period: 2026
+  input:
+    state_code: NY
+    age: 45
+    ny_qualified_geothermal_energy_system_expenditures: 50_000
+    ny_geothermal_energy_system_refund_elected: false
+  output:
+    ny_geothermal_energy_system_refund: 0
+    ny_refundable_credits: 0
+
+- name: Refund-elected geothermal credit applies after non-refundable credits under section 606(yy)
+  period: 2026
+  input:
+    state_code: NY
+    filing_status: SINGLE
+    adjusted_gross_income: 80_000
+    ny_income_tax_before_credits: 4_000
+    ny_solar_energy_systems_equipment_credit_potential: 4_000
+    ny_qualified_geothermal_energy_system_expenditures: 50_000
+  output:
+    ny_solar_energy_systems_equipment_credit: 4_000
+    ny_geothermal_energy_system_credit: 0
+    ny_geothermal_energy_system_refund: 10_000
+    ny_income_tax: -10_000
+
+- name: Refund-elected geothermal credit reduces positive tax liability without producing a net refund when tax exceeds credit
+  period: 2026
+  input:
+    state_code: NY
+    filing_status: SINGLE
+    adjusted_gross_income: 85_000
+    ny_income_tax_before_credits: 12_000
+    ny_qualified_geothermal_energy_system_expenditures: 50_000
+  output:
+    ny_geothermal_energy_system_credit: 0
+    ny_geothermal_energy_system_refund: 10_000
+    ny_income_tax: 2_000
+
+- name: Mixed filing statuses vectorize across refund thresholds, elections, and zero-credit units
+  period: 2026
+  input:
+    people:
+      p_hoh_ok: {age: 40}
+      p_hoh_over: {age: 40}
+      p_sep_ok: {age: 40}
+      p_ss_ok: {age: 40}
+      p_no_exp: {age: 40}
+    tax_units:
+      tu_hoh_ok:
+        members: [p_hoh_ok]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 90_000
+        ny_income_tax_before_credits: 3_000
+        ny_qualified_geothermal_energy_system_expenditures: 40_000
+      tu_hoh_over:
+        members: [p_hoh_over]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 90_001
+        ny_income_tax_before_credits: 3_000
+        ny_qualified_geothermal_energy_system_expenditures: 40_000
+      tu_sep_ok:
+        members: [p_sep_ok]
+        filing_status: SEPARATE
+        adjusted_gross_income: 90_000
+        ny_income_tax_before_credits: 2_000
+        ny_qualified_geothermal_energy_system_expenditures: 20_000
+      tu_ss_ok:
+        members: [p_ss_ok]
+        filing_status: SURVIVING_SPOUSE
+        adjusted_gross_income: 180_000
+        ny_income_tax_before_credits: 1_000
+        ny_qualified_geothermal_energy_system_expenditures: 40_000
+      tu_no_exp:
+        members: [p_no_exp]
+        filing_status: SINGLE
+        adjusted_gross_income: 50_000
+        ny_income_tax_before_credits: 1_000
+        ny_qualified_geothermal_energy_system_expenditures: 0
+    households:
+      h1: {members: [p_hoh_ok], state_code: NY}
+      h2: {members: [p_hoh_over], state_code: NY}
+      h3: {members: [p_sep_ok], state_code: NY}
+      h4: {members: [p_ss_ok], state_code: NY}
+      h5: {members: [p_no_exp], state_code: NY}
+  output:
+    ny_geothermal_energy_system_credit: [0, 3_000, 0, 0, 0]
+    ny_geothermal_energy_system_refund: [10_000, 0, 5_000, 10_000, 0]
+    ny_income_tax: [-7_000, 0, -3_000, -9_000, 1_000]
