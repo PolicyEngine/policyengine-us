@@ -33,11 +33,14 @@ class nm_ccap_activity_eligible(Variable):
         # SB 241 §4(C)(5) and 8.9.3.10(H) NMAC: each resident caretaker must
         # independently qualify; family TANF enrollment only satisfies the
         # activity test for caretakers personally eligible for TANF (excluding
-        # immigration-ineligible caretakers per 8.102.410.10(H)(3) and (L) NMAC).
+        # immigration-ineligible caretakers per 8.102.410.10(H)(3) and (L) NMAC
+        # and ongoing SSI recipients per 8.102.410.12(C)(1) NMAC).
+        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
         caretaker_tanf_eligible = (
             p.tanf_receipt_qualifies
             & spm_unit.project(spm_unit("is_tanf_enrolled", period))
             & person("is_citizen_or_legal_immigrant", year)
+            & ~receives_ssi
         )
         individually_eligible = (
             (hours_worked > 0) | is_student | caretaker_tanf_eligible
