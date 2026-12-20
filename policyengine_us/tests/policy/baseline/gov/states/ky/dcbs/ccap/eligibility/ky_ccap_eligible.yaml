@@ -97,38 +97,52 @@
   output:
     ky_ccap_eligible: false
 
-- name: Case 5, federal assets at the limit, above the limit, and on categorical pathways.
+- name: Case 5, federal asset boundary (<$1M), protective-services waiver, foster non-referral, and K-TAP.
   period: 2026-01
   input:
     people:
-      at_limit_parent: &working_parent
+      below_limit_parent: &working_parent
         age: 30
         employment_income: 0
         weekly_hours_worked_before_lsr: 30
-      at_limit_child: &child_in_care
+      below_limit_child: &child_in_care
         age: 4
         immigration_status: CITIZEN
         childcare_attending_days_per_month: 20
         pre_subsidy_childcare_expenses: 240
         ky_ccap_daily_rate: 30
+      at_limit_parent: *working_parent
+      at_limit_child: *child_in_care
       over_limit_parent: *working_parent
       over_limit_child: *child_in_care
       protective_services_parent:
         <<: *working_parent
         receives_or_needs_protective_services: true
       protective_services_child: *child_in_care
+      foster_no_referral_parent: *working_parent
+      foster_no_referral_child: *child_in_care
+      foster_no_referral_teen:
+        age: 16
+        is_in_foster_care: true
       ktap_parent: *working_parent
       ktap_child: *child_in_care
     tax_units:
+      below_limit:
+        members: [below_limit_parent, below_limit_child]
       at_limit:
         members: [at_limit_parent, at_limit_child]
       over_limit:
         members: [over_limit_parent, over_limit_child]
       protective_services:
         members: [protective_services_parent, protective_services_child]
+      foster_no_referral:
+        members: [foster_no_referral_parent, foster_no_referral_child, foster_no_referral_teen]
       ktap:
         members: [ktap_parent, ktap_child]
     spm_units:
+      below_limit:
+        members: [below_limit_parent, below_limit_child]
+        spm_unit_assets: 999_999
       at_limit:
         members: [at_limit_parent, at_limit_child]
         spm_unit_assets: 1_000_000
@@ -138,28 +152,39 @@
       protective_services:
         members: [protective_services_parent, protective_services_child]
         spm_unit_assets: 1_000_001
+      foster_no_referral:
+        members: [foster_no_referral_parent, foster_no_referral_child, foster_no_referral_teen]
+        spm_unit_assets: 1_000_001
       ktap:
         members: [ktap_parent, ktap_child]
         spm_unit_assets: 1_000_001
         is_tanf_enrolled: true
     households:
-      at_limit: &jefferson_county
-        members: [at_limit_parent, at_limit_child]
+      below_limit: &jefferson_county
+        members: [below_limit_parent, below_limit_child]
         state_code: KY
         county_str: JEFFERSON_COUNTY_KY
+      at_limit:
+        <<: *jefferson_county
+        members: [at_limit_parent, at_limit_child]
       over_limit:
         <<: *jefferson_county
         members: [over_limit_parent, over_limit_child]
       protective_services:
         <<: *jefferson_county
         members: [protective_services_parent, protective_services_child]
+      foster_no_referral:
+        <<: *jefferson_county
+        members: [foster_no_referral_parent, foster_no_referral_child, foster_no_referral_teen]
       ktap:
         <<: *jefferson_county
         members: [ktap_parent, ktap_child]
   output:
-    # $1,000,000 qualifies. $1,000,001 exceeds the limit by $1.
-    # The protective-services pathway waives the limit for the family.
-    ky_ccap_eligible: [true, false, true, false]
+    # Kentucky CCAP Manual MS 3580 requires resources strictly below $1,000,000:
+    # $999,999 qualifies; $1,000,000 and $1,000,001 are ineligible.
+    # Only a protective-services referral waives the limit; a foster teenager
+    # without a referral and K-TAP enrollment do not waive the asset limit.
+    ky_ccap_eligible: [true, false, false, true, false, false]
     # Eligible families: min($30, $240 / 12 / 20) x 20 - $0 copay = $20.
     # Ineligible families receive $0.
-    ky_ccap: [20, 0, 20, 0]
+    ky_ccap: [20, 0, 0, 20, 0, 0]
