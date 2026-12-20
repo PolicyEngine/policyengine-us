@@ -8,7 +8,7 @@ class energy_efficient_home_improvement_credit(Variable):
     label = "Energy efficient home improvement credit"
     documentation = "Residential clean energy credit"
     unit = USD
-    reference = "https://www.law.cornell.edu/uscode/text/26/25C"
+    reference = "https://uscode.house.gov/us/usc/t26/s25C/"
 
     def formula(tax_unit, period, parameters):
         credit_limit = tax_unit(

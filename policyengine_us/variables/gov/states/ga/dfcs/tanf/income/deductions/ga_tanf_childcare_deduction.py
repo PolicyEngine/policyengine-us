@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ga.dfcs.tanf.income._rounding import (
+    truncate_monthly_amount,
+)
 
 
 class ga_tanf_childcare_deduction(Variable):
@@ -10,6 +13,7 @@ class ga_tanf_childcare_deduction(Variable):
     reference = (
         "https://pamms.dhs.ga.gov/dfcs/tanf/1615/",
         "https://pamms.dhs.ga.gov/dfcs/tanf/1605/",
+        "https://pamms.dhs.ga.gov/dfcs/tanf/1610/",
     )
     defined_for = StateCode.GA
 
@@ -23,8 +27,12 @@ class ga_tanf_childcare_deduction(Variable):
             "is_incapable_of_self_care", period.this_year
         )
         age = person("monthly_age", period)
-        childcare_expenses = spm_unit("childcare_expenses", period)
-        adult_care_expenses = add(spm_unit, period, ["care_expenses"])
+        childcare_expenses = truncate_monthly_amount(
+            spm_unit("childcare_expenses", period)
+        )
+        adult_care_expenses = spm_unit.sum(
+            truncate_monthly_amount(person("care_expenses", period))
+        )
 
         # PAMMS 1615: "$200 monthly for each child under the age of two"
         # and "$175 monthly for each individual age two or above"

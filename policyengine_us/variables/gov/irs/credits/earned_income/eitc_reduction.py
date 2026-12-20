@@ -7,7 +7,7 @@ class eitc_reduction(Variable):
     label = "EITC reduction"
     unit = USD
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/32#a_2"
+    reference = "https://uscode.house.gov/us/usc/t26/s32/#a-2"
 
     def formula(tax_unit, period, parameters):
         earnings = tax_unit("eitc_earned_income", period)

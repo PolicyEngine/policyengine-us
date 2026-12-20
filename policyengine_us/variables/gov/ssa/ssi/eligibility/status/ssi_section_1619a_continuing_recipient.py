@@ -17,6 +17,6 @@ class ssi_section_1619a_continuing_recipient(Variable):
         "requirements."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1382h#a_1",
-        "https://www.law.cornell.edu/cfr/text/20/416.262#a",
+        "https://uscode.house.gov/us/usc/t42/s1382h/#a-1",
+        "https://www.ecfr.gov/current/title-20/section-416.262#p-416.262(a)",
     )

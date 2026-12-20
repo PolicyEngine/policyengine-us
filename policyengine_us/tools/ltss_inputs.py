@@ -832,16 +832,20 @@ def install_ltss_input_sync():
                         )
                         if ma_mk_h is not None:
                             raw_set_ma = _ORIG_HOLDER_SET_INPUT or Holder.set_input
+                            # Core carries one month's record of who entered an
+                            # age into later months, so set each month to everyone
+                            # who entered one for it or for a longer period.
+                            entered = {}
+                            for (bn_k, po_k), mask_v in ma_map.items():
+                                if bn_k != bn_built:
+                                    continue
+                                mask = np.asarray(mask_v, dtype=bool)
+                                for month in po_k.get_subperiods(pe_periods.MONTH):
+                                    entered[month] = mask | entered.get(month, False)
                             tok_ma = _IN_SYNC.set(True)
                             try:
-                                for (bn_k, po_k), mask_v in ma_map.items():
-                                    if bn_k == bn_built:
-                                        raw_set_ma(
-                                            ma_mk_h,
-                                            po_k,
-                                            np.asarray(mask_v, dtype=bool),
-                                            bn_built,
-                                        )
+                                for month, mask in entered.items():
+                                    raw_set_ma(ma_mk_h, month, mask, bn_built)
                             finally:
                                 _IN_SYNC.reset(tok_ma)
         except Exception:

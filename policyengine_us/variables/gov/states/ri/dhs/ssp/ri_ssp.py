@@ -20,8 +20,8 @@ class ri_ssp(Variable):
         "https://secure.ssa.gov/poms.nsf/lnx/0501415012BOS",
         # POMS SI 01415.058 L.2: federally administered Category D payment level
         "https://secure.ssa.gov/poms.nsf/lnx/0501415058#l2",
-        "https://www.law.cornell.edu/cfr/text/20/416.2010",
-        "https://www.law.cornell.edu/cfr/text/20/416.2020#c",
+        "https://www.ecfr.gov/current/title-20/section-416.2010",
+        "https://www.ecfr.gov/current/title-20/section-416.2020#p-416.2020(c)",
     )
 
     def formula(person, period, parameters):

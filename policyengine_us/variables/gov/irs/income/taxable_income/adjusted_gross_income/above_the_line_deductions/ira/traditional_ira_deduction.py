@@ -14,11 +14,11 @@ class traditional_ira_deduction(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/219#a",
-        "https://www.law.cornell.edu/uscode/text/26/219#b_1",
-        "https://www.law.cornell.edu/uscode/text/26/219#c",
-        "https://www.law.cornell.edu/uscode/text/26/219#g",
-        "https://www.law.cornell.edu/uscode/text/26/408#o_2",
+        "https://uscode.house.gov/us/usc/t26/s219/#a",
+        "https://uscode.house.gov/us/usc/t26/s219/#b-1",
+        "https://uscode.house.gov/us/usc/t26/s219/#c",
+        "https://uscode.house.gov/us/usc/t26/s219/#g",
+        "https://uscode.house.gov/us/usc/t26/s408/#o-2",
     )
 
     def formula(person, period, parameters):
