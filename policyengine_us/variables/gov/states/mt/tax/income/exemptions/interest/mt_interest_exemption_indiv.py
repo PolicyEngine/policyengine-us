@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mt.tax.income.exemptions.interest.mt_interest_exemption import (
+    mt_eligible_senior_interest,
+)
 
 
 class mt_interest_exemption_indiv(Variable):
@@ -33,10 +36,6 @@ class mt_interest_exemption_indiv(Variable):
                 p.interest.cap[filing_status],
             )
             # Exclude U.S. government interest already exempt on Line 2 (ARM 42.15.215).
-            ordinary_interest = max_(
-                person("taxable_interest_income", period)
-                - person("us_govt_interest_person", period),
-                0,
-            )
+            ordinary_interest = mt_eligible_senior_interest(person, period)
             return where(eligible, min_(cap, ordinary_interest), 0)
         return 0

@@ -230,3 +230,173 @@
   output:
     mt_taxable_social_security: [1_100, 1_500]
     mt_taxable_social_security_joint: 2_200
+
+- name: Separate disability exclusion phaseout uses separate-column pension exemption (2022 Line 32 worksheet)
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    people:
+      elder:
+        age: 69
+        employment_income: 8_000
+        taxable_pension_income: 4_640
+        taxable_interest_income: 20_000
+        us_govt_interest_person: 20_000
+      younger:
+        age: 64
+        retired_on_total_disability: true
+        taxable_disability_benefits: 5_200
+        taxable_interest_income: 3_600
+    tax_units:
+      tax_unit:
+        members: [elder, younger]
+    households:
+      household:
+        members: [elder, younger]
+        state_code: MT
+  output:
+    mt_interest_exemption_indiv: [0, 0]
+    mt_agi_indiv: [8_000, 5_400]
+    mt_income_tax: 7.50
+
+- name: Treasury interest is excluded consistently from both joint and separate senior interest exemptions
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    people:
+      elder:
+        age: 69
+        employment_income: 50_000
+        taxable_interest_income: 800
+        us_govt_interest_person: 800
+      younger:
+        age: 64
+        employment_income: 10_000
+        taxable_interest_income: 800
+        us_govt_interest_person: 800
+    tax_units:
+      tax_unit:
+        members: [elder, younger]
+    households:
+      household:
+        members: [elder, younger]
+        state_code: MT
+  output:
+    mt_interest_exemption: 0
+    mt_interest_exemption_indiv: [0, 0]
+
+- name: Treasury mutual fund dividends do not erase senior interest exemption for unrelated bank interest
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      elder:
+        age: 69
+        taxable_interest_income: 800
+        non_qualified_dividend_income: 1_000
+        us_govt_interest_person: 1_000
+    tax_units:
+      tax_unit:
+        members: [elder]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [elder]
+        state_code: MT
+  output:
+    mt_interest_exemption: 800
+    mt_interest_exemption_indiv: 800
+
+- name: Negative us_govt_interest_person does not create a senior interest exemption without taxable interest
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      elder:
+        age: 69
+        taxable_interest_income: 0
+        us_govt_interest_person: -200
+    tax_units:
+      tax_unit:
+        members: [elder]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [elder]
+        state_code: MT
+  output:
+    mt_interest_exemption: 0
+    mt_interest_exemption_indiv: 0
+
+- name: Separate-filing interest substitution honors direct mt_subtractions override
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      elder:
+        age: 69
+        employment_income: 30_000
+        taxable_interest_income: 2_000
+        mt_subtractions: 100
+      younger:
+        age: 64
+        employment_income: 30_000
+        taxable_interest_income: 2_000
+        mt_subtractions: 100
+    tax_units:
+      tax_unit:
+        members: [elder, younger]
+    households:
+      household:
+        members: [elder, younger]
+        state_code: MT
+  output:
+    mt_agi_indiv: [31_900, 31_900]
+
+- name: Separate-filing interest substitution honors eligibility abolition
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    gov.abolitions.mt_interest_exemption_eligible_person: true
+    people:
+      elder:
+        age: 69
+        employment_income: 30_000
+        taxable_interest_income: 2_000
+      younger:
+        age: 64
+        employment_income: 30_000
+        taxable_interest_income: 2_000
+    tax_units:
+      tax_unit:
+        members: [elder, younger]
+    households:
+      household:
+        members: [elder, younger]
+        state_code: MT
+  output:
+    mt_agi_indiv: [32_000, 32_000]
+
+- name: Separate-filing disability exclusion honors direct mt_disability_income_exclusion_person override
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      elder:
+        age: 69
+        employment_income: 8_000
+      younger:
+        age: 64
+        retired_on_total_disability: true
+        taxable_disability_benefits: 5_200
+        taxable_interest_income: 3_600
+        mt_disability_income_exclusion_person: 1_000
+    tax_units:
+      tax_unit:
+        members: [elder, younger]
+    households:
+      household:
+        members: [elder, younger]
+        state_code: MT
+  output:
+    mt_agi_indiv: [8_000, 7_800]

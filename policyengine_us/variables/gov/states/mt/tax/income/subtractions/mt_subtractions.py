@@ -35,8 +35,8 @@ def _mt_disability_exclusion_indiv(person, period, parameters):
         if source != "mt_disability_income_exclusion_person"
     ]
     other_subtractions = max_(add(person, period, other_sources), 0)
-    combined_subtractions = tax_unit.sum(other_subtractions * on_return) + tax_unit(
-        "mt_pension_exemption_joint", period
+    combined_subtractions = tax_unit.sum(
+        (other_subtractions + person("mt_pension_exemption_indiv", period)) * on_return
     )
     agi_before_disability = agi + additions - combined_subtractions
 
