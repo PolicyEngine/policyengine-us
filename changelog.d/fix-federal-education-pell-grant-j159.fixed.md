@@ -1,1 +1,1 @@
-Apply income limits of 175% of the poverty guideline for maximum Pell Grants and 275% for minimum Pell Grants to independent students who are not parents. Base dependent students' limits on their parents' status.
+Apply income limits of 175% of the poverty guideline for maximum Pell Grants and 275% for minimum Pell Grants to independent students who are not parents. A dependent who is not the student's child, such as the student's parent or an unrelated person, no longer makes the student a parent. Base dependent students' limits on their parents' status.

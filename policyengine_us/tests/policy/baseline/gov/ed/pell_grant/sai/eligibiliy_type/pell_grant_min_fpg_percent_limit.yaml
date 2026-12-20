@@ -43,7 +43,7 @@
   output:
     pell_grant_min_fpg_percent_limit: [2.75]
 
-- name: An independent single parent supporting a disabled mother qualifies for the minimum Pell Grant.
+- name: An independent student supporting only a disabled mother is not a parent for minimum Pell.
   period: 2024
   input:
     people:
@@ -73,14 +73,16 @@
         members: [student, mother]
   output:
     filing_status: HEAD_OF_HOUSEHOLD
-    pell_grant_student_is_parent: [true, false]
-    # 60,000 / 18,310 = 328%, above 325% but below 400%. SAI exceeds
-    # the $7,395 maximum, leaving the $740 minimum for the student.
-    pell_grant_min_fpg_percent_limit: [4, 3.25]
-    pell_grant_eligibility_type: [MINIMUM, INELIGIBLE]
-    pell_grant: [740, 0]
+    tax_unit_child_dependents: 0
+    # The student's own child is not in the tax unit, and a parent is not
+    # a child. 20 USC 1070a(b)(1)(C)(ii)(III): 60,000 / 18,310 = 328%,
+    # above the 275% limit for a student who is not a parent.
+    pell_grant_student_is_parent: [false, false]
+    pell_grant_min_fpg_percent_limit: [2.75, 3.25]
+    pell_grant_eligibility_type: [INELIGIBLE, INELIGIBLE]
+    pell_grant: [0, 0]
 
-- name: Case 5, neither a spouse nor a dependent parent makes the student a parent.
+- name: Neither a spouse nor a dependent parent makes the student a parent.
   period: 2024
   input:
     people:
@@ -156,6 +158,7 @@
   output:
     # 20 USC 1070a(b)(1)(C)(ii)(III): $70,000 > 2.75 x $23,030 = $63,332.50.
     # The $8,000 SAI also exceeds the $7,395 maximum under (B).
+    tax_unit_child_dependents: 0
     is_qualifying_relative_dependent: [false, false, true]
     pell_grant_student_is_parent: [false, false, false]
     pell_grant_min_fpg_percent_limit: [2.75, 2.75, 2.75]
@@ -188,7 +191,7 @@
     pell_grant_min_fpg_percent_limit: [2.75, 2.75, 2.75]
     pell_grant: [0, 0, 0]
 
-- name: Case 9, an independent student supporting a dependent parent is not a parent.
+- name: An independent student supporting a dependent parent is not a parent.
   period: 2026
   input:
     people:
@@ -198,6 +201,7 @@
       parent:
         age: 60
         is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
     tax_units:
       tax_unit:
         members: [student, parent]
