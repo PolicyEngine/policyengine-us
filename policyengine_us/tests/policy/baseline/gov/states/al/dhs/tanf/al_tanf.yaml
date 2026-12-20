@@ -701,3 +701,45 @@
     al_tanf_income_eligible: false
     al_tanf_eligible: false
     al_tanf: 0
+
+- name: High-dollar monthly earnings overrides preserve exact monthly cents at the $294.50 boundary
+  period: 2026-01
+  input:
+    people:
+      parent_inelig:
+        age: {2026: 30}
+        tanf_gross_earned_income:
+          2026-01: 8_223.27
+      child_inelig:
+        age: {2026: 5}
+      parent_elig:
+        age: {2026: 30}
+        tanf_gross_earned_income:
+          2026-01: 8_222.98
+      child_elig:
+        age: {2026: 5}
+    spm_units:
+      unit_inelig:
+        members: [parent_inelig, child_inelig]
+        childcare_expenses: {2026: 65_541.48}
+      unit_elig:
+        members: [parent_elig, child_elig]
+        childcare_expenses: {2026: 65_539.09}
+    tax_units:
+      unit_inelig:
+        members: [parent_inelig, child_inelig]
+      unit_elig:
+        members: [parent_elig, child_elig]
+    households:
+      hh_inelig:
+        members: [parent_inelig, child_inelig]
+        state_code: {2026: AL}
+      hh_elig:
+        members: [parent_elig, child_elig]
+        state_code: {2026: AL}
+  output:
+    # Unit 1: $8,223.27 - $2,466.98 - $5,461.79 = $294.50 -> rounds to $295 -> $0.
+    # Unit 2: $8,222.98 - $2,466.89 - $5,461.590833 = $294.499167 -> rounds to $294 -> $10.
+    al_tanf_income_eligible: [false, true]
+    al_tanf_eligible: [false, true]
+    al_tanf: [0, 10]

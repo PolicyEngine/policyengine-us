@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import reform_changed_variable
 
 
 def _monthly_exact_f64(entity, variable_name, period):
@@ -8,7 +9,7 @@ def _monthly_exact_f64(entity, variable_name, period):
         annual = entity(variable_name, period.this_year).astype(np.float64)
         return np.round(annual, 2) / MONTHS_IN_YEAR
     monthly = entity(variable_name, period).astype(np.float64)
-    return np.round(monthly * MONTHS_IN_YEAR, 2) / MONTHS_IN_YEAR
+    return np.round(monthly, 2)
 
 
 class al_tanf_countable_earned_income(Variable):
@@ -37,15 +38,24 @@ class al_tanf_countable_earned_income(Variable):
         # deductions in (b) and (c) apply.
         p = parameters(period).gov.states.al.dhs.tanf.income
         person = spm_unit.members
-        # Preserve annual-source cents before monthly division and aggregation so
-        # high-dollar annual wages/care costs do not lose cents to float32 /12
-        # double rounding before each earner's 30% work expense deduction per
-        # DHR Public Assistance Payment Manual §3115(B)(1).
+        # Read tanf_gross_earned_income unconditionally so Core tracks the
+        # dependency for branch invalidation when a branch overrides it.
+        monthly_gross = person("tanf_gross_earned_income", period)
         if has_input_for_period(person.simulation, "tanf_gross_earned_income", period):
-            person_gross_clean = _monthly_exact_f64(
-                person, "tanf_gross_earned_income", period
-            )
+            # Explicit monthly overrides are already in monthly cents; avoid
+            # amplifying float32 error by multiplying by 12.
+            person_gross_clean = np.round(monthly_gross.astype(np.float64), 2)
+        elif reform_changed_variable(
+            person.simulation.tax_benefit_system,
+            "tanf_gross_earned_income",
+            period,
+        ):
+            person_gross_clean = monthly_gross.astype(np.float64)
         else:
+            # Preserve annual-source cents before monthly division and
+            # aggregation so high-dollar annual wages do not lose cents to
+            # float32 /12 double rounding before each earner's 30% deduction
+            # per DHR Public Assistance Payment Manual §3115(B)(1).
             sources = parameters(period).gov.hhs.tanf.cash.income.sources.earned
             person_gross_clean = np.zeros(person.count, dtype=np.float64)
             for source in sources:
