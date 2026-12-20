@@ -244,6 +244,7 @@
     age: 40
     state_code: TX
     employment_income: 60_000
+    is_self_employed: true
     s_corp_income: 1_000
     partnership_income: 500
     partnership_self_employment_net_earnings: 500
@@ -251,7 +252,128 @@
     health_insurance_premiums: 100
     self_employed_health_insurance_plan_business: PARTNERSHIP
   output:
+    self_employed_health_insurance_ald_person: 100
     qualified_business_income_deduction: 400
+
+- name: Unspecified-plan passive partnership health insurance deduction does not reduce active QBI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: TX
+    employment_income: 60_000
+    is_self_employed: true
+    s_corp_income: 1_000
+    partnership_income: 500
+    partnership_self_employment_net_earnings: 500
+    passive_partnership_s_corp_income: 500
+    health_insurance_premiums: 100
+    self_employed_health_insurance_plan_business: UNSPECIFIED
+  output:
+    self_employed_health_insurance_ald_person: 100
+    qualified_business_income_deduction: 400
+
+- name: Joint filers preserve exact 1,000 dollar active QBI threshold when one spouse has passive income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      spouse1:
+        age: 40
+        employment_income: 60_000
+        s_corp_income: 600.01
+        partnership_income: 100
+        passive_partnership_s_corp_income: 100
+      spouse2:
+        age: 40
+        s_corp_income: 399.99
+    tax_units:
+      tax_unit:
+        members: [spouse1, spouse2]
+    marital_units:
+      marital_unit:
+        members: [spouse1, spouse2]
+    households:
+      household:
+        members: [spouse1, spouse2]
+        state_code: TX
+  output:
+    qualified_business_income_deduction: 400
+
+- name: Active S-corp loss does not erase Schedule C self-employment tax deduction
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      spouse1:
+        age: 40
+        employment_income: 60_000
+        s_corp_income: 1_050
+      spouse2:
+        age: 40
+        self_employment_income: 1_000
+        s_corp_income: -1_000
+        partnership_income: 500
+        passive_partnership_s_corp_income: 500
+    tax_units:
+      tax_unit:
+        members: [spouse1, spouse2]
+    marital_units:
+      marital_unit:
+        members: [spouse1, spouse2]
+    households:
+      household:
+        members: [spouse1, spouse2]
+        state_code: TX
+  output:
+    qualified_business_income_deduction: 295.87
+
+- name: Phased-out SSTB self-employment tax does not reduce unrelated active S-corp QBI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: TX
+    employment_income: 300_000
+    s_corp_income: 1_000
+    sstb_self_employment_income: 1_000
+    partnership_income: 100
+    passive_partnership_s_corp_income: 100
+  output:
+    qualified_business_income_deduction: 400
+
+- name: Passive S-corp self-employed health insurance deduction does not reduce active Schedule C QBI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: TX
+    employment_income: 60_000
+    is_self_employed: true
+    self_employment_income: 1_100
+    s_corp_income: 500
+    passive_partnership_s_corp_income: 500
+    s_corp_shareholder_medicare_wages: 1_000
+    health_insurance_premiums: 100
+    self_employed_health_insurance_plan_business: S_CORPORATION
+  output:
+    qualified_business_income_deduction: 400
+
+- name: Explicitly passive qualified estate income is excluded from active QBI minimum
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: TX
+    employment_income: 60_000
+    s_corp_income: 900
+    partnership_income: -100
+    passive_partnership_s_corp_income: -100
+    estate_income: 100
+    estate_income_would_be_qualified: true
+    passive_estate_income: 100
+  output:
+    qualified_business_income_deduction: 180
 
 - name: Net-zero passive income still removes reported passive partnership SE tax deduction
   period: 2026

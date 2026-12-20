@@ -9,9 +9,9 @@ class pell_grant_head_contribution(Variable):
     definition_period = YEAR
 
     def formula(person, period, parameters):
-        available_income = person("pell_grant_head_available_income", period)
-        assets = person("pell_grant_contribution_from_assets", period)
-        adjusted_available_income = available_income + assets
+        adjusted_available_income = person(
+            "pell_grant_head_adjusted_available_income", period
+        )
         formula = person("pell_grant_formula", period)
         p = parameters(period).gov.ed.pell_grant
         positive_head_contribution = p.head.marginal_rate.calc(

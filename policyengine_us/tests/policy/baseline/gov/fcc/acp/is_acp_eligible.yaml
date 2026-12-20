@@ -206,3 +206,32 @@
     wic: 0
   output:
     is_acp_eligible: true
+
+# 47 U.S.C. 1752(a)(6)(B) requires approval for free or reduced-price meals.
+# The federal pandemic waivers served free meals to all students in 2022
+# without approving anyone.
+- name: Family above 200% of FPG whose schoolchild eats free under the federal meal waivers is ineligible in 2022
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    lifeline: 0
+    snap: 0
+    head_start: false
+    fdpir: 0
+    tanf: 0
+    ebb: 0
+    medicaid_enrolled: false
+    pell_grant: 0
+    wic: 0
+    is_on_tribal_land: false
+    # One household at 210% of FPG: above ACP's 200% limit and above the
+    # 185% reduced-price meal limit, so it is not approved for either tier.
+    fcc_fpg_ratio: 2.1
+    state_code: TX
+    school_meal_fpg_ratio: 2.1
+    meets_school_meal_categorical_eligibility: false
+    is_in_k12_school: true
+  output:
+    # (1.97 - 0.33 + 3.66 - 0.35) * 180 = 891.
+    free_school_meals: 891
+    is_acp_eligible: false

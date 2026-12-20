@@ -7,6 +7,8 @@ metadata:
   unit: currency-USD
   label: Virginia earned income tax credit low income credit base
   reference:
+  - title: Virginia 2026 Form 760 Resident Individual Income Tax Instructions
+    href: https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2026-760-instructions.pdf#page=32
   - title: Code of Virginia § 58.1-339.8.B.1
     href: https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-339.8/
   - title: Virginia 2025 Form 760 Resident Individual Income Tax Instructions
