@@ -1,3 +1,12 @@
+## [2.239.5] - 2026-12-20
+
+### Fixed
+
+- Start Indiana Supplemental Assistance for Personal Needs eligibility on July 1, 2002.
+- Limit Kansas State Supplemental Payment Program eligibility to federal SSI payments at or below the reduced institutional rate.
+- Use first-of-month cash balances and floor each reported nonexempt real estate parcel's equity in Wyoming POWER resource eligibility.
+
+
 ## [2.239.4] - 2026-12-20
 
 ### Fixed
