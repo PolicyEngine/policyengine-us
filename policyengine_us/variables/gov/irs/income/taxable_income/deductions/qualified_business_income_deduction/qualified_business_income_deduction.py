@@ -90,12 +90,12 @@ def exclude_passive_pass_through_qbi(
         partnership.astype(np.float64) + s_corp,
         combined,
     )
-    other_gross = sum(
-        person(var, period).astype(np.float64)
-        * person(var + "_would_be_qualified", period)
-        for var in p.income_definition
-        if var != "partnership_s_corp_income"
-    )
+    other_gross = np.zeros(person.count, dtype=np.float64)
+    for var in p.income_definition:
+        if var != "partnership_s_corp_income":
+            other_gross = other_gross + person(var, period).astype(np.float64) * person(
+                var + "_would_be_qualified", period
+            )
     active_gross = (pass_through - passive_qbi) + other_gross
     positive_non_sstb = max_(0, pass_through + other_gross)
     sstb_gross = person("sstb_self_employment_income", period) * person(
@@ -117,8 +117,7 @@ def exclude_passive_pass_through_qbi(
     )
 
     def supplied(var):
-        holder = person.get_holder(var)
-        return period in holder.get_input_periods(person.simulation.branch_name)
+        return has_input_for_period(person.simulation, var, period)
 
     deductions = add(person, period, p.deduction_definition)
     passive_se_tax_deduction = 0
