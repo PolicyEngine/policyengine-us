@@ -1,3 +1,10 @@
+## [2.239.16] - 2026-12-20
+
+### Fixed
+
+- Count reported non-home real estate equity toward the South Carolina TANF resource limit.
+
+
 ## [2.239.15] - 2026-12-20
 
 ### Fixed
