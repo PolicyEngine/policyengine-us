@@ -36,7 +36,9 @@ class id_tafi(Variable):
                 raw_grant_standard, spm_unit, "id_tafi_grant_standard", period
             )
         else:
-            in_idaho = spm_unit.household("state_code", period) == StateCode.ID
+            # Reuse Core's own StateCode.ID eligibility variable (ID) so
+            # state_code_str inputs match defined_for = StateCode.ID identically.
+            in_idaho = spm_unit.household("ID", period)
             grant_standard = where(
                 in_idaho,
                 _id_tafi_grant_standard_f64(spm_unit, period, parameters),

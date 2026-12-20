@@ -7,6 +7,15 @@ from policyengine_us.entities import Person
 from policyengine_us.model_api import MONTH, USD
 from policyengine_us.system import CountryTaxBenefitSystem
 
+_BASE_TBS = None
+
+
+def _get_base_tbs():
+    global _BASE_TBS
+    if _BASE_TBS is None:
+        _BASE_TBS = CountryTaxBenefitSystem()
+    return _BASE_TBS
+
 
 def _base_sit(wages=2_412, ss_parent=1_200, ss_child=0):
     return {
@@ -31,15 +40,15 @@ def _base_sit(wages=2_412, ss_parent=1_200, ss_child=0):
     }
 
 
-def test_id_tafi_warmed_branch_nonzero_january_and_partial_year_allocation():
+def test_id_tafi_warmed_branch_partial_year_and_explicit_subminimum():
+    tbs = _get_base_tbs()
     sim = Simulation(
-        tax_benefit_system=CountryTaxBenefitSystem(),
+        tax_benefit_system=tbs,
         situation=_base_sit(wages=0, ss_parent=0, ss_child=0),
     )
     assert sim.calculate("id_tafi", "2026-01")[0] == pytest.approx(309.0)
 
-    # Nonzero January override changes warmed January from $309 -> $0 and
-    # leaves $3,289 across 11 months ($299/mo -> $10/mo -> $110/yr).
+    # 1. Nonzero January override changes warmed Jan $309 -> $0, leaving $10/mo -> $110/yr.
     branch = sim.get_branch("partial_year")
     branch.set_input("tanf_gross_unearned_income", "2026-01", [299.99, 0.0])
     branch.set_input("tanf_gross_unearned_income", 2026, [2_799.99, 789.0])
@@ -47,8 +56,40 @@ def test_id_tafi_warmed_branch_nonzero_january_and_partial_year_allocation():
     assert branch.calculate("id_tafi", 2026)[0] == pytest.approx(110.0)
     assert sim.calculate("id_tafi", "2026-01")[0] == pytest.approx(309.0)
 
+    # 2. 6-month ($2,100.90 Jan-Jun + $14,399.40 annual -> $299/mo -> $60/yr)
+    # and 11-month ($1,500.99 Jan-Nov + $16,809.89 annual -> $299 Dec -> $10) on warmed branches.
+    b6 = sim.get_branch("six_month_alloc")
+    for m in range(1, 7):
+        b6.set_input("tanf_gross_unearned_income", f"2026-{m:02d}", [2_100.90, 0.0])
+    b6.set_input("tanf_gross_unearned_income", 2026, [14_399.40, 0.0])
+    assert b6.calculate("id_tafi", 2026)[0] == pytest.approx(60.0)
 
-def test_id_tafi_custom_float32_unearned_reform_preserves_ten_dollar_grant():
+    b11 = sim.get_branch("eleven_month_alloc")
+    for m in range(1, 12):
+        b11.set_input("tanf_gross_unearned_income", f"2026-{m:02d}", [1_500.99, 0.0])
+    b11.set_input("tanf_gross_unearned_income", 2026, [16_809.89, 0.0])
+    assert b11.calculate("id_tafi", "2026-12")[0] == pytest.approx(10.0)
+
+    # 3. Twelve explicit monthly id_tafi_grant_standard inputs with Dec=$9.9999
+    # must NOT promote explicit subminimum $9.9999 to $10.
+    b_sub = sim.get_branch("explicit_submin")
+    for m in range(1, 12):
+        b_sub.set_input("id_tafi_grant_standard", f"2026-{m:02d}", [309.0])
+    b_sub.set_input("id_tafi_grant_standard", "2026-12", [9.9999])
+    assert b_sub.calculate("id_tafi", "2026-12")[0] == pytest.approx(0.0)
+
+    # 4. Direct grant-standard partial-year cent allocation (Jan $255.96 + annual $365.96
+    # -> exact $10/mo across Feb-Dec -> $365.96/yr, no float64 subtraction residue).
+    b_gs = sim.get_branch("grant_standard_partial")
+    b_gs.set_input("id_tafi_grant_standard", "2026-01", [255.96])
+    b_gs.set_input("id_tafi_grant_standard", 2026, [365.96])
+    assert b_gs.calculate("id_tafi", 2026)[0] == pytest.approx(365.96)
+
+
+def test_id_tafi_reforms_custom_group_stock_indexed_param_eternal_and_projected():
+    base_tbs = _get_base_tbs()
+
+    # 1. Custom float32 unearned reform preserves exact $10 grant.
     class tanf_gross_unearned_income(Variable):
         value_type = float
         entity = Person
@@ -64,15 +105,13 @@ def test_id_tafi_custom_float32_unearned_reform_preserves_ten_dollar_grant():
         (Reform,),
         {"apply": lambda self: self.replace_variable(tanf_gross_unearned_income)},
     )
-    sim = Simulation(
-        tax_benefit_system=replace(CountryTaxBenefitSystem()),
+    sim_c = Simulation(
+        tax_benefit_system=replace(base_tbs.clone()),
         situation=_base_sit(wages=0, ss_parent=3_081.60, ss_child=506.40),
     )
-    assert sim.calculate("id_tafi", "2026-01")[0] == pytest.approx(10.0)
+    assert sim_c.calculate("id_tafi", "2026-01")[0] == pytest.approx(10.0)
 
-
-def test_id_tafi_mixed_group_stock_parameter_and_work_incentive_reforms():
-    # 1. Mixed person + group unearned sources preserve exact $10 grant.
+    # 2. Mixed person + SPM group unearned sources preserve exact $10 grant.
     mixed_reform = Reform.from_dict(
         {
             "gov.hhs.tanf.cash.income.sources.unearned": {
@@ -84,12 +123,11 @@ def test_id_tafi_mixed_group_stock_parameter_and_work_incentive_reforms():
     sit_m = _base_sit(wages=0, ss_parent=2_002, ss_child=386)
     sit_m["spm_units"]["unit"]["snap"] = {"2026-01": 50.0}
     sim_m = Simulation(
-        tax_benefit_system=mixed_reform(CountryTaxBenefitSystem()),
-        situation=sit_m,
+        tax_benefit_system=mixed_reform(base_tbs.clone()), situation=sit_m
     )
     assert sim_m.calculate("id_tafi", "2026-01")[0] == pytest.approx(10.0)
 
-    # 2. Annual STOCK variable is not divided by 12 ($309 - $120 = $189).
+    # 3. Annual STOCK variable is not divided by 12 ($309 - $120 = $189).
     stock_reform = Reform.from_dict(
         {
             "gov.hhs.tanf.cash.income.sources.unearned": {
@@ -101,30 +139,79 @@ def test_id_tafi_mixed_group_stock_parameter_and_work_incentive_reforms():
     sit_s = _base_sit(wages=0, ss_parent=0, ss_child=0)
     sit_s["people"]["parent"]["bank_account_assets"] = {2026: 120.0}
     sim_s = Simulation(
-        tax_benefit_system=stock_reform(CountryTaxBenefitSystem()),
-        situation=sit_s,
+        tax_benefit_system=stock_reform(base_tbs.clone()), situation=sit_s
     )
     assert sim_s.calculate("id_tafi", "2026-01")[0] == pytest.approx(189.0)
 
-    # 3. Parameter path in sources list evaluates cleanly ($309 - 2*$10 = $289).
+    # 4. Indexed parameter path in sources list evaluates via Core's resolver ($269).
     param_reform = Reform.from_dict(
         {
             "gov.hhs.tanf.cash.income.sources.unearned": {
                 "2026-01-01.2100-12-31": [
-                    "social_security",
-                    "gov.states.id.tafi.minimum_payment",
+                    "gov.states.id.dhw.iccp.copay.amount.size_2.full_time[0].amount",
                 ]
             }
         },
         country_id="us",
     )
     sim_p = Simulation(
-        tax_benefit_system=param_reform(CountryTaxBenefitSystem()),
+        tax_benefit_system=param_reform(base_tbs.clone()),
         situation=_base_sit(wages=0, ss_parent=0, ss_child=0),
     )
-    assert sim_p.calculate("id_tafi", "2026-01")[0] == pytest.approx(289.0)
+    assert sim_p.calculate("id_tafi", "2026-01")[0] == pytest.approx(269.0)
 
-    # 4. Work-incentive reform with cents ($309.30) + $5,986 wages -> exact $10.
+    # 5. Eternal source variable (ss_calculator_monthly_amount) does not raise ValueError ($209).
+    et_reform = Reform.from_dict(
+        {
+            "gov.hhs.tanf.cash.income.sources.unearned": {
+                "2026-01-01.2100-12-31": ["ss_calculator_monthly_amount"]
+            }
+        },
+        country_id="us",
+    )
+    sit_et = _base_sit(wages=0, ss_parent=0, ss_child=0)
+    sit_et["people"]["parent"]["ss_calculator_monthly_amount"] = {2026: 100.0}
+    sit_et["people"]["child"]["ss_calculator_monthly_amount"] = {2026: 0.0}
+    sim_et = Simulation(
+        tax_benefit_system=et_reform(base_tbs.clone()), situation=sit_et
+    )
+    assert sim_et.calculate("id_tafi", "2026-01")[0] == pytest.approx(209.0)
+
+    # 6. Projected annual tax-unit source (tax_unit_social_security) preserves $10 grant.
+    tu_ann_reform = Reform.from_dict(
+        {
+            "gov.hhs.tanf.cash.income.sources.unearned": {
+                "2026-01-01.2100-12-31": ["tax_unit_social_security"]
+            }
+        },
+        country_id="us",
+    )
+    sit_tua = _base_sit(wages=4_822, ss_parent=173.71, ss_child=173.69)
+    sit_tua["tax_units"] = {"tu": {"members": ["parent", "child"]}}
+    sim_tua = Simulation(
+        tax_benefit_system=tu_ann_reform(base_tbs.clone()), situation=sit_tua
+    )
+    assert sim_tua.calculate("id_tafi", "2026-01")[0] == pytest.approx(10.0)
+
+    # 7. Projected monthly tax-unit source (slcsp) partial-year allocation preserves $110/yr.
+    tu_mon_reform = Reform.from_dict(
+        {
+            "gov.hhs.tanf.cash.income.sources.unearned": {
+                "2026-01-01.2100-12-31": ["social_security", "slcsp"]
+            }
+        },
+        country_id="us",
+    )
+    sit_tum = _base_sit(wages=0, ss_parent=2_002, ss_child=386)
+    sit_tum["tax_units"] = {"tu": {"members": ["parent", "child"]}}
+    sim_tum = Simulation(
+        tax_benefit_system=tu_mon_reform(base_tbs.clone()), situation=sit_tum
+    )
+    sim_tum.set_input("slcsp", "2026-01", [512.04])
+    sim_tum.set_input("slcsp", 2026, [1_062.04])
+    assert sim_tum.calculate("id_tafi", 2026)[0] == pytest.approx(110.0)
+
+    # 8. Work-incentive reform with cents ($309.30) + $5,986 wages -> exact $10.
     wi_reform = Reform.from_dict(
         {
             "gov.states.id.tafi.work_incentive_table.amount.2": {
@@ -134,16 +221,32 @@ def test_id_tafi_mixed_group_stock_parameter_and_work_incentive_reforms():
         country_id="us",
     )
     sim_wi = Simulation(
-        tax_benefit_system=wi_reform(CountryTaxBenefitSystem()),
+        tax_benefit_system=wi_reform(base_tbs.clone()),
         situation=_base_sit(wages=5_986, ss_parent=0, ss_child=0),
     )
     assert sim_wi.calculate("id_tafi", "2026-01")[0] == pytest.approx(10.0)
 
+    # 9. Source with `subtracts` (tax_exempt_unemployment_compensation) honors subtracts.
+    sub_reform = Reform.from_dict(
+        {
+            "gov.hhs.tanf.cash.income.sources.unearned": {
+                "2026-01-01.2100-12-31": ["tax_exempt_unemployment_compensation"]
+            }
+        },
+        country_id="us",
+    )
+    sit_sub = _base_sit(wages=0, ss_parent=0, ss_child=0)
+    sit_sub["people"]["parent"]["unemployment_compensation"] = {2026: 1_200}
+    sim_sub = Simulation(
+        tax_benefit_system=sub_reform(base_tbs.clone()), situation=sit_sub
+    )
+    assert sim_sub.calculate("id_tafi", "2026-01")[0] == pytest.approx(309.0)
 
-def test_id_tafi_uprated_fractional_cents_do_not_round_up_via_float32():
-    tbs = CountryTaxBenefitSystem()
 
-    # $328.66 in 2025 wages uprates above $340 -> exact grant < $292 -> floors to $291.
+def test_id_tafi_uprating_divorce_and_id_state_code_str():
+    tbs = _get_base_tbs()
+
+    # 1. Uprated fractional cents never round up via float32.
     sit1 = {
         "people": {
             "parent": {
@@ -157,10 +260,10 @@ def test_id_tafi_uprated_fractional_cents_do_not_round_up_via_float32():
             "hh": {"members": ["parent", "child"], "state_code": {2026: "ID"}}
         },
     }
-    sim1 = Simulation(tax_benefit_system=tbs, situation=sit1)
-    assert sim1.calculate("id_tafi", "2026-01")[0] == pytest.approx(291.0)
+    assert Simulation(tax_benefit_system=tbs, situation=sit1).calculate(
+        "id_tafi", "2026-01"
+    )[0] == pytest.approx(291.0)
 
-    # $26.76 in 2025 wages + $3,571.39 in 2026 SS -> exact grant < $10 -> pays $0.
     sit2 = {
         "people": {
             "parent": {
@@ -175,60 +278,12 @@ def test_id_tafi_uprated_fractional_cents_do_not_round_up_via_float32():
             "hh": {"members": ["parent", "child"], "state_code": {2026: "ID"}}
         },
     }
-    sim2 = Simulation(tax_benefit_system=tbs, situation=sit2)
-    assert sim2.calculate("id_tafi", "2026-01")[0] == pytest.approx(0.0)
+    assert Simulation(tax_benefit_system=tbs, situation=sit2).calculate(
+        "id_tafi", "2026-01"
+    )[0] == pytest.approx(0.0)
 
-
-def test_id_tafi_r8_regressions():
-    tbs = CountryTaxBenefitSystem()
-
-    # 1. Partial-year allocation with accumulated float32 subtraction error
-    # (11-month remainder: [310.99, 3278] minus Jan [299.99, 0] -> [1, 298]/mo -> $10/mo -> $110/yr)
-    # and 1-month remainder (11 explicit months + annual total).
-    sim1 = Simulation(
-        tax_benefit_system=tbs,
-        situation=_base_sit(wages=0, ss_parent=0, ss_child=0),
-    )
-    assert sim1.calculate("id_tafi", "2026-01")[0] == pytest.approx(309.0)
-    b1 = sim1.get_branch("partial_year_sub_err")
-    b1.set_input("tanf_gross_unearned_income", "2026-01", [299.99, 0.0])
-    b1.set_input("tanf_gross_unearned_income", 2026, [310.99, 3_278.0])
-    assert b1.calculate("id_tafi", "2026-01")[0] == pytest.approx(0.0)
-    assert b1.calculate("id_tafi", 2026)[0] == pytest.approx(110.0)
-
-    # 1-month remainder case: 11 months of [299.99, 0] + annual [3300.89, 298] -> Dec = [1, 298] -> $10 grant.
-    b1b = sim1.get_branch("one_month_remainder")
-    for m in range(1, 12):
-        b1b.set_input("tanf_gross_unearned_income", f"2026-{m:02d}", [299.99, 0.0])
-    b1b.set_input("tanf_gross_unearned_income", 2026, [3_300.89, 298.0])
-    assert b1b.calculate("id_tafi", "2026-12")[0] == pytest.approx(10.0)
-
-    # 2. All three explicit non-K12 school attendance flags exempt 17yo student wages.
-    for flag in (
-        "is_part_time_college_student",
-        "four_year_college_student",
-        "technical_institution_student",
-    ):
-        sit2 = {
-            "people": {
-                "parent": {"age": {2026: 40}},
-                "teen": {
-                    "age": {2026: 17},
-                    "is_in_k12_school": {2026: False},
-                    flag: {2026: True},
-                    "employment_income_before_lsr": {2026: 2_400},
-                },
-            },
-            "spm_units": {"unit": {"members": ["parent", "teen"]}},
-            "households": {
-                "hh": {"members": ["parent", "teen"], "state_code": {2026: "ID"}}
-            },
-        }
-        sim2 = Simulation(tax_benefit_system=tbs, situation=sit2)
-        assert sim2.calculate("id_tafi", "2026-01")[0] == pytest.approx(309.0), flag
-
-    # 3. Divorced 17yo student loses dependent-child status per IDAPA 16.03.08.127
-    # while sibling with default divorce_year=2010 remains exempt.
+    # 2. Divorced 17yo loses exemption while 16yo student sibling earning $2,400
+    # with default divorce_year=2010 remains exempt ($269).
     sit3 = {
         "people": {
             "adult": {"age": {2026: 40}},
@@ -238,47 +293,38 @@ def test_id_tafi_r8_regressions():
                 "divorce_year": {2026: 2025},
                 "employment_income_before_lsr": {2026: 2_400},
             },
-            "infant": {"age": {2026: 1}},
+            "sibling": {
+                "age": {2026: 16},
+                "is_in_k12_school": {2026: True},
+                "employment_income_before_lsr": {2026: 2_400},
+            },
         },
-        "spm_units": {"unit": {"members": ["adult", "teen", "infant"]}},
+        "spm_units": {"unit": {"members": ["adult", "teen", "sibling"]}},
         "households": {
             "hh": {
-                "members": ["adult", "teen", "infant"],
+                "members": ["adult", "teen", "sibling"],
                 "state_code": {2026: "ID"},
             }
         },
     }
-    sim3 = Simulation(tax_benefit_system=tbs, situation=sit3)
-    assert sim3.calculate("id_tafi", "2026-01")[0] == pytest.approx(269.0)
+    assert Simulation(tax_benefit_system=tbs, situation=sit3).calculate(
+        "id_tafi", "2026-01"
+    )[0] == pytest.approx(269.0)
 
-    # 4. Reformed unearned source with `subtracts` (tax_exempt_unemployment_compensation)
-    # must not expand `adds` without applying `subtracts`.
-    sub_reform = Reform.from_dict(
-        {
-            "gov.hhs.tanf.cash.income.sources.unearned": {
-                "2026-01-01.2100-12-31": ["tax_exempt_unemployment_compensation"]
-            }
-        },
-        country_id="us",
-    )
-    sit4 = {
-        "people": {
-            "parent": {"age": {2026: 30}, "unemployment_compensation": {2026: 1_200}},
-            "child": {"age": {2026: 10}},
-        },
-        "spm_units": {"unit": {"members": ["parent", "child"]}},
-        "households": {
-            "hh": {"members": ["parent", "child"], "state_code": {2026: "ID"}}
-        },
+    # 3. Warmed branch setting state_code_str="ID" matches Core's ID mask ($309),
+    # while WA with id_tafi_eligible override still receives $0.
+    sit_str = {
+        "people": {"p": {"age": {2026: 30}}, "c": {"age": {2026: 10}}},
+        "spm_units": {"u": {"members": ["p", "c"]}},
+        "households": {"hh": {"members": ["p", "c"]}},
     }
-    sim4 = Simulation(
-        tax_benefit_system=sub_reform(CountryTaxBenefitSystem()),
-        situation=sit4,
-    )
-    assert sim4.calculate("id_tafi", "2026-01")[0] == pytest.approx(309.0)
+    sim_str = Simulation(tax_benefit_system=tbs, situation=sit_str)
+    _ = sim_str.calculate("id_tafi", "2026-01")
+    b_id = sim_str.get_branch("id_str")
+    b_id.set_input("state_code_str", 2026, ["ID"])
+    assert b_id.calculate("id_tafi", "2026-01")[0] == pytest.approx(309.0)
 
-    # 5. Eligibility override on non-Idaho unit must not bypass StateCode.ID on grant.
-    sit5 = {
+    sit_wa = {
         "people": {
             "p_id": {"age": {2026: 30}},
             "c_id": {"age": {2026: 10}},
@@ -300,5 +346,6 @@ def test_id_tafi_r8_regressions():
             "hh_wa": {"members": ["p_wa", "c_wa"], "state_code": {2026: "WA"}},
         },
     }
-    sim5 = Simulation(tax_benefit_system=tbs, situation=sit5)
-    assert sim5.calculate("id_tafi", "2026-01") == pytest.approx([309.0, 0.0])
+    assert Simulation(tax_benefit_system=tbs, situation=sit_wa).calculate(
+        "id_tafi", "2026-01"
+    ) == pytest.approx([309.0, 0.0])

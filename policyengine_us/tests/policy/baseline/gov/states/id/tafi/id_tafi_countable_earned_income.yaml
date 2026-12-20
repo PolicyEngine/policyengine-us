@@ -468,3 +468,88 @@
   output:
     id_tafi_countable_earned_income: 0
     id_tafi: 309
+
+- name: Explicit monthly_age under 18 exempts 18-year-old student wages in that month
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 40}}
+      teen:
+        age: {2026: 18}
+        monthly_age: {2026-01: 17.5}
+        is_in_k12_school: {2026: true}
+        employment_income_before_lsr: {2026: 2_400}
+      younger_child: {age: {2026: 10}}
+    spm_units:
+      unit: {members: [parent, teen, younger_child]}
+    households:
+      hh: {members: [parent, teen, younger_child], state_code: {2026: ID}}
+  output:
+    id_tafi_countable_earned_income: 0
+    id_tafi: 309
+
+- name: Explicit monthly_age of 18 removes student exemption for 17-year-old annual age
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 40}}
+      teen:
+        age: {2026: 17}
+        monthly_age: {2026-01: 18}
+        is_in_k12_school: {2026: true}
+        employment_income_before_lsr: {2026: 2_400}
+    spm_units:
+      unit: {members: [parent, teen]}
+    households:
+      hh: {members: [parent, teen], state_code: {2026: ID}}
+  output:
+    id_tafi_countable_earned_income: 120
+    id_tafi: 189
+
+- name: Child-only caretaker grant exempts oldest minor sibling's student wages
+  period: 2026-01
+  input:
+    people:
+      caretaker:
+        age: 55
+        is_household_head: true
+      older_sib:
+        age: 17
+        parent_1_id: 999
+        is_in_k12_school: true
+        employment_income_before_lsr: 2_400
+      younger_sib:
+        age: 16
+        parent_1_id: 999
+        is_in_k12_school: true
+    spm_units:
+      caretaker_unit: {members: [caretaker]}
+      child_unit: {members: [older_sib, younger_sib]}
+    households:
+      hh: {members: [caretaker, older_sib, younger_sib], state_code: ID}
+  output:
+    id_tafi_countable_earned_income: [0, 0]
+    id_tafi: [0, 309]
+
+- name: Dependent student living with spouse loses student earnings exemption
+  period: 2026-01
+  input:
+    people:
+      adult: {age: 45, is_tax_unit_head: true}
+      teen:
+        age: 17
+        is_tax_unit_dependent: true
+        dependent_lives_with_spouse: true
+        is_in_k12_school: true
+        employment_income_before_lsr: 3_600
+      teen_spouse: {age: 18}
+      infant: {age: 1}
+    tax_units:
+      tu: {members: [adult, teen, teen_spouse, infant]}
+    spm_units:
+      unit: {members: [adult, teen, teen_spouse, infant]}
+    households:
+      hh: {members: [adult, teen, teen_spouse, infant], state_code: ID}
+  output:
+    id_tafi_countable_earned_income: 180
+    id_tafi: 289
