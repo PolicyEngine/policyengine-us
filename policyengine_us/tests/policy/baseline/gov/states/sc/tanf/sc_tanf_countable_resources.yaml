@@ -427,3 +427,71 @@
       2026-01: [0, 0]
       2026-02: [0, 356]
       2026-03: [0, 0]
+
+- name: Mixed first-of-month, whole-month day span, and monthly override selectors do not erase each other
+  period: 2026
+  input:
+    people:
+      parent_a:
+        age: 30
+        employment_income: 0
+      child_a:
+        age: 5
+      parent_b:
+        age: 32
+        employment_income: 0
+      child_b:
+        age: 6
+      parent_c:
+        age: 34
+        employment_income: 0
+      child_c:
+        age: 7
+      parent_d:
+        age: 36
+        employment_income: 0
+      child_d:
+        age: 8
+    spm_units:
+      unit_a:
+        members: [parent_a, child_a]
+        sc_tanf_other_real_estate_equity_override:
+          2026-02-01: 0
+      unit_b:
+        members: [parent_b, child_b]
+        sc_tanf_other_real_estate_equity_override:
+          2026-02: 0
+      unit_c:
+        members: [parent_c, child_c]
+        sc_tanf_other_real_estate_equity_override:
+          day:2026-02-01:28: 0
+      unit_d:
+        members: [parent_d, child_d]
+        sc_tanf_other_real_estate_equity_override:
+          2026-02-01: 3_000
+    households:
+      household_a:
+        members: [parent_a, child_a]
+        state_code: SC
+        household_other_real_estate_equity: 2_600
+      household_b:
+        members: [parent_b, child_b]
+        state_code: SC
+        household_other_real_estate_equity: 2_600
+      household_c:
+        members: [parent_c, child_c]
+        state_code: SC
+        household_other_real_estate_equity: 2_600
+      household_d:
+        members: [parent_d, child_d]
+        state_code: SC
+        household_other_real_estate_equity: 0
+  output:
+    sc_tanf_countable_resources:
+      2026-01: [2_600, 2_600, 2_600, 0]
+      2026-02: [0, 0, 0, 3_000]
+      2026-03: [2_600, 2_600, 2_600, 0]
+    sc_tanf:
+      2026-01: [0, 0, 0, 356]
+      2026-02: [356, 356, 356, 0]
+      2026-03: [0, 0, 0, 356]

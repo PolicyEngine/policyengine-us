@@ -1,4 +1,9 @@
+from functools import wraps
+
 from policyengine_us.model_api import *
+
+
+_OVERRIDE_VAR_NAME = "sc_tanf_other_real_estate_equity_override"
 
 
 def _validate_override_period(variable, period):
@@ -22,6 +27,47 @@ def _validate_override_period(variable, period):
         if date:
             return start.period(unit)
         return period
+
+
+def _canonical_override_period_str(variable, period_str):
+    """Normalize equivalent single-month selectors (e.g. 2026-02-01, day:2026-02-01:28) to YYYY-MM."""
+    from policyengine_core import periods
+
+    period = periods.period(period_str)
+    if period is None:
+        return period_str
+    selected = _validate_override_period(variable, period)
+    end = selected.start.offset(selected.size, selected.unit)
+    if end == selected.start.offset(1, periods.MONTH):
+        return str(selected.start.period(periods.MONTH))
+    if selected.start.month == 1 and end == selected.start.offset(1, periods.YEAR):
+        return str(selected.start.period(periods.YEAR))
+    return period_str
+
+
+def _install_override_period_normalization():
+    """Normalize equivalent period selectors per unit before Core batches inputs."""
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+
+    orig = SimulationBuilder.add_variable_value
+    if getattr(orig, "_normalizes_sc_tanf_override_period", False):
+        return
+
+    @wraps(orig)
+    def wrapped_add_variable_value(
+        self, entity, variable, instance_index, instance_id, period_str, value
+    ):
+        if variable.name == _OVERRIDE_VAR_NAME and value is not None:
+            period_str = _canonical_override_period_str(variable, period_str)
+        return orig(
+            self, entity, variable, instance_index, instance_id, period_str, value
+        )
+
+    wrapped_add_variable_value._normalizes_sc_tanf_override_period = True
+    SimulationBuilder.add_variable_value = wrapped_add_variable_value
+
+
+_install_override_period_normalization()
 
 
 def _set_input_merge_override_by_period(holder, period, array):
