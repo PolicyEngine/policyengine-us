@@ -407,7 +407,9 @@
   input:
     state_code: NE
     filing_status: SINGLE
+    adjusted_gross_income: 100_000
     state_sales_tax: 1_000
+    local_sales_tax: 0
     actual_state_and_local_sales_tax: 3_000
     state_withheld_income_tax: 2_000
     real_estate_taxes: 5_000
@@ -423,9 +425,11 @@
   input:
     state_code: NE
     filing_status: SINGLE
+    adjusted_gross_income: 100_000
     real_estate_taxes: 8_000
     personal_property_taxes: 1_000
     state_sales_tax: 1_000
+    local_sales_tax: 0
     state_withheld_income_tax: 4_000
     interest_deduction: 15_000
   output:
