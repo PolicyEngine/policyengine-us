@@ -57,7 +57,10 @@ class sd_ssp_care(Variable):
             person("sd_ssp_care_certified", period)
             & person("is_ssi_aged_blind_disabled", period.this_year)
             & citizenship
-            & (resources <= limit)
+            & (
+                np.round(np.asarray(resources, dtype=np.float64) * 100)
+                <= np.round(np.asarray(limit, dtype=np.float64) * 100)
+            )
             & ~person("is_incarcerated", period)
             & pursues_ssi
         )
@@ -74,11 +77,10 @@ class sd_ssp_care(Variable):
         # is scaled to a full month.
         monthly_rate = cost * period.days / days
         # Care uses gross income, including SSI, before state-approved
-        # deductions. Federal SSI's $20/$65 exclusions are not applied, and
-        # ARSD 67:46:04:03 has no general interest or dividend exclusion.
+        # deductions. Federal SSI's $20/$65 exclusions are not applied.
         own_income = (
             max_(person("ssi_earned_income", period), 0)
-            + max_(person("ssi_gross_unearned_income", period), 0)
+            + max_(person("ssi_unearned_income", period), 0)
             + person("ssi", period)
         )
         # ARSD 67:46:04:10(6), applied to the payment by 67:46:06:03: when both
@@ -100,4 +102,10 @@ class sd_ssp_care(Variable):
             "sd_ssp_care_died_or_transferred", period
         )
         contribution = where(income_not_applied, 0, net_income)
-        return eligible * (net_income <= monthly_rate) * max_(cost - contribution, 0)
+        net_income_cents = np.round(np.asarray(net_income, dtype=np.float64) * 100)
+        monthly_rate_cents = np.round(np.asarray(monthly_rate, dtype=np.float64) * 100)
+        return (
+            eligible
+            * (net_income_cents <= monthly_rate_cents)
+            * max_(cost - contribution, 0)
+        )
