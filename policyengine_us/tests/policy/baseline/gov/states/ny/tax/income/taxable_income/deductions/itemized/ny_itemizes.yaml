@@ -734,3 +734,74 @@
     ny_tax_unit_is_required_to_file: [true, false]
     ny_itemizes: [true, false]
     ny_deductions: [16_000, 8_000]
+
+- name: Advance PTC payments trigger federal filing and block a split NY election
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 16_000}
+      b: {age: 40, aca_advance_ptc_paid_on_eligible_estimate: true}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE}
+      b_return: {members: [b], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: NY}
+  output:
+    ny_tax_unit_is_required_to_file: [true, true]
+    ny_itemizes: [false, false]
+    ny_deductions: [8_000, 8_000]
+    ny_income_tax: [2_145, 0]
+
+- name: 2020 NY filing threshold uses recomputed federal AGI
+  period: 2020
+  input:
+    people:
+      a: {age: 40, employment_income: 4_100, charitable_cash_donations: 300}
+    tax_units:
+      a_return: {members: [a]}
+    households:
+      home: {members: [a], state_code: NY}
+  output:
+    adjusted_gross_income: 3_800
+    ny_recomputed_federal_agi: 4_100
+    ny_tax_unit_is_required_to_file: true
+
+- name: Dependent self-employment income does not trigger parent NY filing
+  period: 2025
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 16_000}
+      b: {age: 40}
+      c: {age: 16, self_employment_income: 500}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE}
+      b_return: {members: [b, c], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b, c], state_code: NY}
+  output:
+    ny_tax_unit_is_required_to_file: [true, false]
+    ny_itemizes: [true, false]
+    ny_deductions: [16_000, 8_000]
+
+- name: Unreported payroll tax triggers federal filing and blocks a split NY election
+  period: 2025
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 16_000}
+      b: {age: 40}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE}
+      b_return: {members: [b], filing_status: SEPARATE, unreported_payroll_tax: 1}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: NY}
+  output:
+    ny_tax_unit_is_required_to_file: [true, true]
+    ny_itemizes: [false, false]
+    ny_deductions: [8_000, 8_000]

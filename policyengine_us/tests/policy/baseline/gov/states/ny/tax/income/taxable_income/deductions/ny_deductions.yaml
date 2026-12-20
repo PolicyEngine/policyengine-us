@@ -91,3 +91,17 @@
     # Both spouses take 8,000 and get the 200 credit on their own 2,000 tuition.
     ny_deductions: [8_000, 8_000]
     ny_college_tuition_credit: [200, 200]
+
+- name: Pre-2020 filed itemized deduction below standard is preserved
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    employment_income: 50_000
+    ny_itemizes: true
+    deductible_mortgage_interest: 5_000
+    state_sales_tax: 0
+    local_sales_tax: 0
+  output:
+    ny_deductions: 5_000
+    ny_income_tax: 2_450.92

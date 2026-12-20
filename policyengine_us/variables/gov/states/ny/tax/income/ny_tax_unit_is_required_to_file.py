@@ -8,9 +8,10 @@ class ny_tax_unit_is_required_to_file(Variable):
     documentation = (
         "Models the federal filing obligation (IRC section 6012 gross-income "
         "thresholds, section 6017 self-employment net earnings of $400 or "
-        "more, and unreported payroll tax on Forms 4137/8919) and the "
-        "federal AGI plus New York additions test. Supply the filing "
-        "obligation if another provision applies, such as a lump-sum "
+        "more, unreported payroll tax on Forms 4137/8919, and advance premium "
+        "tax credit payments under 26 CFR 1.6011-8(a)) and the New York "
+        "recomputed federal AGI plus New York additions test. Supply the "
+        "filing obligation if another provision applies, such as a lump-sum "
         "distribution subject to tax under section 603."
     )
     definition_period = YEAR
@@ -18,6 +19,8 @@ class ny_tax_unit_is_required_to_file(Variable):
     reference = (
         "https://www.nysenate.gov/legislation/laws/TAX/651",  # (a)(1)
         "https://www.law.cornell.edu/uscode/text/26/6017",
+        "https://www.ecfr.gov/current/title-26/section-1.6011-8",
+        "https://www.tax.ny.gov/pdf/2020/inc/it201i_2020.pdf#page=6",
     )
 
     def formula(tax_unit, period, parameters):
@@ -32,7 +35,14 @@ class ny_tax_unit_is_required_to_file(Variable):
         # Form 1040 Chart C: unreported Social Security or Medicare tax
         # (Forms 4137 and 8919) also triggers a federal filing obligation.
         unreported_payroll_required = tax_unit("unreported_payroll_tax", period) > 0
-        income = add(tax_unit, period, ["adjusted_gross_income", "ny_additions"])
+        # 26 CFR 1.6011-8(a): any tax unit member receiving advance PTC
+        # payments triggers a federal filing obligation (Form 8962).
+        aptc_required = tax_unit.any(
+            person("aca_advance_ptc_paid_on_eligible_estimate", period)
+        )
+        # Form IT-201 instructions use New York recomputed federal AGI
+        # (including 2020 Form IT-558 decoupling adjustments) plus NY additions.
+        income = add(tax_unit, period, ["ny_recomputed_federal_agi", "ny_additions"])
         threshold = min_(
             parameters(period).gov.states.ny.tax.income.filing_income_threshold,
             tax_unit("ny_standard_deduction", period),
@@ -41,5 +51,6 @@ class ny_tax_unit_is_required_to_file(Variable):
             tax_unit("tax_unit_is_required_to_file", period)
             | se_required
             | unreported_payroll_required
+            | aptc_required
             | (income > threshold)
         )

@@ -11,6 +11,7 @@ class ny_deductions(Variable):
         "https://www.nysenate.gov/legislation/laws/TAX/613",
         "https://www.nysenate.gov/legislation/laws/TAX/615",
         "https://www.tax.ny.gov/pdf/2017/inc/it201i_2017.pdf#page=20",
+        "https://www.tax.ny.gov/legal/2020/pit-corp-changes.htm",
     )
     defined_for = StateCode.NY
 
@@ -21,5 +22,11 @@ class ny_deductions(Variable):
             return standard
 
         itemized = tax_unit("ny_itemized_deductions", period)
-        # Section 613 recomputes liability with the larger standard deduction.
-        return where(itemizes, max_(itemized, standard), standard)
+        p = parameters(period).gov.states.ny.tax.income.deductions.standard
+        if p.minimum_when_itemizing:
+            # Section 613(b) (enacted April 3, 2020) recomputes liability with
+            # the larger standard deduction.
+            deduction = max_(itemized, standard)
+        else:
+            deduction = itemized
+        return where(itemizes, deduction, standard)
