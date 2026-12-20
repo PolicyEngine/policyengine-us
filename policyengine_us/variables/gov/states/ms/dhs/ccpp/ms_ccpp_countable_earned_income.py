@@ -1,27 +1,28 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import reform_changed_variable
 
 
 def _sum_annual_cents(person, period, sources):
     """Sum income sources in exact annual cents, expanding additive aggregates."""
+    system = person.simulation.tax_benefit_system
     total_cents = np.zeros(person.count, dtype=np.float64)
     for source in sources:
         variable = person.entity.get_variable(source)
         target_period = (
             period.this_year if variable.definition_period == YEAR else period
         )
-        # Preserve cents across purely additive aggregates (such as capital_gains)
-        # before float32 summation loses cents, while respecting directly supplied
-        # aggregate inputs.
+        # Always evaluate source unconditionally so Core tracks branch
+        # dependencies and honors abolitions/neutralization/reforms.
+        raw_val = person(source, target_period)
         if (
             variable.adds
             and not variable.subtracts
             and not variable.formulas
             and not has_input_for_period(person.simulation, source, target_period)
+            and not reform_changed_variable(system, source, target_period)
         ):
             if isinstance(variable.adds, str):
-                sub_sources = person.simulation.tax_benefit_system.parameters(
-                    target_period
-                ).get_child(variable.adds)
+                sub_sources = system.parameters(target_period).get_child(variable.adds)
             else:
                 sub_sources = variable.adds
             if all(
@@ -33,11 +34,11 @@ def _sum_annual_cents(person, period, sources):
                 )
                 continue
         if variable.definition_period == YEAR:
-            annual = person(source, period.this_year).astype(np.float64)
-            total_cents = total_cents + np.rint(annual * 100)
+            total_cents = total_cents + np.rint(raw_val.astype(np.float64) * 100)
         else:
-            monthly = person(source, period).astype(np.float64)
-            total_cents = total_cents + np.rint(monthly * MONTHS_IN_YEAR * 100)
+            total_cents = total_cents + np.rint(
+                raw_val.astype(np.float64) * MONTHS_IN_YEAR * 100
+            )
     return total_cents
 
 
