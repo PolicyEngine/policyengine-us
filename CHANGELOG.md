@@ -1,3 +1,10 @@
+## [2.239.10] - 2026-12-20
+
+### Fixed
+
+- Count both spouses' income and resources for South Dakota's care supplement in the month when one spouse enters assisted living or adult foster care and the other stays home.
+
+
 ## [2.239.9] - 2026-12-20
 
 ### Fixed
