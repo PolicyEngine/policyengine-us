@@ -5,6 +5,7 @@ class nc_lieap_nonbank_resources(Variable):
     value_type = float
     entity = Person
     definition_period = YEAR
+    defined_for = StateCode.NC
     quantity_type = STOCK
     unit = USD
     label = "North Carolina LIEAP cash and lump sums outside bank accounts"

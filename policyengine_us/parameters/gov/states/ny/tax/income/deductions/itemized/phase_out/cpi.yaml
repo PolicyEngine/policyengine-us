@@ -1,0 +1,15 @@
+description: CPI-U averaged over the twelve months ending August 31 before each New York tax year.
+values:
+  # September 2011 through August 2012, the statutory base window.
+  2013-01-01: 228.14941666666667
+metadata:
+  label: New York itemized deduction phase-out CPI-U
+  unit: /1
+  period: year
+  reference:
+    - title: Pre-TCJA 26 U.S.C. § 68(b)(2) - Inflation adjustment and base year
+      href: https://www.govinfo.gov/content/pkg/USCODE-2016-title26/html/USCODE-2016-title26-subtitleA-chap1-subchapB-partI-sec68.htm
+    - title: Pre-TCJA 26 U.S.C. § 1(f)(3)–(5) - Cost-of-living adjustment and CPI
+      href: https://www.govinfo.gov/content/pkg/USCODE-2016-title26/html/USCODE-2016-title26-subtitleA-chap1-subchapA-partI-sec1.htm
+    - title: BLS monthly CPI-U, all items, U.S. city average
+      href: https://www.bls.gov/regions/northeast/data/consumerpriceindex_us_table.htm

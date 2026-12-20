@@ -1,0 +1,16 @@
+description: Louisiana disregards this share of the weekly benefit amount when calculating partial Unemployment Insurance benefits.
+
+values:
+  1983-04-03: 0.5
+
+metadata:
+  unit: /1
+  period: year
+  label: Louisiana UI partial earnings disregard rate
+  reference:
+    - title: Louisiana Revised Statutes § 23:1593, before Act 184
+      href: https://www.legis.la.gov/Legis/LawPrint.aspx?d=83606
+    - title: Louisiana Revised Statutes § 23:1593, as amended by Act 184
+      href: https://www.legis.la.gov/legis/ViewDocument.aspx?d=1475235#page=17
+    - title: Louisiana Works, Unemployment Benefits Rights and Information (Rev. 08/2026)
+      href: https://www.laworks.net/Downloads/UI/UIBenefitRightsInformation.pdf#page=2

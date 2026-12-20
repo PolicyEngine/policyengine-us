@@ -1,3 +1,6 @@
+from contextlib import contextmanager
+from dataclasses import dataclass
+
 from policyengine_us.model_api import *
 from policyengine_core.periods import period as make_period
 from policyengine_us.tools.period_branch import drop_inherited_values
@@ -30,10 +33,7 @@ def user_set_variables(sim, period=None):
     """
     names = set(sim.input_variables)
     keys = getattr(sim, "_user_input_keys", None) or ()
-    if hasattr(sim, "_get_visible_branch_names"):
-        branches = set(sim._get_visible_branch_names())
-    else:
-        branches = {getattr(sim, "branch_name", "default"), "default"}
+    branches = set(sim._get_visible_branch_names())
     names.update(
         name
         for name, branch, _period in keys
@@ -60,34 +60,34 @@ def user_set_variables(sim, period=None):
 HELD_BEHAVIORAL_RESPONSE_VARIABLES = NEUTRALIZED_BEHAVIORAL_RESPONSE_VARIABLES
 
 
-def create_perturbed_branch(simulation, period, branch_name, increments):
-    """Branch in which each variable in ``increments`` rises by its increment.
+@dataclass
+class Perturbation:
+    """What a perturbed branch takes from its simulation, read before branching.
 
-    The branch keeps the simulation's inputs and recomputes everything else,
-    so it matches a fresh simulation of the same households with the raised
-    inputs. Simulations store an aggregate such as ``employment_income`` on
-    its pre-response input (``employment_income_before_lsr``), and some
-    programs read that input directly; TANF's earned income does. Raising the
+    Attributes:
+        input_variables: Variables the branch keeps as inputs; it drops the
+            rest and recalculates them.
+        responses: Behavioral responses to hold at their simulated values.
+        raised_values: The raised value of each raised input variable.
+    """
+
+    input_variables: set[str]
+    responses: dict[str, np.ndarray]
+    raised_values: dict[str, np.ndarray]
+
+
+def prepare_perturbation(simulation, period, increments) -> Perturbation:
+    """Read from ``simulation`` what a branch raising ``increments`` needs.
+
+    Simulations store an aggregate such as ``employment_income`` on its
+    pre-response input (``employment_income_before_lsr``), and some programs
+    read that input directly; TANF's earned income does. Raising the
     aggregate itself would hide the increase from those programs, so the
     increase goes to the variable that holds the input.
 
-    The branch holds behavioral responses to a reform at their values in the
-    simulation, so a rate measured in a reformed simulation with labor supply
-    or capital gains elasticities excludes any response to the increase
-    itself. Recomputing them would scale the response with the raised
-    pre-response input (a substitution response of -2.5% of earnings turns a
-    $1,000 raise into $975 of wages). Responses neutralized in the
-    simulation, as in the behavioral response measurement branches, are zero
-    in both.
-
-    Args:
-        simulation: The simulation to branch from.
-        period: The period whose inputs rise.
-        branch_name: Name of the branch; the caller deletes it when done.
-        increments: Person-level increase for each raised variable.
-
-    Returns:
-        The branch simulation.
+    Everything here is calculated on ``simulation`` before any branch exists,
+    so a formula can prepare a perturbation and then open a temporary branch
+    in which nothing more is read from the simulation it branched from.
     """
     # US wrappers also register explicit set_input calls after construction,
     # including identification and other inputs set on the measuring branch.
@@ -99,23 +99,87 @@ def create_perturbed_branch(simulation, period, branch_name, increments):
         for variable in HELD_BEHAVIORAL_RESPONSE_VARIABLES
         if not variables[variable].is_neutralized
     }
-    branch = simulation.get_branch(branch_name)
-    for variable in variables:
-        if variable not in input_variables:
+    raised_values = {}
+    for variable, increment in increments.items():
+        if variable not in period_input_variables:
+            variable = PRE_RESPONSE_INPUTS.get(variable, variable)
+        raised_values[variable] = simulation.calculate(variable, period) + increment
+    return Perturbation(input_variables, responses, raised_values)
+
+
+def apply_perturbation(branch, period, perturbation: Perturbation) -> None:
+    """Give ``branch`` the inputs ``perturbation`` describes.
+
+    The branch keeps its simulation's inputs and recomputes everything else,
+    so it matches a fresh simulation of the same households with the raised
+    inputs.
+    """
+    for variable in branch.tax_benefit_system.variables:
+        if variable not in perturbation.input_variables:
             branch.delete_arrays(variable)
     # The name filter above must retain inputs for every supplied period.
     # Keep only their actual input keys, rather than other-period caches.
     drop_inherited_values(branch)
-    for variable, response in responses.items():
+    for variable, response in perturbation.responses.items():
         branch.set_input(variable, period, response)
-    for variable, increment in increments.items():
-        if variable not in period_input_variables:
-            variable = PRE_RESPONSE_INPUTS.get(variable, variable)
-        value = simulation.calculate(variable, period) + increment
+    for variable, value in perturbation.raised_values.items():
         # The branch still holds the base values cached for the months of
         # the period, which monthly programs such as TANF read.
         branch.delete_arrays(variable, period)
         branch.set_input(variable, period, value)
+
+
+@contextmanager
+def perturbed_branch(simulation, period, branch_name, increments):
+    """Branch, for one ``with`` block, in which each of ``increments`` rises.
+
+    The branch holds behavioral responses to a reform at their values in the
+    simulation, so a rate measured in a reformed simulation with labor supply
+    or capital gains elasticities excludes any response to the increase
+    itself. Recomputing them would scale the response with the raised
+    pre-response input (a substitution response of -2.5% of earnings turns a
+    $1,000 raise into $975 of wages). Responses neutralized in the
+    simulation, as in the behavioral response measurement branches, are zero
+    in both.
+
+    The branch is opened with ``simulation.temporary_branch``, after
+    everything the branch needs has been read from ``simulation``. A
+    simulation that keeps its branches holds it only while the block runs,
+    and drops it when the block ends, even when a calculation in it raises;
+    a read-only simulation never keeps it.
+
+    Args:
+        simulation: The simulation to branch from.
+        period: The period whose inputs rise.
+        branch_name: Name of the branch.
+        increments: Person-level increase for each raised variable.
+
+    Yields:
+        The branch.
+
+    Raises:
+        ValueError: ``branch_name`` is the simulation's own branch name, or
+            the name of a branch it holds (see ``temporary_branch``).
+    """
+    perturbation = prepare_perturbation(simulation, period, increments)
+    with simulation.temporary_branch(branch_name) as branch:
+        apply_perturbation(branch, period, perturbation)
+        yield branch
+
+
+def create_perturbed_branch(simulation, period, branch_name, increments):
+    """A branch raised as ``perturbed_branch`` raises it, kept after the call.
+
+    Formulas use ``perturbed_branch``, which removes its branch itself. This
+    makes the branch with ``get_branch`` and returns it, for tests that need
+    it after the call; the caller removes it from ``simulation.branches``.
+    Unlike ``perturbed_branch`` it doesn't refuse the simulation's own branch
+    name or a name it holds: ``get_branch`` then returns that simulation or
+    branch, whose inputs this changes.
+    """
+    perturbation = prepare_perturbation(simulation, period, increments)
+    branch = simulation.get_branch(branch_name)
+    apply_perturbation(branch, period, perturbation)
     return branch
 
 
@@ -174,16 +238,15 @@ def marginal_earnings_change(person, period, parameters, measure, branch_prefix)
     for adult_index in range(1, 1 + adult_count):
         branch_name = f"{branch_prefix}_for_adult_{adult_index}"
         mask = adult_index == adult_indexes
-        branch = create_perturbed_branch(
+        with perturbed_branch(
             simulation,
             period,
             branch_name,
             earnings_increments(person, period, mask * delta),
-        )
-        alt = measure(branch.person)
+        ) as branch:
+            alt = measure(branch.person)
         change += where(mask, (alt - base) / delta, 0)
         measured |= mask
-        del simulation.branches[branch_name]
     return change, measured
 
 

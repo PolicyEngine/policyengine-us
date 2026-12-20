@@ -28,8 +28,10 @@ def sc_liheap_award(spm_unit, period, parameters, amounts, fuel_amount):
     veteran = spm_unit.any(eligible & person("is_veteran", period))
     # The plan measures home-energy utilities; aggregate existing heating and
     # electric bills, excluding water, sewer, trash, phone and separate cooking
-    # fuel. Annual expenses approximate current monthly bills, and rent-embedded
-    # charges are not available.
+    # fuel. Annual expenses approximate current monthly bills. Both plans set no
+    # differing policy for renters with utilities in the rent (items 2.3 and
+    # 3.3), and OEO's household definition counts "undesignated payments for
+    # energy in the form of rent", so the energy part of the rent counts too.
     cost = add(spm_unit, period, p.energy_cost_sources)
     high_burden = (cost > 0) & (cost >= income * p.burden_rate)
     a = amounts
@@ -64,8 +66,8 @@ class sc_liheap(Variable):
     reference = (
         # PDF pages 8-9
         "https://oeo.sc.gov/managedsites/prd/oeo/documents/2026%20LIHEAP%20State%20Plan.pdf#page=8",
-        # PDF pages 8-9,26
-        "https://liheapch.acf.gov/docs/2027/state-plans/SC_Plan_2027.pdf#page=8",
+        # PDF pages 4,8-9,26
+        "https://liheapch.acf.gov/docs/2027/state-plans/SC_Plan_2027.pdf#page=4",
         "https://liheapch.acf.gov/docs/2026/benefits-matricies/SC_BenefitMatrix_2026.pdf#page=2",
         # PDF pages 311-312,338,529,537,546
         "https://oeo.sc.gov/managedsites/prd/oeo/documents/2026%20South%20Carolina%20LIHEAP%20Model%20Plan%20w%20Attachments.pdf#page=311",
@@ -75,6 +77,14 @@ class sc_liheap(Variable):
         p = parameters(period).gov.states.sc.oeo.liheap.payment
         fuel = spm_unit("heating_type", period)
         fuel_supplement = np.isin(fuel.decode_to_str(), p.supplement_fuels)
-        return sc_liheap_award(
+        award = sc_liheap_award(
             spm_unit, period, parameters, p.amounts, p.amounts.fuel * fuel_supplement
         )
+        # FY2026 plan item 11.5 allows two services, so heating is paid with
+        # cooling. FY2027 plan items 1.1 and 11.5 allow one service in the
+        # calendar year; a household that takes it in the cooling season
+        # receives no heating award.
+        if p.max_awards > 1:
+            return award
+        cooling_service = spm_unit("sc_liheap_cooling_season_service", period)
+        return award * ~cooling_service

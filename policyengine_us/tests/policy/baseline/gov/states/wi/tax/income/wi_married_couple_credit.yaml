@@ -20,7 +20,9 @@
         members: [person1, person2]
         state_code: WI
   output:
-    wi_married_couple_credit_potential: 300  # = 0.03 * 10_000
+    # One-half of self-employment tax: 10,000 * 0.9235 * 15.3% / 2 = 706.48
+    # 0.03 * (10,000 - 706.48) = 278.81
+    wi_married_couple_credit_potential: 278.81
 
 - name: WI married couple credit unit test 2
   absolute_error_margin: 0.01
@@ -93,7 +95,10 @@
         members: [person1, person2]
         state_code: WI
   output:
-    wi_married_couple_credit_potential: 300  # = 0.03 * 10_000, Schedule K-1 (Form 1065)
+    # Schedule K-1 (Form 1065) self-employment earnings, less one-half of
+    # self-employment tax: 10,000 * 0.9235 * 15.3% / 2 = 706.48
+    # 0.03 * (10,000 - 706.48) = 278.81
+    wi_married_couple_credit_potential: 278.81
 
 - name: WI married couple credit excludes partnership income without self-employment earnings
   absolute_error_margin: 0.01
@@ -143,3 +148,195 @@
         state_code: WI
   output:
     wi_married_couple_credit_potential: 120  # = 0.03 * 4_000
+
+# Wis. Stat. 71.07(6)(am)1m; 2026 Form 1 Schedule 2 lines 3-5: qualified
+# earned income is each spouse's earned income less that spouse's IRA and
+# self-employed retirement plan deductions, disability income exclusion and
+# pay not taxable by Wisconsin, floored at zero.
+- name: 2026 spouse's IRA deduction lowers that spouse's qualified earned income
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 50_000
+      person2:
+        age: 40
+        employment_income: 12_000
+        traditional_ira_contributions: 6_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WI
+  output:
+    traditional_ira_deduction: [0, 6_000]
+    # Smaller of 50,000 and 12,000 - 6,000 = 6,000; 3% * 6,000 = 180
+    wi_married_couple_credit_potential: 180
+
+- name: 2026 active-duty military pay is not qualified earned income
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 45_000
+        military_service_income: 40_000
+      person2:
+        age: 30
+        employment_income: 30_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WI
+  output:
+    # Smaller of 45,000 - 40,000 = 5,000 and 30,000; 3% * 5,000 = 150
+    wi_married_couple_credit_potential: 150
+
+- name: 2026 adjustments above earned income floor that spouse at zero
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 50_000
+      person2:
+        age: 40
+        employment_income: 5_000
+        military_service_income: 5_000
+        traditional_ira_contributions: 3_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WI
+  output:
+    # 5,000 - 5,000 - 3,000 < 0, so 0
+    wi_married_couple_credit_potential: 0
+
+- name: 2026 spouse's disability income exclusion lowers that spouse's qualified earned income
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 50
+        employment_income: 8_000
+      person2:
+        age: 50
+        # $5,000 of disability retirement pay reported as wages.
+        employment_income: 9_000
+        retired_on_total_disability: true
+        total_disability_payments: 5_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WI
+  output:
+    # Schedule 2440W: 5,000 less (17,000 - 15,000) = 3,000
+    wi_disability_income_exclusion: 3_000
+    wi_disability_income_exclusion_person: [0, 3_000]
+    # Smaller of 8,000 and 9,000 - 3,000 = 6,000; 3% * 6,000 = 180
+    wi_married_couple_credit_potential: 180
+
+- name: 2026 disability pay recorded as taxable disability benefits counts as earned income before the exclusion
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 50
+        employment_income: 4_000
+        # $5,200 of disability retirement pay before the plan's minimum
+        # retirement age, recorded as disability benefits.
+        disability_benefits: 5_200
+        disability_benefits_before_minimum_retirement_age: 5_200
+        retired_on_total_disability: true
+        total_disability_payments: 5_200
+      person2:
+        age: 50
+        employment_income: 5_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WI
+  output:
+    earned_disability_benefits: [5_200, 0]
+    # Federal AGI 4,000 + 5,200 + 5,000 = 14,200 is below 15,000, so the
+    # whole $5,200 ($100 a week) is excluded.
+    wi_disability_income_exclusion_person: [5_200, 0]
+    # Spouse 1: 4,000 + 5,200 - 5,200 = 4,000; spouse 2: 5,000.
+    # 3% * 4,000 = 120
+    wi_married_couple_credit_potential: 120
+
+- name: 2026 one-half of self-employment tax lowers that spouse's qualified earned income
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 50_000
+      person2:
+        age: 40
+        self_employment_income: 12_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WI
+  output:
+    # 12,000 * 0.9235 * 15.3% / 2 = 847.77
+    self_employment_tax_ald_person: [0, 847.77]
+    # IRC 62(a)(1) and 164(f)(2), which Schedule 2 line 4 leaves out:
+    # 3% * (12,000 - 847.77) = 334.57
+    wi_married_couple_credit_potential: 334.57
+
+- name: 2026 self-employed health insurance deduction lowers that spouse's qualified earned income
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 50_000
+      person2:
+        age: 40
+        self_employment_income: 12_000
+        self_employed_health_insurance_premiums: 3_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WI
+  output:
+    self_employed_health_insurance_ald_person: [0, 3_000]
+    # 3% * (12,000 - 847.77 - 3,000) = 244.57
+    wi_married_couple_credit_potential: 244.57
