@@ -157,7 +157,7 @@
     rental_income_would_be_qualified: false
   output:
     # Active Schedule C QBI is $1,000 - $70.65 SE tax = $929.35 (< $1,000),
-    # and total QBI is -$70.65, so neither ordinary QBID nor the $400 floor applies.
+    # and total calculated QBI is $0 (ordinary deduction share is 0), so neither ordinary QBID nor the $400 floor applies.
     qualified_business_income_deduction: 0
 
 - name: Passive partnership gain does not distort mixed SSTB active deduction allocation

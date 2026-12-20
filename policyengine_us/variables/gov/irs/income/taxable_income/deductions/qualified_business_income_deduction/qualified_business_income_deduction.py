@@ -25,8 +25,10 @@ def _normalize_f32_cents(values):
     return np.where(_is_f32_cent(values), np.round(arr64, 2), arr64)
 
 
-def _exact_cent_linear(terms):
+def _exact_cent_linear(terms, count=None):
     """Evaluate a signed sum of arrays in exact integer cents when all terms are cent-exact."""
+    if not terms:
+        return np.zeros(0 if count is None else count, dtype=np.float64)
     all_cent = np.ones_like(np.asarray(terms[0][1], dtype=np.float64), dtype=bool)
     cents_total = np.zeros_like(
         np.asarray(terms[0][1], dtype=np.float64), dtype=np.float64
@@ -220,6 +222,10 @@ def exclude_passive_qbi(
     )
     passive_qbi_64 = _normalize_f32_cents(passive_qbi)
 
+    # Under IRC section 199A(i), only businesses with material participation
+    # count toward active QBI. Form 4835 farm_rent_income is by definition
+    # without material participation, and rental_income is classified passive.
+    passive_only_sources = {"farm_rent_income", "rental_income"}
     other_terms = []
     orig_non_sstb_terms = []
     orig_non_sstb_gross_f32 = np.zeros(person.count, dtype=np.float32)
@@ -234,7 +240,7 @@ def exclude_passive_qbi(
                 qualified_pass_through,
                 where(
                     uses_components,
-                    _exact_cent_linear([(1, partnership), (1, s_corp)]),
+                    _exact_cent_linear([(1, partnership), (1, s_corp)], person.count),
                     _normalize_f32_cents(combined),
                 ),
                 0.0,
@@ -251,13 +257,14 @@ def exclude_passive_qbi(
                 0.0,
             )
         else:
-            other_terms.append((1, qual_val))
+            if var not in passive_only_sources:
+                other_terms.append((1, qual_val))
             orig_non_sstb_terms.append((1, qual_val))
             orig_non_sstb_abs = orig_non_sstb_abs + np.abs(
                 _normalize_f32_cents(qual_val)
             )
     other_terms.append((-1, passive_estate_qbi))
-    orig_non_sstb_gross_64 = _exact_cent_linear(orig_non_sstb_terms)
+    orig_non_sstb_gross_64 = _exact_cent_linear(orig_non_sstb_terms, person.count)
 
     active_gross = _exact_cent_linear([(1, pass_through_active)] + other_terms)
     sstb_se_raw = person("sstb_self_employment_income", period)
@@ -292,7 +299,11 @@ def exclude_passive_qbi(
     partnership_se = max_(0.0, partnership_se_signed)
     overlap_values = person(OVERLAP_VARIABLE, period)
     overlap_supplied = _overlap_explicit_mask(person, period, overlap_values)
-    inferred_overlap = max_(0.0, passive_qbi_64)
+    inferred_overlap_signed = where(
+        partnership_se_signed < 0,
+        max_(partnership_se_signed, min_(0.0, passive_qbi_64)),
+        min_(partnership_se, max_(0.0, passive_qbi_64)),
+    )
     if draw is not None:
         od_disjoint = np.asarray(
             person("owners_draw_subsets_are_disjoint", period), dtype=bool
@@ -306,21 +317,20 @@ def exclude_passive_qbi(
             _normalize_f32_cents(where(od_has_overlap, od_overlap_raw, 0.0)),
             0.0,
         )
-        inferred_overlap = where(
+        inferred_overlap_signed = where(
             od_disjoint,
             0.0,
-            where(od_has_overlap, max_(0.0, od_overlap), inferred_overlap),
+            where(od_has_overlap, od_overlap, inferred_overlap_signed),
         )
-    passive_se_income = where(
+    passive_se_signed = where(
         overlap_supplied,
-        max_(0.0, _normalize_f32_cents(overlap_values)),
-        inferred_overlap,
+        _normalize_f32_cents(overlap_values),
+        inferred_overlap_signed,
     )
-    passive_se_income = where(
-        qualified_pass_through, min_(partnership_se, passive_se_income), 0.0
-    )
+    passive_se_signed = where(qualified_pass_through, passive_se_signed, 0.0)
+    passive_se_income = max_(0.0, min_(partnership_se, passive_se_signed))
     active_partnership_se = max_(0.0, partnership_se - passive_se_income)
-    active_partnership_se_signed = partnership_se_signed - passive_se_income
+    active_partnership_se_signed = partnership_se_signed - passive_se_signed
 
     # Split owners' draw profits subject to SECA between active and passive
     # pass-through income when material_participation_only is disabled.
@@ -328,7 +338,9 @@ def exclude_passive_qbi(
     active_draw_se = np.zeros(person.count, dtype=np.float64)
     passive_draw_se = np.zeros(person.count, dtype=np.float64)
     if draw is not None and draw.half_seca_deduction:
-        draw_profits = person("owners_draw_niit_exclusion", period).astype(np.float64)
+        draw_profits = _normalize_f32_cents(
+            person("owners_draw_niit_exclusion", period)
+        )
         other_line_5_profits = draw_profits
         if draw.material_participation_only:
             active_draw_se = draw_profits
@@ -338,10 +350,12 @@ def exclude_passive_qbi(
             )
             raw_pass_through_active = where(
                 uses_components,
-                _exact_cent_linear([(1, partnership), (1, s_corp), (-1, raw_passive)]),
-                _exact_cent_linear([(1, combined), (-1, raw_passive)]),
+                _exact_cent_linear(
+                    [(1, partnership), (1, s_corp), (-1, raw_passive)], person.count
+                ),
+                _exact_cent_linear([(1, combined), (-1, raw_passive)], person.count),
             )
-            passive_non_se = max_(0.0, raw_passive - passive_se_income)
+            passive_non_se = max_(0.0, raw_passive - passive_se_signed)
             active_non_se = max_(
                 0.0, raw_pass_through_active - active_partnership_se_signed
             )
@@ -356,14 +370,14 @@ def exclude_passive_qbi(
             active_draw_se = draw_profits * (1.0 - passive_draw_share)
 
     # Split Schedule C profit between non-SSTB and SSTB for SE-tax, pension,
-    # and Schedule C health insurance attribution.
+    # and Schedule C health insurance attribution (cent-normalized in float64).
     total_se_profit = max_(
-        0.0, person("total_self_employment_income", period).astype(np.float64)
+        0.0, _normalize_f32_cents(person("total_self_employment_income", period))
     )
     pos_se_non_sstb = max_(
-        0.0, person("self_employment_income", period).astype(np.float64)
+        0.0, _normalize_f32_cents(person("self_employment_income", period))
     )
-    pos_se_sstb = max_(0.0, sstb_se_raw.astype(np.float64))
+    pos_se_sstb = max_(0.0, _normalize_f32_cents(sstb_se_raw))
     pos_se_sum = pos_se_non_sstb + pos_se_sstb
     sched_c_non_sstb_share = np.divide(
         pos_se_non_sstb,
@@ -379,7 +393,7 @@ def exclude_passive_qbi(
     )
     sched_c_non_sstb = total_se_profit * sched_c_non_sstb_share
     sched_c_sstb = total_se_profit * sched_c_sstb_share
-    farm_se = max_(0.0, person("farm_operations_income", period).astype(np.float64))
+    farm_se = max_(0.0, _normalize_f32_cents(person("farm_operations_income", period)))
 
     # Attribute each QBI deduction directly in float64 to the business(es) that
     # generated it (Treas. Reg. §1.199A-3(b)(1)(vi)), preventing active losses
@@ -389,11 +403,16 @@ def exclude_passive_qbi(
     active_ded_sstb = np.zeros(person.count, dtype=np.float64)
     passive_deductions = np.zeros(person.count, dtype=np.float64)
 
-    se_non_sstb_qual = business_is_qualified & person(
-        "self_employment_income_would_be_qualified", period
+    income_def_set = set(p.income_definition)
+    se_non_sstb_qual = (
+        ("self_employment_income" in income_def_set)
+        & business_is_qualified
+        & person("self_employment_income_would_be_qualified", period)
     )
-    farm_qual = business_is_qualified & person(
-        "farm_operations_income_would_be_qualified", period
+    farm_qual = (
+        ("farm_operations_income" in income_def_set)
+        & business_is_qualified
+        & person("farm_operations_income_would_be_qualified", period)
     )
     sched_c_non_sstb_qual = where(se_non_sstb_qual, sched_c_non_sstb, 0.0)
     sched_c_sstb_qual = where(sstb_se_qual, sched_c_sstb, 0.0)
@@ -557,11 +576,17 @@ def exclude_passive_qbi(
             )
             partnership_64 = _normalize_f32_cents(partnership)
             s_corp_64 = _normalize_f32_cents(s_corp)
-            rem_passive_pos = max_(0.0, passive_qbi_64 - passive_se_income)
-            non_se_partnership_pos = max_(0.0, partnership_64 - partnership_se)
+            combined_64 = _normalize_f32_cents(combined)
+            rem_passive_signed = passive_qbi_64 - passive_se_signed
+            rem_passive_pos = max_(0.0, rem_passive_signed)
+            non_se_partnership_signed = partnership_64 - partnership_se_signed
+            non_se_partnership_pos = max_(0.0, non_se_partnership_signed)
+            non_se_partnership_neg = max_(0.0, -non_se_partnership_signed)
             s_corp_pos = max_(0.0, s_corp_64)
+            s_corp_neg = max_(0.0, -s_corp_64)
             s_corp_denom = non_se_partnership_pos + s_corp_pos
-            passive_s_corp_share = where(
+            s_corp_neg_denom = non_se_partnership_neg + s_corp_neg
+            comp_passive_s_corp_share = where(
                 s_corp_pos > 0,
                 np.clip(
                     np.divide(
@@ -574,19 +599,52 @@ def exclude_passive_qbi(
                     1.0,
                 ),
                 where(
-                    (s_corp_64 < 0) & (partnership_64 == 0) & (passive_qbi_64 < 0),
+                    (s_corp_neg > 0) & (rem_passive_signed < 0),
                     np.clip(
                         np.divide(
-                            -passive_qbi_64,
-                            -s_corp_64,
-                            out=np.zeros_like(s_corp_64, dtype=np.float64),
-                            where=s_corp_64 < 0,
+                            -rem_passive_signed,
+                            s_corp_neg_denom,
+                            out=np.zeros_like(s_corp_neg_denom, dtype=np.float64),
+                            where=s_corp_neg_denom > 0,
                         ),
                         0.0,
                         1.0,
                     ),
                     0.0,
                 ),
+            )
+            combined_non_se = combined_64 - partnership_se_signed
+            direct_passive_s_corp_share = where(
+                combined_non_se > 0,
+                np.clip(
+                    np.divide(
+                        rem_passive_pos,
+                        combined_non_se,
+                        out=np.zeros_like(combined_non_se, dtype=np.float64),
+                        where=combined_non_se > 0,
+                    ),
+                    0.0,
+                    1.0,
+                ),
+                where(
+                    (combined_non_se < 0) & (rem_passive_signed < 0),
+                    np.clip(
+                        np.divide(
+                            -rem_passive_signed,
+                            -combined_non_se,
+                            out=np.zeros_like(combined_non_se, dtype=np.float64),
+                            where=combined_non_se < 0,
+                        ),
+                        0.0,
+                        1.0,
+                    ),
+                    0.0,
+                ),
+            )
+            passive_s_corp_share = where(
+                uses_components,
+                comp_passive_s_corp_share,
+                direct_passive_s_corp_share,
             )
 
             sc_sehi_non_sstb = where(
@@ -703,13 +761,14 @@ def exclude_passive_qbi(
 
     if qbi_abolished:
         active_non_sstb = np.zeros(person.count, dtype=np.float64)
-    elif supplied("qualified_business_income"):
+    else:
         same_as_computed = np.asarray(non_sstb_qbi_raw, dtype=np.float32) == np.asarray(
             computed_orig_non_sstb_f32, dtype=np.float32
         )
-        no_components = (orig_non_sstb_abs == 0) & (orig_ded_64 == 0)
+        no_components = orig_non_sstb_abs == 0
         direct_override = _exact_cent_linear(
-            [(1, non_sstb_qbi_raw), (-1, passive_qbi), (-1, passive_estate_qbi)]
+            [(1, non_sstb_qbi_raw), (-1, passive_qbi), (-1, passive_estate_qbi)],
+            person.count,
         ) + passive_deductions * where(positive_sstb == 0, 1.0, 0.0)
         delta_non_sstb = (
             _normalize_f32_cents(non_sstb_qbi_raw) - computed_orig_non_sstb_64
@@ -723,16 +782,14 @@ def exclude_passive_qbi(
                 computed_active_non_sstb + delta_non_sstb,
             ),
         )
-    else:
-        active_non_sstb = computed_active_non_sstb
 
     if sstb_abolished:
         active_sstb = np.zeros(person.count, dtype=np.float64)
-    elif supplied("sstb_qualified_business_income"):
+    else:
         same_sstb = np.asarray(sstb_qbi_raw, dtype=np.float32) == np.asarray(
             computed_orig_sstb_f32, dtype=np.float32
         )
-        no_sstb_components = (np.abs(sstb_gross) == 0) & (orig_ded_64 == 0)
+        no_sstb_components = np.abs(sstb_gross) == 0
         delta_sstb = _normalize_f32_cents(sstb_qbi_raw) - computed_orig_sstb_64
         active_sstb = where(
             same_sstb,
@@ -743,7 +800,5 @@ def exclude_passive_qbi(
                 computed_active_sstb + delta_sstb,
             ),
         )
-    else:
-        active_sstb = computed_active_sstb
 
     return active_non_sstb, active_sstb
