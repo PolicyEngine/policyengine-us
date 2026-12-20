@@ -25069,7 +25069,7 @@ candidates:
     citation: 20 U.S.C. 1070a(a)(2)(D)(ii), (b)(1)(A)(ii)-(iii) and (b)(1)(C)(ii)
     url: https://uscode.house.gov/us/usc/t20/s1070a/#a-2-D
   - kind: guidance
-    citation: Federal Student Aid, 2024-25 FAFSA Pell Eligibility and SAI Guide, Appendix G, Tables 9 and 10 (PDF pages 48-49)
+    citation: Federal Student Aid, 2024-25 Federal Pell Eligibility and SAI Guide, Appendix G, Tables 9 and 10 (PDF pages 48-49)
     url: https://fsapartners.ed.gov/sites/default/files/2024-01/20242025FAFSAPellEligibilityandSAIGuide.pdf#page=48
   - kind: guidance
     citation: Federal Student Aid, 2026-27 Student Aid Index (SAI) and Pell Grant Eligibility Guide, Appendix G, Tables 7 and 8 (PDF pages 43-44)
@@ -25079,8 +25079,8 @@ candidates:
     url: https://www.govinfo.gov/content/pkg/FR-2024-01-17/html/2024-00796.htm
   readings:
     statute: Section 1070a(a)(2)(D)(ii) requires the independent student to be a parent, and (b)(1)(C)(ii) sets the
-      minimum limit by whether the student is a parent. A student whose only dependents are a parent or an
-      unrelated person is not a parent, so the limits are 175% for maximum Pell and 275% for minimum Pell.
+      minimum limit by whether the student is a parent. Supporting one's own parent or an unrelated person does
+      not make a student a parent, so a student with no child gets 175% for maximum Pell and 275% for minimum Pell.
     other: The guide sets the Has Dependents indicator from family size alone, two or more for an unmarried student
       and three or more for a married one, whatever the dependents' relationship to the student (Table 7 in
       2026-27, Table 9 in 2024-25). An unmarried head of household with dependents is then a single parent
