@@ -3313,12 +3313,14 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
             )
             if reform is None:
                 reform = ()
-            reform = (reform, structural_reform)
+            if structural_reform is not None:
+                reform = (reform, structural_reform)
 
             for parameter in self.parameters.get_descendants():
                 parameter.modified = False
 
-            self.apply_reform_set(reform)
+            if reform:
+                self.apply_reform_set(reform)
         finally:
             self.__dict__.pop("_refreshing_series_in_construction", None)
 
