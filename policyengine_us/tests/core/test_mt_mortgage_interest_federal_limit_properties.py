@@ -19,8 +19,8 @@ approximates the Dec. 15, 2017 date by origination year 2017, and treats a
 mortgage with no reported balance as fully deductible; the restatement uses
 the same input conventions.
 
-1. Joint returns (every year): the Montana joint itemized deductions, and the
-   variant used for the federal itemization choice, equal the allowed amount.
+1. Joint returns (every year): the Montana joint itemized deductions equal
+   the allowed amount.
 2. Spouses filing separately on the same form (through 2023): each spouse's
    deduction is the allowed amount times the share of the interest that
    spouse reported, and the two sum to the allowed amount.
