@@ -1,3 +1,10 @@
+## [2.239.22] - 2026-12-20
+
+### Fixed
+
+- Fixed Montana's pre-2024 separate-filing senior interest exemption (`mt_interest_exemption_indiv`) so only a spouse aged 65 or older qualifies and only up to $800 of their own taxable interest, matching Montana Form 2 Line 3 instructions while preserving the $1,600 joint exemption.
+
+
 ## [2.239.21] - 2026-12-20
 
 ### Changed
