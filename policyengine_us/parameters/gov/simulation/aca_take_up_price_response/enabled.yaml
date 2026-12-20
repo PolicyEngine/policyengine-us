@@ -1,0 +1,15 @@
+description: Whether price-responsive ACA Marketplace subsidized take-up is enabled for tax units with a non-negative aca_take_up_draw.
+documentation: >-
+  When true, tax units with a non-negative aca_take_up_draw update their
+  subsidized ACA Marketplace take-up probability relative to stored
+  reference-year net Silver premiums and co-shares using a constant
+  semi-elasticity survival/entry curve (effective_takes_up_aca). Tax units
+  without a draw (default sentinel -1.0, including single-household queries
+  and legacy datasets) always fall back identically to static
+  takes_up_aca_if_eligible. Setting this parameter to false forces static
+  takes_up_aca_if_eligible for all tax units.
+values:
+  0000-01-01: true
+metadata:
+  unit: bool
+  label: ACA take-up price response enabled

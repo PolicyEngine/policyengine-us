@@ -36,12 +36,7 @@ def agi_surtax_reform() -> Reform:
         definition_period = YEAR
         unit = USD
 
-        adds = [
-            "income_tax_main_rates",
-            "capital_gains_tax",
-            "alternative_minimum_tax",
-            "agi_surtax",
-        ]
+        adds = ["income_tax_before_surtax", "agi_surtax"]
 
     class reform(Reform):
         def apply(self):

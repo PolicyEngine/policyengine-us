@@ -23,7 +23,7 @@ class ma_tafdc_dependent_care_deduction_person(Variable):
         total_weekly_hours = person.spm_unit.sum(
             person("weekly_hours_worked_before_lsr", period.this_year)
         )
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         p = parameters(period).gov.states.ma.dta.tcap.deductions.dependent_care_expenses
         young_child = age < p.young_child_age_threshold
         amount = where(

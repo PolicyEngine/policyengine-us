@@ -1,0 +1,16 @@
+description: Discrete log-retention bonus for zero-dollar net benchmark Silver premiums in subsidized ACA Marketplace take-up.
+documentation: >-
+  Captures the discrete zero-price enrollment effect documented by Drake and
+  Anderson (2020) when enrollees transition between a zero-dollar net
+  benchmark Silver premium (automatic re-enrollment with no payment friction)
+  and a positive monthly bill. A value of 0.18 produces roughly a 16.5%
+  discrete relative enrollment drop (1 - exp(-0.18)) when net benchmark
+  premiums rise above zero, in addition to continuous price sensitivity.
+values:
+  0000-01-01: 0.18
+metadata:
+  unit: /1
+  label: ACA take-up zero-premium retention bonus
+  reference:
+    - title: "Drake and Anderson, Terminating Cost-Sharing Reduction Subsidy Payments: The Impact Of Marketplace Zero-Dollar Premium Plans On Enrollment, Health Affairs 39(1), 2020"
+      href: https://doi.org/10.1377/hlthaff.2019.00345
