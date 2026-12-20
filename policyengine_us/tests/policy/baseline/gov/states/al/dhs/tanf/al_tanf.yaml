@@ -488,25 +488,94 @@
     al_tanf_eligible: false
     al_tanf: 0
 
-- name: Round work deductions per earner before summing across earners
+- name: Round work deductions per adult earner before summing across earners
+  period: 2026-01
+  input:
+    people:
+      parent1:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 2_524.20}
+        pension_income: {2026: 480}
+      parent2:
+        age: {2026: 28}
+        employment_income_before_lsr: {2026: 2_524.32}
+      child: *five_year_old
+    spm_units:
+      unit:
+        members: [parent1, parent2, child]
+    tax_units:
+      unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: {2026: AL}
+  output:
+    # Earner 1: $210.35 * 30% = $63.105 -> $63.11.
+    # Earner 2: $210.36 * 30% = $63.108 -> $63.11.
+    # Total deduction = $126.22 (vs $126.21 if aggregated first).
+    # Countable earned = $420.71 - $126.22 = $294.49; plus $40 pension = $334.49.
+    # Rounds to $334 against 3-person standard $344 -> $10 grant.
+    al_tanf_countable_earned_income: 294.49
+    al_tanf_countable_income: 334.49
+    al_tanf_income_eligible: true
+    al_tanf_eligible: true
+    al_tanf: 10
+
+- name: Single and split pensions averaging $294.495 both round to $294
+  period: 2026-01
+  input:
+    people:
+      single_parent:
+        age: {2026: 30}
+        pension_income: {2026: 3_533.94}
+      single_child: *five_year_old
+      split_parent:
+        age: {2026: 30}
+        pension_income: {2026: 3_293.82}
+      split_child:
+        age: {2026: 5}
+        pension_income: {2026: 240.12}
+    spm_units:
+      single_unit:
+        members: [single_parent, single_child]
+      split_unit:
+        members: [split_parent, split_child]
+    tax_units:
+      single_unit:
+        members: [single_parent, single_child]
+      split_unit:
+        members: [split_parent, split_child]
+    households:
+      single_hh:
+        members: [single_parent, single_child]
+        state_code: {2026: AL}
+      split_hh:
+        members: [split_parent, split_child]
+        state_code: {2026: AL}
+  output:
+    # Both units average $294.495/mo, which rounds down to $294 -> $10 grant.
+    al_tanf_income_eligible: [true, true]
+    al_tanf_eligible: [true, true]
+    al_tanf: [10, 10]
+
+- name: High annual wages and childcare preserve half-cent work deduction rounding
   period: 2026-01
   input:
     people:
       parent:
         age: {2026: 30}
-        employment_income_before_lsr: {2026: 2_524.20}
-      child:
-        age: {2026: 5}
-        employment_income_before_lsr: {2026: 2_524.32}
-    spm_units: *two_person_spm
+        employment_income_before_lsr: {2026: 49_157.40}
+      child: *five_year_old
+    spm_units:
+      unit:
+        members: [parent, child]
+        childcare_expenses: {2026: 30_876.24}
     tax_units: *two_person_tax
     households: *two_person_household
   output:
-    # Earner 1: $210.35 * 30% = $63.105 -> $63.11.
-    # Earner 2: $210.36 * 30% = $63.108 -> $63.11.
-    # Total deduction = $126.22 (vs $126.21 if aggregated first).
-    # Countable earned = $420.71 - $126.22 = $294.49 -> rounds to $294.
-    # $304 - $294 = $10, meeting the $10 minimum.
+    # Monthly wages = $4,096.45; 30% work deduction = $1,228.935 -> $1,228.94.
+    # Childcare = $2,573.02. Countable earned = $294.49 -> rounds to $294 -> $10.
     al_tanf_countable_earned_income: 294.49
     al_tanf_countable_income: 294.49
     al_tanf_income_eligible: true
