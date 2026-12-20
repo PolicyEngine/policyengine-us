@@ -5,7 +5,7 @@ title: "PolicyEngine US"
 url: "https://github.com/PolicyEngine/policyengine-us"
 repository-code: "https://github.com/PolicyEngine/policyengine-us"
 abstract: "An open-source microsimulation model of the United States federal, state, and local tax and benefit system."
-license: AGPL-3.0-or-later
+license: AGPL-3.0-only
 authors:
   - family-names: Ghenis
     given-names: Max
