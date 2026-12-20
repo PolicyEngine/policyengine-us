@@ -442,7 +442,7 @@
     # rate rather than of income: 795 x 0.09 = 71.55.
     hi_ccap_copay: 71.55
     # capped = min(1,000, 795) = 795; subsidy = 795 - 71.55 = 723.45
-    # (versus 375 under the gross-income method in Case 3)
+    # (versus 475 under the gross-income method in Case 3)
     hi_ccap: 723.45
 
 - name: Licensed infant care waives 100 dollars of the family copay.
@@ -664,3 +664,160 @@
     hi_ccap:
       2021-08: 1_320
       2021-09: 1_420
+
+- name: Mixed-provider family leaves unrecovered copay shortfall uncollected.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 36_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        immigration_status: {2026: CITIZEN}
+      licensed_infant:
+        age: {2026: 1}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 30}
+        pre_subsidy_childcare_expenses: {2026: 18_000}
+        hi_ccap_provider_category: LICENSED_CENTER_OR_GROUP_HOME
+      registered_child:
+        age: {2026: 4}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 30}
+        pre_subsidy_childcare_expenses: {2026: 600}
+        hi_ccap_provider_category: REGISTERED_FAMILY
+    tax_units:
+      unit:
+        members: [parent, licensed_infant, registered_child]
+    spm_units:
+      unit:
+        members: [parent, licensed_infant, registered_child]
+        takes_up_tanf_if_eligible: {2026: false}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 18_600}
+        hi_ccap_copay:
+          2026-10: 180
+    households:
+      household:
+        members: [parent, licensed_infant, registered_child]
+        state_code: {2026: HI}
+  output:
+    # Qualifying infant capped = min(1,500, 1,733) = 1,500, waiver = 100.
+    # Remaining copay = 80, but nonqualifying child payment is only 50.
+    # Per HAR 17-798.3-16(b)(3), the $30 shortfall is uncollected: 1,550 - 50 = 1,500.
+    hi_ccap: 1_500
+
+- name: Explicitly supplied monthly care hours establish attendance without weekly hours.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 36_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        immigration_status: {2026: CITIZEN}
+      infant:
+        age: {2026: 1}
+        immigration_status: {2026: CITIZEN}
+        hi_ccap_monthly_care_hours:
+          2026-10: 130
+        hi_ccap_provider_category: LICENSED_CENTER_OR_GROUP_HOME
+    tax_units:
+      unit:
+        members: [parent, infant]
+    spm_units:
+      unit:
+        members: [parent, infant]
+        takes_up_tanf_if_eligible: {2026: false}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 18_000}
+        hi_ccap_copay:
+          2026-10: 180
+    households:
+      household:
+        members: [parent, infant]
+        state_code: {2026: HI}
+  output:
+    # Infant has 130 effective monthly hours -> rate 1,733, charge 1,500.
+    # Waiver = 100, net copay = 80 -> payment = 1,500 - 80 = 1,420.
+    hi_ccap: 1_420
+
+- name: Historical per-child cap applies in August 2021 without the copayment waiver.
+  period: 2021-08
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2021: 30}
+        is_full_time_student: {2021: true}
+        immigration_status: {2021: CITIZEN}
+      infant:
+        age: {2021: 1}
+        immigration_status: {2021: CITIZEN}
+        childcare_hours_per_week: {2021: 30}
+        pre_subsidy_childcare_expenses: {2021: 1_200}
+        hi_ccap_provider_category: LICENSED_CENTER_OR_GROUP_HOME
+      preschooler:
+        age: {2021: 4}
+        immigration_status: {2021: CITIZEN}
+        childcare_hours_per_week: {2021: 30}
+        pre_subsidy_childcare_expenses: {2021: 13_200}
+        hi_ccap_provider_category: REGISTERED_FAMILY
+    tax_units:
+      unit:
+        members: [parent, infant, preschooler]
+    spm_units:
+      unit:
+        members: [parent, infant, preschooler]
+        takes_up_tanf_if_eligible: {2021: false}
+        spm_unit_pre_subsidy_childcare_expenses: {2021: 14_400}
+    households:
+      household:
+        members: [parent, infant, preschooler]
+        state_code: {2021: HI}
+  output:
+    # Per HAR 17-798.2-13(b)(2), expenses are capped per child before August 6, 2021:
+    # min(100, 1,733) + min(1,100, 600) = 100 + 600 = 700 (not 1,200 aggregate).
+    hi_ccap: 700
+
+- name: Pooled bill zero-weight fallback excludes overage licensed sibling from waiver.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 36_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        immigration_status: {2026: CITIZEN}
+      infant:
+        age: {2026: 1}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 30}
+        pre_subsidy_childcare_expenses: {2026: 0}
+        hi_ccap_provider_category: REGISTERED_FAMILY
+      overage_sibling:
+        age: {2026: 14}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 30}
+        pre_subsidy_childcare_expenses: {2026: 0}
+        hi_ccap_provider_category: LICENSED_BEFORE_AFTER_SCHOOL
+    tax_units:
+      unit:
+        members: [parent, infant, overage_sibling]
+    spm_units:
+      unit:
+        members: [parent, infant, overage_sibling]
+        takes_up_tanf_if_eligible: {2026: false}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 18_000}
+        hi_ccap_copay:
+          2026-10: 180
+    households:
+      household:
+        members: [parent, infant, overage_sibling]
+        state_code: {2026: HI}
+  output:
+    # Equal split across both children in care gives 750 each.
+    # Registered infant capped at 650; overage licensed sibling has rate 0 and gets no waiver.
+    # Full 180 copay applies: 650 - 180 = 470.
+    hi_ccap: 470
