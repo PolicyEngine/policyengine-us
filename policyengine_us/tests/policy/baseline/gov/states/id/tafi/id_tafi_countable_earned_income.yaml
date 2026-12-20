@@ -275,3 +275,61 @@
     # Effective July 1998 per IDAPA 16.03.08.215.03.
     id_tafi_countable_earned_income: 0
     id_tafi: 309
+
+- name: Legally separated minor student does not regain dependent earnings exclusion
+  period: 2026-01
+  input:
+    people:
+      parent_18:
+        age: 18
+        is_separated_under_decree: true
+      minor_student:
+        age: 17
+        is_separated_under_decree: true
+        is_in_k12_school: true
+        employment_income_before_lsr: 2_400
+      infant:
+        age: 1
+    marital_units:
+      mu_adult:
+        members: [parent_18]
+      mu_minor:
+        members: [minor_student]
+      mu_infant:
+        members: [infant]
+    spm_units:
+      unit:
+        members: [parent_18, minor_student, infant]
+    households:
+      household:
+        members: [parent_18, minor_student, infant]
+        state_code: ID
+  output:
+    # IDAPA 16.03.08.127: separation/divorce does not restore dependent-child status.
+    id_tafi_countable_earned_income: 120
+    id_tafi: 269
+
+- name: Historical dependent-child rule covers fractional age 18.5 full-time secondary student before April 2019
+  period: 2019-03
+  input:
+    people:
+      parent:
+        age: {2019: 40}
+      student_18_5:
+        age: {2019: 18.5}
+        is_in_secondary_school: {2019: true}
+        is_full_time_student: {2019: true}
+        employment_income_before_lsr: {2019: 2_400}
+      younger_child:
+        age: {2019: 10}
+    spm_units:
+      unit:
+        members: [parent, student_18_5, younger_child]
+    households:
+      household:
+        members: [parent, student_18_5, younger_child]
+        state_code: {2019: ID}
+  output:
+    # IDAPA 16.03.08.010.07 (3-30-01): under age 19 covers fractional ages 18.x.
+    id_tafi_countable_earned_income: 0
+    id_tafi: 309

@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import reform_changed_variable
 
 
 def _monthly_exact_f64(entity, variable_name, period):
@@ -8,12 +9,19 @@ def _monthly_exact_f64(entity, variable_name, period):
         annual = entity(variable_name, period.this_year).astype(np.float64)
         return np.round(annual, 2) / MONTHS_IN_YEAR
     monthly = entity(variable_name, period).astype(np.float64)
-    return np.round(monthly * MONTHS_IN_YEAR, 2) / MONTHS_IN_YEAR
+    return np.round(monthly, 2)
 
 
 def _person_gross_earned_f64(person, period, parameters):
+    # Read tanf_gross_earned_income unconditionally so Core tracks the
+    # dependency for branch invalidation when a branch overrides it.
+    monthly_gross = person("tanf_gross_earned_income", period)
     if has_input_for_period(person.simulation, "tanf_gross_earned_income", period):
-        return _monthly_exact_f64(person, "tanf_gross_earned_income", period)
+        return np.round(monthly_gross.astype(np.float64), 2)
+    if reform_changed_variable(
+        person.simulation.tax_benefit_system, "tanf_gross_earned_income", period
+    ):
+        return monthly_gross.astype(np.float64)
     sources = parameters(period).gov.hhs.tanf.cash.income.sources.earned
     total = np.zeros(person.count, dtype=np.float64)
     for source in sources:
@@ -21,18 +29,40 @@ def _person_gross_earned_f64(person, period, parameters):
     return total
 
 
-def _countable_earned_income(spm_unit, period, parameters, age_eligible_child):
+def _age_eligible_dependent_child(person, period):
+    year = period.this_year
+    if str(period.start) >= "2019-04-11":
+        # IDAPA 16.03.08.010.07 (4-11-19; renumbered .06 on 3-17-22): under 18.
+        return person("is_child", year)
+    # Historical IDAPA 16.03.08.010.07 (3-30-01 through 4-10-19): under 18,
+    # or under 19 (including fractional ages 18.x) attending secondary school
+    # full time.
+    age = person("age", year)
+    return (age < 18) | (
+        (age < 19)
+        & person("is_in_secondary_school", year)
+        & person("is_full_time_student", year)
+    )
+
+
+def _countable_earned_income_f64(spm_unit, period, parameters):
     p = parameters(period).gov.states.id.tafi.income.earned
     person = spm_unit.members
     year = period.this_year
+    age_eligible_child = _age_eligible_dependent_child(person, period)
     attends_school = person("is_in_k12_school", year) | person(
         "is_in_secondary_school", year
     )
-    # IDAPA 16.03.08.127: marriage removes dependent-child status permanently.
-    is_married = (person.marital_unit.nb_persons() >= 2) | person(
-        "is_tax_unit_spouse", year
+    # IDAPA 16.03.08.127: marriage removes dependent-child status permanently,
+    # and subsequent separation, divorce, or widowhood does not restore it.
+    is_ever_married = (
+        (person.marital_unit.nb_persons() >= 2)
+        | person("is_tax_unit_spouse", year)
+        | person("is_separated", year)
+        | person("is_separated_under_decree", year)
+        | person("is_surviving_spouse", year)
     )
-    is_potential_dependent = age_eligible_child & ~is_married
+    is_potential_dependent = age_eligible_child & ~is_ever_married
     # IDAPA 16.03.08.215.03 contains no separate-tax-filing exception; use
     # assistance-unit headship rather than tax-unit filing roles.
     is_hh_head = person("is_household_head", year)
@@ -61,27 +91,4 @@ class id_tafi_countable_earned_income(Variable):
     defined_for = StateCode.ID
 
     def formula(spm_unit, period, parameters):
-        # Historical IDAPA 16.03.08.010.07 (eff. 3-30-01 through 4-10-19):
-        # dependent child includes under 18, or age 18 attending secondary
-        # school full time.
-        person = spm_unit.members
-        year = period.this_year
-        age = person("age", year)
-        age_eligible_child = (age < 18) | (
-            (age == 18)
-            & person("is_in_secondary_school", year)
-            & person("is_full_time_student", year)
-        )
-        return _countable_earned_income(
-            spm_unit, period, parameters, age_eligible_child
-        )
-
-    def formula_2019_04_11(spm_unit, period, parameters):
-        # IDAPA 16.03.08.010.07 (4-11-19; renumbered .06 on 3-17-22):
-        # dependent child is strictly under age 18.
-        person = spm_unit.members
-        year = period.this_year
-        age_eligible_child = person("is_child", year)
-        return _countable_earned_income(
-            spm_unit, period, parameters, age_eligible_child
-        )
+        return _countable_earned_income_f64(spm_unit, period, parameters)
