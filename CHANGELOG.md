@@ -1,3 +1,12 @@
+## [2.239.15] - 2026-12-20
+
+### Fixed
+
+- Apply Rhode Island's retirement income modification age test to each spouse and honor entered birth years. Add separate armed-forces inputs for a retiree's own pay and survivor annuities. South Carolina counts NOAA and PHS payments toward its general retirement deduction and floors that deduction at zero. Preserve cents in civilian survivor pensions when the surviving spouse also receives an armed-forces annuity. Indiana's military retirement deduction covers all uniformed services from 2025.
+- Use federal fiscal year income limits to the cent for Mississippi Child Care Payment Program eligibility starting in October 2026, and apply the published FY 2027 copayment scale.
+- Exclude full-time minor students' earnings from Washington TANF's gross income test and require gross earnings below the limit.
+
+
 ## [2.239.14] - 2026-12-20
 
 ### Fixed
