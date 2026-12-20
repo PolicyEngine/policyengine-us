@@ -58,10 +58,10 @@ def mark_explicit_qbi_overlap_inputs(situation, default_period=None):
             _mark_person_period(person_data, default_period, default_period)
 
     axes = situation.get("axes")
-    if isinstance(axes, list):
+    if isinstance(axes, (list, tuple)):
         people_list = list(people.values())
         for group in axes:
-            if not isinstance(group, list):
+            if not isinstance(group, (list, tuple)):
                 continue
             for axis in group:
                 if not isinstance(axis, dict) or axis.get("name") != OVERLAP_VARIABLE:
@@ -85,6 +85,7 @@ def install_qbi_overlap_input_tracking():
         return
     delete_arrays = Holder.delete_arrays
     build_from_entities = SimulationBuilder.build_from_entities
+    build_from_dict = SimulationBuilder.build_from_dict
 
     @wraps(build_from_entities)
     def tracked_build_from_entities(
@@ -94,6 +95,26 @@ def install_qbi_overlap_input_tracking():
         _builder_state.depth = depth + 1
         try:
             return build_from_entities(self, tax_benefit_system, input_dict, simulation)
+        finally:
+            _builder_state.depth = depth
+
+    @wraps(build_from_dict)
+    def tracked_build_from_dict(
+        self, tax_benefit_system, input_dict, simulation=None, *args, **kwargs
+    ):
+        has_marker = isinstance(input_dict, dict) and (
+            OVERLAP_EXPLICIT_MARKER in input_dict
+        )
+        if not has_marker:
+            return build_from_dict(
+                self, tax_benefit_system, input_dict, simulation, *args, **kwargs
+            )
+        depth = getattr(_builder_state, "depth", 0)
+        _builder_state.depth = depth + 1
+        try:
+            return build_from_dict(
+                self, tax_benefit_system, input_dict, simulation, *args, **kwargs
+            )
         finally:
             _builder_state.depth = depth
 
@@ -130,7 +151,9 @@ def install_qbi_overlap_input_tracking():
         return result
 
     tracked_build_from_entities._tracks_qbi_overlap_inputs = True
+    tracked_build_from_dict._tracks_qbi_overlap_inputs = True
     set_overlap_input._tracks_qbi_overlap_inputs = True
     SimulationBuilder.build_from_entities = tracked_build_from_entities
+    SimulationBuilder.build_from_dict = tracked_build_from_dict
     Holder.set_input = set_overlap_input
     Holder.delete_arrays = delete_overlap_input

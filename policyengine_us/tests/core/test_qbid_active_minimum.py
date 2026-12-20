@@ -293,3 +293,296 @@ def test_branch_and_root_overlap_override_independent_of_calculation_order():
     assert sim2.calculate("qualified_business_income_deduction", 2026)[
         0
     ] == pytest.approx(385.87, abs=0.01)
+
+
+def test_r4_precision_qualification_sehi_overrides_and_reload():
+    """Cover R3 P1s #1-#12: cents normalization, spouse isolation, nonqualified SE, S-corp SEHI, overrides, owners' draw, tuple axes, and dict reload order."""
+    from policyengine_core.reforms import Reform
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+
+    def qbid(sit, year=2026, reform=None):
+        return Simulation(situation=sit, reform=reform).calculate(
+            "qualified_business_income_deduction", year
+        )
+
+    # P1 #1: Fully passive partnership SE with cents ($500.01)
+    assert qbid(
+        {
+            "people": {
+                "a": {
+                    "age": {2026: 40},
+                    "s_corp_income": {2026: 1_000},
+                    "partnership_income": {2026: 500.01},
+                    "partnership_self_employment_net_earnings": {2026: 500.01},
+                    "passive_partnership_s_corp_income": {2026: 500.01},
+                }
+            },
+            "tax_units": {"t": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"]}},
+        }
+    )[0] == pytest.approx(400.0, abs=0.01)
+
+    # P1 #2: Joint multi-component spouse without passive activity
+    assert qbid(
+        {
+            "people": {
+                "a": {
+                    "age": {2026: 40},
+                    "s_corp_income": {2026: 499.99},
+                    "partnership_income": {2026: 100},
+                    "passive_partnership_s_corp_income": {2026: 100},
+                },
+                "b": {
+                    "age": {2026: 40},
+                    "s_corp_income": {2026: 499.49},
+                    "partnership_income": {2026: 0.52},
+                },
+            },
+            "tax_units": {"t": {"members": ["a", "b"]}},
+            "households": {"h": {"members": ["a", "b"]}},
+        }
+    )[0] == pytest.approx(400.0, abs=0.01)
+
+    # P1 #3: Joint SE-tax attribution when other spouse holds passive income
+    assert qbid(
+        {
+            "people": {
+                "a": {
+                    "age": {2026: 40},
+                    "employment_income": {2026: 600_000},
+                    "s_corp_income": {2026: 1_000},
+                    "sstb_self_employment_income": {2026: 1_000},
+                },
+                "b": {
+                    "age": {2026: 40},
+                    "partnership_income": {2026: 500},
+                    "passive_partnership_s_corp_income": {2026: 500},
+                },
+            },
+            "tax_units": {"t": {"members": ["a", "b"]}},
+            "households": {"h": {"members": ["a", "b"]}},
+        }
+    )[0] == pytest.approx(400.0, abs=0.01)
+
+    # P1 #4: Nonqualified Schedule C SE tax does not reduce active qualified QBI
+    assert qbid(
+        {
+            "people": {
+                "a": {
+                    "age": {2026: 40},
+                    "employment_income": {2026: 60_000},
+                    "s_corp_income": {2026: 1_000},
+                    "partnership_income": {2026: 500},
+                    "passive_partnership_s_corp_income": {2026: 500},
+                    "self_employment_income": {2026: 1_000},
+                    "self_employment_income_would_be_qualified": {2026: False},
+                }
+            },
+            "tax_units": {"t": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"]}},
+        }
+    )[0] == pytest.approx(400.0, abs=0.01)
+
+    # P1 #5: Active partnership SE does not dilute passive S-corp SEHI share
+    for plan in ("S_CORPORATION", "UNSPECIFIED"):
+        assert qbid(
+            {
+                "people": {
+                    "a": {
+                        "age": {2026: 40},
+                        "partnership_income": {2026: 1_100},
+                        "partnership_self_employment_net_earnings": {2026: 1_100},
+                        "eitc_passive_income_also_in_earned_income": {2026: 0},
+                        "s_corp_income": {2026: 500},
+                        "passive_partnership_s_corp_income": {2026: 500},
+                        "s_corp_shareholder_medicare_wages": {2026: 1_500},
+                        "self_employed_health_insurance_ald_person": {2026: 100},
+                        "self_employed_health_insurance_plan_business": {2026: plan},
+                    }
+                },
+                "tax_units": {"t": {"members": ["a"]}},
+                "households": {"h": {"members": ["a"]}},
+            }
+        )[0] == pytest.approx(400.0, abs=0.01)
+
+    # P1 #6 & #7: Direct SE-tax ALD cents & one-cent QBI override delta
+    assert qbid(
+        {
+            "people": {
+                "a": {
+                    "age": {2026: 40},
+                    "self_employment_income": {2026: 1_076.01},
+                    "partnership_income": {2026: 100},
+                    "passive_partnership_s_corp_income": {2026: 100},
+                    "self_employment_tax_ald_person": {2026: 76.01},
+                }
+            },
+            "tax_units": {"t": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"]}},
+        }
+    )[0] == pytest.approx(400.0, abs=0.01)
+
+    assert qbid(
+        {
+            "people": {
+                "a": {
+                    "age": {2026: 40},
+                    "s_corp_income": {2026: 1_000.01},
+                    "partnership_income": {2026: 24.06},
+                    "passive_partnership_s_corp_income": {2026: 24.06},
+                    "qualified_business_income": {2026: 1_024.06},
+                }
+            },
+            "tax_units": {"t": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"]}},
+        }
+    )[0] == pytest.approx(400.0, abs=0.01)
+
+    # P1 #8: Offsetting gross income components do not trigger no-components override path
+    assert qbid(
+        {
+            "people": {
+                "a": {
+                    "age": {2026: 40},
+                    "employment_income": {2026: 50_000},
+                    "self_employment_income": {2026: 1_000},
+                    "partnership_income": {2026: -1_000},
+                    "passive_partnership_s_corp_income": {2026: -1_000},
+                    "rental_income": {2026: 1_000},
+                    "rental_income_would_be_qualified": {2026: False},
+                    "qualified_business_income": {2026: 1},
+                }
+            },
+            "tax_units": {"t": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"]}},
+        }
+    )[0] == pytest.approx(0.20, abs=0.01)
+
+    # P1 #9 & #10: Owners' draw explicit overlap on net-zero passive and signed partnership SE loss
+    reform_od = Reform.from_dict(
+        {
+            "gov.contrib.ssa.owners_draw.in_effect": {"2027-01-01.2027-12-31": True},
+            "gov.contrib.ssa.owners_draw.half_seca_deduction": {
+                "2027-01-01.2027-12-31": True
+            },
+            "gov.contrib.ssa.owners_draw.start_year": {"2027-01-01.2027-12-31": 2027},
+            "gov.contrib.ssa.owners_draw.phase_in_years": {"2027-01-01.2027-12-31": 1},
+        },
+        country_id="us",
+    )
+    assert qbid(
+        {
+            "people": {
+                "a": {
+                    "age": {2027: 40},
+                    "self_employment_income": {2027: 1_110},
+                    "partnership_income": {2027: 500},
+                    "partnership_self_employment_net_earnings": {2027: 500},
+                    "s_corp_income": {2027: -500},
+                    "passive_partnership_s_corp_income": {2027: 0},
+                    "owners_draw_passive_se_overlap": {2027: 500},
+                }
+            },
+            "tax_units": {"t": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"]}},
+        },
+        year=2027,
+        reform=reform_od,
+    )[0] == pytest.approx(415.0, abs=1.0)
+
+    reform_od_non_mp = Reform.from_dict(
+        {
+            "gov.contrib.ssa.owners_draw.in_effect": {"2027-01-01.2027-12-31": True},
+            "gov.contrib.ssa.owners_draw.half_seca_deduction": {
+                "2027-01-01.2027-12-31": True
+            },
+            "gov.contrib.ssa.owners_draw.start_year": {"2027-01-01.2027-12-31": 2027},
+            "gov.contrib.ssa.owners_draw.phase_in_years": {"2027-01-01.2027-12-31": 1},
+            "gov.contrib.ssa.owners_draw.material_participation_only": {
+                "2027-01-01.2027-12-31": False
+            },
+        },
+        country_id="us",
+    )
+    assert qbid(
+        {
+            "people": {
+                "a": {
+                    "age": {2027: 40},
+                    "employment_income": {2027: 50_000},
+                    "self_employment_income": {2027: 1_080},
+                    "partnership_income": {2027: -1_000},
+                    "partnership_self_employment_net_earnings": {2027: -1_000},
+                    "s_corp_income": {2027: 1_500},
+                    "passive_partnership_s_corp_income": {2027: 500},
+                    "owners_draw_subsets_are_disjoint": {2027: True},
+                }
+            },
+            "tax_units": {"t": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"]}},
+        },
+        year=2027,
+        reform=reform_od_non_mp,
+    )[0] == pytest.approx(298.82, abs=0.5)
+
+    # P1 #11: Tuple-based Python axis preserves explicit zero overlap
+    r_tuple = qbid(
+        {
+            "people": {
+                "a": {
+                    "age": {2026: 40},
+                    "employment_income": {2026: 50_000},
+                    "s_corp_income": {2026: 1_000},
+                    "partnership_income": {2026: 1_000},
+                    "partnership_self_employment_net_earnings": {2026: 1_000},
+                    "passive_partnership_s_corp_income": {2026: 1_000},
+                }
+            },
+            "tax_units": {"t": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"]}},
+            "axes": [
+                (
+                    {
+                        "name": "eitc_passive_income_also_in_earned_income",
+                        "min": 0,
+                        "max": 1_000,
+                        "count": 2,
+                        "period": "2026",
+                        "index": 0,
+                    },
+                )
+            ],
+        }
+    )
+    assert r_tuple[0] == pytest.approx(385.87, abs=0.1)
+    assert r_tuple[1] == pytest.approx(400.0, abs=0.01)
+
+    # P1 #12: Reversed-key reload of to_input_dict() preserves per-person explicit marker
+    sim12 = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {2026: 40},
+                    "employment_income": {2026: 50_000},
+                    "s_corp_income": {2026: 1_000},
+                    "partnership_income": {2026: 1_000},
+                    "partnership_self_employment_net_earnings": {2026: 1_000},
+                    "passive_partnership_s_corp_income": {2026: 1_000},
+                },
+                "b": {
+                    "age": {2026: 40},
+                    "eitc_passive_income_also_in_earned_income": {2026: 0},
+                },
+            },
+            "tax_units": {"ta": {"members": ["a"]}, "tb": {"members": ["b"]}},
+            "households": {"ha": {"members": ["a"]}, "hb": {"members": ["b"]}},
+        }
+    )
+    exported = sim12.to_input_dict()
+    rev_exported = dict(reversed(list(exported.items())))
+    sim12_re = SimulationBuilder().build_from_dict(
+        sim12.tax_benefit_system, rev_exported
+    )
+    re12 = sim12_re.calculate("qualified_business_income_deduction", 2026)
+    assert re12[0] == pytest.approx(400.0, abs=0.01)
+    assert re12[1] == pytest.approx(0.0, abs=0.01)
