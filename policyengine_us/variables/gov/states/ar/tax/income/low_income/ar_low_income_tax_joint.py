@@ -14,6 +14,12 @@ _AR_LOW_INCOME_EXEMPT_SOURCES = (
     "tax_exempt_disability_benefits",
     "workers_compensation",
     "veterans_benefits",
+    "child_support_received",
+    "life_insurance_benefits",
+    "educational_assistance",
+    "tax_exempt_strike_benefits",
+    "tax_exempt_pension_income",
+    "tax_exempt_retirement_distributions",
 )
 
 
@@ -105,16 +111,27 @@ class ar_low_income_tax_joint(Variable):
         )
         claims_military_service_exemption = person.tax_unit.any(
             ~is_dependent & (person("military_service_income", period) > 0)
-        )
+        ) & person.tax_unit("ar_claims_military_service_income_exemption", period)
 
         # A.C.A. § 26-51-301(g) and § 26-51-815(b): Low Income Tax Table
         # eligibility depends on total income from all sources before
         # exclusions and adjustments, including exempt capital gains, Social
         # Security, railroad retirement, military pay, workers' compensation,
-        # veterans benefits, and tax-exempt disability benefits.
+        # veterans benefits, child support, exempt unemployment compensation,
+        # and tax-exempt disability/retirement/educational/life-insurance income.
         sim = person.simulation
+        exempt_cap_gains = where(
+            is_dependent,
+            0,
+            max_(
+                person("long_term_capital_gains", period)
+                + person("short_term_capital_gains", period)
+                - person("ar_taxable_capital_gains_joint", period),
+                0,
+            ),
+        )
         if has_input_for_period(sim, "ar_agi_joint", period):
-            base_income = agi
+            base_income = agi + person.tax_unit.sum(exempt_cap_gains)
             extra_us_govt = person.tax_unit.sum(
                 where(is_dependent, 0, person("us_govt_interest_person", period))
             )
@@ -122,22 +139,19 @@ class ar_low_income_tax_joint(Variable):
             gross_non_dep = where(
                 is_dependent, 0, person("ar_gross_income_joint", period)
             )
-            exempt_cap_gains = where(
-                is_dependent,
-                0,
-                max_(
-                    person("long_term_capital_gains", period)
-                    + person("short_term_capital_gains", period)
-                    - person("ar_taxable_capital_gains_joint", period),
-                    0,
-                ),
-            )
             base_income = max_(person.tax_unit.sum(gross_non_dep + exempt_cap_gains), 0)
             extra_us_govt = 0
 
         exempt_other = sum(
             person(source, period) for source in _AR_LOW_INCOME_EXEMPT_SOURCES
         )
+        # Add unemployment compensation when Arkansas excludes it from gross
+        # income (through 2017 and in 2020-2021 under Act 154 / § 26-51-404(b)).
+        gross_sources = parameters(
+            period
+        ).gov.states.ar.tax.income.gross_income.sources.joint
+        if "unemployment_compensation" not in gross_sources:
+            exempt_other = exempt_other + person("unemployment_compensation", period)
         all_source_income = (
             base_income
             + extra_us_govt

@@ -336,7 +336,7 @@
         members: [person1, person2]
         state_fips: 5  # AR
   output:
-    # Joint AGI: $27,000 (low income table tax: $376, additional credit $0 since AGI > $25,800 -> $376)
+    # Joint AGI: $27,000 (low income table tax: $376; additional credit starts phasing out above $25,800 and reaches $0 above $26,900 -> $376)
     # Regular table on taxable income $22,180: $472 - $120 joint additional credit = $352 < $376
     # Regular table wins after the Additional Tax Credit for Qualified Individuals.
     ar_uses_low_income_tax_tables: false
@@ -375,7 +375,7 @@
         state_fips: 5  # AR
   output:
     # Joint AGI: $26,000 -> low income table tax $272, additional credit $100 -> $172
-    # Regular table on taxable income $21,180 -> $433 - $120 = $313 > $172
+    # Regular table on taxable income $21,180 -> $438 - $120 = $318 > $172
     ar_uses_low_income_tax_tables: true
     ar_net_taxable_income_joint: [26_000, 0]
     ar_low_income_tax_joint: [272, 0]

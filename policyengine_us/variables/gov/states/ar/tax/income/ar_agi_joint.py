@@ -28,7 +28,15 @@ class ar_agi_joint(Variable):
     def formula(person, period, parameters):
         gross_income = person("ar_gross_income_joint", period)
         income_exemptions = person("ar_exemptions", period)
-        net_income = gross_income - income_exemptions
+        claims_military_exemption = person.tax_unit(
+            "ar_claims_military_service_income_exemption", period
+        )
+        waived_military_pay = where(
+            claims_military_exemption,
+            0,
+            max_(person("military_service_income", period), 0),
+        )
+        net_income = gross_income + waived_military_pay - income_exemptions
         # On a return that is not married filing separately on the same
         # return, all income goes in Column A, so one spouse's loss offsets
         # the other's income; the tax unit total is floored at zero when it

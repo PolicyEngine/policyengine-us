@@ -134,8 +134,8 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
         # low-income table does not apply; preserve regular-table optimization
         # unless a finite low-income tax amount was explicitly fixed.
         if has_input_for_period(sim, "ar_low_income_tax_joint", period):
-            has_finite_low = tax_unit.any(
-                np.isfinite(person("ar_low_income_tax_joint", period))
+            has_finite_low = np.isfinite(
+                tax_unit.sum(person("ar_low_income_tax_joint", period))
             )
             blocked_person = blocked_person | (can_use_joint_person & has_finite_low)
         if any(has_input_for_period(sim, v, period) for v in _SEPARATE_FIXED_VARS):

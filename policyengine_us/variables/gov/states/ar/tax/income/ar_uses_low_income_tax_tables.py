@@ -7,6 +7,8 @@ _ADDITIONAL_CREDIT_OVERRIDE_VARS = (
     "ar_additional_tax_credit_for_qualified_individuals",
     "ar_additional_tax_credit_for_qualified_individuals_potential",
     "ar_additional_tax_credit_for_qualified_individuals_person",
+    "ar_non_refundable_credits",
+    "ar_net_taxable_income_joint",
 )
 
 

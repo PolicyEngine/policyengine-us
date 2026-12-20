@@ -590,3 +590,216 @@ def test_ar_r4_all_source_military_credit_overrides_and_ancestor_branch():
     inner = outer.get_branch("caller")
     inner.set_input("taxable_pension_income", 2025, [500])
     assert inner.calculate("ar_income_tax", 2025)[0] == pytest.approx(1_367.0, abs=1.0)
+
+
+def test_ar_r4_exempt_income_military_waiver_overrides_and_inflation_relief():
+    tbs = CountryTaxBenefitSystem()
+
+    # 1. Child support counts toward all-source Low Income Tax Table eligibility ($231).
+    s_cs = Simulation(
+        tax_benefit_system=tbs,
+        situation={
+            "people": {
+                "p1": {
+                    "age": {2025: 40},
+                    "employment_income": {2025: 26_300},
+                    "taxable_pension_income": {2025: 100},
+                    "child_support_received": {2025: 4_000},
+                },
+                "p2": {"age": {2025: 38}},
+                "dep": {"age": {2025: 10}, "is_tax_unit_dependent": {2025: True}},
+            },
+            "tax_units": {
+                "tu": {
+                    "members": ["p1", "p2", "dep"],
+                    "filing_status": {2025: "JOINT"},
+                }
+            },
+            "households": {
+                "hh": {
+                    "members": ["p1", "p2", "dep"],
+                    "state_code": {2025: "AR"},
+                }
+            },
+        },
+    )
+    assert s_cs.calculate("ar_income_tax", 2025)[0] == pytest.approx(231.0, abs=1.0)
+
+    # 2. 2021 exempt unemployment compensation counts toward all-source limit ($277).
+    s_ui = Simulation(
+        tax_benefit_system=tbs,
+        situation={
+            "people": {
+                "p1": {
+                    "age": {2021: 40},
+                    "employment_income": {2021: 21_500},
+                    "taxable_pension_income": {2021: 100},
+                    "unemployment_compensation": {2021: 10_000},
+                },
+                "p2": {"age": {2021: 38}},
+            },
+            "tax_units": {
+                "tu": {"members": ["p1", "p2"], "filing_status": {2021: "JOINT"}}
+            },
+            "households": {"hh": {"members": ["p1", "p2"], "state_code": {2021: "AR"}}},
+        },
+    )
+    assert s_ui.calculate("ar_income_tax", 2021)[0] == pytest.approx(277.0, abs=1.0)
+
+    # 3. Supplying ar_agi_joint: 24_000 still adds back exempt LTCG ($182).
+    s_agi = Simulation(
+        tax_benefit_system=tbs,
+        situation={
+            "people": {
+                "p1": {
+                    "age": {2025: 40},
+                    "employment_income": {2025: 18_000},
+                    "long_term_capital_gains": {2025: 12_000},
+                    "ar_agi_joint": {2025: 24_000},
+                },
+                "p2": {"age": {2025: 38}},
+            },
+            "tax_units": {
+                "tu": {"members": ["p1", "p2"], "filing_status": {2025: "JOINT"}}
+            },
+            "households": {"hh": {"members": ["p1", "p2"], "state_code": {2025: "AR"}}},
+        },
+    )
+    assert s_agi.calculate("ar_income_tax", 2025)[0] == pytest.approx(182.0, abs=1.0)
+
+    # 4. Active-duty military pay ($100) can be waived along with pension ($100) -> $26,500 AGI, $86 tax.
+    s_mil = Simulation(
+        tax_benefit_system=tbs,
+        situation={
+            "people": {
+                "p1": {
+                    "age": {2025: 40},
+                    "employment_income": {2025: 26_300},
+                    "taxable_pension_income": {2025: 100},
+                    "military_service_income": {2025: 100},
+                },
+                "p2": {"age": {2025: 38}},
+            },
+            "tax_units": {
+                "tu": {
+                    "members": ["p1", "p2"],
+                    "filing_status": {2025: "JOINT"},
+                }
+            },
+            "households": {
+                "hh": {
+                    "members": ["p1", "p2"],
+                    "state_code": {2025: "AR"},
+                }
+            },
+        },
+    )
+    assert s_mil.calculate("ar_agi_joint", 2025).sum() == pytest.approx(
+        26_500.0, abs=1.0
+    )
+    assert s_mil.calculate("ar_income_tax", 2025)[0] == pytest.approx(86.0, abs=1.0)
+
+    # 5. Fixed additional credit potential=0 does not distort filing choice or retirement waiver ($308).
+    s_fc = Simulation(
+        tax_benefit_system=tbs,
+        situation={
+            "people": {
+                "p1": {
+                    "age": {2025: 66},
+                    "employment_income": {2025: 28_500},
+                    "taxable_pension_income": {2025: 100},
+                },
+                "p2": {"age": {2025: 66}},
+            },
+            "tax_units": {
+                "tu": {
+                    "members": ["p1", "p2"],
+                    "filing_status": {2025: "JOINT"},
+                    "ar_additional_tax_credit_for_qualified_individuals_potential": {
+                        2025: 0
+                    },
+                }
+            },
+            "households": {"hh": {"members": ["p1", "p2"], "state_code": {2025: "AR"}}},
+        },
+    )
+    assert s_fc.calculate("ar_income_tax", 2025)[0] == pytest.approx(308.0, abs=1.0)
+
+    # 6. Fixed ar_non_refundable_credits or ar_net_taxable_income_joint preserves low-income table ($246).
+    for override_tu, override_p1, override_p2 in (
+        ({"ar_non_refundable_credits": {2025: 174}}, {}, {}),
+        (
+            {},
+            {"ar_net_taxable_income_joint": {2025: 28_000}},
+            {"ar_net_taxable_income_joint": {2025: 0}},
+        ),
+    ):
+        s_ov = Simulation(
+            tax_benefit_system=tbs,
+            situation={
+                "people": {
+                    "p1": {
+                        "age": {2025: 66},
+                        "employment_income": {2025: 28_000},
+                        **override_p1,
+                    },
+                    "p2": {"age": {2025: 66}, **override_p2},
+                },
+                "tax_units": {
+                    "tu": {
+                        "members": ["p1", "p2"],
+                        "filing_status": {2025: "JOINT"},
+                        **override_tu,
+                    }
+                },
+                "households": {
+                    "hh": {"members": ["p1", "p2"], "state_code": {2025: "AR"}}
+                },
+            },
+        )
+        assert s_ov.calculate("ar_income_tax", 2025)[0] == pytest.approx(246.0, abs=1.0)
+
+    # 7. Spouse zero allocation with head inf ar_low_income_tax_joint preserves optimization ($1,182).
+    s_inf2 = Simulation(
+        tax_benefit_system=tbs,
+        situation={
+            "people": {
+                "p1": {
+                    "age": {2025: 66},
+                    "employment_income": {2025: 50_000},
+                    "taxable_pension_income": {2025: 500},
+                    "ar_low_income_tax_joint": {2025: float("inf")},
+                },
+                "p2": {"age": {2025: 66}, "ar_low_income_tax_joint": {2025: 0}},
+            },
+            "tax_units": {
+                "tu": {"members": ["p1", "p2"], "filing_status": {2025: "JOINT"}}
+            },
+            "households": {"hh": {"members": ["p1", "p2"], "state_code": {2025: "AR"}}},
+        },
+    )
+    assert s_inf2.calculate("ar_income_tax", 2025)[0] == pytest.approx(1_182.0, abs=1.0)
+
+    # 8. 2023 inflation relief credit differences steer joint filing with retirement waiver ($3,976).
+    s_ir = Simulation(
+        tax_benefit_system=tbs,
+        situation={
+            "people": {
+                "p1": {
+                    "age": {2023: 66},
+                    "employment_income": {2023: 99_600},
+                    "taxable_pension_income": {2023: 500},
+                },
+                "p2": {
+                    "age": {2023: 66},
+                    "employment_income": {2023: 2_500},
+                },
+            },
+            "tax_units": {
+                "tu": {"members": ["p1", "p2"], "filing_status": {2023: "JOINT"}}
+            },
+            "households": {"hh": {"members": ["p1", "p2"], "state_code": {2023: "AR"}}},
+        },
+    )
+    assert s_ir.calculate("ar_files_separately", 2023)[0] == False
+    assert s_ir.calculate("ar_income_tax", 2023)[0] == pytest.approx(3_976.0, abs=1.0)
