@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.il.dhs.tanf.assistance_unit.il_tanf_assistance_unit_fpg import (
+    il_tanf_monthly_fpg,
+)
+from policyengine_us.variables.gov.states.il.dhs.tanf.il_tanf_payment_level_for_initial_eligibility import (
+    il_tanf_regional_with_adult_payment_level,
+)
 
 
 class il_tanf_countable_earned_income_for_grant_calculation(Variable):
@@ -7,11 +13,15 @@ class il_tanf_countable_earned_income_for_grant_calculation(Variable):
     label = "Illinois Temporary Assistance for Needy Families (TANF) countable earned income for grant calculation"
     unit = USD
     definition_period = MONTH
-    reference = "https://www.dhs.state.il.us/page.aspx?item=15864"
+    reference = (
+        "https://www.dhs.state.il.us/page.aspx?item=15864",
+        "https://www.dhs.state.il.us/page.aspx?item=15882",
+        "https://www.dhs.state.il.us/page.aspx?item=15885",
+    )
     defined_for = StateCode.IL
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.il.dhs.tanf.income.disregard
+        p = parameters(period).gov.states.il.dhs.tanf
 
         countable_gross_earned_income = spm_unit(
             "il_tanf_countable_gross_earned_income", period
@@ -20,5 +30,52 @@ class il_tanf_countable_earned_income_for_grant_calculation(Variable):
         adjusted_earned_income = max_(
             countable_gross_earned_income - childcare_deduction, 0
         )
-        adjusted_earned_income_disregard = p.rate * adjusted_earned_income
-        return max_(adjusted_earned_income - adjusted_earned_income_disregard, 0)
+
+        person = spm_unit.members
+        # Under 89 Ill. Adm. Code 112.130/112.150 and PM 04-01-04 / WAG 10-04-02,
+        # SSI recipients are excluded from TANF need and diversion budgeting.
+        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+        excluded_parent = (
+            person("il_tanf_adult_in_filing_unit", period)
+            & ~person("il_tanf_payment_eligible_parent", period)
+            & ~receives_ssi
+        )
+        gross_excluded_earnings = spm_unit.sum(
+            excluded_parent * person("il_tanf_gross_earned_income", period)
+        )
+        # Share the unit's childcare deduction by each group's share of wages.
+        gross = countable_gross_earned_income
+        excluded_share = min_(
+            max_(gross_excluded_earnings, 0) / where(gross > 0, gross, 1), 1
+        )
+        excluded_earnings = excluded_share * adjusted_earned_income
+        included_earnings = adjusted_earned_income - excluded_earnings
+        disregard = p.income.disregard.rate * included_earnings
+
+        # WAG 10-04-02 counts excluded dependents under 18 for diversion
+        # without adding them to the payable assistance unit.
+        excluded_child = (
+            person("is_tax_unit_dependent", period)
+            & (person("monthly_age", period) < p.age_threshold.minor_child)
+            & ~person("il_tanf_payment_eligible_child", period)
+            & ~receives_ssi
+        )
+        excluded_count = spm_unit.sum(excluded_parent | excluded_child)
+        unit_size = spm_unit("il_tanf_assistance_unit_size", period)
+        combined_size = unit_size + excluded_count
+        payment_level = p.payment_level
+        regional_in_effect = getattr(payment_level, "regional_in_effect", None)
+        if regional_in_effect is None:
+            combined_payment = 0
+        elif regional_in_effect:
+            combined_payment = il_tanf_regional_with_adult_payment_level(
+                spm_unit, period, payment_level.regional, combined_size
+            )
+        else:
+            combined_fpg = il_tanf_monthly_fpg(
+                spm_unit, period, parameters, combined_size
+            )
+            combined_payment = np.floor(payment_level.rate * combined_fpg + 0.5)
+        diversion = combined_payment * excluded_count / max_(combined_size, 1)
+        countable_excluded = max_(excluded_earnings - diversion, 0)
+        return max_(included_earnings - disregard, 0) + countable_excluded

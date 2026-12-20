@@ -18,7 +18,7 @@ class is_snap_ineligible_student(Variable):
         # 6 and 7 (age, disability, program placement, work hours or
         # work-study, TANF) do not depend on the household's children.
         meets_non_parent_exception = person(
-            "meets_snap_non_parent_student_exception", period.this_year
+            "meets_snap_non_parent_student_exception", period
         )
 
         # Exception 5: Parent with responsibility for dependent child under 6,

@@ -103,6 +103,32 @@
     # 137.20 less the $45 household credit (table 1, 7,000-20,000)
     ny_eitc: 92.20
 
+- name: 2021 childless couple phases out from the pre-ARPA joint threshold of $14,820
+  # Rev. Proc. 2020-45 section 3.07: $543 - 7.65% x ($16,000 - $14,820) = $452.73.
+  # NY match: 30% x $452.73 = $135.82. The NY standard deduction ($16,050) leaves
+  # no tax, so no household credit reduces it. ARPA's threshold is $17,560.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 16_000
+      spouse:
+        age: 30
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    spm_units:
+      spm_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: NY
+  output:
+    ny_eitc: 135.82
+
 - name: 2021 filer with child still gets NY EITC (ARPA unchanged for 1+ children)
   period: 2021
   absolute_error_margin: 5

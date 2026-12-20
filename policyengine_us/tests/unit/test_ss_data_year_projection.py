@@ -97,13 +97,13 @@ def test_the_switch_is_not_read_where_no_date_can_hold_the_period():
 
 def test_every_variable_that_reads_the_switch_is_watched():
     """Outside the gate and the hook, only the variables in ``WATCHED`` and the
-    retirement PIA-ratio factor read the switch (through a gate function under
-    any name it is imported as, or by attribute, name or path), so the hook
-    checks the contract before every other formula that reads it. The factor
-    asks for a watched variable when the switch is on. In the gate, only its
-    two switch functions read it; in the hook, only the wrapped
-    ``calculate``; the projection names it in a module constant its messages
-    use."""
+    retirement PIA-ratio factor read the switch (through a gate function or
+    the projection's ``SWITCH`` constant under any name it is imported as, or
+    by attribute, name or path), so the hook checks the contract before every
+    other formula that reads it. The factor asks for a watched variable when
+    the switch is on. In the gate, only its two switch functions read it; in
+    the hook, only the wrapped ``calculate``; the projection names it in
+    ``SWITCH``, which only its error message uses."""
     import ast
 
     from policyengine_us.tools.social_security.stage1_gate import WATCHED
@@ -112,9 +112,19 @@ def test_every_variable_that_reads_the_switch_is_watched():
     name = "project_reported_social_security_retirement"
     gate = ("projection_on", "switch_ever_on")
     named = (name, f"gov.simulation.{name}")
+    constant = "SWITCH"
     variables, modules = set(), {}
 
-    def reads(tree, aliases):
+    def imported_as(tree, *names):
+        return set(names) | {
+            alias.asname
+            for node in ast.walk(tree)
+            if isinstance(node, ast.ImportFrom)
+            for alias in node.names
+            if alias.name in names and alias.asname
+        }
+
+    def reads(tree, aliases, constants):
         """Each read, with the function it is in."""
         stack = [(tree, "<module>")]
         while stack:
@@ -132,6 +142,12 @@ def test_every_variable_that_reads_the_switch_is_watched():
                     callee in aliases
                     or (isinstance(child, ast.Attribute) and child.attr == name)
                     or (isinstance(child, ast.Constant) and child.value in named)
+                    or (isinstance(child, ast.Attribute) and child.attr == constant)
+                    or (
+                        isinstance(child, ast.Name)
+                        and isinstance(child.ctx, ast.Load)
+                        and child.id in constants
+                    )
                 ):
                     yield inner
                 stack.append((child, inner))
@@ -141,17 +157,12 @@ def test_every_variable_that_reads_the_switch_is_watched():
         if relative.parts[0] == "tests":
             continue
         text = path.read_text()
-        if not any(word in text for word in (*gate, name)):
+        if not any(word in text for word in (*gate, name, constant)):
             continue
         tree = ast.parse(text)
-        aliases = set(gate) | {
-            alias.asname
-            for node in ast.walk(tree)
-            if isinstance(node, ast.ImportFrom)
-            for alias in node.names
-            if alias.name in gate and alias.asname
-        }
-        functions = set(reads(tree, aliases))
+        functions = set(
+            reads(tree, imported_as(tree, *gate), imported_as(tree, constant))
+        )
         if not functions:
             continue
         if relative.parts[0] == "variables":
@@ -162,7 +173,7 @@ def test_every_variable_that_reads_the_switch_is_watched():
     assert modules == {
         "tools/social_security/stage1_gate.py": set(gate),
         "tools/social_security_inputs.py": {"calculate"},
-        "tools/social_security/data_year_projection.py": {"<module>"},
+        "tools/social_security/data_year_projection.py": {"<module>", "_refuse"},
     }
 
 

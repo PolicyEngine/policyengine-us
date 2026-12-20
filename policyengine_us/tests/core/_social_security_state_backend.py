@@ -207,6 +207,8 @@ class Backend:
         )
 
         class Holder:
+            _conversion_inputs = frozenset()
+
             def __init__(self, population, name):
                 self.population = population
                 self.simulation = population.simulation
@@ -260,6 +262,10 @@ class Backend:
                 if name not in self._holders:
                     self._holders[name] = Holder(self, name)
                 return self._holders[name]
+
+            def stored_definition(self, variable):
+                # The fixture never replaces a variable's definition.
+                return variable
 
             def clone(self, simulation, *args, **kwargs):
                 clone = Population(self.entity, simulation)
@@ -341,6 +347,10 @@ class Backend:
                 return types.SimpleNamespace(gov=types.SimpleNamespace(abolitions={}))
 
         system = System()
+        # From Core 3.49.22 build_from_entities checks each buffered input
+        # against the definition its population's entity gives, before it
+        # installs the population (policyengine-core PR 829).
+        person.get_variable = household.get_variable = system.get_variable
 
         class Simulation:
             _open_frames = None
@@ -462,6 +472,10 @@ class Backend:
 
             def explicit_singular_entities(self, system, values):
                 return values
+
+            def get_count(self, plural):
+                # Every fixture population has one member.
+                return 1
 
             def register_variable(self, *args):
                 pass
@@ -619,9 +633,14 @@ class Backend:
         )
         # From Core 3.39.0 delete_arrays refuses a read-only simulation and
         # then calls _delete_arrays, which holds the deletion itself.
+        # From Core 3.49.28 Holder tracks formula-supplied conversion inputs.
         holder_methods = holder_methods + tuple(
             name
-            for name in ("_delete_arrays",)
+            for name in (
+                "_delete_arrays",
+                "_conversion_input_wins",
+                "_purge_invalidated",
+            )
             if hasattr(core_simulation.Holder, name)
         )
         for name, method in execute(

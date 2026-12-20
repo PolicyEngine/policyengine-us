@@ -3,6 +3,10 @@ values:
   2021-01-01:
     - la_refundable_cdcc
     - la_eitc
+  2022-01-01:
+    - la_refundable_cdcc
+    - la_eitc
+    - la_stillborn_child_credit
 metadata:
   unit: list
   period: year
@@ -14,3 +18,5 @@ metadata:
     # EITC reference
     - title: Louisiana legal code | RS 47:297.8 Earned income tax credit (B)
       href: https://www.legis.la.gov/legis/Law.aspx?d=453085
+    - title: La. R.S. 47:297.19(C) - Refundability of the stillborn child credit
+      href: https://www.legis.la.gov/legis/Law.aspx?d=1240474

@@ -22,7 +22,7 @@ import pandas as pd
 import pytest
 from hypothesis import HealthCheck, event, example, given, settings
 from hypothesis import strategies as st
-from policyengine_core.periods import Instant, Period
+from policyengine_core.periods import Instant, Period, instant
 from policyengine_core.periods import period as core_period
 
 from policyengine_us.tools.social_security.data_year_projection import (
@@ -751,8 +751,13 @@ def shared_system(interval, *, compact=False):
         switch = (
             system.parameters.gov.simulation.project_reported_social_security_retirement
         )
+        # The open-ended update removes the JULY reform's 2101 reset.
         switch.update(start="2029-07", value=True)
-        assert switch.values_list[0].instant_str == "2029-07"
+        latest = switch.values_list[0]
+        assert instant(latest.instant_str) == instant("2029-07-01")
+        assert latest.value is True
+        assert not switch("2029-06-30")
+        assert switch("2029-07-01")
     gc.collect()
     gc.freeze()
     return system
@@ -831,37 +836,27 @@ def test_a_calculation_that_reads_no_switch_runs_where_the_switch_changes(
 
 
 @pytest.mark.parametrize(
-    "periods, off",
-    [
-        # The control: a January 1 change raises nothing.
-        ((JANUARY,), ()),
-        # Set on again on July 1: a date that keeps the value is no change.
-        ((JANUARY, "2029-07-01.2100-12-31"), ()),
-        # Off for a range whose stop precedes its start: core lists the value
-        # it restores the day after the stop ahead of the one set, so it reads
-        # the switch on throughout 2029.
-        ((JANUARY,), ("2029-07-02.2029-07-01",)),
-    ],
+    "periods",
+    [(JANUARY,), (JANUARY, JULY)],
     ids=[
         "turns on January 1",
         "turns on January 1, set on again July 1",
-        "turns on January 1, off for a reversed range in July",
     ],
 )
 def test_a_switch_that_changes_only_on_january_1_projects_a_divided_month(
-    dated_system, periods, off
+    dated_system, periods
 ):
     """Each case keeps the switch on for all of 2029 as Core reads it."""
     system = (
         dated_system("turns on January 1")
-        if (periods, off) == ((JANUARY,), ())
-        else dated_switch(*periods, off=off)
+        if periods == (JANUARY,)
+        else dated_switch(*periods)
     )
     switch = (
         system.parameters.gov.simulation.project_reported_social_security_retirement
     )
     dates = {entry.instant_str for entry in switch.values_list}
-    assert {period[:10] for period in (*periods, *off)} <= dates
+    assert {period[:10] for period in periods} <= dates
     july = run(
         system,
         [BOTH_FORMS_2029],
@@ -1040,6 +1035,7 @@ BOTH_YEARS = {
 }
 PIA_FACTOR = f"{PREFIX}_pia_ratio_factor"
 PROJECTED_FROM_DATA_YEAR = f"{PREFIX}_projected_from_data_year"
+DATA_YEAR_PIA = f"{PREFIX}_data_year_pia"
 
 
 class Name(str, Enum):
@@ -1053,6 +1049,7 @@ SWITCH_REQUESTS = {
     "months added": lambda s: s.calculate_add(PREFIX, "month:2029-07:2"),
     "two years added": ENTRY_POINTS["two years added"],
     "rolling year": lambda s: s.calculate(PREFIX, "year:2029-07"),
+    "three months of a stock": lambda s: s.calculate(DATA_YEAR_PIA, "month:2029-07:3"),
     "PIA factor": lambda s: s.calculate(PIA_FACTOR, 2029),
     "NumPy name": lambda s: s.calculate(np.array([PREFIX])[0], 2029),
     "enum name": lambda s: s.calculate(Name.RETIREMENT, 2029),
@@ -1111,13 +1108,27 @@ def test_contract_precedes_each_watched_read(change, entry_point, observed):
         assert result[0] is ValueError and not events, result
         return
     if entry_point == "rolling year":
-        # A rolling year reads its own first day, July 1.
+        # A rolling year reads its own first day, July 1. The hook refuses it
+        # before any formula reads the switch.
         if july:
             assert result[0] is Stage1InputError and "calendar year" in result[1], (
                 result
             )
+            assert not events
         else:
             assert not any(kind != "off" for kind, _, _ in events)
+        return
+    if entry_point == "three months of a stock":
+        # Core answers months of a yearly stock from their calendar year, so
+        # the hook reads January 1 for any number of months.
+        if 2029 in years:
+            assert result[0] is Stage1InputError and "calendar year" in result[1], (
+                result
+            )
+            assert not events
+        else:
+            assert result[0] == "array", result
+            assert events == [("off", DATA_YEAR_PIA, core_period(2029))]
         return
 
     assert result[0] == "array", result
@@ -1189,21 +1200,39 @@ def test_each_request_matches_its_calendar_years(
 
 class Unreadable:
     def fail(self, *args):
-        raise AssertionError("the hook read an argument")
+        # Not an ``Exception``, so a handler for those cannot hide the read.
+        pytest.fail("the hook read an argument")
 
     __getattribute__ = __hash__ = __eq__ = __ne__ = fail
     __lt__ = __gt__ = __le__ = __ge__ = fail
 
 
-def test_default_tree_passes_the_call_untouched(monkeypatch):
-    """The inner method alone binds even a malformed call on the default tree."""
+@pytest.mark.parametrize("off", [(), (JANUARY,)], ids=["default", "set off"])
+def test_a_switch_off_on_every_date_passes_the_call_untouched(monkeypatch, off):
+    """The inner method alone binds even a malformed call, on the default tree
+    and on one where a reform sets the switch off. The hook does not look up
+    which inputs are stored, which core would record as a dependency."""
     from policyengine_core.simulations import Simulation as CoreSimulation
     from policyengine_us import Simulation
+    from policyengine_us.system import system as main
     from policyengine_us.tools.social_security_inputs import _install_stage1_check
 
-    simulation = Simulation(situation=situation(PUBLIC_2029))
+    system = dated_switch(off=off) if off else main
+    switch = (
+        system.parameters.gov.simulation.project_reported_social_security_retirement
+    )
+    dates = {entry.instant_str for entry in switch.values_list}
+    assert (JANUARY[:10] in dates) == bool(off)
+    assert not any(entry.value for entry in switch.values_list)
+    simulation = Simulation(situation=situation(PUBLIC_2029), tax_benefit_system=system)
     name, period = Unreadable(), Unreadable()
     received = []
+
+    def record_derived(*args):
+        pytest.fail("the hook looked up stored inputs")
+
+    history = type(simulation._get_store_history())
+    monkeypatch.setattr(history, "record_derived", record_derived)
 
     def inner(*args, **kwargs):
         received.append((args, kwargs))
@@ -1319,15 +1348,21 @@ PINNED_PERIODS = (
 def pinned(test):
     """Each pinned period for a household with a public amount, and the
     calendar year for one with data-year inputs, as explicit examples, with
-    the switch on in 1990 only, where the hook reads the call."""
-    examples = [("public amount", period) for period in PINNED_PERIODS]
-    examples.append(("data-year inputs", PINNED_PERIODS[0]))
-    for household, period in examples:
+    the switch on in 1990 only, where the hook reads the call. Then three
+    months from the July 1 the switch turns on: the hook reads January 1, when
+    it is off, and the contract would refuse them if it read July 1."""
+    examples = [
+        ("public amount", period, "on in 1990 only") for period in PINNED_PERIODS
+    ]
+    examples.append(("data-year inputs", PINNED_PERIODS[0], "on in 1990 only"))
+    three_months = Period(("month", Instant((2029, 7, 1)), 3))
+    examples.append(("public amount", three_months, "turns on July 1"))
+    for household, period, tree_name in examples:
         test = example(
             name="social_security_retirement",
             period=period,
             household=household,
-            tree_name="on in 1990 only",
+            tree_name=tree_name,
         )(test)
     return test
 
@@ -1379,16 +1414,22 @@ def kind(period):
 def test_with_the_switch_off_every_hooked_call_is_answered_as_before(
     dated_system, shape, name, period, household, tree_name
 ):
-    """Compare the hook and its wrapped method on fresh simulations."""
+    """Compare the hook and its wrapped method on fresh simulations. The
+    calls the wrapped method makes in turn skip the hook's checks too."""
+    from policyengine_us.tools import social_security_inputs
+
     call = CALCULATE_CALLS[shape]
     hooked = stage1_hook()
     people = PUBLIC_2029 if household == "public amount" else record()
     system = tree(dated_system, tree_name)
-    before = answer(
-        lambda simulation: call(hooked.__wrapped__, simulation, name, period),
-        people,
-        system,
-    )
+    with pytest.MonkeyPatch.context() as patch:
+        # The hook passes every call straight on where this is false.
+        patch.setattr(social_security_inputs, "switch_ever_on", lambda s: False)
+        before = answer(
+            lambda simulation: call(hooked.__wrapped__, simulation, name, period),
+            people,
+            system,
+        )
     after = answer(
         lambda simulation: call(hooked, simulation, name, period), people, system
     )
