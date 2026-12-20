@@ -13,10 +13,15 @@ values:
     - dividend_income # Line 11
     - alimony_income # Line 12
     - ar_taxable_capital_gains_joint # Line 14
+    - other_net_gain_person # Line 14/15, Form 4797 ordinary gain/loss
     - taxable_ira_distributions # Line 16, or Lines 17A/17B after age 59 1/2
     - taxable_roth_conversions # Line 16, or Lines 17A/17B after age 59 1/2
     - military_retirement_income # Line 17A/17B
     - taxable_pension_income # Line 17A/17B
+    - taxable_401k_distributions # Line 17A/17B
+    - taxable_403b_distributions # Line 17A/17B
+    - taxable_sep_distributions # Line 17A/17B
+    - keogh_distributions # Line 17A/17B
     - taxable_disability_benefits # Line 17A/17B
     - rental_income # Line 18
     - partnership_s_corp_income # Line 18
@@ -46,10 +51,15 @@ values:
     - dividend_income # Line 11
     - alimony_income # Line 12
     - ar_taxable_capital_gains_joint # Line 14
+    - other_net_gain_person # Line 15, Form 4797 ordinary gain/loss
     - taxable_ira_distributions # Line 16, or Lines 18A/18B after age 59 1/2
     - taxable_roth_conversions # Line 16, or Lines 18A/18B after age 59 1/2
     - military_retirement_income # Line 17 (Lines 17A/17B on the 2018 form)
     - taxable_pension_income # Line 18A/18B
+    - taxable_401k_distributions # Line 18A/18B
+    - taxable_403b_distributions # Line 18A/18B
+    - taxable_sep_distributions # Line 18A/18B
+    - keogh_distributions # Line 18A/18B
     - taxable_disability_benefits # Line 18A/18B
     - rental_income # Line 19
     - partnership_s_corp_income # Line 19
@@ -69,10 +79,15 @@ values:
     - dividend_income # Line 11
     - alimony_income # Line 12
     - ar_taxable_capital_gains_joint # Line 14
+    - other_net_gain_person # Line 15, Form 4797 ordinary gain/loss
     - taxable_ira_distributions # Line 16, or Lines 18A/18B after age 59 1/2
     - taxable_roth_conversions # Line 16, or Lines 18A/18B after age 59 1/2
     - military_retirement_income # Line 17
     - taxable_pension_income # Line 18A/18B
+    - taxable_401k_distributions # Line 18A/18B
+    - taxable_403b_distributions # Line 18A/18B
+    - taxable_sep_distributions # Line 18A/18B
+    - keogh_distributions # Line 18A/18B
     - taxable_disability_benefits # Line 18A/18B
     - rental_income # Line 19
     - partnership_s_corp_income # Line 19
@@ -91,6 +106,7 @@ values:
     - dividend_income # Line 11
     - alimony_income # Line 12
     - ar_taxable_capital_gains_joint # Line 14
+    - other_net_gain_person # Line 15, Form 4797 ordinary gain/loss
     - taxable_ira_distributions # Line 16, or Lines 18A/18B after age 59 1/2
     - taxable_roth_conversions # Line 16, or Lines 18A/18B after age 59 1/2
     - military_retirement_income # Line 17

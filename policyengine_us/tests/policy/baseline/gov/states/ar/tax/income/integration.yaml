@@ -137,8 +137,10 @@
     ar_income_tax_before_non_refundable_credits_joint: [933, 0, 0, 0, 0]
     ar_income_tax_before_non_refundable_credits_unit: 462
     ar_files_separately: true
-    ar_personal_credits: [261]
-    ar_non_refundable_credits: 261
+    # 7 regular credits at $29 + 2 statutory 65 Special credits at $20 (A.C.A. § 26-51-307(d)(1)) = 243
+    # (TAXSIM-35/Form AR1000F Line 7A indexes 65 Special to $29 -> 261).
+    ar_personal_credits: [243]
+    ar_non_refundable_credits: 243
     ar_refundable_credits: 0
     # ar_income_tax: 687.03 expected value from TAXSIM35
 

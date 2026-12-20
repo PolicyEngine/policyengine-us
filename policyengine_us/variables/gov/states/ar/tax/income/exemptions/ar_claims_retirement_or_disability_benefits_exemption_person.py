@@ -7,10 +7,7 @@ _COMMON_FIXED_VARS = (
     "ar_income_tax",
 )
 
-_JOINT_FIXED_VARS = (
-    "ar_taxable_income_joint",
-    "ar_income_tax_before_non_refundable_credits_joint",
-)
+_JOINT_FIXED_VARS = ("ar_income_tax_before_non_refundable_credits_joint",)
 
 _SEPARATE_FIXED_VARS = (
     "ar_agi_indiv",
@@ -52,6 +49,10 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
             "ar_retirement_or_disability_benefits_exemption_person", period
         )
         military_retirement = person("ar_military_retirement_income_person", period)
+        act_141_choice = (
+            p_retirement.military_retirement_fully_exempt
+            and not p_retirement.military_retirement_allows_remaining_cap
+        )
 
         # If the capped exemption itself was supplied as an explicit input,
         # waiving cannot change it; infer whether a subsection (a) exemption
@@ -84,6 +85,11 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
             )
 
         has_exemption = potential_exemption > 0
+        # Under 2018-2022 Act 141 §3, a filer with both civilian pension and
+        # military retirement could elect the civilian exemption even when it
+        # was smaller than military retirement (e.g. reflected in supplied AGI
+        # or ar_exemptions).
+        civilian_exempt_act141 = min_(eligible_pension, p_retirement.cap)
 
         # Non-retirement exemptions/adjustments in ar_exemptions.
         non_retirement_exempt = person("us_govt_interest_person", period) + person(
@@ -102,13 +108,7 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
         # rather than assuming it was claimed (e.g. ar_exemptions=0 means waived).
         if has_input_for_period(sim, "ar_exemptions", period):
             supplied_exempt = person("ar_exemptions", period)
-            if (
-                p_retirement.military_retirement_fully_exempt
-                and not p_retirement.military_retirement_allows_remaining_cap
-            ):
-                # Under 2018-2022 Act 141 §3, filers chose between military
-                # retirement and the $6,000 civilian exemption; military
-                # retirement was not mandatory when civilian was elected instead.
+            if act_141_choice:
                 supplied_ret = supplied_exempt - non_retirement_exempt
                 return (
                     (eligible_pension > 0)
@@ -129,10 +129,6 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
         )
         files_sep_overridden = has_input_for_period(sim, "ar_files_separately", period)
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-        # Per AR1000F Box 4 and ar_files_separately, a couple with a spouse
-        # having negative total income (Line 23: gross income less Line 10/18
-        # exemptions, before Line 24 ar_other_subtractions adjustments) must
-        # file jointly.
         line_23_always_exempt = always_exempt - person("ar_other_subtractions", period)
         max_possible_total_income = (
             person("ar_gross_income_indiv", period) - line_23_always_exempt
@@ -147,38 +143,82 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
             can_use_sep_person = married_person & ~spouse_has_loss
 
         # If ar_agi_joint was supplied directly, infer whether the supplied AGI
-        # already reflects a waived retirement exemption (e.g. to qualify for
-        # the Low Income Tax Tables or 65 Special).
-        default_claims = has_exemption
+        # reflects a claimed or waived retirement exemption (including 2018-2022
+        # Act 141 §3 smaller-civilian elections and equal pension/military-pay ties).
+        default_claims = has_exemption.copy()
         agi_joint_supplied = has_input_for_period(sim, "ar_agi_joint", period)
         if agi_joint_supplied:
             supplied_agi = person("ar_agi_joint", period)
             gross_j = person("ar_gross_income_joint", period)
             mil_pay = max_(person("military_service_income", period), 0)
-            waived_agi = gross_j - always_exempt
-            unwaived_agi = gross_j - (always_exempt + potential_exemption)
-            err_waived = min_(
-                np.abs(supplied_agi - waived_agi),
-                np.abs(supplied_agi - (waived_agi + mil_pay)),
-            )
-            err_unwaived = min_(
-                np.abs(supplied_agi - unwaived_agi),
-                np.abs(supplied_agi - (unwaived_agi + mil_pay)),
-            )
-            already_waived_agi = (
-                can_use_joint_person
-                & has_exemption
-                & (err_waived + 1e-3 < err_unwaived)
-            )
-            default_claims = default_claims & ~already_waived_agi
+            if act_141_choice:
+                exempt_if_false = non_retirement_exempt + military_retirement
+                exempt_if_true = non_retirement_exempt + civilian_exempt_act141
+                can_elect_civilian = (eligible_pension > 0) & (
+                    np.abs(civilian_exempt_act141 - military_retirement) > 1e-3
+                )
+            else:
+                exempt_if_false = always_exempt
+                exempt_if_true = always_exempt + potential_exemption
+                can_elect_civilian = has_exemption
 
-        # If ar_personal_credits_base was supplied directly and includes the
-        # 65 Special credit for aged filers, those filers must waive the
-        # retirement exemption (AR1000F Line 7A).
+            agi_false_mil_keep = gross_j - exempt_if_false
+            agi_true_mil_keep = gross_j - exempt_if_true
+            agi_false_mil_waive = agi_false_mil_keep + mil_pay
+            agi_true_mil_waive = agi_true_mil_keep + mil_pay
+
+            if has_input_for_period(
+                sim, "ar_claims_military_service_income_exemption", period
+            ):
+                claims_mil = tax_unit(
+                    "ar_claims_military_service_income_exemption", period
+                )
+                err_false = where(
+                    claims_mil,
+                    np.abs(supplied_agi - agi_false_mil_keep),
+                    np.abs(supplied_agi - agi_false_mil_waive),
+                )
+                err_true = where(
+                    claims_mil,
+                    np.abs(supplied_agi - agi_true_mil_keep),
+                    np.abs(supplied_agi - agi_true_mil_waive),
+                )
+                inferred_claim = can_elect_civilian & (err_true + 1e-3 < err_false)
+            else:
+                err_ft = np.abs(supplied_agi - agi_false_mil_keep)
+                err_ff = np.abs(supplied_agi - agi_false_mil_waive)
+                err_tt = np.abs(supplied_agi - agi_true_mil_keep)
+                err_tf = np.abs(supplied_agi - agi_true_mil_waive)
+                err_false = min_(err_ft, err_ff)
+                err_true = min_(err_tt, err_tf)
+                # On an exact tie between (claims_ret=False, claims_mil=True)
+                # and (claims_ret=True, claims_mil=False), waiving the
+                # retirement exemption while keeping the military exclusion
+                # yields at least as low tax (and preserves 65 Special for
+                # aged filers).
+                inferred_claim = can_elect_civilian & (err_true + 1e-3 < err_false)
+            default_claims = where(
+                can_use_joint_person & can_elect_civilian,
+                inferred_claim,
+                default_claims,
+            )
+
+        # If ar_personal_credits_base, ar_personal_credits_potential, or
+        # ar_personal_credits was supplied directly and implies 65 Special
+        # credit(s) beyond aged filers who have no retirement exemption,
+        # enforce the minimum number of individual aged waivers required by
+        # A.C.A. § 26-51-307(d)(1) without over-forcing both spouses when only
+        # one 65 Special credit was claimed.
+        p_pc = parameters(period).gov.states.ar.tax.income.credits.personal
+        aged = person("age", period) >= p_pc.age_threshold
         forced_waive_65_special = np.zeros_like(married_person, dtype=bool)
-        if has_input_for_period(sim, "ar_personal_credits_base", period):
-            p_pc = parameters(period).gov.states.ar.tax.income.credits.personal
-            aged = person("age", period) >= p_pc.age_threshold
+        min_aged_waivers = np.zeros(person.count, dtype=int)
+        pc_base_supplied = has_input_for_period(sim, "ar_personal_credits_base", period)
+        pc_pot_supplied = has_input_for_period(
+            sim, "ar_personal_credits_potential", period
+        )
+        pc_supplied = has_input_for_period(sim, "ar_personal_credits", period)
+        if pc_base_supplied or pc_pot_supplied or pc_supplied:
             blind = person("is_blind", period)
             deaf = person("is_deaf", period)
             fs_extra = (filing_status == statuses.SURVIVING_SPOUSE) | (
@@ -189,26 +229,65 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
                 * (1 + aged.astype(int) + blind.astype(int) + deaf.astype(int))
             ) + fs_extra.astype(int)
             base_no_special = count_no_special * p_pc.amount.base
-            supplied_pc = tax_unit("ar_personal_credits_base", period)
-            extra_credits = np.round(
-                max_(supplied_pc - base_no_special, 0) / max_(p_pc.amount.base, 1)
+            aged_special_amt = max_(p_pc.amount.aged_special, 1)
+            dep_credits = tax_unit("ar_personal_credit_dependent", period) + tax_unit(
+                "ar_personal_credit_disabled_dependent", period
             )
-            aged_no_exemption = tax_unit.sum(head_or_spouse & aged & ~has_exemption)
+            if pc_base_supplied:
+                excess = max_(
+                    tax_unit("ar_personal_credits_base", period) - base_no_special, 0
+                )
+                implied_special = np.round(excess / aged_special_amt).astype(int)
+            elif pc_pot_supplied:
+                excess = max_(
+                    tax_unit("ar_personal_credits_potential", period)
+                    - dep_credits
+                    - base_no_special,
+                    0,
+                )
+                implied_special = np.round(excess / aged_special_amt).astype(int)
+            else:
+                excess = max_(
+                    tax_unit("ar_personal_credits", period)
+                    - dep_credits
+                    - base_no_special
+                    - 1e-3,
+                    0,
+                )
+                implied_special = np.ceil(excess / aged_special_amt).astype(int)
+
+            aged_no_exemption = tax_unit.sum(
+                head_or_spouse & aged & ~has_exemption
+            ).astype(int)
+            aged_with_exemption = tax_unit.sum(
+                head_or_spouse & aged & has_exemption
+            ).astype(int)
+            needed_waivers = np.maximum(implied_special - aged_no_exemption, 0)
+            min_aged_waivers = needed_waivers
+            force_all_aged = (aged_with_exemption > 0) & (
+                needed_waivers >= aged_with_exemption
+            )
             forced_waive_65_special = (
-                head_or_spouse
-                & aged
-                & has_exemption
-                & (extra_credits > aged_no_exemption)
+                head_or_spouse & aged & has_exemption & force_all_aged
             )
             default_claims = default_claims & ~forced_waive_65_special
 
-        blocked_person = forced_waive_65_special.copy()
-        if agi_joint_supplied or any(
+        joint_fixed = agi_joint_supplied or any(
             has_input_for_period(sim, v, period) for v in _JOINT_FIXED_VARS
-        ):
-            blocked_person = blocked_person | can_use_joint_person
-        if any(has_input_for_period(sim, v, period) for v in _SEPARATE_FIXED_VARS):
-            blocked_person = blocked_person | can_use_sep_person
+        )
+        taxable_joint_supplied = has_input_for_period(
+            sim, "ar_taxable_income_joint", period
+        )
+        sep_fixed = any(
+            has_input_for_period(sim, v, period) for v in _SEPARATE_FIXED_VARS
+        )
+        # Block optimization only when every filing path available to the tax
+        # unit is fixed (or when the person is already forced to waive).
+        has_unfixed_joint = can_use_joint_person & (not joint_fixed)
+        has_unfixed_sep = can_use_sep_person & (not sep_fixed)
+        blocked_person = forced_waive_65_special | ~(
+            has_unfixed_joint | has_unfixed_sep
+        )
         in_ar = person.household("state_code", period) == StateCode.AR
         candidate = in_ar & head_or_spouse & has_exemption & ~blocked_person
 
@@ -218,10 +297,11 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
         is_head = person("is_tax_unit_head", period)
         slot_a = candidate & is_head
         slot_b = candidate & ~is_head
+        gross_indiv = person("ar_gross_income_indiv", period)
+        age_person = person("age", period)
+        person_idx = np.arange(person.count, dtype=int)
 
-        def eval_tax(claims_mask, tag):
-            # Allocate a fresh temporary branch name that cannot collide with
-            # the caller branch, any ancestor branch, or any child branch.
+        def eval_branch(claims_mask, tag):
             reserved = set(sim._get_visible_branch_names()) | set(sim.branches)
             suffix = 0
             branch_name = f"__ar_ret_opt_{tag}"
@@ -238,31 +318,125 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
                 inherit_calculated=False,
             )
             try:
-                return branch.calculate("ar_income_tax", period)
+                tax = tax_unit.project(branch.calculate("ar_income_tax", period))
+                uses_low_income = (
+                    tax_unit.project(
+                        branch.calculate("ar_uses_low_income_tax_tables", period)
+                    )
+                    if taxable_joint_supplied
+                    else None
+                )
+                files_sep = (
+                    tax_unit.project(branch.calculate("ar_files_separately", period))
+                    if (sep_fixed and not joint_fixed)
+                    else None
+                )
+                return tax, uses_low_income, files_sep
             finally:
                 sim.branches.pop(branch_name, None)
 
-        # Evaluate keeping the exemption first so ties keep the exemption.
-        best_claims = default_claims.copy()
-        best_tax = eval_tax(best_claims, "keep_both")
+        def is_valid_waiver_choice(claims_mask, uses_low_income, files_sep, is_default):
+            # Enforce minimum aged waivers implied by supplied personal credits.
+            waived_aged = tax_unit.sum(
+                head_or_spouse & aged & has_exemption & ~claims_mask
+            ).astype(int)
+            valid = waived_aged >= min_aged_waivers
+            if is_default:
+                return valid
+            # When ar_taxable_income_joint is fixed, regular joint tax cannot
+            # increase on waiver; only permit waiving when it unlocks the Low
+            # Income Tax Table (which reads ar_agi_joint) or files separately,
+            # or when required by min_aged_waivers.
+            if taxable_joint_supplied and uses_low_income is not None:
+                valid = valid & (
+                    uses_low_income
+                    | (min_aged_waivers > 0)
+                    | tax_unit.any(has_unfixed_sep)
+                )
+            # When separate-path inputs (e.g. ar_agi_indiv) are fixed but joint
+            # is unfixed, do not let a waiver win through the fixed separate path.
+            if sep_fixed and not joint_fixed and files_sep is not None:
+                valid = valid & (~files_sep | (min_aged_waivers > 0))
+            return valid
 
-        # Tolerance avoids float32 rounding jitter flipping ties.
         tol = 1e-3
 
-        choices = []
-        if np.any(slot_a):
-            choices.append(("waive_head", default_claims & ~slot_a))
-        if np.any(slot_b):
-            choices.append(("waive_spouse", default_claims & ~slot_b))
-        if np.any(tax_unit.any(slot_a) & tax_unit.any(slot_b)):
-            choices.append(("waive_both", default_claims & ~(slot_a | slot_b)))
+        def eval_choice(claims_mask, tag, is_default=False):
+            tax, uses_li, files_sep = eval_branch(claims_mask, tag)
+            valid = is_valid_waiver_choice(claims_mask, uses_li, files_sep, is_default)
+            return where(valid, tax, np.inf)
 
-        for tag, choice_claims in choices:
-            tax = eval_tax(choice_claims, tag)
-            better_tu = tax < best_tax - tol
-            if np.any(better_tu):
-                best_tax = where(better_tu, tax, best_tax)
-                better_person = tax_unit.project(better_tu)
-                best_claims = where(better_person, choice_claims, best_claims)
+        keep_claims = default_claims.copy()
+        keep_tax = eval_choice(keep_claims, "keep_both", is_default=True)
+
+        waive_a_claims = default_claims & ~slot_a
+        waive_b_claims = default_claims & ~slot_b
+        waive_both_claims = default_claims & ~(slot_a | slot_b)
+
+        has_a = np.any(slot_a)
+        has_b = np.any(slot_b)
+        has_both = np.any(tax_unit.any(slot_a) & tax_unit.any(slot_b))
+
+        waive_a_tax = (
+            eval_choice(waive_a_claims, "waive_head")
+            if has_a
+            else np.full(person.count, np.inf)
+        )
+        waive_b_tax = (
+            eval_choice(waive_b_claims, "waive_spouse")
+            if has_b
+            else np.full(person.count, np.inf)
+        )
+        waive_both_tax = (
+            eval_choice(waive_both_claims, "waive_both")
+            if has_both
+            else np.full(person.count, np.inf)
+        )
+
+        # Symmetric, head/spouse-label-independent tie-breaker between waiving
+        # slot_a vs slot_b when both produce equal tax: prefer waiving the
+        # spouse with smaller potential_exemption, then smaller
+        # ar_gross_income_indiv, then older age, then smaller person array index.
+        ex_a = tax_unit.sum(where(slot_a, potential_exemption, 0.0))
+        ex_b = tax_unit.sum(where(slot_b, potential_exemption, 0.0))
+        inc_a = tax_unit.sum(where(slot_a, gross_indiv, 0.0))
+        inc_b = tax_unit.sum(where(slot_b, gross_indiv, 0.0))
+        age_a = tax_unit.sum(where(slot_a, age_person, 0.0))
+        age_b = tax_unit.sum(where(slot_b, age_person, 0.0))
+        idx_a = tax_unit.sum(where(slot_a, person_idx, 0))
+        idx_b = tax_unit.sum(where(slot_b, person_idx, 0))
+
+        a_preferred_on_tie = where(
+            np.abs(ex_a - ex_b) > 1e-6,
+            ex_a < ex_b,
+            where(
+                np.abs(inc_a - inc_b) > 1e-6,
+                inc_a < inc_b,
+                where(
+                    np.abs(age_a - age_b) > 1e-6,
+                    age_a > age_b,
+                    idx_a < idx_b,
+                ),
+            ),
+        )
+        pick_a_over_b = where(
+            np.abs(waive_a_tax - waive_b_tax) <= tol,
+            a_preferred_on_tie,
+            waive_a_tax < waive_b_tax,
+        )
+        best_single_tax = where(pick_a_over_b, waive_a_tax, waive_b_tax)
+        best_single_claims = where(pick_a_over_b, waive_a_claims, waive_b_claims)
+
+        # Evaluate keeping the exemption first so ties keep the exemption
+        # (unless keep_both is disallowed by min_aged_waivers -> np.inf).
+        best_tax = keep_tax
+        best_claims = keep_claims
+
+        single_better = best_single_tax < best_tax - tol
+        best_tax = where(single_better, best_single_tax, best_tax)
+        best_claims = where(single_better, best_single_claims, best_claims)
+
+        both_better = waive_both_tax < best_tax - tol
+        best_claims = where(both_better, waive_both_claims, best_claims)
 
         return best_claims

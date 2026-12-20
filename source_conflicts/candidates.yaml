@@ -33272,6 +33272,30 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10943
   state: ruled
   note: "PolicyEngine follows the enacted statute under CONTRIBUTING.md. This candidate records the 2021-2022 Worksheet J overlap (resolved in 2023 Worksheet J, p. 45). The 2018-2020 Worksheet J tables agree with P.L.2018 c.45 at exactly $60,000; their final row applies only over $60,000."
+- id: us-nc:work-first-workers-compensation-classification
+  program: tanf
+  years:
+    from: 2021
+    type: calendar
+  question: Does North Carolina Work First treat all workers' compensation as unearned income under 10A NCAC 71W .0408(d)(5), or treat fully employer-funded workers' compensation during continued employment as earned income under WF-114?
+  sources:
+  - kind: regulation
+    citation: 10A NCAC 71W .0408(d)(5) (readopted October 1, 2021; formerly (e)(5))
+    url: https://reports.oah.state.nc.us/ncac/title%2010a%20-%20health%20and%20human%20services/chapter%2071%20-%20adult%20and%20family%20support/subchapter%20w/10a%20ncac%2071w%20.0408.pdf#page=1
+  - kind: manual
+    citation: North Carolina Work First Manual WF-114, Change 04-2023, Section IV, p. 22
+    url: https://policies.ncdhhs.gov/wp-content/uploads/wf-114_1-2-2024.pdf#page=22
+  readings:
+    statute: 10A NCAC 71W .0408(d)(5) lists workers' compensation generally as unearned income without distinguishing payer or continued employment.
+    other: WF-114 Section IV p. 22 treats workers' compensation as earned income when paid completely by the employer while employment continues, and as unearned otherwise.
+  example: In 2026, a parent with one child remaining employed while receiving $480 per month of employer-funded workers' compensation receives $0 under the regulation (unearned income $480 exceeds the $472 need standard) versus $62 per month ($744 per year) under the manual after the 27.5% earned-income disregard.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/nc/ncdhhs/tanf/income/unearned.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11629
+  state: ruled
 - id: us-ar:65-special-credit-indexed-amount
   program: income-tax
   years:
@@ -33289,14 +33313,16 @@ candidates:
     citation: Arkansas 2025 AR1000F and AR1000NR Instructions, Line 7A, p. 12
     url: https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf#page=12
   readings:
-    statute: Section 26-51-307(d)(1) states a $20 additional credit for filers age 65 or older who do not claim the subsection (a) retirement exemption, while section 26-51-501(e)(1)(B) expressly indexes the adjusted individual and joint personal credits in section 26-51-501(d)(1)-(2).
+    statute: Section 26-51-307(d)(1) states an unindexed $20 additional credit for filers age 65 or older who do not claim the subsection (a) retirement exemption, while section 26-51-501(e)(1)(B) expressly confines CPI-U indexing to the adjusted individual and joint personal credits in section 26-51-501(d)(1)-(2), and 26 CAR § 100-118 adds no indexing rule.
     other: Form AR1000F Line 7A combines the 65 Special box with all other personal tax credits and multiplies the total box count by the indexed base amount ($29 in 2025).
-  example: In 2025, an aged filer waiving a $581 pension exemption receives $29 under Form AR1000F Line 7A (beating the roughly $23 tax savings of the $581 exemption) versus $20 under an unindexed reading of section 26-51-307(d)(1).
+  example: In 2025, an aged couple with two $581 pensions keeps both retirement exemptions under the statutory $20 credit (owing $1,213 vs $1,220 if waiving), whereas under Form AR1000F Line 7A ($29) waiving both yields $1,202.
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
+    - policyengine_us/parameters/gov/states/ar/tax/income/credits/personal/amount/aged_special.yaml
     - policyengine_us/variables/gov/states/ar/tax/income/credits/personal/ar_personal_credits_base.py
     - policyengine_us/variables/gov/states/ar/tax/income/exemptions/ar_claims_retirement_or_disability_benefits_exemption_person.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12724
-  state: open
+  state: ruled
+  note: "PolicyEngine follows the enacted statute ($20 under A.C.A. § 26-51-307(d)(1)) per CONTRIBUTING.md's statute-first rule; Form AR1000F Line 7A ($29) and TAXSIM-35 (#9830) index the credit administratively without statutory or regulatory authority."

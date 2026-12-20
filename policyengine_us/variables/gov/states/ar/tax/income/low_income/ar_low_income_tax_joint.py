@@ -170,24 +170,17 @@ class ar_low_income_tax_joint(Variable):
             base_income = max_(person.tax_unit.sum(gross_non_dep + exempt_cap_gains), 0)
             extra_agi_adj = person.tax_unit.sum(where(is_dependent, 0, mil_income))
 
-        exempt_other = sum(
-            person(source, period) for source in _AR_LOW_INCOME_EXEMPT_SOURCES
-        )
+        exempt_other = add(person, period, _AR_LOW_INCOME_EXEMPT_SOURCES)
         # Add total unemployment compensation when Arkansas excludes it from
         # gross income (through 2017 and in 2020-2021 under Act 154 /
         # § 26-51-404(b)).
         gross_sources = parameters(
             period
         ).gov.states.ar.tax.income.gross_income.sources.joint
-        for source in (
-            "total_unemployment_compensation",
-            "taxable_401k_distributions",
-            "taxable_403b_distributions",
-            "taxable_sep_distributions",
-            "keogh_distributions",
-        ):
-            if source not in gross_sources:
-                exempt_other = exempt_other + person(source, period)
+        if "total_unemployment_compensation" not in gross_sources:
+            exempt_other = exempt_other + person(
+                "total_unemployment_compensation", period
+            )
         all_source_income = (
             base_income
             + extra_agi_adj

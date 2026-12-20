@@ -20,11 +20,11 @@ def test_ar_65_special_vs_retirement_exemption_multi_unit_and_nested_branch():
             "h0": {
                 "age": {2025: 65},
                 "employment_income": {2025: 49_784},
-                "taxable_pension_income": {2025: 581},
+                "taxable_pension_income": {2025: 400},
             },
             "s0": {
                 "age": {2025: 67},
-                "taxable_pension_income": {2025: 581},
+                "taxable_pension_income": {2025: 400},
             },
             "h1": {
                 "age": {2025: 65},
@@ -38,7 +38,7 @@ def test_ar_65_special_vs_retirement_exemption_multi_unit_and_nested_branch():
             "h2": {
                 "age": {2025: 65},
                 "employment_income": {2025: 49_784},
-                "taxable_pension_income": {2025: 581},
+                "taxable_pension_income": {2025: 400},
             },
             "s2": {
                 "age": {2025: 67},
@@ -47,7 +47,7 @@ def test_ar_65_special_vs_retirement_exemption_multi_unit_and_nested_branch():
             "ca": {
                 "age": {2025: 66},
                 "employment_income": {2025: 50_000},
-                "taxable_pension_income": {2025: 500},
+                "taxable_pension_income": {2025: 400},
             },
         },
         "tax_units": {
@@ -70,7 +70,7 @@ def test_ar_65_special_vs_retirement_exemption_multi_unit_and_nested_branch():
         )
     ) == [False, False, True, True, False, True, False]
     assert sim.calculate("ar_personal_credits_base", 2025) == pytest.approx(
-        [174.0, 116.0, 145.0, 0.0]
+        [156.0, 116.0, 136.0, 0.0]
     )
 
     # Nested caller branch must optimize cleanly across repeated set_input
@@ -79,7 +79,7 @@ def test_ar_65_special_vs_retirement_exemption_multi_unit_and_nested_branch():
     branch.set_input(
         "taxable_pension_income",
         2025,
-        np.array([5_000, 5_000, 581, 581, 581, 5_000, 500], dtype=np.float32),
+        np.array([5_000, 5_000, 400, 400, 400, 5_000, 400], dtype=np.float32),
     )
     assert list(
         branch.calculate(
@@ -93,14 +93,14 @@ def test_ar_65_special_vs_retirement_exemption_multi_unit_and_nested_branch():
     branch.set_input(
         "taxable_pension_income",
         2025,
-        np.array([581, 581, 5_000, 5_000, 581, 5_000, 500], dtype=np.float32),
+        np.array([400, 400, 5_000, 5_000, 400, 5_000, 400], dtype=np.float32),
     )
     assert list(
         branch.calculate(
             "ar_claims_retirement_or_disability_benefits_exemption_person", 2025
         )
     ) == [False, False, True, True, False, True, False]
-    assert branch.calculate("ar_income_tax", 2025)[0] == pytest.approx(1_202.0)
+    assert branch.calculate("ar_income_tax", 2025)[0] == pytest.approx(1_204.0)
 
     assert list(
         sim.calculate(
@@ -116,11 +116,11 @@ def test_ar_65_special_federal_salt_invariance_and_overrides():
             "head": {
                 "age": {2025: 65},
                 "employment_income": {2025: 49_784},
-                "taxable_pension_income": {2025: 581},
+                "taxable_pension_income": {2025: 400},
             },
             "spouse": {
                 "age": {2025: 67},
-                "taxable_pension_income": {2025: 581},
+                "taxable_pension_income": {2025: 400},
             },
         },
         "tax_units": {"tu": {"members": ["head", "spouse"]}},
@@ -134,9 +134,9 @@ def test_ar_65_special_federal_salt_invariance_and_overrides():
     sim_fed = Simulation(tax_benefit_system=tbs, situation=base_sit)
     fed_tax_opt = sim_fed.calculate("income_tax", 2025)[0]
     salt_opt = sim_fed.calculate("salt_deduction", 2025)[0]
-    assert sim_fed.calculate("state_income_tax", 2025)[0] == pytest.approx(1_202.0)
+    assert sim_fed.calculate("state_income_tax", 2025)[0] == pytest.approx(1_204.0)
     assert sim_fed.calculate("ar_personal_credits_base", 2025)[0] == pytest.approx(
-        174.0
+        156.0
     )
 
     forced_sit = {
@@ -144,14 +144,14 @@ def test_ar_65_special_federal_salt_invariance_and_overrides():
             "head": {
                 "age": {2025: 65},
                 "employment_income": {2025: 49_784},
-                "taxable_pension_income": {2025: 581},
+                "taxable_pension_income": {2025: 400},
                 "ar_claims_retirement_or_disability_benefits_exemption_person": {
                     2025: True
                 },
             },
             "spouse": {
                 "age": {2025: 67},
-                "taxable_pension_income": {2025: 581},
+                "taxable_pension_income": {2025: 400},
                 "ar_claims_retirement_or_disability_benefits_exemption_person": {
                     2025: True
                 },
@@ -201,7 +201,7 @@ def test_ar_65_special_federal_salt_invariance_and_overrides():
                 "p": {
                     "age": {2025: 66},
                     "employment_income": {2025: 50_000},
-                    "taxable_pension_income": {2025: 500},
+                    "taxable_pension_income": {2025: 400},
                     "ar_income_tax_before_non_refundable_credits_indiv": {2025: 0},
                 }
             },
@@ -214,14 +214,14 @@ def test_ar_65_special_federal_salt_invariance_and_overrides():
             "ar_claims_retirement_or_disability_benefits_exemption_person", 2025
         )
     ) == [False]
-    assert sim_unused_ov.calculate("ar_income_tax", 2025)[0] == pytest.approx(1_367.0)
+    assert sim_unused_ov.calculate("ar_income_tax", 2025)[0] == pytest.approx(1_372.0)
 
 
 def test_ar_low_income_table_excludes_retirement_exemption_claimants():
     tbs = _get_tbs()
     # A.C.A. § 26-51-301(h) / AR1000F Line 26: claiming a retirement exemption
     # disqualifies the Low Income Tax Tables. Waiving both small pensions lets
-    # the couple use the Low Income Tax Table and pay $52 instead of regular tax.
+    # the couple use the Low Income Tax Table and pay $70 instead of regular tax.
     sit = {
         "people": {
             "head": {
@@ -246,7 +246,7 @@ def test_ar_low_income_table_excludes_retirement_exemption_claimants():
         )
     ) == [False, False]
     assert bool(sim.calculate("ar_uses_low_income_tax_tables", 2025)[0]) is True
-    assert sim.calculate("ar_income_tax", 2025)[0] == pytest.approx(52.0)
+    assert sim.calculate("ar_income_tax", 2025)[0] == pytest.approx(70.0)
 
     # Forcing spouse to retain the $500 exemption disqualifies the Low Income
     # Tax Table completely.
@@ -258,7 +258,7 @@ def test_ar_low_income_table_excludes_retirement_exemption_claimants():
     )
     assert bool(sim_claim.calculate("ar_uses_low_income_tax_tables", 2025)[0]) is False
     assert np.all(np.isinf(sim_claim.calculate("ar_low_income_tax_joint", 2025)))
-    assert sim_claim.calculate("ar_income_tax", 2025)[0] > 52.0
+    assert sim_claim.calculate("ar_income_tax", 2025)[0] > 70.0
 
 
 def test_ar_ret_opt_ancestor_branch_collision():
@@ -278,10 +278,101 @@ def test_ar_ret_opt_ancestor_branch_collision():
     outer = sim.get_branch("__ar_ret_opt_waive_head")
     outer.set_input("taxable_pension_income", 2025, [5_000])
     inner = outer.get_branch("caller")
-    inner.set_input("taxable_pension_income", 2025, [500])
+    inner.set_input("taxable_pension_income", 2025, [400])
     assert list(
         inner.calculate(
             "ar_claims_retirement_or_disability_benefits_exemption_person", 2025
         )
     ) == [False]
-    assert inner.calculate("ar_income_tax", 2025)[0] == pytest.approx(1_367.0)
+    assert inner.calculate("ar_income_tax", 2025)[0] == pytest.approx(1_372.0)
+
+
+def test_ar_r8_regressions_overrides_and_swap_invariance():
+    """Verify R7/R8 fixes: equal pension/mil-pay AGI, ar_agi_indiv, ar_taxable_income_joint, and head/spouse swap invariance."""
+    # Equal pension ($400) and active-duty military pay ($400) with supplied AGI=$50,400:
+    # must prefer waiving retirement exemption while retaining military exclusion.
+    sim_eq = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {2025: 66},
+                    "employment_income": {2025: 50_000},
+                    "taxable_pension_income": {2025: 400},
+                    "military_service_income": {2025: 400},
+                    "ar_agi_joint": {2025: 50_400},
+                }
+            },
+            "tax_units": {"t": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {2025: "AR"}}},
+        }
+    )
+    assert list(
+        sim_eq.calculate(
+            "ar_claims_retirement_or_disability_benefits_exemption_person", 2025
+        )
+    ) == [False]
+    assert list(
+        sim_eq.calculate("ar_claims_military_service_income_exemption", 2025)
+    ) == [True]
+
+    # Supplying calculated ar_agi_indiv or ar_taxable_income_joint does not block
+    # joint Low Income Tax Table retirement waiver.
+    for var_name, vals in [
+        ("ar_agi_indiv", [26_400, 0]),
+        ("ar_taxable_income_joint", [21_460, 0]),
+    ]:
+        sim_ov = Simulation(
+            situation={
+                "people": {
+                    "a": {
+                        "age": {2025: 40},
+                        "employment_income": {2025: 26_300},
+                        "taxable_pension_income": {2025: 100},
+                        var_name: {2025: vals[0]},
+                    },
+                    "b": {"age": {2025: 38}, var_name: {2025: vals[1]}},
+                },
+                "tax_units": {"t": {"members": ["a", "b"]}},
+                "households": {
+                    "h": {"members": ["a", "b"], "state_code": {2025: "AR"}}
+                },
+            }
+        )
+        assert sim_ov.calculate("ar_income_tax", 2025)[0] == pytest.approx(76.0)
+
+    # Head/spouse swap invariance on tied single-waiver elections:
+    # couple with $49,950 wages and $400 pensions each, ages 67/66, supplied
+    # ar_personal_credits_base=136 (1x 65 Special -> exactly 1 spouse must waive;
+    # waiving either gives equal tax, tie-breaker must be label-independent).
+    def run_swap(swapped: bool):
+        members = ["b", "a"] if swapped else ["a", "b"]
+        s = Simulation(
+            situation={
+                "people": {
+                    "a": {
+                        "age": {2025: 67},
+                        "employment_income": {2025: 49_950},
+                        "taxable_pension_income": {2025: 400},
+                    },
+                    "b": {
+                        "age": {2025: 66},
+                        "taxable_pension_income": {2025: 400},
+                    },
+                },
+                "tax_units": {
+                    "t": {"members": members, "ar_personal_credits_base": {2025: 136}}
+                },
+                "households": {
+                    "h": {"members": ["a", "b"], "state_code": {2025: "AR"}}
+                },
+            }
+        )
+        return (
+            s.calculate("ar_agi_indiv", 2025),
+            s.calculate("ar_income_tax", 2025)[0],
+        )
+
+    agi0, tax0 = run_swap(False)
+    agi1, tax1 = run_swap(True)
+    np.testing.assert_allclose(agi0, agi1, atol=0.01)
+    assert tax0 == pytest.approx(tax1)

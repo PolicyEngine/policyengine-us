@@ -1043,7 +1043,7 @@
         members: [inf_p1, inf_p2]
         state_code: AR
   output:
-    ar_income_tax: [52, 202, 1_182]
+    ar_income_tax: [70, 220, 1_200]
 
 - name: Fixed additional credit potential=0 does not distort filing choice or retirement waiver
   period: 2025
@@ -1066,7 +1066,7 @@
         members: [p1, p2]
         state_code: AR
   output:
-    ar_income_tax: 308
+    ar_income_tax: 326
 
 - name: Fixed ar_non_refundable_credits preserves low-income table selection
   period: 2025
@@ -1111,11 +1111,11 @@
         members: [p1, p2]
         state_code: AR
   output:
-    ar_income_tax: 246
+    ar_income_tax: 264
 
 - name: Waiving exemption chooses regular table over low-income table when Additional Tax Credit makes regular cheaper
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       head:
@@ -1134,11 +1134,11 @@
   output:
     ar_claims_retirement_or_disability_benefits_exemption_person: [false, false]
     ar_uses_low_income_tax_tables: false
-    ar_income_tax: 202
+    ar_income_tax: 220
 
 - name: Exempt Social Security counts toward low-income table cutoff so couple keeps retirement exemptions
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       head:
@@ -1163,7 +1163,7 @@
 
 - name: Railroad retirement benefits count toward low-income table all-source cutoff
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       p1:
@@ -1185,7 +1185,7 @@
 
 - name: Fixed ar_personal_credits_base without 65 Special still allows younger low-income filers to waive pension exemption
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       head:
@@ -1208,7 +1208,7 @@
 
 - name: Supplying calculated waived ar_agi_joint preserves low-income table eligibility
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       head:
@@ -1232,7 +1232,7 @@
 
 - name: Military waiver inference from supplied ar_agi_joint preserves spouse loss netting
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       head:
@@ -1257,7 +1257,7 @@
 
 - name: Directly reported non-Schedule D capital gains count toward all-source low-income cutoff
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       p1:
@@ -1280,15 +1280,39 @@
     ar_uses_low_income_tax_tables: false
     ar_income_tax: 182
 
-- name: 2021 taxable 401(k) distributions count toward all-source low-income table cutoff
+- name: 2021 taxable 401(k) distributions count toward gross income and all-source low-income table cutoff
   period: 2021
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 60
+        employment_income: 21_500
+        taxable_401k_distributions: 10_000
+      spouse:
+        age: 60
+    tax_units:
+      tu:
+        members: [head, spouse]
+    households:
+      hh:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_agi_joint: [25_500, 0]
+    ar_uses_low_income_tax_tables: false
+    ar_income_tax: 413
+
+- name: Supplied 2021 ar_agi_joint with 401(k) distributions is not double-counted in all-source cutoff
+  period: 2021
+  absolute_error_margin: 0.01
   input:
     people:
       p:
         age: 40
-        employment_income: 21_500
-        taxable_401k_distributions: 10_000
+        employment_income: 9_000
+        taxable_401k_distributions: 4_000
+        ar_agi_joint: 13_000
     tax_units:
       tu:
         members: [p]
@@ -1297,4 +1321,28 @@
         members: [p]
         state_code: AR
   output:
+    ar_uses_low_income_tax_tables: true
+    ar_income_tax: 0
+
+- name: Form 4797 other_net_gain counts toward gross income and all-source low-income table cutoff
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 26_300
+        taxable_pension_income: 100
+      spouse:
+        age: 38
+    tax_units:
+      tu:
+        members: [head, spouse]
+        other_net_gain: 4_000
+    households:
+      hh:
+        members: [head, spouse]
+        state_code: AR
+  output:
     ar_uses_low_income_tax_tables: false
+    ar_income_tax: 396

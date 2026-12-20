@@ -8,6 +8,8 @@ class ar_personal_credits_base(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
+        "https://law.justia.com/codes/arkansas/title-26/subtitle-5/chapter-51/subchapter-3/section-26-51-307/",
+        "https://law.justia.com/codes/arkansas/title-26/subtitle-5/chapter-51/subchapter-5/section-26-51-501/",
         "https://www.dfa.arkansas.gov/wp-content/uploads/2021_AR1000F_FullYearResidentIndividualIncomeTaxReturn.pdf",
         "https://www.dfa.arkansas.gov/wp-content/uploads/2022_AR1000F_FullYearResidentIndividualIncomeTaxReturn.pdf#page=1",
         "https://www.dfa.arkansas.gov/wp-content/uploads/2022_AR1000F_and_AR1000NR_Instructions.pdf#page=12",
@@ -21,8 +23,9 @@ class ar_personal_credits_base(Variable):
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         p = parameters(period).gov.states.ar.tax.income.credits.personal
         aged = person("age", period) >= p.age_threshold
-        # Arkansas provides an additional "65 Special" credit for aged filers
-        # who do not claim a retirement or disability benefits exemption.
+        # Arkansas provides an additional "65 Special" credit ($20 under
+        # A.C.A. § 26-51-307(d)(1)) for aged filers who do not claim a
+        # retirement or disability benefits exemption.
         receives_retirement_or_disability_exemption = person(
             "ar_claims_retirement_or_disability_benefits_exemption_person",
             period,
@@ -41,12 +44,10 @@ class ar_personal_credits_base(Variable):
 
         personal_credit_count = tax_unit.sum(
             head_or_spouse
-            * (
-                1
-                + aged.astype(int)
-                + blind.astype(int)
-                + deaf.astype(int)
-                + aged_special.astype(int)
-            )
+            * (1 + aged.astype(int) + blind.astype(int) + deaf.astype(int))
         ) + filing_status_eligible.astype(int)
-        return personal_credit_count * p.amount.base
+        aged_special_count = tax_unit.sum(head_or_spouse * aged_special.astype(int))
+        return (
+            personal_credit_count * p.amount.base
+            + aged_special_count * p.amount.aged_special
+        )
