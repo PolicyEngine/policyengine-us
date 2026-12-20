@@ -333,3 +333,54 @@
     # IDAPA 16.03.08.010.07 (3-30-01): under age 19 covers fractional ages 18.x.
     id_tafi_countable_earned_income: 0
     id_tafi: 309
+
+- name: Ordinary separated and widowed minors are not dependent children, while nonpublic K-12 fractional-age minor is exempt
+  period: 2026-01
+  input:
+    people:
+      p_sep: {age: {2026: 35}}
+      m_sep: {age: {2026: 17}, is_in_k12_school: {2026: true}, is_separated: {2026: true}, employment_income_before_lsr: {2026: 2_400}}
+      p_wid: {age: {2026: 35}}
+      m_wid: {age: {2026: 17}, is_in_k12_school: {2026: true}, is_surviving_spouse: {2026: true}, employment_income_before_lsr: {2026: 2_400}}
+      p_nonpub: {age: {2026: 35}}
+      m_nonpub: {age: {2026: 17.5}, is_in_k12_nonpublic_school: {2026: true}, employment_income_before_lsr: {2026: 2_400}}
+    spm_units:
+      u_sep: {members: [p_sep, m_sep]}
+      u_wid: {members: [p_wid, m_wid]}
+      u_nonpub: {members: [p_nonpub, m_nonpub]}
+    households:
+      h_sep: {members: [p_sep, m_sep], state_code: {2026: ID}}
+      h_wid: {members: [p_wid, m_wid], state_code: {2026: ID}}
+      h_nonpub: {members: [p_nonpub, m_nonpub], state_code: {2026: ID}}
+  output:
+    id_tafi_countable_earned_income: [120, 120, 0]
+    id_tafi: [189, 189, 309]
+
+- name: Married minor filing separate return without explicit marital unit is not exempt
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 35}}
+      married_minor:
+        age: {2026: 17}
+        is_in_k12_school: {2026: true}
+        tax_unit_role_input: {2026: HEAD}
+        employment_income_before_lsr: {2026: 2_400}
+      baby: {age: {2026: 1}, tax_unit_role_input: {2026: DEPENDENT}}
+    tax_units:
+      parent_tu:
+        members: [parent]
+        filing_status: {2026: SEPARATE}
+      minor_tu:
+        members: [married_minor, baby]
+        filing_status: {2026: SEPARATE}
+    spm_units:
+      unit:
+        members: [parent, married_minor, baby]
+    households:
+      household:
+        members: [parent, married_minor, baby]
+        state_code: {2026: ID}
+  output:
+    id_tafi_countable_earned_income: 120
+    id_tafi: 269

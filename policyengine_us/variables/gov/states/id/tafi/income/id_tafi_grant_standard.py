@@ -2,8 +2,8 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.general import reform_changed_variable
 from policyengine_us.variables.gov.states.id.tafi.income.id_tafi_countable_earned_income import (
     _countable_earned_income_f64,
-    _monthly_exact_f64,
     _recover_monthly_f64,
+    _sum_person_sources_f64,
 )
 
 
@@ -15,20 +15,25 @@ def _countable_unearned_f64(spm_unit, period, parameters):
     if has_input_for_period(
         spm_unit.simulation, "id_tafi_countable_unearned_income", period
     ) or reform_changed_variable(system, "id_tafi_countable_unearned_income", period):
-        return _recover_monthly_f64(unit_unearned)
+        return _recover_monthly_f64(
+            unit_unearned, spm_unit, "id_tafi_countable_unearned_income", period
+        )
 
     person = spm_unit.members
     person_unearned = person("tanf_gross_unearned_income", period)
     if has_input_for_period(
         person.simulation, "tanf_gross_unearned_income", period
     ) or reform_changed_variable(system, "tanf_gross_unearned_income", period):
-        return spm_unit.sum(_recover_monthly_f64(person_unearned))
+        return spm_unit.sum(
+            _recover_monthly_f64(
+                person_unearned, person, "tanf_gross_unearned_income", period
+            )
+        )
 
     sources = parameters(period).gov.hhs.tanf.cash.income.sources.unearned
-    total = np.zeros(person.count, dtype=np.float64)
-    for source in sources:
-        total = total + _monthly_exact_f64(person, source, period)
-    return spm_unit.sum(total)
+    return spm_unit.sum(
+        _sum_person_sources_f64(person, period, sources, person_unearned)
+    )
 
 
 def _countable_earned_f64(spm_unit, period, parameters):
@@ -39,7 +44,9 @@ def _countable_earned_f64(spm_unit, period, parameters):
     if has_input_for_period(
         spm_unit.simulation, "id_tafi_countable_earned_income", period
     ) or reform_changed_variable(system, "id_tafi_countable_earned_income", period):
-        return _recover_monthly_f64(unit_earned)
+        return _recover_monthly_f64(
+            unit_earned, spm_unit, "id_tafi_countable_earned_income", period
+        )
     return _countable_earned_income_f64(spm_unit, period, parameters)
 
 
