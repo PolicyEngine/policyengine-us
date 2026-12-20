@@ -16,7 +16,7 @@ class has_child_coverage_for_medicaid_adult_group(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/cfr/text/42/435.119#c_1",
+        "https://www.ecfr.gov/current/title-42/section-435.119#p-435.119(c)(1)",
         "https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NJ/NJ-13-0011-MM1.pdf#page=16",
     )
 

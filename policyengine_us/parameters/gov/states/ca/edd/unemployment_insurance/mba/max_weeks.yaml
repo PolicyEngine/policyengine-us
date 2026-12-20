@@ -1,0 +1,13 @@
+description: California limits the maximum benefit amount to this multiple of the weekly benefit amount under the Unemployment Insurance program.
+values:
+  # Section 1281(b)-(c) text predates AB 798 (2007), which changed only subdivision (a).
+  2003-01-01: 26
+metadata:
+  unit: week
+  period: year
+  label: California UI maximum full-benefit weeks
+  reference:
+    - title: California Unemployment Insurance Code Section 1281(b)(1) (AB 798, Ch. 272, Sec. 2, 2007)
+      href: https://www.leginfo.ca.gov/pub/07-08/bill/asm/ab_0751-0800/ab_798_bill_20071005_chaptered.html
+    - title: California Employer's Guide (DE 44 Rev. 52, 4-26)
+      href: https://edd.ca.gov/siteassets/files/pdf_pub_ctr/de44.pdf#page=90

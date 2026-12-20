@@ -1,0 +1,416 @@
+# Pennsylvania subtracts 100% of allowable unreimbursed employee business
+# expenses from compensation (PA-40 line 1b, Schedule UE). The PA Personal
+# Income Tax Guide, Gross Compensation, page 36, limits them to each
+# taxpayer's own compensation: the excess for one taxpayer "may not be
+# deducted from the compensation earned from another employer or taxpayer".
+
+- name: One spouse's expenses come off in full, with no percentage floor.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 45
+        employment_income: 35_575
+        # The part Pennsylvania taxes, after recovering contributions
+        taxable_ira_distributions: 14_734
+      spouse:
+        age: 45
+        employment_income: 37_668
+        unreimbursed_business_employee_expenses: 1_074
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    pa_unreimbursed_employee_business_expenses: [0, 1_074]
+    # 35,575 + 37,668 + 14,734 of taxable early IRA distributions - 1,074
+    # = 86,903
+    pa_total_taxable_income: 86_903
+    # 86,903 x 3.07% = 2,667.92
+    pa_income_tax_before_forgiveness: 2_667.92
+
+- name: Expenses above a spouse's own compensation do not reduce the other spouse's wages or interest.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      head:
+        age: 50
+        employment_income: 40_000
+      spouse:
+        age: 50
+        employment_income: 3_000
+        unreimbursed_business_employee_expenses: 5_000
+        taxable_interest_income: 1_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    # The spouse's 5,000 stops at the spouse's 3,000 of wages.
+    pa_unreimbursed_employee_business_expenses: [0, 3_000]
+    # 40,000 + 3,000 - 3,000 + 1,000 of interest
+    pa_total_taxable_income: 41_000
+    # 41,000 x 3.07%
+    pa_income_tax_before_forgiveness: 1_258.70
+
+- name: Other taxable income of a spouse does not raise that spouse's compensation limit.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      head:
+        age: 50
+        employment_income: 40_000
+      spouse:
+        age: 50
+        employment_income: 3_000
+        unreimbursed_business_employee_expenses: 5_000
+        taxable_interest_income: 1_000
+        taxable_ira_distributions: 1_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    # The early IRA distribution is taxable but is not compensation, so the
+    # spouse's 5,000 still stops at 3,000 of wages.
+    pa_unreimbursed_employee_business_expenses: [0, 3_000]
+    # 40,000 + 3,000 - 3,000 + 1,000 of interest + 1,000 of IRA distributions
+    pa_total_taxable_income: 42_000
+    # 42,000 x 3.07%
+    pa_income_tax_before_forgiveness: 1_289.40
+
+- name: Compensation includes the elective deferrals Pennsylvania taxes.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    age: 40
+    employment_income: 10_000
+    traditional_401k_contributions: 4_000
+    unreimbursed_business_employee_expenses: 9_000
+    state_code: PA
+  output:
+    # Federal wages are 6,000, but Pennsylvania compensation is 10,000, so
+    # all 9,000 comes off.
+    pa_unreimbursed_employee_business_expenses: 9_000
+    pa_total_taxable_income: 1_000
+
+- name: Compensation leaves out pre-tax health premiums and cannot grow past wages.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    age: 40
+    employment_income: 10_000
+    pre_tax_health_insurance_premiums: 4_000
+    traditional_401k_contributions: 8_000
+    unreimbursed_business_employee_expenses: 9_000
+    taxable_interest_income: 5_000
+    state_code: PA
+  output:
+    # Pennsylvania compensation is 10,000 - 4,000 of premiums.
+    pa_unreimbursed_employee_business_expenses: 6_000
+    # Only the interest is left.
+    pa_total_taxable_income: 5_000
+
+- name: Taxable dependent care benefits count toward the employee's compensation limit.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 10_000
+        dependent_care_employer_benefits: 4_000
+        unreimbursed_business_employee_expenses: 7_000
+      spouse:
+        age: 40
+        employment_income: 2_000
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+        dependent_care_assistance_qualified_expenses: 4_000
+    marital_units:
+      parents:
+        members: [head, spouse]
+      child_unit:
+        members: [child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: PA
+  output:
+    # Box 1 leaves out all 4,000. The spouse's 2,000 of earnings limits
+    # the IRC 129 exclusion, so 4,000 - 2,000 is taxable.
+    irs_employment_income: [6_000, 2_000, 0]
+    dependent_care_assistance_exclusion: 2_000
+    taxable_dependent_care_benefits: [2_000, 0, 0]
+    # The head's 6,000 + 2,000 of compensation covers all 7,000.
+    pa_unreimbursed_employee_business_expenses: [7_000, 0, 0]
+    # (8,000 - 7,000 + 2,000) x 3.07%
+    pa_total_taxable_income: 3_000
+    pa_income_tax_before_forgiveness: 92.10
+
+- name: Exempt dependent care benefits do not count toward the compensation limit.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 10_000
+        dependent_care_employer_benefits: 4_000
+        unreimbursed_business_employee_expenses: 9_000
+      spouse:
+        age: 40
+        employment_income: 2_000
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+        dependent_care_assistance_qualified_expenses: 4_000
+    marital_units:
+      parents:
+        members: [head, spouse]
+      child_unit:
+        members: [child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: PA
+  output:
+    # The head's compensation is 6,000 of federal wages + 2,000 of taxable
+    # benefits. The 2,000 the IRC 129 exclusion covers is not compensation,
+    # so only 8,000 of the 9,000 comes off.
+    pa_unreimbursed_employee_business_expenses: [8_000, 0, 0]
+    # 8,000 - 8,000 + 2,000 of the spouse's wages
+    pa_total_taxable_income: 2_000
+    # 2,000 x 3.07%
+    pa_income_tax_before_forgiveness: 61.40
+
+- name: Without compensation there is nothing to deduct the expenses from.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    age: 40
+    taxable_interest_income: 8_000
+    unreimbursed_business_employee_expenses: 2_000
+    state_code: PA
+  output:
+    pa_unreimbursed_employee_business_expenses: 0
+    pa_total_taxable_income: 8_000
+
+- name: A dependent's expenses do not reduce the filer's taxable income.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 50
+        employment_income: 50_000
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        employment_income: 6_000
+        unreimbursed_business_employee_expenses: 500
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    marital_units:
+      marital_unit1:
+        members: [parent]
+      marital_unit2:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: PA
+  output:
+    # The child's expenses belong on the child's own PA return.
+    pa_unreimbursed_employee_business_expenses: [0, 500]
+    pa_total_taxable_income: 50_000
+
+- name: Expenses lower the eligibility income for tax forgiveness.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    age: 40
+    employment_income: 7_500
+    unreimbursed_business_employee_expenses: 1_000
+    state_code: PA
+  output:
+    # Schedule SP line 1 starts from PA-40 line 9, which is after expenses.
+    pa_eligibility_income: 6_500
+    # A single claimant without dependents gets 100% forgiveness at 6,500;
+    # at 7,500 it would be 60%.
+    pa_tax_forgiveness_rate: 1
+    pa_income_tax_before_forgiveness: 199.55
+    pa_income_tax_after_forgiveness: 0
+
+- name: Expenses reduce the eligible spouse's share of tax when the head is claimable.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 3_000
+        claimable_as_dependent_on_another_return: true
+      spouse:
+        age: 40
+        employment_income: 3_000
+        unreimbursed_business_employee_expenses: 1_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    # Only the spouse qualifies. Expenses leave 3,000 - 1,000 = 2,000
+    # for the spouse, so the eligible share is 2,000 / (3,000 + 2,000).
+    pa_tax_forgiveness_eligible_share: 0.4
+    # At the 100% forgiveness rate, 5,000 x 3.07% x 0.4 = 61.40.
+    pa_tax_forgiveness_amount: 61.40
+
+- name: The deduction is Pennsylvania's only.
+  period: 2025
+  input:
+    age: 40
+    employment_income: 30_000
+    unreimbursed_business_employee_expenses: 1_000
+    state_code: OH
+  output:
+    pa_unreimbursed_employee_business_expenses: 0
+
+- name: Tax-unit Treasury interest is added back to Schedule SP eligibility income after expenses.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      person:
+        age: 40
+        employment_income: 9_000
+        unreimbursed_business_employee_expenses: 1_000
+        taxable_interest_income: 1_000
+    tax_units:
+      tax_unit:
+        members: [person]
+        us_govt_interest: 1_000
+    households:
+      household:
+        members: [person]
+        state_code: PA
+  output:
+    # Line 9 is 9,000 - 1,000 = 8,000; Schedule SP adds back 1,000 Treasury interest -> 9,000 (0% forgiveness).
+    pa_unreimbursed_employee_business_expenses: 1_000
+    pa_total_taxable_income: 8_000
+    pa_eligibility_income: 9_000
+    pa_tax_forgiveness_rate: 0
+    # 8,000 x 3.07% = 245.60
+    pa_income_tax_after_forgiveness: 245.60
+
+- name: A dependent's Treasury interest does not compound the parent's expense subtraction.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 50_000
+        unreimbursed_business_employee_expenses: 1_000
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        taxable_interest_income: 1_000
+        us_govt_interest_person: 1_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    marital_units:
+      parent_unit:
+        members: [parent]
+      child_unit:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: PA
+  output:
+    # Only the parent's 1,000 of expenses comes off; the child's Treasury interest belongs on the child's return.
+    pa_unreimbursed_employee_business_expenses: [1_000, 0]
+    pa_total_taxable_income: 49_000
+    # 49,000 x 3.07% = 1,504.30
+    pa_income_tax_after_forgiveness: 1_504.30
+
+- name: An eligible spouse whose wages are offset by expenses receives zero forgiveness share when both spouses hold Treasury interest.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 3_000
+        taxable_interest_income: 1_000
+        us_govt_interest_person: 1_000
+        claimable_as_dependent_on_another_return: true
+      spouse:
+        age: 40
+        employment_income: 3_000
+        taxable_interest_income: 1_000
+        us_govt_interest_person: 1_000
+        unreimbursed_business_employee_expenses: 3_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    # Line 9 is 3,000 (head wages); eligibility income is 5,000; spouse's taxable share is 0.
+    pa_unreimbursed_employee_business_expenses: [0, 3_000]
+    pa_total_taxable_income: 3_000
+    pa_eligibility_income: 5_000
+    pa_tax_forgiveness_eligible_share: 0
+    pa_tax_forgiveness_amount: 0
+    # 3,000 x 3.07% = 92.10
+    pa_income_tax_after_forgiveness: 92.10

@@ -1,0 +1,94 @@
+description: Texas Workforce Commission's published monthly Child Care Services income eligibility limit by family size.
+metadata:
+  label: Texas CCS published monthly income eligibility limit
+  type: single_amount
+  threshold_unit: /1
+  amount_unit: currency-USD
+  period: month
+  reference:
+    - title: TWC WD Letter 15-26, p. 2
+      href: https://www.twc.texas.gov/sites/default/files/wf/policy-letter/wd/15-26-twc.pdf#page=2
+    - title: TWC BCY 2027 Income Eligibility Limits, p. 1
+      href: https://www.twc.texas.gov/sites/default/files/ccel/docs/bcy27-income-eligibility-and-maximum-psoc.pdf#page=1
+
+brackets:
+  - threshold:
+      2026-10-01: 1
+    amount:
+      2026-10-01: 4_134
+      2027-10-01: null
+  - threshold:
+      2026-10-01: 2
+    amount:
+      2026-10-01: 5_406
+      2027-10-01: null
+  - threshold:
+      2026-10-01: 3
+    amount:
+      2026-10-01: 6_678
+      2027-10-01: null
+  - threshold:
+      2026-10-01: 4
+    amount:
+      2026-10-01: 7_950
+      2027-10-01: null
+  - threshold:
+      2026-10-01: 5
+    amount:
+      2026-10-01: 9_223
+      2027-10-01: null
+  - threshold:
+      2026-10-01: 6
+    amount:
+      2026-10-01: 10_494
+      2027-10-01: null
+  - threshold:
+      2026-10-01: 7
+    amount:
+      2026-10-01: 10_733
+      2027-10-01: null
+  - threshold:
+      2026-10-01: 8
+    amount:
+      2026-10-01: 10_971
+      2027-10-01: null
+  - threshold:
+      2026-10-01: 9
+    amount:
+      2026-10-01: 11_210
+      2027-10-01: null
+  - threshold:
+      2026-10-01: 10
+    amount:
+      2026-10-01: 11_448
+      2027-10-01: null
+  - threshold:
+      2026-10-01: 11
+    amount:
+      2026-10-01: 11_687
+      2027-10-01: null
+  - threshold:
+      2026-10-01: 12
+    amount:
+      2026-10-01: 11_925
+      2027-10-01: null
+  - threshold:
+      2026-10-01: 13
+    amount:
+      2026-10-01: 12_164
+      2027-10-01: null
+  - threshold:
+      2026-10-01: 14
+    amount:
+      2026-10-01: 12_402
+      2027-10-01: null
+  - threshold:
+      2026-10-01: 15
+    amount:
+      2026-10-01: 12_641
+      2027-10-01: null
+  # The published table ends at size 15. Zero indicates no published limit.
+  - threshold:
+      2026-10-01: 16
+    amount:
+      2026-10-01: 0
