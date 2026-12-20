@@ -444,8 +444,18 @@ def test_builder_update_invalidates_warmed_child_branch_and_handles_builder_reus
 
 
 def test_invalid_axis_periods_raise_instead_of_rewriting():
-    for bad_period in ("", "year:2025-01-02:1"):
-        with pytest.raises((ValueError, Exception)):
+    from policyengine_core.errors import PeriodMismatchError, SituationParsingError
+
+    for bad_period in (
+        "",
+        False,
+        "day:2025-01-01:2",
+        "month:2025-01-02:6",
+        "year:2025-01-02:1",
+    ):
+        with pytest.raises(
+            (PeriodMismatchError, SituationParsingError, ValueError, TypeError)
+        ):
             Simulation(
                 default_input_period=2025,
                 situation={
@@ -478,6 +488,218 @@ def test_invalid_axis_periods_raise_instead_of_rewriting():
                     ],
                 },
             )
+
+    with pytest.raises((PeriodMismatchError, SituationParsingError, ValueError)):
+        Simulation(
+            default_input_period="year:2025-01-02:1",
+            situation={
+                "people": {"a": {}, "b": {}},
+                "households": {
+                    "a": {"members": ["a"], "state_code": {"2025": "OR"}},
+                    "b": {"members": ["b"], "state_code": {"2025": "OR"}},
+                },
+                "tax_units": {
+                    "a": {
+                        "members": ["a"],
+                        "or_income_tax_before_credits": {"2025": 3_000},
+                    },
+                    "b": {
+                        "members": ["b"],
+                        "or_income_tax_before_credits": {"2025": 3_000},
+                    },
+                },
+                "axes": [
+                    [
+                        {
+                            "name": "or_tax_before_credits_in_prior_year",
+                            "min": 0,
+                            "max": 1_000,
+                            "count": 2,
+                            "index": 0,
+                        }
+                    ]
+                ],
+            },
+        )
+
+
+def test_r4_kicker_edge_cases_mixed_multiyear_delete_negative_strings_and_rollback():
+    from policyengine_core.data import Dataset
+    from policyengine_core.errors import (
+        PeriodMismatchError,
+        ReadOnlySimulationError,
+        SituationParsingError,
+    )
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+    from policyengine_us import Microsimulation
+    from policyengine_us.system import system as tbs
+
+    def two_units(a_extra=None, b_extra=None):
+        return {
+            "people": {"a": {"age": {2025: 40}}, "b": {"age": {2025: 40}}},
+            "tax_units": {
+                "a": {
+                    "members": ["a"],
+                    "or_income_tax_before_credits": {2025: 3_000},
+                    **(a_extra or {}),
+                },
+                "b": {
+                    "members": ["b"],
+                    "or_income_tax_before_credits": {2025: 3_000},
+                    **(b_extra or {}),
+                },
+            },
+            "households": {
+                "a": {"members": ["a"], "state_fips": {2025: 41}},
+                "b": {"members": ["b"], "state_fips": {2025: 41}},
+            },
+        }
+
+    def reload_both(sim):
+        s_d = Simulation(situation=sim.to_input_dict())
+        df = sim.to_input_dataframe()
+        ids = list(range(len(df)))
+        for col in (
+            "person_id__2025",
+            "person_household_id__2025",
+            "person_tax_unit_id__2025",
+            "person_family_id__2025",
+            "person_spm_unit_id__2025",
+            "person_marital_unit_id__2025",
+            "household_id__2025",
+            "tax_unit_id__2025",
+            "family_id__2025",
+            "spm_unit_id__2025",
+            "marital_unit_id__2025",
+        ):
+            if col not in df.columns:
+                df[col] = ids
+        if "household_weight__2025" not in df.columns:
+            df["household_weight__2025"] = [1.0] * len(df)
+        s_df = Microsimulation(dataset=Dataset.from_dataframe(df, time_period=2025))
+        return s_d, s_df
+
+    # Mixed valid annual selectors (2024 vs 2024-01-01, month, 6-month, direct)
+    for sel_b in ("2024-01-01", "2024-01", "month:2024-01:6"):
+        sim = Simulation(
+            situation=two_units(
+                {"or_income_tax_before_credits": {2025: 3_000, 2024: 1_000}},
+                {"or_income_tax_before_credits": {2025: 3_000, sel_b: 2_000}},
+            )
+        )
+        assert sim.calculate("or_kicker", 2025) == pytest.approx([98.63, 197.26])
+
+    sim_dir = Simulation(
+        situation=two_units(
+            {"or_tax_before_credits_in_prior_year": {2025: 1_000}},
+            {"or_tax_before_credits_in_prior_year": {"2025-01-01": 2_000}},
+        )
+    )
+    assert sim_dir.calculate("or_kicker", 2025) == pytest.approx([98.63, 197.26])
+
+    # Sparse multi-year input preserves omitted unit fallback
+    sim_multi = Simulation(
+        situation=two_units(
+            {"or_income_tax_before_credits": {2025: 3_000, "month:2023-01:24": 2_400}}
+        )
+    )
+    assert sim_multi.calculate("or_kicker", 2025) == pytest.approx([118.356, 295.89])
+
+    # Short-period delete and holder-level delete stay consistent live & reloaded
+    s_del = Simulation(situation=two_units())
+    s_del.set_input("or_income_tax_before_credits", "2024-01-01", [500, 750])
+    s_del.delete_arrays("or_income_tax_before_credits", "2024-01-01")
+    s_del.drop_computed_arrays()
+    assert s_del.calculate("or_kicker", 2025) == pytest.approx([295.89, 295.89])
+    s_d, s_df = reload_both(s_del)
+    assert s_d.calculate("or_kicker", 2025) == pytest.approx([295.89, 295.89])
+    assert s_df.calculate("or_kicker", 2025).values == pytest.approx([295.89, 295.89])
+
+    s_hdel = Simulation(
+        situation=two_units(
+            {"or_income_tax_before_credits": {2025: 3_000, 2024: 1_000}},
+            {"or_income_tax_before_credits": {2025: 3_000, 2024: 1_500}},
+        )
+    )
+    s_hdel.get_holder("or_income_tax_before_credits").delete_arrays(2024)
+    s_hdel.drop_computed_arrays()
+    assert s_hdel.calculate("or_kicker", 2025) == pytest.approx([295.89, 295.89])
+
+    # Mixed negative inputs preserve valid reports and never produce negative kicker
+    s_neg = Simulation(situation=two_units())
+    s_neg.set_input("or_income_tax_before_credits", 2024, [-100, 750])
+    assert s_neg.calculate("or_kicker", 2025) == pytest.approx([295.89, 73.9725])
+    s_nd, s_ndf = reload_both(s_neg)
+    assert s_nd.calculate("or_kicker", 2025) == pytest.approx([295.89, 73.9725])
+    assert s_ndf.calculate("or_kicker", 2025).values == pytest.approx([295.89, 73.9725])
+
+    s_neg_dir = Simulation(situation=two_units())
+    s_neg_dir.set_input("or_tax_before_credits_in_prior_year", 2025, [-100, 750])
+    assert s_neg_dir.calculate("or_kicker", 2025) == pytest.approx([0.0, 73.9725])
+    s_ndd, s_nddf = reload_both(s_neg_dir)
+    assert s_ndd.calculate("or_kicker", 2025) == pytest.approx([0.0, 73.9725])
+    assert s_nddf.calculate("or_kicker", 2025).values == pytest.approx([0.0, 73.9725])
+
+    # Negative other-state credit cannot turn zero tax into positive kicker
+    s_cred = Simulation(
+        situation=two_units(
+            {
+                "or_income_tax_before_credits": {2025: 3_000, 2024: 0},
+                "or_credit_for_taxes_paid_to_another_state": {2024: -315},
+            }
+        )
+    )
+    assert s_cred.calculate("or_kicker", 2025) == pytest.approx([0.0, 295.89])
+
+    # Numeric string replacement and multi-year replacement stay consistent
+    s_str = Simulation(
+        situation=two_units(
+            {"or_income_tax_before_credits": {2025: 3_000, 2024: 2_000}}
+        )
+    )
+    s_str.set_input("or_income_tax_before_credits", 2024, ["500", "750"])
+    assert s_str.calculate("or_kicker", 2025) == pytest.approx([49.315, 73.9725])
+    s_sd, s_sdf = reload_both(s_str)
+    assert s_sd.calculate("or_kicker", 2025) == pytest.approx([49.315, 73.9725])
+    assert s_sdf.calculate("or_kicker", 2025).values == pytest.approx([49.315, 73.9725])
+
+    s_my = Simulation(
+        situation=two_units(
+            {"or_income_tax_before_credits": {2025: 3_000, 2024: 2_000}}
+        )
+    )
+    s_my.set_input("or_income_tax_before_credits", "month:2023-01:24", [3_000, 4_000])
+    assert s_my.calculate("or_kicker", 2025) == pytest.approx([147.945, 197.26])
+    assert s_my.to_input_dict()["or_reported_income_tax_before_credits"][
+        "2023"
+    ] == pytest.approx([1_500, 2_000])
+    s_myd, s_mydf = reload_both(s_my)
+    assert s_myd.calculate("or_kicker", 2025) == pytest.approx([147.945, 197.26])
+    assert s_mydf.calculate("or_kicker", 2025).values == pytest.approx(
+        [147.945, 197.26]
+    )
+
+    # Sparse invalid day span raises
+    with pytest.raises((PeriodMismatchError, SituationParsingError, ValueError)):
+        Simulation(
+            situation=two_units(
+                {"or_tax_before_credits_in_prior_year": {"day:2025-01-01:2": 1_000}}
+            )
+        )
+
+    # Rejected entity build restores reused builder's Oregon input_buffer
+    builder = SimulationBuilder()
+    sit_sparse = two_units({"or_income_tax_before_credits": {2025: 3_000, 2024: 1_000}})
+    sit_dense = two_units(
+        {"or_income_tax_before_credits": {2025: 3_000, 2024: 500}},
+        {"or_income_tax_before_credits": {2025: 3_000, 2024: 750}},
+    )
+    sim_ro = builder.build_from_entities(tbs, sit_sparse)
+    sim_ro.make_read_only()
+    with pytest.raises(ReadOnlySimulationError):
+        builder.build_from_entities(tbs, sit_dense, sim_ro)
+    sim_after = builder.build_from_entities(tbs, two_units())
+    assert sim_after.calculate("or_kicker", 2025) == pytest.approx([98.63, 295.89])
 
 
 def test_null_axis_period_uses_default_period():

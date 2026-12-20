@@ -45,7 +45,7 @@ class or_tax_before_credits_in_prior_year(Variable):
             if credit is None:
                 credit = 0
             supplied = reported >= 0
-            net_tax = max_(0, reported - credit)
+            net_tax = max_(0, reported - max_(0, credit))
             if np.all(supplied):
                 fallback = net_tax
             else:
