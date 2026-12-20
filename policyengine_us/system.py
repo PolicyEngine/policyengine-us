@@ -55,6 +55,7 @@ from .tools.general import record_model_variable_classes
 from .tools.marital_units import infer_missing_marital_units
 from .tools.or_kicker import (
     OR_REPORTED_INPUT_COMPANIONS,
+    annual_oregon_kicker_period,
     move_sparse_oregon_tax_inputs,
 )
 from .tools.only_household import put_everyone_in_only_household
@@ -313,6 +314,61 @@ def _install_ltci_multidim_hook():
             self, tax_benefit_system, input_dict, simulation=None, *args, **kwargs
         ):
             raw_input = input_dict
+            # Reusing a SimulationBuilder keeps input_buffer entries from earlier
+            # builds. Clear stale Oregon kicker public/reported companion periods
+            # touched by this build so an older hidden buffer cannot clobber a
+            # newer dense replacement (or vice versa).
+            _buf_or = getattr(self, "input_buffer", None)
+            if isinstance(_buf_or, dict) and isinstance(input_dict, dict):
+                _or_def_p = getattr(self, "default_period", None)
+                _or_tus = input_dict.get("tax_units")
+                _or_axes = input_dict.get("axes") or ()
+                for _pub_b, _rep_b in OR_REPORTED_INPUT_COMPANIONS.items():
+                    if _pub_b not in _buf_or and _rep_b not in _buf_or:
+                        continue
+                    _touched = set()
+                    if isinstance(_or_tus, dict):
+                        for _tu_b in _or_tus.values():
+                            if not isinstance(_tu_b, dict):
+                                continue
+                            for _vn_b in (_pub_b, _rep_b):
+                                if _vn_b not in _tu_b:
+                                    continue
+                                _vals_b = _tu_b[_vn_b]
+                                if isinstance(_vals_b, dict):
+                                    for _k_b in _vals_b:
+                                        _p_b = annual_oregon_kicker_period(_k_b)
+                                        if _p_b is not None:
+                                            _touched.add(_p_b)
+                                elif _or_def_p is not None:
+                                    _p_b = annual_oregon_kicker_period(_or_def_p)
+                                    if _p_b is not None:
+                                        _touched.add(_p_b)
+                    for _grp_b in _or_axes:
+                        if not isinstance(_grp_b, (list, tuple)):
+                            continue
+                        for _ax_b in _grp_b:
+                            if isinstance(_ax_b, dict) and _ax_b.get("name") in (
+                                _pub_b,
+                                _rep_b,
+                            ):
+                                _raw_p_b = _ax_b.get("period")
+                                _p_b = annual_oregon_kicker_period(
+                                    _or_def_p if _raw_p_b is None else _raw_p_b
+                                )
+                                if _p_b is not None:
+                                    _touched.add(_p_b)
+                    if _touched:
+                        for _vn_b in (_pub_b, _rep_b):
+                            _sub_b = _buf_or.get(_vn_b)
+                            if not isinstance(_sub_b, dict):
+                                continue
+                            for _bk in list(_sub_b):
+                                _bp = annual_oregon_kicker_period(_bk)
+                                if _bp in _touched:
+                                    del _sub_b[_bk]
+                            if not _sub_b:
+                                del _buf_or[_vn_b]
             tok_b = _IN_CSRA_BUILD.set(True)
             target = _ENTITY_BUILD_SIMULATION.set(simulation)
             try:
@@ -933,28 +989,62 @@ def _install_ltci_multidim_hook():
                 v_name_s.startswith("medicaid_ltss_") or "_medicaid_ltss_" in v_name_s
             ):
                 _invalidate_csra_sim_caches(self, branch_name=branch_name)
-            if isinstance(v_name_s, str):
-                _or_comp = OR_REPORTED_INPUT_COMPANIONS.get(v_name_s)
-                if _or_comp is None:
+            if isinstance(v_name_s, str) and sim_s is not None and period is not None:
+                _or_rep = OR_REPORTED_INPUT_COMPANIONS.get(v_name_s)
+                _or_pub = None
+                if _or_rep is None:
                     for _pub, _rep in OR_REPORTED_INPUT_COMPANIONS.items():
                         if _rep == v_name_s:
-                            _or_comp = _pub
+                            _or_pub = _pub
                             break
-                if (
-                    _or_comp is not None
-                    and sim_s is not None
-                    and period is not None
-                    and _or_comp in sim_s.tax_benefit_system.variables
-                ):
-                    _or_holder = sim_s.get_holder(_or_comp)
-                    if _or_holder is not None:
-                        _or_bns = (
-                            sim_s._get_visible_branch_names()
-                            if branch_name == getattr(sim_s, "branch_name", "default")
-                            else (branch_name,)
-                        )
-                        for _bn_v in _or_bns:
-                            _or_holder._delete_arrays(period, _bn_v)
+                if _or_rep is not None or _or_pub is not None:
+                    _or_p_yr = annual_oregon_kicker_period(period) or period
+                    if (
+                        _or_rep is not None
+                        and _or_rep in sim_s.tax_benefit_system.variables
+                    ):
+                        _rep_h = sim_s.get_holder(_or_rep)
+                        if _rep_h is not None and not _rep_h.variable.is_neutralized:
+                            import numpy as _np_or
+
+                            _arr_or = _np_or.asarray(array)
+                            if hasattr(sim_s, "_drop_values_that_may_depend_on"):
+                                sim_s._drop_values_that_may_depend_on(_or_rep, _or_p_yr)
+                            if _np_or.all(_arr_or >= 0):
+                                orig_h_set_input(
+                                    _rep_h,
+                                    _or_p_yr,
+                                    array,
+                                    branch_name=branch_name,
+                                )
+                            else:
+                                _or_bns = (
+                                    sim_s._get_visible_branch_names()
+                                    if branch_name
+                                    == getattr(sim_s, "branch_name", "default")
+                                    else (branch_name,)
+                                )
+                                for _bn_v in _or_bns:
+                                    _rep_h._delete_arrays(_or_p_yr, _bn_v)
+                    elif (
+                        _or_pub is not None
+                        and _or_pub in sim_s.tax_benefit_system.variables
+                    ):
+                        _pub_h = sim_s.get_holder(_or_pub)
+                        if _pub_h is not None:
+                            if hasattr(sim_s, "_drop_values_that_may_depend_on"):
+                                sim_s._drop_values_that_may_depend_on(_or_pub, _or_p_yr)
+                                sim_s._drop_values_that_may_depend_on(
+                                    v_name_s, _or_p_yr
+                                )
+                            _or_bns = (
+                                sim_s._get_visible_branch_names()
+                                if branch_name
+                                == getattr(sim_s, "branch_name", "default")
+                                else (branch_name,)
+                            )
+                            for _bn_v in _or_bns:
+                                _pub_h._delete_arrays(_or_p_yr, _bn_v)
             return res
 
         wrapped_h_set_input._ltss_csra_cache_inv = True
@@ -1514,7 +1604,16 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                                         ax_copy["period"] = str(pk)
                                 elif raw_ax_p is not None:
                                     pk = _parse_period(raw_ax_p)
-                                    if pk is not None and str(pk) != str(raw_ax_p):
+                                    if (
+                                        pk is not None
+                                        and str(pk) != str(raw_ax_p)
+                                        and not (
+                                            pk.unit == pe_periods.YEAR
+                                            and (
+                                                pk.start.month != 1 or pk.start.day != 1
+                                            )
+                                        )
+                                    ):
                                         ax_copy["period"] = str(pk)
                                 norm_group.append(ax_copy)
                             else:
@@ -7691,16 +7790,6 @@ def _install_ltss_core_delete_hook():
         _get_branch_copying_ltss_sep._copies_ltss_sep_flags = True
         CoreSimulation.get_branch = _get_branch_copying_ltss_sep
 
-    _or_companion_reverse = {v: k for k, v in OR_REPORTED_INPUT_COMPANIONS.items()}
-    _raw_core_delete_arrays = CoreSimulation.delete_arrays
-
-    def _clear_superseded_or_kicker_companion(sim, variable_name, period):
-        companion = OR_REPORTED_INPUT_COMPANIONS.get(
-            variable_name
-        ) or _or_companion_reverse.get(variable_name)
-        if companion is not None and companion in sim.tax_benefit_system.variables:
-            _raw_core_delete_arrays(sim, companion, period)
-
     orig_set = CoreSimulation.set_input
     if not getattr(orig_set, "_syncs_ltss_marital_sep", False):
 
@@ -7745,7 +7834,6 @@ def _install_ltss_core_delete_hook():
                 )
                 for saved_p, saved_mask in saved_masks.items():
                     orig_set(self, marker, saved_p, saved_mask)
-                _clear_superseded_or_kicker_companion(self, variable_name, period)
             return result
 
         _set_input_with_ltss_sync._syncs_ltss_marital_sep = True
@@ -7763,7 +7851,12 @@ def _install_ltss_core_delete_hook():
                 reported_companion is not None
                 and reported_companion in self.tax_benefit_system.variables
             ):
-                orig_del(self, reported_companion, period)
+                del_p = (
+                    (annual_oregon_kicker_period(period) or period)
+                    if period is not None
+                    else None
+                )
+                orig_del(self, reported_companion, del_p)
             return result
 
         _delete_arrays_with_ltss_sync._invalidates_ltss_dependents = True

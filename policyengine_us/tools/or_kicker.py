@@ -1,7 +1,7 @@
 from collections import defaultdict
 
 from policyengine_core.data_storage.store_history import next_sequence_number
-from policyengine_core.periods import MONTH, YEAR, period as as_period
+from policyengine_core.periods import DAY, MONTH, YEAR, period as as_period
 from policyengine_core.simulations.helpers import transform_to_strict_syntax
 
 from policyengine_us.tools.general import has_input_for_period
@@ -17,7 +17,10 @@ OR_REPORTED_INPUT_COMPANIONS = {
 }
 
 
-def _annual_period(key):
+def annual_oregon_kicker_period(key):
+    """Calendar year a Core YEAR-variable period selector stores into, or None."""
+    if isinstance(key, bool):
+        return None
     try:
         period = as_period(key)
     except (ValueError, TypeError):
@@ -26,8 +29,14 @@ def _annual_period(key):
         return None
     if period.unit == YEAR and period.size == 1:
         return period
-    if period.unit == MONTH and period.size == 12:
+    if period.unit == MONTH and 1 <= period.size <= 12:
         return period.this_year
+    if period.unit == DAY and period.stop.year == period.start.year:
+        return period.this_year
+    return None
+
+
+_annual_period = annual_oregon_kicker_period
 
 
 def _complete_tax_units(situation, tax_units):
@@ -79,7 +88,8 @@ def _move_sparse_variable(
 
     axis_periods = set()
     for axis in tax_axes:
-        period = _annual_period(axis.get("period") or default_period)
+        raw_period = axis.get("period")
+        period = _annual_period(default_period if raw_period is None else raw_period)
         if period is not None:
             axis["name"] = reported_var
             axis["period"] = str(period)

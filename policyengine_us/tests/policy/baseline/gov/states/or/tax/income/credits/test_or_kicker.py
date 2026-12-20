@@ -268,42 +268,216 @@ def test_build_from_dict_sparse_update_replaces_existing_public_tax():
     assert sim.calculate("or_kicker", 2025) == pytest.approx([295.89, 197.26])
 
 
-def test_set_input_replacement_clears_hidden_report_on_export():
+def test_set_input_replacement_persists_through_export_and_reload():
     from policyengine_core.data import Dataset
     from policyengine_us import Microsimulation
 
-    sim = _simulation_with_prior_tax(2_000)
-    sim.set_input("or_income_tax_before_credits", 2024, [0, 0])
-    assert sim.calculate("or_kicker", 2025) == pytest.approx([0, 0])
-    exported = sim.to_input_dict()
-    assert "or_reported_income_tax_before_credits" not in exported
-    assert "or_reported_tax_before_credits_in_prior_year" not in exported
-    df = sim.to_input_dataframe()
-    assert not any(
-        c.startswith(
-            (
-                "or_reported_income_tax_before_credits",
-                "or_reported_tax_before_credits_in_prior_year",
-            )
-        )
-        for c in df.columns
+    # Test both explicit zero replacement and non-zero replacement, plus
+    # short-period selector ("2024-01-01") on a child branch.
+    for selector, replacement, expected in [
+        (2024, [0, 0], [0, 0]),
+        (2024, [500, 750], [49.315, 73.9725]),
+        ("2024-01-01", [0, 0], [0, 0]),
+    ]:
+        sim = _simulation_with_prior_tax(2_000)
+        branch = sim.get_branch("child_export")
+        branch.set_input("or_income_tax_before_credits", selector, replacement)
+        assert branch.calculate("or_kicker", 2025) == pytest.approx(expected)
+        # Parent remains unchanged.
+        assert sim.calculate("or_kicker", 2025) == pytest.approx([197.26, 295.89])
+        exported = branch.to_input_dict()
+        assert exported["or_reported_income_tax_before_credits"][
+            "2024"
+        ] == pytest.approx(replacement)
+        df = branch.to_input_dataframe()
+        ids = list(range(len(df)))
+        for col in (
+            "person_id__2025",
+            "person_household_id__2025",
+            "person_tax_unit_id__2025",
+            "person_family_id__2025",
+            "person_spm_unit_id__2025",
+            "person_marital_unit_id__2025",
+        ):
+            if col not in df.columns:
+                df[col] = ids
+        df["state_code__2025"] = ["OR", "OR"]
+        df["or_income_tax_before_credits__2025"] = [3_000.0, 3_000.0]
+        rebuilt = Microsimulation(dataset=Dataset.from_dataframe(df, 2025))
+        assert rebuilt.calculate("or_kicker", 2025).values == pytest.approx(expected)
+
+
+def test_sparse_current_year_tax_preserves_other_units_calculated_proxy():
+    simulation = Simulation(
+        situation={
+            "people": {
+                "a": {"employment_income": {"2025": 40_000}},
+                "b": {"employment_income": {"2025": 40_000}},
+            },
+            "households": {
+                "a": {"members": ["a"], "state_code": {"2025": "OR"}},
+                "b": {"members": ["b"], "state_code": {"2025": "OR"}},
+            },
+            "tax_units": {
+                "a": {
+                    "members": ["a"],
+                    "or_income_tax_before_credits": {"2024": 1_000, "2025": 3_000},
+                },
+                "b": {"members": ["b"]},
+            },
+        }
     )
-    df = df.reindex(range(2))
-    ids = [0, 1]
-    for col in (
-        "person_id__2025",
-        "person_household_id__2025",
-        "person_tax_unit_id__2025",
-        "person_family_id__2025",
-        "person_spm_unit_id__2025",
-        "person_marital_unit_id__2025",
-    ):
-        df[col] = ids
-    df["state_code__2025"] = ["OR", "OR"]
-    df["or_income_tax_before_credits__2024"] = [0.0, 0.0]
-    df["or_income_tax_before_credits__2025"] = [3_000.0, 3_000.0]
-    rebuilt = Microsimulation(dataset=Dataset.from_dataframe(df, 2025))
-    assert rebuilt.calculate("or_kicker", 2025).values == pytest.approx([0, 0])
+    b_tax = simulation.calculate("or_income_tax_before_credits", 2025)[1]
+    assert b_tax > 0
+    assert simulation.calculate("or_kicker", 2025) == pytest.approx(
+        [98.63, b_tax * 0.09863]
+    )
+
+
+@pytest.mark.parametrize("selector", ["2024-01-01", "2024-01", "month:2024-01:6"])
+def test_january_annual_period_selectors_preserve_other_unit(selector):
+    simulation = Simulation(
+        situation={
+            "people": {"a": {}, "b": {}},
+            "households": {
+                "a": {"members": ["a"], "state_code": {"2025": "OR"}},
+                "b": {"members": ["b"], "state_code": {"2025": "OR"}},
+            },
+            "tax_units": {
+                "a": {
+                    "members": ["a"],
+                    "or_income_tax_before_credits": {"2025": 3_000},
+                },
+                "b": {
+                    "members": ["b"],
+                    "or_income_tax_before_credits": {selector: 2_000, "2025": 3_000},
+                },
+            },
+        }
+    )
+    assert simulation.calculate("or_kicker", 2025) == pytest.approx([295.89, 197.26])
+
+
+def test_builder_update_invalidates_warmed_child_branch_and_handles_builder_reuse():
+    from policyengine_core.simulations import SimulationBuilder
+    from policyengine_us import CountryTaxBenefitSystem
+
+    tbs = CountryTaxBenefitSystem()
+    sit_dense = {
+        "people": {"a": {}, "b": {}},
+        "households": {
+            "a": {"members": ["a"], "state_code": {"2025": "OR"}},
+            "b": {"members": ["b"], "state_code": {"2025": "OR"}},
+        },
+        "tax_units": {
+            "a": {
+                "members": ["a"],
+                "or_income_tax_before_credits": {"2024": 1_000, "2025": 3_000},
+            },
+            "b": {
+                "members": ["b"],
+                "or_income_tax_before_credits": {"2024": 1_500, "2025": 3_000},
+            },
+        },
+    }
+    sit_sparse = {
+        "people": {"a": {}, "b": {}},
+        "households": {
+            "a": {"members": ["a"], "state_code": {"2025": "OR"}},
+            "b": {"members": ["b"], "state_code": {"2025": "OR"}},
+        },
+        "tax_units": {
+            "a": {"members": ["a"], "or_income_tax_before_credits": {"2025": 3_000}},
+            "b": {
+                "members": ["b"],
+                "or_income_tax_before_credits": {"2024": 2_000, "2025": 3_000},
+            },
+        },
+    }
+    parent = Simulation(situation=sit_dense)
+    child = parent.get_branch("warmed_child")
+    assert child.calculate("or_kicker", 2025) == pytest.approx([98.63, 147.945])
+    SimulationBuilder().build_from_dict(
+        tbs, tbs.preprocess_situation(sit_sparse, 2025), child
+    )
+    # Must invalidate warmed child cache without manual drop_computed_arrays().
+    assert child.calculate("or_kicker", 2025) == pytest.approx([295.89, 197.26])
+
+    # Reusing one SimulationBuilder from sparse to dense must not replay stale hidden inputs.
+    builder = SimulationBuilder()
+    sit_sparse_a = {
+        "people": {"a": {}, "b": {}},
+        "households": {
+            "a": {"members": ["a"], "state_code": {"2025": "OR"}},
+            "b": {"members": ["b"], "state_code": {"2025": "OR"}},
+        },
+        "tax_units": {
+            "a": {
+                "members": ["a"],
+                "or_income_tax_before_credits": {"2024": 1_000, "2025": 3_000},
+            },
+            "b": {"members": ["b"], "or_income_tax_before_credits": {"2025": 3_000}},
+        },
+    }
+    sit_dense_2 = {
+        "people": {"a": {}, "b": {}},
+        "households": {
+            "a": {"members": ["a"], "state_code": {"2025": "OR"}},
+            "b": {"members": ["b"], "state_code": {"2025": "OR"}},
+        },
+        "tax_units": {
+            "a": {
+                "members": ["a"],
+                "or_income_tax_before_credits": {"2024": 2_400, "2025": 3_000},
+            },
+            "b": {
+                "members": ["b"],
+                "or_income_tax_before_credits": {"2024": 2_500, "2025": 3_000},
+            },
+        },
+    }
+    reused_sim = builder.build_from_dict(tbs, sit_sparse_a)
+    assert reused_sim.calculate("or_kicker", 2025) == pytest.approx([98.63, 295.89])
+    builder.build_from_dict(tbs, sit_dense_2, reused_sim)
+    reused_sim.drop_computed_arrays()
+    assert reused_sim.calculate("or_kicker", 2025) == pytest.approx([236.712, 246.575])
+
+
+def test_invalid_axis_periods_raise_instead_of_rewriting():
+    for bad_period in ("", "year:2025-01-02:1"):
+        with pytest.raises((ValueError, Exception)):
+            Simulation(
+                default_input_period=2025,
+                situation={
+                    "people": {"a": {}, "b": {}},
+                    "households": {
+                        "a": {"members": ["a"], "state_code": {"2025": "OR"}},
+                        "b": {"members": ["b"], "state_code": {"2025": "OR"}},
+                    },
+                    "tax_units": {
+                        "a": {
+                            "members": ["a"],
+                            "or_income_tax_before_credits": {"2025": 3_000},
+                        },
+                        "b": {
+                            "members": ["b"],
+                            "or_income_tax_before_credits": {"2025": 3_000},
+                        },
+                    },
+                    "axes": [
+                        [
+                            {
+                                "name": "or_tax_before_credits_in_prior_year",
+                                "period": bad_period,
+                                "min": 0,
+                                "max": 1_000,
+                                "count": 2,
+                                "index": 0,
+                            }
+                        ]
+                    ],
+                },
+            )
 
 
 def test_null_axis_period_uses_default_period():
