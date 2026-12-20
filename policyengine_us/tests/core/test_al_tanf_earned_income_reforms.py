@@ -283,3 +283,134 @@ def test_al_tanf_partial_year_override_and_multisource_reforms():
         situation=sit_sum,
     )
     assert sim_sum.calculate("al_tanf", "2026-01")[0] == pytest.approx(10.0)
+
+
+def test_al_tanf_r12_precision_isolation_and_reforms():
+    tbs = CountryTaxBenefitSystem()
+
+    # 1. Annual branch override does not inherit parent precision ($98,311.40 -> $98,311.39).
+    sim1 = Simulation(
+        tax_benefit_system=tbs,
+        situation=_base_situation(wages=0, childcare=65_284.00),
+    )
+    sim1.set_input("tanf_gross_earned_income", 2026, [98_311.40, 0.0])
+    assert sim1.calculate("al_tanf", "2026-01")[0] == pytest.approx(10.0)
+    br1 = sim1.get_branch("override_lower")
+    br1.set_input("tanf_gross_earned_income", 2026, [98_311.39, 0.0])
+    assert br1.calculate("al_tanf", "2026-01")[0] == pytest.approx(0.0)
+    assert sim1.calculate("al_tanf", "2026-01")[0] == pytest.approx(10.0)
+
+    # 2. Cloned simulation mutation does not alter original simulation's precision sidecar.
+    sim2 = Simulation(
+        tax_benefit_system=tbs,
+        situation=_base_situation(wages=0, childcare=65_284.00),
+    )
+    sim2.set_input("tanf_gross_earned_income", 2026, [98_311.40, 0.0])
+    clone2 = sim2.clone()
+    clone2.delete_arrays("tanf_gross_earned_income")
+    clone2.set_input("tanf_gross_earned_income", 2026, [98_311.39, 0.0])
+    assert clone2.calculate("al_tanf", "2026-01")[0] == pytest.approx(0.0)
+    assert sim2.calculate("al_tanf", "2026-01")[0] == pytest.approx(10.0)
+
+    # 3. 9-month partial-year allocation ($2,048.11 Jan-Sep, $19,934.04 annual -> $500.35 Dec)
+    # preserves $10 grant and validates per-person without affecting a second household.
+    sit3 = {
+        "people": {
+            "p1": {"age": {2026: 30}},
+            "c1": {"age": {2026: 5}},
+            "p2": {"age": {2026: 30}},
+            "c2": {"age": {2026: 5}},
+        },
+        "spm_units": {
+            "u1": {"members": ["p1", "c1"], "childcare_expenses": {2026: 668.94}},
+            "u2": {"members": ["p2", "c2"], "childcare_expenses": {2026: 65_284.00}},
+        },
+        "households": {
+            "h1": {"members": ["p1", "c1"], "state_code": {2026: "AL"}},
+            "h2": {"members": ["p2", "c2"], "state_code": {2026: "AL"}},
+        },
+    }
+    sim3 = Simulation(tax_benefit_system=tbs, situation=sit3)
+    for m in range(1, 10):
+        sim3.set_input(
+            "tanf_gross_earned_income", f"2026-{m:02d}", [2_048.11, 0.0, 0.0, 0.0]
+        )
+    sim3.set_input("tanf_gross_earned_income", 2026, [19_934.04, 0.0, 98_311.40, 0.0])
+    assert sim3.calculate("al_tanf", "2026-12")[0] == pytest.approx(10.0)
+
+    # 4. Plain-sum and wage-only reforms colliding with exact float32 cents still
+    # match baseline ($0 for $50,000.03 + $48,306.96; and $98,304.59 wages).
+    def _make_sum_reform():
+        class tanf_gross_earned_income(Variable):
+            value_type = float
+            entity = Person
+            label = "TANF gross earned income"
+            unit = USD
+            definition_period = MONTH
+
+            def formula(person, period, parameters):
+                return person("employment_income_before_lsr", period) + person(
+                    "self_employment_income_before_lsr", period
+                )
+
+        return type(
+            "PlainSumCollision",
+            (Reform,),
+            {"apply": lambda self: self.replace_variable(tanf_gross_earned_income)},
+        )
+
+    sit4 = _base_situation(wages=50_000.03, childcare=65_280.90)
+    sit4["people"]["parent"]["self_employment_income_before_lsr"] = {2026: 48_306.96}
+    sim4_base = Simulation(tax_benefit_system=tbs, situation=sit4)
+    sim4_ref = Simulation(
+        tax_benefit_system=_make_sum_reform()(CountryTaxBenefitSystem()),
+        situation=sit4,
+    )
+    assert sim4_base.calculate("al_tanf", "2026-01")[0] == pytest.approx(0.0)
+    assert sim4_ref.calculate("al_tanf", "2026-01")[0] == pytest.approx(0.0)
+
+    def _make_wage_only_reform():
+        class tanf_gross_earned_income(Variable):
+            value_type = float
+            entity = Person
+            label = "TANF gross earned income"
+            unit = USD
+            definition_period = MONTH
+
+            def formula(person, period, parameters):
+                return person("employment_income_before_lsr", period)
+
+        return type(
+            "WageOnlyCollision",
+            (Reform,),
+            {"apply": lambda self: self.replace_variable(tanf_gross_earned_income)},
+        )
+
+    sit4b = _base_situation(wages=98_304.59, childcare=65_279.22)
+    sim4b_base = Simulation(tax_benefit_system=tbs, situation=sit4b)
+    sim4b_ref = Simulation(
+        tax_benefit_system=_make_wage_only_reform()(CountryTaxBenefitSystem()),
+        situation=sit4b,
+    )
+    assert sim4b_base.calculate("al_tanf", "2026-01")[0] == pytest.approx(0.0)
+    assert sim4b_ref.calculate("al_tanf", "2026-01")[0] == pytest.approx(0.0)
+
+    # 5. 11-month partial-year countable income ($294.499697) is not prematurely rounded to $294.50.
+    sim5 = Simulation(
+        tax_benefit_system=tbs,
+        situation=_base_situation(wages=0, childcare=668.96),
+    )
+    sim5.set_input("tanf_gross_earned_income", "2026-01", [2_048.11, 0.0])
+    sim5.set_input("tanf_gross_earned_income", 2026, [7_551.92, 0.0])
+    assert sim5.calculate("al_tanf", "2026-02")[0] == pytest.approx(10.0)
+
+    # 6. Scalar input on single-person pregnant unit preserves precision ($10).
+    sit6 = {
+        "people": {"p": {"age": {2026: 25}, "is_pregnant": {2026: True}}},
+        "spm_units": {"u": {"members": ["p"], "childcare_expenses": {2026: 1_148.94}}},
+        "households": {"h": {"members": ["p"], "state_code": {2026: "AL"}}},
+    }
+    sim6 = Simulation(tax_benefit_system=tbs, situation=sit6)
+    sim6.set_input("tanf_gross_earned_income", "2026-01", 2_048.11)
+    sim6.set_input("tanf_gross_earned_income", 2026, 7_551.96)
+    assert sim6.calculate("al_tanf", "2026-02")[0] == pytest.approx(10.0)

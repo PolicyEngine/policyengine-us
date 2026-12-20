@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import reform_changed_variable
+from policyengine_us.variables.gov.states.al.dhs.tanf.income.al_tanf_countable_earned_income import (
+    _compute_al_tanf_countable_earned_f64,
+    _compute_tanf_unearned_f64,
+    _recover_monthly_f64,
+)
 
 
 class al_tanf_full_month_grant(Variable):
@@ -17,13 +23,41 @@ class al_tanf_full_month_grant(Variable):
     def formula(spm_unit, period, parameters):
         payment_standard = spm_unit("al_tanf_payment_standard", period)
         countable_income = spm_unit("al_tanf_countable_income", period)
-        # Recover exact annual-cent/12 precision from float32 monthly storage
-        # (preserving both direct monthly cent amounts and annual/12 repeating
-        # decimals like $294.499167 and $294.495) before half-up whole-dollar
-        # rounding per Ala. Admin. Code r. 660-2-2-.32 and DHR Manual §3115(D).
-        countable_income_f64 = (
-            np.round(countable_income.astype(np.float64) * 12, 2) / 12
-        )
+        sim = spm_unit.simulation
+        fallback = _recover_monthly_f64(countable_income)
+
+        # Compute exact float64 countable income from earned + unearned
+        # components unless al_tanf_countable_income itself was supplied or
+        # reformed, avoiding both float32 summation noise (e.g. split pensions
+        # totaling $294.50) and premature rounding of partial-year fractions
+        # (e.g. 11-month $294.499697) before whole-dollar half-up rounding
+        # per Ala. Admin. Code r. 660-2-2-.32 and DHR Manual §3115(D).
+        if has_input_for_period(
+            sim, "al_tanf_countable_income", period
+        ) or reform_changed_variable(
+            sim.tax_benefit_system, "al_tanf_countable_income", period
+        ):
+            countable_income_f64 = fallback
+        else:
+            earned_obs = spm_unit("al_tanf_countable_earned_income", period)
+            if has_input_for_period(
+                sim, "al_tanf_countable_earned_income", period
+            ) or reform_changed_variable(
+                sim.tax_benefit_system,
+                "al_tanf_countable_earned_income",
+                period,
+            ):
+                earned_f64 = _recover_monthly_f64(earned_obs)
+            else:
+                earned_f64 = _compute_al_tanf_countable_earned_f64(
+                    spm_unit, period, parameters
+                )
+            unearned_f64 = _compute_tanf_unearned_f64(spm_unit, period, parameters)
+            combined = earned_f64 + unearned_f64
+            tol = 8.0 * np.spacing(np.abs(countable_income)).astype(np.float64) + 1e-3
+            valid = np.abs(combined - countable_income.astype(np.float64)) <= tol
+            countable_income_f64 = where(valid, combined, fallback)
+
         rounded_income = np.floor(countable_income_f64 + 0.5)
         grant = min_(max_(payment_standard - rounded_income, 0), payment_standard)
         minimum_payment = parameters(period).gov.states.al.dhs.tanf.minimum_payment
