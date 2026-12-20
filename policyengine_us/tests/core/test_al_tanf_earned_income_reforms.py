@@ -117,10 +117,15 @@ def test_al_tanf_float32_monthly_and_high_dollar_annual_overrides():
     )
     assert sim_f32.calculate("al_tanf", "2026-01")[0] == pytest.approx(10.0)
 
-    # Annual overrides preserve single-rounded float32 monthly cent recovery.
+    # Annual overrides preserve pre-float32 float64 precision across high-dollar
+    # collisions ($98,311.40 vs $98,311.39 and $98,304.31) while keeping Core's
+    # native set_input_divide_by_period identity.
     for annual_gross, childcare, expected in [
         (65_537.80, 42_342.41, 10.0),
         (65_536.16, 42_341.36, 0.0),
+        (98_311.40, 65_284.00, 10.0),
+        (98_311.39, 65_284.00, 0.0),
+        (98_304.31, 65_278.99, 0.0),
     ]:
         sim_hi = Simulation(
             tax_benefit_system=tbs,
@@ -201,3 +206,80 @@ def test_tanf_gross_earned_income_preserves_ohio_and_arkansas_mixed_income():
     }
     sim_ar = Simulation(tax_benefit_system=tbs, situation=ar_sit)
     assert sim_ar.calculate("ar_tea", "2024-01")[0] == pytest.approx(102.0, abs=0.05)
+
+
+def test_al_tanf_partial_year_override_and_multisource_reforms():
+    # 1. Partial-year monthly + annual tanf_gross_earned_income override keeps
+    # exact float64 remaining-month share ($5,503.85 / 11 = $500.35 -> $150.11 -> $10).
+    tbs = CountryTaxBenefitSystem()
+    sim_py = Simulation(
+        tax_benefit_system=tbs,
+        situation=_base_situation(wages=0, childcare=668.94),
+    )
+    sim_py.set_input("tanf_gross_earned_income", "2026-01", [2_048.11, 0.0])
+    sim_py.set_input("tanf_gross_earned_income", 2026, [7_551.96, 0.0])
+    assert sim_py.calculate("al_tanf", "2026-02")[0] == pytest.approx(10.0)
+
+    # 2. Custom reform that intentionally rounds combined monthly wages + SE to
+    # cents must keep its rounded $8,192.25 ($10 grant), not revert to unrounded sum.
+    def _make_rounded_reform():
+        class tanf_gross_earned_income(Variable):
+            value_type = float
+            entity = Person
+            label = "TANF gross earned income"
+            unit = USD
+            definition_period = MONTH
+
+            def formula(person, period, parameters):
+                return np.round(
+                    person("employment_income_before_lsr", period)
+                    + person("self_employment_income_before_lsr", period),
+                    2,
+                )
+
+        return type(
+            "RoundedMultiSource",
+            (Reform,),
+            {"apply": lambda self: self.replace_variable(tanf_gross_earned_income)},
+        )
+
+    rounded_reform = _make_rounded_reform()
+    sit_round = _base_situation(wages=50_000.13, childcare=65_280.90)
+    sit_round["people"]["parent"]["self_employment_income_before_lsr"] = {
+        2026: 48_306.86
+    }
+    sim_round = Simulation(
+        tax_benefit_system=rounded_reform(CountryTaxBenefitSystem()),
+        situation=sit_round,
+    )
+    assert sim_round.calculate("al_tanf", "2026-01")[0] == pytest.approx(10.0)
+
+    # 3. Custom reform that plainly sums monthly wages + SE matches actual
+    # monthly source arrays and preserves exact float64 sum ($10 grant).
+    def _make_sum_reform():
+        class tanf_gross_earned_income(Variable):
+            value_type = float
+            entity = Person
+            label = "TANF gross earned income"
+            unit = USD
+            definition_period = MONTH
+
+            def formula(person, period, parameters):
+                return person("employment_income_before_lsr", period) + person(
+                    "self_employment_income_before_lsr", period
+                )
+
+        return type(
+            "PlainMultiSourceSum",
+            (Reform,),
+            {"apply": lambda self: self.replace_variable(tanf_gross_earned_income)},
+        )
+
+    sum_reform = _make_sum_reform()
+    sit_sum = _base_situation(wages=4_531.30, pension=12)
+    sit_sum["people"]["parent"]["self_employment_income_before_lsr"] = {2026: 500.10}
+    sim_sum = Simulation(
+        tax_benefit_system=sum_reform(CountryTaxBenefitSystem()),
+        situation=sit_sum,
+    )
+    assert sim_sum.calculate("al_tanf", "2026-01")[0] == pytest.approx(10.0)
