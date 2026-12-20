@@ -31,15 +31,11 @@ class hi_ccap(Variable):
         # not assign phantom charges to omitted siblings.
         # pre_subsidy_childcare_expenses defaults to -0.0 when omitted,
         # distinct from an explicit +0.0 charge.
-        unit_bill_annual_cents = np.rint(
-            max_(
-                spm_unit("spm_unit_pre_subsidy_childcare_expenses", year).astype(
-                    np.float64
-                ),
-                0.0,
-            )
-            * 100
+        unit_bill_raw = max_(
+            spm_unit("spm_unit_pre_subsidy_childcare_expenses", year), 0
         )
+        unit_bill_raw_proj = spm_unit.project(unit_bill_raw)
+        unit_bill_annual_cents = np.rint(unit_bill_raw.astype(np.float64) * 100)
         unit_bill_proj_cents = spm_unit.project(unit_bill_annual_cents)
         has_person_input = has_input_for_period(
             person.simulation, "pre_subsidy_childcare_expenses", year
@@ -56,6 +52,20 @@ class hi_ccap(Variable):
         n_omitted = spm_unit.project(spm_unit.sum(omitted_in_care))
         n_in_care = spm_unit.project(spm_unit.sum(in_care))
 
+        # When the summed itemized annual charges round to the exact same
+        # float32 value as the stored unit bill, the unit bill is fully
+        # accounted for with zero remainder (preventing phantom cents from
+        # float32 quantization on large annual bills while preserving
+        # distinguishable one-cent remainders).
+        fully_accounted = (sum_reported_cents / 100.0).astype(
+            unit_bill_raw.dtype
+        ) == unit_bill_raw_proj
+        remainder_annual_cents = where(
+            fully_accounted,
+            0.0,
+            max_(unit_bill_proj_cents - sum_reported_cents, 0.0),
+        )
+
         # When some children in care are omitted, keep reported charges (scaled
         # down only if reported charges exceed the unit bill) and split the
         # remaining unit bill evenly among omitted children in care.
@@ -71,12 +81,11 @@ class hi_ccap(Variable):
         )
         even_omitted_cents = where(
             omitted_in_care,
-            max_(unit_bill_proj_cents - sum_reported_cents, 0.0)
-            / where(n_omitted > 0, n_omitted, 1.0),
+            remainder_annual_cents / where(n_omitted > 0, n_omitted, 1.0),
             0.0,
         )
         partial_allocation_cents = where(
-            sum_reported_cents <= unit_bill_proj_cents,
+            fully_accounted | (sum_reported_cents <= unit_bill_proj_cents),
             reported_annual_cents + even_omitted_cents,
             scaled_reported_cents,
         )

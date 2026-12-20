@@ -976,3 +976,93 @@
     # sibling whether omitted or explicitly zero; $360 copay - $200 waiver = $160
     # remaining copay collected -> $1,250 - $160 = $1,090 for both units.
     hi_ccap: [1_090, 1_090]
+
+- name: High-dollar annual unit bill quantization does not leak a phantom cent to an omitted registered sibling.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p_exp:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 144_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        immigration_status: {2026: CITIZEN}
+      l1_exp: {age: {2026: 1}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 30}, pre_subsidy_childcare_expenses: {2026: 26_400.48}, hi_ccap_provider_category: LICENSED_CENTER_OR_GROUP_HOME}
+      l2_exp: {age: {2026: 1}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 30}, pre_subsidy_childcare_expenses: {2026: 26_400.48}, hi_ccap_provider_category: LICENSED_CENTER_OR_GROUP_HOME}
+      l3_exp: {age: {2026: 1}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 30}, pre_subsidy_childcare_expenses: {2026: 26_400.48}, hi_ccap_provider_category: LICENSED_CENTER_OR_GROUP_HOME}
+      l4_exp: {age: {2026: 1}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 30}, pre_subsidy_childcare_expenses: {2026: 26_400.48}, hi_ccap_provider_category: LICENSED_CENTER_OR_GROUP_HOME}
+      l5_exp: {age: {2026: 1}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 30}, pre_subsidy_childcare_expenses: {2026: 26_400.48}, hi_ccap_provider_category: LICENSED_CENTER_OR_GROUP_HOME}
+      reg_exp: {age: {2026: 6}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 30}, pre_subsidy_childcare_expenses: {2026: 0}, hi_ccap_provider_category: REGISTERED_FAMILY}
+      p_om:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 144_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        immigration_status: {2026: CITIZEN}
+      l1_om: {age: {2026: 1}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 30}, pre_subsidy_childcare_expenses: {2026: 26_400.48}, hi_ccap_provider_category: LICENSED_CENTER_OR_GROUP_HOME}
+      l2_om: {age: {2026: 1}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 30}, pre_subsidy_childcare_expenses: {2026: 26_400.48}, hi_ccap_provider_category: LICENSED_CENTER_OR_GROUP_HOME}
+      l3_om: {age: {2026: 1}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 30}, pre_subsidy_childcare_expenses: {2026: 26_400.48}, hi_ccap_provider_category: LICENSED_CENTER_OR_GROUP_HOME}
+      l4_om: {age: {2026: 1}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 30}, pre_subsidy_childcare_expenses: {2026: 26_400.48}, hi_ccap_provider_category: LICENSED_CENTER_OR_GROUP_HOME}
+      l5_om: {age: {2026: 1}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 30}, pre_subsidy_childcare_expenses: {2026: 26_400.48}, hi_ccap_provider_category: LICENSED_CENTER_OR_GROUP_HOME}
+      reg_om: {age: {2026: 6}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 30}, hi_ccap_provider_category: REGISTERED_FAMILY}
+    tax_units:
+      u_exp: {members: [p_exp, l1_exp, l2_exp, l3_exp, l4_exp, l5_exp, reg_exp]}
+      u_om: {members: [p_om, l1_om, l2_om, l3_om, l4_om, l5_om, reg_om]}
+    spm_units:
+      u_exp:
+        members: [p_exp, l1_exp, l2_exp, l3_exp, l4_exp, l5_exp, reg_exp]
+        takes_up_tanf_if_eligible: {2026: false}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 132_002.40}
+      u_om:
+        members: [p_om, l1_om, l2_om, l3_om, l4_om, l5_om, reg_om]
+        takes_up_tanf_if_eligible: {2026: false}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 132_002.40}
+    households:
+      h_exp: {members: [p_exp, l1_exp, l2_exp, l3_exp, l4_exp, l5_exp, reg_exp], state_code: {2026: HI}}
+      h_om: {members: [p_om, l1_om, l2_om, l3_om, l4_om, l5_om, reg_om], state_code: {2026: HI}}
+  output:
+    # 5 * $26,400.48 = $132,002.40 (float32 132,002.40625) leaves $0 for the
+    # registered sibling whether omitted or explicitly zero.
+    hi_ccap: [8_085, 8_085]
+
+- name: Distinguishable one-cent annual remainder still allocates to an omitted registered sibling.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 36_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        immigration_status: {2026: CITIZEN}
+      lic_a:
+        age: {2026: 1}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 30}
+        pre_subsidy_childcare_expenses: {2026: 10_000}
+        hi_ccap_provider_category: LICENSED_CENTER_OR_GROUP_HOME
+      lic_b:
+        age: {2026: 4}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 30}
+        pre_subsidy_childcare_expenses: {2026: 5_000}
+        hi_ccap_provider_category: LICENSED_CENTER_OR_GROUP_HOME
+      reg_omitted:
+        age: {2026: 6}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 30}
+        hi_ccap_provider_category: REGISTERED_FAMILY
+    tax_units:
+      unit: {members: [parent, lic_a, lic_b, reg_omitted]}
+    spm_units:
+      unit:
+        members: [parent, lic_a, lic_b, reg_omitted]
+        takes_up_tanf_if_eligible: {2026: false}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 15_000.01}
+        hi_ccap_copay:
+          2026-10: 360
+    households:
+      hh: {members: [parent, lic_a, lic_b, reg_omitted], state_code: {2026: HI}}
+  output:
+    # Genuine $0.01/yr remainder goes to the omitted registered sibling,
+    # triggering HAR 17-798.3-16(b)(3) mixed-provider cap ($1,250.00).
+    hi_ccap: 1_250
