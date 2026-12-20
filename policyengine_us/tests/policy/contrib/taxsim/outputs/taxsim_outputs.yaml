@@ -460,9 +460,8 @@
 
 - name: taxsim_tfica honors abolish_payroll_tax reform for employee FICA while preserving SECA
   period: 2026
-  reforms:
-    gov.contrib.ubi_center.flat_tax.abolish_payroll_tax: true
   input:
+    gov.contrib.ubi_center.flat_tax.abolish_payroll_tax: true
     people:
       worker:
         age: 35
