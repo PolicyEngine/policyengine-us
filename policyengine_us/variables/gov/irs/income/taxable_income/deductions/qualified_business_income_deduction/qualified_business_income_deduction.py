@@ -56,6 +56,30 @@ def _is_variable_abolished(simulation, variable_name, period):
         return False
 
 
+def _has_reformed_formula(simulation, variable_name, period):
+    """Return True when a reform replaced ``variable_name``'s baseline formula."""
+    variable = simulation.tax_benefit_system.get_variable(variable_name)
+    if variable is None:
+        return True
+    active = variable.get_formula(period)
+    if active is None:
+        return True
+    from policyengine_us.variables.gov.irs.income.taxable_income.deductions.qualified_business_income_deduction.qualified_business_income import (
+        qualified_business_income as _baseline_qbi,
+    )
+    from policyengine_us.variables.gov.irs.income.taxable_income.deductions.qualified_business_income_deduction.sstb_qualified_business_income import (
+        sstb_qualified_business_income as _baseline_sstb_qbi,
+    )
+
+    baseline_cls = (
+        _baseline_qbi
+        if variable_name == "qualified_business_income"
+        else _baseline_sstb_qbi
+    )
+    baseline_fn = getattr(baseline_cls, "formula", None)
+    return active.__code__ != baseline_fn.__code__
+
+
 def _owners_draw_params(person, period, parameters):
     tbs = person.simulation.tax_benefit_system
     if "owners_draw_niit_exclusion" not in tbs.variables:
@@ -118,12 +142,11 @@ class qualified_business_income_deduction(Variable):
             # SSTB exclusion before netting signed active income.
             simulation = tax_unit.simulation
             filing_status = tax_unit("filing_status", period)
-            excess = max_(0, taxinc_less_qbid - p.phase_out.start[filing_status])
-            length = p.phase_out.length[filing_status]
-            reduction = np.divide(
-                excess, length, out=np.ones_like(excess, dtype=float), where=length > 0
-            )
-            applicable_rate = 1 - min_(1, reduction)
+            start_64 = _normalize_f32_cents(p.phase_out.start[filing_status])
+            length_64 = _normalize_f32_cents(p.phase_out.length[filing_status])
+            taxinc_64 = _normalize_f32_cents(taxinc_less_qbid)
+            excess_64 = max_(0.0, taxinc_64 - start_64)
+            remaining_64 = where(length_64 > 0, max_(0.0, length_64 - excess_64), 0.0)
             business_is_qualified = person("business_is_qualified", period)
             pass_through_abolished = _is_variable_abolished(
                 simulation, "partnership_s_corp_income", period
@@ -168,14 +191,46 @@ class qualified_business_income_deduction(Variable):
             legacy_sstb = person("business_is_sstb", period)
             non_sstb = where(legacy_sstb, 0.0, active_qbi)
             sstb = active_sstb_qbi + where(legacy_sstb, active_qbi, 0.0)
-            person_active_qbi = non_sstb + sstb * tax_unit.project(
-                applicable_rate
-            ).astype(np.float64)
-            all_cent_tu = tax_unit.all((~filer) | _is_exact_cent_f64(person_active_qbi))
+            non_sstb_cent = tax_unit.all((~filer) | _is_exact_cent_f64(non_sstb))
+            tu_non_sstb = where(
+                non_sstb_cent,
+                tax_unit.sum(np.round(non_sstb * 100.0) * filer) / 100.0,
+                tax_unit.sum(non_sstb * filer),
+            )
+            sstb_cent = tax_unit.all((~filer) | _is_exact_cent_f64(sstb))
+            tu_sstb = where(
+                sstb_cent,
+                tax_unit.sum(np.round(sstb * 100.0) * filer) / 100.0,
+                tax_unit.sum(sstb * filer),
+            )
+            # Apply the section 199A(d)(3) phaseout ratio after summing across
+            # filers in the tax unit using (tu_sstb * remaining) / length so
+            # exact rational fractions (e.g. 10%) do not lose 1 ULP on $1,000.
+            scaled_sstb = where(
+                length_64 <= 0,
+                0.0,
+                where(
+                    remaining_64 >= length_64,
+                    tu_sstb,
+                    where(
+                        remaining_64 <= 0,
+                        0.0,
+                        np.divide(
+                            tu_sstb * remaining_64,
+                            length_64,
+                            out=np.zeros_like(tu_sstb, dtype=np.float64),
+                            where=length_64 > 0,
+                        ),
+                    ),
+                ),
+            )
+            both_cent = _is_exact_cent_f64(tu_non_sstb) & _is_exact_cent_f64(
+                scaled_sstb
+            )
             total_active_qbi = where(
-                all_cent_tu,
-                tax_unit.sum(np.round(person_active_qbi * 100.0) * filer) / 100.0,
-                tax_unit.sum(person_active_qbi * filer),
+                both_cent,
+                (np.round(tu_non_sstb * 100.0) + np.round(scaled_sstb * 100.0)) / 100.0,
+                tu_non_sstb + scaled_sstb,
             )
             floor = p.deduction_floor.amount.calc(total_active_qbi)
             return max_(pre_floor_qbid, floor)
@@ -208,9 +263,22 @@ def exclude_passive_qbi(
     partnership = person("partnership_income", period)
     s_corp = person("s_corp_income", period)
     combined = person("partnership_s_corp_income", period)
-    uses_components = np.asarray(combined, dtype=np.float32) == np.asarray(
-        partnership, dtype=np.float32
-    ) + np.asarray(s_corp, dtype=np.float32)
+    combined_supplied = has_input_for_period(
+        simulation, "partnership_s_corp_income", period
+    )
+    components_supplied = has_input_for_period(
+        simulation, "partnership_income", period
+    ) or has_input_for_period(simulation, "s_corp_income", period)
+    uses_components = (
+        np.asarray(combined, dtype=np.float32)
+        == np.asarray(partnership, dtype=np.float32)
+        + np.asarray(s_corp, dtype=np.float32)
+    ) & (
+        (not combined_supplied)
+        | components_supplied
+        | (np.asarray(partnership) != 0)
+        | (np.asarray(s_corp) != 0)
+    )
     pass_through_active = where(
         qualified_pass_through,
         where(
@@ -371,12 +439,19 @@ def exclude_passive_qbi(
 
     # Split Schedule C profit between non-SSTB and SSTB for SE-tax, pension,
     # and Schedule C health insurance attribution (cent-normalized in float64).
-    total_se_profit = max_(
-        0.0, _normalize_f32_cents(person("total_self_employment_income", period))
+    se_non_sstb_raw = person("self_employment_income", period)
+    total_se_raw = person("total_self_employment_income", period)
+    se_uses_components = np.asarray(total_se_raw, dtype=np.float32) == (
+        np.asarray(se_non_sstb_raw, dtype=np.float32)
+        + np.asarray(sstb_se_raw, dtype=np.float32)
     )
-    pos_se_non_sstb = max_(
-        0.0, _normalize_f32_cents(person("self_employment_income", period))
+    total_se_exact = where(
+        se_uses_components,
+        _exact_cent_linear([(1, se_non_sstb_raw), (1, sstb_se_raw)], person.count),
+        _normalize_f32_cents(total_se_raw),
     )
+    total_se_profit = max_(0.0, total_se_exact)
+    pos_se_non_sstb = max_(0.0, _normalize_f32_cents(se_non_sstb_raw))
     pos_se_sstb = max_(0.0, _normalize_f32_cents(sstb_se_raw))
     pos_se_sum = pos_se_non_sstb + pos_se_sstb
     sched_c_non_sstb_share = np.divide(
@@ -391,8 +466,11 @@ def exclude_passive_qbi(
         out=np.zeros_like(pos_se_sum),
         where=pos_se_sum > 0,
     )
-    sched_c_non_sstb = total_se_profit * sched_c_non_sstb_share
-    sched_c_sstb = total_se_profit * sched_c_sstb_share
+    exact_split = np.abs(total_se_profit - pos_se_sum) <= 1e-12
+    sched_c_non_sstb = where(
+        exact_split, pos_se_non_sstb, total_se_profit * sched_c_non_sstb_share
+    )
+    sched_c_sstb = where(exact_split, pos_se_sstb, total_se_profit * sched_c_sstb_share)
     farm_se = max_(0.0, _normalize_f32_cents(person("farm_operations_income", period)))
 
     # Attribute each QBI deduction directly in float64 to the business(es) that
@@ -759,17 +837,31 @@ def exclude_passive_qbi(
     )
     computed_orig_sstb_64 = sstb_gross - orig_ded_64 * orig_sstb_share_64
 
+    qbi_reformed = (not qbi_abolished) and (
+        not supplied("qualified_business_income")
+        and _has_reformed_formula(simulation, "qualified_business_income", period)
+    )
+    sstb_reformed = (not sstb_abolished) and (
+        not supplied("sstb_qualified_business_income")
+        and _has_reformed_formula(simulation, "sstb_qualified_business_income", period)
+    )
+
     if qbi_abolished:
         active_non_sstb = np.zeros(person.count, dtype=np.float64)
+    elif qbi_reformed:
+        active_non_sstb = _normalize_f32_cents(non_sstb_qbi_raw)
     else:
         same_as_computed = np.asarray(non_sstb_qbi_raw, dtype=np.float32) == np.asarray(
             computed_orig_non_sstb_f32, dtype=np.float32
         )
         no_components = orig_non_sstb_abs == 0
-        direct_override = _exact_cent_linear(
-            [(1, non_sstb_qbi_raw), (-1, passive_qbi), (-1, passive_estate_qbi)],
-            person.count,
-        ) + passive_deductions * where(positive_sstb == 0, 1.0, 0.0)
+        direct_override = (
+            _exact_cent_linear(
+                [(1, non_sstb_qbi_raw), (-1, passive_qbi), (-1, passive_estate_qbi)],
+                person.count,
+            )
+            + passive_deductions
+        )
         delta_non_sstb = (
             _normalize_f32_cents(non_sstb_qbi_raw) - computed_orig_non_sstb_64
         )
@@ -785,6 +877,8 @@ def exclude_passive_qbi(
 
     if sstb_abolished:
         active_sstb = np.zeros(person.count, dtype=np.float64)
+    elif sstb_reformed:
+        active_sstb = _normalize_f32_cents(sstb_qbi_raw)
     else:
         same_sstb = np.asarray(sstb_qbi_raw, dtype=np.float32) == np.asarray(
             computed_orig_sstb_f32, dtype=np.float32

@@ -15,16 +15,24 @@ OVERLAP_EXPLICIT_MARKER = "eitc_passive_income_also_in_earned_income_is_explicit
 _builder_state = threading.local()
 
 
-def _period_year_key(raw_period):
+def _canonical_period_key(raw_period):
     if raw_period is None:
         return None
     try:
         p = as_period(raw_period)
-        if p is not None and hasattr(p, "start") and p.start is not None:
-            return p.start.year
+        if p is not None:
+            return str(p)
     except Exception:
         pass
     return str(raw_period)
+
+
+def _find_matching_key(mapping, period_key):
+    target = _canonical_period_key(period_key)
+    for k in mapping:
+        if _canonical_period_key(k) == target:
+            return k
+    return None
 
 
 def _mark_person_period(person_data, period_key, default_period, *, overwrite=False):
@@ -35,17 +43,20 @@ def _mark_person_period(person_data, period_key, default_period, *, overwrite=Fa
         if existing is None or overwrite:
             person_data[OVERLAP_EXPLICIT_MARKER] = True
         elif isinstance(existing, dict) and default_period is not None:
-            existing.setdefault(default_period, True)
+            if _find_matching_key(existing, default_period) is None:
+                existing[default_period] = True
         return
     if existing is None:
         person_data[OVERLAP_EXPLICIT_MARKER] = {period_key: True}
     elif isinstance(existing, dict):
-        if overwrite:
-            existing[period_key] = True
+        matched = _find_matching_key(existing, period_key)
+        if matched is not None:
+            if overwrite:
+                existing[matched] = True
         else:
-            existing.setdefault(period_key, True)
+            existing[period_key] = True
     elif default_period is not None:
-        if str(period_key) == str(default_period):
+        if _canonical_period_key(period_key) == _canonical_period_key(default_period):
             if overwrite:
                 person_data[OVERLAP_EXPLICIT_MARKER] = {period_key: True}
             else:
@@ -95,7 +106,9 @@ def mark_explicit_qbi_overlap_inputs(situation, default_period=None):
                 ):
                     idx_int = int(idx)
                     if 0 <= idx_int < len(people_list):
-                        axis_period = axis.get("period", default_period)
+                        axis_period = axis.get("period")
+                        if axis_period is None:
+                            axis_period = default_period
                         _mark_person_period(
                             people_list[idx_int],
                             axis_period,
@@ -135,7 +148,7 @@ def install_qbi_overlap_input_tracking():
                 or OVERLAP_EXPLICIT_MARKER not in sim.tax_benefit_system.variables
             ):
                 continue
-            key = (id(sim), _period_year_key(period), branch_name)
+            key = (id(sim), _canonical_period_key(period), branch_name)
             if key in frame["marker_writes"]:
                 continue
             marker = holder.population.get_holder(OVERLAP_EXPLICIT_MARKER)
@@ -202,7 +215,7 @@ def install_qbi_overlap_input_tracking():
                 sim = getattr(holder, "simulation", None)
                 if var_name == OVERLAP_EXPLICIT_MARKER and sim is not None:
                     frame["marker_writes"].add(
-                        (id(sim), _period_year_key(period), branch_name)
+                        (id(sim), _canonical_period_key(period), branch_name)
                     )
                 elif (
                     var_name == OVERLAP_VARIABLE and not holder.variable.is_neutralized

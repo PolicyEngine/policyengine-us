@@ -61,6 +61,11 @@ PERSON_OUTPUTS = [
     "qualified_business_income",
     "sstb_qualified_business_income",
     "business_is_sstb",
+    "business_is_qualified",
+    "self_employment_income",
+    "sstb_self_employment_income",
+    "partnership_s_corp_income",
+    "self_employment_tax_ald_person",
     "ia_qbi_deduction",
 ]
 
@@ -272,12 +277,32 @@ def _check(units, year):
     reference = pre_floor
     ceiling = cap
     if p.deduction_floor.in_effect:
+        # IRC section 199A(i) requires material participation, so passive
+        # rental_income is excluded from active QBI and SE tax is attributed
+        # solely to active self-employment sources.
         legacy = run["business_is_sstb"] > 0
-        qbi = run["qualified_business_income"]
-        non_sstb = np.where(legacy, 0, qbi)
-        sstb = run["sstb_qualified_business_income"] + np.where(legacy, qbi, 0)
-        eligible = non_sstb + sstb * _applicable_rate(run)[run["unit"]]
-        floor = p.deduction_floor.amount.calc(_unit_sum(run, filer * eligible))
+        qual = run["business_is_qualified"] > 0
+        se_non = run["self_employment_income"]
+        se_sstb = run["sstb_self_employment_income"]
+        pt = run["partnership_s_corp_income"]
+        se_tax = run["self_employment_tax_ald_person"]
+        pos_se_non = np.maximum(0.0, se_non)
+        pos_se_sstb = np.maximum(0.0, se_sstb)
+        pos_se_sum = pos_se_non + pos_se_sstb
+        se_non_share = np.divide(
+            pos_se_non, pos_se_sum, out=np.zeros_like(pos_se_sum), where=pos_se_sum > 0
+        )
+        se_sstb_share = np.divide(
+            pos_se_sstb, pos_se_sum, out=np.zeros_like(pos_se_sum), where=pos_se_sum > 0
+        )
+        active_non = np.where(qual, se_non + pt - se_tax * se_non_share, 0.0)
+        active_sstb = se_sstb - se_tax * se_sstb_share
+        non_sstb = np.where(legacy, 0.0, active_non)
+        sstb = active_sstb + np.where(legacy, active_non, 0.0)
+        tu_non_sstb = _unit_sum(run, filer * non_sstb)
+        tu_sstb = _unit_sum(run, filer * sstb)
+        eligible_tu = tu_non_sstb + tu_sstb * _applicable_rate(run)
+        floor = p.deduction_floor.amount.calc(eligible_tu)
         reference = np.maximum(pre_floor, floor)
         ceiling = np.maximum(cap, floor)
     np.testing.assert_allclose(deduction, reference, atol=TOLERANCE)
