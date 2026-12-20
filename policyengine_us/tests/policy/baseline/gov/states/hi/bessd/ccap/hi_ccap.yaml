@@ -895,3 +895,84 @@
   output:
     # Positive supplied rate establishes care attendance: min(1,500, 650) - 180 = 470.
     hi_ccap: 470
+
+- name: Fully accounted annual charges do not leak rounding residual to an omitted registered sibling.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_explicit:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 36_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        immigration_status: {2026: CITIZEN}
+      lic_a_explicit:
+        age: {2026: 1}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 30}
+        pre_subsidy_childcare_expenses: {2026: 10_000}
+        hi_ccap_provider_category: LICENSED_CENTER_OR_GROUP_HOME
+      lic_b_explicit:
+        age: {2026: 4}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 30}
+        pre_subsidy_childcare_expenses: {2026: 5_000}
+        hi_ccap_provider_category: LICENSED_CENTER_OR_GROUP_HOME
+      reg_explicit:
+        age: {2026: 6}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 30}
+        pre_subsidy_childcare_expenses: {2026: 0}
+        hi_ccap_provider_category: REGISTERED_FAMILY
+      parent_omitted:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 36_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        immigration_status: {2026: CITIZEN}
+      lic_a_omitted:
+        age: {2026: 1}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 30}
+        pre_subsidy_childcare_expenses: {2026: 10_000}
+        hi_ccap_provider_category: LICENSED_CENTER_OR_GROUP_HOME
+      lic_b_omitted:
+        age: {2026: 4}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 30}
+        pre_subsidy_childcare_expenses: {2026: 5_000}
+        hi_ccap_provider_category: LICENSED_CENTER_OR_GROUP_HOME
+      reg_omitted:
+        age: {2026: 6}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 30}
+        hi_ccap_provider_category: REGISTERED_FAMILY
+    tax_units:
+      unit_explicit:
+        members: [parent_explicit, lic_a_explicit, lic_b_explicit, reg_explicit]
+      unit_omitted:
+        members: [parent_omitted, lic_a_omitted, lic_b_omitted, reg_omitted]
+    spm_units:
+      unit_explicit:
+        members: [parent_explicit, lic_a_explicit, lic_b_explicit, reg_explicit]
+        takes_up_tanf_if_eligible: {2026: false}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 15_000}
+        hi_ccap_copay:
+          2026-10: 360
+      unit_omitted:
+        members: [parent_omitted, lic_a_omitted, lic_b_omitted, reg_omitted]
+        takes_up_tanf_if_eligible: {2026: false}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 15_000}
+        hi_ccap_copay:
+          2026-10: 360
+    households:
+      hh_explicit:
+        members: [parent_explicit, lic_a_explicit, lic_b_explicit, reg_explicit]
+        state_code: {2026: HI}
+      hh_omitted:
+        members: [parent_omitted, lic_a_omitted, lic_b_omitted, reg_omitted]
+        state_code: {2026: HI}
+  output:
+    # $10,000 + $5,000 = $15,000 exact annual total leaves $0 for the registered
+    # sibling whether omitted or explicitly zero; $360 copay - $200 waiver = $160
+    # remaining copay collected -> $1,250 - $160 = $1,090 for both units.
+    hi_ccap: [1_090, 1_090]

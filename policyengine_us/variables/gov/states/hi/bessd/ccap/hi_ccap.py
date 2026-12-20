@@ -26,52 +26,70 @@ class hi_ccap(Variable):
             | (person("hi_ccap_monthly_care_hours", period) > 0)
             | (rate > 0)
         )
-        # Allocate the unit bill across children in care, preserving reported
-        # per-child expenses and splitting any remainder across omitted entries.
-        # pre_subsidy_childcare_expenses defaults to -0.0 when omitted, distinct
-        # from an explicit +0.0 charge.
-        unit_bill = max_(spm_unit("spm_unit_pre_subsidy_childcare_expenses", period), 0)
-        unit_bill_proj = spm_unit.project(unit_bill)
+        # Allocate the unit bill across children in care in exact integer
+        # annual cents before dividing by 12 so float32 monthly residuals do
+        # not assign phantom charges to omitted siblings.
+        # pre_subsidy_childcare_expenses defaults to -0.0 when omitted,
+        # distinct from an explicit +0.0 charge.
+        unit_bill_annual_cents = np.rint(
+            max_(
+                spm_unit("spm_unit_pre_subsidy_childcare_expenses", year).astype(
+                    np.float64
+                ),
+                0.0,
+            )
+            * 100
+        )
+        unit_bill_proj_cents = spm_unit.project(unit_bill_annual_cents)
         has_person_input = has_input_for_period(
             person.simulation, "pre_subsidy_childcare_expenses", year
         )
         person_bill = person("pre_subsidy_childcare_expenses", year)
         is_reported = has_person_input & ~np.signbit(person_bill)
-        reported_charge = where(
+        reported_annual_cents = where(
             in_care & is_reported,
-            max_(person_bill, 0) / MONTHS_IN_YEAR,
-            0,
+            np.rint(max_(person_bill.astype(np.float64), 0.0) * 100),
+            0.0,
         )
         omitted_in_care = in_care & ~is_reported
-        sum_reported = spm_unit.project(spm_unit.sum(reported_charge))
+        sum_reported_cents = spm_unit.project(spm_unit.sum(reported_annual_cents))
         n_omitted = spm_unit.project(spm_unit.sum(omitted_in_care))
         n_in_care = spm_unit.project(spm_unit.sum(in_care))
 
         # When some children in care are omitted, keep reported charges (scaled
         # down only if reported charges exceed the unit bill) and split the
         # remaining unit bill evenly among omitted children in care.
-        scaled_reported = (
-            reported_charge * unit_bill_proj / where(sum_reported > 0, sum_reported, 1)
+        scaled_reported_cents = (
+            reported_annual_cents
+            * unit_bill_proj_cents
+            / where(sum_reported_cents > 0, sum_reported_cents, 1.0)
         )
-        even_all = where(
-            in_care, unit_bill_proj / where(n_in_care > 0, n_in_care, 1), 0
+        even_all_cents = where(
+            in_care,
+            unit_bill_proj_cents / where(n_in_care > 0, n_in_care, 1.0),
+            0.0,
         )
-        even_omitted = where(
+        even_omitted_cents = where(
             omitted_in_care,
-            max_(unit_bill_proj - sum_reported, 0) / where(n_omitted > 0, n_omitted, 1),
-            0,
+            max_(unit_bill_proj_cents - sum_reported_cents, 0.0)
+            / where(n_omitted > 0, n_omitted, 1.0),
+            0.0,
         )
-        partial_allocation = where(
-            sum_reported <= unit_bill_proj,
-            reported_charge + even_omitted,
-            scaled_reported,
+        partial_allocation_cents = where(
+            sum_reported_cents <= unit_bill_proj_cents,
+            reported_annual_cents + even_omitted_cents,
+            scaled_reported_cents,
         )
-        full_allocation = where(sum_reported > 0, scaled_reported, even_all)
-        child_charge = where(n_omitted > 0, partial_allocation, full_allocation)
+        full_allocation_cents = where(
+            sum_reported_cents > 0, scaled_reported_cents, even_all_cents
+        )
+        child_charge = where(
+            n_omitted > 0, partial_allocation_cents, full_allocation_cents
+        ) / (MONTHS_IN_YEAR * 100)
 
         # HAR 17-798.2-13(b)(2) and 17-798.3-16(a)(4): compare each eligible
         # child's provider charge against the child's maximum monthly rate.
-        child_capped = min_(child_charge, max_(rate, 0))
+        child_capped = min_(child_charge, max_(rate.astype(np.float64), 0.0))
         capped_expenses = spm_unit.sum(child_capped)
 
         # HAR 17-798.3-16(b): starting August 6, 2021, waive up to $100 per
@@ -82,19 +100,21 @@ class hi_ccap(Variable):
         is_qualifying = (child_capped > 0) & qualifying_provider
         is_nonqualifying = (child_capped > 0) & ~qualifying_provider
         waiver = spm_unit.sum(
-            where(is_qualifying, min_(child_charge, p.waiver_amount), 0)
+            where(is_qualifying, min_(child_charge, float(p.waiver_amount)), 0.0)
         )
-        remaining_copay = max_(spm_unit("hi_ccap_copay", period) - waiver, 0)
+        remaining_copay = max_(
+            spm_unit("hi_ccap_copay", period).astype(np.float64) - waiver, 0.0
+        )
 
         # HAR 17-798.3-16(b)(3): in a mixed-provider family, do not collect any
         # remaining copay beyond the computed payments for nonqualifying children.
         has_mixed_providers = spm_unit.any(is_qualifying) & spm_unit.any(
             is_nonqualifying
         )
-        nonqualifying_capped = spm_unit.sum(where(is_nonqualifying, child_capped, 0))
+        nonqualifying_capped = spm_unit.sum(where(is_nonqualifying, child_capped, 0.0))
         collected_copay = where(
             has_mixed_providers,
             min_(remaining_copay, nonqualifying_capped),
             remaining_copay,
         )
-        return max_(capped_expenses - collected_copay, 0)
+        return max_(capped_expenses - collected_copay, 0.0)
