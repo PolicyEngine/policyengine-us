@@ -1,6 +1,26 @@
 from policyengine_us.model_api import *
 
 
+def _monthly_exact_f64(entity, variable_name, period):
+    """Read an income in float64 without float32 annual/12 double rounding."""
+    var = entity.simulation.tax_benefit_system.variables[variable_name]
+    if var.definition_period == YEAR:
+        annual = entity(variable_name, period.this_year).astype(np.float64)
+        return np.round(annual, 2) / MONTHS_IN_YEAR
+    monthly = entity(variable_name, period).astype(np.float64)
+    return np.round(monthly * MONTHS_IN_YEAR, 2) / MONTHS_IN_YEAR
+
+
+def _person_gross_earned_f64(person, period, parameters):
+    if has_input_for_period(person.simulation, "tanf_gross_earned_income", period):
+        return _monthly_exact_f64(person, "tanf_gross_earned_income", period)
+    sources = parameters(period).gov.hhs.tanf.cash.income.sources.earned
+    total = np.zeros(person.count, dtype=np.float64)
+    for source in sources:
+        total = total + _monthly_exact_f64(person, source, period)
+    return total
+
+
 class wa_tanf_income_eligible(Variable):
     value_type = bool
     entity = SPMUnit
@@ -14,15 +34,19 @@ class wa_tanf_income_eligible(Variable):
     defined_for = StateCode.WA
 
     def formula(spm_unit, period, parameters):
-        member_earnings = spm_unit.members("tanf_gross_earned_income", period)
-        student_earnings_exempt = spm_unit.members(
-            "wa_tanf_student_earnings_exempt", period
+        person = spm_unit.members
+        member_earnings = _person_gross_earned_f64(person, period, parameters)
+        student_earnings_exempt = person("wa_tanf_student_earnings_exempt", period)
+        gross_earned = np.round(
+            spm_unit.sum(where(student_earnings_exempt, 0.0, member_earnings)),
+            9,
         )
-        gross_earned = spm_unit.sum(where(student_earnings_exempt, 0, member_earnings))
         p = parameters(period).gov.states.wa.dshs.tanf
         size = spm_unit("spm_unit_size", period.this_year)
         size_capped = min_(size, p.maximum_family_size)
-        gross_earned_eligible = gross_earned < p.income.limit[size_capped]
+        gross_earned_eligible = gross_earned < p.income.limit[size_capped].astype(
+            np.float64
+        )
 
         countable_income = spm_unit("wa_tanf_countable_income", period)
         payment_standard = spm_unit("wa_tanf_payment_standard", period)

@@ -193,3 +193,117 @@
   output:
     # Each supplied net income is below $570. Only $1,639 is below $1,640.
     wa_tanf_income_eligible: [true, false, false]
+
+- name: Case 17, 18-year-old full-time secondary student earnings are disregarded.
+  period: 2018-01
+  input:
+    people:
+      parent_18:
+        age: 35
+        employment_income_before_lsr: 6_000
+      student_18:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income_before_lsr: 4_068
+      parent_19:
+        age: 35
+        employment_income_before_lsr: 6_000
+      student_19:
+        age: 19
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income_before_lsr: 4_068
+    households:
+      hh_18:
+        members: [parent_18, student_18]
+        state_code: WA
+      hh_19:
+        members: [parent_19, student_19]
+        state_code: WA
+    spm_units:
+      unit_18:
+        members: [parent_18, student_18]
+      unit_19:
+        members: [parent_19, student_19]
+  output:
+    # Jan 2018: 2-person payment standard $420, gross limit $839; net = $419.50 < $420.
+    # 18yo full-time secondary student is exempt (gross $500 < $839); 19yo is not ($839 >= $839).
+    wa_tanf_student_earnings_exempt: [false, true, false, false]
+    wa_tanf_income_eligible: [true, false]
+
+- name: Case 18, part-time minor student working under 35 hours per week is exempt.
+  period: 2018-01
+  input:
+    people:
+      parent_pt_ok:
+        age: 35
+        employment_income_before_lsr: 6_000
+      student_pt_ok:
+        age: 17
+        is_full_time_student: false
+        is_part_time_college_student: true
+        weekly_hours_worked_before_lsr: 6
+        employment_income_before_lsr: 4_068
+      parent_pt_35:
+        age: 35
+        employment_income_before_lsr: 6_000
+      student_pt_35:
+        age: 17
+        is_full_time_student: false
+        is_part_time_college_student: true
+        weekly_hours_worked_before_lsr: 35
+        employment_income_before_lsr: 4_068
+    households:
+      hh_pt_ok:
+        members: [parent_pt_ok, student_pt_ok]
+        state_code: WA
+      hh_pt_35:
+        members: [parent_pt_35, student_pt_35]
+        state_code: WA
+    spm_units:
+      unit_pt_ok:
+        members: [parent_pt_ok, student_pt_ok]
+      unit_pt_35:
+        members: [parent_pt_35, student_pt_35]
+  output:
+    # RCW 74.08A.230(2)(b): minor half-time student working < 35 hrs/wk is exempt; 35 hrs/wk is not.
+    wa_tanf_student_earnings_exempt: [false, true, false, false]
+    wa_tanf_income_eligible: [true, false]
+
+- name: Case 19, split household earnings exactly at the gross limit fail strict inequality.
+  period: 2018-01
+  input:
+    people:
+      parent_frac:
+        age: 35
+        employment_income_before_lsr: 9_601.20
+      minor_frac:
+        age: 17
+        is_in_secondary_school: false
+        is_full_time_student: false
+        employment_income_before_lsr: 466.80
+      parent_whole:
+        age: 35
+        employment_income_before_lsr: 9_600
+      minor_whole:
+        age: 17
+        is_in_secondary_school: false
+        is_full_time_student: false
+        employment_income_before_lsr: 468
+    households:
+      hh_frac:
+        members: [parent_frac, minor_frac]
+        state_code: WA
+      hh_whole:
+        members: [parent_whole, minor_whole]
+        state_code: WA
+    spm_units:
+      unit_frac:
+        members: [parent_frac, minor_frac]
+      unit_whole:
+        members: [parent_whole, minor_whole]
+  output:
+    # Both units have exact $839.00/mo gross ($800.10 + $38.90 and $800 + $39) and $419.50 net.
+    # Neither is strictly below the $839 gross limit.
+    wa_tanf_income_eligible: [false, false]
