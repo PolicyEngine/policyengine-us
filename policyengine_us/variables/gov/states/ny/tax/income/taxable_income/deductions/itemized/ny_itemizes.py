@@ -59,15 +59,6 @@ def coordinated_spouse_heads(tax_unit, period, elects):
     if not (separate & elects).any():
         return no_spouses
 
-    # Without marital units in a household situation, Core can put
-    # unrelated filers in one default unit.
-    situation = tax_unit.simulation.situation_input
-    if (
-        situation is not None
-        and not {"marital_unit", "marital_units"} & situation.keys()
-    ):
-        return no_spouses
-
     head = person("is_tax_unit_head", period)
     in_ny = person.household("state_code", period) == StateCode.NY
     separate_head = head & in_ny & tax_unit.project(separate)
@@ -85,7 +76,21 @@ def coordinated_spouse_heads(tax_unit, period, elects):
     if not linked_heads.any():
         return linked_heads
 
-    required = tax_unit("ny_tax_unit_is_required_to_file", period)
+    # Evaluate ny_tax_unit_is_required_to_file on a non-itemizing override
+    # branch so its AMT check (which depends on federal SALT -> NYC tax ->
+    # ny_deductions / ny_itemizes) never re-enters ny_itemizes or
+    # coordinated_spouse_heads and cannot trigger a CycleError.
+    simulation = tax_unit.simulation
+    sentinel = object()
+    previous = simulation.branches.get("ny_not_itemizing", sentinel)
+    branch = None
+    try:
+        branch = get_ny_itemization_branch(tax_unit, period, itemizes=False)
+        required = branch.calculate("ny_tax_unit_is_required_to_file", period)
+    finally:
+        restore_ny_itemization_branch(
+            simulation, "ny_not_itemizing", branch, previous, sentinel
+        )
     required_heads = linked_heads & tax_unit.project(required)
     return linked_heads & (marital_unit.sum(required_heads) == 2)
 
@@ -119,16 +124,18 @@ class ny_itemizes(Variable):
     label = "Itemizes New York deductions"
     documentation = (
         "Whether the tax unit elects to itemize on its New York return. "
-        "An uncoordinated return must have itemized deductions exceeding "
-        "the standard deduction; linked separate spouses required to file "
-        "must both have itemized deductions at least equal to standard, "
-        "with at least one strictly exceeding standard. Before 2018, "
-        "only federal itemizers may elect. For City residents and filers "
-        "with tuition expenses, compare State and City tax under both "
-        "elections. On a tie, filers with tuition take the standard "
-        "deduction. When both linked spouses must file separate New York "
-        "returns, both must elect itemization. Compare their combined tax "
-        "when either return needs a tax comparison."
+        "Before 2018, only federal itemizers may elect. Outside New York City, "
+        "an uncoordinated return elects when itemized deductions exceed the "
+        "standard deduction; in New York City, any eligible filer may elect "
+        "when itemizing lowers combined State and City tax (including through "
+        "the City school tax credit). For City residents and filers with "
+        "tuition expenses, compare State and City tax under both elections. "
+        "On a tie, filers with tuition or without itemized deductions exceeding "
+        "standard take the standard deduction. When both linked spouses must "
+        "file separate New York returns, both must make the same election, "
+        "comparing their combined State and City tax whenever either spouse "
+        "has itemized deductions below standard, lives in New York City, or "
+        "has college tuition expenses."
     )
     definition_period = YEAR
     defined_for = StateCode.NY
@@ -143,6 +150,9 @@ class ny_itemizes(Variable):
         "https://legislation.nysenate.gov/pdf/bills/2017/S7509C#page=42",
         # 2017 Form IT-201 instructions, line 34 (supports the 2017 rule).
         "https://www.tax.ny.gov/pdf/2017/inc/it201i_2017.pdf#page=20",
+        # 2018 Form IT-201 instructions, p. 21 (election allowed even when
+        # itemized deductions do not exceed standard if total tax is lower).
+        "https://www.tax.ny.gov/pdf/2018/inc/it201i_2018.pdf#page=21",
         # 2018 Form IT-196 instructions, New for 2018.
         "https://www.tax.ny.gov/pdf/2018/inc/it196i_2018.pdf#page=1",
         # 2025 Form IT-201 instructions, line 34, whose note gives the choice
@@ -161,6 +171,7 @@ class ny_itemizes(Variable):
         standard = tax_unit("ny_standard_deduction", period)
         itemized = tax_unit("ny_itemized_deductions", period)
         tuition = tax_unit("ny_allowable_college_tuition_expenses", period)
+        in_nyc = tax_unit.any(tax_unit.members.household("in_nyc", period))
         simulation = tax_unit.simulation
         sentinel = object()
         previous_itemizing = simulation.branches.get("ny_itemizing", sentinel)
@@ -180,41 +191,40 @@ class ny_itemizes(Variable):
             else:
                 may_itemize = np.ones(tax_unit.count, dtype=bool)
             exceeds_standard = may_itemize & (itemized > standard)
-            spouse_heads = coordinated_spouse_heads(tax_unit, period, exceeds_standard)
+            potential_elects = exceeds_standard | (may_itemize & in_nyc)
+            spouse_heads = coordinated_spouse_heads(tax_unit, period, potential_elects)
             marital_unit = tax_unit.members.marital_unit
-            pair_has_below_standard = np.zeros(tax_unit.count, dtype=bool)
+            pair_has_not_exceeding = np.zeros(tax_unit.count, dtype=bool)
             if spouse_heads.any():
                 # Under N.Y. Tax Law section 615(b)(1), linked separate filers
-                # both required to file may both elect to itemize even when one
-                # spouse's itemized deduction is below standard, so compare
-                # combined liability whenever at least one spouse exceeds
-                # standard and both may itemize.
-                pair_has_exceeding = marital_unit.any(
-                    spouse_heads & tax_unit.project(exceeds_standard)
+                # both required to file must make the same election, and may
+                # both elect to itemize even when one or both have itemized
+                # deductions at or below standard if combined State and City
+                # tax is lower.
+                pair_has_potential = marital_unit.any(
+                    spouse_heads & tax_unit.project(potential_elects)
                 )
                 in_coordinated_pair = tax_unit.any(spouse_heads)
-                below_standard = itemized < standard
-                pair_has_below_standard = tax_unit.any(
+                not_exceeding = itemized <= standard
+                pair_has_not_exceeding = tax_unit.any(
                     spouse_heads
-                    & marital_unit.any(spouse_heads & tax_unit.project(below_standard))
+                    & marital_unit.any(spouse_heads & tax_unit.project(not_exceeding))
                 )
                 candidates = where(
                     in_coordinated_pair,
-                    may_itemize & tax_unit.any(spouse_heads & pair_has_exceeding),
-                    exceeds_standard,
+                    may_itemize & tax_unit.any(spouse_heads & pair_has_potential),
+                    potential_elects,
                 )
                 candidates = require_matching_spouse_elections(
                     tax_unit, candidates, spouse_heads
                 )
             else:
-                candidates = exceeds_standard
-            in_nyc = tax_unit.any(tax_unit.members.household("in_nyc", period))
-            # NYC's refundable school tax credit can shrink with taxable income
-            # even when neither choice includes a tuition benefit, and linked
-            # MFS pairs with one spouse below standard must compare combined tax.
-            compare_tax = candidates & (
-                (tuition > 0) | in_nyc | pair_has_below_standard
-            )
+                candidates = potential_elects
+            # NYC's refundable school tax credit can move with taxable income
+            # even when neither choice exceeds the standard deduction, and
+            # linked MFS pairs where either spouse is at or below standard must
+            # compare combined tax.
+            compare_tax = candidates & ((tuition > 0) | in_nyc | pair_has_not_exceeding)
             if not compare_tax.any():
                 return candidates
             if spouse_heads.any():
@@ -222,7 +232,8 @@ class ny_itemizes(Variable):
                 compare_tax |= tax_unit.any(
                     spouse_heads & marital_unit.any(comparing_heads)
                 )
-            itemizing = get_ny_itemization_branch(tax_unit, period, itemizes=True)
+            if itemizing is None:
+                itemizing = get_ny_itemization_branch(tax_unit, period, itemizes=True)
             not_itemizing = get_ny_itemization_branch(tax_unit, period, itemizes=False)
             # The election moves New York taxable income, which New York City
             # taxable income adds, and it decides the college tuition credit, so
@@ -254,10 +265,14 @@ class ny_itemizes(Variable):
                 previous_not_itemizing,
                 sentinel,
             )
-        # Preserve the larger deduction on a tie without a tuition credit.
+        # Preserve the larger deduction on a tie only when itemized deductions
+        # strictly exceed standard and no tuition credit applies.
         tolerance = 0.01
         savings = tax_if_not_itemizing - tax_if_itemizing
         has_tuition = tuition > 0
+        requires_strict_savings = (
+            has_tuition | (~exceeds_standard) | pair_has_not_exceeding
+        )
         if spouse_heads.any():
             spouse_savings = where(spouse_heads, tax_unit.project(savings), 0)
             pair_savings = marital_unit.sum(spouse_savings)
@@ -268,8 +283,11 @@ class ny_itemizes(Variable):
             )
             tuition_heads = spouse_heads & tax_unit.project(has_tuition)
             has_tuition |= tax_unit.any(spouse_heads & marital_unit.any(tuition_heads))
+            requires_strict_savings = (
+                has_tuition | (~exceeds_standard) | pair_has_not_exceeding
+            )
         prefers_itemizing = where(
-            has_tuition | pair_has_below_standard,
+            requires_strict_savings,
             savings > tolerance,
             savings >= -tolerance,
         )

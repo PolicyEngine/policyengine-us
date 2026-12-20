@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.section_911 import section_911_gross_exclusion
 
 
 class ny_tax_unit_is_required_to_file(Variable):
@@ -7,22 +8,25 @@ class ny_tax_unit_is_required_to_file(Variable):
     label = "Required to file a New York resident income tax return"
     documentation = (
         "Models the federal filing obligation (IRC section 6012 gross-income "
-        "thresholds, section 6017 self-employment net earnings of $400 or "
-        "more, Form 1040 Chart C special taxes including AMT, investment "
-        "credit recapture, unreported payroll tax, and qualified retirement "
-        "penalties, and advance premium tax credit reconciliation under "
-        "26 CFR 1.6011-8(a) with the 2020 ARPA and dependent-claimant "
-        "exceptions) and the New York recomputed federal AGI plus New York "
-        "additions test. Supply the filing obligation if another provision "
-        "applies, such as a lump-sum distribution subject to tax under "
-        "section 603."
+        "thresholds including the pre-2018 section 6012(a)(1)(D)(ii) zero "
+        "exemption for claimable dependents, section 6017 self-employment net "
+        "earnings of $400 or more, Form 1040 Chart C special taxes including "
+        "AMT, investment credit recapture, unreported payroll tax, and "
+        "qualified retirement penalties, and advance premium tax credit "
+        "reconciliation under 26 CFR 1.6011-8(a) with the 2020 ARPA and "
+        "actual-dependent-claimant exceptions) and the New York recomputed "
+        "federal AGI plus New York additions test. Supply the filing "
+        "obligation if another provision applies, such as a lump-sum "
+        "distribution subject to tax under section 603."
     )
     definition_period = YEAR
     defined_for = StateCode.NY
     reference = (
         "https://www.nysenate.gov/legislation/laws/TAX/651",  # (a)(1)
+        "https://www.law.cornell.edu/uscode/text/26/6012",
         "https://www.law.cornell.edu/uscode/text/26/6017",
         "https://www.ecfr.gov/current/title-26/section-1.6011-8",
+        "https://www.irs.gov/pub/irs-prior/i1040gi--2017.pdf#page=9",
         "https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=11",
         "https://www.irs.gov/pub/irs-prior/i8962--2025.pdf#page=3",
         "https://www.irs.gov/pub/irs-prior/p974--2020.pdf#page=8",
@@ -48,29 +52,40 @@ class ny_tax_unit_is_required_to_file(Variable):
         )
         # 26 CFR 1.6011-8(a): advance PTC payments trigger a federal filing
         # obligation except in 2020 (ARPA section 9662) and except for
-        # individuals claimed as a dependent on another taxpayer's return
-        # (Form 8962 instructions, p. 3).
+        # individuals actually claimed as a dependent on another taxpayer's
+        # return (Form 8962 instructions, pp. 3 and 17). A claimable individual
+        # who is not actually claimed must still reconcile APTC.
         p_irs = parameters(period).gov.irs.income.filing_requirement
         if p_irs.aptc_reconciliation_required:
-            claimed_elsewhere = (
-                person("claimed_as_dependent_on_another_return", period)
-                | (
-                    person("is_tax_unit_head", period)
-                    & tax_unit.project(tax_unit("head_is_dependent_elsewhere", period))
-                )
-                | (
-                    person("is_tax_unit_spouse", period)
-                    & tax_unit.project(
-                        tax_unit("spouse_is_dependent_elsewhere", period)
-                    )
-                )
-            )
+            claimed_elsewhere = person("claimed_as_dependent_on_another_return", period)
             aptc_required = tax_unit.any(
                 person("aca_advance_ptc_paid_on_eligible_estimate", period)
                 & ~claimed_elsewhere
             )
         else:
             aptc_required = np.zeros(tax_unit.count, dtype=bool)
+        # Before 2018 (when section 6012(a)(1) applies with a positive
+        # exemption amount), federal tax_unit_is_required_to_file adds the full
+        # exemption amount even for a claimable dependent whose exemption
+        # amount is zero under IRC section 6012(a)(1)(D)(ii). Apply the
+        # zero-exemption dependent tests directly (IRC section 6012(a)(1)(C)
+        # and (D)(ii); 2017 Form 1040 Chart B, p. 9).
+        if not p_irs.standard_deduction_rule.applies:
+            filing_status = tax_unit("filing_status", period)
+            separate = filing_status == filing_status.possible_values.SEPARATE
+            can_be_claimed = tax_unit("head_or_spouse_is_dependent_elsewhere", period)
+            gross_income = add(
+                tax_unit, period, ["irs_gross_income"]
+            ) + section_911_gross_exclusion(tax_unit, period)
+            pre_2018_dep_required = can_be_claimed & (
+                (gross_income > tax_unit("standard_deduction", period))
+                | (
+                    (separate | tax_unit("separate_filer_itemizes", period))
+                    & (gross_income > 0)
+                )
+            )
+        else:
+            pre_2018_dep_required = np.zeros(tax_unit.count, dtype=bool)
         # Form IT-201 instructions use New York recomputed federal AGI
         # (including 2020 Form IT-558 decoupling adjustments) plus NY additions.
         income = add(tax_unit, period, ["ny_recomputed_federal_agi", "ny_additions"])
@@ -80,6 +95,7 @@ class ny_tax_unit_is_required_to_file(Variable):
         )
         return (
             tax_unit("tax_unit_is_required_to_file", period)
+            | pre_2018_dep_required
             | se_required
             | special_tax_required
             | aptc_required

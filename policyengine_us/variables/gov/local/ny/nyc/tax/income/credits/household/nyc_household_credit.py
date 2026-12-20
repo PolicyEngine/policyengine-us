@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ny.tax.income.credits.ny_household_credit_potential import (
+    linked_separate_spouse_household_inputs,
+)
 
 
 class nyc_household_credit(Variable):
@@ -35,21 +38,21 @@ class nyc_household_credit(Variable):
         # statute.
         dependent_filer = tax_unit("head_or_spouse_is_dependent_elsewhere", period)
         single = filing_status == filing_statuses.SINGLE
+        separate = filing_status == filing_statuses.SEPARATE
         exemptions = tax_unit("exemptions_count", period)
         # A husband and wife filing separately are one household: 1310(d)
         # aggregates "their federal adjusted gross incomes ... irrespective
         # of whether joint or separate city income tax returns are filed",
         # and each spouse gets "one-half the credit otherwise allowed his or
         # her household" (IT-201 Table 6: AGI and dependents "from both
-        # returns", plus one for each spouse). The model has no record of the
-        # other spouse's return, so it is assumed alike, as for New York
-        # State: its AGI and its unit's size are added.
-        separate_agi = federal_agi + tax_unit(
-            "spouse_separate_adjusted_gross_income", period
+        # returns", plus one for each spouse). When both separate spouses are
+        # modeled in the same marital unit, use the linked spouse's actual AGI
+        # and exemptions unless explicitly overridden.
+        spouse_agi, spouse_exemptions = linked_separate_spouse_household_inputs(
+            tax_unit, period, separate, federal_agi, exemptions
         )
-        separate_exemptions = exemptions + tax_unit(
-            "spouse_separate_tax_unit_size", period
-        )
+        separate_agi = federal_agi + spouse_agi
+        separate_exemptions = exemptions + spouse_exemptions
         amount = select(
             [
                 filing_status == filing_statuses.SINGLE,

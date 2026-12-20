@@ -1,5 +1,142 @@
-from policyengine_us.tools.general import has_input_for_period
+from policyengine_core.periods import period as as_period
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
+
+
+def _tax_unit_explicit_input_mask(tax_unit, variable_name, period, values):
+    """Per-tax-unit mask of entries explicitly supplied for ``variable_name``."""
+    simulation = tax_unit.simulation
+    if not has_input_for_period(simulation, variable_name, period):
+        return np.zeros(tax_unit.count, dtype=bool)
+    situation = getattr(simulation, "situation_input", None)
+    if not isinstance(situation, dict):
+        situation = getattr(simulation, "_ltss_builder_input", None)
+    if not isinstance(situation, dict):
+        return np.ones(tax_unit.count, dtype=bool)
+    tax_units = situation.get("tax_units")
+    if not isinstance(tax_units, dict) or not tax_units:
+        return np.ones(tax_unit.count, dtype=bool)
+
+    target_period = as_period(period)
+    default_period = getattr(simulation, "_ltss_builder_default_period", None)
+    base_mask = []
+    for unit_data in tax_units.values():
+        supplied = False
+        if isinstance(unit_data, dict) and variable_name in unit_data:
+            raw = unit_data[variable_name]
+            if isinstance(raw, dict):
+                for raw_key, raw_val in raw.items():
+                    if raw_val is None:
+                        continue
+                    try:
+                        p_key = as_period(raw_key)
+                        if p_key == target_period or p_key.start <= target_period.start:
+                            supplied = True
+                            break
+                    except Exception:
+                        if str(raw_key) == str(target_period):
+                            supplied = True
+                            break
+            elif raw is not None:
+                if default_period is None:
+                    supplied = True
+                else:
+                    try:
+                        p_def = as_period(default_period)
+                        supplied = (
+                            p_def == target_period or p_def.start <= target_period.start
+                        )
+                    except Exception:
+                        supplied = True
+        base_mask.append(supplied)
+
+    axes = situation.get("axes")
+    if isinstance(axes, (list, tuple)):
+        for group in axes:
+            if not isinstance(group, (list, tuple)):
+                continue
+            for axis in group:
+                if isinstance(axis, dict) and axis.get("name") == variable_name:
+                    idx = axis.get("index", 0)
+                    if isinstance(idx, (int, np.integer)) and not isinstance(
+                        idx, (bool, np.bool_)
+                    ):
+                        idx_int = int(idx)
+                        if 0 <= idx_int < len(base_mask):
+                            base_mask[idx_int] = True
+
+    n_base = len(base_mask)
+    if n_base == tax_unit.count:
+        mask = np.asarray(base_mask, dtype=bool)
+    elif tax_unit.count % n_base == 0:
+        mask = np.tile(np.asarray(base_mask, dtype=bool), tax_unit.count // n_base)
+    else:
+        return np.ones(tax_unit.count, dtype=bool)
+    return mask | (np.asarray(values) != 0)
+
+
+def linked_separate_spouse_household_inputs(
+    tax_unit, period, separate, own_agi, own_exemptions
+):
+    """Resolve spouse AGI and exemptions for NY/NYC MFS household credits.
+
+    When both separate spouses are modeled in the same cohabiting marital unit,
+    use the linked spouse's actual NY recomputed federal AGI and exemptions for
+    any return that did not explicitly supply an override, rather than
+    duplicating the filer's own AGI or tax-unit size (N.Y. Tax Law sections
+    606(b)(2)(B), 606(b)(3)(C), and 1310(d)(3)(C)).
+    """
+    spouse_agi = tax_unit("spouse_separate_adjusted_gross_income", period)
+    spouse_exemptions = tax_unit("spouse_separate_tax_unit_size", period)
+    if not separate.any():
+        return spouse_agi, spouse_exemptions
+
+    person = tax_unit.members
+    marital_unit = person.marital_unit
+    home = person.household.members_entity_id
+    same_home = marital_unit.min(home) == marital_unit.max(home)
+    sep_head = person("is_tax_unit_head", period) & tax_unit.project(separate)
+    linked_sep_head = (
+        sep_head
+        & same_home
+        & (marital_unit.nb_persons() == 2)
+        & (marital_unit.sum(sep_head) == 2)
+    )
+    if not linked_sep_head.any():
+        return spouse_agi, spouse_exemptions
+
+    in_linked_pair = tax_unit.any(linked_sep_head)
+    explicit_agi = _tax_unit_explicit_input_mask(
+        tax_unit, "spouse_separate_adjusted_gross_income", period, spouse_agi
+    )
+    if (in_linked_pair & ~explicit_agi).any():
+        head_agi = where(linked_sep_head, tax_unit.project(own_agi), 0)
+        linked_spouse_agi = tax_unit.sum(
+            where(linked_sep_head, marital_unit.sum(head_agi) - head_agi, 0)
+        )
+        spouse_agi = where(
+            in_linked_pair & ~explicit_agi, linked_spouse_agi, spouse_agi
+        )
+
+    explicit_size = _tax_unit_explicit_input_mask(
+        tax_unit, "spouse_separate_tax_unit_size", period, spouse_exemptions
+    )
+    if (in_linked_pair & ~explicit_size).any():
+        head_exemptions = where(linked_sep_head, tax_unit.project(own_exemptions), 0)
+        linked_spouse_exemptions = tax_unit.sum(
+            where(
+                linked_sep_head,
+                marital_unit.sum(head_exemptions) - head_exemptions,
+                0,
+            )
+        )
+        spouse_exemptions = where(
+            in_linked_pair & ~explicit_size,
+            linked_spouse_exemptions,
+            spouse_exemptions,
+        )
+
+    return spouse_agi, spouse_exemptions
 
 
 class ny_household_credit_potential(Variable):
@@ -15,33 +152,14 @@ class ny_household_credit_potential(Variable):
         p = parameters(period).gov.states.ny.tax.income.credits.household_credit
         filing_status = tax_unit("filing_status", period)
         filing_statuses = filing_status.possible_values
-        # Include spouse's AGI if filing separately (Tax Law section 606(b)(3)(C)).
-        # When both separate spouses are modeled in the same marital unit and
-        # spouse_separate_adjusted_gross_income is not explicitly supplied, use
-        # the linked spouse's actual NY recomputed federal AGI instead of
-        # duplicating the filer's own AGI.
+        # Include spouse's AGI and exemptions if filing separately
+        # (Tax Law sections 606(b)(2)(B) and 606(b)(3)(C)).
         own_agi = tax_unit("ny_recomputed_federal_agi", period)
-        spouse_agi = tax_unit("spouse_separate_adjusted_gross_income", period)
+        own_exemptions = tax_unit("exemptions_count", period)
         separate = filing_status == filing_statuses.SEPARATE
-        if separate.any() and not has_input_for_period(
-            tax_unit.simulation, "spouse_separate_adjusted_gross_income", period
-        ):
-            person = tax_unit.members
-            marital_unit = person.marital_unit
-            sep_head = person("is_tax_unit_head", period) & tax_unit.project(separate)
-            linked_sep_head = sep_head & (marital_unit.sum(sep_head) == 2)
-            if linked_sep_head.any():
-                head_agi = where(linked_sep_head, tax_unit.project(own_agi), 0)
-                linked_spouse_agi = tax_unit.sum(
-                    where(
-                        linked_sep_head,
-                        marital_unit.sum(head_agi) - head_agi,
-                        0,
-                    )
-                )
-                spouse_agi = where(
-                    tax_unit.any(linked_sep_head), linked_spouse_agi, spouse_agi
-                )
+        spouse_agi, spouse_exemptions = linked_separate_spouse_household_inputs(
+            tax_unit, period, separate, own_agi, own_exemptions
+        )
         agi = own_agi + spouse_agi
         # Single filers: based only on AGI.
         single = filing_status == filing_statuses.SINGLE
@@ -52,13 +170,8 @@ class ny_household_credit_potential(Variable):
         # 606(b)(2)(B) and (3)(B) count "the number of exemptions for which
         # the taxpayer (or in the case of a husband and wife, taxpayers) is
         # entitled to a deduction" for federal purposes, which leaves out a
-        # filer whom another taxpayer can claim (exemptions_count). A married
-        # couple filing separately uses the couple's combined AGI and
-        # exemptions; the model has no record of the other spouse's
-        # claimability, so the spouse's separate unit counts at its size.
-        size = tax_unit("exemptions_count", period) + tax_unit(
-            "spouse_separate_tax_unit_size", period
-        )
+        # filer whom another taxpayer can claim (exemptions_count).
+        size = own_exemptions + spouse_exemptions
         non_single_base = p.non_single.base.calc(agi, right=True)
         non_single_additional = p.non_single.additional.calc(agi, right=True)
         # The statute adds the additional amount for each exemption beyond one.

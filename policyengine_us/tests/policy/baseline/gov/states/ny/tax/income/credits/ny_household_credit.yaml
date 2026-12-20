@@ -330,3 +330,23 @@
     # Household amount: $90 base + $15 x (2 - 1) = $105. Tax Law 606(b)(3)(C)
     # gives one-half, $52.50; IT-201 Table 3 prints $53 for two exemptions.
     ny_household_credit_potential: 52.5
+
+- name: Linked separate spouses share combined exemptions for NY household credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 11_000}
+      c: {age: 10}
+      b: {age: 38, employment_income: 9_000}
+    tax_units:
+      a_return: {members: [a, c], filing_status: SEPARATE}
+      b_return: {members: [b], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [a, b]}
+      child: {members: [c]}
+    households:
+      home: {members: [a, b, c], state_code: NY}
+  output:
+    # Combined AGI $20,000, combined exemptions 2 + 1 = 3 -> $90 household credit -> $45 each.
+    ny_household_credit_potential: [45, 45]

@@ -31,10 +31,14 @@ class ny_deductions(Variable):
             # larger allowable standard deduction. For married separate filers
             # both required to file (section 615(b)(1)), a standard deduction is
             # not allowable on one return while the other spouse itemizes.
-            coordinated_mfs = tax_unit.any(
-                coordinated_spouse_heads(tax_unit, period, itemizes)
-            )
-            deduction = where(coordinated_mfs, itemized, max_(itemized, standard))
+            below_standard = itemizes & (itemized < standard)
+            if below_standard.any():
+                coordinated_mfs = tax_unit.any(
+                    coordinated_spouse_heads(tax_unit, period, itemizes)
+                )
+                deduction = where(coordinated_mfs, itemized, max_(itemized, standard))
+            else:
+                deduction = max_(itemized, standard)
         else:
             deduction = itemized
         return where(itemizes, deduction, standard)

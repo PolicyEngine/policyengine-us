@@ -924,3 +924,111 @@
     ny_tax_unit_is_required_to_file: [true, true]
     ny_itemized_election_applies: [false, false]
     ny_income_tax: [2_145, 0]
+
+- name: NYC married separate household evaluates AMT filing obligation without cycle
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 80_000, deductible_mortgage_interest: 15_000}
+      b: {age: 38, employment_income: 50_000, deductible_mortgage_interest: 2_000}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE}
+      b_return: {members: [b], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: NY, in_nyc: true}
+  output:
+    ny_tax_unit_is_required_to_file: [true, true]
+    ny_itemizes: [true, true]
+
+- name: Inferred marital units enforce matching separate NY elections without explicit marital_units
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, charitable_cash_donations: 12_000}
+      b: {age: 38, employment_income: 30_000}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE}
+      b_return: {members: [b], filing_status: SEPARATE, ny_allowable_college_tuition_expenses: 10_000}
+    households:
+      home: {members: [a, b], state_code: NY}
+  output:
+    ny_itemizes: [false, false]
+    ny_income_tax: [2_145, 645]
+
+- name: Partial spouse AGI input preserves linked spouse AGI for omitted return
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, charitable_cash_donations: 12_200}
+      b: {age: 38, employment_income: 8_500, charitable_cash_donations: 2_000}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE, spouse_separate_adjusted_gross_income: 8_500}
+      b_return: {members: [b], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: NY}
+  output:
+    ny_household_credit_potential: [0, 0]
+    ny_itemizes: [false, false]
+
+- name: Claimable but unclaimed spouse with APTC must file and cannot split election
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 16_000}
+      b: {age: 38, claimable_as_dependent_on_another_return: true, aca_advance_ptc_paid_on_eligible_estimate: true}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE, ny_itemizes: true}
+      b_return: {members: [b], filing_status: SEPARATE, ny_itemizes: false}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: NY}
+  output:
+    ny_tax_unit_is_required_to_file: [true, true]
+    ny_itemized_election_applies: [false, false]
+    ny_income_tax: [2_145, 0]
+
+- name: 2017 married dependent with $500 wages must file federally under zero exemption
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 60_000, deductible_mortgage_interest: 15_000}
+      b: {age: 38, employment_income: 500, claimable_as_dependent_on_another_return: true}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE}
+      b_return: {members: [b], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: NY}
+  output:
+    ny_tax_unit_is_required_to_file: [true, true]
+
+- name: 2018 NYC separate spouses elect itemization below standard when school tax credit raises refund
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 8_000}
+      b: {age: 38, employment_income: 8_000}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE, ny_itemized_deductions: 7_250}
+      b_return: {members: [b], filing_status: SEPARATE, ny_itemized_deductions: 7_250}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: NY, in_nyc: true}
+  output:
+    ny_itemizes: [true, true]
+    nyc_school_tax_credit: [64.2825, 64.2825]
+    ny_income_tax: [0, 0]
+    nyc_income_tax: [-64.2825, -64.2825]
