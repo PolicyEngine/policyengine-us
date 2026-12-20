@@ -29,8 +29,9 @@ class sc_tanf_other_real_estate_equity(Variable):
         # count the full household balance against every benefit group
         # (SC DSS TANF Manual §§6.4-6.5, §6.10(H)). Single-unit households
         # receive 100% of household_other_real_estate_equity.
+        year = period.this_year
         equity = max_(
-            spm_unit.household("household_other_real_estate_equity", period.this_year),
+            spm_unit.household("household_other_real_estate_equity", year),
             0,
         )
         nb_persons = spm_unit.nb_persons()
@@ -42,5 +43,5 @@ class sc_tanf_other_real_estate_equity(Variable):
         )
         units_for_spm_unit = max_(spm_unit.max(units_per_household), 1.0)
         prorated_equity = equity / units_for_spm_unit
-        override = spm_unit("sc_tanf_other_real_estate_equity_override", period)
+        override = spm_unit("sc_tanf_other_real_estate_equity_override", year)
         return where(override >= 0, override, prorated_equity)
