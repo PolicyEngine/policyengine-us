@@ -12,9 +12,16 @@ class ms_ccpp_copay_waived(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ms.dhs.ccpp.copay
         monthly_income = max_(spm_unit("ms_ccpp_countable_income", period), 0)
-        at_or_below_fpl = monthly_income <= (
-            spm_unit("spm_unit_fpg", period) * p.fpg_exempt_rate
+        cents_per_monthly_dollar = MONTHS_IN_YEAR * 100
+        income_cents = np.rint(
+            monthly_income.astype(np.float64) * cents_per_monthly_dollar
         )
+        fpl_cents = np.rint(
+            spm_unit("spm_unit_fpg", period.this_year).astype(np.float64)
+            * float(p.fpg_exempt_rate)
+            * 100
+        )
+        at_or_below_fpl = income_cents <= fpl_cents
         homeless_no_income = spm_unit.household("is_homeless", period.this_year) & (
             monthly_income == 0
         )

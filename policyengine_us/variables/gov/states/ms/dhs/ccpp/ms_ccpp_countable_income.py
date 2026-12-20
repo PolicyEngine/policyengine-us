@@ -30,4 +30,8 @@ class ms_ccpp_countable_income(Variable):
         unearned = sum_monthly_income(
             spm_unit.members, period, p.countable_income.unearned_sources
         )
-        return spm_unit.sum(earned + unearned)
+        cents_per_monthly_dollar = MONTHS_IN_YEAR * 100
+        return (
+            np.rint(spm_unit.sum(earned + unearned) * cents_per_monthly_dollar)
+            / cents_per_monthly_dollar
+        )

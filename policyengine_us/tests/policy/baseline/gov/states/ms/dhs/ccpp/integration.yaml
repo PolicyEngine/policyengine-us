@@ -538,3 +538,120 @@
     ms_ccpp_copay: 216.67
     # Monthly benefit: 150 * 52 / 12 - 216.67 = 433.33.
     ms_ccpp: 433.33
+
+- name: Split capital gains preserve exact annual cents at FY 2027 income ceilings
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_5:
+        age: 35
+        employment_income: 20_000
+        weekly_hours_worked_before_lsr: 40
+        short_term_capital_gains: 10_000.23
+        long_term_capital_gains: 58_764.42
+      adult_5b:
+        age: 34
+        weekly_hours_worked_before_lsr: 40
+      child_5a:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        childcare_hours_per_week: 40
+        ms_ccpp_provider_type: CENTER
+      child_5b:
+        age: 10
+        is_tax_unit_dependent: true
+      child_5c:
+        age: 12
+        is_tax_unit_dependent: true
+      parent_6:
+        age: 35
+        employment_income: 20_000
+        weekly_hours_worked_before_lsr: 40
+        short_term_capital_gains: 5_000.01
+        long_term_capital_gains: 76_008.05
+      adult_6b:
+        age: 34
+        weekly_hours_worked_before_lsr: 40
+      child_6a:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        childcare_hours_per_week: 40
+        ms_ccpp_provider_type: CENTER
+      child_6b:
+        age: 8
+        is_tax_unit_dependent: true
+      child_6c:
+        age: 10
+        is_tax_unit_dependent: true
+      child_6d:
+        age: 12
+        is_tax_unit_dependent: true
+    tax_units:
+      tu_5:
+        members: [parent_5, adult_5b, child_5a, child_5b, child_5c]
+      tu_6:
+        members: [parent_6, adult_6b, child_6a, child_6b, child_6c, child_6d]
+    spm_units:
+      unit_5:
+        members: [parent_5, adult_5b, child_5a, child_5b, child_5c]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+      unit_6:
+        members: [parent_6, adult_6b, child_6a, child_6b, child_6c, child_6d]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      hh_5:
+        members: [parent_5, adult_5b, child_5a, child_5b, child_5c]
+        state_code: MS
+        county: HINDS_COUNTY_MS
+      hh_6:
+        members: [parent_6, adult_6b, child_6a, child_6b, child_6c, child_6d]
+        state_code: MS
+        county: HINDS_COUNTY_MS
+  output:
+    # Size 5: $20,000 + $10,000.23 + $58,764.42 = $88,764.65 (at FY 2027 ceiling -> eligible).
+    # Size 6: $20,000 + $5,000.01 + $76,008.05 = $101,008.06 (1 cent over $101,008.05 -> ineligible).
+    ms_ccpp_income_eligible: [true, false]
+    ms_ccpp: [283.33, 0]
+
+- name: Split-source income exactly at the federal poverty line waives MS CCPP copayment
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_a:
+        age: {2026: 35}
+        employment_income: {2026: 24_576.15}
+        alimony_income: {2026: 8_423.85}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      parent_b:
+        age: {2026: 34}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      preschooler:
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        childcare_hours_per_day: {2026: 8}
+        childcare_hours_per_week: {2026: 40}
+        ms_ccpp_provider_type: {2026-10: CENTER}
+      sibling:
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+    tax_units:
+      tu:
+        members: [parent_a, parent_b, preschooler, sibling]
+    spm_units:
+      unit:
+        members: [parent_a, parent_b, preschooler, sibling]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+    households:
+      household:
+        members: [parent_a, parent_b, preschooler, sibling]
+        state_code: {2026: MS}
+        county: {2026: HINDS_COUNTY_MS}
+  output:
+    # $24,576.15 + $8,423.85 = $33,000.00 = exact 2026 HHS FPL for family of 4.
+    ms_ccpp_copay_waived: true
+    ms_ccpp_copay: 0
+    ms_ccpp: 650

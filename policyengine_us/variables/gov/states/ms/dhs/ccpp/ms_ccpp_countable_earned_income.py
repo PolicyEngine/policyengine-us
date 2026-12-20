@@ -1,17 +1,49 @@
 from policyengine_us.model_api import *
 
 
-def sum_monthly_income(person, period, sources):
-    """Prorate annual sources after recovering cents from their stored values."""
-    total = 0
+def _sum_annual_cents(person, period, sources):
+    """Sum income sources in exact annual cents, expanding additive aggregates."""
+    total_cents = np.zeros(person.count, dtype=np.float64)
     for source in sources:
         variable = person.entity.get_variable(source)
+        target_period = (
+            period.this_year if variable.definition_period == YEAR else period
+        )
+        # Preserve cents across purely additive aggregates (such as capital_gains)
+        # before float32 summation loses cents, while respecting directly supplied
+        # aggregate inputs.
+        if (
+            variable.adds
+            and not variable.subtracts
+            and not variable.formulas
+            and not has_input_for_period(person.simulation, source, target_period)
+        ):
+            if isinstance(variable.adds, str):
+                sub_sources = person.simulation.tax_benefit_system.parameters(
+                    target_period
+                ).get_child(variable.adds)
+            else:
+                sub_sources = variable.adds
+            if all(
+                person.entity.get_variable(s).entity.key == person.entity.key
+                for s in sub_sources
+            ):
+                total_cents = total_cents + _sum_annual_cents(
+                    person, period, sub_sources
+                )
+                continue
         if variable.definition_period == YEAR:
             annual = person(source, period.this_year).astype(np.float64)
-            total += np.round(annual, 2) / MONTHS_IN_YEAR
+            total_cents = total_cents + np.rint(annual * 100)
         else:
-            total += person(source, period).astype(np.float64)
-    return total
+            monthly = person(source, period).astype(np.float64)
+            total_cents = total_cents + np.rint(monthly * MONTHS_IN_YEAR * 100)
+    return total_cents
+
+
+def sum_monthly_income(person, period, sources):
+    """Prorate annual sources after recovering exact integer annual cents."""
+    return _sum_annual_cents(person, period, sources) / (MONTHS_IN_YEAR * 100)
 
 
 def countable_earned_income(person, period, parameters, sum_income):
