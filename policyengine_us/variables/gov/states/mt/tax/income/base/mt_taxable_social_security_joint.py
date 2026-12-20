@@ -22,9 +22,9 @@ class mt_taxable_social_security_joint(Variable):
         # the joint base amounts once (Form 2, page 6). Only head and spouse
         # benefits, tax-exempt interest, and subtractions belong on the
         # spouses' return (IRS Pub 915, p. 5).
-        # line 1 total net SS amount
-        social_security = tax_unit.sum(
-            person("social_security", period) * head_or_spouse
+        # line 1 total net SS amount (floored at 0 after netting repayments; IRS Pub 915 p. 15)
+        social_security = max_(
+            0, tax_unit.sum(person("social_security", period) * head_or_spouse)
         )
         # line 2 SS multiplied by the base rate
         social_security_benefits_fraction = social_security * p_irs.base.benefit_cap

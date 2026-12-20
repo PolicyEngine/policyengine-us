@@ -661,3 +661,54 @@
   output:
     mt_taxable_social_security_joint: 0
     mt_income_tax: 326.65
+
+- name: Negative net spouse Social Security repayment floors joint taxable Social Security at zero
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    people:
+      head:
+        age: 69
+        employment_income: 31_400
+      spouse:
+        age: 64
+        social_security: -2_000
+      child:
+        age: 10
+        social_security: 2_000
+        us_govt_interest_person: 600
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: MT
+  output:
+    mt_taxable_social_security_joint: 0
+    mt_income_tax: 326.65
+
+- name: Dependent tax-exempt interest does not inflate joint Montana taxable Social Security (Line 5)
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    people:
+      head:
+        age: 69
+        employment_income: 25_000
+        social_security: 20_000
+        taxable_interest_income: 300
+      spouse:
+        age: 64
+      child:
+        age: 10
+        tax_exempt_interest_income: 600
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: MT
+  output:
+    mt_taxable_social_security_joint: 1_500
