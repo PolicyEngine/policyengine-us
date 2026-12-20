@@ -19,8 +19,8 @@ class wy_power_resources_eligible(Variable):
         p = parameters(period).gov.states.wy.dfs.power.resources
         cash_assets = spm_unit("spm_unit_cash_assets", period.this_year)
         cash_input = "wy_power_reported_cash_assets"
+        reported_cash_assets = spm_unit(cash_input, period)
         if has_input_for_period(spm_unit.simulation, cash_input, period):
-            reported_cash_assets = spm_unit(cash_input, period)
             cash_assets = where(
                 reported_cash_assets >= 0, reported_cash_assets, cash_assets
             )

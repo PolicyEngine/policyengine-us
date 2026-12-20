@@ -31,10 +31,9 @@ def countable_real_estate_equity(spm_unit, period):
     precomputed_equity = spm_unit("wy_power_countable_real_estate_equity", period)
     countable_equity = max_(precomputed_equity, 0).astype(np.float64)
     parcel_input = "wy_power_nonexempt_parcel_equities"
+    parcel_reports = spm_unit(parcel_input, period)
     if not has_input_for_period(spm_unit.simulation, parcel_input, period):
         return countable_equity
-
-    parcel_reports = spm_unit(parcel_input, period)
     for unit_index in np.flatnonzero(parcel_reports != ""):
         parcels = json.loads(parcel_reports[unit_index], parse_int=float)
         if not isinstance(parcels, list) or any(

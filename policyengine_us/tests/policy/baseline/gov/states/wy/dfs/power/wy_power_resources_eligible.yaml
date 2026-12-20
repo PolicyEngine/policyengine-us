@@ -226,14 +226,14 @@
       parcel_unit:
         members: [parcel_owner]
         wy_power_nonexempt_parcel_equities:
-          2026-07: '[6000, -2000]'
+          2026-07: '[3000, -2000, 2500]'
           2026-08: '[]'
         wy_power_countable_real_estate_equity:
           2026-08: 6_000
           2026-09: 6_000
       aggregate_unit:
         members: [aggregate_owner]
-        wy_power_countable_real_estate_equity: {2026-07: 5_001}
+        wy_power_countable_real_estate_equity: {2026-07: 5_000}
     households:
       parcel_household:
         members: [parcel_owner]
@@ -246,11 +246,11 @@
     spm_units:
       parcel_unit:
         wy_power_resources_eligible:
-          2026-07: false  # $6,000 + max(-$2,000, $0) exceeds $5,000.
+          2026-07: false  # $3,000 + max(-$2,000, $0) + $2,500 = $5,500 exceeds $5,000.
           2026-08: true  # The empty parcel report counts $0.
           2026-09: false  # No parcel report, so use $6,000 of precomputed equity.
       aggregate_unit:
-        wy_power_resources_eligible: false  # $5,001 of precomputed equity.
+        wy_power_resources_eligible: true  # $5,000 of precomputed equity passes.
 
 - name: Equity acquired during July first counts in August.
   period: 2026-07
