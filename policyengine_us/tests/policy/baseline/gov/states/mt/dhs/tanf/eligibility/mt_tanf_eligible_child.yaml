@@ -18,12 +18,14 @@
   output:
     mt_tanf_eligible_child: false
 
-- name: Case 3, 18 year old in secondary school.
+- name: Case 3, 18 year old in full-time secondary school.
   period: 2023-01
   input:
     monthly_age: 18
     is_tax_unit_dependent: true
     is_in_secondary_school: true
+    is_full_time_student: true
+    is_in_k12_school: true
     state_code: MT
   output:
     mt_tanf_eligible_child: true
@@ -34,6 +36,8 @@
     monthly_age: 19
     is_tax_unit_dependent: true
     is_in_secondary_school: true
+    is_full_time_student: true
+    is_in_k12_school: true
     state_code: MT
   output:
     mt_tanf_eligible_child: false
@@ -47,3 +51,119 @@
     state_code: MT
   output:
     mt_tanf_eligible_child: false
+
+- name: Case 6, monthly attendance overrides annual high school at age 18.
+  period: 2026-09
+  input:
+    state_code: {2026: MT}
+    age: {2026: 18.5}
+    is_tax_unit_dependent: {2026: true}
+    is_in_secondary_school: {2026: true}
+    is_in_k12_school: {2026: true}
+    mt_tanf_school_attendance: {2026-09: ATTENDING, 2026-10: NONE}
+    employment_income_before_lsr: {2026: 9_600}
+  output:
+    # Neither part-time attendance nor leaving school qualifies at 18.
+    mt_tanf_eligible_child: {2026-09: false, 2026-10: false}
+    mt_tanf_gross_earned_income_person: {2026-09: 800, 2026-10: 800}
+
+- name: Case 7, full-time equivalent training at age 18 qualifies only for child status.
+  period: 2026-10
+  input:
+    state_code: {2026: MT}
+    age: {2026: 18.5}
+    is_tax_unit_dependent: {2026: true}
+    is_in_secondary_school: {2026: true}
+    is_in_k12_school: {2026: false}
+    is_full_time_student: {2026: true}
+    mt_tanf_school_attendance: {2026-10: NONE}
+    employment_income_before_lsr: {2026: 9_600}
+  output:
+    # Reporting no school attendance in October does not end full-time training.
+    mt_tanf_eligible_child: {2026-09: true, 2026-10: true}
+    # TANF 502-1 p. 2 requires actual school attendance to exclude $9,600 / 12.
+    mt_tanf_gross_earned_income_person: {2026-09: 800, 2026-10: 800}
+
+- name: Case 8, a dependent student filing separately counts once in the assistance unit.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+      child:
+        age: {2026: 18.5}
+        is_tax_unit_dependent: {2026: false}
+        mt_tanf_school_attendance: FULL_TIME_HIGH_SCHOOL
+        employment_income_before_lsr: {2026: 9_600}
+    tax_units:
+      parent_tax_unit: {members: [parent]}
+      child_tax_unit: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: {2026: MT}}
+  output:
+    mt_tanf_eligible_child: [false, true]
+    mt_tanf_payment_eligible_parent: [true, false]
+    mt_tanf_assistance_unit_size: 2
+    mt_tanf_gross_earned_income_person: [0, 0]
+
+- name: Case 9, annual part-time high school attendance at age 18.
+  period: 2026-10
+  input:
+    state_code: {2026: MT}
+    age: {2026: 18.5}
+    is_tax_unit_dependent: {2026: true}
+    is_in_secondary_school: {2026: true}
+    is_in_k12_school: {2026: true}
+    is_full_time_student: {2026: false}
+  output:
+    mt_tanf_eligible_child: false
+
+- name: Case 10, part-time equivalent training at age 18.
+  period: 2026-10
+  input:
+    state_code: {2026: MT}
+    age: {2026: 18.5}
+    is_tax_unit_dependent: {2026: true}
+    is_in_secondary_school: {2026: true}
+    is_in_k12_school: {2026: false}
+    is_full_time_student: {2026: false}
+    employment_income_before_lsr: {2026: 9_600}
+  output:
+    # Part-time training does not extend child status or exclude $9,600 / 12.
+    mt_tanf_eligible_child: false
+    mt_tanf_gross_earned_income_person: 800
+
+- name: Case 11, an unrelated older cohabiting partner does not act as a minor parent's caretaker.
+  period: 2026-10
+  input:
+    people:
+      mother:
+        age: {2026: 17}
+        is_parent: {2026: true}
+        is_related_to_head_or_spouse: {2026: true}
+        is_in_secondary_school: {2026: true}
+        is_in_k12_school: {2026: true}
+        is_full_time_student: {2026: true}
+        employment_income_before_lsr: {2026: 9_600}
+      partner:
+        age: {2026: 20}
+        is_parent: {2026: true}
+        is_related_to_head_or_spouse: {2026: false}
+      toddler:
+        age: {2026: 2}
+        is_related_to_head_or_spouse: {2026: true}
+    tax_units:
+      mother_tax_unit: {members: [mother, toddler]}
+      partner_tax_unit: {members: [partner]}
+    spm_units:
+      unit: {members: [mother, partner, toddler]}
+    households:
+      household: {members: [mother, partner, toddler], state_code: {2026: MT}}
+  output:
+    # The unrelated partner cannot serve as the 17-year-old mother's caretaker,
+    # so the mother remains an independent parent whose $9,600 / 12 = $800/mo counts.
+    mt_tanf_eligible_child: [false, false, true]
+    mt_tanf_payment_eligible_parent: [true, true, false]
+    mt_tanf_gross_earned_income_person: [800, 0, 0]

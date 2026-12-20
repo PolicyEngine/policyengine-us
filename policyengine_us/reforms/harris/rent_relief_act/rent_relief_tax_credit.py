@@ -65,15 +65,13 @@ def create_rent_relief_tax_credit() -> Reform:
 
 
 def create_rent_relief_tax_credit_reform(parameters, period, bypass: bool = False):
-    if bypass:
+    if bypass or reform_is_active(
+        parameters,
+        period,
+        "gov.contrib.harris.rent_relief_act.rent_relief_credit.in_effect",
+    ):
         return create_rent_relief_tax_credit()
-
-    p = parameters(period).gov.contrib.harris.rent_relief_act.rent_relief_credit
-
-    if p.in_effect:
-        return create_rent_relief_tax_credit()
-    else:
-        return None
+    return None
 
 
 rent_relief_tax_credit = create_rent_relief_tax_credit_reform(None, None, bypass=True)
