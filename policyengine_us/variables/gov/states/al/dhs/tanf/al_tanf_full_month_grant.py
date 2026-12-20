@@ -1,9 +1,10 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import reform_changed_variable
 from policyengine_us.variables.gov.states.al.dhs.tanf.income.al_tanf_countable_earned_income import (
-    _compute_al_tanf_countable_earned_f64,
-    _compute_tanf_unearned_f64,
+    _compute_al_tanf_countable_earned_f64_with_bound,
+    _compute_tanf_unearned_f64_with_bound,
     _lookup_exact_monthly_f64,
+    _lookup_exact_monthly_f64_with_bound,
     _recover_monthly_f64,
 )
 
@@ -42,7 +43,7 @@ class al_tanf_full_month_grant(Variable):
         else:
             earned_obs = spm_unit("al_tanf_countable_earned_income", period)
             if has_input_for_period(sim, "al_tanf_countable_earned_income", period):
-                earned_f64 = _lookup_exact_monthly_f64(
+                earned_f64, earned_err = _lookup_exact_monthly_f64_with_bound(
                     spm_unit,
                     "al_tanf_countable_earned_income",
                     period,
@@ -54,13 +55,23 @@ class al_tanf_full_month_grant(Variable):
                 period,
             ):
                 earned_f64 = _recover_monthly_f64(earned_obs)
+                earned_err = np.zeros(spm_unit.count, dtype=np.float64)
             else:
-                earned_f64 = _compute_al_tanf_countable_earned_f64(
-                    spm_unit, period, parameters
+                earned_f64, earned_err = (
+                    _compute_al_tanf_countable_earned_f64_with_bound(
+                        spm_unit, period, parameters
+                    )
                 )
-            unearned_f64 = _compute_tanf_unearned_f64(spm_unit, period, parameters)
+            unearned_f64, unearned_err = _compute_tanf_unearned_f64_with_bound(
+                spm_unit, period, parameters
+            )
             combined = earned_f64 + unearned_f64
-            tol = 8.0 * np.spacing(np.abs(countable_income)).astype(np.float64) + 1e-3
+            tol = (
+                earned_err
+                + unearned_err
+                + 8.0 * np.spacing(np.abs(countable_income)).astype(np.float64)
+                + 1e-3
+            )
             valid = np.abs(combined - countable_income.astype(np.float64)) <= tol
             countable_income_f64 = where(
                 valid, combined, _recover_monthly_f64(countable_income)

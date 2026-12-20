@@ -472,7 +472,7 @@ def test_al_tanf_r13_boundary_isolation_partial_overrides_and_reform_forms():
         ("al_tanf_countable_earned_income", False),
         ("tanf_gross_unearned_income", True),
     ]:
-        sim3 = Simulation(tax_benefit_system=tbs, situation=_base_situation())
+        sim3 = Simulation(tax_benefit_system=tbs, situation=_base_situation(wages=0))
         jan_val = [4_096.22, 0.0] if is_person else [4_096.22]
         yr_val = [7_335.72, 0.0] if is_person else [7_335.72]
         sim3.set_input(var_name, "2026-01", jan_val)
@@ -556,3 +556,137 @@ def test_al_tanf_r13_boundary_isolation_partial_overrides_and_reform_forms():
     b7 = sim7.get_branch("holder_direct")
     b7.get_holder("tanf_gross_earned_income").set_input(2026, [98_311.40, 0.0])
     assert b7.calculate("al_tanf", "2026-01")[0] == pytest.approx(10.0)
+
+
+def test_al_tanf_r15_precision_edge_cases():
+    """Verify split aggregates, cache-vs-input, December partial-year, branch collision,
+    mixed dtypes, multi-year overrides, DIVIDE options, and unearned reforms."""
+    from policyengine_us.model_api import DIVIDE, add
+
+    tbs = _base_tbs()
+
+    # 1. Split annual interest income ($2,899.88 taxable + $100.13 exempt + $533.99 pension
+    #    = $3,534.00/yr = $294.50/mo) pays $0, matching direct $3,000.01 interest_income.
+    sit1 = _base_situation(wages=0, pension=533.99)
+    sit1["people"]["parent"]["taxable_interest_income"] = {2026: 2_899.88}
+    sit1["people"]["parent"]["tax_exempt_interest_income"] = {2026: 100.13}
+    sim1 = Simulation(tax_benefit_system=tbs, situation=sit1)
+    assert sim1.calculate("al_tanf", "2026-01")[0] == pytest.approx(0.0)
+
+    # 2. Calculating February before setting annual income does not mistake cached
+    #    calculation for a supplied monthly input.
+    sim2 = Simulation(tax_benefit_system=tbs, situation=_base_situation(wages=0))
+    sim2.set_input("al_tanf_countable_income", "2026-01", [4_096.22])
+    _ = sim2.calculate("al_tanf", "2026-02")
+    sim2.set_input("al_tanf_countable_income", 2026, [7_335.72])
+    assert sim2.calculate("al_tanf", "2026-02")[0] == pytest.approx(0.0)
+    assert sim2.calculate("al_tanf", "2026-03")[0] == pytest.approx(0.0)
+
+    # 3. 11 monthly inputs ($2,048.12 x 11) + $22,823.82 annual leaves exact $294.50
+    #    in December for both gross unearned and countable earned overrides ($0).
+    for var_name, is_person in [
+        ("tanf_gross_unearned_income", True),
+        ("al_tanf_countable_earned_income", False),
+    ]:
+        sim3 = Simulation(tax_benefit_system=tbs, situation=_base_situation(wages=0))
+        m_val = [2_048.12, 0.0] if is_person else [2_048.12]
+        yr_val = [22_823.82, 0.0] if is_person else [22_823.82]
+        for month in range(1, 12):
+            sim3.set_input(var_name, f"2026-{month:02d}", m_val)
+        sim3.set_input(var_name, 2026, yr_val)
+        assert sim3.calculate("al_tanf", "2026-12")[0] == pytest.approx(0.0)
+
+    # 4. Branch override with float32-colliding exact value invalidates cached grant ($10).
+    sim4 = Simulation(
+        tax_benefit_system=tbs,
+        situation=_base_situation(wages=0, childcare=65_281.74),
+    )
+    sim4.set_input("tanf_gross_earned_income", 2026, [98_308.19, 0.0])
+    assert sim4.calculate("al_tanf", "2026-01")[0] == pytest.approx(0.0)
+    b4 = sim4.get_branch("collision_override")
+    b4.set_input(
+        "tanf_gross_earned_income",
+        "2026-01",
+        np.array([8_192.35, 0.0], dtype=np.float32),
+    )
+    assert b4.calculate("al_tanf", "2026-01")[0] == pytest.approx(10.0)
+
+    # 5. Mixed numeric types [np.float32(419.05), 0.0] match [np.float32(419.05), np.float32(0)].
+    sit5 = {
+        "people": {
+            "p1": {"age": {2026: 25}, "is_pregnant": {2026: True}},
+            "p2": {"age": {2026: 25}, "is_pregnant": {2026: True}},
+        },
+        "spm_units": {
+            "u1": {"members": ["p1"], "childcare_expenses": {2026: 466.02}},
+            "u2": {"members": ["p2"]},
+        },
+        "households": {
+            "h1": {"members": ["p1"], "state_code": {2026: "AL"}},
+            "h2": {"members": ["p2"], "state_code": {2026: "AL"}},
+        },
+    }
+    sim5 = Simulation(tax_benefit_system=tbs, situation=sit5)
+    sim5.set_input("tanf_gross_earned_income", "2026-01", [np.float32(419.05), 0.0])
+    assert list(sim5.calculate("al_tanf", "2026-01")) == pytest.approx([10.0, 264.0])
+
+    # 6. Multi-year override (year:2026:2) preserves exact $294.50 across remaining months ($0).
+    sim6 = Simulation(tax_benefit_system=tbs, situation=_base_situation(wages=0))
+    sim6.set_input("al_tanf_countable_income", "2026-01", [8_192.11])
+    sim6.set_input("al_tanf_countable_income", "year:2026:2", [14_965.61])
+    assert sim6.calculate("al_tanf", "2026-02")[0] == pytest.approx(0.0)
+
+    # 7. Explicit options=[DIVIDE] and options=[] in wage reforms preserve precision ($10).
+    for opts in ([DIVIDE], []):
+
+        def _make_opt_reform(opt_list=opts):
+            class tanf_gross_earned_income(Variable):
+                value_type = float
+                entity = Person
+                label = "TANF gross earned income"
+                unit = USD
+                definition_period = MONTH
+
+                def formula(person, period):
+                    return person(
+                        "employment_income_before_lsr", period, options=opt_list
+                    )
+
+            return type(
+                "OptWageReform",
+                (Reform,),
+                {"apply": lambda self: self.replace_variable(tanf_gross_earned_income)},
+            )
+
+        sit7 = _base_situation(wages=5_031.40, pension=12.0)
+        sim7 = Simulation(
+            tax_benefit_system=_make_opt_reform()(tbs.clone()),
+            situation=sit7,
+        )
+        assert sim7.calculate("al_tanf", "2026-01")[0] == pytest.approx(10.0)
+
+    # 8. Equivalent unearned-income reform using add() preserves precision ($0).
+    def _make_unearned_add_reform():
+        class tanf_gross_unearned_income(Variable):
+            value_type = float
+            entity = Person
+            label = "TANF gross unearned income"
+            unit = USD
+            definition_period = MONTH
+
+            def formula(person, period, parameters):
+                return add(person, period, ["pension_income", "interest_income"])
+
+        return type(
+            "UnearnedAddReform",
+            (Reform,),
+            {"apply": lambda self: self.replace_variable(tanf_gross_unearned_income)},
+        )
+
+    sit8 = _base_situation(wages=0, pension=3_433.91)
+    sit8["people"]["parent"]["taxable_interest_income"] = {2026: 100.09}
+    sim8 = Simulation(
+        tax_benefit_system=_make_unearned_add_reform()(tbs.clone()),
+        situation=sit8,
+    )
+    assert sim8.calculate("al_tanf", "2026-01")[0] == pytest.approx(0.0)
