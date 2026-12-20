@@ -400,3 +400,82 @@
         state_code: MT
   output:
     mt_agi_indiv: [8_000, 7_800]
+
+- name: Qualified stock dividends do not restore senior interest exemption on Treasury interest
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    people:
+      elder:
+        age: 69
+        employment_income: 50_000
+        taxable_interest_income: 800
+        us_govt_interest_person: 800
+        qualified_dividend_income: 800
+    tax_units:
+      tax_unit:
+        members: [elder]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [elder]
+        state_code: MT
+  output:
+    mt_interest_exemption: 0
+    mt_interest_exemption_indiv: 0
+    mt_income_tax: 2_044.33
+
+- name: Dependent interest does not dilute joint senior interest exemption allocation
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    people:
+      head:
+        age: 69
+        employment_income: 50_000
+      spouse:
+        age: 64
+        taxable_interest_income: 900
+        us_govt_interest_person: 450
+      child:
+        age: 10
+        taxable_interest_income: 900
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: MT
+  output:
+    mt_interest_exemption: 450
+    mt_interest_exemption_person: [0, 450, 0]
+    mt_income_tax: 1_365.80
+
+- name: Abolishing interest exemption still applies separate-column pension phaseout to disability exclusion
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    gov.abolitions.mt_interest_exemption: true
+    people:
+      elder:
+        age: 69
+        employment_income: 8_000
+        taxable_pension_income: 4_640
+        taxable_interest_income: 20_000
+        us_govt_interest_person: 20_000
+      younger:
+        age: 64
+        retired_on_total_disability: true
+        taxable_disability_benefits: 5_200
+        non_qualified_dividend_income: 3_600
+    tax_units:
+      tax_unit:
+        members: [elder, younger]
+    households:
+      household:
+        members: [elder, younger]
+        state_code: MT
+  output:
+    mt_agi_indiv: [8_000, 5_400]
+    mt_income_tax: 7.50

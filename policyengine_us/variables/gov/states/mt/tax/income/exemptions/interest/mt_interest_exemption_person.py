@@ -18,7 +18,8 @@ class mt_interest_exemption_person(Variable):
 
     def formula(person, period, parameters):
         # Allocate the interest exemption to head/spouse based on share of eligible interest.
-        interest_income = mt_eligible_senior_interest(person, period)
+        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        interest_income = mt_eligible_senior_interest(person, period) * head_or_spouse
         total_interest_income = person.tax_unit.sum(interest_income)
         total_deduction = person.tax_unit("mt_interest_exemption", period)
         deduction_rate = np.zeros_like(total_interest_income)

@@ -10,8 +10,10 @@ def mt_eligible_senior_interest(person, period):
     """
     taxable_interest = max_(person("taxable_interest_income", period), 0)
     us_govt = max_(person("us_govt_interest_person", period), 0)
-    dividends = max_(person("dividend_income", period), 0)
-    us_govt_from_interest = max_(us_govt - dividends, 0)
+    # Under IRC § 1(h)(11) / § 854(b), U.S. government mutual-fund distributions
+    # are ordinary non-qualified dividends, never qualified stock dividends.
+    non_qualified_dividends = max_(person("non_qualified_dividend_income", period), 0)
+    us_govt_from_interest = max_(us_govt - non_qualified_dividends, 0)
     return max_(taxable_interest - us_govt_from_interest, 0)
 
 

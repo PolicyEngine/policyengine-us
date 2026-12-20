@@ -2,7 +2,6 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.general import reform_changed_variable
 
 _INTEREST_EXEMPTION_GUARD_VARS = (
-    "mt_subtractions",
     "mt_interest_exemption_person",
     "mt_interest_exemption",
     "mt_interest_exemption_eligible_person",
@@ -14,21 +13,23 @@ _DISABILITY_EXCLUSION_GUARD_VARS = (
 )
 
 
-def _mt_disability_exclusion_indiv(person, period, parameters):
-    """Montana disability income exclusion using separate-column interest exemptions."""
+def _mt_disability_exclusion_indiv(
+    person, period, parameters, use_separate_interest=True
+):
+    """Montana disability income exclusion using separate-column subtractions."""
     p_sub = parameters(period).gov.states.mt.tax.income.subtractions
     p_dis = p_sub.disability_income
     tax_unit = person.tax_unit
     on_return = person("is_tax_unit_head_or_spouse", period)
 
     # Compute combined AGI before disability exclusion using separate-column
-    # senior interest exemptions (2022 Form 2 instructions, Line 32 worksheet).
+    # senior interest and pension exemptions (2022 Form 2 instructions, Line 32 worksheet).
     agi = tax_unit.sum(person("adjusted_gross_income_person", period))
     additions = tax_unit.sum(person("mt_additions", period) * on_return)
     other_sources = [
         (
             "mt_interest_exemption_indiv"
-            if source == "mt_interest_exemption_person"
+            if use_separate_interest and source == "mt_interest_exemption_person"
             else source
         )
         for source in p_sub.subtractions
@@ -58,25 +59,29 @@ def _mt_disability_exclusion_indiv(person, period, parameters):
 def mt_subtractions_for_separate_return(person, period, parameters):
     """Montana subtractions for separate filing with per-spouse senior interest exemptions.
 
-    Substitutes ``mt_interest_exemption_indiv`` before the zero floor (and
-    updates the separate-column disability exclusion phaseout accordingly)
-    unless ``mt_subtractions`` or any upstream interest-exemption variable is
-    directly supplied or reformed/abolished.
+    Substitutes ``mt_interest_exemption_indiv`` before the zero floor and
+    updates the separate-column disability exclusion phaseout per the 2022
+    Form 2 Line 32 worksheet, guarding each independently on direct inputs
+    and variable reforms/abolitions.
     """
     sim = person.simulation
     system = sim.tax_benefit_system
     # Always read mt_subtractions unconditionally for branch invalidation.
     base_subtractions = person("mt_subtractions", period)
-    p = parameters(period).gov.states.mt.tax.income.subtractions
-    if "mt_interest_exemption_person" not in p.subtractions:
-        return base_subtractions
-    if any(
-        has_input_for_period(sim, var, period)
-        or reform_changed_variable(system, var, period)
-        for var in _INTEREST_EXEMPTION_GUARD_VARS
+    if has_input_for_period(sim, "mt_subtractions", period) or reform_changed_variable(
+        system, "mt_subtractions", period
     ):
         return base_subtractions
 
+    p = parameters(period).gov.states.mt.tax.income.subtractions
+    use_separate_interest = (
+        "mt_interest_exemption_person" in p.subtractions
+        and not any(
+            has_input_for_period(sim, var, period)
+            or reform_changed_variable(system, var, period)
+            for var in _INTEREST_EXEMPTION_GUARD_VARS
+        )
+    )
     use_separate_disability = (
         "mt_disability_income_exclusion_person" in p.subtractions
         and not any(
@@ -85,8 +90,15 @@ def mt_subtractions_for_separate_return(person, period, parameters):
             for var in _DISABILITY_EXCLUSION_GUARD_VARS
         )
     )
+    if not use_separate_interest and not use_separate_disability:
+        return base_subtractions
+
     sources = [
-        ("mt_interest_exemption_indiv" if s == "mt_interest_exemption_person" else s)
+        (
+            "mt_interest_exemption_indiv"
+            if use_separate_interest and s == "mt_interest_exemption_person"
+            else s
+        )
         for s in p.subtractions
         if not (
             use_separate_disability and s == "mt_disability_income_exclusion_person"
@@ -95,7 +107,10 @@ def mt_subtractions_for_separate_return(person, period, parameters):
     total_subtractions = add(person, period, sources)
     if use_separate_disability:
         total_subtractions = total_subtractions + _mt_disability_exclusion_indiv(
-            person, period, parameters
+            person,
+            period,
+            parameters,
+            use_separate_interest=use_separate_interest,
         )
     return max_(0, total_subtractions)
 
