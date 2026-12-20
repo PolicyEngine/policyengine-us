@@ -39,6 +39,36 @@ def has_input_for_period(simulation, variable, period):
     return False
 
 
+def has_input_or_carry_over(simulation, variable, period):
+    """Whether Core reads a supplied flag for this period on this branch.
+
+    An exact input wins. For a monthly stock, Core reads the last month of
+    the year. An earlier input carries forward only when no formula applies
+    to the period Core reads. Calculated values never count as inputs.
+    """
+    period = to_period(period)
+    system = simulation.tax_benefit_system
+    definition = system.get_variable(variable)
+    if definition.is_neutralized:
+        return False
+    inputs = simulation.get_holder(variable).get_input_periods(simulation.branch_name)
+    if (
+        definition.definition_period == MONTH
+        and period.unit == YEAR
+        and definition.quantity_type == STOCK
+        and period not in inputs
+    ):
+        period = period.get_subperiods(MONTH)[-1]
+    return period in inputs or (
+        system.auto_carry_over_input_variables
+        and definition.calculate_output is None
+        and definition.get_formula(period) is None
+        and not definition.adds
+        and not definition.subtracts
+        and any(source.start <= period.start for source in inputs)
+    )
+
+
 # The classes of the variables that a CountryTaxBenefitSystem loads from the
 # model's variables directory. Core loads each variable file as a module of
 # its own for each system, so each system adds its own classes here. A reload

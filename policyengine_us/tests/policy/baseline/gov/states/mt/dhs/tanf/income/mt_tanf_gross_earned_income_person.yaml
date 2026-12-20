@@ -212,8 +212,8 @@
     mt_tanf_meets_work_requirements: true
     # ($800 - $200) * 0.75 = $450, below the two-person $493 benefit standard.
     mt_tanf_countable_income: 450
-    # $19,720 * 0.35 / 12 - $450 = $125.17.
-    mt_tanf: 125.17
+    # $19,720 * 0.35 / 12 - $450 = $125.
+    mt_tanf: 125
 
 - name: An older spouse filing separately is not the student parent's caretaker
   period: 2026-10

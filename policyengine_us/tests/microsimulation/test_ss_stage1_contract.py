@@ -22,7 +22,7 @@ import pandas as pd
 import pytest
 from hypothesis import HealthCheck, event, example, given, settings
 from hypothesis import strategies as st
-from policyengine_core.periods import Instant, Period
+from policyengine_core.periods import Instant, Period, instant
 from policyengine_core.periods import period as core_period
 
 from policyengine_us.tools.social_security.data_year_projection import (
@@ -751,8 +751,13 @@ def shared_system(interval, *, compact=False):
         switch = (
             system.parameters.gov.simulation.project_reported_social_security_retirement
         )
+        # The open-ended update removes the JULY reform's 2101 reset.
         switch.update(start="2029-07", value=True)
-        assert switch.values_list[0].instant_str == "2029-07"
+        latest = switch.values_list[0]
+        assert instant(latest.instant_str) == instant("2029-07-01")
+        assert latest.value is True
+        assert not switch("2029-06-30")
+        assert switch("2029-07-01")
     gc.collect()
     gc.freeze()
     return system
@@ -831,37 +836,27 @@ def test_a_calculation_that_reads_no_switch_runs_where_the_switch_changes(
 
 
 @pytest.mark.parametrize(
-    "periods, off",
-    [
-        # The control: a January 1 change raises nothing.
-        ((JANUARY,), ()),
-        # Set on again on July 1: a date that keeps the value is no change.
-        ((JANUARY, "2029-07-01.2100-12-31"), ()),
-        # Off for a range whose stop precedes its start: core lists the value
-        # it restores the day after the stop ahead of the one set, so it reads
-        # the switch on throughout 2029.
-        ((JANUARY,), ("2029-07-02.2029-07-01",)),
-    ],
+    "periods",
+    [(JANUARY,), (JANUARY, JULY)],
     ids=[
         "turns on January 1",
         "turns on January 1, set on again July 1",
-        "turns on January 1, off for a reversed range in July",
     ],
 )
 def test_a_switch_that_changes_only_on_january_1_projects_a_divided_month(
-    dated_system, periods, off
+    dated_system, periods
 ):
     """Each case keeps the switch on for all of 2029 as Core reads it."""
     system = (
         dated_system("turns on January 1")
-        if (periods, off) == ((JANUARY,), ())
-        else dated_switch(*periods, off=off)
+        if periods == (JANUARY,)
+        else dated_switch(*periods)
     )
     switch = (
         system.parameters.gov.simulation.project_reported_social_security_retirement
     )
     dates = {entry.instant_str for entry in switch.values_list}
-    assert {period[:10] for period in (*periods, *off)} <= dates
+    assert {period[:10] for period in periods} <= dates
     july = run(
         system,
         [BOTH_FORMS_2029],
