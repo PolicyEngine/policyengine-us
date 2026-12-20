@@ -57,12 +57,10 @@ ZERO_PERSON_COMPONENTS = (
     "mt_salt_deduction",
     "mt_salt_deduction_indiv",
     "mt_federal_income_tax_deduction_indiv",
-    "mt_federal_income_tax_deduction_for_federal_itemization_indiv",
 )
 ZERO_TAX_UNIT_COMPONENTS = (
     "charitable_deduction",
     "mt_federal_income_tax_deduction_unit",
-    "mt_federal_income_tax_deduction_for_federal_itemization",
 )
 
 
@@ -124,10 +122,7 @@ def test_montana_mortgage_interest_is_the_federally_allowed_amount(year):
     # 1. Joint returns. The head-only units (spouse share 0) keep this check
     # independent of how the joint formula splits interest between spouses.
     head_only = spouse_share == 0
-    for variable in (
-        "mt_itemized_deductions_joint",
-        "mt_itemized_deductions_for_federal_itemization_joint",
-    ):
+    for variable in ("mt_itemized_deductions_joint",):
         np.testing.assert_allclose(
             per_person(variable).sum(axis=1)[head_only],
             allowed[head_only],
@@ -146,10 +141,7 @@ def test_montana_mortgage_interest_is_the_federally_allowed_amount(year):
     if not separate_allowed:
         return
     expected = np.stack([allowed * (1 - spouse_share), allowed * spouse_share], 1)
-    for variable in (
-        "mt_itemized_deductions_indiv",
-        "mt_itemized_deductions_for_federal_itemization_indiv",
-    ):
+    for variable in ("mt_itemized_deductions_indiv",):
         np.testing.assert_allclose(
             per_person(variable),
             expected,

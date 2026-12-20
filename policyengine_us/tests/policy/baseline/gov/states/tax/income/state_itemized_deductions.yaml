@@ -107,10 +107,9 @@
     interest_deduction: 9_000
     salt_deduction: 7_000
   output:
-    # NM uses federal itemized deductions via nm_itemized_deductions
     total_itemized_taxable_income_deductions: 20_000
-    mt_itemized_deductions_for_federal_itemization_indiv: 2_000
-    mt_itemized_deductions_for_federal_itemization_joint: 4_000
+    mt_itemized_deductions_indiv: 0
+    mt_itemized_deductions_joint: 4_000
     state_itemized_deductions: 4_000
 
 - name: Montana maximum logic - joint higher
@@ -121,8 +120,8 @@
     age_head: 40
     age_spouse: 38
     # Set up scenario where joint calculation is higher
-    mt_itemized_deductions_for_federal_itemization_indiv: 8_000
-    mt_itemized_deductions_for_federal_itemization_joint: 12_000
+    mt_itemized_deductions_indiv: 8_000
+    mt_itemized_deductions_joint: 12_000
   output:
     # Should take the maximum (joint in this case)
     state_itemized_deductions: 12_000
@@ -134,8 +133,8 @@
     filing_status: SEPARATE
     age_head: 35
     # Set up scenario where individual calculation is higher
-    mt_itemized_deductions_for_federal_itemization_indiv: 15_000
-    mt_itemized_deductions_for_federal_itemization_joint: 10_000
+    mt_itemized_deductions_indiv: 15_000
+    mt_itemized_deductions_joint: 10_000
   output:
     # Should take the maximum (individual in this case)
     state_itemized_deductions: 15_000
@@ -238,3 +237,51 @@
     # states_using_federal_itemized_deductions effective 2026-01-01.
     # SC has no state-specific itemized variable yet, so the result is 0.
     state_itemized_deductions: 0
+
+- name: Montana state_itemized_deductions uses real federal tax deduction in 2023
+  period: 2023
+  input:
+    people:
+      p1:
+        age: 40
+        employment_income: 30_000
+        taxable_interest_income: 70_600.5
+        home_mortgage_interest: 60_400
+      p2:
+        age: 40
+        taxable_interest_income: 70_600.5
+    tax_units:
+      tu:
+        members: [p1, p2]
+    households:
+      hh:
+        members: [p1, p2]
+        state_code: MT
+  output:
+    mt_federal_income_tax_deduction_unit: 10_000
+    mt_itemized_deductions_joint: [70_400, 0]
+    state_itemized_deductions: 70_400
+
+- name: Montana state_itemized_deductions excludes repealed federal tax deduction from 2024
+  period: 2024
+  input:
+    people:
+      p1:
+        age: 40
+        employment_income: 30_000
+        taxable_interest_income: 70_600.5
+        home_mortgage_interest: 60_400
+      p2:
+        age: 40
+        taxable_interest_income: 70_600.5
+    tax_units:
+      tu:
+        members: [p1, p2]
+    households:
+      hh:
+        members: [p1, p2]
+        state_code: MT
+  output:
+    mt_federal_income_tax_deduction_unit: 0
+    mt_itemized_deductions_joint: [60_400, 0]
+    state_itemized_deductions: 60_400
