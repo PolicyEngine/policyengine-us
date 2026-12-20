@@ -743,3 +743,47 @@
     al_tanf_income_eligible: [false, true]
     al_tanf_eligible: [false, true]
     al_tanf: [0, 10]
+
+- name: Annual tanf_gross_earned_income overrides preserve fractional-cent monthly shares
+  period: 2026-01
+  input:
+    people:
+      parent_elig:
+        age: {2026: 30}
+        tanf_gross_earned_income: {2026: 5_048.50}
+      child_elig:
+        age: {2026: 5}
+      parent_over:
+        age: {2026: 30}
+        tanf_gross_earned_income: {2026: 5_050.00}
+      child_over:
+        age: {2026: 5}
+      parent_high:
+        age: {2026: 30}
+        tanf_gross_earned_income: {2026: 40_000.00}
+      child_high:
+        age: {2026: 5}
+    spm_units:
+      unit_elig:
+        members: [parent_elig, child_elig]
+      unit_over:
+        members: [parent_over, child_over]
+        childcare_expenses: {2026: 1}
+      unit_high:
+        members: [parent_high, child_high]
+        childcare_expenses: {2026: 24_466}
+    households:
+      hh_elig:
+        members: [parent_elig, child_elig]
+        state_code: {2026: AL}
+      hh_over:
+        members: [parent_over, child_over]
+        state_code: {2026: AL}
+      hh_high:
+        members: [parent_high, child_high]
+        state_code: {2026: AL}
+  output:
+    # $5,048.50 / 12 = $420.708333 -> 30% deduction $126.21 -> $294.498333 -> $10 grant.
+    # $5,050.00 / 12 = $420.833333 -> $126.25 - $0.083333 = $294.50 -> $0 grant.
+    # $40,000.00 / 12 = $3,333.333333 -> $1,000.00 - $2,038.833333 = $294.50 -> $0 grant.
+    al_tanf: [10, 0, 0]

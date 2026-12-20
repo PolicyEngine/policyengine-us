@@ -2,14 +2,29 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.general import reform_changed_variable
 
 
+def _recover_monthly_f64(values):
+    """Recover exact float64 monthly cents or annual-cent/12 shares from float32."""
+    raw_f64 = values.astype(np.float64)
+    if values.dtype != np.float32:
+        return raw_f64
+    monthly_cents = np.round(raw_f64, 2)
+    is_monthly_cent = monthly_cents.astype(np.float32) == values
+    annual_prorated = np.round(raw_f64 * MONTHS_IN_YEAR, 2) / MONTHS_IN_YEAR
+    is_annual_cent = annual_prorated.astype(np.float32) == values
+    return where(
+        is_monthly_cent,
+        monthly_cents,
+        where(is_annual_cent, annual_prorated, raw_f64),
+    )
+
+
 def _monthly_exact_f64(entity, variable_name, period):
     """Read an income or expense in float64 without float32 annual/12 double rounding."""
     var = entity.simulation.tax_benefit_system.variables[variable_name]
     if var.definition_period == YEAR:
         annual = entity(variable_name, period.this_year).astype(np.float64)
         return np.round(annual, 2) / MONTHS_IN_YEAR
-    monthly = entity(variable_name, period).astype(np.float64)
-    return np.round(monthly, 2)
+    return _recover_monthly_f64(entity(variable_name, period))
 
 
 class al_tanf_countable_earned_income(Variable):
@@ -41,16 +56,14 @@ class al_tanf_countable_earned_income(Variable):
         # Read tanf_gross_earned_income unconditionally so Core tracks the
         # dependency for branch invalidation when a branch overrides it.
         monthly_gross = person("tanf_gross_earned_income", period)
-        if has_input_for_period(person.simulation, "tanf_gross_earned_income", period):
-            # Explicit monthly overrides are already in monthly cents; avoid
-            # amplifying float32 error by multiplying by 12.
-            person_gross_clean = np.round(monthly_gross.astype(np.float64), 2)
-        elif reform_changed_variable(
+        if has_input_for_period(
+            person.simulation, "tanf_gross_earned_income", period
+        ) or reform_changed_variable(
             person.simulation.tax_benefit_system,
             "tanf_gross_earned_income",
             period,
         ):
-            person_gross_clean = monthly_gross.astype(np.float64)
+            person_gross_clean = _recover_monthly_f64(monthly_gross)
         else:
             # Preserve annual-source cents before monthly division and
             # aggregation so high-dollar annual wages do not lose cents to
