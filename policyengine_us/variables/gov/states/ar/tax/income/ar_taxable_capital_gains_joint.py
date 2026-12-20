@@ -8,32 +8,41 @@ class ar_taxable_capital_gains_joint(Variable):
     unit = USD
     reference = (
         "https://codes.findlaw.com/ar/title-26-taxation/ar-code-sect-26-51-815.html",
+        "https://www.law.cornell.edu/cfr/text/26/1.6013-4",
         "https://www.dfa.arkansas.gov/wp-content/uploads/2023_AR1000D_CapitalGains.pdf#page=1",
     )
     definition_period = YEAR
     defined_for = StateCode.AR
 
     def formula(person, period, parameters):
-        # Line 1-3 - long term capital gain or loss
-        lt_capital_gains = person("long_term_capital_gains", period) + max_(
+        p = parameters(period).gov.states.ar.tax.income.gross_income.capital_gains
+        filing_status = person.tax_unit("filing_status", period)
+        statuses = filing_status.possible_values
+        loss_cap = p.loss_cap[filing_status]
+
+        def calc_taxable(lt_gains, st_gains):
+            st_loss = max_(-st_gains, 0)
+            net_cap_gain = lt_gains - st_loss
+            capped_net_cap_gain = min_(net_cap_gain, p.exempt.cap)
+            exempt_fraction = where(capped_net_cap_gain > 0, p.exempt.rate, 0)
+            taxable_amount = capped_net_cap_gain * (1 - exempt_fraction)
+            stcg_if_any = max_(st_gains, 0)
+            return max_(-loss_cap, taxable_amount + stcg_if_any)
+
+        lt_person = person("long_term_capital_gains", period) + max_(
             person("non_sch_d_capital_gains", period), 0
         )
-        # Line 4-6 - short term capital loss
-        st_capital_gains = person("short_term_capital_gains", period)
-        st_capital_loss = max_(-st_capital_gains, 0)
-        # Line 7a - Net capital gain or loss
-        net_capital_gain = lt_capital_gains - st_capital_loss
-        # Line 7b - capped net capital gain
-        p = parameters(period).gov.states.ar.tax.income.gross_income.capital_gains
-        capped_net_cap_gain = min_(net_capital_gain, p.exempt.cap)
-        # Line 8 - Tax rate applied to capital gain
-        # 50% exempt if a gain, otherwise entire loss.
-        exempt_fraction = where(capped_net_cap_gain > 0, p.exempt.rate, 0)
-        taxable_amount = capped_net_cap_gain * (1 - exempt_fraction)
-        # Lines 9-11: Arkansas short term capital gain if any.
-        stcg_if_any = max_(st_capital_gains, 0)
-        # Line 12: Total taxable gain or loss. Loss is capped.
-        total_taxable_cap_gain_or_loss = taxable_amount + stcg_if_any
-        filing_status = person.tax_unit("filing_status", period)
-        loss_cap = p.loss_cap[filing_status]
-        return max_(-loss_cap, total_taxable_cap_gain_or_loss)
+        st_person = person("short_term_capital_gains", period)
+        per_person = calc_taxable(lt_person, st_person)
+
+        # Under A.C.A. § 26-51-815(a) and 26 CFR § 1.6013-4, spouses filing
+        # jointly combine their capital gains and losses before applying the
+        # 50% net capital gain exclusion and $3,000 loss cap.
+        is_dependent = person("is_tax_unit_dependent", period)
+        is_head = person("is_tax_unit_head", period)
+        lt_joint = person.tax_unit.sum(where(is_dependent, 0, lt_person))
+        st_joint = person.tax_unit.sum(where(is_dependent, 0, st_person))
+        joint_total = calc_taxable(lt_joint, st_joint)
+        joint_result = where(is_head, joint_total, 0)
+
+        return where(filing_status == statuses.JOINT, joint_result, per_person)

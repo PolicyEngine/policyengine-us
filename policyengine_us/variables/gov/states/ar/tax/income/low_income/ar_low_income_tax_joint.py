@@ -127,20 +127,22 @@ class ar_low_income_tax_joint(Variable):
         # compensation, and tax-exempt disability/retirement/educational/life-
         # insurance income.
         sim = person.simulation
-        exempt_cap_gains = where(
-            is_dependent,
-            0,
-            max_(
+        raw_cap_gains_unit = person.tax_unit.sum(
+            where(
+                is_dependent,
+                0,
                 person("long_term_capital_gains", period)
                 + person("short_term_capital_gains", period)
-                + max_(person("non_sch_d_capital_gains", period), 0)
-                - person("ar_taxable_capital_gains_joint", period),
-                0,
-            ),
+                + max_(person("non_sch_d_capital_gains", period), 0),
+            )
         )
+        taxable_cap_gains_unit = person.tax_unit.sum(
+            where(is_dependent, 0, person("ar_taxable_capital_gains_joint", period))
+        )
+        exempt_cap_gains_unit = max_(raw_cap_gains_unit - taxable_cap_gains_unit, 0)
         mil_income = person("military_service_income", period)
         if has_input_for_period(sim, "ar_agi_joint", period):
-            base_income = agi + person.tax_unit.sum(exempt_cap_gains)
+            base_income = agi + exempt_cap_gains_unit
             # ar_agi_joint already subtracted ar_other_subtractions,
             # us_govt_interest_person, and military retirement exemptions, and
             # already includes military_service_income whenever the military
@@ -167,7 +169,9 @@ class ar_low_income_tax_joint(Variable):
             gross_non_dep = where(
                 is_dependent, 0, person("ar_gross_income_joint", period)
             )
-            base_income = max_(person.tax_unit.sum(gross_non_dep + exempt_cap_gains), 0)
+            base_income = max_(
+                person.tax_unit.sum(gross_non_dep) + exempt_cap_gains_unit, 0
+            )
             extra_agi_adj = person.tax_unit.sum(where(is_dependent, 0, mil_income))
 
         exempt_other = add(person, period, _AR_LOW_INCOME_EXEMPT_SOURCES)

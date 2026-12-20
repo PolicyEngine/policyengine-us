@@ -31,23 +31,29 @@ class ar_personal_credits_base(Variable):
             period,
         )
         aged_special = aged & ~receives_retirement_or_disability_exemption
-        # Blind filers get an additional personal tax credit amount
+        # Blind, deaf, and ordinary age 65+ filers each receive an additional
+        # unindexed $20 credit under A.C.A. § 26-51-501(a)(1)(B)-(D), (a)(2)(B)
+        # (CPI-U indexing in § 26-51-501(e)(1)(B) applies only to the adjusted
+        # individual and joint credits in § 26-51-501(d)(1)-(2)).
         blind = person("is_blind", period)
-        # Deaf filers get an additional personal tax credit amount
         deaf = person("is_deaf", period)
-        # surviving spouse and head of household filers receive an additional credit amount
+        # Surviving spouse and head of household filers receive the adjusted
+        # joint credit (2x the adjusted individual credit).
         filing_status = tax_unit("filing_status", period)
         statuses = filing_status.possible_values
         surviving_spouse = filing_status == statuses.SURVIVING_SPOUSE
         hoh = filing_status == statuses.HEAD_OF_HOUSEHOLD
         filing_status_eligible = surviving_spouse | hoh
 
-        personal_credit_count = tax_unit.sum(
-            head_or_spouse
-            * (1 + aged.astype(int) + blind.astype(int) + deaf.astype(int))
+        indexed_credit_count = tax_unit.sum(
+            head_or_spouse.astype(int)
         ) + filing_status_eligible.astype(int)
+        additional_credit_count = tax_unit.sum(
+            head_or_spouse * (aged.astype(int) + blind.astype(int) + deaf.astype(int))
+        )
         aged_special_count = tax_unit.sum(head_or_spouse * aged_special.astype(int))
         return (
-            personal_credit_count * p.amount.base
+            indexed_credit_count * p.amount.base
+            + additional_credit_count * p.amount.additional
             + aged_special_count * p.amount.aged_special
         )

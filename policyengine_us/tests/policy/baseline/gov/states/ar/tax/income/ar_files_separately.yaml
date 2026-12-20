@@ -489,7 +489,7 @@
         state_code: AR
   output:
     ar_files_separately: false
-    ar_income_tax: 3_985
+    ar_income_tax: 4_003
 
 - name: 2023 inflation relief credit grants $0 to a spouse with zero taxable income (Act 6 §4)
   period: 2023
@@ -513,7 +513,7 @@
         state_code: AR
   output:
     ar_files_separately: false
-    ar_income_tax: 1_201
+    ar_income_tax: 1_219
 
 - name: Line 24 adjustment does not make spouse Line 23 total income negative for separate filing
   period: 2024

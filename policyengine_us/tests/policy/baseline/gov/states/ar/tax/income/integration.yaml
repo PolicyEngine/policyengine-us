@@ -103,8 +103,7 @@
     ar_income_tax: 4_431
 
 - name: Tax unit with taxsimid 77552 in e21.its.csv and e21.ots.csv
-  # High error margin because of rounding in the tax tables
-  absolute_error_margin: 5
+  absolute_error_margin: 0.01
   period: 2021
   input:
     people:
@@ -137,10 +136,11 @@
     ar_income_tax_before_non_refundable_credits_joint: [933, 0, 0, 0, 0]
     ar_income_tax_before_non_refundable_credits_unit: 462
     ar_files_separately: true
-    # 7 regular credits at $29 + 2 statutory 65 Special credits at $20 (A.C.A. § 26-51-307(d)(1)) = 243
-    # (TAXSIM-35/Form AR1000F Line 7A indexes 65 Special to $29 -> 261).
-    ar_personal_credits: [243]
-    ar_non_refundable_credits: 243
+    # 5 indexed credits (2 spouses + 3 dependents) at $29 + 2 ordinary 65+ credits at $20
+    # (A.C.A. § 26-51-501(a)(2)(B)) + 2 65 Special credits at $20 (A.C.A. § 26-51-307(d)(1)) = 225
+    # (TAXSIM-35/Form AR1000F Line 7A indexes all 9 boxes to $29 -> 261).
+    ar_personal_credits: [225]
+    ar_non_refundable_credits: 225
     ar_refundable_credits: 0
     # ar_income_tax: 687.03 expected value from TAXSIM35
 
@@ -313,7 +313,7 @@
     ar_income_tax: 5_633.67
 
 - name: Case 10, 2024 joint filer where regular table plus additional credit beats low income table.
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   period: 2024
   input:
     people:
@@ -351,7 +351,7 @@
     ar_income_tax: 294
 
 - name: Case 10b, 2024 joint filer where low income table is cheaper after additional credit and joint path wins.
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   period: 2024
   input:
     people:

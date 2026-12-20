@@ -1,6 +1,6 @@
 description: Additional personal tax credit amount for Arkansas filers age 65 or older who do not claim the retirement or disability benefits exemption under Ark. Code Ann. § 26-51-307(a).
 values:
-  2015-01-01: 20
+  2014-01-01: 20
 metadata:
   unit: currency-USD
   period: year

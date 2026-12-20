@@ -54,7 +54,10 @@ class ar_inflation_relief_credit_person(Variable):
             where(income >= 1, max_(max_amount - total_reduction_amount, 0), 0)
             / divisor
         )
-        combined_separate = filing_separately & (filing_status == statuses.JOINT)
+        married = (filing_status == statuses.JOINT) | (
+            filing_status == statuses.SEPARATE
+        )
+        combined_separate = filing_separately & married
         indiv_tax = person("ar_income_tax_before_non_refundable_credits_indiv", period)
         credit = where(combined_separate, min_(credit, indiv_tax), credit)
         # The credit is only allocated to the head and spouse, not dependents.

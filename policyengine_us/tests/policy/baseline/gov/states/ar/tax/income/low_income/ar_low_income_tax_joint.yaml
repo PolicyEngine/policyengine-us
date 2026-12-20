@@ -820,7 +820,7 @@
     people:
       p1:
         age: 40
-        employment_income: 21_500
+        employment_income: 23_000
         taxable_pension_income: 100
         unemployment_compensation: 10_000
       p2:
@@ -834,7 +834,8 @@
         members: [p1, p2]
         state_code: AR
   output:
-    ar_income_tax: 277
+    ar_uses_low_income_tax_tables: false
+    ar_income_tax: 329
 
 - name: 2021 exempt total_unemployment_compensation aggregate counts toward all-source limit
   period: 2021
@@ -843,7 +844,7 @@
     people:
       p1:
         age: 40
-        employment_income: 21_500
+        employment_income: 23_000
         taxable_pension_income: 100
         total_unemployment_compensation: 10_000
       p2:
@@ -857,7 +858,8 @@
         members: [p1, p2]
         state_code: AR
   output:
-    ar_income_tax: 277
+    ar_uses_low_income_tax_tables: false
+    ar_income_tax: 329
 
 - name: Supplying ar_agi_joint preserves exempt LTCG and adjustments in all-source eligibility
   period: 2025
@@ -866,9 +868,9 @@
     people:
       ltcg_p1:
         age: 40
-        employment_income: 18_000
+        employment_income: 19_500
         long_term_capital_gains: 12_000
-        ar_agi_joint: 24_000
+        ar_agi_joint: 25_500
       ltcg_p2:
         age: 38
       adj_p1:
@@ -893,7 +895,7 @@
         members: [adj_p1, adj_p2]
         state_code: AR
   output:
-    ar_income_tax: [182, 260]
+    ar_income_tax: [233, 260]
 
 - name: Supplying ar_agi_joint with explicitly waived military pay does not double-count military pay
   period: 2025
@@ -1043,7 +1045,7 @@
         members: [inf_p1, inf_p2]
         state_code: AR
   output:
-    ar_income_tax: [70, 220, 1_200]
+    ar_income_tax: [88, 238, 1_218]
 
 - name: Fixed additional credit potential=0 does not distort filing choice or retirement waiver
   period: 2025
@@ -1066,7 +1068,7 @@
         members: [p1, p2]
         state_code: AR
   output:
-    ar_income_tax: 326
+    ar_income_tax: 344
 
 - name: Fixed ar_non_refundable_credits preserves low-income table selection
   period: 2025
@@ -1090,17 +1092,17 @@
   output:
     ar_income_tax: 246
 
-- name: Fixed ar_net_taxable_income_joint preserves low-income table selection
-  period: 2025
-  absolute_error_margin: 1
+- name: Supplying calculated ar_net_taxable_income_joint keeps regular-table selection and credit
+  period: 2024
+  absolute_error_margin: 0.01
   input:
     people:
       p1:
-        age: 66
-        employment_income: 28_000
-        ar_net_taxable_income_joint: 28_000
+        age: 40
+        employment_income: 27_000
+        ar_net_taxable_income_joint: 22_180
       p2:
-        age: 66
+        age: 38
         ar_net_taxable_income_joint: 0
     tax_units:
       tu:
@@ -1111,7 +1113,8 @@
         members: [p1, p2]
         state_code: AR
   output:
-    ar_income_tax: 264
+    ar_uses_low_income_tax_tables: false
+    ar_income_tax: 294
 
 - name: Waiving exemption chooses regular table over low-income table when Additional Tax Credit makes regular cheaper
   period: 2025
@@ -1134,7 +1137,7 @@
   output:
     ar_claims_retirement_or_disability_benefits_exemption_person: [false, false]
     ar_uses_low_income_tax_tables: false
-    ar_income_tax: 220
+    ar_income_tax: 238
 
 - name: Exempt Social Security counts toward low-income table cutoff so couple keeps retirement exemptions
   period: 2025
@@ -1159,9 +1162,9 @@
   output:
     ar_claims_retirement_or_disability_benefits_exemption_person: [true, true]
     ar_uses_low_income_tax_tables: false
-    ar_income_tax: 90
+    ar_income_tax: 108
 
-- name: Railroad retirement benefits count toward low-income table all-source cutoff
+- name: Railroad retirement benefits disqualify low-income table while gross income below $24,696 remains exempt
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -1182,6 +1185,7 @@
         state_code: AR
   output:
     ar_uses_low_income_tax_tables: false
+    ar_income_tax: 0
 
 - name: Fixed ar_personal_credits_base without 65 Special still allows younger low-income filers to waive pension exemption
   period: 2025
@@ -1190,7 +1194,7 @@
     people:
       head:
         age: 63
-        employment_income: 23_000
+        employment_income: 26_300
         taxable_pension_income: 100
       spouse:
         age: 62
@@ -1204,7 +1208,7 @@
         state_code: AR
   output:
     ar_claims_retirement_or_disability_benefits_exemption_person: [false, false]
-    ar_income_tax: 0
+    ar_income_tax: 76
 
 - name: Supplying calculated waived ar_agi_joint preserves low-income table eligibility
   period: 2025
@@ -1262,9 +1266,9 @@
     people:
       p1:
         age: 40
-        employment_income: 18_000
+        employment_income: 19_500
         non_sch_d_capital_gains: 12_000
-        ar_agi_joint: 24_000
+        ar_agi_joint: 25_500
       p2:
         age: 38
         ar_agi_joint: 0
@@ -1278,7 +1282,7 @@
         state_code: AR
   output:
     ar_uses_low_income_tax_tables: false
-    ar_income_tax: 182
+    ar_income_tax: 233
 
 - name: 2021 taxable 401(k) distributions count toward gross income and all-source low-income table cutoff
   period: 2021

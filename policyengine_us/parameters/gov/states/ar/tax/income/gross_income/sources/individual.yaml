@@ -13,7 +13,7 @@ values:
     - dividend_income # Line 11
     - alimony_income # Line 12
     - ar_taxable_capital_gains_indiv # Line 14
-    - other_net_gain_person # Line 14/15, Form 4797 ordinary gain/loss
+    - other_net_gain_person # Line 15, Form 4797 ordinary gain/loss
     - taxable_ira_distributions # Line 16, or Lines 17A/17B after age 59 1/2
     - taxable_roth_conversions # Line 16, or Lines 17A/17B after age 59 1/2
     - military_retirement_income # Line 17A/17B
@@ -39,6 +39,7 @@ values:
     # (2025 instructions, pages 9-11).
     - taxable_strike_benefits # Line 20, other income (Form AR-OI)
     - miscellaneous_income # Line 20, other income (Form AR-OI)
+    - debt_relief # Line 20, other income (Form AR-OI)
     - ar_other_additions # Line 20
   # Act 141 of 2017 added unemployment compensation to gross income for tax
   # years beginning on or after January 1, 2018. Act 154 of 2021 then exempted
@@ -70,6 +71,7 @@ values:
     - gambling_winnings # Line 22, other income (Form AR-OI)
     - taxable_strike_benefits # Line 22, other income (Form AR-OI)
     - miscellaneous_income # Line 22, other income (Form AR-OI)
+    - debt_relief # Line 22, other income (Form AR-OI)
     - ar_other_additions # Line 22
   2020-01-01:
     - irs_employment_income # Line 8
@@ -97,6 +99,7 @@ values:
     - gambling_winnings # Line 22, other income (Form AR-OI)
     - taxable_strike_benefits # Line 22, other income (Form AR-OI)
     - miscellaneous_income # Line 22, other income (Form AR-OI)
+    - debt_relief # Line 22, other income (Form AR-OI)
     - ar_other_additions # Line 22
   2022-01-01:
     - irs_employment_income # Line 8
@@ -126,6 +129,7 @@ values:
     - gambling_winnings # Line 22, other income (Form AR-OI)
     - taxable_strike_benefits # Line 22, other income (Form AR-OI)
     - miscellaneous_income # Line 22, other income (Form AR-OI)
+    - debt_relief # Line 22, other income (Form AR-OI)
     - ar_other_additions # Line 22
 
 metadata:

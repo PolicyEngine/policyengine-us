@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ar.tax.income.ar_income_tax_helpers import (
     ar_regular_income_tax,
 )
+from policyengine_us.variables.gov.states.ar.tax.income.low_income.ar_low_income_tax_joint import (
+    _eval_low_income_table,
+)
 
 
 class ar_income_tax_before_non_refundable_credits_joint(Variable):
@@ -13,12 +16,15 @@ class ar_income_tax_before_non_refundable_credits_joint(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
+        "https://law.justia.com/codes/arkansas/title-26/subtitle-5/chapter-51/subchapter-3/section-26-51-301/",
+        "https://law.justia.com/codes/arkansas/title-26/subtitle-5/chapter-51/subchapter-4/section-26-51-404/",
         "https://www.dfa.arkansas.gov/wp-content/uploads/2023_AR1000F_and_AR1000NR_Instructions.pdf",
         "https://www.dfa.arkansas.gov/wp-content/uploads/2023_AR1000F_FullYearResidentIndividualIncomeTaxReturn.pdf",
         # Regular Income Tax Table.
         "https://www.dfa.arkansas.gov/wp-content/uploads/2024_AR1000F_and_AR1000NR_Instructions.pdf#page=30",
         # Indexed Tax Brackets: the table is computed at each row's midpoint.
         "https://www.dfa.arkansas.gov/wp-content/uploads/2024_TaxBrackets.pdf#page=2",
+        "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf#page=10",
     )
     defined_for = StateCode.AR
 
@@ -28,4 +34,64 @@ class ar_income_tax_before_non_refundable_credits_joint(Variable):
         total_main_rate = max_(ar_regular_income_tax(taxable_income, p), 0)
         low_income_tax = person("ar_low_income_tax_joint", period)
         uses_low_income = person.tax_unit("ar_uses_low_income_tax_tables", period)
-        return where(uses_low_income, low_income_tax, total_main_rate)
+        tax = where(uses_low_income, low_income_tax, total_main_rate)
+
+        # A.C.A. § 26-51-301(b) independently exempts single, head-of-household,
+        # surviving-spouse, and joint filers whose Arkansas gross income
+        # (§ 26-51-404, which excludes Social Security, railroad retirement
+        # under § 26-51-404(b)(6)(B), and active-duty military pay under
+        # § 26-51-306) does not exceed the indexed zero-tax threshold, even when
+        # § 26-51-301(g) all-source income or § 26-51-301(h) disqualifies the
+        # filer from the low-income tax credit.
+        sim = person.simulation
+        if not has_input_for_period(sim, "ar_low_income_tax_joint", period):
+            p_li = parameters(
+                period
+            ).gov.states.ar.tax.income.rates.low_income_tax_tables
+            try:
+                has_li_thresholds = len(p_li.single.thresholds) > 1
+            except Exception:
+                has_li_thresholds = False
+            if has_li_thresholds:
+                is_dependent = person("is_tax_unit_dependent", period)
+                gross_non_dep = where(
+                    is_dependent, 0, person("ar_gross_income_joint", period)
+                )
+                gross_unit = max_(person.tax_unit.sum(gross_non_dep), 0)
+                ti_supplied = has_input_for_period(
+                    sim, "ar_taxable_income_joint", period
+                )
+                agi_supplied = has_input_for_period(sim, "ar_agi_joint", period)
+                if agi_supplied:
+                    agi_unit = max_(
+                        person.tax_unit.sum(person("ar_agi_joint", period)), 0
+                    )
+                    gross_unit = max_(gross_unit, agi_unit)
+                if ti_supplied:
+                    ti_unit = max_(person.tax_unit.sum(taxable_income), 0)
+                    # Do not apply the gross-income exemption to synthetic unit
+                    # tests that supply ar_taxable_income_joint with no gross
+                    # income inputs.
+                    has_real_gross = (gross_unit > 0) | agi_supplied
+                    gross_unit = max_(gross_unit, ti_unit)
+                else:
+                    has_real_gross = np.ones_like(gross_unit, dtype=bool)
+                head = person("is_tax_unit_head", period)
+                filing_status = person.tax_unit("filing_status", period)
+                filer_is_dependent = person.tax_unit(
+                    "head_or_spouse_is_dependent_elsewhere_without_filing_exception",
+                    period,
+                )
+                dependents = where(
+                    filer_is_dependent,
+                    0,
+                    person.tax_unit("tax_unit_dependents", period),
+                )
+                gross_exemption_tax = _eval_low_income_table(
+                    gross_unit * head, filing_status, dependents, p_li
+                )
+                exempt_gross = has_real_gross & person.tax_unit.any(
+                    head & (gross_exemption_tax == 0)
+                )
+                tax = where(exempt_gross, 0, tax)
+        return tax

@@ -7,10 +7,7 @@ _COMMON_FIXED_VARS = (
     "ar_income_tax",
 )
 
-_JOINT_FIXED_VARS = (
-    "ar_taxable_income_joint",
-    "ar_income_tax_before_non_refundable_credits_joint",
-)
+_JOINT_FIXED_VARS = ("ar_income_tax_before_non_refundable_credits_joint",)
 
 
 class ar_claims_military_service_income_exemption(Variable):
@@ -70,6 +67,10 @@ class ar_claims_military_service_income_exemption(Variable):
         if not np.any(candidate):
             return has_military
 
+        taxable_joint_supplied = has_input_for_period(
+            sim, "ar_taxable_income_joint", period
+        )
+
         def eval_tax(claims_mask, tag):
             reserved = set(sim._get_visible_branch_names()) | set(sim.branches)
             suffix = 0
@@ -85,11 +86,18 @@ class ar_claims_military_service_income_exemption(Variable):
                 inherit_calculated=False,
             )
             try:
-                return branch.calculate("ar_income_tax", period)
+                tax = branch.calculate("ar_income_tax", period)
+                uses_li = (
+                    branch.calculate("ar_uses_low_income_tax_tables", period)
+                    if taxable_joint_supplied
+                    else None
+                )
+                return tax, uses_li
             finally:
                 sim.branches.pop(branch_name, None)
 
-        tax_keep = eval_tax(has_military.copy(), "keep")
-        tax_waive = eval_tax(has_military & ~candidate, "waive")
-        waive_better = candidate & (tax_waive < tax_keep - 1e-3)
+        tax_keep, _ = eval_tax(has_military.copy(), "keep")
+        tax_waive, waive_uses_li = eval_tax(has_military & ~candidate, "waive")
+        waive_allowed = waive_uses_li if waive_uses_li is not None else True
+        waive_better = candidate & waive_allowed & (tax_waive < tax_keep - 1e-3)
         return where(waive_better, False, has_military)

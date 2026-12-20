@@ -44,10 +44,15 @@ TY2015_2017 = {
     "dividend_income": "11",
     "alimony_income": "12",
     "ar_taxable_capital_gains": "14",
+    "other_net_gain_person": "15",
     "taxable_ira_distributions": "16",
     "taxable_roth_conversions": "16",
     "military_retirement_income": "17A/17B",
     "taxable_pension_income": "17A/17B",
+    "taxable_401k_distributions": "17A/17B",
+    "taxable_403b_distributions": "17A/17B",
+    "taxable_sep_distributions": "17A/17B",
+    "keogh_distributions": "17A/17B",
     "taxable_disability_benefits": "17A/17B",
     "rental_income": "18",
     "partnership_s_corp_income": "18",
@@ -57,6 +62,7 @@ TY2015_2017 = {
     "gambling_winnings": "20",
     "taxable_strike_benefits": "20",
     "miscellaneous_income": "20",
+    "debt_relief": "20",
     "ar_other_additions": "20",
 }
 
@@ -68,6 +74,7 @@ TY2018_ON = {
     "dividend_income": "11",
     "alimony_income": "12",
     "ar_taxable_capital_gains": "14",
+    "other_net_gain_person": "15",
     "taxable_ira_distributions": "16",
     "taxable_roth_conversions": "16",
     "military_retirement_income": "17",
@@ -87,6 +94,7 @@ TY2018_ON = {
     "gambling_winnings": "22",
     "taxable_strike_benefits": "22",
     "miscellaneous_income": "22",
+    "debt_relief": "22",
     "ar_other_additions": "22",
 }
 
