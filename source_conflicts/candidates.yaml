@@ -10195,6 +10195,43 @@ candidates:
   note: 'PE-US follows COMAR: strike_benefits count, assumed not employee-funded, and the documentation records
     that manual Attachment B excludes funds without employee contributions (income/sources/unearned.yaml, md_meap_countable_income.py).
     Verify the conflicting manual provision and applicable versions.'
+- id: us-md:medicaid-ssi-related-non-cash-coverage
+  program: medicaid
+  years:
+    from: 2008
+    type: calendar
+  question: Does Maryland cover aged, blind, or disabled applicants who meet SSI financial requirements without receiving SSI as optionally categorically needy?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1396a(a)(10)(A)(ii)(I)
+    url: https://uscode.house.gov/us/usc/t42/s1396a/
+  - kind: regulation
+    citation: 42 CFR 435.201 and 435.210
+    url: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/xhtml/CFR-2025-title42-vol4-part435-subpartC.html
+  - kind: plan
+    citation: Maryland Medicaid State Plan, Attachment 2.2-A B.1, TN 09-01, effective October 1, 2008
+    url: https://health.maryland.gov/mmcp/Documents/State%20Plan/Current%20Section%202%20to%20Attachment%202.2A_5_23_2025.pdf#page=40
+  - kind: regulation
+    citation: COMAR 10.09.24.03(B), (D)(1), and (E)(4)
+    url: https://regs.maryland.gov/us/md/exec/comar/10.09.24.03
+  - kind: guidance
+    citation: Maryland Department of Health, Guide to Maryland Medical Assistance Coverage Groups (April 2025), S02 and S98 (PDF pages 12, 14-15)
+    url: https://health.maryland.gov/mmcp/Coverage%20Groups/coverage-group-guide.pdf#page=12
+  readings:
+    statute: Federal law (42 U.S.C. 1396a(a)(10)(A)(ii)(I); 42 CFR 435.210) authorizes the optional non-cash SSI-related group, and Maryland expressly elects it in CMS-approved State Plan Attachment 2.2-A B.1 (TN 09-01).
+    other: Reading COMAR 10.09.24.03(D) and MDH's Coverage Groups Guide as exhaustive would limit ordinary noninstitutional categorically needy coverage without SSI to narrow exceptions and leave other aged, blind, or disabled applicants in the medically needy group.
+  example: In 2026 a 70-year-old Maryland resident with $900 per month in Social Security, no countable resources, and no SSI qualifies under the elected optional group because $880 in countable monthly income is below $994.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/covers_non_ssi_recipients.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/limit/uses_ssi_federal_benefit_rate.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/assets/limit/individual_limit_inclusive.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/assets/limit/couple_limit_inclusive.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12023
+  state: unreviewed
+  note: Maryland's CMS-approved State Plan Attachment 2.2-A B.1 controls over narrower COMAR/manual summaries under Title XIX.
 - id: us-md:medically-needy-non-abd-spouse-unit
   program: medicaid
   years:
@@ -15394,6 +15431,36 @@ candidates:
     coverage is state-funded. N.J.A.C. 10:79 governs the NJ FamilyCare-Children's Program under N.J.S.A. 30:4D and
     P.L.1997, c.272, so its citizenship rule reaches children at Medicaid and CHIP income levels. Both chapters were
     read as published through 57 N.J.R. (June 16, 2025).
+- id: us-nj:property-tax-deduction-separate-renters
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+    note: First tax year with a property tax deduction cap in the PolicyEngine parameter series.
+  question: Does the half-share of New Jersey's renter property tax deduction apply to married taxpayers who
+    file separately and maintain distinct principal residences?
+  sources:
+  - kind: statute
+    citation: N.J.S.A. 54A:3A-18(a)–(b), as amended by P.L. 2018, c. 45, § 2
+    url: https://pub.njleg.gov/bills/2018/AL18/45_.HTM
+  - kind: worksheet
+    citation: 2021 NJ-1040 instructions, Worksheet H, line 2
+    url: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2021/1040i.pdf#page=30
+  readings:
+    statute: Each separately filing spouse may deduct half of the capped renter deduction, including spouses
+      who maintain distinct principal residences.
+    other: Worksheet H uses the $7,500 cap for separate filers who maintain the same principal residence and
+      otherwise uses $15,000.
+  example: A separate filer with $180,000 in wages and $100,000 in rent for a distinct New Jersey home in 2026
+    can deduct $7,500 under the statute and $15,000 under the worksheet reading.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nj/tax/income/property_tax/nj_potential_property_tax_deduction.py
+    prs: []
+  state: ruled
+  note: The statutory half-share dates to P.L. 1996, c. 60, § 4(b). For the agency reading, see the Worksheet H
+    excerpt in source_conflicts/sources/us-nj/nj-1040-instructions-2021-worksheet-h-line-2.txt.
 - id: us-me:medicaid-noncitizen-children-chip-band
   program: medicaid
   years:
@@ -32978,3 +33045,56 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11419
   state: ruled
+- id: us-ri:ri-works-earned-income-disregard-unit
+  program: tanf
+  years:
+    from: 2008
+    type: calendar
+  question: Does Rhode Island Works apply the flat earned income disregard once per family or once per eligible earner?
+  sources:
+  - kind: statute
+    citation: R.I. Gen. Laws § 40-5.2-10(g)(2)
+    url: https://webserver.rilegislature.gov/Statutes/TITLE40/40-5.2/40-5.2-10.htm
+  - kind: regulation
+    citation: 218-RICR-20-00-2.15.5(B)(1)(b), February 2025 filing, PDF page 108
+    url: https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_13277_20250226153243922.pdf#page=108
+  readings:
+    statute: Apply the flat amount once, then disregard half of the family's excess earnings.
+    other: Apply the flat amount and 50 percent disregard separately to each otherwise eligible earner.
+  example: Two eligible adults each earn $1,000 per month in 2026. The family reading counts $737.50. The per-earner reading counts $475.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/ri/dhs/works/income/earned/ri_works_countable_earned_income.py
+    - policyengine_us/variables/gov/states/ri/dhs/works/income/earned/ri_works_earned_income_after_disregard_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11590
+  state: open
+- id: us-ri:ri-works-secondary-school-completion
+  program: tanf
+  years:
+    from: 2021
+    type: calendar
+  question: Must a full-time secondary student who is 18 be expected to finish before age 19 to qualify as a dependent child?
+  sources:
+  - kind: statute
+    citation: R.I. Gen. Laws § 40-5.2-8(7)
+    url: https://webserver.rilegislature.gov/Statutes/TITLE40/40-5.2/40-5.2-8.htm
+  - kind: statute
+    citation: P.L. 2021, ch. 162, art. 13, sections 6 and 9
+    url: https://webserver.rilegislature.gov/PublicLaws/law21/law21162-13.htm
+  - kind: regulation
+    citation: 218-RICR-20-00-2.2(A)(9) and 2.5.2(D), February 2025 filing, PDF pages 11–12 and 38
+    url: https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_13277_20250226153243922.pdf#page=12
+  readings:
+    statute: From July 2021, full-time secondary enrollment or equivalent training qualifies an otherwise eligible 18-year-old regardless of expected completion.
+    other: The regulation also requires a reasonable expectation of completing school or training by the age boundary.
+  example: An 18-year-old full-time secondary student earning $1,000 per month in 2026 is expected to finish after age 19. The statute excludes all wages. The regulatory age test leaves $237.50 under the per-earner calculation.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ri/dhs/works/income/dependent_child_age_limit/completion_required.yaml
+    - policyengine_us/variables/gov/states/ri/dhs/works/income/_dependent_child.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11590
+  state: open
