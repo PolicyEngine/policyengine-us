@@ -2,6 +2,22 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.general import reform_changed_variable
 
 
+def _recover_monthly_f64(values):
+    """Recover exact float64 monthly cents or annual-cent/12 shares from float32."""
+    raw_f64 = values.astype(np.float64)
+    if values.dtype != np.float32:
+        return raw_f64
+    monthly_cents = np.round(raw_f64, 2)
+    is_monthly_cent = monthly_cents.astype(np.float32) == values
+    annual_prorated = np.round(raw_f64 * MONTHS_IN_YEAR, 2) / MONTHS_IN_YEAR
+    is_annual_cent = annual_prorated.astype(np.float32) == values
+    return where(
+        is_monthly_cent,
+        monthly_cents,
+        where(is_annual_cent, annual_prorated, raw_f64),
+    )
+
+
 def _sum_annual_cents(person, period, sources):
     """Sum income sources in exact annual cents, expanding additive aggregates."""
     system = person.simulation.tax_benefit_system
@@ -18,6 +34,9 @@ def _sum_annual_cents(person, period, sources):
             variable.adds
             and not variable.subtracts
             and not variable.formulas
+            and variable.defined_for is None
+            and variable.calculate_output is None
+            and variable.end is None
             and not has_input_for_period(person.simulation, source, target_period)
             and not reform_changed_variable(system, source, target_period)
         ):
@@ -27,6 +46,8 @@ def _sum_annual_cents(person, period, sources):
                 sub_sources = variable.adds
             if all(
                 person.entity.get_variable(s).entity.key == person.entity.key
+                and person.entity.get_variable(s).definition_period
+                == variable.definition_period
                 for s in sub_sources
             ):
                 total_cents = total_cents + _sum_annual_cents(
@@ -36,9 +57,8 @@ def _sum_annual_cents(person, period, sources):
         if variable.definition_period == YEAR:
             total_cents = total_cents + np.rint(raw_val.astype(np.float64) * 100)
         else:
-            total_cents = total_cents + np.rint(
-                raw_val.astype(np.float64) * MONTHS_IN_YEAR * 100
-            )
+            monthly_f64 = _recover_monthly_f64(raw_val)
+            total_cents = total_cents + np.rint(monthly_f64 * MONTHS_IN_YEAR * 100)
     return total_cents
 
 

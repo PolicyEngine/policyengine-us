@@ -655,3 +655,150 @@
     ms_ccpp_copay_waived: true
     ms_ccpp_copay: 0
     ms_ccpp: 650
+
+- name: Non-taken-up SSI is not counted in FY 2027 MS CCPP countable income.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_a:
+        age: {2026: 35}
+        employment_income: {2026: 24_576.15}
+        alimony_income: {2026: 8_423.85}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      parent_b:
+        age: {2026: 34}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      preschooler:
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        childcare_hours_per_day: {2026: 8}
+        childcare_hours_per_week: {2026: 40}
+        ms_ccpp_provider_type: {2026-10: CENTER}
+      sibling:
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+        meets_ssi_disability_criteria: {2026: true}
+        takes_up_ssi_if_eligible: {2026: false}
+    tax_units:
+      tu:
+        members: [parent_a, parent_b, preschooler, sibling]
+    spm_units:
+      unit:
+        members: [parent_a, parent_b, preschooler, sibling]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+    households:
+      household:
+        members: [parent_a, parent_b, preschooler, sibling]
+        state_code: {2026: MS}
+        county: {2026: HINDS_COUNTY_MS}
+  output:
+    ms_ccpp_copay_waived: true
+    ms_ccpp_copay: 0
+    ms_ccpp: 650
+
+- name: Monthly short-term disability payments preserve cent precision at FY 2027 six-person ceiling.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p_at:
+        age: {2027: 35}
+        employment_income: {2027: 2_701.77}
+        weekly_hours_worked_before_lsr: {2027: 40}
+      a_at:
+        age: {2027: 34}
+        ms_ccpp_short_term_disability_payments: {2027-01: 8_192.19}
+        weekly_hours_worked_before_lsr: {2027: 40}
+      c1_at:
+        age: {2027: 4}
+        is_tax_unit_dependent: {2027: true}
+        childcare_hours_per_day: {2027: 8}
+        childcare_hours_per_week: {2027: 40}
+        ms_ccpp_provider_type: {2027-01: CENTER}
+      c2_at: {age: {2027: 8}, is_tax_unit_dependent: {2027: true}}
+      c3_at: {age: {2027: 10}, is_tax_unit_dependent: {2027: true}}
+      c4_at: {age: {2027: 12}, is_tax_unit_dependent: {2027: true}}
+      p_over:
+        age: {2027: 35}
+        employment_income: {2027: 2_703.82}
+        weekly_hours_worked_before_lsr: {2027: 40}
+      a_over:
+        age: {2027: 34}
+        ms_ccpp_short_term_disability_payments: {2027-01: 8_192.02}
+        weekly_hours_worked_before_lsr: {2027: 40}
+      c1_over:
+        age: {2027: 4}
+        is_tax_unit_dependent: {2027: true}
+        childcare_hours_per_day: {2027: 8}
+        childcare_hours_per_week: {2027: 40}
+        ms_ccpp_provider_type: {2027-01: CENTER}
+      c2_over: {age: {2027: 8}, is_tax_unit_dependent: {2027: true}}
+      c3_over: {age: {2027: 10}, is_tax_unit_dependent: {2027: true}}
+      c4_over: {age: {2027: 12}, is_tax_unit_dependent: {2027: true}}
+    tax_units:
+      u_at:
+        members: [p_at, a_at, c1_at, c2_at, c3_at, c4_at]
+      u_over:
+        members: [p_over, a_over, c1_over, c2_over, c3_over, c4_over]
+    spm_units:
+      u_at:
+        members: [p_at, a_at, c1_at, c2_at, c3_at, c4_at]
+        spm_unit_pre_subsidy_childcare_expenses: {2027: 12_000}
+      u_over:
+        members: [p_over, a_over, c1_over, c2_over, c3_over, c4_over]
+        spm_unit_pre_subsidy_childcare_expenses: {2027: 12_000}
+    households:
+      h_at:
+        members: [p_at, a_at, c1_at, c2_at, c3_at, c4_at]
+        state_code: {2027: MS}
+        county: {2027: HINDS_COUNTY_MS}
+      h_over:
+        members: [p_over, a_over, c1_over, c2_over, c3_over, c4_over]
+        state_code: {2027: MS}
+        county: {2027: HINDS_COUNTY_MS}
+  output:
+    # $2,701.77 + 12 * $8,192.19 = $101,008.05 (at ceiling -> $271.25).
+    # $2,703.82 + 12 * $8,192.02 = $101,008.06 (over ceiling -> $0).
+    ms_ccpp: [271.25, 0]
+
+- name: Pre-October 2026 copay waiver does not waive one cent above nine-person FPL.
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p1:
+        age: {2026: 35}
+        employment_income: {2026: 20_000.04}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      p2:
+        age: {2026: 34}
+        employment_income: {2026: 41_399.97}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      c1:
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        childcare_hours_per_day: {2026: 8}
+        childcare_hours_per_week: {2026: 40}
+        ms_ccpp_provider_type: {2026-09: CENTER}
+      c2: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}}
+      c3: {age: {2026: 7}, is_tax_unit_dependent: {2026: true}}
+      c4: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      c5: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      c6: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}}
+      c7: {age: {2026: 11}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      unit:
+        members: [p1, p2, c1, c2, c3, c4, c5, c6, c7]
+    spm_units:
+      unit:
+        members: [p1, p2, c1, c2, c3, c4, c5, c6, c7]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+    households:
+      household:
+        members: [p1, p2, c1, c2, c3, c4, c5, c6, c7]
+        state_code: {2026: MS}
+        county: {2026: HINDS_COUNTY_MS}
+  output:
+    ms_ccpp_copay_waived: false
+    ms_ccpp: 419.75
