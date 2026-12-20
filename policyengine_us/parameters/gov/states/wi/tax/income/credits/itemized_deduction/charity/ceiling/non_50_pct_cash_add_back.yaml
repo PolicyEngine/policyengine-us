@@ -1,0 +1,14 @@
+description: Wisconsin disregards cash contributions to 50-percent limit organizations up to this fraction of the contribution base when limiting contributions to other organizations in the itemized deduction credit.
+metadata:
+  unit: /1
+  period: year
+  label: Wisconsin itemized deduction credit cash add-back rate
+  reference:
+    - title: Wis. Stat. 71.01(6)(n)
+      href: https://docs.legis.wisconsin.gov/statutes/statutes/71/i/01/6/n
+    - title: 26 U.S. Code (2022 edition) § 170(b)(1)(B)
+      href: https://www.govinfo.gov/content/pkg/USCODE-2022-title26/html/USCODE-2022-title26-subtitleA-chap1-subchapB-partVI-sec170.htm
+    - title: P.L. 119-21 § 70425
+      href: https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm
+values:
+  2026-01-01: 0

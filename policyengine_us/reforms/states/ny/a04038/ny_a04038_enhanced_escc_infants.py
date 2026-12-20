@@ -57,15 +57,11 @@ def create_ny_a04038_enhanced_escc_infants() -> Reform:
 def create_ny_a04038_enhanced_escc_infants_reform(
     parameters, period, bypass: bool = False
 ):
-    if bypass:
+    if bypass or reform_is_active(
+        parameters, period, "gov.contrib.states.ny.a04038.in_effect"
+    ):
         return create_ny_a04038_enhanced_escc_infants()
-
-    p = parameters(period).gov.contrib.states.ny.a04038
-
-    if p.in_effect:
-        return create_ny_a04038_enhanced_escc_infants()
-    else:
-        return None
+    return None
 
 
 ny_a04038_enhanced_escc_infants = create_ny_a04038_enhanced_escc_infants_reform(

@@ -14,8 +14,8 @@ class has_snap_elderly_disabled_member(Variable):
         "or disabled status."
     )
     reference = (
-        "https://www.law.cornell.edu/cfr/text/7/271.2",
-        "https://www.law.cornell.edu/cfr/text/7/273.1",
+        "https://www.ecfr.gov/current/title-7/section-271.2",
+        "https://www.ecfr.gov/current/title-7/section-273.1",
     )
 
     def formula(spm_unit, period, parameters):

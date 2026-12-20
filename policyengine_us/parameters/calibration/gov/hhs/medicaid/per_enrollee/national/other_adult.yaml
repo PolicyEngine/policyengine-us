@@ -1,0 +1,18 @@
+description: National Medicaid benefit spending per full-year equivalent full-benefit other adult enrollee (parents, caretakers, and pregnant adults).
+metadata:
+  unit: currency-USD
+  period: year
+  label: National Medicaid benefit spending per full-benefit other adult FYE enrollee
+  reference:
+  # MACPAC MACStats (Feb 2026), Exhibit 22: Medicaid Benefit Spending Per
+  # Full-Year Equivalent (FYE) Enrollee by State and Eligibility Group, FY 2023
+  # (EXHIBIT-22.-Medicaid-Benefit-Spending-Per-Full-Year-Equivalent-FYE-Enrollee-by-State-and-Eligibility-Group-FY-2023.xlsx,
+  # sha256 8f428ada2ec703f12a6e838aa0a90caa5b5f9137ef5ac05f68759ebd236528ce;
+  # MACSTATS_Feb2026_WEB_508.pdf file pages 69-71, sha256
+  # bcf8e0528d708aa2a9c89712ff06a34ea26d32bbca34d87363f86239e6c0be30).
+  # Projected backward (2013-2022) and forward (2024-2100) in
+  # uprating_extensions.py via unwinding-bridged CMS NHE medical-cost growth.
+  - title: "EXHIBIT 22. Medicaid Benefit Spending Per Full-Year Equivalent (FYE) Enrollee by State and Eligibility Group, FY 2023 | MACPAC #page 69-71"
+    href: https://www.macpac.gov/wp-content/uploads/2026/02/MACSTATS_Feb2026_WEB_508.pdf#page=69
+values:
+  2023-01-01: 6_816.81
