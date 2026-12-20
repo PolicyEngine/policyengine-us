@@ -699,6 +699,7 @@ def _install_ltci_multidim_hook():
         except Exception:
             pass
 
+    orig_h_del_for_or = Holder.delete_arrays
     orig_h_set_input = Holder.set_input
     if not getattr(orig_h_set_input, "_ltss_csra_cache_inv", False):
 
@@ -932,6 +933,28 @@ def _install_ltci_multidim_hook():
                 v_name_s.startswith("medicaid_ltss_") or "_medicaid_ltss_" in v_name_s
             ):
                 _invalidate_csra_sim_caches(self, branch_name=branch_name)
+            if isinstance(v_name_s, str):
+                _or_comp = OR_REPORTED_INPUT_COMPANIONS.get(v_name_s)
+                if _or_comp is None:
+                    for _pub, _rep in OR_REPORTED_INPUT_COMPANIONS.items():
+                        if _rep == v_name_s:
+                            _or_comp = _pub
+                            break
+                if (
+                    _or_comp is not None
+                    and sim_s is not None
+                    and period is not None
+                    and _or_comp in sim_s.tax_benefit_system.variables
+                ):
+                    _or_holder = sim_s.get_holder(_or_comp)
+                    if _or_holder is not None:
+                        _or_bns = (
+                            sim_s._get_visible_branch_names()
+                            if branch_name == getattr(sim_s, "branch_name", "default")
+                            else (branch_name,)
+                        )
+                        for _bn_v in _or_bns:
+                            _or_holder._delete_arrays(period, _bn_v)
             return res
 
         wrapped_h_set_input._ltss_csra_cache_inv = True
@@ -7668,6 +7691,16 @@ def _install_ltss_core_delete_hook():
         _get_branch_copying_ltss_sep._copies_ltss_sep_flags = True
         CoreSimulation.get_branch = _get_branch_copying_ltss_sep
 
+    _or_companion_reverse = {v: k for k, v in OR_REPORTED_INPUT_COMPANIONS.items()}
+    _raw_core_delete_arrays = CoreSimulation.delete_arrays
+
+    def _clear_superseded_or_kicker_companion(sim, variable_name, period):
+        companion = OR_REPORTED_INPUT_COMPANIONS.get(
+            variable_name
+        ) or _or_companion_reverse.get(variable_name)
+        if companion is not None and companion in sim.tax_benefit_system.variables:
+            _raw_core_delete_arrays(sim, companion, period)
+
     orig_set = CoreSimulation.set_input
     if not getattr(orig_set, "_syncs_ltss_marital_sep", False):
 
@@ -7712,6 +7745,7 @@ def _install_ltss_core_delete_hook():
                 )
                 for saved_p, saved_mask in saved_masks.items():
                     orig_set(self, marker, saved_p, saved_mask)
+                _clear_superseded_or_kicker_companion(self, variable_name, period)
             return result
 
         _set_input_with_ltss_sync._syncs_ltss_marital_sep = True

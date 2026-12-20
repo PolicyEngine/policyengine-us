@@ -1,7 +1,7 @@
 from collections import defaultdict
 
 from policyengine_core.data_storage.store_history import next_sequence_number
-from policyengine_core.periods import YEAR, period as as_period
+from policyengine_core.periods import MONTH, YEAR, period as as_period
 from policyengine_core.simulations.helpers import transform_to_strict_syntax
 
 from policyengine_us.tools.general import has_input_for_period
@@ -22,8 +22,12 @@ def _annual_period(key):
         period = as_period(key)
     except (ValueError, TypeError):
         return None
+    if period.start.day != 1 or period.start.month != 1:
+        return None
     if period.unit == YEAR and period.size == 1:
         return period
+    if period.unit == MONTH and period.size == 12:
+        return period.this_year
 
 
 def _complete_tax_units(situation, tax_units):
@@ -75,7 +79,7 @@ def _move_sparse_variable(
 
     axis_periods = set()
     for axis in tax_axes:
-        period = _annual_period(axis.get("period", default_period))
+        period = _annual_period(axis.get("period") or default_period)
         if period is not None:
             axis["name"] = reported_var
             axis["period"] = str(period)
