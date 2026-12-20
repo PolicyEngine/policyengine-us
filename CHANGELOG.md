@@ -1,3 +1,10 @@
+## [2.239.2] - 2026-12-20
+
+### Fixed
+
+- Give people without a monthly age their yearly age instead of zero, in every rule that reads a monthly age, including Georgia TANF, the SNAP student parent exception and South Dakota's long-term care entry-month check, and keep the results the same when ages change or saved inputs are reloaded.
+
+
 ## [2.239.1] - 2026-12-20
 
 ### Fixed
