@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import reform_changed_variable
 
 
 class mt_taxable_social_security_joint(Variable):
@@ -49,10 +50,18 @@ class mt_taxable_social_security_joint(Variable):
         # line 8: Montana subtractions + ald
         # Subtractions Schedule line 35 includes the partial pension, annuity,
         # and IRA income exemption (line 34) and uses the joint 529 tuition
-        # subtraction election (matching mt_agi_joint; MCA 15-30-2120(5)(a)).
+        # subtraction election (matching mt_agi_joint; former MCA
+        # 15-30-2110(11)(a)).
+        sim = tax_unit.simulation
         subtractions = tax_unit.sum(person("mt_subtractions", period) * head_or_spouse)
         subtraction_list = parameters(period).gov.states.mt.tax.income.subtractions
-        if "mt_tuition_subtraction_person" in subtraction_list.subtractions:
+        if (
+            "mt_tuition_subtraction_person" in subtraction_list.subtractions
+            and not has_input_for_period(sim, "mt_subtractions", period)
+            and not reform_changed_variable(
+                sim.tax_benefit_system, "mt_subtractions", period
+            )
+        ):
             subtractions = (
                 subtractions
                 + tax_unit("mt_tuition_subtraction", period)

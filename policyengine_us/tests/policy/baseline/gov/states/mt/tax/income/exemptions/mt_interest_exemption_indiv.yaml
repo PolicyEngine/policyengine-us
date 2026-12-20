@@ -738,3 +738,29 @@
   output:
     mt_taxable_social_security_joint: 2_200
     mt_income_tax: 227.12
+
+- name: Joint disability income exclusion worksheet applies joint 529 tuition subtraction election
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 69
+        employment_income: 17_200
+        taxable_interest_income: 300
+        us_govt_interest_person: 300
+        investment_in_529_plan_indv: 3_600
+      spouse:
+        age: 64
+        retired_on_total_disability: true
+        taxable_disability_benefits: 5_200
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MT
+  output:
+    mt_disability_income_exclusion_person: [0, 1_400]
+    mt_income_tax: 62
