@@ -200,6 +200,9 @@ _PENDING_LTCI_MULTIDIM = ContextVar("_pe_us_pending_ltci_multidim", default=None
 _CSRA_SENTINEL_PERIOD = ContextVar("_ltss_csra_sentinel_period", default=None)
 _IN_CSRA_BUILD = ContextVar("_ltss_in_csra_build", default=False)
 _IN_CSRA_CALC = ContextVar("_ltss_in_csra_calc", default=False)
+# Core passes the system and period to preprocess_situation, but only the
+# builder sees which simulation (if any) is receiving the inputs.
+_ENTITY_BUILD_SIMULATION = ContextVar("_entity_build_simulation", default=None)
 
 
 def _core_latest_input_key(p_obj, def_period="month"):
@@ -302,12 +305,18 @@ def _install_ltci_multidim_hook():
     if not getattr(orig_build, "_clears_ltci_multidim", False):
 
         @wraps(orig_build)
-        def wrapped_build_from_entities(self, *args, **kwargs):
-            raw_input = args[1] if len(args) > 1 else kwargs.get("input_dict")
+        def wrapped_build_from_entities(
+            self, tax_benefit_system, input_dict, simulation=None, *args, **kwargs
+        ):
+            raw_input = input_dict
             tok_b = _IN_CSRA_BUILD.set(True)
+            target = _ENTITY_BUILD_SIMULATION.set(simulation)
             try:
-                sim = orig_build(self, *args, **kwargs)
+                sim = orig_build(
+                    self, tax_benefit_system, input_dict, simulation, *args, **kwargs
+                )
             finally:
+                _ENTITY_BUILD_SIMULATION.reset(target)
                 _IN_CSRA_BUILD.reset(tok_b)
                 _PENDING_LTCI_MULTIDIM.set(None)
                 _CSRA_SENTINEL_PERIOD.set(None)
@@ -334,10 +343,23 @@ def _install_ltci_multidim_hook():
     ):
 
         @wraps(orig_build_vars)
-        def wrapped_build_from_variables(self, *args, **kwargs):
+        def wrapped_build_from_variables(
+            self, tax_benefit_system, input_dict, simulation=None, *args, **kwargs
+        ):
+            # Flat input skips preprocess_situation, which does this for the rest.
+            renamed_input = _enter_flat_inputs_before_response(
+                input_dict, self.default_period, tax_benefit_system, simulation
+            )
             tok_bv = _IN_CSRA_BUILD.set(True)
             try:
-                sim = orig_build_vars(self, *args, **kwargs)
+                sim = orig_build_vars(
+                    self,
+                    tax_benefit_system,
+                    renamed_input,
+                    simulation,
+                    *args,
+                    **kwargs,
+                )
             finally:
                 _IN_CSRA_BUILD.reset(tok_bv)
                 _CSRA_SENTINEL_PERIOD.set(None)
@@ -1482,7 +1504,14 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
             )
             if normalized_households is not None:
                 situation = {**situation, "households": normalized_households}
-            _normalize_mixed_wage_inputs(people, situation.get("axes"), default_period)
+            migrated_people, migrated_axes = _enter_inputs_before_response(
+                people, situation.get("axes"), default_period, self
+            )
+            if migrated_people is not None:
+                people = migrated_people
+                situation = {**situation, "people": migrated_people}
+            if migrated_axes is not None:
+                situation = {**situation, "axes": migrated_axes}
 
             def _tag_omitted_sparse_zero_default_inputs(
                 var_name, omitted_sentinel=-0.0
@@ -4254,58 +4283,222 @@ def _normalize_household_states(people, households, default_period, axes=None):
     return updated_households
 
 
-def _normalize_mixed_wage_inputs(people, axes, default_period):
-    """Combine wage aliases while each person's submitted values are known.
-
-    Core fills omitted rows with zeros when it builds each input array.
-    Once that happens, moving the public wage array erases wages on rows
-    supplied only through the pre-response name. For fixed inputs on the
-    same person and period, the public wage amount takes precedence, including
-    zero. Core applies axes to the combined inputs.
-    """
-    from policyengine_core.periods import period
-
-    public_name = "employment_income"
-    pre_response_name = PRE_RESPONSE_INPUTS[public_name]
-    people = [person for person in people.values() if isinstance(person, dict)]
-    wage_axes = [
-        axis
-        for dimension in (axes if isinstance(axes, (list, tuple)) else ())
-        if isinstance(dimension, (list, tuple))
-        for axis in dimension
-        if isinstance(axis, dict)
-        and axis.get("name") in (public_name, pre_response_name)
-    ]
-    axis_names = {axis["name"] for axis in wage_axes}
-    if not all(
-        name in axis_names or any(name in person for person in people)
-        for name in (public_name, pre_response_name)
-    ):
+def _response_inputs(system, simulation=None):
+    """Yield unused US pairs whose public variable still adds the base."""
+    if not _is_us_system(system):
         return
 
-    def dated_values(raw):
-        if not isinstance(raw, dict):
-            raw = {default_period: raw}
-        return {
-            str(period(input_period)): amount
-            for input_period, amount in raw.items()
-            if amount is not None
-        }
-
-    for person in people:
-        if public_name not in person and pre_response_name not in person:
+    for public, base in PRE_RESPONSE_INPUTS.items():
+        variable = system.variables.get(public)
+        destination = system.variables.get(base)
+        if (
+            variable is None
+            or destination is None
+            or variable.is_neutralized
+            or destination.is_neutralized
+            or variable.formulas
+            or base not in (variable.adds or ())
+        ):
             continue
+        # The constructor passes itself here while still empty. A later
+        # update must respect values stored on either name on any branch.
+        if simulation is not None and any(
+            simulation.get_known_periods(name) for name in (public, base)
+        ):
+            continue
+        yield public, base
+
+
+def _is_migratable_period(raw_period):
+    """Return whether ``raw_period`` is a single year or single month."""
+    from policyengine_core.periods import MONTH, YEAR, period
+
+    if raw_period is None:
+        return False
+    dated = period(raw_period)
+    return dated.unit in (YEAR, MONTH) and dated.size == 1
+
+
+def _amounts_before_response(entries, names, default_period, system):
+    """Combine one person's amounts under Core's spelling of each period.
+
+    ``names`` gives the public name first. For the same period its amount takes
+    precedence, including zero. Leave separately stored multi-period spans or
+    ETERNITY values on their original variable so Core reports errors and
+    consistency checks under the caller's field name.
+    """
+    import numpy as np
+    from policyengine_core.periods import MONTH, YEAR, period
+
+    amounts = {}
+    for name in reversed(names):
+        if name not in entries:
+            continue
+        submitted = entries[name]
+        if not isinstance(submitted, dict):
+            if default_period is None:
+                return None
+            submitted = {default_period: submitted}
+        for input_period, amount in submitted.items():
+            dated = period(input_period)
+            if dated.unit not in (YEAR, MONTH) or dated.size != 1:
+                return None
+            if amount is None:
+                amounts.setdefault(str(dated), None)
+                continue
+            if np.isnan(system.variables[name].check_set_value(amount)).any():
+                return None
+            amounts[str(dated)] = amount
+    return amounts
+
+
+def _enter_inputs_before_response(people, axes, default_period, system):
+    """Store each person's wages, hours and gains on the variables rules read.
+
+    ``employment_income`` adds any labor supply response to
+    ``employment_income_before_lsr``, and programs such as TANF read the second.
+    ``Simulation`` moves such inputs once Core has built its arrays. This runs
+    earlier, while each person's submitted values are known, for two reasons.
+    Core fills omitted rows with zeros, so a later move erases an amount that
+    someone else entered under the pre-response name. And a simulation that
+    only ``SimulationBuilder`` builds, like a YAML test's, never gets the later
+    move. Core then applies axes to the combined inputs.
+
+    Commits atomically per ``(public_name, pre_response_name)`` pair across all
+    people and axes without mutating caller-owned dicts.
+    """
+    updated_people = None
+    updated_axes = None
+    axes_list = axes if isinstance(axes, (list, tuple)) else None
+
+    for public_name, pre_response_name in _response_inputs(
+        system, _ENTITY_BUILD_SIMULATION.get()
+    ):
+        current_people = updated_people if updated_people is not None else people
+        current_axes = updated_axes if updated_axes is not None else axes_list
+
+        matching_axes = []
+        if current_axes is not None:
+            for dim_idx, dimension in enumerate(current_axes):
+                if not isinstance(dimension, (list, tuple)):
+                    continue
+                for ax_idx, axis in enumerate(dimension):
+                    if isinstance(axis, dict) and axis.get("name") == public_name:
+                        matching_axes.append((dim_idx, ax_idx, axis))
+
+        has_public_person = any(
+            isinstance(person, dict) and public_name in person
+            for person in current_people.values()
+        )
+        if not matching_axes and not has_public_person:
+            continue
+
+        # Validate every matching axis period before committing any change.
+        can_migrate = True
+        for _, _, axis in matching_axes:
+            axis_period = axis.get("period")
+            if axis_period is None:
+                axis_period = default_period
+            try:
+                if not _is_migratable_period(axis_period):
+                    can_migrate = False
+                    break
+            except (ValueError, TypeError):
+                can_migrate = False
+                break
+        if not can_migrate:
+            continue
+
+        # Stage combined amounts for every person before mutating anything.
+        staged = {}
+        for pid, person in current_people.items():
+            if not isinstance(person, dict):
+                continue
+            if public_name not in person and pre_response_name not in person:
+                continue
+            try:
+                amounts = _amounts_before_response(
+                    person,
+                    (public_name, pre_response_name),
+                    default_period,
+                    system,
+                )
+            except (ValueError, TypeError):
+                # Let Core report invalid dates and amounts under the original name.
+                can_migrate = False
+                break
+            if amounts is None:
+                can_migrate = False
+                break
+            staged[pid] = amounts
+        if not can_migrate:
+            continue
+
+        if staged:
+            if updated_people is None:
+                updated_people = dict(people)
+            for pid, amounts in staged.items():
+                person_copy = {
+                    k: v for k, v in updated_people[pid].items() if k != public_name
+                }
+                person_copy[pre_response_name] = amounts
+                updated_people[pid] = person_copy
+
+        if matching_axes:
+            if updated_axes is None:
+                updated_axes = [
+                    list(dim) if isinstance(dim, (list, tuple)) else dim
+                    for dim in axes_list
+                ]
+            for dim_idx, ax_idx, axis in matching_axes:
+                updated_axes[dim_idx][ax_idx] = {**axis, "name": pre_response_name}
+
+    return updated_people, updated_axes
+
+
+def _enter_flat_inputs_before_response(inputs, default_period, system, simulation=None):
+    """Rename fields without changing order, period keys or value objects."""
+    import numpy as np
+    from policyengine_core.simulations.helpers import _get_person_count
+
+    if not isinstance(inputs, dict):
+        return inputs
+
+    existing_count = (
+        simulation.persons.count
+        if simulation is not None and getattr(simulation, "persons", None) is not None
+        else 0
+    )
+    count = existing_count or _get_person_count(inputs)
+    renames = {}
+    for public, base in _response_inputs(system, simulation):
+        if public not in inputs or base in inputs:
+            continue
+        value = inputs[public]
         try:
-            wages = dated_values(person.get(pre_response_name))
-            wages.update(dated_values(person.get(public_name)))
-        except ValueError:
-            # Core reports invalid periods against the original input fields.
+            if isinstance(value, dict):
+                if not all(_is_migratable_period(p) for p in value):
+                    continue
+                amounts = value.values()
+            elif default_period is not None:
+                if not _is_migratable_period(default_period):
+                    continue
+                amounts = (value,)
+            else:
+                continue
+            # Let Core diagnose invalid values under the name the caller used.
+            variable = system.variables[public]
+            for amount in amounts:
+                array = np.atleast_1d(variable.check_set_value(amount))
+                if len(array) != count or np.isnan(array).any():
+                    break
+            else:
+                renames[public] = base
+        except (ValueError, TypeError):
             continue
-        person[pre_response_name] = wages
-        person.pop(public_name, None)
-
-    for axis in wage_axes:
-        axis["name"] = pre_response_name
+    if not renames:
+        return inputs
+    return {renames.get(name, name): value for name, value in inputs.items()}
 
 
 def _move_inputs_to_pre_response_variables(simulation):

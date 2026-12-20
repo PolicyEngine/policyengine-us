@@ -1,4 +1,11 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.simulation.behavioral_response_measurements import (
+    PRE_RESPONSE_INPUTS,
+)
+
+_PUBLIC_PRE_RESPONSE_NAME = {
+    base: public for public, base in PRE_RESPONSE_INPUTS.items()
+}
 
 
 def _is_numeric_scalar(value):
@@ -75,21 +82,34 @@ def reported_amount(population, name, period):
     if default:
         default = to_period(default)
 
+    alias = _PUBLIC_PRE_RESPONSE_NAME.get(name)
+    if alias is not None and has_input_for_period(simulation, alias, period):
+        alias = None
+    axis_names = (name, alias) if alias is not None else (name,)
+
     base_count = len(records)
     repeats = population.count // base_count
     base_supplied = np.zeros(base_count, dtype=bool)
     base_exact = [None] * base_count
     for i, record in enumerate(records.values()):
-        reported = (record or {}).get(name)
-        is_supplied, exact = _match_reported_value(reported, period, default)
+        record = record or {}
+        is_supplied, exact = False, None
+        if alias is not None and alias in record:
+            is_supplied, exact = _match_reported_value(
+                record.get(alias), period, default
+            )
+        if not is_supplied:
+            is_supplied, exact = _match_reported_value(
+                record.get(name), period, default
+            )
         if is_supplied:
             base_supplied[i] = True
             base_exact[i] = exact
 
-    # Mark any entity index targeted by an axis for `name`.
+    # Mark any entity index targeted by an axis for `name` (or its migrated alias).
     for axis_group in (situation or {}).get("axes") or ():
         for axis in axis_group or ():
-            if isinstance(axis, dict) and axis.get("name") == name:
+            if isinstance(axis, dict) and axis.get("name") in axis_names:
                 ax_idx = 0 if axis.get("index") is None else axis.get("index")
                 if isinstance(ax_idx, int) and not isinstance(ax_idx, bool):
                     if 0 <= ax_idx < base_count:
