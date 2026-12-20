@@ -400,3 +400,35 @@
     itemized_taxable_income_deductions: 24_000
     ne_itemized_deductions: 20_000
     ne_taxable_income: 80_000
+
+- name: Actual sales taxes exceeding income taxes preserve Nebraska itemized deductions
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: NE
+    filing_status: SINGLE
+    state_sales_tax: 1_000
+    actual_state_and_local_sales_tax: 3_000
+    state_withheld_income_tax: 2_000
+    real_estate_taxes: 5_000
+    interest_deduction: 15_000
+  output:
+    # Actual sales tax ($3,000) > income tax ($2,000), so Schedule A line 5a
+    # claims sales tax: SALT = $3,000 + $5,000 = $8,000, total = $23,000, $0 income tax removed.
+    ne_itemized_deductions: 23_000
+
+- name: Personal property taxes reaching the SALT cap under sales taxes preserve Nebraska itemized deductions
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: NE
+    filing_status: SINGLE
+    real_estate_taxes: 8_000
+    personal_property_taxes: 1_000
+    state_sales_tax: 1_000
+    state_withheld_income_tax: 4_000
+    interest_deduction: 15_000
+  output:
+    # Real estate ($8,000) + personal property ($1,000) + sales tax ($1,000) = $10,000 cap,
+    # matching the income-tax SALT cap, so filer elects sales tax and removes $0 income tax.
+    ne_itemized_deductions: 25_000

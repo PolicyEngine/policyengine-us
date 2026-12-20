@@ -38,12 +38,12 @@ class ne_itemized_deductions(Variable):
         income_taxes = add(
             tax_unit, period, ["state_withheld_income_tax", "local_income_tax"]
         )
-        sales_taxes = add(tax_unit, period, ["state_sales_tax", "local_sales_tax"])
-        # The model counts real estate taxes as the only property taxes. A
-        # supplied salt_deduction can also hold motor vehicle taxes from
-        # Schedule A line 5c, at the cap or below it. The model reads any
-        # supplied SALT above the sales-tax amount as an income-tax choice.
-        property_taxes = add(tax_unit, period, ["real_estate_taxes"])
+        sales_taxes = tax_unit("state_and_local_sales_tax", period)
+        property_taxes = add(
+            tax_unit,
+            period,
+            ["real_estate_taxes", "personal_property_tax_deduction"],
+        )
         salt_if_sales = min_(tax_unit("salt_cap", period), property_taxes + sales_taxes)
         claims_income_taxes = (income_taxes > sales_taxes) & (
             tax_unit("salt_deduction", period) > salt_if_sales
