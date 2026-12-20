@@ -27,10 +27,7 @@ class co_ccap_child_eligible(Variable):
         age_limit = where(
             disabled | court_supervision, p.disabled_age_limit, p.age_limit
         )
-        # When one person reports a monthly age, Core fills the others with zero.
-        # Use the annual age for those.
-        monthly_age = person("monthly_age", period)
-        age = where(monthly_age > 0, monthly_age, person("age", period.this_year))
+        age = person("age_in_month", period)
         age_eligible = age < age_limit
         custody = person("co_ccap_child_custody_status", period)
         in_custody = where(

@@ -8,11 +8,7 @@
 # Without weeks_worked, work expenses are zero, so the SPM expense is the
 # out-of-pocket amount.
 # Each case gives earnings before labor supply responses, as a household
-# simulation stores them. TANF reads that variable, and the YAML runner leaves
-# it at zero when a case gives employment_income. TANF would then see no
-# earnings: New York's Family Assistance would pay a grant that waives the CCAP
-# family share, and Alaska, Washington, West Virginia and Tennessee would pay
-# grants that a household simulation, which sees the earnings, does not.
+# simulation stores them. TANF reads that variable.
 
 - name: New York, Manhattan family with a subsidy just below the expense
   period: 2026

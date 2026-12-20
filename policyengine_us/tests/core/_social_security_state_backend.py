@@ -207,6 +207,8 @@ class Backend:
         )
 
         class Holder:
+            _conversion_inputs = frozenset()
+
             def __init__(self, population, name):
                 self.population = population
                 self.simulation = population.simulation
@@ -631,9 +633,14 @@ class Backend:
         )
         # From Core 3.39.0 delete_arrays refuses a read-only simulation and
         # then calls _delete_arrays, which holds the deletion itself.
+        # From Core 3.49.28 Holder tracks formula-supplied conversion inputs.
         holder_methods = holder_methods + tuple(
             name
-            for name in ("_delete_arrays",)
+            for name in (
+                "_delete_arrays",
+                "_conversion_input_wins",
+                "_purge_invalidated",
+            )
             if hasattr(core_simulation.Holder, name)
         )
         for name, method in execute(

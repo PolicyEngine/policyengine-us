@@ -1,3 +1,154 @@
+## [2.239.7] - 2026-12-20
+
+### Fixed
+
+- Limit Hawaii's community care supplement to adults age 18 and older.
+
+
+## [2.239.6] - 2026-12-20
+
+### Fixed
+
+- Fixed the South Carolina TANF earned income disregard to use each person's budgeted earnings months when supplied.
+
+
+## [2.239.5] - 2026-12-20
+
+### Fixed
+
+- Start Indiana Supplemental Assistance for Personal Needs eligibility on July 1, 2002.
+- Limit Kansas State Supplemental Payment Program eligibility to federal SSI payments at or below the reduced institutional rate.
+- Use first-of-month cash balances and floor each reported nonexempt real estate parcel's equity in Wyoming POWER resource eligibility.
+
+
+## [2.239.4] - 2026-12-20
+
+### Fixed
+
+- YAML tests can now enter annual wages, self-employment income, weekly hours and long-term capital gains under their public names and reach rules that read the amounts before behavioral responses. For example, TANF counts $1,500 a month for $18,000 in annual wages. When people use different names or year spellings for the same input, the builder keeps each person's amount.
+- Preserve New Jersey Child Care Assistance Program eligibility for children who turn 13 during an active eligibility period.
+
+
+## [2.239.3] - 2026-12-20
+
+### Fixed
+
+- Apply New York’s geothermal credit cap by service date, calculate lease credits against total contract payments, and refund eligible unused credits beginning in 2026.
+- Correct New York’s itemized deduction phase-out thresholds using pre-TCJA inflation and separate-filer rounding rules.
+
+
+## [2.239.2] - 2026-12-20
+
+### Fixed
+
+- Give people without a monthly age their yearly age instead of zero, in every rule that reads a monthly age, including Georgia TANF, the SNAP student parent exception and South Dakota's long-term care entry-month check, and keep the results the same when ages change or saved inputs are reloaded.
+
+
+## [2.239.1] - 2026-12-20
+
+### Fixed
+
+- Align Medicaid long-term care, SSI and Georgia child care calculations with Core’s abolition switches. When Core converts between months and years, it sums active months for flows, uses December for monthly stocks and checks January 1 for yearly variables. An exact input follows the requested period’s switch, even if a formula sets it during calculation.
+
+
+## [2.239.0] - 2026-12-19
+
+### Changed
+
+- Document how the Medicaid model represents locally funded DC Health Care Alliance coverage.
+
+### Fixed
+
+- Fixed the Biden FY2025 budget reform to use supplied Form 8959 line 4 wages and tips when calculating both portions of the Additional Medicare Tax.
+
+### Removed
+
+- California Proposition 3 passed on November 3, 2026, striking the January 1, 2031 end date from Cal. Const. art. XIII, § 36(f)(2)-(3), so the 10.3%, 11.3% and 12.3% income tax rates now continue in the baseline after 2030. This removes the contributed reform `gov.contrib.states.ca.prop3.in_effect` and its structural reform, which applied those rates from 2031 and now has no effect; to model the former 2030 expiry, set the three brackets above 9.3% in `gov.states.ca.tax.income.rates` to 9.3% from 2031.
+
+
+## [2.238.49] - 2026-12-19
+
+### Fixed
+
+- Apply Pennsylvania's 529 cap per contributor using the tax unit's beneficiary count when an individual count is missing, limit each spouse's identifiable 529 deduction to their own taxable income when known, exclude dependents' contributions from filers' deductions, and calculate the tax forgiveness eligible share after deductions when individual amounts explain all of line 10.
+
+
+## [2.238.48] - 2026-12-19
+
+### Fixed
+
+- Applied New Jersey's half-share property tax deduction to married renters who file separately and live apart.
+
+
+## [2.238.47] - 2026-12-19
+
+### Fixed
+
+- Corrected how SSI applies working students’ monthly and annual earnings exclusions and divides parental income and resources among children. Updated parental deeming in Medicaid and state supplements, including Oklahoma’s gross wage, sibling allowance and public assistance rules.
+
+
+## [2.238.46] - 2026-12-19
+
+### Fixed
+
+- Updated Rhode Island Works to exclude dependent children’s earnings, use the same child rules for eligibility and payment size, and cap each participant’s care expenses without counting reported payments twice.
+
+
+## [2.238.45] - 2026-12-19
+
+### Fixed
+
+- Exclude the resources of household members who receive SSI or TANF cash from the SNAP resource test, per 7 CFR 273.8(e)(17).
+- Apply Maryland’s optional Medicaid coverage to aged, blind, or disabled applicants who meet SSI financial requirements without receiving SSI, and correct how the optional Medicaid resource test counts parental and spousal assets across states.
+- Correct Kansas CSFP categorical eligibility for individual SNAP participants and reported Medicare Part D Extra Help recipients.
+
+
+## [2.238.44] - 2026-12-19
+
+### Fixed
+
+- A dataset simulation that supplies no Early Head Start take-up now returns zero for the program instead of counting every eligible person as enrolled. Turn on `gov.simulation.assume_full_early_head_start_take_up_if_missing` to count them.
+
+
+## [2.238.43] - 2026-12-19
+
+### Fixed
+
+- Count Maryland state and county income tax when choosing whether to itemize federally, since Maryland allows itemized deductions only to filers who itemize federally.
+
+
+## [2.238.42] - 2026-12-19
+
+### Fixed
+
+- Deduct qualifying monthly child support from combined Montana TANF income after earned income disregards. Use Montana’s published gross, net, benefit and payment standards and allow income equal to the gross or benefit limit.
+- Updated Social Security stage-1 contract tests to compare parameter instants rather than raw strings and removed the reversed-range test case for `policyengine-core` compatibility.
+
+
+## [2.238.41] - 2026-12-19
+
+### Fixed
+
+- Corrected Maryland Child Care Scholarship payments for partially itemized bills, service units, income limits, exempt child earnings and property sales. Copays apply to the three youngest eligible children in care, stay between zero and 7% of family income and are waived at or below the federal poverty guideline from July 2026.
+
+
+## [2.238.40] - 2026-12-19
+
+### Fixed
+
+- Include everyone in a situation's only household. Match state names and codes for the same period and use annual age and student status together when inferring couples across a sweep.
+
+
+## [2.238.39] - 2026-12-19
+
+### Fixed
+
+- Fixed Illinois TANF eligibility, wage deductions and grants for mixed-status families, recent permanent residents, Cuban and Haitian entrants, and pregnant tax dependents. Corrected TANF participation checks for Illinois Medicare buy-in.
+- Subtract each Pennsylvania taxpayer's unreimbursed employee business expenses from their own compensation, including taxable dependent care benefits.
+- Corrected Texas Child Care Services income, work requirements and copays for families with students, teen parents, recurring workers' compensation or nonpositive income. Applied the published monthly income limits for October 2026 through September 2027 using the applicant's family size.
+- US simulations restore leading zeroes on numeric ZIP codes and other fixed-width geography codes. They reject invalid numbers and require text for names and alphanumeric codes. Medicaid rating area lookups now use the ZIP prefix when the county does not match.
+
+
 ## [2.238.38] - 2026-12-19
 
 ### Fixed

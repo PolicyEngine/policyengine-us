@@ -1,0 +1,14 @@
+description: Maryland waives Child Care Scholarship copayments for families at or below the federal poverty guideline when this is in effect.
+values:
+  2022-05-01: false
+  2026-07-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Maryland CCS poverty guideline copayment exemption in effect
+  reference:
+    - title: Maryland Education Article § 9.5-113(d)(2)
+      href: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=9.5-113
+    - title: COMAR 13A.14.06.12A(1) - Parental copayment exemptions
+      href: https://regs.maryland.gov/us/md/exec/comar/13A.14.06.12

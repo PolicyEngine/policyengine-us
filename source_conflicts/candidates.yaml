@@ -9717,6 +9717,40 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12105
   state: ruled
   note: If applied to every claim, the Board's arithmetic pays $1 a week more than the statute whenever the rounded average weekly wage is an odd number of dollars; the sources checked don't show whether DUA's monetary determinations round the same way. DUA's claimant guide halves the unrounded average weekly wage and says to "round that amount to the nearest dollar", which matches the statute except when the unrounded average weekly wage is an exact odd number of dollars. The code's test of the Board's wages expects $623.
+
+- id: us-md:ccdf-new-applicant-limit-sources-differ
+  program: child-care-assistance
+  years:
+    from: 2026
+    type: federal-fiscal
+  question: Which federal fiscal year's state median income and rounding rule apply to Maryland Child Care Scholarship income tests in 2026?
+  sources:
+  - kind: guidance
+    citation: MSDE Child Care Scholarship Program Briefing, February 4, 2026, pages 4, 20 and 21
+    url: https://mgaleg.maryland.gov/meeting_material/2026/w&m%20-%20134146885147130127%20-%20Briefing%20materials.pdf#page=4
+  - kind: guidance
+    citation: ACF FY 2025 LIHEAP state median income, Attachment 4, page 2
+    url: https://acf.gov/sites/default/files/documents/ocs/COMM_LIHEAP_IM%202024-02_Att4SMITable.pdf#page=2
+  - kind: guidance
+    citation: ACF FY 2026 LIHEAP state median income, Attachment 4, page 2
+    url: https://acf.gov/sites/default/files/documents/ocs/COMM_LIHEAP_IM2025-02_SMIStateTable_Att4.pdf#page=2
+  readings:
+    other: MSDE page 4 gives $154,117 for four people and prints $115,587 at 75%. The product is $115,587.75.
+      Page 21 prints $115,588 and labels it 75% of FY 2025 SMI. Page 20 gives $149,249 for FY 2025,
+      which yields $111,936.75. The briefing does not settle how to round the cutoff.
+  example: In January 2026, two initial applicants with $77,000 qualify on the FY 2026 basis ($78,599.67)
+    and exceed the FY 2025 formula limit ($76,116.99).
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/md/msde/ccs/income/smi_freeze_in_effect.yaml
+    - policyengine_us/variables/gov/states/md/msde/ccs/md_ccs_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10670
+    - https://github.com/PolicyEngine/policyengine-us/pull/11483
+    - https://github.com/PolicyEngine/policyengine-us/pull/11525
+  state: open
+  note: The model uses the unrounded percentage of the FY 2026 amount unless the family supplies its own SMI.
 - id: us-md:ccs-copay-flat-schedule
   program: child-care-assistance
   years:
@@ -9743,21 +9777,86 @@ candidates:
     other: COMAR 13A.14.06.12 still prints regional weekly copayment tables by income level and child order.
   example: md_ccs_weekly_copay.yaml Case 1 (January 2025, one child in full-time care, $50,000 income) gives $3
     a week. COMAR's level A amounts for three units of care run from $4.03 to $7.22 for a youngest child 24 months
-    or older and from $2.42 to $4.33 for a second or third child.
+    or older and from $2.42 to $4.33 for a second or third child. The Region V case in the same test file
+    gives $6 for two children in full-time care at $3 each under the flat schedule.
   pe_us:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/states/md/msde/ccs/copay/weekly_amount.yaml
+    - policyengine_us/variables/gov/states/md/msde/ccs/md_ccs_scheduled_weekly_copay.py
     - policyengine_us/variables/gov/states/md/msde/ccs/md_ccs_weekly_copay.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/7889
+    - https://github.com/PolicyEngine/policyengine-us/pull/11525
   state: unreviewed
   note: 'The model follows MSDE''s flat maximums. If those are the levels in effect, the model meets the cap, and
     restoring COMAR''s tables would raise most copays. If COMAR''s tables are, some flat amounts exceed them: Region
     V''s level A second-child amount is $2.42 for three units and about $0.81 for one, against $3 and $1. From May
     2022 to May 2024 no statute is supplied. The bulletin''s amounts are maximums and some families pay $0, while
-    the model charges the maximum, subject to the 7 percent federal cap. The parameter starts 2022-05-01; the bulletin
+    the model charges the maximum, subject to the modeled family income cap. The parameter starts 2022-05-01; the bulletin
     dates the change May 23, 2022.'
+- id: us-md:ccs-poverty-copay-exemption
+  program: child-care-assistance
+  years:
+    from: 2026
+    type: calendar
+  question: Does the Child Care Scholarship copayment exemption at or below the federal poverty guideline apply
+    from July 1, 2026 despite its omission from COMAR?
+  sources:
+  - kind: statute
+    citation: Md. Code, Educ. §9.5-113(d)(2)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=9.5-113
+  - kind: statute
+    citation: Md. Code, Educ. §9.5-111(d)(4)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=9.5-111
+  - kind: regulation
+    citation: COMAR 13A.14.06.12A(1)
+    url: https://regs.maryland.gov/us/md/exec/comar/13A.14.06.12
+  readings:
+    statute: From July 1, 2026, families at or below the federal poverty guideline owe no copayment.
+      Section 9.5-111(d)(4) expressly excepts §9.5-113(d) from its limit on copayment changes.
+    other: COMAR lists TCA applicants or recipients, SSI recipients and voluntary closure vouchers without a poverty exemption.
+  example: A two-person family earning $21,640 annually with one child in full-time care owes $3 a week
+    in June 2026 and $0 in July under the statute.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/md/msde/ccs/copay/fpg_exempt_in_effect.yaml
+    - policyengine_us/variables/gov/states/md/msde/ccs/md_ccs_weekly_copay.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11525
+  state: ruled
+  note: The statutory exemption controls over the older list in COMAR, independently of the fee schedule.
+- id: us-md:ccs-income-scale-regulation
+  program: child-care-assistance
+  years:
+    from: 2023
+    type: state-fiscal
+  question: Does the COMAR income scale or MSDE's 75% of state median income apply to new applicants?
+  sources:
+  - kind: statute
+    citation: Md. Code, Educ. §9.5-111(d)(2) and (3)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=9.5-111
+  - kind: regulation
+    citation: COMAR 13A.14.06.03F(1) and H
+    url: https://regs.maryland.gov/us/md/exec/comar/13A.14.06.03
+  - kind: guidance
+    citation: MSDE Child Care Scholarship Program Briefing, February 4, 2026, pages 20 and 21
+    url: https://mgaleg.maryland.gov/meeting_material/2026/w&m%20-%20134146885147130127%20-%20Briefing%20materials.pdf#page=20
+  readings:
+    statute: The statute generally bars reductions from the income requirements in effect on January 1, 2023.
+    other: COMAR's scale ends at $60,081 for three people. MSDE reports applying 75% of SMI from state FY 2023.
+  example: Three January 2026 initial applicants with $70,000 pass the modeled income test and exceed COMAR's printed scale.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/states/md/msde/ccs/income/smi_rate/initial.yaml
+    - policyengine_us/variables/gov/states/md/msde/ccs/md_ccs_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10670
+    - https://github.com/PolicyEngine/policyengine-us/pull/11483
+    - https://github.com/PolicyEngine/policyengine-us/pull/11525
+  state: open
 - id: us-md:dependent-exemption-chart-10a
   program: income-tax
   years:
@@ -10096,6 +10195,43 @@ candidates:
   note: 'PE-US follows COMAR: strike_benefits count, assumed not employee-funded, and the documentation records
     that manual Attachment B excludes funds without employee contributions (income/sources/unearned.yaml, md_meap_countable_income.py).
     Verify the conflicting manual provision and applicable versions.'
+- id: us-md:medicaid-ssi-related-non-cash-coverage
+  program: medicaid
+  years:
+    from: 2008
+    type: calendar
+  question: Does Maryland cover aged, blind, or disabled applicants who meet SSI financial requirements without receiving SSI as optionally categorically needy?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1396a(a)(10)(A)(ii)(I)
+    url: https://uscode.house.gov/us/usc/t42/s1396a/
+  - kind: regulation
+    citation: 42 CFR 435.201 and 435.210
+    url: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/xhtml/CFR-2025-title42-vol4-part435-subpartC.html
+  - kind: plan
+    citation: Maryland Medicaid State Plan, Attachment 2.2-A B.1, TN 09-01, effective October 1, 2008
+    url: https://health.maryland.gov/mmcp/Documents/State%20Plan/Current%20Section%202%20to%20Attachment%202.2A_5_23_2025.pdf#page=40
+  - kind: regulation
+    citation: COMAR 10.09.24.03(B), (D)(1), and (E)(4)
+    url: https://regs.maryland.gov/us/md/exec/comar/10.09.24.03
+  - kind: guidance
+    citation: Maryland Department of Health, Guide to Maryland Medical Assistance Coverage Groups (April 2025), S02 and S98 (PDF pages 12, 14-15)
+    url: https://health.maryland.gov/mmcp/Coverage%20Groups/coverage-group-guide.pdf#page=12
+  readings:
+    statute: Federal law (42 U.S.C. 1396a(a)(10)(A)(ii)(I); 42 CFR 435.210) authorizes the optional non-cash SSI-related group, and Maryland expressly elects it in CMS-approved State Plan Attachment 2.2-A B.1 (TN 09-01).
+    other: Reading COMAR 10.09.24.03(D) and MDH's Coverage Groups Guide as exhaustive would limit ordinary noninstitutional categorically needy coverage without SSI to narrow exceptions and leave other aged, blind, or disabled applicants in the medically needy group.
+  example: In 2026 a 70-year-old Maryland resident with $900 per month in Social Security, no countable resources, and no SSI qualifies under the elected optional group because $880 in countable monthly income is below $994.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/covers_non_ssi_recipients.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/limit/uses_ssi_federal_benefit_rate.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/assets/limit/individual_limit_inclusive.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/assets/limit/couple_limit_inclusive.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12023
+  state: unreviewed
+  note: Maryland's CMS-approved State Plan Attachment 2.2-A B.1 controls over narrower COMAR/manual summaries under Title XIX.
 - id: us-md:medically-needy-non-abd-spouse-unit
   program: medicaid
   years:
@@ -15295,6 +15431,36 @@ candidates:
     coverage is state-funded. N.J.A.C. 10:79 governs the NJ FamilyCare-Children's Program under N.J.S.A. 30:4D and
     P.L.1997, c.272, so its citizenship rule reaches children at Medicaid and CHIP income levels. Both chapters were
     read as published through 57 N.J.R. (June 16, 2025).
+- id: us-nj:property-tax-deduction-separate-renters
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+    note: First tax year with a property tax deduction cap in the PolicyEngine parameter series.
+  question: Does the half-share of New Jersey's renter property tax deduction apply to married taxpayers who
+    file separately and maintain distinct principal residences?
+  sources:
+  - kind: statute
+    citation: N.J.S.A. 54A:3A-18(a)–(b), as amended by P.L. 2018, c. 45, § 2
+    url: https://pub.njleg.gov/bills/2018/AL18/45_.HTM
+  - kind: worksheet
+    citation: 2021 NJ-1040 instructions, Worksheet H, line 2
+    url: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2021/1040i.pdf#page=30
+  readings:
+    statute: Each separately filing spouse may deduct half of the capped renter deduction, including spouses
+      who maintain distinct principal residences.
+    other: Worksheet H uses the $7,500 cap for separate filers who maintain the same principal residence and
+      otherwise uses $15,000.
+  example: A separate filer with $180,000 in wages and $100,000 in rent for a distinct New Jersey home in 2026
+    can deduct $7,500 under the statute and $15,000 under the worksheet reading.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nj/tax/income/property_tax/nj_potential_property_tax_deduction.py
+    prs: []
+  state: ruled
+  note: The statutory half-share dates to P.L. 1996, c. 60, § 4(b). For the agency reading, see the Worksheet H
+    excerpt in source_conflicts/sources/us-nj/nj-1040-instructions-2021-worksheet-h-line-2.txt.
 - id: us-me:medicaid-noncitizen-children-chip-band
   program: medicaid
   years:
@@ -16085,6 +16251,34 @@ candidates:
     is_dependent_elsewhere_without_filing_exception.py). The model has no input for which return claims a person,
     so it takes an actual claim to be on a New York return. Ruled in October 2026 to read the statute per individual;
     verify the form''s stopping condition.'
+- id: us-ny:geothermal-credit-refund-election
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: Can income-eligible New York filers elect a refund of unused geothermal credit from tax year 2026?
+  sources:
+  - kind: statute
+    citation: N.Y. Tax Law § 606(g-4)(9)
+    url: https://www.nysenate.gov/legislation/laws/TAX/606
+  - kind: guidance
+    citation: New York Department of Taxation and Finance, Geothermal Energy System Credit, How much is the credit?
+    url: https://www.tax.ny.gov/pit/credits/geothermal-energy-system-credit.htm
+  readings:
+    statute: From 2026, eligible filers may elect to receive the unused credit and eligible carryovers as a refund.
+    other: The general credit page describes the credit as nonrefundable without limiting that statement to pre-2026 years.
+  example: An eligible single filer with $50,000 of qualified 2026 expenses, zero federal AGI and zero tax liability
+    can elect a $10,000 refund. The nonrefundable reading yields a $0 refund.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ny/tax/income/credits/refundable.yaml
+    - policyengine_us/parameters/gov/states/ny/tax/income/credits/geothermal_energy_system/refundable_income_limit.yaml
+    - policyengine_us/variables/gov/states/ny/tax/income/credits/ny_geothermal_energy_system_refund.py
+    - policyengine_us/variables/gov/states/ny/tax/income/credits/ny_geothermal_energy_system_credit.py
+    prs: []
+  state: ruled
+  note: N.Y. Tax Law § 606(g-4)(9) sets the 2026 effective date, federal AGI limits ($180,000 joint/surviving spouse; $90,000 single/separate/head of household), and carryover refundability; § 606(yy) orders refundable credits after non-refundable credits.
 - id: us-ny:heap-code-c-ssi-household-membership
   program: liheap
   years:
@@ -16375,6 +16569,31 @@ candidates:
     subsection (a)") over the IT-201 line 48 addition. The model has no IT-201/IT-203 split for this rule. The IT-196
     line 40-49 layout and the Worksheets 3 and 4 "25% (.25) of line 45" wording are the same on the 2018-2025 forms
     and instructions checked (forms 2018-2021 and 2025; instructions 2018-2022, 2024 and 2025).
+- id: us-ny:separate-itemized-phase-out-rounding
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Is the applicable amount for a married taxpayer filing separately half the adjusted joint threshold, or is it rounded down again?
+  sources:
+  - kind: statute
+    citation: N.Y. Tax Law § 615(a)
+    url: https://www.nysenate.gov/legislation/laws/TAX/615
+  - kind: statute
+    citation: Pre-TCJA 26 U.S.C. § 68(b)(1)(D) and (2)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2016-title26/html/USCODE-2016-title26-subtitleA-chap1-subchapB-partI-sec68.htm
+  - kind: instructions
+    citation: 2025 Form IT-196-I, Line 40 worksheet (p. 18) and Table 1 (p. 19)
+    url: https://www.tax.ny.gov/pdf/2025/inc/it196i_2025.pdf#page=19
+  readings:
+    statute: Halve the rounded joint amount under former IRC § 68(b)(1)(D) (e.g., $169,425 in 2021, $187,925 in 2023, $198,125 in 2024, $204,425 in 2025; matching federal pre-TCJA Rev. Proc. 2013-35 § 3.13).
+    other: Form IT-196-I Line 40 worksheet and Table 1 round the separate-filer threshold down to a $50 multiple ($169,400 / $187,900 / $198,100 / $204,400).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ny/tax/income/deductions/itemized/phase_out/start.yaml
+    prs: []
+  state: unreviewed
 - id: us-ny:real-property-credit-claimable-spouse
   program: income-tax
   years:
@@ -32791,3 +33010,119 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11391
   state: open
   note: Scoped strictly to FY2027 (2026-10 through 2027-09); FY2028 onward resumes the 75% FPG formula.
+
+- id: us-mt:tanf-cash-standards-effective-date
+  program: tanf
+  years:
+    from: 2023
+    to: 2026
+    type: calendar
+  question: Which Montana TANF cash standards apply from July 2023 through September 2026, including the month of the reported rule change?
+  sources:
+  - kind: regulation
+    citation: ARM 37.78.420, historical text and amendment date unverified
+    url: https://rules.mt.gov/gateway/RuleNo.asp?RN=37.78.420
+  - kind: agency-practice
+    citation: Montana DPHHS TANF eligibility and payment schedule effective July 1, 2023
+    url: https://dphhs.mt.gov/hcsd/TANF
+  - kind: plan
+    citation: Montana TANF State Plan No. 25, section D, page 10
+    url: https://dphhs.mt.gov/assets/hcsd/TANF/TANFStatePlan.pdf#page=10
+  - kind: manual
+    citation: Montana TANF 001, pages 1–3
+    url: https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF001.pdf#page=1
+  readings:
+    statute: The reported earlier rule would retain the older schedule, including a $504 payment standard for three people, until a September 2026 amendment.
+    other: DPHHS and the State Plan apply the standards based on the 2023 poverty guidelines from July 1, 2023, including a $725 payment standard for three people.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/mt/dhs/tanf/income_standards/cash_standards_table.yaml
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/income_standards/mt_tanf_benefit_standard.py
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/income_standards/mt_tanf_gross_income_standard.py
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/income_standards/mt_tanf_net_income_standard.py
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/income_standards/mt_tanf_payment_standard.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11419
+  state: open
+  note: The model uses the published DPHHS schedule. The historical rule, amendment notices and appropriation need verification before deciding the earlier months and the treatment of September 2026.
+- id: us-mt:tanf-income-standard-equality
+  program: tanf
+  years:
+    from: 2024
+    type: calendar
+  question: Does Montana TANF allow gross or countable income equal to the applicable income eligibility standard?
+  sources:
+  - kind: regulation
+    citation: ARM 37.78.420(3), page 1
+    url: https://rules.mt.gov/gateway/RuleNo.asp?RN=37.78.420
+  - kind: manual
+    citation: Montana TANF 604-1, pages 1–2
+    url: https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF604-1Jan012018.pdf
+  - kind: plan
+    citation: Montana TANF State Plan No. 25, section E, page 10
+    url: https://dphhs.mt.gov/assets/hcsd/TANF/TANFStatePlan.pdf#page=10
+  readings:
+    statute: ARM 37.78.420(3) disqualifies a unit when its gross or countable income exceeds the applicable standard. TANF 604-1 expressly allows equality at both tests.
+    other: State Plan No. 25 disqualifies a unit when income equals or exceeds either standard.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/eligibility/mt_tanf_gmi_eligible.py
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/eligibility/mt_tanf_benefit_standard_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11419
+  state: ruled
+- id: us-ri:ri-works-earned-income-disregard-unit
+  program: tanf
+  years:
+    from: 2008
+    type: calendar
+  question: Does Rhode Island Works apply the flat earned income disregard once per family or once per eligible earner?
+  sources:
+  - kind: statute
+    citation: R.I. Gen. Laws § 40-5.2-10(g)(2)
+    url: https://webserver.rilegislature.gov/Statutes/TITLE40/40-5.2/40-5.2-10.htm
+  - kind: regulation
+    citation: 218-RICR-20-00-2.15.5(B)(1)(b), February 2025 filing, PDF page 108
+    url: https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_13277_20250226153243922.pdf#page=108
+  readings:
+    statute: Apply the flat amount once, then disregard half of the family's excess earnings.
+    other: Apply the flat amount and 50 percent disregard separately to each otherwise eligible earner.
+  example: Two eligible adults each earn $1,000 per month in 2026. The family reading counts $737.50. The per-earner reading counts $475.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/ri/dhs/works/income/earned/ri_works_countable_earned_income.py
+    - policyengine_us/variables/gov/states/ri/dhs/works/income/earned/ri_works_earned_income_after_disregard_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11590
+  state: open
+- id: us-ri:ri-works-secondary-school-completion
+  program: tanf
+  years:
+    from: 2021
+    type: calendar
+  question: Must a full-time secondary student who is 18 be expected to finish before age 19 to qualify as a dependent child?
+  sources:
+  - kind: statute
+    citation: R.I. Gen. Laws § 40-5.2-8(7)
+    url: https://webserver.rilegislature.gov/Statutes/TITLE40/40-5.2/40-5.2-8.htm
+  - kind: statute
+    citation: P.L. 2021, ch. 162, art. 13, sections 6 and 9
+    url: https://webserver.rilegislature.gov/PublicLaws/law21/law21162-13.htm
+  - kind: regulation
+    citation: 218-RICR-20-00-2.2(A)(9) and 2.5.2(D), February 2025 filing, PDF pages 11–12 and 38
+    url: https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_13277_20250226153243922.pdf#page=12
+  readings:
+    statute: From July 2021, full-time secondary enrollment or equivalent training qualifies an otherwise eligible 18-year-old regardless of expected completion.
+    other: The regulation also requires a reasonable expectation of completing school or training by the age boundary.
+  example: An 18-year-old full-time secondary student earning $1,000 per month in 2026 is expected to finish after age 19. The statute excludes all wages. The regulatory age test leaves $237.50 under the per-earner calculation.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ri/dhs/works/income/dependent_child_age_limit/completion_required.yaml
+    - policyengine_us/variables/gov/states/ri/dhs/works/income/_dependent_child.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11590
+  state: open

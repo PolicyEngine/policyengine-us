@@ -6,9 +6,10 @@ class age_in_month(Variable):
     entity = Person
     label = "Age in the month"
     documentation = (
-        "The person's monthly_age if someone entered one for the month, and "
-        "their yearly age otherwise. Once anyone has a monthly_age for a month, "
-        "it reads 0 for everyone without one, so rules should read this instead."
+        "Use this person's entered monthly age, including zero, or their yearly "
+        "age if missing. When nobody enters an age for a month, monthly_age "
+        "uses yearly ages. When someone does, monthly_age shows zero for "
+        "missing entries. For a year, age_in_month sums the twelve monthly ages."
     )
     unit = "year"
     definition_period = MONTH
