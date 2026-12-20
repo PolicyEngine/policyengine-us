@@ -12,9 +12,9 @@ class ctc_qualifying_child(Variable):
     definition_period = YEAR
     defined_for = "is_tax_unit_dependent"
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/24#c",
-        "https://www.law.cornell.edu/uscode/text/26/24#e_2",
-        "https://www.law.cornell.edu/uscode/text/26/24#h_7",
+        "https://uscode.house.gov/us/usc/t26/s24/#c",
+        "https://uscode.house.gov/us/usc/t26/s24/#e-2",
+        "https://uscode.house.gov/us/usc/t26/s24/#h-7",
         # 2025 Instructions for Schedule 8812, SSN Required Before the Due
         # Date of Your Return To Claim the CTC and ACTC.
         "https://www.irs.gov/pub/irs-prior/i1040s8--2025.pdf#page=1",

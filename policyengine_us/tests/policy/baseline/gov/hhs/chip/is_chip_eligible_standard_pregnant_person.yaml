@@ -1016,3 +1016,46 @@
   output:
     is_medicaid_eligible: [false, false, false]
     is_chip_eligible_standard_pregnant_person: [true, true, true]
+
+# 42 CFR 457.315(a): the CHIP income test uses the household size under the
+# state's CHIP election for a pregnant household member (plan page CS15). West
+# Virginia CHIP counts a pregnant member's expected child in every other
+# member's household and West Virginia Medicaid does not, so each of two
+# pregnant members has a CHIP household of 4 and a Medicaid household of 3. A
+# pregnant mother, listed first, earns $43 an hour for 2,080 hours and lives
+# with her pregnant 17-year-old daughter. The 2025 guideline is $26,650 for 3
+# people and $32,150 for 4. CHIP limit at 4: 32,150 x 3.05 / 12 = 8,171.46 ->
+# $8,172 a month ($98,064 a year). At 3 it would be 26,650 x 3.05 / 12 =
+# 6,773.54 -> $6,774 a month ($81,288 a year).
+- name: Case 32, two pregnant West Virginia members each meet the pregnancy limit at a CHIP household of 4.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 38
+        is_pregnant: true
+        current_pregnancies: 1
+        immigration_status: CITIZEN
+        employment_income_before_lsr: 89_440
+      person2:
+        age: 17
+        is_pregnant: true
+        current_pregnancies: 1
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WV
+  output:
+    medicaid_household_size: [3, 3]
+    chip_household_size: [4, 4]
+    # Medicaid: 89,440 / 26,650 = 3.356, above the 1.90 pregnancy limit and the
+    # 1.38 limits for adults and older children.
+    is_medicaid_eligible: [false, false]
+    # CHIP: 89,440 / 32,150 = 2.782, within 3.05. At the Medicaid household of
+    # 3 the level would be 3.356, above 3.05.
+    is_chip_eligible_standard_pregnant_person: [true, true]

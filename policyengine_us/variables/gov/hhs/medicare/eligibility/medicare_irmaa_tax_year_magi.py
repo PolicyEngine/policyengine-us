@@ -28,8 +28,8 @@ class medicare_irmaa_tax_year_magi(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1395r#i_4",
-        "https://www.law.cornell.edu/uscode/text/26/135#c_1",
+        "https://uscode.house.gov/us/usc/t42/s1395r/#i-4",
+        "https://uscode.house.gov/us/usc/t26/s135/#c-1",
         "https://www.irs.gov/pub/irs-prior/f8815--2025.pdf#page=3",
     )
     documentation = (

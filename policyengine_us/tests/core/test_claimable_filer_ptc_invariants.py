@@ -21,10 +21,9 @@ premium cases:
 2. Identities: `aca_tax_family_size` equals the filers who cannot be claimed
    plus the dependents when one of them is an applicable taxpayer and no
    filer is claimable outside the exception; nobody outside the tax family is
-   eligible; 0 <= `aca_ptc_slcsp` <= `slcsp`; `aca_magi` is AGI plus the
-   MAGI additions, less the tax-exempt interest and Social Security of
-   dependents outside the family, floored at zero once (computed here from
-   the inputs, not from the model's family variables); used credit <=
+   eligible; 0 <= `aca_ptc_slcsp` <= `slcsp`; `aca_magi` combines the
+   filers' signed MAGI and that of tax family dependents who must file,
+   floored at zero once. The family is determined from the inputs. Used credit <=
    coverage-family premium <= selected premium; no family member means no
    credit and no coverage-family premium; cost-sharing reductions only when
    every enrollee meets the credit's conditions before premium payment; and
@@ -40,7 +39,7 @@ premium cases:
    enrolled, and never raises the credit, except in two intended cases:
    income crosses the 100% floor (below it for two, above it for one, so IRC
    36B allows a credit that was not allowed), or dependents leave the family
-   and their tax-exempt interest and Social Security leave household income
+   and their countable MAGI leaves household income
    (identity 2 checks the amount removed).
 """
 
@@ -99,7 +98,7 @@ INCOME_SEED = 20261012
 @st.composite
 def ptc_dependents(draw):
     # Tax-exempt interest and Social Security count in household income only
-    # while the dependent is in the family.
+    # while the dependent is in the family and must file.
     return {
         **draw(dependents()),
         "tax_exempt_interest_income": draw(money(20_000)),
@@ -149,8 +148,8 @@ def _ptc_cases(states):
 def _family_premium_cases():
     # A New York family-tier policy and a Texas coverage family of one adult
     # and three children, each beside a claimable spouse whose claimant meets
-    # the refund-only exception, and dependents whose tax-exempt interest or
-    # negative Social Security leaves household income.
+    # the refund-only exception. The last three returns contrast nonfiling
+    # dependents with one who must file.
     adult = {"age": 30, "employment_income": 11_000.0}
     exception = {"claimable": (True, False), "exception": (True, False)}
     return [
@@ -184,6 +183,20 @@ def _family_premium_cases():
             # PolicyEngine/policyengine-us#10484 the reported components must
             # be nonnegative, as aca_magi.yaml does for its signed cases.
             "dependents": [{"age": 10, "social_security": -30_000.0}],
+            "claimed": (True, False),
+        },
+        {
+            "state": "TX",
+            "adults": [adult, adult],
+            # Taxable interest requires filing in both seeded years. All
+            # 22,000 leaves household income when the child is excluded.
+            "dependents": [
+                {
+                    "age": 17,
+                    "taxable_interest_income": 2_000.0,
+                    "tax_exempt_interest_income": 20_000.0,
+                }
+            ],
             "claimed": (True, False),
         },
     ]
@@ -260,10 +273,8 @@ def _enrollment_signature(sim, year):
 
 
 def _expected_aca_magi(sim, year):
-    # 26 CFR 1.36B-1(e)(1): household income counts a dependent's income only
-    # if the return claims them. A return claims none when no filer is an
-    # applicable taxpayer or when a filer can be claimed and the claimant
-    # does not meet the refund-only exception. Built from the inputs.
+    # 26 CFR 1.36B-1(e)(1) and Form 8962 lines 2a, 2b and 3.
+    # https://www.irs.gov/pub/irs-prior/i8962--2025.pdf#page=8
     filer = np.asarray(sim.calculate("is_tax_unit_head_or_spouse", year))
     claimable = np.asarray(
         sim.calculate("claimable_as_dependent_on_another_return", year)
@@ -271,26 +282,29 @@ def _expected_aca_magi(sim, year):
     exception = np.asarray(sim.calculate("dependent_claimant_filing_exception", year))
     independent = _tax_unit_sum_array(sim, filer & ~claimable)
     blocked = _tax_unit_sum_array(sim, filer & claimable & ~exception) > 0
-    dependent_income = _tax_unit_sum_array(
-        sim,
-        ~filer
-        * (
-            _calc(sim, "tax_exempt_interest_income", year)
-            + _calc(sim, "social_security", year)
-        ),
+    interest = _calc(sim, "tax_exempt_interest_income", year)
+    benefits = _calc(sim, "social_security", year)
+    filer_income = (
+        _calc(sim, "adjusted_gross_income", year)
+        + _calc(sim, "section_911_excluded_income", year)
+        + _tax_unit_sum_array(sim, filer * interest)
+        + _tax_unit_sum_array(sim, filer * benefits)
+        - _calc(sim, "tax_unit_taxable_social_security", year)
     )
-    removed = np.where((independent == 0) | blocked, dependent_income, 0)
-    unfloored = _calc(sim, "adjusted_gross_income", year)
-    additions = sim.tax_benefit_system.parameters(
-        f"{year}-01-01"
-    ).gov.hhs.medicaid.income.modification
-    for name in additions:
-        if sim.tax_benefit_system.variables[name].entity.key == "person":
-            unfloored = unfloored + _tax_unit_sum(sim, name, year)
-        else:
-            unfloored = unfloored + _calc(sim, name, year)
+    required = np.asarray(sim.calculate("medicaid_person_is_required_to_file", year))
+    dependent_magi = (
+        _calc(sim, "dependent_adjusted_gross_income", year)
+        + interest
+        + np.maximum(
+            0, benefits - _calc(sim, "dependent_taxable_social_security", year)
+        )
+    )
+    required_income = _tax_unit_sum_array(sim, (~filer & required) * dependent_magi)
+    claims_dependents = (independent > 0) & ~blocked
+    included = np.where(claims_dependents, required_income, 0)
+    removed = np.where(claims_dependents, 0, required_income)
     roleful = _tax_unit_sum_array(sim, filer) > 0
-    return np.maximum(0, unfloored - removed), removed, roleful
+    return np.maximum(0, filer_income + included), removed, roleful
 
 
 def _identities(sim, year):
