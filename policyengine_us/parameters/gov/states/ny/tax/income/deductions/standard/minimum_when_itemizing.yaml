@@ -1,4 +1,4 @@
-description: New York Tax Law section 613(b) requires recomputing tax with the New York standard deduction when it exceeds a taxpayer's elected itemized deduction, if this is true.
+description: New York Tax Law section 613 requires recomputing tax with the allowable New York standard deduction when it exceeds a taxpayer's elected itemized deduction, if this is true.
 values:
   0000-01-01: false
   2020-01-01: true
@@ -7,7 +7,7 @@ metadata:
   period: year
   label: New York recomputes itemized deduction using larger standard deduction
   reference:
-    - title: L.2020 ch. 59, Part F, enacting N.Y. Tax Law section 613(b) (effective April 3, 2020)
+    - title: L.2020 ch. 59, Part F, amending N.Y. Tax Law section 613 (effective April 3, 2020)
       href: https://www.tax.ny.gov/legal/2020/pit-corp-changes.htm
     - title: N.Y. Tax Law section 613
       href: https://www.nysenate.gov/legislation/laws/TAX/613

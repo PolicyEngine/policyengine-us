@@ -1,3 +1,4 @@
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.model_api import *
 
 
@@ -14,12 +15,34 @@ class ny_household_credit_potential(Variable):
         p = parameters(period).gov.states.ny.tax.income.credits.household_credit
         filing_status = tax_unit("filing_status", period)
         filing_statuses = filing_status.possible_values
-        # Include spouse's AGI if filing separately.
-        agi = add(
-            tax_unit,
-            period,
-            ["ny_recomputed_federal_agi", "spouse_separate_adjusted_gross_income"],
-        )
+        # Include spouse's AGI if filing separately (Tax Law section 606(b)(3)(C)).
+        # When both separate spouses are modeled in the same marital unit and
+        # spouse_separate_adjusted_gross_income is not explicitly supplied, use
+        # the linked spouse's actual NY recomputed federal AGI instead of
+        # duplicating the filer's own AGI.
+        own_agi = tax_unit("ny_recomputed_federal_agi", period)
+        spouse_agi = tax_unit("spouse_separate_adjusted_gross_income", period)
+        separate = filing_status == filing_statuses.SEPARATE
+        if separate.any() and not has_input_for_period(
+            tax_unit.simulation, "spouse_separate_adjusted_gross_income", period
+        ):
+            person = tax_unit.members
+            marital_unit = person.marital_unit
+            sep_head = person("is_tax_unit_head", period) & tax_unit.project(separate)
+            linked_sep_head = sep_head & (marital_unit.sum(sep_head) == 2)
+            if linked_sep_head.any():
+                head_agi = where(linked_sep_head, tax_unit.project(own_agi), 0)
+                linked_spouse_agi = tax_unit.sum(
+                    where(
+                        linked_sep_head,
+                        marital_unit.sum(head_agi) - head_agi,
+                        0,
+                    )
+                )
+                spouse_agi = where(
+                    tax_unit.any(linked_sep_head), linked_spouse_agi, spouse_agi
+                )
+        agi = own_agi + spouse_agi
         # Single filers: based only on AGI.
         single = filing_status == filing_statuses.SINGLE
         # Use `right=True` to reflect "over...but not over".
@@ -33,7 +56,6 @@ class ny_household_credit_potential(Variable):
         # couple filing separately uses the couple's combined AGI and
         # exemptions; the model has no record of the other spouse's
         # claimability, so the spouse's separate unit counts at its size.
-        separate = filing_status == filing_statuses.SEPARATE
         size = tax_unit("exemptions_count", period) + tax_unit(
             "spouse_separate_tax_unit_size", period
         )

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ny.tax.income.taxable_income.deductions.itemized.ny_itemizes import (
+    coordinated_spouse_heads,
+)
 
 
 class ny_deductions(Variable):
@@ -24,9 +27,14 @@ class ny_deductions(Variable):
         itemized = tax_unit("ny_itemized_deductions", period)
         p = parameters(period).gov.states.ny.tax.income.deductions.standard
         if p.minimum_when_itemizing:
-            # Section 613(b) (enacted April 3, 2020) recomputes liability with
-            # the larger standard deduction.
-            deduction = max_(itemized, standard)
+            # Section 613 (amended April 3, 2020) recomputes liability with the
+            # larger allowable standard deduction. For married separate filers
+            # both required to file (section 615(b)(1)), a standard deduction is
+            # not allowable on one return while the other spouse itemizes.
+            coordinated_mfs = tax_unit.any(
+                coordinated_spouse_heads(tax_unit, period, itemizes)
+            )
+            deduction = where(coordinated_mfs, itemized, max_(itemized, standard))
         else:
             deduction = itemized
         return where(itemizes, deduction, standard)

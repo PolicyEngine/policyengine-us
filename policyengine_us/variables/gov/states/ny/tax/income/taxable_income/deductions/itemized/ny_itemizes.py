@@ -180,20 +180,27 @@ class ny_itemizes(Variable):
             else:
                 may_itemize = np.ones(tax_unit.count, dtype=bool)
             exceeds_standard = may_itemize & (itemized > standard)
-            meets_standard = may_itemize & (itemized >= standard)
             spouse_heads = coordinated_spouse_heads(tax_unit, period, exceeds_standard)
             marital_unit = tax_unit.members.marital_unit
+            pair_has_below_standard = np.zeros(tax_unit.count, dtype=bool)
             if spouse_heads.any():
-                # Linked separate filers required to coordinate may both
-                # itemize when each has itemized deductions at least equal to
-                # standard and at least one spouse strictly exceeds standard.
+                # Under N.Y. Tax Law section 615(b)(1), linked separate filers
+                # both required to file may both elect to itemize even when one
+                # spouse's itemized deduction is below standard, so compare
+                # combined liability whenever at least one spouse exceeds
+                # standard and both may itemize.
                 pair_has_exceeding = marital_unit.any(
                     spouse_heads & tax_unit.project(exceeds_standard)
                 )
                 in_coordinated_pair = tax_unit.any(spouse_heads)
+                below_standard = itemized < standard
+                pair_has_below_standard = tax_unit.any(
+                    spouse_heads
+                    & marital_unit.any(spouse_heads & tax_unit.project(below_standard))
+                )
                 candidates = where(
                     in_coordinated_pair,
-                    meets_standard & tax_unit.any(spouse_heads & pair_has_exceeding),
+                    may_itemize & tax_unit.any(spouse_heads & pair_has_exceeding),
                     exceeds_standard,
                 )
                 candidates = require_matching_spouse_elections(
@@ -203,8 +210,11 @@ class ny_itemizes(Variable):
                 candidates = exceeds_standard
             in_nyc = tax_unit.any(tax_unit.members.household("in_nyc", period))
             # NYC's refundable school tax credit can shrink with taxable income
-            # even when neither choice includes a tuition benefit.
-            compare_tax = candidates & ((tuition > 0) | in_nyc)
+            # even when neither choice includes a tuition benefit, and linked
+            # MFS pairs with one spouse below standard must compare combined tax.
+            compare_tax = candidates & (
+                (tuition > 0) | in_nyc | pair_has_below_standard
+            )
             if not compare_tax.any():
                 return candidates
             if spouse_heads.any():
@@ -259,6 +269,8 @@ class ny_itemizes(Variable):
             tuition_heads = spouse_heads & tax_unit.project(has_tuition)
             has_tuition |= tax_unit.any(spouse_heads & marital_unit.any(tuition_heads))
         prefers_itemizing = where(
-            has_tuition, savings > tolerance, savings >= -tolerance
+            has_tuition | pair_has_below_standard,
+            savings > tolerance,
+            savings >= -tolerance,
         )
         return candidates & (~compare_tax | prefers_itemizing)
