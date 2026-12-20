@@ -80,7 +80,7 @@ class sd_ssp_care(Variable):
         # deductions. Federal SSI's $20/$65 exclusions are not applied.
         own_income = (
             max_(person("ssi_earned_income", period), 0)
-            + max_(person("ssi_unearned_income", period), 0)
+            + max_(person("ssi_gross_unearned_income", period), 0)
             + person("ssi", period)
         )
         # ARSD 67:46:04:10(6), applied to the payment by 67:46:06:03: when both

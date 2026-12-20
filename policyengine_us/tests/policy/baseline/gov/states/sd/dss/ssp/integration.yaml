@@ -856,3 +856,33 @@
     sd_ssp:
       2026-01: [0, 0]
       2026-02: [360.48, 0]
+
+- name: Spouse taxable interest pushes pooled net income above the monthly care rate.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      entrant:
+        age: 70
+        social_security_retirement: 21_600
+        sd_ssp_care_setting: ASSISTED_LIVING
+        sd_ssp_care_certified: true
+        sd_ssp_approved_care_cost: 1_543.20
+        sd_ssp_care_partial_month_days: 20
+        sd_ssp_care_single_entry: true
+        sd_ssp_care_income_deductions: 108.04
+      spouse:
+        age: 68
+        social_security_retirement: 8_400
+        taxable_interest_income: 360
+    marital_units:
+      couple:
+        members: [entrant, spouse]
+    households:
+      hh:
+        members: [entrant, spouse]
+        state_code: SD
+  output:
+    # Spouse's $30/mo taxable interest is counted via ssi_gross_unearned_income,
+    # raising pooled net income to $2,421.96 > $2,391.96 -> $0 payment.
+    sd_ssp: [0, 0]
