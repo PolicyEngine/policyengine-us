@@ -164,6 +164,63 @@
     # 1_200 + 600 = 1_800
     nc_tanf_countable_gross_unearned_income: 1_800
 
+- name: Employer-funded workers' compensation counts as unearned income in 2026 under 10A NCAC 71W .0408(d)(5).
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 0
+        workers_compensation: 5_760
+      child:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NC
+  output:
+    # Assumes $480/month ($5,760/year) of employer-funded workers' compensation while
+    # remaining employed. 10A NCAC 71W .0408(d)(5) treats all workers' compensation as
+    # unearned income, exceeding the $472/month ($5,664/year) size-two need standard
+    # (State Plan p. 19) and yielding $0. WF-114 Change 04-2023 p. 22 would instead treat
+    # it as earned income with the 27.5% disregard ($348/month countable), leaving $124
+    # reduced need standard and $62/month ($744/year) at the 50% payment level.
+    nc_tanf_countable_earned_income: 0
+    nc_tanf_countable_gross_unearned_income: 5_760
+    nc_tanf_reduced_need_standard: 0
+    nc_tanf_income_eligible: false
+    nc_tanf: 0
+
+- name: Private-insurer workers' compensation counts as unearned income before 2024 (2023).
+  period: 2023
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 0
+        workers_compensation: 7_200
+      child:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NC
+  output:
+    # Assumes $600/month ($7,200/year) of private-insurer workers' compensation.
+    # Both 10A NCAC 71W .0408(d)(5) (readopted Oct 1, 2021) and WF-114 Change 01-2022
+    # p. 16 count private-insurer workers' compensation as unearned income, exceeding
+    # the $472/month ($5,664/year) size-two need standard.
+    nc_tanf_countable_gross_unearned_income: 7_200
+    nc_tanf_reduced_need_standard: 0
+    nc_tanf_income_eligible: false
+    nc_tanf: 0
+
 - name: Case 9, railroad retirement benefits count as unearned income.
   # WF-114 lists "Railroad Retirement" as countable unearned income.
   period: 2026

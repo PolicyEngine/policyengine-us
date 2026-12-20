@@ -1,3 +1,91 @@
+## [2.239.19] - 2026-12-20
+
+### Fixed
+
+- Applied New York's $20,000 pension and annuity exclusion to aggregate `taxable_pension_income` inputs less `taxable_public_pension_income`, and bounded both private and public pension subtractions to amounts included in federal `taxable_pension_income`.
+
+
+## [2.239.18] - 2026-12-20
+
+### Fixed
+
+- Removed obsolete Montana `*_for_federal_itemization` variables and pointed `state_itemized_deductions` directly to `mt_itemized_deductions_indiv` and `mt_itemized_deductions_joint`, eliminating the state-withholding proxy and repealed post-2023 federal-tax deduction from Montana `state_itemized_deductions`.
+- Correct historical New Jersey child and dependent care credit rates, caps, start date and refundability, and include its 2018–2020 component in state credit reporting.
+- New Jersey accounts for refundable credits when choosing the property tax deduction. It includes the upper limits of the child tax credit brackets and halves the property tax credit for spouses who file separately. Nebraska keeps all federal itemized deductions when filers can choose sales taxes without reducing the federal SALT deduction. It removes the full income taxes when filers choose them.
+
+
+## [2.239.17] - 2026-12-20
+
+### Fixed
+
+- Fixed `taxsim_tfica` to sum only federal OASDI, Medicare, Additional Medicare, and self-employment taxes, excluding state employee payroll contributions such as CA SDI and NY DBL/PFL.
+
+
+## [2.239.16] - 2026-12-20
+
+### Fixed
+
+- Count reported non-home real estate equity toward the South Carolina TANF resource limit.
+
+
+## [2.239.15] - 2026-12-20
+
+### Fixed
+
+- Apply Rhode Island's retirement income modification age test to each spouse and honor entered birth years. Add separate armed-forces inputs for a retiree's own pay and survivor annuities. South Carolina counts NOAA and PHS payments toward its general retirement deduction and floors that deduction at zero. Preserve cents in civilian survivor pensions when the surviving spouse also receives an armed-forces annuity. Indiana's military retirement deduction covers all uniformed services from 2025.
+- Use federal fiscal year income limits to the cent for Mississippi Child Care Payment Program eligibility starting in October 2026, and apply the published FY 2027 copayment scale.
+- Exclude full-time minor students' earnings from Washington TANF's gross income test and require gross earnings below the limit.
+
+
+## [2.239.14] - 2026-12-20
+
+### Fixed
+
+- Cap Hawaii Child Care Subsidy payments at each child's provider charge or payment rate, whichever is lower. Apply the family copayment waiver for children in qualifying care.
+
+
+## [2.239.13] - 2026-12-20
+
+### Fixed
+
+- Updated Kentucky Child Care Assistance Program income limits effective October 1, 2026.
+
+
+## [2.239.12] - 2026-12-20
+
+### Fixed
+
+- Remove the asset limit for New Mexico Child Care Assistance under Universal Child Care. Recognize TANF receipt as a qualifying status under the Child Care Assistance Program Act.
+
+
+## [2.239.11] - 2026-12-20
+
+### Fixed
+
+- Apply the federal $1 million family asset limit to Kentucky Child Care Assistance Program eligibility, including families enrolled in K-TAP. Preserve the Protection and Permanency waiver.
+
+
+## [2.239.10] - 2026-12-20
+
+### Fixed
+
+- Count both spouses' income and resources for South Dakota's care supplement in the month when one spouse enters assisted living or adult foster care and the other stays home.
+
+
+## [2.239.9] - 2026-12-20
+
+### Fixed
+
+- Excluded nonfarm self-employment and rental losses when calculating income for Michigan Child Development and Care.
+
+
+## [2.239.8] - 2026-12-20
+
+### Fixed
+
+- Counted monthly budgeted child support in Kansas Child Care Assistance income and excluded exempt support assigned to DCF.
+
+
 ## [2.239.7] - 2026-12-20
 
 ### Fixed
