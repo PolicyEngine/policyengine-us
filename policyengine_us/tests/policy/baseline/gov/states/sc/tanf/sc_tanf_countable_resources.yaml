@@ -213,7 +213,7 @@
     sc_tanf_eligible: [true, true]
     sc_tanf: [356, 449]
 
-- name: Explicit unit-level real estate equity overrides household proration
+- name: Explicit unit-level real estate equity overrides household proration without affecting other households
   period: 2026-01
   input:
     people:
@@ -225,25 +225,39 @@
         age: 35
       child2:
         age: 8
+      parent3:
+        age: 42
+      child3:
+        age: 9
     spm_units:
       unit1:
         members: [parent1, child1]
         spm_unit_cash_assets: 0
-        sc_tanf_other_real_estate_equity: 2_501
+        sc_tanf_other_real_estate_equity_override: 2_501
       unit2:
         members: [parent2, child2]
         spm_unit_cash_assets: 0
-        sc_tanf_other_real_estate_equity: 0
+        sc_tanf_other_real_estate_equity_override: 0
+      unit3:
+        members: [parent3, child3]
+        spm_unit_cash_assets: 0
     households:
-      household:
+      household1:
         members: [parent1, child1, parent2, child2]
         state_code: SC
         household_other_real_estate_equity: 2_501
+      household2:
+        members: [parent3, child3]
+        state_code: SC
+        household_other_real_estate_equity: 2_600
   output:
-    sc_tanf_countable_resources: [2_501, 0]
-    sc_tanf_resources_eligible: [false, true]
-    sc_tanf_eligible: [false, true]
-    sc_tanf: [0, 356]
+    # unit1/unit2 use explicit overrides (2_501 and 0); unit3 omits the override
+    # and retains its household2 fallback of 2_600.
+    sc_tanf_other_real_estate_equity: [2_501, 0, 2_600]
+    sc_tanf_countable_resources: [2_501, 0, 2_600]
+    sc_tanf_resources_eligible: [false, true, false]
+    sc_tanf_eligible: [false, true, false]
+    sc_tanf: [0, 356, 0]
 
 - name: Negative non-home equity does not offset countable cash assets
   period: 2026-01

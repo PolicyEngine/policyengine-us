@@ -7,10 +7,11 @@ class sc_tanf_other_real_estate_equity(Variable):
     label = "South Carolina TANF countable non-homestead real estate equity"
     documentation = (
         "Countable equity in non-homestead real estate allocated to the "
-        "South Carolina TANF assistance unit. Defaults to an equal share of "
-        "positive household_other_real_estate_equity across SPM units sharing "
-        "the household, and can be set directly when unit-level ownership is "
-        "known."
+        "South Carolina TANF assistance unit. Uses "
+        "sc_tanf_other_real_estate_equity_override when provided (>= 0); "
+        "otherwise defaults to an equal share of positive "
+        "household_other_real_estate_equity across SPM units sharing the "
+        "household."
     )
     unit = USD
     definition_period = MONTH
@@ -40,4 +41,6 @@ class sc_tanf_other_real_estate_equity(Variable):
             spm_unit.members.household.sum(person_unit_weight)
         )
         units_for_spm_unit = max_(spm_unit.max(units_per_household), 1.0)
-        return equity / units_for_spm_unit
+        prorated_equity = equity / units_for_spm_unit
+        override = spm_unit("sc_tanf_other_real_estate_equity_override", period)
+        return where(override >= 0, override, prorated_equity)
