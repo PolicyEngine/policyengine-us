@@ -1,3 +1,10 @@
+## [2.239.23] - 2026-12-20
+
+### Fixed
+
+- Release temporary Virginia and New York comparison branches after calculation and skip Medicaid medically needy parental-deeming recalculation when no recipients qualify.
+
+
 ## [2.239.22] - 2026-12-20
 
 ### Fixed
