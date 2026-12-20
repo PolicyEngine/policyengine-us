@@ -77,29 +77,32 @@ class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
                 ssi_parental_deeming_recipients(person, period)
                 & counts_parent_interest_and_dividends
             )
-            # Connecticut and Illinois budget each eligible child in a
-            # separate assistance unit, so each gets the full increment.
-            split_between_children = (state != "CT") & (state != "IL")
-            with_interest_and_dividends = ssi_parental_deemed_income(
-                person,
-                period,
-                parameters,
-                recipients=recipients,
-                unearned=person("medicaid_senior_or_disabled_unearned_income", period),
-                split_between_children=split_between_children,
-            )
-            without_interest_and_dividends = ssi_parental_deemed_income(
-                person,
-                period,
-                parameters,
-                recipients=recipients,
-                split_between_children=split_between_children,
-            )
-            parent_deemed = (
-                parent_deemed
-                + with_interest_and_dividends
-                - without_interest_and_dividends
-            )
+            if np.any(recipients):
+                # Connecticut and Illinois budget each eligible child in a
+                # separate assistance unit, so each gets the full increment.
+                split_between_children = (state != "CT") & (state != "IL")
+                with_interest_and_dividends = ssi_parental_deemed_income(
+                    person,
+                    period,
+                    parameters,
+                    recipients=recipients,
+                    unearned=person(
+                        "medicaid_senior_or_disabled_unearned_income", period
+                    ),
+                    split_between_children=split_between_children,
+                )
+                without_interest_and_dividends = ssi_parental_deemed_income(
+                    person,
+                    period,
+                    parameters,
+                    recipients=recipients,
+                    split_between_children=split_between_children,
+                )
+                parent_deemed = (
+                    parent_deemed
+                    + with_interest_and_dividends
+                    - without_interest_and_dividends
+                )
             state_own_parental = (state == "VA") | (state == "MO")
             if np.any(state_own_parental):
                 # M0530.300 B (VA) and MHABD 0805.020.15 (MO) use each state's
