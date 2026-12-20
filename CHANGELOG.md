@@ -1,3 +1,10 @@
+## [2.239.14] - 2026-12-20
+
+### Fixed
+
+- Cap Hawaii Child Care Subsidy payments at each child's provider charge or payment rate, whichever is lower. Apply the family copayment waiver for children in qualifying care.
+
+
 ## [2.239.13] - 2026-12-20
 
 ### Fixed
