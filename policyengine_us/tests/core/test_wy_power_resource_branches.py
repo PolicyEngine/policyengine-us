@@ -55,9 +55,7 @@ def test_branch_parcel_override_invalidates_cached_wy_power_eligibility():
     )
 
     branch = simulation.get_branch("reported_parcels")
-    branch.set_input(
-        "wy_power_nonexempt_parcel_equities", "2026-07", ["[6000, -2000]"]
-    )
+    branch.set_input("wy_power_nonexempt_parcel_equities", "2026-07", ["[6000, -2000]"])
     np.testing.assert_array_equal(
         branch.calculate("wy_power_resources_eligible", "2026-07"),
         [False],
