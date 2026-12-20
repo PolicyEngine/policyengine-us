@@ -581,3 +581,60 @@
     al_tanf_income_eligible: true
     al_tanf_eligible: true
     al_tanf: 10
+
+- name: Repeating monthly wages and childcare preserve exact $294.50 and $294.499 boundaries
+  period: 2026-01
+  input:
+    people:
+      parent_inelig:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 40_000}
+      child_inelig: *five_year_old
+      parent_elig:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 18_000}
+      child_elig: *five_year_old
+    spm_units:
+      unit_inelig:
+        members: [parent_inelig, child_inelig]
+        childcare_expenses: {2026: 24_466}
+      unit_elig:
+        members: [parent_elig, child_elig]
+        childcare_expenses: {2026: 9_066.01}
+    tax_units:
+      unit_inelig:
+        members: [parent_inelig, child_inelig]
+      unit_elig:
+        members: [parent_elig, child_elig]
+    households:
+      hh_inelig:
+        members: [parent_inelig, child_inelig]
+        state_code: {2026: AL}
+      hh_elig:
+        members: [parent_elig, child_elig]
+        state_code: {2026: AL}
+  output:
+    # Unit 1: $40,000/12 - $1,000 - $24,466/12 = $294.50 -> rounds to $295 -> $0.
+    # Unit 2: $18,000/12 - $450 - $9,066.01/12 = $294.499167 -> rounds to $294 -> $10.
+    al_tanf_income_eligible: [false, true]
+    al_tanf_eligible: [false, true]
+    al_tanf: [0, 10]
+
+- name: Repeating monthly wages preserve half-cent work deduction rounding
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 5_031.40}
+        pension_income: {2026: 12}
+      child: *five_year_old
+    spm_units: *two_person_spm
+    tax_units: *two_person_tax
+    households: *two_person_household
+  output:
+    # Monthly wages = $5,031.40 / 12 = $419.283333; 30% deduction = $125.785 -> $125.79.
+    # Countable income = $419.283333 - $125.79 + $1 = $294.493333 -> rounds to $294 -> $10.
+    al_tanf_income_eligible: true
+    al_tanf_eligible: true
+    al_tanf: 10
