@@ -414,3 +414,40 @@
     adjusted_gross_income: 52_000
     ny_pension_exclusion: [15_000, 12_000]
     ny_agi: 0
+
+- name: Aggregate head pension with omitted spouse aggregate does not subtract omitted spouse public pension from NY AGI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 65
+        taxable_pension_income: 40_000
+        taxable_public_pension_income: 25_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      spouse:
+        age: 62
+        taxable_public_pension_income: 12_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        is_tax_unit_dependent: false
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: NY
+  output:
+    # Head: 25,000 public + 15,000 private = 40,000 subtracted.
+    # Spouse: Core zero-fills spouse's taxable_pension_income to 0, so public subtraction is 0
+    # and NY AGI stays 0 rather than -12,000.
+    adjusted_gross_income: 40_000
+    ny_pension_exclusion: [15_000, 0]
+    ny_subtractions: 40_000
+    ny_agi: 0

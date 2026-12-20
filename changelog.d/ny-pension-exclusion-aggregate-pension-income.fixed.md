@@ -1,1 +1,1 @@
-Applied New York's $20,000 pension and annuity exclusion to unclassified aggregate `taxable_pension_income` inputs while continuing to exclude `taxable_public_pension_income` and preserve separately classified spouse private pensions.
+Applied New York's $20,000 pension and annuity exclusion to aggregate `taxable_pension_income` inputs less `taxable_public_pension_income`, and bounded both private and public pension subtractions to amounts included in federal `taxable_pension_income`.
