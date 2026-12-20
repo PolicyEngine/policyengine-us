@@ -3,7 +3,7 @@ from policyengine_us.tools.general import reform_changed_variable
 from policyengine_us.variables.gov.states.id.tafi.income.id_tafi_countable_earned_income import (
     _countable_earned_income_f64,
     _recover_monthly_f64,
-    _sum_person_sources_f64,
+    _sum_sources_for_unit_f64,
 )
 
 
@@ -31,9 +31,7 @@ def _countable_unearned_f64(spm_unit, period, parameters):
         )
 
     sources = parameters(period).gov.hhs.tanf.cash.income.sources.unearned
-    return spm_unit.sum(
-        _sum_person_sources_f64(person, period, sources, person_unearned)
-    )
+    return _sum_sources_for_unit_f64(spm_unit, period, parameters, sources)
 
 
 def _countable_earned_f64(spm_unit, period, parameters):
@@ -50,6 +48,29 @@ def _countable_earned_f64(spm_unit, period, parameters):
     return _countable_earned_income_f64(spm_unit, period, parameters)
 
 
+def _id_tafi_grant_standard_f64(spm_unit, period, parameters):
+    p = parameters(period).gov.states.id.tafi
+    countable_earned = _countable_earned_f64(spm_unit, period, parameters)
+    countable_unearned = _countable_unearned_f64(spm_unit, period, parameters)
+    work_incentive = _recover_monthly_f64(
+        spm_unit("id_tafi_work_incentive_amount", period),
+        spm_unit,
+        "id_tafi_work_incentive_amount",
+        period,
+    )
+    max_grant = float(p.maximum_grant)
+
+    # With earned: work_incentive - earned; Without: maximum_grant
+    base = where(
+        countable_earned > 0,
+        work_incentive - countable_earned,
+        max_grant,
+    )
+    # Round only at 1e-11 to cancel float64 /12 binary residue without rounding
+    # genuine sub-dollar uprated fractional cents (e.g. $9.999999568) upward.
+    return np.round(max_(base - countable_unearned, 0.0), 11)
+
+
 class id_tafi_grant_standard(Variable):
     value_type = float
     entity = SPMUnit
@@ -64,18 +85,4 @@ class id_tafi_grant_standard(Variable):
     defined_for = StateCode.ID
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.id.tafi
-        countable_earned = _countable_earned_f64(spm_unit, period, parameters)
-        countable_unearned = _countable_unearned_f64(spm_unit, period, parameters)
-        work_incentive = spm_unit("id_tafi_work_incentive_amount", period).astype(
-            np.float64
-        )
-        max_grant = float(p.maximum_grant)
-
-        # With earned: work_incentive - earned; Without: maximum_grant
-        base = where(
-            countable_earned > 0,
-            work_incentive - countable_earned,
-            max_grant,
-        )
-        return np.round(max_(base - countable_unearned, 0.0), 9)
+        return _id_tafi_grant_standard_f64(spm_unit, period, parameters)

@@ -384,3 +384,87 @@
   output:
     id_tafi_countable_earned_income: 120
     id_tafi: 269
+
+- name: Married minor filing surviving spouse or joint status is not exempt
+  period: 2026-01
+  input:
+    people:
+      parent_a: {age: {2026: 40}}
+      minor_ss:
+        age: {2026: 17}
+        is_in_k12_school: {2026: true}
+        tax_unit_role_input: {2026: HEAD}
+        employment_income_before_lsr: {2026: 2_400}
+      baby_a: {age: {2026: 1}, tax_unit_role_input: {2026: DEPENDENT}}
+      parent_b: {age: {2026: 40}}
+      minor_jt:
+        age: {2026: 17}
+        is_in_k12_school: {2026: true}
+        tax_unit_role_input: {2026: HEAD}
+        employment_income_before_lsr: {2026: 2_400}
+      baby_b: {age: {2026: 1}, tax_unit_role_input: {2026: DEPENDENT}}
+    tax_units:
+      tu_parent_a:
+        members: [parent_a]
+        filing_status: {2026: SINGLE}
+      tu_minor_ss:
+        members: [minor_ss, baby_a]
+        filing_status: {2026: SURVIVING_SPOUSE}
+      tu_parent_b:
+        members: [parent_b]
+        filing_status: {2026: SINGLE}
+      tu_minor_jt:
+        members: [minor_jt, baby_b]
+        filing_status: {2026: JOINT}
+    spm_units:
+      unit_ss: {members: [parent_a, minor_ss, baby_a]}
+      unit_jt: {members: [parent_b, minor_jt, baby_b]}
+    households:
+      hh_ss: {members: [parent_a, minor_ss, baby_a], state_code: {2026: ID}}
+      hh_jt: {members: [parent_b, minor_jt, baby_b], state_code: {2026: ID}}
+  output:
+    id_tafi_countable_earned_income: [120, 120]
+    id_tafi: [269, 269]
+
+- name: Affirmative full-time student or college attendance exempts 17.5-year-old minor
+  period: 2026-01
+  input:
+    people:
+      parent_ft: {age: 40}
+      minor_ft:
+        age: 17.5
+        is_full_time_student: true
+        employment_income_before_lsr: 2_400
+      parent_col: {age: 40}
+      minor_col:
+        age: 17.5
+        is_full_time_college_student: true
+        employment_income_before_lsr: 2_400
+    spm_units:
+      unit_ft: {members: [parent_ft, minor_ft]}
+      unit_col: {members: [parent_col, minor_col]}
+    households:
+      hh_ft: {members: [parent_ft, minor_ft], state_code: ID}
+      hh_col: {members: [parent_col, minor_col], state_code: ID}
+  output:
+    id_tafi_countable_earned_income: [0, 0]
+    id_tafi: [309, 309]
+
+- name: Pre-April-2019 age 18.5 nonpublic K-12 secondary student is exempt
+  period: 2019-03
+  input:
+    people:
+      parent: {age: {2019: 40}}
+      student_18_5:
+        age: {2019: 18.5}
+        is_in_secondary_school: {2019: true}
+        is_in_k12_nonpublic_school: {2019: true}
+        employment_income_before_lsr: {2019: 2_400}
+      younger_child: {age: {2019: 10}}
+    spm_units:
+      unit: {members: [parent, student_18_5, younger_child]}
+    households:
+      hh: {members: [parent, student_18_5, younger_child], state_code: {2019: ID}}
+  output:
+    id_tafi_countable_earned_income: 0
+    id_tafi: 309

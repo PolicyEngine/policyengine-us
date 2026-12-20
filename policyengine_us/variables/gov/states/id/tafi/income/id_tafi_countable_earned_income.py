@@ -4,6 +4,10 @@ from policyengine_us.variables.household.demographic.tax_unit.filing_status impo
     FilingStatus,
 )
 
+# Unique-cent float32 threshold (2^17 = $131,072): above this magnitude float32
+# ULP exceeds $0.01, so component expansion is guarded per row.
+_UNIQUE_CENT_LIMIT = 131_072.0
+
 
 def _recover_annual_f64(values):
     """Recover exact float64 annual cents only when round-trip matches float32."""
@@ -14,90 +18,161 @@ def _recover_annual_f64(values):
     return where(annual_cents.astype(np.float32) == values, annual_cents, raw_f64)
 
 
+def _eval_annual_source_f64(entity, source, year, _depth=0):
+    """Evaluate a YEAR source in float64, expanding pure adds aggregates."""
+    raw = entity(source, year)
+    sim = entity.simulation
+    system = sim.tax_benefit_system
+    var = system.variables[source]
+    recovered_raw = _recover_annual_f64(raw)
+    if (
+        _depth >= 3
+        or not isinstance(var.adds, (list, tuple))
+        or len(var.adds) == 0
+        or var.defined_for is not None
+        or var.calculate_output is not None
+        or var.end is not None
+        or getattr(var, "formulas", None)
+        or has_input_for_period(sim, source, year)
+        or reform_changed_variable(system, source, year)
+    ):
+        return recovered_raw
+    if not all(
+        s in system.variables
+        and system.variables[s].entity.key == entity.entity.key
+        and system.variables[s].definition_period == YEAR
+        for s in var.adds
+    ):
+        return recovered_raw
+    total = np.zeros(entity.count, dtype=np.float64)
+    within_cent_range = np.ones(entity.count, dtype=bool)
+    for sub in var.adds:
+        sv = _eval_annual_source_f64(entity, sub, year, _depth + 1)
+        within_cent_range = within_cent_range & (np.abs(sv) < _UNIQUE_CENT_LIMIT)
+        total = total + sv
+    return where(within_cent_range, total, recovered_raw)
+
+
 def _recover_monthly_f64(values, entity=None, variable_name=None, period=None):
-    """Recover exact float64 monthly cents or annual-cent/k shares from float32."""
+    """Recover exact float64 monthly cents or k-month prorated shares from float32."""
     raw_f64 = values.astype(np.float64)
     if values.dtype != np.float32:
         return raw_f64
     monthly_cents = np.round(raw_f64, 2)
-    result = raw_f64.copy()
-    matched = monthly_cents.astype(np.float32) == values
-    result = where(matched, monthly_cents, result)
+    is_monthly_cent = monthly_cents.astype(np.float32) == values
 
-    # Check standard 12-month division (both float64/12 and double-rounded
-    # float32/12) for prorated annual inputs and custom formulas.
+    # For explicit inputs on a monthly variable, count how many months in the
+    # calendar year share the same stored input value so partial-year k-month
+    # allocations (k=2..11) are checked with their exact divisor k before k=12.
+    if (
+        entity is not None
+        and variable_name is not None
+        and period is not None
+        and has_input_for_period(entity.simulation, variable_name, period)
+    ):
+        holder = entity.simulation.get_holder(variable_name)
+        same_count = np.zeros(values.shape, dtype=np.int32)
+        for m in period.this_year.get_subperiods(MONTH):
+            if has_input_for_period(entity.simulation, variable_name, m):
+                m_val = holder.get_array(m)
+                if m_val is not None:
+                    same_count = same_count + (m_val == values).astype(np.int32)
+        result = where(is_monthly_cent, monthly_cents, raw_f64)
+        matched = is_monthly_cent.copy()
+        for k in range(MONTHS_IN_YEAR, 1, -1):
+            in_k = (~matched) & (same_count == k)
+            if not np.any(in_k):
+                continue
+            ak = np.round(raw_f64 * k, 2)
+            prorated = ak / k
+            exact_f32 = prorated.astype(np.float32)
+            # Also allow 1 float32 ULP when subtracting a stored float32 monthly
+            # input from a float64 annual total shifts remaining/k by 1 ULP,
+            # guarded so 1 ULP is strictly less than half a (1/k)-cent step.
+            ulp_ok = (np.spacing(values) < (0.005 / k)) & (
+                np.abs(values - exact_f32) <= np.spacing(values)
+            )
+            mk = in_k & (
+                (exact_f32 == values)
+                | ((ak.astype(np.float32) / np.float32(k)) == values)
+                | ulp_ok
+            )
+            result = where(mk, prorated, result)
+            matched = matched | mk
+        return result
+
+    result = where(is_monthly_cent, monthly_cents, raw_f64)
+    matched = is_monthly_cent.copy()
     a12 = np.round(raw_f64 * MONTHS_IN_YEAR, 2)
     m12 = (~matched) & (
         ((a12 / MONTHS_IN_YEAR).astype(np.float32) == values)
         | ((a12.astype(np.float32) / np.float32(MONTHS_IN_YEAR)) == values)
     )
-    result = where(m12, a12 / MONTHS_IN_YEAR, result)
-    matched = matched | m12
-
-    # For explicit inputs allocated across fewer than 12 remaining months in
-    # the year (e.g. a branch sets January then sets an annual input across
-    # the remaining 11 months), count how many months share this input value
-    # and test exact division by that count k.
-    if (
-        entity is not None
-        and variable_name is not None
-        and period is not None
-        and not np.all(matched)
-        and has_input_for_period(entity.simulation, variable_name, period)
-    ):
-        same_count = np.zeros(values.shape, dtype=np.int32)
-        for m in period.this_year.get_subperiods(MONTH):
-            if has_input_for_period(entity.simulation, variable_name, m):
-                m_val = entity(variable_name, m)
-                same_count = same_count + (m_val == values).astype(np.int32)
-        for k in range(11, 1, -1):
-            in_k = (~matched) & (same_count == k)
-            if not np.any(in_k):
-                continue
-            ak = np.round(raw_f64 * k, 2)
-            mk = in_k & (
-                ((ak / k).astype(np.float32) == values)
-                | ((ak.astype(np.float32) / np.float32(k)) == values)
-            )
-            result = where(mk, ak / k, result)
-            matched = matched | mk
-    return result
+    return where(m12, a12 / MONTHS_IN_YEAR, result)
 
 
-def _sum_person_sources_f64(person, period, sources, fallback_monthly):
-    """Sum annual sources before dividing by 12 to avoid cancellation residue."""
-    system = person.simulation.tax_benefit_system
-    if any(system.variables[s].entity.key != person.entity.key for s in sources):
-        return _recover_monthly_f64(fallback_monthly)
-    annual_total = np.zeros(person.count, dtype=np.float64)
-    monthly_total = np.zeros(person.count, dtype=np.float64)
+def _resolve_param_path(parameters_at_period, path):
+    node = parameters_at_period
+    for part in path.split("."):
+        node = getattr(node, part)
+    return float(node)
+
+
+def _sum_sources_for_unit_f64(spm_unit, period, parameters, sources, exempt_mask=None):
+    """Sum arbitrary TANF income sources (person, group, stock, flow, or parameter) in float64."""
+    person = spm_unit.members
+    system = spm_unit.simulation.tax_benefit_system
+    year = period.this_year
+    annual_flow_total = np.zeros(spm_unit.count, dtype=np.float64)
+    monthly_total = np.zeros(spm_unit.count, dtype=np.float64)
+
+    def _apply_mask_and_sum(person_arr):
+        if exempt_mask is not None:
+            person_arr = where(exempt_mask, 0.0, person_arr)
+        return spm_unit.sum(person_arr)
+
     for source in sources:
+        if source not in system.variables:
+            # Core supports parameter paths inside `adds` lists, evaluated per
+            # person on Person-entity aggregate variables.
+            param_val = _resolve_param_path(parameters(period), source)
+            person_arr = np.full(person.count, param_val, dtype=np.float64)
+            monthly_total = monthly_total + _apply_mask_and_sum(person_arr)
+            continue
+
         var = system.variables[source]
-        if var.definition_period == YEAR:
-            annual_total = annual_total + _recover_annual_f64(
-                person(source, period.this_year)
-            )
+        is_year = var.definition_period == YEAR
+        is_stock = var.quantity_type == STOCK
+
+        if var.entity.key == person.entity.key:
+            if is_year:
+                person_arr = _eval_annual_source_f64(person, source, year)
+            else:
+                person_arr = _recover_monthly_f64(
+                    person(source, period), person, source, period
+                )
+        elif var.entity.key == spm_unit.entity.key:
+            if is_year:
+                unit_arr = _eval_annual_source_f64(spm_unit, source, year)
+            else:
+                unit_arr = _recover_monthly_f64(
+                    spm_unit(source, period), spm_unit, source, period
+                )
+            person_arr = spm_unit.project(unit_arr)
         else:
-            monthly_total = monthly_total + _recover_monthly_f64(
-                person(source, period), person, source, period
-            )
-    return annual_total / MONTHS_IN_YEAR + monthly_total
+            group_proj = getattr(person, var.entity.key)
+            if is_year:
+                person_arr = _recover_annual_f64(group_proj(source, year))
+            else:
+                person_arr = _recover_monthly_f64(group_proj(source, period))
 
+        unit_sum = _apply_mask_and_sum(person_arr)
+        if is_year and not is_stock:
+            annual_flow_total = annual_flow_total + unit_sum
+        else:
+            monthly_total = monthly_total + unit_sum
 
-def _person_gross_earned_f64(person, period, parameters):
-    # Read tanf_gross_earned_income unconditionally so Core tracks the
-    # dependency for branch invalidation when a branch overrides it.
-    monthly_gross = person("tanf_gross_earned_income", period)
-    if has_input_for_period(
-        person.simulation, "tanf_gross_earned_income", period
-    ) or reform_changed_variable(
-        person.simulation.tax_benefit_system, "tanf_gross_earned_income", period
-    ):
-        return _recover_monthly_f64(
-            monthly_gross, person, "tanf_gross_earned_income", period
-        )
-    sources = parameters(period).gov.hhs.tanf.cash.income.sources.earned
-    return _sum_person_sources_f64(person, period, sources, monthly_gross)
+    return annual_flow_total / MONTHS_IN_YEAR + monthly_total
 
 
 def _age_eligible_dependent_child(person, period):
@@ -107,12 +182,15 @@ def _age_eligible_dependent_child(person, period):
         return person("is_child", year)
     # Historical IDAPA 16.03.08.010.07 (3-30-01 through 4-10-19): under 18,
     # or under 19 (including fractional ages 18.x) attending secondary school
-    # full time.
+    # full time. is_in_k12_nonpublic_school explicitly denotes full-time K-12.
     age = person("age", year)
     return (age < 18) | (
         (age < 19)
         & person("is_in_secondary_school", year)
-        & person("is_full_time_student", year)
+        & (
+            person("is_full_time_student", year)
+            | person("is_in_k12_nonpublic_school", year)
+        )
     )
 
 
@@ -125,16 +203,23 @@ def _countable_earned_income_f64(spm_unit, period, parameters):
         person("is_in_k12_school", year)
         | person("is_in_k12_nonpublic_school", year)
         | person("is_in_secondary_school", year)
+        | person("is_full_time_student", year)
+        | person("is_full_time_college_student", year)
     )
     # IDAPA 16.03.08.127: marriage removes dependent-child status permanently,
     # and subsequent separation, divorce, or widowhood does not restore it.
-    files_married_separate = person("is_tax_unit_head_or_spouse", year) & (
-        person.tax_unit("filing_status", year) == FilingStatus.SEPARATE
+    filing_status = person.tax_unit("filing_status", year)
+    files_married_or_surviving = (
+        person("is_tax_unit_head_or_spouse", year) | (person.tax_unit.nb_persons() == 1)
+    ) & (
+        (filing_status == FilingStatus.SEPARATE)
+        | (filing_status == FilingStatus.JOINT)
+        | (filing_status == FilingStatus.SURVIVING_SPOUSE)
     )
     is_ever_married = (
         (person.marital_unit.nb_persons() >= 2)
         | person("is_tax_unit_spouse", year)
-        | files_married_separate
+        | files_married_or_surviving
         | person("is_separated", year)
         | person("is_separated_under_decree", year)
         | person("is_surviving_spouse", year)
@@ -149,8 +234,31 @@ def _countable_earned_income_f64(spm_unit, period, parameters):
     has_younger_member = age > spm_unit.project(spm_unit.min(age))
     heads_unit = is_hh_head | (needs_head & oldest & has_younger_member)
     exempt = is_potential_dependent & attends_school & ~heads_unit
-    gross_earned = _person_gross_earned_f64(person, period, parameters)
-    countable = spm_unit.sum(where(exempt, 0.0, gross_earned)) * float(p.countable_rate)
+
+    # Read tanf_gross_earned_income unconditionally so Core tracks branch
+    # dependencies and honors overrides/reforms/abolitions.
+    monthly_gross = person("tanf_gross_earned_income", period)
+    if has_input_for_period(
+        person.simulation, "tanf_gross_earned_income", period
+    ) or reform_changed_variable(
+        person.simulation.tax_benefit_system, "tanf_gross_earned_income", period
+    ):
+        gross_earned_unit = spm_unit.sum(
+            where(
+                exempt,
+                0.0,
+                _recover_monthly_f64(
+                    monthly_gross, person, "tanf_gross_earned_income", period
+                ),
+            )
+        )
+    else:
+        sources = parameters(period).gov.hhs.tanf.cash.income.sources.earned
+        gross_earned_unit = _sum_sources_for_unit_f64(
+            spm_unit, period, parameters, sources, exempt_mask=exempt
+        )
+
+    countable = gross_earned_unit * float(p.countable_rate)
     return where(np.abs(countable) < 1e-12, 0.0, countable)
 
 
