@@ -70,24 +70,37 @@ def _recover_monthly_f64(values, entity=None, variable_name=None, period=None):
         and period is not None
         and has_input_for_period(entity.simulation, variable_name, period)
     ):
-        holder = entity.simulation.get_holder(variable_name)
         same_count = np.zeros(values.shape, dtype=np.int32)
+        input_count = np.zeros(values.shape, dtype=np.int32)
+        other_sum = np.zeros(values.shape, dtype=np.float64)
         for m in period.this_year.get_subperiods(MONTH):
             if has_input_for_period(entity.simulation, variable_name, m):
-                m_val = holder.get_array(m)
-                if m_val is not None:
-                    same_count = same_count + (m_val == values).astype(np.int32)
+                # Read via entity() so child branches see branch-local inputs
+                # and inherited parent inputs consistently without calculating.
+                m_val = entity(variable_name, m)
+                is_same = m_val == values
+                same_count = same_count + is_same.astype(np.int32)
+                input_count = input_count + 1
+                other_sum = other_sum + where(is_same, 0.0, _recover_annual_f64(m_val))
         result = where(is_monthly_cent, monthly_cents, raw_f64)
         matched = is_monthly_cent.copy()
         for k in range(MONTHS_IN_YEAR, 1, -1):
             in_k = (~matched) & (same_count == k)
             if not np.any(in_k):
                 continue
-            ak = np.round(raw_f64 * k, 2)
+            # When all 12 months have inputs (e.g. partial-year monthly input
+            # plus annual total), reconstruct the annual total in cents first
+            # so float32 subtraction error does not shift remaining/k.
+            full_year_in_k = in_k & (input_count == MONTHS_IN_YEAR)
+            ak = where(
+                full_year_in_k,
+                np.round(other_sum + raw_f64 * k, 2) - other_sum,
+                np.round(raw_f64 * k, 2),
+            )
             prorated = ak / k
             exact_f32 = prorated.astype(np.float32)
-            # Also allow 1 float32 ULP when subtracting a stored float32 monthly
-            # input from a float64 annual total shifts remaining/k by 1 ULP,
+            # Allow 1 float32 ULP when Core subtracts a stored float32 monthly
+            # input from a float64/float32 annual total before dividing by k,
             # guarded so 1 ULP is strictly less than half a (1/k)-cent step.
             ulp_ok = (np.spacing(values) < (0.005 / k)) & (
                 np.abs(values - exact_f32) <= np.spacing(values)
