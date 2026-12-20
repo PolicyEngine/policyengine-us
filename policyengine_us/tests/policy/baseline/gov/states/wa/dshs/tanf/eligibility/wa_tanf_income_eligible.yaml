@@ -360,7 +360,7 @@
         members: [grandparent, minor_parent, baby]
   output:
     # 18yo heading own household with child is an adult ($839.50 >= $839 -> ineligible).
-    # Non-head 17yo minor parent living with older parent is exempt ($500 < $1,041 -> eligible).
+    # Non-head 17yo minor parent living with older parent is exempt ($500 < $1,042 -> eligible).
     wa_tanf_student_earnings_exempt: [false, false, false, true, false]
     wa_tanf_income_eligible: [false, true]
 
@@ -385,4 +385,198 @@
         members: [parent_ov, minor_ov]
   output:
     # ($9,600.66 + $467.34) / 12 = $839.00 exactly; not strictly below $839 limit.
+    wa_tanf_income_eligible: false
+
+- name: Case 22, explicit part-time K-12 minor enrollment remains exempt.
+  period: 2018-01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 6_000
+      minor_k12_pt:
+        age: 17
+        is_in_k12_school: true
+        is_full_time_student: false
+        employment_income_before_lsr: 4_068
+    households:
+      hh:
+        members: [parent, minor_k12_pt]
+        state_code: WA
+    spm_units:
+      unit:
+        members: [parent, minor_k12_pt]
+  output:
+    # DSHS EA-Z Manual item 3 (rev #990): any enrolled minor through age 17 is exempt.
+    wa_tanf_student_earnings_exempt: [false, true]
+    wa_tanf_income_eligible: true
+
+- name: Case 23, explicit household head and parent links distinguish 18-year-old adult parent and unmarried co-parent from non-head minor parent.
+  period: 2018-01
+  input:
+    people:
+      head_20:
+        person_id: 1
+        age: 20
+        is_household_head: true
+        employment_income_before_lsr: 6_000
+      coparent_18:
+        person_id: 2
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income_before_lsr: 8_706
+      twin_a:
+        person_id: 3
+        age: 1
+        parent_1_id: 1
+        parent_2_id: 2
+      twin_b:
+        person_id: 4
+        age: 1
+        parent_1_id: 1
+        parent_2_id: 2
+      grandparent:
+        person_id: 10
+        age: 40
+        is_household_head: true
+        employment_income_before_lsr: 6_000
+      minor_parent:
+        person_id: 11
+        age: 17
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income_before_lsr: 4_068
+      baby:
+        person_id: 12
+        age: 1
+        parent_1_id: 11
+    households:
+      hh_coparents:
+        members: [head_20, coparent_18, twin_a, twin_b]
+        state_code: WA
+      hh_minor_parent:
+        members: [grandparent, minor_parent, baby]
+        state_code: WA
+    spm_units:
+      unit_coparents:
+        members: [head_20, coparent_18, twin_a, twin_b]
+      unit_minor_parent:
+        members: [grandparent, minor_parent, baby]
+    tax_units:
+      tu_head_20:
+        members: [head_20, twin_a]
+      tu_coparent_18:
+        members: [coparent_18, twin_b]
+      tu_grandparent:
+        members: [grandparent, minor_parent, baby]
+  output:
+    # WAC 388-408-0015 & DSHS Age Requirements: 18yo unmarried co-parent is an adult
+    # caretaker ($1,225.50 >= $1,225 4-person limit -> ineligible); 17yo non-head minor
+    # parent living with older head remains a child ($500 < $1,042 3-person limit -> eligible).
+    wa_tanf_student_earnings_exempt: [false, false, false, false, false, true, false]
+    wa_tanf_income_eligible: [false, true]
+
+- name: Case 24, SFA counts earnings of nondisabled part-time 19-year-old student but exempts full-time or disabled 19-year-old student.
+  period: 2018-01
+  input:
+    people:
+      parent_pt:
+        age: 40
+        is_household_head: true
+        employment_income_before_lsr: 6_000
+      student_19_pt:
+        age: 19
+        is_in_secondary_school: true
+        is_full_time_student: false
+        employment_income_before_lsr: 4_074
+      parent_ft:
+        age: 40
+        is_household_head: true
+        employment_income_before_lsr: 6_000
+      student_19_ft:
+        age: 19
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income_before_lsr: 4_074
+      parent_dis:
+        age: 40
+        is_household_head: true
+        employment_income_before_lsr: 6_000
+      student_19_dis:
+        age: 19
+        is_in_secondary_school: true
+        is_full_time_student: false
+        is_disabled: true
+        employment_income_before_lsr: 4_074
+    households:
+      hh_pt:
+        members: [parent_pt, student_19_pt]
+        state_code: WA
+      hh_ft:
+        members: [parent_ft, student_19_ft]
+        state_code: WA
+      hh_dis:
+        members: [parent_dis, student_19_dis]
+        state_code: WA
+    spm_units:
+      unit_pt:
+        members: [parent_pt, student_19_pt]
+      unit_ft:
+        members: [parent_ft, student_19_ft]
+      unit_dis:
+        members: [parent_dis, student_19_dis]
+  output:
+    # Nondisabled part-time 19yo: $839.50 >= $839 -> ineligible ($0).
+    # Full-time or disabled 19yo: earnings excluded ($500 < $839 -> eligible).
+    wa_sfa_eligible: [false, true, true]
+
+- name: Case 25, double-rounded float32 annual overrides at exact gross limit remain ineligible.
+  period: 2018-01
+  input:
+    people:
+      parent_dbl:
+        age: 35
+        tanf_gross_earned_income: {2018: 9_601.56}
+      minor_dbl:
+        age: 17
+        is_in_secondary_school: false
+        is_full_time_student: false
+        tanf_gross_earned_income: {2018: 466.44}
+    households:
+      hh_dbl:
+        members: [parent_dbl, minor_dbl]
+        state_code: WA
+    spm_units:
+      unit_dbl:
+        members: [parent_dbl, minor_dbl]
+  output:
+    # ($9,601.56 + $466.44) / 12 = $839.00 exactly; not strictly below $839 limit.
+    wa_tanf_income_eligible: false
+
+- name: Case 26, partial-year monthly plus annual tanf_gross_earned_income overrides preserve cutoff precision.
+  period: 2018-02
+  input:
+    people:
+      parent_py:
+        age: 35
+        tanf_gross_earned_income:
+          2018-01: 800
+          2018: 9_600.05
+      minor_py:
+        age: 17
+        is_in_secondary_school: false
+        is_full_time_student: false
+        tanf_gross_earned_income:
+          2018-01: 39
+          2018: 467.95
+    households:
+      hh_py:
+        members: [parent_py, minor_py]
+        state_code: WA
+    spm_units:
+      unit_py:
+        members: [parent_py, minor_py]
+  output:
+    # Remaining 11 months: ($8,800.05 + $428.95) / 11 = $9,229 / 11 = $839.00 exactly.
     wa_tanf_income_eligible: false

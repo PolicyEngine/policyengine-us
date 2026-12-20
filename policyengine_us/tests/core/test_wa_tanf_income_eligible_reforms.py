@@ -1,3 +1,4 @@
+import pytest
 from policyengine_core.reforms import Reform
 from policyengine_core.simulations import Simulation
 from policyengine_core.variables import Variable
@@ -67,7 +68,16 @@ def test_wa_tanf_income_eligible_honors_abolition_and_neutralization():
     assert bool(sim_n.calculate("wa_tanf_income_eligible", "2018-01")[0]) is True
 
 
-def test_wa_tanf_income_eligible_wage_only_reform_preserves_cutoff_precision():
+@pytest.mark.parametrize(
+    ("parent_wages", "minor_wages"),
+    [
+        (9_600.60, 467.40),
+        (9_601.56, 466.44),
+    ],
+)
+def test_wa_tanf_income_eligible_wage_only_reform_preserves_cutoff_precision(
+    parent_wages, minor_wages
+):
     class tanf_gross_earned_income(Variable):
         value_type = float
         entity = Person
@@ -83,6 +93,18 @@ def test_wa_tanf_income_eligible_wage_only_reform_preserves_cutoff_precision():
     )
     sim = Simulation(
         tax_benefit_system=replace(CountryTaxBenefitSystem()),
-        situation=_split_earnings_situation(9_600.60, 467.40),
+        situation=_split_earnings_situation(parent_wages, minor_wages),
     )
     assert bool(sim.calculate("wa_tanf_income_eligible", "2018-01")[0]) is False
+
+
+def test_wa_tanf_income_eligible_partial_year_override_preserves_cutoff_precision():
+    sim = Simulation(
+        tax_benefit_system=CountryTaxBenefitSystem(),
+        situation=_split_earnings_situation(0.0, 0.0),
+    )
+    sim.set_input("tanf_gross_earned_income", "2018-01", [800.0, 39.0])
+    sim.set_input("tanf_gross_earned_income", "2018", [9_600.05, 467.95])
+    assert bool(sim.calculate("wa_tanf_income_eligible", "2018-01")[0]) is False
+    assert bool(sim.calculate("wa_tanf_income_eligible", "2018-02")[0]) is False
+    assert float(sim.calculate("wa_tanf", "2018-02")[0]) == 0.0
