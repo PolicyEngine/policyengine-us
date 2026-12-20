@@ -33225,13 +33225,16 @@ candidates:
   question: Is the Arkansas 65 Special tax credit fixed at $20 under A.C.A. § 26-51-307(d) or indexed with the other Line 7A personal tax credits (to $29 in 2025) as shown on Form AR1000F?
   sources:
   - kind: statute
-    citation: Ark. Code Ann. § 26-51-307(d) and § 26-51-501(e)
+    citation: Ark. Code Ann. § 26-51-307(d)(1)
     url: https://law.justia.com/codes/arkansas/title-26/subtitle-5/chapter-51/subchapter-3/section-26-51-307/
+  - kind: statute
+    citation: Ark. Code Ann. § 26-51-501(e)(1)(B)
+    url: https://law.justia.com/codes/arkansas/title-26/subtitle-5/chapter-51/subchapter-5/section-26-51-501/
   - kind: instructions
     citation: Arkansas 2025 AR1000F and AR1000NR Instructions, Line 7A, p. 12
     url: https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf#page=12
   readings:
-    statute: Section 26-51-307(d)(1) states a $20 additional credit for filers age 65 or older who do not claim the subsection (a) retirement exemption, while section 26-51-501(e) expressly indexes the personal credits in section 26-51-501(a).
+    statute: Section 26-51-307(d)(1) states a $20 additional credit for filers age 65 or older who do not claim the subsection (a) retirement exemption, while section 26-51-501(e)(1)(B) expressly indexes the adjusted individual and joint personal credits in section 26-51-501(d)(1)-(2).
     other: Form AR1000F Line 7A combines the 65 Special box with all other personal tax credits and multiplies the total box count by the indexed base amount ($29 in 2025).
   example: In 2025, an aged filer waiving a $581 pension exemption receives $29 under Form AR1000F Line 7A (beating the roughly $23 tax savings of the $581 exemption) versus $20 under an unindexed reading of section 26-51-307(d)(1).
   pe_us:

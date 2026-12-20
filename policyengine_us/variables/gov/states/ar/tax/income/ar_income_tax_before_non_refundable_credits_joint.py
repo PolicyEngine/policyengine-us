@@ -27,4 +27,5 @@ class ar_income_tax_before_non_refundable_credits_joint(Variable):
         taxable_income = person("ar_taxable_income_joint", period)
         total_main_rate = max_(ar_regular_income_tax(taxable_income, p), 0)
         low_income_tax = person("ar_low_income_tax_joint", period)
-        return min_(total_main_rate, low_income_tax)
+        uses_low_income = person.tax_unit("ar_uses_low_income_tax_tables", period)
+        return where(uses_low_income, low_income_tax, total_main_rate)

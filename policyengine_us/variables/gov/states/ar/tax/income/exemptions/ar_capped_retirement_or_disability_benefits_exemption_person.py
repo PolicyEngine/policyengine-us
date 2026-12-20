@@ -46,7 +46,7 @@ class ar_capped_retirement_or_disability_benefits_exemption_person(Variable):
             # with the $6,000 civilian retirement exemption.
             civilian_exempt = min_(eligible_pension_income, p.cap)
             return where(
-                claims_exemption & (civilian_exempt > military_retirement_exemption),
+                claims_exemption,
                 civilian_exempt,
                 military_retirement_exemption,
             )

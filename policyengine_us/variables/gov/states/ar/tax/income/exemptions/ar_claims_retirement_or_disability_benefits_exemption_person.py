@@ -4,9 +4,6 @@ from policyengine_us.tools.period_branch import get_override_branch
 _COMMON_FIXED_VARS = (
     "ar_exemptions",
     "ar_income_tax_before_non_refundable_credits_unit",
-    "ar_personal_credits_base",
-    "ar_personal_credits_potential",
-    "ar_personal_credits",
     "ar_income_tax_before_refundable_credits",
     "ar_income_tax",
 )
@@ -103,21 +100,25 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
             filing_status == statuses.SEPARATE
         )
         files_sep_overridden = has_input_for_period(sim, "ar_files_separately", period)
+        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        # Per AR1000F Box 4 and ar_files_separately, a couple with a spouse
+        # having negative total income must file jointly.
+        spouse_has_loss = tax_unit.any(
+            head_or_spouse & (person("ar_gross_income_indiv", period) < 0)
+        )
         if files_sep_overridden:
             forced_sep = tax_unit("ar_files_separately", period)
             can_use_joint_person = ~forced_sep
             can_use_sep_person = forced_sep
         else:
             can_use_joint_person = np.ones_like(married_person, dtype=bool)
-            can_use_sep_person = married_person
+            can_use_sep_person = married_person & ~spouse_has_loss
 
         blocked_person = np.zeros_like(married_person, dtype=bool)
         if any(has_input_for_period(sim, v, period) for v in _JOINT_FIXED_VARS):
             blocked_person = blocked_person | can_use_joint_person
         if any(has_input_for_period(sim, v, period) for v in _SEPARATE_FIXED_VARS):
             blocked_person = blocked_person | can_use_sep_person
-
-        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         in_ar = person.household("state_code", period) == StateCode.AR
         candidate = in_ar & head_or_spouse & has_exemption & ~blocked_person
 
@@ -129,11 +130,13 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
         slot_b = candidate & ~is_head
 
         def eval_tax(claims_mask, tag):
-            branch_name = f"ar_ret_exemption_{tag}"
-            # Always create a fresh comparison branch so repeated set_input
-            # mutations on the caller branch never see stale cached results.
-            if branch_name != sim.branch_name:
-                sim.branches.pop(branch_name, None)
+            # Allocate a fresh temporary branch name that cannot collide with
+            # the caller branch or any pre-existing caller-owned branch.
+            suffix = 0
+            branch_name = f"__ar_ret_opt_{tag}"
+            while branch_name == sim.branch_name or branch_name in sim.branches:
+                suffix += 1
+                branch_name = f"__ar_ret_opt_{tag}_{suffix}"
             branch = get_override_branch(
                 sim,
                 branch_name,
@@ -146,8 +149,7 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
             try:
                 return branch.calculate("ar_income_tax", period)
             finally:
-                if branch_name != sim.branch_name:
-                    sim.branches.pop(branch_name, None)
+                sim.branches.pop(branch_name, None)
 
         # Evaluate keeping the exemption first so ties keep the exemption.
         best_claims = has_exemption.copy()
