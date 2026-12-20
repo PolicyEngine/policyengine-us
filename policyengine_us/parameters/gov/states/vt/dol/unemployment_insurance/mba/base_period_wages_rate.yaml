@@ -1,0 +1,12 @@
+description: Vermont limits the maximum benefit amount to this share of base-period wages under the Unemployment Insurance program.
+values:
+  2011-07-01: 0.46
+metadata:
+  unit: /1
+  period: year
+  label: Vermont UI maximum benefit base-period wage rate
+  reference:
+    - title: 21 V.S.A. § 1340(a)
+      href: https://legislature.vermont.gov/statutes/section/21/017/01340
+    - title: Vermont DOL Unemployment Insurance Claimant Handbook
+      href: https://labor.vermont.gov/sites/labor/files/documents/Unemployment%20Insurance%20Claimant%20Handbook.pdf#page=9

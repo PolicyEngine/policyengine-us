@@ -1,0 +1,97 @@
+# NJ-1040 line 16a (category e): a penalty for withdrawing a time deposit early
+# is subtracted from interest income, never below zero and never against
+# another category (N.J.S.A. 54A:5-2).
+
+- name: Case 1, worked example, the penalty reduces gross income by its amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 50_000
+        taxable_interest_income: 5_000
+        early_withdrawal_penalty: 400
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    # 50,000 wages + (5,000 - 400) interest = 54,600, down 400 from 55,000.
+    nj_early_withdrawal_penalty_offset: 400
+    nj_interest_income: 4_600
+    nj_gross_income: 54_600
+
+- name: Case 2, a penalty above interest offsets only up to interest and does not reduce wages.
+  period: 2026
+  input:
+    employment_income: 50_000
+    taxable_interest_income: 300
+    early_withdrawal_penalty: 1_000
+    state_code: NJ
+  output:
+    nj_early_withdrawal_penalty_offset: 300
+    nj_interest_income: 0
+    nj_gross_income: 50_000
+
+- name: Case 3, a penalty does not offset interest on U.S. obligations.
+  period: 2026
+  input:
+    employment_income: 50_000
+    taxable_interest_income: 1_500
+    us_govt_interest_person: 1_000
+    early_withdrawal_penalty: 800
+    state_code: NJ
+  output:
+    # Interest New Jersey taxes: 1,500 - 1,000 = 500, so the offset is 500.
+    # Gross income keeps the 1,000 of U.S. obligation interest, which
+    # nj_subtractions removes: 50,000 + 1,500 - 500 = 51,000.
+    nj_early_withdrawal_penalty_offset: 500
+    nj_gross_income: 51_000
+    nj_total_income: 50_000
+
+- name: Case 4, without a penalty interest is unchanged.
+  period: 2026
+  input:
+    taxable_interest_income: 2_000
+    state_code: NJ
+  output:
+    nj_early_withdrawal_penalty_offset: 0
+    nj_interest_income: 2_000
+
+- name: Case 5, on a joint return a spouse's penalty offsets the other spouse's interest.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        taxable_interest_income: 2_000
+        is_tax_unit_head: true
+      person2:
+        age: 40
+        early_withdrawal_penalty: 500
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
+  output:
+    nj_early_withdrawal_penalty_offset: [500, 0]
+    nj_interest_income: [1_500, 0]
+
+- name: Case 6, the penalty offset applies in 2021.
+  period: 2021
+  input:
+    employment_income: 50_000
+    taxable_interest_income: 5_000
+    early_withdrawal_penalty: 400
+    state_code: NJ
+  output:
+    nj_gross_income: 54_600

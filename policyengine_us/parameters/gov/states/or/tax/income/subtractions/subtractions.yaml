@@ -1,4 +1,4 @@
-description: Oregon caps its federal tax liability subtraction for surviving spouse filers at this amount, depending on federal AGI.
+description: PolicyEngine adds these variables and, if the total is positive, subtracts it from federal adjusted gross income plus Oregon additions to compute or_agi.
 metadata:
   label: Oregon subtractions
   period: year

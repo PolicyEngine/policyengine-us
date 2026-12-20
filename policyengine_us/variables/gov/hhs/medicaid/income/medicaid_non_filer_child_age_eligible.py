@@ -6,7 +6,9 @@ class medicaid_non_filer_child_age_eligible(Variable):
     entity = Person
     label = "Child-age eligible for Medicaid MAGI non-filer household rules"
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/cfr/text/42/435.603#f_3_iv"
+    reference = (
+        "https://www.ecfr.gov/current/title-42/section-435.603#p-435.603(f)(3)(iv)"
+    )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.hhs.medicaid.household

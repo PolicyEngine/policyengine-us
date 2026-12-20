@@ -1,0 +1,17 @@
+description: Nevada limits total benefits in a benefit year to this number of times the weekly benefit amount under the Unemployment Insurance program.
+
+values:
+  # NRS 612.355(1)(a): "Twenty-six times the person's weekly benefit amount".
+  # The section history line shows no amendment after 1983, so this text was
+  # in force by 2000-01-01.
+  2000-01-01: 26
+
+metadata:
+  unit: week
+  period: year
+  label: Nevada UI maximum benefit amount weekly benefit multiple
+  reference:
+    - title: NRS 612.355(1)(a)
+      href: https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec355
+    - title: DETR Nevada UI FAQ (Rev. 02/2026)
+      href: https://web.archive.org/web/20260329163522id_/https://detr.nv.gov/content/media/Nevada_UI_FAQ_Eng_Rev_02_2026.pdf#page=8

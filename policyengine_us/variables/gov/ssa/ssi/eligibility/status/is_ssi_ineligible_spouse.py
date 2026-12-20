@@ -11,7 +11,7 @@ class is_ssi_ineligible_spouse(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1382c#b",
+        "https://uscode.house.gov/us/usc/t42/s1382c/#b",
         "https://www.ecfr.gov/current/title-20/section-416.1160#p-416.1160(d)",
         "https://www.ecfr.gov/current/title-20/section-416.1806",
     )
