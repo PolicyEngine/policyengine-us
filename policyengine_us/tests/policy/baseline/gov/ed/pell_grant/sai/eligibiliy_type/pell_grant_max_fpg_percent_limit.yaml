@@ -70,21 +70,24 @@
     pell_grant_max_fpg_percent_limit: 1.75
     pell_grant_eligibility_type: MINIMUM
 
-- name: Independent student with an adult dependent is not a single parent
+- name: Case 5, an independent student supporting a dependent parent is not a parent.
   period: 2026
   input:
     people:
       student:
         age: 25
         is_tax_unit_head: true
-      adult_dependent:
+      parent:
         age: 60
         is_tax_unit_dependent: true
     tax_units:
       tax_unit:
-        members: [student, adult_dependent]
+        members: [student, parent]
   output:
-    pell_grant_max_fpg_percent_limit: [1.75, 1.75]
+    # 20 USC 1070a(b)(1)(A)(ii)-(iii): 175 / 100 for the non-parent,
+    # 225 / 100 for the member classified as DEPENDENT_SINGLE.
+    pell_grant_student_is_parent: [false, false]
+    pell_grant_max_fpg_percent_limit: [1.75, 2.25]
 
 - name: Independent student with a dependent child is a single parent
   period: 2026
@@ -100,4 +103,75 @@
       tax_unit:
         members: [student, child]
   output:
+    pell_grant_max_fpg_percent_limit: [2.25, 2.25]
+
+- name: Case 7, a 19-year-old dependent full-time student has a single parent.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        is_tax_unit_head: true
+      student:
+        age: 19
+        is_full_time_college_student: true
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+        adjusted_gross_income: 40_000
+    households:
+      household:
+        members: [parent, student]
+        state_code:
+          2024: CA
+  output:
+    # 20 USC 1070a(b)(1)(A)(ii): $40,000 <= 2.25 x $20,440 = $45,990
+    # using the 2024 HHS poverty guideline for two in California.
+    pell_grant_max_fpg_percent_limit: [2.25, 2.25]
+    pell_grant_eligibility_type: [MAXIMUM, MAXIMUM]
+
+- name: Case 8, an independent single parent supports a 20-year-old full-time student.
+  period: 2026
+  input:
+    people:
+      student:
+        age: 40
+        is_tax_unit_head: true
+      child:
+        age: 20
+        is_full_time_college_student: true
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [student, child]
+        adjusted_gross_income: 40_000
+    households:
+      household:
+        members: [student, child]
+        state_code:
+          2024: CA
+  output:
+    # 20 USC 1070a(b)(1)(A)(ii): $40,000 <= 2.25 x $20,440 = $45,990.
+    pell_grant_student_is_parent: [true, false]
+    pell_grant_max_fpg_percent_limit: [2.25, 2.25]
+    pell_grant_eligibility_type: [MAXIMUM, MAXIMUM]
+
+- name: Case 9, a single parent supports a permanently and totally disabled adult child.
+  period: 2026
+  input:
+    people:
+      student:
+        age: 45
+        is_tax_unit_head: true
+      child:
+        age: 25
+        is_tax_unit_dependent: true
+        is_permanently_and_totally_disabled: true
+    tax_units:
+      tax_unit:
+        members: [student, child]
+  output:
+    # 20 USC 1070a(b)(1)(A)(ii): 225 / 100 for a single parent
+    # and a dependent student of a single parent.
     pell_grant_max_fpg_percent_limit: [2.25, 2.25]

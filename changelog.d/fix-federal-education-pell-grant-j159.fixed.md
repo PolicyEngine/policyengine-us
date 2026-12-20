@@ -1,1 +1,1 @@
-Apply the 175% federal poverty guideline limit for maximum Pell Grant eligibility to unmarried independent students without dependents.
+Apply income limits of 175% of the poverty guideline for maximum Pell Grants and 275% for minimum Pell Grants to independent students who are not parents. Base dependent students' limits on their parents' status.

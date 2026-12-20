@@ -5,8 +5,8 @@
       head:
         is_tax_unit_head: true
       child:
+        age: 18
         is_tax_unit_dependent: true
-        is_child_dependent: true
         is_tax_unit_spouse: false
     tax_units:
       tax_unit:
@@ -23,8 +23,8 @@
       spouse:
         is_tax_unit_spouse: true
       child:
+        age: 10
         is_tax_unit_dependent: true
-        is_child_dependent: true
     tax_units:
       tax_unit:
         members: [head, spouse, child]
@@ -73,14 +73,14 @@
         members: [student, mother]
   output:
     filing_status: HEAD_OF_HOUSEHOLD
-    tax_unit_child_dependents: 0
+    pell_grant_student_is_parent: [true, false]
     # 60,000 / 18,310 = 328%, above 325% but below 400%. SAI exceeds
     # the $7,395 maximum, leaving the $740 minimum for the student.
     pell_grant_min_fpg_percent_limit: [4, 3.25]
     pell_grant_eligibility_type: [MINIMUM, INELIGIBLE]
     pell_grant: [740, 0]
 
-- name: A spouse alone does not count as a dependent for minimum Pell eligibility.
+- name: Case 5, neither a spouse nor a dependent parent makes the student a parent.
   period: 2024
   input:
     people:
@@ -93,7 +93,8 @@
       couple: {members: [student, spouse]}
       family: {members: [second_student, second_spouse, parent]}
   output:
-    pell_grant_min_fpg_percent_limit: [2.75, 2.75, 3.5, 3.5, 2.75]
+    # 20 USC 1070a(b)(1)(C)(ii)(III) and (i)(II): both limits are 275 / 100.
+    pell_grant_min_fpg_percent_limit: [2.75, 2.75, 2.75, 2.75, 2.75]
 
 - name: The minimum Pell limit still counts an adult son without parent IDs.
   period: 2024
@@ -153,12 +154,12 @@
     households:
       home: {members: [student, spouse, adult]}
   output:
-    # FSA 2024-25 Table 9. Family size three gives an $80,605 ceiling.
-    # The SAI exceeds the maximum award, leaving the $740 minimum.
-    tax_unit_child_dependents: 0
+    # 20 USC 1070a(b)(1)(C)(ii)(III): $70,000 > 2.75 x $23,030 = $63,332.50.
+    # The $8,000 SAI also exceeds the $7,395 maximum under (B).
     is_qualifying_relative_dependent: [false, false, true]
-    pell_grant_min_fpg_percent_limit: [3.5, 3.5, 2.75]
-    pell_grant: [740, 0, 0]
+    pell_grant_student_is_parent: [false, false, false]
+    pell_grant_min_fpg_percent_limit: [2.75, 2.75, 2.75]
+    pell_grant: [0, 0, 0]
 
 - name: A nondisabled parent at the gross income limit does not increase the minimum Pell threshold.
   period: 2024
@@ -186,3 +187,21 @@
     is_qualifying_relative_dependent: [false, false, false]
     pell_grant_min_fpg_percent_limit: [2.75, 2.75, 2.75]
     pell_grant: [0, 0, 0]
+
+- name: Case 9, an independent student supporting a dependent parent is not a parent.
+  period: 2026
+  input:
+    people:
+      student:
+        age: 25
+        is_tax_unit_head: true
+      parent:
+        age: 60
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [student, parent]
+  output:
+    # 20 USC 1070a(b)(1)(C)(ii)(III) and (i)(I): 275 / 100 for the
+    # independent non-parent and 325 / 100 for DEPENDENT_SINGLE.
+    pell_grant_min_fpg_percent_limit: [2.75, 3.25]
