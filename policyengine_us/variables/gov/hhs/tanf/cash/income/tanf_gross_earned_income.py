@@ -1,5 +1,3 @@
-import weakref
-
 from policyengine_core import periods
 from policyengine_core.errors.read_only_simulation_error import (
     refuse_on_read_only,
@@ -10,11 +8,6 @@ from policyengine_core.holders.helpers import (
 )
 
 from policyengine_us.model_api import *
-
-# Side-map recording exact float64 monthly shares from annual/multi-month
-# set_input calls without changing tanf_gross_earned_income's float32 dtype
-# (so other states' float32 threshold comparisons remain bit-identical).
-_EXACT_F64_INPUTS = weakref.WeakKeyDictionary()
 
 
 def _recover_input_cents_f64(arr):
@@ -33,7 +26,7 @@ def _set_tanf_gross_earned_input(holder, period, array):
     after_instant = period.start.offset(period.size, period.unit)
     sub_period = period.start.period(periods.MONTH)
     sub_periods_to_set = []
-    holder_map = _EXACT_F64_INPUTS.get(holder)
+    holder_map = getattr(holder, "_exact_f64_inputs", None)
     while sub_period.start < after_instant:
         existing_input = get_stored_input(holder, sub_period, branch_name)
         if existing_input is not None:
@@ -55,7 +48,7 @@ def _set_tanf_gross_earned_input(holder, period, array):
         exact_share = f64_remaining / len(sub_periods_to_set)
         if holder_map is None:
             holder_map = {}
-            _EXACT_F64_INPUTS[holder] = holder_map
+            holder._exact_f64_inputs = holder_map
         for sp in sub_periods_to_set:
             stored_f32 = get_stored_input(holder, sp, branch_name)
             if stored_f32 is not None:
@@ -68,7 +61,7 @@ def _set_tanf_gross_earned_input(holder, period, array):
 def _get_exact_tanf_gross_earned_input_f64(simulation, period, current_values):
     """Return exact float64 share if visible input came from annual/multi-month set_input."""
     holder = simulation.get_holder("tanf_gross_earned_income")
-    holder_map = _EXACT_F64_INPUTS.get(holder)
+    holder_map = getattr(holder, "_exact_f64_inputs", None)
     if not holder_map:
         return None
     stored_keys = set(holder.get_known_branch_periods())
