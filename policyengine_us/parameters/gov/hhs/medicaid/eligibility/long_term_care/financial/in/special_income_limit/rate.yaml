@@ -1,0 +1,12 @@
+description: Multiple of the individual SSI federal benefit rate used as the Indiana institutional Medicaid special income level.
+values:
+  2026-01-01: 3
+metadata:
+  unit: /1
+  period: month
+  label: Indiana Medicaid LTSS special income limit rate
+  reference:
+    - title: 405 IAC 2-1.1-5(g), Institutional and HCBS Special Income Level
+      href: https://www.law.cornell.edu/regulations/indiana/405-IAC-2-1.1-5
+    - title: 42 CFR 435.1005, Institutionalized Individuals Special Income Level
+      href: https://www.law.cornell.edu/cfr/text/42/435.1005

@@ -13,4 +13,4 @@ class claim_of_right_repayment(Variable):
         "in arriving at adjusted gross income this year."
     )
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/1341"
+    reference = "https://uscode.house.gov/us/usc/t26/s1341/"
