@@ -324,3 +324,55 @@
     # Head is under 59 1/2: 0. Spouse is over 59 1/2: 5,000. Dependent: 0.
     ny_pension_exclusion: [0, 5_000, 0]
     ny_subtractions: 5_000
+
+- name: Aggregate taxable_pension_income qualifies for the New York pension exclusion
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        taxable_pension_income: 40_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    ny_pension_exclusion: 20_000
+    ny_income_tax: 499.75
+
+- name: Aggregate pension input excludes public pension and preserves spouse's classified private pension
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 65
+        taxable_pension_income: 40_000
+        taxable_public_pension_income: 25_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      spouse:
+        age: 62
+        taxable_private_pension_income: 12_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        is_tax_unit_dependent: false
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: NY
+  output:
+    # Head: 40,000 aggregate - 25,000 public = 15,000 unclassified private pension (under 20,000 cap).
+    # Spouse: 12,000 classified private pension preserved even when head supplies aggregate.
+    ny_pension_exclusion: [15_000, 12_000]
