@@ -393,3 +393,45 @@
   output:
     oh_rss_countable_income: [240, 240, 380]
     oh_rss: [1560, 1560, 1420]
+
+- name: Case 24, section 1619(a) recipient earning above SGA gets SSI and RSS.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 40
+    is_blind: false
+    meets_ssi_disability_criteria: true
+    # $21,600 / 12 = $1,800 per month, above the 2026 non-blind SGA amount of $1,690.
+    employment_income: 21_600
+    ssi_section_1619a_continuing_recipient: true
+    oh_rss_certified: true
+    medicaid_enrolled: true
+  output:
+    is_ssi_disabled_only_under_section_1619a: true
+    # Countable earned income: ($1,800 - $20 - $65) / 2 = $857.50.
+    # SSI: $994 - $857.50 = $136.50.
+    ssi: 136.5
+    # 5160:1-5-01 counts SSI as income and does not bar its receipt.
+    oh_rss_eligible: true
+    # Countable income: $857.50 earned + $136.50 SSI = $994.
+    oh_rss_countable_income: 994
+    # RSS: $1,600 allowable fee + $200 personal needs allowance - $994 = $806.
+    oh_rss: 806
+
+- name: Case 25, section 1619(a) continuing recipient earning below SGA meets RSS eligibility.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 40
+    is_blind: false
+    meets_ssi_disability_criteria: true
+    # $12,000 / 12 = $1,000 per month, below the 2026 non-blind SGA amount of $1,690.
+    employment_income: 12_000
+    ssi_section_1619a_continuing_recipient: true
+    oh_rss_certified: true
+    medicaid_enrolled: true
+  output:
+    is_ssi_disabled_only_under_section_1619a: false
+    oh_rss_eligible: true

@@ -7,7 +7,7 @@ class ma_tafdc_dependent_care_payer(Variable):
     label = "Pays the dependent care expenses for the Massachusetts Temporary Assistance for Families with Dependent Children (TAFDC) dependent care deduction"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-275",  # (A)
+        "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-275",  # (A), (B)(3)
         "https://eohhs.ehs.state.ma.us/DTA/PolicyOnline/BEACON5/%21SSL%21/WebHelp/TAFDC/Employment/Emp_DepCareExTAFDC.htm",
     )
     defined_for = StateCode.MA
@@ -19,8 +19,12 @@ class ma_tafdc_dependent_care_payer(Variable):
         # The SPM unit's care expenses do not record who pays them, so the
         # payer is the head or spouse with the highest gross earnings (the
         # first such member when earnings are equal). Set this variable to
-        # name the member who pays.
+        # name the member who pays. Per 106 CMR 704.275(B)(3), the deduction
+        # is not applied to income from a renter, roomer, or boarder, so the
+        # ranking leaves that income out.
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-        earnings = person("ma_tcap_gross_earned_income", period)
+        earnings = person("ma_tcap_gross_earned_income", period) - person(
+            "ma_tcap_roomer_and_boarder_income", period
+        )
         rank = person.get_rank(person.spm_unit, -earnings, head_or_spouse)
         return rank == 0

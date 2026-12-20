@@ -278,3 +278,94 @@
     ut_ctc_potential: 0
     ut_ctc: 0
     ut_refundable_ctc: 0
+
+- name: "Switch off in 2026: no reform refund"
+  period: 2026
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.states.ut.ctc.ut_ctc_reform.ut_ctc_reform
+  input:
+    people:
+      person1:
+        age: 35
+        ctc_qualifying_child_ignoring_filer_identification: false
+        tax_exempt_interest_income: 0
+      person2:
+        age: 3
+        ctc_qualifying_child_ignoring_filer_identification: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        ut_total_income: 20_000
+        ut_income_tax_before_non_refundable_credits: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: UT
+  # $20,000 < $49,000, so the potential credit is $1,000.
+  # With $0 tax and no refund, the filer owes $0.
+  output:
+    ut_ctc_potential: 1_000
+    ut_refundable_ctc: 0
+    ut_income_tax: 0
+
+- name: "Switch off in 2026: baseline joint reduction start"
+  period: 2026
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.states.ut.ctc.ut_ctc_reform.ut_ctc_reform
+  input:
+    people:
+      person1:
+        age: 40
+        ctc_qualifying_child_ignoring_filer_identification: false
+        tax_exempt_interest_income: 0
+      person2:
+        age: 38
+        ctc_qualifying_child_ignoring_filer_identification: false
+      person3:
+        age: 3
+        ctc_qualifying_child_ignoring_filer_identification: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+        filing_status: JOINT
+        ut_total_income: 98_000
+        ut_income_tax_before_non_refundable_credits: 1_000_000
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: UT
+  # max($1,000 - 10% x ($98,000 - $61,000), $0) = $0.
+  output:
+    ut_ctc_potential: 0
+    ut_ctc: 0
+    ut_refundable_ctc: 0
+
+- name: "Switch off in 2025"
+  period: 2025
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.states.ut.ctc.ut_ctc_reform.ut_ctc_reform
+  input:
+    people:
+      person1:
+        age: 35
+        ctc_qualifying_child_ignoring_filer_identification: false
+        tax_exempt_interest_income: 0
+      person2:
+        age: 3
+        ctc_qualifying_child_ignoring_filer_identification: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        ut_total_income: 20_000
+        ut_income_tax_before_non_refundable_credits: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: UT
+  # $20,000 < $43,000, so one child aged 3 qualifies for $1,000.
+  # None of the unused credit is refundable.
+  output:
+    ut_ctc_potential: 1_000
+    ut_refundable_ctc: 0

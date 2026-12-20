@@ -46,9 +46,9 @@ class medicaid_cost_if_enrolled(Variable):
         "and cell sample sizes are preserved)."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1396a#a_25",
+        "https://uscode.house.gov/us/usc/t42/s1396a/#a-25",
         "https://www.ecfr.gov/current/title-42/section-433.139#p-433.139(b)(1)",
-        "https://www.law.cornell.edu/uscode/text/42/1396e",
+        "https://uscode.house.gov/us/usc/t42/s1396e/",
         # PDF pages 64-65, 69-71
         "https://www.macpac.gov/wp-content/uploads/2026/02/MACSTATS_Feb2026_WEB_508.pdf#page=64",
         # PDF pages 38-39, 43, 64

@@ -70,10 +70,25 @@ ALLOWED_REMOVALS = {
     # child tax credit (Minn. Stat. 290.0661, subd. 4); mn_wfc models only the
     # pre-2023 working family credit formula.
     ("gov/states/household/state_eitcs.yaml", "2023-01-01"): {"mn_wfc"},
+    # From 2015, the first year the Medicare premium parameters cover, CBO
+    # social insurance benefits count Medicare net of premiums (medicare_cost)
+    # in place of gross spending per enrollee.
+    ("gov/household/cbo_social_insurance_benefits.yaml", "2015-01-01"): {
+        "medicare_gross_cost"
+    },
     # VT restructured its CDCC into a single vt_cdcc in 2022.
     ("gov/states/household/state_cdccs.yaml", "2022-01-01"): {
         "vt_low_income_cdcc",
         "vt_nonrefundable_cdcc",
+    },
+    # From the model's 2024 adoption boundary, child care subsidies reduce
+    # SPM expenses rather than count as resources. Census SPM technical
+    # documentation, section 4.3.1 (PDF pp. 11-14):
+    # https://www2.census.gov/programs-surveys/supplemental-poverty-measure/datasets/spm/spm_techdoc.pdf#page=11
+    ("gov/household/spm_unit_benefits.yaml", "2024-01-01"): {
+        "co_ccap_subsidy",
+        "wa_child_care_subsidies",
+        "wv_child_care_subsidies",
     },
 }
 
@@ -173,7 +188,25 @@ BENEFIT_LISTS = [
 ]
 
 
-@pytest.mark.parametrize("list_path", [*AGGREGATE_LISTS, *BENEFIT_LISTS])
+# CBO and Census lists, which can also gain year blocks.
+INCOME_CONCEPT_LISTS = [
+    *sorted(
+        str(path.relative_to(PARAMETERS))
+        for path in (PARAMETERS / "gov/household").glob("cbo_*.yaml")
+    ),
+    *sorted(
+        str(path.relative_to(PARAMETERS))
+        for path in (PARAMETERS / "gov/household/census_money_income_sources").glob(
+            "*.yaml"
+        )
+        if path.name != "index.yaml"
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    "list_path", [*AGGREGATE_LISTS, *BENEFIT_LISTS, *INCOME_CONCEPT_LISTS]
+)
 def test_no_silent_removals_between_year_blocks(list_path):
     blocks = blocks_of(list_path)
     for (_, prev), (date, curr) in zip(blocks, blocks[1:]):

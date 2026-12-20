@@ -467,7 +467,7 @@
         members: [person1, person2]
         state_code: CA
   output:
-    # 28,765.20 of countable income is under the 29,863.20 limit.
+    # 28,765.20 of countable income is under the 29,880 limit (2,490 a month).
     is_optional_senior_or_disabled_income_eligible: [true, true]
 
 - name: California countable income does not go below zero when premiums exceed income.
@@ -846,7 +846,7 @@
         state_code: CA
   output:
     # (24,120 + 12,120 - 240) / 2 = 18,000 each. The couple's 36,000 exceeds
-    # the 29,863.20 couple limit. Deducting the third adult's 15,000 would
+    # the 29,880 couple limit. Deducting the third adult's 15,000 would
     # leave 10,500 each, and the 21,000 sum would pass the individual limit.
     medicaid_optional_senior_or_disabled_countable_income: [18_000, 18_000, 0]
     is_optional_senior_or_disabled_for_medicaid: [false, false, false]
@@ -1015,10 +1015,10 @@
     # (24,120 + 12,120 - 240) / 2 = 18,000 each. The child shares no tax unit
     # with the first couple, so the reader does not deduct their 15,000 of
     # premiums from that couple's budget, and 36,000 exceeds the couple limit
-    # of 29,863.20 (1.38 x 21,640).
+    # of 29,880 (1.38 x 1,804 = 2,489.52, rounded up to 2,490 a month).
     medicaid_optional_senior_or_disabled_countable_income: [18_000, 18_000, 0, 0, 0]
     # The second couple's income test totals only the two spouses: 0 + 0 is
-    # within 29,863.20. Summing the whole default unit would add the first
+    # within 29,880. Summing the whole default unit would add the first
     # couple's 36,000 and fail them.
     is_optional_senior_or_disabled_for_medicaid: [false, false, true, true, false]
 

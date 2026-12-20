@@ -24,7 +24,7 @@ class is_approved_for_free_or_reduced_price_school_meals(Variable):
         "categorical eligibility."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/47/1752",
+        "https://uscode.house.gov/us/usc/t47/s1752/#a-6-B",
         "https://web.archive.org/web/20211217185818/https://www.fns.usda.gov/cn/covid-19-child-nutrition-response-85",
     )
 

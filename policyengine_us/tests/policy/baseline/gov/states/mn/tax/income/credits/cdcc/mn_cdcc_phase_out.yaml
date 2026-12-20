@@ -25,6 +25,17 @@
   output:
     mn_cdcc_phase_out: 0
 
+- name: The 2025 phaseout cap requires at least one qualifying individual
+  period: 2025
+  # Minn. Stat. §290.067 (2025), subd. 1(h), specifies a cap only for
+  # one or more qualifying individuals. AGI is just above $64,150.
+  input:
+    mn_cdcc_dependent_count: 0
+    adjusted_gross_income: 64_151
+    state_code: MN
+  output:
+    mn_cdcc_phase_out: 0
+
 - name: Income above phaseout threshold, 3 dependents, fully phased out
   period: 2024
   input:
