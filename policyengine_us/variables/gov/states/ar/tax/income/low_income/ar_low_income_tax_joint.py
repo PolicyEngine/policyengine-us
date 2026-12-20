@@ -1,13 +1,16 @@
 from policyengine_us.model_api import *
 
-# Arkansas-exempt income sources omitted from ar_agi_joint that count toward
-# "total income from all sources" for Low Income Tax Table eligibility under
-# A.C.A. § 26-51-301(g) and AR1000F Low Income Tax Tables Qualification 1.
-# (Note: interest_income already includes tax_exempt_interest_income in
-# ar_gross_income_joint; us_govt_interest_person is subtracted in ar_exemptions.)
+# Arkansas-exempt income sources omitted from ar_gross_income_joint that count
+# toward "total income from all sources" for Low Income Tax Table eligibility
+# under A.C.A. § 26-51-301(g) and AR1000F Low Income Tax Tables Qualification 1.
+# (Note: interest_income already includes tax_exempt_interest_income and
+# us_govt_interest_person inside ar_gross_income_joint; starting from gross
+# income before ar_exemptions also keeps us_govt_interest_person, retirement
+# exemptions, and ar_other_subtractions in the all-source total.)
 _AR_LOW_INCOME_EXEMPT_SOURCES = (
     "social_security",
-    "us_govt_interest_person",
+    "railroad_benefits",
+    "military_service_income",
     "tax_exempt_disability_benefits",
     "workers_compensation",
     "veterans_benefits",
@@ -62,6 +65,7 @@ class ar_low_income_tax_joint(Variable):
         "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf#page=12",
         "https://www.dfa.arkansas.gov/wp-content/uploads/TaxTables_FI_2025.pdf#page=3",
         "https://law.justia.com/codes/arkansas/title-26/subtitle-5/chapter-51/subchapter-3/section-26-51-301/",
+        "https://law.justia.com/codes/arkansas/title-26/subtitle-5/chapter-51/subchapter-8/section-26-51-815/",
         "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf#page=14",
         "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf#page=28",
     )
@@ -87,8 +91,10 @@ class ar_low_income_tax_joint(Variable):
         dependents = where(
             filer_is_dependent, 0, person.tax_unit("tax_unit_dependents", period)
         )
+        is_dependent = person("is_tax_unit_dependent", period)
         # A.C.A. § 26-51-301(h) and AR1000F Line 26: a taxpayer claiming a
-        # retirement or disability benefits exemption under § 26-51-307 is not
+        # retirement/disability benefits exemption (§ 26-51-307) or an
+        # active-duty military compensation exemption (§ 26-51-306) is not
         # eligible to use the Low Income Tax Tables.
         claims_retirement_exemption = person.tax_unit.any(
             person(
@@ -97,19 +103,48 @@ class ar_low_income_tax_joint(Variable):
             )
             > 0
         )
-        # A.C.A. § 26-51-301(g) and 2025 AR1000F Instructions p. 28: eligibility
-        # depends on total income from all sources regardless of whether taxable
-        # to Arkansas (including exempt Social Security and other exempt income).
-        on_return = person("is_tax_unit_head_or_spouse", period) & ~person(
-            "is_tax_unit_dependent", period
+        claims_military_service_exemption = person.tax_unit.any(
+            ~is_dependent & (person("military_service_income", period) > 0)
         )
-        exempt_income = person.tax_unit.sum(
-            max_(add(person, period, list(_AR_LOW_INCOME_EXEMPT_SOURCES)), 0)
-            * on_return
+
+        # A.C.A. § 26-51-301(g) and § 26-51-815(b): Low Income Tax Table
+        # eligibility depends on total income from all sources before
+        # exclusions and adjustments, including exempt capital gains, Social
+        # Security, railroad retirement, military pay, workers' compensation,
+        # veterans benefits, and tax-exempt disability benefits.
+        sim = person.simulation
+        if has_input_for_period(sim, "ar_agi_joint", period):
+            base_income = agi
+            extra_us_govt = person.tax_unit.sum(
+                where(is_dependent, 0, person("us_govt_interest_person", period))
+            )
+        else:
+            gross_non_dep = where(
+                is_dependent, 0, person("ar_gross_income_joint", period)
+            )
+            exempt_cap_gains = where(
+                is_dependent,
+                0,
+                max_(
+                    person("long_term_capital_gains", period)
+                    + person("short_term_capital_gains", period)
+                    - person("ar_taxable_capital_gains_joint", period),
+                    0,
+                ),
+            )
+            base_income = max_(person.tax_unit.sum(gross_non_dep + exempt_cap_gains), 0)
+            extra_us_govt = 0
+
+        exempt_other = sum(
+            person(source, period) for source in _AR_LOW_INCOME_EXEMPT_SOURCES
         )
-        all_source_income_attributed_to_head = (agi + exempt_income) * head
+        all_source_income = (
+            base_income
+            + extra_us_govt
+            + person.tax_unit.sum(where(is_dependent, 0, exempt_other))
+        )
         all_source_check = _eval_low_income_table(
-            all_source_income_attributed_to_head,
+            all_source_income * head,
             filing_status_separate,
             dependents,
             p,
@@ -120,7 +155,9 @@ class ar_low_income_tax_joint(Variable):
             agi_attributed_to_head, filing_status_separate, dependents, p
         )
         return where(
-            claims_retirement_exemption | exceeds_all_source_limit,
+            claims_retirement_exemption
+            | claims_military_service_exemption
+            | exceeds_all_source_limit,
             np.inf,
             low_income_tax,
         )

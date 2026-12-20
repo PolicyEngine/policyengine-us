@@ -1,3 +1,10 @@
+## [2.239.17] - 2026-12-20
+
+### Fixed
+
+- Fixed `taxsim_tfica` to sum only federal OASDI, Medicare, Additional Medicare, and self-employment taxes, excluding state employee payroll contributions such as CA SDI and NY DBL/PFL.
+
+
 ## [2.239.16] - 2026-12-20
 
 ### Fixed

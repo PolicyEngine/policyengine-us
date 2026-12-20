@@ -13,7 +13,6 @@ _JOINT_FIXED_VARS = (
     "ar_taxable_income_joint",
     "ar_net_taxable_income_joint",
     "ar_income_tax_before_non_refundable_credits_joint",
-    "ar_low_income_tax_joint",
 )
 
 _SEPARATE_FIXED_VARS = (
@@ -38,7 +37,7 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
     reference = (
         "https://law.justia.com/codes/arkansas/title-26/subtitle-5/chapter-51/subchapter-3/section-26-51-301/",
         "https://law.justia.com/codes/arkansas/title-26/subtitle-5/chapter-51/subchapter-3/section-26-51-307/",
-        "https://www.arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/2017R/Public/ACT141.pdf#page=4",
+        "https://www.arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/2017R/Public/ACT141.pdf#page=5",
         "https://www.arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/2023R/Public/ACT358.pdf",
         "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf#page=12",
         "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf#page=13",
@@ -102,10 +101,24 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
         files_sep_overridden = has_input_for_period(sim, "ar_files_separately", period)
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         # Per AR1000F Box 4 and ar_files_separately, a couple with a spouse
-        # having negative total income must file jointly.
-        spouse_has_loss = tax_unit.any(
-            head_or_spouse & (person("ar_gross_income_indiv", period) < 0)
+        # having negative total income (gross income less exemptions) must file
+        # jointly. Compute the non-optional exemptions (excluding the optional
+        # subsection (a) retirement exemption) to avoid a circular dependency:
+        # if a spouse is still negative even after waiving any optional
+        # exemption, the separate path is unreachable under every choice.
+        always_exempt = (
+            person("us_govt_interest_person", period)
+            + person("ar_other_subtractions", period)
+            + where(
+                p_retirement.military_retirement_fully_exempt,
+                military_retirement,
+                0,
+            )
         )
+        max_possible_total_income = (
+            person("ar_gross_income_indiv", period) - always_exempt
+        )
+        spouse_has_loss = tax_unit.any(head_or_spouse & (max_possible_total_income < 0))
         if files_sep_overridden:
             forced_sep = tax_unit("ar_files_separately", period)
             can_use_joint_person = ~forced_sep
@@ -117,6 +130,14 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
         blocked_person = np.zeros_like(married_person, dtype=bool)
         if any(has_input_for_period(sim, v, period) for v in _JOINT_FIXED_VARS):
             blocked_person = blocked_person | can_use_joint_person
+        # An infinite ar_low_income_tax_joint input merely records that the
+        # low-income table does not apply; preserve regular-table optimization
+        # unless a finite low-income tax amount was explicitly fixed.
+        if has_input_for_period(sim, "ar_low_income_tax_joint", period):
+            has_finite_low = tax_unit.any(
+                np.isfinite(person("ar_low_income_tax_joint", period))
+            )
+            blocked_person = blocked_person | (can_use_joint_person & has_finite_low)
         if any(has_input_for_period(sim, v, period) for v in _SEPARATE_FIXED_VARS):
             blocked_person = blocked_person | can_use_sep_person
         in_ar = person.household("state_code", period) == StateCode.AR
@@ -131,10 +152,11 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
 
         def eval_tax(claims_mask, tag):
             # Allocate a fresh temporary branch name that cannot collide with
-            # the caller branch or any pre-existing caller-owned branch.
+            # the caller branch, any ancestor branch, or any child branch.
+            reserved = set(sim._get_visible_branch_names()) | set(sim.branches)
             suffix = 0
             branch_name = f"__ar_ret_opt_{tag}"
-            while branch_name == sim.branch_name or branch_name in sim.branches:
+            while branch_name in reserved:
                 suffix += 1
                 branch_name = f"__ar_ret_opt_{tag}_{suffix}"
             branch = get_override_branch(

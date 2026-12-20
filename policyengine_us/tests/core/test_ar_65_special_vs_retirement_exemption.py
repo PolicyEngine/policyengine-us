@@ -415,3 +415,178 @@ def test_ar_65_special_r2_regressions():
     sim6b = Simulation(tax_benefit_system=tbs, situation=sit6)
     b6b = sim6b.get_branch("ar_ret_exemption_keep_both")
     assert b6b.calculate("ar_income_tax", 2025)[0] == pytest.approx(1_367.0)
+
+
+def test_ar_r4_all_source_military_credit_overrides_and_ancestor_branch():
+    """Verify R3/R4 edge cases: all-source capital gains & railroad benefits,
+    active-duty military exclusion, fixed additional credit override, negative
+    income after exemptions with unused separate overrides, infinite low-income
+    override, pre-2015 table lookup, and ancestor branch collision."""
+    tbs = CountryTaxBenefitSystem()
+
+    # 1. Pre-2015 table comparison skips additional credit / ar_agi_joint.
+    s_2014 = Simulation(
+        tax_benefit_system=tbs,
+        situation={
+            "people": {
+                "p": {
+                    "ar_taxable_income_joint": {2014: 28_050},
+                    "ar_low_income_tax_joint": {2014: 100_000},
+                }
+            },
+            "tax_units": {"tu": {"members": ["p"]}},
+            "households": {"hh": {"members": ["p"], "state_code": {2014: "AR"}}},
+        },
+    )
+    assert s_2014.calculate("ar_income_tax_before_non_refundable_credits_joint", 2014)[
+        0
+    ] == pytest.approx(1_089.0, abs=0.5)
+
+    # 2. All-source income includes exempt LT capital gains and railroad benefits.
+    s_cg = Simulation(
+        tax_benefit_system=tbs,
+        situation={
+            "people": {
+                "p1": {
+                    "age": {2025: 66},
+                    "employment_income": {2025: 17_000},
+                    "long_term_capital_gains": {2025: 12_000},
+                    "taxable_pension_income": {2025: 2_000},
+                },
+                "p2": {"age": {2025: 66}, "taxable_pension_income": {2025: 1_500}},
+            },
+            "tax_units": {
+                "tu": {"members": ["p1", "p2"], "filing_status": {2025: "JOINT"}}
+            },
+            "households": {"hh": {"members": ["p1", "p2"], "state_code": {2025: "AR"}}},
+        },
+    )
+    assert s_cg.calculate("ar_income_tax", 2025)[0] == pytest.approx(90.0, abs=1.0)
+
+    s_rr = Simulation(
+        tax_benefit_system=tbs,
+        situation={
+            "people": {
+                "p1": {
+                    "age": {2025: 66},
+                    "employment_income": {2025: 23_000},
+                    "railroad_benefits": {2025: 15_000},
+                },
+                "p2": {"age": {2025: 66}},
+            },
+            "tax_units": {
+                "tu": {"members": ["p1", "p2"], "filing_status": {2025: "JOINT"}}
+            },
+            "households": {"hh": {"members": ["p1", "p2"], "state_code": {2025: "AR"}}},
+        },
+    )
+    assert np.all(np.isinf(s_rr.calculate("ar_low_income_tax_joint", 2025)))
+
+    # 3. Active-duty military_service_income prohibits Low Income Tax Tables.
+    s_mil = Simulation(
+        tax_benefit_system=tbs,
+        situation={
+            "people": {
+                "p1": {
+                    "age": {2025: 40},
+                    "employment_income": {2025: 26_300},
+                    "military_service_income": {2025: 1_000},
+                    "taxable_pension_income": {2025: 100},
+                },
+                "p2": {"age": {2025: 38}},
+            },
+            "tax_units": {
+                "tu": {"members": ["p1", "p2"], "filing_status": {2025: "JOINT"}}
+            },
+            "households": {"hh": {"members": ["p1", "p2"], "state_code": {2025: "AR"}}},
+        },
+    )
+    assert s_mil.calculate("ar_income_tax", 2025)[0] == pytest.approx(260.0, abs=1.0)
+
+    # 4. Fixed zero additional credit override preserves low-income table ($246).
+    s_cred = Simulation(
+        tax_benefit_system=tbs,
+        situation={
+            "people": {
+                "p1": {"age": {2025: 66}, "employment_income": {2025: 28_000}},
+                "p2": {"age": {2025: 66}},
+            },
+            "tax_units": {
+                "tu": {
+                    "members": ["p1", "p2"],
+                    "filing_status": {2025: "JOINT"},
+                    "ar_additional_tax_credit_for_qualified_individuals_potential": {
+                        2025: 0
+                    },
+                }
+            },
+            "households": {"hh": {"members": ["p1", "p2"], "state_code": {2025: "AR"}}},
+        },
+    )
+    assert s_cred.calculate("ar_income_tax", 2025)[0] == pytest.approx(246.0, abs=1.0)
+
+    # 5. Negative income after exemptions (military retirement + loss) ignores
+    # unused separate-filing overrides and preserves joint optimization ($1,143).
+    s_neg = Simulation(
+        tax_benefit_system=tbs,
+        situation={
+            "people": {
+                "p1": {
+                    "age": {2025: 66},
+                    "employment_income": {2025: 50_000},
+                    "taxable_pension_income": {2025: 500},
+                    "ar_agi_indiv": {2025: 50_500},
+                },
+                "p2": {
+                    "age": {2025: 66},
+                    "partnership_s_corp_income": {2025: -1_000},
+                    "military_retirement_income": {2025: 6_000},
+                    "ar_agi_indiv": {2025: -1_000},
+                },
+            },
+            "tax_units": {
+                "tu": {"members": ["p1", "p2"], "filing_status": {2025: "JOINT"}}
+            },
+            "households": {"hh": {"members": ["p1", "p2"], "state_code": {2025: "AR"}}},
+        },
+    )
+    assert s_neg.calculate("ar_income_tax", 2025)[0] == pytest.approx(1_143.0, abs=1.0)
+
+    # 6. Infinite ar_low_income_tax_joint preserves regular-table optimization ($1,367).
+    s_inf = Simulation(
+        tax_benefit_system=tbs,
+        situation={
+            "people": {
+                "p": {
+                    "age": {2025: 66},
+                    "employment_income": {2025: 50_000},
+                    "taxable_pension_income": {2025: 500},
+                    "ar_low_income_tax_joint": {2025: float("inf")},
+                }
+            },
+            "tax_units": {"tu": {"members": ["p"], "filing_status": {2025: "SINGLE"}}},
+            "households": {"hh": {"members": ["p"], "state_code": {2025: "AR"}}},
+        },
+    )
+    assert s_inf.calculate("ar_income_tax", 2025)[0] == pytest.approx(1_367.0, abs=1.0)
+
+    # 7. Ancestor branch named "__ar_ret_opt_waive_head" never collides with optimizer.
+    s_anc = Simulation(
+        tax_benefit_system=tbs,
+        situation={
+            "people": {
+                "p": {
+                    "age": {2025: 66},
+                    "employment_income": {2025: 50_000},
+                    "taxable_pension_income": {2025: 5_000},
+                }
+            },
+            "tax_units": {"tu": {"members": ["p"], "filing_status": {2025: "SINGLE"}}},
+            "households": {"hh": {"members": ["p"], "state_code": {2025: "AR"}}},
+        },
+    )
+    outer = s_anc.get_branch("__ar_ret_opt_waive_head")
+    outer.set_input("taxable_pension_income", 2025, [5_000])
+    inner = outer.get_branch("caller")
+    inner.set_input("taxable_pension_income", 2025, [500])
+    assert inner.calculate("ar_income_tax", 2025)[0] == pytest.approx(1_367.0, abs=1.0)

@@ -3,6 +3,12 @@ from policyengine_us.variables.gov.states.ar.tax.income.ar_income_tax_helpers im
     ar_regular_income_tax,
 )
 
+_ADDITIONAL_CREDIT_OVERRIDE_VARS = (
+    "ar_additional_tax_credit_for_qualified_individuals",
+    "ar_additional_tax_credit_for_qualified_individuals_potential",
+    "ar_additional_tax_credit_for_qualified_individuals_person",
+)
+
 
 def _ar_joint_additional_credit(tax_unit, period, parameters, joint_income):
     """Additional tax credit for qualified individuals on the joint path."""
@@ -40,6 +46,26 @@ class ar_uses_low_income_tax_tables(Variable):
         total_main_rate_person = max_(ar_regular_income_tax(taxable_income, p), 0)
         total_main_rate = tax_unit.sum(total_main_rate_person)
         low_income_tax = add(tax_unit, period, ["ar_low_income_tax_joint"])
+
+        # Skip the additional-credit comparison when the credit does not exist
+        # for the period (e.g., before 2022) or when the caller supplied a
+        # fixed credit amount (e.g., zero for a late return), so pre-2015
+        # fixtures do not trigger ar_agi_joint and fixed credits do not skew
+        # table selection.
+        p_credit = parameters(
+            period
+        ).gov.states.ar.tax.income.credits.additional_tax_credit_for_qualified_individuals
+        try:
+            max_credit = float(p_credit.max_amount)
+        except Exception:
+            max_credit = 0.0
+        sim = tax_unit.simulation
+        credit_overridden = any(
+            has_input_for_period(sim, v, period)
+            for v in _ADDITIONAL_CREDIT_OVERRIDE_VARS
+        )
+        if max_credit <= 0 or credit_overridden:
+            return np.isfinite(low_income_tax) & (total_main_rate > low_income_tax)
 
         # Compare after the Additional Tax Credit for Qualified Individuals,
         # which uses Line 28 net taxable income (regular taxable income on the
