@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import reform_changed_variable
 
 
 class mt_taxable_social_security(Variable):
@@ -45,6 +46,25 @@ class mt_taxable_social_security(Variable):
         subtractions = person("mt_subtractions", period) + person(
             "mt_pension_exemption_indiv", period
         )
+        subtraction_list = parameters(period).gov.states.mt.tax.income.subtractions
+        if (
+            "mt_interest_exemption_person" in subtraction_list.subtractions
+            and not has_input_for_period(
+                person.simulation, "mt_interest_exemption_person", period
+            )
+            and not reform_changed_variable(
+                person.simulation.tax_benefit_system,
+                "mt_interest_exemption_person",
+                period,
+            )
+        ):
+            # On a separate return, each spouse's senior interest exemption
+            # depends only on their own age and own interest (Form 2 Line 3).
+            subtractions = (
+                subtractions
+                + person("mt_interest_exemption_indiv", period)
+                - person("mt_interest_exemption_person", period)
+            )
         increased_subtractions = subtractions + ald_less_student_loan
         # line 9: line 6 -line 8, if line 8 >= line 6, return 0
         income_reduced_by_subtractions = max_(

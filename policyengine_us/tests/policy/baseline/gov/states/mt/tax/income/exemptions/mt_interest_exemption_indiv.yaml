@@ -1,0 +1,90 @@
+- name: Separate filing denies senior interest exemption to spouse under 65 (issue #11844)
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    people:
+      head:
+        age: 69
+        taxable_interest_income: 36_776
+      spouse:
+        age: 64
+        taxable_interest_income: 36_776
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MT
+  output:
+    # Head (69) qualifies for $800 on separate return; spouse (64) gets $0.
+    mt_interest_exemption_indiv: [800, 0]
+    mt_income_tax_indiv: [1_116.46, 1_353.38]
+    # Joint return keeps $1,600 combined exemption ($3,018.34); separate is lower.
+    mt_income_tax_joint: 3_018.34
+    mt_income_tax: 2_469.84
+
+- name: Separate filing caps senior interest exemption at filer's own interest
+  period: 2022
+  input:
+    people:
+      head:
+        age: 69
+        taxable_interest_income: 200
+      spouse:
+        age: 64
+        taxable_interest_income: 2_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MT
+  output:
+    # Head gets only their own $200; spouse under 65 gets $0.
+    mt_interest_exemption_indiv: [200, 0]
+
+- name: Separate filing gives $800 each when both spouses are 65 or older
+  period: 2023
+  input:
+    people:
+      head:
+        age: 67
+        taxable_interest_income: 1_500
+      spouse:
+        age: 65
+        taxable_interest_income: 1_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MT
+  output:
+    mt_interest_exemption_indiv: [800, 800]
+
+- name: Repealed starting in 2024
+  period: 2024
+  input:
+    people:
+      head:
+        age: 69
+        taxable_interest_income: 2_000
+      spouse:
+        age: 65
+        taxable_interest_income: 2_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MT
+  output:
+    mt_interest_exemption_indiv: [0, 0]
