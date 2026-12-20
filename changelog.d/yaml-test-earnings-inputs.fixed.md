@@ -1,1 +1,0 @@
-YAML tests can now enter annual wages, self-employment income, weekly hours and long-term capital gains under their public names and reach rules that read the amounts before behavioral responses. For example, TANF counts $1,500 a month for $18,000 in annual wages. When people use different names or year spellings for the same input, the builder keeps each person's amount.
