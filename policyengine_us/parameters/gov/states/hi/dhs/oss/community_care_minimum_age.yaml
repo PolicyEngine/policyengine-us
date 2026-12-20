@@ -1,6 +1,6 @@
 description: Hawaii uses this minimum age for the community care category of Optional State Supplementation.
 values:
-  0001-01-01: 0
+  # Code B community care foster family homes began in 2003 (SSA POMS SI SF01415.210 A).
   2003-01-01: 18
 
 metadata:

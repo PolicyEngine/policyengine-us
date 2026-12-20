@@ -32,7 +32,7 @@ class hi_oss_living_arrangement(Variable):
         )
         care_type = person("hi_oss_care_facility_type", period)
         p = parameters(period).gov.states.hi.dhs.oss
-        age = person("age", period.this_year)
+        age = person("age_in_month", period)
         meets_community_care_age = age >= p.community_care_minimum_age
         LA = HIOSSLivingArrangement
         CFT = HIOSSCareFacilityType

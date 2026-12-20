@@ -130,3 +130,32 @@
     hi_oss_eligible: false
     # The adult has no qualifying arrangement, so the supplement is $0.
     hi_oss: 0
+
+- name: Hawaii community care begins in the month a resident turns 18
+  period: 2026-01
+  input:
+    state_code:
+      2026: HI
+    age:
+      2026: 17
+    monthly_age:
+      2026-01: 17
+      2026-08: 18
+    is_disabled:
+      2026: true
+    meets_ssi_disability_criteria:
+      2026: true
+    hi_oss_care_facility_type:
+      2026-01: COMMUNITY_CARE
+      2026-08: COMMUNITY_CARE
+  output:
+    hi_oss_living_arrangement:
+      2026-01: NONE
+      2026-08: COMMUNITY_CARE
+    hi_oss_eligible:
+      2026-01: false
+      2026-08: true
+    # Turning 18 in August qualifies for code B ($829/mo in 2026).
+    hi_oss:
+      2026-01: 0
+      2026-08: 829
