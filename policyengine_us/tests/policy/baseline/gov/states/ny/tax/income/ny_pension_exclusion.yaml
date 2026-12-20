@@ -451,3 +451,42 @@
     ny_pension_exclusion: [15_000, 0]
     ny_subtractions: 40_000
     ny_agi: 0
+
+- name: Non-dependent minor filing alone with public pension excludes full public pension
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 16
+        is_tax_unit_dependent: false
+        taxable_public_pension_income: 20_000
+    tax_units:
+      tax_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer]
+        state_code: NY
+  output:
+    ny_subtractions: 20_000
+    ny_agi: 0
+    ny_income_tax: 0
+
+- name: Lone adult marked dependent with public pension does not get negative NY AGI
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 25
+        is_tax_unit_dependent: true
+        taxable_public_pension_income: 3_000
+    tax_units:
+      tax_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer]
+        state_code: NY
+  output:
+    ny_subtractions: 0
+    ny_agi: 0

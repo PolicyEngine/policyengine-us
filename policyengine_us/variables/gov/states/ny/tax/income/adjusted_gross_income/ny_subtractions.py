@@ -35,12 +35,12 @@ class ny_subtractions(Variable):
             # N.Y. Tax Law § 612(c)(3) subtracts public pensions only to the
             # extent includible in federal AGI (taxable_pension_income).
             person = tax_unit.members
-            head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+            non_dependent = ~person("is_tax_unit_dependent", period)
             public_pension = person("taxable_public_pension_income", period)
             total_pension = person("taxable_pension_income", period)
             public_subtraction = min_(max_(public_pension, 0), max_(total_pension, 0))
             total_subtractions = total_subtractions + tax_unit.sum(
-                public_subtraction * head_or_spouse
+                public_subtraction * non_dependent
             )
         # Prevent negative subtractions from acting as additions
         return max_(0, total_subtractions)
