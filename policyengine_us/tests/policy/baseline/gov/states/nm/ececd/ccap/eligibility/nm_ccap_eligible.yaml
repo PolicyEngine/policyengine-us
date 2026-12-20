@@ -187,6 +187,6 @@
     # $1,000,001 exceeds the $1,000,000 federal limit in both years.
     is_ccdf_asset_eligible: {"2025": false, "2026": false}
     # State-funded care starts in November 2025 for eligible families over the limit.
-    nm_ccap_eligible: {2025-01: false, 2025-11: true, 2026-10: true}
+    nm_ccap_eligible: {2025-01: false, 2025-10: false, 2025-11: true, 2026-10: true}
     # January fails the asset test. October pays min($735, $12,000 / 12) - $0.
     nm_ccap: {2025-01: 0, 2026-10: 735}
