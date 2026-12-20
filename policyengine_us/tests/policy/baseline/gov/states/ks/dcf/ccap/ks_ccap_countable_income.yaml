@@ -460,3 +460,58 @@
     ks_ccap_eligible: true
     ks_ccap_family_share: 167
     ks_ccap: 583
+
+- name: Fractional wages and direct support at the exact May limit remain eligible.
+  period: 2026-05
+  absolute_error_margin: 0.01
+  input:
+    <<: *direct_support_household
+    people:
+      person1:
+        <<: *direct_support_adult
+        employment_income_before_lsr: {2026: 64_065.60}
+      person2:
+        <<: *direct_support_child
+        ks_ccap_countable_child_support: {2026-05: 100.20}
+  output:
+    # $64,065.60 / 12 + $100.20 = $5,338.80 + $100.20 = $5,439.00 (exact F-1 limit).
+    ks_ccap_countable_income: 5_439
+    ks_ccap_income_eligible: true
+    ks_ccap_eligible: true
+    ks_ccap_family_share: 167
+    ks_ccap: 583
+
+- name: Fractional wages and direct support one cent above the May limit are ineligible.
+  period: 2026-05
+  absolute_error_margin: 0.01
+  input:
+    <<: *direct_support_household
+    people:
+      person1:
+        <<: *direct_support_adult
+        employment_income_before_lsr: {2026: 64_065.60}
+      person2:
+        <<: *direct_support_child
+        ks_ccap_countable_child_support: {2026-05: 100.21}
+  output:
+    # $64,065.60 / 12 + $100.21 = $5,439.01, exceeding the $5,439 F-1 limit.
+    ks_ccap_countable_income: 5_439.01
+    ks_ccap_income_eligible: false
+    ks_ccap_eligible: false
+    ks_ccap: 0
+
+- name: Entering an explicit zero stops monthly direct support carry-forward in the next month.
+  period: 2026-05
+  input:
+    <<: *two_person_household
+    people:
+      adult: *working_adult
+      child:
+        age: {2026: 1}
+        ks_ccap_countable_child_support:
+          2026-05: 200
+          2026-06: 0
+  output:
+    ks_ccap_countable_income:
+      2026-05: 5_500
+      2026-06: 5_300
