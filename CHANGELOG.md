@@ -1,3 +1,10 @@
+## [2.239.13] - 2026-12-20
+
+### Fixed
+
+- Updated Kentucky Child Care Assistance Program income limits effective October 1, 2026.
+
+
 ## [2.239.12] - 2026-12-20
 
 ### Fixed
