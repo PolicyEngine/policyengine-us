@@ -712,3 +712,29 @@
         state_code: MT
   output:
     mt_taxable_social_security_joint: 1_500
+
+- name: 2022 joint SS Line 8 applies joint 529 tuition election while excluding dependent interest subtraction
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 69
+        employment_income: 30_000
+        social_security: 20_000
+        investment_in_529_plan_indv: 3_600
+      spouse:
+        age: 64
+      child:
+        age: 10
+        us_govt_interest_person: 600
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: MT
+  output:
+    mt_taxable_social_security_joint: 2_200
+    mt_income_tax: 227.12

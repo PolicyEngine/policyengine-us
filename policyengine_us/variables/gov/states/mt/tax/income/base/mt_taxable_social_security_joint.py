@@ -48,10 +48,19 @@ class mt_taxable_social_security_joint(Variable):
         ) - add(tax_unit, period, ["student_loan_interest_ald"])
         # line 8: Montana subtractions + ald
         # Subtractions Schedule line 35 includes the partial pension, annuity,
-        # and IRA income exemption (line 34).
-        subtractions = tax_unit.sum(
-            person("mt_subtractions", period) * head_or_spouse
-        ) + tax_unit("mt_pension_exemption_joint", period)
+        # and IRA income exemption (line 34) and uses the joint 529 tuition
+        # subtraction election (matching mt_agi_joint; MCA 15-30-2120(5)(a)).
+        subtractions = tax_unit.sum(person("mt_subtractions", period) * head_or_spouse)
+        subtraction_list = parameters(period).gov.states.mt.tax.income.subtractions
+        if "mt_tuition_subtraction_person" in subtraction_list.subtractions:
+            subtractions = (
+                subtractions
+                + tax_unit("mt_tuition_subtraction", period)
+                - tax_unit.sum(
+                    person("mt_tuition_subtraction_person", period) * head_or_spouse
+                )
+            )
+        subtractions = subtractions + tax_unit("mt_pension_exemption_joint", period)
         increased_subtractions = subtractions + ald_less_student_loan
         # line 9: line 6 - line 8, if line 8 >= line 6, return 0
         income_reduced_by_subtractions = max_(
