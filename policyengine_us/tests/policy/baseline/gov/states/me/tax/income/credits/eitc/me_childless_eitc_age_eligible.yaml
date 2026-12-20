@@ -311,3 +311,76 @@
         state_code: ME
   output:
     me_childless_eitc_age_eligible: false
+
+- name: Maine 2021 half-time student under 24 qualifies for the state age expansion
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: 23
+    employment_income: 5_000
+    is_part_time_college_student: true
+    is_eitc_specified_student: true  # At least half-time for five calendar months.
+    state_code: ME
+  output:
+    # Maine extends eligibility to this 23-year-old specified student.
+    # The pro forma is $5,000 x 15.3% = $765, and Maine pays 20%.
+    eitc: 0
+    me_childless_eitc_age_eligible: true
+    me_pro_forma_childless_eitc: 765
+    me_eitc: 153
+
+- name: Maine excludes a parent whose child lacks a TIN from the childless cohort with take-up
+  # 36 M.R.S. 5219-S(5)-(6) requires no qualifying child before identification.
+  period: 2021
+  input:
+    people:
+      head:
+        age: 23
+        employment_income: 5_000
+        is_part_time_college_student: true
+        is_eitc_specified_student: true
+      child:
+        age: 5
+        ssn_card_type: NONE
+        has_tin: false
+    tax_units:
+      unit:
+        members: [head, child]
+        takes_up_eitc: true
+    households:
+      household:
+        members: [head, child]
+        state_code: ME
+  output:
+    eitc_child_count: 0
+    me_childless_eitc_age_eligible: false
+    me_pro_forma_childless_eitc: 0
+    me_eitc: 153
+
+- name: Maine excludes a parent whose child lacks a TIN from the childless cohort without take-up
+  # 36 M.R.S. 5219-S(5)-(6) requires no qualifying child before identification.
+  period: 2021
+  input:
+    people:
+      head:
+        age: 23
+        employment_income: 5_000
+        is_part_time_college_student: true
+        is_eitc_specified_student: true
+      child:
+        age: 5
+        ssn_card_type: NONE
+        has_tin: false
+    tax_units:
+      unit:
+        members: [head, child]
+        takes_up_eitc: false
+    households:
+      household:
+        members: [head, child]
+        state_code: ME
+  output:
+    eitc_child_count: 0
+    me_childless_eitc_age_eligible: false
+    me_pro_forma_childless_eitc: 0
+    me_eitc: 0
