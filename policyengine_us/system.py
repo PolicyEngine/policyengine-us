@@ -54,6 +54,7 @@ from .tools.default_uprating import add_default_uprating
 from .tools.general import record_model_variable_classes
 from .tools.marital_units import infer_missing_marital_units
 from .tools.or_kicker import (
+    OR_OTHER_STATE_CREDIT,
     OR_PRIOR_YEAR_TAX,
     OR_REPORTED_INPUT_COMPANIONS,
     annual_oregon_kicker_period,
@@ -322,60 +323,64 @@ def _install_ltci_multidim_hook():
             # newer dense replacement (or vice versa).
             _buf_or = getattr(self, "input_buffer", None)
             _saved_or_buf = []
-            if isinstance(_buf_or, dict) and isinstance(input_dict, dict):
-                _or_def_p = getattr(self, "default_period", None)
-                _or_tus = input_dict.get("tax_units")
-                _or_axes = input_dict.get("axes") or ()
-                for _pub_b, _rep_b in OR_REPORTED_INPUT_COMPANIONS.items():
-                    if _pub_b not in _buf_or and _rep_b not in _buf_or:
-                        continue
-                    _touched = set()
-                    if isinstance(_or_tus, dict):
-                        for _tu_b in _or_tus.values():
-                            if not isinstance(_tu_b, dict):
-                                continue
-                            for _vn_b in (_pub_b, _rep_b):
-                                if _vn_b not in _tu_b:
-                                    continue
-                                _vals_b = _tu_b[_vn_b]
-                                if isinstance(_vals_b, dict):
-                                    for _k_b in _vals_b:
-                                        _ys_b = oregon_kicker_target_years(_k_b)
-                                        if _ys_b:
-                                            _touched.update(_ys_b)
-                                elif _or_def_p is not None:
-                                    _ys_b = oregon_kicker_target_years(_or_def_p)
-                                    if _ys_b:
-                                        _touched.update(_ys_b)
-                    for _grp_b in _or_axes:
-                        if not isinstance(_grp_b, (list, tuple)):
-                            continue
-                        for _ax_b in _grp_b:
-                            if isinstance(_ax_b, dict) and _ax_b.get("name") in (
-                                _pub_b,
-                                _rep_b,
-                            ):
-                                _raw_p_b = _ax_b.get("period")
-                                _ys_b = oregon_kicker_target_years(
-                                    _or_def_p if _raw_p_b is None else _raw_p_b
-                                )
-                                if _ys_b:
-                                    _touched.update(_ys_b)
-                    if _touched:
-                        for _vn_b in (_pub_b, _rep_b):
-                            _sub_b = _buf_or.get(_vn_b)
-                            if not isinstance(_sub_b, dict):
-                                continue
-                            for _bk in list(_sub_b):
-                                _bys = oregon_kicker_target_years(_bk)
-                                if _bys and any(_by in _touched for _by in _bys):
-                                    _saved_or_buf.append((_vn_b, _bk, _sub_b[_bk]))
-                                    del _sub_b[_bk]
-                            if not _sub_b:
-                                del _buf_or[_vn_b]
             tok_b = _IN_CSRA_BUILD.set(True)
             target = _ENTITY_BUILD_SIMULATION.set(simulation)
             try:
+                if isinstance(_buf_or, dict) and isinstance(input_dict, dict):
+                    _or_def_p = getattr(self, "default_period", None)
+                    _or_tus = input_dict.get("tax_units")
+                    _or_axes = input_dict.get("axes") or ()
+                    _or_groups = [
+                        (_pub_b, _rep_b)
+                        for _pub_b, _rep_b in OR_REPORTED_INPUT_COMPANIONS.items()
+                    ] + [(OR_OTHER_STATE_CREDIT,)]
+                    for _var_group in _or_groups:
+                        if not any(_vn_b in _buf_or for _vn_b in _var_group):
+                            continue
+                        _touched = set()
+                        if isinstance(_or_tus, dict):
+                            for _tu_b in _or_tus.values():
+                                if not isinstance(_tu_b, dict):
+                                    continue
+                                for _vn_b in _var_group:
+                                    if _vn_b not in _tu_b:
+                                        continue
+                                    _vals_b = _tu_b[_vn_b]
+                                    if isinstance(_vals_b, dict):
+                                        for _k_b in _vals_b:
+                                            _ys_b = oregon_kicker_target_years(_k_b)
+                                            if _ys_b:
+                                                _touched.update(_ys_b)
+                                    elif _or_def_p is not None:
+                                        _ys_b = oregon_kicker_target_years(_or_def_p)
+                                        if _ys_b:
+                                            _touched.update(_ys_b)
+                        for _grp_b in _or_axes:
+                            if not isinstance(_grp_b, (list, tuple)):
+                                continue
+                            for _ax_b in _grp_b:
+                                if (
+                                    isinstance(_ax_b, dict)
+                                    and _ax_b.get("name") in _var_group
+                                ):
+                                    _raw_p_b = _ax_b.get("period")
+                                    _ys_b = oregon_kicker_target_years(
+                                        _or_def_p if _raw_p_b is None else _raw_p_b
+                                    )
+                                    if _ys_b:
+                                        _touched.update(_ys_b)
+                        if _touched:
+                            for _vn_b in _var_group:
+                                _sub_b = _buf_or.get(_vn_b)
+                                if not isinstance(_sub_b, dict):
+                                    continue
+                                for _bk in list(_sub_b):
+                                    _bys = oregon_kicker_target_years(_bk)
+                                    if _bys and any(_by in _touched for _by in _bys):
+                                        _saved_or_buf.append((_vn_b, _bk, _sub_b[_bk]))
+                                        del _sub_b[_bk]
+                                if not _sub_b:
+                                    del _buf_or[_vn_b]
                 sim = orig_build(
                     self, tax_benefit_system, input_dict, simulation, *args, **kwargs
                 )
@@ -1572,10 +1577,20 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                 except Exception:
                     return None
 
+            def _can_canonicalize_period(pk):
+                return (
+                    pk is not None
+                    and not (
+                        pk.unit == pe_periods.YEAR
+                        and (pk.start.month != 1 or pk.start.day != 1)
+                    )
+                    and not (pk.unit == pe_periods.MONTH and pk.start.day != 1)
+                )
+
             default_period_obj = _parse_period(default_period)
-            if default_period_obj is not None and str(default_period_obj) != str(
-                default_period
-            ):
+            if _can_canonicalize_period(default_period_obj) and str(
+                default_period_obj
+            ) != str(default_period):
                 from policyengine_core.periods import ETERNITY as _PE_ETERNITY
 
                 canon_dp = str(default_period_obj)

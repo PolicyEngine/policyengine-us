@@ -6,6 +6,14 @@ class or_income_subtractions(Variable):
     entity = TaxUnit
     label = "OR income subtractions"
     unit = USD
+    documentation = (
+        "Aggregates Oregon Form OR-40 / Schedule OR-ASC income subtractions "
+        "excluding Oregon's federal Schedule 1-A conformity subtractions "
+        "(or_schedule_1a_subtractions), which are subtracted separately in "
+        "or_agi. Enter pre-totaled Schedule OR-ASC / Form OR-40 subtractions "
+        "via or_other_subtractions (and set or_schedule_1a_subtraction_overlap "
+        "if that total already includes Schedule 1-A amounts)."
+    )
     definition_period = YEAR
     reference = (
         "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2021.pdf#page=13",

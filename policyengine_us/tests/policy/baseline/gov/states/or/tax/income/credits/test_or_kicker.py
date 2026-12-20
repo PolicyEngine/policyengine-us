@@ -766,3 +766,327 @@ def test_sparse_malformed_annual_start_date_raises_parsing_error():
                 },
             }
         )
+
+
+def test_r6_mixed_other_state_credit_selectors_preserved():
+    sim = Simulation(
+        situation={
+            "people": {"a": {}, "b": {}},
+            "households": {
+                "a": {"members": ["a"], "state_code": {"2025": "OR"}},
+                "b": {"members": ["b"], "state_code": {"2025": "OR"}},
+            },
+            "tax_units": {
+                "a": {
+                    "members": ["a"],
+                    "or_income_tax_before_credits": {"2024": 2_000, "2025": 3_000},
+                    "or_credit_for_taxes_paid_to_another_state": {"2024": 300},
+                },
+                "b": {
+                    "members": ["b"],
+                    "or_income_tax_before_credits": {"2024": 2_000, "2025": 3_000},
+                    "or_credit_for_taxes_paid_to_another_state": {"2024-01-01": 500},
+                },
+            },
+        }
+    )
+    assert sim.calculate("or_kicker", 2025) == pytest.approx([167.671, 147.945])
+
+
+def test_r6_overlapping_period_order_matches_core_single_and_multi():
+    sim_alone = Simulation(
+        situation={
+            "people": {"a": {}},
+            "households": {"a": {"members": ["a"], "state_code": {"2025": "OR"}}},
+            "tax_units": {
+                "a": {
+                    "members": ["a"],
+                    "or_income_tax_before_credits": {
+                        "month:2024-01:24": 5_000,
+                        "2025": 3_000,
+                    },
+                }
+            },
+        }
+    )
+    sim_two = Simulation(
+        situation={
+            "people": {"a": {}, "b": {}},
+            "households": {
+                "a": {"members": ["a"], "state_code": {"2025": "OR"}},
+                "b": {"members": ["b"], "state_code": {"2025": "OR"}},
+            },
+            "tax_units": {
+                "a": {
+                    "members": ["a"],
+                    "or_income_tax_before_credits": {
+                        "month:2024-01:24": 5_000,
+                        "2025": 3_000,
+                    },
+                },
+                "b": {
+                    "members": ["b"],
+                    "or_income_tax_before_credits": {"2025": 3_000},
+                },
+            },
+        }
+    )
+    assert sim_alone.calculate("or_kicker", 2025) == pytest.approx([246.575])
+    assert sim_two.calculate("or_kicker", 2025) == pytest.approx([246.575, 295.89])
+
+
+def test_r6_multi_year_year_selector_invariant_to_filer_count():
+    sim_alone = Simulation(
+        situation={
+            "people": {"a": {}},
+            "households": {"a": {"members": ["a"], "state_code": {"2025": "OR"}}},
+            "tax_units": {
+                "a": {
+                    "members": ["a"],
+                    "or_income_tax_before_credits": {
+                        "year:2023:2": 2_400,
+                        "2025": 3_000,
+                    },
+                }
+            },
+        }
+    )
+    sim_two = Simulation(
+        situation={
+            "people": {"a": {}, "b": {}},
+            "households": {
+                "a": {"members": ["a"], "state_code": {"2025": "OR"}},
+                "b": {"members": ["b"], "state_code": {"2025": "OR"}},
+            },
+            "tax_units": {
+                "a": {
+                    "members": ["a"],
+                    "or_income_tax_before_credits": {
+                        "year:2023:2": 2_400,
+                        "2025": 3_000,
+                    },
+                },
+                "b": {
+                    "members": ["b"],
+                    "or_income_tax_before_credits": {"2025": 3_000},
+                },
+            },
+        }
+    )
+    assert sim_alone.calculate("or_kicker", 2025) == pytest.approx([295.89])
+    assert sim_two.calculate("or_kicker", 2025) == pytest.approx([295.89, 295.89])
+
+
+def test_r6_multi_year_axes_preserve_omitted_filer_kicker():
+    for var_name, axis_period in (
+        ("or_income_tax_before_credits", "month:2023-01:24"),
+        ("or_tax_before_credits_in_prior_year", "month:2024-01:24"),
+    ):
+        sim = Simulation(
+            situation={
+                "people": {"a": {}, "b": {}},
+                "households": {
+                    "a": {"members": ["a"], "state_code": {"2025": "OR"}},
+                    "b": {"members": ["b"], "state_code": {"2025": "OR"}},
+                },
+                "tax_units": {
+                    "a": {
+                        "members": ["a"],
+                        "or_income_tax_before_credits": {"2025": 3_000},
+                    },
+                    "b": {
+                        "members": ["b"],
+                        "or_income_tax_before_credits": {"2025": 3_000},
+                    },
+                },
+                "axes": [
+                    [
+                        {
+                            "name": var_name,
+                            "period": axis_period,
+                            "min": 0,
+                            "max": 2_000,
+                            "count": 2,
+                            "index": 0,
+                        }
+                    ]
+                ],
+            }
+        )
+        assert sim.calculate("or_kicker", 2025) == pytest.approx(
+            [0, 295.89, 98.63, 295.89]
+        )
+
+
+def test_r6_whole_year_day_spans_and_arithmetic_expressions():
+    sim_day1 = Simulation(
+        situation={
+            "people": {"a": {}, "b": {}},
+            "households": {
+                "a": {"members": ["a"], "state_code": {"2025": "OR"}},
+                "b": {"members": ["b"], "state_code": {"2025": "OR"}},
+            },
+            "tax_units": {
+                "a": {
+                    "members": ["a"],
+                    "or_income_tax_before_credits": {
+                        "day:2024-01-01:366": 2_000,
+                        "2025": 3_000,
+                    },
+                },
+                "b": {
+                    "members": ["b"],
+                    "or_income_tax_before_credits": {"2025": 3_000},
+                },
+            },
+        }
+    )
+    assert sim_day1.calculate("or_kicker", 2025) == pytest.approx([197.26, 295.89])
+
+    sim_day2 = Simulation(
+        situation={
+            "people": {"a": {}, "b": {}},
+            "households": {
+                "a": {"members": ["a"], "state_code": {"2025": "OR"}},
+                "b": {"members": ["b"], "state_code": {"2025": "OR"}},
+            },
+            "tax_units": {
+                "a": {
+                    "members": ["a"],
+                    "or_income_tax_before_credits": {
+                        "day:2023-01-01:731": 2_400,
+                        "2025": 3_000,
+                    },
+                },
+                "b": {
+                    "members": ["b"],
+                    "or_income_tax_before_credits": {"2025": 3_000},
+                },
+            },
+        }
+    )
+    assert sim_day2.calculate("or_kicker", 2025) == pytest.approx([118.356, 295.89])
+
+    sim_expr = Simulation(
+        situation={
+            "people": {"a": {}, "b": {}},
+            "households": {
+                "a": {"members": ["a"], "state_code": {"2025": "OR"}},
+                "b": {"members": ["b"], "state_code": {"2025": "OR"}},
+            },
+            "tax_units": {
+                "a": {
+                    "members": ["a"],
+                    "or_income_tax_before_credits": {
+                        "month:2023-01:24": "1200*2",
+                        "2025": 3_000,
+                    },
+                },
+                "b": {
+                    "members": ["b"],
+                    "or_income_tax_before_credits": {"2025": 3_000},
+                },
+            },
+        }
+    )
+    assert sim_expr.calculate("or_kicker", 2025) == pytest.approx([118.356, 295.89])
+
+
+def test_r6_sparse_negative_direct_override_floors_to_zero():
+    sim = Simulation(
+        situation={
+            "people": {"a": {}, "b": {}},
+            "households": {
+                "a": {"members": ["a"], "state_code": {"2025": "OR"}},
+                "b": {"members": ["b"], "state_code": {"2025": "OR"}},
+            },
+            "tax_units": {
+                "a": {
+                    "members": ["a"],
+                    "or_income_tax_before_credits": {"2025": 3_000},
+                    "or_tax_before_credits_in_prior_year": {"2025": -100},
+                },
+                "b": {
+                    "members": ["b"],
+                    "or_income_tax_before_credits": {"2025": 3_000},
+                },
+            },
+        }
+    )
+    assert sim.calculate("or_kicker", 2025) == pytest.approx([0, 295.89])
+
+
+def test_r6_shifted_default_period_rejected_for_scalar_inputs():
+    from policyengine_core.errors import PeriodMismatchError, SituationParsingError
+
+    for bad_default in ("year:2025-01-02:1", "month:2025-01-02:6"):
+        with pytest.raises((PeriodMismatchError, SituationParsingError, ValueError)):
+            Simulation(
+                default_input_period=bad_default,
+                situation={
+                    "people": {"a": {}, "b": {}},
+                    "households": {
+                        "a": {"members": ["a"], "state_code": {"2025": "OR"}},
+                        "b": {"members": ["b"], "state_code": {"2025": "OR"}},
+                    },
+                    "tax_units": {
+                        "a": {
+                            "members": ["a"],
+                            "or_income_tax_before_credits": {"2025": 3_000},
+                            "or_tax_before_credits_in_prior_year": 1_000,
+                        },
+                        "b": {
+                            "members": ["b"],
+                            "or_income_tax_before_credits": {"2025": 3_000},
+                        },
+                    },
+                },
+            )
+
+
+def test_r6_eternity_rejection_preserves_reused_builder_reports():
+    from policyengine_core.simulations import SimulationBuilder
+    from policyengine_us.system import system as tbs
+
+    def two_units(a_extra=None, b_extra=None):
+        a = {"members": ["a"], "or_income_tax_before_credits": {2025: 3_000}}
+        b = {"members": ["b"], "or_income_tax_before_credits": {2025: 3_000}}
+        if a_extra:
+            a.update(a_extra)
+        if b_extra:
+            b.update(b_extra)
+        return {
+            "people": {"a": {}, "b": {}},
+            "households": {
+                "a": {"members": ["a"], "state_code": {2025: "OR"}},
+                "b": {"members": ["b"], "state_code": {2025: "OR"}},
+            },
+            "tax_units": {"a": a, "b": b},
+        }
+
+    builder = SimulationBuilder()
+    builder.build_from_entities(
+        tbs,
+        two_units(
+            {
+                "or_income_tax_before_credits": {2025: 3_000, 2024: 1_000},
+                "or_tax_before_credits_in_prior_year": {2023: 500},
+            }
+        ),
+    )
+    with pytest.raises(Exception):
+        builder.build_from_entities(
+            tbs,
+            two_units(
+                {
+                    "or_income_tax_before_credits": {2025: 3_000, 2024: 2_000},
+                    "or_tax_before_credits_in_prior_year": {"ETERNITY": 500},
+                },
+                {
+                    "or_income_tax_before_credits": {2025: 3_000, 2024: 2_000},
+                    "or_tax_before_credits_in_prior_year": {"ETERNITY": 500},
+                },
+            ),
+        )
+    sim_after = builder.build_from_entities(tbs, two_units())
+    assert sim_after.calculate("or_kicker", 2025) == pytest.approx([98.63, 295.89])
