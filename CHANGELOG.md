@@ -1,3 +1,10 @@
+## [2.239.12] - 2026-12-20
+
+### Fixed
+
+- Remove the asset limit for New Mexico Child Care Assistance under Universal Child Care. Recognize TANF receipt as a qualifying status under the Child Care Assistance Program Act.
+
+
 ## [2.239.11] - 2026-12-20
 
 ### Fixed
