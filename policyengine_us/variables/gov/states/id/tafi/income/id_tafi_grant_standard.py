@@ -3,6 +3,7 @@ from policyengine_us.tools.general import reform_changed_variable
 from policyengine_us.variables.gov.states.id.tafi.income.id_tafi_countable_earned_income import (
     _countable_earned_income_f64,
     _monthly_exact_f64,
+    _recover_monthly_f64,
 )
 
 
@@ -13,17 +14,15 @@ def _countable_unearned_f64(spm_unit, period, parameters):
     system = spm_unit.simulation.tax_benefit_system
     if has_input_for_period(
         spm_unit.simulation, "id_tafi_countable_unearned_income", period
-    ):
-        return np.round(unit_unearned.astype(np.float64), 2)
-    if reform_changed_variable(system, "id_tafi_countable_unearned_income", period):
-        return unit_unearned.astype(np.float64)
+    ) or reform_changed_variable(system, "id_tafi_countable_unearned_income", period):
+        return _recover_monthly_f64(unit_unearned)
 
     person = spm_unit.members
     person_unearned = person("tanf_gross_unearned_income", period)
-    if has_input_for_period(person.simulation, "tanf_gross_unearned_income", period):
-        return spm_unit.sum(np.round(person_unearned.astype(np.float64), 2))
-    if reform_changed_variable(system, "tanf_gross_unearned_income", period):
-        return spm_unit.sum(person_unearned.astype(np.float64))
+    if has_input_for_period(
+        person.simulation, "tanf_gross_unearned_income", period
+    ) or reform_changed_variable(system, "tanf_gross_unearned_income", period):
+        return spm_unit.sum(_recover_monthly_f64(person_unearned))
 
     sources = parameters(period).gov.hhs.tanf.cash.income.sources.unearned
     total = np.zeros(person.count, dtype=np.float64)
@@ -39,10 +38,8 @@ def _countable_earned_f64(spm_unit, period, parameters):
     system = spm_unit.simulation.tax_benefit_system
     if has_input_for_period(
         spm_unit.simulation, "id_tafi_countable_earned_income", period
-    ):
-        return np.round(unit_earned.astype(np.float64), 2)
-    if reform_changed_variable(system, "id_tafi_countable_earned_income", period):
-        return unit_earned.astype(np.float64)
+    ) or reform_changed_variable(system, "id_tafi_countable_earned_income", period):
+        return _recover_monthly_f64(unit_earned)
     return _countable_earned_income_f64(spm_unit, period, parameters)
 
 
