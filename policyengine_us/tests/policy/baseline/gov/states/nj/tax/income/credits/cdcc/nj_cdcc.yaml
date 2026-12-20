@@ -1311,3 +1311,24 @@
         state_code: NJ
   output:
     nj_cdcc: [0]
+
+- name: Case 23, 2022 NJ CDCC includes taxable income of exactly $150,000 per P.L.2021 c.308.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 40, is_tax_unit_head: true}
+      person2: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        cdcc: 1_000
+        count_cdcc_eligible: 1
+        nj_taxable_income: 150_000
+    households:
+      household1:
+        members: [person1, person2]
+        state_code: NJ
+  output:
+    nj_cdcc: [100]
