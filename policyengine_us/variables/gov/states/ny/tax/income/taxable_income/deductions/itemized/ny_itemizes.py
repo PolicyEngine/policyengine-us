@@ -98,43 +98,73 @@ class ny_itemizes(Variable):
         standard = tax_unit("ny_standard_deduction", period)
         itemized = tax_unit("ny_itemized_deductions", period)
         tuition = tax_unit("ny_allowable_college_tuition_expenses", period)
-        if p.federal_itemization_required:
-            # Before 2018, N.Y. Tax Law 615(a) lets only a filer who itemized
-            # federally elect the New York itemized deduction. The federal
-            # choice is the one made when New York itemizes, as it is taken
-            # from the branch where New York itemizes.
+        simulation = tax_unit.simulation
+        sentinel = object()
+        previous_itemizing = simulation.branches.get("ny_itemizing", sentinel)
+        previous_not_itemizing = simulation.branches.get("ny_not_itemizing", sentinel)
+        itemizing = None
+        not_itemizing = None
+        try:
+            if p.federal_itemization_required:
+                # Before 2018, N.Y. Tax Law 615(a) lets only a filer who itemized
+                # federally elect the New York itemized deduction. The federal
+                # choice is the one made when New York itemizes, as it is taken
+                # from the branch where New York itemizes.
+                itemizing = get_ny_itemization_branch(tax_unit, period, itemizes=True)
+                may_itemize = itemizing.calculate("tax_unit_itemizes", period)
+                if not may_itemize.any():
+                    return may_itemize
+            else:
+                may_itemize = np.ones(tax_unit.count, dtype=bool)
+            larger = itemized > standard
+            # Without college tuition expenses, itemizing gives up no credit, so
+            # the larger deduction gives no more tax. Only a filer with both a
+            # larger itemized deduction and tuition expenses needs the taxes.
+            trades_credit = may_itemize & larger & (tuition > 0)
+            if not trades_credit.any():
+                return may_itemize & larger
             itemizing = get_ny_itemization_branch(tax_unit, period, itemizes=True)
-            may_itemize = itemizing.calculate("tax_unit_itemizes", period)
-            if not may_itemize.any():
-                return may_itemize
-        else:
-            may_itemize = np.ones(tax_unit.count, dtype=bool)
-        larger = itemized > standard
-        # Without college tuition expenses, itemizing gives up no credit, so
-        # the larger deduction gives no more tax. Only a filer with both a
-        # larger itemized deduction and tuition expenses needs the taxes.
-        trades_credit = may_itemize & larger & (tuition > 0)
-        if not trades_credit.any():
-            return may_itemize & larger
-        itemizing = get_ny_itemization_branch(tax_unit, period, itemizes=True)
-        not_itemizing = get_ny_itemization_branch(tax_unit, period, itemizes=False)
-        # The election moves New York taxable income, which New York City
-        # taxable income adds, and it decides the college tuition credit, so
-        # the choices are compared on the State plus City tax they move. The
-        # Yonkers resident surcharge is a fixed share of State tax, so it
-        # cannot change which choice costs less.
-        credits = list(CREDITS_THE_ELECTION_MOVES)
-        # Where the household credit allowed is the same under both choices,
-        # so is the New York EITC, and leaving it out of both sides spares
-        # the branches its federal credit (in 2021, recalculated under the
-        # law before the American Rescue Plan Act).
-        household_credit_moves = itemizing.calculate(
-            "ny_household_credit", period
-        ) != not_itemizing.calculate("ny_household_credit", period)
-        if (trades_credit & household_credit_moves).any():
-            credits += EITCS_THE_ELECTION_MOVES
-        tax_if_itemizing = tax_the_election_moves(itemizing, period, credits)
-        tax_if_not_itemizing = tax_the_election_moves(not_itemizing, period, credits)
+            not_itemizing = get_ny_itemization_branch(tax_unit, period, itemizes=False)
+            # The election moves New York taxable income, which New York City
+            # taxable income adds, and it decides the college tuition credit, so
+            # the choices are compared on the State plus City tax they move. The
+            # Yonkers resident surcharge is a fixed share of State tax, so it
+            # cannot change which choice costs less.
+            credits = list(CREDITS_THE_ELECTION_MOVES)
+            # Where the household credit allowed is the same under both choices,
+            # so is the New York EITC, and leaving it out of both sides spares
+            # the branches its federal credit (in 2021, recalculated under the
+            # law before the American Rescue Plan Act).
+            household_credit_moves = itemizing.calculate(
+                "ny_household_credit", period
+            ) != not_itemizing.calculate("ny_household_credit", period)
+            if (trades_credit & household_credit_moves).any():
+                credits += EITCS_THE_ELECTION_MOVES
+            tax_if_itemizing = tax_the_election_moves(itemizing, period, credits)
+            tax_if_not_itemizing = tax_the_election_moves(
+                not_itemizing, period, credits
+            )
+        finally:
+            if previous_itemizing is sentinel:
+                if itemizing is None:
+                    simulation.branches.pop("ny_itemizing", None)
+                elif (
+                    itemizing is not simulation
+                    and simulation.branches.get("ny_itemizing") is itemizing
+                ):
+                    del simulation.branches["ny_itemizing"]
+            else:
+                simulation.branches["ny_itemizing"] = previous_itemizing
+            if previous_not_itemizing is sentinel:
+                if not_itemizing is None:
+                    simulation.branches.pop("ny_not_itemizing", None)
+                elif (
+                    not_itemizing is not simulation
+                    and simulation.branches.get("ny_not_itemizing") is not_itemizing
+                ):
+                    del simulation.branches["ny_not_itemizing"]
+            else:
+                simulation.branches["ny_not_itemizing"] = previous_not_itemizing
         # Itemize only when it saves more than a rounding error: a tie takes
         # the standard deduction, which keeps the college tuition credit.
         TOLERANCE = 0.01
