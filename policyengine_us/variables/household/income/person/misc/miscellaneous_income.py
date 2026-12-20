@@ -7,4 +7,4 @@ class miscellaneous_income(Variable):
     label = "Miscellaneous income"
     unit = USD
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/cfr/text/26/1.61-14"
+    reference = "https://www.ecfr.gov/current/title-26/section-1.61-14"

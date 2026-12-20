@@ -10,7 +10,6 @@ class co_denver_property_tax_relief_homeowner_eligible(Variable):
     reference = "https://library.municode.com/co/denver/codes/code_of_ordinances?nodeId=TITIIREMUCO_CH53TAMIRE_ARTXIREPRTAASELLCOPROWTE_S53-492DE"  # 53-495 (d)
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.local.co.denver.dhs
         pays_property_taxes = add(spm_unit, period, ["real_estate_taxes"]) > 0
         has_elderly_or_disabled = spm_unit("has_co_denver_dhs_elderly_disabled", period)
         count_dependents = add(spm_unit, period, ["tax_unit_dependents"])
@@ -20,10 +19,8 @@ class co_denver_property_tax_relief_homeowner_eligible(Variable):
         ) & pays_property_taxes
 
         income = spm_unit("co_denver_property_tax_relief_income", period)
-        ami = spm_unit.household("ami", period)
-        moderate_factor = spm_unit("hud_moderate_income_factor", period)
-        homeowner_income_limit = (
-            ami * moderate_factor * p.property_tax_relief.ami_rate.homeowner
+        homeowner_income_limit = spm_unit(
+            "co_denver_property_tax_relief_homeowner_income_limit", period
         )
 
         homeowner_income_eligible = income <= homeowner_income_limit

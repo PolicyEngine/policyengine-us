@@ -135,6 +135,12 @@ CA:
   2022-10-01: 18
   2023-10-01: 19
   2025-10-01: 20
+  2026-10-01:
+    value: 21
+    metadata:
+      reference:
+        - title: CDSS All County Information Notice I-40-26
+          href: https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACINs/2026/I-40_26.pdf#page=4
 CO:
   2010-01-01: 0
   2017-10-01: 76
