@@ -16,7 +16,7 @@ class mt_tanf_eligible_child(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.mt.dhs.tanf.age_threshold
         year = period.this_year
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         # Prefer the student's own parent links, even across tax returns.
         unit = person.spm_unit.reference_entity.members_entity_id
         first, second = co_resident_parent_indices(person, year)

@@ -2,12 +2,7 @@ from policyengine_us.model_api import MONTHS_IN_YEAR, where
 
 
 def age_in_month(person, period):
-    age = person("monthly_age", period)
-    annual_age = person("age", period.this_year)
-    # Core pads missing rows with zero. The model marks explicit ages per
-    # person, so a newborn's reported zero wins over the default annual age.
-    reported = person("medicaid_ltss_monthly_age_explicit_marker", period)
-    return where((age == 0) & ~reported, annual_age, age)
+    return person("age_in_month", period)
 
 
 def is_dependent_child(person, period, age_limit):

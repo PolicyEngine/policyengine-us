@@ -7479,11 +7479,41 @@ def _install_ltss_core_delete_hook():
             _is_noop = (not _is_ignored) and _is_noop_ltss_sim_set_input(
                 self, variable_name, period, value
             )
+            # A flat dataset or variable map may load the explicit mask
+            # before the padded ages. Only live writes replace that mask.
+            saved_masks = {}
+            if variable_name == "monthly_age" and _IN_CSRA_BUILD.get():
+                import numpy as np
+                from policyengine_core import periods
+
+                marker = _LTSS_EXPLICIT_MARKER_MAP[variable_name]
+                if marker in self.tax_benefit_system.variables:
+                    p_obj = periods.period(period)
+                    if (
+                        p_obj.unit == periods.DAY
+                        and p_obj.size == 1
+                        and p_obj.start.day == 1
+                    ):
+                        p_obj = p_obj.first_month
+                    check_periods = (
+                        p_obj.get_subperiods(periods.MONTH)
+                        if (
+                            p_obj.unit == periods.YEAR
+                            or (p_obj.unit == periods.MONTH and p_obj.size > 1)
+                        )
+                        else [p_obj]
+                    )
+                    for check_p in check_periods:
+                        mask = self._get_recorded_input_array(marker, check_p)
+                        if mask is not None:
+                            saved_masks[check_p] = np.array(mask, copy=True)
             result = orig_set(self, variable_name, period, value)
             if not _is_ignored and not _is_noop:
                 _sync_ltss_marital_separation_set_input(
                     self, variable_name, period, value, raw_set_input=orig_set
                 )
+                for saved_p, saved_mask in saved_masks.items():
+                    orig_set(self, marker, saved_p, saved_mask)
             return result
 
         _set_input_with_ltss_sync._syncs_ltss_marital_sep = True
