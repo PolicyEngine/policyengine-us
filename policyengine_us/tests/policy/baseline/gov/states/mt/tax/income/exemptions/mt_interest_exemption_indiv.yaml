@@ -295,6 +295,7 @@
         taxable_interest_income: 800
         non_qualified_dividend_income: 1_000
         us_govt_interest_person: 1_000
+        mt_us_govt_mutual_fund_dividends_person: 1_000
     tax_units:
       tax_unit:
         members: [elder]
@@ -479,3 +480,106 @@
   output:
     mt_agi_indiv: [8_000, 5_400]
     mt_income_tax: 7.50
+
+- name: Treasury mutual fund dividends reported via aggregate ordinary_dividend_income preserve bank interest exemption
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    people:
+      elder:
+        age: 69
+        employment_income: 50_000
+        taxable_interest_income: 800
+        ordinary_dividend_income: 1_000
+        qualified_dividend_income: 0
+        us_govt_interest_person: 1_000
+        mt_us_govt_mutual_fund_dividends_person: 1_000
+    tax_units:
+      tax_unit:
+        members: [elder]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [elder]
+        state_code: MT
+  output:
+    mt_interest_exemption: 800
+    mt_interest_exemption_indiv: 800
+    mt_income_tax: 1_982.23
+
+- name: Unrelated non-qualified stock dividends do not restore senior interest exemption on Treasury interest
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    people:
+      elder:
+        age: 69
+        employment_income: 50_000
+        taxable_interest_income: 800
+        non_qualified_dividend_income: 800
+        us_govt_interest_person: 800
+    tax_units:
+      tax_unit:
+        members: [elder]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [elder]
+        state_code: MT
+  output:
+    mt_interest_exemption: 0
+    mt_interest_exemption_indiv: 0
+    mt_income_tax: 2_037.85
+
+- name: Senior dependent parent does not qualify younger spouses for Montana senior interest exemption
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    people:
+      head:
+        age: 45
+        employment_income: 50_000
+        taxable_interest_income: 800
+      spouse:
+        age: 44
+      parent:
+        age: 75
+        is_tax_unit_dependent: true
+        taxable_interest_income: 800
+    tax_units:
+      tax_unit:
+        members: [head, spouse, parent]
+    households:
+      household:
+        members: [head, spouse, parent]
+        state_code: MT
+  output:
+    mt_interest_exemption_eligible_person: [false, false, false]
+    mt_interest_exemption_person: [0, 0, 0]
+
+- name: Dependent Treasury interest subtraction does not leak into joint taxable Social Security
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    people:
+      head:
+        age: 69
+        employment_income: 25_000
+        social_security: 20_000
+        taxable_interest_income: 300
+      spouse:
+        age: 64
+      child:
+        age: 10
+        taxable_interest_income: 600
+        us_govt_interest_person: 600
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: MT
+  output:
+    mt_agi_joint: 26_500
+    mt_income_tax: 125.72

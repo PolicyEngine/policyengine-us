@@ -43,9 +43,11 @@ class mt_taxable_social_security_joint(Variable):
         # line 8: Montana subtractions + ald
         # Subtractions Schedule line 35 includes the partial pension, annuity,
         # and IRA income exemption (line 34).
-        subtractions = add(tax_unit, period, ["mt_subtractions"]) + tax_unit(
-            "mt_pension_exemption_joint", period
-        )
+        person = tax_unit.members
+        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        subtractions = tax_unit.sum(
+            person("mt_subtractions", period) * head_or_spouse
+        ) + tax_unit("mt_pension_exemption_joint", period)
         increased_subtractions = subtractions + ald_less_student_loan
         # line 9: line 6 - line 8, if line 8 >= line 6, return 0
         income_reduced_by_subtractions = max_(
