@@ -583,3 +583,81 @@
   output:
     mt_agi_joint: 26_500
     mt_income_tax: 125.72
+
+- name: Treasury mutual fund dividends reported via legacy dividend_income preserve bank interest exemption
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    people:
+      elder:
+        age: 69
+        employment_income: 50_000
+        taxable_interest_income: 800
+        dividend_income: 1_000
+        us_govt_interest_person: 1_000
+        mt_us_govt_mutual_fund_dividends_person: 1_000
+    tax_units:
+      tax_unit:
+        members: [elder]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [elder]
+        state_code: MT
+  output:
+    mt_interest_exemption: 800
+    mt_interest_exemption_indiv: 800
+    mt_income_tax: 1_982.23
+
+- name: Explicit mutual fund dividend attribution is capped at non-qualified dividends
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    people:
+      elder:
+        age: 69
+        employment_income: 50_000
+        taxable_interest_income: 1_000
+        ordinary_dividend_income: 700
+        qualified_dividend_income: 400
+        us_govt_interest_person: 900
+        mt_us_govt_mutual_fund_dividends_person: 600
+    tax_units:
+      tax_unit:
+        members: [elder]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [elder]
+        state_code: MT
+  output:
+    # Non-qualified dividends = 700 - 400 = 300, capping attributed mutual fund
+    # dividends at 300; direct U.S. govt interest = 900 - 300 = 600; eligible
+    # senior interest = 1,000 - 600 = 400.
+    mt_interest_exemption: 400
+    mt_interest_exemption_indiv: 400
+
+- name: Dependent Social Security benefits and Treasury interest do not create joint taxable Social Security
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    people:
+      head:
+        age: 69
+        employment_income: 31_400
+      spouse:
+        age: 64
+      child:
+        age: 10
+        social_security: 2_000
+        us_govt_interest_person: 600
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: MT
+  output:
+    mt_taxable_social_security_joint: 0
+    mt_income_tax: 326.65

@@ -7,13 +7,14 @@ def mt_eligible_senior_interest(person, period):
     Excludes direct U.S. government interest already exempt on Line 2
     (ARM 42.15.215), while honoring ``mt_us_govt_mutual_fund_dividends_person``
     for the portion of ``us_govt_interest_person`` attributable to non-qualified
-    mutual fund dividends (capped at ordinary less qualified dividends so
-    aggregate ``ordinary_dividend_income`` and component inputs behave identically).
+    mutual fund dividends (capped at effective dividends less qualified
+    dividends so legacy ``dividend_income``, aggregate ``ordinary_dividend_income``,
+    and component inputs behave identically).
     """
     taxable_interest = max_(person("taxable_interest_income", period), 0)
     us_govt = max_(person("us_govt_interest_person", period), 0)
     non_qualified_dividends = max_(
-        person("ordinary_dividend_income", period)
+        person("dividend_income", period)
         - max_(person("qualified_dividend_income", period), 0),
         0,
     )
