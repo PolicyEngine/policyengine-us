@@ -7,13 +7,9 @@ values:
     - interest_income
     - dividend_income
     - alimony_income
-    - taxable_ira_distributions
-    - taxable_401k_distributions
-    - taxable_sep_distributions
-    - taxable_403b_distributions
-    - keogh_distributions # Keogh plans don't have a Roth option.
+    - taxable_retirement_distributions
     - taxable_roth_conversions
-    - pension_income
+    - taxable_pension_income
     - rental_income
     - capital_gains
     - partnership_s_corp_income
@@ -27,8 +23,10 @@ values:
     - estate_income
     # Part I, other income: "All income is subject to Alabama income tax
     # unless specifically exempted by state law" (booklet page 7). Gifts are
-    # on the list of income not to report; strike benefits are not.
+    # on the list of income not to report; strike benefits and miscellaneous
+    # income (26 CFR 1.61-14) are not.
     - taxable_strike_benefits
+    - miscellaneous_income
     - al_other_additions
 
 metadata:

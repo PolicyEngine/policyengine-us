@@ -1,0 +1,25 @@
+description: National average annual Medicaid payment of Medicare premiums (primarily Part B buy-in) per full-year equivalent aged Medicaid enrollee, used as the Medicare-premium buy-in supplement for community non-LTSS full-benefit duals.
+metadata:
+  unit: currency-USD
+  period: year
+  label: Medicaid Medicare premium buy-in per non-LTSS dual enrollee
+  reference:
+  # MACPAC MACStats (Feb 2026), Exhibit 19: Medicaid Benefit Spending Per
+  # Full-Year Equivalent (FYE) Enrollee by Eligibility Group and Service
+  # Category, FY 2023, Aged column "Medicare premiums" row ($1,839), file
+  # page 64 (printed page 52), and Exhibit 14 (file page 51), sha256
+  # bcf8e0528d708aa2a9c89712ff06a34ea26d32bbca34d87363f86239e6c0be30.
+  # Proxy scope: Exhibit 19 averages realized CMS-64/T-MSIS Medicaid Medicare
+  # premium payments over all Aged FYE enrollees (including partial-benefit
+  # MSP enrollees and the ~3.2% non-dual aged cohort; 96.8% of Aged enrollees
+  # in Exhibit 14 are Medicare duals). Applied uniformly to community non-LTSS
+  # full-benefit duals of all ages because statutory Medicare Part B premiums
+  # ($164.90/mo x 12 = $1,978.80 in CY 2023) do not vary by age (<65 vs 65+);
+  # the realized $1,839 figure lies within 7% of the full-year statutory
+  # Part B rate while reflecting actual partial-year buy-in participation.
+  # Projected backward (2013-2022) and forward (2024-2100) in
+  # uprating_extensions.py via unwinding-bridged CMS NHE medical-cost growth.
+  - title: "EXHIBIT 19. Medicaid Benefit Spending Per Full-Year Equivalent (FYE) Enrollee by Eligibility Group and Service Category, FY 2023 | MACPAC #page 51,64"
+    href: https://www.macpac.gov/wp-content/uploads/2026/02/MACSTATS_Feb2026_WEB_508.pdf#page=64
+values:
+  2023-01-01: 1_839

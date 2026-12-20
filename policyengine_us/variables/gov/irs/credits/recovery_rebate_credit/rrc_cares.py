@@ -8,8 +8,8 @@ class rrc_cares(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/6428",
-        "https://www.law.cornell.edu/uscode/text/26/6428#g",
+        "https://uscode.house.gov/us/usc/t26/s6428/",
+        "https://uscode.house.gov/us/usc/t26/s6428/#g",
     )
 
     def formula(tax_unit, period, parameters):
