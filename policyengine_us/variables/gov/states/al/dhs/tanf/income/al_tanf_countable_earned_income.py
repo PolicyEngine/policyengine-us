@@ -1,12 +1,28 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import reform_changed_variable
+from policyengine_us.variables.gov.hhs.tanf.cash.income.tanf_gross_earned_income import (
+    _get_exact_tanf_gross_earned_input_f64,
+)
+
+
+def _recover_annual_f64(values):
+    """Recover exact float64 annual cents only when round-trip matches float32."""
+    raw_f64 = values.astype(np.float64)
+    if values.dtype != np.float32:
+        return raw_f64
+    annual_cents = np.round(raw_f64, 2)
+    return where(annual_cents.astype(np.float32) == values, annual_cents, raw_f64)
 
 
 def _recover_monthly_f64(values):
     """Recover exact float64 monthly cents or annual-cent/12 shares from float32."""
     raw_f64 = values.astype(np.float64)
     if values.dtype != np.float32:
-        return raw_f64
+        # Also recover widened float32 values (exact representable float32s).
+        as_f32 = raw_f64.astype(np.float32)
+        if not np.array_equal(as_f32.astype(np.float64), raw_f64):
+            return raw_f64
+        values = as_f32
     monthly_cents = np.round(raw_f64, 2)
     is_monthly_cent = monthly_cents.astype(np.float32) == values
     a12 = np.round(raw_f64 * MONTHS_IN_YEAR, 2)
@@ -25,9 +41,74 @@ def _monthly_exact_f64(entity, variable_name, period):
     """Read an income or expense in float64 without float32 annual/12 double rounding."""
     var = entity.simulation.tax_benefit_system.variables[variable_name]
     if var.definition_period == YEAR:
-        annual = entity(variable_name, period.this_year).astype(np.float64)
-        return np.round(annual, 2) / MONTHS_IN_YEAR
+        annual = _recover_annual_f64(entity(variable_name, period.this_year))
+        if var.quantity_type == STOCK:
+            return annual
+        return annual / MONTHS_IN_YEAR
     return _recover_monthly_f64(entity(variable_name, period))
+
+
+def _matches_monthly_f32(candidate_f64, observed_f32):
+    """Whether candidate_f64 produces observed_f32 under single or double float32 /12."""
+    if observed_f32.dtype != np.float32:
+        return np.isclose(
+            candidate_f64, observed_f32.astype(np.float64), rtol=0, atol=1e-9
+        )
+    a12 = candidate_f64 * MONTHS_IN_YEAR
+    return (candidate_f64.astype(np.float32) == observed_f32) | (
+        (a12.astype(np.float32) / np.float32(MONTHS_IN_YEAR)) == observed_f32
+    )
+
+
+def _reformed_person_gross_f64(person, period, parameters, monthly_gross):
+    """Preserve annual-source precision under custom tanf_gross_earned_income reforms."""
+    system = person.simulation.tax_benefit_system
+    var = system.variables["tanf_gross_earned_income"]
+    if var.is_neutralized:
+        return np.zeros(person.count, dtype=np.float64)
+
+    # Pure adds-only replacement variable (no custom formula/guards): sum adds directly.
+    if (
+        isinstance(var.adds, (list, tuple))
+        and len(var.adds) > 0
+        and var.defined_for is None
+        and var.calculate_output is None
+        and var.end is None
+        and not getattr(var, "formulas", None)
+        and all(
+            s in system.variables
+            and system.variables[s].entity.key == person.entity.key
+            for s in var.adds
+        )
+    ):
+        total = np.zeros(person.count, dtype=np.float64)
+        for s in var.adds:
+            total = total + _monthly_exact_f64(person, s, period)
+        if np.all(_matches_monthly_f32(total, monthly_gross)):
+            return total
+
+    # Formula-based replacement (e.g. wage-only reform returning a source):
+    # match per person against exact annual sources (or their sum) before
+    # falling back to monthly float32 recovery, resolving >$98,304/yr collisions.
+    fallback = _recover_monthly_f64(monthly_gross)
+    sources = parameters(period).gov.hhs.tanf.cash.income.sources.earned
+    valid_sources = [
+        s
+        for s in sources
+        if s in system.variables and system.variables[s].entity.key == person.entity.key
+    ]
+    if not valid_sources:
+        return fallback
+
+    source_vals = [_monthly_exact_f64(person, s, period) for s in valid_sources]
+    candidates = [sum(source_vals)] + source_vals
+    result = fallback.copy()
+    matched = np.zeros(person.count, dtype=bool)
+    for cand in candidates:
+        take = (~matched) & _matches_monthly_f32(cand, monthly_gross)
+        result = where(take, cand, result)
+        matched = matched | take
+    return result
 
 
 class al_tanf_countable_earned_income(Variable):
@@ -59,14 +140,23 @@ class al_tanf_countable_earned_income(Variable):
         # Read tanf_gross_earned_income unconditionally so Core tracks the
         # dependency for branch invalidation when a branch overrides it.
         monthly_gross = person("tanf_gross_earned_income", period)
-        if has_input_for_period(
-            person.simulation, "tanf_gross_earned_income", period
-        ) or reform_changed_variable(
+        if has_input_for_period(person.simulation, "tanf_gross_earned_income", period):
+            exact_input = _get_exact_tanf_gross_earned_input_f64(
+                person.simulation, period, monthly_gross
+            )
+            person_gross_clean = (
+                exact_input
+                if exact_input is not None
+                else _recover_monthly_f64(monthly_gross)
+            )
+        elif reform_changed_variable(
             person.simulation.tax_benefit_system,
             "tanf_gross_earned_income",
             period,
         ):
-            person_gross_clean = _recover_monthly_f64(monthly_gross)
+            person_gross_clean = _reformed_person_gross_f64(
+                person, period, parameters, monthly_gross
+            )
         else:
             # Preserve annual-source cents before monthly division and
             # aggregation so high-dollar annual wages do not lose cents to
