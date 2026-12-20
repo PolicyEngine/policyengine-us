@@ -329,3 +329,61 @@
     sc_tanf_countable_resources:
       1996-09: 0
       1996-10: 2_501
+
+- name: Annual and monthly unit-level equity overrides in separate households stay independent
+  period: 2026
+  input:
+    people:
+      parentA:
+        age: 40
+      childA:
+        age: 10
+      parentB:
+        age: 35
+      childB:
+        age: 8
+      parentC:
+        age: 42
+      childC:
+        age: 9
+    spm_units:
+      unitA:
+        members: [parentA, childA]
+        spm_unit_cash_assets: 0
+        sc_tanf_other_real_estate_equity_override:
+          2026: 0
+      unitB:
+        members: [parentB, childB]
+        spm_unit_cash_assets: 0
+        sc_tanf_other_real_estate_equity_override:
+          2026-02: 0
+      unitC:
+        members: [parentC, childC]
+        spm_unit_cash_assets: 0
+        sc_tanf_other_real_estate_equity_override:
+          2026: 2_600
+    households:
+      householdA:
+        members: [parentA, childA]
+        state_code: SC
+        household_other_real_estate_equity: 2_600
+      householdB:
+        members: [parentB, childB]
+        state_code: SC
+        household_other_real_estate_equity: 2_600
+      householdC:
+        members: [parentC, childC]
+        state_code: SC
+        household_other_real_estate_equity: 0
+  output:
+    # unitA's annual 0 override holds in Jan, Feb, and Mar despite unitB's
+    # Feb-only monthly override. unitB falls back to 2_600 in Jan and Mar.
+    # unitC's annual 2_600 override holds in all three months.
+    sc_tanf_countable_resources:
+      2026-01: [0, 2_600, 2_600]
+      2026-02: [0, 0, 2_600]
+      2026-03: [0, 2_600, 2_600]
+    sc_tanf:
+      2026-01: [356, 0, 0]
+      2026-02: [356, 356, 0]
+      2026-03: [356, 0, 0]
