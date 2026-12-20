@@ -457,3 +457,30 @@
     # Federal OASDI (6.2%) + HI (1.45%) on $60,000 = $4,590 across all states,
     # excluding CA SDI and NY DBL/PFL state employee payroll contributions.
     taxsim_tfica: [4_590, 4_590, 4_590]
+
+- name: taxsim_tfica honors abolish_payroll_tax reform for employee FICA while preserving SECA
+  period: 2026
+  reforms:
+    gov.contrib.ubi_center.flat_tax.abolish_payroll_tax: true
+  input:
+    people:
+      worker:
+        age: 35
+        employment_income: 60_000
+      self_employed:
+        age: 35
+        self_employment_income: 20_000
+    tax_units:
+      tu_emp:
+        members: [worker]
+      tu_se:
+        members: [self_employed]
+    households:
+      hh_emp:
+        members: [worker]
+        state_code: TX
+      hh_se:
+        members: [self_employed]
+        state_code: TX
+  output:
+    taxsim_tfica: [0, 2_825.91]
