@@ -334,3 +334,118 @@
   output:
     # From 2018 military retirement has its own exemption line, so the 65 Special credit applies: 3 credits at $26
     ar_personal_credits_base: 78
+
+- name: Arkansas aged joint filers with small pensions take 65 Special credit over retirement exemption
+  period: 2025
+  input:
+    people:
+      head:
+        age: 65
+        employment_income: 49_784
+        taxable_pension_income: 581
+      spouse:
+        age: 67
+        taxable_pension_income: 581
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_claims_retirement_or_disability_benefits_exemption_person: [false, false]
+    ar_capped_retirement_or_disability_benefits_exemption_person: [0, 0]
+    ar_personal_credits_base: 174
+    ar_income_tax: 1_202
+
+- name: Arkansas aged joint filers with large pensions keep retirement exemption over 65 Special credit
+  period: 2025
+  input:
+    people:
+      head:
+        age: 65
+        employment_income: 49_784
+        taxable_pension_income: 5_000
+      spouse:
+        age: 67
+        taxable_pension_income: 5_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_claims_retirement_or_disability_benefits_exemption_person: [true, true]
+    ar_capped_retirement_or_disability_benefits_exemption_person: [5_000, 5_000]
+    ar_personal_credits_base: 116
+    ar_income_tax: 1_213
+
+- name: Arkansas aged joint filers optimize 65 Special credit per spouse independently
+  period: 2025
+  input:
+    people:
+      head:
+        age: 65
+        employment_income: 49_784
+        taxable_pension_income: 581
+      spouse:
+        age: 67
+        taxable_pension_income: 5_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_claims_retirement_or_disability_benefits_exemption_person: [false, true]
+    ar_capped_retirement_or_disability_benefits_exemption_person: [0, 5_000]
+    ar_personal_credits_base: 145
+    ar_income_tax: 1_208
+
+- name: Arkansas aged military retiree with small remaining pension cap waives pension exemption while keeping military exemption
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 66
+        employment_income: 50_000
+        military_retirement_pay: 5_500
+        taxable_pension_income: 2_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [person1]
+        state_code: AR
+  output:
+    ar_claims_retirement_or_disability_benefits_exemption_person: false
+    ar_capped_retirement_or_disability_benefits_exemption_person: 5_500
+    ar_personal_credits_base: 87
+
+- name: Arkansas pre-2018 aged military retiree with small retirement waives shared exemption for 65 Special credit
+  period: 2017
+  input:
+    people:
+      person1:
+        age: 66
+        employment_income: 50_000
+        military_retirement_pay: 300
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [person1]
+        state_code: AR
+  output:
+    ar_claims_retirement_or_disability_benefits_exemption_person: false
+    ar_capped_retirement_or_disability_benefits_exemption_person: 0
+    ar_personal_credits_base: 78
