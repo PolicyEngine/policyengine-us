@@ -338,7 +338,7 @@
     # Joint charity remains intact regardless of the separate allocation rate.
     mt_itemized_deductions_joint: [0, 0, 0, 400, 0, 0, 800, 0, 0]
 
-- name: Charitable deduction splits at reformed spouse allocation share 0 and preserves joint total.25
+- name: Charitable deduction splits at reformed spouse allocation share 0.25 and preserves joint total
   period: 2022
   absolute_error_margin: 0.01
   input:
@@ -379,7 +379,7 @@
     # Joint charity remains intact regardless of the separate allocation rate.
     mt_itemized_deductions_joint: [0, 0, 0, 400, 0, 0, 800, 0, 0]
 
-- name: Charitable deduction splits at reformed spouse allocation share 0 and preserves joint total.75
+- name: Charitable deduction splits at reformed spouse allocation share 0.75 and preserves joint total
   period: 2022
   absolute_error_margin: 0.01
   input:
