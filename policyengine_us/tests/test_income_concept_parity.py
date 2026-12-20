@@ -423,6 +423,7 @@ FORMULA_READS = {
     "employment_income_behavioral_response": SHARE,
     "free_school_meals": SCHOOL_MEAL_SHARE,
     "ia_ssa_federal": INCOME_TEST,
+    "id_tafi": OFFSET,
     "in_ssp_rcap": OFFSET,
     "in_ssp_sapn": OFFSET,
     "ks_tanf": INCOME_TEST,
@@ -536,7 +537,10 @@ RULED_READS = {
 # or a helper's: capital_gains_behavioral_response reads the response
 # parameter its form names and copies and neutralizes variables named in
 # constant lists. ia_ssa and sd_ssp_independent loop over SSI's earned and
-# unearned income sources to test for other income. The school meal formulas
+# unearned income sources to test for other income. id_tafi loops over
+# Idaho TAFI's earned and unearned income sources in float64 to compute
+# countable income and subtract it from the maximum grant. The school meal
+# formulas
 # read school_meal_{meal}_tier and school_meal_child_{meal}_tier for breakfast
 # and lunch to allocate the subsidy by meal and tier. The four Social Security
 # benefits read social_security_{type}_base, _source, _joint_cola_factor,
@@ -551,6 +555,7 @@ READS_BY_COMPUTED_NAME = {
     "capital_gains_behavioral_response",
     "free_school_meals",
     "ia_ssa",
+    "id_tafi",
     "reduced_price_school_meals",
     "sd_ssp_independent",
     "social_security_dependents",
