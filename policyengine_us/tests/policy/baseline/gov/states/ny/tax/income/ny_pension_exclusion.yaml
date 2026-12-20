@@ -490,3 +490,41 @@
   output:
     ny_subtractions: 0
     ny_agi: 0
+
+- name: Lone older adult marked dependent with aggregate pension gets zero person-level exclusion
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 65
+        is_tax_unit_dependent: true
+        taxable_pension_income: 3_000
+    tax_units:
+      tax_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer]
+        state_code: NY
+  output:
+    ny_pension_exclusion: 0
+    ny_agi: 0
+
+- name: Negative public pension does not inflate private pension exclusion above federal AGI
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 65
+        taxable_private_pension_income: 4_000
+        taxable_public_pension_income: -1_000
+    tax_units:
+      tax_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer]
+        state_code: NY
+  output:
+    ny_pension_exclusion: 3_000
+    ny_agi: 0

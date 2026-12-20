@@ -38,12 +38,12 @@ class ny_pension_exclusion(Variable):
             # private) and aggregate inputs without ever subtracting pension
             # income that Core zero-filled out of federal AGI.
             total_pension = person("taxable_pension_income", period)
-            public_pension = person("taxable_public_pension_income", period)
+            public_pension = max_(person("taxable_public_pension_income", period), 0)
             pension_income = pension_income + max_(total_pension - public_pension, 0)
         age = person("age", period)
         meets_age_test = age >= p.min_age
         # The exclusion applies only to pensions included in federal AGI.
         # Dependents' pensions are not; they report them on their own return.
-        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        non_dependent = ~person("is_tax_unit_dependent", period)
 
-        return head_or_spouse * meets_age_test * min_(pension_income, p.cap)
+        return non_dependent * meets_age_test * min_(pension_income, p.cap)
