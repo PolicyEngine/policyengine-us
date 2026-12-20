@@ -7,6 +7,10 @@ class co_chp(Variable):
     label = "Colorado Child Health Plan Plus expense savings"
     definition_period = YEAR
     reference = (
+        # PDF pages 22-25
+        "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12687&fileName=10%20CCR%202505-3#page=22",
+        # PDF pages 80, 168
+        "https://web.archive.org/web/20260822054644id_/https://hcpf.colorado.gov/sites/hcpf/files/DH_Full%20Contract%20All%20Exhibits%20and%20Rates%202025.pdf#page=80",
         "https://hcpf.colorado.gov/sites/hcpf/files/CHP%2024-02-23-A%20PRR%20-%20May%202025.pdf#page=16",
     )
     defined_for = StateCode.CO
@@ -24,12 +28,13 @@ class co_chp(Variable):
         elements = p.expenses
         for element in elements:
             state_copay = p.copays[element].calc(income_level)
-            # HCPF CHP+ contract 23-176731A5, section 11.10.1, authorizes
-            # copays up to the statewide schedule, not mandatory charges.
+            # Use the statewide schedule under 10 CCR 2505-3 section 320.1
+            # or the member's plan amount if lower (contract 23-176731A5,
+            # section 11.10.1).
+            plan_copay = min_(state_copay, plan_limits[element])
             # Preserve the program's upper income limit. A member within
             # the eligibility disregard can still have a plan-specific
             # copay even above the last finite statewide bracket.
-            plan_copay = min_(state_copay, plan_limits[element])
             scheduled_copay = where(in_income_range, plan_copay, np.inf)
             # Multiplying an infinite scheduled copay by zero yields NaN.
             copay = where(pregnancy_exemption, 0, scheduled_copay)

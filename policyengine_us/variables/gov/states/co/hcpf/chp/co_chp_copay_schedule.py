@@ -21,12 +21,14 @@ class co_chp_copay_schedule(Variable):
     defined_for = StateCode.CO
     documentation = (
         "Report the member's medical plan and, for Rocky Mountain Health "
-        "Plans, the copay level printed on the member ID card. If unknown, "
-        "the statewide schedule is used. Plan-specific amounts are "
-        "available from 2025 where documented."
+        "Plans, the copay level printed on the member ID card. The statewide "
+        "schedule applies when the plan is unknown or has no lower copay "
+        "on January 1."
     )
     reference = (
-        "https://hcpf.colorado.gov/sites/hcpf/files/FY26_27%20HCPF%20JBC%20Hearing%20Question%20Responses.pdf#page=109",
-        # PDF pages 20-22
-        "https://www.uhc.com/communityplan/assets/plandocuments/handbook/en/CO-RMHP-CHP%2B-Handbook-EN.pdf#page=20",
+        "https://web.archive.org/web/20260822054659id_/https://hcpf.colorado.gov/sites/hcpf/files/FY26-27%20HCPF%20JBC%20Hearing%20Question%20Responses-B.pdf#page=109",
+        # PDF pages 18-20
+        "https://web.archive.org/web/20240216173549id_/https://www.uhc.com/communityplan/assets/plandocuments/handbook/en/CO-RMHP-CHP%2B-Handbook-EN.pdf#page=18",
+        # PDF pages 21-22
+        "https://web.archive.org/web/20260424070803id_/https://www.uhc.com/communityplan/assets/plandocuments/handbook/en/CO-RMHP-CHP%2B-Handbook-EN.pdf#page=21",
     )
