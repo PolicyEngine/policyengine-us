@@ -12,4 +12,7 @@ class or_schedule_1a_subtractions(Variable):
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states["or"].tax.income.subtractions
-        return sum(max_(0, tax_unit(name, period)) for name in p.schedule_1a)
+        total = np.zeros(tax_unit.count, dtype=float)
+        for name in p.schedule_1a:
+            total = total + max_(0, tax_unit(name, period))
+        return total
