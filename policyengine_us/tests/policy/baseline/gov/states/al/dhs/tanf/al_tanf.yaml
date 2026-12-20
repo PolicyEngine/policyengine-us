@@ -787,3 +787,34 @@
     # $5,050.00 / 12 = $420.833333 -> $126.25 - $0.083333 = $294.50 -> $0 grant.
     # $40,000.00 / 12 = $3,333.333333 -> $1,000.00 - $2,038.833333 = $294.50 -> $0 grant.
     al_tanf: [10, 0, 0]
+
+- name: High-dollar annual tanf_gross_earned_income overrides preserve exact annual cents
+  period: 2026-01
+  input:
+    people:
+      parent_elig:
+        age: {2026: 30}
+        tanf_gross_earned_income: {2026: 98_311.40}
+      child_elig:
+        age: {2026: 5}
+      parent_over:
+        age: {2026: 30}
+        tanf_gross_earned_income: {2026: 98_304.31}
+      child_over:
+        age: {2026: 5}
+    spm_units:
+      unit_elig:
+        members: [parent_elig, child_elig]
+        childcare_expenses: {2026: 65_284.00}
+      unit_over:
+        members: [parent_over, child_over]
+        childcare_expenses: {2026: 65_278.99}
+    households:
+      hh_elig:
+        members: [parent_elig, child_elig]
+        state_code: {2026: AL}
+      hh_over:
+        members: [parent_over, child_over]
+        state_code: {2026: AL}
+  output:
+    al_tanf: [10, 0]

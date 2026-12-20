@@ -9,8 +9,11 @@ def _recover_monthly_f64(values):
         return raw_f64
     monthly_cents = np.round(raw_f64, 2)
     is_monthly_cent = monthly_cents.astype(np.float32) == values
-    annual_prorated = np.round(raw_f64 * MONTHS_IN_YEAR, 2) / MONTHS_IN_YEAR
-    is_annual_cent = annual_prorated.astype(np.float32) == values
+    a12 = np.round(raw_f64 * MONTHS_IN_YEAR, 2)
+    annual_prorated = a12 / MONTHS_IN_YEAR
+    is_annual_cent = (annual_prorated.astype(np.float32) == values) | (
+        (a12.astype(np.float32) / np.float32(MONTHS_IN_YEAR)) == values
+    )
     return where(
         is_monthly_cent,
         monthly_cents,

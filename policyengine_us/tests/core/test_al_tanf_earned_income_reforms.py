@@ -80,8 +80,9 @@ def test_al_tanf_preserves_deduction_precision_under_custom_gross_earnings_refor
         (Reform,),
         {"apply": lambda self: self.replace_variable(tanf_gross_earned_income)},
     )
-    sim = Simulation(
-        tax_benefit_system=replace_reform(CountryTaxBenefitSystem()),
-        situation=_base_situation(wages=5_031.40, pension=12),
-    )
-    assert sim.calculate("al_tanf", "2026-01")[0] == pytest.approx(10.0)
+    for wages, pension in [(5_031.40, 12), (5_021.40, 19)]:
+        sim = Simulation(
+            tax_benefit_system=replace_reform(CountryTaxBenefitSystem()),
+            situation=_base_situation(wages=wages, pension=pension),
+        )
+        assert sim.calculate("al_tanf", "2026-01")[0] == pytest.approx(10.0)
