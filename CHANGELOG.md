@@ -1,3 +1,10 @@
+## [2.239.9] - 2026-12-20
+
+### Fixed
+
+- Excluded nonfarm self-employment and rental losses when calculating income for Michigan Child Development and Care.
+
+
 ## [2.239.8] - 2026-12-20
 
 ### Fixed
