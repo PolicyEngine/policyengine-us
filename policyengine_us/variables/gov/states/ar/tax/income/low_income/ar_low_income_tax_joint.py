@@ -12,6 +12,8 @@ class ar_low_income_tax_joint(Variable):
         "https://www.arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/2021R/Public/ACT483.pdf#page=3",
         "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf#page=12",
         "https://www.dfa.arkansas.gov/wp-content/uploads/TaxTables_FI_2025.pdf#page=3",
+        "https://law.justia.com/codes/arkansas/title-26/subtitle-5/chapter-51/subchapter-3/section-26-51-301/",
+        "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf#page=14",
     )
     defined_for = StateCode.AR
 
@@ -36,7 +38,17 @@ class ar_low_income_tax_joint(Variable):
         dependents = where(
             filer_is_dependent, 0, person.tax_unit("tax_unit_dependents", period)
         )
-        return select(
+        # A.C.A. § 26-51-301(h) and AR1000F Line 26: a taxpayer claiming a
+        # retirement or disability benefits exemption under § 26-51-307 is not
+        # eligible to use the Low Income Tax Tables.
+        claims_retirement_exemption = person.tax_unit.any(
+            person(
+                "ar_capped_retirement_or_disability_benefits_exemption_person",
+                period,
+            )
+            > 0
+        )
+        low_income_tax = select(
             [
                 filing_status_separate == status.SINGLE,
                 (filing_status_separate == status.HEAD_OF_HOUSEHOLD)
@@ -69,3 +81,4 @@ class ar_low_income_tax_joint(Variable):
             ],
             default=0,
         )
+        return where(claims_retirement_exemption, np.inf, low_income_tax)

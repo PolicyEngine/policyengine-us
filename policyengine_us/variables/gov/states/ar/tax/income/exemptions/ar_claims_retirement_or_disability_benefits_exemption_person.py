@@ -1,19 +1,28 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.period_branch import get_override_branch
 
-_UPSTREAM_FIXED_VARS = (
+_COMMON_FIXED_VARS = (
     "ar_exemptions",
-    "ar_agi_indiv",
-    "ar_agi_joint",
-    "ar_taxable_income_indiv",
-    "ar_taxable_income_joint",
-    "ar_net_taxable_income_joint",
-    "ar_income_tax_before_non_refundable_credits_indiv",
-    "ar_income_tax_before_non_refundable_credits_joint",
     "ar_income_tax_before_non_refundable_credits_unit",
     "ar_personal_credits_base",
     "ar_personal_credits_potential",
     "ar_personal_credits",
+    "ar_income_tax_before_refundable_credits",
+    "ar_income_tax",
+)
+
+_JOINT_FIXED_VARS = (
+    "ar_agi_joint",
+    "ar_taxable_income_joint",
+    "ar_net_taxable_income_joint",
+    "ar_income_tax_before_non_refundable_credits_joint",
+    "ar_low_income_tax_joint",
+)
+
+_SEPARATE_FIXED_VARS = (
+    "ar_agi_indiv",
+    "ar_taxable_income_indiv",
+    "ar_income_tax_before_non_refundable_credits_indiv",
 )
 
 
@@ -23,14 +32,20 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
     label = "Person claims the Arkansas retirement or disability benefits exemption"
     documentation = (
         "Whether an Arkansas head or spouse claims the $6,000 retirement or "
-        "disability benefits exemption on Line 18 rather than taking the "
-        "65 Special personal tax credit on Line 7A. An aged filer may choose "
-        "whichever yields lower Arkansas income tax."
+        "disability benefits exemption on Line 18 rather than waiving it to "
+        "claim the 65 Special personal tax credit on Line 7A or to qualify "
+        "for the Low Income Tax Tables under A.C.A. § 26-51-301(h). Filers "
+        "choose whichever yields lower Arkansas income tax."
     )
     definition_period = YEAR
     reference = (
+        "https://law.justia.com/codes/arkansas/title-26/subtitle-5/chapter-51/subchapter-3/section-26-51-301/",
+        "https://law.justia.com/codes/arkansas/title-26/subtitle-5/chapter-51/subchapter-3/section-26-51-307/",
+        "https://www.arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/2017R/Public/ACT141.pdf#page=4",
+        "https://www.arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/2023R/Public/ACT358.pdf",
         "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf#page=12",
         "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf#page=13",
+        "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf#page=14",
     )
     defined_for = StateCode.AR
 
@@ -38,7 +53,6 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
         p_retirement = parameters(
             period
         ).gov.states.ar.tax.income.exemptions.retirement_or_disability_benefits
-        p_credits = parameters(period).gov.states.ar.tax.income.credits.personal
         sim = person.simulation
 
         eligible_pension = person(
@@ -47,8 +61,8 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
         military_retirement = person("ar_military_retirement_income_person", period)
 
         # If the capped exemption itself was supplied as an explicit input,
-        # waiving cannot change it; infer whether a non-military exemption
-        # (or pre-2018 shared exemption) was claimed from the supplied amount.
+        # waiving cannot change it; infer whether a subsection (a) exemption
+        # was claimed from the supplied amount.
         if has_input_for_period(
             sim,
             "ar_capped_retirement_or_disability_benefits_exemption_person",
@@ -59,12 +73,18 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
                 period,
             )
             if p_retirement.military_retirement_fully_exempt:
-                return capped > military_retirement
+                if p_retirement.military_retirement_allows_remaining_cap:
+                    return capped > military_retirement
+                return (capped > 0) & (capped != military_retirement)
             return capped > 0
 
         if p_retirement.military_retirement_fully_exempt:
-            remaining_cap = max_(p_retirement.cap - military_retirement, 0)
-            potential_exemption = min_(eligible_pension, remaining_cap)
+            if p_retirement.military_retirement_allows_remaining_cap:
+                remaining_cap = max_(p_retirement.cap - military_retirement, 0)
+                potential_exemption = min_(eligible_pension, remaining_cap)
+            else:
+                civilian_exempt = min_(eligible_pension, p_retirement.cap)
+                potential_exemption = max_(civilian_exempt - military_retirement, 0)
         else:
             potential_exemption = min_(
                 eligible_pension + military_retirement, p_retirement.cap
@@ -72,16 +92,34 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
 
         has_exemption = potential_exemption > 0
 
-        # If intermediate Arkansas tax variables are overridden directly,
-        # branch comparisons would not reflect the real exemption-vs-credit
-        # trade-off; keep the exemption whenever eligible.
-        if any(has_input_for_period(sim, v, period) for v in _UPSTREAM_FIXED_VARS):
+        # Scope override guards to the filing path each tax unit can use.
+        tax_unit = person.tax_unit
+        if any(has_input_for_period(sim, v, period) for v in _COMMON_FIXED_VARS):
             return has_exemption
 
+        filing_status = tax_unit("filing_status", period)
+        statuses = filing_status.possible_values
+        married_person = (filing_status == statuses.JOINT) | (
+            filing_status == statuses.SEPARATE
+        )
+        files_sep_overridden = has_input_for_period(sim, "ar_files_separately", period)
+        if files_sep_overridden:
+            forced_sep = tax_unit("ar_files_separately", period)
+            can_use_joint_person = ~forced_sep
+            can_use_sep_person = forced_sep
+        else:
+            can_use_joint_person = np.ones_like(married_person, dtype=bool)
+            can_use_sep_person = married_person
+
+        blocked_person = np.zeros_like(married_person, dtype=bool)
+        if any(has_input_for_period(sim, v, period) for v in _JOINT_FIXED_VARS):
+            blocked_person = blocked_person | can_use_joint_person
+        if any(has_input_for_period(sim, v, period) for v in _SEPARATE_FIXED_VARS):
+            blocked_person = blocked_person | can_use_sep_person
+
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-        aged = person("age", period) >= p_credits.age_threshold
         in_ar = person.household("state_code", period) == StateCode.AR
-        candidate = in_ar & head_or_spouse & aged & has_exemption
+        candidate = in_ar & head_or_spouse & has_exemption & ~blocked_person
 
         if not np.any(candidate):
             return has_exemption
@@ -89,18 +127,27 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
         is_head = person("is_tax_unit_head", period)
         slot_a = candidate & is_head
         slot_b = candidate & ~is_head
-        tax_unit = person.tax_unit
 
         def eval_tax(claims_mask, tag):
+            branch_name = f"ar_ret_exemption_{tag}"
+            # Always create a fresh comparison branch so repeated set_input
+            # mutations on the caller branch never see stale cached results.
+            if branch_name != sim.branch_name:
+                sim.branches.pop(branch_name, None)
             branch = get_override_branch(
                 sim,
-                f"ar_ret_exemption_{tag}",
+                branch_name,
                 period,
                 {
                     "ar_claims_retirement_or_disability_benefits_exemption_person": claims_mask
                 },
+                inherit_calculated=False,
             )
-            return branch.calculate("ar_income_tax", period)
+            try:
+                return branch.calculate("ar_income_tax", period)
+            finally:
+                if branch_name != sim.branch_name:
+                    sim.branches.pop(branch_name, None)
 
         # Evaluate keeping the exemption first so ties keep the exemption.
         best_claims = has_exemption.copy()

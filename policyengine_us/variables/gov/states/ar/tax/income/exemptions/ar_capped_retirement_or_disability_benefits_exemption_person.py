@@ -8,6 +8,8 @@ class ar_capped_retirement_or_disability_benefits_exemption_person(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
+        "https://www.arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/2017R/Public/ACT141.pdf#page=4",
+        "https://www.arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/2023R/Public/ACT358.pdf",
         "https://www.dfa.arkansas.gov/wp-content/uploads/2024_AR1000F_and_AR1000NR_Instructions.pdf#page=13",
         "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf#page=13",
     )
@@ -28,15 +30,26 @@ class ar_capped_retirement_or_disability_benefits_exemption_person(Variable):
             period,
         )
         if p.military_retirement_fully_exempt:
-            # Military retirement is fully exempt (no cap). The $6,000 cap
-            # applies to pension/IRA, reduced by military retirement.
-            remaining_cap = max_(p.cap - military_retirement_exemption, 0)
-            pension_exempt = where(
-                claims_exemption,
-                min_(eligible_pension_income, remaining_cap),
-                0,
+            if p.military_retirement_allows_remaining_cap:
+                # From 2023 (Act 358 of 2023), military retirement is fully
+                # exempt and any unused portion of the $6,000 cap may apply to
+                # non-military retirement/IRA income.
+                remaining_cap = max_(p.cap - military_retirement_exemption, 0)
+                pension_exempt = where(
+                    claims_exemption,
+                    min_(eligible_pension_income, remaining_cap),
+                    0,
+                )
+                return military_retirement_exemption + pension_exempt
+            # For 2018-2022 (Act 141 of 2017, A.C.A. § 26-51-307(f)), a
+            # taxpayer could not combine the full military retirement exemption
+            # with the $6,000 civilian retirement exemption.
+            civilian_exempt = min_(eligible_pension_income, p.cap)
+            return where(
+                claims_exemption & (civilian_exempt > military_retirement_exemption),
+                civilian_exempt,
+                military_retirement_exemption,
             )
-            return military_retirement_exemption + pension_exempt
         # Before 2018, military retirement was reported with employment-related
         # pensions and shared the same $6,000 exemption.
         return where(

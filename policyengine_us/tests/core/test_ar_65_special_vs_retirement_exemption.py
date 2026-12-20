@@ -64,8 +64,8 @@ def test_ar_65_special_vs_retirement_exemption_multi_unit_and_nested_branch():
         [174.0, 116.0, 145.0, 0.0]
     )
 
-    # Nested caller branch must optimize cleanly with branch-local inputs and
-    # leave the parent simulation's cached choices intact.
+    # Nested caller branch must optimize cleanly across repeated set_input
+    # mutations on the same branch and leave the parent simulation intact.
     branch = sim.get_branch("caller_branch")
     branch.set_input(
         "taxable_pension_income",
@@ -77,6 +77,22 @@ def test_ar_65_special_vs_retirement_exemption_multi_unit_and_nested_branch():
             "ar_claims_retirement_or_disability_benefits_exemption_person", 2025
         )
     ) == [True, True, False, False, False, True, False]
+    assert branch.calculate("ar_income_tax", 2025)[0] == pytest.approx(1_213.0)
+
+    # Second mutation on the same caller branch must not reuse stale comparison
+    # branches from the first calculation.
+    branch.set_input(
+        "taxable_pension_income",
+        2025,
+        np.array([581, 581, 5_000, 5_000, 581, 5_000, 500], dtype=np.float32),
+    )
+    assert list(
+        branch.calculate(
+            "ar_claims_retirement_or_disability_benefits_exemption_person", 2025
+        )
+    ) == [False, False, True, True, False, True, False]
+    assert branch.calculate("ar_income_tax", 2025)[0] == pytest.approx(1_202.0)
+
     assert list(
         sim.calculate(
             "ar_claims_retirement_or_disability_benefits_exemption_person", 2025
@@ -84,35 +100,63 @@ def test_ar_65_special_vs_retirement_exemption_multi_unit_and_nested_branch():
     ) == [False, False, True, True, False, True, False]
 
 
-def test_ar_65_special_federal_first_and_explicit_capped_override():
+def test_ar_65_special_federal_salt_invariance_and_overrides():
     tbs = CountryTaxBenefitSystem()
-    # Calling federal income_tax first (which pulls state_income_tax -> ar_income_tax)
-    # must optimize cleanly without circularity.
-    sim_fed = Simulation(
-        tax_benefit_system=tbs,
-        situation={
-            "people": {
-                "head": {
-                    "age": {2025: 65},
-                    "employment_income": {2025: 49_784},
-                    "taxable_pension_income": {2025: 581},
-                },
-                "spouse": {
-                    "age": {2025: 67},
-                    "taxable_pension_income": {2025: 581},
-                },
+    base_sit = {
+        "people": {
+            "head": {
+                "age": {2025: 65},
+                "employment_income": {2025: 49_784},
+                "taxable_pension_income": {2025: 581},
             },
-            "tax_units": {"tu": {"members": ["head", "spouse"]}},
-            "households": {
-                "hh": {"members": ["head", "spouse"], "state_code": {2025: "AR"}}
+            "spouse": {
+                "age": {2025: 67},
+                "taxable_pension_income": {2025: 581},
             },
         },
-    )
-    sim_fed.calculate("income_tax", 2025)
-    assert sim_fed.calculate("ar_income_tax", 2025)[0] == pytest.approx(1_202.0)
+        "tax_units": {"tu": {"members": ["head", "spouse"]}},
+        "households": {
+            "hh": {"members": ["head", "spouse"], "state_code": {2025: "AR"}}
+        },
+    }
+    # Calculating federal income_tax first (SALT uses estimated withholding,
+    # not final state liability) must leave federal tax/SALT invariant to the
+    # Arkansas election while state_income_tax reflects the winning election.
+    sim_fed = Simulation(tax_benefit_system=tbs, situation=base_sit)
+    fed_tax_opt = sim_fed.calculate("income_tax", 2025)[0]
+    salt_opt = sim_fed.calculate("salt_deduction", 2025)[0]
+    assert sim_fed.calculate("state_income_tax", 2025)[0] == pytest.approx(1_202.0)
     assert sim_fed.calculate("ar_personal_credits_base", 2025)[0] == pytest.approx(
         174.0
     )
+
+    forced_sit = {
+        "people": {
+            "head": {
+                "age": {2025: 65},
+                "employment_income": {2025: 49_784},
+                "taxable_pension_income": {2025: 581},
+                "ar_claims_retirement_or_disability_benefits_exemption_person": {
+                    2025: True
+                },
+            },
+            "spouse": {
+                "age": {2025: 67},
+                "taxable_pension_income": {2025: 581},
+                "ar_claims_retirement_or_disability_benefits_exemption_person": {
+                    2025: True
+                },
+            },
+        },
+        "tax_units": {"tu": {"members": ["head", "spouse"]}},
+        "households": {
+            "hh": {"members": ["head", "spouse"], "state_code": {2025: "AR"}}
+        },
+    }
+    sim_forced = Simulation(tax_benefit_system=tbs, situation=forced_sit)
+    assert sim_forced.calculate("income_tax", 2025)[0] == pytest.approx(fed_tax_opt)
+    assert sim_forced.calculate("salt_deduction", 2025)[0] == pytest.approx(salt_opt)
+    assert sim_forced.calculate("state_income_tax", 2025)[0] == pytest.approx(1_213.0)
 
     # Supplying ar_capped_retirement_or_disability_benefits_exemption_person directly
     # must not fake-waive the fixed input to also grant the 65 Special credit.
@@ -128,17 +172,81 @@ def test_ar_65_special_federal_first_and_explicit_capped_override():
                     },
                 }
             },
-            "tax_units": {"tu": {"members": ["p"]}},
+            "tax_units": {"tu": {"members": ["p"], "filing_status": {2025: "SINGLE"}}},
             "households": {"hh": {"members": ["p"], "state_code": {2025: "AR"}}},
         },
     )
-    assert (
-        bool(
-            sim_ov.calculate(
-                "ar_claims_retirement_or_disability_benefits_exemption_person",
-                2025,
-            )[0]
+    assert list(
+        sim_ov.calculate(
+            "ar_claims_retirement_or_disability_benefits_exemption_person", 2025
         )
-        is True
-    )
+    ) == [True]
     assert sim_ov.calculate("ar_personal_credits_base", 2025)[0] == pytest.approx(58.0)
+
+    # An override on the separate-filing path must not disable optimization for
+    # an unmarried filer who cannot file separately.
+    sim_unused_ov = Simulation(
+        tax_benefit_system=tbs,
+        situation={
+            "people": {
+                "p": {
+                    "age": {2025: 66},
+                    "employment_income": {2025: 50_000},
+                    "taxable_pension_income": {2025: 500},
+                    "ar_income_tax_before_non_refundable_credits_indiv": {2025: 0},
+                }
+            },
+            "tax_units": {"tu": {"members": ["p"], "filing_status": {2025: "SINGLE"}}},
+            "households": {"hh": {"members": ["p"], "state_code": {2025: "AR"}}},
+        },
+    )
+    assert list(
+        sim_unused_ov.calculate(
+            "ar_claims_retirement_or_disability_benefits_exemption_person", 2025
+        )
+    ) == [False]
+    assert sim_unused_ov.calculate("ar_income_tax", 2025)[0] == pytest.approx(1_367.0)
+
+
+def test_ar_low_income_table_excludes_retirement_exemption_claimants():
+    tbs = CountryTaxBenefitSystem()
+    # A.C.A. § 26-51-301(h) / AR1000F Line 26: claiming a retirement exemption
+    # disqualifies the Low Income Tax Tables. Waiving both small pensions lets
+    # the couple use the Low Income Tax Table and pay $52 instead of regular tax.
+    sit = {
+        "people": {
+            "head": {
+                "age": {2025: 66},
+                "employment_income": {2025: 26_300},
+                "taxable_pension_income": {2025: 100},
+            },
+            "spouse": {
+                "age": {2025: 66},
+                "taxable_pension_income": {2025: 500},
+            },
+        },
+        "tax_units": {"tu": {"members": ["head", "spouse"]}},
+        "households": {
+            "hh": {"members": ["head", "spouse"], "state_code": {2025: "AR"}}
+        },
+    }
+    sim = Simulation(tax_benefit_system=tbs, situation=sit)
+    assert list(
+        sim.calculate(
+            "ar_claims_retirement_or_disability_benefits_exemption_person", 2025
+        )
+    ) == [False, False]
+    assert bool(sim.calculate("ar_uses_low_income_tax_tables", 2025)[0]) is True
+    assert sim.calculate("ar_income_tax", 2025)[0] == pytest.approx(52.0)
+
+    # Forcing spouse to retain the $500 exemption disqualifies the Low Income
+    # Tax Table completely.
+    sim_claim = sim.get_branch("force_spouse_claim")
+    sim_claim.set_input(
+        "ar_claims_retirement_or_disability_benefits_exemption_person",
+        2025,
+        np.array([False, True]),
+    )
+    assert bool(sim_claim.calculate("ar_uses_low_income_tax_tables", 2025)[0]) is False
+    assert np.all(np.isinf(sim_claim.calculate("ar_low_income_tax_joint", 2025)))
+    assert sim_claim.calculate("ar_income_tax", 2025)[0] > 52.0
