@@ -1,6 +1,16 @@
 from policyengine_us.model_api import *
 
 
+def _monthly_exact_f64(entity, variable_name, period):
+    """Read an income or expense in float64 without float32 annual/12 double rounding."""
+    var = entity.simulation.tax_benefit_system.variables[variable_name]
+    if var.definition_period == YEAR:
+        annual = entity(variable_name, period.this_year).astype(np.float64)
+        return np.round(annual, 2) / MONTHS_IN_YEAR
+    monthly = entity(variable_name, period).astype(np.float64)
+    return np.round(monthly * MONTHS_IN_YEAR, 2) / MONTHS_IN_YEAR
+
+
 class al_tanf_countable_earned_income(Variable):
     value_type = float
     entity = SPMUnit
@@ -27,14 +37,21 @@ class al_tanf_countable_earned_income(Variable):
         # deductions in (b) and (c) apply.
         p = parameters(period).gov.states.al.dhs.tanf.income
         person = spm_unit.members
-        person_gross_earned = person("tanf_gross_earned_income", period)
-        # Recover exact annual-cent/12 precision from float32 monthly storage
-        # (preserving both exact monthly cents and repeating annual/12 values)
-        # before computing each earner's work expense deduction rounded to the
-        # nearest cent per DHR Public Assistance Payment Manual §3115(B)(1).
-        person_gross_clean = (
-            np.round(person_gross_earned.astype(np.float64) * 12, 2) / 12
-        )
+        # Preserve annual-source cents before monthly division and aggregation so
+        # high-dollar annual wages/care costs do not lose cents to float32 /12
+        # double rounding before each earner's 30% work expense deduction per
+        # DHR Public Assistance Payment Manual §3115(B)(1).
+        if has_input_for_period(person.simulation, "tanf_gross_earned_income", period):
+            person_gross_clean = _monthly_exact_f64(
+                person, "tanf_gross_earned_income", period
+            )
+        else:
+            sources = parameters(period).gov.hhs.tanf.cash.income.sources.earned
+            person_gross_clean = np.zeros(person.count, dtype=np.float64)
+            for source in sources:
+                person_gross_clean = person_gross_clean + _monthly_exact_f64(
+                    person, source, period
+                )
         raw_work_expense = person_gross_clean * float(p.work_expense_rate)
         person_work_expense = (
             np.sign(raw_work_expense)
@@ -46,19 +63,9 @@ class al_tanf_countable_earned_income(Variable):
         # Per r. 660-2-2-.30(2)(c), the cost (on an as-paid basis) of child
         # care or care for an incapacitated adult living in the same home
         # and receiving FA is deducted from earned income, with no cap.
-        childcare_expenses = (
-            np.round(
-                spm_unit("childcare_expenses", period).astype(np.float64) * 12,
-                2,
-            )
-            / 12
-        )
-        adult_care_expenses = (
-            np.round(
-                add(spm_unit, period, ["care_expenses"]).astype(np.float64) * 12,
-                2,
-            )
-            / 12
+        childcare_expenses = _monthly_exact_f64(spm_unit, "childcare_expenses", period)
+        adult_care_expenses = spm_unit.sum(
+            _monthly_exact_f64(person, "care_expenses", period)
         )
         return max_(
             gross_earned - work_expense - childcare_expenses - adult_care_expenses,

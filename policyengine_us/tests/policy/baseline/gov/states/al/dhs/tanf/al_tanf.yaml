@@ -638,3 +638,66 @@
     al_tanf_income_eligible: true
     al_tanf_eligible: true
     al_tanf: 10
+
+- name: High-dollar annual wages and childcare preserve exact cents at the $294.50 boundary
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 65_541.48}
+      child: *five_year_old
+    spm_units:
+      unit:
+        members: [parent, child]
+        childcare_expenses: {2026: 42_345}
+    tax_units: *two_person_tax
+    households: *two_person_household
+  output:
+    # $65,541.48 / 12 = $5,461.79; 30% work expense = $1,638.54; childcare = $3,528.75.
+    # Countable = $294.50 -> rounds up to $295 -> $304 - $295 = $9 < $10 -> $0.
+    al_tanf_income_eligible: false
+    al_tanf_eligible: false
+    al_tanf: 0
+
+- name: High-dollar annual wages and childcare just below $294.50 still pay $10
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 65_537.52}
+      child: *five_year_old
+    spm_units:
+      unit:
+        members: [parent, child]
+        childcare_expenses: {2026: 42_342.25}
+    tax_units: *two_person_tax
+    households: *two_person_household
+  output:
+    # $65,537.52 / 12 = $5,461.46; 30% work expense = $1,638.44; childcare = $3,528.520833.
+    # Countable = $294.499167 -> rounds down to $294 -> $304 - $294 = $10.
+    al_tanf_income_eligible: true
+    al_tanf_eligible: true
+    al_tanf: 10
+
+- name: High-dollar childcare preserves exact cents at the $294.50 boundary
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 98_673.60}
+      child: *five_year_old
+    spm_units:
+      unit:
+        members: [parent, child]
+        childcare_expenses: {2026: 65_537.52}
+    tax_units: *two_person_tax
+    households: *two_person_household
+  output:
+    # $98,673.60 / 12 = $8,222.80; 30% work expense = $2,466.84; childcare = $5,461.46.
+    # Countable = $294.50 -> rounds up to $295 -> $304 - $295 = $9 < $10 -> $0.
+    al_tanf_income_eligible: false
+    al_tanf_eligible: false
+    al_tanf: 0
