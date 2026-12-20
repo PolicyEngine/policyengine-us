@@ -466,3 +466,51 @@
     ar_files_separately: false
     # 485 - 58 personal - 120 additional = 307
     ar_income_tax: 307
+
+- name: 2023 inflation relief credit differences steer joint filing with retirement waiver
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    people:
+      p1:
+        age: 66
+        employment_income: 99_600
+        taxable_pension_income: 500
+      p2:
+        age: 66
+        employment_income: 2_500
+    tax_units:
+      tu:
+        members: [p1, p2]
+        filing_status: JOINT
+    households:
+      hh:
+        members: [p1, p2]
+        state_code: AR
+  output:
+    ar_files_separately: false
+    ar_income_tax: 3_976
+
+- name: 2023 inflation relief credit grants $0 to a spouse with zero taxable income (Act 6 §4)
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    people:
+      p1:
+        age: 66
+        employment_income: 50_000
+        taxable_pension_income: 500
+      p2:
+        age: 66
+        employment_income: 2_200
+    tax_units:
+      tu:
+        members: [p1, p2]
+        filing_status: JOINT
+    households:
+      hh:
+        members: [p1, p2]
+        state_code: AR
+  output:
+    ar_files_separately: false
+    ar_income_tax: 1_187

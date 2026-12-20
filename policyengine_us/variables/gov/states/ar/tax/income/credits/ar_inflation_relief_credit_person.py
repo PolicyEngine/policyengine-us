@@ -8,6 +8,9 @@ class ar_inflation_relief_credit_person(Variable):
     unit = USD
     definition_period = YEAR
     defined_for = StateCode.AR
+    reference = (
+        "https://www.arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/2023S1/Public/ACT6.pdf#page=5",
+    )
 
     def formula(person, period, parameters):
         # the Arkansas inflationary relief tax credit is calculated based on net taxable income
@@ -43,7 +46,17 @@ class ar_inflation_relief_credit_person(Variable):
         # own individual income above).
         true_joint = (filing_status == statuses.JOINT) & ~filing_separately
         divisor = where(true_joint, 2, 1)
-        credit = max_(max_amount - total_reduction_amount, 0) / divisor
+        # Act 6 of 2023S1 §4 / Act 1 of 2022S3: requires net taxable income of
+        # at least $1, and on a married-filing-separately-on-same-return
+        # (Status 4) return each spouse's credit is limited to that spouse's
+        # individual tax liability so unused credit cannot offset the other spouse.
+        credit = (
+            where(income >= 1, max_(max_amount - total_reduction_amount, 0), 0)
+            / divisor
+        )
+        combined_separate = filing_separately & (filing_status == statuses.JOINT)
+        indiv_tax = person("ar_income_tax_before_non_refundable_credits_indiv", period)
+        credit = where(combined_separate, min_(credit, indiv_tax), credit)
         # The credit is only allocated to the head and spouse, not dependents.
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         return credit * head_or_spouse

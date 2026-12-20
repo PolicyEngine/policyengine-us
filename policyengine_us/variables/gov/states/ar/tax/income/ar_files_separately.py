@@ -30,26 +30,26 @@ class ar_files_separately(Variable):
     defined_for = StateCode.AR
 
     def formula(tax_unit, period, parameters):
-        itax_indiv = add(
-            tax_unit,
-            period,
-            ["ar_income_tax_before_non_refundable_credits_indiv"],
+        indiv_tax_person = person = None
+        person = tax_unit.members
+        indiv_tax_person = person(
+            "ar_income_tax_before_non_refundable_credits_indiv", period
         )
+        itax_indiv = tax_unit.sum(indiv_tax_person)
         itax_joint = add(
             tax_unit,
             period,
             ["ar_income_tax_before_non_refundable_credits_joint"],
         )
         # Filing-status-sensitive credits (the Additional Tax Credit for
-        # Qualified Individuals and the 2023 Inflationary Relief Income Tax
-        # Credit) use different income bases and/or schedules for joint vs
+        # Qualified Individuals and the 2022-2023 Inflationary Relief Income
+        # Tax Credit) use different income bases and/or schedules for joint vs
         # separate filing, which can change which path is cheaper. We compute
         # each credit for both paths independently to avoid circularity
         # (ar_files_separately -> credit -> ar_files_separately).
         # KEEP IN SYNC with
         # ar_additional_tax_credit_for_qualified_individuals_person.py and
         # ar_inflation_relief_credit_person.py.
-        person = tax_unit.members
         sim = tax_unit.simulation
         filing_status = tax_unit("filing_status", period)
         statuses = filing_status.possible_values
@@ -90,8 +90,9 @@ class ar_files_separately(Variable):
             credit_joint = 0
             credit_sep = 0
 
-        # 2. 2023 Inflationary Relief Income Tax Credit (separate uses single
-        # table per spouse vs joint table on combined income).
+        # 2. 2022-2023 Inflationary Relief Income Tax Credit (Act 6 of 2023S1
+        # §4: requires >= $1 net taxable income and is bounded by individual
+        # tax liability per spouse when filing separately/combined).
         p_infl = parameters(period).gov.states.ar.tax.income.credits.inflationary_relief
         try:
             max_infl_joint_scalar = float(p_infl.max_amount.JOINT)
@@ -104,25 +105,32 @@ class ar_files_separately(Variable):
             for v in _INFLATION_CREDIT_OVERRIDE_VARS
         )
         if max(max_infl_joint_scalar, max_infl_sep_scalar) > 0 and not infl_overridden:
-            # Joint path: filing_status schedule on joint_income.
+            # Joint path: filing_status schedule on joint_income (>= $1).
             max_j = p_infl.max_amount[filing_status]
             start_j = p_infl.reduction.start[filing_status]
             inc_j = max_(p_infl.reduction.increment[filing_status], 1)
             amt_j = p_infl.reduction.amount[filing_status]
             red_j = np.ceil(max_(joint_income - start_j, 0) / inc_j) * amt_j
             divisor_j = where(joint, 2, 1)
-            infl_joint_person = max_(max_j - red_j, 0) / divisor_j
-            infl_joint = tax_unit.sum(
-                tax_unit.project(infl_joint_person) * head_or_spouse
+            infl_joint_person = (
+                where(joint_income >= 1, max_(max_j - red_j, 0), 0) / divisor_j
+            )
+            infl_joint = min_(
+                tax_unit.sum(tax_unit.project(infl_joint_person) * head_or_spouse),
+                itax_joint,
             )
 
-            # Separate path: SEPARATE schedule per spouse on indiv_income.
+            # Separate path: SEPARATE schedule per spouse on indiv_income (>= $1),
+            # capped at each spouse's individual tax liability.
             max_s = p_infl.max_amount.SEPARATE
             start_s = p_infl.reduction.start.SEPARATE
             inc_s = max_(p_infl.reduction.increment.SEPARATE, 1)
             amt_s = p_infl.reduction.amount.SEPARATE
             red_s = np.ceil(max_(indiv_income - start_s, 0) / inc_s) * amt_s
-            infl_sep = tax_unit.sum(max_(max_s - red_s, 0) * head_or_spouse)
+            infl_sep_person = where(indiv_income >= 1, max_(max_s - red_s, 0), 0)
+            infl_sep = tax_unit.sum(
+                min_(infl_sep_person, indiv_tax_person) * head_or_spouse
+            )
         else:
             infl_joint = 0
             infl_sep = 0
@@ -145,7 +153,7 @@ class ar_files_separately(Variable):
         )
         negative_total_income = tax_unit.any(head_or_spouse & (total_income < 0))
         # Compare after filing-method-sensitive credits.
-        separate_cheaper = (itax_indiv - credit_sep - infl_sep) < (
-            itax_joint - credit_joint - infl_joint
+        separate_cheaper = max_(itax_indiv - credit_sep - infl_sep, 0) < max_(
+            itax_joint - credit_joint - infl_joint, 0
         )
         return married & ~negative_total_income & separate_cheaper

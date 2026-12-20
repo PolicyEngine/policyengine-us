@@ -2,7 +2,6 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.period_branch import get_override_branch
 
 _COMMON_FIXED_VARS = (
-    "ar_exemptions",
     "ar_income_tax_before_non_refundable_credits_unit",
     "ar_income_tax_before_refundable_credits",
     "ar_income_tax",
@@ -11,7 +10,6 @@ _COMMON_FIXED_VARS = (
 _JOINT_FIXED_VARS = (
     "ar_agi_joint",
     "ar_taxable_income_joint",
-    "ar_net_taxable_income_joint",
     "ar_income_tax_before_non_refundable_credits_joint",
 )
 
@@ -88,6 +86,25 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
 
         has_exemption = potential_exemption > 0
 
+        # Always-exempt components of ar_exemptions (excluding the optional
+        # subsection (a) retirement exemption).
+        always_exempt = (
+            person("us_govt_interest_person", period)
+            + person("ar_other_subtractions", period)
+            + where(
+                p_retirement.military_retirement_fully_exempt,
+                military_retirement,
+                0,
+            )
+        )
+
+        # If ar_exemptions was supplied directly, infer whether the supplied
+        # total includes the optional subsection (a) retirement exemption
+        # rather than assuming it was claimed (e.g. ar_exemptions=0 means waived).
+        if has_input_for_period(sim, "ar_exemptions", period):
+            supplied_exempt = person("ar_exemptions", period)
+            return has_exemption & (supplied_exempt > always_exempt + 1e-3)
+
         # Scope override guards to the filing path each tax unit can use.
         tax_unit = person.tax_unit
         if any(has_input_for_period(sim, v, period) for v in _COMMON_FIXED_VARS):
@@ -102,19 +119,8 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         # Per AR1000F Box 4 and ar_files_separately, a couple with a spouse
         # having negative total income (gross income less exemptions) must file
-        # jointly. Compute the non-optional exemptions (excluding the optional
-        # subsection (a) retirement exemption) to avoid a circular dependency:
-        # if a spouse is still negative even after waiving any optional
+        # jointly. If a spouse is still negative even after waiving any optional
         # exemption, the separate path is unreachable under every choice.
-        always_exempt = (
-            person("us_govt_interest_person", period)
-            + person("ar_other_subtractions", period)
-            + where(
-                p_retirement.military_retirement_fully_exempt,
-                military_retirement,
-                0,
-            )
-        )
         max_possible_total_income = (
             person("ar_gross_income_indiv", period) - always_exempt
         )
@@ -130,14 +136,6 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
         blocked_person = np.zeros_like(married_person, dtype=bool)
         if any(has_input_for_period(sim, v, period) for v in _JOINT_FIXED_VARS):
             blocked_person = blocked_person | can_use_joint_person
-        # An infinite ar_low_income_tax_joint input merely records that the
-        # low-income table does not apply; preserve regular-table optimization
-        # unless a finite low-income tax amount was explicitly fixed.
-        if has_input_for_period(sim, "ar_low_income_tax_joint", period):
-            has_finite_low = np.isfinite(
-                tax_unit.sum(person("ar_low_income_tax_joint", period))
-            )
-            blocked_person = blocked_person | (can_use_joint_person & has_finite_low)
         if any(has_input_for_period(sim, v, period) for v in _SEPARATE_FIXED_VARS):
             blocked_person = blocked_person | can_use_sep_person
         in_ar = person.household("state_code", period) == StateCode.AR

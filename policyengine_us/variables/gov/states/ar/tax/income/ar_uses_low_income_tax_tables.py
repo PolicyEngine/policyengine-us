@@ -44,10 +44,41 @@ class ar_uses_low_income_tax_tables(Variable):
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.ar.tax.income.rates.main
         person = tax_unit.members
+        sim = tax_unit.simulation
         taxable_income = person("ar_taxable_income_joint", period)
         total_main_rate_person = max_(ar_regular_income_tax(taxable_income, p), 0)
         total_main_rate = tax_unit.sum(total_main_rate_person)
         low_income_tax = add(tax_unit, period, ["ar_low_income_tax_joint"])
+
+        # Enforce A.C.A. § 26-51-301(h) Qualification 3 even when a caller
+        # supplies an explicit finite ar_low_income_tax_joint override: a filer
+        # claiming a retirement/disability exemption or active-duty military
+        # pay exclusion cannot simultaneously use the Low Income Tax Tables.
+        if has_input_for_period(sim, "ar_low_income_tax_joint", period):
+            try:
+                _ = parameters(
+                    period
+                ).gov.states.ar.tax.income.exemptions.retirement_or_disability_benefits.employment_sources
+                has_ret_params = True
+            except Exception:
+                has_ret_params = False
+            if has_ret_params:
+                claims_retirement = tax_unit.any(
+                    person(
+                        "ar_capped_retirement_or_disability_benefits_exemption_person",
+                        period,
+                    )
+                    > 0
+                )
+            else:
+                claims_retirement = np.zeros(tax_unit.count, dtype=bool)
+            is_dependent = person("is_tax_unit_dependent", period)
+            claims_military = tax_unit.any(
+                ~is_dependent & (person("military_service_income", period) > 0)
+            ) & tax_unit("ar_claims_military_service_income_exemption", period)
+            low_income_tax = where(
+                claims_retirement | claims_military, np.inf, low_income_tax
+            )
 
         # Skip the additional-credit comparison when the credit does not exist
         # for the period (e.g., before 2022) or when the caller supplied a
@@ -61,7 +92,6 @@ class ar_uses_low_income_tax_tables(Variable):
             max_credit = float(p_credit.max_amount)
         except Exception:
             max_credit = 0.0
-        sim = tax_unit.simulation
         credit_overridden = any(
             has_input_for_period(sim, v, period)
             for v in _ADDITIONAL_CREDIT_OVERRIDE_VARS

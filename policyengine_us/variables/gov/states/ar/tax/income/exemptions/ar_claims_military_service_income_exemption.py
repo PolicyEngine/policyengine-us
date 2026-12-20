@@ -8,9 +8,7 @@ _COMMON_FIXED_VARS = (
 )
 
 _JOINT_FIXED_VARS = (
-    "ar_agi_joint",
     "ar_taxable_income_joint",
-    "ar_net_taxable_income_joint",
     "ar_income_tax_before_non_refundable_credits_joint",
 )
 
@@ -37,24 +35,35 @@ class ar_claims_military_service_income_exemption(Variable):
     def formula(tax_unit, period, parameters):
         person = tax_unit.members
         is_dependent = person("is_tax_unit_dependent", period)
-        has_military = tax_unit.any(
-            ~is_dependent & (person("military_service_income", period) > 0)
-        )
+        mil_non_dep = where(is_dependent, 0, person("military_service_income", period))
+        has_military = tax_unit.any(mil_non_dep > 0)
         if not np.any(has_military):
             return has_military
 
         sim = tax_unit.simulation
+        # If ar_agi_joint was supplied directly, infer whether the supplied AGI
+        # already includes the non-dependent military pay (i.e. waived).
+        if has_input_for_period(sim, "ar_agi_joint", period):
+            supplied_agi = tax_unit.sum(person("ar_agi_joint", period))
+            gross_non_dep = where(
+                is_dependent, 0, person("ar_gross_income_joint", period)
+            )
+            exempt_non_dep = where(is_dependent, 0, person("ar_exemptions", period))
+            unwaived_agi = tax_unit.sum(max_(gross_non_dep - exempt_non_dep, 0))
+            waived_agi = tax_unit.sum(
+                max_(gross_non_dep + mil_non_dep - exempt_non_dep, 0)
+            )
+            already_waived = (waived_agi > unwaived_agi + 1e-2) & (
+                np.abs(supplied_agi - waived_agi) < np.abs(supplied_agi - unwaived_agi)
+            )
+            return has_military & ~already_waived
+
         blocked = np.zeros_like(has_military, dtype=bool)
         if any(
             has_input_for_period(sim, v, period)
             for v in (_COMMON_FIXED_VARS + _JOINT_FIXED_VARS)
         ):
             blocked = np.ones_like(has_military, dtype=bool)
-        if has_input_for_period(sim, "ar_low_income_tax_joint", period):
-            has_finite_low = np.isfinite(
-                tax_unit.sum(person("ar_low_income_tax_joint", period))
-            )
-            blocked = blocked | has_finite_low
         if has_input_for_period(sim, "ar_files_separately", period):
             blocked = blocked | tax_unit("ar_files_separately", period)
 
