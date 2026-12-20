@@ -7,7 +7,7 @@ class ak_atap_childcare_deduction(Variable):
     label = "Alaska ATAP childcare deduction"
     unit = USD
     definition_period = MONTH
-    reference = "https://www.law.cornell.edu/regulations/alaska/7-AAC-45.485"
+    reference = "https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.45.485&secEnd=7.45.485"
     defined_for = StateCode.AK
 
     def formula(spm_unit, period, parameters):

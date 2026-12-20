@@ -1,0 +1,159 @@
+- name: Case 1, joint filer in worksheet 2.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: JOINT
+    ny_taxable_income: 250_000
+  output:
+    # 2025 IT-201-I worksheet 2, line 5.
+    ny_supplemental_tax_incremental_benefit: 807
+
+- name: Case 2, joint filer in worksheet 3.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: JOINT
+    ny_taxable_income: 1_000_000
+  output:
+    # 2025 IT-201-I worksheet 3, line 5.
+    ny_supplemental_tax_incremental_benefit: 2_747
+
+- name: Case 3, joint filer in worksheet 4.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: JOINT
+    ny_taxable_income: 3_000_000
+  output:
+    # 2025 IT-201-I worksheet 4, line 5.
+    ny_supplemental_tax_incremental_benefit: 60_350
+
+- name: Case 4, joint filer in worksheet 5.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: JOINT
+    ny_taxable_income: 6_000_000
+  output:
+    # 2025 IT-201-I worksheet 5, line 5.
+    ny_supplemental_tax_incremental_benefit: 32_500
+
+- name: Case 5, surviving spouse uses the joint worksheets.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: SURVIVING_SPOUSE
+    ny_taxable_income: 250_000
+  output:
+    # 2025 IT-201-I worksheet 2, line 5.
+    ny_supplemental_tax_incremental_benefit: 807
+
+- name: Case 6, single filer in worksheet 8.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: SINGLE
+    ny_taxable_income: 500_000
+  output:
+    # 2025 IT-201-I worksheet 8, line 5.
+    ny_supplemental_tax_incremental_benefit: 1_831
+
+- name: Case 7, single filer in worksheet 9.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: SINGLE
+    ny_taxable_income: 2_000_000
+  output:
+    # 2025 IT-201-I worksheet 9, line 5.
+    ny_supplemental_tax_incremental_benefit: 30_172
+
+- name: Case 8, separate filer uses the single worksheets.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: SEPARATE
+    ny_taxable_income: 6_000_000
+  output:
+    # 2025 IT-201-I worksheet 10, line 5.
+    ny_supplemental_tax_incremental_benefit: 32_500
+
+- name: Case 9, head of household in worksheet 13.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: HEAD_OF_HOUSEHOLD
+    ny_taxable_income: 500_000
+  output:
+    # 2025 IT-201-I worksheet 13, line 5.
+    ny_supplemental_tax_incremental_benefit: 2_289
+
+- name: Case 10, head of household in worksheet 14.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: HEAD_OF_HOUSEHOLD
+    ny_taxable_income: 2_000_000
+  output:
+    # 2025 IT-201-I worksheet 14, line 5.
+    ny_supplemental_tax_incremental_benefit: 45_261
+
+- name: Case 11, head of household in worksheet 15.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: HEAD_OF_HOUSEHOLD
+    ny_taxable_income: 6_000_000
+  output:
+    # 2025 IT-201-I worksheet 15, line 5.
+    ny_supplemental_tax_incremental_benefit: 32_500
+
+- name: Case 12, single filer in the first table row.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: SINGLE
+    ny_taxable_income: 200_000
+  output:
+    # First table row, rounded. Worksheet 7 lines 3-5 for taxable income in the 6% bracket:
+    # 200,000 * 6% = 12,000; tax = 340 + 144 + 115.50 + 3,671.25 + 7,161 = 11,431.75;
+    # 12,000 - 11,431.75 = 568.25.
+    ny_supplemental_tax_incremental_benefit: 568
+
+- name: Case 13, joint filer in the first table row.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: JOINT
+    ny_taxable_income: 100_000
+  output:
+    # First table row, rounded. Worksheet 1 lines 3-5 for taxable income in the 5.5% bracket:
+    # 100,000 * 5.5% = 5,500; tax = 686 + 290.25 + 225.75 + 3,965.50 = 5,167.50;
+    # 5,500 - 5,167.50 = 332.50.
+    ny_supplemental_tax_incremental_benefit: 333
+
+- name: Case 14, head of household in the first table row.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: HEAD_OF_HOUSEHOLD
+    ny_taxable_income: 200_000
+  output:
+    # First table row, rounded. Worksheet 12 lines 3-5 for taxable income in the 6% bracket:
+    # 200,000 * 6% = 12,000; tax = 512 + 218.25 + 170.625 + 4,771.25 + 5,541 = 11,213.125;
+    # 12,000 - 11,213.125 = 786.875.
+    ny_supplemental_tax_incremental_benefit: 787

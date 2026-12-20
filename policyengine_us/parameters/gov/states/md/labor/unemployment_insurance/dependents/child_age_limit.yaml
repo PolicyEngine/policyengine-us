@@ -1,0 +1,16 @@
+description: Maryland limits the unemployment insurance dependent allowance to children under this age on the first day of the benefit year.
+
+values:
+  1991-10-01: 16
+
+metadata:
+  unit: year
+  period: year
+  label: Maryland UI dependent child age limit
+  reference:
+    - title: Maryland Labor and Employment Article § 8-804(a)(1)(ii)
+      href: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-804.pdf#page=1
+    - title: Maryland Department of Labor, Unemployment Insurance in Maryland claimant guide
+      href: https://labor.maryland.gov/employment/clmtguide/uiclmtpamphlet.pdf#page=17
+    - title: 1991 Laws of Maryland Ch. 8, § 2, Labor and Employment § 8-804
+      href: https://msa.maryland.gov/megafile/msa/speccol/sc2900/sc2908/000001/000806/pdf/am806--703.pdf#page=1

@@ -7,7 +7,7 @@ class snap_emergency_allotment(Variable):
     definition_period = MONTH
     documentation = "SNAP emergency allotment"
     label = "SNAP emergency allotment"
-    reference = "https://www.law.cornell.edu/uscode/text/7/2017#a"
+    reference = "https://uscode.house.gov/us/usc/t7/s2017/#a"
     unit = USD
 
     def formula(spm_unit, period, parameters):

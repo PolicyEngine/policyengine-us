@@ -2,6 +2,8 @@ description: Iowa allows a deduction of this fraction of the federal qualified b
 values:
   2021-01-01: 0.5
   2022-01-01: 0.75
+  # Iowa Code § 422.7 starts from federal taxable income, which includes the full deduction.
+  2023-01-01: 1.0
 
 metadata:
   label: Iowa federal QBID fraction
@@ -16,3 +18,7 @@ metadata:
     href: https://revenue.iowa.gov/sites/default/files/2023-01/2022IA1040%2841001%29.pdf#page=1
   - title: 2022 IA1040 Income Tax Return instructions
     href: https://revenue.iowa.gov/media/2721/download?inline#page=45
+  - title: Iowa Code 2023 § 422.7
+    href: https://www.legis.iowa.gov/docs/code/2023/422.7.pdf#page=1
+  - title: 2025 IA 1040 Expanded Instructions, Line 1e
+    href: https://revenue.iowa.gov/media/4435/download#page=9
