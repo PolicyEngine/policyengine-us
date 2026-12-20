@@ -821,3 +821,77 @@
     # Registered infant capped at 650; overage licensed sibling has rate 0 and gets no waiver.
     # Full 180 copay applies: 650 - 180 = 470.
     hi_ccap: 470
+
+- name: Partially itemized childcare bill allocates remainder to child with omitted expense.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 36_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        immigration_status: {2026: CITIZEN}
+      licensed_infant:
+        age: {2026: 1}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 30}
+        hi_ccap_provider_category: LICENSED_CENTER_OR_GROUP_HOME
+      registered_child:
+        age: {2026: 4}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 30}
+        pre_subsidy_childcare_expenses: {2026: 600}
+        hi_ccap_provider_category: REGISTERED_FAMILY
+    tax_units:
+      unit:
+        members: [parent, licensed_infant, registered_child]
+    spm_units:
+      unit:
+        members: [parent, licensed_infant, registered_child]
+        takes_up_tanf_if_eligible: {2026: false}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 18_600}
+        hi_ccap_copay:
+          2026-10: 180
+    households:
+      household:
+        members: [parent, licensed_infant, registered_child]
+        state_code: {2026: HI}
+  output:
+    # Registered child keeps reported $50/mo; licensed infant receives remainder $1,500/mo.
+    # Qualifying waiver = $100, remaining copay = $80 capped at $50 -> $1,550 - $50 = $1,500.
+    hi_ccap: 1_500
+
+- name: Explicitly supplied maximum monthly rate establishes attendance without care hours.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 36_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        immigration_status: {2026: CITIZEN}
+      infant:
+        age: {2026: 1}
+        immigration_status: {2026: CITIZEN}
+        hi_ccap_provider_category: REGISTERED_FAMILY
+        hi_ccap_maximum_monthly_rate:
+          2026-10: 650
+    tax_units:
+      unit:
+        members: [parent, infant]
+    spm_units:
+      unit:
+        members: [parent, infant]
+        takes_up_tanf_if_eligible: {2026: false}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 18_000}
+        hi_ccap_copay:
+          2026-10: 180
+    households:
+      household:
+        members: [parent, infant]
+        state_code: {2026: HI}
+  output:
+    # Positive supplied rate establishes care attendance: min(1,500, 650) - 180 = 470.
+    hi_ccap: 470

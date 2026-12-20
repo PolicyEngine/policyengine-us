@@ -18,26 +18,59 @@ class hi_ccap(Variable):
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
         year = period.this_year
+        rate = person("hi_ccap_maximum_monthly_rate", period)
         in_care = (
             person("is_child", year) | person("hi_ccap_eligible_child", period)
         ) & (
             (person("childcare_hours_per_week", year) > 0)
             | (person("hi_ccap_monthly_care_hours", period) > 0)
+            | (rate > 0)
         )
-        # Allocate the unit bill across children in care before applying eligibility.
+        # Allocate the unit bill across children in care, preserving reported
+        # per-child expenses and splitting any remainder across omitted entries.
+        # pre_subsidy_childcare_expenses defaults to -0.0 when omitted, distinct
+        # from an explicit +0.0 charge.
+        unit_bill = max_(spm_unit("spm_unit_pre_subsidy_childcare_expenses", period), 0)
+        unit_bill_proj = spm_unit.project(unit_bill)
+        has_person_input = has_input_for_period(
+            person.simulation, "pre_subsidy_childcare_expenses", year
+        )
         person_bill = person("pre_subsidy_childcare_expenses", year)
-        bill_weight = where(in_care, max_(person_bill, 0), 0)
-        # Split evenly among children in care when none has a positive bill.
-        has_positive_weights = spm_unit.project(spm_unit.sum(bill_weight) > 0)
-        bill_weight = where(has_positive_weights, bill_weight, in_care)
-        total_weight = spm_unit.project(spm_unit.sum(bill_weight))
-        child_share = bill_weight / where(total_weight > 0, total_weight, 1)
-        unit_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
-        child_charge = child_share * spm_unit.project(max_(unit_bill, 0))
+        is_reported = has_person_input & ~np.signbit(person_bill)
+        reported_charge = where(
+            in_care & is_reported,
+            max_(person_bill, 0) / MONTHS_IN_YEAR,
+            0,
+        )
+        omitted_in_care = in_care & ~is_reported
+        sum_reported = spm_unit.project(spm_unit.sum(reported_charge))
+        n_omitted = spm_unit.project(spm_unit.sum(omitted_in_care))
+        n_in_care = spm_unit.project(spm_unit.sum(in_care))
+
+        # When some children in care are omitted, keep reported charges (scaled
+        # down only if reported charges exceed the unit bill) and split the
+        # remaining unit bill evenly among omitted children in care.
+        scaled_reported = (
+            reported_charge * unit_bill_proj / where(sum_reported > 0, sum_reported, 1)
+        )
+        even_all = where(
+            in_care, unit_bill_proj / where(n_in_care > 0, n_in_care, 1), 0
+        )
+        even_omitted = where(
+            omitted_in_care,
+            max_(unit_bill_proj - sum_reported, 0) / where(n_omitted > 0, n_omitted, 1),
+            0,
+        )
+        partial_allocation = where(
+            sum_reported <= unit_bill_proj,
+            reported_charge + even_omitted,
+            scaled_reported,
+        )
+        full_allocation = where(sum_reported > 0, scaled_reported, even_all)
+        child_charge = where(n_omitted > 0, partial_allocation, full_allocation)
 
         # HAR 17-798.2-13(b)(2) and 17-798.3-16(a)(4): compare each eligible
         # child's provider charge against the child's maximum monthly rate.
-        rate = person("hi_ccap_maximum_monthly_rate", period)
         child_capped = min_(child_charge, max_(rate, 0))
         capped_expenses = spm_unit.sum(child_capped)
 
