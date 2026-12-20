@@ -7,7 +7,8 @@
     meets_tanf_non_cash_gross_income_test: true
 
 - name: "California gross income limit is 200% of FPL"
-  # January 2022 uses the 2021 guidelines: 200% x 12,880 / 12 = 2,146.67.
+  # January 2022 uses the 2021 guidelines. ACIN I-78-21 publishes $2,148
+  # for one person, equal to 2 x ceil(12,880 / 12).
   period: 2022-01
   input:
     snap_gross_test_income: 2_200
@@ -392,3 +393,47 @@
       2016: NY
   output:
     meets_tanf_non_cash_gross_income_test: true
+
+- name: CA two-person household at the January 2026 MCE standard passes
+  # ACIN I-46-25 Attachment I publishes $3,526. The unrounded product is
+  # $3,525, so this household was rejected before the published table.
+  period: 2026-01
+  input:
+    state_code:
+      2026: [CA, CA]
+    snap_unit_size: [2, 2]
+    snap_gross_test_income: [3_526, 3_527]
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, false]
+
+- name: CA two-person household at the January 2025 MCE standard passes
+  # ACIN I-45-24 publishes $3,408. The unrounded product is $3,406.67.
+  period: 2025-01
+  input:
+    state_code:
+      2025: [CA, CA]
+    snap_unit_size: [2, 2]
+    snap_gross_test_income: [3_408, 3_409]
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, false]
+
+- name: CA two-person household at the October 2026 MCE standard passes
+  # ACIN I-40-26 publishes $3,608. The unrounded product is $3,606.67.
+  period: 2026-10
+  input:
+    state_code:
+      2026: [CA, CA]
+    snap_unit_size: [2, 2]
+    snap_gross_test_income: [3_608, 3_609]
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, false]
+
+- name: CA one person at the January 2026 MCE standard of $2,610 passes
+  # 2 x ceil(15,650 / 12) = 2,610. $2,611 is one dollar over the table.
+  period: 2026-01
+  input:
+    state_code:
+      2026: [CA, CA]
+    snap_gross_test_income: [2_610, 2_611]
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, false]
