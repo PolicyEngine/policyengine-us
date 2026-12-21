@@ -6753,7 +6753,10 @@ def _install_sparse_initial_flag_hook():
     if getattr(orig_calc, "_resolves_ltss_sparse_initial_flags", False):
         return
 
+    from contextvars import ContextVar
     from functools import wraps
+
+    _in_ny_req_resolve = ContextVar("_in_ny_req_resolve", default=frozenset())
 
     @wraps(orig_calc)
     def _calculate_with_sparse_initial_flags(self, variable_name, period=None):
@@ -7141,22 +7144,35 @@ def _install_sparse_initial_flag_hook():
                     self.tax_unit, "ny_tax_unit_is_required_to_file", period
                 )
                 if explicit_req.any() and not explicit_req.all():
-                    in_resolve = getattr(self, "_in_ny_req_resolve", None)
-                    if in_resolve is None:
-                        in_resolve = set()
-                        self._in_ny_req_resolve = in_resolve
-                    if period not in in_resolve:
+                    resolve_key = (id(self), period)
+                    in_resolve = _in_ny_req_resolve.get()
+                    if resolve_key not in in_resolve:
                         formula = ny_req_v.get_formula(period)
                         if formula is not None:
-                            in_resolve.add(period)
+                            tok = _in_ny_req_resolve.set(in_resolve | {resolve_key})
                             try:
                                 computed_req = formula(
                                     self.tax_unit,
                                     period,
                                     self.tax_benefit_system.parameters,
                                 )
+                                defined_for = getattr(ny_req_v, "defined_for", None)
+                                if defined_for is not None:
+                                    import numpy as np
+
+                                    elig = (
+                                        self.calculate(
+                                            defined_for,
+                                            period,
+                                            map_to=ny_req_v.entity.key,
+                                        )
+                                        > 0
+                                    )
+                                    computed_req = np.where(
+                                        elig, computed_req, ny_req_v.default_value
+                                    )
                             finally:
-                                in_resolve.discard(period)
+                                _in_ny_req_resolve.reset(tok)
                             import numpy as np
 
                             resolved = np.where(explicit_req, result, computed_req)
@@ -7730,7 +7746,10 @@ class Microsimulation(
 
 
 def _install_ltss_core_delete_hook():
+    from contextvars import ContextVar
     from functools import wraps
+
+    _in_ny_req_resolve = ContextVar("_in_ny_req_resolve", default=frozenset())
     from policyengine_core.holders import Holder
 
     orig_put_in_cache = Holder.put_in_cache

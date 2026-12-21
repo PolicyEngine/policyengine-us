@@ -27,31 +27,42 @@ CREDITS_THE_ELECTION_MOVES = [
 EITCS_THE_ELECTION_MOVES = ["ny_eitc", "ny_supplemental_eitc"]
 
 
+def _unique_ny_branch_name(simulation, base_name: str) -> str:
+    """Return a collision-free temporary branch name for NY comparisons."""
+    reserved = set(simulation._get_visible_branch_names()) | set(simulation.branches)
+    branch_name = base_name
+    suffix = 0
+    while branch_name in reserved:
+        suffix += 1
+        branch_name = f"{base_name}_{suffix}"
+    return branch_name
+
+
 def get_ny_itemization_branch(tax_unit, period, itemizes: bool):
-    """Calculate the tax under a hypothetical New York election."""
+    """Calculate the tax under a hypothetical New York election on an isolated branch."""
     # Before 2018, federal itemization depends on NYC tax under the proposed
     # election. Apply the hypothetical election before testing federal
     # eligibility. Both branches inherit any supplied deduction amount.
+    simulation = tax_unit.simulation
+    branch_name = _unique_ny_branch_name(
+        simulation, "__ny_itemizing" if itemizes else "__ny_not_itemizing"
+    )
     overrides = {
         "ny_itemized_election_applies": np.full(tax_unit.count, itemizes, dtype=bool)
     }
-    return get_override_branch(
-        tax_unit.simulation,
-        "ny_itemizing" if itemizes else "ny_not_itemizing",
-        period,
-        overrides,
-    )
+    branch = get_override_branch(simulation, branch_name, period, overrides)
+    return branch_name, branch
 
 
-def restore_ny_itemization_branch(simulation, name: str, branch, previous, sentinel):
-    """Release a temporary NY comparison branch while preserving pre-existing entries."""
-    if previous is sentinel:
-        if branch is None:
-            simulation.branches.pop(name, None)
-        elif branch is not simulation and simulation.branches.get(name) is branch:
-            del simulation.branches[name]
-    else:
-        simulation.branches[name] = previous
+def release_ny_itemization_branch(simulation, name: str | None, branch):
+    """Release an isolated temporary NY comparison branch."""
+    if (
+        name is not None
+        and branch is not None
+        and branch is not simulation
+        and simulation.branches.get(name) is branch
+    ):
+        del simulation.branches[name]
 
 
 def coordinated_spouse_heads(tax_unit, period, elects):
@@ -91,14 +102,7 @@ def coordinated_spouse_heads(tax_unit, period, elects):
         required = tax_unit("ny_tax_unit_is_required_to_file", period)
     else:
         simulation = tax_unit.simulation
-        reserved = set(simulation._get_visible_branch_names()) | set(
-            simulation.branches
-        )
-        branch_name = "__ny_coord_not_itemizing"
-        suffix = 0
-        while branch_name in reserved:
-            suffix += 1
-            branch_name = f"__ny_coord_not_itemizing_{suffix}"
+        branch_name = _unique_ny_branch_name(simulation, "__ny_coord_not_itemizing")
         branch = None
         try:
             branch = get_override_branch(
@@ -109,8 +113,7 @@ def coordinated_spouse_heads(tax_unit, period, elects):
             )
             required = branch.calculate("ny_tax_unit_is_required_to_file", period)
         finally:
-            if branch is not None and simulation.branches.get(branch_name) is branch:
-                del simulation.branches[branch_name]
+            release_ny_itemization_branch(simulation, branch_name, branch)
     required_heads = linked_heads & tax_unit.project(required)
     return linked_heads & (marital_unit.sum(required_heads) == 2)
 
@@ -193,9 +196,8 @@ class ny_itemizes(Variable):
         tuition = tax_unit("ny_allowable_college_tuition_expenses", period)
         in_nyc = tax_unit.any(tax_unit.members.household("in_nyc", period))
         simulation = tax_unit.simulation
-        sentinel = object()
-        previous_itemizing = simulation.branches.get("ny_itemizing", sentinel)
-        previous_not_itemizing = simulation.branches.get("ny_not_itemizing", sentinel)
+        itemizing_name = None
+        not_itemizing_name = None
         itemizing = None
         not_itemizing = None
         try:
@@ -204,7 +206,9 @@ class ny_itemizes(Variable):
                 # federally elect the New York itemized deduction. The federal
                 # choice is the one made when New York itemizes, as it is taken
                 # from the branch where New York itemizes.
-                itemizing = get_ny_itemization_branch(tax_unit, period, itemizes=True)
+                itemizing_name, itemizing = get_ny_itemization_branch(
+                    tax_unit, period, itemizes=True
+                )
                 may_itemize = itemizing.calculate("tax_unit_itemizes", period)
                 if not may_itemize.any():
                     return may_itemize
@@ -253,8 +257,12 @@ class ny_itemizes(Variable):
                     spouse_heads & marital_unit.any(comparing_heads)
                 )
             if itemizing is None:
-                itemizing = get_ny_itemization_branch(tax_unit, period, itemizes=True)
-            not_itemizing = get_ny_itemization_branch(tax_unit, period, itemizes=False)
+                itemizing_name, itemizing = get_ny_itemization_branch(
+                    tax_unit, period, itemizes=True
+                )
+            not_itemizing_name, not_itemizing = get_ny_itemization_branch(
+                tax_unit, period, itemizes=False
+            )
             # The election moves New York taxable income, which New York City
             # taxable income adds, and it decides the college tuition credit, so
             # the choices are compared on the State plus City tax they move. The
@@ -275,16 +283,8 @@ class ny_itemizes(Variable):
                 not_itemizing, period, credits
             )
         finally:
-            restore_ny_itemization_branch(
-                simulation, "ny_itemizing", itemizing, previous_itemizing, sentinel
-            )
-            restore_ny_itemization_branch(
-                simulation,
-                "ny_not_itemizing",
-                not_itemizing,
-                previous_not_itemizing,
-                sentinel,
-            )
+            release_ny_itemization_branch(simulation, itemizing_name, itemizing)
+            release_ny_itemization_branch(simulation, not_itemizing_name, not_itemizing)
         # Preserve the larger deduction on a tie only when itemized deductions
         # strictly exceed standard and no tuition credit applies.
         tolerance = 0.01

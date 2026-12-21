@@ -105,12 +105,12 @@ class ny_tax_unit_is_required_to_file(Variable):
             aged_count = tax_unit("aged_head", period).astype(int) + tax_unit(
                 "aged_spouse", period
             ).astype(int)
-            non_claimable_spouses = (~head_claimable).astype(int) + (
-                joint & ~spouse_claimable
-            ).astype(int)
+            # Under 2017 IRC section 6012(a)(1)(A)(i)-(iv), (B), and (D)(ii),
+            # the claimable individual's exemption amount is zero (including
+            # 2 x $0 on a joint return under (A)(iv) when either spouse is
+            # claimable).
             dep_basic_threshold = (
-                exemption_amount * non_claimable_spouses
-                + tax_unit("basic_standard_deduction", period)
+                tax_unit("basic_standard_deduction", period)
                 + tax_unit("bonus_guaranteed_deduction", period)
                 + aged_count
                 * p_fed.deductions.standard.aged_or_blind.amount[filing_status]

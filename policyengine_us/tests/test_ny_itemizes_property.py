@@ -249,3 +249,195 @@ def test_mutating_caller_situation_dict_and_preexisting_not_itemizing_branch():
         False,
         True,
     ]
+
+
+def test_r9_ny_nyc_order_aliases_nonresident_branch_equality_and_2017_joint():
+    """Verify all 6 R9 P1 regressions for NY itemization and filing coordination."""
+    # P1 #1: NYC spouses with partial filing override produce identical $3,500.25
+    # combined tax regardless of whether filing obligation is queried first.
+    nyc_sit = {
+        "people": {
+            "a": {
+                "age": {"2025": 40},
+                "employment_income": {"2025": 50_000},
+                "deductible_mortgage_interest": {"2025": 16_000},
+            },
+            "b": {
+                "age": {"2025": 38},
+                "claimable_as_dependent_on_another_return": {"2025": True},
+                "aca_advance_ptc_paid_on_eligible_estimate": {"2025": True},
+            },
+        },
+        "tax_units": {
+            "a_return": {
+                "members": ["a"],
+                "filing_status": {"2025": "SEPARATE"},
+                "ny_itemizes": {"2025": True},
+            },
+            "b_return": {
+                "members": ["b"],
+                "filing_status": {"2025": "SEPARATE"},
+                "ny_itemizes": {"2025": False},
+                "ny_tax_unit_is_required_to_file": {"2025": True},
+            },
+        },
+        "marital_units": {"couple": {"members": ["a", "b"]}},
+        "households": {
+            "home": {
+                "members": ["a", "b"],
+                "state_code": {"2025": "NY"},
+                "in_nyc": {"2025": True},
+            }
+        },
+    }
+    sim_order1 = Simulation(situation=nyc_sit)
+    assert sim_order1.calculate("ny_tax_unit_is_required_to_file", 2025).tolist() == [
+        True,
+        True,
+    ]
+    comb1 = float(
+        sim_order1.calculate("ny_income_tax", 2025).sum()
+        + sim_order1.calculate("nyc_income_tax", 2025).sum()
+    )
+    sim_order2 = Simulation(situation=nyc_sit)
+    comb2 = float(
+        sim_order2.calculate("ny_income_tax", 2025).sum()
+        + sim_order2.calculate("nyc_income_tax", 2025).sum()
+    )
+    assert abs(comb1 - 3_500.25) < 0.01
+    assert abs(comb2 - 3_500.25) < 0.01
+
+    # P1 #2: Annual input aliases ("2025-01", "month:2025-01:12") preserve partial
+    # filing override ($2,145) and explicit zero spouse-AGI overrides.
+    for alias in ("2025-01", "month:2025-01:12"):
+        sit_alias = {
+            "people": nyc_sit["people"],
+            "tax_units": {
+                "a_return": {
+                    "members": ["a"],
+                    "filing_status": {"2025": "SEPARATE"},
+                    "ny_itemizes": {"2025": True},
+                },
+                "b_return": {
+                    "members": ["b"],
+                    "filing_status": {"2025": "SEPARATE"},
+                    "ny_itemizes": {"2025": False},
+                    "ny_tax_unit_is_required_to_file": {alias: True},
+                },
+            },
+            "marital_units": nyc_sit["marital_units"],
+            "households": {
+                "home": {"members": ["a", "b"], "state_code": {"2025": "NY"}}
+            },
+        }
+        sim_a = Simulation(situation=sit_alias)
+        assert abs(float(sim_a.calculate("ny_income_tax", 2025).sum()) - 2_145.0) < 0.01
+
+    # P1 #3: Partial filing override does not assign NY filing obligation to CA resident.
+    sim_nr = Simulation(
+        situation={
+            "people": {
+                "ny_p": {"age": {"2025": 40}, "employment_income": {"2025": 50_000}},
+                "ca_p": {"age": {"2025": 40}, "employment_income": {"2025": 50_000}},
+            },
+            "tax_units": {
+                "ny_tu": {
+                    "members": ["ny_p"],
+                    "ny_tax_unit_is_required_to_file": {"2025": True},
+                },
+                "ca_tu": {"members": ["ca_p"]},
+            },
+            "households": {
+                "ny_hh": {"members": ["ny_p"], "state_code": {"2025": "NY"}},
+                "ca_hh": {"members": ["ca_p"], "state_code": {"2025": "CA"}},
+            },
+        }
+    )
+    assert sim_nr.calculate("ny_tax_unit_is_required_to_file", 2025).tolist() == [
+        True,
+        False,
+    ]
+
+    # P1 #4: Calculating on a branch named ``ny_itemizing`` stays isolated ($2,165).
+    sit_br = {
+        "people": {
+            "a": {
+                "age": {"2025": 40},
+                "employment_income": {"2025": 50_000},
+                "charitable_cash_donations": {"2025": 12_200},
+            },
+            "b": {
+                "age": {"2025": 38},
+                "employment_income": {"2025": 8_500},
+                "charitable_cash_donations": {"2025": 2_000},
+            },
+        },
+        "tax_units": {
+            "a_return": {
+                "members": ["a"],
+                "filing_status": {"2025": "SEPARATE"},
+                "spouse_separate_adjusted_gross_income": {"2025": 8_500},
+            },
+            "b_return": {"members": ["b"], "filing_status": {"2025": "SEPARATE"}},
+        },
+        "marital_units": {"couple": {"members": ["a", "b"]}},
+        "households": {"home": {"members": ["a", "b"], "state_code": {"2025": "NY"}}},
+    }
+    sim_br = Simulation(situation=sit_br)
+    br = sim_br.get_branch("ny_itemizing")
+    assert br.calculate("ny_itemizes", 2025).tolist() == [False, False]
+    assert br.calculate("ny_itemized_election_applies", 2025).tolist() == [False, False]
+    assert abs(float(br.calculate("ny_income_tax", 2025).sum()) - 2_165.0) < 0.01
+
+    # P1 #5: Spouse with itemized == standard ($8,000) allows both standard ($4,290).
+    sit_eq = {
+        "people": {
+            "a": {
+                "age": {"2025": 40},
+                "employment_income": {"2025": 50_000},
+                "deductible_mortgage_interest": {"2025": 8_000},
+            },
+            "b": {
+                "age": {"2025": 38},
+                "employment_income": {"2025": 50_000},
+                "deductible_mortgage_interest": {"2025": 5_000},
+            },
+        },
+        "tax_units": {
+            "a_return": {
+                "members": ["a"],
+                "filing_status": {"2025": "SEPARATE"},
+                "ny_itemizes": {"2025": True},
+            },
+            "b_return": {
+                "members": ["b"],
+                "filing_status": {"2025": "SEPARATE"},
+                "ny_itemizes": {"2025": True},
+            },
+        },
+        "marital_units": {"couple": {"members": ["a", "b"]}},
+        "households": {"home": {"members": ["a", "b"], "state_code": {"2025": "NY"}}},
+    }
+    sim_eq = Simulation(situation=sit_eq)
+    assert abs(float(sim_eq.calculate("ny_income_tax", 2025).sum()) - 4_290.0) < 0.01
+
+    # P1 #6: 2017 joint return with one claimable spouse uses 2 x $0 exemption ($3,350).
+    sim_2017 = Simulation(
+        situation={
+            "people": {
+                "head": {"age": {"2017": 30}, "employment_income": {"2017": 3_000}},
+                "spouse": {
+                    "age": {"2017": 20},
+                    "claimable_as_dependent_on_another_return": {"2017": True},
+                    "taxable_interest_income": {"2017": 350},
+                },
+            },
+            "tax_units": {"tu": {"members": ["head", "spouse"]}},
+            "households": {
+                "hh": {"members": ["head", "spouse"], "state_code": {"2017": "NY"}}
+            },
+        }
+    )
+    assert sim_2017.calculate("ny_tax_unit_is_required_to_file", 2017).tolist() == [
+        True
+    ]

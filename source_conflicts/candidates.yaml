@@ -24892,7 +24892,7 @@ candidates:
     url: https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=10
   readings:
     statute: Any gross income (and $0 in pre-2018 and 2026+ years when the exemption amount is zero) requires a return.
-    other: A return is required only if the spouse itemizes or one of the dollar tests ($5 in 2017 Chart B) is met.
+    other: Under 2017 Form 1040 Chart B, a married dependent filing separately must file if gross income is at least $5 and their spouse itemizes on a separate return, or if one of Chart B's unearned-income, earned-income, or gross-income tests is met.
   pe_us:
     follows: statute
     code:
@@ -24903,7 +24903,7 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10590
     - https://github.com/PolicyEngine/policyengine-us/pull/11148
   state: open
-  note: 'PE-US follows the statute: a married individual filing separately, claimable or not, must file with any positive gross income through 2025 and even with no gross income from 2026, since the separate threshold is the exemption amount, zero while it is suspended (tax_unit_is_required_to_file.py). For 2017 New York filing coordination, ny_tax_unit_is_required_to_file.py likewise follows 26 U.S.C. 6012(a)(1)(A) and (D)(ii) (gross income >= $0) rather than 2017 Form 1040 Chart B''s $5 threshold. Verify the married-dependent Chart B conditions and applicable years; the decision remains open.'
+  note: 'PE-US follows the statute: for 2018 through 2025 (while the exemption amount is suspended to $0 for all filers) and from 2026, a married individual filing separately must file with any positive gross income through 2025 and even with no gross income from 2026 (tax_unit_is_required_to_file.py). For pre-2018 New York filing coordination, ny_tax_unit_is_required_to_file.py likewise follows 26 U.S.C. 6012(a)(1)(A) and (D)(ii) for claimable married separate dependents (whose exemption amount is $0, requiring a return at gross income >= $0) rather than 2017 Form 1040 Chart B''s combined $5 gross income and itemizing-spouse trigger; nonclaimable pre-2018 separate filers retain the statutory exemption amount. Verify the married-dependent Chart B conditions and applicable years; the decision remains open.'
 - id: us:filing-claimable-spouse-unearned-income-additions
   program: income-tax
   years:
@@ -24963,6 +24963,31 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10590
   state: ruled
   note: 'Ruled 2026-11-02 for the statute; PolicyEngine/policyengine-us#10590 holds the record. The (C)(i)(I) unearned income test keeps the additional standard deduction, which its text names (tax_unit_is_required_to_file.py).'
+- id: us-ny:filing-requirement-pre-2018-statute-over-chart-b
+  program: income-tax
+  years:
+    from: 2017
+    to: 2017
+    type: tax
+  question: For pre-2018 New York federal-filing coordination, does a claimable dependent's section 6012(a)(1) threshold exclude blindness, require a return at equality, and use a zero exemption (2 x $0 on a joint return), or follow 2017 Form 1040 Chart B?
+  sources:
+  - kind: statute
+    citation: 26 U.S.C. 6012(a)(1)(A)(i), (iv), (B), (C), and (D)(ii) (2017)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2017-title26/html/USCODE-2017-title26-subtitleF-chap61.htm
+  - kind: instructions
+    citation: 2017 Form 1040 instructions, Chart B
+    url: https://www.irs.gov/pub/irs-prior/i1040gi--2017.pdf#page=9
+  readings:
+    statute: Only gross income strictly less than the limited basic standard deduction plus the age-65+ addition (with zero exemption under (D)(ii), including 2 x $0 on a joint return with a claimable spouse) excuses a return; blindness is omitted and equality requires a return.
+    other: 2017 Form 1040 Chart B adds blindness and requires a return only when gross income exceeds the threshold.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ny/tax/income/ny_tax_unit_is_required_to_file.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11148
+  state: open
+  note: 'For pre-2018 New York filing coordination under N.Y. Tax Law section 651(a)(1), ny_tax_unit_is_required_to_file.py follows 2017 IRC section 6012(a)(1)(A)(i), (iv), (B), (C), and (D)(ii) directly (equality >=, age-only addition excluding blindness, and zero exemption for claimable filers including joint returns with a claimable spouse) rather than 2017 Form 1040 Chart B.'
 - id: us:hsa-limit-indexing-windows
   program: income-tax
   years:

@@ -1,15 +1,38 @@
-from policyengine_core.periods import period as as_period
+from policyengine_core.periods import DAY, MONTH, YEAR, period as as_period
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
 
 
 def _period_targets_year(raw_period, target_period):
-    """Return True if ``raw_period`` represents the exact same stored period."""
+    """Return True if ``raw_period`` stores into ``target_period`` in Core."""
+    if isinstance(raw_period, (bool, np.bool_)):
+        return False
     try:
         p_key = as_period(raw_period)
     except Exception:
         return str(raw_period) == str(target_period)
-    return p_key == target_period
+    if p_key is None:
+        return False
+    if p_key == target_period:
+        return True
+    if target_period.unit != YEAR or target_period.size != 1:
+        return False
+    if p_key.unit not in (DAY, MONTH) or p_key.size < 1 or p_key.start.day != 1:
+        return False
+    start = p_key.start
+    end = start.offset(p_key.size, p_key.unit)
+    is_date = p_key.unit == DAY and p_key.size == 1
+    is_short_months = p_key.unit == MONTH and end < start.offset(1, YEAR)
+    is_whole_years = end.day == 1 and end.month == start.month and end > start
+    if is_date or is_short_months:
+        return start.period(YEAR) == target_period
+    if is_whole_years:
+        cur = start.period(YEAR)
+        while cur.start < end:
+            if cur == target_period:
+                return True
+            cur = cur.offset(1)
+    return False
 
 
 def _tax_unit_explicit_input_mask(tax_unit, variable_name, period):
