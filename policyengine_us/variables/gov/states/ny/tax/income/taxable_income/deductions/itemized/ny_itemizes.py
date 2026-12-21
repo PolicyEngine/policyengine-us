@@ -20,8 +20,11 @@ STATE_CREDITS_THE_ELECTION_MOVES = [
 ]
 CITY_CREDITS_THE_ELECTION_MOVES = [
     # The school tax credit's rate reduction amount is a schedule of City
-    # taxable income.
+    # taxable income; also include its component variables in case a reform
+    # lists them directly in gov.local.ny.nyc.tax.income.credits.refundable.
     "nyc_school_tax_credit",
+    "nyc_school_tax_credit_fixed_amount",
+    "nyc_school_tax_credit_rate_reduction_amount",
     # The City income tax elimination credit is a share of City tax before
     # refundable credits, less the City EITC and child care credit.
     "nyc_income_tax_elimination_credit",

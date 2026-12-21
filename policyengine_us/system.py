@@ -463,6 +463,17 @@ def _merge_mixed_ny_alias_buffers(builder, population):
             builder.input_buffer[vname] = {
                 str(p_out): arr_out for p_out, arr_out in merged_by_period.items()
             }
+            merged_map = getattr(builder, "_ny_merged_periods", None)
+            if isinstance(merged_map, dict):
+                merged_map.setdefault(vname, set()).update(merged_by_period.keys())
+
+
+_NY_PROV_SEQ = [0]
+
+
+def _next_ny_prov_seq() -> int:
+    _NY_PROV_SEQ[0] += 1
+    return _NY_PROV_SEQ[0]
 
 
 def _install_ltci_multidim_hook():
@@ -478,15 +489,24 @@ def _install_ltci_multidim_hook():
         ):
             self._ny_row_masks = {}
             self._ny_row_orders = {}
+            self._ny_merged_periods = {}
             tok_b = _IN_CSRA_BUILD.set(True)
             target = _ENTITY_BUILD_SIMULATION.set(simulation)
+            merged_periods_snapshot = {}
             try:
                 sim = orig_build(
                     self, tax_benefit_system, input_dict, simulation, *args, **kwargs
                 )
+                merged_periods_snapshot = {
+                    k: set(v)
+                    for k, v in (
+                        getattr(self, "_ny_merged_periods", None) or {}
+                    ).items()
+                }
             finally:
                 self._ny_row_masks = None
                 self._ny_row_orders = None
+                self._ny_merged_periods = None
                 _ENTITY_BUILD_SIMULATION.reset(target)
                 _IN_CSRA_BUILD.reset(tok_b)
                 _PENDING_LTCI_MULTIDIM.set(None)
@@ -499,13 +519,17 @@ def _install_ltci_multidim_hook():
 
                         copied_in = copy.deepcopy(input_dict)
                         def_p = getattr(self, "default_period", None)
+                        seq = _next_ny_prov_seq()
+                        sim_bn = getattr(sim, "branch_name", "default")
                         sim._ltss_builder_input = copied_in
                         sim._ltss_builder_default_period = def_p
-                        hist = getattr(sim, "_ltss_builder_history", None)
-                        if not isinstance(hist, list):
-                            hist = []
-                            sim._ltss_builder_history = hist
-                        hist.append((copied_in, def_p))
+                        sim._ltss_builder_seq = seq
+                        prev_hist = getattr(sim, "_ltss_builder_history", None)
+                        hist = list(prev_hist) if isinstance(prev_hist, list) else []
+                        hist.append(
+                            (copied_in, def_p, seq, sim_bn, merged_periods_snapshot)
+                        )
+                        sim._ltss_builder_history = hist
                     except Exception:
                         pass
             return sim
@@ -988,6 +1012,7 @@ def _install_ltci_multidim_hook():
                 "spouse_separate_tax_unit_size",
                 "ny_tax_unit_is_required_to_file",
                 "ny_itemizes",
+                "ny_elects_tuition_credit_when_itemizing",
                 "ny_yonkers_income_tax",
                 "separate_filer_itemizes",
                 "tax_unit_itemizes",
@@ -1047,9 +1072,24 @@ def _install_ltci_multidim_hook():
                             or _ny_after_seq.get(_skey) != _ny_before_seq.get(_skey)
                         ):
                             _ny_written_periods.append(_p_a)
+                    if not _ny_written_periods and is_noop_h:
+                        from policyengine_us.variables.gov.states.ny.tax.income.credits.ny_household_credit_potential import (
+                            _expand_annual_alias_years as _ny_exp_years,
+                        )
+
+                        _in_ps_set = set(
+                            self.get_input_periods(branch_name=branch_name)
+                        )
+                        for _p_alias in _ny_exp_years(period):
+                            if _p_alias in _in_ps_set:
+                                _ny_written_periods.append(_p_alias)
                     _rec_ny = getattr(self, "_ltss_set_inputs", None) or ()
+                    _live_seqs_ny = getattr(self, "_ltss_set_input_seq", None) or {}
+                    _sim_bseq = getattr(sim_s, "_ltss_builder_seq", -1)
                     _ny_new_prov = any(
-                        (branch_name, _pw) not in _rec_ny for _pw in _ny_written_periods
+                        (branch_name, _pw) not in _rec_ny
+                        or _live_seqs_ny.get((branch_name, _pw), -1) < _sim_bseq
+                        for _pw in _ny_written_periods
                     )
                 except Exception:
                     pass
@@ -1064,16 +1104,24 @@ def _install_ltci_multidim_hook():
                 try:
                     _rec_h = getattr(self, "_ltss_set_inputs", None)
                     _base_rec = frozenset(_rec_h) if _rec_h is not None else frozenset()
+                    _seq_map_h = getattr(self, "_ltss_set_input_seq", None)
+                    if not isinstance(_seq_map_h, dict):
+                        _seq_map_h = {}
+                        self._ltss_set_input_seq = _seq_map_h
                     if _is_ny_prov_var:
                         if _ny_written_periods:
+                            _seq_now = _next_ny_prov_seq()
                             self._ltss_set_inputs = _base_rec | {
                                 (branch_name, _pw) for _pw in _ny_written_periods
                             }
+                            for _pw in _ny_written_periods:
+                                _seq_map_h[(branch_name, _pw)] = _seq_now
                     else:
                         from policyengine_core import periods as _pe_h_set
 
                         _p_h_set = _pe_h_set.period(period)
                         self._ltss_set_inputs = _base_rec | {(branch_name, _p_h_set)}
+                        _seq_map_h[(branch_name, _p_h_set)] = _next_ny_prov_seq()
                 except Exception:
                     pass
                 if _ny_new_prov and sim_s is not None:
@@ -7476,18 +7524,87 @@ def _install_sparse_initial_flag_hook():
                 explicit_req = _tax_unit_explicit_input_mask(
                     self.tax_unit, variable_name, period
                 )
+                if (
+                    variable_name == "ny_elects_tuition_credit_when_itemizing"
+                    and not explicit_req.any()
+                ):
+                    import numpy as np
+                    from policyengine_core.periods import YEAR as _NY_YEAR
+                    from policyengine_core.simulations.simulation import (
+                        _latest_input_key as _ny_latest_key,
+                    )
+
+                    tbs_co = getattr(self, "tax_benefit_system", None)
+                    if tbs_co is None or getattr(
+                        tbs_co, "auto_carry_over_input_variables", True
+                    ):
+                        tu_holder = self.get_holder(variable_name)
+                        if tu_holder is not None:
+                            vis_bns = (
+                                self._get_visible_branch_names()
+                                if hasattr(self, "_get_visible_branch_names")
+                                else (getattr(self, "branch_name", "default"),)
+                            )
+                            prior_arrs = {}
+                            for bn_co in reversed(vis_bns):
+                                try:
+                                    ps_co = tu_holder.get_input_periods(bn_co)
+                                except Exception:
+                                    ps_co = ()
+                                for p_co in ps_co:
+                                    if p_co.start < period.start:
+                                        a_co = tu_holder.get_array(p_co, bn_co)
+                                        if (
+                                            a_co is not None
+                                            and len(a_co) == self.tax_unit.count
+                                        ):
+                                            prior_arrs[p_co] = np.asarray(
+                                                a_co, dtype=ny_req_v.dtype
+                                            )
+                            if prior_arrs:
+                                co_mask = np.zeros(self.tax_unit.count, dtype=bool)
+                                co_val = np.full(
+                                    self.tax_unit.count,
+                                    ny_req_v.default_value,
+                                    dtype=ny_req_v.dtype,
+                                )
+                                for p_co in sorted(
+                                    prior_arrs,
+                                    key=lambda p: _ny_latest_key(p, _NY_YEAR),
+                                ):
+                                    m_co = _tax_unit_explicit_input_mask(
+                                        self.tax_unit, variable_name, p_co
+                                    )
+                                    if m_co.any():
+                                        co_mask |= m_co
+                                        co_val = np.where(
+                                            m_co, prior_arrs[p_co], co_val
+                                        )
+                                if not co_mask.all():
+                                    resolved = np.array(
+                                        co_val, dtype=ny_req_v.dtype, copy=True
+                                    )
+                                    resolved.setflags(write=False)
+                                    fc = getattr(self, "_fast_cache", None)
+                                    if isinstance(fc, dict):
+                                        fc[(variable_name, period)] = resolved
+                                    return resolved
                 needs_sfi_pair_enforce = False
                 if variable_name == "separate_filer_itemizes" and explicit_req.all():
                     import numpy as np
                     from policyengine_core.periods import period as _as_period
+                    from policyengine_us.tools.general import _sim_input_state
 
                     is_active_fed_branch = (
                         getattr(self, "_is_fed_itemization_branch", False)
+                        and getattr(self, "_fed_itemization_self_id", None) == id(self)
                         and getattr(self, "parent_branch", None) is not None
+                        and getattr(self, "_fed_itemization_parent_id", None)
+                        == id(self.parent_branch)
                         and getattr(self, "_fed_itemization_period", None)
                         == _as_period(period)
-                        and getattr(self, "_fed_itemization_epoch", None)
-                        == getattr(self, "_input_epoch", None)
+                        and getattr(self, "_fed_itemization_state", None)
+                        == _sim_input_state(self)
                     )
                     res_arr = np.asarray(result, dtype=bool)
                     has_mixed_sfi = bool(res_arr.any() and not res_arr.all())

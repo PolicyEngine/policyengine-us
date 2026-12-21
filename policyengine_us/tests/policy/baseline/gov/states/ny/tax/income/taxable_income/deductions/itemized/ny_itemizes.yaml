@@ -1537,6 +1537,7 @@
   period: 2024
   absolute_error_margin: 0.01
   input:
+    gov.simulation.branch_to_determine_itemization: true
     people:
       a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 20_100}
       b: {age: 38, taxable_interest_income: 18_500}
@@ -1560,6 +1561,7 @@
   period: 2023
   absolute_error_margin: 0.01
   input:
+    gov.simulation.branch_to_determine_itemization: true
     people:
       a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 20_200}
       b: {age: 38, taxable_interest_income: 18_500}
@@ -1616,3 +1618,58 @@
     ny_itemizes: true
     ny_income_tax: -1_688.40
     nyc_income_tax: -1_145.00
+
+- name: 2025 coordinated NY separate spouses itemize when ny_college_tuition_credit is removed from refundable credits
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    gov.states.ny.tax.income.credits.refundable:
+      - ny_eitc
+      - ny_supplemental_eitc
+      - ny_ctc
+      - ny_cdcc
+      - ny_real_property_tax_credit
+      - ny_pass_through_entity_tax_credit
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 17_000, qualified_tuition_expenses: 2_000}
+      b: {age: 38, employment_income: 50_000}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE, ny_tax_unit_is_required_to_file: true, tax_unit_itemizes: false}
+      b_return: {members: [b], filing_status: SEPARATE, ny_tax_unit_is_required_to_file: true, tax_unit_itemizes: false}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: NY}
+  output:
+    ny_itemizes: [true, true]
+    ny_income_tax: [1_540, 2_585]
+
+- name: 2024 NYC resident keeps standard deduction when school tax credit is replaced by its component variables
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    gov.local.ny.nyc.tax.income.credits.refundable:
+      - nyc_cdcc
+      - nyc_eitc
+      - nyc_school_tax_credit_fixed_amount
+      - nyc_school_tax_credit_rate_reduction_amount
+      - nyc_pass_through_entity_tax_credit
+    people:
+      person1:
+        age: 40
+        employment_income: 50_000
+        qualified_tuition_expenses: 2_000
+        real_estate_taxes: 8_175
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+        in_nyc: true
+  output:
+    ny_itemizes: false
+    ny_deductions: 8_000
+    ny_income_tax: 1_945
+    nyc_income_tax: 1_355.25

@@ -2,6 +2,7 @@ from policyengine_core.holders.helpers import get_stored_input
 from policyengine_core.periods import YEAR, period as as_period
 from policyengine_core.simulations.simulation import _latest_input_key
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import _sim_input_state
 from policyengine_us.variables.gov.states.ny.tax.income.credits.ny_household_credit_potential import (
     _is_linked_marital_pair,
     _is_variable_abolished_or_disabled,
@@ -30,8 +31,12 @@ def _linked_mfs_heads(tax_unit, period):
     )
 
 
-def _carried_over_separate_filer_itemizes(simulation, period, count):
-    """Carry over prior-year stored separate_filer_itemizes inputs matching Core."""
+def _carried_over_separate_filer_itemizes(tax_unit, period):
+    """Carry over prior-year stored separate_filer_itemizes inputs matching Core,
+    masking each period by explicit-input provenance so auto-created tax units
+    never inherit another filer's broadcast flag."""
+    simulation = tax_unit.simulation
+    count = tax_unit.count
     tbs = getattr(simulation, "tax_benefit_system", None)
     if tbs is not None and not getattr(tbs, "auto_carry_over_input_variables", True):
         return np.zeros(count, dtype=bool)
@@ -39,21 +44,30 @@ def _carried_over_separate_filer_itemizes(simulation, period, count):
     if holder is None:
         return np.zeros(count, dtype=bool)
     target = as_period(period)
-    branch_name = getattr(simulation, "branch_name", "default")
-    try:
-        in_periods = holder.get_input_periods(branch_name)
-    except Exception:
-        in_periods = ()
-    last_known = max(
-        (p_in for p_in in in_periods if p_in.start <= target.start),
-        key=lambda p: _latest_input_key(p, YEAR),
-        default=None,
+    visible = (
+        simulation._get_visible_branch_names()
+        if hasattr(simulation, "_get_visible_branch_names")
+        else (getattr(simulation, "branch_name", "default"),)
     )
-    if last_known is not None:
-        arr = holder.get_array(last_known, branch_name)
-        if arr is not None and len(arr) == count:
-            return np.asarray(arr, dtype=bool)
-    return np.zeros(count, dtype=bool)
+    period_arrays = {}
+    for bn in reversed(visible):
+        try:
+            in_periods = holder.get_input_periods(bn)
+        except Exception:
+            in_periods = ()
+        for p_in in in_periods:
+            if p_in.start <= target.start:
+                arr = holder.get_array(p_in, bn)
+                if arr is not None and len(arr) == count:
+                    period_arrays[p_in] = np.asarray(arr, dtype=bool)
+    if not period_arrays:
+        return np.zeros(count, dtype=bool)
+    carried = np.zeros(count, dtype=bool)
+    for p_in in sorted(period_arrays, key=lambda p: _latest_input_key(p, YEAR)):
+        exp_p = _tax_unit_explicit_input_mask(tax_unit, "separate_filer_itemizes", p_in)
+        if exp_p.any():
+            carried = np.where(exp_p, period_arrays[p_in], carried)
+    return carried
 
 
 def _explicit_bool_input(tax_unit, variable_name, period):
@@ -125,9 +139,14 @@ def _linked_mfs_pair_itemizes(tax_unit, period, parameters, linked_heads):
     """Choose the permissible IRC § 63(c)(6)(A) joint itemization outcome for linked MFS pairs."""
     simulation = tax_unit.simulation
     if (
-        getattr(simulation, "branch_name", None)
-        in ("claim_of_right_credit", "claim_of_right_deduction")
+        getattr(simulation, "_is_claim_of_right_branch", False)
+        and getattr(simulation, "_claim_of_right_self_id", None) == id(simulation)
         and getattr(simulation, "parent_branch", None) is not None
+        and getattr(simulation, "_claim_of_right_parent_id", None)
+        == id(simulation.parent_branch)
+        and getattr(simulation, "_claim_of_right_period", None) == as_period(period)
+        and getattr(simulation, "_claim_of_right_state", None)
+        == _sim_input_state(simulation)
     ):
         return simulation.parent_branch.calculate("separate_filer_itemizes", period)
     marital_unit = tax_unit.members.marital_unit
@@ -148,9 +167,7 @@ def _linked_mfs_pair_itemizes(tax_unit, period, parameters, linked_heads):
 
     auto_itemizes_tu = np.zeros(tax_unit.count, dtype=bool)
     if pair_auto.any():
-        carried = _carried_over_separate_filer_itemizes(
-            simulation, period, tax_unit.count
-        )
+        carried = _carried_over_separate_filer_itemizes(tax_unit, period)
         base_sfi_item = where(in_linked_pair, True, carried)
         base_sfi_std = where(in_linked_pair, False, carried)
         colorado_state = (
@@ -263,11 +280,14 @@ class separate_filer_itemizes(Variable):
 
         if (
             getattr(simulation, "_is_fed_itemization_branch", False)
+            and getattr(simulation, "_fed_itemization_self_id", None) == id(simulation)
             and getattr(simulation, "parent_branch", None) is not None
+            and getattr(simulation, "_fed_itemization_parent_id", None)
+            == id(simulation.parent_branch)
             and getattr(simulation, "_fed_itemization_period", None)
             == as_period(period)
-            and getattr(simulation, "_fed_itemization_epoch", None)
-            == getattr(simulation, "_input_epoch", None)
+            and getattr(simulation, "_fed_itemization_state", None)
+            == _sim_input_state(simulation)
         ):
             parent = simulation.parent_branch
             choice = bool(getattr(simulation, "_fed_itemization_choice", False))
@@ -291,9 +311,7 @@ class separate_filer_itemizes(Variable):
             parent_val = parent.calculate("separate_filer_itemizes", period)
             return where(in_linked_pair, linked_val, parent_val)
 
-        carried = _carried_over_separate_filer_itemizes(
-            simulation, period, tax_unit.count
-        )
+        carried = _carried_over_separate_filer_itemizes(tax_unit, period)
         if not in_linked_pair.any():
             return carried
 

@@ -194,51 +194,77 @@ def _tax_unit_explicit_input_mask(tax_unit, variable_name, period):
     if not has_input_for_period(simulation, variable_name, period):
         return np.zeros(tax_unit.count, dtype=bool)
     target_period = as_period(period)
+    visible_branches = {getattr(simulation, "branch_name", "default")}
+    cur = getattr(simulation, "parent_branch", None)
+    seen = {id(simulation)}
+    while cur is not None and id(cur) not in seen:
+        seen.add(id(cur))
+        visible_branches.add(getattr(cur, "branch_name", "default"))
+        cur = getattr(cur, "parent_branch", None)
+
+    events = []
     holder = simulation.get_holder(variable_name)
     live_sets = getattr(holder, "_ltss_set_inputs", None) or ()
-    if live_sets:
-        visible_branches = {getattr(simulation, "branch_name", "default")}
-        cur = getattr(simulation, "parent_branch", None)
-        seen = {id(simulation)}
-        while cur is not None and id(cur) not in seen:
-            seen.add(id(cur))
-            visible_branches.add(getattr(cur, "branch_name", "default"))
-            cur = getattr(cur, "parent_branch", None)
-        if any(
-            bn in visible_branches and p_set == target_period for bn, p_set in live_sets
-        ):
-            return np.ones(tax_unit.count, dtype=bool)
+    live_seqs = getattr(holder, "_ltss_set_input_seq", None) or {}
+    for bn, p_set in live_sets:
+        if bn in visible_branches and p_set == target_period:
+            seq = live_seqs.get((bn, p_set))
+            events.append((seq if seq is not None else float("inf"), 1, "live", None))
 
     history = getattr(simulation, "_ltss_builder_history", None)
-    entries = []
     if isinstance(history, list) and history:
-        entries.extend(reversed(history))
+        for idx, entry in enumerate(history):
+            if isinstance(entry, tuple) and len(entry) >= 5:
+                sit, def_p, seq, b_bn, merged_periods = entry[:5]
+                if b_bn is not None and b_bn not in visible_branches:
+                    continue
+                events.append((seq, 0, "build", (sit, def_p, merged_periods)))
+            elif isinstance(entry, tuple) and len(entry) == 2:
+                sit, def_p = entry
+                events.append((idx, 0, "build", (sit, def_p, {})))
     else:
         situation = getattr(simulation, "_ltss_builder_input", None)
         if not isinstance(situation, dict):
             situation = getattr(simulation, "situation_input", None)
         if isinstance(situation, dict):
-            entries.append(
-                (situation, getattr(simulation, "_ltss_builder_default_period", None))
+            events.append(
+                (
+                    0,
+                    0,
+                    "build",
+                    (
+                        situation,
+                        getattr(simulation, "_ltss_builder_default_period", None),
+                        {},
+                    ),
+                )
             )
-    if not entries:
+
+    if not events:
         return np.ones(tax_unit.count, dtype=bool)
 
-    last_mask = None
-    for sit, def_p in entries:
+    events.sort(key=lambda item: (item[0], item[1]))
+    mask = None
+    for _seq, _kind_ord, kind, payload in events:
+        if kind == "live":
+            mask = np.ones(tax_unit.count, dtype=bool)
+            continue
+        sit, def_p, merged_periods = payload
         if not isinstance(sit, dict):
             continue
-        mask = _explicit_mask_from_situation(
+        b_mask = _explicit_mask_from_situation(
             tax_unit, variable_name, target_period, sit, def_p
         )
-        if mask is None:
+        was_merged = target_period in (merged_periods or {}).get(variable_name, ())
+        if b_mask is None:
             continue
-        if mask.any():
-            return mask
-        if last_mask is None:
-            last_mask = mask
-    if last_mask is not None:
-        return last_mask
+        if b_mask.any() or was_merged:
+            if was_merged and mask is not None:
+                mask = mask | b_mask
+            else:
+                mask = b_mask
+    if mask is not None:
+        return mask
     return np.ones(tax_unit.count, dtype=bool)
 
 

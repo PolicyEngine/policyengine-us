@@ -475,6 +475,24 @@ def filer_share(person, period, amounts):
     return where(total > 0, proportional, equal)
 
 
+def _sim_input_state(simulation):
+    """Return a freshness token capturing epoch and _inputs_set up the branch chain."""
+    chain = []
+    cur = simulation
+    seen = set()
+    while cur is not None and id(cur) not in seen:
+        seen.add(id(cur))
+        chain.append(
+            (
+                id(cur),
+                getattr(cur, "_input_epoch", None),
+                getattr(cur, "_inputs_set", None),
+            )
+        )
+        cur = getattr(cur, "parent_branch", None)
+    return tuple(chain)
+
+
 def get_itemization_branch(tax_unit, period, itemizes: bool):
     """
     The branch of ``tax_unit``'s simulation that fixes ``tax_unit_itemizes``.
@@ -496,21 +514,22 @@ def get_itemization_branch(tax_unit, period, itemizes: bool):
     simulation = tax_unit.simulation
     target_period = to_period(period)
     base_name = "itemizing" if itemizes else "not_itemizing"
-    parent_epoch = getattr(simulation, "_input_epoch", None)
+    parent_state = _sim_input_state(simulation)
 
     def _is_owned_fed_branch(br):
         return (
             br is not None
             and getattr(br, "_is_fed_itemization_branch", False)
+            and getattr(br, "_fed_itemization_self_id", None) == id(br)
+            and getattr(br, "_fed_itemization_parent_id", None) == id(simulation)
             and getattr(br, "_fed_itemization_choice", None) is bool(itemizes)
-            and getattr(br, "_fed_itemization_epoch", None)
-            == getattr(br, "_input_epoch", None)
+            and getattr(br, "_fed_itemization_state", None) == _sim_input_state(br)
         )
 
     def _is_reusable_fed_branch(br):
         return (
             _is_owned_fed_branch(br)
-            and getattr(br, "_fed_parent_input_epoch", None) == parent_epoch
+            and getattr(br, "_fed_parent_input_state", None) == parent_state
         )
 
     existing_base = simulation.branches.get(base_name)
@@ -546,10 +565,13 @@ def get_itemization_branch(tax_unit, period, itemizes: bool):
         overrides,
     )
     branch._is_fed_itemization_branch = True
+    branch._fed_itemization_self_id = id(branch)
+    branch._fed_itemization_parent_id = id(simulation)
     branch._fed_itemization_choice = bool(itemizes)
     branch._fed_itemization_period = target_period
     branch._fed_itemization_epoch = getattr(branch, "_input_epoch", None)
-    branch._fed_parent_input_epoch = parent_epoch
+    branch._fed_itemization_state = _sim_input_state(branch)
+    branch._fed_parent_input_state = parent_state
     return branch
 
 

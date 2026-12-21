@@ -556,6 +556,7 @@
   period: 2025
   absolute_error_margin: 0.01
   input:
+    gov.simulation.branch_to_determine_itemization: true
     people:
       a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 28_000, claim_of_right_repayment: 6_000}
       b: {age: 40, employment_income: 50_000}

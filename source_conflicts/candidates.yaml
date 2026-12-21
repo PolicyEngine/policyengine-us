@@ -33326,3 +33326,28 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11629
   state: ruled
+- id: us-ny:separate-filer-unrequired-spouse-deduction-coordination
+  program: ny_income_tax
+  years:
+    from: 2018
+    type: tax
+  question: When married spouses file separate New York returns and one spouse is not required to file under N.Y. Tax Law § 651(a)(1) but claims a refundable credit such as the college tuition credit, does the § 615(b)(1) matching-deduction rule force both spouses onto the same deduction method?
+  sources:
+  - kind: statute
+    citation: N.Y. Tax Law § 615(b)(1) and § 651(a)(1)
+    url: https://www.nysenate.gov/legislation/laws/TAX/615
+  - kind: instructions
+    citation: 2025 New York Form IT-201 Instructions (Who must file and Itemized deduction)
+    url: https://www.tax.ny.gov/forms/html-instructions/2025/it/it201i-2025.htm
+  readings:
+    statute: N.Y. Tax Law § 615(b)(1) ties a separate filer's itemized-deduction eligibility to whether the other spouse is required to file a return under § 651(a)(1); when the lower-income spouse is not required to file under § 651(a)(1), § 615(b)(1) does not restrict the other spouse's deduction choice even if the non-required spouse files to claim a refundable credit.
+    other: The Form IT-201 instructions state that a taxpayer must file a return to claim a refundable credit and that married filing separately spouses must both itemize or both take the standard deduction.
+  example: In 2025, for married NY separate filers where spouse A has $50,000 wages and $16,000 mortgage interest and spouse B has $0 income and $2,000 qualified tuition, following the statute allows A to itemize ($16,000 deduction) while B takes the $8,000 standard deduction and claims the $200 refundable college tuition credit; forcing matched deductions under the instructions would deny the split election.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ny/tax/income/taxable_income/deductions/itemized/ny_itemizes.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11148
+  state: ruled
+  note: PolicyEngine follows N.Y. Tax Law §§ 615(b)(1) and 651(a)(1) under CONTRIBUTING.md, coordinating separate-return deduction elections only when both spouses are required to file under § 651(a)(1) (or explicitly marked as required to file).
