@@ -58,7 +58,7 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
                 military_retirement,
                 0,
             )
-            if act_358_mode
+            if p_retirement.military_retirement_fully_exempt
             else military_retirement
         )
 
@@ -77,7 +77,7 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
             if p_retirement.military_retirement_fully_exempt:
                 if p_retirement.military_retirement_allows_remaining_cap:
                     return capped > eff_mil_ret
-                return (capped > 0) & (capped != military_retirement)
+                return (capped > 0) & (np.abs(capped - eff_mil_ret) > 1e-3)
             return capped > 0
 
         if p_retirement.military_retirement_fully_exempt:
@@ -86,7 +86,7 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
                 potential_exemption = min_(eligible_pension, remaining_cap)
             else:
                 civilian_exempt = min_(eligible_pension, p_retirement.cap)
-                potential_exemption = max_(civilian_exempt - military_retirement, 0)
+                potential_exemption = max_(civilian_exempt - eff_mil_ret, 0)
         else:
             potential_exemption = min_(
                 eligible_pension + military_retirement, p_retirement.cap
@@ -102,7 +102,7 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
         has_smaller_civilian_option = (
             act_141_choice
             & (civilian_exempt_act141 > 0)
-            & (civilian_exempt_act141 < military_retirement)
+            & (civilian_exempt_act141 < eff_mil_ret)
         )
         is_opt_candidate = has_exemption | has_smaller_civilian_option
 
@@ -128,7 +128,7 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
                 return (
                     (eligible_pension > 0)
                     & (supplied_ret > 1e-3)
-                    & (np.abs(supplied_ret - military_retirement) > 1e-3)
+                    & (np.abs(supplied_ret - eff_mil_ret) > 1e-3)
                 )
             return has_exemption & (supplied_exempt > always_exempt + 1e-3)
 
@@ -149,7 +149,7 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
 
         min_ret_exempt = where(
             act_141_choice & (eligible_pension > 0),
-            min_(military_retirement, civilian_exempt_act141),
+            min_(eff_mil_ret, civilian_exempt_act141),
             where(
                 p_retirement.military_retirement_fully_exempt,
                 eff_mil_ret,
@@ -168,10 +168,10 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
             can_use_sep_person = married_person & ~spouse_has_loss
 
         if act_141_choice:
-            exempt_if_false = non_retirement_exempt + military_retirement
+            exempt_if_false = non_retirement_exempt + eff_mil_ret
             exempt_if_true = non_retirement_exempt + civilian_exempt_act141
             can_infer = (eligible_pension > 0) & (
-                np.abs(civilian_exempt_act141 - military_retirement) > 1e-3
+                np.abs(civilian_exempt_act141 - eff_mil_ret) > 1e-3
             )
         else:
             exempt_if_false = always_exempt
@@ -181,6 +181,9 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
         default_claims = has_exemption.copy()
         agi_joint_supplied = has_input_for_period(sim, "ar_agi_joint", period)
         agi_indiv_supplied = has_input_for_period(sim, "ar_agi_indiv", period)
+        lumped_agi_ambiguous = np.zeros(person.count, dtype=bool)
+        lumped_unit_err_fn = None
+        min_lumped_err = None
 
         # If ar_agi_joint was supplied directly, infer whether the supplied AGI
         # reflects a claimed or waived retirement exemption (including 2018-2022
@@ -238,6 +241,14 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
                 inf_a = head_or_spouse & can_infer & is_head_inf
                 inf_b = head_or_spouse & can_infer & ~is_head_inf
                 supplied_unit = tax_unit.sum(supplied_agi)
+                mil_supplied_inf = has_input_for_period(
+                    sim, "ar_claims_military_service_income_exemption", period
+                )
+                claims_mil_inf = (
+                    tax_unit("ar_claims_military_service_income_exemption", period)
+                    if mil_supplied_inf
+                    else None
+                )
 
                 def _unit_err(mask):
                     pred_keep = tax_unit.sum(
@@ -246,6 +257,9 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
                     pred_waive = tax_unit.sum(
                         where(mask, agi_true_mil_waive, agi_false_mil_waive)
                     )
+                    if mil_supplied_inf:
+                        pred = where(claims_mil_inf, pred_keep, pred_waive)
+                        return np.abs(supplied_unit - pred)
                     return min_(
                         np.abs(supplied_unit - pred_keep),
                         np.abs(supplied_unit - pred_waive),
@@ -260,9 +274,29 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
                 e_b = _unit_err(m_b)
                 e_both = _unit_err(m_both)
 
+                has_a_inf = tax_unit.any(inf_a)
+                has_b_inf = tax_unit.any(inf_b)
+                e_a_eff = where(has_a_inf, e_a, np.inf)
+                e_b_eff = where(has_b_inf, e_b, np.inf)
+                e_both_eff = where(has_a_inf & has_b_inf, e_both, np.inf)
+                min_lumped_err = np.minimum(
+                    np.minimum(e_keep, e_a_eff),
+                    np.minimum(e_b_eff, e_both_eff),
+                )
+                tied_count = (
+                    (e_keep <= min_lumped_err + 1e-2).astype(int)
+                    + (has_a_inf & (e_a_eff <= min_lumped_err + 1e-2)).astype(int)
+                    + (has_b_inf & (e_b_eff <= min_lumped_err + 1e-2)).astype(int)
+                    + (
+                        has_a_inf & has_b_inf & (e_both_eff <= min_lumped_err + 1e-2)
+                    ).astype(int)
+                )
+                lumped_agi_ambiguous = (~per_person_exact) & (tied_count >= 2)
+                lumped_unit_err_fn = _unit_err
+
                 ex_delta_inf = where(
                     has_smaller_civilian_option,
-                    military_retirement - civilian_exempt_act141,
+                    eff_mil_ret - civilian_exempt_act141,
                     potential_exemption,
                 )
                 age_inf = person("age", period)
@@ -421,6 +455,7 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
             sim, "ar_net_taxable_income_joint", period
         )
         joint_fixed = agi_joint_supplied
+        joint_fixed_person = agi_joint_supplied & ~lumped_agi_ambiguous
         # When ar_agi_indiv is supplied and both alternatives floor to 0 (e.g.
         # Act 141 -10 loss vs 0), keep optimization open so the branch check
         # below can verify exact match against supplied ar_agi_indiv.
@@ -440,7 +475,7 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
             if np.any(ambig_mask):
                 agi_indiv_ambiguous = True
         sep_fixed = agi_indiv_supplied and not agi_indiv_ambiguous
-        has_unfixed_joint = can_use_joint_person & (not joint_fixed)
+        has_unfixed_joint = can_use_joint_person & ~joint_fixed_person
         has_unfixed_sep = can_use_sep_person & (not sep_fixed)
         blocked_person = forced_waive_65_special | ~(
             has_unfixed_joint | has_unfixed_sep
@@ -488,9 +523,7 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
             person("ar_agi_indiv", period) if check_agi_indiv else None
         )
         supplied_pre_unit = (
-            tax_unit.project(tax_unit(_PRE_CREDIT_UNIT_VAR, period))
-            if pre_unit_supplied
-            else None
+            tax_unit(_PRE_CREDIT_UNIT_VAR, period) if pre_unit_supplied else None
         )
         supplied_pre_joint = (
             tax_unit.sum(person(_PRE_CREDIT_JOINT_VAR, period))
@@ -710,8 +743,16 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
             valid = eligible_special >= required_special
 
             if joint_fixed and not is_default and files_sep is not None:
+                matches_lumped = (
+                    lumped_agi_ambiguous
+                    & (lumped_unit_err_fn(claims_mask) <= min_lumped_err + 1e-2)
+                    if lumped_unit_err_fn is not None
+                    else np.zeros(person.count, dtype=bool)
+                )
                 valid = valid & (
-                    (files_sep & tu_has_unfixed_sep) | default_violates_special
+                    (files_sep & tu_has_unfixed_sep)
+                    | (~files_sep & matches_lumped)
+                    | default_violates_special
                 )
 
             if check_agi_indiv and files_sep is not None:
@@ -791,7 +832,7 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
         # ar_gross_income_indiv, then older age, then smaller person array index.
         ex_delta = where(
             has_smaller_civilian_option,
-            military_retirement - civilian_exempt_act141,
+            eff_mil_ret - civilian_exempt_act141,
             potential_exemption,
         )
         ex_a = tax_unit.sum(where(slot_a, ex_delta, 0.0))

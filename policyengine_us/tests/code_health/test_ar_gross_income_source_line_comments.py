@@ -38,6 +38,7 @@ SOURCES = (
 
 TY2015_2017 = {
     "irs_employment_income": "8",
+    "ar_taxable_dependent_care_benefits": "8",
     "taxable_dependent_care_benefits": "8",
     "self_employment_income": "13",
     "sstb_self_employment_income": "13",
@@ -63,12 +64,14 @@ TY2015_2017 = {
     "gambling_winnings": "20",
     "taxable_strike_benefits": "20",
     "miscellaneous_income": "20",
+    "illicit_income": "20",
     "debt_relief": "20",
     "ar_other_additions": "20",
 }
 
 TY2018_ON = {
     "irs_employment_income": "8",
+    "ar_taxable_dependent_care_benefits": "8",
     "taxable_dependent_care_benefits": "8",
     "self_employment_income": "13",
     "sstb_self_employment_income": "13",
@@ -96,6 +99,7 @@ TY2018_ON = {
     "gambling_winnings": "22",
     "taxable_strike_benefits": "22",
     "miscellaneous_income": "22",
+    "illicit_income": "22",
     "debt_relief": "22",
     "ar_other_additions": "22",
 }

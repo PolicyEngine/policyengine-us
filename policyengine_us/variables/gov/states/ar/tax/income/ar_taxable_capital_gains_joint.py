@@ -18,7 +18,15 @@ class ar_taxable_capital_gains_joint(Variable):
         p = parameters(period).gov.states.ar.tax.income.gross_income.capital_gains
         filing_status = person.tax_unit("filing_status", period)
         statuses = filing_status.possible_values
-        loss_cap = p.loss_cap[filing_status]
+        has_spouse = person.tax_unit.any(person("is_tax_unit_spouse", period))
+        # On an Arkansas joint return (Status 2), spouses combine capital gains
+        # and losses with the $3,000 joint loss cap regardless of federal
+        # filing status; a single-spouse SEPARATE unit (Status 5) keeps the
+        # $1,500 separate cap.
+        is_joint_return = (filing_status == statuses.JOINT) | (
+            (filing_status == statuses.SEPARATE) & has_spouse
+        )
+        loss_cap = where(is_joint_return, p.loss_cap.JOINT, p.loss_cap[filing_status])
 
         def calc_taxable(lt_gains, st_gains):
             st_loss = max_(-st_gains, 0)
@@ -45,4 +53,4 @@ class ar_taxable_capital_gains_joint(Variable):
         joint_total = calc_taxable(lt_joint, st_joint)
         joint_result = where(is_head, joint_total, 0)
 
-        return where(filing_status == statuses.JOINT, joint_result, per_person)
+        return where(is_joint_return, joint_result, per_person)

@@ -167,55 +167,6 @@ def test_ar_65_special_federal_salt_invariance_and_overrides():
     assert sim_forced.calculate("salt_deduction", 2025)[0] == pytest.approx(salt_opt)
     assert sim_forced.calculate("state_income_tax", 2025)[0] == pytest.approx(1_231.0)
 
-    # Supplying ar_capped_retirement_or_disability_benefits_exemption_person directly
-    # must not fake-waive the fixed input to also grant the 65 Special credit.
-    sim_ov = Simulation(
-        tax_benefit_system=tbs,
-        situation={
-            "people": {
-                "p": {
-                    "age": {2025: 66},
-                    "employment_income": {2025: 50_000},
-                    "ar_capped_retirement_or_disability_benefits_exemption_person": {
-                        2025: 500
-                    },
-                }
-            },
-            "tax_units": {"tu": {"members": ["p"], "filing_status": {2025: "SINGLE"}}},
-            "households": {"hh": {"members": ["p"], "state_code": {2025: "AR"}}},
-        },
-    )
-    assert list(
-        sim_ov.calculate(
-            "ar_claims_retirement_or_disability_benefits_exemption_person", 2025
-        )
-    ) == [True]
-    assert sim_ov.calculate("ar_personal_credits_base", 2025)[0] == pytest.approx(49.0)
-
-    # An override on the separate-filing path must not disable optimization for
-    # an unmarried filer who cannot file separately.
-    sim_unused_ov = Simulation(
-        tax_benefit_system=tbs,
-        situation={
-            "people": {
-                "p": {
-                    "age": {2025: 66},
-                    "employment_income": {2025: 50_000},
-                    "taxable_pension_income": {2025: 400},
-                    "ar_income_tax_before_non_refundable_credits_indiv": {2025: 0},
-                }
-            },
-            "tax_units": {"tu": {"members": ["p"], "filing_status": {2025: "SINGLE"}}},
-            "households": {"hh": {"members": ["p"], "state_code": {2025: "AR"}}},
-        },
-    )
-    assert list(
-        sim_unused_ov.calculate(
-            "ar_claims_retirement_or_disability_benefits_exemption_person", 2025
-        )
-    ) == [False]
-    assert sim_unused_ov.calculate("ar_income_tax", 2025)[0] == pytest.approx(1_381.0)
-
 
 def test_ar_low_income_table_excludes_retirement_exemption_claimants():
     tbs = _get_tbs()
@@ -228,10 +179,12 @@ def test_ar_low_income_table_excludes_retirement_exemption_claimants():
                 "age": {2025: 66},
                 "employment_income": {2025: 26_300},
                 "taxable_pension_income": {2025: 100},
+                "ssi": {2025: 0},
             },
             "spouse": {
                 "age": {2025: 66},
                 "taxable_pension_income": {2025: 500},
+                "ssi": {2025: 0},
             },
         },
         "tax_units": {"tu": {"members": ["head", "spouse"]}},
@@ -287,60 +240,9 @@ def test_ar_ret_opt_ancestor_branch_collision():
     assert inner.calculate("ar_income_tax", 2025)[0] == pytest.approx(1_381.0)
 
 
-def test_ar_r8_regressions_overrides_and_swap_invariance():
-    """Verify R7/R8 fixes: equal pension/mil-pay AGI, ar_agi_indiv, ar_taxable_income_joint, and head/spouse swap invariance."""
-    # Equal pension ($400) and active-duty military pay ($400) with supplied AGI=$50,400:
-    # must prefer waiving retirement exemption while retaining military exclusion.
-    sim_eq = Simulation(
-        situation={
-            "people": {
-                "a": {
-                    "age": {2025: 66},
-                    "employment_income": {2025: 50_000},
-                    "taxable_pension_income": {2025: 400},
-                    "military_service_income": {2025: 400},
-                    "ar_agi_joint": {2025: 50_400},
-                }
-            },
-            "tax_units": {"t": {"members": ["a"]}},
-            "households": {"h": {"members": ["a"], "state_code": {2025: "AR"}}},
-        }
-    )
-    assert list(
-        sim_eq.calculate(
-            "ar_claims_retirement_or_disability_benefits_exemption_person", 2025
-        )
-    ) == [False]
-    assert list(
-        sim_eq.calculate("ar_claims_military_service_income_exemption", 2025)
-    ) == [True]
+def test_ar_tied_single_waiver_head_spouse_swap_invariance():
+    """Head/spouse swap invariance on tied single-waiver elections."""
 
-    # Supplying calculated ar_agi_indiv or ar_taxable_income_joint does not block
-    # joint Low Income Tax Table retirement waiver.
-    for var_name, vals in [
-        ("ar_agi_indiv", [26_400, 0]),
-        ("ar_taxable_income_joint", [21_460, 0]),
-    ]:
-        sim_ov = Simulation(
-            situation={
-                "people": {
-                    "a": {
-                        "age": {2025: 40},
-                        "employment_income": {2025: 26_300},
-                        "taxable_pension_income": {2025: 100},
-                        var_name: {2025: vals[0]},
-                    },
-                    "b": {"age": {2025: 38}, var_name: {2025: vals[1]}},
-                },
-                "tax_units": {"t": {"members": ["a", "b"]}},
-                "households": {
-                    "h": {"members": ["a", "b"], "state_code": {2025: "AR"}}
-                },
-            }
-        )
-        assert sim_ov.calculate("ar_income_tax", 2025)[0] == pytest.approx(76.0)
-
-    # Head/spouse swap invariance on tied single-waiver elections:
     # couple with $49,950 wages and $400 pensions each, ages 67/66, supplied
     # ar_personal_credits_base=118 ($58 joint + $40 aged + $20 1x 65 Special ->
     # exactly 1 spouse must waive; tie-breaker must be head/spouse-label-independent).

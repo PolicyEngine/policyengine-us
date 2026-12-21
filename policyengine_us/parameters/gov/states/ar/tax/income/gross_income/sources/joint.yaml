@@ -7,7 +7,7 @@ values:
   # other income on Line 20.
   2015-01-01:
     - irs_employment_income # Line 8
-    - taxable_dependent_care_benefits # Line 8
+    - ar_taxable_dependent_care_benefits # Line 8
     - self_employment_income # Line 13
     - sstb_self_employment_income # Line 13
     - interest_income # Line 10
@@ -40,6 +40,7 @@ values:
     # (2025 instructions, pages 9-11).
     - taxable_strike_benefits # Line 20, other income (Form AR-OI)
     - miscellaneous_income # Line 20, other income (Form AR-OI)
+    - illicit_income # Line 20, other income (Form AR-OI)
     - debt_relief # Line 20, other income (Form AR-OI)
     - ar_other_additions # Line 20
   # Act 141 of 2017 added unemployment compensation to gross income for tax
@@ -47,7 +48,7 @@ values:
   # it for calendar years 2020 and 2021, after which it is taxable again.
   2018-01-01:
     - irs_employment_income # Line 8
-    - taxable_dependent_care_benefits # Line 8
+    - ar_taxable_dependent_care_benefits # Line 8
     - self_employment_income # Line 13
     - sstb_self_employment_income # Line 13
     - interest_income # Line 10
@@ -73,11 +74,12 @@ values:
     - gambling_winnings # Line 22, other income (Form AR-OI)
     - taxable_strike_benefits # Line 22, other income (Form AR-OI)
     - miscellaneous_income # Line 22, other income (Form AR-OI)
+    - illicit_income # Line 22, other income (Form AR-OI)
     - debt_relief # Line 22, other income (Form AR-OI)
     - ar_other_additions # Line 22
   2020-01-01:
     - irs_employment_income # Line 8
-    - taxable_dependent_care_benefits # Line 8
+    - ar_taxable_dependent_care_benefits # Line 8
     - self_employment_income # Line 13
     - sstb_self_employment_income # Line 13
     - interest_income # Line 10
@@ -102,11 +104,12 @@ values:
     - gambling_winnings # Line 22, other income (Form AR-OI)
     - taxable_strike_benefits # Line 22, other income (Form AR-OI)
     - miscellaneous_income # Line 22, other income (Form AR-OI)
+    - illicit_income # Line 22, other income (Form AR-OI)
     - debt_relief # Line 22, other income (Form AR-OI)
     - ar_other_additions # Line 22
   2022-01-01:
     - irs_employment_income # Line 8
-    - taxable_dependent_care_benefits # Line 8
+    - ar_taxable_dependent_care_benefits # Line 8
     - self_employment_income # Line 13
     - sstb_self_employment_income # Line 13
     - interest_income # Line 10
@@ -133,6 +136,7 @@ values:
     - gambling_winnings # Line 22, other income (Form AR-OI)
     - taxable_strike_benefits # Line 22, other income (Form AR-OI)
     - miscellaneous_income # Line 22, other income (Form AR-OI)
+    - illicit_income # Line 22, other income (Form AR-OI)
     - debt_relief # Line 22, other income (Form AR-OI)
     - ar_other_additions # Line 22
 

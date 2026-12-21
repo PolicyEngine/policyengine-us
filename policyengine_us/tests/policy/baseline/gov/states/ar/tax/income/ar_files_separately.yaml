@@ -653,7 +653,7 @@
   output:
     ar_income_tax: 1_669
 
-- name: 2023 federal SEPARATE couple filing comparison counts per-spouse additional credit
+- name: 2023 federal SEPARATE couple filing jointly in Arkansas receives joint standard deduction
   period: 2023
   absolute_error_margin: 0.01
   input:
@@ -666,7 +666,8 @@
       hh: {members: [a, b], state_code: AR}
   output:
     ar_files_separately: false
-    ar_income_tax: 71
+    ar_standard_deduction_joint: [4_680, 0]
+    ar_income_tax: 0
 
 - name: 2023 inflation-relief individual-tax cap applies for federal SEPARATE couples
   period: 2023
@@ -681,3 +682,369 @@
       hh: {members: [a, b], state_code: AR}
   output:
     ar_income_tax: 1_844
+
+- name: Replaying tax-unit pre-credit tax preserves retirement optimization for couples
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 67, employment_income: 40_000, taxable_pension_income: 400}
+      b: {age: 66, employment_income: 40_000, taxable_pension_income: 400}
+    tax_units:
+      tu: {members: [a, b], ar_income_tax_before_non_refundable_credits_unit: 2_120}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_income_tax: 1_982
+
+- name: 2025 Act 358 civilian-only election preserved when ar_agi_indiv is replayed
+  period: 2025
+  absolute_error_margin: 0.05
+  input:
+    people:
+      a: {age: 50, employment_income: 230_000, charitable_cash_donations: 10_000, ar_agi_indiv: 230_000}
+      b: {age: 48, military_retirement_pay: 5_000, taxable_pension_income: 4_990, partnership_s_corp_income: -5_000, ar_agi_indiv: 0}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_files_separately: true
+    ar_claims_military_retirement_exemption_person: [false, false]
+    ar_income_tax: 8_371
+
+- name: 2025 Act 358 civilian-only election preserved when ar_agi_joint is replayed
+  period: 2025
+  absolute_error_margin: 0.05
+  input:
+    people:
+      a: {age: 50, employment_income: 230_000, charitable_cash_donations: 10_000, ar_agi_joint: 230_000}
+      b: {age: 48, military_retirement_pay: 5_000, taxable_pension_income: 4_990, partnership_s_corp_income: -5_000, ar_agi_joint: 0}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_files_separately: true
+    ar_claims_military_retirement_exemption_person: [false, false]
+    ar_income_tax: 8_371
+
+- name: Pre-credit override preserves low-income military pay waiver and credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 26_700, military_service_income: 100, ar_income_tax_before_non_refundable_credits_joint: 295}
+      b: {age: 38, ar_income_tax_before_non_refundable_credits_joint: 0}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_claims_military_service_income_exemption: false
+    ar_income_tax: 147
+
+- name: Pre-credit unit override preserves low-income military retirement waiver and credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 26_700, military_retirement_pay: 100}
+      b: {age: 38}
+    tax_units:
+      tu: {members: [a, b], ar_income_tax_before_non_refundable_credits_unit: 295}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_claims_military_retirement_exemption_person: [false, false]
+    ar_income_tax: 147
+
+- name: 2021 Act 141 optimizer waives both retirement exemptions for Low Income Tax Tables
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 23_000, military_retirement_pay: 100}
+      b: {age: 38}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_claims_military_retirement_exemption_person: [false, false]
+    ar_capped_retirement_or_disability_benefits_exemption_person: [0, 0]
+    ar_income_tax: 116
+
+- name: Lumped joint AGI prefers aged spouse waiver to preserve 65 Special credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 67, employment_income: 28_000, taxable_pension_income: 400, ar_agi_joint: 29_400}
+      b: {age: 58, employment_income: 1_000, taxable_pension_income: 400, ar_agi_joint: 0}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_claims_retirement_or_disability_benefits_exemption_person: [false, true]
+    ar_income_tax: 325
+
+- name: Lumped joint AGI honors explicit military service exemption election
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 67, employment_income: 50_000, military_service_income: 400, ar_agi_joint: 50_400}
+      b: {age: 66, taxable_pension_income: 400, ar_agi_joint: 0}
+    tax_units:
+      tu: {members: [a, b], ar_claims_military_service_income_exemption: true}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_claims_retirement_or_disability_benefits_exemption_person: [false, false]
+    ar_income_tax: 1_215
+
+- name: Federal SEPARATE couple nets capital gains and losses on Arkansas joint return
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 60_000, non_sch_d_capital_gains: 12_000}
+      b: {age: 38, long_term_capital_gains: -12_000}
+    tax_units:
+      tu: {members: [a, b], filing_status: SEPARATE}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_taxable_capital_gains_joint: [0, 0]
+    ar_income_tax: 1_669
+
+- name: Capital losses do not reduce section 26-51-301(b) gross income threshold
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 26_000, long_term_capital_gains: -3_000, railroad_benefits: 15_000}
+      b: {age: 38}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_income_tax: 148
+
+- name: Capital losses do not reduce section 26-51-301(g) all-source low-income threshold
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 29_300, taxable_pension_income: 100, long_term_capital_gains: -3_000}
+      b: {age: 38}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_income_tax: 260
+
+- name: Arkansas retains frozen January 2005 $5,000 IRC 129 dependent care exclusion in 2026
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      a: {age: 35, employment_income: 60_000, dependent_care_employer_benefits: 7_500}
+      b: {age: 35, employment_income: 60_000}
+      c: {age: 5}
+    tax_units:
+      tu: {members: [a, b, c], dependent_care_assistance_qualified_expenses: 7_500}
+    households:
+      hh: {members: [a, b, c], state_code: AR}
+  output:
+    ar_taxable_dependent_care_benefits: [2_500, 0, 0]
+    ar_income_tax: 3_222
+
+- name: Arkansas retains frozen January 2005 $5,000 IRC 129 dependent care exclusion in 2021
+  period: 2021
+  absolute_error_margin: 0.05
+  input:
+    people:
+      a: {age: 35, employment_income: 60_000, dependent_care_employer_benefits: 9_000}
+      b: {age: 35, employment_income: 60_000}
+      c: {age: 5}
+    tax_units:
+      tu: {members: [a, b, c], dependent_care_assistance_qualified_expenses: 9_000}
+    households:
+      hh: {members: [a, b, c], state_code: AR}
+  output:
+    ar_taxable_dependent_care_benefits: [4_000, 0, 0]
+    ar_income_tax: 4_850
+
+- name: SSI counts toward Arkansas all-source low-income threshold
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 66, employment_income: 16_000, ssi: 3_600}
+    tax_units:
+      tu: {members: [a]}
+    households:
+      hh: {members: [a], state_code: AR}
+  output:
+    ar_income_tax: 54
+
+- name: Excluded dependent care salary reductions count toward Arkansas all-source low-income threshold
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 35, employment_income: 26_300, dependent_care_employer_benefits: 4_000}
+      b: {age: 35, employment_income: 4_000}
+      c: {age: 5}
+    tax_units:
+      tu: {members: [a, b, c], dependent_care_assistance_qualified_expenses: 4_000}
+    households:
+      hh: {members: [a, b, c], state_code: AR}
+  output:
+    ar_income_tax: 180
+
+- name: Illicit income is included in Arkansas gross income and all-source cutoff
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 26_300, taxable_pension_income: 100, illicit_income: 4_000}
+      b: {age: 38}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_income_tax: 396
+
+- name: Fixed ar_taxable_income_joint on spouse blocks double-dipping retirement exemption and 65 Special
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 67, employment_income: 49_784, taxable_pension_income: 5_000, ar_taxable_income_joint: 0}
+      b: {age: 66, taxable_pension_income: 5_000, ar_taxable_income_joint: 44_844}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_income_tax: 1_231
+
+- name: Fixed ar_agi_indiv preserves waived retirement exemption on separate filing path
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 67, employment_income: 40_000, taxable_pension_income: 400, ar_agi_indiv: 40_400}
+      b: {age: 66, employment_income: 40_000, taxable_pension_income: 400, ar_agi_indiv: 40_400}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_income_tax: 1_982
+
+- name: Single filer supplied ar_taxable_income_joint preserves retirement waiver for 65 Special
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 66, employment_income: 50_000, taxable_pension_income: 400, ar_taxable_income_joint: 47_930}
+    tax_units:
+      tu: {members: [a]}
+    households:
+      hh: {members: [a], state_code: AR}
+  output:
+    ar_income_tax: 1_381
+
+- name: 2022 Act 141 automatic optimizer elects civilian-only exemption to unlock separate filing
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    people:
+      a: {age: 50, employment_income: 230_000, charitable_cash_donations: 10_000}
+      b: {age: 48, military_retirement_pay: 5_000, taxable_pension_income: 4_990, partnership_s_corp_income: -5_000}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_files_separately: true
+    ar_claims_retirement_or_disability_benefits_exemption_person: [false, true]
+    ar_income_tax: 10_494.80
+
+- name: Direct capped retirement exemption override blocks fake waiver for 65 Special
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p: {age: 66, employment_income: 50_000, ar_capped_retirement_or_disability_benefits_exemption_person: 500}
+    tax_units:
+      tu: {members: [p], filing_status: SINGLE}
+    households:
+      hh: {members: [p], state_code: AR}
+  output:
+    ar_claims_retirement_or_disability_benefits_exemption_person: true
+    ar_personal_credits_base: 49
+
+- name: Unused separate pre-credit override does not block unmarried retirement optimization
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p: {age: 66, employment_income: 50_000, taxable_pension_income: 400, ar_income_tax_before_non_refundable_credits_indiv: 0}
+    tax_units:
+      tu: {members: [p], filing_status: SINGLE}
+    households:
+      hh: {members: [p], state_code: AR}
+  output:
+    ar_claims_retirement_or_disability_benefits_exemption_person: false
+    ar_income_tax: 1_381
+
+- name: Equal pension and active-duty military pay tie waives pension while keeping military exclusion
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 66, employment_income: 50_000, taxable_pension_income: 400, military_service_income: 400, ar_agi_joint: 50_400}
+    tax_units:
+      tu: {members: [a]}
+    households:
+      hh: {members: [a], state_code: AR}
+  output:
+    ar_claims_retirement_or_disability_benefits_exemption_person: false
+    ar_claims_military_service_income_exemption: true
+
+- name: Calculated ar_agi_indiv does not block joint Low Income Tax Table retirement waiver
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 26_300, taxable_pension_income: 100, ar_agi_indiv: 26_400}
+      b: {age: 38, ar_agi_indiv: 0}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_income_tax: 76
+
+- name: Calculated ar_taxable_income_joint does not block joint Low Income Tax Table retirement waiver
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 26_300, taxable_pension_income: 100, ar_taxable_income_joint: 21_460}
+      b: {age: 38, ar_taxable_income_joint: 0}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_income_tax: 76

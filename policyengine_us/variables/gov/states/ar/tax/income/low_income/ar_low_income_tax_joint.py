@@ -142,7 +142,12 @@ class ar_low_income_tax_joint(Variable):
         taxable_cap_gains_unit = person.tax_unit.sum(
             where(is_dependent, 0, person("ar_taxable_capital_gains_joint", period))
         )
-        exempt_cap_gains_unit = max_(raw_cap_gains_unit - taxable_cap_gains_unit, 0)
+        # Capital losses are deducted in computing AGI (§ 26-51-403(b)(4))
+        # rather than reducing § 26-51-301(g) all-source gross income, so floor
+        # raw capital gains at zero before adding back excluded gains / losses.
+        exempt_cap_gains_unit = max_(
+            max_(raw_cap_gains_unit, 0) - taxable_cap_gains_unit, 0
+        )
         mil_income = person("military_service_income", period)
         if has_input_for_period(sim, "ar_agi_joint", period):
             base_income = agi + exempt_cap_gains_unit
@@ -179,6 +184,15 @@ class ar_low_income_tax_joint(Variable):
             extra_agi_adj = person.tax_unit.sum(where(is_dependent, 0, mil_income))
 
         exempt_other = add(person, period, _AR_LOW_INCOME_EXEMPT_SOURCES)
+        # Excluded employer-provided dependent-care salary reductions reduce
+        # Box 1 wages (irs_employment_income) but remain part of total income
+        # from all sources under § 26-51-301(g) / Qualification 1.
+        excluded_dep_care = max_(
+            person("dependent_care_employer_benefits", period)
+            - person("ar_taxable_dependent_care_benefits", period),
+            0,
+        )
+        exempt_other = exempt_other + excluded_dep_care
         # Add total unemployment compensation when Arkansas excludes it from
         # gross income (through 2017 and in 2020-2021 under Act 154 /
         # § 26-51-404(b)).
@@ -201,6 +215,27 @@ class ar_low_income_tax_joint(Variable):
             p,
         )
         exceeds_all_source_limit = person.tax_unit.any(np.isinf(all_source_check))
+        # SSI (monthly calculated benefit, always >= 0) counts toward
+        # § 26-51-301(g) all-source income; evaluate it only when at least one
+        # otherwise-eligible tax unit is still below the all-source cutoff.
+        still_eligible = ~(
+            claims_retirement_exemption
+            | claims_military_service_exemption
+            | exceeds_all_source_limit
+        )
+        if np.any(still_eligible):
+            ssi_unit = person.tax_unit.sum(
+                where(is_dependent, 0, max_(person("ssi", period), 0))
+            )
+            all_source_with_ssi = _eval_low_income_table(
+                (all_source_income + ssi_unit) * head,
+                filing_status_separate,
+                dependents,
+                p,
+            )
+            exceeds_all_source_limit = exceeds_all_source_limit | person.tax_unit.any(
+                np.isinf(all_source_with_ssi)
+            )
 
         low_income_tax = _eval_low_income_table(
             agi_attributed_to_head, filing_status_separate, dependents, p

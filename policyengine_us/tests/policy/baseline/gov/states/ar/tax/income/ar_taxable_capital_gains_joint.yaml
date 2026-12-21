@@ -79,12 +79,12 @@
   output:  # expected results from filing out 2021 AR1000D form
     ar_taxable_capital_gains_joint: -3_000
 
-- name: Couples filing separately receive their own capped amount
+- name: Married couple in same tax unit nets capital losses under joint cap on Arkansas joint path even with federal SEPARATE status
   absolute_error_margin: 0.01
   period: 2021
   input:
     people:
-      person1: 
+      person1:
         long_term_capital_gains: -4_000
         is_tax_unit_head: true
       person2:
@@ -98,15 +98,15 @@
       household:
         members: [person1, person2]
         state_fips: 5  # AR
-  output:  # expected results from filing out 2021 AR1000D form
-    ar_taxable_capital_gains_joint: [-1_500, -1_500]
+  output:  # Arkansas Status 2 joint return nets spouses together with $3,000 joint loss cap
+    ar_taxable_capital_gains_joint: [-3_000, 0]
 
-- name: Couples filing separately receive their own capped amount, the amount is not summed up
+- name: Married couple in same tax unit with asymmetric losses nets under joint cap on Arkansas joint path
   absolute_error_margin: 0.01
   period: 2021
   input:
     people:
-      person1: 
+      person1:
         long_term_capital_gains: -4_000
         is_tax_unit_head: true
       person2:
@@ -120,5 +120,5 @@
       household:
         members: [person1, person2]
         state_fips: 5  # AR
-  output:  # expected results from filing out 2021 AR1000D form
-    ar_taxable_capital_gains_joint: [-1_500, -1_000]
+  output:  # Arkansas Status 2 joint return nets -$4,000 and -$1,000 to -$5,000, capped at -$3,000
+    ar_taxable_capital_gains_joint: [-3_000, 0]

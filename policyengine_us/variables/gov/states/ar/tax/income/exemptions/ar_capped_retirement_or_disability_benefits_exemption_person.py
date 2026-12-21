@@ -49,12 +49,18 @@ class ar_capped_retirement_or_disability_benefits_exemption_person(Variable):
                 return eff_mil_ret + pension_exempt
             # For 2018-2022 (Act 141 of 2017, A.C.A. § 26-51-307(f)), a
             # taxpayer could not combine the full military retirement exemption
-            # with the $6,000 civilian retirement exemption.
+            # with the $6,000 civilian retirement exemption, but could elect
+            # civilian only, military only, or waive both (e.g., to qualify
+            # for the Low Income Tax Tables under § 26-51-301(h)).
+            claims_mil_ret = person(
+                "ar_claims_military_retirement_exemption_person", period
+            )
             civilian_exempt = min_(eligible_pension_income, p.cap)
+            mil_exempt = where(claims_mil_ret, military_retirement_exemption, 0)
             return where(
                 claims_exemption,
                 civilian_exempt,
-                military_retirement_exemption,
+                mil_exempt,
             )
         # Before 2018, military retirement was reported with employment-related
         # pensions and shared the same $6,000 exemption.

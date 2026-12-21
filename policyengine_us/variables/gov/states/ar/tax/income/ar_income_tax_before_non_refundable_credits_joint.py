@@ -56,8 +56,15 @@ class ar_income_tax_before_non_refundable_credits_joint(Variable):
         if has_li_thresholds:
             is_dependent = person("is_tax_unit_dependent", period)
             us_govt_interest = person("us_govt_interest_person", period)
+            # Capital losses are deducted in computing AGI under § 26-51-403(b)(4)
+            # rather than reducing § 26-51-404 gross income, so floor capital
+            # gains at zero when testing the § 26-51-301(b) gross-income threshold.
+            cap_loss_addback = max_(
+                -person("ar_taxable_capital_gains_joint", period), 0
+            )
             gross_person = (
                 person("ar_gross_income_joint", period)
+                + cap_loss_addback
                 + person("military_service_income", period)
                 - us_govt_interest
             )

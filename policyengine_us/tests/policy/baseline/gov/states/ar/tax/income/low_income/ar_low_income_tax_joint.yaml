@@ -1056,8 +1056,10 @@
         age: 66
         employment_income: 28_500
         taxable_pension_income: 100
+        ssi: 0
       p2:
         age: 66
+        ssi: 0
     tax_units:
       tu:
         members: [p1, p2]
@@ -1078,8 +1080,10 @@
       p1:
         age: 66
         employment_income: 28_000
+        ssi: 0
       p2:
         age: 66
+        ssi: 0
     tax_units:
       tu:
         members: [p1, p2]
