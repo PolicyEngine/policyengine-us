@@ -112,9 +112,13 @@ def _tax_unit_explicit_input_mask(tax_unit, variable_name, period):
         situation = getattr(simulation, "situation_input", None)
     if not isinstance(situation, dict):
         return np.ones(tax_unit.count, dtype=bool)
+    axes = situation.get("axes")
+    has_axes = bool(isinstance(axes, (list, tuple)) and axes)
     tax_units = situation.get("tax_units")
     if not isinstance(tax_units, dict) or not tax_units:
-        return np.ones(tax_unit.count, dtype=bool)
+        if not has_axes:
+            return np.ones(tax_unit.count, dtype=bool)
+        tax_units = {}
 
     default_period = getattr(simulation, "_ltss_builder_default_period", None)
     explicit_by_id = {}
@@ -139,8 +143,6 @@ def _tax_unit_explicit_input_mask(tax_unit, variable_name, period):
         explicit_by_id[str(unit_id)] = supplied
         base_mask.append(supplied)
 
-    axes = situation.get("axes")
-    has_axes = bool(isinstance(axes, (list, tuple)) and axes)
     n_cells = 1
     if has_axes:
         for group in axes:
@@ -168,7 +170,9 @@ def _tax_unit_explicit_input_mask(tax_unit, variable_name, period):
                 continue
             for axis in group:
                 if isinstance(axis, dict) and axis.get("name") == variable_name:
-                    ax_period = axis.get("period", default_period)
+                    ax_period = axis.get("period")
+                    if ax_period is None:
+                        ax_period = default_period
                     if ax_period is not None and not _period_targets_year(
                         ax_period, target_period
                     ):

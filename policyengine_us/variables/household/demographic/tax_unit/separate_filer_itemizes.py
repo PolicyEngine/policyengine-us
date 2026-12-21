@@ -4,6 +4,7 @@ from policyengine_core.simulations.simulation import _latest_input_key
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ny.tax.income.credits.ny_household_credit_potential import (
     _is_linked_marital_pair,
+    _is_variable_abolished_or_disabled,
     _tax_unit_explicit_input_mask,
 )
 from policyengine_us.variables.gov.states.ny.tax.income.taxable_income.deductions.itemized.ny_itemizes import (
@@ -58,6 +59,9 @@ def _carried_over_separate_filer_itemizes(simulation, period, count):
 def _explicit_bool_input(tax_unit, variable_name, period):
     """Return (explicit_mask, explicit_values) for a TaxUnit boolean variable."""
     simulation = tax_unit.simulation
+    if _is_variable_abolished_or_disabled(simulation, period, variable_name):
+        zeros = np.zeros(tax_unit.count, dtype=bool)
+        return zeros, zeros
     exp_mask = _tax_unit_explicit_input_mask(tax_unit, variable_name, period)
     if not exp_mask.any():
         zeros = np.zeros(tax_unit.count, dtype=bool)
@@ -81,20 +85,25 @@ def _explicit_bool_input(tax_unit, variable_name, period):
 
 
 def _pair_itemization_tax_and_deductions(
-    branch, period, parameters, colorado, maryland
+    branch, period, parameters, colorado, maryland, *, need_tax=True
 ):
     """Return (tax, deductions) per tax unit in an itemization comparison branch."""
     p = parameters(period).gov.irs
-    tax = branch.calculate("income_tax", period)
-    if period.start.year >= 2022 and colorado.any():
-        tax = tax + where(colorado, branch.calculate("co_income_tax", period), 0)
-    if period.start.year >= 2021 and maryland.any():
-        md_tax = (
-            branch.calculate("md_income_tax", period)
-            + branch.calculate("md_local_income_tax_before_refundable_credits", period)
-            - branch.calculate("md_montgomery_eitc", period)
-        )
-        tax = tax + where(maryland, md_tax, 0)
+    if need_tax:
+        tax = branch.calculate("income_tax", period)
+        if period.start.year >= 2022 and colorado.any():
+            tax = tax + where(colorado, branch.calculate("co_income_tax", period), 0)
+        if period.start.year >= 2021 and maryland.any():
+            md_tax = (
+                branch.calculate("md_income_tax", period)
+                + branch.calculate(
+                    "md_local_income_tax_before_refundable_credits", period
+                )
+                - branch.calculate("md_montgomery_eitc", period)
+            )
+            tax = tax + where(maryland, md_tax, 0)
+    else:
+        tax = None
     if "charitable_contributions_ald" in p.ald.deductions:
         itemizes_val = bool(branch.calculate("tax_unit_itemizes", period)[0])
         if itemizes_val:
@@ -148,38 +157,51 @@ def _linked_mfs_pair_itemizes(tax_unit, period, parameters, linked_heads):
         std_name = _unique_ny_branch_name(simulation, "__fed_mfs_std")
         b_item = None
         b_std = None
+        need_tax = bool(
+            parameters(period).gov.simulation.branch_to_determine_itemization
+        )
+        item_overrides = {
+            "tax_unit_itemizes": np.ones(tax_unit.count, dtype=bool),
+            "separate_filer_itemizes": base_sfi_item,
+        }
+        std_overrides = {
+            "tax_unit_itemizes": np.zeros(tax_unit.count, dtype=bool),
+            "separate_filer_itemizes": base_sfi_std,
+        }
+        # Pin the simulation's section 1341 claim-of-right method before
+        # branching (matching tools/general.py:get_itemization_branch) so the
+        # linked-pair comparison never picks an itemization election under a
+        # different section 1341 method than the simulation actually uses.
+        if tax_unit("claim_of_right_section_1341_eligible", period).any():
+            cor_method = tax_unit("claim_of_right_credit_applies", period)
+            item_overrides["claim_of_right_credit_applies"] = cor_method
+            std_overrides["claim_of_right_credit_applies"] = cor_method
         try:
             b_item = get_override_branch(
                 simulation,
                 item_name,
                 period,
-                {
-                    "tax_unit_itemizes": np.ones(tax_unit.count, dtype=bool),
-                    "separate_filer_itemizes": base_sfi_item,
-                },
+                item_overrides,
             )
             b_std = get_override_branch(
                 simulation,
                 std_name,
                 period,
-                {
-                    "tax_unit_itemizes": np.zeros(tax_unit.count, dtype=bool),
-                    "separate_filer_itemizes": base_sfi_std,
-                },
+                std_overrides,
             )
-            if colorado_state.any():
+            if need_tax and colorado_state.any():
                 colorado = (
                     colorado_state
                     & (b_std.calculate("basic_standard_deduction", period) > 0)
                     & ~tax_unit("head_or_spouse_is_dependent_elsewhere", period)
                 )
             else:
-                colorado = colorado_state
+                colorado = np.zeros(tax_unit.count, dtype=bool)
             item_tax, item_ded = _pair_itemization_tax_and_deductions(
-                b_item, period, parameters, colorado, maryland
+                b_item, period, parameters, colorado, maryland, need_tax=need_tax
             )
             std_tax, std_ded = _pair_itemization_tax_and_deductions(
-                b_std, period, parameters, colorado, maryland
+                b_std, period, parameters, colorado, maryland, need_tax=need_tax
             )
             if (
                 "charitable_contributions_ald"

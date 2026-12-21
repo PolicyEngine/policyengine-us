@@ -320,6 +320,7 @@ class _NyAliasScratchPop:
 def _merge_mixed_ny_alias_buffers(builder, population):
     """Resolve mixed period-alias keys across tax-unit rows using Core's own Holder."""
     row_masks = getattr(builder, "_ny_row_masks", None)
+    row_orders = getattr(builder, "_ny_row_orders", None)
     if (
         not isinstance(row_masks, dict)
         or not row_masks
@@ -330,6 +331,7 @@ def _merge_mixed_ny_alias_buffers(builder, population):
     from policyengine_core import periods as _ny_periods
     from policyengine_core.errors import PeriodMismatchError
     from policyengine_core.holders import Holder as _NyScratchHolder
+    from policyengine_core.holders.helpers import get_stored_input as _ny_get_stored
     from policyengine_core.simulations.simulation_builder import (
         _buffer_period as _ny_buffer_period,
     )
@@ -339,6 +341,10 @@ def _merge_mixed_ny_alias_buffers(builder, population):
         return
     n_base = builder.entity_counts.get("tax_units", n_total)
     cell_count = n_total // n_base if n_base > 0 and n_total % n_base == 0 else 1
+    sim_obj = getattr(population, "simulation", None)
+    branch_name = (
+        getattr(sim_obj, "branch_name", "default") if sim_obj is not None else "default"
+    )
 
     for vname, key_map in list(row_masks.items()):
         buf = builder.input_buffer.get(vname)
@@ -363,12 +369,40 @@ def _merge_mixed_ny_alias_buffers(builder, population):
             else:
                 expanded_masks[key] = set(raw_idxs)
 
+        v_orders = row_orders.get(vname, {}) if isinstance(row_orders, dict) else {}
         sig_groups = {}
         for row in range(n_total):
-            sig = tuple(key for key in buf if row in expanded_masks[key])
+            base_row = row % n_base if cell_count > 1 else row
+            ordered_keys = v_orders.get(base_row)
+            if ordered_keys:
+                sig = tuple(
+                    key
+                    for key in ordered_keys
+                    if key in expanded_masks and row in expanded_masks[key]
+                )
+            else:
+                sig = tuple(key for key in buf if row in expanded_masks[key])
             sig_groups.setdefault(sig, []).append(row)
         if len(sig_groups) <= 1:
             continue
+
+        # Capture any pre-existing stored inputs on the target holder (for
+        # rebuilds via build_from_entities(..., simulation=s)) so scratch
+        # holders preserve existing annual values and enforce Core's
+        # conflicting-total validation.
+        existing_inputs = {}
+        existing_holder = (
+            population.get_holder(vname) if hasattr(population, "get_holder") else None
+        )
+        if existing_holder is not None:
+            try:
+                exist_periods = list(existing_holder.get_input_periods(branch_name))
+            except Exception:
+                exist_periods = []
+            for p_ex in sorted(exist_periods, key=_ny_periods.key_period_size):
+                ex_arr = _ny_get_stored(existing_holder, p_ex, branch_name)
+                if ex_arr is not None and len(ex_arr) == n_total:
+                    existing_inputs[p_ex] = _np_ny.asarray(ex_arr).copy()
 
         merged_by_period = {}
         for sig, rows in sig_groups.items():
@@ -377,6 +411,9 @@ def _merge_mixed_ny_alias_buffers(builder, population):
             scratch_holder = _NyScratchHolder(
                 variable, _NyAliasScratchPop(len(rows), population.entity)
             )
+            for p_ex, ex_arr in existing_inputs.items():
+                if variable.end is None or p_ex.start.date <= variable.end:
+                    scratch_holder.set_input(p_ex, ex_arr[rows].copy())
             input_periods = [_ny_buffer_period(k) for k in sig]
             for p_val in sorted(input_periods, key=_ny_periods.key_period_size):
                 sub_arr = expanded_arrays[str(p_val)][rows]
@@ -394,7 +431,10 @@ def _merge_mixed_ny_alias_buffers(builder, population):
                 if out_arr is None:
                     continue
                 if p_out not in merged_by_period:
-                    merged_by_period[p_out] = variable.default_array(n_total)
+                    if p_out in existing_inputs:
+                        merged_by_period[p_out] = existing_inputs[p_out].copy()
+                    else:
+                        merged_by_period[p_out] = variable.default_array(n_total)
                     if (
                         out_arr.dtype != merged_by_period[p_out].dtype
                         and out_arr.dtype == _np_ny.float64
@@ -422,6 +462,7 @@ def _install_ltci_multidim_hook():
             self, tax_benefit_system, input_dict, simulation=None, *args, **kwargs
         ):
             self._ny_row_masks = {}
+            self._ny_row_orders = {}
             tok_b = _IN_CSRA_BUILD.set(True)
             target = _ENTITY_BUILD_SIMULATION.set(simulation)
             try:
@@ -430,6 +471,7 @@ def _install_ltci_multidim_hook():
                 )
             finally:
                 self._ny_row_masks = None
+                self._ny_row_orders = None
                 _ENTITY_BUILD_SIMULATION.reset(target)
                 _IN_CSRA_BUILD.reset(tok_b)
                 _PENDING_LTCI_MULTIDIM.set(None)
@@ -1575,6 +1617,13 @@ def _install_ltci_multidim_hook():
                     masks.setdefault(variable.name, {}).setdefault(key, set()).add(
                         instance_index
                     )
+                    orders = getattr(self, "_ny_row_orders", None)
+                    if isinstance(orders, dict):
+                        row_list = orders.setdefault(variable.name, {}).setdefault(
+                            instance_index, []
+                        )
+                        if key not in row_list:
+                            row_list.append(key)
             return res
 
         wrapped_add_variable_value._tracks_ny_alias_rows = True
@@ -7400,21 +7449,29 @@ def _install_sparse_initial_flag_hook():
                     self.tax_unit, variable_name, period
                 )
                 needs_sfi_pair_enforce = False
-                if (
-                    variable_name == "separate_filer_itemizes"
-                    and explicit_req.all()
-                    and not getattr(self, "_is_fed_itemization_branch", False)
-                ):
+                if variable_name == "separate_filer_itemizes" and explicit_req.all():
                     import numpy as np
+                    from policyengine_core.periods import period as _as_period
 
+                    is_active_fed_branch = (
+                        getattr(self, "_is_fed_itemization_branch", False)
+                        and getattr(self, "parent_branch", None) is not None
+                        and getattr(self, "_fed_itemization_period", None)
+                        == _as_period(period)
+                        and getattr(self, "_fed_itemization_epoch", None)
+                        == getattr(self, "_input_epoch", None)
+                    )
                     res_arr = np.asarray(result, dtype=bool)
                     has_mixed_sfi = bool(res_arr.any() and not res_arr.all())
-                    has_exp_tui = bool(
-                        _tax_unit_explicit_input_mask(
-                            self.tax_unit, "tax_unit_itemizes", period
-                        ).any()
-                    )
-                    needs_sfi_pair_enforce = has_mixed_sfi or has_exp_tui
+                    if is_active_fed_branch:
+                        needs_sfi_pair_enforce = has_mixed_sfi
+                    else:
+                        has_exp_tui = bool(
+                            _tax_unit_explicit_input_mask(
+                                self.tax_unit, "tax_unit_itemizes", period
+                            ).any()
+                        )
+                        needs_sfi_pair_enforce = has_mixed_sfi or has_exp_tui
                 if (explicit_req.any() and not explicit_req.all()) or (
                     needs_sfi_pair_enforce
                 ):

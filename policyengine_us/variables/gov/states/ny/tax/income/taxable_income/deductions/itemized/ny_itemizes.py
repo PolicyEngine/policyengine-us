@@ -348,9 +348,19 @@ class ny_itemizes(Variable):
             ny_tax_fixed = _is_variable_abolished_or_disabled(
                 simulation, period, "ny_income_tax"
             ) or _has_stored_input(simulation, "ny_income_tax", period)
+            ny_ref_fixed = _is_variable_abolished_or_disabled(
+                simulation, period, "ny_refundable_credits"
+            ) or _has_stored_input(simulation, "ny_refundable_credits", period)
             nyc_tax_fixed = _is_variable_abolished_or_disabled(
                 simulation, period, "nyc_income_tax"
             ) or _has_stored_input(simulation, "nyc_income_tax", period)
+            nyc_ref_fixed = _is_variable_abolished_or_disabled(
+                simulation, period, "nyc_refundable_credits"
+            ) or _has_stored_input(simulation, "nyc_refundable_credits", period)
+            if ny_ref_fixed:
+                state_credits = []
+            if nyc_ref_fixed:
+                city_credits = []
             yonkers_fixed = (
                 ny_tax_fixed
                 or _is_variable_abolished_or_disabled(
@@ -365,16 +375,30 @@ class ny_itemizes(Variable):
                     period
                 ).gov.local.ny.yonkers.tax.income.resident_surcharge_rate
             )
-            # Where the household credit allowed is the same under both choices,
-            # so is the New York EITC, and leaving it out of both sides spares
-            # the branches its federal credit (in 2021, recalculated under the
-            # law before the American Rescue Plan Act).
-            if not ny_tax_fixed:
-                household_credit_moves = itemizing.calculate(
-                    "ny_household_credit", period
-                ) != not_itemizing.calculate("ny_household_credit", period)
+            # Where the capped household credit (matching ny_eitc.py) is the
+            # same under both choices, so is the New York EITC; check the
+            # capped credit so supplied ny_household_credit inputs do not hide
+            # an EITC shift caused by tax-before-credits dropping below it.
+            # Also include ny_ctc when a comparing unit has dependents so
+            # NYC-tax-driven federal SALT/CTC shifts are reflected.
+            if not ny_tax_fixed and not ny_ref_fixed:
+                item_hh = min_(
+                    itemizing.calculate("ny_income_tax_before_credits", period),
+                    itemizing.calculate("ny_household_credit", period),
+                )
+                std_hh = min_(
+                    not_itemizing.calculate("ny_income_tax_before_credits", period),
+                    not_itemizing.calculate("ny_household_credit", period),
+                )
+                household_credit_moves = item_hh != std_hh
                 if (compare_tax & household_credit_moves).any():
                     state_credits += EITCS_THE_ELECTION_MOVES
+                if (
+                    compare_tax & (tax_unit("tax_unit_dependents", period) > 0)
+                ).any() and not _is_variable_abolished_or_disabled(
+                    simulation, period, "ny_ctc"
+                ):
+                    state_credits.append("ny_ctc")
             tax_if_itemizing = tax_the_election_moves(
                 itemizing,
                 period,

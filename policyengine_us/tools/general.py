@@ -496,21 +496,36 @@ def get_itemization_branch(tax_unit, period, itemizes: bool):
     simulation = tax_unit.simulation
     target_period = to_period(period)
     base_name = "itemizing" if itemizes else "not_itemizing"
-    if base_name == getattr(simulation, "branch_name", None):
-        from policyengine_us.variables.gov.states.ny.tax.income.taxable_income.deductions.itemized.ny_itemizes import (
-            _unique_ny_branch_name,
+
+    def _is_reusable_fed_branch(br):
+        return (
+            br is not None
+            and getattr(br, "_is_fed_itemization_branch", False)
+            and getattr(br, "_fed_itemization_choice", None) is bool(itemizes)
+            and getattr(br, "_fed_itemization_epoch", None)
+            == getattr(br, "_input_epoch", None)
         )
 
-        branch_name = _unique_ny_branch_name(simulation, f"__{base_name}")
-    else:
+    existing_base = simulation.branches.get(base_name)
+    if base_name != getattr(simulation, "branch_name", None) and (
+        existing_base is None or _is_reusable_fed_branch(existing_base)
+    ):
         branch_name = base_name
-        existing = simulation.branches.get(branch_name)
-        if existing is not None and (
-            not getattr(existing, "_is_fed_itemization_branch", False)
-            or getattr(existing, "_fed_itemization_epoch", None)
-            != getattr(existing, "_input_epoch", None)
-        ):
-            del simulation.branches[branch_name]
+    else:
+        # Leave any caller-owned or caller-mutated registration intact and
+        # reuse a single dedicated internal comparison branch instead of
+        # accumulating duplicate suffixed branches on repeated requests.
+        alt_base = f"__fed_{base_name}"
+        branch_name = alt_base
+        suffix = 0
+        while True:
+            existing_alt = simulation.branches.get(branch_name)
+            if branch_name != getattr(simulation, "branch_name", None) and (
+                existing_alt is None or _is_reusable_fed_branch(existing_alt)
+            ):
+                break
+            suffix += 1
+            branch_name = f"{alt_base}_{suffix}"
     branch = get_override_branch(
         simulation,
         branch_name,

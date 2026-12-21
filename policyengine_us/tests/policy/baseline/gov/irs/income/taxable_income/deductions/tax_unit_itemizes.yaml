@@ -446,6 +446,7 @@
     tax_unit_itemizes: [true, true]
     separate_filer_itemizes: [true, true]
     standard_deduction: [0, 0]
+    tax_liability_if_not_itemizing: [5_914, 5_914]
     income_tax: [4_474.98, 5_494.98]
 
 - name: 2025 linked separate spouses choose standard deduction when both-standard minimizes combined federal tax
@@ -508,6 +509,7 @@
     tax_unit_itemizes: [true, true]
     separate_filer_itemizes: [true, true]
     standard_deduction: [0, 0]
+    tax_liability_if_not_itemizing: [5_914, 5_914]
 
 - name: 2025 linked separate spouses with mixed explicit tax_unit_itemizes both get zero standard deduction
   period: 2025
@@ -549,3 +551,22 @@
     separate_filer_itemizes: true
     standard_deduction: 0
     income_tax: 5_755.38
+
+- name: 2025 linked separate spouses pin section 1341 claim-of-right method during itemization comparison
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 28_000, claim_of_right_repayment: 6_000}
+      b: {age: 40, employment_income: 50_000}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE, state_and_local_sales_tax: 0, claim_of_right_prior_year_tax_decrease: 600}
+      b_return: {members: [b], filing_status: SEPARATE, state_and_local_sales_tax: 0}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: TX}
+  output:
+    tax_unit_itemizes: [true, true]
+    claim_of_right_credit_applies: [false, false]
+    income_tax: [1_681.50, 5_914]

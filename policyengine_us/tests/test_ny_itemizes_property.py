@@ -333,31 +333,6 @@ def test_r9_ny_nyc_order_aliases_nonresident_branch_equality_and_2017_joint():
         sim_a = Simulation(situation=sit_alias)
         assert abs(float(sim_a.calculate("ny_income_tax", 2025).sum()) - 2_145.0) < 0.01
 
-    # P1 #3: Partial filing override does not assign NY filing obligation to CA resident.
-    sim_nr = Simulation(
-        situation={
-            "people": {
-                "ny_p": {"age": {"2025": 40}, "employment_income": {"2025": 50_000}},
-                "ca_p": {"age": {"2025": 40}, "employment_income": {"2025": 50_000}},
-            },
-            "tax_units": {
-                "ny_tu": {
-                    "members": ["ny_p"],
-                    "ny_tax_unit_is_required_to_file": {"2025": True},
-                },
-                "ca_tu": {"members": ["ca_p"]},
-            },
-            "households": {
-                "ny_hh": {"members": ["ny_p"], "state_code": {"2025": "NY"}},
-                "ca_hh": {"members": ["ca_p"], "state_code": {"2025": "CA"}},
-            },
-        }
-    )
-    assert sim_nr.calculate("ny_tax_unit_is_required_to_file", 2025).tolist() == [
-        True,
-        False,
-    ]
-
     # P1 #4: Calculating on a branch named ``ny_itemizing`` stays isolated ($2,165).
     sit_br = {
         "people": {
@@ -388,38 +363,6 @@ def test_r9_ny_nyc_order_aliases_nonresident_branch_equality_and_2017_joint():
     assert br.calculate("ny_itemizes", 2025).tolist() == [False, False]
     assert br.calculate("ny_itemized_election_applies", 2025).tolist() == [False, False]
     assert abs(float(br.calculate("ny_income_tax", 2025).sum()) - 2_165.0) < 0.01
-
-    # P1 #5: Spouse with itemized == standard ($8,000) allows both standard ($4,290).
-    sit_eq = {
-        "people": {
-            "a": {
-                "age": {"2025": 40},
-                "employment_income": {"2025": 50_000},
-                "deductible_mortgage_interest": {"2025": 8_000},
-            },
-            "b": {
-                "age": {"2025": 38},
-                "employment_income": {"2025": 50_000},
-                "deductible_mortgage_interest": {"2025": 5_000},
-            },
-        },
-        "tax_units": {
-            "a_return": {
-                "members": ["a"],
-                "filing_status": {"2025": "SEPARATE"},
-                "ny_itemizes": {"2025": True},
-            },
-            "b_return": {
-                "members": ["b"],
-                "filing_status": {"2025": "SEPARATE"},
-                "ny_itemizes": {"2025": True},
-            },
-        },
-        "marital_units": {"couple": {"members": ["a", "b"]}},
-        "households": {"home": {"members": ["a", "b"], "state_code": {"2025": "NY"}}},
-    }
-    sim_eq = Simulation(situation=sit_eq)
-    assert abs(float(sim_eq.calculate("ny_income_tax", 2025).sum()) - 4_290.0) < 0.01
 
 
 def test_r10_ny_filing_override_abolition_reform_and_holder_isolation():
@@ -1146,3 +1089,251 @@ def test_r11_ny_itemizes_and_federal_sfi_regressions():
                 "households": {"h": {"members": ["a"], "state_code": {2025: "NY"}}},
             }
         )
+
+
+def test_r15_rebuild_scratch_stale_marker_abolition_caller_branch_and_axis_masks():
+    """R15 regressions: rebuild seeding/validation, stale marker, abolition, caller branch, axes."""
+    import numpy as np
+    from policyengine_core.errors import SituationParsingError
+    from policyengine_core.reforms import Reform
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+    from policyengine_us.tools.period_branch import get_override_branch
+
+    # Rebuild preserves existing annual inputs and enforces conflicting-total validation.
+    s_reb = Simulation(
+        situation={
+            "people": {"a": {"age": {2024: 40}}, "b": {"age": {2024: 40}}},
+            "tax_units": {
+                "tu_a": {
+                    "members": ["a"],
+                    "spouse_separate_adjusted_gross_income": {2024: 5_000},
+                },
+                "tu_b": {
+                    "members": ["b"],
+                    "spouse_separate_adjusted_gross_income": {2024: 5_000},
+                },
+            },
+            "households": {
+                "hh_a": {"members": ["a"], "state_code": {2024: "NY"}},
+                "hh_b": {"members": ["b"], "state_code": {2024: "NY"}},
+            },
+        }
+    )
+    SimulationBuilder().build_from_entities(
+        s_reb.tax_benefit_system,
+        {
+            "people": {"a": {"age": {2024: 40}}, "b": {"age": {2024: 40}}},
+            "tax_units": {
+                "tu_a": {
+                    "members": ["a"],
+                    "spouse_separate_adjusted_gross_income": {
+                        "month:2024-01:24": 30_000
+                    },
+                },
+                "tu_b": {
+                    "members": ["b"],
+                    "spouse_separate_adjusted_gross_income": {
+                        "month:2024-01:24": 30_000,
+                        2026: 6_000,
+                    },
+                },
+            },
+            "households": {
+                "hh_a": {"members": ["a"], "state_code": {2024: "NY"}},
+                "hh_b": {"members": ["b"], "state_code": {2024: "NY"}},
+            },
+        },
+        simulation=s_reb,
+    )
+    assert np.allclose(
+        s_reb.calculate("spouse_separate_adjusted_gross_income", 2024), [5_000, 5_000]
+    )
+    assert np.allclose(
+        s_reb.calculate("spouse_separate_adjusted_gross_income", 2025), [25_000, 25_000]
+    )
+
+    s_conf = Simulation(
+        situation={
+            "people": {"a": {"age": {2024: 40}}, "b": {"age": {2024: 40}}},
+            "tax_units": {
+                "tu_a": {
+                    "members": ["a"],
+                    "spouse_separate_adjusted_gross_income": {2024: 5_000, 2025: 5_000},
+                },
+                "tu_b": {
+                    "members": ["b"],
+                    "spouse_separate_adjusted_gross_income": {2024: 5_000, 2025: 5_000},
+                },
+            },
+            "households": {
+                "hh_a": {"members": ["a"], "state_code": {2024: "NY"}},
+                "hh_b": {"members": ["b"], "state_code": {2024: "NY"}},
+            },
+        }
+    )
+    with pytest.raises(SituationParsingError):
+        SimulationBuilder().build_from_entities(
+            s_conf.tax_benefit_system,
+            {
+                "people": {"a": {"age": {2024: 40}}, "b": {"age": {2024: 40}}},
+                "tax_units": {
+                    "tu_a": {
+                        "members": ["a"],
+                        "spouse_separate_adjusted_gross_income": {
+                            "month:2024-01:24": 30_000
+                        },
+                    },
+                    "tu_b": {
+                        "members": ["b"],
+                        "spouse_separate_adjusted_gross_income": {
+                            "month:2024-01:24": 30_000,
+                            2026: 6_000,
+                        },
+                    },
+                },
+                "households": {
+                    "hh_a": {"members": ["a"], "state_code": {2024: "NY"}},
+                    "hh_b": {"members": ["b"], "state_code": {2024: "NY"}},
+                },
+            },
+            simulation=s_conf,
+        )
+
+    # Stale federal comparison marker after branch mutation still enforces § 63(c)(6)(A).
+    tx_pair = {
+        "people": {
+            "a": {"age": {2025: 40}, "employment_income": {2025: 50_000}},
+            "b": {"age": {2025: 40}, "employment_income": {2025: 50_000}},
+        },
+        "tax_units": {
+            "tu_a": {"members": ["a"], "filing_status": {2025: "SEPARATE"}},
+            "tu_b": {"members": ["b"], "filing_status": {2025: "SEPARATE"}},
+        },
+        "marital_units": {"mu": {"members": ["a", "b"]}},
+        "households": {"hh": {"members": ["a", "b"], "state_code": {2025: "TX"}}},
+    }
+    s_stale = Simulation(situation=tx_pair)
+    s_stale.calculate("tax_liability_if_itemizing", 2025)
+    br_stale = s_stale.branches["itemizing"]
+    br_stale.set_input("tax_unit_itemizes", 2025, [False, True])
+    br_stale.set_input("separate_filer_itemizes", 2025, [False, True])
+    assert np.allclose(br_stale.calculate("standard_deduction", 2025), [0, 0])
+    assert abs(float(br_stale.calculate("income_tax", 2025)[0]) - 5_914.0) < 0.01
+
+    # Caller-owned not_itemizing branch is preserved and internal comparison branch is reused.
+    s_caller = Simulation(situation=tx_pair)
+    caller_br = get_override_branch(
+        s_caller, "not_itemizing", 2025, {"tax_unit_itemizes": np.zeros(2, dtype=bool)}
+    )
+    for _ in range(4):
+        s_caller.calculate("tax_liability_if_not_itemizing", 2025)
+    assert s_caller.branches["not_itemizing"] is caller_br
+    assert len([k for k in s_caller.branches if "not_itemizing" in k]) == 2
+
+    # Abolished federal election inputs do not force linked-spouse zero standard deductions.
+    for abol_var in ("tax_unit_itemizes", "separate_filer_itemizes"):
+        ref = Reform.from_dict(
+            {f"gov.abolitions.{abol_var}": {"2025-01-01.2025-12-31": True}},
+            country_id="us",
+        )
+        sit_ab = {
+            **tx_pair,
+            "tax_units": {
+                "tu_a": {
+                    "members": ["a"],
+                    "filing_status": {2025: "SEPARATE"},
+                    abol_var: {2025: True},
+                },
+                "tu_b": {
+                    "members": ["b"],
+                    "filing_status": {2025: "SEPARATE"},
+                    abol_var: {2025: True},
+                },
+            },
+        }
+        s_ab = Simulation(situation=sit_ab, reform=ref)
+        assert np.allclose(s_ab.calculate("standard_deduction", 2025), [15_750, 15_750])
+
+    # Axis masks handle empty tax_units={} and explicit period=None.
+    s_ax_empty = Simulation(
+        situation={
+            "people": {
+                "a": {"age": {2025: 40}, "employment_income": {2025: 50_000}},
+                "b": {"age": {2025: 40}, "employment_income": {2025: 50_000}},
+            },
+            "tax_units": {},
+            "households": {
+                "hh_a": {"members": ["a"], "state_code": {2025: "NY"}},
+                "hh_b": {"members": ["b"], "state_code": {2025: "CA"}},
+            },
+            "axes": [
+                [
+                    {
+                        "name": "ny_tax_unit_is_required_to_file",
+                        "min": 0,
+                        "max": 0,
+                        "count": 1,
+                        "index": 1,
+                        "period": "2025",
+                    }
+                ]
+            ],
+        }
+    )
+    assert s_ax_empty.calculate("ny_tax_unit_is_required_to_file", 2025).tolist() == [
+        True,
+        False,
+    ]
+
+    b_null = SimulationBuilder()
+    b_null.set_default_period("2024")
+    s_ax_null = b_null.build_from_dict(
+        s_ax_empty.tax_benefit_system,
+        {
+            "people": {
+                "a": {"age": {2025: 40}, "employment_income": {2025: 50_000}},
+                "b": {"age": {2025: 40}, "employment_income": {2025: 50_000}},
+            },
+            "tax_units": {
+                "tu_a": {"members": ["a"]},
+                "tu_b": {
+                    "members": ["b"],
+                    "ny_tax_unit_is_required_to_file": {2025: False},
+                },
+            },
+            "households": {
+                "hh_a": {"members": ["a"], "state_code": {2025: "NY"}},
+                "hh_b": {"members": ["b"], "state_code": {2025: "NY"}},
+            },
+            "axes": [
+                [
+                    {
+                        "name": "ny_tax_unit_is_required_to_file",
+                        "min": 0,
+                        "max": 0,
+                        "count": 1,
+                        "index": 0,
+                        "period": None,
+                    }
+                ]
+            ],
+        },
+    )
+    assert s_ax_null.calculate("ny_tax_unit_is_required_to_file", 2025).tolist() == [
+        True,
+        False,
+    ]
+
+    # branch_to_determine_itemization=False performs zero income_tax calculations.
+    ref_nb = Reform.from_dict(
+        {
+            "gov.simulation.branch_to_determine_itemization": {
+                "2025-01-01.2025-12-31": False
+            }
+        },
+        country_id="us",
+    )
+    s_nb = Simulation(situation=tx_pair, reform=ref_nb)
+    with s_nb.count_calculations() as cnt:
+        s_nb.calculate("tax_unit_itemizes", 2025)
+    assert "income_tax" not in cnt.to_dict().get("by_variable", cnt.to_dict())

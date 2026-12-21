@@ -1476,3 +1476,120 @@
     ny_itemizes: false
     ny_deductions: 8_000
     ny_college_tuition_credit: 200
+
+- name: 2025 partial NY filing override does not assign NY filing requirement to CA resident
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ny_p: {age: 40, employment_income: 50_000}
+      ca_p: {age: 40, employment_income: 50_000}
+    tax_units:
+      ny_tu: {members: [ny_p], ny_tax_unit_is_required_to_file: true}
+      ca_tu: {members: [ca_p]}
+    households:
+      ny_hh: {members: [ny_p], state_code: NY}
+      ca_hh: {members: [ca_p], state_code: CA}
+  output:
+    ny_tax_unit_is_required_to_file: [true, false]
+
+- name: 2025 linked NY separate spouses with itemized equal to standard ($8,000) both take standard
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 8_000}
+      b: {age: 38, employment_income: 50_000, deductible_mortgage_interest: 5_000}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE, ny_itemizes: true}
+      b_return: {members: [b], filing_status: SEPARATE, ny_itemizes: true}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: NY}
+  output:
+    ny_income_tax: [2_145, 2_145]
+
+- name: 2025 multiyear tuition-credit election preserves per-row period order across unrelated tax units
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 16_000, qualified_tuition_expenses: 2_000}
+      b: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 16_000, qualified_tuition_expenses: 2_000}
+    tax_units:
+      tu_a:
+        members: [a]
+        ny_itemizes: true
+        ny_elects_tuition_credit_when_itemizing: {"month:2024-01:24": false}
+      tu_b:
+        members: [b]
+        ny_itemizes: true
+        ny_elects_tuition_credit_when_itemizing: {"month:2025-01:24": true, "month:2024-01:24": false}
+    households:
+      hh_a: {members: [a], state_code: NY}
+      hh_b: {members: [b], state_code: NY}
+  output:
+    ny_college_tuition_credit: [0, 200]
+    ny_income_tax: [1_595, 1_505]
+
+- name: 2024 coordinated NY separate spouses account for Empire State child credit shift via NYC tax
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 20_100}
+      b: {age: 38, taxable_interest_income: 18_500}
+      c1: {age: 5}
+      c2: {age: 6}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE}
+      b_return: {members: [b, c1, c2], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      ha: {members: [a], state_code: NY, in_nyc: false}
+      hb: {members: [b, c1, c2], state_code: NY, in_nyc: true}
+  output:
+    ny_itemizes: [false, false]
+    ny_ctc: [0, 631.31]
+    ny_income_tax: [2_145, -291.31]
+    nyc_income_tax: [0, 184.09]
+
+- name: 2025 coordinated NY separate spouses exclude tuition credit when ny_refundable_credits is overridden
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 17_000, qualified_tuition_expenses: 2_000}
+      b: {age: 38, employment_income: 50_000}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE, ny_refundable_credits: 0}
+      b_return: {members: [b], filing_status: SEPARATE, ny_refundable_credits: 0}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: NY}
+  output:
+    ny_itemizes: [true, true]
+    ny_income_tax: [1_540, 2_585]
+
+- name: 2025 supplied ny_household_credit still detects capped-credit NY EITC gain from itemizing
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 13_000, real_estate_taxes: 12_000}
+      b: {age: 5}
+    tax_units:
+      return:
+        members: [a, b]
+        filing_status: HEAD_OF_HOUSEHOLD
+        takes_up_eitc: true
+        ny_household_credit: 75
+    households:
+      home: {members: [a, b], state_code: NY, in_nyc: true}
+  output:
+    ny_itemizes: true
+    ny_income_tax: -1_688.40
+    nyc_income_tax: -1_145.00
