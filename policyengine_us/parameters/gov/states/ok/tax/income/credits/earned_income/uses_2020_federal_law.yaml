@@ -1,0 +1,20 @@
+description: Oklahoma computes the federal earned income tax credit under the federal requirements in effect for the 2020 tax year when this is true, and otherwise uses the credit allowed on the federal return.
+
+# HB 2962 (Laws 2021, c. 493), section 2: the credit "for the taxable year
+# beginning January 1, 2022, and the taxable year beginning each January 1
+# thereafter shall be computed using the same requirements ... in effect for
+# computation of the earned income tax credit for federal income tax purposes
+# for the 2020 income tax year."
+values:
+  0000-01-01: false
+  2022-01-01: true
+
+metadata:
+  unit: bool
+  period: year
+  label: Oklahoma EITC uses 2020 federal law
+  reference:
+    - title: HB 2962 (Laws 2021, c. 493), section 2, amending 68 O.S. 2357.43
+      href: https://www.oklegislature.gov/cf_pdf/2021-22%20ENR/hB/HB2962%20ENR.PDF#page=9
+    - title: 2021 Form 511 instructions, line 16 (5% of the earned income credit allowed on your federal return)
+      href: https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2021/511-Pkt-2021.pdf#page=11

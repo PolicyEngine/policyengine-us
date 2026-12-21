@@ -513,3 +513,52 @@
   output:
     # $2,000 x 5% x ($15,000 / $20,000) = $75.
     ok_eitc: 75
+
+- name: OK EITC - 2021 uses the federal credit as allowed, not 2020 law
+  # HB 2962 freezes the federal requirements at 2020 law from 2022. For 2021,
+  # the credit is 5% of the federal credit allowed (2021 Form 511
+  # instructions, line 16). Under 2020 law this couple's credit ends at about
+  # $21,713; under ARPA it is $818.86, and 5% is $40.94.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 22_025
+      spouse:
+        age: 30
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: OK
+  output:
+    eitc: 818.86
+    ok_federal_eitc: 818.86
+    ok_eitc: 40.94
+
+- name: OK EITC - 2022 keeps 2020 law
+  # The same couple in 2022: under 2020 law the federal credit is $0, so the
+  # Oklahoma credit is $0.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 22_025
+      spouse:
+        age: 30
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: OK
+  output:
+    ok_federal_eitc: 0
+    ok_eitc: 0

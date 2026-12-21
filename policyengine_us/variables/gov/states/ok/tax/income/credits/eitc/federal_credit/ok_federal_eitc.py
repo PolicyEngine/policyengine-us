@@ -11,6 +11,10 @@ class ok_federal_eitc(Variable):
         "https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=407197",
         # 2026 Form 511-EIC, 2020 EIC table
         "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-EIC.pdf#page=3",
+        # HB 2962, section 2: the 2020 freeze applies from 2022
+        "https://www.oklegislature.gov/cf_pdf/2021-22%20ENR/hB/HB2962%20ENR.PDF#page=9",
+        # 2021 Form 511 instructions, line 16
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2021/511-Pkt-2021.pdf#page=11",
     )
     unit = USD
     defined_for = "ok_federal_eitc_eligible"
@@ -46,6 +50,12 @@ class ok_federal_eitc(Variable):
     """
 
     def formula(tax_unit, period, parameters):
+        p_ok = parameters(period).gov.states.ok.tax.income.credits.earned_income
+        # HB 2962 freezes the federal requirements at 2020 law from 2022.
+        # Before that, the credit is 5% of "the earned income credit allowed
+        # on your federal return" (2021 Form 511 instructions, line 16).
+        if not p_ok.uses_2020_federal_law:
+            return tax_unit("eitc", period)
         takes_up_eitc = tax_unit("takes_up_eitc", period)
         # Get maximum credit (using frozen 2020 parameters)
         maximum = tax_unit("ok_federal_eitc_maximum", period)

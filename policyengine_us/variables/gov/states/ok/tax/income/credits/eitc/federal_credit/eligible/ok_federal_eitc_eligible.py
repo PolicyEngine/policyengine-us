@@ -26,6 +26,11 @@ class ok_federal_eitc_eligible(Variable):
     """
 
     def formula(tax_unit, period, parameters):
+        p_ok = parameters(period).gov.states.ok.tax.income.credits.earned_income
+        # HB 2962 freezes the federal requirements at 2020 law from 2022.
+        # Before that, the credit is 5% of the federal credit as allowed.
+        if not p_ok.uses_2020_federal_law:
+            return tax_unit("eitc_eligible", period)
         # Use FROZEN 2020 parameters per Oklahoma statute
         eitc = parameters.gov.irs.credits.eitc("2020-01-01")
         # Check investment income eligibility
