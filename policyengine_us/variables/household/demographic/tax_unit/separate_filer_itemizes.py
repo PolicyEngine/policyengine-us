@@ -1,5 +1,6 @@
 from policyengine_core.holders.helpers import get_stored_input
 from policyengine_core.periods import YEAR, period as as_period
+from policyengine_core.simulations.simulation import _latest_input_key
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ny.tax.income.credits.ny_household_credit_potential import (
     _is_linked_marital_pair,
@@ -30,31 +31,27 @@ def _linked_mfs_heads(tax_unit, period):
 
 def _carried_over_separate_filer_itemizes(simulation, period, count):
     """Carry over prior-year stored separate_filer_itemizes inputs matching Core."""
+    tbs = getattr(simulation, "tax_benefit_system", None)
+    if tbs is not None and not getattr(tbs, "auto_carry_over_input_variables", True):
+        return np.zeros(count, dtype=bool)
     holder = simulation.get_holder("separate_filer_itemizes")
     if holder is None:
         return np.zeros(count, dtype=bool)
     target = as_period(period)
-    best_period = None
-    best_array = None
-    visible = (
-        simulation._get_visible_branch_names()
-        if hasattr(simulation, "_get_visible_branch_names")
-        else (getattr(simulation, "branch_name", "default"),)
+    branch_name = getattr(simulation, "branch_name", "default")
+    try:
+        in_periods = holder.get_input_periods(branch_name)
+    except Exception:
+        in_periods = ()
+    last_known = max(
+        (p_in for p_in in in_periods if p_in.start <= target.start),
+        key=lambda p: _latest_input_key(p, YEAR),
+        default=None,
     )
-    for bn in visible:
-        try:
-            in_periods = holder.get_input_periods(branch_name=bn)
-        except Exception:
-            in_periods = ()
-        for p_in in in_periods:
-            if p_in.unit == YEAR and p_in.size == 1 and p_in.start < target.start:
-                if best_period is None or p_in.start > best_period.start:
-                    arr = holder.get_array(p_in, branch_name=bn)
-                    if arr is not None and len(arr) == count:
-                        best_period = p_in
-                        best_array = np.asarray(arr, dtype=bool)
-    if best_array is not None:
-        return best_array
+    if last_known is not None:
+        arr = holder.get_array(last_known, branch_name)
+        if arr is not None and len(arr) == count:
+            return np.asarray(arr, dtype=bool)
     return np.zeros(count, dtype=bool)
 
 
@@ -247,6 +244,10 @@ class separate_filer_itemizes(Variable):
         if (
             getattr(simulation, "_is_fed_itemization_branch", False)
             and getattr(simulation, "parent_branch", None) is not None
+            and getattr(simulation, "_fed_itemization_period", None)
+            == as_period(period)
+            and getattr(simulation, "_fed_itemization_epoch", None)
+            == getattr(simulation, "_input_epoch", None)
         ):
             parent = simulation.parent_branch
             choice = bool(getattr(simulation, "_fed_itemization_choice", False))
@@ -276,11 +277,12 @@ class separate_filer_itemizes(Variable):
             tax_unit, period, parameters, linked_heads
         )
         exp_tui, val_tui = _explicit_bool_input(tax_unit, "tax_unit_itemizes", period)
+        exp_sfi, val_sfi = _explicit_bool_input(
+            tax_unit, "separate_filer_itemizes", period
+        )
         final_tui = where(exp_tui, val_tui, linked_choice)
         marital_unit = tax_unit.members.marital_unit
-        head_item = linked_heads & tax_unit.project(final_tui)
-        spouse_item_head = (
-            marital_unit.sum(head_item.astype(int)) - head_item.astype(int)
-        ) > 0
-        linked_sfi = tax_unit.any(linked_heads & spouse_item_head)
+        head_item = linked_heads & tax_unit.project(final_tui | (exp_sfi & val_sfi))
+        pair_item_head = marital_unit.any(head_item)
+        linked_sfi = tax_unit.any(linked_heads & pair_item_head)
         return where(in_linked_pair, linked_sfi, carried)

@@ -297,25 +297,8 @@ def _is_valid_ltci_axis(ax, n_people):
     return True
 
 
-def _normalize_ny_annual_aliases(input_dict, tax_benefit_system, default_period=None):
-    """Normalize mixed annual aliases for NY sparse-explicit tax-unit vars.
-
-    Core builds one array per distinct period key across all tax units, so
-    mixing ``{2025: true}`` on one return and ``{"2025-01": true}`` on another
-    causes the second key to overwrite or skip the first. Normalizing single-
-    and whole-year aliases to canonical annual keys before building preserves
-    every unit's supplied entry while matching Core's key_period_size
-    allocation and string-expression conversion semantics.
-    """
-    if not isinstance(input_dict, dict):
-        return input_dict
-    tax_units = input_dict.get("tax_units")
-    axes = input_dict.get("axes")
-    if (not isinstance(tax_units, dict) or not tax_units) and not isinstance(
-        axes, (list, tuple)
-    ):
-        return input_dict
-    _ny_vars = (
+_NY_ALIAS_VARS = frozenset(
+    {
         "ny_tax_unit_is_required_to_file",
         "spouse_separate_adjusted_gross_income",
         "spouse_separate_tax_unit_size",
@@ -323,238 +306,108 @@ def _normalize_ny_annual_aliases(input_dict, tax_benefit_system, default_period=
         "ny_itemizes",
         "separate_filer_itemizes",
         "tax_unit_itemizes",
-    )
+    }
+)
 
-    def _is_canonical_year_key(rk):
-        return isinstance(rk, int) or (
-            isinstance(rk, str) and rk.isdigit() and len(rk) == 4
-        )
 
-    needs_norm = False
-    if isinstance(tax_units, dict):
-        for udata in tax_units.values():
-            if not isinstance(udata, dict):
-                continue
-            for vname in _ny_vars:
-                raw = udata.get(vname)
-                if isinstance(raw, dict):
-                    for rk in raw:
-                        if not _is_canonical_year_key(rk):
-                            needs_norm = True
-                            break
-                if needs_norm:
-                    break
-            if needs_norm:
-                break
-    if not needs_norm and isinstance(axes, (list, tuple)):
-        for group in axes:
-            if not isinstance(group, (list, tuple)):
-                continue
-            for axis in group:
-                if isinstance(axis, dict) and axis.get("name") in _ny_vars:
-                    ax_p = axis.get("period", default_period)
-                    if ax_p is not None and not _is_canonical_year_key(ax_p):
-                        needs_norm = True
-                        break
-            if needs_norm:
-                break
-    if not needs_norm:
-        return input_dict
+class _NyAliasScratchPop:
+    def __init__(self, count, entity):
+        self.count = count
+        self.entity = entity
+        self.simulation = None
 
-    from decimal import Decimal
-    import math
-    import numbers
+
+def _merge_mixed_ny_alias_buffers(builder, population):
+    """Resolve mixed period-alias keys across tax-unit rows using Core's own Holder."""
+    row_masks = getattr(builder, "_ny_row_masks", None)
+    if (
+        not isinstance(row_masks, dict)
+        or not row_masks
+        or population.entity.plural != "tax_units"
+    ):
+        return
     import numpy as _np_ny
-    from policyengine_core.holders import set_input_divide_by_period
-    from policyengine_core.periods import (
-        YEAR as _NY_YEAR,
-        key_period_size as _ny_kps,
-        period as _ny_as_period,
-    )
-    from policyengine_core.tools import eval_expression as _ny_eval_expr
-    from policyengine_us.variables.gov.states.ny.tax.income.credits.ny_household_credit_potential import (
-        _expand_annual_alias_years,
+    from policyengine_core import periods as _ny_periods
+    from policyengine_core.errors import PeriodMismatchError
+    from policyengine_core.holders import Holder as _NyScratchHolder
+    from policyengine_core.simulations.simulation_builder import (
+        _buffer_period as _ny_buffer_period,
     )
 
-    def _to_num(val):
-        if isinstance(val, str):
-            try:
-                val = _ny_eval_expr(val)
-            except Exception:
-                return None
-        if isinstance(val, _np_ny.ndarray):
-            if val.ndim != 0:
-                return None
-            val = val.item()
-        if isinstance(val, (bool, _np_ny.bool_)):
-            return None
-        if isinstance(val, (numbers.Real, Decimal, _np_ny.number)):
-            fval = float(val)
-            return fval if math.isfinite(fval) else None
-        return None
+    n_total = builder.get_count("tax_units")
+    if n_total <= 1:
+        return
+    n_base = builder.entity_counts.get("tax_units", n_total)
+    cell_count = n_total // n_base if n_base > 0 and n_total % n_base == 0 else 1
 
-    changed = False
-    new_tus = {}
-    if isinstance(tax_units, dict):
-        for uid, udata in tax_units.items():
-            if not isinstance(udata, dict):
-                new_tus[uid] = udata
+    for vname, key_map in list(row_masks.items()):
+        buf = builder.input_buffer.get(vname)
+        if not isinstance(buf, dict) or len(buf) <= 1:
+            continue
+        if set(buf) != set(key_map):
+            continue
+        try:
+            variable = population.entity.get_variable(vname)
+        except Exception:
+            continue
+        expanded_masks = {}
+        expanded_arrays = {}
+        for key, vals in buf.items():
+            arr = _np_ny.tile(vals, n_total // len(vals))
+            expanded_arrays[key] = arr
+            raw_idxs = key_map.get(key, ())
+            if cell_count > 1 and max(raw_idxs, default=-1) < n_base:
+                expanded_masks[key] = {
+                    c * n_base + idx for c in range(cell_count) for idx in raw_idxs
+                }
+            else:
+                expanded_masks[key] = set(raw_idxs)
+
+        sig_groups = {}
+        for row in range(n_total):
+            sig = tuple(key for key in buf if row in expanded_masks[key])
+            sig_groups.setdefault(sig, []).append(row)
+        if len(sig_groups) <= 1:
+            continue
+
+        merged_by_period = {}
+        for sig, rows in sig_groups.items():
+            if not sig:
                 continue
-            new_u = None
-            for vname in _ny_vars:
-                raw = udata.get(vname)
-                if not isinstance(raw, dict):
-                    continue
-                var = tax_benefit_system.variables.get(vname)
-                divides = (
-                    var is not None
-                    and getattr(var, "set_input", None) is set_input_divide_by_period
-                )
-                parsed_entries = []
-                passthrough = {}
-                for idx_e, (rk, rv) in enumerate(raw.items()):
-                    if rv is None:
-                        continue
-                    years = _expand_annual_alias_years(rk)
-                    if not years:
-                        passthrough[rk] = rv
-                        continue
+            scratch_holder = _NyScratchHolder(
+                variable, _NyAliasScratchPop(len(rows), population.entity)
+            )
+            input_periods = [_ny_buffer_period(k) for k in sig]
+            for p_val in sorted(input_periods, key=_ny_periods.key_period_size):
+                sub_arr = expanded_arrays[str(p_val)][rows]
+                if variable.end is None or p_val.start.date <= variable.end:
                     try:
-                        p_obj = _ny_as_period(rk)
-                    except Exception:
-                        passthrough[rk] = rv
-                        continue
-                    parsed_entries.append((_ny_kps(p_obj), idx_e, p_obj, rk, rv, years))
-                parsed_entries.sort(key=lambda item: (item[0], item[1]))
+                        scratch_holder.set_input(p_val, sub_arr)
+                    except PeriodMismatchError as err:
+                        if err.input_index is not None and 0 <= err.input_index < len(
+                            rows
+                        ):
+                            err.input_index = rows[err.input_index]
+                        raise
+            for p_out in scratch_holder.get_known_periods():
+                out_arr = scratch_holder.get_array(p_out)
+                if out_arr is None:
+                    continue
+                if p_out not in merged_by_period:
+                    merged_by_period[p_out] = variable.default_array(n_total)
+                    if (
+                        out_arr.dtype != merged_by_period[p_out].dtype
+                        and out_arr.dtype == _np_ny.float64
+                    ):
+                        merged_by_period[p_out] = merged_by_period[p_out].astype(
+                            _np_ny.float64
+                        )
+                merged_by_period[p_out][rows] = out_arr
 
-                norm_map = {}
-                leftover = dict(passthrough)
-                unit_changed = False
-                for _ord, _idx, p_obj, rk, rv, years in parsed_entries:
-                    is_full_single_year = (
-                        p_obj.unit == _NY_YEAR and p_obj.size == 1
-                    ) or (
-                        len(years) == 1 and p_obj.size == 12 and p_obj.unit == "month"
-                    )
-                    if is_full_single_year:
-                        yr_key = str(years[0])
-                        norm_map[yr_key] = rv
-                        if str(rk) != yr_key:
-                            unit_changed = True
-                        continue
-                    if len(years) == 1:
-                        yr_key = str(years[0])
-                        unit_changed = True
-                        if yr_key not in norm_map:
-                            norm_map[yr_key] = rv
-                        continue
-                    missing_yrs = [yr for yr in years if str(yr) not in norm_map]
-                    if not missing_yrs:
-                        leftover[rk] = rv
-                        continue
-                    if divides:
-                        num_val = _to_num(rv)
-                        if num_val is None:
-                            leftover[rk] = rv
-                            continue
-                        known_nums = []
-                        can_div = True
-                        for yr in years:
-                            yr_k = str(yr)
-                            if yr_k in norm_map:
-                                kn = _to_num(norm_map[yr_k])
-                                if kn is None:
-                                    can_div = False
-                                    break
-                                known_nums.append(kn)
-                        if not can_div:
-                            leftover[rk] = rv
-                            continue
-                        per_year_val = (num_val - sum(known_nums)) / len(missing_yrs)
-                        unit_changed = True
-                        for yr in missing_yrs:
-                            norm_map[str(yr)] = per_year_val
-                    else:
-                        # Match Core's set_input_dispatch_by_period: once an
-                        # earlier sub-period has an input, that value carries
-                        # forward across subsequent missing sub-periods.
-                        unit_changed = True
-                        cur_val = rv
-                        for yr in years:
-                            yr_k = str(yr)
-                            if yr_k in norm_map:
-                                cur_val = norm_map[yr_k]
-                            else:
-                                norm_map[yr_k] = cur_val
-
-                if unit_changed:
-                    merged_map = dict(norm_map)
-                    merged_map.update(leftover)
-                    if new_u is None:
-                        new_u = dict(udata)
-                    new_u[vname] = merged_map
-                    changed = True
-            new_tus[uid] = new_u if new_u is not None else udata
-
-    new_axes = axes
-    if isinstance(axes, (list, tuple)):
-        axes_changed = False
-        rebuilt_axes = []
-        for group in axes:
-            if not isinstance(group, (list, tuple)):
-                rebuilt_axes.append(group)
-                continue
-            rebuilt_group = []
-            for axis in group:
-                if isinstance(axis, dict) and axis.get("name") in _ny_vars:
-                    ax_p = axis.get("period", default_period)
-                    if ax_p is not None and not _is_canonical_year_key(ax_p):
-                        yrs = _expand_annual_alias_years(ax_p)
-                        if len(yrs) == 1:
-                            ax_copy = dict(axis)
-                            ax_copy["period"] = str(yrs[0])
-                            rebuilt_group.append(ax_copy)
-                            axes_changed = True
-                            continue
-                        if len(yrs) > 1:
-                            ax_var = tax_benefit_system.variables.get(axis.get("name"))
-                            ax_div = (
-                                ax_var is not None
-                                and getattr(ax_var, "set_input", None)
-                                is set_input_divide_by_period
-                            )
-                            if not ax_div:
-                                for yr in yrs:
-                                    ax_copy = dict(axis)
-                                    ax_copy["period"] = str(yr)
-                                    rebuilt_group.append(ax_copy)
-                                axes_changed = True
-                                continue
-                            lo = _to_num(axis.get("min"))
-                            hi = _to_num(axis.get("max"))
-                            if lo is not None and hi is not None:
-                                for yr in yrs:
-                                    ax_copy = dict(axis)
-                                    ax_copy["period"] = str(yr)
-                                    ax_copy["min"] = lo / len(yrs)
-                                    ax_copy["max"] = hi / len(yrs)
-                                    rebuilt_group.append(ax_copy)
-                                axes_changed = True
-                                continue
-                rebuilt_group.append(axis)
-            rebuilt_axes.append(rebuilt_group)
-        if axes_changed:
-            new_axes = rebuilt_axes
-            changed = True
-
-    if not changed:
-        return input_dict
-    new_input = dict(input_dict)
-    if isinstance(tax_units, dict):
-        new_input["tax_units"] = new_tus
-    if isinstance(axes, (list, tuple)):
-        new_input["axes"] = new_axes
-    return new_input
+        if merged_by_period:
+            builder.input_buffer[vname] = {
+                str(p_out): arr_out for p_out, arr_out in merged_by_period.items()
+            }
 
 
 def _install_ltci_multidim_hook():
@@ -568,27 +421,26 @@ def _install_ltci_multidim_hook():
         def wrapped_build_from_entities(
             self, tax_benefit_system, input_dict, simulation=None, *args, **kwargs
         ):
-            raw_input = _normalize_ny_annual_aliases(
-                input_dict, tax_benefit_system, getattr(self, "default_period", None)
-            )
+            self._ny_row_masks = {}
             tok_b = _IN_CSRA_BUILD.set(True)
             target = _ENTITY_BUILD_SIMULATION.set(simulation)
             try:
                 sim = orig_build(
-                    self, tax_benefit_system, raw_input, simulation, *args, **kwargs
+                    self, tax_benefit_system, input_dict, simulation, *args, **kwargs
                 )
             finally:
+                self._ny_row_masks = None
                 _ENTITY_BUILD_SIMULATION.reset(target)
                 _IN_CSRA_BUILD.reset(tok_b)
                 _PENDING_LTCI_MULTIDIM.set(None)
                 _CSRA_SENTINEL_PERIOD.set(None)
             if sim is not None:
                 sim._ltss_init_done = True
-                if isinstance(raw_input, dict):
+                if isinstance(input_dict, dict):
                     try:
                         import copy
 
-                        sim._ltss_builder_input = copy.deepcopy(raw_input)
+                        sim._ltss_builder_input = copy.deepcopy(input_dict)
                         sim._ltss_builder_default_period = getattr(
                             self, "default_period", None
                         )
@@ -1702,6 +1554,70 @@ def _install_ltci_multidim_hook():
 
     wrapped_expand_axes._reconciles_ltci_multidim = True
     SimulationBuilder.expand_axes = wrapped_expand_axes
+
+    orig_add_val = SimulationBuilder.add_variable_value
+    if not getattr(orig_add_val, "_tracks_ny_alias_rows", False):
+        from policyengine_core.simulations.simulation_builder import (
+            _input_key as _ny_input_key,
+        )
+
+        @wraps(orig_add_val)
+        def wrapped_add_variable_value(
+            self, entity, variable, instance_index, instance_id, period_str, value
+        ):
+            res = orig_add_val(
+                self, entity, variable, instance_index, instance_id, period_str, value
+            )
+            if value is not None and variable.name in _NY_ALIAS_VARS:
+                masks = getattr(self, "_ny_row_masks", None)
+                if isinstance(masks, dict):
+                    key = _ny_input_key(period_str)
+                    masks.setdefault(variable.name, {}).setdefault(key, set()).add(
+                        instance_index
+                    )
+            return res
+
+        wrapped_add_variable_value._tracks_ny_alias_rows = True
+        SimulationBuilder.add_variable_value = wrapped_add_variable_value
+
+    orig_finalize = SimulationBuilder.finalize_variables_init
+    if not getattr(orig_finalize, "_merges_ny_alias_rows", False):
+
+        @wraps(orig_finalize)
+        def wrapped_finalize_variables_init(self, population):
+            masks = getattr(self, "_ny_row_masks", None)
+            if (
+                isinstance(masks, dict)
+                and population.entity.plural == "tax_units"
+                and getattr(self, "has_axes", False)
+            ):
+                n_base = self.entity_counts.get("tax_units", 0)
+                n_total = self.get_count("tax_units")
+                if n_base > 0 and n_total > 0:
+                    cell_count = n_total // n_base if n_total % n_base == 0 else 1
+                    for _vn, kmap in masks.items():
+                        if cell_count > 1:
+                            for k_m, r_set in list(kmap.items()):
+                                kmap[k_m] = {
+                                    c * n_base + idx
+                                    for c in range(cell_count)
+                                    for idx in r_set
+                                }
+                    for grp in self.axes:
+                        for ax in grp:
+                            if (
+                                isinstance(ax, dict)
+                                and ax.get("name") in _NY_ALIAS_VARS
+                            ):
+                                ax_name, ax_p, ax_idx = self._axis_target(ax)
+                                masks.setdefault(ax_name, {}).setdefault(
+                                    ax_p, set()
+                                ).update(range(ax_idx, n_total, n_base))
+            _merge_mixed_ny_alias_buffers(self, population)
+            return orig_finalize(self, population)
+
+        wrapped_finalize_variables_init._merges_ny_alias_rows = True
+        SimulationBuilder.finalize_variables_init = wrapped_finalize_variables_init
 
 
 _install_ltci_multidim_hook()
@@ -7483,7 +7399,25 @@ def _install_sparse_initial_flag_hook():
                 explicit_req = _tax_unit_explicit_input_mask(
                     self.tax_unit, variable_name, period
                 )
-                if explicit_req.any() and not explicit_req.all():
+                needs_sfi_pair_enforce = False
+                if (
+                    variable_name == "separate_filer_itemizes"
+                    and explicit_req.all()
+                    and not getattr(self, "_is_fed_itemization_branch", False)
+                ):
+                    import numpy as np
+
+                    res_arr = np.asarray(result, dtype=bool)
+                    has_mixed_sfi = bool(res_arr.any() and not res_arr.all())
+                    has_exp_tui = bool(
+                        _tax_unit_explicit_input_mask(
+                            self.tax_unit, "tax_unit_itemizes", period
+                        ).any()
+                    )
+                    needs_sfi_pair_enforce = has_mixed_sfi or has_exp_tui
+                if (explicit_req.any() and not explicit_req.all()) or (
+                    needs_sfi_pair_enforce
+                ):
                     resolve_key = (id(self), variable_name, period)
                     in_resolve = _in_ny_req_resolve.get()
                     if resolve_key not in in_resolve:
@@ -7525,7 +7459,22 @@ def _install_sparse_initial_flag_hook():
                                 _in_ny_req_resolve.reset(tok)
                             import numpy as np
 
-                            resolved = np.where(explicit_req, result, computed_req)
+                            if variable_name == "separate_filer_itemizes":
+                                from policyengine_us.variables.household.demographic.tax_unit.separate_filer_itemizes import (
+                                    _linked_mfs_heads,
+                                )
+
+                                linked_heads = _linked_mfs_heads(self.tax_unit, period)
+                                in_linked = self.tax_unit.any(linked_heads)
+                                base_res = np.where(explicit_req, result, computed_req)
+                                resolved = np.where(
+                                    in_linked,
+                                    np.asarray(base_res, dtype=bool)
+                                    | np.asarray(computed_req, dtype=bool),
+                                    base_res,
+                                )
+                            else:
+                                resolved = np.where(explicit_req, result, computed_req)
                             resolved = np.array(
                                 resolved, dtype=ny_req_v.dtype, copy=True
                             )

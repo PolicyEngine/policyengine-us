@@ -1376,3 +1376,103 @@
     ny_itemizes: [true, true]
     ny_income_tax: [1_732.50, 2_585]
     ny_yonkers_income_tax: [290.19, 0]
+
+- name: 2025 linked NY separate spouses with partial explicit ny_itemizes preserve other spouse's computed election
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 15_500}
+      b: {age: 38, employment_income: 50_000}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE, ny_itemizes: true}
+      b_return: {members: [b], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      ha: {members: [a], state_code: NY, in_yonkers: true}
+      hb: {members: [b], state_code: NY}
+  output:
+    ny_itemizes: [true, true]
+    ny_income_tax: [1_732.50, 2_585]
+    ny_yonkers_income_tax: [290.19, 0]
+
+- name: 2025 linked NY separate spouses exclude overridden Yonkers tax from NY election objective
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 15_500}
+      b: {age: 38, employment_income: 50_000}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE}
+      b_return: {members: [b], filing_status: SEPARATE, ny_yonkers_income_tax: 0}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      ha: {members: [a], state_code: NY, in_yonkers: true}
+      hb: {members: [b], state_code: NY}
+  output:
+    ny_itemizes: [false, false]
+    ny_income_tax: [2_145, 2_145]
+    ny_yonkers_income_tax: [0, 0]
+
+- name: 2025 linked NY separate spouses exclude overridden NYC tax from NY election objective
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 17_000}
+      b: {age: 38, employment_income: 50_000}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE, nyc_income_tax: 0}
+      b_return: {members: [b], filing_status: SEPARATE, nyc_income_tax: 0}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      ha: {members: [a], state_code: NY}
+      hb: {members: [b], state_code: NY, in_nyc: true}
+  output:
+    ny_itemizes: [true, true]
+    ny_income_tax: [1_650, 2_585]
+    nyc_income_tax: [0, 0]
+
+- name: 2025 linked NY separate spouses exclude overridden State tax from NY election objective
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 24_000}
+      b: {age: 38, employment_income: 50_000}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE, ny_income_tax: 0}
+      b_return: {members: [b], filing_status: SEPARATE, ny_income_tax: 0}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      ha: {members: [a], state_code: NY}
+      hb: {members: [b], state_code: NY, in_nyc: true}
+  output:
+    ny_itemizes: [false, false]
+    ny_income_tax: [0, 0]
+    nyc_income_tax: [0, 1_355.25]
+
+- name: 2025 annual alias key order honors final month:2025-01:12 ny_itemizes override
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 16_000, qualified_tuition_expenses: 2_000}
+    tax_units:
+      a_return:
+        members: [a]
+        filing_status: SEPARATE
+        ny_itemizes:
+          "2025": true
+          "month:2025-01:12": false
+    households:
+      h: {members: [a], state_code: NY}
+  output:
+    ny_itemizes: false
+    ny_deductions: 8_000
+    ny_college_tuition_credit: 200

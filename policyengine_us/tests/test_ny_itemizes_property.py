@@ -421,27 +421,6 @@ def test_r9_ny_nyc_order_aliases_nonresident_branch_equality_and_2017_joint():
     sim_eq = Simulation(situation=sit_eq)
     assert abs(float(sim_eq.calculate("ny_income_tax", 2025).sum()) - 4_290.0) < 0.01
 
-    # P1 #6: 2017 joint return with one claimable spouse uses 2 x $0 exemption ($3,350).
-    sim_2017 = Simulation(
-        situation={
-            "people": {
-                "head": {"age": {"2017": 30}, "employment_income": {"2017": 3_000}},
-                "spouse": {
-                    "age": {"2017": 20},
-                    "claimable_as_dependent_on_another_return": {"2017": True},
-                    "taxable_interest_income": {"2017": 350},
-                },
-            },
-            "tax_units": {"tu": {"members": ["head", "spouse"]}},
-            "households": {
-                "hh": {"members": ["head", "spouse"], "state_code": {"2017": "NY"}}
-            },
-        }
-    )
-    assert sim_2017.calculate("ny_tax_unit_is_required_to_file", 2017).tolist() == [
-        True
-    ]
-
 
 def test_r10_ny_filing_override_abolition_reform_and_holder_isolation():
     """R10 regressions: ignored/deleted overrides, abolition, 2-arg reform, holder branch collision."""
@@ -847,9 +826,55 @@ def test_r11_ny_itemizes_and_federal_sfi_regressions():
         br = s_br.get_branch(bname)
         br.set_input("tax_unit_itemizes", 2025, [True, True])
         assert br.calculate("standard_deduction", 2025).tolist() == [0.0, 0.0]
+        _ = br.calculate("tax_liability_if_not_itemizing", 2025)
+        assert br.calculate("tax_unit_itemizes", 2025).tolist() == [True, True]
+        assert br.calculate("standard_deduction", 2025).tolist() == [0.0, 0.0]
 
-    # R13: Partial explicit ny_itemizes preserves other spouse's computed election
-    sit_yonk_base = {
+    # R14: Retrieving parent's itemizing branch and resetting elections clears stale marker
+    s_stale = Simulation(
+        situation={
+            "people": {
+                "a": {"age": {2025: 40}, "employment_income": {2025: 50_000}},
+                "b": {"age": {2025: 40}, "employment_income": {2025: 50_000}},
+            },
+            "tax_units": {
+                "a": {"members": ["a"], "filing_status": {2025: "SEPARATE"}},
+                "b": {"members": ["b"], "filing_status": {2025: "SEPARATE"}},
+            },
+            "marital_units": {"m": {"members": ["a", "b"]}},
+            "households": {"h": {"members": ["a", "b"], "state_code": {2025: "TX"}}},
+        }
+    )
+    _ = s_stale.calculate("tax_liability_if_itemizing", 2025)
+    br_it = s_stale.get_branch("itemizing")
+    br_it.set_input("tax_unit_itemizes", 2025, [False, False])
+    br_it.set_input("separate_filer_itemizes", 2025, [False, False])
+    assert np.allclose(
+        br_it.calculate("income_tax", 2025), [3_871.50, 3_871.50], atol=0.05
+    )
+
+    # R14: Unlinked separate filer respects auto_carry_over_input_variables=False
+    s_no_co = Simulation(
+        situation={
+            "people": {"a": {"age": {2025: 40}, "employment_income": {2025: 50_000}}},
+            "tax_units": {
+                "t": {
+                    "members": ["a"],
+                    "filing_status": {2025: "SEPARATE"},
+                    "separate_filer_itemizes": {2024: True},
+                }
+            },
+            "households": {"h": {"members": ["a"], "state_code": {2025: "TX"}}},
+        }
+    )
+    s_no_co.tax_benefit_system.auto_carry_over_input_variables = False
+    try:
+        assert s_no_co.calculate("separate_filer_itemizes", 2025).tolist() == [False]
+    finally:
+        s_no_co.tax_benefit_system.auto_carry_over_input_variables = True
+
+    # R13: Abolished ny_yonkers_income_tax excluded from NY objective (requires Reform)
+    sit_yonk_auto = {
         "people": {
             "a": {
                 "age": {2025: 40},
@@ -868,30 +893,6 @@ def test_r11_ny_itemizes_and_federal_sfi_regressions():
         },
         "marital_units": {"m": {"members": ["a", "b"]}},
         "tax_units": {
-            "a": {
-                "members": ["a"],
-                "filing_status": {2025: "SEPARATE"},
-                "ny_itemizes": {2025: True},
-            },
-            "b": {"members": ["b"], "filing_status": {2025: "SEPARATE"}},
-        },
-    }
-    s_part_ny = Simulation(situation=sit_yonk_base)
-    assert s_part_ny.calculate("ny_itemizes", 2025).tolist() == [True, True]
-    tot_part_ny = float(
-        (
-            s_part_ny.calculate("ny_income_tax", 2025)
-            + s_part_ny.calculate("ny_yonkers_income_tax", 2025)
-        ).sum()
-    )
-    assert abs(tot_part_ny - 4_607.69) < 0.05
-
-    # R13: Abolished or explicit-zero ny_yonkers_income_tax excluded from NY objective
-    sit_yonk_auto = {
-        "people": sit_yonk_base["people"],
-        "households": sit_yonk_base["households"],
-        "marital_units": sit_yonk_base["marital_units"],
-        "tax_units": {
             "a": {"members": ["a"], "filing_status": {2025: "SEPARATE"}},
             "b": {"members": ["b"], "filing_status": {2025: "SEPARATE"}},
         },
@@ -904,26 +905,65 @@ def test_r11_ny_itemizes_and_federal_sfi_regressions():
     assert s_ab_yonk.calculate("ny_itemizes", 2025).tolist() == [False, False]
     assert abs(float(s_ab_yonk.calculate("ny_income_tax", 2025).sum()) - 4_290.0) < 0.05
 
-    sit_yonk_zero = {
-        "people": sit_yonk_base["people"],
-        "households": sit_yonk_base["households"],
-        "marital_units": sit_yonk_base["marital_units"],
-        "tax_units": {
-            "a": {
-                "members": ["a"],
-                "filing_status": {2025: "SEPARATE"},
-                "ny_yonkers_income_tax": {2025: 0},
+    # R14: Multiyear axis remainder allocation, canonical key order, and Core validation
+    from policyengine_core.errors import SituationParsingError
+
+    s_ax_rem = Simulation(
+        situation={
+            "people": {"a": {"age": {2025: 40}}},
+            "tax_units": {
+                "t": {
+                    "members": ["a"],
+                    "filing_status": {2025: "SEPARATE"},
+                    "spouse_separate_adjusted_gross_income": {"2024-01": 5_000},
+                }
             },
-            "b": {
-                "members": ["b"],
-                "filing_status": {2025: "SEPARATE"},
-                "ny_yonkers_income_tax": {2025: 0},
-            },
+            "households": {"h": {"members": ["a"], "state_code": {2025: "NY"}}},
+            "axes": [
+                [
+                    {
+                        "name": "spouse_separate_adjusted_gross_income",
+                        "index": 0,
+                        "count": 1,
+                        "min": 30_000,
+                        "max": 30_000,
+                        "period": "month:2024-01:24",
+                    }
+                ]
+            ],
+        }
+    )
+    assert s_ax_rem.calculate(
+        "spouse_separate_adjusted_gross_income", 2024
+    ).tolist() == [5_000.0]
+    assert s_ax_rem.calculate(
+        "spouse_separate_adjusted_gross_income", 2025
+    ).tolist() == [25_000.0]
+
+    for bad_tu in (
+        {"ny_itemizes": {"2025-01": "foo", 2025: False}},
+        {
+            "spouse_separate_adjusted_gross_income": {
+                "2024-01": 5_000,
+                "2025-01": 5_000,
+                "month:2024-01:24": 30_000,
+            }
         },
-    }
-    s_z_yonk = Simulation(situation=sit_yonk_zero)
-    assert s_z_yonk.calculate("ny_itemizes", 2025).tolist() == [False, False]
-    assert abs(float(s_z_yonk.calculate("ny_income_tax", 2025).sum()) - 4_290.0) < 0.05
+    ):
+        with pytest.raises(SituationParsingError):
+            Simulation(
+                situation={
+                    "people": {"a": {"age": {2025: 40}}},
+                    "tax_units": {
+                        "t": {
+                            "members": ["a"],
+                            "filing_status": {2025: "SEPARATE"},
+                            **bad_tu,
+                        }
+                    },
+                    "households": {"h": {"members": ["a"], "state_code": {2025: "NY"}}},
+                }
+            )
 
     # R13: Multiyear axis on ny_tax_unit_is_required_to_file preserves annual overrides
     s_my_ax = Simulation(

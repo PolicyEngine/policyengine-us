@@ -493,14 +493,34 @@ def get_itemization_branch(tax_unit, period, itemizes: bool):
         overrides["claim_of_right_credit_applies"] = tax_unit(
             "claim_of_right_credit_applies", period
         )
+    simulation = tax_unit.simulation
+    target_period = to_period(period)
+    base_name = "itemizing" if itemizes else "not_itemizing"
+    if base_name == getattr(simulation, "branch_name", None):
+        from policyengine_us.variables.gov.states.ny.tax.income.taxable_income.deductions.itemized.ny_itemizes import (
+            _unique_ny_branch_name,
+        )
+
+        branch_name = _unique_ny_branch_name(simulation, f"__{base_name}")
+    else:
+        branch_name = base_name
+        existing = simulation.branches.get(branch_name)
+        if existing is not None and (
+            not getattr(existing, "_is_fed_itemization_branch", False)
+            or getattr(existing, "_fed_itemization_epoch", None)
+            != getattr(existing, "_input_epoch", None)
+        ):
+            del simulation.branches[branch_name]
     branch = get_override_branch(
-        tax_unit.simulation,
-        "itemizing" if itemizes else "not_itemizing",
-        period,
+        simulation,
+        branch_name,
+        target_period,
         overrides,
     )
     branch._is_fed_itemization_branch = True
     branch._fed_itemization_choice = bool(itemizes)
+    branch._fed_itemization_period = target_period
+    branch._fed_itemization_epoch = getattr(branch, "_input_epoch", None)
     return branch
 
 

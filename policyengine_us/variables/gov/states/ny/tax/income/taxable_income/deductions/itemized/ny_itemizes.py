@@ -1,3 +1,4 @@
+from policyengine_core.holders.helpers import get_stored_input
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ny.tax.income.credits.ny_household_credit_potential import (
     _is_linked_marital_pair,
@@ -157,35 +158,55 @@ def require_matching_spouse_elections(tax_unit, elects, spouse_heads):
     return elects & ~tax_unit.any(spouse_heads & split)
 
 
+def _has_stored_input(simulation, variable_name, period):
+    """Return True if ``variable_name`` has a stored input at ``period`` on a visible branch."""
+    holder = simulation.get_holder(variable_name)
+    if holder is None:
+        return False
+    visible = (
+        simulation._get_visible_branch_names()
+        if hasattr(simulation, "_get_visible_branch_names")
+        else (getattr(simulation, "branch_name", "default"),)
+    )
+    return any(get_stored_input(holder, period, bn) is not None for bn in visible)
+
+
 def tax_the_election_moves(
     branch,
     period,
     state_credits,
     city_credits,
     yonkers_rate=0.0,
-    explicit_yonkers=None,
+    ny_tax_fixed=False,
+    nyc_tax_fixed=False,
 ):
     """
     The New York State, City, and Yonkers resident surcharge tax in ``branch``
     that the election can move: tax before refundable credits, less credits,
     with the Yonkers resident surcharge applied per tax unit to State net tax
-    when Yonkers tax is active and not explicitly overridden.
+    when State and Yonkers taxes are active and not explicitly overridden.
 
     It leaves out credits the election moves only through federal tax,
     such as the Empire State child credit, so the branch does not
     recalculate federal tax.
     """
-    state_tax = branch.calculate("ny_income_tax_before_refundable_credits", period)
-    state_net = state_tax - sum(
-        branch.calculate(name, period) for name in state_credits
-    )
-    city_tax = branch.calculate("nyc_income_tax_before_refundable_credits", period)
-    city_net = city_tax - sum(branch.calculate(name, period) for name in city_credits)
-    if yonkers_rate:
-        in_yonkers = branch.tax_unit.household("in_yonkers", period)
-        if explicit_yonkers is not None:
-            in_yonkers = in_yonkers & ~explicit_yonkers
-        state_net = state_net * where(in_yonkers, 1 + yonkers_rate, 1)
+    if ny_tax_fixed:
+        state_net = np.zeros(branch.tax_unit.count, dtype=float)
+    else:
+        state_tax = branch.calculate("ny_income_tax_before_refundable_credits", period)
+        state_net = state_tax - sum(
+            branch.calculate(name, period) for name in state_credits
+        )
+        if yonkers_rate:
+            in_yonkers = branch.tax_unit.household("in_yonkers", period)
+            state_net = state_net * where(in_yonkers, 1 + yonkers_rate, 1)
+    if nyc_tax_fixed:
+        city_net = np.zeros(branch.tax_unit.count, dtype=float)
+    else:
+        city_tax = branch.calculate("nyc_income_tax_before_refundable_credits", period)
+        city_net = city_tax - sum(
+            branch.calculate(name, period) for name in city_credits
+        )
     return state_net + city_net
 
 
@@ -218,6 +239,7 @@ class ny_itemizes(Variable):
         "https://legislation.nysenate.gov/pdf/laws/TAX615",
         # L.2018 ch. 59, Part JJ, sections 3 and 7: the Legislature amends
         # 615(a) for taxable years from 2018 (supports both rules).
+        # PDF pages 42-43
         "https://legislation.nysenate.gov/pdf/bills/2017/S7509C#page=42",
         # 2017 Form IT-201 instructions, line 34 (supports the 2017 rule).
         "https://www.tax.ny.gov/pdf/2017/inc/it201i_2017.pdf#page=20",
@@ -321,40 +343,46 @@ class ny_itemizes(Variable):
             city_credits = list(CITY_CREDITS_THE_ELECTION_MOVES)
             from policyengine_us.variables.gov.states.ny.tax.income.credits.ny_household_credit_potential import (
                 _is_variable_abolished_or_disabled,
-                _tax_unit_explicit_input_mask,
             )
 
-            yonkers_disabled = _is_variable_abolished_or_disabled(
-                simulation, period, "ny_yonkers_income_tax"
+            ny_tax_fixed = _is_variable_abolished_or_disabled(
+                simulation, period, "ny_income_tax"
+            ) or _has_stored_input(simulation, "ny_income_tax", period)
+            nyc_tax_fixed = _is_variable_abolished_or_disabled(
+                simulation, period, "nyc_income_tax"
+            ) or _has_stored_input(simulation, "nyc_income_tax", period)
+            yonkers_fixed = (
+                ny_tax_fixed
+                or _is_variable_abolished_or_disabled(
+                    simulation, period, "ny_yonkers_income_tax"
+                )
+                or _has_stored_input(simulation, "ny_yonkers_income_tax", period)
             )
             yonkers_rate = (
                 0.0
-                if yonkers_disabled
+                if yonkers_fixed
                 else parameters(
                     period
                 ).gov.local.ny.yonkers.tax.income.resident_surcharge_rate
-            )
-            explicit_yonkers = (
-                _tax_unit_explicit_input_mask(tax_unit, "ny_yonkers_income_tax", period)
-                if yonkers_rate
-                else None
             )
             # Where the household credit allowed is the same under both choices,
             # so is the New York EITC, and leaving it out of both sides spares
             # the branches its federal credit (in 2021, recalculated under the
             # law before the American Rescue Plan Act).
-            household_credit_moves = itemizing.calculate(
-                "ny_household_credit", period
-            ) != not_itemizing.calculate("ny_household_credit", period)
-            if (compare_tax & household_credit_moves).any():
-                state_credits += EITCS_THE_ELECTION_MOVES
+            if not ny_tax_fixed:
+                household_credit_moves = itemizing.calculate(
+                    "ny_household_credit", period
+                ) != not_itemizing.calculate("ny_household_credit", period)
+                if (compare_tax & household_credit_moves).any():
+                    state_credits += EITCS_THE_ELECTION_MOVES
             tax_if_itemizing = tax_the_election_moves(
                 itemizing,
                 period,
                 state_credits,
                 city_credits,
                 yonkers_rate,
-                explicit_yonkers,
+                ny_tax_fixed=ny_tax_fixed,
+                nyc_tax_fixed=nyc_tax_fixed,
             )
             tax_if_not_itemizing = tax_the_election_moves(
                 not_itemizing,
@@ -362,7 +390,8 @@ class ny_itemizes(Variable):
                 state_credits,
                 city_credits,
                 yonkers_rate,
-                explicit_yonkers,
+                ny_tax_fixed=ny_tax_fixed,
+                nyc_tax_fixed=nyc_tax_fixed,
             )
         finally:
             release_ny_itemization_branch(simulation, itemizing_name, itemizing)

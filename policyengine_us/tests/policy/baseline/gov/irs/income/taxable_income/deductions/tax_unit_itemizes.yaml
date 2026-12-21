@@ -489,3 +489,63 @@
     separate_filer_itemizes: true
     standard_deduction: 0
     income_tax: 5_755.38
+
+- name: 2025 linked separate spouses with mixed explicit separate_filer_itemizes both get zero standard deduction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 10_000}
+      b: {age: 38, employment_income: 50_000, real_estate_taxes: 1_500}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE, separate_filer_itemizes: false}
+      b_return: {members: [b], filing_status: SEPARATE, separate_filer_itemizes: true}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: TX}
+  output:
+    tax_unit_itemizes: [true, true]
+    separate_filer_itemizes: [true, true]
+    standard_deduction: [0, 0]
+
+- name: 2025 linked separate spouses with mixed explicit tax_unit_itemizes both get zero standard deduction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 10_000}
+      b: {age: 38, employment_income: 50_000, real_estate_taxes: 1_500}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE, tax_unit_itemizes: false}
+      b_return: {members: [b], filing_status: SEPARATE, tax_unit_itemizes: true}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: TX}
+  output:
+    tax_unit_itemizes: [false, true]
+    separate_filer_itemizes: [true, true]
+    standard_deduction: [0, 0]
+
+- name: 2025 unlinked separate filer retains multiyear separate_filer_itemizes input carryover
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: {2025: 40}
+        employment_income: {2025: 50_000}
+    tax_units:
+      a_return:
+        members: [a]
+        filing_status: {2025: SEPARATE}
+        separate_filer_itemizes: {"year:2024:2": true}
+    households:
+      home:
+        members: [a]
+        state_code: {2025: TX}
+  output:
+    separate_filer_itemizes: true
+    standard_deduction: 0
+    income_tax: 5_755.38
