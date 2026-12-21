@@ -25,7 +25,7 @@ class co_denver_property_tax_relief_renter_income_limit(Variable):
 
     def formula_2025(spm_unit, period, parameters):
         p = parameters(period).gov.local.co.denver.dhs.property_tax_relief
-        size = max_(spm_unit("spm_unit_size", period), spm_unit.household.nb_persons())
+        size = spm_unit("spm_unit_size", period)
         # Denver publishes HUD's adjusted 30% limits for Denver County.
         denver_fips = np.full(size.shape, "08031")
         limit = lookup_sized_income_limit(
