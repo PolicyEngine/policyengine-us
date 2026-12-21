@@ -1,11 +1,226 @@
+from policyengine_core.holders.helpers import get_stored_input
+from policyengine_core.periods import YEAR, period as as_period
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ny.tax.income.credits.ny_household_credit_potential import (
     _is_linked_marital_pair,
+    _tax_unit_explicit_input_mask,
 )
 from policyengine_us.variables.gov.states.ny.tax.income.taxable_income.deductions.itemized.ny_itemizes import (
     _unique_ny_branch_name,
     release_ny_itemization_branch,
 )
+
+
+def _linked_mfs_heads(tax_unit, period):
+    """Return per-person mask of heads in linked 2-spouse MFS marital pairs."""
+    filing_status = tax_unit("filing_status", period)
+    separate = filing_status == filing_status.possible_values.SEPARATE
+    if not separate.any():
+        return np.zeros(tax_unit.members.count, dtype=bool)
+    person = tax_unit.members
+    head = person("is_tax_unit_head", period)
+    separate_head = head & tax_unit.project(separate)
+    marital_unit = person.marital_unit
+    return (
+        separate_head
+        & _is_linked_marital_pair(person)
+        & (marital_unit.sum(separate_head) == 2)
+    )
+
+
+def _carried_over_separate_filer_itemizes(simulation, period, count):
+    """Carry over prior-year stored separate_filer_itemizes inputs matching Core."""
+    holder = simulation.get_holder("separate_filer_itemizes")
+    if holder is None:
+        return np.zeros(count, dtype=bool)
+    target = as_period(period)
+    best_period = None
+    best_array = None
+    visible = (
+        simulation._get_visible_branch_names()
+        if hasattr(simulation, "_get_visible_branch_names")
+        else (getattr(simulation, "branch_name", "default"),)
+    )
+    for bn in visible:
+        try:
+            in_periods = holder.get_input_periods(branch_name=bn)
+        except Exception:
+            in_periods = ()
+        for p_in in in_periods:
+            if p_in.unit == YEAR and p_in.size == 1 and p_in.start < target.start:
+                if best_period is None or p_in.start > best_period.start:
+                    arr = holder.get_array(p_in, branch_name=bn)
+                    if arr is not None and len(arr) == count:
+                        best_period = p_in
+                        best_array = np.asarray(arr, dtype=bool)
+    if best_array is not None:
+        return best_array
+    return np.zeros(count, dtype=bool)
+
+
+def _explicit_bool_input(tax_unit, variable_name, period):
+    """Return (explicit_mask, explicit_values) for a TaxUnit boolean variable."""
+    simulation = tax_unit.simulation
+    exp_mask = _tax_unit_explicit_input_mask(tax_unit, variable_name, period)
+    if not exp_mask.any():
+        zeros = np.zeros(tax_unit.count, dtype=bool)
+        return zeros, zeros
+    holder = simulation.get_holder(variable_name)
+    stored = None
+    if holder is not None:
+        visible = (
+            simulation._get_visible_branch_names()
+            if hasattr(simulation, "_get_visible_branch_names")
+            else (getattr(simulation, "branch_name", "default"),)
+        )
+        for bn in visible:
+            stored = get_stored_input(holder, period, bn)
+            if stored is not None:
+                break
+    if stored is None or len(stored) != tax_unit.count:
+        zeros = np.zeros(tax_unit.count, dtype=bool)
+        return zeros, zeros
+    return exp_mask, np.asarray(stored, dtype=bool)
+
+
+def _pair_itemization_tax_and_deductions(
+    branch, period, parameters, colorado, maryland
+):
+    """Return (tax, deductions) per tax unit in an itemization comparison branch."""
+    p = parameters(period).gov.irs
+    tax = branch.calculate("income_tax", period)
+    if period.start.year >= 2022 and colorado.any():
+        tax = tax + where(colorado, branch.calculate("co_income_tax", period), 0)
+    if period.start.year >= 2021 and maryland.any():
+        md_tax = (
+            branch.calculate("md_income_tax", period)
+            + branch.calculate("md_local_income_tax_before_refundable_credits", period)
+            - branch.calculate("md_montgomery_eitc", period)
+        )
+        tax = tax + where(maryland, md_tax, 0)
+    if "charitable_contributions_ald" in p.ald.deductions:
+        itemizes_val = bool(branch.calculate("tax_unit_itemizes", period)[0])
+        if itemizes_val:
+            ded = branch.calculate("taxable_income_deductions_if_itemizing", period)
+        else:
+            ded = branch.calculate("taxable_income_deductions_if_not_itemizing", period)
+    else:
+        itemizes_val = bool(branch.calculate("tax_unit_itemizes", period)[0])
+        if itemizes_val:
+            ded = branch.calculate("itemized_taxable_income_deductions", period)
+        else:
+            ded = branch.calculate("standard_deduction", period) + branch.calculate(
+                "charitable_deduction_for_non_itemizers", period
+            )
+    return tax, ded
+
+
+def _linked_mfs_pair_itemizes(tax_unit, period, parameters, linked_heads):
+    """Choose the permissible IRC § 63(c)(6)(A) joint itemization outcome for linked MFS pairs."""
+    simulation = tax_unit.simulation
+    marital_unit = tax_unit.members.marital_unit
+    in_linked_pair = tax_unit.any(linked_heads)
+
+    exp_sfi, val_sfi = _explicit_bool_input(tax_unit, "separate_filer_itemizes", period)
+    exp_tui, val_tui = _explicit_bool_input(tax_unit, "tax_unit_itemizes", period)
+    forces_item_unit = (exp_sfi & val_sfi) | (exp_tui & val_tui)
+    forces_std_unit = (exp_tui & ~val_tui) | (exp_sfi & ~val_sfi)
+
+    pair_forces_item = marital_unit.any(
+        linked_heads & tax_unit.project(forces_item_unit)
+    )
+    pair_forces_std = (~pair_forces_item) & marital_unit.any(
+        linked_heads & tax_unit.project(forces_std_unit)
+    )
+    pair_auto = linked_heads & ~pair_forces_item & ~pair_forces_std
+
+    auto_itemizes_tu = np.zeros(tax_unit.count, dtype=bool)
+    if pair_auto.any():
+        carried = _carried_over_separate_filer_itemizes(
+            simulation, period, tax_unit.count
+        )
+        base_sfi_item = where(in_linked_pair, True, carried)
+        base_sfi_std = where(in_linked_pair, False, carried)
+        colorado_state = (
+            tax_unit.household("state_code", period) == StateCode.CO
+            if period.start.year >= 2022
+            else np.zeros(tax_unit.count, dtype=bool)
+        )
+        maryland = tax_unit.household("state_code", period) == StateCode.MD
+        item_name = _unique_ny_branch_name(simulation, "__fed_mfs_item")
+        std_name = _unique_ny_branch_name(simulation, "__fed_mfs_std")
+        b_item = None
+        b_std = None
+        try:
+            b_item = get_override_branch(
+                simulation,
+                item_name,
+                period,
+                {
+                    "tax_unit_itemizes": np.ones(tax_unit.count, dtype=bool),
+                    "separate_filer_itemizes": base_sfi_item,
+                },
+            )
+            b_std = get_override_branch(
+                simulation,
+                std_name,
+                period,
+                {
+                    "tax_unit_itemizes": np.zeros(tax_unit.count, dtype=bool),
+                    "separate_filer_itemizes": base_sfi_std,
+                },
+            )
+            if colorado_state.any():
+                colorado = (
+                    colorado_state
+                    & (b_std.calculate("basic_standard_deduction", period) > 0)
+                    & ~tax_unit("head_or_spouse_is_dependent_elsewhere", period)
+                )
+            else:
+                colorado = colorado_state
+            item_tax, item_ded = _pair_itemization_tax_and_deductions(
+                b_item, period, parameters, colorado, maryland
+            )
+            std_tax, std_ded = _pair_itemization_tax_and_deductions(
+                b_std, period, parameters, colorado, maryland
+            )
+            if (
+                "charitable_contributions_ald"
+                in parameters(period).gov.irs.ald.deductions
+            ):
+                agi_reduction = b_item.calculate(
+                    "adjusted_gross_income", period
+                ) - b_std.calculate("adjusted_gross_income", period)
+                std_ded = std_ded + agi_reduction
+        finally:
+            release_ny_itemization_branch(simulation, item_name, b_item)
+            release_ny_itemization_branch(simulation, std_name, b_std)
+
+        pair_item_ded = marital_unit.sum(
+            where(linked_heads, tax_unit.project(item_ded), 0)
+        )
+        pair_std_ded = marital_unit.sum(
+            where(linked_heads, tax_unit.project(std_ded), 0)
+        )
+        if parameters(period).gov.simulation.branch_to_determine_itemization:
+            pair_item_tax = marital_unit.sum(
+                where(linked_heads, tax_unit.project(item_tax), 0)
+            )
+            pair_std_tax = marital_unit.sum(
+                where(linked_heads, tax_unit.project(std_tax), 0)
+            )
+            tied = np.abs(pair_item_tax - pair_std_tax) <= 0.01
+            auto_head = where(
+                tied, pair_item_ded > pair_std_ded, pair_item_tax < pair_std_tax
+            )
+        else:
+            auto_head = pair_item_ded > pair_std_ded
+        auto_itemizes_tu = tax_unit.any(linked_heads & auto_head)
+
+    return tax_unit.any(
+        linked_heads
+        & (pair_forces_item | (pair_auto & tax_unit.project(auto_itemizes_tu)))
+    )
 
 
 class separate_filer_itemizes(Variable):
@@ -17,47 +232,55 @@ class separate_filer_itemizes(Variable):
         "Whether the taxpayer in this tax unit has a spouse who files "
         "separately and itemizes deductions (IRC section 63(c)(6)(A)). "
         "When both separate spouses are modeled in the same linked marital "
-        "unit and neither explicitly overrides this flag, infers True for a "
-        "spouse whose partner itemizes federally."
+        "unit, coordinates both spouses to either both itemize or both take "
+        "the standard deduction to minimize combined federal tax while "
+        "respecting explicit overrides; unlinked filers retain prior-year "
+        "input carryover."
     )
     reference = "https://www.law.cornell.edu/uscode/text/26/63#c_6_A"
 
     def formula(tax_unit, period, parameters):
         simulation = tax_unit.simulation
+        linked_heads = _linked_mfs_heads(tax_unit, period)
+        in_linked_pair = tax_unit.any(linked_heads)
+
         if (
-            getattr(simulation, "branch_name", None) in ("itemizing", "not_itemizing")
+            getattr(simulation, "_is_fed_itemization_branch", False)
             and getattr(simulation, "parent_branch", None) is not None
         ):
-            return simulation.parent_branch.calculate("separate_filer_itemizes", period)
-        filing_status = tax_unit("filing_status", period)
-        separate = filing_status == filing_status.possible_values.SEPARATE
-        if not separate.any():
-            return np.zeros(tax_unit.count, dtype=bool)
-        person = tax_unit.members
-        head = person("is_tax_unit_head", period)
-        separate_head = head & tax_unit.project(separate)
-        marital_unit = person.marital_unit
-        linked_heads = (
-            separate_head
-            & _is_linked_marital_pair(person)
-            & (marital_unit.sum(separate_head) == 2)
-        )
-        if not linked_heads.any():
-            return np.zeros(tax_unit.count, dtype=bool)
-        simulation = tax_unit.simulation
-        branch_name = _unique_ny_branch_name(simulation, "__fed_sfi_check")
-        branch = None
-        try:
-            branch = get_override_branch(
-                simulation,
-                branch_name,
-                period,
-                {"separate_filer_itemizes": np.zeros(tax_unit.count, dtype=bool)},
+            parent = simulation.parent_branch
+            choice = bool(getattr(simulation, "_fed_itemization_choice", False))
+            if not in_linked_pair.any():
+                return parent.calculate("separate_filer_itemizes", period)
+            exp_sfi, val_sfi = _explicit_bool_input(
+                parent.tax_unit, "separate_filer_itemizes", period
             )
-            fed_itemizes = branch.calculate("tax_unit_itemizes", period)
-        finally:
-            release_ny_itemization_branch(simulation, branch_name, branch)
-        fed_item_head = linked_heads & tax_unit.project(fed_itemizes)
-        return tax_unit.any(
-            linked_heads & ((marital_unit.sum(fed_item_head) - fed_item_head) > 0)
+            marital_unit = tax_unit.members.marital_unit
+            pair_exp_true = tax_unit.any(
+                linked_heads
+                & marital_unit.any(linked_heads & tax_unit.project(exp_sfi & val_sfi))
+            )
+            linked_val = pair_exp_true | np.full(tax_unit.count, choice, dtype=bool)
+            if in_linked_pair.all():
+                return linked_val
+            parent_val = parent.calculate("separate_filer_itemizes", period)
+            return where(in_linked_pair, linked_val, parent_val)
+
+        carried = _carried_over_separate_filer_itemizes(
+            simulation, period, tax_unit.count
         )
+        if not in_linked_pair.any():
+            return carried
+
+        linked_choice = _linked_mfs_pair_itemizes(
+            tax_unit, period, parameters, linked_heads
+        )
+        exp_tui, val_tui = _explicit_bool_input(tax_unit, "tax_unit_itemizes", period)
+        final_tui = where(exp_tui, val_tui, linked_choice)
+        marital_unit = tax_unit.members.marital_unit
+        head_item = linked_heads & tax_unit.project(final_tui)
+        spouse_item_head = (
+            marital_unit.sum(head_item.astype(int)) - head_item.astype(int)
+        ) > 0
+        linked_sfi = tax_unit.any(linked_heads & spouse_item_head)
+        return where(in_linked_pair, linked_sfi, carried)

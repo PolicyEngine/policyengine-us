@@ -427,3 +427,65 @@
     md_income_tax: -675.90
     md_local_income_tax_before_refundable_credits: 0
     md_montgomery_eitc: 675.90
+
+- name: 2025 linked separate spouses propagate partial explicit separate_filer_itemizes under IRC 63(c)(6)(A)
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 10_000}
+      b: {age: 38, employment_income: 50_000, real_estate_taxes: 1_500}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE, separate_filer_itemizes: true}
+      b_return: {members: [b], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: TX}
+  output:
+    tax_unit_itemizes: [true, true]
+    separate_filer_itemizes: [true, true]
+    standard_deduction: [0, 0]
+    income_tax: [4_474.98, 5_494.98]
+
+- name: 2025 linked separate spouses choose standard deduction when both-standard minimizes combined federal tax
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 16_000}
+      b: {age: 38, employment_income: 50_000, real_estate_taxes: 1_000}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE}
+      b_return: {members: [b], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: TX}
+  output:
+    tax_unit_itemizes: [false, false]
+    separate_filer_itemizes: [false, false]
+    income_tax: [3_871.50, 3_871.50]
+    tax_liability_if_not_itemizing: [3_871.50, 3_871.50]
+
+- name: 2025 unlinked separate filer retains prior-year separate_filer_itemizes input carryover
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: {2024: 39, 2025: 40}
+        employment_income: {2024: 50_000, 2025: 50_000}
+    tax_units:
+      a_return:
+        members: [a]
+        filing_status: {2024: SEPARATE, 2025: SEPARATE}
+        separate_filer_itemizes: {2024: true}
+    households:
+      home:
+        members: [a]
+        state_code: {2024: TX, 2025: TX}
+  output:
+    separate_filer_itemizes: true
+    standard_deduction: 0
+    income_tax: 5_755.38

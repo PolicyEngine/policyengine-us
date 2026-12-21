@@ -158,12 +158,18 @@ def require_matching_spouse_elections(tax_unit, elects, spouse_heads):
 
 
 def tax_the_election_moves(
-    branch, period, state_credits, city_credits, yonkers_rate=0.0
+    branch,
+    period,
+    state_credits,
+    city_credits,
+    yonkers_rate=0.0,
+    explicit_yonkers=None,
 ):
     """
     The New York State, City, and Yonkers resident surcharge tax in ``branch``
     that the election can move: tax before refundable credits, less credits,
-    with the Yonkers resident surcharge applied per tax unit to State net tax.
+    with the Yonkers resident surcharge applied per tax unit to State net tax
+    when Yonkers tax is active and not explicitly overridden.
 
     It leaves out credits the election moves only through federal tax,
     such as the Empire State child credit, so the branch does not
@@ -177,6 +183,8 @@ def tax_the_election_moves(
     city_net = city_tax - sum(branch.calculate(name, period) for name in city_credits)
     if yonkers_rate:
         in_yonkers = branch.tax_unit.household("in_yonkers", period)
+        if explicit_yonkers is not None:
+            in_yonkers = in_yonkers & ~explicit_yonkers
         state_net = state_net * where(in_yonkers, 1 + yonkers_rate, 1)
     return state_net + city_net
 
@@ -311,9 +319,26 @@ class ny_itemizes(Variable):
             # separately living spouses), and the college tuition credit.
             state_credits = list(STATE_CREDITS_THE_ELECTION_MOVES)
             city_credits = list(CITY_CREDITS_THE_ELECTION_MOVES)
-            yonkers_rate = parameters(
-                period
-            ).gov.local.ny.yonkers.tax.income.resident_surcharge_rate
+            from policyengine_us.variables.gov.states.ny.tax.income.credits.ny_household_credit_potential import (
+                _is_variable_abolished_or_disabled,
+                _tax_unit_explicit_input_mask,
+            )
+
+            yonkers_disabled = _is_variable_abolished_or_disabled(
+                simulation, period, "ny_yonkers_income_tax"
+            )
+            yonkers_rate = (
+                0.0
+                if yonkers_disabled
+                else parameters(
+                    period
+                ).gov.local.ny.yonkers.tax.income.resident_surcharge_rate
+            )
+            explicit_yonkers = (
+                _tax_unit_explicit_input_mask(tax_unit, "ny_yonkers_income_tax", period)
+                if yonkers_rate
+                else None
+            )
             # Where the household credit allowed is the same under both choices,
             # so is the New York EITC, and leaving it out of both sides spares
             # the branches its federal credit (in 2021, recalculated under the
@@ -324,10 +349,20 @@ class ny_itemizes(Variable):
             if (compare_tax & household_credit_moves).any():
                 state_credits += EITCS_THE_ELECTION_MOVES
             tax_if_itemizing = tax_the_election_moves(
-                itemizing, period, state_credits, city_credits, yonkers_rate
+                itemizing,
+                period,
+                state_credits,
+                city_credits,
+                yonkers_rate,
+                explicit_yonkers,
             )
             tax_if_not_itemizing = tax_the_election_moves(
-                not_itemizing, period, state_credits, city_credits, yonkers_rate
+                not_itemizing,
+                period,
+                state_credits,
+                city_credits,
+                yonkers_rate,
+                explicit_yonkers,
             )
         finally:
             release_ny_itemization_branch(simulation, itemizing_name, itemizing)

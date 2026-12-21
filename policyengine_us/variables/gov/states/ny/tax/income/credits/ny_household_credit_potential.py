@@ -14,6 +14,8 @@ def _expand_annual_alias_years(raw_period):
     if p_key is None:
         return []
     if p_key.unit == YEAR and p_key.size == 1:
+        if p_key.start.day != 1 or p_key.start.month != 1:
+            return []
         return [p_key]
     if p_key.unit not in (DAY, MONTH) or p_key.size < 1 or p_key.start.day != 1:
         return []
@@ -151,6 +153,19 @@ def _tax_unit_explicit_input_mask(tax_unit, variable_name, period):
                 and int(first_cnt) >= 1
             ):
                 n_cells *= int(first_cnt)
+
+    n_pre_target = (
+        tax_unit.count // n_cells
+        if has_axes and tax_unit.count % n_cells == 0
+        else tax_unit.count
+    )
+    if len(base_mask) < n_pre_target:
+        base_mask.extend([False] * (n_pre_target - len(base_mask)))
+
+    if has_axes:
+        for group in axes:
+            if not isinstance(group, (list, tuple)) or not group:
+                continue
             for axis in group:
                 if isinstance(axis, dict) and axis.get("name") == variable_name:
                     ax_period = axis.get("period", default_period)

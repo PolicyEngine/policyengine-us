@@ -493,12 +493,15 @@ def get_itemization_branch(tax_unit, period, itemizes: bool):
         overrides["claim_of_right_credit_applies"] = tax_unit(
             "claim_of_right_credit_applies", period
         )
-    return get_override_branch(
+    branch = get_override_branch(
         tax_unit.simulation,
         "itemizing" if itemizes else "not_itemizing",
         period,
         overrides,
     )
+    branch._is_fed_itemization_branch = True
+    branch._fed_itemization_choice = bool(itemizes)
+    return branch
 
 
 def sum_contained_tax_units(var, population, period):

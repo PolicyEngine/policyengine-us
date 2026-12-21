@@ -413,6 +413,8 @@ def _normalize_ny_annual_aliases(input_dict, tax_benefit_system, default_period=
                 parsed_entries = []
                 passthrough = {}
                 for idx_e, (rk, rv) in enumerate(raw.items()):
+                    if rv is None:
+                        continue
                     years = _expand_annual_alias_years(rk)
                     if not years:
                         passthrough[rk] = rv
@@ -429,7 +431,12 @@ def _normalize_ny_annual_aliases(input_dict, tax_benefit_system, default_period=
                 leftover = dict(passthrough)
                 unit_changed = False
                 for _ord, _idx, p_obj, rk, rv, years in parsed_entries:
-                    if p_obj.unit == _NY_YEAR and p_obj.size == 1:
+                    is_full_single_year = (
+                        p_obj.unit == _NY_YEAR and p_obj.size == 1
+                    ) or (
+                        len(years) == 1 and p_obj.size == 12 and p_obj.unit == "month"
+                    )
+                    if is_full_single_year:
                         yr_key = str(years[0])
                         norm_map[yr_key] = rv
                         if str(rk) != yr_key:
@@ -464,11 +471,21 @@ def _normalize_ny_annual_aliases(input_dict, tax_benefit_system, default_period=
                             leftover[rk] = rv
                             continue
                         per_year_val = (num_val - sum(known_nums)) / len(missing_yrs)
+                        unit_changed = True
+                        for yr in missing_yrs:
+                            norm_map[str(yr)] = per_year_val
                     else:
-                        per_year_val = rv
-                    unit_changed = True
-                    for yr in missing_yrs:
-                        norm_map[str(yr)] = per_year_val
+                        # Match Core's set_input_dispatch_by_period: once an
+                        # earlier sub-period has an input, that value carries
+                        # forward across subsequent missing sub-periods.
+                        unit_changed = True
+                        cur_val = rv
+                        for yr in years:
+                            yr_k = str(yr)
+                            if yr_k in norm_map:
+                                cur_val = norm_map[yr_k]
+                            else:
+                                norm_map[yr_k] = cur_val
 
                 if unit_changed:
                     merged_map = dict(norm_map)
@@ -499,6 +516,31 @@ def _normalize_ny_annual_aliases(input_dict, tax_benefit_system, default_period=
                             rebuilt_group.append(ax_copy)
                             axes_changed = True
                             continue
+                        if len(yrs) > 1:
+                            ax_var = tax_benefit_system.variables.get(axis.get("name"))
+                            ax_div = (
+                                ax_var is not None
+                                and getattr(ax_var, "set_input", None)
+                                is set_input_divide_by_period
+                            )
+                            if not ax_div:
+                                for yr in yrs:
+                                    ax_copy = dict(axis)
+                                    ax_copy["period"] = str(yr)
+                                    rebuilt_group.append(ax_copy)
+                                axes_changed = True
+                                continue
+                            lo = _to_num(axis.get("min"))
+                            hi = _to_num(axis.get("max"))
+                            if lo is not None and hi is not None:
+                                for yr in yrs:
+                                    ax_copy = dict(axis)
+                                    ax_copy["period"] = str(yr)
+                                    ax_copy["min"] = lo / len(yrs)
+                                    ax_copy["max"] = hi / len(yrs)
+                                    rebuilt_group.append(ax_copy)
+                                axes_changed = True
+                                continue
                 rebuilt_group.append(axis)
             rebuilt_axes.append(rebuilt_group)
         if axes_changed:
@@ -1031,6 +1073,8 @@ def _install_ltci_multidim_hook():
                 "spouse_separate_adjusted_gross_income",
                 "spouse_separate_tax_unit_size",
                 "ny_tax_unit_is_required_to_file",
+                "ny_itemizes",
+                "ny_yonkers_income_tax",
                 "separate_filer_itemizes",
                 "tax_unit_itemizes",
             )
@@ -7407,6 +7451,7 @@ def _install_sparse_initial_flag_hook():
             and variable_name
             in (
                 "ny_tax_unit_is_required_to_file",
+                "ny_itemizes",
                 "separate_filer_itemizes",
                 "tax_unit_itemizes",
             )
@@ -8053,10 +8098,7 @@ class Microsimulation(
 
 
 def _install_ltss_core_delete_hook():
-    from contextvars import ContextVar
     from functools import wraps
-
-    _in_ny_req_resolve = ContextVar("_in_ny_req_resolve", default=frozenset())
     from policyengine_core.holders import Holder
 
     orig_put_in_cache = Holder.put_in_cache

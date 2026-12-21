@@ -826,119 +826,283 @@ def test_r11_ny_itemizes_and_federal_sfi_regressions():
         s7_no.calculate("ny_household_credit_potential", 2025),
     )
 
-    # P1 #8: 2017 federal-NY IRC 63(c)(6)(A) consistency & explicit A federal election
-    sit8 = {
+    # R13: Caller-created branches named "itemizing"/"not_itemizing" keep own elections
+    for bname in ("itemizing", "not_itemizing", "control"):
+        s_br = Simulation(
+            situation={
+                "people": {
+                    "a": {"age": {2025: 40}, "employment_income": {2025: 50_000}},
+                    "b": {"age": {2025: 38}, "employment_income": {2025: 50_000}},
+                },
+                "marital_units": {"m": {"members": ["a", "b"]}},
+                "tax_units": {
+                    "a": {"members": ["a"], "filing_status": {2025: "SEPARATE"}},
+                    "b": {"members": ["b"], "filing_status": {2025: "SEPARATE"}},
+                },
+                "households": {
+                    "h": {"members": ["a", "b"], "state_code": {2025: "TX"}}
+                },
+            }
+        )
+        br = s_br.get_branch(bname)
+        br.set_input("tax_unit_itemizes", 2025, [True, True])
+        assert br.calculate("standard_deduction", 2025).tolist() == [0.0, 0.0]
+
+    # R13: Partial explicit ny_itemizes preserves other spouse's computed election
+    sit_yonk_base = {
         "people": {
             "a": {
-                "age": {2017: 40},
-                "employment_income": {2017: 50_000},
-                "deductible_mortgage_interest": {2017: 16_000},
+                "age": {2025: 40},
+                "employment_income": {2025: 50_000},
+                "deductible_mortgage_interest": {2025: 15_500},
             },
-            "b": {
-                "age": {2017: 38},
-                "employment_income": {2017: 50_000},
-                "real_estate_taxes": {2017: 1_000},
-            },
+            "b": {"age": {2025: 38}, "employment_income": {2025: 50_000}},
         },
-        "households": {"h": {"members": ["a", "b"], "state_code": {2017: "NY"}}},
+        "households": {
+            "ha": {
+                "members": ["a"],
+                "state_code": {2025: "NY"},
+                "in_yonkers": {2025: True},
+            },
+            "hb": {"members": ["b"], "state_code": {2025: "NY"}},
+        },
         "marital_units": {"m": {"members": ["a", "b"]}},
-        "tax_units": {
-            "a": {"members": ["a"], "filing_status": {2017: "SEPARATE"}},
-            "b": {"members": ["b"], "filing_status": {2017: "SEPARATE"}},
-        },
-    }
-    s8 = Simulation(situation=sit8)
-    assert s8.calculate("ny_itemizes", 2017).tolist() == [True, True]
-    assert s8.calculate("tax_unit_itemizes", 2017).tolist() == [True, True]
-    assert s8.calculate("separate_filer_itemizes", 2017).tolist() == [False, True]
-    assert float(s8.calculate("standard_deduction", 2017)[1]) == 0.0
-
-    sit8_exp = {
-        "people": sit8["people"],
-        "households": sit8["households"],
-        "marital_units": sit8["marital_units"],
         "tax_units": {
             "a": {
                 "members": ["a"],
-                "filing_status": {2017: "SEPARATE"},
-                "tax_unit_itemizes": {2017: True},
+                "filing_status": {2025: "SEPARATE"},
+                "ny_itemizes": {2025: True},
             },
-            "b": {"members": ["b"], "filing_status": {2017: "SEPARATE"}},
+            "b": {"members": ["b"], "filing_status": {2025: "SEPARATE"}},
         },
     }
-    s8_exp = Simulation(situation=sit8_exp)
-    assert s8_exp.calculate("ny_itemizes", 2017).tolist() == [True, True]
-    assert s8_exp.calculate("tax_unit_itemizes", 2017).tolist() == [True, True]
-
-    # P1 #9: 2017 linked NJ spouse + NYC Case 16 spouse propagates federal itemization
-    s9 = Simulation(
-        situation={
-            "people": {
-                "a": {
-                    "age": {2017: 40},
-                    "employment_income": {2017: 50_000},
-                    "real_estate_taxes": {2017: 20_000},
-                },
-                "b": {
-                    "age": {2017: 30},
-                    "employment_income": {2017: 22_000},
-                    "real_estate_taxes": {2017: 5_500},
-                    "qualified_tuition_expenses": {2017: 10_000},
-                },
-            },
-            "households": {
-                "ha": {"members": ["a"], "state_code": {2017: "NJ"}},
-                "hb": {
-                    "members": ["b"],
-                    "state_code": {2017: "NY"},
-                    "in_nyc": {2017: True},
-                },
-            },
-            "marital_units": {"m": {"members": ["a", "b"]}},
-            "tax_units": {
-                "a": {"members": ["a"], "filing_status": {2017: "SEPARATE"}},
-                "b": {"members": ["b"], "filing_status": {2017: "SEPARATE"}},
-            },
-        }
+    s_part_ny = Simulation(situation=sit_yonk_base)
+    assert s_part_ny.calculate("ny_itemizes", 2025).tolist() == [True, True]
+    tot_part_ny = float(
+        (
+            s_part_ny.calculate("ny_income_tax", 2025)
+            + s_part_ny.calculate("ny_yonkers_income_tax", 2025)
+        ).sum()
     )
-    assert s9.calculate("tax_unit_itemizes", 2017).tolist() == [True, True]
-    assert s9.calculate("ny_itemizes", 2017).tolist() == [False, True]
-    nyc_ny_9 = float(
-        s9.calculate("ny_income_tax", 2017)[1] + s9.calculate("nyc_income_tax", 2017)[1]
-    )
-    assert abs(nyc_ny_9 - 385.96) < 0.05
+    assert abs(tot_part_ny - 4_607.69) < 0.05
 
-    # P1 #10: Spouses in different municipalities apply Yonkers surcharge per spouse
-    s10 = Simulation(
+    # R13: Abolished or explicit-zero ny_yonkers_income_tax excluded from NY objective
+    sit_yonk_auto = {
+        "people": sit_yonk_base["people"],
+        "households": sit_yonk_base["households"],
+        "marital_units": sit_yonk_base["marital_units"],
+        "tax_units": {
+            "a": {"members": ["a"], "filing_status": {2025: "SEPARATE"}},
+            "b": {"members": ["b"], "filing_status": {2025: "SEPARATE"}},
+        },
+    }
+    ab_yonk = Reform.from_dict(
+        {"gov.abolitions.ny_yonkers_income_tax": {"2025-01-01.2100-12-31": True}},
+        country_id="us",
+    )
+    s_ab_yonk = Simulation(situation=sit_yonk_auto, reform=ab_yonk)
+    assert s_ab_yonk.calculate("ny_itemizes", 2025).tolist() == [False, False]
+    assert abs(float(s_ab_yonk.calculate("ny_income_tax", 2025).sum()) - 4_290.0) < 0.05
+
+    sit_yonk_zero = {
+        "people": sit_yonk_base["people"],
+        "households": sit_yonk_base["households"],
+        "marital_units": sit_yonk_base["marital_units"],
+        "tax_units": {
+            "a": {
+                "members": ["a"],
+                "filing_status": {2025: "SEPARATE"},
+                "ny_yonkers_income_tax": {2025: 0},
+            },
+            "b": {
+                "members": ["b"],
+                "filing_status": {2025: "SEPARATE"},
+                "ny_yonkers_income_tax": {2025: 0},
+            },
+        },
+    }
+    s_z_yonk = Simulation(situation=sit_yonk_zero)
+    assert s_z_yonk.calculate("ny_itemizes", 2025).tolist() == [False, False]
+    assert abs(float(s_z_yonk.calculate("ny_income_tax", 2025).sum()) - 4_290.0) < 0.05
+
+    # R13: Multiyear axis on ny_tax_unit_is_required_to_file preserves annual overrides
+    s_my_ax = Simulation(
         situation={
             "people": {
                 "a": {
                     "age": {2025: 40},
                     "employment_income": {2025: 50_000},
-                    "deductible_mortgage_interest": {2025: 15_500},
+                    "deductible_mortgage_interest": {2025: 16_000},
                 },
-                "b": {"age": {2025: 38}, "employment_income": {2025: 50_000}},
+                "b": {
+                    "age": {2025: 38},
+                    "claimable_as_dependent_on_another_return": {2025: True},
+                    "aca_advance_ptc_paid_on_eligible_estimate": {2025: True},
+                },
             },
-            "households": {
-                "ha": {
+            "tax_units": {
+                "a": {
                     "members": ["a"],
-                    "state_code": {2025: "NY"},
-                    "in_yonkers": {2025: True},
+                    "filing_status": {2025: "SEPARATE"},
+                    "ny_itemizes": {2025: True},
                 },
-                "hb": {"members": ["b"], "state_code": {2025: "NY"}},
+                "b": {
+                    "members": ["b"],
+                    "filing_status": {2025: "SEPARATE"},
+                    "ny_itemizes": {2025: False},
+                    "ny_tax_unit_is_required_to_file": {2025: True},
+                },
             },
             "marital_units": {"m": {"members": ["a", "b"]}},
-            "tax_units": {
-                "a": {"members": ["a"], "filing_status": {2025: "SEPARATE"}},
-                "b": {"members": ["b"], "filing_status": {2025: "SEPARATE"}},
-            },
+            "households": {"h": {"members": ["a", "b"], "state_code": {2025: "NY"}}},
+            "axes": [
+                [
+                    {
+                        "name": "ny_tax_unit_is_required_to_file",
+                        "count": 2,
+                        "min": 1,
+                        "max": 1,
+                        "index": 0,
+                        "period": "month:2024-01:24",
+                    }
+                ]
+            ],
         }
     )
-    assert s10.calculate("ny_itemizes", 2025).tolist() == [True, True]
-    tot10 = float(
-        (
-            s10.calculate("ny_income_tax", 2025)
-            + s10.calculate("ny_yonkers_income_tax", 2025)
-        ).sum()
+    assert s_my_ax.calculate("ny_tax_unit_is_required_to_file", 2025).tolist() == [
+        True,
+        True,
+        True,
+        True,
+    ]
+    assert abs(float(s_my_ax.calculate("ny_income_tax", 2025)[0]) - 2_145.0) < 0.05
+
+    # R13: Axis targeting auto-created singleton tax unit preserves other unit's formula
+    s_auto_ax = Simulation(
+        situation={
+            "people": {
+                "a": {"age": {2025: 40}, "employment_income": {2025: 50_000}},
+                "b": {"age": {2025: 40}, "employment_income": {2025: 50_000}},
+            },
+            "tax_units": {"a": {"members": ["a"]}},
+            "households": {
+                "ha": {"members": ["a"], "state_code": {2025: "NY"}},
+                "hb": {"members": ["b"], "state_code": {2025: "NY"}},
+            },
+            "axes": [
+                [
+                    {
+                        "name": "ny_tax_unit_is_required_to_file",
+                        "count": 1,
+                        "min": 0,
+                        "max": 0,
+                        "index": 1,
+                        "period": "2025",
+                    }
+                ]
+            ],
+        }
     )
-    assert abs(tot10 - 4_607.69) < 0.05
+    assert s_auto_ax.calculate("ny_tax_unit_is_required_to_file", 2025).tolist() == [
+        True,
+        False,
+    ]
+
+    # R13: Overlapping input normalization matches Core carry-forward & overwrite semantics
+    s_ov1 = Simulation(
+        situation={
+            "people": {"a": {"age": {2025: 40}, "employment_income": {2025: 50_000}}},
+            "tax_units": {
+                "a": {
+                    "members": ["a"],
+                    "filing_status": {2025: "SEPARATE"},
+                    "spouse_separate_tax_unit_size": {
+                        "2024-01": 1,
+                        "month:2024-01:24": 3,
+                    },
+                }
+            },
+            "households": {"h": {"members": ["a"], "state_code": {2025: "NY"}}},
+        }
+    )
+    assert int(s_ov1.calculate("spouse_separate_tax_unit_size", 2025)[0]) == 1
+
+    s_ov2 = Simulation(
+        situation={
+            "people": {"a": {"age": {2025: 40}, "employment_income": {2025: 50_000}}},
+            "tax_units": {
+                "a": {
+                    "members": ["a"],
+                    "ny_elects_tuition_credit_when_itemizing": {
+                        "2024-01": False,
+                        "month:2024-01:24": True,
+                    },
+                }
+            },
+            "households": {"h": {"members": ["a"], "state_code": {2025: "NY"}}},
+        }
+    )
+    assert (
+        bool(s_ov2.calculate("ny_elects_tuition_credit_when_itemizing", 2025)[0])
+        is False
+    )
+
+    s_ov3 = Simulation(
+        situation={
+            "people": {"a": {"age": {2025: 40}, "employment_income": {2025: 50_000}}},
+            "tax_units": {
+                "a": {
+                    "members": ["a"],
+                    "filing_status": {2025: "SEPARATE"},
+                    "spouse_separate_adjusted_gross_income": {
+                        "2025-01": 5_000,
+                        "month:2025-01:12": 30_000,
+                    },
+                }
+            },
+            "households": {"h": {"members": ["a"], "state_code": {2025: "NY"}}},
+        }
+    )
+    assert (
+        abs(
+            float(s_ov3.calculate("spouse_separate_adjusted_gross_income", 2025)[0])
+            - 30_000.0
+        )
+        < 0.01
+    )
+
+    s_ov4 = Simulation(
+        situation={
+            "people": {"a": {"age": {2025: 40}, "employment_income": {2025: 50_000}}},
+            "tax_units": {
+                "a": {
+                    "members": ["a"],
+                    "ny_elects_tuition_credit_when_itemizing": {
+                        "2025-01": True,
+                        "2025": None,
+                    },
+                }
+            },
+            "households": {"h": {"members": ["a"], "state_code": {2025: "NY"}}},
+        }
+    )
+    assert (
+        bool(s_ov4.calculate("ny_elects_tuition_credit_when_itemizing", 2025)[0])
+        is True
+    )
+
+    # R13: Invalid non-Jan-1 year period start date is rejected by Core
+    from policyengine_core.errors import SituationParsingError
+
+    with pytest.raises(SituationParsingError):
+        Simulation(
+            situation={
+                "people": {
+                    "a": {"age": {2025: 40}, "employment_income": {2025: 50_000}}
+                },
+                "tax_units": {
+                    "a": {"members": ["a"], "ny_itemizes": {"year:2025-01-03": True}}
+                },
+                "households": {"h": {"members": ["a"], "state_code": {2025: "NY"}}},
+            }
+        )

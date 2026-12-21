@@ -1295,3 +1295,84 @@
     ny_itemizes: [true, true]
     ny_itemized_election_applies: [true, true]
     ny_income_tax: [1_555.42, 2_630.02]
+
+- name: 2017 linked NY separate spouses coordinate both federal and NY itemization with zero standard deductions
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 16_000}
+      b: {age: 38, employment_income: 50_000, real_estate_taxes: 1_000}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE}
+      b_return: {members: [b], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: NY}
+  output:
+    tax_unit_itemizes: [true, true]
+    separate_filer_itemizes: [true, true]
+    standard_deduction: [0, 0]
+    ny_itemizes: [true, true]
+
+- name: 2017 linked NY separate spouses propagate one spouse's explicit federal itemization election
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 16_000}
+      b: {age: 38, employment_income: 50_000, real_estate_taxes: 1_000}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE, tax_unit_itemizes: true}
+      b_return: {members: [b], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: NY}
+  output:
+    tax_unit_itemizes: [true, true]
+    separate_filer_itemizes: [true, true]
+    standard_deduction: [0, 0]
+    ny_itemizes: [true, true]
+
+- name: 2017 linked NJ spouse propagates federal itemization to NYC spouse
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, real_estate_taxes: 20_000}
+      b: {age: 30, employment_income: 22_000, real_estate_taxes: 5_500, qualified_tuition_expenses: 10_000}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE}
+      b_return: {members: [b], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      ha: {members: [a], state_code: NJ}
+      hb: {members: [b], state_code: NY, in_nyc: true}
+  output:
+    tax_unit_itemizes: [true, true]
+    ny_itemizes: [false, true]
+    ny_income_tax: [0, 260]
+    nyc_income_tax: [0, 125.96]
+
+- name: 2025 linked NY separate spouses in different municipalities apply Yonkers surcharge per spouse
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 15_500}
+      b: {age: 38, employment_income: 50_000}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE}
+      b_return: {members: [b], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      ha: {members: [a], state_code: NY, in_yonkers: true}
+      hb: {members: [b], state_code: NY}
+  output:
+    ny_itemizes: [true, true]
+    ny_income_tax: [1_732.50, 2_585]
+    ny_yonkers_income_tax: [290.19, 0]
