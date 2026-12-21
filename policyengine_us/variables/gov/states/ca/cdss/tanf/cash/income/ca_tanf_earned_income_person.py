@@ -20,8 +20,9 @@ class ca_tanf_earned_income_person(Variable):
         is_member = person("ca_tanf_is_assistance_unit_member", period.this_year)
         # Combine annual sources at cent precision before dividing by 12.
         # Adding separately converted monthly amounts can shift the MBSAC test.
-        annual_earned = sum(
-            np.round(person(source, period.this_year).astype(np.float64), 2)
-            for source in p.earned
-        )
+        annual_earned = np.zeros(person.count, dtype=np.float64)
+        for source in p.earned:
+            annual_earned += np.round(
+                person(source, period.this_year).astype(np.float64), 2
+            )
         return annual_earned * is_member / MONTHS_IN_YEAR
