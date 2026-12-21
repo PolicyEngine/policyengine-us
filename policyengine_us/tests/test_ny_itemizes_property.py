@@ -163,3 +163,89 @@ def test_set_input_explicit_zero_spouse_agi_matches_situation():
         sim_sit.calculate("ny_income_tax", 2025).sum()
     )
     assert abs(float(sim_set.calculate("ny_income_tax", 2025).sum()) - 2_136.50) < 0.01
+
+
+def test_branch_explicit_zero_override_invalidates_cached_ny_tax():
+    """Calling set_input with an explicit zero on a calculated branch recomputes tax."""
+    sit = {
+        "people": {
+            "a": {
+                "age": {"2025": 40},
+                "employment_income": {"2025": 50_000},
+                "charitable_cash_donations": {"2025": 12_200},
+            },
+            "b": {
+                "age": {"2025": 38},
+                "employment_income": {"2025": 8_500},
+                "charitable_cash_donations": {"2025": 2_000},
+            },
+        },
+        "tax_units": {
+            "a_return": {
+                "members": ["a"],
+                "filing_status": {"2025": "SEPARATE"},
+                "spouse_separate_adjusted_gross_income": {"2025": 8_500},
+            },
+            "b_return": {
+                "members": ["b"],
+                "filing_status": {"2025": "SEPARATE"},
+            },
+        },
+        "marital_units": {"couple": {"members": ["a", "b"]}},
+        "households": {"home": {"members": ["a", "b"], "state_code": {"2025": "NY"}}},
+    }
+    sim = Simulation(situation=sit)
+    assert abs(float(sim.calculate("ny_income_tax", 2025).sum()) - 2_165.0) < 0.01
+    branch = sim.get_branch("explicit_zero_override")
+    branch.set_input("spouse_separate_adjusted_gross_income", 2025, [8_500, 0])
+    assert abs(float(branch.calculate("ny_income_tax", 2025).sum()) - 2_136.50) < 0.01
+    assert abs(float(sim.calculate("ny_income_tax", 2025).sum()) - 2_165.0) < 0.01
+
+
+def test_mutating_caller_situation_dict_and_preexisting_not_itemizing_branch():
+    """Caller dict mutation and pre-existing ny_not_itemizing branch stay isolated."""
+    sit = {
+        "people": {
+            "a": {
+                "age": {"2025": 40},
+                "employment_income": {"2025": 50_000},
+                "deductible_mortgage_interest": {"2025": 16_000},
+            },
+            "b": {
+                "age": {"2025": 38},
+                "claimable_as_dependent_on_another_return": {"2025": True},
+                "aca_advance_ptc_paid_on_eligible_estimate": {"2025": True},
+            },
+        },
+        "tax_units": {
+            "a_return": {
+                "members": ["a"],
+                "filing_status": {"2025": "SEPARATE"},
+                "ny_itemizes": {"2025": True},
+            },
+            "b_return": {
+                "members": ["b"],
+                "filing_status": {"2025": "SEPARATE"},
+                "ny_itemizes": {"2025": False},
+                "ny_tax_unit_is_required_to_file": {"2025": True},
+            },
+        },
+        "marital_units": {"couple": {"members": ["a", "b"]}},
+        "households": {"home": {"members": ["a", "b"], "state_code": {"2025": "NY"}}},
+    }
+    sim = Simulation(situation=sit)
+    # Mutating caller's situation dict after construction must not alter sim.
+    sit["tax_units"]["a_return"]["ny_tax_unit_is_required_to_file"] = {"2025": True}
+    # Pre-existing ny_not_itemizing branch must keep its supplied inputs intact.
+    existing = sim.get_branch("ny_not_itemizing")
+    existing.set_input("ny_tax_unit_is_required_to_file", 2025, [False, True])
+    assert sim.calculate("ny_tax_unit_is_required_to_file", 2025).tolist() == [
+        True,
+        True,
+    ]
+    assert abs(float(sim.calculate("ny_income_tax", 2025).sum()) - 2_145.0) < 0.01
+    assert sim.branches["ny_not_itemizing"] is existing
+    assert existing.calculate("ny_tax_unit_is_required_to_file", 2025).tolist() == [
+        False,
+        True,
+    ]

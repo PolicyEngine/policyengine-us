@@ -79,47 +79,38 @@ def coordinated_spouse_heads(tax_unit, period, elects):
     if not linked_heads.any():
         return linked_heads
 
-    # Evaluate ny_tax_unit_is_required_to_file on a non-itemizing override
-    # branch so its AMT check (which depends on federal SALT -> NYC tax ->
-    # ny_deductions / ny_itemizes) never re-enters ny_itemizes or
-    # coordinated_spouse_heads and cannot trigger a CycleError. When only a
-    # subset of returns explicitly supplied ny_tax_unit_is_required_to_file,
-    # clear the partial input on the temporary branch so omitted returns keep
-    # their computed filing obligations rather than defaulting to False.
+    # Evaluate ny_tax_unit_is_required_to_file on an isolated non-itemizing
+    # override branch so its AMT check (which depends on federal SALT -> NYC
+    # tax -> ny_deductions / ny_itemizes) never re-enters ny_itemizes or
+    # coordinated_spouse_heads, cannot trigger a CycleError, and never touches
+    # any caller-owned pre-existing branch (including ``ny_not_itemizing``).
     explicit_req = _tax_unit_explicit_input_mask(
         tax_unit, "ny_tax_unit_is_required_to_file", period
     )
     if explicit_req.all():
         required = tax_unit("ny_tax_unit_is_required_to_file", period)
     else:
-        supplied_req = (
-            tax_unit("ny_tax_unit_is_required_to_file", period)
-            if explicit_req.any()
-            else None
-        )
         simulation = tax_unit.simulation
-        sentinel = object()
-        previous = simulation.branches.get("ny_not_itemizing", sentinel)
+        reserved = set(simulation._get_visible_branch_names()) | set(
+            simulation.branches
+        )
+        branch_name = "__ny_coord_not_itemizing"
+        suffix = 0
+        while branch_name in reserved:
+            suffix += 1
+            branch_name = f"__ny_coord_not_itemizing_{suffix}"
         branch = None
         try:
-            branch = get_ny_itemization_branch(tax_unit, period, itemizes=False)
-            if explicit_req.any():
-                req_holder = branch.get_holder("ny_tax_unit_is_required_to_file")
-                for bn in branch._get_visible_branch_names():
-                    req_holder._delete_arrays(period, bn)
-                branch._fast_cache.pop(
-                    ("ny_tax_unit_is_required_to_file", period), None
-                )
-            computed_req = branch.calculate("ny_tax_unit_is_required_to_file", period)
-        finally:
-            restore_ny_itemization_branch(
-                simulation, "ny_not_itemizing", branch, previous, sentinel
+            branch = get_override_branch(
+                simulation,
+                branch_name,
+                period,
+                {"ny_itemized_election_applies": np.zeros(tax_unit.count, dtype=bool)},
             )
-        required = (
-            where(explicit_req, supplied_req, computed_req)
-            if explicit_req.any()
-            else computed_req
-        )
+            required = branch.calculate("ny_tax_unit_is_required_to_file", period)
+        finally:
+            if branch is not None and simulation.branches.get(branch_name) is branch:
+                del simulation.branches[branch_name]
     required_heads = linked_heads & tax_unit.project(required)
     return linked_heads & (marital_unit.sum(required_heads) == 2)
 

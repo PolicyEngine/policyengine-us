@@ -12,8 +12,9 @@ class ny_tax_unit_is_required_to_file(Variable):
         "inclusive zero-exemption threshold for married separate claimable "
         "dependents—statute-first over 2017 Form 1040 Chart B's $5 threshold—"
         "section 6017 self-employment net earnings of $400 or more, Form 1040 "
-        "Chart C special taxes including AMT, investment credit recapture, "
-        "unreported payroll tax, and qualified retirement penalties, and "
+        "Chart C special taxes requiring a federal income tax return (AMT, "
+        "investment credit recapture, and unreported payroll tax; excluding "
+        "standalone Form 5329 retirement penalties), and "
         "advance premium tax credit reconciliation under 26 CFR 1.6011-8(a) "
         "with the 2020 ARPA and actual-dependent-claimant exceptions) and the "
         "New York recomputed federal AGI plus New York additions test. The "
@@ -47,13 +48,16 @@ class ny_tax_unit_is_required_to_file(Variable):
         se_required = tax_unit.any(
             head_or_spouse & (person("taxable_self_employment_income", period) > 0)
         )
-        # Form 1040 Chart C special taxes that trigger a federal filing
-        # requirement regardless of gross income.
+        # Form 1040 Chart C special taxes that trigger a federal income tax
+        # return requirement regardless of gross income. Additional tax on
+        # qualified retirement plans (Form 5329) can be filed standalone
+        # without Form 1040 (2017 Form 1040 Chart C, p. 10; Form 5329
+        # instructions, p. 1), and N.Y. Tax Law § 651(a)(1) specifically
+        # references a federal income tax return.
         special_tax_required = (
             (tax_unit("unreported_payroll_tax", period) > 0)
             | (tax_unit("alternative_minimum_tax", period) > 0)
             | (tax_unit("recapture_of_investment_credit", period) > 0)
-            | (tax_unit("qualified_retirement_penalty", period) > 0)
         )
         # 26 CFR 1.6011-8(a): advance PTC payments trigger a federal filing
         # obligation except in 2020 (ARPA section 9662) and except for
@@ -76,23 +80,66 @@ class ny_tax_unit_is_required_to_file(Variable):
         # exemption amount), federal tax_unit_is_required_to_file adds the full
         # exemption amount even for a claimable dependent whose exemption
         # amount is zero under IRC section 6012(a)(1)(D)(ii). Following the
-        # statute directly, IRC section 6012(a)(1)(A) and (D)(ii) require a
-        # return when gross income equals or exceeds the exemption amount ($0),
-        # i.e. gross_income >= 0 for a married separate dependent (2017 Form
-        # 1040 Chart B, p. 9 instead states $5; statute controls).
+        # statute directly, IRC section 6012(a)(1)(A)(i), (B), (C), and (D)(ii)
+        # require a return when gross income equals or exceeds (>=) the limited
+        # basic standard deduction plus the age-65+ additional standard
+        # deduction (excluding blindness) plus exemption amounts only for
+        # non-claimable spouses — and gross_income >= 0 for a married separate
+        # dependent (2017 Form 1040 Chart B, p. 9 instead states $5; statute
+        # controls).
         if not p_irs.standard_deduction_rule.applies:
+            p_fed = parameters(period).gov.irs
+            exemption_amount = (
+                0 if p_fed.income.exemption.suspended else p_fed.income.exemption.amount
+            )
             filing_status = tax_unit("filing_status", period)
-            separate = filing_status == filing_status.possible_values.SEPARATE
-            can_be_claimed = tax_unit("head_or_spouse_is_dependent_elsewhere", period)
+            statuses = filing_status.possible_values
+            separate = filing_status == statuses.SEPARATE
+            joint = filing_status == statuses.JOINT
+            head_claimable = tax_unit("head_is_dependent_elsewhere", period)
+            spouse_claimable = tax_unit("spouse_is_dependent_elsewhere", period)
+            can_be_claimed = head_claimable | spouse_claimable
             gross_income = add(
                 tax_unit, period, ["irs_gross_income"]
             ) + section_911_gross_exclusion(tax_unit, period)
-            pre_2018_dep_required = can_be_claimed & (
-                (gross_income > tax_unit("standard_deduction", period))
-                | (
-                    (separate | tax_unit("separate_filer_itemizes", period))
-                    & (gross_income >= 0)
+            aged_count = tax_unit("aged_head", period).astype(int) + tax_unit(
+                "aged_spouse", period
+            ).astype(int)
+            non_claimable_spouses = (~head_claimable).astype(int) + (
+                joint & ~spouse_claimable
+            ).astype(int)
+            dep_basic_threshold = (
+                exemption_amount * non_claimable_spouses
+                + tax_unit("basic_standard_deduction", period)
+                + tax_unit("bonus_guaranteed_deduction", period)
+                + aged_count
+                * p_fed.deductions.standard.aged_or_blind.amount[filing_status]
+            )
+            no_exception = separate | tax_unit("separate_filer_itemizes", period)
+            person_claimable = (
+                person("is_tax_unit_head", period) & tax_unit.project(head_claimable)
+            ) | (
+                person("is_tax_unit_spouse", period)
+                & tax_unit.project(spouse_claimable)
+            )
+            loses_joint_ex = tax_unit.project(joint) & (
+                (
+                    person("is_tax_unit_head", period)
+                    & tax_unit.project(spouse_claimable)
                 )
+                | (
+                    person("is_tax_unit_spouse", period)
+                    & tax_unit.project(head_claimable)
+                )
+            )
+            own_exemption = where(person_claimable, 0, exemption_amount)
+            own_gross_req = tax_unit.any(
+                loses_joint_ex & (person("irs_gross_income", period) >= own_exemption)
+            )
+            pre_2018_dep_required = can_be_claimed & (
+                (gross_income >= where(no_exception, 0, dep_basic_threshold))
+                | (gross_income > tax_unit("standard_deduction", period))
+                | own_gross_req
             )
         else:
             pre_2018_dep_required = np.zeros(tax_unit.count, dtype=bool)

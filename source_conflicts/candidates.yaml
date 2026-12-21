@@ -24876,29 +24876,34 @@ candidates:
 - id: us:filing-claimable-married-separate
   program: income-tax
   years:
-    from: 2018
+    from: 2017
     type: tax
   question: Must a claimable married separate filer file whenever they have gross income, or only when Chart B's
     tests are met?
   sources:
   - kind: statute
-    citation: 26 U.S.C. 6012(f) and (a)(1)
+    citation: 26 U.S.C. 6012(f) and (a)(1)(A), (D)(ii)
     url: https://www.law.cornell.edu/uscode/text/26/6012#f
+  - kind: instructions
+    citation: 2017 Form 1040 instructions, Chart B (married dependents, $5 threshold)
+    url: https://www.irs.gov/pub/irs-prior/i1040gi--2017.pdf#page=9
   - kind: instructions
     citation: 2025 Form 1040 instructions, Chart B (married dependents)
     url: https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=10
   readings:
-    statute: Any gross income requires a return.
-    other: A return is required only if the spouse itemizes or one of the dollar tests is met.
+    statute: Any gross income (and $0 in pre-2018 and 2026+ years when the exemption amount is zero) requires a return.
+    other: A return is required only if the spouse itemizes or one of the dollar tests ($5 in 2017 Chart B) is met.
   pe_us:
     follows: statute
     code:
     - policyengine_us/variables/gov/irs/tax_unit_is_required_to_file.py
+    - policyengine_us/variables/gov/states/ny/tax/income/ny_tax_unit_is_required_to_file.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10135
     - https://github.com/PolicyEngine/policyengine-us/pull/10590
+    - https://github.com/PolicyEngine/policyengine-us/pull/11148
   state: open
-  note: 'PE-US follows the statute: a married individual filing separately, claimable or not, must file with any positive gross income through 2025 and even with no gross income from 2026, since the separate threshold is the exemption amount, zero while it is suspended (tax_unit_is_required_to_file.py). Verify the married-dependent Chart B conditions and applicable years; the decision remains open.'
+  note: 'PE-US follows the statute: a married individual filing separately, claimable or not, must file with any positive gross income through 2025 and even with no gross income from 2026, since the separate threshold is the exemption amount, zero while it is suspended (tax_unit_is_required_to_file.py). For 2017 New York filing coordination, ny_tax_unit_is_required_to_file.py likewise follows 26 U.S.C. 6012(a)(1)(A) and (D)(ii) (gross income >= $0) rather than 2017 Form 1040 Chart B''s $5 threshold. Verify the married-dependent Chart B conditions and applicable years; the decision remains open.'
 - id: us:filing-claimable-spouse-unearned-income-additions
   program: income-tax
   years:

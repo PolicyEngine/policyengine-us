@@ -30,13 +30,22 @@ class ny_deductions(Variable):
             # Section 613 (amended April 3, 2020) recomputes liability with the
             # larger allowable standard deduction. For married separate filers
             # both required to file (section 615(b)(1)), a standard deduction is
-            # not allowable on one return while the other spouse itemizes.
+            # not allowable on one return while the other spouse has itemized >=
+            # standard; when both spouses are below standard, giving both the
+            # standard deduction preserves matching elections under § 615(b)(1).
             below_standard = itemizes & (itemized < standard)
             if below_standard.any():
-                coordinated_mfs = tax_unit.any(
-                    coordinated_spouse_heads(tax_unit, period, itemizes)
+                spouse_heads = coordinated_spouse_heads(tax_unit, period, itemizes)
+                marital_unit = tax_unit.members.marital_unit
+                above_or_eq_std_head = spouse_heads & tax_unit.project(
+                    itemized >= standard
                 )
-                deduction = where(coordinated_mfs, itemized, max_(itemized, standard))
+                partner_needs_itemized = tax_unit.any(
+                    spouse_heads & (marital_unit.sum(above_or_eq_std_head) >= 1)
+                )
+                deduction = where(
+                    partner_needs_itemized, itemized, max_(itemized, standard)
+                )
             else:
                 deduction = max_(itemized, standard)
         else:

@@ -4,14 +4,12 @@ from policyengine_us.tools.general import has_input_for_period
 
 
 def _period_targets_year(raw_period, target_period):
-    """Return True if ``raw_period`` overlaps ``target_period``."""
+    """Return True if ``raw_period`` represents the exact same stored period."""
     try:
         p_key = as_period(raw_period)
     except Exception:
         return str(raw_period) == str(target_period)
-    if p_key == target_period:
-        return True
-    return p_key.start <= target_period.stop and p_key.stop >= target_period.start
+    return p_key == target_period
 
 
 def _tax_unit_explicit_input_mask(tax_unit, variable_name, period):
@@ -35,9 +33,9 @@ def _tax_unit_explicit_input_mask(tax_unit, variable_name, period):
             for bn, p_set in live_sets
         ):
             return np.ones(tax_unit.count, dtype=bool)
-    situation = getattr(simulation, "situation_input", None)
+    situation = getattr(simulation, "_ltss_builder_input", None)
     if not isinstance(situation, dict):
-        situation = getattr(simulation, "_ltss_builder_input", None)
+        situation = getattr(simulation, "situation_input", None)
     if not isinstance(situation, dict):
         return np.ones(tax_unit.count, dtype=bool)
     tax_units = situation.get("tax_units")

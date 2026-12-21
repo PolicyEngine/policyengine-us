@@ -1050,8 +1050,123 @@
     households:
       home: {members: [a, b], state_code: NY}
   output:
+    ny_tax_unit_is_required_to_file: [true, true]
     ny_itemized_election_applies: [false, false]
     ny_income_tax: [2_145, 0]
+
+- name: Overlapping multiyear filing override does not fake an annual 2025 explicit input
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 16_000}
+      b: {age: 38, claimable_as_dependent_on_another_return: true, aca_advance_ptc_paid_on_eligible_estimate: true}
+    tax_units:
+      a_return:
+        members: [a]
+        filing_status: SEPARATE
+        ny_itemizes: true
+        ny_tax_unit_is_required_to_file: {"year:2024:2": true}
+      b_return:
+        members: [b]
+        filing_status: SEPARATE
+        ny_itemizes: false
+        ny_tax_unit_is_required_to_file: {2025: true}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: NY}
+  output:
+    ny_tax_unit_is_required_to_file: [true, true]
+    ny_itemized_election_applies: [false, false]
+    ny_income_tax: [2_145, 0]
+
+- name: Overlapping multiyear spouse AGI input does not override linked 2025 spouse AGI
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, charitable_cash_donations: 12_200}
+      b: {age: 38, employment_income: 8_500, charitable_cash_donations: 2_000}
+    tax_units:
+      a_return:
+        members: [a]
+        filing_status: SEPARATE
+        spouse_separate_adjusted_gross_income: {2025: 8_500}
+      b_return:
+        members: [b]
+        filing_status: SEPARATE
+        spouse_separate_adjusted_gross_income: {"year:2024:2": 0}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: NY}
+  output:
+    ny_household_credit_potential: [0, 0]
+    ny_itemizes: [false, false]
+    ny_income_tax: [2_145, 20]
+
+- name: Two separate spouses both electing itemized deductions below standard receive standard deduction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000}
+      b: {age: 38, employment_income: 50_000}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE, ny_itemizes: true, ny_itemized_deductions: 5_000}
+      b_return: {members: [b], filing_status: SEPARATE, ny_itemizes: true, ny_itemized_deductions: 5_000}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: NY}
+  output:
+    ny_deductions: [8_000, 8_000]
+    ny_income_tax: [2_145, 2_145]
+
+- name: 2017 standalone Form 5329 retirement penalty does not require a federal income tax return
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 60_000, deductible_mortgage_interest: 15_000}
+      b: {age: 38, taxable_ira_distributions: 1_000}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE, ny_itemizes: true}
+      b_return: {members: [b], filing_status: SEPARATE, ny_itemizes: false, qualified_retirement_penalty: 100}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: NY}
+  output:
+    ny_tax_unit_is_required_to_file: [true, false]
+    ny_itemized_election_applies: [true, false]
+
+- name: 2017 single claimable dependent at exact $1,050 interest threshold must file federally
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 19, taxable_interest_income: 1_050, claimable_as_dependent_on_another_return: true}
+    tax_units:
+      a_return: {members: [a], filing_status: SINGLE}
+    households:
+      home: {members: [a], state_code: NY}
+  output:
+    ny_tax_unit_is_required_to_file: true
+
+- name: 2017 blind single claimable dependent above $1,050 basic standard deduction must file federally
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 19, is_blind: true, taxable_interest_income: 1_500, claimable_as_dependent_on_another_return: true}
+    tax_units:
+      a_return: {members: [a], filing_status: SINGLE}
+    households:
+      home: {members: [a], state_code: NY}
+  output:
+    ny_tax_unit_is_required_to_file: true
 
 - name: Earlier-year spouse AGI input does not override current-year linked spouse AGI
   period: 2025

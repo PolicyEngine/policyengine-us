@@ -807,12 +807,33 @@ def _install_ltci_multidim_hook():
             is_noop_h = is_live_rt and _is_noop_h_write(
                 sim_s, self, period, array, branch_name
             )
+            _NY_EXPLICIT_PROVENANCE_VARS = (
+                "spouse_separate_adjusted_gross_income",
+                "spouse_separate_tax_unit_size",
+                "ny_tax_unit_is_required_to_file",
+            )
+            _ny_new_prov = False
+            _p_h_ny = None
+            if (
+                is_live_rt
+                and v_name_s in _NY_EXPLICIT_PROVENANCE_VARS
+                and period is not None
+                and not getattr(self.variable, "is_neutralized", False)
+            ):
+                try:
+                    from policyengine_core import periods as _pe_h_ny
+
+                    _p_h_ny = _pe_h_ny.period(period)
+                    _rec_ny = getattr(self, "_ltss_set_inputs", None) or ()
+                    _ny_new_prov = (branch_name, _p_h_ny) not in _rec_ny
+                except Exception:
+                    pass
             res = orig_h_set_input(self, period, array, branch_name=branch_name)
             # Batch 6 R60 P2 #2: an ignored write to a neutralized variable
             # must NEVER mutate explicit markers, _ltss_set_inputs, or _inputs_set.
             if getattr(self.variable, "is_neutralized", False):
                 return res
-            if is_noop_h:
+            if is_noop_h and not _ny_new_prov:
                 return res
             if is_live_rt:
                 # Batch 6 R60 P2 #4 & R66 P2 #1: direct Holder.set_input writes on
@@ -828,6 +849,11 @@ def _install_ltci_multidim_hook():
                     ) | {(branch_name, _p_h_set)}
                 except Exception:
                     pass
+                if _ny_new_prov and sim_s is not None:
+                    try:
+                        sim_s.drop_computed_arrays()
+                    except Exception:
+                        pass
                 if v_name_s in (
                     "is_ssi_aged_blind_disabled",
                     "is_in_foster_care",
@@ -5475,6 +5501,32 @@ class Simulation(
             super().set_input(variable_name, period, value)
             return
         _check_ltci_uprating_before_writing(self, variable_name)
+        _ny_prov_vars = (
+            "spouse_separate_adjusted_gross_income",
+            "spouse_separate_tax_unit_size",
+            "ny_tax_unit_is_required_to_file",
+        )
+        _ny_sim_was_recorded = True
+        if (
+            variable_name in _ny_prov_vars
+            and period is not None
+            and (
+                getattr(self, "_ltss_init_done", False)
+                or getattr(self, "parent_branch", None) is not None
+            )
+        ):
+            try:
+                from policyengine_core import periods as _pe_ny_s
+
+                _h_ny_s = self.get_holder(variable_name)
+                if _h_ny_s is not None and not getattr(
+                    _h_ny_s.variable, "is_neutralized", False
+                ):
+                    _p_ny_s = _pe_ny_s.period(period)
+                    _rec_ny_s = getattr(_h_ny_s, "_ltss_set_inputs", None) or ()
+                    _ny_sim_was_recorded = (self.branch_name, _p_ny_s) in _rec_ny_s
+            except Exception:
+                pass
         _is_noop_s = _is_noop_ltss_sim_set_input(self, variable_name, period, value)
         if not _ltci_set_input_per_person(
             self, super().set_input, variable_name, period, value
@@ -5496,6 +5548,11 @@ class Simulation(
                     ) | {(self.branch_name, pe_periods.period(period))}
             except Exception:
                 pass
+            if not _ny_sim_was_recorded:
+                try:
+                    self.drop_computed_arrays()
+                except Exception:
+                    pass
         _sync_ltss_set_input(self, super().set_input, variable_name, period, value)
         _after_ltss_set_input(self, super().set_input, variable_name, period)
 
@@ -7063,6 +7120,52 @@ def _install_sparse_initial_flag_hook():
                 resolved = np.array(resolved, copy=True)
                 resolved.setflags(write=False)
             return resolved
+        if (
+            period is not None
+            and variable_name == "ny_tax_unit_is_required_to_file"
+            and getattr(period, "unit", None) == "year"
+        ):
+            ny_req_v = self.tax_benefit_system.variables.get(
+                "ny_tax_unit_is_required_to_file"
+            )
+            if (
+                ny_req_v is not None
+                and not getattr(ny_req_v, "is_neutralized", False)
+                and not getattr(ny_req_v, "is_deleted", False)
+            ):
+                from policyengine_us.variables.gov.states.ny.tax.income.credits.ny_household_credit_potential import (
+                    _tax_unit_explicit_input_mask,
+                )
+
+                explicit_req = _tax_unit_explicit_input_mask(
+                    self.tax_unit, "ny_tax_unit_is_required_to_file", period
+                )
+                if explicit_req.any() and not explicit_req.all():
+                    in_resolve = getattr(self, "_in_ny_req_resolve", None)
+                    if in_resolve is None:
+                        in_resolve = set()
+                        self._in_ny_req_resolve = in_resolve
+                    if period not in in_resolve:
+                        formula = ny_req_v.get_formula(period)
+                        if formula is not None:
+                            in_resolve.add(period)
+                            try:
+                                computed_req = formula(
+                                    self.tax_unit,
+                                    period,
+                                    self.tax_benefit_system.parameters,
+                                )
+                            finally:
+                                in_resolve.discard(period)
+                            import numpy as np
+
+                            resolved = np.where(explicit_req, result, computed_req)
+                            resolved = np.array(resolved, copy=True)
+                            resolved.setflags(write=False)
+                            fc = getattr(self, "_fast_cache", None)
+                            if isinstance(fc, dict):
+                                fc[(variable_name, period)] = resolved
+                            return resolved
         return result
 
     _calculate_with_sparse_initial_flags._resolves_ltss_sparse_initial_flags = True
@@ -7570,6 +7673,32 @@ class Microsimulation(
             super().set_input(variable_name, period, value)
             return
         _check_ltci_uprating_before_writing(self, variable_name)
+        _ny_prov_vars = (
+            "spouse_separate_adjusted_gross_income",
+            "spouse_separate_tax_unit_size",
+            "ny_tax_unit_is_required_to_file",
+        )
+        _ny_sim_was_recorded = True
+        if (
+            variable_name in _ny_prov_vars
+            and period is not None
+            and (
+                getattr(self, "_ltss_init_done", False)
+                or getattr(self, "parent_branch", None) is not None
+            )
+        ):
+            try:
+                from policyengine_core import periods as _pe_ny_s
+
+                _h_ny_s = self.get_holder(variable_name)
+                if _h_ny_s is not None and not getattr(
+                    _h_ny_s.variable, "is_neutralized", False
+                ):
+                    _p_ny_s = _pe_ny_s.period(period)
+                    _rec_ny_s = getattr(_h_ny_s, "_ltss_set_inputs", None) or ()
+                    _ny_sim_was_recorded = (self.branch_name, _p_ny_s) in _rec_ny_s
+            except Exception:
+                pass
         _is_noop_s = _is_noop_ltss_sim_set_input(self, variable_name, period, value)
         if not _ltci_set_input_per_person(
             self, super().set_input, variable_name, period, value
@@ -7591,6 +7720,11 @@ class Microsimulation(
                     ) | {(self.branch_name, pe_periods.period(period))}
             except Exception:
                 pass
+            if not _ny_sim_was_recorded:
+                try:
+                    self.drop_computed_arrays()
+                except Exception:
+                    pass
         _sync_ltss_set_input(self, super().set_input, variable_name, period, value)
         _after_ltss_set_input(self, super().set_input, variable_name, period)
 
