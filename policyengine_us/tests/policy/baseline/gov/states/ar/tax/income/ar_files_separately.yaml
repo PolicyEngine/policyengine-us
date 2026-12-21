@@ -431,8 +431,9 @@
         state_code: AR
   output:
     # Joint regular table on 28,150 - 4,820 = 23,330 is $513 less $120 joint
-    # additional credit = $393, beating both low-income $501 and separate $501.
-    ar_low_income_tax_joint: [501, 0]
+    # additional credit = $393; gross income $28,450 exceeds the 2024 low-income
+    # cap (§ 26-51-301(g) / § 26-51-403(b)), and separate is $501.
+    ar_uses_low_income_tax_tables: false
     ar_income_tax_before_non_refundable_credits_indiv: [606, 0]
     ar_files_separately: false
     # 513 - 58 personal - 120 additional = 335

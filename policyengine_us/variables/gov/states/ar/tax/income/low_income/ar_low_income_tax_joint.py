@@ -25,6 +25,41 @@ _AR_LOW_INCOME_EXEMPT_SOURCES = (
     "pfml_benefits",
 )
 
+# Income sources in ar_gross_income_joint whose negative values represent
+# deductible business/property losses under A.C.A. § 26-51-403(b) rather than
+# reductions to § 26-51-404 gross income or § 26-51-301(g) all-source income.
+_AR_DEDUCTIBLE_LOSS_SOURCES = (
+    "other_net_gain_person",
+    "self_employment_income",
+    "sstb_self_employment_income",
+    "rental_income",
+    "partnership_s_corp_income",
+    "estate_income",
+    "farm_rent_income",
+    "farm_operations_income",
+)
+
+
+def _ar_deductible_losses(person, period):
+    total = np.zeros(person.count, dtype=np.float32)
+    for var_name in _AR_DEDUCTIBLE_LOSS_SOURCES:
+        total = total + max_(-person(var_name, period), 0)
+    return total
+
+
+def _ar_joint_effective_status(person, period):
+    """Map federal SEPARATE to Arkansas Status 2 (JOINT) for two-spouse units."""
+    filing_status = person.tax_unit("filing_status", period)
+    statuses = filing_status.possible_values
+    has_spouse = person.tax_unit.any(person("is_tax_unit_spouse", period))
+    return statuses.encode(
+        where(
+            has_spouse & (filing_status == statuses.SEPARATE),
+            statuses.JOINT,
+            filing_status.decode(),
+        )
+    )
+
 
 def _eval_low_income_table(income_attributed_to_head, filing_status, dependents, p):
     status = filing_status.possible_values
@@ -87,7 +122,7 @@ class ar_low_income_tax_joint(Variable):
         head = person("is_tax_unit_head", period)
         agi_attributed_to_head = agi * head
         p = parameters(period).gov.states.ar.tax.income.rates.low_income_tax_tables
-        filing_status_separate = person.tax_unit("filing_status", period)
+        filing_status_separate = _ar_joint_effective_status(person, period)
         # Arkansas leaves the table's dependent count undefined in 26-51-301.
         # We use the form's line 7B count to fill that gap: IRC 152 dependents
         # under 26-51-501(a)(3)(B), not unrestricted household members.
@@ -142,15 +177,19 @@ class ar_low_income_tax_joint(Variable):
         taxable_cap_gains_unit = person.tax_unit.sum(
             where(is_dependent, 0, person("ar_taxable_capital_gains_joint", period))
         )
-        # Capital losses are deducted in computing AGI (§ 26-51-403(b)(4))
-        # rather than reducing § 26-51-301(g) all-source gross income, so floor
-        # raw capital gains at zero before adding back excluded gains / losses.
+        # Capital and business/property losses are deducted in computing AGI
+        # (§ 26-51-403(b)) rather than reducing § 26-51-301(g) all-source gross
+        # income, so floor raw capital gains at zero and add back deductible
+        # non-capital losses (Form 4797, Schedule C/E/F).
         exempt_cap_gains_unit = max_(
             max_(raw_cap_gains_unit, 0) - taxable_cap_gains_unit, 0
         )
+        other_losses_unit = person.tax_unit.sum(
+            where(is_dependent, 0, _ar_deductible_losses(person, period))
+        )
         mil_income = person("military_service_income", period)
         if has_input_for_period(sim, "ar_agi_joint", period):
-            base_income = agi + exempt_cap_gains_unit
+            base_income = agi + exempt_cap_gains_unit + other_losses_unit
             # ar_agi_joint already subtracted ar_other_subtractions,
             # us_govt_interest_person, and military retirement exemptions, and
             # already includes military_service_income whenever the military
@@ -179,20 +218,30 @@ class ar_low_income_tax_joint(Variable):
                 is_dependent, 0, person("ar_gross_income_joint", period)
             )
             base_income = max_(
-                person.tax_unit.sum(gross_non_dep) + exempt_cap_gains_unit, 0
+                person.tax_unit.sum(gross_non_dep)
+                + exempt_cap_gains_unit
+                + other_losses_unit,
+                0,
             )
             extra_agi_adj = person.tax_unit.sum(where(is_dependent, 0, mil_income))
 
         exempt_other = add(person, period, _AR_LOW_INCOME_EXEMPT_SOURCES)
-        # Excluded employer-provided dependent-care salary reductions reduce
-        # Box 1 wages (irs_employment_income) but remain part of total income
-        # from all sources under § 26-51-301(g) / Qualification 1.
+        # Employee-paid pretax salary reductions (401k, 403b, HSA, pretax
+        # health premiums, and excluded employer-provided dependent-care
+        # benefits) reduce Box 1 wages (irs_employment_income) but remain part
+        # of total income from all sources under § 26-51-301(g) / Qual. 1.
+        ar_taxable_dep_care = person("ar_taxable_dependent_care_benefits", period)
         excluded_dep_care = max_(
-            person("dependent_care_employer_benefits", period)
-            - person("ar_taxable_dependent_care_benefits", period),
+            person("dependent_care_employer_benefits", period) - ar_taxable_dep_care,
             0,
         )
-        exempt_other = exempt_other + excluded_dep_care
+        excluded_pretax_wages = max_(
+            person("employment_income", period)
+            - person("irs_employment_income", period)
+            - ar_taxable_dep_care,
+            excluded_dep_care,
+        )
+        exempt_other = exempt_other + excluded_pretax_wages
         # Add total unemployment compensation when Arkansas excludes it from
         # gross income (through 2017 and in 2020-2021 under Act 154 /
         # § 26-51-404(b)).

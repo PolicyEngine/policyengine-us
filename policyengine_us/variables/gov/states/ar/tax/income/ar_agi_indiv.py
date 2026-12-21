@@ -28,7 +28,15 @@ class ar_agi_indiv(Variable):
     def formula(person, period, parameters):
         gross_income = person("ar_gross_income_indiv", period)
         income_exemptions = person("ar_exemptions", period)
-        net_income = max_(gross_income - income_exemptions, 0)
+        claims_military_exemption = person.tax_unit(
+            "ar_claims_military_service_income_exemption", period
+        )
+        waived_military_pay = where(
+            claims_military_exemption,
+            0,
+            max_(person("military_service_income", period), 0),
+        )
+        net_income = max_(gross_income + waived_military_pay - income_exemptions, 0)
         # Each spouse's column holds their own income. A dependent's income
         # goes on the dependent's own return, not on the filer's.
         is_dependent = person("is_tax_unit_dependent", period)

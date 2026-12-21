@@ -23,21 +23,27 @@ class ar_taxable_dependent_care_benefits(Variable):
         tax_unit = person.tax_unit
         benefits = person("dependent_care_employer_benefits", period)
         unit_benefits = tax_unit.sum(benefits)
-        if not np.any(unit_benefits > 0):
-            if has_input_for_period(
-                person.simulation, "taxable_dependent_care_benefits", period
-            ):
-                return person("taxable_dependent_care_benefits", period)
-            return np.zeros_like(benefits)
         p_cap = parameters(
             period
         ).gov.states.ar.tax.income.gross_income.dependent_care_exclusion_cap
         filing_status = tax_unit("filing_status", period)
+        statuses = filing_status.possible_values
+        has_spouse = tax_unit.any(person("is_tax_unit_spouse", period))
         treated_as_unmarried = tax_unit("cdcc_treated_as_unmarried", period)
+        # On a two-spouse Arkansas tax unit, federal SEPARATE still represents
+        # both spouses' combined cap ($5,000 joint / $2,500 per spouse) rather
+        # than a single $2,500 cap for the entire couple.
+        eff_status = statuses.encode(
+            where(
+                has_spouse & (filing_status == statuses.SEPARATE),
+                statuses.JOINT,
+                filing_status.decode(),
+            )
+        )
         dollar_cap = where(
             treated_as_unmarried,
             p_cap["SINGLE"],
-            p_cap[filing_status],
+            p_cap[eff_status],
         )
         earned_income_limit = tax_unit("min_head_spouse_earned", period)
         qualified_expenses = where(
@@ -59,4 +65,13 @@ class ar_taxable_dependent_care_benefits(Variable):
             out=np.zeros_like(benefits),
             where=unit_benefits > 0,
         )
-        return unit_taxable * share
+        computed = unit_taxable * share
+        if has_input_for_period(
+            person.simulation, "taxable_dependent_care_benefits", period
+        ):
+            return where(
+                unit_benefits > 0,
+                computed,
+                person("taxable_dependent_care_benefits", period),
+            )
+        return computed

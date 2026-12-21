@@ -68,6 +68,21 @@ class ar_claims_military_retirement_exemption_person(Variable):
         if any(has_input_for_period(sim, v, period) for v in _FINAL_FIXED_VARS):
             return has_mil_ret
 
+        # Under 2018-2022 Act 141 §3(f), an explicit civilian retirement claim
+        # precludes claiming the military retirement exemption for that person.
+        if not allows_remaining and has_input_for_period(
+            sim,
+            "ar_claims_retirement_or_disability_benefits_exemption_person",
+            period,
+        ):
+            explicit_civ = person(
+                "ar_claims_retirement_or_disability_benefits_exemption_person",
+                period,
+            )
+            has_mil_ret = has_mil_ret & ~explicit_civ
+            if not np.any(has_mil_ret):
+                return has_mil_ret
+
         tax_unit = person.tax_unit
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         is_dependent = person("is_tax_unit_dependent", period)
@@ -114,7 +129,7 @@ class ar_claims_military_retirement_exemption_person(Variable):
         )
         mil_pay = (
             max_(person("military_service_income", period), 0)
-            if agi_joint_supplied
+            if (agi_joint_supplied or agi_indiv_supplied)
             else None
         )
         gross_indiv = person("ar_gross_income_indiv", period)
@@ -200,8 +215,16 @@ class ar_claims_military_retirement_exemption_person(Variable):
                 err_agi_i = None
                 if agi_indiv_supplied:
                     b_exempt_i = branch.calculate("ar_exemptions", period)
+                    b_claims_mil_i = tax_unit.project(
+                        branch.calculate(
+                            "ar_claims_military_service_income_exemption", period
+                        )
+                    )
+                    waived_mil_i = where(b_claims_mil_i, 0, mil_pay)
                     calc_agi_i = where(
-                        is_dependent, 0, max_(gross_indiv - b_exempt_i, 0)
+                        is_dependent,
+                        0,
+                        max_(gross_indiv + waived_mil_i - b_exempt_i, 0),
                     )
                     err_agi_i = tax_unit.sum(
                         where(
@@ -287,10 +310,19 @@ class ar_claims_military_retirement_exemption_person(Variable):
             finally:
                 sim.branches.pop(branch_name, None)
 
-        keep_claims = has_mil_ret.copy()
-        flip_a_claims = has_mil_ret ^ slot_a
-        flip_b_claims = has_mil_ret ^ slot_b
-        flip_both_claims = has_mil_ret ^ (slot_a | slot_b)
+        if allows_remaining:
+            default_mil = has_mil_ret.copy()
+        else:
+            civilian_exempt = min_(
+                person("ar_retirement_or_disability_benefits_exemption_person", period),
+                p_ret.cap,
+            )
+            default_mil = has_mil_ret & (mil_ret >= civilian_exempt)
+
+        keep_claims = default_mil.copy()
+        flip_a_claims = default_mil ^ slot_a
+        flip_b_claims = default_mil ^ slot_b
+        flip_both_claims = default_mil ^ (slot_a | slot_b)
 
         keep_res = eval_branch(keep_claims, "keep")
         if np.any(slot_a):
@@ -432,8 +464,10 @@ class ar_claims_military_retirement_exemption_person(Variable):
             ),
         )
         both_fin = np.isfinite(flip_a_tax) & np.isfinite(flip_b_tax)
+        safe_a = where(both_fin, flip_a_tax, 0.0)
+        safe_b = where(both_fin, flip_b_tax, 0.0)
         pick_a = where(
-            both_fin & (np.abs(flip_a_tax - flip_b_tax) <= tol),
+            both_fin & (np.abs(safe_a - safe_b) <= tol),
             a_pref,
             flip_a_tax < flip_b_tax,
         )

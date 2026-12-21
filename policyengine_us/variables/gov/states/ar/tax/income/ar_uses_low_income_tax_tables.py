@@ -17,7 +17,11 @@ def _ar_joint_additional_credit(tax_unit, period, parameters, joint_income):
         period
     ).gov.states.ar.tax.income.credits.additional_tax_credit_for_qualified_individuals
     filing_status = tax_unit("filing_status", period)
-    joint = filing_status == filing_status.possible_values.JOINT
+    statuses = filing_status.possible_values
+    has_spouse = tax_unit.any(tax_unit.members("is_tax_unit_spouse", period))
+    joint = (filing_status == statuses.JOINT) | (
+        (filing_status == statuses.SEPARATE) & has_spouse
+    )
     multiplier = where(joint, p.joint_multiplier, 1)
     max_amount = p.max_amount * multiplier
     increment = max_(p.reduction.increment, 1)

@@ -53,7 +53,13 @@ class ar_files_separately(Variable):
         sim = tax_unit.simulation
         filing_status = tax_unit("filing_status", period)
         statuses = filing_status.possible_values
-        joint = filing_status == statuses.JOINT
+        has_spouse = tax_unit.any(person("is_tax_unit_spouse", period))
+        joint = (filing_status == statuses.JOINT) | (
+            (filing_status == statuses.SEPARATE) & has_spouse
+        )
+        joint_status = statuses.encode(
+            where(joint, statuses.JOINT, filing_status.decode())
+        )
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
 
         net_income = person("ar_net_taxable_income_joint", period)
@@ -109,11 +115,11 @@ class ar_files_separately(Variable):
             for v in _INFLATION_CREDIT_OVERRIDE_VARS
         )
         if max(max_infl_joint_scalar, max_infl_sep_scalar) > 0 and not infl_overridden:
-            # Joint path: filing_status schedule on joint_income (>= $1).
-            max_j = p_infl.max_amount[filing_status]
-            start_j = p_infl.reduction.start[filing_status]
-            inc_j = max_(p_infl.reduction.increment[filing_status], 1)
-            amt_j = p_infl.reduction.amount[filing_status]
+            # Joint path: effective Arkansas joint status on joint_income (>= $1).
+            max_j = p_infl.max_amount[joint_status]
+            start_j = p_infl.reduction.start[joint_status]
+            inc_j = max_(p_infl.reduction.increment[joint_status], 1)
+            amt_j = p_infl.reduction.amount[joint_status]
             red_j = np.ceil(max_(joint_income - start_j, 0) / inc_j) * amt_j
             divisor_j = where(joint, 2, 1)
             infl_joint_person = (
@@ -151,9 +157,19 @@ class ar_files_separately(Variable):
         )
         # A couple must file jointly if either spouse had a total negative
         # income. Total income (line 23) is each spouse's column of gross
-        # income less the exemptions subtracted within it, before any floor.
+        # income (including any waived active-duty military pay) less the
+        # exemptions subtracted within it, before any floor.
+        claims_military_exemption = tax_unit(
+            "ar_claims_military_service_income_exemption", period
+        )
+        waived_military_pay = where(
+            tax_unit.project(claims_military_exemption),
+            0,
+            max_(person("military_service_income", period), 0),
+        )
         total_income = (
             person("ar_gross_income_indiv", period)
+            + waived_military_pay
             - person("ar_exemptions", period)
             + person("ar_other_subtractions", period)
         )

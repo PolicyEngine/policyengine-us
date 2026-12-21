@@ -52,12 +52,13 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
             p_retirement.military_retirement_fully_exempt
             and not p_retirement.military_retirement_allows_remaining_cap
         )
+        claims_mil_ret = (
+            person("ar_claims_military_retirement_exemption_person", period)
+            if p_retirement.military_retirement_fully_exempt
+            else np.zeros(person.count, dtype=bool)
+        )
         eff_mil_ret = (
-            where(
-                person("ar_claims_military_retirement_exemption_person", period),
-                military_retirement,
-                0,
-            )
+            where(claims_mil_ret, military_retirement, 0)
             if p_retirement.military_retirement_fully_exempt
             else military_retirement
         )
@@ -85,26 +86,27 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
                 remaining_cap = max_(p_retirement.cap - eff_mil_ret, 0)
                 potential_exemption = min_(eligible_pension, remaining_cap)
             else:
+                # Under 2018-2022 Act 141 §3(f), claiming the military
+                # retirement exemption precludes claiming the civilian
+                # retirement exemption for that person.
                 civilian_exempt = min_(eligible_pension, p_retirement.cap)
-                potential_exemption = max_(civilian_exempt - eff_mil_ret, 0)
+                potential_exemption = where(
+                    claims_mil_ret & (military_retirement > 0),
+                    0,
+                    civilian_exempt,
+                )
         else:
             potential_exemption = min_(
                 eligible_pension + military_retirement, p_retirement.cap
             )
 
         has_exemption = potential_exemption > 0
-        # Under 2018-2022 Act 141 §3, a filer with both civilian pension and
-        # military retirement could elect the smaller civilian exemption
-        # instead of the full military exemption (which can raise a spouse's
-        # Line 23 total income to >= 0 and unlock separate filing on the same
-        # return, or be reflected in supplied AGI / ar_exemptions).
+        # Under 2018-2022 Act 141 §3, when military retirement is already
+        # elected (claims_mil_ret=True), civilian retirement is mutually
+        # exclusive and cannot be combined or substituted on top of it.
         civilian_exempt_act141 = min_(eligible_pension, p_retirement.cap)
-        has_smaller_civilian_option = (
-            act_141_choice
-            & (civilian_exempt_act141 > 0)
-            & (civilian_exempt_act141 < eff_mil_ret)
-        )
-        is_opt_candidate = has_exemption | has_smaller_civilian_option
+        has_smaller_civilian_option = np.zeros(person.count, dtype=bool)
+        is_opt_candidate = has_exemption
 
         # Non-retirement exemptions/adjustments in ar_exemptions.
         non_retirement_exempt = person("us_govt_interest_person", period) + person(
@@ -120,17 +122,19 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
 
         # If ar_exemptions was supplied directly, infer whether the supplied
         # total includes the optional subsection (a) retirement exemption
-        # rather than assuming it was claimed (e.g. ar_exemptions=0 means waived).
+        # rather than assuming it was claimed (e.g. ar_exemptions=0 means waived,
+        # and supplied ar_exemptions > always_exempt implies a retirement claim
+        # even when underlying pension inputs were omitted).
         if has_input_for_period(sim, "ar_exemptions", period):
             supplied_exempt = person("ar_exemptions", period)
             if act_141_choice:
                 supplied_ret = supplied_exempt - non_retirement_exempt
                 return (
-                    (eligible_pension > 0)
+                    ~(claims_mil_ret & (military_retirement > 0))
                     & (supplied_ret > 1e-3)
                     & (np.abs(supplied_ret - eff_mil_ret) > 1e-3)
                 )
-            return has_exemption & (supplied_exempt > always_exempt + 1e-3)
+            return supplied_exempt > always_exempt + 1e-3
 
         # Final post-credit tax inputs cannot reflect pre-credit optimization.
         tax_unit = person.tax_unit
@@ -157,7 +161,11 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
             ),
         )
         line_23_min_exempt = person("us_govt_interest_person", period) + min_ret_exempt
-        max_possible_total_income = gross_indiv - line_23_min_exempt
+        max_possible_total_income = (
+            gross_indiv
+            + max_(person("military_service_income", period), 0)
+            - line_23_min_exempt
+        )
         spouse_has_loss = tax_unit.any(head_or_spouse & (max_possible_total_income < 0))
         if files_sep_overridden:
             forced_sep = tax_unit("ar_files_separately", period)
@@ -215,27 +223,27 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
                     np.abs(supplied_agi - agi_true_mil_waive),
                 )
                 inferred_claim = can_infer & (err_true + 1e-3 < err_false)
+                per_person_exact = tax_unit.all(
+                    ~head_or_spouse | (min_(err_false, err_true) <= 1e-2)
+                )
             else:
+                # ar_claims_military_service_income_exemption is tax-unit-wide,
+                # so evaluate per-person exactness under one consistent military
+                # pay election (keep or waive) across all members of the unit.
                 err_ft = np.abs(supplied_agi - agi_false_mil_keep)
                 err_ff = np.abs(supplied_agi - agi_false_mil_waive)
                 err_tt = np.abs(supplied_agi - agi_true_mil_keep)
                 err_tf = np.abs(supplied_agi - agi_true_mil_waive)
-                err_false = min_(err_ft, err_ff)
-                err_true = min_(err_tt, err_tf)
-                # On an exact tie between (claims_ret=False, claims_mil=True)
-                # and (claims_ret=True, claims_mil=False), waiving the
-                # retirement exemption while keeping the military exclusion
-                # yields at least as low tax (and preserves 65 Special for
-                # aged filers).
-                inferred_claim = can_infer & (err_true + 1e-3 < err_false)
-
-            # Handle tax-unit-lumped ar_agi_joint (e.g. [total, 0] or [0, total])
-            # when ANY head or spouse has a per-person residual (including a
-            # wage earner whose spouse holds the pension). Break single-flip
-            # ties symmetrically (independent of head/spouse label).
-            per_person_exact = tax_unit.all(
-                ~head_or_spouse | (min_(err_false, err_true) <= 1e-2)
-            )
+                exact_keep = tax_unit.all(
+                    ~head_or_spouse | (min_(err_ft, err_tt) <= 1e-2)
+                )
+                exact_waive = tax_unit.all(
+                    ~head_or_spouse | (min_(err_ff, err_tf) <= 1e-2)
+                )
+                claim_keep = can_infer & (err_tt + 1e-3 < err_ft)
+                claim_waive = can_infer & (err_tf + 1e-3 < err_ff)
+                inferred_claim = where(exact_keep, claim_keep, claim_waive)
+                per_person_exact = exact_keep | exact_waive
             if not np.all(per_person_exact):
                 is_head_inf = person("is_tax_unit_head", period)
                 inf_a = head_or_spouse & can_infer & is_head_inf
@@ -567,13 +575,21 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
             while branch_name in reserved:
                 suffix += 1
                 branch_name = f"__ar_ret_opt_{tag}_{suffix}"
+            branch_overrides = {
+                "ar_claims_retirement_or_disability_benefits_exemption_person": claims_mask
+            }
+            if p_retirement.military_retirement_fully_exempt:
+                # Pin the already-selected military retirement election so the
+                # civilian and military optimizers cannot choose mutually
+                # incompatible winning flags from different branches.
+                branch_overrides["ar_claims_military_retirement_exemption_person"] = (
+                    claims_mil_ret
+                )
             branch = get_override_branch(
                 sim,
                 branch_name,
                 period,
-                {
-                    "ar_claims_retirement_or_disability_benefits_exemption_person": claims_mask
-                },
+                branch_overrides,
                 inherit_calculated=False,
             )
             try:
@@ -620,11 +636,22 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
                 else:
                     err_net_j = None
                 if check_agi_indiv:
+                    b_claims_mil_i = tax_unit.project(
+                        branch.calculate(
+                            "ar_claims_military_service_income_exemption", period
+                        )
+                    )
+                    waived_mil_i = where(
+                        b_claims_mil_i,
+                        0,
+                        max_(person("military_service_income", period), 0),
+                    )
                     calc_agi_i = where(
                         is_dependent,
                         0,
                         max_(
                             gross_indiv
+                            + waived_mil_i
                             - where(claims_mask, exempt_if_true, exempt_if_false),
                             0,
                         ),
@@ -858,9 +885,11 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
             ),
         )
         both_finite = np.isfinite(flip_a_tax) & np.isfinite(flip_b_tax)
-        tax_diff = where(both_finite, flip_a_tax - flip_b_tax, np.inf)
+        safe_a = where(both_finite, flip_a_tax, 0.0)
+        safe_b = where(both_finite, flip_b_tax, 0.0)
+        tax_diff = where(both_finite, np.abs(safe_a - safe_b), np.inf)
         pick_a_over_b = where(
-            both_finite & (np.abs(tax_diff) <= tol),
+            both_finite & (tax_diff <= tol),
             a_preferred_on_tie,
             flip_a_tax < flip_b_tax,
         )

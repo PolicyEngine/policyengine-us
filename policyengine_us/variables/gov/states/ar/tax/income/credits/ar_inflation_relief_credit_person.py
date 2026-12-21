@@ -26,13 +26,23 @@ class ar_inflation_relief_credit_person(Variable):
         p = parameters(period).gov.states.ar.tax.income.credits.inflationary_relief
         filing_status = person.tax_unit("filing_status", period)
         statuses = filing_status.possible_values
+        has_spouse = person.tax_unit.any(person("is_tax_unit_spouse", period))
         # A married couple filing combined (status 4) computes the credit for
         # each spouse separately in the single-filer table (max $150, phased
         # out from $87,000), per the Inflationary Relief Credit Worksheet.
-        # Only a true joint return (status 2) uses the joint table (max $300,
-        # phased out from $174,000) on combined income and splits it in half.
+        # A married couple filing a joint Arkansas return (status 2) uses the
+        # joint table (max $300, phased out from $174,000) on combined income
+        # and splits it in half, even if their federal filing_status is SEPARATE.
+        true_joint = ~filing_separately & (
+            (filing_status == statuses.JOINT)
+            | ((filing_status == statuses.SEPARATE) & has_spouse)
+        )
         credit_status = statuses.encode(
-            where(filing_separately, statuses.SEPARATE, filing_status.decode())
+            where(
+                filing_separately,
+                statuses.SEPARATE,
+                where(true_joint, statuses.JOINT, filing_status.decode()),
+            )
         )
         max_amount = p.max_amount[credit_status]
         reduction_start = p.reduction.start[credit_status]
@@ -44,7 +54,6 @@ class ar_inflation_relief_credit_person(Variable):
         # Attribute the maximum amount to each spouse equally only when the
         # couple files a true joint return (combined filers already use their
         # own individual income above).
-        true_joint = (filing_status == statuses.JOINT) & ~filing_separately
         divisor = where(true_joint, 2, 1)
         # Act 6 of 2023S1 §4 / Act 1 of 2022S3: requires net taxable income of
         # at least $1, and on a married-filing-separately-on-same-return

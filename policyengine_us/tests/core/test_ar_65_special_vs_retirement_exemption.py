@@ -325,3 +325,59 @@ def test_lumped_joint_agi_fallback_is_head_spouse_swap_invariant():
     agi1, tax1 = _run((False, True))
     np.testing.assert_allclose(agi0, agi1, atol=0.01)
     assert tax0 == pytest.approx(tax1)
+
+
+def test_ar_dep_care_override_per_unit_and_errstate_safe_optimizers():
+    """Verify per-unit dependent-care fallback and inf-safe optimizer tie-breaks."""
+    tbs = _get_tbs()
+    multi = Simulation(
+        tax_benefit_system=tbs,
+        situation={
+            "people": {
+                "a": {
+                    "age": {2025: 40},
+                    "employment_income": {2025: 50_000},
+                    "taxable_dependent_care_benefits": {2025: 2_000},
+                },
+                "b": {
+                    "age": {2025: 40},
+                    "employment_income": {2025: 50_000},
+                    "dependent_care_employer_benefits": {2025: 100},
+                },
+            },
+            "tax_units": {"ta": {"members": ["a"]}, "tb": {"members": ["b"]}},
+            "households": {
+                "ha": {"members": ["a"], "state_code": {2025: "AR"}},
+                "hb": {"members": ["b"], "state_code": {2025: "AR"}},
+            },
+        },
+    )
+    assert multi.calculate("ar_income_tax", 2025)[0] == pytest.approx(1_483.0)
+
+    with np.errstate(invalid="raise"):
+        for ret_var in ("taxable_pension_income", "military_retirement_income"):
+            sim = Simulation(
+                tax_benefit_system=tbs,
+                situation={
+                    "people": {
+                        "head": {
+                            "age": {2025: 67},
+                            "ar_agi_indiv": {2025: 40_400},
+                            ret_var: {2025: 400},
+                        },
+                        "spouse": {
+                            "age": {2025: 66},
+                            "ar_agi_indiv": {2025: 40_400},
+                            ret_var: {2025: 400},
+                        },
+                    },
+                    "tax_units": {"tu": {"members": ["head", "spouse"]}},
+                    "households": {
+                        "hh": {
+                            "members": ["head", "spouse"],
+                            "state_code": {2025: "AR"},
+                        }
+                    },
+                },
+            )
+            sim.calculate("ar_income_tax", 2025)

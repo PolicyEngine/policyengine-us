@@ -27,17 +27,24 @@ class ar_federal_cdcc(Variable):
 
         # AR2441 header: the IRC § 21(e)(2) and (4) special rules apply.
         eligible = tax_unit("cdcc_filing_status_eligible", period)
-        # AR2441 lines 2-3: qualified expenses, capped per qualifying person.
-        # Childcare counts only for a qualifying individual (IRC 21(b)(2)(A));
-        # cdcc_qualifying_childcare_expenses leaves it out when a filer can be
-        # claimed as a dependent and no child qualifies.
+        # AR2441 lines 2-3 & IRC § 21(c) / § 26-51-404(b)(12)(B):
+        # exclude care expenses paid with employer-provided dependent-care
+        # benefits excluded under Arkansas § 129 conformity, and reduce the
+        # $3,000/$6,000 dollar limit dollar-for-dollar by that exclusion.
+        person = tax_unit.members
+        ar_dep_care_exclusion = max_(
+            tax_unit.sum(person("dependent_care_employer_benefits", period))
+            - tax_unit.sum(person("ar_taxable_dependent_care_benefits", period)),
+            0,
+        )
         childcare = tax_unit("cdcc_qualifying_childcare_expenses", period)
         adult_care = add(tax_unit, period, ["care_expenses"])
-        expenses = childcare + adult_care
+        expenses = max_(childcare + adult_care - ar_dep_care_exclusion, 0)
         count_eligible = min_(
             p.eligibility.max, tax_unit("count_cdcc_eligible", period)
         )
-        capped_expenses = min_(expenses, p.max * count_eligible)
+        dollar_limit = max_(p.max * count_eligible - ar_dep_care_exclusion, 0)
+        capped_expenses = min_(expenses, dollar_limit)
         # AR2441 lines 4-6: cap at the lower of head and spouse earnings.
         relevant_expenses = min_(
             capped_expenses, tax_unit("min_head_spouse_earned", period)
