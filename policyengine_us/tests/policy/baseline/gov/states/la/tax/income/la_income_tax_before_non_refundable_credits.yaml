@@ -4,6 +4,7 @@
   input:
     la_taxable_income: 10_000
     state_code: LA
+    tax_unit_is_required_to_file: true
     filing_status: SINGLE
   output:
     # Output from the LA taxtables
@@ -15,6 +16,7 @@
   input:
     la_taxable_income: 40_000
     state_code: LA
+    tax_unit_is_required_to_file: true
     filing_status: JOINT 
   output:
     # Output from the LA taxtables
@@ -26,6 +28,7 @@
   input:
     la_taxable_income: 20_000
     state_code: LA
+    tax_unit_is_required_to_file: true
     filing_status: SURVIVING_SPOUSE
   output:
     # Output from the LA taxtables
@@ -39,6 +42,7 @@
     # In the tax table, 5 exemptions equal to an exemption amount of 12,000
     la_exemptions: 12_000
     state_code: LA
+    tax_unit_is_required_to_file: true
     filing_status: SURVIVING_SPOUSE
   output:
     # Output from the LA taxtables
@@ -50,6 +54,7 @@
   input:
     la_taxable_income: 10_000
     state_code: LA
+    tax_unit_is_required_to_file: true
     filing_status: SINGLE
   output:
     # Output from the LA taxtables
@@ -61,6 +66,7 @@
   input:
     la_taxable_income: 40_000
     state_code: LA
+    tax_unit_is_required_to_file: true
     filing_status: JOINT 
   output:
     # Output from the LA taxtables
@@ -72,6 +78,7 @@
   input:
     la_taxable_income: 20_000
     state_code: LA
+    tax_unit_is_required_to_file: true
     filing_status: SURVIVING_SPOUSE
   output:
     # Output from the LA taxtables
@@ -85,6 +92,7 @@
     # In the tax table, 5 exemptions equal to an exemption amount of 12,000
     la_exemptions: 12_000
     state_code: LA
+    tax_unit_is_required_to_file: true
     filing_status: SURVIVING_SPOUSE
   output:
     # Output from the LA taxtables
@@ -95,6 +103,7 @@
   input:
     la_taxable_income: 120_000
     state_code: LA
+    tax_unit_is_required_to_file: true
     filing_status: SURVIVING_SPOUSE
     la_exemptions: 0
   output:
@@ -106,8 +115,71 @@
   input:
     la_taxable_income: 120_000
     state_code: LA
+    tax_unit_is_required_to_file: true
     filing_status: JOINT
     la_exemptions: 0
   output:
     # Output from the LA taxtables
     la_income_tax_before_non_refundable_credits: 3_600
+
+- name: No Louisiana tax when no federal return is required
+  # R.S. 47:101(A)(1); 2025 IT-540, line 13. Gross income of $15,749 is below
+  # the $15,750 standard deduction, so IRC 6012(f) requires no return.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 15_749
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: LA
+  output:
+    tax_unit_is_required_to_file: false
+    la_income_tax_before_non_refundable_credits: 0
+
+- name: No Louisiana tax at exactly the federal filing threshold in 2025
+  # IRC 6012(f) requires a return only when gross income exceeds the standard
+  # deduction.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 15_750
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: LA
+  output:
+    tax_unit_is_required_to_file: false
+    la_income_tax_before_non_refundable_credits: 0
+
+- name: Louisiana tax applies one dollar above the federal filing threshold
+  # 3% x ($15,751 - $12,500).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 15_751
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: LA
+  output:
+    tax_unit_is_required_to_file: true
+    la_income_tax_before_non_refundable_credits: 97.53

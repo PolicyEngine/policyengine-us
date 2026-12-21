@@ -214,12 +214,18 @@
         members: [person1, person2, person3]
         state_fips: 22
   output:
-    la_income_tax: 476
+    # Gross income of $31,744 is below the $32,300 federal filing threshold
+    # for a joint couple both 65 or older, so no federal return is required
+    # and no Louisiana tax is due (R.S. 47:101(A)(1); 2024 IT-540
+    # instructions, line 12). The tax would otherwise be $476.
+    la_income_tax: 0
 
 - name: 2026 single filer standard deduction follows RIB 26-019
   period: 2026
   input:
     state_code: LA
+    # A federal return is required; AGI alone gives no gross income.
+    tax_unit_is_required_to_file: true
     filing_status: SINGLE
     la_agi: 40_000
     tax_unit_itemizes: false
@@ -242,6 +248,8 @@
   period: 2026
   input:
     state_code: LA
+    # A federal return is required; AGI alone gives no gross income.
+    tax_unit_is_required_to_file: true
     filing_status: SINGLE
     adjusted_gross_income: 50_000
     tax_unit_itemizes: false
@@ -276,6 +284,8 @@
     tax_units:
       tax_unit:
         members: [head, spouse]
+        # A federal return is required; AGI alone gives no gross income.
+        tax_unit_is_required_to_file: true
         filing_status: JOINT
         adjusted_gross_income: 50_000
         tax_unit_itemizes: false
@@ -294,6 +304,8 @@
   period: 2026
   input:
     state_code: LA
+    # A federal return is required; AGI alone gives no gross income.
+    tax_unit_is_required_to_file: true
     filing_status: HEAD_OF_HOUSEHOLD
     adjusted_gross_income: 50_000
     tax_unit_itemizes: false
@@ -306,6 +318,8 @@
   period: 2026
   input:
     state_code: LA
+    # A federal return is required; AGI alone gives no gross income.
+    tax_unit_is_required_to_file: true
     filing_status: SURVIVING_SPOUSE
     adjusted_gross_income: 50_000
     tax_unit_itemizes: false
@@ -330,6 +344,8 @@
   period: 2026
   input:
     state_code: LA
+    # A federal return is required; AGI alone gives no gross income.
+    tax_unit_is_required_to_file: true
     filing_status: SINGLE
     adjusted_gross_income: 12_839
     tax_unit_itemizes: false
@@ -370,6 +386,8 @@
     tax_units:
       tax_unit:
         members: [head, spouse]
+        # A federal return is required; AGI alone gives no gross income.
+        tax_unit_is_required_to_file: true
         filing_status: JOINT
         adjusted_gross_income: 25_677
         tax_unit_itemizes: false
@@ -553,6 +571,8 @@
     tax_units:
       tax_unit:
         members: [person1, person2]
+        # A federal return is required; AGI alone gives no gross income.
+        tax_unit_is_required_to_file: true
         filing_status: JOINT
         adjusted_gross_income: 80_000
         tax_unit_itemizes: false
