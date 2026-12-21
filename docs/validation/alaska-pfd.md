@@ -235,58 +235,13 @@ A payment counts wherever the recipient lives, though the model calculates
 energy relief or a regular dividend for someone who has since moved, the amount
 stays in federal gross income.
 
-## Medicaid income in the receipt month
+## Energy relief in Medicaid income
 
-For a current-month Medicaid assessment, the model counts a lump-sum dividend
-paid with taxable energy relief in the month of receipt. Supply
-`medicaid_ak_pfd_income_month` as the month Medicaid assesses
-(1 for January to 12 for December), not the receipt month. PolicyEngine compares
-that assessed month against the scheduled October distribution for the combined
-2024 and 2026 payments. Set `medicaid_ak_pfd_payment_timing` to `INCOME_MONTH`
-or `OTHER_MONTH` when the actual timing is known. If the model has neither
-reported timing nor a month it can infer, or timing is explicitly set to
-`UNKNOWN`, the estimate uses both annual taxable amounts unless both actual
-receipt amounts are supplied.
-
-Alaska's [distribution schedule](https://pfd.alaska.gov/) includes prior-year
-disbursements. If a combined payment differs from the current schedule
-(including a delayed prior-year payment), or if the annual total includes
-multiple payments, supply the actual assessed-month receipt amounts:
-
-- `medicaid_ak_pfd_dividend_received`: the regular portion of any combined
-  payments plus any separate regular dividends received that month.
-- `medicaid_ak_pfd_energy_relief_received`: total taxable energy relief
-  received that month, excluding any relief received in other months.
-
-Enter zero for a component not received that month; the default of -1 for
-either component means its amount is not reported. Explicit amounts take
-precedence over the estimates for those components and cannot exceed the
-respective annual taxable amounts. With known timing, estimate any unreported
-relief as the full annual taxable relief in the combined payment's receipt
-month and zero elsewhere. Estimate any unreported regular dividend in that
-receipt month up to the current scheduled regular amount; when there is no
-scheduled combined payment in the year or the actual receipt is in a different
-known month, use the annual regular amount instead. With unknown timing,
-provide both actual amounts to use a receipt-month calculation. Otherwise the
-annual estimate retains both annual taxable amounts.
-
-The assessment month, timing and reported receipt amounts apply only to the
-year stated. They can be explicitly set for that year using the calculation
-API even though their computed defaults keep them out of the API's input
-metadata. Federal gross income and the Medicaid dependent filing test use the
-full annual taxable amounts.
+Medicaid's income test starts from federal gross income, so it counts the taxable
+part of energy relief too. The model spreads a year's income evenly over twelve
+months, so it counts one twelfth of the dividend and of the taxable relief each
+month.
 
 [42 CFR § 435.603(e)(1)](https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec435-603.pdf#page=2)
-counts a lump sum only in the month received. Section (h)(1) requires current
-monthly household income for applicants and new enrollees, while
-[(h)(2)](https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec435-603.pdf#page=3)
-permits a state to elect a different budget period for current beneficiaries.
-
-Medicaid MAGI counts both taxable and nontaxable Social Security under
-[26 U.S.C. § 36B(d)(2)(B)](https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleA-chap1-subchapA-partIV-subpartC-sec36B.pdf#page=4).
-Known benefits stay with their recipient, and only the unallocated tax-unit
-residual is shared among filers. A payment that changes the federal taxable
-share of benefits leaves their attribution to each joint filer for Medicaid
-unchanged. A non-filing child's known benefits remain in the child's own MAGI
-but are excluded from household income under
-[42 CFR § 435.603(d)(2)(i)](https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec435-603.pdf#page=1).
+counts a lump sum only in the month received. The model has no receipt month, so
+it doesn't apply that rule to the relief.

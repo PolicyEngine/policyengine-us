@@ -264,3 +264,28 @@
     adjusted_gross_income: 96_000
     above_the_line_deductions_person: [2_000, 2_000]
     medicaid_adjusted_gross_income_person: [58_000, 38_000]
+
+- name: Medicaid counts a twelfth of an Alaskan's 2026 dividend and energy relief each month.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+        employment_income: 27_000
+    tax_units:
+      tax_unit:
+        members: [adult]
+    spm_units:
+      spm_unit:
+        members: [adult]
+    households:
+      household:
+        members: [adult]
+        state_code: AK
+  output:
+    # The $1,200 for 2026 is a $1,000 dividend and $200 of energy relief.
+    ak_permanent_fund_dividend: 1_000
+    taxable_ak_energy_relief: 200
+    medicaid_adjusted_gross_income_person: 28_200
+    is_medicaid_eligible: false
