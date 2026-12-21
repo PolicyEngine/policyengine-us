@@ -57,16 +57,21 @@ from .tools.or_kicker import (
     OR_BUILD_F32_MASK,
     OR_BUILD_UNIT_META,
     OR_BUILD_WRITTEN_YEARS,
+    OR_DISK_BACKUP,
+    OR_MISSING_REPORTED_SENTINEL,
     OR_MISSING_REPORTED_THRESHOLD,
     OR_OTHER_STATE_CREDIT,
     OR_REPORTED_INPUT_COMPANIONS,
     OR_REPORTED_TO_PUBLIC,
+    OR_SNAPSHOT_ACTIVE,
     REPORTED_OR_OTHER_STATE_CREDIT,
     _lookup_unit_f32,
+    _lookup_unit_pub,
     annual_oregon_kicker_period,
     apply_or_kicker_non_year_set_input,
     apply_or_reported_group_set_input,
     apply_or_reported_set_input,
+    install_or_disk_backup_hook,
     move_sparse_oregon_tax_inputs,
     oregon_kicker_target_years,
     record_or_build_unit_meta,
@@ -319,8 +324,92 @@ def _is_valid_ltci_axis(ax, n_people):
 
 
 def _install_ltci_multidim_hook():
+    import copy as _copy_sb
+
     from policyengine_core.simulations.simulation import Simulation as CoreSimBuild
-    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+    from policyengine_core.simulations.simulation_builder import (
+        SimulationBuilder,
+        _snapshot_build_state,
+    )
+
+    install_or_disk_backup_hook()
+
+    _OR_BUILDER_META_ATTRS = (
+        "_or_kicker_unit_order",
+        "_or_kicker_unit_f32",
+        "_or_kicker_unit_supplied",
+        "_or_kicker_unit_public_origin",
+        "_or_kicker_n_units",
+    )
+
+    def _snapshot_builder_full(builder):
+        core_state = _snapshot_build_state(builder)
+        extra = {}
+        for attr in _OR_BUILDER_META_ATTRS:
+            if attr in builder.__dict__:
+                val = builder.__dict__[attr]
+                extra[attr] = (True, _copy_sb.deepcopy(val))
+            else:
+                extra[attr] = (False, None)
+        return (core_state, extra)
+
+    def _restore_builder_full(builder, state):
+        if state is None:
+            return
+        core_state, extra = state
+        builder.__dict__.update(core_state)
+        for attr, (had, val) in extra.items():
+            if had:
+                builder.__dict__[attr] = _copy_sb.deepcopy(val)
+            else:
+                builder.__dict__.pop(attr, None)
+
+    def _begin_or_rollback_scope(builder, simulation):
+        active = OR_SNAPSHOT_ACTIVE.get() or frozenset()
+        base = getattr(simulation, "baseline", None)
+        need_builder = id(builder) not in active
+        need_sim = simulation is not None and id(simulation) not in active
+        need_base = base is not None and id(base) not in active
+        new_ids = set(active)
+        if need_builder:
+            new_ids.add(id(builder))
+        if need_sim:
+            new_ids.add(id(simulation))
+        if need_base:
+            new_ids.add(id(base))
+        tok_active = OR_SNAPSHOT_ACTIVE.set(frozenset(new_ids))
+        tok_disk = None
+        disk_map = OR_DISK_BACKUP.get()
+        if (need_sim or need_base) and disk_map is None:
+            disk_map = {}
+            tok_disk = OR_DISK_BACKUP.set(disk_map)
+        saved_builder = _snapshot_builder_full(builder) if need_builder else None
+        saved_sim = (
+            snapshot_or_build_simulation(simulation, disk_backup_map=disk_map)
+            if need_sim
+            else None
+        )
+        saved_base = (
+            snapshot_or_build_simulation(base, disk_backup_map=disk_map)
+            if need_base
+            else None
+        )
+        return tok_active, tok_disk, saved_builder, saved_sim, saved_base
+
+    def _rollback_or_scope(builder, simulation, saved_builder, saved_sim, saved_base):
+        if saved_builder is not None:
+            _restore_builder_full(builder, saved_builder)
+        if saved_sim is not None:
+            restore_or_build_simulation(simulation, saved_sim)
+        if saved_base is not None:
+            restore_or_build_simulation(
+                getattr(simulation, "baseline", None), saved_base
+            )
+
+    def _end_or_rollback_scope(tok_active, tok_disk):
+        if tok_disk is not None:
+            OR_DISK_BACKUP.reset(tok_disk)
+        OR_SNAPSHOT_ACTIVE.reset(tok_active)
 
     orig_build = SimulationBuilder.build_from_entities
     if not getattr(orig_build, "_clears_ltci_multidim", False):
@@ -339,24 +428,10 @@ def _install_ltci_multidim_hook():
             # touched by this build so an older hidden buffer cannot clobber a
             # newer dense replacement (or vice versa).
             _buf_or = getattr(self, "input_buffer", None)
-            _saved_full_buf = (
-                {
-                    _bvn: (
-                        {
-                            _bsk: (_bsv.copy() if hasattr(_bsv, "copy") else _bsv)
-                            for _bsk, _bsv in _bsub.items()
-                        }
-                        if isinstance(_bsub, dict)
-                        else _bsub
-                    )
-                    for _bvn, _bsub in _buf_or.items()
-                }
-                if isinstance(_buf_or, dict)
-                else None
-            )
             _prev_or_order = getattr(self, "_or_kicker_unit_order", None)
             _prev_or_f32 = getattr(self, "_or_kicker_unit_f32", None)
             _prev_or_sup = getattr(self, "_or_kicker_unit_supplied", None)
+            _prev_or_pub = getattr(self, "_or_kicker_unit_public_origin", None)
             _prev_or_n = getattr(self, "_or_kicker_n_units", None)
             _axes_eids_or = getattr(self, "axes_entity_ids", None)
             _retained_tu_ids = (
@@ -380,13 +455,21 @@ def _install_ltci_multidim_hook():
                     if isinstance(_prev_or_sup, dict)
                     else {}
                 ),
+                "unit_public_origin": (
+                    {k: (v[0], set(v[1])) for k, v in _prev_or_pub.items()}
+                    if isinstance(_prev_or_pub, dict)
+                    else {}
+                ),
                 "n_units": _prev_or_n,
                 "retained_ids": _retained_tu_ids,
             }
-            _saved_sim_or = snapshot_or_build_simulation(simulation)
-            _saved_base_or = snapshot_or_build_simulation(
-                getattr(simulation, "baseline", None)
-            )
+            (
+                _tok_rb_act,
+                _tok_rb_dsk,
+                _saved_b_or,
+                _saved_sim_or,
+                _saved_base_or,
+            ) = _begin_or_rollback_scope(self, simulation)
             _prev_ord_tu_ids = (
                 list(self.entity_ids["tax_units"])
                 if not _retained_tu_ids
@@ -394,6 +477,15 @@ def _install_ltci_multidim_hook():
                 and "tax_units" in self.entity_ids
                 else None
             )
+            _prev_sim_tu_ids = None
+            if (
+                simulation is not None
+                and isinstance(getattr(simulation, "populations", None), dict)
+                and "tax_unit" in simulation.populations
+            ):
+                _sim_tu_raw = getattr(simulation.populations["tax_unit"], "ids", None)
+                if _sim_tu_raw is not None and len(_sim_tu_raw) > 0:
+                    _prev_sim_tu_ids = [str(_x) for _x in _sim_tu_raw]
             tok_b = _IN_CSRA_BUILD.set(True)
             tok_or_w = OR_BUILD_WRITTEN_YEARS.set({})
             tok_or_m = OR_BUILD_UNIT_META.set(_or_meta)
@@ -482,6 +574,7 @@ def _install_ltci_multidim_hook():
                                         unit_order=_prev_or_order,
                                         unit_f32=_prev_or_f32,
                                         unit_supplied=_prev_or_sup,
+                                        unit_public_origin=_prev_or_pub,
                                         n_units=_prev_or_n,
                                         existing_sim=simulation,
                                     )
@@ -493,6 +586,9 @@ def _install_ltci_multidim_hook():
                                     _or_meta["unit_supplied"].pop((_vn_b, _bk), None)
                                     _or_meta["unit_order"].pop((_vn_b, _bk), None)
                                     _or_meta["unit_f32"].pop((_vn_b, _bk), None)
+                                    _or_meta["unit_public_origin"].pop(
+                                        (_vn_b, _bk), None
+                                    )
                                 if _res_yrs_b is not None:
                                     for _uy in _untouched_yrs:
                                         if _uy not in _res_yrs_b:
@@ -541,6 +637,7 @@ def _install_ltci_multidim_hook():
                 self._or_kicker_reorder_ctx = (
                     _prev_ord_tu_ids,
                     _preserved_or_buf_ids,
+                    _prev_sim_tu_ids,
                 )
                 sim = orig_build(
                     self, tax_benefit_system, input_dict, simulation, *args, **kwargs
@@ -548,19 +645,11 @@ def _install_ltci_multidim_hook():
                 self._or_kicker_unit_order = _or_meta["unit_order"]
                 self._or_kicker_unit_f32 = _or_meta["unit_f32"]
                 self._or_kicker_unit_supplied = _or_meta["unit_supplied"]
+                self._or_kicker_unit_public_origin = _or_meta["unit_public_origin"]
                 self._or_kicker_n_units = _or_meta["n_units"]
             except BaseException:
-                _cur_buf_or = getattr(self, "input_buffer", None)
-                if isinstance(_cur_buf_or, dict) and _saved_full_buf is not None:
-                    _cur_buf_or.clear()
-                    _cur_buf_or.update(_saved_full_buf)
-                self._or_kicker_unit_order = _prev_or_order
-                self._or_kicker_unit_f32 = _prev_or_f32
-                self._or_kicker_unit_supplied = _prev_or_sup
-                self._or_kicker_n_units = _prev_or_n
-                restore_or_build_simulation(simulation, _saved_sim_or)
-                restore_or_build_simulation(
-                    getattr(simulation, "baseline", None), _saved_base_or
+                _rollback_or_scope(
+                    self, simulation, _saved_b_or, _saved_sim_or, _saved_base_or
                 )
                 raise
             finally:
@@ -571,6 +660,7 @@ def _install_ltci_multidim_hook():
                 _IN_CSRA_BUILD.reset(tok_b)
                 _PENDING_LTCI_MULTIDIM.set(None)
                 _CSRA_SENTINEL_PERIOD.set(None)
+                _end_or_rollback_scope(_tok_rb_act, _tok_rb_dsk)
             if sim is not None:
                 sim._ltss_init_done = True
                 if isinstance(raw_input, dict):
@@ -598,7 +688,7 @@ def _install_ltci_multidim_hook():
             if getattr(population.entity, "plural", None) == "tax_units":
                 _rctx = getattr(self, "_or_kicker_reorder_ctx", None)
                 if _rctx is not None:
-                    _prev_ids_r, _pres_ids_r = _rctx
+                    _prev_ids_r, _pres_ids_r, _prev_sim_ids_r = _rctx
                     _raw_final_r = (
                         self.entity_ids.get("tax_units")
                         if isinstance(getattr(self, "entity_ids", None), dict)
@@ -633,6 +723,7 @@ def _install_ltci_multidim_hook():
                                     "unit_order",
                                     "unit_f32",
                                     "unit_supplied",
+                                    "unit_public_origin",
                                 ):
                                     _mmap = _meta_r.get(_mkey)
                                     if (
@@ -657,10 +748,80 @@ def _install_ltci_multidim_hook():
                                                         for _k in _rec_v
                                                     },
                                                 )
+                    _raw_final_sim_r = (
+                        self.get_ids("tax_units")
+                        if hasattr(self, "get_ids")
+                        and isinstance(getattr(self, "entity_ids", None), dict)
+                        and "tax_units" in self.entity_ids
+                        else _raw_final_r
+                    )
+                    _final_sim_ids_r = [str(_x) for _x in _raw_final_sim_r]
+                    if (
+                        _prev_sim_ids_r
+                        and len(_final_sim_ids_r) == len(_prev_sim_ids_r)
+                        and _final_sim_ids_r != _prev_sim_ids_r
+                        and set(_final_sim_ids_r) == set(_prev_sim_ids_r)
+                    ):
+                        import numpy as _np_ro_s
+                        from policyengine_core.holders import Holder as _RoHolder
+                        from policyengine_core.holders.helpers import (
+                            get_stored_input as _ro_get_in,
+                        )
 
+                        _old_sim_idx = {_x: _i for _i, _x in enumerate(_prev_sim_ids_r)}
+                        _perm_sim = [_old_sim_idx[_x] for _x in _final_sim_ids_r]
+                        _n_psim = len(_perm_sim)
+                        _sim_ro = population.simulation
+                        _sim_ro_bn = getattr(_sim_ro, "branch_name", "default")
+                        _vis_ro_bns = (
+                            _sim_ro._get_visible_branch_names()
+                            if _sim_ro is not None
+                            and hasattr(_sim_ro, "_get_visible_branch_names")
+                            else (_sim_ro_bn,)
+                        )
+                        _raw_ro_set = getattr(
+                            _RoHolder.set_input, "__wrapped__", _RoHolder.set_input
+                        )
+                        for _vn_s in tuple(OR_REPORTED_INPUT_COMPANIONS) + tuple(
+                            OR_REPORTED_INPUT_COMPANIONS.values()
+                        ):
+                            try:
+                                _h_s = population.get_holder(_vn_s)
+                            except ValueError:
+                                continue
+                            _seen_ps = set()
+                            for _bn_v in _vis_ro_bns:
+                                for _p_s in list(
+                                    _h_s.get_input_periods(branch_name=_bn_v)
+                                ):
+                                    if _p_s in _seen_ps:
+                                        continue
+                                    _seen_ps.add(_p_s)
+                                    _arr_s = _ro_get_in(_h_s, _p_s, _bn_v)
+                                    if _arr_s is None:
+                                        continue
+                                    _np_s = _np_ro_s.asarray(_arr_s)
+                                    if len(_np_s) == _n_psim:
+                                        _perm_arr = _np_s[_perm_sim]
+                                    elif len(_np_s) > 0 and len(_np_s) % _n_psim == 0:
+                                        _reps = len(_np_s) // _n_psim
+                                        _tiled_perm = [
+                                            _pi + _k * _n_psim
+                                            for _k in range(_reps)
+                                            for _pi in _perm_sim
+                                        ]
+                                        _perm_arr = _np_s[_tiled_perm]
+                                    else:
+                                        continue
+                                    _raw_ro_set(
+                                        _h_s, _p_s, _perm_arr, branch_name=_sim_ro_bn
+                                    )
+
+            _pub_vars = tuple(OR_REPORTED_INPUT_COMPANIONS)
             _rep_vars = tuple(OR_REPORTED_INPUT_COMPANIONS.values())
+            _all_or_fin = _pub_vars + _rep_vars
             if getattr(population.entity, "plural", None) != "tax_units" or not any(
-                _rv in self.input_buffer for _rv in _rep_vars
+                _ov in self.input_buffer for _ov in _all_or_fin
             ):
                 return orig_finalize(self, population)
 
@@ -671,6 +832,10 @@ def _install_ltci_multidim_hook():
                 _buffer_period,
             )
 
+            _saved_pub_bufs = {}
+            for _pv_n in _pub_vars:
+                if _pv_n in self.input_buffer:
+                    _saved_pub_bufs[_pv_n] = self.input_buffer.pop(_pv_n)
             _saved_rep_bufs = {}
             for _rv in _rep_vars:
                 if _rv in self.input_buffer:
@@ -684,6 +849,10 @@ def _install_ltci_multidim_hook():
                 _u_f32 = _meta.get("unit_f32") or getattr(
                     self, "_or_kicker_unit_f32", None
                 )
+                _u_pub = _meta.get("unit_public_origin") or getattr(
+                    self, "_or_kicker_unit_public_origin", None
+                )
+                _coll_map = _meta.get("colliding_pub_non_year") or {}
                 _n_u = _meta.get("n_units") or getattr(self, "_or_kicker_n_units", None)
                 if not _n_u:
                     _n_u = self.entity_counts.get("tax_units") or population.count
@@ -692,69 +861,158 @@ def _install_ltci_multidim_hook():
                 )
                 _sim_bn = getattr(population.simulation, "branch_name", "default")
 
+                # Finalize dense/public OR kicker inputs on the simulation's active
+                # branch before companion writes so child branch overrides are
+                # updated and dense public rows are preserved when a sparse
+                # companion is also supplied.
+                for _pv_n, _pbuf in _saved_pub_bufs.items():
+                    try:
+                        _pholder = population.get_holder(_pv_n)
+                    except ValueError:
+                        continue
+                    _pvar = _pholder.variable
+                    _p_in_ps = sorted(
+                        (_buffer_period(_k) for _k in _pbuf),
+                        key=_pe_fin_periods.key_period_size,
+                    )
+                    for _pv in _p_in_ps:
+                        if _pvar.end is not None and _pv.start.date > _pvar.end:
+                            continue
+                        _vals = _pbuf[str(_pv)]
+                        _arr = _np_fin.tile(_vals, population.count // len(_vals))
+                        _mask = None
+                        if _u_f32:
+                            _bk = str(_pv)
+                            _mask = [
+                                _lookup_unit_f32(_u_f32, _pv_n, _bk, _i)
+                                for _i in range(len(_arr))
+                            ]
+                        _tok_m = OR_BUILD_F32_MASK.set(_mask)
+                        try:
+                            _pholder.set_input(_pv, _arr, branch_name=_sim_bn)
+                        finally:
+                            OR_BUILD_F32_MASK.reset(_tok_m)
+
                 for _rv, _buf in _saved_rep_bufs.items():
                     try:
                         _holder = population.get_holder(_rv)
                     except ValueError:
                         continue
                     _var = _holder.variable
-                    _in_ps = [_buffer_period(_k) for _k in _buf]
-                    _pub_origin_keys = _meta.get("public_origin_keys") or set()
-                    _has_pub_orig = any(
-                        (_rv, str(_p_s)) in _pub_origin_keys for _p_s in _in_ps
-                    )
-                    _has_rep_orig = any(
-                        (_rv, str(_p_s)) not in _pub_origin_keys for _p_s in _in_ps
-                    )
-                    if _has_pub_orig and _has_rep_orig:
-                        _phases = [
-                            [
-                                _p_s
-                                for _p_s in _in_ps
-                                if (_rv, str(_p_s)) in _pub_origin_keys
-                            ],
-                            [
-                                _p_s
-                                for _p_s in _in_ps
-                                if (_rv, str(_p_s)) not in _pub_origin_keys
-                            ],
-                        ]
-                    else:
-                        _phases = [_in_ps]
+                    _in_ps = [
+                        _buffer_period(_k)
+                        for _k in _buf
+                        if not (
+                            _var.end is not None
+                            and _buffer_period(_k).start.date > _var.end
+                        )
+                    ]
+                    _phase1_items = []
+                    _phase2_items = []
+                    _coll_entries = _coll_map.get(_rv) or []
+                    if _coll_entries:
+                        _coll_by_p = {}
+                        for _cn_u, _cu_idx, _cpk, _cval, _cf32 in _coll_entries:
+                            if _var.end is not None and _cpk.start.date > _var.end:
+                                continue
+                            _cbk = str(_cpk)
+                            if _cbk not in _coll_by_p:
+                                _coll_by_p[_cbk] = (
+                                    _cpk,
+                                    _np_fin.full(
+                                        population.count,
+                                        OR_MISSING_REPORTED_SENTINEL,
+                                        dtype=_np_fin.float64,
+                                    ),
+                                    [False] * population.count,
+                                )
+                            _c_arr = _coll_by_p[_cbk][1]
+                            _c_f32 = _coll_by_p[_cbk][2]
+                            _c_num = (
+                                float(_cval) if not isinstance(_cval, str) else _cval
+                            )
+                            if isinstance(_c_num, str):
+                                from policyengine_core.tools import (
+                                    eval_expression as _c_eval,
+                                )
 
+                                _c_num = float(_c_eval(_c_num))
+                            _step = _cn_u if _cn_u > 0 else population.count
+                            for _ci in range(_cu_idx, population.count, _step):
+                                _c_arr[_ci] = _c_num
+                                _c_f32[_ci] = bool(_cf32)
+                        for _cpk, _c_arr, _c_f32 in _coll_by_p.values():
+                            _phase1_items.append((_cpk, _c_arr, _c_f32))
+
+                    for _pv in _in_ps:
+                        _bk = str(_pv)
+                        _vals = _buf[_bk]
+                        _arr = _np_fin.tile(_vals, population.count // len(_vals))
+                        _mask = (
+                            [
+                                _lookup_unit_f32(_u_f32, _rv, _bk, _i)
+                                for _i in range(len(_arr))
+                            ]
+                            if _u_f32
+                            else None
+                        )
+                        if isinstance(_u_pub, dict) and (_rv, _bk) in _u_pub:
+                            _pub_flags = _np_fin.array(
+                                [
+                                    _lookup_unit_pub(_u_pub, _rv, _bk, _i)
+                                    for _i in range(len(_arr))
+                                ],
+                                dtype=bool,
+                            )
+                            _has_p1 = bool(_np_fin.any(_pub_flags))
+                            _has_p2 = bool(_np_fin.any(~_pub_flags))
+                            if _has_p1 and _has_p2:
+                                _arr_p1 = _np_fin.where(
+                                    _pub_flags,
+                                    _arr,
+                                    OR_MISSING_REPORTED_SENTINEL,
+                                )
+                                _arr_p2 = _np_fin.where(
+                                    _pub_flags,
+                                    OR_MISSING_REPORTED_SENTINEL,
+                                    _arr,
+                                )
+                                _phase1_items.append((_pv, _arr_p1, _mask))
+                                _phase2_items.append((_pv, _arr_p2, _mask))
+                            elif _has_p1:
+                                _phase1_items.append((_pv, _arr, _mask))
+                            else:
+                                _phase2_items.append((_pv, _arr, _mask))
+                        else:
+                            _phase2_items.append((_pv, _arr, _mask))
+
+                    _phases = [_ph for _ph in (_phase1_items, _phase2_items) if _ph]
                     _groups = []
-                    for _phase_ps in _phases:
-                        _sorted_ps = sorted(
-                            _phase_ps, key=_pe_fin_periods.key_period_size
+                    for _phase_list in _phases:
+                        _sorted_phase = sorted(
+                            _phase_list,
+                            key=lambda _it: _pe_fin_periods.key_period_size(_it[0]),
                         )
                         _phase_groups = []
-                        for _pv in _sorted_ps:
-                            if _var.end is not None and _pv.start.date > _var.end:
-                                continue
-                            _sz = _pe_fin_periods.key_period_size(_pv)
+                        for _item in _sorted_phase:
+                            _sz = _pe_fin_periods.key_period_size(_item[0])
                             if _phase_groups and _phase_groups[-1][0] == _sz:
-                                _phase_groups[-1][1].append(_pv)
+                                _phase_groups[-1][1].append(_item)
                             else:
-                                _phase_groups.append((_sz, [_pv]))
+                                _phase_groups.append((_sz, [_item]))
                         _groups.extend(_phase_groups)
 
-                    for _sz, _grp_ps in _groups:
+                    for _sz, _grp_items in _groups:
                         _non_year_targets = [
-                            _pv
-                            for _pv in _grp_ps
-                            if _pv.unit != _pe_fin_periods.YEAR
-                            and oregon_kicker_target_years(_pv) is not None
+                            _it
+                            for _it in _grp_items
+                            if _it[0].unit != _pe_fin_periods.YEAR
+                            and oregon_kicker_target_years(_it[0]) is not None
                         ]
                         if len(_non_year_targets) >= 2 and len(
                             _non_year_targets
-                        ) == len(_grp_ps):
-                            _items = []
-                            for _pv in _grp_ps:
-                                _vals = _buf[str(_pv)]
-                                _arr = _np_fin.tile(
-                                    _vals, population.count // len(_vals)
-                                )
-                                _items.append((_pv, _arr))
+                        ) == len(_grp_items):
+                            _items = [(_it[0], _it[1]) for _it in _grp_items]
                             apply_or_reported_group_set_input(
                                 _holder,
                                 _items,
@@ -766,22 +1024,15 @@ def _install_ltci_multidim_hook():
                             )
                             continue
 
-                        for _pv in _grp_ps:
-                            _vals = _buf[str(_pv)]
-                            _arr = _np_fin.tile(_vals, population.count // len(_vals))
-                            _mask = None
-                            if _u_f32:
-                                _bk = str(_pv)
-                                _mask = [
-                                    _lookup_unit_f32(_u_f32, _rv, _bk, _i)
-                                    for _i in range(len(_arr))
-                                ]
+                        for _pv, _arr, _mask in _grp_items:
                             _tok_m = OR_BUILD_F32_MASK.set(_mask)
                             try:
                                 _holder.set_input(_pv, _arr, branch_name=_sim_bn)
                             finally:
                                 OR_BUILD_F32_MASK.reset(_tok_m)
             finally:
+                for _pv_n, _pbuf in _saved_pub_bufs.items():
+                    self.input_buffer[_pv_n] = _pbuf
                 for _rv, _buf in _saved_rep_bufs.items():
                     self.input_buffer[_rv] = _buf
 
@@ -801,7 +1052,13 @@ def _install_ltci_multidim_hook():
                 return orig_build_vars(
                     self, tax_benefit_system, input_dict, simulation, *args, **kwargs
                 )
-            _saved_sim_bv = snapshot_or_build_simulation(simulation)
+            (
+                _tok_bv_act,
+                _tok_bv_dsk,
+                _saved_b_bv,
+                _saved_sim_bv,
+                _saved_base_bv,
+            ) = _begin_or_rollback_scope(self, simulation)
             _flat_meta = {"unit_f32": {}}
             if isinstance(input_dict, dict):
                 import numpy as _np_bv_f32
@@ -846,15 +1103,15 @@ def _install_ltci_multidim_hook():
                                     len(_pv_bv),
                                     _f32_map_bv,
                                 )
-            # Flat input skips preprocess_situation, which does this for the rest.
-            renamed_input = _enter_flat_inputs_before_response(
-                input_dict, self.default_period, tax_benefit_system, simulation
-            )
             tok_bv = _IN_CSRA_BUILD.set(True)
             tok_bv_m = (
                 OR_BUILD_UNIT_META.set(_flat_meta) if _flat_meta["unit_f32"] else None
             )
             try:
+                # Flat input skips preprocess_situation, which does this for the rest.
+                renamed_input = _enter_flat_inputs_before_response(
+                    input_dict, self.default_period, tax_benefit_system, simulation
+                )
                 sim = orig_build_vars(
                     self,
                     tax_benefit_system,
@@ -864,13 +1121,16 @@ def _install_ltci_multidim_hook():
                     **kwargs,
                 )
             except BaseException:
-                restore_or_build_simulation(simulation, _saved_sim_bv)
+                _rollback_or_scope(
+                    self, simulation, _saved_b_bv, _saved_sim_bv, _saved_base_bv
+                )
                 raise
             finally:
                 if tok_bv_m is not None:
                     OR_BUILD_UNIT_META.reset(tok_bv_m)
                 _IN_CSRA_BUILD.reset(tok_bv)
                 _CSRA_SENTINEL_PERIOD.set(None)
+                _end_or_rollback_scope(_tok_bv_act, _tok_bv_dsk)
             if sim is not None:
                 sim._ltss_init_done = True
                 # Batch 6 R67 P1 #1: Mark every flat-builder LTCI input period
@@ -931,59 +1191,24 @@ def _install_ltci_multidim_hook():
                 return orig_build_dict(
                     self, tax_benefit_system, input_dict, simulation, *args, **kwargs
                 )
-            _saved_sim_bd = snapshot_or_build_simulation(simulation)
-            _saved_base_bd = snapshot_or_build_simulation(
-                getattr(simulation, "baseline", None)
-            )
-            _cur_buf_bd = getattr(self, "input_buffer", None)
-            _saved_buf_bd = (
-                {
-                    _k: (dict(_v) if isinstance(_v, dict) else _v)
-                    for _k, _v in _cur_buf_bd.items()
-                }
-                if isinstance(_cur_buf_bd, dict)
-                else None
-            )
-            _cur_eids_bd = getattr(self, "entity_ids", None)
-            _saved_eids_bd = (
-                {
-                    _k: (list(_v) if isinstance(_v, list) else _v)
-                    for _k, _v in _cur_eids_bd.items()
-                }
-                if isinstance(_cur_eids_bd, dict)
-                else None
-            )
-            _cur_ecnt_bd = getattr(self, "entity_counts", None)
-            _saved_ecnt_bd = (
-                dict(_cur_ecnt_bd) if isinstance(_cur_ecnt_bd, dict) else None
-            )
-            _prev_ord_bd = getattr(self, "_or_kicker_unit_order", None)
-            _prev_f32_bd = getattr(self, "_or_kicker_unit_f32", None)
-            _prev_sup_bd = getattr(self, "_or_kicker_unit_supplied", None)
-            _prev_n_bd = getattr(self, "_or_kicker_n_units", None)
+            (
+                _tok_bd_act,
+                _tok_bd_dsk,
+                _saved_b_bd,
+                _saved_sim_bd,
+                _saved_base_bd,
+            ) = _begin_or_rollback_scope(self, simulation)
             try:
                 return orig_build_dict(
                     self, tax_benefit_system, input_dict, simulation, *args, **kwargs
                 )
             except BaseException:
-                if isinstance(_cur_buf_bd, dict) and _saved_buf_bd is not None:
-                    _cur_buf_bd.clear()
-                    _cur_buf_bd.update(_saved_buf_bd)
-                if isinstance(_cur_eids_bd, dict) and _saved_eids_bd is not None:
-                    _cur_eids_bd.clear()
-                    _cur_eids_bd.update(_saved_eids_bd)
-                if isinstance(_cur_ecnt_bd, dict) and _saved_ecnt_bd is not None:
-                    _cur_ecnt_bd.clear()
-                    _cur_ecnt_bd.update(_saved_ecnt_bd)
-                self._or_kicker_unit_order = _prev_ord_bd
-                self._or_kicker_unit_f32 = _prev_f32_bd
-                self._or_kicker_unit_supplied = _prev_sup_bd
-                self._or_kicker_n_units = _prev_n_bd
-                restore_or_build_simulation(simulation, _saved_sim_bd)
-                restore_or_build_simulation(
-                    getattr(simulation, "baseline", None), _saved_base_bd
+                _rollback_or_scope(
+                    self, simulation, _saved_b_bd, _saved_sim_bd, _saved_base_bd
                 )
                 raise
+            finally:
+                _end_or_rollback_scope(_tok_bd_act, _tok_bd_dsk)
 
         wrapped_build_from_dict._rolls_back_or_build_dict = True
         SimulationBuilder.build_from_dict = wrapped_build_from_dict
@@ -1576,6 +1801,20 @@ def _install_ltci_multidim_hook():
                                     _stored_yr,
                                     branch_name=branch_name,
                                 )
+                                _written_or_m = OR_BUILD_WRITTEN_YEARS.get()
+                                if isinstance(_written_or_m, dict):
+                                    from policyengine_core.holders.helpers import (
+                                        get_input_branch as _or_get_ib,
+                                    )
+
+                                    _eff_bn_w = (
+                                        _or_get_ib(_rep_h)
+                                        if branch_name == "default"
+                                        else branch_name
+                                    )
+                                    _written_or_m.setdefault(
+                                        (id(_rep_h), _eff_bn_w, str(_or_yr)), set()
+                                    ).update(range(len(_stored_yr)))
                     elif (
                         _or_pub is not None
                         and _or_pub in sim_s.tax_benefit_system.variables

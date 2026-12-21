@@ -3996,7 +3996,7 @@ def test_or_kicker_r16_regressions():
     s13.get_array(tax, 2024)[0] = 9_999.0
     assert float(ch13.calculate(tax, 2024)[0]) == pytest.approx(9_999.0)
 
-    # Child-side rejection preserves parent/child sharing
+    # Child-side rejection preserves parent/child sharing (mutate parent before child's first read)
     s13_c = Simulation(
         tax_benefit_system=tbs,
         situation={
@@ -4015,7 +4015,8 @@ def test_or_kicker_r16_regressions():
             },
             ch13_c,
         )
-    assert float(ch13_c.calculate(tax, 2024)[0]) == pytest.approx(3_000.0)
+    s13_c.get_array(tax, 2024)[0] = 9_999.0
+    assert float(ch13_c.calculate(tax, 2024)[0]) == pytest.approx(9_999.0)
 
     # P2 #1: Disk-backed storage retains 1 path across 3 rejected + 3 successful replacements
     s_dk = Simulation(
@@ -4095,3 +4096,449 @@ def test_or_kicker_r16_regressions():
     )
     t_exp24 = s_exp2.calculate(tax, 2024)
     assert [float(t_exp24[0]), float(t_exp24[2])] == pytest.approx([2_000.0, 2_000.0])
+
+
+def test_or_kicker_r17_regressions():
+    """R17 regressions for all 1 P0, 16 P1s, and 2 P2s from R16."""
+    import numpy as np
+    from policyengine_core.data_storage import on_disk_storage
+    from policyengine_core.data_storage.on_disk_storage import OnDiskStorage
+    from policyengine_core.errors import PeriodMismatchError, SituationParsingError
+    from policyengine_core.experimental.memory_config import MemoryConfig
+    from policyengine_core.simulations import SimulationBuilder
+    from policyengine_us import CountryTaxBenefitSystem, Simulation
+
+    tbs = CountryTaxBenefitSystem()
+    tax = "or_income_tax_before_credits"
+    rep = "or_reported_income_tax_before_credits"
+    cred = "or_credit_for_taxes_paid_to_another_state"
+
+    def _two(a_tax=None, b_tax=None, *, rev=False, full=False, a_extra=None):
+        ta = {"members": ["a"]}
+        tb = {"members": ["b"]}
+        if a_tax is not None:
+            ta[tax] = a_tax
+        if b_tax is not None:
+            tb[tax] = b_tax
+        if a_extra:
+            ta.update(a_extra)
+        sit = {
+            "people": {
+                "a": {"age": {2025: 35}, "employment_income": {2025: 50_000}},
+                "b": {"age": {2025: 35}, "employment_income": {2025: 50_000}},
+            },
+            "tax_units": {"b": tb, "a": ta} if rev else {"a": ta, "b": tb},
+            "households": {
+                "ha": {"members": ["a"], "state_code": {2025: "OR"}},
+                "hb": {"members": ["b"], "state_code": {2025: "OR"}},
+            },
+        }
+        if full:
+            sit["families"] = {"fa": {"members": ["a"]}, "fb": {"members": ["b"]}}
+            sit["spm_units"] = {"sa": {"members": ["a"]}, "sb": {"members": ["b"]}}
+            sit["marital_units"] = {"ma": {"members": ["a"]}, "mb": {"members": ["b"]}}
+        return sit
+
+    # P0: Rollback preserves disk-backed files loaded via OnDiskStorage.restore()
+    s_p0 = Simulation(
+        tax_benefit_system=tbs,
+        situation={
+            "people": {"a": {"age": {2025: 35}, "employment_income": {2025: 50_000}}},
+            "tax_units": {"a": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {2025: "OR"}}},
+        },
+    )
+    s_p0.memory_config = MemoryConfig(max_memory_occupation=0)
+    s_p0.set_input(tax, 2024, [3_000])
+    ds_p0 = s_p0.get_holder(tax)._disk_storage
+    assert ds_p0 is not None
+    other_p0 = OnDiskStorage(ds_p0.storage_dir, preserve_storage_dir=True)
+    other_p0.put(np.array([7_000], dtype=np.float32), 2023)
+    ds_p0.restore()
+    with pytest.raises(PeriodMismatchError):
+        SimulationBuilder().build_from_variables(
+            tbs,
+            {cred: {2024: [100], "month:2024-01:12": [999]}},
+            s_p0,
+        )
+    assert float(ds_p0.get(2023)[0]) == pytest.approx(7_000.0)
+    assert float(other_p0.get(2023)[0]) == pytest.approx(7_000.0)
+
+    # P1 #1: Rollback does not reauthorize writes to disk files shared across fork
+    s_fk = Simulation(
+        tax_benefit_system=tbs,
+        situation={
+            "people": {"a": {"age": {2025: 35}, "employment_income": {2025: 50_000}}},
+            "tax_units": {"a": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {2025: "OR"}}},
+        },
+    )
+    s_fk.memory_config = MemoryConfig(max_memory_occupation=0)
+    s_fk.set_input(tax, 2024, [3_000])
+    ds_fk = s_fk.get_holder(tax)._disk_storage
+    orig_fk_path = ds_fk._files["default_2024"]
+    on_disk_storage._count_fork()
+    with pytest.raises(PeriodMismatchError):
+        SimulationBuilder().build_from_variables(
+            tbs,
+            {
+                tax: {2024: [500]},
+                cred: {2024: [100], "month:2024-01:12": [999]},
+            },
+            s_fk,
+        )
+    SimulationBuilder().build_from_variables(tbs, {tax: {2024: [3_001]}}, s_fk)
+    assert float(np.load(orig_fk_path)[0]) == pytest.approx(3_000.0)
+    assert float(s_fk.calculate(tax, 2024)[0]) == pytest.approx(3_001.0)
+
+    # P1 #2: Expanded axis cells clear stale tax for omitted filers (single & grouped)
+    ax_emp = [
+        [
+            {
+                "name": "employment_income",
+                "min": 40_000,
+                "max": 50_000,
+                "count": 2,
+                "period": "2025",
+            }
+        ]
+    ]
+    for b_upd in (
+        {"month:2023-01:24": 1_000, 2025: 3_000},
+        {"month:2020-01:24": 100, "month:2023-01:24": 1_000, 2025: 3_000},
+    ):
+        sit_init = _two({2024: 1_000, 2025: 3_000}, {2025: 3_000}, full=True)
+        sit_init["axes"] = ax_emp
+        s_ax = Simulation(tax_benefit_system=tbs, situation=sit_init)
+        sit_rep = _two({2025: 3_000}, b_upd, full=True)
+        sit_rep["axes"] = ax_emp
+        SimulationBuilder().build_from_entities(tbs, sit_rep, s_ax)
+        s_ax.drop_computed_arrays()
+        assert np.allclose(
+            s_ax.calculate("or_kicker", 2025),
+            [295.89, 49.315, 295.89, 49.315],
+            atol=0.05,
+        )
+
+    # P1 #3: Annual replacements preserve untouched companion rows
+    s_unt = Simulation(
+        tax_benefit_system=tbs,
+        situation=_two({2024: 2_000, 2025: 3_000}, {2025: 3_000}),
+    )
+    SimulationBuilder().build_from_entities(
+        tbs, _two(None, {2023: 500, 2024: 500}), s_unt
+    )
+    s_unt.drop_computed_arrays()
+    assert float(s_unt.calculate("or_kicker", 2025)[0]) == pytest.approx(
+        197.26, abs=0.05
+    )
+
+    # P1 #4: Inherited public tax receives consistent omission treatment on child branch
+    s_ch_om = Simulation(
+        tax_benefit_system=tbs,
+        situation=_two({2024: 1_000, 2025: 3_000}, {2024: 500, 2025: 3_000}),
+    )
+    ch_om = s_ch_om.get_branch("child")
+    SimulationBuilder().build_from_entities(
+        tbs, _two(None, {"month:2023-01:24": 1_000}), ch_om
+    )
+    ch_om.drop_computed_arrays()
+    assert float(ch_om.calculate("or_kicker", 2025)[0]) == pytest.approx(
+        295.89, abs=0.05
+    )
+
+    # P1 #5: Dense annual builder writes update existing child branch overrides
+    s_ch_dn = Simulation(
+        tax_benefit_system=tbs, situation=_two({2025: 3_000}, {2025: 3_000})
+    )
+    ch_dn = s_ch_dn.get_branch("child")
+    ch_dn.set_input(tax, 2024, [2_000, 0])
+    SimulationBuilder().build_from_entities(
+        tbs, _two({2024: 1_000, 2025: 3_000}, {2024: 500, 2025: 3_000}), ch_dn
+    )
+    ch_dn.drop_computed_arrays()
+    assert np.allclose(ch_dn.calculate("or_kicker", 2025), [98.63, 49.315], atol=0.05)
+
+    # P1 #6: Reordering tax units with a fresh builder permutes retained liabilities
+    s_reord = Simulation(
+        tax_benefit_system=tbs,
+        situation=_two({2024: 2_000, 2025: 3_000}, {2025: 3_000}, full=True),
+    )
+    SimulationBuilder().build_from_entities(
+        tbs, _two({2025: 3_000}, {2025: 3_000}, rev=True, full=True), s_reord
+    )
+    s_reord.drop_computed_arrays()
+    assert np.allclose(
+        s_reord.calculate("or_kicker", 2025, map_to="person"),
+        [197.26, 295.89],
+        atol=0.05,
+    )
+
+    # P1 #7: Per-filer public origin isolates A's aggregate allocation from B's
+    s_iso = Simulation(
+        tax_benefit_system=tbs,
+        situation=_two(
+            {2023: 1_000},
+            {"month:2023-01:24": 1_000},
+            a_extra={rep: {"month:2023-01:24": 1_000}},
+            full=True,
+        ),
+    )
+    assert abs(float(s_iso.calculate("or_kicker", 2025)[0])) < 1e-4
+
+    # P1 #8: Builder reuse and pre-preprocessed situation retain public-before-reported precedence
+    b_p8 = SimulationBuilder()
+    sit_p8 = _two(
+        {2023: 1_000},
+        {2025: 3_000},
+        a_extra={rep: {"month:2023-01:24": 1_000}},
+        full=True,
+    )
+    b_p8.build_from_dict(tbs, sit_p8)
+    s_p8_reuse = b_p8.build_from_dict(tbs, _two({2022: 200}, {2022: 200}, full=True))
+    assert abs(float(s_p8_reuse.calculate("or_kicker", 2025)[0])) < 1e-4
+    sit_p8_pre = tbs.preprocess_situation(
+        _two(
+            {2023: 1_000},
+            {2025: 3_000},
+            a_extra={rep: {"month:2023-01:24": 1_000}},
+            full=True,
+        )
+    )
+    s_p8_pre = SimulationBuilder().build_from_dict(tbs, sit_p8_pre)
+    assert abs(float(s_p8_pre.calculate("or_kicker", 2025)[0])) < 1e-4
+
+    # P1 #9: Sparse companion does not erase another filer's dense annual tax
+    s_p9 = Simulation(
+        tax_benefit_system=tbs,
+        situation=_two(
+            {2024: 2_000, 2025: 3_000},
+            {2024: 1_000, 2025: 3_000},
+            a_extra={rep: {2024: 500}},
+            full=True,
+        ),
+    )
+    assert np.allclose(s_p9.calculate("or_kicker", 2025), [49.315, 98.63], atol=0.05)
+
+    # P1 #10: Sparse merging validates colliding public inputs & conflicting aggregates
+    with pytest.raises(SituationParsingError):
+        Simulation(
+            tax_benefit_system=tbs,
+            situation=_two(
+                {2024: "not numeric", 2025: 3_000},
+                {2024: 1_000},
+                a_extra={rep: {2024: 500}},
+                full=True,
+            ),
+        )
+    with pytest.raises(SituationParsingError):
+        Simulation(
+            tax_benefit_system=tbs,
+            situation=_two(
+                {"month:2023-01:24": 1_000},
+                {2025: 3_000},
+                a_extra={rep: {"month:2023-01:24": 500}},
+                full=True,
+            ),
+        )
+
+    # P1 #11: Whole-year DAY selector enforces annual conflict checking
+    s_day = Simulation(
+        tax_benefit_system=tbs,
+        situation=_two({2024: 2_000, 2025: 3_000}, {2025: 3_000}, full=True),
+    )
+    with pytest.raises(PeriodMismatchError):
+        s_day.set_input(tax, "day:2024-01-01:366", [1_000, 0])
+
+    # P1 #12: Rejected direct flat build_from_variables preserves reform baseline SS retirement
+    s_bv = Simulation(
+        tax_benefit_system=tbs,
+        situation={
+            "people": {"a": {"age": {2025: 67}, "employment_income": {2025: 50_000}}},
+            "tax_units": {"a": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {2025: "OR"}}},
+        },
+        reform=(),
+    )
+    s_bv.baseline.set_input("social_security_across_the_board_factor", 2025, [0.5])
+    s_bv.baseline.set_input("social_security_retirement", 2025, [3_000])
+    with pytest.raises(PeriodMismatchError):
+        SimulationBuilder().build_from_variables(
+            tbs,
+            {
+                "social_security_retirement": {2025: [999]},
+                cred: {2024: [100], "month:2024-01:12": [999]},
+            },
+            s_bv,
+        )
+    s_bv.baseline.drop_computed_arrays()
+    assert float(
+        s_bv.baseline.calculate("social_security_retirement", 2025)[0]
+    ) == pytest.approx(3_000.0)
+
+    # P1 #13: Rejected direct build_from_entities restores tax-unit ID ordering
+    b_p13 = SimulationBuilder()
+    s_p13 = b_p13.build_from_entities(
+        tbs,
+        _two({2024: 1_000, 2025: 3_000}, {2024: 1_500, 2025: 3_000}, full=True),
+    )
+    bad_p13 = _two(
+        {2024: 500, 2025: 3_000}, {2024: 700, 2025: 3_000}, rev=True, full=True
+    )
+    bad_p13["_dataset_inputs"] = True
+    bad_p13["_social_security_input_provenance"] = {"version": 3}
+    with pytest.raises(ValueError):
+        b_p13.build_from_entities(tbs, bad_p13, s_p13)
+    s_p13_next = b_p13.build_from_entities(
+        tbs, _two({2025: 2_500}, {2025: 2_500}, full=True)
+    )
+    assert np.allclose(
+        s_p13_next.calculate("or_kicker", 2025), [98.63, 147.945], atol=0.05
+    )
+
+    # P1 #14: Rejected metadata updates roll back builder arrays AND axis state
+    b_p14a = SimulationBuilder()
+    s_p14a = b_p14a.build_from_dict(
+        tbs, _two({2024: 1_000, 2025: 3_000}, {2024: 1_500, 2025: 3_000}, full=True)
+    )
+    bad_p14a = _two({2024: 500, 2025: 3_000}, {2024: 700, 2025: 3_000}, full=True)
+    bad_p14a["people"]["a"]["age"] = {2025: 77}
+    bad_p14a["households"]["ha"]["state_code"] = {2025: "CA"}
+    bad_p14a["_dataset_inputs"] = True
+    bad_p14a["_social_security_input_provenance"] = {"version": 3}
+    with pytest.raises(ValueError):
+        b_p14a.build_from_dict(tbs, bad_p14a, s_p14a)
+    nxt_p14a = _two({2025: 2_500}, {2025: 2_500}, full=True)
+    del nxt_p14a["people"]["a"]["age"]
+    del nxt_p14a["households"]["ha"]["state_code"]
+    s_p14a_next = b_p14a.build_from_dict(tbs, nxt_p14a)
+    assert np.allclose(
+        s_p14a_next.calculate("or_kicker", 2025), [98.63, 147.945], atol=0.05
+    )
+
+    b_p14b = SimulationBuilder()
+    s_p14b = b_p14b.build_from_dict(
+        tbs, _two({2024: 1_000, 2025: 3_000}, {2024: 1_500, 2025: 3_000}, full=True)
+    )
+    bad_p14b = _two({2024: 500, 2025: 3_000}, {2024: 700, 2025: 3_000}, full=True)
+    bad_p14b["axes"] = [
+        [
+            {
+                "name": "employment_income",
+                "min": 50_000,
+                "max": 50_000,
+                "count": 1,
+                "period": "2025",
+            }
+        ]
+    ]
+    bad_p14b["_dataset_inputs"] = True
+    bad_p14b["_social_security_input_provenance"] = {"version": 3}
+    with pytest.raises(ValueError):
+        b_p14b.build_from_dict(tbs, bad_p14b, s_p14b)
+    s_p14b_next = b_p14b.build_from_dict(
+        tbs, _two({2025: 2_500}, {2025: 2_500}, full=True)
+    )
+    assert np.allclose(
+        s_p14b_next.calculate("or_kicker", 2025), [98.63, 147.945], atol=0.05
+    )
+
+    # P1 #15: Rejected metadata restores _ltss_builder_input (TX CCS countable income)
+    tx_sit = {
+        "people": {
+            "adult": {"age": {2025: 40}, "is_tax_unit_dependent": {2025: False}},
+            "teen": {
+                "age": {2025: 16},
+                "is_full_time_college_student": {2025: False},
+                "employment_income": {2025: 12_000},
+            },
+        },
+        "families": {"f": {"members": ["adult", "teen"]}},
+        "tax_units": {"tu": {"members": ["adult", "teen"]}},
+        "spm_units": {"s": {"members": ["adult", "teen"]}},
+        "marital_units": {
+            "m1": {"members": ["adult"]},
+            "m2": {"members": ["teen"]},
+        },
+        "households": {"h": {"members": ["adult", "teen"], "state_code": {2025: "TX"}}},
+    }
+    s_tx = SimulationBuilder().build_from_dict(tbs, tx_sit)
+    before_tx = float(s_tx.calculate("tx_ccs_countable_income", "2025-01")[0])
+    bad_tx = {
+        "people": {
+            "adult": {"age": {2025: 40}, "is_tax_unit_dependent": {2025: False}},
+            "teen": {
+                "age": {2025: 16},
+                "is_full_time_college_student": {2025: False},
+                "employment_income": {2025: 12_000},
+                "is_tax_unit_dependent": {2025: False},
+            },
+        },
+        "families": {"f": {"members": ["adult", "teen"]}},
+        "tax_units": {"tu": {"members": ["adult", "teen"]}},
+        "spm_units": {"s": {"members": ["adult", "teen"]}},
+        "marital_units": {
+            "m1": {"members": ["adult"]},
+            "m2": {"members": ["teen"]},
+        },
+        "households": {"h": {"members": ["adult", "teen"], "state_code": {2025: "TX"}}},
+        "_dataset_inputs": True,
+        "_social_security_input_provenance": {"version": 3},
+    }
+    with pytest.raises(ValueError):
+        SimulationBuilder().build_from_dict(tbs, bad_tx, s_tx)
+    s_tx.drop_computed_arrays()
+    assert float(
+        s_tx.calculate("tx_ccs_countable_income", "2025-01")[0]
+    ) == pytest.approx(before_tx)
+
+    # P1 #16 + P2 #1: Child-side rollback preserves read-only-base NumPy view sharing
+    s_ro = Simulation(
+        tax_benefit_system=tbs,
+        situation={
+            "people": {"a": {"age": {2025: 35}, "employment_income": {2025: 50_000}}},
+            "tax_units": {"a": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {2025: "OR"}}},
+        },
+    )
+    z_ro = np.array([3_000.0], dtype=np.float32)
+    v_ro = z_ro.view()
+    z_ro.setflags(write=False)
+    s_ro.set_input(tax, 2024, v_ro)
+    ch_ro = s_ro.get_branch("child")
+    with pytest.raises(PeriodMismatchError):
+        SimulationBuilder().build_from_variables(
+            tbs,
+            {
+                tax: {2024: [500]},
+                cred: {2024: [100], "month:2024-01:12": [999]},
+            },
+            ch_ro,
+        )
+    s_ro.get_array(tax, 2024)[0] = 9_999.0
+    assert float(ch_ro.calculate(tax, 2024)[0]) == pytest.approx(9_999.0)
+
+    # P2 #2: Unrelated builder update performs zero reads of owned disk-backed tax arrays
+    s_io = Simulation(
+        tax_benefit_system=tbs,
+        situation={
+            "people": {"a": {"age": {2025: 35}, "employment_income": {2025: 50_000}}},
+            "tax_units": {"a": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {2025: "OR"}}},
+        },
+    )
+    s_io.memory_config = MemoryConfig(max_memory_occupation=0)
+    for yr_io, amt_io in ((2022, 1_000), (2023, 2_000), (2024, 3_000)):
+        s_io.set_input(tax, yr_io, [amt_io])
+    ds_io = s_io.get_holder(tax)._disk_storage
+    assert ds_io is not None
+    get_calls = []
+    orig_ds_get = ds_io.get
+
+    def _counting_get(*a, **kw):
+        get_calls.append((a, kw))
+        return orig_ds_get(*a, **kw)
+
+    ds_io.get = _counting_get
+    SimulationBuilder().build_from_dict(tbs, {"age": {2025: [40]}}, s_io)
+    assert len(get_calls) == 0

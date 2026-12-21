@@ -1,11 +1,14 @@
-from collections import defaultdict
+from collections import OrderedDict, defaultdict
 from contextvars import ContextVar
+import copy
 import math
+import os
 
 import numpy as np
 from policyengine_core.data_storage.store_history import next_sequence_number
 from policyengine_core.periods import (
     DAY,
+    ETERNITY,
     MONTH,
     YEAR,
     key_period_size,
@@ -39,6 +42,10 @@ OR_KICKER_CANONICAL_VARIABLES = (
 OR_BUILD_WRITTEN_YEARS = ContextVar("OR_BUILD_WRITTEN_YEARS", default=None)
 OR_BUILD_UNIT_META = ContextVar("OR_BUILD_UNIT_META", default=None)
 OR_BUILD_F32_MASK = ContextVar("OR_BUILD_F32_MASK", default=None)
+OR_SNAPSHOT_ACTIVE = ContextVar("OR_SNAPSHOT_ACTIVE", default=None)
+OR_DISK_BACKUP = ContextVar("OR_DISK_BACKUP", default=None)
+_PREPROCESSED_OR_META = OrderedDict()
+_PREPROCESSED_OR_META_MAX = 64
 
 
 def oregon_kicker_target_years(key):
@@ -92,6 +99,188 @@ def _is_float32_input(amount):
 def _eval_numeric_input(value):
     """Evaluate scalar string arithmetic expressions matching Core's parser."""
     return eval_expression(value) if isinstance(value, str) else value
+
+
+def _is_valid_numeric_input(value):
+    """Return True if ``value`` parses as a numeric scalar for Core float inputs."""
+    try:
+        float(_eval_numeric_input(value))
+        return True
+    except Exception:
+        return False
+
+
+def _unit_slot_map(tax_units, meta):
+    """Map each tax_unit ID to its canonical unit slot index and total count."""
+    retained_ids = meta.get("retained_ids") if isinstance(meta, dict) else None
+    cand_map = (
+        {str(eid): idx for idx, eid in enumerate(retained_ids)}
+        if isinstance(retained_ids, (list, tuple)) and retained_ids
+        else {}
+    )
+    has_tus = isinstance(tax_units, dict) and bool(tax_units)
+    use_retained = bool(cand_map) and any(str(uid) in cand_map for uid in tax_units)
+    if use_retained:
+        used_slots = {cand_map[str(uid)] for uid in tax_units if str(uid) in cand_map}
+        n_u = max(len(retained_ids), len(tax_units))
+        free_slots = iter(i for i in range(n_u) if i not in used_slots)
+    else:
+        n_u = len(tax_units) if has_tus else 1
+        free_slots = iter(())
+    slot_map = {}
+    for raw_idx, uid in enumerate(tax_units):
+        if use_retained:
+            slot_map[uid] = (
+                cand_map[str(uid)]
+                if str(uid) in cand_map
+                else next(free_slots, raw_idx)
+            )
+        else:
+            slot_map[uid] = raw_idx
+    return n_u, slot_map
+
+
+def _lookup_unit_pub(unit_pub, var_name, bk, row_idx):
+    if not isinstance(unit_pub, dict) or var_name is None:
+        return False
+    info = unit_pub.get((var_name, bk))
+    if info is None:
+        return False
+    rec_n, pub_idxs = info
+    if rec_n <= 0:
+        return False
+    return (row_idx % rec_n) in pub_idxs
+
+
+def _is_unit_declared(declared_units, var_name, row_idx):
+    if not isinstance(declared_units, dict) or var_name is None:
+        return False
+    info = declared_units.get(var_name)
+    if info is None:
+        return False
+    if isinstance(info, tuple) and len(info) == 2:
+        rec_n, decl_idxs = info
+        if rec_n > 0:
+            return (row_idx % rec_n) in decl_idxs
+        return row_idx in decl_idxs
+    return row_idx in info
+
+
+def _or_preprocessed_signature(situation):
+    """Build a compact hashable signature for OR reported inputs in ``situation``."""
+    if not isinstance(situation, dict):
+        return None
+    rep_vars = tuple(OR_REPORTED_INPUT_COMPANIONS.values())
+    tu_sig = []
+    tax_units = situation.get("tax_units")
+    if isinstance(tax_units, dict):
+        for uid, tu in tax_units.items():
+            if not isinstance(tu, dict):
+                continue
+            var_entries = []
+            for rv in rep_vars:
+                if rv not in tu:
+                    continue
+                raw = tu[rv]
+                if isinstance(raw, dict):
+                    items = tuple((str(k), repr(v)) for k, v in raw.items())
+                else:
+                    items = repr(raw)
+                var_entries.append((rv, items))
+            if var_entries:
+                tu_sig.append((str(uid), tuple(var_entries)))
+    ax_sig = []
+    axes = situation.get("axes")
+    if isinstance(axes, (list, tuple)):
+        for group in axes:
+            if not isinstance(group, (list, tuple)):
+                continue
+            for ax in group:
+                if isinstance(ax, dict) and ax.get("name") in rep_vars:
+                    ax_sig.append(
+                        (
+                            ax.get("name"),
+                            str(ax.get("period")),
+                            ax.get("index", 0),
+                            repr(ax.get("min")),
+                            repr(ax.get("max")),
+                            ax.get("count", 1),
+                        )
+                    )
+    if not tu_sig and not ax_sig:
+        return None
+    return (tuple(tu_sig), tuple(ax_sig))
+
+
+def _save_preprocessed_or_meta(situation, local_meta):
+    sig = _or_preprocessed_signature(situation)
+    if sig is None:
+        return
+    saved = {
+        "unit_public_origin": {
+            k: (v[0], set(v[1]))
+            for k, v in (local_meta.get("unit_public_origin") or {}).items()
+        },
+        "colliding_pub_non_year": {
+            k: list(v)
+            for k, v in (local_meta.get("colliding_pub_non_year") or {}).items()
+        },
+        "unit_order": {
+            k: (v[0], dict(v[1]))
+            for k, v in (local_meta.get("unit_order") or {}).items()
+        },
+        "unit_f32": {
+            k: (v[0], dict(v[1])) for k, v in (local_meta.get("unit_f32") or {}).items()
+        },
+        "unit_supplied": {
+            k: (v[0], set(v[1]))
+            for k, v in (local_meta.get("unit_supplied") or {}).items()
+        },
+    }
+    _PREPROCESSED_OR_META[sig] = saved
+    _PREPROCESSED_OR_META.move_to_end(sig)
+    while len(_PREPROCESSED_OR_META) > _PREPROCESSED_OR_META_MAX:
+        _PREPROCESSED_OR_META.popitem(last=False)
+
+
+def _load_preprocessed_or_meta(situation, meta):
+    if meta is None:
+        return
+    sig = _or_preprocessed_signature(situation)
+    if sig is None:
+        return
+    saved = _PREPROCESSED_OR_META.get(sig)
+    if saved is None:
+        return
+    pub_orig = meta.setdefault("unit_public_origin", {})
+    for k, (rn, s) in saved["unit_public_origin"].items():
+        prev = pub_orig.get(k)
+        if prev is not None and prev[0] == rn:
+            prev[1].update(s)
+        else:
+            pub_orig[k] = (rn, set(s))
+    coll = meta.setdefault("colliding_pub_non_year", {})
+    for k, items in saved["colliding_pub_non_year"].items():
+        dst = coll.setdefault(k, [])
+        for it in items:
+            if it not in dst:
+                dst.append(it)
+    for map_name in ("unit_order", "unit_f32"):
+        dst_m = meta.setdefault(map_name, {})
+        for k, (rn, d) in saved[map_name].items():
+            prev = dst_m.get(k)
+            if prev is None or prev[0] != rn:
+                dst_m[k] = (rn, dict(d))
+            else:
+                for u_i, val in d.items():
+                    prev[1].setdefault(u_i, val)
+    sup_m = meta.setdefault("unit_supplied", {})
+    for k, (rn, s) in saved["unit_supplied"].items():
+        prev = sup_m.get(k)
+        if prev is not None and prev[0] == rn:
+            prev[1].update(s)
+        else:
+            sup_m[k] = (rn, set(s))
 
 
 def _matches_core_float_total(total, known_values, *, is_float32=False):
@@ -188,24 +377,18 @@ def record_or_build_unit_meta(situation, default_period, meta, *, merge_only=Fal
     unit_f32 = meta.setdefault("unit_f32", {})
     unit_supplied = meta.setdefault("unit_supplied", {})
     declared_units = meta.setdefault("declared_units", {})
-    retained_ids = meta.get("retained_ids")
-    cand_map = (
-        {str(eid): idx for idx, eid in enumerate(retained_ids)}
-        if isinstance(retained_ids, (list, tuple)) and retained_ids
-        else {}
-    )
-    use_retained = bool(cand_map) and any(str(uid) in cand_map for uid in tax_units)
-    if use_retained:
-        used_slots = {cand_map[str(uid)] for uid in tax_units if str(uid) in cand_map}
-        n_u = max(len(retained_ids), len(tax_units))
-        free_slots = iter(i for i in range(n_u) if i not in used_slots)
-    else:
-        n_u = len(tax_units) if has_tus else 1
-        free_slots = iter(())
+    n_u, slot_map = _unit_slot_map(tax_units, meta)
     meta["n_units"] = n_u
     tracked_vars = set(OR_REPORTED_INPUT_COMPANIONS) | set(
         OR_REPORTED_INPUT_COMPANIONS.values()
     )
+
+    def _mark_declared(tname, u_idx):
+        prev = declared_units.get(tname)
+        if isinstance(prev, tuple) and len(prev) == 2 and prev[0] == n_u:
+            prev[1].add(u_idx)
+        else:
+            declared_units[tname] = (n_u, {u_idx})
 
     def _mark_supplied(tname, bk, u_idx):
         prev = unit_supplied.get((tname, bk))
@@ -237,15 +420,8 @@ def record_or_build_unit_meta(situation, default_period, meta, *, merge_only=Fal
                     max_rank = rmap[u_idx]
         return max_rank + 1
 
-    for raw_idx, (uid, tax_unit) in enumerate(tax_units.items()):
-        if use_retained:
-            unit_idx = (
-                cand_map[str(uid)]
-                if str(uid) in cand_map
-                else next(free_slots, raw_idx)
-            )
-        else:
-            unit_idx = raw_idx
+    for uid, tax_unit in tax_units.items():
+        unit_idx = slot_map[uid]
         if isinstance(tax_unit, dict):
             cleared_order = set()
             for var_name in tax_unit:
@@ -264,7 +440,7 @@ def record_or_build_unit_meta(situation, default_period, meta, *, merge_only=Fal
                     continue
 
                 for tname in target_names:
-                    declared_units.setdefault(tname, set()).add(unit_idx)
+                    _mark_declared(tname, unit_idx)
                     if not merge_only and (tname, unit_idx) not in cleared_order:
                         cleared_order.add((tname, unit_idx))
                         for (vn, _bk), (rec_n, rmap) in list(unit_order.items()):
@@ -342,6 +518,7 @@ def record_or_build_unit_meta(situation, default_period, meta, *, merge_only=Fal
                             ax_max
                         )
                 for tname in target_names:
+                    _mark_declared(tname, idx_key)
                     _set_order(tname, bk, idx_key, _next_rank_for(tname, idx_key))
                     _set_f32(tname, bk, idx_key, ax_is_f32)
                     _mark_supplied(tname, bk, idx_key)
@@ -354,6 +531,7 @@ def _move_sparse_variable(
     public_var,
     reported_var,
     tax_benefit_system=None,
+    meta=None,
 ):
     if tax_benefit_system is not None:
         pub_v = tax_benefit_system.variables.get(public_var)
@@ -456,13 +634,23 @@ def _move_sparse_variable(
                 break
 
     if is_fully_dense_annual:
-        return
+        return False
 
-    pub_origin = (OR_BUILD_UNIT_META.get() or {}).setdefault(
-        "public_origin_keys", set()
-    )
+    active_meta = meta if meta is not None else (OR_BUILD_UNIT_META.get() or {})
+    unit_pub_orig = active_meta.setdefault("unit_public_origin", {})
+    colliding_map = active_meta.setdefault("colliding_pub_non_year", {})
+    n_u, slot_map = _unit_slot_map(tax_units, active_meta)
+    moved_any = False
 
-    def _merge_moved_into_existing_rep(existing_rep, moved_dict):
+    def _mark_pub_origin(canon, u_idx):
+        prev = unit_pub_orig.get((reported_var, canon))
+        if prev is not None and prev[0] == n_u:
+            prev[1].add(u_idx)
+        else:
+            unit_pub_orig[(reported_var, canon)] = (n_u, {u_idx})
+
+    def _merge_moved_into_existing_rep(existing_rep, moved_dict, u_idx, kept_dict):
+        nonlocal moved_any
         existing_canon = {}
         for ek, ev in list(existing_rep.items()):
             try:
@@ -477,8 +665,22 @@ def _move_sparse_variable(
                 pk = as_period(k)
                 canon = str(pk) if pk is not None else str(k)
             except (ValueError, TypeError):
+                pk = None
                 canon = str(k)
             if canon in existing_canon:
+                if not _is_valid_numeric_input(v):
+                    # Preserve invalid public value on public_var so Core raises
+                    # SituationParsingError identically to the dense path.
+                    kept_dict[k] = v
+                    continue
+                if pk is not None and pk.unit != YEAR:
+                    # Non-YEAR collision (e.g. month:2023-01:24 on both public
+                    # and reported): apply public first so Phase 2 detects conflicts
+                    # identically to a single-unit Core build.
+                    colliding_map.setdefault(reported_var, []).append(
+                        (n_u, u_idx, pk, v, _is_float32_input(v))
+                    )
+                    moved_any = True
                 continue
             # Remove any None-valued colliding key (including int/str equivalents)
             # so explicit public values are never shadowed by null companion entries.
@@ -493,20 +695,24 @@ def _move_sparse_variable(
                 if ec == canon:
                     del existing_rep[ek]
             existing_rep[k] = v
-            pub_origin.add((reported_var, canon))
+            _mark_pub_origin(canon, u_idx)
+            moved_any = True
 
-    def _record_pub_origin(moved_dict):
+    def _record_pub_origin(moved_dict, u_idx):
+        nonlocal moved_any
         for k in moved_dict:
             try:
                 pk = as_period(k)
                 canon = str(pk) if pk is not None else str(k)
             except (ValueError, TypeError):
                 canon = str(k)
-            pub_origin.add((reported_var, canon))
+            _mark_pub_origin(canon, u_idx)
+            moved_any = True
 
-    for tax_unit in tax_units.values():
+    for uid, tax_unit in tax_units.items():
         if not isinstance(tax_unit, dict) or public_var not in tax_unit:
             continue
+        u_idx = slot_map[uid]
         raw_reports = tax_unit[public_var]
         if isinstance(raw_reports, dict):
             moved = {}
@@ -527,36 +733,49 @@ def _move_sparse_variable(
                 # Preserve invalid scalar companion without default_period so Core
                 # raises SituationParsingError instead of silently discarding it.
                 continue
+            if isinstance(existing_rep, dict):
+                _merge_moved_into_existing_rep(existing_rep, moved, u_idx, kept)
+            elif existing_rep is None:
+                tax_unit[reported_var] = moved
+                _record_pub_origin(moved, u_idx)
+            else:
+                merged_rep = {default_period: existing_rep}
+                _merge_moved_into_existing_rep(merged_rep, moved, u_idx, kept)
+                tax_unit[reported_var] = merged_rep
             if kept:
                 tax_unit[public_var] = kept
             else:
                 del tax_unit[public_var]
-            if isinstance(existing_rep, dict):
-                _merge_moved_into_existing_rep(existing_rep, moved)
-            elif existing_rep is None:
-                tax_unit[reported_var] = moved
-                _record_pub_origin(moved)
-            else:
-                merged_rep = dict(moved)
-                _record_pub_origin(moved)
-                merged_rep[default_period] = existing_rep
-                tax_unit[reported_var] = merged_rep
         elif raw_reports is not None:
             if (
                 default_period is not None
                 and oregon_kicker_target_years(default_period) is not None
             ):
-                del tax_unit[public_var]
+                kept_scalar = {}
                 existing_rep = tax_unit.get(reported_var)
                 if isinstance(existing_rep, dict):
                     _merge_moved_into_existing_rep(
-                        existing_rep, {default_period: raw_reports}
+                        existing_rep,
+                        {default_period: raw_reports},
+                        u_idx,
+                        kept_scalar,
                     )
                 elif existing_rep is None:
                     tax_unit[reported_var] = {default_period: raw_reports}
-                    _record_pub_origin({default_period: raw_reports})
+                    _record_pub_origin({default_period: raw_reports}, u_idx)
                 else:
-                    tax_unit[reported_var] = {default_period: existing_rep}
+                    merged_rep = {default_period: existing_rep}
+                    _merge_moved_into_existing_rep(
+                        merged_rep,
+                        {default_period: raw_reports},
+                        u_idx,
+                        kept_scalar,
+                    )
+                    tax_unit[reported_var] = merged_rep
+                if kept_scalar:
+                    tax_unit[public_var] = kept_scalar
+                else:
+                    del tax_unit[public_var]
 
     axes = situation.get("axes")
     if isinstance(axes, (list, tuple)):
@@ -583,12 +802,15 @@ def _move_sparse_variable(
                 ):
                     ax_copy = dict(axis)
                     ax_copy["name"] = reported_var
-                    _record_pub_origin({ax_eff_p: True})
+                    idx = axis.get("index", 0)
+                    idx_key = int(idx) if isinstance(idx, (int, np.integer)) else 0
+                    _record_pub_origin({ax_eff_p: True}, idx_key)
                     new_group.append(ax_copy)
                 else:
                     new_group.append(axis)
             new_axes.append(new_group)
         situation["axes"] = new_axes
+    return moved_any
 
 
 def move_sparse_oregon_tax_inputs(situation, default_period, tax_benefit_system=None):
@@ -618,9 +840,13 @@ def move_sparse_oregon_tax_inputs(situation, default_period, tax_benefit_system=
         for tax_unit in tax_units.values()
     )
     meta = OR_BUILD_UNIT_META.get()
+    standalone = meta is None
+    active_meta = {} if standalone else meta
     if has_tracked_axis or has_tracked_unit_input:
         _complete_tax_units(situation, tax_units)
-    record_or_build_unit_meta(situation, default_period, meta, merge_only=True)
+    record_or_build_unit_meta(situation, default_period, active_meta, merge_only=True)
+    if not standalone:
+        _load_preprocessed_or_meta(situation, active_meta)
 
     has_axis = any(
         isinstance(axis, dict) and axis.get("name") in public_vars
@@ -635,15 +861,20 @@ def move_sparse_oregon_tax_inputs(situation, default_period, tax_benefit_system=
     if (not has_axis and not has_unit_input) or len(tax_units) < 2:
         return
 
+    moved_any = False
     for public_var, reported_var in OR_KICKER_CANONICAL_VARIABLES:
-        _move_sparse_variable(
+        if _move_sparse_variable(
             situation,
             tax_units,
             default_period,
             public_var,
             reported_var,
             tax_benefit_system=tax_benefit_system,
-        )
+            meta=active_meta,
+        ):
+            moved_any = True
+    if standalone and moved_any:
+        _save_preprocessed_or_meta(situation, active_meta)
 
 
 def resolve_buffered_or_kicker_years(
@@ -653,6 +884,7 @@ def resolve_buffered_or_kicker_years(
     unit_order=None,
     unit_f32=None,
     unit_supplied=None,
+    unit_public_origin=None,
     n_units=None,
     existing_sim=None,
 ):
@@ -734,14 +966,42 @@ def resolve_buffered_or_kicker_years(
         rec_n, sup_idxs = sup_info
         return (row_idx % rec_n) in sup_idxs if rec_n > 0 else True
 
-    # Group entries by key_period_size so equal-size periods respect each
-    # tax unit's own declaration order.
+    # Split entries into per-row public-origin (Phase 1) and reported-origin
+    # (Phase 2) so public-before-reported precedence holds per tax unit even
+    # when resolving buffered inputs across builder reuse.
+    has_any_pub_orig = isinstance(unit_public_origin, dict) and bool(unit_public_origin)
+    if has_any_pub_orig:
+        phase_entries_list = [[], []]
+        for ord_k, buf_idx, bk, bp, ys, arr_f64, is_f32 in entries:
+            pub_mask = np.array(
+                [
+                    _lookup_unit_pub(unit_public_origin, var_name, bk, i)
+                    for i in range(target_count)
+                ],
+                dtype=bool,
+            )
+            if np.any(pub_mask):
+                pub_arr = np.where(pub_mask, arr_f64, OR_MISSING_REPORTED_SENTINEL)
+                phase_entries_list[0].append(
+                    (ord_k, buf_idx, bk, bp, ys, pub_arr, is_f32)
+                )
+            if not np.all(pub_mask):
+                rep_arr = np.where(pub_mask, OR_MISSING_REPORTED_SENTINEL, arr_f64)
+                phase_entries_list[1].append(
+                    (ord_k, buf_idx, bk, bp, ys, rep_arr, is_f32)
+                )
+    else:
+        phase_entries_list = [entries]
+
     grouped = []
-    for entry in entries:
-        if grouped and grouped[-1][0] == entry[0]:
-            grouped[-1][1].append(entry)
-        else:
-            grouped.append((entry[0], [entry]))
+    for p_entries in phase_entries_list:
+        p_grouped = []
+        for entry in p_entries:
+            if p_grouped and p_grouped[-1][0] == entry[0]:
+                p_grouped[-1][1].append(entry)
+            else:
+                p_grouped.append((entry[0], [entry]))
+        grouped.extend(p_grouped)
 
     resolved = {}
     for yr, ex_arr in sim_seed.items():
@@ -843,10 +1103,10 @@ def _visible_branch_names(sim, eff_branch):
     return tuple(bns)
 
 
-def _read_existing_or_companion_input(holder, yr, eff_branch, count):
+def _read_existing_or_companion_input_with_origin(holder, yr, eff_branch, count):
     """Read an existing stored input for ``yr`` from ``holder`` (or its public
     counterpart if ``holder`` has none) across visible branches when its length
-    matches ``count``."""
+    matches ``count``, returning ``(array, from_public)``."""
     from policyengine_core.holders.helpers import get_stored_input
 
     sim = getattr(holder, "simulation", None)
@@ -860,14 +1120,25 @@ def _read_existing_or_companion_input(holder, yr, eff_branch, count):
         else None
     )
     for bn_v in visible_bns:
+        pub_ex = get_stored_input(pub_h, yr, bn_v) if pub_h is not None else None
         ex = get_stored_input(holder, yr, bn_v)
+        if pub_ex is not None and len(pub_ex) == count:
+            if ex is not None and len(ex) == count:
+                return ex, True
+            return pub_ex, True
         if ex is not None and len(ex) == count:
-            return ex
-        if pub_h is not None:
-            pub_ex = get_stored_input(pub_h, yr, bn_v)
-            if pub_ex is not None and len(pub_ex) == count:
-                return pub_ex
-    return None
+            return ex, False
+    return None, False
+
+
+def _read_existing_or_companion_input(holder, yr, eff_branch, count):
+    """Read an existing stored input for ``yr`` from ``holder`` (or its public
+    counterpart if ``holder`` has none) across visible branches when its length
+    matches ``count``."""
+    arr, _from_pub = _read_existing_or_companion_input_with_origin(
+        holder, yr, eff_branch, count
+    )
+    return arr
 
 
 def _clear_public_or_for_years(holder, years, branch_name):
@@ -952,10 +1223,14 @@ def apply_or_reported_group_set_input(
     if not prepared or count is None:
         return
 
-    existing_map = {
-        yr: _read_existing_or_companion_input(holder, yr, eff_branch, count)
-        for yr in all_years
-    }
+    existing_map = {}
+    from_pub_map = {}
+    for yr in all_years:
+        ex_arr, ex_from_pub = _read_existing_or_companion_input_with_origin(
+            holder, yr, eff_branch, count
+        )
+        existing_map[yr] = ex_arr
+        from_pub_map[yr] = ex_from_pub
     per_yr_arrs = {
         yr: (
             np.array(existing_map[yr], dtype=np.float32, copy=True)
@@ -1023,26 +1298,18 @@ def apply_or_reported_group_set_input(
 
     if isinstance(written, dict):
         meta_now = OR_BUILD_UNIT_META.get() or {}
-        decl_for_var = (meta_now.get("declared_units") or {}).get(
-            holder.variable.name, set()
-        )
-        pub_name = OR_REPORTED_TO_PUBLIC.get(holder.variable.name)
-        pub_h = (
-            sim.get_holder(pub_name)
-            if sim is not None and pub_name is not None
-            else None
-        )
+        decl_units = meta_now.get("declared_units") or {}
         for yr in all_years:
             prior_rows = written.get((id(holder), eff_branch, str(yr))) or set()
             keep_rows = prior_rows | yr_written_rows[yr]
-            has_pub_yr = (
-                pub_h is not None
-                and get_stored_input(pub_h, yr, eff_branch) is not None
-            )
+            has_pub_yr = from_pub_map[yr]
             for i in range(count):
                 if (
                     i not in keep_rows
-                    and (has_pub_yr or i in decl_for_var)
+                    and (
+                        has_pub_yr
+                        or _is_unit_declared(decl_units, holder.variable.name, i)
+                    )
                     and float(per_yr_arrs[yr][i]) > OR_MISSING_REPORTED_THRESHOLD
                 ):
                     per_yr_arrs[yr][i] = OR_MISSING_REPORTED_SENTINEL
@@ -1106,7 +1373,7 @@ def apply_or_reported_set_input(
         w_key = (id(holder), eff_branch, str(p_obj))
         if not isinstance(written, dict):
             return False
-        prior_rows = written.get(w_key)
+        prior_rows = written.get(w_key) or set()
         refuse_on_read_only(sim, "set_input")
         evaluated = _eval_numeric_input(array)
         parsed_arr = parse_boolean_input(holder.variable, p_obj, evaluated)
@@ -1117,22 +1384,22 @@ def apply_or_reported_set_input(
             for i in range(len(incoming))
             if float(incoming[i]) > OR_MISSING_REPORTED_THRESHOLD
         }
-        if not prior_rows:
-            written[w_key] = set(supplied_rows)
-            orig_h_set_input(holder, p_obj, incoming, branch_name=branch_name)
-            _clear_public_or_for_years(holder, [p_obj], branch_name)
-            return True
         written[w_key] = prior_rows | supplied_rows
-        existing = _read_existing_or_companion_input(
+        existing, from_public = _read_existing_or_companion_input_with_origin(
             holder, p_obj, eff_branch, len(incoming)
         )
         if existing is None:
             orig_h_set_input(holder, p_obj, incoming, branch_name=branch_name)
             _clear_public_or_for_years(holder, [p_obj], branch_name)
             return True
+        meta_now = OR_BUILD_UNIT_META.get() or {}
+        decl_units = meta_now.get("declared_units") or {}
         keep_existing_mask = np.zeros(len(incoming), dtype=bool)
-        for idx_r in prior_rows:
-            if 0 <= idx_r < len(incoming):
+        for idx_r in range(len(incoming)):
+            if idx_r in prior_rows or (
+                not from_public
+                and not _is_unit_declared(decl_units, holder.variable.name, idx_r)
+            ):
                 keep_existing_mask[idx_r] = True
         merged = np.where(
             incoming > OR_MISSING_REPORTED_THRESHOLD,
@@ -1164,10 +1431,14 @@ def apply_or_reported_set_input(
     f32_mask = OR_BUILD_F32_MASK.get()
     count = len(total)
 
-    existing_map = {
-        yr: _read_existing_or_companion_input(holder, yr, eff_branch, count)
-        for yr in years
-    }
+    existing_map = {}
+    from_pub_map = {}
+    for yr in years:
+        ex_arr, ex_from_pub = _read_existing_or_companion_input_with_origin(
+            holder, yr, eff_branch, count
+        )
+        existing_map[yr] = ex_arr
+        from_pub_map[yr] = ex_from_pub
     per_yr_arrs = {
         yr: (
             np.array(existing_map[yr], dtype=np.float32, copy=True)
@@ -1229,26 +1500,18 @@ def apply_or_reported_set_input(
 
     if isinstance(written, dict):
         meta_now = OR_BUILD_UNIT_META.get() or {}
-        decl_for_var = (meta_now.get("declared_units") or {}).get(
-            holder.variable.name, set()
-        )
-        pub_name = OR_REPORTED_TO_PUBLIC.get(holder.variable.name)
-        pub_h = (
-            sim.get_holder(pub_name)
-            if sim is not None and pub_name is not None
-            else None
-        )
+        decl_units = meta_now.get("declared_units") or {}
         for yr in years:
             prior_rows = written.get((id(holder), eff_branch, str(yr))) or set()
             keep_rows = prior_rows | yr_written_rows[yr]
-            has_pub_yr = (
-                pub_h is not None
-                and get_stored_input(pub_h, yr, eff_branch) is not None
-            )
+            has_pub_yr = from_pub_map[yr]
             for i in range(count):
                 if (
                     i not in keep_rows
-                    and (has_pub_yr or i in decl_for_var)
+                    and (
+                        has_pub_yr
+                        or _is_unit_declared(decl_units, holder.variable.name, i)
+                    )
                     and float(per_yr_arrs[yr][i]) > OR_MISSING_REPORTED_THRESHOLD
                 ):
                     per_yr_arrs[yr][i] = OR_MISSING_REPORTED_SENTINEL
@@ -1301,10 +1564,16 @@ def apply_or_kicker_non_year_set_input(
     if p_obj is None or p_obj.unit == YEAR:
         return False
     years = oregon_kicker_target_years(p_obj)
-    is_whole_year_months = (
-        p_obj.unit == MONTH and p_obj.size >= 12 and p_obj.size % 12 == 0
+    start = p_obj.start
+    end = start.offset(p_obj.size, p_obj.unit)
+    is_whole_years = (
+        p_obj.unit in (DAY, MONTH)
+        and start.day == 1
+        and end.day == 1
+        and end.month == start.month
+        and end > start
     )
-    if not years or (len(years) <= 1 and not is_whole_year_months):
+    if not years or (len(years) <= 1 and not is_whole_years):
         return False
 
     sim = getattr(holder, "simulation", None)
@@ -1470,7 +1739,91 @@ def _restore_snap_val(entry):
     return entry[1]
 
 
-def snapshot_or_build_simulation(simulation):
+def install_or_disk_backup_hook():
+    """Wrap OnDiskStorage.put once to lazily back up overwritten pre-existing
+    disk files during snapshotted builds without upfront disk reads."""
+    from functools import wraps
+
+    from policyengine_core.data_storage import on_disk_storage as _ods_mod
+
+    ods_cls = _ods_mod.OnDiskStorage
+    orig_put = ods_cls.put
+    if getattr(orig_put, "_or_lazy_disk_backup", False):
+        return
+
+    @wraps(orig_put)
+    def wrapped_ods_put(
+        self,
+        value,
+        period,
+        branch_name="default",
+        derived=False,
+        sequence_number=None,
+    ):
+        backup_map = OR_DISK_BACKUP.get()
+        if backup_map is not None:
+            entry = backup_map.get(id(self))
+            if entry is not None:
+                preexisting_paths, backed_up = entry
+                try:
+                    p_eff = (
+                        as_period(ETERNITY) if self.is_eternal else as_period(period)
+                    )
+                    fn = f"{branch_name}_{p_eff}"
+                    cur_ep = _ods_mod._epoch()
+                    own_ep = getattr(self, "_own_epoch", None)
+                    own_paths = getattr(self, "_own_paths", {})
+                    if own_ep == cur_ep and fn in own_paths:
+                        cand = own_paths[fn]
+                    else:
+                        br, sep, pstr = fn.rpartition("_")
+                        portable = f"{br}{sep}{pstr.replace(':', ';')}"
+                        cand = os.path.join(self.storage_dir, portable) + ".npy"
+                        fam = getattr(self, "_family_files", ())
+                        rest = getattr(self, "_restored_paths", ())
+                        fls = getattr(self, "_files", {}).values()
+                        stale_ep = own_ep != cur_ep
+                        if (
+                            cand in fam
+                            or self._writes_only_new_files()
+                            or (stale_ep and (cand in rest or cand in fls))
+                        ):
+                            cand = None
+                    if (
+                        cand is not None
+                        and cand in preexisting_paths
+                        and cand not in backed_up
+                    ):
+                        backed_up[cand] = np.load(cand)
+                except Exception:
+                    pass
+        return orig_put(
+            self,
+            value,
+            period,
+            branch_name=branch_name,
+            derived=derived,
+            sequence_number=sequence_number,
+        )
+
+    wrapped_ods_put._or_lazy_disk_backup = True
+    ods_cls.put = wrapped_ods_put
+
+
+def _list_existing_storage_paths(storage_dir):
+    paths = set()
+    if not storage_dir:
+        return paths
+    for sub in (storage_dir, os.path.join(storage_dir, "replaced")):
+        try:
+            for fname in os.listdir(sub):
+                paths.add(os.path.join(sub, fname))
+        except OSError:
+            pass
+    return paths
+
+
+def snapshot_or_build_simulation(simulation, disk_backup_map=None):
     """Capture complete mutable state of ``simulation`` for atomic rollback."""
     if simulation is None:
         return None
@@ -1518,21 +1871,22 @@ def snapshot_or_build_simulation(simulation):
                 ds_derived = set(getattr(ds, "_derived", ()))
                 ds_seqs = dict(getattr(ds, "_sequence_numbers", {}))
                 ds_own = dict(getattr(ds, "_own_paths", {}))
+                ds_own_epoch = getattr(ds, "_own_epoch", None)
                 ds_family = set(getattr(ds, "_family_files", ()))
-                ds_own_arrays = {}
-                for fn_o in ds_own:
-                    if "_" in fn_o:
-                        bn_o, p_str_o = fn_o.rsplit("_", 1)
-                        try:
-                            arr_o = ds.get(as_period(p_str_o), branch_name=bn_o)
-                            if arr_o is not None:
-                                ds_own_arrays[fn_o] = (
-                                    bn_o,
-                                    p_str_o,
-                                    arr_o.copy() if hasattr(arr_o, "copy") else arr_o,
-                                )
-                        except Exception:
-                            pass
+                ds_restored = set(getattr(ds, "_restored_paths", ()))
+                ds_preexisting = (
+                    set(ds_family)
+                    | set(ds_files.values())
+                    | set(ds_restored)
+                    | set(ds_own.values())
+                    | _list_existing_storage_paths(getattr(ds, "storage_dir", None))
+                )
+                if disk_backup_map is not None:
+                    if id(ds) not in disk_backup_map:
+                        disk_backup_map[id(ds)] = (ds_preexisting, {})
+                    ds_backed_up = disk_backup_map[id(ds)][1]
+                else:
+                    ds_backed_up = {}
                 ds_has_inputs = "_inputs" in ds.__dict__
                 ds_inputs = set(ds.__dict__["_inputs"]) if ds_has_inputs else None
                 ds_snap = (
@@ -1541,8 +1895,11 @@ def snapshot_or_build_simulation(simulation):
                     ds_derived,
                     ds_seqs,
                     ds_own,
+                    ds_own_epoch,
                     ds_family,
-                    ds_own_arrays,
+                    ds_restored,
+                    ds_preexisting,
+                    ds_backed_up,
                     ds_has_inputs,
                     ds_inputs,
                 )
@@ -1566,15 +1923,25 @@ def snapshot_or_build_simulation(simulation):
     prev_uik = getattr(simulation, "_user_input_keys", None)
     prev_sh = getattr(simulation, "_store_history", None)
     prev_rc = getattr(simulation, "_ltss_csra_resolved_cache", None)
-    has_si = "start_instant" in simulation.__dict__
-    prev_si = simulation.__dict__.get("start_instant")
-    has_mcr = "macro_cache_read" in simulation.__dict__
-    prev_mcr = simulation.__dict__.get("macro_cache_read")
-    has_iv = "input_variables" in simulation.__dict__
-    raw_iv = simulation.__dict__.get("input_variables")
-    prev_iv = list(raw_iv) if isinstance(raw_iv, list) else raw_iv
-    has_ifd = "_inputs_from_dataset" in simulation.__dict__
-    prev_ifd = simulation.__dict__.get("_inputs_from_dataset")
+    sim_extra_attrs = {}
+    for attr_name, deep_copy in (
+        ("start_instant", False),
+        ("macro_cache_read", False),
+        ("input_variables", True),
+        ("_inputs_from_dataset", False),
+        ("_ltss_init_done", False),
+        ("_ltss_builder_input", True),
+        ("_ltss_builder_default_period", False),
+        ("situation_input", True),
+    ):
+        if attr_name in simulation.__dict__:
+            raw_val = simulation.__dict__[attr_name]
+            sim_extra_attrs[attr_name] = (
+                True,
+                copy.deepcopy(raw_val) if deep_copy else raw_val,
+            )
+        else:
+            sim_extra_attrs[attr_name] = (False, None)
     return (
         pop_snaps,
         dict(getattr(simulation, "_fast_cache", {})),
@@ -1585,21 +1952,29 @@ def snapshot_or_build_simulation(simulation):
         getattr(simulation, "has_axes", False),
         getattr(simulation, "_ltss_csra_del_epoch", 0),
         dict(prev_rc) if isinstance(prev_rc, dict) else None,
-        has_si,
-        prev_si,
-        has_mcr,
-        prev_mcr,
-        has_iv,
-        prev_iv,
-        has_ifd,
-        prev_ifd,
+        sim_extra_attrs,
     )
+
+
+def _arrays_equal_safe(a, b):
+    if a.shape != b.shape or a.dtype != b.dtype:
+        return False
+    try:
+        if np.issubdtype(a.dtype, np.floating) or np.issubdtype(
+            a.dtype, np.complexfloating
+        ):
+            return bool(np.array_equal(a, b, equal_nan=True))
+        return bool(np.array_equal(a, b))
+    except Exception:
+        return False
 
 
 def restore_or_build_simulation(simulation, snapshot):
     """Restore ``simulation`` to the exact state captured before a failed build."""
     if simulation is None or snapshot is None:
         return
+    from policyengine_core.data_storage import on_disk_storage as _ods_mod
+
     (
         pop_snaps,
         prev_fc,
@@ -1610,14 +1985,7 @@ def restore_or_build_simulation(simulation, snapshot):
         prev_has_axes,
         prev_del_ep,
         prev_rc,
-        has_si,
-        prev_si,
-        has_mcr,
-        prev_mcr,
-        has_iv,
-        prev_iv,
-        has_ifd,
-        prev_ifd,
+        sim_extra_attrs,
     ) = snapshot
     for pop_key, (pop, pop_attrs, holder_snaps) in pop_snaps.items():
         for attr, (had_attr, val_entry) in pop_attrs.items():
@@ -1653,18 +2021,26 @@ def restore_or_build_simulation(simulation, snapshot):
                     if isinstance(orig_v, np.ndarray) and isinstance(
                         saved_v, np.ndarray
                     ):
-                        try:
-                            if not orig_v.flags.writeable:
-                                orig_v.setflags(write=True)
-                            orig_v[...] = saved_v
-                            if not was_w:
-                                orig_v.setflags(write=False)
+                        if _arrays_equal_safe(orig_v, saved_v):
+                            if bool(orig_v.flags.writeable) != was_w:
+                                try:
+                                    orig_v.setflags(write=was_w)
+                                except Exception:
+                                    pass
                             ms._arrays[k] = orig_v
-                        except Exception:
-                            arr_c = saved_v.copy()
-                            if not was_w:
-                                arr_c.setflags(write=False)
-                            ms._arrays[k] = arr_c
+                        else:
+                            try:
+                                if not orig_v.flags.writeable:
+                                    orig_v.setflags(write=True)
+                                orig_v[...] = saved_v
+                                if not was_w:
+                                    orig_v.setflags(write=False)
+                                ms._arrays[k] = orig_v
+                            except Exception:
+                                arr_c = saved_v.copy()
+                                if not was_w:
+                                    arr_c.setflags(write=False)
+                                ms._arrays[k] = arr_c
                     else:
                         ms._arrays[k] = saved_v
                 if hasattr(ms, "_sequence_numbers"):
@@ -1680,6 +2056,11 @@ def restore_or_build_simulation(simulation, snapshot):
             ds = getattr(sh, "_disk_storage", None)
             if ds is not None:
                 if ds_snap is None:
+                    for new_path in set(getattr(ds, "_family_files", ())):
+                        try:
+                            os.unlink(new_path)
+                        except OSError:
+                            pass
                     for bn_c in {bn for bn, _ in ds.get_known_branch_periods()}:
                         ds.delete(branch_name=bn_c)
                     sh._disk_storage = None
@@ -1690,41 +2071,53 @@ def restore_or_build_simulation(simulation, snapshot):
                         ds_derived,
                         ds_seqs,
                         ds_own,
+                        ds_own_epoch,
                         ds_family,
-                        ds_own_arrays,
+                        ds_restored,
+                        ds_preexisting,
+                        ds_backed_up,
                         ds_has_inputs,
                         ds_inputs,
                     ) = ds_snap
-                    import os as _os_ds
-
                     cur_family = set(getattr(ds, "_family_files", ())) | set(
                         getattr(ds, "_files", {}).values()
                     )
-                    for new_path in cur_family - ds_family:
+                    created_paths = cur_family - ds_preexisting
+                    for new_path in created_paths:
                         try:
-                            _os_ds.unlink(new_path)
+                            os.unlink(new_path)
                         except OSError:
                             pass
                     ds._files = dict(ds_files)
                     ds._enums = dict(ds_enums)
                     ds._derived = set(ds_derived)
                     ds._sequence_numbers = dict(ds_seqs)
-                    ds._own_paths = dict(ds_own)
-                    if hasattr(ds, "_family_files"):
-                        ds._family_files.clear()
-                        ds._family_files.update(ds_family)
-                    for fn_o, (bn_o, p_str_o, arr_o) in ds_own_arrays.items():
-                        path_o = ds_own.get(fn_o)
-                        if path_o is not None:
+                    if hasattr(ds, "_restored_paths"):
+                        ds._restored_paths.clear()
+                        ds._restored_paths.update(ds_restored)
+                    cur_ep = _ods_mod._epoch()
+                    same_epoch = (
+                        ds_own_epoch == cur_ep and not ds._writes_only_new_files()
+                    )
+                    if same_epoch:
+                        ds._own_paths = dict(ds_own)
+                        ds._own_epoch = ds_own_epoch
+                        if hasattr(ds, "_family_files"):
+                            ds._family_files.clear()
+                            ds._family_files.update(ds_family)
+                        for path_o, old_raw in ds_backed_up.items():
                             try:
-                                raw_save = (
-                                    arr_o.view(np.ndarray)
-                                    if hasattr(arr_o, "possible_values")
-                                    else arr_o
-                                )
-                                np.save(path_o, raw_save)
+                                np.save(path_o, old_raw)
                             except Exception:
                                 pass
+                    else:
+                        ds._own_paths = {}
+                        ds._own_epoch = cur_ep
+                        if hasattr(ds, "_family_files"):
+                            ds._family_files.clear()
+                            ds._family_files.update(
+                                ds_family | set(ds_files.values()) | ds_restored
+                            )
                     if ds_has_inputs:
                         ds.__dict__["_inputs"] = set(ds_inputs)
                     else:
@@ -1757,24 +2150,15 @@ def restore_or_build_simulation(simulation, snapshot):
     ):
         simulation._ltss_csra_resolved_cache.clear()
         simulation._ltss_csra_resolved_cache.update(prev_rc)
-    if has_si:
-        simulation.__dict__["start_instant"] = prev_si
-    else:
-        simulation.__dict__.pop("start_instant", None)
-    if has_mcr:
-        simulation.__dict__["macro_cache_read"] = prev_mcr
-    else:
-        simulation.__dict__.pop("macro_cache_read", None)
-    if has_iv:
-        simulation.__dict__["input_variables"] = (
-            list(prev_iv) if isinstance(prev_iv, list) else prev_iv
-        )
-    else:
-        simulation.__dict__.pop("input_variables", None)
-    if has_ifd:
-        simulation.__dict__["_inputs_from_dataset"] = prev_ifd
-    else:
-        simulation.__dict__.pop("_inputs_from_dataset", None)
+    for attr_name, (had_attr, saved_val) in sim_extra_attrs.items():
+        if had_attr:
+            simulation.__dict__[attr_name] = (
+                copy.deepcopy(saved_val)
+                if isinstance(saved_val, (dict, list))
+                else saved_val
+            )
+        else:
+            simulation.__dict__.pop(attr_name, None)
 
 
 def read_or_tax_input(tax_unit, variable, period):
