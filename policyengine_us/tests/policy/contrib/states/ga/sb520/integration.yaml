@@ -239,7 +239,7 @@
     ga_income_tax_before_non_refundable_credits: 1_646.70
     ga_income_tax: 1_646.70
 
-- name: Case 11, the refundable child credit leaves liability for the itemizer credit.
+- name: Case 11, the bill ends the itemizer credit and pays the child credit in full.
   period: 2026
   absolute_error_margin: 0.1
   reforms: policyengine_us.reforms.states.ga.sb520.ga_sb520
@@ -266,12 +266,14 @@
   output:
     # 20,000 * 4.99% = 998
     ga_income_tax_before_non_refundable_credits: 998
-    # $300 for each spouse, below the 998 of liability
-    ga_itemizer_credit: 600
-    ga_non_refundable_credits: 600
+    # The bill strikes the Georgia election to itemize, so no one is an
+    # eligible itemizer (O.C.G.A. 48-7-27.1(a)) and the $300 credit is 0.
+    ga_itemizer_credit: 0
+    ga_non_refundable_credits: 0
+    # The refundable child credit isn't limited by liability
     ga_refundable_credits: 1_250
-    # 998 - 600 - 1,250 = -852
-    ga_income_tax: -852
+    # 998 - 0 - 1,250 = -252
+    ga_income_tax: -252
 
 - name: Case 12, current law's credits stay capped when the bill is not in effect.
   period: 2026

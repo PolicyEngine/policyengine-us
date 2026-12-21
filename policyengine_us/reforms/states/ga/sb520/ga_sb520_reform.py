@@ -19,7 +19,6 @@ from policyengine_us.variables.gov.states.ga.tax.income.ga_income_tax_before_non
     ga_income_tax_before_non_refundable_credits as baseline_ga_income_tax_before_non_refundable_credits,
 )
 from policyengine_us.variables.gov.states.tax.income.non_refundable_credit_cap import (
-    applied_state_non_refundable_credit,
     ordered_capped_state_non_refundable_credits,
 )
 
@@ -27,8 +26,8 @@ from policyengine_us.variables.gov.states.tax.income.non_refundable_credit_cap i
 def sb520_non_refundable_credits(period, parameters):
     """Georgia's ordered nonrefundable credits without the child tax credit.
 
-    SB 520 makes the child tax credit refundable, so it must not use up tax
-    liability before the credits that follow it.
+    SB 520 makes the child tax credit refundable, so it is paid with the
+    refundable credits and must not also count against tax liability here.
     """
     ordered_credits = parameters(period).gov.states.ga.tax.income.credits.non_refundable
     return [credit for credit in ordered_credits if credit != "ga_ctc"]
@@ -105,19 +104,24 @@ def create_ga_sb520() -> Reform:
         unit = USD
         definition_period = YEAR
         defined_for = StateCode.GA
+        reference = (
+            # O.C.G.A. 48-7-27.1(a), added by SB 56 (2023), Section 2-5
+            "https://www.legis.ga.gov/api/legislation/document/20232024/220219#page=10",
+            # SB 520 Section 4 strikes the election to itemize
+            "https://www.legis.ga.gov/api/legislation/document/20252026/242809#page=5",
+        )
 
         def formula(tax_unit, period, parameters):
             p_sb520 = parameters(period).gov.contrib.states.ga.sb520
             if not p_sb520.in_effect:
                 return baseline_ga_itemizer_credit.formula(tax_unit, period, parameters)
-            return applied_state_non_refundable_credit(
-                tax_unit,
-                period,
-                sb520_non_refundable_credits(period, parameters),
-                "ga_income_tax_before_non_refundable_credits",
-                "ga_itemizer_credit",
-                "ga_itemizer_credit_potential",
-            )
+            # The $300 credit goes to an "eligible itemizer": a resident who
+            # makes the Georgia election to itemize under O.C.G.A.
+            # 48-7-27(a)(1)(A) (48-7-27.1(a)). SB 520 Section 4 strikes that
+            # election, so no one qualifies while the bill is in effect, though
+            # the bill leaves 48-7-27.1 in place. The fiscal note also says the
+            # bill would effectively end the credit.
+            return 0
 
     class ga_eitc(Variable):
         value_type = float
@@ -182,12 +186,19 @@ def create_ga_sb520() -> Reform:
         defined_for = StateCode.GA
         reference = (
             "https://www.legis.ga.gov/api/legislation/document/20252026/242809#page=3",
+            # Fiscal note of 1 April 2026: the new rates start in tax year 2027
+            "https://opb.georgia.gov/document/fiscal-notes-2026/lc-44-3458/download",
         )
 
         def formula(tax_unit, period, parameters):
             p = parameters(period).gov.contrib.states.ga.sb520.brackets
-            # SB 520 replaces the rates from 2027. Until then, and wherever the
-            # bill's rates are off, current law's flat rate applies.
+            # SB 520 Section 1 strikes the whole flat-rate schedule in O.C.G.A.
+            # 48-7-20(a.1) and sets rates only "on and after January 1, 2027",
+            # while Section 11 applies the Act to taxable years from 2026. Read
+            # literally, 2026 would have no rate. The fiscal note, which says it
+            # confirmed the intent with the sponsor, starts the new rates in
+            # tax year 2027, so this keeps current law's rate until then, and
+            # wherever the bill's rates are off.
             if not p.in_effect:
                 return baseline_ga_income_tax_before_non_refundable_credits.formula(
                     tax_unit, period, parameters
