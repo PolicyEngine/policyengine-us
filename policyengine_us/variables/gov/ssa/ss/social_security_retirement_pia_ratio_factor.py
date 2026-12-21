@@ -14,10 +14,9 @@ class social_security_retirement_pia_ratio_factor(Variable):
         "Calculated sources bypass this factor. Unsupported or unmodeled records "
         "remain at one and expose separate diagnostic indicators. With "
         "gov.simulation.project_reported_social_security_retirement on, it is "
-        "also one for records projected from their data year, whose projected "
-        "amount already follows the PIA formula path, and the inference does "
-        "not run for them; a factor stored for such a record does not apply "
-        "to its benefit either."
+        "also one for records projected or grown from their data year. "
+        "The lever skips inference for both. The retirement formula also "
+        "ignores a stored factor for either."
     )
 
     def formula(person, period, parameters):
@@ -26,8 +25,9 @@ class social_security_retirement_pia_ratio_factor(Variable):
             projected = person(
                 "social_security_retirement_projected_from_data_year", period
             )
-            if np.any(projected):
-                rows = ~projected
+            grown = person("social_security_retirement_grown_from_data_year", period)
+            if np.any(projected | grown):
+                rows = ~(projected | grown)
         return reported_pia_ratio_output(
             person, period, parameters, "retirement", "factor", rows=rows
         )

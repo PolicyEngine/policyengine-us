@@ -155,21 +155,32 @@ def drop_inherited_values(
     branch._fast_cache = {}
 
 
-def drop_recomputed_values(branch: Simulation, name_parts: Iterable[str]) -> None:
+def drop_recomputed_values(
+    branch: Simulation,
+    name_parts: Iterable[str],
+    *,
+    preserve_inputs: Iterable[str] = (),
+) -> None:
     """Drop the values of formula variables a pinned-rules branch recalculates.
 
     A branch that swaps in a pinned tax-benefit system recalculates every
-    formula variable whose name contains one of ``name_parts``, including one
-    the caller supplied: a supplied value is the current-law amount, which the
-    pinned rules replace. Plain inputs (no formula), such as ``takes_up_eitc``,
-    are facts the pinned rules don't change, so they are kept.
+    formula variable whose name contains one of ``name_parts``. By default this
+    also drops supplied current-law amounts. For exact variable names in
+    ``preserve_inputs``, keep only values supplied for that branch and period
+    or inherited as inputs. Plain inputs such as ``takes_up_eitc`` always stay.
     """
     name_parts = tuple(name_parts)
-    for name, variable in branch.tax_benefit_system.variables.items():
-        if any(part in name for part in name_parts) and (
-            variable.formulas or variable.adds or variable.subtracts
-        ):
-            branch.delete_arrays(name)
+    recomputed = {
+        name
+        for name, variable in branch.tax_benefit_system.variables.items()
+        if any(part in name for part in name_parts)
+        and (variable.formulas or variable.adds or variable.subtracts)
+    }
+    keep_inputs = recomputed.intersection(preserve_inputs)
+    if keep_inputs:
+        drop_inherited_values(branch, keep_inputs)
+    for name in recomputed - keep_inputs:
+        branch.delete_arrays(name)
 
 
 def get_override_branch(

@@ -1,6 +1,12 @@
 from policyengine_us.model_api import *
 
 
+def enhanced_fmap(regular_fmap):
+    """CHIP match under 42 U.S.C. 1397ee(b)(1), including CHIP-funded Medicaid."""
+    efmap = min_(regular_fmap + 0.30 * (1 - regular_fmap), 0.85)
+    return where(regular_fmap > 0, efmap, 0)
+
+
 class chip_federal_share(Variable):
     value_type = float
     entity = Person
@@ -16,7 +22,7 @@ class chip_federal_share(Variable):
     unit = "/1"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1397ee#b",
+        "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title42-section1397ee&num=0&edition=prelim",
         "https://www.govinfo.gov/content/pkg/USCODE-2024-title8/html/USCODE-2024-title8-chap14-subchapI-sec1611.htm",
     )
     defined_for = "chip_enrolled"
@@ -26,7 +32,6 @@ class chip_federal_share(Variable):
         fmap = p.medicaid.cost_share.fmap
         state = person.household("state_code", period)
         regular_fmap = fmap[state]
-        efmap = min_(regular_fmap + 0.30 * (1 - regular_fmap), 0.85)
         # 8 U.S.C. 1611 bars federal payment for a child with no federal
         # immigration route. A child in the CHIP child category who fails the
         # federal immigration test is there through a state route
@@ -41,4 +46,4 @@ class chip_federal_share(Variable):
         state_funded_child = (
             category == category.possible_values.CHILD
         ) & ~federally_eligible
-        return where(state_funded_child, 0, where(regular_fmap > 0, efmap, 0))
+        return where(state_funded_child, 0, enhanced_fmap(regular_fmap))
