@@ -8,14 +8,19 @@ class ny_tax_unit_is_required_to_file(Variable):
     label = "Required to file a New York resident income tax return"
     documentation = (
         "Models the federal filing obligation (IRC section 6012 gross-income "
-        "thresholds including the pre-2018 section 6012(a)(1)(D)(ii) zero "
-        "exemption for claimable dependents, section 6017 self-employment net "
-        "earnings of $400 or more, Form 1040 Chart C special taxes including "
-        "AMT, investment credit recapture, unreported payroll tax, and "
-        "qualified retirement penalties, and advance premium tax credit "
-        "reconciliation under 26 CFR 1.6011-8(a) with the 2020 ARPA and "
-        "actual-dependent-claimant exceptions) and the New York recomputed "
-        "federal AGI plus New York additions test. Supply the filing "
+        "thresholds including the pre-2018 section 6012(a)(1)(A) and (D)(ii) "
+        "inclusive zero-exemption threshold for married separate claimable "
+        "dependents—statute-first over 2017 Form 1040 Chart B's $5 threshold—"
+        "section 6017 self-employment net earnings of $400 or more, Form 1040 "
+        "Chart C special taxes including AMT, investment credit recapture, "
+        "unreported payroll tax, and qualified retirement penalties, and "
+        "advance premium tax credit reconciliation under 26 CFR 1.6011-8(a) "
+        "with the 2020 ARPA and actual-dependent-claimant exceptions) and the "
+        "New York recomputed federal AGI plus New York additions test. The "
+        "APTC check assumes claimable-but-unclaimed individuals with APTC "
+        "enrolled themselves; if another taxpayer (such as a parent) enrolled "
+        "the individual while attesting to claim them under 26 CFR 1.6011-8(a), "
+        "override ny_tax_unit_is_required_to_file explicitly. Supply the filing "
         "obligation if another provision applies, such as a lump-sum "
         "distribution subject to tax under section 603."
     )
@@ -54,7 +59,10 @@ class ny_tax_unit_is_required_to_file(Variable):
         # obligation except in 2020 (ARPA section 9662) and except for
         # individuals actually claimed as a dependent on another taxpayer's
         # return (Form 8962 instructions, pp. 3 and 17). A claimable individual
-        # who is not actually claimed must still reconcile APTC.
+        # who is not actually claimed is assumed to have enrolled themselves
+        # and must reconcile APTC; callers modeling third-party enrollment
+        # (where an attesting parent reconciles instead) should override
+        # ny_tax_unit_is_required_to_file explicitly.
         p_irs = parameters(period).gov.irs.income.filing_requirement
         if p_irs.aptc_reconciliation_required:
             claimed_elsewhere = person("claimed_as_dependent_on_another_return", period)
@@ -67,9 +75,11 @@ class ny_tax_unit_is_required_to_file(Variable):
         # Before 2018 (when section 6012(a)(1) applies with a positive
         # exemption amount), federal tax_unit_is_required_to_file adds the full
         # exemption amount even for a claimable dependent whose exemption
-        # amount is zero under IRC section 6012(a)(1)(D)(ii). Apply the
-        # zero-exemption dependent tests directly (IRC section 6012(a)(1)(C)
-        # and (D)(ii); 2017 Form 1040 Chart B, p. 9).
+        # amount is zero under IRC section 6012(a)(1)(D)(ii). Following the
+        # statute directly, IRC section 6012(a)(1)(A) and (D)(ii) require a
+        # return when gross income equals or exceeds the exemption amount ($0),
+        # i.e. gross_income >= 0 for a married separate dependent (2017 Form
+        # 1040 Chart B, p. 9 instead states $5; statute controls).
         if not p_irs.standard_deduction_rule.applies:
             filing_status = tax_unit("filing_status", period)
             separate = filing_status == filing_status.possible_values.SEPARATE
@@ -81,7 +91,7 @@ class ny_tax_unit_is_required_to_file(Variable):
                 (gross_income > tax_unit("standard_deduction", period))
                 | (
                     (separate | tax_unit("separate_filer_itemizes", period))
-                    & (gross_income > 0)
+                    & (gross_income >= 0)
                 )
             )
         else:

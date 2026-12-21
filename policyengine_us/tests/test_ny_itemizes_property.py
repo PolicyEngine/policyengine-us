@@ -115,3 +115,51 @@ def test_ny_itemizing_election_costs_no_more_state_and_city_tax(households):
         other_tax = state_and_city_tax(other, year)
         for case, chosen, mine, theirs in zip(cases, itemizes, tax, other_tax):
             assert mine <= theirs + TOLERANCE, (case, bool(chosen), mine, theirs)
+
+
+def test_set_input_explicit_zero_spouse_agi_matches_situation():
+    """Explicit zero overrides via ``Simulation.set_input`` match situation inputs."""
+    base = {
+        "people": {
+            "a": {
+                "age": {"2025": 40},
+                "employment_income": {"2025": 50_000},
+                "charitable_cash_donations": {"2025": 12_200},
+            },
+            "b": {
+                "age": {"2025": 38},
+                "employment_income": {"2025": 8_500},
+                "charitable_cash_donations": {"2025": 2_000},
+            },
+        },
+        "tax_units": {
+            "a_return": {"members": ["a"], "filing_status": {"2025": "SEPARATE"}},
+            "b_return": {"members": ["b"], "filing_status": {"2025": "SEPARATE"}},
+        },
+        "marital_units": {"couple": {"members": ["a", "b"]}},
+        "households": {"home": {"members": ["a", "b"], "state_code": {"2025": "NY"}}},
+    }
+    sit_explicit = {
+        **base,
+        "tax_units": {
+            "a_return": {
+                **base["tax_units"]["a_return"],
+                "spouse_separate_adjusted_gross_income": {"2025": 8_500},
+            },
+            "b_return": {
+                **base["tax_units"]["b_return"],
+                "spouse_separate_adjusted_gross_income": {"2025": 0},
+            },
+        },
+    }
+    sim_sit = Simulation(situation=sit_explicit)
+    sim_set = Simulation(situation=base)
+    sim_set.set_input("spouse_separate_adjusted_gross_income", 2025, [8_500, 0])
+    assert (
+        sim_set.calculate("ny_itemizes", 2025).tolist()
+        == sim_sit.calculate("ny_itemizes", 2025).tolist()
+    )
+    assert float(sim_set.calculate("ny_income_tax", 2025).sum()) == float(
+        sim_sit.calculate("ny_income_tax", 2025).sum()
+    )
+    assert abs(float(sim_set.calculate("ny_income_tax", 2025).sum()) - 2_136.50) < 0.01

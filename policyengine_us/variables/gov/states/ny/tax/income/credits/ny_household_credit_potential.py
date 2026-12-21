@@ -3,11 +3,38 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
 
 
-def _tax_unit_explicit_input_mask(tax_unit, variable_name, period, values):
+def _period_targets_year(raw_period, target_period):
+    """Return True if ``raw_period`` overlaps ``target_period``."""
+    try:
+        p_key = as_period(raw_period)
+    except Exception:
+        return str(raw_period) == str(target_period)
+    if p_key == target_period:
+        return True
+    return p_key.start <= target_period.stop and p_key.stop >= target_period.start
+
+
+def _tax_unit_explicit_input_mask(tax_unit, variable_name, period):
     """Per-tax-unit mask of entries explicitly supplied for ``variable_name``."""
     simulation = tax_unit.simulation
     if not has_input_for_period(simulation, variable_name, period):
         return np.zeros(tax_unit.count, dtype=bool)
+    target_period = as_period(period)
+    holder = simulation.get_holder(variable_name)
+    live_sets = getattr(holder, "_ltss_set_inputs", None) or ()
+    if live_sets:
+        visible_branches = {getattr(simulation, "branch_name", "default")}
+        cur = getattr(simulation, "parent_branch", None)
+        seen = {id(simulation)}
+        while cur is not None and id(cur) not in seen:
+            seen.add(id(cur))
+            visible_branches.add(getattr(cur, "branch_name", "default"))
+            cur = getattr(cur, "parent_branch", None)
+        if any(
+            bn in visible_branches and _period_targets_year(p_set, target_period)
+            for bn, p_set in live_sets
+        ):
+            return np.ones(tax_unit.count, dtype=bool)
     situation = getattr(simulation, "situation_input", None)
     if not isinstance(situation, dict):
         situation = getattr(simulation, "_ltss_builder_input", None)
@@ -17,7 +44,6 @@ def _tax_unit_explicit_input_mask(tax_unit, variable_name, period, values):
     if not isinstance(tax_units, dict) or not tax_units:
         return np.ones(tax_unit.count, dtype=bool)
 
-    target_period = as_period(period)
     default_period = getattr(simulation, "_ltss_builder_default_period", None)
     base_mask = []
     for unit_data in tax_units.values():
@@ -28,26 +54,15 @@ def _tax_unit_explicit_input_mask(tax_unit, variable_name, period, values):
                 for raw_key, raw_val in raw.items():
                     if raw_val is None:
                         continue
-                    try:
-                        p_key = as_period(raw_key)
-                        if p_key == target_period or p_key.start <= target_period.start:
-                            supplied = True
-                            break
-                    except Exception:
-                        if str(raw_key) == str(target_period):
-                            supplied = True
-                            break
-            elif raw is not None:
-                if default_period is None:
-                    supplied = True
-                else:
-                    try:
-                        p_def = as_period(default_period)
-                        supplied = (
-                            p_def == target_period or p_def.start <= target_period.start
-                        )
-                    except Exception:
+                    if _period_targets_year(raw_key, target_period):
                         supplied = True
+                        break
+            elif raw is not None:
+                supplied = (
+                    True
+                    if default_period is None
+                    else _period_targets_year(default_period, target_period)
+                )
         base_mask.append(supplied)
 
     axes = situation.get("axes")
@@ -57,6 +72,11 @@ def _tax_unit_explicit_input_mask(tax_unit, variable_name, period, values):
                 continue
             for axis in group:
                 if isinstance(axis, dict) and axis.get("name") == variable_name:
+                    ax_period = axis.get("period", default_period)
+                    if ax_period is not None and not _period_targets_year(
+                        ax_period, target_period
+                    ):
+                        continue
                     idx = axis.get("index", 0)
                     if isinstance(idx, (int, np.integer)) and not isinstance(
                         idx, (bool, np.bool_)
@@ -67,12 +87,10 @@ def _tax_unit_explicit_input_mask(tax_unit, variable_name, period, values):
 
     n_base = len(base_mask)
     if n_base == tax_unit.count:
-        mask = np.asarray(base_mask, dtype=bool)
-    elif tax_unit.count % n_base == 0:
-        mask = np.tile(np.asarray(base_mask, dtype=bool), tax_unit.count // n_base)
-    else:
-        return np.ones(tax_unit.count, dtype=bool)
-    return mask | (np.asarray(values) != 0)
+        return np.asarray(base_mask, dtype=bool)
+    if tax_unit.count % n_base == 0:
+        return np.tile(np.asarray(base_mask, dtype=bool), tax_unit.count // n_base)
+    return np.ones(tax_unit.count, dtype=bool)
 
 
 def linked_separate_spouse_household_inputs(
@@ -107,7 +125,7 @@ def linked_separate_spouse_household_inputs(
 
     in_linked_pair = tax_unit.any(linked_sep_head)
     explicit_agi = _tax_unit_explicit_input_mask(
-        tax_unit, "spouse_separate_adjusted_gross_income", period, spouse_agi
+        tax_unit, "spouse_separate_adjusted_gross_income", period
     )
     if (in_linked_pair & ~explicit_agi).any():
         head_agi = where(linked_sep_head, tax_unit.project(own_agi), 0)
@@ -119,7 +137,7 @@ def linked_separate_spouse_household_inputs(
         )
 
     explicit_size = _tax_unit_explicit_input_mask(
-        tax_unit, "spouse_separate_tax_unit_size", period, spouse_exemptions
+        tax_unit, "spouse_separate_tax_unit_size", period
     )
     if (in_linked_pair & ~explicit_size).any():
         head_exemptions = where(linked_sep_head, tax_unit.project(own_exemptions), 0)
