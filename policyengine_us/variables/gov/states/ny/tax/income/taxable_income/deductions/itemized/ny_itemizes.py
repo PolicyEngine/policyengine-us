@@ -203,9 +203,17 @@ def tax_the_election_moves(
         state_net = np.zeros(branch.tax_unit.count, dtype=float)
     else:
         state_tax = branch.calculate("ny_income_tax_before_refundable_credits", period)
-        state_net = state_tax - sum(
-            branch.calculate(name, period) for name in state_credits
-        )
+        state_credit_sum = sum(branch.calculate(name, period) for name in state_credits)
+        ny_ref_v = getattr(
+            getattr(branch, "tax_benefit_system", None), "variables", {}
+        ).get("ny_refundable_credits")
+        ny_ref_def_for = getattr(ny_ref_v, "defined_for", None)
+        if ny_ref_def_for is not None and state_credits:
+            ny_ref_elig = (
+                branch.calculate(ny_ref_def_for, period, map_to="tax_unit") > 0
+            )
+            state_credit_sum = where(ny_ref_elig, state_credit_sum, 0)
+        state_net = state_tax - state_credit_sum
         if yonkers_rate:
             in_yonkers = branch.tax_unit.household("in_yonkers", period)
             state_net = state_net * where(in_yonkers, 1 + yonkers_rate, 1)
@@ -213,9 +221,17 @@ def tax_the_election_moves(
         city_net = np.zeros(branch.tax_unit.count, dtype=float)
     else:
         city_tax = branch.calculate("nyc_income_tax_before_refundable_credits", period)
-        city_net = city_tax - sum(
-            branch.calculate(name, period) for name in city_credits
-        )
+        city_credit_sum = sum(branch.calculate(name, period) for name in city_credits)
+        nyc_ref_v = getattr(
+            getattr(branch, "tax_benefit_system", None), "variables", {}
+        ).get("nyc_refundable_credits")
+        nyc_ref_def_for = getattr(nyc_ref_v, "defined_for", None)
+        if nyc_ref_def_for is not None and city_credits:
+            nyc_ref_elig = (
+                branch.calculate(nyc_ref_def_for, period, map_to="tax_unit") > 0
+            )
+            city_credit_sum = where(nyc_ref_elig, city_credit_sum, 0)
+        city_net = city_tax - city_credit_sum
     return state_net + city_net
 
 

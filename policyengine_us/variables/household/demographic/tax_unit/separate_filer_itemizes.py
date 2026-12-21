@@ -71,14 +71,14 @@ def _is_tax_unit_itemizes_reformed(simulation, period):
 
 
 def _linked_hoh_spouse_itemizes(tax_unit, period):
-    """Return (asym_sep_tu, hoh_spouse_itemizes) for MFS filers with a linked
-    head-of-household spouse (IRC § 63(c)(6)(A); IRS CCA 200030023)."""
+    """Return (asym_sep_tu, asym_hoh_tu, hoh_spouse_itemizes) for MFS filers
+    with a linked head-of-household spouse (IRC § 63(c)(6)(A); CCA 200030023)."""
     zeros = np.zeros(tax_unit.count, dtype=bool)
     filing_status = tax_unit("filing_status", period)
     separate = filing_status == filing_status.possible_values.SEPARATE
     hoh = filing_status == filing_status.possible_values.HEAD_OF_HOUSEHOLD
     if not (separate.any() and hoh.any()):
-        return zeros, zeros
+        return zeros, zeros, zeros
     person = tax_unit.members
     head = person("is_tax_unit_head", period)
     separate_head = head & tax_unit.project(separate)
@@ -91,13 +91,13 @@ def _linked_hoh_spouse_itemizes(tax_unit, period):
     )
     asym_sep_head = separate_head & asym_pair
     if not asym_sep_head.any():
-        return zeros, zeros
+        return zeros, zeros, zeros
     asym_hoh_head = hoh_head & asym_pair
     asym_sep_tu = tax_unit.any(asym_sep_head)
     asym_hoh_tu = tax_unit.any(asym_hoh_head)
     simulation = tax_unit.simulation
     if _is_variable_abolished_or_disabled(simulation, period, "tax_unit_itemizes"):
-        return asym_sep_tu, zeros
+        return asym_sep_tu, asym_hoh_tu, zeros
     exp_tui, val_tui = _explicit_bool_input(tax_unit, "tax_unit_itemizes", period)
     if (asym_hoh_tu & ~exp_tui).any():
         probe_name = _unique_ny_branch_name(simulation, "__fed_hoh_item")
@@ -120,7 +120,7 @@ def _linked_hoh_spouse_itemizes(tax_unit, period):
         hoh_item_tu = val_tui
     hoh_item_head = asym_hoh_head & tax_unit.project(hoh_item_tu)
     spouse_itemizes = tax_unit.any(asym_sep_head & marital_unit.any(hoh_item_head))
-    return asym_sep_tu, spouse_itemizes
+    return asym_sep_tu, asym_hoh_tu, spouse_itemizes
 
 
 def _linked_mfs_heads(tax_unit, period):
@@ -197,6 +197,11 @@ def _carried_over_separate_filer_itemizes(tax_unit, period):
 def _explicit_bool_input(tax_unit, variable_name, period):
     """Return (explicit_mask, explicit_values) for a TaxUnit boolean variable."""
     simulation = tax_unit.simulation
+    if variable_name == "separate_filer_itemizes" and getattr(
+        simulation, "_is_fed_hoh_probe", False
+    ):
+        zeros = np.zeros(tax_unit.count, dtype=bool)
+        return zeros, zeros
     if _is_variable_abolished_or_disabled(simulation, period, variable_name):
         zeros = np.zeros(tax_unit.count, dtype=bool)
         return zeros, zeros
@@ -223,12 +228,23 @@ def _explicit_bool_input(tax_unit, variable_name, period):
 
 
 def _pair_itemization_tax_and_deductions(
-    branch, period, parameters, colorado, maryland, *, need_tax=True
+    branch,
+    period,
+    parameters,
+    colorado,
+    maryland,
+    *,
+    need_tax=True,
+    supplied_tax=None,
 ):
     """Return (tax, deductions) per tax unit in an itemization comparison branch."""
     p = parameters(period).gov.irs
     if need_tax:
-        tax = branch.calculate("income_tax", period)
+        tax = (
+            supplied_tax
+            if supplied_tax is not None
+            else branch.calculate("income_tax", period)
+        )
         if period.start.year >= 2022 and colorado.any():
             tax = tax + where(colorado, branch.calculate("co_income_tax", period), 0)
         if period.start.year >= 2021 and maryland.any():
@@ -298,14 +314,36 @@ def _linked_mfs_pair_itemizes(tax_unit, period, parameters, linked_heads):
         need_tax = bool(
             parameters(period).gov.simulation.branch_to_determine_itemization
         )
-        item_overrides = {
-            "tax_unit_itemizes": np.ones(tax_unit.count, dtype=bool),
-            "separate_filer_itemizes": base_sfi_item,
-        }
-        std_overrides = {
-            "tax_unit_itemizes": np.zeros(tax_unit.count, dtype=bool),
-            "separate_filer_itemizes": base_sfi_std,
-        }
+        sfi_var_opt = getattr(
+            getattr(simulation, "tax_benefit_system", None), "variables", {}
+        ).get("separate_filer_itemizes")
+        sfi_has_active_formula = sfi_var_opt is not None and bool(
+            sfi_var_opt.get_formula(period) is not None
+            or getattr(sfi_var_opt, "adds", None)
+            or getattr(sfi_var_opt, "subtracts", None)
+            or getattr(sfi_var_opt, "calculate_output", None) is not None
+        )
+        item_overrides = {"tax_unit_itemizes": np.ones(tax_unit.count, dtype=bool)}
+        std_overrides = {"tax_unit_itemizes": np.zeros(tax_unit.count, dtype=bool)}
+        if not sfi_has_active_formula:
+            item_overrides["separate_filer_itemizes"] = base_sfi_item
+            std_overrides["separate_filer_itemizes"] = base_sfi_std
+        from policyengine_us.tools.general import has_input_for_period
+
+        supplied_item_tax = (
+            simulation.calculate("tax_liability_if_itemizing", period)
+            if need_tax
+            and has_input_for_period(simulation, "tax_liability_if_itemizing", period)
+            else None
+        )
+        supplied_std_tax = (
+            simulation.calculate("tax_liability_if_not_itemizing", period)
+            if need_tax
+            and has_input_for_period(
+                simulation, "tax_liability_if_not_itemizing", period
+            )
+            else None
+        )
         try:
             b_item = get_override_branch(
                 simulation,
@@ -328,10 +366,22 @@ def _linked_mfs_pair_itemizes(tax_unit, period, parameters, linked_heads):
             else:
                 colorado = np.zeros(tax_unit.count, dtype=bool)
             item_tax, item_ded = _pair_itemization_tax_and_deductions(
-                b_item, period, parameters, colorado, maryland, need_tax=need_tax
+                b_item,
+                period,
+                parameters,
+                colorado,
+                maryland,
+                need_tax=need_tax,
+                supplied_tax=supplied_item_tax,
             )
             std_tax, std_ded = _pair_itemization_tax_and_deductions(
-                b_std, period, parameters, colorado, maryland, need_tax=need_tax
+                b_std,
+                period,
+                parameters,
+                colorado,
+                maryland,
+                need_tax=need_tax,
+                supplied_tax=supplied_std_tax,
             )
             if (
                 "charitable_contributions_ald"
@@ -421,6 +471,22 @@ def compute_effective_separate_filer_itemizes(
             & marital_unit.any(linked_heads & tax_unit.project(exp_sfi & val_sfi))
         )
         linked_val = pair_exp_true | np.full(tax_unit.count, choice, dtype=bool)
+        sfi_var_br = getattr(
+            getattr(simulation, "tax_benefit_system", None), "variables", {}
+        ).get("separate_filer_itemizes")
+        sfi_def_for_br = getattr(sfi_var_br, "defined_for", None)
+        sfi_def_br = bool(getattr(sfi_var_br, "default_value", False))
+        if sfi_def_for_br is not None:
+            sfi_elig_br = (
+                np.asarray(
+                    simulation.calculate(
+                        sfi_def_for_br, period, map_to=sfi_var_br.entity.key
+                    ),
+                    dtype=float,
+                )
+                > 0
+            )
+            linked_val = where(exp_sfi | sfi_elig_br, linked_val, sfi_def_br)
         if in_linked_pair.all():
             return linked_val
         parent_val = np.asarray(
@@ -439,15 +505,21 @@ def compute_effective_separate_filer_itemizes(
         )
         base_val = where(exp_sfi_cur, val_sfi_cur, carried)
 
-    asym_sep_tu, hoh_spouse_itemizes = _linked_hoh_spouse_itemizes(tax_unit, period)
+    asym_sep_tu, asym_hoh_tu, hoh_spouse_itemizes = _linked_hoh_spouse_itemizes(
+        tax_unit, period
+    )
     if asym_sep_tu.any():
         # IRC § 63(c)(6)(A) & (e)(1): itemization is a taxable-year election,
         # so when the linked HOH spouse is modeled in the current year, do not
-        # let a prior-year carryover override the spouse's current-year election.
+        # let a prior-year carryover override either spouse's current-year status
+        # (CCA 200030023 preserves the HOH spouse's standard deduction).
         asym_val = where(
             exp_sfi_cur, val_sfi_cur | hoh_spouse_itemizes, hoh_spouse_itemizes
         )
         base_val = where(asym_sep_tu, asym_val, base_val)
+    if asym_hoh_tu.any():
+        hoh_val = where(exp_sfi_cur, val_sfi_cur, False)
+        base_val = where(asym_hoh_tu, hoh_val, base_val)
 
     sfi_var = getattr(simulation, "tax_benefit_system", None)
     sfi_var = (

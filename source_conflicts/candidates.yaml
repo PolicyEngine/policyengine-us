@@ -33351,3 +33351,29 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11148
   state: ruled
   note: PolicyEngine follows N.Y. Tax Law §§ 615(b)(1) and 651(a)(1) under CONTRIBUTING.md, coordinating separate-return deduction elections only when both spouses are required to file under § 651(a)(1) (or explicitly marked as required to file).
+- id: us-ny:household-credit-2020-unrequired-spouse-agi
+  program: ny_income_tax
+  years:
+    from: 2020
+    to: 2020
+    type: tax
+  question: For the 2020 New York household credit for married filing separately spouses when one spouse is not required to file a New York return, does the combined-income threshold use NY recomputed federal AGI under N.Y. Tax Law § 607(a) (decoupled from the CARES Act above-the-line charitable deduction) or unadjusted federal AGI under 2020 Form IT-201 Instructions p. 23 Note 4?
+  sources:
+  - kind: statute
+    citation: N.Y. Tax Law § 606(b)(3)(C) and § 607(a)
+    url: https://www.nysenate.gov/legislation/laws/TAX/607
+  - kind: instructions
+    citation: 2020 New York Form IT-201 Instructions, p. 23 Note 4
+    url: https://www.tax.ny.gov/pdf/2020/inc/it201i_2020.pdf#page=23
+  readings:
+    statute: N.Y. Tax Law § 607(a) decouples New York's definition of federal adjusted gross income from post-March 1, 2020 federal amendments (including the CARES Act above-the-line charitable deduction), so both spouses' federal AGI entering the § 606(b)(3)(C) household-credit threshold use NY recomputed federal AGI.
+    other: 2020 Form IT-201 Instructions p. 23 Note 4 direct using unadjusted federal AGI (Form 1040 line 11) for a spouse who does not file a New York return, leaving the CARES Act charitable deduction subtracted from that spouse's AGI.
+  example: In 2020, for married separate filers where the NY spouse has $10,000 wages and the NJ spouse (not required to file NY) has $22,100 wages and $150 charitable contributions, NY recomputed combined AGI is $32,100 (over the $32,000 threshold, $0 NY household credit) whereas unadjusted federal AGI for the NJ spouse yields $31,950 combined AGI and a $12.50 credit.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ny/tax/income/credits/ny_household_credit_potential.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11148
+  state: ruled
+  note: PolicyEngine follows N.Y. Tax Law § 607(a) under CONTRIBUTING.md, using NY recomputed federal AGI for both linked spouses; callers can supply spouse_separate_adjusted_gross_income explicitly to model the instruction note.

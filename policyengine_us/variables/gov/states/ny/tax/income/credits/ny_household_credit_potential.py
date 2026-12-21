@@ -100,23 +100,30 @@ def _explicit_mask_from_situation(
 
     explicit_by_id = {}
     base_mask = []
+    any_var_entry = False
+    flat_periods = situation.get("_flat_periods")
+    if isinstance(flat_periods, dict) and variable_name in flat_periods:
+        for raw_fp in flat_periods[variable_name]:
+            if _period_targets_year(raw_fp, target_period):
+                any_var_entry = True
+                break
     for unit_id, unit_data in tax_units.items():
         supplied = False
         if isinstance(unit_data, dict) and variable_name in unit_data:
             raw = unit_data[variable_name]
             if isinstance(raw, dict):
                 for raw_key, raw_val in raw.items():
-                    if raw_val is None:
-                        continue
                     if _period_targets_year(raw_key, target_period):
-                        supplied = True
-                        break
+                        any_var_entry = True
+                        if raw_val is not None:
+                            supplied = True
+                            break
             elif raw is not None:
-                supplied = (
-                    True
-                    if default_period is None
-                    else _period_targets_year(default_period, target_period)
-                )
+                if default_period is None or _period_targets_year(
+                    default_period, target_period
+                ):
+                    any_var_entry = True
+                    supplied = True
         explicit_by_id[str(unit_id)] = supplied
         base_mask.append(supplied)
 
@@ -170,6 +177,7 @@ def _explicit_mask_from_situation(
                         ax_period, target_period
                     ):
                         continue
+                    any_var_entry = True
                     idx = axis.get("index", 0)
                     if isinstance(idx, (int, np.integer)) and not isinstance(
                         idx, (bool, np.bool_)
@@ -186,6 +194,8 @@ def _explicit_mask_from_situation(
                         ):
                             explicit_by_id[str(cur_base_ids[idx_int])] = True
 
+    if not any_var_entry:
+        return None
     n_base = len(base_mask)
     if not has_axes:
         tu_ids = getattr(tax_unit, "ids", None)
@@ -344,11 +354,10 @@ def _tax_unit_explicit_input_mask(
         was_merged = target_period in (merged_periods or {}).get(variable_name, ())
         if b_mask is None:
             continue
-        if b_mask.any() or was_merged:
-            if was_merged and mask is not None:
-                mask = mask | b_mask
-            else:
-                mask = b_mask
+        if was_merged and mask is not None:
+            mask = mask | b_mask
+        else:
+            mask = b_mask
     if mask is not None:
         return mask
     return np.ones(tax_unit.count, dtype=bool)
