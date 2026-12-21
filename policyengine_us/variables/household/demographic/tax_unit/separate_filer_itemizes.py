@@ -48,6 +48,15 @@ def _is_tax_unit_itemizes_reformed(simulation, period):
         tax_unit_itemizes as _base_tui_cls,
     )
 
+    if (
+        getattr(tui_var, "defined_for", None)
+        != getattr(_base_tui_cls, "defined_for", None)
+        or getattr(tui_var, "default_value", False)
+        != getattr(_base_tui_cls, "default_value", False)
+        or getattr(tui_var, "end", None) != getattr(_base_tui_cls, "end", None)
+    ):
+        return True
+
     base_f = getattr(_base_tui_cls, "formula", None)
     active_code = getattr(active_f, "__code__", None)
     base_code = getattr(base_f, "__code__", None)
@@ -133,16 +142,21 @@ def _linked_mfs_heads(tax_unit, period):
 
 def _carried_over_separate_filer_itemizes(tax_unit, period):
     """Carry over prior-year stored separate_filer_itemizes inputs matching Core,
-    masking each period by explicit-input provenance so auto-created tax units
-    never inherit another filer's broadcast flag."""
+    masking each period by explicit-input provenance and honoring reformed
+    ``default_value``, ``defined_for``, and ``calculate_output``."""
     simulation = tax_unit.simulation
     count = tax_unit.count
     tbs = getattr(simulation, "tax_benefit_system", None)
+    sfi_var = tbs.variables.get("separate_filer_itemizes") if tbs is not None else None
+    default_val = bool(getattr(sfi_var, "default_value", False))
+    base_default = np.full(count, default_val, dtype=bool)
+    if sfi_var is not None and getattr(sfi_var, "calculate_output", None) is not None:
+        return base_default
     if tbs is not None and not getattr(tbs, "auto_carry_over_input_variables", True):
-        return np.zeros(count, dtype=bool)
+        return base_default
     holder = simulation.get_holder("separate_filer_itemizes")
     if holder is None:
-        return np.zeros(count, dtype=bool)
+        return base_default
     target = as_period(period)
     visible = (
         simulation._get_visible_branch_names()
@@ -161,12 +175,22 @@ def _carried_over_separate_filer_itemizes(tax_unit, period):
                 if arr is not None and len(arr) == count:
                     period_arrays[p_in] = np.asarray(arr, dtype=bool)
     if not period_arrays:
-        return np.zeros(count, dtype=bool)
-    carried = np.zeros(count, dtype=bool)
+        return base_default
+    carried = base_default.copy()
     for p_in in sorted(period_arrays, key=lambda p: _latest_input_key(p, YEAR)):
         exp_p = _tax_unit_explicit_input_mask(tax_unit, "separate_filer_itemizes", p_in)
         if exp_p.any():
             carried = np.where(exp_p, period_arrays[p_in], carried)
+    defined_for = getattr(sfi_var, "defined_for", None)
+    if defined_for is not None:
+        elig = (
+            np.asarray(
+                simulation.calculate(defined_for, period, map_to=sfi_var.entity.key),
+                dtype=float,
+            )
+            > 0
+        )
+        carried = np.where(elig, carried, default_val)
     return carried
 
 
@@ -406,8 +430,9 @@ def compute_effective_separate_filer_itemizes(
 
     carried = _carried_over_separate_filer_itemizes(tax_unit, period)
     if explicit_mask is not None and raw_result is not None:
-        exp_arr = np.asarray(explicit_mask, dtype=bool)
-        base_val = where(exp_arr, np.asarray(raw_result, dtype=bool), carried)
+        exp_sfi_cur = np.asarray(explicit_mask, dtype=bool)
+        val_sfi_cur = np.asarray(raw_result, dtype=bool)
+        base_val = where(exp_sfi_cur, val_sfi_cur, carried)
     else:
         exp_sfi_cur, val_sfi_cur = _explicit_bool_input(
             tax_unit, "separate_filer_itemizes", period
@@ -416,7 +441,33 @@ def compute_effective_separate_filer_itemizes(
 
     asym_sep_tu, hoh_spouse_itemizes = _linked_hoh_spouse_itemizes(tax_unit, period)
     if asym_sep_tu.any():
-        base_val = where(asym_sep_tu, base_val | hoh_spouse_itemizes, base_val)
+        # IRC § 63(c)(6)(A) & (e)(1): itemization is a taxable-year election,
+        # so when the linked HOH spouse is modeled in the current year, do not
+        # let a prior-year carryover override the spouse's current-year election.
+        asym_val = where(
+            exp_sfi_cur, val_sfi_cur | hoh_spouse_itemizes, hoh_spouse_itemizes
+        )
+        base_val = where(asym_sep_tu, asym_val, base_val)
+
+    sfi_var = getattr(simulation, "tax_benefit_system", None)
+    sfi_var = (
+        sfi_var.variables.get("separate_filer_itemizes")
+        if sfi_var is not None
+        else None
+    )
+    sfi_defined_for = getattr(sfi_var, "defined_for", None)
+    sfi_default = bool(getattr(sfi_var, "default_value", False))
+    if sfi_defined_for is not None:
+        sfi_elig = (
+            np.asarray(
+                simulation.calculate(
+                    sfi_defined_for, period, map_to=sfi_var.entity.key
+                ),
+                dtype=float,
+            )
+            > 0
+        )
+        base_val = where(exp_sfi_cur | sfi_elig, base_val, sfi_default)
 
     if not in_linked_pair.any():
         return base_val
@@ -453,6 +504,8 @@ def compute_effective_separate_filer_itemizes(
     head_item = linked_heads & tax_unit.project(final_tui | (exp_sfi & val_sfi))
     pair_item_head = marital_unit.any(head_item)
     linked_sfi = tax_unit.any(linked_heads & pair_item_head)
+    if sfi_defined_for is not None:
+        linked_sfi = where(exp_sfi_cur | sfi_elig, linked_sfi, sfi_default)
     return where(in_linked_pair, linked_sfi, base_val)
 
 

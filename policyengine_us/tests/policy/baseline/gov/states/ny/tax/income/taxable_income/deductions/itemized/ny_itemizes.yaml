@@ -1792,3 +1792,64 @@
     ny_itemizes: [false, false]
     ny_income_tax: [2_145, -291.31]
     nyc_income_tax: [0, 184.09]
+
+- name: 2025 automatic NY elections coordinate a required nonresident spouse
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 24_000}
+      b: {age: 40, employment_income: 50_000}
+    marital_units:
+      mu: {members: [a, b]}
+    tax_units:
+      tu1: {members: [a], filing_status: SEPARATE, ny_tax_unit_is_required_to_file: true}
+      tu2: {members: [b], filing_status: SEPARATE, ny_tax_unit_is_required_to_file: true}
+    households:
+      hh1: {members: [a], state_code: NY}
+      hh2: {members: [b], state_code: NJ}
+  output:
+    ny_itemizes: [true, true]
+    ny_deductions: [24_000, 0]
+    ny_income_tax: [1_265, 0]
+
+- name: 2025 NY matching rule enforces linked HOH and MFS couple elections
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000}
+      child: {age: 5}
+      b: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 16_000}
+    marital_units:
+      mu: {members: [a, b]}
+    tax_units:
+      tu1: {members: [a, child], filing_status: HEAD_OF_HOUSEHOLD, ny_tax_unit_is_required_to_file: true, ny_itemizes: false}
+      tu2: {members: [b], filing_status: SEPARATE, ny_tax_unit_is_required_to_file: true, ny_itemizes: true}
+    households:
+      hh1: {members: [a, child], state_code: NY}
+      hh2: {members: [b], state_code: NY}
+  output:
+    ny_deductions: [11_200, 8_000]
+    ny_income_tax: [1_479.58, 2_145]
+
+- name: 2025 NY matching rule disallows split elections for two linked married HOH filers
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000}
+      child_a: {age: 5}
+      b: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 16_000}
+      child_b: {age: 6}
+    marital_units:
+      mu: {members: [a, b]}
+    tax_units:
+      tu1: {members: [a, child_a], filing_status: HEAD_OF_HOUSEHOLD, ny_tax_unit_is_required_to_file: true, ny_itemizes: false}
+      tu2: {members: [b, child_b], filing_status: HEAD_OF_HOUSEHOLD, ny_tax_unit_is_required_to_file: true, ny_itemizes: true}
+    households:
+      hh1: {members: [a, child_a], state_code: NY}
+      hh2: {members: [b, child_b], state_code: NY}
+  output:
+    ny_deductions: [11_200, 11_200]
+    ny_income_tax: [1_479.58, 1_479.58]

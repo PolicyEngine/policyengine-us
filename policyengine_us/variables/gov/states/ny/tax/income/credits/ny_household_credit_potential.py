@@ -141,7 +141,23 @@ def _explicit_mask_from_situation(
     if len(base_mask) < n_pre_target:
         base_mask.extend([False] * (n_pre_target - len(base_mask)))
 
+    cur_base_ids = getattr(tax_unit.simulation, "_ny_base_tu_ids", None)
+    if cur_base_ids is None:
+        _p_sim = getattr(tax_unit.simulation, "parent", None)
+        while _p_sim is not None and cur_base_ids is None:
+            cur_base_ids = getattr(_p_sim, "_ny_base_tu_ids", None)
+            _p_sim = getattr(_p_sim, "parent", None)
+
     if has_axes:
+        sit_tu_ids = (
+            [str(k) for k in tax_units.keys()] if isinstance(tax_units, dict) else []
+        )
+        raw_base_ids = situation.get("_base_tu_ids")
+        build_base_ids = (
+            [str(u) for u in raw_base_ids]
+            if isinstance(raw_base_ids, (list, tuple)) and raw_base_ids
+            else sit_tu_ids
+        )
         for group in axes:
             if not isinstance(group, (list, tuple)) or not group:
                 continue
@@ -161,10 +177,35 @@ def _explicit_mask_from_situation(
                         idx_int = int(idx)
                         if 0 <= idx_int < len(base_mask):
                             base_mask[idx_int] = True
+                        if 0 <= idx_int < len(build_base_ids):
+                            explicit_by_id[build_base_ids[idx_int]] = True
+                        elif (
+                            cur_base_ids is not None
+                            and 0 <= idx_int < len(cur_base_ids)
+                            and sit_tu_ids == cur_base_ids[: len(sit_tu_ids)]
+                        ):
+                            explicit_by_id[str(cur_base_ids[idx_int])] = True
 
     n_base = len(base_mask)
     if not has_axes:
         tu_ids = getattr(tax_unit, "ids", None)
+        if (
+            cur_base_ids is not None
+            and len(cur_base_ids) > 0
+            and tax_unit.count % len(cur_base_ids) == 0
+            and explicit_by_id
+            and (
+                tu_ids is None
+                or len(cur_base_ids) != tax_unit.count
+                or [str(uid) for uid in tu_ids] != cur_base_ids
+            )
+        ):
+            n_cur_cells = tax_unit.count // len(cur_base_ids)
+            aligned = np.asarray(
+                [explicit_by_id.get(str(uid), False) for uid in cur_base_ids],
+                dtype=bool,
+            )
+            return np.tile(aligned, n_cur_cells)
         if tu_ids is not None and len(tu_ids) == tax_unit.count:
             return np.asarray(
                 [explicit_by_id.get(str(uid), False) for uid in tu_ids], dtype=bool
@@ -179,6 +220,12 @@ def _explicit_mask_from_situation(
 
     if tax_unit.count % n_cells == 0:
         n_pre = tax_unit.count // n_cells
+        if cur_base_ids is not None and len(cur_base_ids) == n_pre and explicit_by_id:
+            aligned = np.asarray(
+                [explicit_by_id.get(str(uid), False) for uid in cur_base_ids],
+                dtype=bool,
+            )
+            return np.tile(aligned, n_cells)
         if n_pre == n_base:
             return np.tile(np.asarray(base_mask, dtype=bool), n_cells)
         if n_base < n_pre:
@@ -329,11 +376,19 @@ def linked_separate_spouse_household_inputs(
 ):
     """Resolve spouse AGI and exemptions for NY/NYC MFS household credits.
 
-    When both separate spouses are modeled in the same cohabiting marital unit,
+    When both married spouses are modeled in the same marital unit (either two
+    SEPARATE returns or one SEPARATE return with a HEAD_OF_HOUSEHOLD spouse),
     use the linked spouse's actual NY recomputed federal AGI and exemptions for
-    any return that did not explicitly supply an override, rather than
+    any SEPARATE return that did not explicitly supply an override, rather than
     duplicating the filer's own AGI or tax-unit size (N.Y. Tax Law sections
-    606(b)(2)(B), 606(b)(3)(C), and 1310(d)(3)(C)).
+    606(b)(2)(B), 606(b)(3)(C), and 1310(d)(3)(C); IT-201 Tables 3 and 6).
+
+    Under PolicyEngine's statute-first policy, both spouses' incomes use NY
+    recomputed federal AGI per N.Y. Tax Law section 607(a) (which decoupled
+    from the 2020 CARES Act above-the-line charitable deduction); 2020 IT-201
+    instructions page 23 Note 4 instead direct using unadjusted federal AGI for
+    a spouse not required to file a NY return, which callers can supply
+    explicitly via ``spouse_separate_adjusted_gross_income``.
     """
     spouse_agi = tax_unit("spouse_separate_adjusted_gross_income", period)
     spouse_exemptions = tax_unit("spouse_separate_tax_unit_size", period)
@@ -342,10 +397,21 @@ def linked_separate_spouse_household_inputs(
 
     person = tax_unit.members
     marital_unit = person.marital_unit
-    sep_head = person("is_tax_unit_head", period) & tax_unit.project(separate)
-    linked_sep_head = (
-        sep_head & _is_linked_marital_pair(person) & (marital_unit.sum(sep_head) == 2)
+    filing_status = tax_unit("filing_status", period)
+    hoh = filing_status == filing_status.possible_values.HEAD_OF_HOUSEHOLD
+    head = person("is_tax_unit_head", period)
+    sep_head = head & tax_unit.project(separate)
+    hoh_head = head & tax_unit.project(hoh)
+    pair_head = sep_head | hoh_head
+    linked_pair_head = (
+        pair_head
+        & _is_linked_marital_pair(person)
+        & (
+            (marital_unit.sum(sep_head) == 2)
+            | ((marital_unit.sum(sep_head) == 1) & (marital_unit.sum(hoh_head) == 1))
+        )
     )
+    linked_sep_head = sep_head & linked_pair_head
     if not linked_sep_head.any():
         return spouse_agi, spouse_exemptions
 
@@ -358,7 +424,7 @@ def linked_separate_spouse_household_inputs(
             tax_unit, "spouse_separate_adjusted_gross_income", period
         )
         if (in_linked_pair & ~explicit_agi).any():
-            head_agi = where(linked_sep_head, tax_unit.project(own_agi), 0)
+            head_agi = where(linked_pair_head, tax_unit.project(own_agi), 0)
             linked_spouse_agi = tax_unit.sum(
                 where(linked_sep_head, marital_unit.sum(head_agi) - head_agi, 0)
             )
@@ -374,7 +440,7 @@ def linked_separate_spouse_household_inputs(
         )
         if (in_linked_pair & ~explicit_size).any():
             head_exemptions = where(
-                linked_sep_head, tax_unit.project(own_exemptions), 0
+                linked_pair_head, tax_unit.project(own_exemptions), 0
             )
             linked_spouse_exemptions = tax_unit.sum(
                 where(

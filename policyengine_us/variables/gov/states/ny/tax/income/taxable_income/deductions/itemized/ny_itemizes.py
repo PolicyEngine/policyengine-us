@@ -127,13 +127,7 @@ def coordinated_spouse_heads(tax_unit, period, elects):
     marital_unit = person.marital_unit
     couple = (
         _is_linked_marital_pair(person)
-        & (
-            (marital_unit.sum(separate_head) == 2)
-            | (
-                (marital_unit.sum(separate_head) == 1)
-                & (marital_unit.sum(hoh_head) == 1)
-            )
-        )
+        & (marital_unit.sum(pair_head) == 2)
         & marital_unit.any(pair_head & ny_relevant)
     )
     linked_heads = pair_head & couple

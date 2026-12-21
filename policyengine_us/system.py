@@ -374,28 +374,30 @@ def _compact_ny_provenance_situation(input_dict):
 
 
 def _permute_ny_tracked_holders_on_reorder(builder, population):
-    """If a rebuild reorders existing tax-unit IDs, permute stored input arrays
-    for tracked NY/separate-filer holders so positional storage stays aligned
-    with the new ID order."""
+    """If a rebuild reorders or partially replaces tax-unit IDs, align stored
+    input arrays for tracked NY/separate-filer holders with the new ID order,
+    initializing newly added IDs to variable defaults and returning
+    ``(src_map, rollback_snaps)`` so failed builds can restore originals."""
     import numpy as _np_pr
     from policyengine_core.holders import Holder as _PrHolder
     from policyengine_core.holders.helpers import get_stored_input as _pr_get_stored
 
     old_raw = getattr(population, "ids", None)
     if old_raw is None or len(old_raw) <= 1:
-        return None
+        return None, []
     try:
         new_raw = builder.get_ids("tax_units")
     except Exception:
-        return None
+        return None, []
     if new_raw is None or len(new_raw) != len(old_raw):
-        return None
+        return None, []
     old_ids = [str(x) for x in old_raw]
     new_ids = [str(x) for x in new_raw]
-    if old_ids == new_ids or set(old_ids) != set(new_ids):
-        return None
     old_idx = {uid: i for i, uid in enumerate(old_ids)}
-    perm = [old_idx[uid] for uid in new_ids]
+    if old_ids == new_ids or not any(uid in old_idx for uid in new_ids):
+        return None, []
+    src_map = [old_idx.get(uid) for uid in new_ids]
+    n_base = len(src_map)
     sim_obj = getattr(population, "simulation", None)
     sim_bn = (
         getattr(sim_obj, "branch_name", "default") if sim_obj is not None else "default"
@@ -406,6 +408,7 @@ def _permute_ny_tracked_holders_on_reorder(builder, population):
         else (sim_bn,)
     )
     raw_set = getattr(_PrHolder.set_input, "__wrapped__", _PrHolder.set_input)
+    rollback_snaps = []
     for vname in _NY_TRACKED_TAX_UNIT_VARS:
         try:
             holder = population.get_holder(vname)
@@ -420,20 +423,58 @@ def _permute_ny_tracked_holders_on_reorder(builder, population):
                 continue
             for p_in in in_ps:
                 arr = _pr_get_stored(holder, p_in, bn)
-                if arr is not None and len(arr) == len(perm):
-                    raw_set(holder, p_in, _np_pr.asarray(arr)[perm], branch_name=bn)
-    return perm
+                if arr is None:
+                    continue
+                arr_np = _np_pr.asarray(arr)
+                n_arr = len(arr_np)
+                if n_arr == n_base or (n_arr > 0 and n_arr % n_base == 0):
+                    rollback_snaps.append((holder, bn, p_in, arr_np.copy()))
+                    n_cells = n_arr // n_base
+                    reordered = holder.variable.default_array(n_arr)
+                    if (
+                        isinstance(reordered, _np_pr.ndarray)
+                        and reordered.dtype != arr_np.dtype
+                    ):
+                        reordered = _np_pr.full(
+                            n_arr, holder.variable.default_value, dtype=arr_np.dtype
+                        )
+                    for cell in range(n_cells):
+                        off = cell * n_base
+                        for new_i, old_i in enumerate(src_map):
+                            if old_i is not None:
+                                reordered[off + new_i] = arr_np[off + old_i]
+                    raw_set(holder, p_in, reordered, branch_name=bn)
+    return src_map, rollback_snaps
+
+
+def _restore_ny_reorder_snaps(rollback_snaps):
+    if not rollback_snaps:
+        return
+    from policyengine_core.holders import Holder as _PrHolder
+
+    raw_set = getattr(_PrHolder.set_input, "__wrapped__", _PrHolder.set_input)
+    for holder, bn, p_in, saved_arr in reversed(rollback_snaps):
+        try:
+            raw_set(holder, p_in, saved_arr, branch_name=bn)
+        except Exception:
+            pass
 
 
 def _merge_mixed_ny_alias_buffers(builder, population):
     """Resolve mixed period-alias keys across tax-unit rows using Core's own Holder."""
     if population.entity.plural != "tax_units":
-        return
-    perm = _permute_ny_tracked_holders_on_reorder(builder, population)
+        return []
+    src_map, rollback_snaps = _permute_ny_tracked_holders_on_reorder(
+        builder, population
+    )
+    if rollback_snaps:
+        prev_snaps = getattr(builder, "_ny_reorder_snaps", None)
+        if isinstance(prev_snaps, list):
+            prev_snaps.extend(rollback_snaps)
     row_masks = getattr(builder, "_ny_row_masks", None)
     row_orders = getattr(builder, "_ny_row_orders", None)
     if not isinstance(row_masks, dict) or not row_masks:
-        return
+        return rollback_snaps
     import numpy as _np_ny
     from policyengine_core import periods as _ny_periods
     from policyengine_core.errors import PeriodMismatchError
@@ -498,7 +539,12 @@ def _merge_mixed_ny_alias_buffers(builder, population):
             else:
                 sig = tuple(key for key in buf if row in expanded_masks[key])
             sig_groups.setdefault(sig, []).append(row)
-        if len(sig_groups) <= 1:
+        has_non_year_key = any(
+            _ny_buffer_period(k).unit != _ny_periods.YEAR
+            or _ny_buffer_period(k).size != 1
+            for k in buf
+        )
+        if not sig_groups or (len(sig_groups) <= 1 and not has_non_year_key):
             continue
 
         # Capture any pre-existing stored inputs on the target holder's
@@ -527,12 +573,19 @@ def _merge_mixed_ny_alias_buffers(builder, population):
                     exp_m = _ny_exp_mask(
                         population, vname, p_ex, storage_branch="default"
                     )
-                    if (
-                        perm is not None
-                        and exp_m is not None
-                        and len(exp_m) == len(perm)
-                    ):
-                        exp_m = _np_ny.asarray(exp_m, dtype=bool)[perm]
+                    if src_map is not None and exp_m is not None:
+                        exp_arr = _np_ny.asarray(exp_m, dtype=bool)
+                        n_sm = len(src_map)
+                        if len(exp_arr) == n_sm or (
+                            len(exp_arr) > 0 and len(exp_arr) % n_sm == 0
+                        ):
+                            remapped = _np_ny.zeros(len(exp_arr), dtype=bool)
+                            for c_m in range(len(exp_arr) // n_sm):
+                                off_m = c_m * n_sm
+                                for ni_m, oi_m in enumerate(src_map):
+                                    if oi_m is not None:
+                                        remapped[off_m + ni_m] = exp_arr[off_m + oi_m]
+                            exp_m = remapped
                     existing_exp[p_ex] = exp_m
 
         single_period_alias = len(buf) == 1
@@ -630,6 +683,7 @@ def _install_ltci_multidim_hook():
             self._ny_row_masks = {}
             self._ny_row_orders = {}
             self._ny_merged_periods = {}
+            self._ny_reorder_snaps = []
             tok_b = _IN_CSRA_BUILD.set(True)
             target = _ENTITY_BUILD_SIMULATION.set(simulation)
             merged_periods_snapshot = {}
@@ -643,16 +697,26 @@ def _install_ltci_multidim_hook():
                         getattr(self, "_ny_merged_periods", None) or {}
                     ).items()
                 }
+            except BaseException:
+                _restore_ny_reorder_snaps(getattr(self, "_ny_reorder_snaps", None))
+                raise
             finally:
                 self._ny_row_masks = None
                 self._ny_row_orders = None
                 self._ny_merged_periods = None
+                self._ny_reorder_snaps = None
                 _ENTITY_BUILD_SIMULATION.reset(target)
                 _IN_CSRA_BUILD.reset(tok_b)
                 _PENDING_LTCI_MULTIDIM.set(None)
                 _CSRA_SENTINEL_PERIOD.set(None)
             if sim is not None:
                 sim._ltss_init_done = True
+                try:
+                    _eids_ny = getattr(self, "entity_ids", None)
+                    if isinstance(_eids_ny, dict) and "tax_units" in _eids_ny:
+                        sim._ny_base_tu_ids = [str(_u) for _u in _eids_ny["tax_units"]]
+                except Exception:
+                    pass
                 if isinstance(input_dict, dict):
                     try:
                         import copy
@@ -664,22 +728,36 @@ def _install_ltci_multidim_hook():
                         sim._ltss_builder_default_period = def_p
                         sim._ltss_builder_seq = seq
                         compact_ny = _compact_ny_provenance_situation(input_dict)
+                        if compact_ny is not None:
+                            _cur_b_ids = getattr(sim, "_ny_base_tu_ids", None)
+                            if isinstance(_cur_b_ids, list) and _cur_b_ids:
+                                compact_ny["_base_tu_ids"] = list(_cur_b_ids)
                         if compact_ny is not None or merged_periods_snapshot:
                             prev_hist = getattr(sim, "_ltss_builder_history", None)
                             hist = (
                                 list(prev_hist) if isinstance(prev_hist, list) else []
                             )
-                            # SimulationBuilder.finalize_variables_init writes into
-                            # default holder storage regardless of sim.branch_name.
-                            hist.append(
-                                (
-                                    compact_ny or {},
-                                    def_p,
-                                    seq,
-                                    "default",
-                                    merged_periods_snapshot,
-                                )
+                            new_entry = (
+                                compact_ny or {},
+                                def_p,
+                                seq,
+                                "default",
+                                merged_periods_snapshot,
                             )
+                            # Compact consecutive identical tracked-build snapshots
+                            # so repeated rebuilds stay O(1) in memory and replay.
+                            if (
+                                hist
+                                and isinstance(hist[-1], tuple)
+                                and len(hist[-1]) >= 5
+                                and hist[-1][0] == new_entry[0]
+                                and hist[-1][1] == new_entry[1]
+                                and hist[-1][3] == new_entry[3]
+                                and hist[-1][4] == new_entry[4]
+                            ):
+                                hist[-1] = new_entry
+                            else:
+                                hist.append(new_entry)
                             sim._ltss_builder_history = hist
                     except Exception:
                         pass
@@ -702,9 +780,50 @@ def _install_ltci_multidim_hook():
         def wrapped_build_from_variables(
             self, tax_benefit_system, input_dict, simulation=None, *args, **kwargs
         ):
+            flat_ny_masks = {}
+            sanitized_input = input_dict
+            if isinstance(input_dict, dict):
+                copied_dict = None
+                for vname_f in _NY_TRACKED_TAX_UNIT_VARS:
+                    raw_f = input_dict.get(vname_f)
+                    if raw_f is None or vname_f not in tax_benefit_system.variables:
+                        continue
+                    def_val_f = tax_benefit_system.variables[vname_f].default_value
+                    if isinstance(raw_f, dict):
+                        new_vmap = None
+                        for p_f, vals_f in raw_f.items():
+                            if isinstance(vals_f, (list, tuple)) and any(
+                                x is None for x in vals_f
+                            ):
+                                flat_ny_masks.setdefault(vname_f, {})[p_f] = [
+                                    x is not None for x in vals_f
+                                ]
+                                if new_vmap is None:
+                                    new_vmap = dict(raw_f)
+                                new_vmap[p_f] = [
+                                    def_val_f if x is None else x for x in vals_f
+                                ]
+                        if new_vmap is not None:
+                            if copied_dict is None:
+                                copied_dict = dict(input_dict)
+                            copied_dict[vname_f] = new_vmap
+                    elif isinstance(raw_f, (list, tuple)) and any(
+                        x is None for x in raw_f
+                    ):
+                        if self.default_period is not None:
+                            flat_ny_masks.setdefault(vname_f, {})[
+                                self.default_period
+                            ] = [x is not None for x in raw_f]
+                        if copied_dict is None:
+                            copied_dict = dict(input_dict)
+                        copied_dict[vname_f] = [
+                            def_val_f if x is None else x for x in raw_f
+                        ]
+                if copied_dict is not None:
+                    sanitized_input = copied_dict
             # Flat input skips preprocess_situation, which does this for the rest.
             renamed_input = _enter_flat_inputs_before_response(
-                input_dict, self.default_period, tax_benefit_system, simulation
+                sanitized_input, self.default_period, tax_benefit_system, simulation
             )
             tok_bv = _IN_CSRA_BUILD.set(True)
             try:
@@ -721,6 +840,75 @@ def _install_ltci_multidim_hook():
                 _CSRA_SENTINEL_PERIOD.set(None)
             if sim is not None:
                 sim._ltss_init_done = True
+                if flat_ny_masks:
+                    try:
+                        import numpy as _np_fn
+                        from policyengine_core import periods as _pe_fn
+
+                        tu_pop_f = sim.populations.get("tax_unit")
+                        if tu_pop_f is not None:
+                            tu_ids_f = [str(u) for u in tu_pop_f.ids]
+                            sim._ny_base_tu_ids = list(tu_ids_f)
+                            tus_hist = {uid: {} for uid in tu_ids_f}
+                            bn_f = getattr(sim, "branch_name", "default")
+                            for vname_f, p_masks in flat_ny_masks.items():
+                                h_f = sim.get_holder(vname_f)
+                                rec_f = (
+                                    set(getattr(h_f, "_ltss_set_inputs", None) or ())
+                                    if h_f is not None
+                                    else None
+                                )
+                                seqs_f = (
+                                    dict(
+                                        getattr(h_f, "_ltss_set_input_seq", None) or {}
+                                    )
+                                    if h_f is not None
+                                    else None
+                                )
+                                for p_f, raw_m in p_masks.items():
+                                    arr_m = _np_fn.asarray(raw_m, dtype=bool)
+                                    if len(arr_m) == len(tu_ids_f):
+                                        tu_m = arr_m
+                                    elif len(arr_m) == sim.persons.count:
+                                        tu_m = tu_pop_f.any(arr_m)
+                                    else:
+                                        continue
+                                    for idx_u, uid in enumerate(tu_ids_f):
+                                        if bool(tu_m[idx_u]):
+                                            tus_hist[uid].setdefault(vname_f, {})[
+                                                p_f
+                                            ] = True
+                                    if h_f is not None:
+                                        try:
+                                            p_obj_f = _pe_fn.period(p_f)
+                                            rec_f.discard((bn_f, p_obj_f))
+                                            seqs_f.pop((bn_f, p_obj_f), None)
+                                        except Exception:
+                                            pass
+                                if h_f is not None:
+                                    h_f._ltss_set_inputs = frozenset(rec_f)
+                                    h_f._ltss_set_input_seq = seqs_f
+                            seq_f = _next_ny_prov_seq()
+                            sim._ltss_builder_seq = seq_f
+                            prev_h_f = getattr(sim, "_ltss_builder_history", None)
+                            hist_f = (
+                                list(prev_h_f) if isinstance(prev_h_f, list) else []
+                            )
+                            hist_f.append(
+                                (
+                                    {
+                                        "tax_units": tus_hist,
+                                        "_base_tu_ids": list(tu_ids_f),
+                                    },
+                                    getattr(self, "default_period", None),
+                                    seq_f,
+                                    bn_f,
+                                    {},
+                                )
+                            )
+                            sim._ltss_builder_history = hist_f
+                    except Exception:
+                        pass
                 # Batch 6 R67 P1 #1: Mark every flat-builder LTCI input period
                 # as explicit so later Holder.set_input / delete_arrays on July
                 # never misclassify an explicit August input as synthetic carry.
@@ -1407,10 +1595,9 @@ def _install_ltci_multidim_hook():
 
                         _del_p_ev = _pe_h_del_ev.period(period)
                     _del_map = getattr(self, "_ltss_del_events", None)
-                    if not isinstance(_del_map, dict):
-                        _del_map = {}
-                        self._ltss_del_events = _del_map
-                    _del_map[(bn_d, _del_p_ev)] = _next_ny_prov_seq()
+                    _new_del_map = dict(_del_map) if isinstance(_del_map, dict) else {}
+                    _new_del_map[(bn_d, _del_p_ev)] = _next_ny_prov_seq()
+                    self._ltss_del_events = _new_del_map
                 except Exception:
                     pass
             # Batch 6 R70 P2 #2: discard deleted (branch, period) entries from
@@ -1906,7 +2093,7 @@ def _install_ltci_multidim_hook():
                 except TypeError:
                     continue
                 if 0 < _cur_len < n_base_pad and (
-                    _v_pad in _NY_TRACKED_TAX_UNIT_VARS or _cur_len > 1
+                    _v_pad in _NY_TRACKED_TAX_UNIT_VARS or n_base_pad % _cur_len != 0
                 ):
                     _arr_in = _np_pad.asarray(_vals_pad)
                     if _arr_in.dtype == object:
@@ -1990,6 +2177,61 @@ def _install_ltci_multidim_hook():
 
         wrapped_finalize_variables_init._merges_ny_alias_rows = True
         SimulationBuilder.finalize_variables_init = wrapped_finalize_variables_init
+
+    orig_to_input_dict = getattr(CoreSimBuild, "to_input_dict", None)
+    if callable(orig_to_input_dict) and not getattr(
+        orig_to_input_dict, "_strips_ny_placeholder_inputs", False
+    ):
+
+        @wraps(orig_to_input_dict)
+        def wrapped_to_input_dict(self, *args, **kwargs):
+            res = orig_to_input_dict(self, *args, **kwargs)
+            inc_comp = (
+                bool(args[0])
+                if args
+                else bool(kwargs.get("include_computed_variables", False))
+            )
+            if inc_comp or not isinstance(res, dict):
+                return res
+            tu_pop = (
+                self.populations.get("tax_unit")
+                if isinstance(getattr(self, "populations", None), dict)
+                else None
+            )
+            if tu_pop is None:
+                return res
+            from policyengine_us.variables.gov.states.ny.tax.income.credits.ny_household_credit_potential import (
+                _tax_unit_explicit_input_mask as _exp_export_mask,
+            )
+
+            for vname in _NY_TRACKED_TAX_UNIT_VARS:
+                v_map = res.get(vname)
+                if not isinstance(v_map, dict):
+                    continue
+                for p_str, vals in list(v_map.items()):
+                    try:
+                        exp_m = _exp_export_mask(tu_pop, vname, p_str)
+                    except Exception:
+                        continue
+                    if exp_m is None or len(exp_m) != tu_pop.count or exp_m.all():
+                        continue
+                    if not exp_m.any():
+                        v_map.pop(p_str, None)
+                        continue
+                    try:
+                        p_mask = self.map_result(exp_m, "tax_unit", "person")
+                    except Exception:
+                        continue
+                    if isinstance(vals, list) and len(vals) == len(p_mask):
+                        v_map[p_str] = [
+                            val if bool(m) else None for val, m in zip(vals, p_mask)
+                        ]
+                if not v_map:
+                    res.pop(vname, None)
+            return res
+
+        wrapped_to_input_dict._strips_ny_placeholder_inputs = True
+        CoreSimBuild.to_input_dict = wrapped_to_input_dict
 
 
 _install_ltci_multidim_hook()
@@ -7779,7 +8021,6 @@ def _install_sparse_initial_flag_hook():
                     ny_req_v.get_formula(period) is not None
                     or ny_req_v.adds
                     or ny_req_v.subtracts
-                    or ny_req_has_calc_out
                 )
                 if (
                     variable_name == "separate_filer_itemizes"
@@ -7818,6 +8059,7 @@ def _install_sparse_initial_flag_hook():
                 if (
                     variable_name == "ny_elects_tuition_credit_when_itemizing"
                     and not ny_req_has_formula
+                    and not ny_req_has_calc_out
                     and not explicit_req.all()
                 ):
                     import numpy as np
@@ -7917,12 +8159,10 @@ def _install_sparse_initial_flag_hook():
                         has_formula = bool(
                             formula is not None or ny_req_v.adds or ny_req_v.subtracts
                         )
-                        if not ny_req_has_calc_out and (
-                            has_formula
-                            or (
-                                variable_name
-                                == "ny_elects_tuition_credit_when_itemizing"
-                            )
+                        if has_formula or (
+                            not ny_req_has_calc_out
+                            and variable_name
+                            == "ny_elects_tuition_credit_when_itemizing"
                         ):
                             tok = _in_ny_req_resolve.set(in_resolve | {resolve_key})
                             try:

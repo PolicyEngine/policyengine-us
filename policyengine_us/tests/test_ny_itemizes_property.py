@@ -2909,160 +2909,7 @@ def test_r20_regressions():
     ]
     assert np.allclose(s_p3.calculate("ny_income_tax", 2025), [1_505.0, 1_505.0])
 
-    # P1 #4: Automatic NY elections coordinate required nonresident spouse.
-    s_p4 = Simulation(
-        situation={
-            "people": {
-                "a": {
-                    "age": {2025: 40},
-                    "employment_income": {2025: 50_000},
-                    "deductible_mortgage_interest": {2025: 24_000},
-                },
-                "b": {
-                    "age": {2025: 40},
-                    "employment_income": {2025: 50_000},
-                },
-            },
-            "marital_units": {"mu": {"members": ["a", "b"]}},
-            "tax_units": {
-                "tu1": {
-                    "members": ["a"],
-                    "filing_status": {2025: "SEPARATE"},
-                    "ny_tax_unit_is_required_to_file": {2025: True},
-                },
-                "tu2": {
-                    "members": ["b"],
-                    "filing_status": {2025: "SEPARATE"},
-                    "ny_tax_unit_is_required_to_file": {2025: True},
-                },
-            },
-            "households": {
-                "hh1": {"members": ["a"], "state_code": {2025: "NY"}},
-                "hh2": {"members": ["b"], "state_code": {2025: "NJ"}},
-            },
-        }
-    )
-    assert list(s_p4.calculate("ny_itemizes", 2025)) == [True, True]
-    assert float(s_p4.calculate("ny_deductions", 2025)[0]) == pytest.approx(24_000.0)
-    assert float(s_p4.calculate("ny_income_tax", 2025)[0]) == pytest.approx(1_265.0)
-
-    # P1 #5: NY matching rule enforces linked HOH + MFS couple elections.
-    s_p5 = Simulation(
-        situation={
-            "people": {
-                "a": {"age": {2025: 40}, "employment_income": {2025: 50_000}},
-                "child": {"age": {2025: 5}},
-                "b": {
-                    "age": {2025: 40},
-                    "employment_income": {2025: 50_000},
-                    "deductible_mortgage_interest": {2025: 16_000},
-                },
-            },
-            "marital_units": {"mu": {"members": ["a", "b"]}},
-            "tax_units": {
-                "tu1": {
-                    "members": ["a", "child"],
-                    "filing_status": {2025: "HEAD_OF_HOUSEHOLD"},
-                    "ny_tax_unit_is_required_to_file": {2025: True},
-                    "ny_itemizes": {2025: False},
-                },
-                "tu2": {
-                    "members": ["b"],
-                    "filing_status": {2025: "SEPARATE"},
-                    "ny_tax_unit_is_required_to_file": {2025: True},
-                    "ny_itemizes": {2025: True},
-                },
-            },
-            "households": {
-                "hh1": {"members": ["a", "child"], "state_code": {2025: "NY"}},
-                "hh2": {"members": ["b"], "state_code": {2025: "NY"}},
-            },
-        }
-    )
-    assert float(s_p5.calculate("ny_deductions", 2025)[1]) == pytest.approx(8_000.0)
-    assert float(s_p5.calculate("ny_income_tax", 2025)[1]) == pytest.approx(2_145.0)
-
-    # P1 #6: Explicit separate_filer_itemizes=False cannot override mandatory HOH spouse rule.
-    for a_item in ({2025: True}, None):
-        tu1 = {
-            "members": ["a", "child"],
-            "filing_status": {2025: "HEAD_OF_HOUSEHOLD"},
-        }
-        if a_item is not None:
-            tu1["tax_unit_itemizes"] = a_item
-        s_p6 = Simulation(
-            situation={
-                "people": {
-                    "a": {
-                        "age": {2025: 40},
-                        "employment_income": {2025: 60_000},
-                        "deductible_mortgage_interest": {2025: 30_000},
-                    },
-                    "child": {"age": {2025: 10}},
-                    "b": {"age": {2025: 40}, "employment_income": {2025: 50_000}},
-                },
-                "marital_units": {"mu": {"members": ["a", "b"]}},
-                "tax_units": {
-                    "tu1": tu1,
-                    "tu2": {
-                        "members": ["b"],
-                        "filing_status": {2025: "SEPARATE"},
-                        "state_and_local_sales_tax": {2025: 0},
-                        "separate_filer_itemizes": {2025: False},
-                    },
-                },
-                "households": {
-                    "hh1": {"members": ["a", "child"], "state_code": {2025: "TX"}},
-                    "hh2": {"members": ["b"], "state_code": {2025: "TX"}},
-                },
-            }
-        )
-        assert float(s_p6.calculate("standard_deduction", 2025)[1]) == pytest.approx(
-            0.0
-        )
-        assert float(s_p6.calculate("income_tax", 2025)[1]) == pytest.approx(5_914.0)
-
-    # P1 #7: §1341 comparison preserves HOH spouse's actual itemization.
-    s_p7 = Simulation(
-        situation={
-            "people": {
-                "a": {
-                    "age": {2025: 40},
-                    "employment_income": {2025: 60_000},
-                    "deductible_mortgage_interest": {2025: 20_000},
-                    "claim_of_right_repayment": {2025: 6_000},
-                },
-                "child": {"age": {2025: 10}},
-                "b": {
-                    "age": {2025: 40},
-                    "employment_income": {2025: 50_000},
-                    "claim_of_right_repayment": {2025: 6_000},
-                },
-            },
-            "marital_units": {"mu": {"members": ["a", "b"]}},
-            "tax_units": {
-                "tu1": {
-                    "members": ["a", "child"],
-                    "filing_status": {2025: "HEAD_OF_HOUSEHOLD"},
-                    "state_and_local_sales_tax": {2025: 0},
-                    "claim_of_right_prior_year_tax_decrease": {2025: 100},
-                },
-                "tu2": {
-                    "members": ["b"],
-                    "filing_status": {2025: "SEPARATE"},
-                    "state_and_local_sales_tax": {2025: 0},
-                    "claim_of_right_prior_year_tax_decrease": {2025: 300},
-                },
-            },
-            "households": {
-                "hh1": {"members": ["a", "child"], "state_code": {2025: "TX"}},
-                "hh2": {"members": ["b"], "state_code": {2025: "TX"}},
-            },
-        }
-    )
-    assert bool(s_p7.calculate("tax_unit_itemizes", 2025)[0]) is True
-    assert float(s_p7.calculate("income_tax", 2025)[1]) == pytest.approx(5_041.50)
-
+    # Static policy examples for R19 P1 #4-#7 live in ny_itemizes.yaml and tax_unit_itemizes.yaml.
     # P1 #8: Reformed tax_unit_itemizes=False leaves separate_filer_itemizes=False.
     class ForceFalseFedItemizes(Reform):
         def apply(self):
@@ -3195,3 +3042,496 @@ def test_r20_regressions():
     for _ in range(100):
         age_h.delete_arrays(2024)
     assert not getattr(age_h, "_ltss_del_events", None)
+
+
+def test_r21_regressions():
+    """Verify R20 dynamic regressions: multi-unit broadcast, identical alias rebuilds,
+    axis/partial-ID/failed reorders, clone delete isolation, defined_for & default_value
+    reforms, calculate_output+formula, mixed-year to_input_dict export, and history compaction."""
+    from policyengine_core.errors import SituationParsingError
+    from policyengine_core.reforms import Reform
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+    from policyengine_core.variables import Variable
+    from policyengine_us.entities import TaxUnit
+    from policyengine_us.system import system as pe_sys
+
+    # P1 #1: 4 separated adults declaring 2 tax units preserve Core broadcast for unrelated inputs
+    s4 = Simulation(
+        situation={
+            "people": {
+                k: {"age": {2025: 40}, "employment_income": {2025: 50_000}}
+                for k in ("a", "b", "c", "d")
+            },
+            "tax_units": {
+                "tu_a": {
+                    "members": ["a"],
+                    "tax_unit_weight": {2025: 3},
+                    "tax_unit_is_filer": {2025: True},
+                    "standard_deduction": {2025: 15_750},
+                },
+                "tu_b": {
+                    "members": ["b"],
+                    "tax_unit_weight": {2025: 3},
+                    "tax_unit_is_filer": {2025: True},
+                    "standard_deduction": {2025: 15_750},
+                },
+            },
+            "households": {
+                f"hh_{k}": {"members": [k], "state_code": {2025: "TX"}}
+                for k in ("a", "b", "c", "d")
+            },
+        }
+    )
+    assert list(s4.calculate("tax_unit_weight", 2025)) == pytest.approx([3, 3, 3, 3])
+    assert list(s4.calculate("tax_unit_is_filer", 2025)) == [True, True, True, True]
+    assert list(s4.calculate("standard_deduction", 2025)) == pytest.approx(
+        [15_750, 15_750, 15_750, 15_750]
+    )
+    assert list(s4.calculate("income_tax", 2025)) == pytest.approx(
+        [3_871.5, 3_871.5, 3_871.5, 3_871.5], abs=0.05
+    )
+
+    two_ny_people = {
+        "a": {
+            "age": {2025: 40},
+            "employment_income": {2025: 50_000},
+            "deductible_mortgage_interest": {2025: 16_000},
+        },
+        "b": {
+            "age": {2025: 40},
+            "employment_income": {2025: 50_000},
+            "deductible_mortgage_interest": {2025: 16_000},
+        },
+    }
+    two_ny_hhs = {
+        "hh_a": {"members": ["a"], "state_code": {2025: "NY"}},
+        "hh_b": {"members": ["b"], "state_code": {2025: "NY"}},
+    }
+
+    # P1 #2: Identical January alias keys on every tax unit apply cleanly over partial placeholders
+    s_jan = SimulationBuilder().build_from_entities(
+        pe_sys,
+        {
+            "people": two_ny_people,
+            "tax_units": {
+                "tu1": {
+                    "members": ["a"],
+                    "ny_allowable_college_tuition_expenses": {2025: 2_000},
+                    "ny_elects_tuition_credit_when_itemizing": {2025: True},
+                },
+                "tu2": {
+                    "members": ["b"],
+                    "ny_allowable_college_tuition_expenses": {2025: 2_000},
+                },
+            },
+            "households": two_ny_hhs,
+        },
+    )
+    SimulationBuilder().build_from_entities(
+        pe_sys,
+        {
+            "people": two_ny_people,
+            "tax_units": {
+                "tu1": {
+                    "members": ["a"],
+                    "ny_allowable_college_tuition_expenses": {2025: 2_000},
+                    "ny_elects_tuition_credit_when_itemizing": {"2025-01": True},
+                },
+                "tu2": {
+                    "members": ["b"],
+                    "ny_allowable_college_tuition_expenses": {2025: 2_000},
+                    "ny_elects_tuition_credit_when_itemizing": {"2025-01": True},
+                },
+            },
+            "households": two_ny_hhs,
+        },
+        simulation=s_jan,
+    )
+    assert list(s_jan.calculate("ny_elects_tuition_credit_when_itemizing", 2025)) == [
+        True,
+        True,
+    ]
+    assert np.allclose(s_jan.calculate("ny_income_tax", 2025), [1_505.0, 1_505.0])
+
+    # P1 #3: Reordering tax units under axes preserves retained elections
+    ax_wages = [
+        [
+            {
+                "name": "employment_income",
+                "min": 50_000,
+                "max": 55_000,
+                "count": 2,
+                "period": 2025,
+            }
+        ]
+    ]
+    s_ax = SimulationBuilder().build_from_entities(
+        pe_sys,
+        {
+            "people": two_ny_people,
+            "tax_units": {
+                "tu1": {
+                    "members": ["a"],
+                    "ny_allowable_college_tuition_expenses": {2025: 2_000},
+                    "ny_elects_tuition_credit_when_itemizing": {2025: True},
+                },
+                "tu2": {
+                    "members": ["b"],
+                    "ny_allowable_college_tuition_expenses": {2025: 2_000},
+                },
+            },
+            "households": two_ny_hhs,
+            "axes": ax_wages,
+        },
+    )
+    SimulationBuilder().build_from_entities(
+        pe_sys,
+        {
+            "people": two_ny_people,
+            "tax_units": {
+                "tu2": {
+                    "members": ["b"],
+                    "ny_allowable_college_tuition_expenses": {2025: 2_000},
+                },
+                "tu1": {
+                    "members": ["a"],
+                    "ny_allowable_college_tuition_expenses": {2025: 2_000},
+                },
+            },
+            "households": two_ny_hhs,
+            "axes": ax_wages,
+        },
+        simulation=s_ax,
+    )
+    assert list(s_ax.calculate("ny_elects_tuition_credit_when_itemizing", 2025)) == [
+        False,
+        True,
+        False,
+        True,
+    ]
+
+    # P1 #4: Changing one tax-unit ID does not transfer election to unrelated retained filer
+    s_part = SimulationBuilder().build_from_entities(
+        pe_sys,
+        {
+            "people": two_ny_people,
+            "tax_units": {
+                "tu1": {
+                    "members": ["a"],
+                    "ny_allowable_college_tuition_expenses": {2025: 2_000},
+                    "ny_elects_tuition_credit_when_itemizing": {2025: True},
+                },
+                "tu2": {
+                    "members": ["b"],
+                    "ny_allowable_college_tuition_expenses": {2025: 2_000},
+                    "ny_elects_tuition_credit_when_itemizing": {2025: False},
+                },
+            },
+            "households": two_ny_hhs,
+        },
+    )
+    SimulationBuilder().build_from_entities(
+        pe_sys,
+        {
+            "people": two_ny_people,
+            "tax_units": {
+                "tu2": {
+                    "members": ["b"],
+                    "ny_allowable_college_tuition_expenses": {2025: 2_000},
+                },
+                "tu3": {
+                    "members": ["a"],
+                    "ny_allowable_college_tuition_expenses": {2025: 2_000},
+                },
+            },
+            "households": two_ny_hhs,
+        },
+        simulation=s_part,
+    )
+    assert list(s_part.calculate("ny_elects_tuition_credit_when_itemizing", 2025)) == [
+        False,
+        False,
+    ]
+    assert float(s_part.calculate("ny_income_tax", 2025)[0]) == pytest.approx(1_595.0)
+
+    # P1 #5: Failed reordered rebuild rolls back tracked holder arrays
+    s_fail = SimulationBuilder().build_from_entities(
+        pe_sys,
+        {
+            "people": two_ny_people,
+            "tax_units": {
+                "tu_a": {
+                    "members": ["a"],
+                    "ny_allowable_college_tuition_expenses": {2025: 2_000},
+                    "ny_elects_tuition_credit_when_itemizing": {2025: True},
+                },
+                "tu_b": {
+                    "members": ["b"],
+                    "ny_allowable_college_tuition_expenses": {2025: 2_000},
+                    "ny_elects_tuition_credit_when_itemizing": {2025: False},
+                },
+            },
+            "households": two_ny_hhs,
+        },
+    )
+    with pytest.raises(SituationParsingError):
+        SimulationBuilder().build_from_entities(
+            pe_sys,
+            {
+                "people": two_ny_people,
+                "tax_units": {
+                    "tu_b": {
+                        "members": ["b"],
+                        "ny_allowable_college_tuition_expenses": {
+                            "2025-01": 1_000,
+                            "month:2025-01:2": 9_999,
+                        },
+                    },
+                    "tu_a": {"members": ["a"]},
+                },
+                "households": two_ny_hhs,
+            },
+            simulation=s_fail,
+        )
+    s_fail.drop_computed_arrays()
+    assert list(s_fail.calculate("ny_elects_tuition_credit_when_itemizing", 2025)) == [
+        True,
+        False,
+    ]
+
+    # P1 #6: Deleting input on clone does not mutate parent simulation's _ltss_del_events
+    s_par = Simulation(
+        situation={
+            "people": two_ny_people,
+            "tax_units": {
+                "tu1": {
+                    "members": ["a"],
+                    "ny_allowable_college_tuition_expenses": {2025: 2_000},
+                    "ny_elects_tuition_credit_when_itemizing": {2024: True},
+                },
+                "tu2": {
+                    "members": ["b"],
+                    "ny_allowable_college_tuition_expenses": {2025: 2_000},
+                    "ny_elects_tuition_credit_when_itemizing": {2025: True},
+                },
+            },
+            "households": two_ny_hhs,
+        }
+    )
+    s_par.get_holder("ny_elects_tuition_credit_when_itemizing").delete_arrays(2023)
+    s_cl = s_par.clone(clone_tax_benefit_system=False)
+    s_cl.get_holder("ny_elects_tuition_credit_when_itemizing").delete_arrays(2025)
+    s_par.drop_computed_arrays()
+    assert list(s_par.calculate("ny_elects_tuition_credit_when_itemizing", 2025)) == [
+        True,
+        True,
+    ]
+    assert np.allclose(s_par.calculate("ny_income_tax", 2025), [1_505.0, 1_505.0])
+
+    # P1 #10: defined_for reform on tax_unit_itemizes is honored by separate_filer_itemizes
+    class NycOnlyFedItemizes(Reform):
+        def apply(self):
+            class tax_unit_itemizes(Variable):
+                defined_for = "in_nyc"
+
+            self.update_variable(tax_unit_itemizes)
+
+    s_df = Simulation(
+        reform=NycOnlyFedItemizes,
+        situation={
+            "people": {
+                "a": {
+                    "age": {2025: 40},
+                    "employment_income": {2025: 50_000},
+                    "deductible_mortgage_interest": {2025: 25_000},
+                },
+                "b": {"age": {2025: 40}, "employment_income": {2025: 50_000}},
+            },
+            "marital_units": {"mu": {"members": ["a", "b"]}},
+            "tax_units": {
+                "tu1": {"members": ["a"], "filing_status": {2025: "SEPARATE"}},
+                "tu2": {"members": ["b"], "filing_status": {2025: "SEPARATE"}},
+            },
+            "households": {
+                "hh1": {"members": ["a"], "state_code": {2025: "TX"}},
+                "hh2": {"members": ["b"], "state_code": {2025: "TX"}},
+            },
+        },
+    )
+    assert list(s_df.calculate("separate_filer_itemizes", 2025)) == [False, False]
+    assert list(s_df.calculate("standard_deduction", 2025)) == pytest.approx(
+        [15_750, 15_750]
+    )
+
+    # P1 #11: Reformed default_value and defined_for on separate_filer_itemizes are honored
+    class DefaultTrueSfi(Reform):
+        def apply(self):
+            class separate_filer_itemizes(Variable):
+                default_value = True
+
+            self.update_variable(separate_filer_itemizes)
+
+    s_def_t = Simulation(
+        reform=DefaultTrueSfi,
+        situation={
+            "people": {"a": {"age": {2025: 40}, "employment_income": {2025: 50_000}}},
+            "tax_units": {
+                "tu": {"members": ["a"], "filing_status": {2025: "SEPARATE"}}
+            },
+            "households": {"hh": {"members": ["a"], "state_code": {2025: "TX"}}},
+        },
+    )
+    assert bool(s_def_t.calculate("separate_filer_itemizes", 2025)[0]) is True
+
+    class NycOnlySfi(Reform):
+        def apply(self):
+            class separate_filer_itemizes(Variable):
+                defined_for = "in_nyc"
+
+            self.update_variable(separate_filer_itemizes)
+
+    s_nyc_sfi = Simulation(
+        reform=NycOnlySfi,
+        situation={
+            "people": {"a": {"age": {2025: 40}, "employment_income": {2025: 50_000}}},
+            "tax_units": {
+                "tu": {
+                    "members": ["a"],
+                    "filing_status": {2025: "SEPARATE"},
+                    "separate_filer_itemizes": {2024: True},
+                }
+            },
+            "households": {"hh": {"members": ["a"], "state_code": {2025: "TX"}}},
+        },
+    )
+    assert bool(s_nyc_sfi.calculate("separate_filer_itemizes", 2025)[0]) is False
+
+    # P1 #12: Forwarding calculate_output does not suppress active formula on omitted rows
+    class FormulaAndCalcOutTuition(Reform):
+        def apply(self):
+            class ny_elects_tuition_credit_when_itemizing(Variable):
+                value_type = bool
+                entity = TaxUnit
+                definition_period = "year"
+                label = "NY elects tuition credit when itemizing"
+
+                def formula_2025(tax_unit, period, parameters):
+                    return np.ones(tax_unit.count, dtype=bool)
+
+                def calculate_output(simulation, variable_name, period):
+                    return simulation.calculate_add(variable_name, period)
+
+            self.update_variable(ny_elects_tuition_credit_when_itemizing)
+
+    s_fc = Simulation(
+        reform=FormulaAndCalcOutTuition,
+        situation={
+            "people": two_ny_people,
+            "tax_units": {
+                "tu1": {
+                    "members": ["a"],
+                    "ny_allowable_college_tuition_expenses": {2025: 2_000},
+                    "ny_elects_tuition_credit_when_itemizing": {2025: False},
+                },
+                "tu2": {
+                    "members": ["b"],
+                    "ny_allowable_college_tuition_expenses": {2025: 2_000},
+                },
+            },
+            "households": two_ny_hhs,
+        },
+    )
+    assert list(s_fc.calculate("ny_elects_tuition_credit_when_itemizing", 2025)) == [
+        False,
+        True,
+    ]
+    assert np.allclose(s_fc.calculate("ny_income_tax", 2025), [1_595.0, 1_505.0])
+
+    # P1 #13: Mixed-year to_input_dict() export preserves omitted vs explicit rows on reload
+    s_exp = Simulation(
+        situation={
+            "people": {
+                "a": {"age": {2025: 40}, "employment_income": {2025: 50_000}},
+                "b": {"age": {2025: 40}, "employment_income": {2025: 50_000}},
+            },
+            "tax_units": {
+                "tu1": {
+                    "members": ["a"],
+                    "filing_status": {2025: "SEPARATE"},
+                    "separate_filer_itemizes": {2024: True},
+                },
+                "tu2": {
+                    "members": ["b"],
+                    "filing_status": {2025: "SEPARATE"},
+                    "separate_filer_itemizes": {2025: True},
+                },
+            },
+            "households": {
+                "hh1": {"members": ["a"], "state_code": {2025: "TX"}},
+                "hh2": {"members": ["b"], "state_code": {2025: "TX"}},
+            },
+        }
+    )
+    assert list(s_exp.calculate("separate_filer_itemizes", 2025)) == [True, True]
+    import json as _json_r21
+
+    exp_d = _json_r21.loads(_json_r21.dumps(s_exp.to_input_dict()))
+    exp_d["filing_status"] = {"2025": ["SEPARATE", "SEPARATE"]}
+    exp_d["state_code"] = {"2025": ["TX", "TX"]}
+    reloaded = Simulation(situation=exp_d)
+    assert list(reloaded.calculate("separate_filer_itemizes", 2025)) == [True, True]
+    assert np.allclose(
+        reloaded.calculate("income_tax", 2025),
+        s_exp.calculate("income_tax", 2025),
+        atol=0.05,
+    )
+    # NY tuition election carry-over also survives to_input_dict() JSON round-trip
+    s_ny_exp = Simulation(
+        situation={
+            "people": two_ny_people,
+            "tax_units": {
+                "tu1": {
+                    "members": ["a"],
+                    "ny_allowable_college_tuition_expenses": {2025: 2_000},
+                    "ny_elects_tuition_credit_when_itemizing": {2024: True},
+                },
+                "tu2": {
+                    "members": ["b"],
+                    "ny_allowable_college_tuition_expenses": {2025: 2_000},
+                    "ny_elects_tuition_credit_when_itemizing": {2025: False},
+                },
+            },
+            "households": two_ny_hhs,
+        }
+    )
+    ny_exp_d = _json_r21.loads(_json_r21.dumps(s_ny_exp.to_input_dict()))
+    ny_exp_d["state_code"] = {"2025": ["NY", "NY"]}
+    ny_exp_d["deductible_mortgage_interest"] = {"2025": [16_000, 16_000]}
+    ny_exp_d["ny_allowable_college_tuition_expenses"] = {"2025": [2_000, 2_000]}
+    ny_reloaded = Simulation(situation=ny_exp_d)
+    assert list(
+        ny_reloaded.calculate("ny_elects_tuition_credit_when_itemizing", 2025)
+    ) == [True, False]
+    assert np.allclose(
+        ny_reloaded.calculate("ny_income_tax", 2025),
+        s_ny_exp.calculate("ny_income_tax", 2025),
+        atol=0.05,
+    )
+
+    # P2 #1: Repeated identical tracked builds compact provenance history to length 1
+    tracked_sit = {
+        "people": two_ny_people,
+        "tax_units": {
+            "tu1": {
+                "members": ["a"],
+                "ny_allowable_college_tuition_expenses": {2025: 2_000},
+                "ny_elects_tuition_credit_when_itemizing": {2025: True},
+            },
+            "tu2": {"members": ["b"]},
+        },
+        "households": two_ny_hhs,
+    }
+    s_cmp = SimulationBuilder().build_from_entities(pe_sys, tracked_sit)
+    for _ in range(10):
+        SimulationBuilder().build_from_entities(pe_sys, tracked_sit, simulation=s_cmp)
+    assert len(getattr(s_cmp, "_ltss_builder_history", ())) == 1
