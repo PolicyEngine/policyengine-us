@@ -1,6 +1,6 @@
 # Medicaid
 
-PolicyEngine determines Medicaid eligibility and enrollment for each person and gives each enrollee a dollar value, `medicaid`. The value is the enrollee's share of their state's total Medicaid spending. A cost index sets each enrollee's share. The index uses the Affordable Care Act (ACA) benchmark premium: the second-lowest-cost silver plan (SLCSP) premium for the enrollee's age and rating area or, in New York and Vermont, for their family tier. The value doesn't vary by eligibility group.
+PolicyEngine determines Medicaid eligibility and enrollment for each person and assigns each enrollee an annual dollar value, `medicaid`. The valuation combines **policy-invariant trait cost groups** (`medicaid_cost_group`), **MACPAC FY 2023 state full-benefit per-enrollee anchors**, **institutional/HCBS LTSS and non-LTSS Medicare dual wraparound benchmarks**, **unwinding-bridged CMS NHE medical-cost uprating**, a **within-cell normalized SLCSP relative cost index** (`medicaid_slcsp_relative_cost_index`), and a **modeled Third-Party Liability (TPL) secondary-payer adjustment** (grounded in federal TPL rules) for enrollees who concurrently hold employer-sponsored insurance (`has_esi`).
 
 ## Eligibility and enrollment
 
@@ -18,11 +18,11 @@ PolicyEngine determines Medicaid eligibility and enrollment for each person and 
 10. Section 1115 minimum essential coverage adult
 11. Healthier Mississippi Waiver
 
-42 CFR 435.119(b)(4) excludes people otherwise eligible for and enrolled in mandatory coverage. The model prioritizes mandatory categories before the adult expansion group.
+42 CFR 435.119(b)(4) excludes people otherwise eligible for and enrolled in mandatory coverage, and 42 CFR 435.119(b)(3) excludes individuals entitled to or enrolled in Medicare (`is_medicare_eligible`). The model prioritizes mandatory categories before the adult expansion group. An adult's own employer-sponsored insurance (`has_esi`) does not bar enrollment in the ACA adult group (42 CFR 435.119(b) sets no private-insurance exclusion), while for a parent or caretaker relative of dependent children living with them and below the applicable state age limit (under 19 by federal default, under 21 in New Jersey and the other states that `child_coverage/age_limit.yaml` sets at 21, per 42 CFR 435.119(c)), a dependent child's qualifying coverage (including `has_esi`) can satisfy the separate child-coverage requirement (`meets_medicaid_adult_group_child_coverage_requirement`) and affect the caretaker's adult-group eligibility. Concurrent employer coverage also affects Medicaid valuation through the third-party liability rules described below.
 
 `is_medicaid_eligible` (`policyengine_us/variables/gov/hhs/medicaid/eligibility/is_medicaid_eligible.py`) requires a category and an eligible immigration status. Where federal or Arkansas work requirements apply, it also requires the person to meet them. It also counts people eligible for California's Former Foster Youth Program (`ca_ffyp_eligible`), Illinois's Health Benefits for Immigrants (`il_hbi_eligible`) and Rhode Island's state-funded postpartum coverage (`ri_medicaid_state_funded_postpartum_eligible`).
 
-`medicaid_enrolled` marks an eligible person as enrolled when `takes_up_medicaid_if_eligible` is true, except for Rhode Island postpartum enrollees who take up CHIP postpartum coverage. `takes_up_medicaid_if_eligible` is an input that defaults to true, so household calculations enroll every eligible person. In population runs, the microdata supply it.
+`medicaid_enrolled` marks an eligible person as enrolled when `takes_up_medicaid_if_eligible` is true, except for Rhode Island postpartum enrollees who take up CHIP postpartum coverage. `takes_up_medicaid_if_eligible` is a data-seeded input that defaults to true, so household calculations enroll every eligible person unless overridden; in population runs, the microdata supply it.
 
 ## Value per enrollee
 
@@ -30,27 +30,101 @@ Three variables carry the value:
 
 - `medicaid` adds `medicaid_cost`.
 - `medicaid_cost` equals `medicaid_cost_if_enrolled` for people with `medicaid_enrolled` and 0 for everyone else.
-- `medicaid_cost_if_enrolled` (`policyengine_us/variables/gov/hhs/medicaid/costs/medicaid_cost_if_enrolled.py`) computes the value for person $i$ in state $s$:
+- `medicaid_cost_if_enrolled` (`policyengine_us/variables/gov/hhs/medicaid/costs/medicaid_cost_if_enrolled.py`) computes the annual value for person $i$ in state $s$ in year $t$:
 
 $$
-\text{value}_i = S_s \times \frac{c_i}{D_s}
+\text{medicaid\_cost\_if\_enrolled}_i(t) = B_{s, \text{cell}(i)}(t) \times r_i \times m_{\text{payer}}(i, t)
 $$
 
-where
+where:
 
-- $S_s$ is the state's total Medicaid spending (`calibration.gov.hhs.medicaid.totals.spending`);
-- $c_i$ is the person's cost index (`medicaid_slcsp_cost_index_filled`);
-- $D_s$ is the state denominator (`medicaid_slcsp_state_denominator`).
+- $B_{s, \text{cell}(i)}(t)$ is the state-by-valuation-cell per-enrollee anchor in year $t$ (`calibration.gov.hhs.medicaid.per_enrollee`);
+- $r_i$ is the within-cell relative SLCSP cost index (`medicaid_slcsp_relative_cost_index`);
+- $m_{\text{payer}}(i, t)$ is the employer-sponsored insurance third-party liability secondary-payer multiplier (`calibration.gov.hhs.medicaid.secondary_payer.esi_cost_multiplier`).
 
-The value is 0 when $D_s$ is 0.
+### Policy-invariant trait cost groups (`medicaid_cost_group`)
 
-### Cost index
+To prevent reforms that shift already-enrolled individuals between legal eligibility categories (for example, `ADULT` to `SSI_RECIPIENT`) from creating phantom spending jumps, `medicaid_cost_group` (`policyengine_us/variables/gov/hhs/medicaid/costs/medicaid_cost_group.py`) classifies every person strictly from demographic, disability, co-resident caretaker, and LTSS receipt/facility traits — reading **zero policy parameters** anywhere in its dependency graph. Groups are assigned in the following precedence order:
 
-`medicaid_slcsp_cost_index` reads the January SLCSP premium for the household's rating area, normalized to an enrollee aged 0 (`slcsp_age_0`). The [ACA page](aca.md) describes the rating areas, age curves and family tiers.
+1. `LTSS`: actual institutional LTSS users (any month of `is_in_medicaid_facility`, or `receives_medicaid_long_term_care_services` without any HCBS setting).
+2. `HCBS_LTSS`: actual non-institutional HCBS LTSS users (`receives_medicaid_long_term_care_services` with any month of `medicaid_ltss_setting == HCBS` and no Medicaid facility stay; `medicaid_ltss_setting` alone selects a financial screen and never establishes service receipt).
+3. `AGED`: individuals age 65 and older (non-LTSS).
+4. `DISABLED`: disabled or blind individuals under age 65 (`is_disabled`, `is_blind`, or `meets_ssi_disability_criteria`, evaluated before the SSI substantial gainful activity screen).
+5. `CHILD`: non-disabled individuals under age 19.
+6. `ADULT_PARENT_OR_PREGNANT`: pregnant adults, parents (`is_parent`), or co-resident demographic adult caretakers of a minor under age 19 in the same tax unit and household who has no co-resident linked parent.
+7. `ADULT_OTHER`: all other non-disabled adults ages 19 to 64.
 
-In every state except New York and Vermont, the index equals that premium times the ACA age-curve factor for the person's age in January (`slcsp_age_curve_multiplier`). Alabama, DC, Massachusetts, Minnesota, Mississippi, Oregon and Utah use their own curves, and the other 42 states use the federal default curve. From 2018, the default curve gives an enrollee aged 64 or older 3.92 times the index of a child under 15 in the same rating area.
+### State per-enrollee anchors, LTSS, and non-LTSS Medicare dual wraparound
 
-New York and Vermont rate premiums by family tier. `medicaid_slcsp_family_tier_category` groups the Medicaid enrollees in each tax unit into one of these tiers:
+Parameters under `policyengine_us/parameters/calibration/gov/hhs/medicaid/per_enrollee/` anchor $B_{s, \text{cell}(i)}(t)$ to primary administrative data:
+
+- **MACPAC FY 2023 state and national full-benefit FYE tables** (`child.yaml`, `other_adult.yaml`, `new_adult.yaml`, `disabled.yaml`, `aged.yaml`, `total.yaml`, and `national/*.yaml`): transcribed from MACPAC MACStats (February 2026), Exhibit 22. Non-expansion states and suppressed cells store `0` and fall back to the state-price-adjusted national anchor `national_group * (state_total / national_total)`, preventing divide-by-zero errors on Medicaid expansion reforms.
+- **Non-institutional community adjustments** (`disabled_non_institutional_factor.yaml = 0.89`, `aged_non_institutional_factor.yaml = 0.52`): derived from the MedPAC–MACPAC Data Book (December 2025), Exhibits 16 and 17, removing institutional LTSS service shares (`11%` disabled, `48%` aged) while deliberately retaining community HCBS outlays in the mixed community anchor for the civilian non-institutionalized survey frame (which lacks LTSS receipt flags).
+- **Institutional and HCBS LTSS benchmarks** (`institutional_ltss.yaml = $61,030`, `hcbs_ltss.yaml = $53,526` in FY 2023 national dollars): derived from MACStats (February 2026), Exhibit 20, scaled to each state by `state_total / national_total`.
+- **Non-LTSS Medicare dual wraparound (`MEDICARE_DUAL_NON_LTSS`):** Under 42 U.S.C. 1396a(a)(25), Medicaid pays secondary to Medicare. For any non-LTSS enrollee with `medicare_enrolled == True` (regardless of `medicaid_cost_group`, including `AGED`, `DISABLED`, or an SSDI Medicare enrollee without a disability trait flag), `medicaid_cost_if_enrolled` replaces the primary-payer anchor with the sum of national Medicare premium buy-in (`medicare_dual_non_ltss.medicare_premiums = $1,839` FY 2023, MACStats Exhibit 19) plus state-scaled non-LTSS acute wraparound and Medicare cost sharing (`medicare_dual_non_ltss.acute_wraparound = $4,459.26` CY 2022, MedPAC–MACPAC Data Book Exhibits 18 and 29).
+
+### Unwinding-bridged CMS NHE medical-cost uprating
+
+`extend_medicaid_per_enrollee` (`policyengine_us/parameters/uprating_extensions.py`) projects all dollar anchors under `calibration.gov.hhs.medicaid.per_enrollee` across **2013–2100** using CMS National Health Expenditure Projections 2025–2034 (Tables 1 and 17):
+
+- **2013–2025 (unwinding bridge):** uses overall per-capita national health spending growth (`calibration.gov.hhs.cms.nhe_per_capita`, CMS NHE Table 1), avoiding double-counting the 2023–2025 post-PHE unwinding composition jump in aggregate Medicaid spending per enrollee.
+- **2026–2034:** uses projected Medicaid spending per enrollee growth (`calibration.gov.hhs.cms.medicaid_spending_per_enrollee`, CMS NHE Table 17).
+- **2035–2100:** glides linearly to the 2026 Medicare Trustees' long-range per-capita health spending growth path (`4.3%` in 2050, `4.1%` in 2100).
+
+| Valuation cell | National FY 2023 | National 2024 | National 2026 | National 2031 |
+|---|---:|---:|---:|---:|
+| `CHILD` | $4,056.98 | $4,305.74 | $4,823.30 | $5,978.06 |
+| `ADULT_PARENT_OR_PREGNANT` | $6,816.81 | $7,234.80 | $8,104.44 | $10,044.75 |
+| `ADULT_OTHER` | $8,098.65 | $8,595.23 | $9,628.41 | $11,933.57 |
+| `MEDICARE_DUAL_NON_LTSS` | $6,588.51 | $6,992.49 | $7,833.01 | $9,708.34 |
+| `AGED` (non-Medicare) | $13,771.68 | $14,616.12 | $16,373.01 | $20,292.93 |
+| `DISABLED` (non-Medicare) | $27,087.73 | $28,748.66 | $32,204.33 | $39,914.47 |
+| `HCBS_LTSS` | $53,526.00 | $56,808.05 | $63,636.53 | $78,871.94 |
+| `LTSS` (institutional) | $61,030.00 | $64,772.17 | $72,557.96 | $89,929.28 |
+
+*Values shown are household-mode anchors ($r_i = 1.0$, `has_esi = False`). `MEDICARE_DUAL_NON_LTSS` is a secondary-payer Medicare wraparound benchmark; all other rows are primary-payer Medicaid anchors.*
+
+### Employer-sponsored insurance (ESI) third-party liability (TPL) secondary-payer pricing
+
+Under federal third-party liability law, Medicaid is the payer of last resort behind private employer-sponsored group health plans:
+
+- **42 U.S.C. 1396a(a)(25)** requires state Medicaid agencies to ascertain and pursue the legal liability of third parties, explicitly including ERISA group health plans (`29 U.S.C. 1167(1)`).
+- **42 CFR 433.139(b)(1)** mandates cost avoidance when probable third-party liability is established and caps Medicaid's secondary payment to the extent that its allowed payment schedule exceeds the third party's payment. Statutory pay-and-chase exceptions apply under **42 CFR 433.139(b)(3)**: (i) for preventive pediatric services including EPSDT (**42 U.S.C. 1396a(a)(25)(E)(i)**, **42 CFR 433.139(b)(3)(i)**), states pay first and seek reimbursement where expected recovery exceeds its cost (**42 U.S.C. 1396a(a)(25)(B)**), except that a state may condition payment on the liable third party failing to pay within 90 days after the provider initially submits the claim to that third party if doing so is cost-effective and will not adversely affect access to care; and (ii) for claims where third-party liability derives from an absent parent whose support obligation is enforced by the State Title IV-D agency (**42 U.S.C. 1396a(a)(25)(F)(i)**, **42 CFR 433.139(b)(3)(ii)**), payment is conditioned on the liable third party failing to pay within 100 days after the provider initially submits the claim to that third party (with payment permitted within 30 days after that submission if cost-effective and necessary to ensure access to care), with the state required to seek reimbursement where expected recovery exceeds its cost (**42 U.S.C. 1396a(a)(25)(B)**).
+- **42 U.S.C. 1396e** authorizes states to enroll beneficiaries in cost-effective group health plans (Health Insurance Premium Payment / HIPP), paying enrollee premiums and excess cost sharing while treating the group health plan as a liable third party under Section 1396a(a)(25).
+
+Public administrative tables (CMS NHE, MACStats) do not publish a direct national Medicaid-as-secondary-payer spending share for concurrent-ESI enrollees. `medicaid_cost_if_enrolled` uses a **calibrated modeling assumption** via `calibration.gov.hhs.medicaid.secondary_payer.esi_cost_multiplier` (default **`0.22`** from `2013-01-01`), informed by large-employer plans covering ~85%–86% of in-network commercial expenses (Peterson-KFF Health System Tracker, leaving ~14%–15% in enrollee cost sharing on a commercial-expense denominator), 42 CFR 433.139(b)(1)'s lesser-of cap on commercial-covered claims, and Medicaid-only wraparound services (such as dental, vision, non-emergency medical transportation, EPSDT for children, and specialty behavioral health) plus occasional HIPP premiums:
+
+$$
+m_{\text{payer}}(i, t) = \begin{cases}
+\text{esi\_cost\_multiplier}(t) & \text{if } \texttt{has\_esi}_i \land \neg\texttt{is\_any\_ltss}_i \land \neg\texttt{medicare\_enrolled}_i \\
+1.0 & \text{otherwise}
+\end{cases}
+$$
+
+Two coverage groups are explicitly excluded from the ESI multiplier:
+
+1. **Identified institutional and HCBS LTSS enrollees (`LTSS` and `HCBS_LTSS`):** Private commercial ESI generally does not cover custodial nursing-facility care or Medicaid HCBS long-term services and supports, so identified LTSS/HCBS recipients remain at `1.0x` even when `has_esi` is true. *(For unflagged community `AGED` and `DISABLED` non-Medicare enrollees whose anchors retain embedded community HCBS when LTSS receipt/setting inputs are absent, `esi_cost_multiplier` scales the full mixed community anchor.)*
+2. **Medicare-Medicaid dual enrollees (`medicare_enrolled == True`):** Non-LTSS Medicare duals are already valued at secondary-payer acute wraparound (`MEDICARE_DUAL_NON_LTSS`), so applying `esi_cost_multiplier` would improperly double-discount their wraparound cost.
+
+Because `has_esi` defaults to `False`, enrollees without employer coverage are unaffected. Analysts can override `calibration.gov.hhs.medicaid.secondary_payer.esi_cost_multiplier` via a reform (for example, `0.50` for reduced-form crowd-out sensitivity or `1.0` for legacy primary-payer parity) without modifying code.
+
+| 2026 household-mode value ($r_i = 1.0$) | California | New Jersey | New York | Texas |
+|---|---:|---:|---:|---:|
+| `CHILD`, `has_esi = False` | $4,395.45 | $4,996.99 | $5,229.33 | $5,110.69 |
+| `CHILD`, `has_esi = True` (`0.22x`) | $967.00 | $1,099.34 | $1,150.45 | $1,124.35 |
+| `ADULT_OTHER`, `has_esi = False` | $8,322.23 | $8,617.43 | $9,375.96 | $8,497.03 |
+| `ADULT_OTHER`, `has_esi = True` (`0.22x`) | $1,830.89 | $1,895.84 | $2,062.71 | $1,869.35 |
+| `DISABLED` (non-Medicare), `has_esi = False` | $37,979.46 | $40,936.15 | $44,206.83 | $31,694.66 |
+| `DISABLED` (non-Medicare), `has_esi = True` (`0.22x`) | $8,355.48 | $9,005.95 | $9,725.50 | $6,972.83 |
+| `MEDICARE_DUAL_NON_LTSS` (any `has_esi`) | $7,361.51 | $8,273.04 | $9,474.48 | $7,169.51 |
+| `LTSS` institutional (any `has_esi`) | $66,499.34 | $78,212.19 | $93,650.43 | $64,032.11 |
+
+### Within-cell relative SLCSP cost index (`medicaid_slcsp_relative_cost_index`)
+
+`medicaid_slcsp_cost_index` reads the January SLCSP premium for the household's rating area, normalized to an enrollee aged 0 (`slcsp_age_0`). The [ACA page](aca.md) describes rating areas, age curves, and family tiers:
+
+- In every state except New York and Vermont, `medicaid_slcsp_cost_index` equals `slcsp_age_0 * slcsp_age_curve_multiplier`. Alabama, DC, Massachusetts, Minnesota, Mississippi, Oregon and Utah use their own curves, and the other 42 states use the federal default curve (which from 2018 assigns an enrollee aged 64 or older 3.92 times the index of a child under 15 in the same rating area).
+- New York and Vermont rate premiums by family tier (`medicaid_slcsp_family_tier_category`):
 
 | Tier | New York factor | Vermont factor |
 |------|----------------:|---------------:|
@@ -60,74 +134,46 @@ New York and Vermont rate premiums by family tier. `medicaid_slcsp_family_tier_c
 | Two adults with one or more children | 2.85 | 2.81 |
 | Children only | 0.412 | Age-rated |
 
-`medicaid_slcsp_family_tier_multiplier` multiplies a New York tier factor by 1.05 when one of the tax unit's enrollees is a tax dependent aged 26 to 29. The parameter's first value is dated 2023-01-01; the model backfills that value to 2015. The multiplier then adds the one-adult factor for each enrolled adult beyond two. `medicaid_slcsp_family_tier_person_share` multiplies the age-0 premium by the factor and splits the result evenly among the tax unit's enrollees. `is_medicaid_slcsp_dependent_child` counts as a child anyone aged 20 or younger, a tax dependent under 26 and, in New York, a tax dependent aged 26 to 29. A Vermont tax unit whose only enrollees are children gets the age-rated index, which in Vermont equals the age-0 premium at every age.
+`medicaid_slcsp_family_tier_multiplier` multiplies a New York tier factor by 1.05 when one of the tax unit's enrollees is a tax dependent aged 26 to 29 (backfilled from 2023-01-01 to 2015) and adds the one-adult factor for each enrolled adult beyond two. `medicaid_slcsp_family_tier_person_share` multiplies the age-0 premium by the factor and splits the result evenly among the tax unit's enrollees. `is_medicaid_slcsp_dependent_child` counts as a child anyone aged 20 or younger, a tax dependent under 26, and (in New York) a tax dependent aged 26 to 29. A Vermont child-only tax unit receives the age-rated index (`slcsp_age_0`).
 
-Where the index is 0, `medicaid_slcsp_cost_index_filled` substitutes the state average (`medicaid_slcsp_state_average_cost_index`): the person-weighted mean of the positive indices among the simulation's people in that state.
+`medicaid_slcsp_relative_cost_index` (`policyengine_us/variables/gov/hhs/medicaid/costs/medicaid_slcsp_relative_cost_index.py`) turns raw `medicaid_slcsp_cost_index` into $r_i$ in two modes:
 
-### State spending and enrollment
-
-Two parameter files under `policyengine_us/parameters/calibration/gov/hhs/medicaid/totals/` supply the state totals:
-
-- `spending.yaml` holds total Medicaid spending in each state for federal fiscal years 2020 to 2024. The file cites KFF for fiscal years 2020, 2023 and 2024 and MACPAC for fiscal years 2021 and 2022.
-- `enrollment.yaml` stores January Medicaid and CHIP enrollment inputs sourced from KFF for 2020 to 2024. North Carolina's 2020 to 2023 inputs are known not to match KFF's January counts.
-
-Each January 1 entry pairs that federal fiscal year's spending with that year's enrollment input. The table below sums the model inputs, including the historical North Carolina discrepancy. Years after 2024 reuse the 2024 pair with no growth factor.
-
-| Year | Spending, all states | Enrollment, all states |
-|------|---------------------:|-----------------------:|
-| 2020 | $661.5 billion | 71.4 million |
-| 2021 | $744.5 billion | 80.8 million |
-| 2022 | $818.3 billion | 87.2 million |
-| 2023 | $880.0 billion | 93.3 million |
-| 2024 and later | $918.7 billion | 84.9 million |
-
-### State denominator
-
-`medicaid_slcsp_state_denominator` computes $D_s$ in one of two ways.
-
-**Population runs.** Over a dataset, $D_s$ sums person weight times cost index over the state's Medicaid enrollees. The weighted values of a state's enrollees then add up to $S_s$. A reform simulation keeps the baseline denominator but recomputes cost indices. In New York and Vermont, enrolling another family member can reduce existing enrollees' shares of a fixed tier premium, so additional enrollment need not raise total spending.
-
-**Household calculations.** A household calculation has no population to sum, so $D_s$ equals the state's January enrollment times the state average index. For a single household, the state average index covers the household's own members. A lone enrollee therefore receives the state's spending divided by its enrollment. When every member of a household enrolls, their values average that amount and differ in proportion to their indices.
-
-| State | FY2024 spending | January 2024 enrollment | Lone enrollee, 2024 and later |
-|-------|----------------:|------------------------:|------------------------------:|
-| California | $150,413,664,949 | 13,836,944 | $10,870.44 |
-| New Jersey | $23,426,076,809 | 2,030,400 | $11,537.67 |
-| New York | $96,024,580,523 | 7,115,535 | $13,495.06 |
-| Texas | $50,974,507,372 | 4,295,157 | $11,867.90 |
-
-Across the 50 states and DC, the lone-enrollee value for 2024 and later ranges from $6,673.73 in Hawaii to $14,975.49 in DC, with a median of $10,983.60.
+- **Household calculations (`is_over_dataset = False`):** In unreformed calculations with formula-computed inputs, `medicaid_slcsp_relative_cost_index` returns `1.0` for every person. Holding a person's valuation traits fixed (`medicaid_cost_group`, `medicare_enrolled`, `has_esi`, `state_code`), adding unrelated household members or separate households never changes `medicaid_cost_if_enrolled`, which equals $B_{s, \text{cell}(i)}(t) \times m_{\text{payer}}(i, t)$ (adding a co-resident unlinked minor to an adult's tax unit and household can change that adult's demographic `medicaid_cost_group` from `ADULT_OTHER` to `ADULT_PARENT_OR_PREGNANT`). If a caller or reform supplies an explicit `medicaid_slcsp_relative_cost_index` input or overrides `calibration.gov.hhs.medicaid.secondary_payer.esi_cost_multiplier` (when `esi_secondary_applies` is true), `medicaid_cost_if_enrolled` scales linearly with those supplied or overridden values; overriding other `calibration.gov.hhs.medicaid.per_enrollee` parameters can change state-ratio denominators (`national.total`) or trigger state-to-national fallback branches (`state_val > 0`).
+- **Population runs (`is_over_dataset = True`):** In dataset baseline mode, $r_i$ equals raw `medicaid_slcsp_cost_index` divided by the baseline enrollment-weighted mean of positive-index enrollees in the same `(state, valuation cell)` (where valuation cell is `MEDICARE_DUAL_NON_LTSS` for non-LTSS Medicare duals and `medicaid_cost_group` otherwise), with `1.0` assigned whenever a person's raw index is 0 or the baseline cell has no positive-index enrollees. Because zero-index enrollees are excluded from the cell mean and receive `1.0`, the enrollment-weighted mean of $r_i$ in every non-empty cell is identically `1.0`. On reform branches (both constructor reforms and `get_branch(..., clone_system=True)` clones), `medicaid_slcsp_relative_cost_index` returns the frozen baseline array so eligibility reforms never drift existing enrollees' relative indices (including NY/VT family-tier shares). `has_esi` is intentionally kept outside the cell partition so thin `(state, cell, has_esi)` microdata denominators are avoided and precomputing/storing `medicaid_slcsp_relative_cost_index` keeps `medicaid_cost_if_enrolled` strictly household-local and linear in weights for chunked and reweighted microsimulations (see [chunked calculations](../../usage/chunked-calculations.md)).
 
 ### Federal and state shares
 
-`medicaid_federal_cost` multiplies `medicaid_cost` by `medicaid_federal_share`, and `medicaid_state_cost` takes the remainder. `medicaid_federal_share` applies the expansion FMAP (`gov.hhs.medicaid.cost_share.expansion_fmap`, 42 U.S.C. 1396d(y)) to the adult expansion category and the state's regular FMAP (`gov.hhs.medicaid.cost_share.fmap`, 42 U.S.C. 1396d(b)) to every other category. It applies 0 to people with no category. It also applies 0 to Rhode Island state-funded postpartum enrollees unless they have a category and an eligible immigration status.
+`medicaid_federal_cost` multiplies `medicaid_cost` by `medicaid_federal_share`, and `medicaid_state_cost` takes `medicaid_cost * (1 - medicaid_federal_share)`. Because `medicaid_cost` already reflects trait-group anchors and secondary-payer TPL multipliers, both federal and state outlays scale proportionately. `medicaid_federal_share` applies the ACA expansion FMAP (`gov.hhs.medicaid.cost_share.expansion_fmap`, 42 U.S.C. 1396d(y)) to the federally matched adult expansion category and the state's regular FMAP (`gov.hhs.medicaid.cost_share.fmap`, 42 U.S.C. 1396d(b)) to other federally matched categories, returning `0` for people without a federally matched category or qualifying federal immigration status (42 U.S.C. 1396b(v), 8 U.S.C. 1611 and 1613), including state-only coverage such as California's state-funded Medi-Cal, Illinois Health Benefits for Immigrants, and Rhode Island state-funded postpartum coverage outside a Title XIX category.
 
 ### Net income
 
-`household_health_benefits` lists `medicaid_cost`, so Medicaid counts toward `household_benefits` and net income only when `gov.simulation.include_health_benefits_in_net_income` is true. That parameter defaults to false.
+`household_health_benefits` lists `medicaid_cost`, so Medicaid counts toward `household_benefits` and net income only when `gov.simulation.include_health_benefits_in_net_income` is true (default `False`).
 
-## Eligibility-group files
+## Legacy state-total and eligibility-group files
 
-`medicaid_group` maps `medicaid_category` to five spending groups: child, non-expansion adult, expansion adult, aged or disabled, and none. No formula reads `medicaid_group`.
+Several legacy variables and parameter files remain in the package for backward compatibility and state-specific programs, though `medicaid_cost_if_enrolled` no longer reads them:
 
-MACPAC eligibility-group files sit under `policyengine_us/parameters/calibration/gov/hhs/medicaid/`: spending in `spending/by_eligibility_group/` and enrollment in `enrollment/`. Their values are dated 2022, except expansion-adult spending, which is dated 2023. Only Oregon's and Washington's programs read them:
-
-- `or_healthier_oregon_cost_if_enrolled` divides Oregon's group spending by its group enrollment. Where a group's enrollment is 0, it uses the national per-enrollee amount for that group in `totals/per_capita.yaml`.
-- `wa_apple_health_cost_if_enrolled` divides Washington's child and expansion-adult spending by the matching enrollment.
+- `medicaid_slcsp_state_denominator`, `medicaid_slcsp_cost_index_filled`, `medicaid_slcsp_state_average_cost_index`, and `calibration.gov.hhs.medicaid.totals.{spending,enrollment}`: retained for backward compatibility and aggregate benchmarking. Under the historical $S_s \times c_i / D_s$ calculation, an unreformed one-person household with formula-computed inputs and positive state enrollment evaluated to $S_s / E_s$ (in multi-person households, other members' positive indices also entered `medicaid_slcsp_state_average_cost_index` even when only one person was enrolled), whereas reforms that retained the baseline denominator while changing the cost index scaled linearly with the reform index instead.
+- `medicaid_group` and the legacy FY 2022–2023 `spending/by_eligibility_group/` and `enrollment/` files: no federal Medicaid cost formula reads `medicaid_group`, while Oregon's `or_healthier_oregon_cost_if_enrolled` and Washington's `wa_apple_health_cost_if_enrolled` continue to read those state group files.
 
 ## Known limits
 
-- The cost index varies only by age, rating area and, in New York and Vermont, family tier. It has no term for disability or for other coverage. For a given age and rating area, and the same enrolled family composition in New York and Vermont, the index is unchanged by whether someone qualifies through SSI or the adult expansion group or also has employer coverage.
-- No age curve rises after age 64. An enrollee aged 90 gets the same index as one aged 64 in the same rating area.
-- Household calculations divide spending that covers Medicaid only by enrollment counts that include CHIP enrollees.
-- Spending and enrollment for 2025 and later repeat the fiscal year 2024 and January 2024 values, so state totals don't grow after 2024.
-- The MACPAC eligibility-group files affect only Oregon's and Washington's programs.
+- **Unmodeled survey-frame dual LTSS and embedded community HCBS:** Default CPS microdata lack LTSS service-receipt indicators, so community Medicare duals without explicit LTSS receipt or facility flags receive the non-LTSS acute wraparound benchmark (`MEDICARE_DUAL_NON_LTSS`) rather than blending clinical-level-of-care HCBS outlays (`HCBS_LTSS` and `LTSS` apply directly when receipt or facility stay is supplied). Unmodeled dual LTSS is tracked separately in macro reconciliation. Conversely, unflagged non-Medicare `AGED` and `DISABLED` community anchors retain embedded community HCBS outlays, so applying `esi_cost_multiplier` to unflagged enrollees in those cells discounts the full mixed anchor.
+- **Calibrated ESI multiplier, static `has_esi`, and annual survey timing:** `esi_cost_multiplier = 0.22` is a calibrated modeling assumption rather than a directly tabulated CMS secondary-payer share. In addition, `policyengine-us` holds `has_esi` fixed at its input value across eligibility reforms (not modeling ESI crowd-out endogenously), and in default survey microdata `has_esi` is an annual boolean derived from interview-time/survey-reported ESI coverage that is applied to the full year's Medicaid valuation whenever true. Analysts scoring large eligibility expansions can override `calibration.gov.hhs.medicaid.secondary_payer.esi_cost_multiplier` to test sensitivity.
+- **Unconditional Exhibit 22 baseline anchors:** MACPAC Exhibit 22 per-enrollee anchors are unconditional averages across all full-benefit FYE enrollees in each state and group (already including enrollees with concurrent private coverage). Within affected non-LTSS, non-Medicare cells, applying `esi_cost_multiplier` reduces prior modeled baseline spending assigned to `has_esi = True` enrollees by `(1 - esi_cost_multiplier)` (`78%` at the default `0.22`), so the dataset-level baseline reduction equals `78%` of the weight-and-index-weighted spending of `has_esi = True` enrollees in those cells (not directly determined by an unweighted coverage headcount), while `has_esi = False` household values retain the existing modeled anchors (incorporating community non-institutional factors, state-to-national fallback where applicable, and CMS NHE uprating).
+- **Age-64 SLCSP curve cap:** No ACA SLCSP age curve rises after age 64, so within-cell relative SLCSP weights do not increase with age beyond 64.
+- **Population-average dual Medicare premium buy-in:** `medicare_dual_non_ltss.medicare_premiums` uses MACStats Exhibit 19's population-average aged Medicare premium payment rather than individualized Part A/B buy-in for rare enrollees with `medicare_quarters_of_coverage < 40`.
 
 ## References
 
-1. KFF. [Total Medicaid Spending, FY 2024](https://web.archive.org/web/20261104084733/https://www.kff.org/medicaid/state-indicator/total-medicaid-spending/?currentTimeframe=0&sortModel=%7B%22colId%22%3A%22Location%22%2C%22sort%22%3A%22asc%22%7D). Archived November 4, 2026.
-2. KFF. [Medicaid and CHIP Monthly Enrollment, January 2024](https://web.archive.org/web/20261026192300/https://www.kff.org/medicaid/state-indicator/medicaid-and-chip-monthly-enrollment/). Archived October 26, 2026.
-3. 42 CFR 435.119. [Coverage for individuals age 19 or older and under age 65 at or below 133 percent FPL](https://www.ecfr.gov/current/title-42/section-435.119).
-4. 42 U.S.C. 1396d. [Definitions](https://www.law.cornell.edu/uscode/text/42/1396d).
-
-`spending.yaml` and `enrollment.yaml` cite the source for each earlier year.
+1. MACPAC. [MACStats: Medicaid and CHIP Data Book (February 2026), Exhibits 14, 19, 20, 21, and 22](https://www.macpac.gov/wp-content/uploads/2026/02/MACSTATS_Feb2026_WEB_508.pdf#page=64).
+2. MedPAC and MACPAC. [Data Book: Beneficiaries Dually Eligible for Medicare and Medicaid (December 2025), Exhibits 16, 17, 18, 28, and 29](https://www.macpac.gov/wp-content/uploads/2026/10/Dec25_MedPAC_MACPAC_DualsDataBook-WEB508-FINAL.pdf#page=38).
+3. CMS. [National Health Expenditure Projections 2025–2034, Tables 1 and 17](https://www.cms.gov/files/zip/nhe-projections-tables.zip).
+4. 42 U.S.C. 1396a(a)(25). [State plans for medical assistance — third-party liability](https://www.law.cornell.edu/uscode/text/42/1396a#a_25).
+5. 42 CFR 433.139. [Payment of claims — third-party liability cost avoidance and pay-and-chase exceptions](https://www.ecfr.gov/current/title-42/section-433.139#p-433.139(b)(1)).
+6. 42 U.S.C. 1396e. [Enrollment of individuals under group health plans (HIPP)](https://www.law.cornell.edu/uscode/text/42/1396e).
+7. MACPAC. [Third party liability](https://www.macpac.gov/subtopic/third-party-liability/).
+8. MACPAC. [Federal Requirements and State Options: Premium Assistance (September 2018)](https://www.macpac.gov/wp-content/uploads/2017/11/Federal-Requirements-and-State-Options-Premium-Assistance.pdf#page=1).
+9. Peterson-KFF Health System Tracker. [Tracking the rise in premium contributions and cost-sharing for families with large employer coverage](https://www.healthsystemtracker.org/brief/tracking-the-rise-in-premium-contributions-and-cost-sharing-for-families-with-large-employer-coverage/).
+10. 42 CFR 435.119. [Coverage for individuals age 19 or older and under age 65 at or below 133 percent FPL](https://www.ecfr.gov/current/title-42/section-435.119).
+11. 42 U.S.C. 1396d. [Definitions (FMAP and expansion FMAP)](https://www.law.cornell.edu/uscode/text/42/1396d).

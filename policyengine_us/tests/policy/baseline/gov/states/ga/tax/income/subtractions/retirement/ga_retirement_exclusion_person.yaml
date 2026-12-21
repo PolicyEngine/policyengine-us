@@ -1,6 +1,7 @@
 - name: person is disabled, so eligible for younger cap
   period: 2023
   input:
+    state_code: GA
     age: 50
     ga_retirement_exclusion_eligible_person: true
     ga_retirement_income_exclusion_retirement_income: 69_000
@@ -10,6 +11,7 @@
 - name: person is not eligible
   period: 2023
   input:
+    state_code: GA
     age: 50
     ga_retirement_exclusion_eligible_person: false
     ga_retirement_income_exclusion_retirement_income: 69_000
@@ -19,6 +21,7 @@
 - name: person is eligible for older cap
   period: 2023
   input:
+    state_code: GA
     age: 65
     ga_retirement_exclusion_eligible_person: true
     ga_retirement_income_exclusion_retirement_income: 60_000
@@ -28,6 +31,7 @@
 - name: person is eligible for younger cap
   period: 2023
   input:
+    state_code: GA
     age: 63
     ga_retirement_exclusion_eligible_person: true
     ga_retirement_income_exclusion_retirement_income: 37_700

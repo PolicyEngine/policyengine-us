@@ -1,0 +1,31 @@
+- name: Official $400 WBA and $370 earnings example
+  period: 2026
+  input:
+    ia_ui_high_quarter_wages: 9_200
+    ia_ui_second_high_quarter_wages: 4_600
+    ia_ui_base_period_wages: 15_000
+    ia_ui_gross_weekly_earnings: 370
+    state_code: IA
+  output:
+    # $400 - ($370 - 25% * $400) = $130.
+    ia_ui_weekly_payable: 130
+- name: Earnings at disregard receive full WBA
+  period: 2026
+  input:
+    ia_ui_high_quarter_wages: 9_200
+    ia_ui_second_high_quarter_wages: 4_600
+    ia_ui_base_period_wages: 15_000
+    ia_ui_gross_weekly_earnings: 100
+    state_code: IA
+  output:
+    ia_ui_weekly_payable: 400
+- name: Earnings at WBA plus $15 receive no payment
+  period: 2026
+  input:
+    ia_ui_high_quarter_wages: 9_200
+    ia_ui_second_high_quarter_wages: 4_600
+    ia_ui_base_period_wages: 15_000
+    ia_ui_gross_weekly_earnings: 415
+    state_code: IA
+  output:
+    ia_ui_weekly_payable: 0

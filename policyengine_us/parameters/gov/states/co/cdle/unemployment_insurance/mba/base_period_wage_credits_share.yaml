@@ -1,0 +1,10 @@
+description: Colorado limits benefit year compensation to this share of base period wage credits under the Unemployment Insurance program.
+values:
+  1990-04-03: 0.3333333333333333
+metadata:
+  unit: /1
+  period: year
+  label: Colorado UI maximum benefit base period wage credits share
+  reference:
+    - title: C.R.S. § 8-73-104(1)
+      href: https://olls.info/crs/crs2026-title-08.pdf#page=1325

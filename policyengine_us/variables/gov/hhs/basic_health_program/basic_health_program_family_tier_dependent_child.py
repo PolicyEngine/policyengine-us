@@ -11,7 +11,7 @@ class basic_health_program_family_tier_dependent_child(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.aca
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         return (
             (age <= p.slcsp.max_child_age)
             | (
