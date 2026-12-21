@@ -9,6 +9,7 @@ class or_reported_tax_before_credits_in_prior_year(Variable):
     unit = USD
     definition_period = YEAR
     default_value = OR_MISSING_REPORTED_SENTINEL
+    set_input = set_input_divide_by_period
     hidden_input = True
     documentation = (
         "Stores supplied annual Oregon kicker base overrides in situations "

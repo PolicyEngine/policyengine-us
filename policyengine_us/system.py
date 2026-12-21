@@ -54,11 +54,15 @@ from .tools.default_uprating import add_default_uprating
 from .tools.general import record_model_variable_classes
 from .tools.marital_units import infer_missing_marital_units
 from .tools.or_kicker import (
+    OR_BUILD_WRITTEN_YEARS,
     OR_OTHER_STATE_CREDIT,
     OR_PRIOR_YEAR_TAX,
     OR_REPORTED_INPUT_COMPANIONS,
+    REPORTED_OR_PRIOR_YEAR_TAX,
+    REPORTED_OR_TAX_BEFORE_CREDITS,
     annual_oregon_kicker_period,
     apply_or_kicker_non_year_set_input,
+    apply_or_reported_set_input,
     move_sparse_oregon_tax_inputs,
     oregon_kicker_target_years,
     resolve_buffered_or_kicker_years,
@@ -324,9 +328,9 @@ def _install_ltci_multidim_hook():
             # touched by this build so an older hidden buffer cannot clobber a
             # newer dense replacement (or vice versa).
             _buf_or = getattr(self, "input_buffer", None)
-            _saved_or_buf = []
-            _added_or_buf = []
+            _saved_or_dicts = {}
             tok_b = _IN_CSRA_BUILD.set(True)
+            tok_or_w = OR_BUILD_WRITTEN_YEARS.set(set())
             target = _ENTITY_BUILD_SIMULATION.set(simulation)
             try:
                 if isinstance(_buf_or, dict) and isinstance(input_dict, dict):
@@ -379,18 +383,38 @@ def _install_ltci_multidim_hook():
                                 _sub_b = _buf_or.get(_vn_b)
                                 if not isinstance(_sub_b, dict):
                                     continue
-                                _res_yrs_b = None
-                                for _bk in list(_sub_b):
+                                _needs_mat = False
+                                for _bk in _sub_b:
                                     _bys = oregon_kicker_target_years(_bk)
-                                    if not _bys or not any(
+                                    if (
+                                        _bys
+                                        and any(_by in _touched for _by in _bys)
+                                        and not all(_by in _touched for _by in _bys)
+                                    ):
+                                        _needs_mat = True
+                                        break
+                                _res_yrs_b = (
+                                    resolve_buffered_or_kicker_years(_sub_b)
+                                    if _needs_mat
+                                    else None
+                                )
+                                _touched_bks = [
+                                    _bk
+                                    for _bk in list(_sub_b)
+                                    if (
+                                        (_bys := oregon_kicker_target_years(_bk))
+                                        and any(_by in _touched for _by in _bys)
+                                    )
+                                ]
+                                if not _touched_bks:
+                                    continue
+                                if _vn_b not in _saved_or_dicts:
+                                    _saved_or_dicts[_vn_b] = dict(_sub_b)
+                                for _bk in _touched_bks:
+                                    _bys = oregon_kicker_target_years(_bk)
+                                    if _res_yrs_b is not None and not all(
                                         _by in _touched for _by in _bys
                                     ):
-                                        continue
-                                    if not all(_by in _touched for _by in _bys):
-                                        if _res_yrs_b is None:
-                                            _res_yrs_b = (
-                                                resolve_buffered_or_kicker_years(_sub_b)
-                                            )
                                         for _uy in _bys:
                                             if (
                                                 _uy not in _touched
@@ -398,8 +422,6 @@ def _install_ltci_multidim_hook():
                                                 and str(_uy) not in _sub_b
                                             ):
                                                 _sub_b[str(_uy)] = _res_yrs_b[_uy]
-                                                _added_or_buf.append((_vn_b, str(_uy)))
-                                    _saved_or_buf.append((_vn_b, _bk, _sub_b[_bk]))
                                     del _sub_b[_bk]
                                 if not _sub_b:
                                     del _buf_or[_vn_b]
@@ -409,15 +431,12 @@ def _install_ltci_multidim_hook():
             except BaseException:
                 _cur_buf_or = getattr(self, "input_buffer", None)
                 if isinstance(_cur_buf_or, dict):
-                    for _vn_b, _ak in _added_or_buf:
-                        _cur_sub_b = _cur_buf_or.get(_vn_b)
-                        if isinstance(_cur_sub_b, dict):
-                            _cur_sub_b.pop(_ak, None)
-                    for _vn_b, _bk, _bv in _saved_or_buf:
-                        _cur_buf_or.setdefault(_vn_b, {})[_bk] = _bv
+                    for _vn_b, _orig_dict in _saved_or_dicts.items():
+                        _cur_buf_or[_vn_b] = _orig_dict
                 raise
             finally:
                 _ENTITY_BUILD_SIMULATION.reset(target)
+                OR_BUILD_WRITTEN_YEARS.reset(tok_or_w)
                 _IN_CSRA_BUILD.reset(tok_b)
                 _PENDING_LTCI_MULTIDIM.set(None)
                 _CSRA_SENTINEL_PERIOD.set(None)
@@ -915,26 +934,37 @@ def _install_ltci_multidim_hook():
                 and sim_s is not None
                 and period is not None
                 and not getattr(self.variable, "is_neutralized", False)
-                and v_name_s in OR_REPORTED_INPUT_COMPANIONS
             ):
-                _or_rep_pre = OR_REPORTED_INPUT_COMPANIONS[v_name_s]
-                _rep_h_pre = (
-                    sim_s.get_holder(_or_rep_pre)
-                    if _or_rep_pre in sim_s.tax_benefit_system.variables
-                    else None
-                )
-                if _rep_h_pre is not None and getattr(
-                    _rep_h_pre.variable, "is_neutralized", False
+                if v_name_s in OR_REPORTED_INPUT_COMPANIONS:
+                    _or_rep_pre = OR_REPORTED_INPUT_COMPANIONS[v_name_s]
+                    _rep_h_pre = (
+                        sim_s.get_holder(_or_rep_pre)
+                        if _or_rep_pre in sim_s.tax_benefit_system.variables
+                        else None
+                    )
+                    if _rep_h_pre is not None and getattr(
+                        _rep_h_pre.variable, "is_neutralized", False
+                    ):
+                        _rep_h_pre = None
+                    _or_handled_pre = apply_or_kicker_non_year_set_input(
+                        self,
+                        period,
+                        array,
+                        branch_name,
+                        orig_h_set_input,
+                        _rep_h_pre,
+                    )
+                elif v_name_s in (
+                    REPORTED_OR_TAX_BEFORE_CREDITS,
+                    REPORTED_OR_PRIOR_YEAR_TAX,
                 ):
-                    _rep_h_pre = None
-                _or_handled_pre = apply_or_kicker_non_year_set_input(
-                    self,
-                    period,
-                    array,
-                    branch_name,
-                    orig_h_set_input,
-                    _rep_h_pre,
-                )
+                    _or_handled_pre = apply_or_reported_set_input(
+                        self,
+                        period,
+                        array,
+                        branch_name,
+                        orig_h_set_input,
+                    )
             res = (
                 None
                 if _or_handled_pre

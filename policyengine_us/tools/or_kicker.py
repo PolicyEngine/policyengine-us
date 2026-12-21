@@ -1,4 +1,5 @@
 from collections import defaultdict
+from contextvars import ContextVar
 from decimal import Decimal
 import math
 import numbers
@@ -34,6 +35,7 @@ OR_KICKER_CANONICAL_VARIABLES = (
     (OR_PRIOR_YEAR_TAX, REPORTED_OR_PRIOR_YEAR_TAX),
     (OR_OTHER_STATE_CREDIT, None),
 )
+OR_BUILD_WRITTEN_YEARS = ContextVar("OR_BUILD_WRITTEN_YEARS", default=None)
 
 
 def oregon_kicker_target_years(key):
@@ -81,43 +83,54 @@ _annual_period = annual_oregon_kicker_period
 
 
 def _is_float32_input(amount):
-    if isinstance(amount, np.float32):
-        return True
-    return (
-        isinstance(amount, np.ndarray)
-        and amount.ndim == 0
-        and amount.dtype == np.float32
-    )
+    return isinstance(amount, np.float32)
+
+
+def _eval_numeric_input(value):
+    """Evaluate string/bytes arithmetic expressions matching Core's parser."""
+    if isinstance(value, (bytes, bytearray)):
+        try:
+            text = value.decode("utf-8")
+        except Exception:
+            return value
+        return eval_expression(text)
+    if isinstance(value, str):
+        return eval_expression(value)
+    if isinstance(value, (list, tuple)):
+        if any(isinstance(item, (str, bytes, bytearray)) for item in value):
+            return [_eval_numeric_input(item) for item in value]
+    return value
 
 
 def _as_numeric_amount(amount):
     if isinstance(amount, np.ndarray):
-        if amount.ndim != 0 or amount.dtype == np.bool_:
+        if amount.ndim != 0:
             return None
         amount = amount.item()
     if isinstance(amount, (bool, np.bool_)):
-        return None
+        return float(amount)
     if isinstance(amount, (numbers.Real, Decimal, np.number)):
         val = float(amount)
         return val if math.isfinite(val) else None
+    if isinstance(amount, (bytes, bytearray)):
+        try:
+            amount = amount.decode("utf-8")
+        except Exception:
+            return None
     if isinstance(amount, str):
         try:
-            val = float(amount)
+            evaluated = eval_expression(amount)
+        except Exception:
+            return None
+        if isinstance(evaluated, np.ndarray):
+            if evaluated.ndim != 0:
+                return None
+            evaluated = evaluated.item()
+        if isinstance(evaluated, (bool, np.bool_)):
+            return float(evaluated)
+        if isinstance(evaluated, (numbers.Real, Decimal, np.number)):
+            val = float(evaluated)
             return val if math.isfinite(val) else None
-        except ValueError:
-            try:
-                evaluated = eval_expression(amount)
-            except Exception:
-                return None
-            if isinstance(evaluated, np.ndarray):
-                if evaluated.ndim != 0 or evaluated.dtype == np.bool_:
-                    return None
-                evaluated = evaluated.item()
-            if isinstance(evaluated, (bool, np.bool_)):
-                return None
-            if isinstance(evaluated, (numbers.Real, Decimal, np.number)):
-                val = float(evaluated)
-                return val if math.isfinite(val) else None
     return None
 
 
@@ -525,7 +538,12 @@ def _move_sparse_variable(
     situation, tax_units, default_period, public_var, reported_var
 ):
     has_axis = any(
-        isinstance(axis, dict) and axis.get("name") == public_var
+        isinstance(axis, dict)
+        and axis.get("name") == public_var
+        and oregon_kicker_target_years(
+            default_period if axis.get("period") is None else axis.get("period")
+        )
+        is not None
         for group in situation.get("axes") or ()
         if isinstance(group, (list, tuple))
         for axis in group
@@ -535,6 +553,112 @@ def _move_sparse_variable(
         for tax_unit in tax_units.values()
     ):
         return
+
+    if reported_var is not None and len(tax_units) >= 2:
+        # Check whether all tax units supply identical canonical YEAR-only keys
+        # with no axes (dense); otherwise move raw inputs and axes verbatim to
+        # the sentinel-backed companion variable so Core's own SimulationBuilder
+        # executes every axis group, duplicate check, expression, dtype, and
+        # key_period_size division identically to a single-unit simulation while
+        # preserving OR_MISSING_REPORTED_SENTINEL for omitted units.
+        is_fully_dense_annual = not has_axis
+        common_year_keys = None
+        if is_fully_dense_annual:
+            for tax_unit in tax_units.values():
+                if not isinstance(tax_unit, dict) or public_var not in tax_unit:
+                    is_fully_dense_annual = False
+                    break
+                raw_reports = tax_unit[public_var]
+                if isinstance(raw_reports, dict):
+                    unit_keys = set()
+                    for k, v in raw_reports.items():
+                        if v is None:
+                            continue
+                        try:
+                            pk = as_period(k)
+                        except (ValueError, TypeError):
+                            is_fully_dense_annual = False
+                            break
+                        if pk is None or pk.unit != YEAR or pk.size != 1:
+                            is_fully_dense_annual = False
+                            break
+                        unit_keys.add(str(pk))
+                    if not is_fully_dense_annual or not unit_keys:
+                        is_fully_dense_annual = False
+                        break
+                    if common_year_keys is None:
+                        common_year_keys = unit_keys
+                    elif unit_keys != common_year_keys:
+                        is_fully_dense_annual = False
+                        break
+                elif raw_reports is not None and default_period is not None:
+                    try:
+                        pk = as_period(default_period)
+                    except (ValueError, TypeError):
+                        is_fully_dense_annual = False
+                        break
+                    if pk is None or pk.unit != YEAR or pk.size != 1:
+                        is_fully_dense_annual = False
+                        break
+                    unit_keys = {str(pk)}
+                    if common_year_keys is None:
+                        common_year_keys = unit_keys
+                    elif unit_keys != common_year_keys:
+                        is_fully_dense_annual = False
+                        break
+                else:
+                    is_fully_dense_annual = False
+                    break
+
+        if not is_fully_dense_annual:
+            for tax_unit in tax_units.values():
+                if not isinstance(tax_unit, dict) or public_var not in tax_unit:
+                    continue
+                raw_reports = tax_unit.pop(public_var)
+                if isinstance(raw_reports, dict):
+                    existing_rep = tax_unit.get(reported_var)
+                    if isinstance(existing_rep, dict):
+                        for k, v in raw_reports.items():
+                            existing_rep.setdefault(k, v)
+                    elif existing_rep is None:
+                        tax_unit[reported_var] = raw_reports
+                elif raw_reports is not None:
+                    if default_period is not None:
+                        existing_rep = tax_unit.get(reported_var)
+                        if isinstance(existing_rep, dict):
+                            existing_rep.setdefault(default_period, raw_reports)
+                        elif existing_rep is None:
+                            tax_unit[reported_var] = {default_period: raw_reports}
+                    elif reported_var not in tax_unit:
+                        tax_unit[reported_var] = raw_reports
+
+            axes = situation.get("axes")
+            if isinstance(axes, (list, tuple)):
+                new_axes = []
+                for group in axes:
+                    if not isinstance(group, (list, tuple)):
+                        new_axes.append(group)
+                        continue
+                    new_group = []
+                    for axis in group:
+                        if (
+                            isinstance(axis, dict)
+                            and axis.get("name") == public_var
+                            and oregon_kicker_target_years(
+                                default_period
+                                if axis.get("period") is None
+                                else axis.get("period")
+                            )
+                            is not None
+                        ):
+                            ax_copy = dict(axis)
+                            ax_copy["name"] = reported_var
+                            new_group.append(ax_copy)
+                        else:
+                            new_group.append(axis)
+                    new_axes.append(new_group)
+                situation["axes"] = new_axes
+            return
 
     reports_by_period = defaultdict(list)
     unit_entries = {}
@@ -667,24 +791,199 @@ def resolve_buffered_or_kicker_years(sub_buf):
         if not ys:
             continue
         bp = as_period(bk)
-        entries.append((key_period_size(bp), bp, ys, np.asarray(arr, dtype=np.float64)))
+        raw_arr = np.asarray(arr)
+        is_f32 = raw_arr.dtype == np.float32
+        entries.append(
+            (key_period_size(bp), bp, ys, raw_arr.astype(np.float64), is_f32)
+        )
     entries.sort(key=lambda item: item[0])
     resolved = {}
-    for _ord, bp, ys, arr in entries:
+    for _ord, bp, ys, arr, is_f32 in entries:
         if bp.unit == YEAR:
-            resolved[ys[0]] = arr.astype(np.float32)
-            continue
-        missing = [yr for yr in ys if yr not in resolved]
-        if not missing:
-            continue
-        known = np.zeros_like(arr, dtype=np.float64)
-        for yr in ys:
+            yr = ys[0]
             if yr in resolved:
-                known = known + resolved[yr].astype(np.float64)
-        share = ((arr - known) / len(missing)).astype(np.float32)
-        for yr in missing:
-            resolved[yr] = share
+                resolved[yr] = np.where(
+                    arr > OR_MISSING_REPORTED_THRESHOLD,
+                    arr.astype(np.float32),
+                    resolved[yr],
+                )
+            else:
+                resolved[yr] = arr.astype(np.float32)
+            continue
+        count = len(arr)
+        per_yr = {
+            yr: (
+                resolved[yr].copy()
+                if yr in resolved
+                else np.full(count, OR_MISSING_REPORTED_SENTINEL, dtype=np.float32)
+            )
+            for yr in ys
+        }
+        for i in range(count):
+            total_i = float(arr[i])
+            if total_i <= OR_MISSING_REPORTED_THRESHOLD:
+                continue
+            known_vals = []
+            missing_yrs = []
+            for yr in ys:
+                if (
+                    yr in resolved
+                    and float(resolved[yr][i]) > OR_MISSING_REPORTED_THRESHOLD
+                ):
+                    known_vals.append(float(np.float32(resolved[yr][i])))
+                else:
+                    missing_yrs.append(yr)
+            if not missing_yrs:
+                continue
+            if known_vals and _matches_core_float_total(
+                total_i, known_vals, is_float32=is_f32
+            ):
+                share_i = np.float32(0.0)
+            else:
+                share_i = np.float32((total_i - sum(known_vals)) / len(missing_yrs))
+            for yr in missing_yrs:
+                per_yr[yr][i] = share_i
+        for yr in ys:
+            resolved[yr] = per_yr[yr]
     return resolved
+
+
+def apply_or_reported_set_input(
+    holder,
+    period,
+    array,
+    branch_name,
+    orig_h_set_input,
+):
+    """Sentinel-aware set_input for OR reported companion variables.
+
+    Preserves OR_MISSING_REPORTED_SENTINEL entries for omitted tax units while
+    executing Core's exact YEAR overwrite and non-YEAR divide-by-period rules
+    for supplied tax units.
+    """
+    from policyengine_core.errors import PeriodMismatchError
+    from policyengine_core.holders.helpers import (
+        _check_one_value_each,
+        _drop_calculated_over_own_period,
+        _selected_input_period,
+        get_input_branch,
+        get_stored_input,
+        parse_boolean_input,
+        refuse_on_read_only,
+    )
+
+    try:
+        p_obj = as_period(period)
+    except (ValueError, TypeError):
+        return False
+    if p_obj is None:
+        return False
+
+    sim = getattr(holder, "simulation", None)
+    eff_branch = get_input_branch(holder) if branch_name == "default" else branch_name
+    written = OR_BUILD_WRITTEN_YEARS.get()
+
+    if p_obj.unit == YEAR and p_obj.size == 1:
+        w_key = (id(holder), eff_branch, str(p_obj))
+        if written is None:
+            return False
+        if w_key not in written:
+            written.add(w_key)
+            return False
+        existing = get_stored_input(holder, p_obj, eff_branch)
+        if existing is None:
+            return False
+        refuse_on_read_only(sim, "set_input")
+        evaluated = _eval_numeric_input(array)
+        parsed_arr = parse_boolean_input(holder.variable, p_obj, evaluated)
+        incoming = holder._to_array(parsed_arr, validate_nan=True)
+        _check_one_value_each(holder, incoming)
+        merged = np.where(
+            incoming > OR_MISSING_REPORTED_THRESHOLD, incoming, existing
+        ).astype(holder.variable.dtype)
+        orig_h_set_input(holder, p_obj, merged, branch_name=branch_name)
+        return True
+
+    if p_obj.unit == YEAR:
+        return False
+
+    years = oregon_kicker_target_years(p_obj)
+    if not years:
+        return False
+
+    refuse_on_read_only(sim, "set_input")
+    evaluated = _eval_numeric_input(array)
+    parsed_arr = parse_boolean_input(holder.variable, p_obj, evaluated)
+    total = holder._to_array(parsed_arr, validate_nan=True, divide=True)
+    _check_one_value_each(holder, total)
+    is_f32 = getattr(total, "dtype", None) == np.float32
+    count = len(total)
+
+    existing_map = {
+        yr: (
+            get_stored_input(holder, yr, eff_branch)
+            if (written is None or (id(holder), eff_branch, str(yr)) in written)
+            else None
+        )
+        for yr in years
+    }
+    per_yr_arrs = {
+        yr: (
+            np.array(existing_map[yr], dtype=np.float32, copy=True)
+            if existing_map[yr] is not None
+            else np.full(count, OR_MISSING_REPORTED_SENTINEL, dtype=np.float32)
+        )
+        for yr in years
+    }
+    yr_needs_write = {yr: existing_map[yr] is None for yr in years}
+
+    for i in range(count):
+        total_i = float(total[i])
+        if total_i <= OR_MISSING_REPORTED_THRESHOLD:
+            continue
+        known_vals = []
+        missing_yrs = []
+        for yr in years:
+            ex = existing_map[yr]
+            if ex is not None and float(ex[i]) > OR_MISSING_REPORTED_THRESHOLD:
+                known_vals.append(float(np.float32(ex[i])))
+            else:
+                missing_yrs.append(yr)
+        if missing_yrs:
+            if known_vals and _matches_core_float_total(
+                total_i, known_vals, is_float32=is_f32
+            ):
+                share_i = np.float32(0.0)
+            else:
+                share_i = np.float32((total_i - sum(known_vals)) / len(missing_yrs))
+            for yr in missing_yrs:
+                per_yr_arrs[yr][i] = share_i
+                yr_needs_write[yr] = True
+        else:
+            if not _matches_core_float_total(total_i, known_vals, is_float32=is_f32):
+                message = (
+                    f"Inconsistent input for {holder.variable.name} at {p_obj}: "
+                    f"{array} != {sum(known_vals)}."
+                )
+                raise PeriodMismatchError(
+                    holder.variable.name,
+                    p_obj,
+                    holder.variable.definition_period,
+                    message,
+                    input_index=i,
+                )
+
+    for yr in years:
+        if yr_needs_write[yr]:
+            orig_h_set_input(holder, yr, per_yr_arrs[yr], branch_name=branch_name)
+            if written is not None:
+                written.add((id(holder), eff_branch, str(yr)))
+    try:
+        selected = _selected_input_period(holder.variable, p_obj)
+        _drop_calculated_over_own_period(holder, selected, eff_branch)
+    except Exception:
+        pass
+    return True
 
 
 def apply_or_kicker_non_year_set_input(
@@ -745,7 +1044,8 @@ def apply_or_kicker_non_year_set_input(
 
     sim = getattr(holder, "simulation", None)
     refuse_on_read_only(sim, "set_input")
-    parsed_arr = parse_boolean_input(holder.variable, p_obj, array)
+    evaluated = _eval_numeric_input(array)
+    parsed_arr = parse_boolean_input(holder.variable, p_obj, evaluated)
     total = holder._to_array(parsed_arr, validate_nan=True, divide=True)
     _check_one_value_each(holder, total)
 

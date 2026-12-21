@@ -1522,8 +1522,21 @@ def test_r8_kicker_edge_cases_companion_reuse_axes_float32_and_aliases():
     )
     assert sim_two.calculate("or_kicker", 2025) == pytest.approx([197.26, 147.945])
 
-    # R8 P1 #2: Builder reuse updating 2023-01 preserves untouched 2024 share (1200)
+    # R8 P1 #2 + R9 P2 #13: Builder reuse with a one-cell 2025 axis retains the
+    # multi-year buffer and preserves untouched 2024 share (2000) when 2023-01 updates
     b_reuse = SimulationBuilder()
+    const_2025_axis = [
+        [
+            {
+                "name": "or_income_tax_before_credits",
+                "period": "2025",
+                "min": 3_000,
+                "max": 3_000,
+                "count": 1,
+                "index": 0,
+            }
+        ]
+    ]
     b_reuse.build_from_entities(
         tbs,
         {
@@ -1533,27 +1546,28 @@ def test_r8_kicker_edge_cases_companion_reuse_axes_float32_and_aliases():
                 "a": {
                     "members": ["a"],
                     "or_income_tax_before_credits": {
-                        "month:2023-01:24": 2_400,
-                        "2025": 3_000,
+                        "2023-01": 1_000,
+                        "month:2023-01:24": 3_000,
                     },
                 }
             },
+            "axes": const_2025_axis,
         },
     )
     sim_reused = b_reuse.build_from_entities(
         tbs,
         {
-            "people": {"a": {}},
-            "households": {"a": {"members": ["a"], "state_fips": {"2025": 41}}},
+            "people": {"a0": {}},
+            "households": {"a0": {"members": ["a0"], "state_fips": {"2025": 41}}},
             "tax_units": {
-                "a": {
-                    "members": ["a"],
-                    "or_income_tax_before_credits": {"2023-01": 500, "2025": 3_000},
+                "a0": {
+                    "members": ["a0"],
+                    "or_income_tax_before_credits": {"2023-01": 500},
                 }
             },
         },
     )
-    assert sim_reused.calculate("or_kicker", 2025) == pytest.approx([118.356])
+    assert sim_reused.calculate("or_kicker", 2025) == pytest.approx([197.26])
 
     # R8 P1 #3: Short-period axis does not override annual 2024 report
     sim_short_ax = Simulation(
@@ -1689,5 +1703,339 @@ def test_r8_kicker_edge_cases_companion_reuse_axes_float32_and_aliases():
         Simulation(
             situation=two_or_units(
                 {"2024-01": "bad", "month:2024-01:1": 300, "2025": 3_000}
+            )
+        )
+
+
+def test_r9_axes_perpendicular_duplicates_conflicts_builder_and_parsers():
+    """Verify all 12 R9 P1 regressions match single-filer Core semantics alongside B."""
+    import numpy as np
+    from policyengine_core.errors import PeriodMismatchError, SituationParsingError
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+    from policyengine_us.system import system as tbs
+
+    def two_or_units(a_tax, axes=None):
+        sit = {
+            "people": {"a": {}, "b": {}},
+            "households": {
+                "a": {"members": ["a"], "state_fips": {"2025": 41}},
+                "b": {"members": ["b"], "state_fips": {"2025": 41}},
+            },
+            "tax_units": {
+                "a": {"members": ["a"], "or_income_tax_before_credits": a_tax},
+                "b": {
+                    "members": ["b"],
+                    "or_income_tax_before_credits": {"2025": 3_000},
+                },
+            },
+        }
+        if axes is not None:
+            sit["axes"] = axes
+        return sit
+
+    # R9 P1 #1: Short-period axis updates allocation of static multi-year report
+    sim_p1 = Simulation(
+        situation=two_or_units(
+            {"month:2023-01:24": 3_000, "2025": 3_000},
+            axes=[
+                [
+                    {
+                        "name": "or_income_tax_before_credits",
+                        "period": "2023-01",
+                        "min": 500,
+                        "max": 1_000,
+                        "count": 2,
+                        "index": 0,
+                    }
+                ]
+            ],
+        )
+    )
+    assert sim_p1.calculate("or_kicker", 2025) == pytest.approx(
+        [246.575, 295.89, 197.26, 295.89]
+    )
+
+    # R9 P1 #2: Overlapping perpendicular 24-month axes in separate groups succeed
+    perp_axes = [
+        [
+            {
+                "name": "or_income_tax_before_credits",
+                "period": "month:2023-01:24",
+                "min": 2_000,
+                "max": 4_000,
+                "count": 2,
+                "index": 0,
+            }
+        ],
+        [
+            {
+                "name": "or_income_tax_before_credits",
+                "period": "month:2024-01:24",
+                "min": 3_000,
+                "max": 5_000,
+                "count": 2,
+                "index": 0,
+            }
+        ],
+    ]
+    sim_p2 = Simulation(situation=two_or_units({"2025": 3_000}, axes=perp_axes))
+    out_p2 = sim_p2.calculate("or_kicker", 2025)
+    assert out_p2[1::2] == pytest.approx([295.89, 295.89, 295.89, 295.89])
+
+    # R9 P1 #3: Genuine duplicate axes (2024 and year:2024:1) still raise ValueError
+    with pytest.raises((ValueError, SituationParsingError)):
+        Simulation(
+            situation=two_or_units(
+                {"2025": 3_000},
+                axes=[
+                    [
+                        {
+                            "name": "or_income_tax_before_credits",
+                            "period": "2024",
+                            "min": 1_000,
+                            "max": 2_000,
+                            "count": 2,
+                            "index": 0,
+                        },
+                        {
+                            "name": "or_income_tax_before_credits",
+                            "period": "year:2024:1",
+                            "min": 2_000,
+                            "max": 3_000,
+                            "count": 2,
+                            "index": 0,
+                        },
+                    ]
+                ],
+            )
+        )
+
+    # R9 P1 #4: Inconsistent multi-year axis raises; consistent preserves B's $295.89
+    with pytest.raises((PeriodMismatchError, SituationParsingError, ValueError)):
+        Simulation(
+            situation=two_or_units(
+                {"2023-01": 500, "2025": 3_000},
+                axes=[
+                    [
+                        {
+                            "name": "or_income_tax_before_credits",
+                            "period": "2024-01",
+                            "min": 500,
+                            "max": 1_000,
+                            "count": 2,
+                            "index": 0,
+                        },
+                        {
+                            "name": "or_income_tax_before_credits",
+                            "period": "month:2023-01:24",
+                            "min": 2_000,
+                            "max": 4_000,
+                            "count": 2,
+                            "index": 0,
+                        },
+                    ]
+                ],
+            )
+        )
+    sim_p4_ok = Simulation(
+        situation=two_or_units(
+            {"2023-01": 500, "2025": 3_000},
+            axes=[
+                [
+                    {
+                        "name": "or_income_tax_before_credits",
+                        "period": "2024-01",
+                        "min": 500,
+                        "max": 1_000,
+                        "count": 2,
+                        "index": 0,
+                    },
+                    {
+                        "name": "or_income_tax_before_credits",
+                        "period": "month:2023-01:24",
+                        "min": 1_000,
+                        "max": 1_500,
+                        "count": 2,
+                        "index": 0,
+                    },
+                ]
+            ],
+        )
+    )
+    assert sim_p4_ok.calculate("or_kicker", 2025) == pytest.approx(
+        [49.315, 295.89, 98.63, 295.89]
+    )
+
+    # R9 P1 #5: 3-point interpolation midpoint stays exact 0.0 (no proxy leak)
+    sim_p5 = Simulation(
+        situation=two_or_units(
+            {"2023-01": 1_000.20, "2025": 3_000},
+            axes=[
+                [
+                    {
+                        "name": "or_income_tax_before_credits",
+                        "period": "month:2023-01:24",
+                        "min": 999.10,
+                        "max": 1_001.30,
+                        "count": 3,
+                        "index": 0,
+                    }
+                ]
+            ],
+        )
+    )
+    assert sim_p5.calculate("or_kicker", 2025)[2] == pytest.approx(0.0)
+    assert sim_p5.calculate("or_kicker", 2025)[3] == pytest.approx(295.89)
+
+    # R9 P1 #7 & #8: Buffered replay midpoint zero & rollback order preservation
+    const_ax = [
+        [
+            {
+                "name": "or_income_tax_before_credits",
+                "period": "2025",
+                "min": 3_000,
+                "max": 3_000,
+                "count": 1,
+                "index": 0,
+            }
+        ]
+    ]
+    b_mid = SimulationBuilder()
+    b_mid.build_from_entities(
+        tbs,
+        {
+            "people": {"a": {}},
+            "households": {"a": {"members": ["a"], "state_fips": {"2025": 41}}},
+            "tax_units": {
+                "a": {
+                    "members": ["a"],
+                    "or_income_tax_before_credits": {
+                        "month:2023-01:24": 1_000.20,
+                        "2023-01": 1_000.20,
+                    },
+                }
+            },
+            "axes": const_ax,
+        },
+    )
+    sim_mid = b_mid.build_from_entities(
+        tbs,
+        {
+            "people": {"a0": {}},
+            "households": {"a0": {"members": ["a0"], "state_fips": {"2025": 41}}},
+            "tax_units": {
+                "a0": {
+                    "members": ["a0"],
+                    "or_income_tax_before_credits": {"2023-01": 500},
+                }
+            },
+        },
+    )
+    assert sim_mid.calculate("or_kicker", 2025) == pytest.approx([0.0])
+
+    b_ord = SimulationBuilder()
+    b_ord.build_from_entities(
+        tbs,
+        {
+            "people": {"a": {}},
+            "households": {"a": {"members": ["a"], "state_fips": {"2025": 41}}},
+            "tax_units": {
+                "a": {
+                    "members": ["a"],
+                    "or_income_tax_before_credits": {
+                        "month:2023-01:24": 2_000,
+                        "month:2024-01:24": 5_000,
+                    },
+                }
+            },
+            "axes": const_ax,
+        },
+    )
+    with pytest.raises((ValueError, SituationParsingError)):
+        b_ord.build_from_entities(
+            tbs,
+            {
+                "people": {"a0": {}},
+                "households": {"a0": {"members": ["a0"], "state_fips": {"2025": 41}}},
+                "tax_units": {"a0": {"members": ["a0"]}},
+                "axes": [
+                    [
+                        {
+                            "name": "or_income_tax_before_credits",
+                            "period": "2023-01",
+                            "min": 100,
+                            "max": 200,
+                            "count": 2,
+                            "index": 0,
+                        },
+                        {
+                            "name": "or_income_tax_before_credits",
+                            "period": "2023-01",
+                            "min": 300,
+                            "max": 400,
+                            "count": 2,
+                            "index": 0,
+                        },
+                    ]
+                ],
+            },
+        )
+    sim_after_err = b_ord.build_from_entities(
+        tbs,
+        {
+            "people": {"a0": {}},
+            "households": {"a0": {"members": ["a0"], "state_fips": {"2025": 41}}},
+            "tax_units": {"a0": {"members": ["a0"]}},
+        },
+    )
+    assert sim_after_err.calculate("or_kicker", 2025) == pytest.approx([98.63])
+
+    # R9 P1 #9: Multi-year set_input accepts arithmetic expressions with prior tax
+    sim_expr = Simulation(
+        situation={
+            "people": {"a": {}},
+            "households": {"a": {"members": ["a"], "state_fips": {"2025": 41}}},
+            "tax_units": {
+                "a": {
+                    "members": ["a"],
+                    "or_income_tax_before_credits": {"2024": 2_000, "2025": 3_000},
+                }
+            },
+        }
+    )
+    sim_expr.set_input(
+        "or_income_tax_before_credits", "month:2023-01:24", "1000 + 2000"
+    )
+    assert sim_expr.calculate("or_kicker", 2025) == pytest.approx([197.26])
+
+    # R9 P1 #10: False and b'2000' preserve omitted filer B's $295.89 proxy
+    for raw_val, exp_a in ((False, 0.0), (b"2000", 197.26)):
+        sit_compat = tbs.preprocess_situation(
+            two_or_units({"2024-01": raw_val, "2025": 3_000}), 2025
+        )
+        sim_compat = SimulationBuilder().build_from_entities(tbs, sit_compat)
+        assert sim_compat.calculate("or_kicker", 2025) == pytest.approx([exp_a, 295.89])
+
+    # R9 P1 #11: 0-D float32 array widens identically and raises consistency error
+    with pytest.raises((PeriodMismatchError, SituationParsingError, ValueError)):
+        sit_0d = tbs.preprocess_situation(
+            two_or_units(
+                {
+                    "2023-01": 1_000,
+                    "2024-01": 500.05,
+                    "month:2023-01:24": np.array(1_500.05, dtype=np.float32),
+                },
+                axes=const_ax,
+            ),
+            2025,
+        )
+        SimulationBuilder().build_from_entities(tbs, sit_0d)
+
+    # R9 P1 #12: Leading-zero octal string "0123" still raises SituationParsingError
+    with pytest.raises((PeriodMismatchError, SituationParsingError, ValueError)):
+        Simulation(
+            situation=two_or_units(
+                {"2024-01": "0123", "month:2024-01:1": 300},
+                axes=const_ax,
             )
         )

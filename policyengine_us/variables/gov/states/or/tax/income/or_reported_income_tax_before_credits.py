@@ -9,6 +9,7 @@ class or_reported_income_tax_before_credits(Variable):
     unit = USD
     definition_period = YEAR
     default_value = OR_MISSING_REPORTED_SENTINEL
+    set_input = set_input_divide_by_period
     hidden_input = True
     documentation = (
         "Stores supplied annual Oregon pre-credit tax in situations where "
