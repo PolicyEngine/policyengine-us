@@ -190,24 +190,33 @@ def _explicit_mask_from_situation(
 
 def _tax_unit_explicit_input_mask(tax_unit, variable_name, period):
     """Per-tax-unit mask of entries explicitly supplied for ``variable_name``."""
+    from policyengine_core.holders.helpers import get_stored_input
+
     simulation = tax_unit.simulation
     if not has_input_for_period(simulation, variable_name, period):
         return np.zeros(tax_unit.count, dtype=bool)
     target_period = as_period(period)
-    visible_branches = {getattr(simulation, "branch_name", "default")}
-    cur = getattr(simulation, "parent_branch", None)
-    seen = {id(simulation)}
-    while cur is not None and id(cur) not in seen:
-        seen.add(id(cur))
-        visible_branches.add(getattr(cur, "branch_name", "default"))
-        cur = getattr(cur, "parent_branch", None)
+    visible_order = (
+        tuple(simulation._get_visible_branch_names())
+        if hasattr(simulation, "_get_visible_branch_names")
+        else (getattr(simulation, "branch_name", "default"),)
+    )
+    visible_branches = set(visible_order)
+
+    holder = simulation.get_holder(variable_name)
+    eff_bn = None
+    if holder is not None:
+        for bn in visible_order:
+            if get_stored_input(holder, target_period, bn) is not None:
+                eff_bn = bn
+                break
+    active_branches = {eff_bn} if eff_bn is not None else visible_branches
 
     events = []
-    holder = simulation.get_holder(variable_name)
     live_sets = getattr(holder, "_ltss_set_inputs", None) or ()
     live_seqs = getattr(holder, "_ltss_set_input_seq", None) or {}
     for bn, p_set in live_sets:
-        if bn in visible_branches and p_set == target_period:
+        if bn in active_branches and p_set == target_period:
             seq = live_seqs.get((bn, p_set))
             events.append((seq if seq is not None else float("inf"), 1, "live", None))
 
@@ -216,13 +225,16 @@ def _tax_unit_explicit_input_mask(tax_unit, variable_name, period):
         for idx, entry in enumerate(history):
             if isinstance(entry, tuple) and len(entry) >= 5:
                 sit, def_p, seq, b_bn, merged_periods = entry[:5]
-                if b_bn is not None and b_bn not in visible_branches:
+                eff_build_bn = "default" if b_bn is None else b_bn
+                if eff_build_bn not in active_branches:
                     continue
                 events.append((seq, 0, "build", (sit, def_p, merged_periods)))
             elif isinstance(entry, tuple) and len(entry) == 2:
+                if "default" not in active_branches:
+                    continue
                 sit, def_p = entry
                 events.append((idx, 0, "build", (sit, def_p, {})))
-    else:
+    elif "default" in active_branches:
         situation = getattr(simulation, "_ltss_builder_input", None)
         if not isinstance(situation, dict):
             situation = getattr(simulation, "situation_input", None)

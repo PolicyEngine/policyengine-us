@@ -520,16 +520,22 @@ def _install_ltci_multidim_hook():
                         copied_in = copy.deepcopy(input_dict)
                         def_p = getattr(self, "default_period", None)
                         seq = _next_ny_prov_seq()
-                        sim_bn = getattr(sim, "branch_name", "default")
                         sim._ltss_builder_input = copied_in
                         sim._ltss_builder_default_period = def_p
                         sim._ltss_builder_seq = seq
                         prev_hist = getattr(sim, "_ltss_builder_history", None)
                         hist = list(prev_hist) if isinstance(prev_hist, list) else []
+                        # SimulationBuilder.finalize_variables_init writes into
+                        # default holder storage regardless of sim.branch_name.
                         hist.append(
-                            (copied_in, def_p, seq, sim_bn, merged_periods_snapshot)
+                            (copied_in, def_p, seq, "default", merged_periods_snapshot)
                         )
                         sim._ltss_builder_history = hist
+                    except Exception:
+                        pass
+                if simulation is not None:
+                    try:
+                        sim.drop_computed_arrays()
                     except Exception:
                         pass
             return sim
@@ -1105,9 +1111,9 @@ def _install_ltci_multidim_hook():
                     _rec_h = getattr(self, "_ltss_set_inputs", None)
                     _base_rec = frozenset(_rec_h) if _rec_h is not None else frozenset()
                     _seq_map_h = getattr(self, "_ltss_set_input_seq", None)
-                    if not isinstance(_seq_map_h, dict):
-                        _seq_map_h = {}
-                        self._ltss_set_input_seq = _seq_map_h
+                    _new_seq_map = (
+                        dict(_seq_map_h) if isinstance(_seq_map_h, dict) else {}
+                    )
                     if _is_ny_prov_var:
                         if _ny_written_periods:
                             _seq_now = _next_ny_prov_seq()
@@ -1115,13 +1121,15 @@ def _install_ltci_multidim_hook():
                                 (branch_name, _pw) for _pw in _ny_written_periods
                             }
                             for _pw in _ny_written_periods:
-                                _seq_map_h[(branch_name, _pw)] = _seq_now
+                                _new_seq_map[(branch_name, _pw)] = _seq_now
+                            self._ltss_set_input_seq = _new_seq_map
                     else:
                         from policyengine_core import periods as _pe_h_set
 
                         _p_h_set = _pe_h_set.period(period)
                         self._ltss_set_inputs = _base_rec | {(branch_name, _p_h_set)}
-                        _seq_map_h[(branch_name, _p_h_set)] = _next_ny_prov_seq()
+                        _new_seq_map[(branch_name, _p_h_set)] = _next_ny_prov_seq()
+                        self._ltss_set_input_seq = _new_seq_map
                 except Exception:
                     pass
                 if _ny_new_prov and sim_s is not None:
@@ -1274,6 +1282,12 @@ def _install_ltci_multidim_hook():
                                 )
                             )
                         )
+                    _seq_d = getattr(self, "_ltss_set_input_seq", None)
+                    if isinstance(_seq_d, dict) and _seq_d:
+                        _kept_rec = getattr(self, "_ltss_set_inputs", None) or ()
+                        self._ltss_set_input_seq = {
+                            k: v for k, v in _seq_d.items() if k in _kept_rec
+                        }
                 except Exception:
                     pass
             sim_d = getattr(self, "simulation", None)
@@ -1702,6 +1716,42 @@ def _install_ltci_multidim_hook():
 
         @wraps(orig_finalize)
         def wrapped_finalize_variables_init(self, population):
+            if population.entity.plural == "tax_units":
+                n_base_pad = self.entity_counts.get("tax_units", 0)
+                if n_base_pad > 0:
+                    import numpy as _np_pad
+
+                    for _v_pad, _buf_pad in list(self.input_buffer.items()):
+                        if not isinstance(_buf_pad, dict):
+                            continue
+                        try:
+                            _var_pad = population.entity.get_variable(_v_pad)
+                        except Exception:
+                            continue
+                        for _k_pad, _vals_pad in list(_buf_pad.items()):
+                            try:
+                                _cur_len = len(_vals_pad)
+                            except TypeError:
+                                continue
+                            if 0 < _cur_len < n_base_pad:
+                                _arr_in = _np_pad.asarray(_vals_pad)
+                                if _arr_in.dtype == object:
+                                    _padded = _np_pad.empty(n_base_pad, dtype=object)
+                                    _padded[:_cur_len] = _arr_in
+                                    _padded[_cur_len:] = _var_pad.default_value
+                                else:
+                                    _padded = _var_pad.default_array(n_base_pad)
+                                    if (
+                                        isinstance(_padded, _np_pad.ndarray)
+                                        and _padded.dtype != _arr_in.dtype
+                                    ):
+                                        _padded = _np_pad.full(
+                                            n_base_pad,
+                                            _var_pad.default_value,
+                                            dtype=_arr_in.dtype,
+                                        )
+                                    _padded[:_cur_len] = _arr_in
+                                _buf_pad[_k_pad] = _padded
             masks = getattr(self, "_ny_row_masks", None)
             if (
                 isinstance(masks, dict)
@@ -7526,7 +7576,7 @@ def _install_sparse_initial_flag_hook():
                 )
                 if (
                     variable_name == "ny_elects_tuition_credit_when_itemizing"
-                    and not explicit_req.any()
+                    and not explicit_req.all()
                 ):
                     import numpy as np
                     from policyengine_core.periods import YEAR as _NY_YEAR
@@ -7580,9 +7630,33 @@ def _install_sparse_initial_flag_hook():
                                         co_val = np.where(
                                             m_co, prior_arrs[p_co], co_val
                                         )
-                                if not co_mask.all():
+                                if co_mask.any():
+                                    defined_for_co = getattr(
+                                        ny_req_v, "defined_for", None
+                                    )
+                                    if defined_for_co is not None:
+                                        elig_co = (
+                                            self.calculate(
+                                                defined_for_co,
+                                                period,
+                                                map_to=ny_req_v.entity.key,
+                                            )
+                                            > 0
+                                        )
+                                        co_val = np.where(
+                                            elig_co, co_val, ny_req_v.default_value
+                                        )
+                                    merged_co = (
+                                        np.where(
+                                            explicit_req,
+                                            np.asarray(result, dtype=ny_req_v.dtype),
+                                            co_val,
+                                        )
+                                        if explicit_req.any()
+                                        else co_val
+                                    )
                                     resolved = np.array(
-                                        co_val, dtype=ny_req_v.dtype, copy=True
+                                        merged_co, dtype=ny_req_v.dtype, copy=True
                                     )
                                     resolved.setflags(write=False)
                                     fc = getattr(self, "_fast_cache", None)

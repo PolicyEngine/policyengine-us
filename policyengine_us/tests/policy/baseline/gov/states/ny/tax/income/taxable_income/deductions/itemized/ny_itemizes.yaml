@@ -530,6 +530,27 @@
     ny_itemizes: [true, false]
     ny_deductions: [16_000, 8_000]
 
+- name: A separate NY filer with zero income filing voluntarily for the refundable tuition credit is not forced to itemize under § 651/§ 615
+  period: 2025
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 16_000}
+      b: {age: 40, qualified_tuition_expenses: 2_000}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE, ny_itemizes: true}
+      b_return: {members: [b], filing_status: SEPARATE, ny_itemizes: false}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: NY}
+  output:
+    # Under § 651(a) / § 615(b)(1), the zero-income spouse is not required to
+    # file; filing voluntarily to claim the refundable college tuition credit
+    # ($200) keeps the $8,000 standard deduction while spouse A itemizes $16,000.
+    ny_itemizes: [true, false]
+    ny_deductions: [16_000, 8_000]
+    ny_college_tuition_credit: [0, 200]
+
 - name: Separate NY filers choose the election that lowers their combined tax
   period: 2025
   absolute_error_margin: 0.01
