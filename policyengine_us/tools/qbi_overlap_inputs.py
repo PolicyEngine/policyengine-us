@@ -5,7 +5,7 @@ import threading
 
 import numpy as np
 from policyengine_core.holders import Holder
-from policyengine_core.periods import period as as_period
+from policyengine_core.periods import DAY, MONTH, YEAR, period as as_period
 from policyengine_core.simulations.simulation import Simulation
 from policyengine_core.simulations.simulation_builder import SimulationBuilder
 
@@ -15,22 +15,65 @@ OVERLAP_EXPLICIT_MARKER = "eitc_passive_income_also_in_earned_income_is_explicit
 _builder_state = threading.local()
 
 
-def _canonical_period_key(raw_period):
-    if raw_period is None:
+def _target_annual_periods(raw_period):
+    """Annual Period list a Core YEAR-variable selector writes into, or None."""
+    if raw_period is None or isinstance(raw_period, (bool, np.bool_)):
         return None
     try:
         p = as_period(raw_period)
+    except Exception:
+        return None
+    if p is None or p.unit not in (DAY, MONTH, YEAR):
+        return None
+    if p.size < 1 or p.start.day != 1:
+        return None
+    if p.unit == YEAR:
+        return [p] if p.size == 1 else None
+    start = p.start
+    end = start.offset(p.size, p.unit)
+    is_date = p.unit == DAY and p.size == 1
+    is_short_months = p.unit == MONTH and end < start.offset(1, YEAR)
+    is_whole_years = end.day == 1 and end.month == start.month and end > start
+    if is_date or is_short_months:
+        return [start.period(YEAR)]
+    if is_whole_years:
+        years = []
+        cur = start.period(YEAR)
+        while cur.start < end:
+            years.append(cur)
+            cur = cur.offset(1)
+        return years
+    return None
+
+
+def _canonical_year_keys(raw_period):
+    """Return canonical annual period strings targeted by ``raw_period``."""
+    years = _target_annual_periods(raw_period)
+    if years:
+        return [str(yr) for yr in years]
+    if raw_period is None:
+        return []
+    try:
+        p = as_period(raw_period)
         if p is not None:
-            return str(p)
+            return [str(p)]
     except Exception:
         pass
-    return str(raw_period)
+    return [str(raw_period)]
 
 
-def _find_matching_key(mapping, period_key):
-    target = _canonical_period_key(period_key)
+def _canonical_period_key(raw_period):
+    keys = _canonical_year_keys(raw_period)
+    return (
+        keys[0]
+        if len(keys) == 1
+        else (str(raw_period) if raw_period is not None else None)
+    )
+
+
+def _find_matching_key(mapping, year_key):
     for k in mapping:
-        if _canonical_period_key(k) == target:
+        if year_key in _canonical_year_keys(k):
             return k
     return None
 
@@ -43,37 +86,49 @@ def _mark_person_period(person_data, period_key, default_period, *, overwrite=Fa
         if existing is None or overwrite:
             person_data[OVERLAP_EXPLICIT_MARKER] = True
         elif isinstance(existing, dict) and default_period is not None:
-            if _find_matching_key(existing, default_period) is None:
-                existing[default_period] = True
+            for yr_key in _canonical_year_keys(default_period):
+                if _find_matching_key(existing, yr_key) is None:
+                    existing[yr_key] = True
         return
-    if existing is None:
-        person_data[OVERLAP_EXPLICIT_MARKER] = {period_key: True}
-    elif isinstance(existing, dict):
-        matched = _find_matching_key(existing, period_key)
-        if matched is not None:
-            if overwrite:
-                existing[matched] = True
-        else:
-            existing[period_key] = True
-    elif default_period is not None:
-        if _canonical_period_key(period_key) == _canonical_period_key(default_period):
-            if overwrite:
-                person_data[OVERLAP_EXPLICIT_MARKER] = {period_key: True}
+    target_keys = _canonical_year_keys(period_key) or [period_key]
+    for yr_key in target_keys:
+        existing = person_data.get(OVERLAP_EXPLICIT_MARKER)
+        if existing is None:
+            person_data[OVERLAP_EXPLICIT_MARKER] = {yr_key: True}
+        elif isinstance(existing, dict):
+            matched = _find_matching_key(existing, yr_key)
+            if matched is not None:
+                if overwrite:
+                    existing[matched] = True
             else:
-                person_data[OVERLAP_EXPLICIT_MARKER] = {default_period: existing}
-        else:
-            person_data[OVERLAP_EXPLICIT_MARKER] = {
-                default_period: existing,
-                period_key: True,
-            }
-    elif overwrite:
-        person_data[OVERLAP_EXPLICIT_MARKER] = True
+                existing[yr_key] = True
+        elif default_period is not None:
+            def_keys = _canonical_year_keys(default_period)
+            if yr_key in def_keys:
+                if overwrite:
+                    person_data[OVERLAP_EXPLICIT_MARKER] = {yr_key: True}
+                else:
+                    person_data[OVERLAP_EXPLICIT_MARKER] = {
+                        dk: existing for dk in def_keys
+                    }
+            else:
+                new_map = {dk: existing for dk in def_keys}
+                new_map[yr_key] = True
+                person_data[OVERLAP_EXPLICIT_MARKER] = new_map
+        elif overwrite:
+            person_data[OVERLAP_EXPLICIT_MARKER] = True
 
 
-def mark_explicit_qbi_overlap_inputs(situation, default_period=None):
+def mark_explicit_qbi_overlap_inputs(
+    situation, default_period=None, tax_benefit_system=None
+):
     """Record per-person explicit overlap inputs before SimulationBuilder expands arrays."""
     if not isinstance(situation, dict):
         return situation
+    if tax_benefit_system is not None:
+        overlap_var = tax_benefit_system.get_variable(OVERLAP_VARIABLE)
+        if overlap_var is None or getattr(overlap_var, "is_neutralized", False):
+            return situation
     people = situation.get("people")
     if not isinstance(people, dict) or not people:
         return situation
@@ -148,14 +203,17 @@ def install_qbi_overlap_input_tracking():
                 or OVERLAP_EXPLICIT_MARKER not in sim.tax_benefit_system.variables
             ):
                 continue
-            key = (id(sim), _canonical_period_key(period), branch_name)
-            if key in frame["marker_writes"]:
-                continue
             marker = holder.population.get_holder(OVERLAP_EXPLICIT_MARKER)
-            if not marker.variable.is_neutralized:
+            if marker.variable.is_neutralized:
+                continue
+            target_years = _target_annual_periods(period) or [period]
+            for yr in target_years:
+                key = (id(sim), _canonical_period_key(yr), branch_name)
+                if key in frame["marker_writes"]:
+                    continue
                 set_input(
                     marker,
-                    period,
+                    yr,
                     np.ones(holder.population.count, dtype=bool),
                     branch_name,
                 )
@@ -214,9 +272,8 @@ def install_qbi_overlap_input_tracking():
                 frame = stack[-1]
                 sim = getattr(holder, "simulation", None)
                 if var_name == OVERLAP_EXPLICIT_MARKER and sim is not None:
-                    frame["marker_writes"].add(
-                        (id(sim), _canonical_period_key(period), branch_name)
-                    )
+                    for yr_k in _canonical_year_keys(period):
+                        frame["marker_writes"].add((id(sim), yr_k, branch_name))
                 elif (
                     var_name == OVERLAP_VARIABLE and not holder.variable.is_neutralized
                 ):
@@ -230,12 +287,14 @@ def install_qbi_overlap_input_tracking():
                 ):
                     marker = holder.population.get_holder(OVERLAP_EXPLICIT_MARKER)
                     if not marker.variable.is_neutralized:
-                        set_input(
-                            marker,
-                            period,
-                            np.ones(holder.population.count, dtype=bool),
-                            branch_name,
-                        )
+                        target_years = _target_annual_periods(period) or [period]
+                        for yr in target_years:
+                            set_input(
+                                marker,
+                                yr,
+                                np.ones(holder.population.count, dtype=bool),
+                                branch_name,
+                            )
         return result
 
     @wraps(delete_arrays)
@@ -245,6 +304,21 @@ def install_qbi_overlap_input_tracking():
             marker = holder.population._holders.get(OVERLAP_EXPLICIT_MARKER)
             if marker is not None:
                 delete_arrays(marker, period, branch_name)
+                sim = getattr(holder, "simulation", None)
+                if sim is not None:
+                    if hasattr(sim, "_drop_values_that_may_depend_on"):
+                        if period is None:
+                            sim._drop_values_that_may_depend_on(
+                                OVERLAP_EXPLICIT_MARKER, None
+                            )
+                        else:
+                            for yr in _target_annual_periods(period) or [period]:
+                                sim._drop_values_that_may_depend_on(
+                                    OVERLAP_EXPLICIT_MARKER, yr
+                                )
+                    fast_cache = getattr(sim, "_fast_cache", None)
+                    if isinstance(fast_cache, dict):
+                        fast_cache.clear()
         return result
 
     tracked_build_from_entities._tracks_qbi_overlap_inputs = True

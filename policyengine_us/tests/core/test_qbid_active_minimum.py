@@ -566,60 +566,6 @@ def test_direct_combined_zero_passthrough_preserves_passive_scorp_sehi():
     assert _calc_qbid(sit)[0] == pytest.approx(400.0, abs=0.01)
 
 
-def test_direct_qbi_and_se_tax_overrides():
-    # Direct SE-tax ALD cents
-    assert _calc_qbid(
-        _one_person(
-            {
-                "self_employment_income": {2026: 1_076.01},
-                "partnership_income": {2026: 100},
-                "passive_partnership_s_corp_income": {2026: 100},
-                "self_employment_tax_ald_person": {2026: 76.01},
-            }
-        )
-    )[0] == pytest.approx(400.0, abs=0.01)
-
-    # One-cent QBI override delta
-    assert _calc_qbid(
-        _one_person(
-            {
-                "s_corp_income": {2026: 1_000.01},
-                "partnership_income": {2026: 24.06},
-                "passive_partnership_s_corp_income": {2026: 24.06},
-                "qualified_business_income": {2026: 1_024.06},
-            }
-        )
-    )[0] == pytest.approx(400.0, abs=0.01)
-
-    # Offsetting gross income components do not trigger no-components override path
-    assert _calc_qbid(
-        _one_person(
-            {
-                "employment_income": {2026: 50_000},
-                "self_employment_income": {2026: 1_000},
-                "partnership_income": {2026: -1_000},
-                "passive_partnership_s_corp_income": {2026: -1_000},
-                "rental_income": {2026: 1_000},
-                "rental_income_would_be_qualified": {2026: False},
-                "qualified_business_income": {2026: 1},
-            }
-        )
-    )[0] == pytest.approx(0.20, abs=0.01)
-
-    # Direct QBI override with passive SE-tax deduction -> $400
-    assert _calc_qbid(
-        _one_person(
-            {
-                "employment_income": {2026: 50_000},
-                "qualified_business_income": {2026: 1_464.68},
-                "partnership_self_employment_net_earnings": {2026: 500},
-                "passive_partnership_s_corp_income": {2026: 500},
-                "self_employment_tax_ald_person": {2026: 35.32},
-            }
-        )
-    )[0] == pytest.approx(400.0, abs=0.01)
-
-
 def test_direct_qbi_override_restores_passive_se_tax_with_positive_sstb():
     sit = _one_person(
         {
@@ -777,13 +723,37 @@ def test_axis_with_none_period_preserves_other_year_overlap_marker():
     )
 
 
-def test_string_and_int_year_keys_preserve_false_overlap_marker():
+@pytest.mark.parametrize(
+    ("marker_key", "overlap_key"),
+    [(2026, "2026"), ("2026", 2026), ("2026-01", "2026"), ("2026-01-01", 2026)],
+)
+def test_string_int_and_short_period_keys_preserve_false_overlap_marker(
+    marker_key, overlap_key
+):
     sim12 = Simulation(situation=_two_person_overlap_situation())
+    tbs = sim12.tax_benefit_system
     ext = sim12.extract_person(0)
-    assert _calc_qbid(ext)[0] == pytest.approx(400.0, abs=0.01)
     pid = next(iter(ext["people"]))
-    ext["people"][pid]["eitc_passive_income_also_in_earned_income"] = {"2026": 0.0}
+    ext["people"][pid]["eitc_passive_income_also_in_earned_income_is_explicit"] = {
+        marker_key: False
+    }
+    ext["people"][pid]["eitc_passive_income_also_in_earned_income"] = {overlap_key: 0.0}
     assert _calc_qbid(ext)[0] == pytest.approx(400.0, abs=0.01)
+
+    exported = sim12.to_input_dict()
+    exp_short = {
+        k: (dict(v) if isinstance(v, dict) else v) for k, v in exported.items()
+    }
+    orig_marker = exp_short[
+        "eitc_passive_income_also_in_earned_income_is_explicit"
+    ].pop("2026")
+    exp_short["eitc_passive_income_also_in_earned_income_is_explicit"][marker_key] = (
+        orig_marker
+    )
+    sim_flat = SimulationBuilder().build_from_dict(tbs, exp_short)
+    assert sim_flat.calculate("qualified_business_income_deduction", 2026)[
+        0
+    ] == pytest.approx(400.0, abs=0.01)
 
 
 def test_flat_builders_and_dataframe_preserve_overlap_marker_regardless_of_order():
@@ -847,3 +817,94 @@ def test_saved_overlap_marker_distinguishes_later_and_noncalendar_annual_periods
     assert sim_mid.calculate("qualified_business_income_deduction", "year:2026-07")[
         0
     ] == pytest.approx(385.87, abs=0.1)
+
+
+def test_r6_reforms_per_person_isolation_compound_overlap_branch_delete_and_neutralize():
+    from policyengine_core.reforms import Reform
+    from policyengine_us.variables.gov.irs.income.taxable_income.deductions.qualified_business_income_deduction.qualified_business_income import (
+        qualified_business_income as orig_qbi_var,
+    )
+
+    # R6 P1 #3: Another filer's explicit zero QBI / SSTB does not disable reforms for filer 0
+    class ZeroQBIReform(Reform):
+        def apply(self):
+            class qualified_business_income(Variable):
+                def formula(person, period, parameters):
+                    return np.zeros(person.count, dtype=np.float32)
+
+            self.update_variable(qualified_business_income)
+
+    sit_zero_qbi = {
+        "people": {
+            "a": {
+                "employment_income": {2026: 50_000},
+                "partnership_income": {2026: -1_000},
+                "passive_partnership_s_corp_income": {2026: -1_000},
+            },
+            "b": {"qualified_business_income": {2026: 0}},
+        },
+        "tax_units": {"a": {"members": ["a"]}, "b": {"members": ["b"]}},
+        "households": {"a": {"members": ["a"]}, "b": {"members": ["b"]}},
+    }
+    sim_zq = Simulation(situation=sit_zero_qbi, reform=ZeroQBIReform)
+    assert sim_zq.calculate("qualified_business_income_deduction", 2026)[
+        0
+    ] == pytest.approx(0.0, abs=0.01)
+
+    # R6 P1 #4: Wrapper reform delegating to baseline formula still excludes passive income
+    class WrapperQBIReform(Reform):
+        def apply(self):
+            orig_fn = orig_qbi_var.formula
+
+            class qualified_business_income(Variable):
+                def formula(person, period, parameters):
+                    return orig_fn(person, period, parameters)
+
+            self.update_variable(qualified_business_income)
+
+    sim_wrap = Simulation(
+        situation=_one_person(
+            {
+                "employment_income": {2026: 50_000},
+                "s_corp_income": {2026: 1_000},
+                "passive_partnership_s_corp_income": {2026: 1_000},
+            }
+        ),
+        reform=WrapperQBIReform,
+    )
+    assert sim_wrap.calculate("qualified_business_income_deduction", 2026)[
+        0
+    ] == pytest.approx(200.0, abs=0.01)
+
+    # R6 P1 #6: Two-year overlap input marks 2027 explicit rather than carrying 2026 False
+    sim_2yr = Simulation(situation=_two_person_overlap_situation())
+    sim_2yr.set_input(
+        "eitc_passive_income_also_in_earned_income", "month:2026-01:24", [0.0, 0.0]
+    )
+    assert sim_2yr.calculate("qualified_business_income_deduction", 2027)[
+        0
+    ] == pytest.approx(404.74, abs=0.5)
+
+    # R6 P1 #7: Deleting an overlap override on a branch invalidates cached deduction
+    sim_br = Simulation(situation=_two_person_overlap_situation())
+    br = sim_br.get_branch("b")
+    br.set_input("eitc_passive_income_also_in_earned_income", 2026, [0.0, 0.0])
+    assert br.calculate("qualified_business_income_deduction", 2026)[
+        0
+    ] == pytest.approx(385.87, abs=0.1)
+    br.delete_arrays("eitc_passive_income_also_in_earned_income", 2026)
+    assert br.calculate("qualified_business_income_deduction", 2026)[
+        0
+    ] == pytest.approx(400.0, abs=0.01)
+
+    # R6 P1 #8: Neutralized overlap variable is ignored on entity-based simulations
+    class NeutralizeOverlap(Reform):
+        def apply(self):
+            self.neutralize_variable("eitc_passive_income_also_in_earned_income")
+
+    sit_neut = _two_person_overlap_situation()
+    sit_neut["people"]["a"]["eitc_passive_income_also_in_earned_income"] = {2026: 1_000}
+    sim_neut = Simulation(situation=sit_neut, reform=NeutralizeOverlap)
+    assert sim_neut.calculate("qualified_business_income_deduction", 2026)[
+        0
+    ] == pytest.approx(400.0, abs=0.01)

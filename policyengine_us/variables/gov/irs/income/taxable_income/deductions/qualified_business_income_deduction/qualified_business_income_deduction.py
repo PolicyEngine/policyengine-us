@@ -1,3 +1,6 @@
+from fractions import Fraction
+
+from policyengine_core.periods import period as as_period
 from policyengine_us.model_api import *
 from policyengine_us.tools.qbi_overlap_inputs import (
     OVERLAP_EXPLICIT_MARKER,
@@ -6,6 +9,102 @@ from policyengine_us.tools.qbi_overlap_inputs import (
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.above_the_line_deductions.self_employed_health_insurance_earned_income_limit import (
     form_7206_line_7,
 )
+
+
+def _to_exact_fraction(value):
+    val = float(value)
+    if abs(val * 100.0 - round(val * 100.0)) < 1e-7:
+        return Fraction(round(val * 100.0), 100)
+    return Fraction(val)
+
+
+def _period_overlaps_year(raw_period, target_period):
+    try:
+        p_key = as_period(raw_period)
+    except Exception:
+        return str(raw_period) == str(target_period)
+    if p_key == target_period:
+        return True
+    return p_key.start <= target_period.stop and p_key.stop >= target_period.start
+
+
+def _person_explicit_input_mask(person, variable_name, period):
+    """Per-person boolean mask of entries explicitly supplied for ``variable_name``."""
+    simulation = person.simulation
+    if not has_input_for_period(simulation, variable_name, period):
+        return np.zeros(person.count, dtype=bool)
+    target_period = as_period(period)
+    holder = simulation.get_holder(variable_name)
+    live_sets = getattr(holder, "_ltss_set_inputs", None) or ()
+    if live_sets:
+        visible_branches = {getattr(simulation, "branch_name", "default")}
+        cur = getattr(simulation, "parent_branch", None)
+        seen = {id(simulation)}
+        while cur is not None and id(cur) not in seen:
+            seen.add(id(cur))
+            visible_branches.add(getattr(cur, "branch_name", "default"))
+            cur = getattr(cur, "parent_branch", None)
+        if any(
+            bn in visible_branches and _period_overlaps_year(p_set, target_period)
+            for bn, p_set in live_sets
+        ):
+            return np.ones(person.count, dtype=bool)
+    situation = getattr(simulation, "situation_input", None)
+    if not isinstance(situation, dict):
+        situation = getattr(simulation, "_ltss_builder_input", None)
+    if not isinstance(situation, dict):
+        return np.ones(person.count, dtype=bool)
+    people = situation.get("people")
+    if not isinstance(people, dict) or not people:
+        return np.ones(person.count, dtype=bool)
+
+    default_period = getattr(simulation, "_ltss_builder_default_period", None)
+    base_mask = []
+    for person_data in people.values():
+        supplied = False
+        if isinstance(person_data, dict) and variable_name in person_data:
+            raw = person_data[variable_name]
+            if isinstance(raw, dict):
+                for raw_key, raw_val in raw.items():
+                    if raw_val is None:
+                        continue
+                    if _period_overlaps_year(raw_key, target_period):
+                        supplied = True
+                        break
+            elif raw is not None:
+                supplied = (
+                    True
+                    if default_period is None
+                    else _period_overlaps_year(default_period, target_period)
+                )
+        base_mask.append(supplied)
+
+    axes = situation.get("axes")
+    if isinstance(axes, (list, tuple)):
+        for group in axes:
+            if not isinstance(group, (list, tuple)):
+                continue
+            for axis in group:
+                if isinstance(axis, dict) and axis.get("name") == variable_name:
+                    ax_period = axis.get("period", default_period)
+                    if ax_period is not None and not _period_overlaps_year(
+                        ax_period, target_period
+                    ):
+                        continue
+                    idx = axis.get("index", 0)
+                    if isinstance(idx, (int, np.integer)) and not isinstance(
+                        idx, (bool, np.bool_)
+                    ):
+                        idx_int = int(idx)
+                        if 0 <= idx_int < len(base_mask):
+                            base_mask[idx_int] = True
+
+    n_base = len(base_mask)
+    if n_base == person.count:
+        return np.asarray(base_mask, dtype=bool)
+    if person.count % n_base == 0:
+        return np.tile(np.asarray(base_mask, dtype=bool), person.count // n_base)
+    return np.ones(person.count, dtype=bool)
 
 
 def _is_f32_cent(values):
@@ -95,6 +194,8 @@ def _owners_draw_params(person, period, parameters):
 
 def _overlap_explicit_mask(person, period, overlap_values):
     simulation = person.simulation
+    if _is_variable_abolished(simulation, OVERLAP_VARIABLE, period):
+        return np.zeros(person.count, dtype=bool)
     if not _is_variable_abolished(simulation, OVERLAP_EXPLICIT_MARKER, period):
         marker = np.asarray(person(OVERLAP_EXPLICIT_MARKER, period), dtype=bool)
         return marker | (np.asarray(overlap_values) != 0)
@@ -176,7 +277,7 @@ class qualified_business_income_deduction(Variable):
                 person("passive_estate_income", period),
                 0,
             )
-            active_qbi, active_sstb_qbi = exclude_passive_qbi(
+            active_qbi, active_sstb_qbi, exact_parts = exclude_passive_qbi(
                 person,
                 period,
                 parameters,
@@ -232,9 +333,89 @@ class qualified_business_income_deduction(Variable):
                 (np.round(tu_non_sstb * 100.0) + np.round(scaled_sstb * 100.0)) / 100.0,
                 tu_non_sstb + scaled_sstb,
             )
+            # Resolve floating-point rounding right at floor bracket boundaries
+            # using exact rational arithmetic over cent-normalized components.
+            floor_thresholds = [
+                float(t)
+                for t in getattr(p.deduction_floor.amount, "thresholds", ())
+                if float(t) > 0
+            ]
+            if floor_thresholds:
+                near_boundary = np.zeros(tax_unit.count, dtype=bool)
+                for thresh in floor_thresholds:
+                    near_boundary |= np.abs(total_active_qbi - thresh) < 1e-6
+                if near_boundary.any():
+                    total_active_qbi = np.array(
+                        total_active_qbi, dtype=np.float64, copy=True
+                    )
+                    tu_ids = np.asarray(person.tax_unit.members_entity_id)
+                    filer_arr = np.asarray(filer, dtype=bool)
+                    legacy_arr = np.asarray(legacy_sstb, dtype=bool)
+                    for u in np.flatnonzero(near_boundary):
+                        members_u = np.flatnonzero((tu_ids == u) & filer_arr)
+                        exact_non = Fraction(0)
+                        exact_sstb = Fraction(0)
+                        for j in members_u:
+                            non_j = _exact_person_active_qbi(
+                                active_qbi[j], exact_parts, j, is_sstb=False
+                            )
+                            sstb_j = _exact_person_active_qbi(
+                                active_sstb_qbi[j], exact_parts, j, is_sstb=True
+                            )
+                            if legacy_arr[j]:
+                                exact_sstb += non_j + sstb_j
+                            else:
+                                exact_non += non_j
+                                exact_sstb += sstb_j
+                        rem_u = float(remaining_64[u])
+                        len_u = float(length_64[u])
+                        if len_u <= 0 or rem_u <= 0:
+                            exact_scaled_sstb = Fraction(0)
+                        elif rem_u >= len_u:
+                            exact_scaled_sstb = exact_sstb
+                        else:
+                            exact_scaled_sstb = (
+                                exact_sstb
+                                * _to_exact_fraction(rem_u)
+                                / _to_exact_fraction(len_u)
+                            )
+                        exact_total = exact_non + exact_scaled_sstb
+                        for thresh in floor_thresholds:
+                            if abs(total_active_qbi[u] - thresh) < 1e-6:
+                                exact_thresh = _to_exact_fraction(thresh)
+                                if exact_total >= exact_thresh:
+                                    if total_active_qbi[u] < thresh:
+                                        total_active_qbi[u] = thresh
+                                elif total_active_qbi[u] >= thresh:
+                                    total_active_qbi[u] = np.nextafter(thresh, -np.inf)
             floor = p.deduction_floor.amount.calc(total_active_qbi)
             return max_(pre_floor_qbid, floor)
         return pre_floor_qbid
+
+
+def _exact_person_active_qbi(val_f64, exact_parts, idx, *, is_sstb):
+    """Re-evaluate one person's active QBI in exact Fraction over cent-exact inputs."""
+    key = "sstb" if is_sstb else "non_sstb"
+    if not exact_parts[f"use_exact_{key}"][idx]:
+        return _to_exact_fraction(val_f64)
+    se_tax_approx = exact_parts[f"se_tax_{key}"][idx]
+    base = _to_exact_fraction(val_f64 + se_tax_approx)
+    se_ald = exact_parts["se_tax_ald"][idx]
+    if se_ald == 0:
+        return base
+    l5 = exact_parts["line_5"][idx]
+    if l5 > 0:
+        se_num = exact_parts[f"active_{key}_se_profit"][idx]
+        se_exact = (
+            _to_exact_fraction(se_ald)
+            * _to_exact_fraction(se_num)
+            / _to_exact_fraction(l5)
+        )
+    else:
+        se_exact = _to_exact_fraction(se_ald) * _to_exact_fraction(
+            exact_parts[f"active_{key}_share"][idx]
+        )
+    return base - se_exact
 
 
 def exclude_passive_qbi(
@@ -263,18 +444,18 @@ def exclude_passive_qbi(
     partnership = person("partnership_income", period)
     s_corp = person("s_corp_income", period)
     combined = person("partnership_s_corp_income", period)
-    combined_supplied = has_input_for_period(
-        simulation, "partnership_s_corp_income", period
+    combined_supplied = _person_explicit_input_mask(
+        person, "partnership_s_corp_income", period
     )
-    components_supplied = has_input_for_period(
-        simulation, "partnership_income", period
-    ) or has_input_for_period(simulation, "s_corp_income", period)
+    components_supplied = _person_explicit_input_mask(
+        person, "partnership_income", period
+    ) | _person_explicit_input_mask(person, "s_corp_income", period)
     uses_components = (
         np.asarray(combined, dtype=np.float32)
         == np.asarray(partnership, dtype=np.float32)
         + np.asarray(s_corp, dtype=np.float32)
     ) & (
-        (not combined_supplied)
+        (~combined_supplied)
         | components_supplied
         | (np.asarray(partnership) != 0)
         | (np.asarray(s_corp) != 0)
@@ -495,6 +676,13 @@ def exclude_passive_qbi(
     sched_c_non_sstb_qual = where(se_non_sstb_qual, sched_c_non_sstb, 0.0)
     sched_c_sstb_qual = where(sstb_se_qual, sched_c_sstb, 0.0)
     farm_se_qual = where(farm_qual, farm_se, 0.0)
+
+    se_tax_ald = np.zeros(person.count, dtype=np.float64)
+    line_5 = np.zeros(person.count, dtype=np.float64)
+    active_non_sstb_se_profit = np.zeros(person.count, dtype=np.float64)
+    active_sstb_se_profit = np.zeros(person.count, dtype=np.float64)
+    se_tax_non_sstb = np.zeros(person.count, dtype=np.float64)
+    se_tax_sstb = np.zeros(person.count, dtype=np.float64)
 
     if "self_employment_tax_ald_person" in p.deduction_definition:
         se_tax_ald = _normalize_f32_cents(
@@ -837,23 +1025,30 @@ def exclude_passive_qbi(
     )
     computed_orig_sstb_64 = sstb_gross - orig_ded_64 * orig_sstb_share_64
 
-    qbi_reformed = (not qbi_abolished) and (
-        not supplied("qualified_business_income")
-        and _has_reformed_formula(simulation, "qualified_business_income", period)
+    qbi_explicit = _person_explicit_input_mask(
+        person, "qualified_business_income", period
     )
-    sstb_reformed = (not sstb_abolished) and (
-        not supplied("sstb_qualified_business_income")
-        and _has_reformed_formula(simulation, "sstb_qualified_business_income", period)
+    sstb_explicit = _person_explicit_input_mask(
+        person, "sstb_qualified_business_income", period
+    )
+    qbi_reformed = (
+        (not qbi_abolished)
+        & (~qbi_explicit)
+        & _has_reformed_formula(simulation, "qualified_business_income", period)
+    )
+    sstb_reformed = (
+        (not sstb_abolished)
+        & (~sstb_explicit)
+        & _has_reformed_formula(simulation, "sstb_qualified_business_income", period)
     )
 
+    same_as_computed = np.asarray(non_sstb_qbi_raw, dtype=np.float32) == np.asarray(
+        computed_orig_non_sstb_f32, dtype=np.float32
+    )
     if qbi_abolished:
         active_non_sstb = np.zeros(person.count, dtype=np.float64)
-    elif qbi_reformed:
-        active_non_sstb = _normalize_f32_cents(non_sstb_qbi_raw)
+        use_exact_non_sstb = np.zeros(person.count, dtype=bool)
     else:
-        same_as_computed = np.asarray(non_sstb_qbi_raw, dtype=np.float32) == np.asarray(
-            computed_orig_non_sstb_f32, dtype=np.float32
-        )
         no_components = orig_non_sstb_abs == 0
         direct_override = (
             _exact_cent_linear(
@@ -865,7 +1060,7 @@ def exclude_passive_qbi(
         delta_non_sstb = (
             _normalize_f32_cents(non_sstb_qbi_raw) - computed_orig_non_sstb_64
         )
-        active_non_sstb = where(
+        non_reformed_active = where(
             same_as_computed,
             computed_active_non_sstb,
             where(
@@ -874,18 +1069,24 @@ def exclude_passive_qbi(
                 computed_active_non_sstb + delta_non_sstb,
             ),
         )
+        reformed_active = where(
+            same_as_computed,
+            computed_active_non_sstb,
+            _normalize_f32_cents(non_sstb_qbi_raw),
+        )
+        active_non_sstb = where(qbi_reformed, reformed_active, non_reformed_active)
+        use_exact_non_sstb = np.asarray(same_as_computed, dtype=bool)
 
+    same_sstb = np.asarray(sstb_qbi_raw, dtype=np.float32) == np.asarray(
+        computed_orig_sstb_f32, dtype=np.float32
+    )
     if sstb_abolished:
         active_sstb = np.zeros(person.count, dtype=np.float64)
-    elif sstb_reformed:
-        active_sstb = _normalize_f32_cents(sstb_qbi_raw)
+        use_exact_sstb = np.zeros(person.count, dtype=bool)
     else:
-        same_sstb = np.asarray(sstb_qbi_raw, dtype=np.float32) == np.asarray(
-            computed_orig_sstb_f32, dtype=np.float32
-        )
         no_sstb_components = np.abs(sstb_gross) == 0
         delta_sstb = _normalize_f32_cents(sstb_qbi_raw) - computed_orig_sstb_64
-        active_sstb = where(
+        non_reformed_sstb = where(
             same_sstb,
             computed_active_sstb,
             where(
@@ -894,5 +1095,24 @@ def exclude_passive_qbi(
                 computed_active_sstb + delta_sstb,
             ),
         )
+        reformed_sstb = where(
+            same_sstb,
+            computed_active_sstb,
+            _normalize_f32_cents(sstb_qbi_raw),
+        )
+        active_sstb = where(sstb_reformed, reformed_sstb, non_reformed_sstb)
+        use_exact_sstb = np.asarray(same_sstb, dtype=bool)
 
-    return active_non_sstb, active_sstb
+    exact_parts = {
+        "se_tax_ald": se_tax_ald,
+        "line_5": line_5,
+        "active_non_sstb_se_profit": active_non_sstb_se_profit,
+        "active_sstb_se_profit": active_sstb_se_profit,
+        "se_tax_non_sstb": se_tax_non_sstb,
+        "se_tax_sstb": se_tax_sstb,
+        "active_non_sstb_share": active_non_sstb_share,
+        "active_sstb_share": active_sstb_share,
+        "use_exact_non_sstb": use_exact_non_sstb,
+        "use_exact_sstb": use_exact_sstb,
+    }
+    return active_non_sstb, active_sstb, exact_parts

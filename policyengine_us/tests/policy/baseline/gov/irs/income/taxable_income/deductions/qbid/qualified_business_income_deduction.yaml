@@ -744,3 +744,94 @@
     section_199a_net_capital_gain: 0
   output:
     qualified_business_income_deduction: 20_000
+
+- name: Direct SE-tax ALD exact cents meet the 2026 active QBI minimum
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 50_000
+    self_employment_income: 1_076.01
+    partnership_income: 100
+    passive_partnership_s_corp_income: 100
+    self_employment_tax_ald_person: 76.01
+  output:
+    qualified_business_income_deduction: 400
+
+- name: One-cent QBI override delta meets the 2026 active QBI minimum
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 50_000
+    s_corp_income: 1_000.01
+    partnership_income: 24.06
+    passive_partnership_s_corp_income: 24.06
+    qualified_business_income: 1_024.06
+  output:
+    qualified_business_income_deduction: 400
+
+- name: Offsetting gross income components do not trigger no-components override path
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 50_000
+    self_employment_income: 1_000
+    partnership_income: -1_000
+    passive_partnership_s_corp_income: -1_000
+    rental_income: 1_000
+    rental_income_would_be_qualified: false
+    qualified_business_income: 1
+  output:
+    qualified_business_income_deduction: 0.20
+
+- name: Direct QBI override with passive SE-tax deduction meets the 2026 active QBI minimum
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 50_000
+    qualified_business_income: 1_464.68
+    partnership_self_employment_net_earnings: 500
+    passive_partnership_s_corp_income: 500
+    self_employment_tax_ald_person: 35.32
+  output:
+    qualified_business_income_deduction: 400
+
+- name: Shifting 8 cents between Schedule C and SSTB still meets the 2026 active QBI minimum
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 50_000
+    self_employment_income: 500.08
+    sstb_self_employment_income: 475.84
+    farm_operations_income: 100.10
+    partnership_income: 538.01
+    partnership_self_employment_net_earnings: 538.01
+    passive_partnership_s_corp_income: 538.01
+    self_employment_tax_ald_person: 114.03
+  output:
+    qualified_business_income_deduction: 400
+
+- name: Another tax unit zero partnership input does not alter first filer SEHI attribution
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        employment_income: 50_000
+        self_employment_income: 1_100
+        partnership_s_corp_income: 0
+        partnership_self_employment_net_earnings: -500
+        eitc_passive_income_also_in_earned_income: -500
+        passive_partnership_s_corp_income: 0
+        s_corp_shareholder_medicare_wages: 1_500
+        self_employed_health_insurance_premiums: 100
+        self_employed_health_insurance_plan_business: S_CORPORATION
+      b:
+        partnership_income: 0
+    tax_units:
+      a_tu: {members: [a]}
+      b_tu: {members: [b]}
+    households:
+      a_hh: {members: [a]}
+      b_hh: {members: [b]}
+  output:
+    qualified_business_income_deduction: [400, 0]

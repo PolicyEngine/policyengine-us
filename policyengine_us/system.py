@@ -1404,7 +1404,9 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
 
         situation = put_everyone_in_only_household(situation)
         situation = infer_missing_marital_units(situation, default_period, self)
-        situation = mark_explicit_qbi_overlap_inputs(situation, default_period)
+        situation = mark_explicit_qbi_overlap_inputs(
+            situation, default_period, tax_benefit_system=self
+        )
         people = situation.get("people")
         if isinstance(people, dict):
             from policyengine_core import periods as pe_periods

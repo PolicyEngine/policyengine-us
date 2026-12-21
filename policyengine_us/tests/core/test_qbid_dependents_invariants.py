@@ -230,14 +230,27 @@ def _unit_sum(run, values):
     return np.bincount(run["unit"], weights=values, minlength=n)
 
 
-def _applicable_rate(run):
+def _scaled_sstb(run, tu_sstb):
     p = run["p"]
     statuses = run["filing_status"]
     start = np.asarray(p.phase_out.start[statuses], dtype=float)
     length = np.asarray(p.phase_out.length[statuses], dtype=float)
-    excess = np.maximum(0, run["taxable_income_less_qbid"] - start)
-    reduction = np.divide(excess, length, out=np.ones_like(excess), where=length > 0)
-    return 1 - np.minimum(1, reduction)
+    excess = np.maximum(0.0, run["taxable_income_less_qbid"] - start)
+    remaining = np.maximum(0.0, length - excess)
+    return np.where(
+        length <= 0,
+        0.0,
+        np.where(
+            remaining >= length,
+            tu_sstb,
+            np.divide(
+                tu_sstb * remaining,
+                length,
+                out=np.zeros_like(tu_sstb, dtype=float),
+                where=length > 0,
+            ),
+        ),
+    )
 
 
 def _check(units, year):
@@ -301,7 +314,7 @@ def _check(units, year):
         sstb = active_sstb + np.where(legacy, active_non, 0.0)
         tu_non_sstb = _unit_sum(run, filer * non_sstb)
         tu_sstb = _unit_sum(run, filer * sstb)
-        eligible_tu = tu_non_sstb + tu_sstb * _applicable_rate(run)
+        eligible_tu = tu_non_sstb + _scaled_sstb(run, tu_sstb)
         floor = p.deduction_floor.amount.calc(eligible_tu)
         reference = np.maximum(pre_floor, floor)
         ceiling = np.maximum(cap, floor)
