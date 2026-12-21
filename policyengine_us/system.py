@@ -812,12 +812,34 @@ def _install_ltci_multidim_hook():
             is_noop_h = is_live_rt and _is_noop_h_write(
                 sim_s, self, period, array, branch_name
             )
+            _QBI_PROV_VARS = (
+                "partnership_income",
+                "s_corp_income",
+                "partnership_s_corp_income",
+                "qualified_business_income",
+                "sstb_qualified_business_income",
+            )
+            _qbi_new_prov = False
+            if (
+                is_live_rt
+                and v_name_s in _QBI_PROV_VARS
+                and period is not None
+                and not getattr(self.variable, "is_neutralized", False)
+            ):
+                try:
+                    from policyengine_core import periods as _pe_h_qbi
+
+                    _p_h_qbi = _pe_h_qbi.period(period)
+                    _rec_qbi = getattr(self, "_ltss_set_inputs", None) or ()
+                    _qbi_new_prov = (branch_name, _p_h_qbi) not in _rec_qbi
+                except Exception:
+                    pass
             res = orig_h_set_input(self, period, array, branch_name=branch_name)
             # Batch 6 R60 P2 #2: an ignored write to a neutralized variable
             # must NEVER mutate explicit markers, _ltss_set_inputs, or _inputs_set.
             if getattr(self.variable, "is_neutralized", False):
                 return res
-            if is_noop_h:
+            if is_noop_h and not _qbi_new_prov:
                 return res
             if is_live_rt:
                 # Batch 6 R60 P2 #4 & R66 P2 #1: direct Holder.set_input writes on
@@ -833,6 +855,11 @@ def _install_ltci_multidim_hook():
                     ) | {(branch_name, _p_h_set)}
                 except Exception:
                     pass
+                if _qbi_new_prov and sim_s is not None:
+                    try:
+                        sim_s.drop_computed_arrays()
+                    except Exception:
+                        pass
                 if v_name_s in (
                     "is_ssi_aged_blind_disabled",
                     "is_in_foster_care",
@@ -5483,6 +5510,34 @@ class Simulation(
             super().set_input(variable_name, period, value)
             return
         _check_ltci_uprating_before_writing(self, variable_name)
+        _qbi_prov_vars = (
+            "partnership_income",
+            "s_corp_income",
+            "partnership_s_corp_income",
+            "qualified_business_income",
+            "sstb_qualified_business_income",
+        )
+        _qbi_sim_was_recorded = True
+        if (
+            variable_name in _qbi_prov_vars
+            and period is not None
+            and (
+                getattr(self, "_ltss_init_done", False)
+                or getattr(self, "parent_branch", None) is not None
+            )
+        ):
+            try:
+                from policyengine_core import periods as _pe_qbi_s
+
+                _h_qbi_s = self.get_holder(variable_name)
+                if _h_qbi_s is not None and not getattr(
+                    _h_qbi_s.variable, "is_neutralized", False
+                ):
+                    _p_qbi_s = _pe_qbi_s.period(period)
+                    _rec_qbi_s = getattr(_h_qbi_s, "_ltss_set_inputs", None) or ()
+                    _qbi_sim_was_recorded = (self.branch_name, _p_qbi_s) in _rec_qbi_s
+            except Exception:
+                pass
         _is_noop_s = _is_noop_ltss_sim_set_input(self, variable_name, period, value)
         if not _ltci_set_input_per_person(
             self, super().set_input, variable_name, period, value
@@ -5504,6 +5559,11 @@ class Simulation(
                     ) | {(self.branch_name, pe_periods.period(period))}
             except Exception:
                 pass
+            if not _qbi_sim_was_recorded:
+                try:
+                    self.drop_computed_arrays()
+                except Exception:
+                    pass
         _sync_ltss_set_input(self, super().set_input, variable_name, period, value)
         _after_ltss_set_input(self, super().set_input, variable_name, period)
 
@@ -7578,6 +7638,34 @@ class Microsimulation(
             super().set_input(variable_name, period, value)
             return
         _check_ltci_uprating_before_writing(self, variable_name)
+        _qbi_prov_vars = (
+            "partnership_income",
+            "s_corp_income",
+            "partnership_s_corp_income",
+            "qualified_business_income",
+            "sstb_qualified_business_income",
+        )
+        _qbi_sim_was_recorded = True
+        if (
+            variable_name in _qbi_prov_vars
+            and period is not None
+            and (
+                getattr(self, "_ltss_init_done", False)
+                or getattr(self, "parent_branch", None) is not None
+            )
+        ):
+            try:
+                from policyengine_core import periods as _pe_qbi_s
+
+                _h_qbi_s = self.get_holder(variable_name)
+                if _h_qbi_s is not None and not getattr(
+                    _h_qbi_s.variable, "is_neutralized", False
+                ):
+                    _p_qbi_s = _pe_qbi_s.period(period)
+                    _rec_qbi_s = getattr(_h_qbi_s, "_ltss_set_inputs", None) or ()
+                    _qbi_sim_was_recorded = (self.branch_name, _p_qbi_s) in _rec_qbi_s
+            except Exception:
+                pass
         _is_noop_s = _is_noop_ltss_sim_set_input(self, variable_name, period, value)
         if not _ltci_set_input_per_person(
             self, super().set_input, variable_name, period, value
@@ -7599,6 +7687,11 @@ class Microsimulation(
                     ) | {(self.branch_name, pe_periods.period(period))}
             except Exception:
                 pass
+            if not _qbi_sim_was_recorded:
+                try:
+                    self.drop_computed_arrays()
+                except Exception:
+                    pass
         _sync_ltss_set_input(self, super().set_input, variable_name, period, value)
         _after_ltss_set_input(self, super().set_input, variable_name, period)
 
