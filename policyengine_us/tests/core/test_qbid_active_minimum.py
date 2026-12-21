@@ -213,7 +213,7 @@ def test_owners_draw_passive_draw_tax_excluded_when_material_participation_off()
     assert _calc_qbid(sit, year=2027, tbs=tbs)[0] == pytest.approx(415.0, abs=0.5)
 
 
-def test_owners_draw_explicit_overlap_on_net_zero_passive_and_signed_loss():
+def test_owners_draw_explicit_overlap_on_net_zero_passive():
     tbs_mp = _owners_draw_system(material_participation_only=True)
     sit_net_zero = _one_person(
         {
@@ -230,6 +230,8 @@ def test_owners_draw_explicit_overlap_on_net_zero_passive_and_signed_loss():
         415.0, abs=1.0
     )
 
+
+def test_owners_draw_disjoint_signed_partnership_loss():
     tbs_non_mp = _owners_draw_system(material_participation_only=False)
     sit_loss = _one_person(
         {
@@ -247,6 +249,9 @@ def test_owners_draw_explicit_overlap_on_net_zero_passive_and_signed_loss():
         298.82, abs=0.5
     )
 
+
+def test_owners_draw_explicit_negative_overlap_on_net_zero_passive():
+    tbs_non_mp = _owners_draw_system(material_participation_only=False)
     sit_neg_overlap = _one_person(
         {
             "employment_income": {2027: 50_000},
@@ -588,9 +593,8 @@ def test_direct_qbi_override_restores_passive_se_tax_with_positive_sstb():
     assert _calc_qbid(sit)[0] == pytest.approx(400.0, abs=0.01)
 
 
-def test_structural_zero_qbi_reform_with_active_and_passive_loss():
+def test_structural_zero_qbi_reform_with_active_scorp():
     tbs = _zero_variable_system("qualified_business_income")
-    # Active S-corp -> $0 under ZeroQBIReform
     assert _calc_qbid(
         _one_person(
             {"employment_income": {2026: 50_000}, "s_corp_income": {2026: 1_000}}
@@ -598,7 +602,9 @@ def test_structural_zero_qbi_reform_with_active_and_passive_loss():
         tbs=tbs,
     )[0] == pytest.approx(0.0, abs=0.01)
 
-    # Wholly passive partnership loss + nonqualified rent -> $0 (no fictitious active QBI)
+
+def test_structural_zero_qbi_reform_with_passive_loss():
+    tbs = _zero_variable_system("qualified_business_income")
     assert _calc_qbid(
         _one_person(
             {
@@ -627,7 +633,7 @@ def test_structural_zero_sstb_reform_does_not_create_active_loss():
     assert _calc_qbid(sit, tbs=tbs)[0] == pytest.approx(400.0, abs=0.01)
 
 
-def test_income_definition_reforms_exclude_schedule_c_and_handle_empty():
+def test_income_definition_reform_excludes_schedule_c():
     tbs_pt_only = _param_reform_system(
         "gov.irs.deductions.qbi.income_definition",
         "2026-01-01.2100-12-31",
@@ -646,6 +652,8 @@ def test_income_definition_reforms_exclude_schedule_c_and_handle_empty():
         tbs=tbs_pt_only,
     )[0] == pytest.approx(400.0, abs=0.01)
 
+
+def test_income_definition_reform_handles_empty_list():
     tbs_empty = _param_reform_system(
         "gov.irs.deductions.qbi.income_definition",
         "2026-01-01.2100-12-31",
@@ -765,18 +773,22 @@ def test_string_int_and_short_period_keys_preserve_false_overlap_marker(
     ] == pytest.approx(400.0, abs=0.01)
 
 
-def test_flat_builders_and_dataframe_preserve_overlap_marker_regardless_of_order():
+def test_build_from_dict_preserves_overlap_marker_regardless_of_order():
     sim12 = Simulation(situation=_two_person_overlap_situation())
     tbs = sim12.tax_benefit_system
-
-    exported = sim12.to_input_dict()
-    rev_exported = dict(reversed(list(exported.items())))
+    rev_exported = dict(reversed(list(sim12.to_input_dict().items())))
     sim_dict = SimulationBuilder().build_from_dict(tbs, rev_exported)
     np.testing.assert_allclose(
         sim_dict.calculate("qualified_business_income_deduction", 2026),
         [400.0, 0.0],
         atol=0.01,
     )
+
+
+def test_build_from_variables_preserves_overlap_marker_regardless_of_order():
+    sim12 = Simulation(situation=_two_person_overlap_situation())
+    tbs = sim12.tax_benefit_system
+    rev_exported = dict(reversed(list(sim12.to_input_dict().items())))
     var_only = {k: v for k, v in rev_exported.items() if k in tbs.variables}
     sim_vars = SimulationBuilder().build_from_variables(tbs, var_only)
     np.testing.assert_allclose(
@@ -785,6 +797,9 @@ def test_flat_builders_and_dataframe_preserve_overlap_marker_regardless_of_order
         atol=0.01,
     )
 
+
+def test_dataset_dataframe_preserves_overlap_marker_regardless_of_order():
+    sim12 = Simulation(situation=_two_person_overlap_situation())
     df = sim12.to_input_dataframe()
     for ent in (
         "person",
@@ -828,7 +843,7 @@ def test_saved_overlap_marker_distinguishes_later_and_noncalendar_annual_periods
     ] == pytest.approx(385.87, abs=0.1)
 
 
-def test_zero_qbi_and_sstb_reforms_isolated_across_filers_and_extract_person():
+def test_zero_qbi_reform_isolated_across_filers_and_extract_person():
     from policyengine_core.reforms import Reform
 
     class ZeroQBIReform(Reform):
@@ -838,14 +853,6 @@ def test_zero_qbi_and_sstb_reforms_isolated_across_filers_and_extract_person():
                     return np.zeros(person.count, dtype=np.float32)
 
             self.update_variable(qualified_business_income)
-
-    class ZeroSSTBReform(Reform):
-        def apply(self):
-            class sstb_qualified_business_income(Variable):
-                def formula(person, period, parameters):
-                    return np.zeros(person.count, dtype=np.float32)
-
-            self.update_variable(sstb_qualified_business_income)
 
     sit_zero_qbi = {
         "people": {
@@ -864,11 +871,22 @@ def test_zero_qbi_and_sstb_reforms_isolated_across_filers_and_extract_person():
     assert sim_zq.calculate("qualified_business_income_deduction", 2026)[
         0
     ] == pytest.approx(0.0, abs=0.01)
-    # Rebuilding via extract_person(0) preserves per-person provenance.
     sim_zq_ex = Simulation(situation=sim_zq.extract_person(0), reform=ZeroQBIReform)
     assert sim_zq_ex.calculate("qualified_business_income_deduction", 2026)[
         0
     ] == pytest.approx(0.0, abs=0.01)
+
+
+def test_zero_sstb_reform_isolated_across_filers_and_extract_person():
+    from policyengine_core.reforms import Reform
+
+    class ZeroSSTBReform(Reform):
+        def apply(self):
+            class sstb_qualified_business_income(Variable):
+                def formula(person, period, parameters):
+                    return np.zeros(person.count, dtype=np.float32)
+
+            self.update_variable(sstb_qualified_business_income)
 
     sit_zero_sstb = {
         "people": {
@@ -1534,6 +1552,270 @@ def test_r10_axis_with_none_period_uses_default_period():
     sb = SimulationBuilder()
     sb.set_default_period(2027)
     sim = sb.build_from_dict(tbs, sit)
+    assert sim.calculate("qualified_business_income_deduction", 2026)[
+        0
+    ] == pytest.approx(400.0, abs=0.01)
+
+
+def test_r11_other_filer_combined_zero_does_not_override_explicit_qbi_zero():
+    sit = {
+        "people": {
+            "a": {
+                "age": {2026: 40},
+                "employment_income": {2026: 50_000},
+                "s_corp_income": {2026: 1_000},
+                "qualified_business_income": {2026: 0},
+            },
+            "b": {
+                "age": {2026: 40},
+                "partnership_s_corp_income": {2026: 0},
+            },
+        },
+        "tax_units": {"a": {"members": ["a"]}, "b": {"members": ["b"]}},
+        "households": {
+            "a": {"members": ["a"], "state_code": {2026: "TX"}},
+            "b": {"members": ["b"], "state_code": {2026: "TX"}},
+        },
+    }
+    assert _calc_qbid(sit)[0] == pytest.approx(0.0, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "ded_var",
+    ["self_employed_health_insurance_premiums", "self_employed_pension_contributions"],
+)
+def test_r11_capped_sehi_and_pension_preserve_exact_1000_minimum(ded_var):
+    sit = _one_person(
+        {
+            "employment_income": {2026: 50_000},
+            "self_employment_income": {2026: 800},
+            "s_corp_income": {2026: 1_000},
+            ded_var: {2026: 1_700},
+        }
+    )
+    assert _calc_qbid(sit)[0] == pytest.approx(400.0, abs=0.01)
+
+
+def test_r11_identical_direct_qbi_preserves_active_minimum():
+    sit = _one_person(
+        {
+            "employment_income": {2026: 300_000},
+            "s_corp_income": {2026: 1_000},
+            "partnership_income": {2026: 130_100.21},
+            "passive_partnership_s_corp_income": {2026: 130_100.21},
+            "qualified_business_income": {2026: 131_100.21},
+        }
+    )
+    assert _calc_qbid(sit)[0] == pytest.approx(400.0, abs=0.01)
+
+
+def test_r11_fallback_pension_allocation_uses_exact_rational_shares():
+    sit = _one_person(
+        {
+            "employment_income": {2026: 50_000},
+            "s_corp_income": {2026: 800},
+            "farm_operations_income": {2026: 300},
+            "self_employment_income": {2026: -50},
+            "sstb_self_employment_income": {2026: 50},
+            "self_employed_pension_contribution_ald_person": {2026: 100},
+        }
+    )
+    assert _calc_qbid(sit)[0] == pytest.approx(400.0, abs=0.01)
+
+
+def test_r11_unrelated_explicit_qbi_zero_does_not_suppress_reformed_qbi():
+    sit_half = {
+        "people": {
+            "a": {
+                "age": {2026: 40},
+                "employment_income": {2026: 50_000},
+                "s_corp_income": {2026: 2_000},
+            },
+            "b": {
+                "age": {2026: 40},
+                "qualified_business_income": {2026: 0},
+            },
+        },
+        "tax_units": {"a": {"members": ["a"]}, "b": {"members": ["b"]}},
+        "households": {
+            "a": {"members": ["a"], "state_code": {2026: "TX"}},
+            "b": {"members": ["b"], "state_code": {2026: "TX"}},
+        },
+    }
+    sim_h = Simulation(situation=sit_half, reform=_make_half_qbi_reform())
+    assert sim_h.calculate("qualified_business_income_deduction", 2026)[
+        0
+    ] == pytest.approx(400.0, abs=0.01)
+
+    sit_wrap = {
+        **sit_half,
+        "people": {
+            **sit_half["people"],
+            "a": {**sit_half["people"]["a"], "s_corp_income": {2026: 1_000}},
+        },
+    }
+    sim_w = Simulation(situation=sit_wrap, reform=_make_wrapper_qbi_reform())
+    assert sim_w.calculate("qualified_business_income_deduction", 2026)[
+        0
+    ] == pytest.approx(400.0, abs=0.01)
+
+
+def test_r11_nonzero_qbi_cap_is_not_mistaken_for_delegating_wrapper():
+    from policyengine_core.reforms import Reform
+    from policyengine_us.variables.gov.irs.income.taxable_income.deductions.qualified_business_income_deduction.qualified_business_income import (
+        qualified_business_income as orig_qbi_var,
+    )
+
+    orig_fn = orig_qbi_var.formula
+
+    class Cap900QBIReform(Reform):
+        def apply(self):
+            class qualified_business_income(Variable):
+                def formula(person, period, parameters):
+                    return np.minimum(orig_fn(person, period, parameters), 900.0)
+
+            self.update_variable(qualified_business_income)
+
+    sit = _one_person(
+        {
+            "employment_income": {2026: 50_000},
+            "estate_income": {2026: 1_000},
+            "estate_income_would_be_qualified": {2026: True},
+            "s_corp_income": {2026: 500},
+            "partnership_s_corp_income_would_be_qualified": {2026: False},
+            "s_corp_shareholder_medicare_wages": {2026: 1_500},
+            "self_employed_health_insurance_premiums": {2026: 100},
+            "self_employed_health_insurance_plan_business": {2026: "S_CORPORATION"},
+        }
+    )
+    sim = Simulation(situation=sit, reform=Cap900QBIReform)
+    assert sim.calculate("qualified_business_income_deduction", 2026)[
+        0
+    ] == pytest.approx(180.0, abs=0.01)
+
+
+def test_r11_combined_estate_and_qbi_reforms_exclude_passive_estate():
+    from policyengine_core.reforms import Reform
+    from policyengine_us.variables.gov.irs.income.taxable_income.deductions.qualified_business_income_deduction.qualified_business_income import (
+        qualified_business_income as orig_qbi_var,
+    )
+
+    orig_fn = orig_qbi_var.formula
+
+    class HalfPassiveEstateAndQBIReform(Reform):
+        def apply(self):
+            class estate_income(Variable):
+                def formula(person, period, parameters):
+                    return person("passive_estate_income", period) * 0.5
+
+            class qualified_business_income(Variable):
+                def formula(person, period, parameters):
+                    return orig_fn(person, period, parameters) * 0.5
+
+            self.update_variable(estate_income)
+            self.update_variable(qualified_business_income)
+
+    sit = _one_person(
+        {
+            "employment_income": {2026: 50_000},
+            "passive_estate_income": {2026: 4_000},
+            "estate_income_would_be_qualified": {2026: True},
+        }
+    )
+    sim = Simulation(situation=sit, reform=HalfPassiveEstateAndQBIReform)
+    assert sim.calculate("qualified_business_income_deduction", 2026)[
+        0
+    ] == pytest.approx(200.0, abs=0.01)
+
+
+def test_r11_explicit_passive_se_tax_ald_excluded_under_half_qbi_reform():
+    sit = _one_person(
+        {
+            "employment_income": {2026: 50_000},
+            "s_corp_income": {2026: 2_000},
+            "partnership_income": {2026: 1_000},
+            "partnership_self_employment_net_earnings": {2026: 1_000},
+            "passive_partnership_s_corp_income": {2026: 1_000},
+            "self_employment_tax_ald_person": {2026: 70.64775085449219},
+        }
+    )
+    sim = Simulation(situation=sit, reform=_make_half_qbi_reform())
+    assert sim.calculate("qualified_business_income_deduction", 2026)[
+        0
+    ] == pytest.approx(400.0, abs=0.01)
+
+
+def test_r11_scorp_only_reform_does_not_deduct_excluded_partnership_se_tax():
+    from policyengine_core.reforms import Reform
+
+    class SCorpOnlyPTReform(Reform):
+        def apply(self):
+            class partnership_s_corp_income(Variable):
+                adds = ["s_corp_income"]
+
+            self.update_variable(partnership_s_corp_income)
+
+    sit = _one_person(
+        {
+            "employment_income": {2026: 50_000},
+            "s_corp_income": {2026: 1_000},
+            "partnership_income": {2026: 2_000},
+            "partnership_self_employment_net_earnings": {2026: 2_000},
+        }
+    )
+    sim = Simulation(situation=sit, reform=SCorpOnlyPTReform)
+    assert sim.calculate("qualified_business_income_deduction", 2026)[
+        0
+    ] == pytest.approx(400.0, abs=0.01)
+
+
+def test_r11_pt_reform_excludes_explicitly_passive_partnership_se_earnings():
+    from policyengine_core.reforms import Reform
+
+    class PartSEOnlyPTReform(Reform):
+        def apply(self):
+            class partnership_s_corp_income(Variable):
+                adds = ["partnership_self_employment_net_earnings"]
+
+            self.update_variable(partnership_s_corp_income)
+
+    sit = _one_person(
+        {
+            "employment_income": {2026: 50_000},
+            "partnership_income": {2026: 1_000},
+            "partnership_self_employment_net_earnings": {2026: 1_000},
+            "passive_partnership_s_corp_income": {2026: 1_000},
+            "eitc_passive_income_also_in_earned_income": {2026: 1_000},
+        }
+    )
+    sim = Simulation(situation=sit, reform=PartSEOnlyPTReform)
+    assert sim.calculate("qualified_business_income_deduction", 2026)[
+        0
+    ] == pytest.approx(185.87, abs=0.05)
+
+
+def test_r11_zero_net_partnership_preserves_identified_active_component_under_reform():
+    from policyengine_core.reforms import Reform
+
+    class PartOnlyPTReform(Reform):
+        def apply(self):
+            class partnership_s_corp_income(Variable):
+                adds = ["partnership_income"]
+
+            self.update_variable(partnership_s_corp_income)
+
+    sit = _one_person(
+        {
+            "employment_income": {2026: 50_000},
+            "partnership_income": {2026: 0},
+            "partnership_self_employment_net_earnings": {2026: 0},
+            "passive_partnership_s_corp_income": {2026: -1_000},
+            "eitc_passive_income_also_in_earned_income": {2026: -1_000},
+            "rental_income": {2026: 1_000},
+            "rental_income_would_be_qualified": {2026: False},
+        }
+    )
+    sim = Simulation(situation=sit, reform=PartOnlyPTReform)
     assert sim.calculate("qualified_business_income_deduction", 2026)[
         0
     ] == pytest.approx(400.0, abs=0.01)

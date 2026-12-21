@@ -332,20 +332,46 @@ def _check(units, year):
             else:
                 unit_non_exact[u] += act_non
                 unit_sstb_exact[u] += act_sstb
-        tu_sstb_scaled = _scaled_sstb(
-            run, np.array([float(x) for x in unit_sstb_exact], dtype=np.float64)
-        )
-        eligible_tu = np.array(
-            [
-                float(unit_non_exact[u] + unit_sstb_exact[u])
-                if np.isclose(
-                    tu_sstb_scaled[u], float(unit_sstb_exact[u]), rtol=0.0, atol=1e-9
+        statuses_u = run["filing_status"]
+        start_u = np.asarray(p.phase_out.start[statuses_u], dtype=np.float64)
+        length_u = np.asarray(p.phase_out.length[statuses_u], dtype=np.float64)
+        taxinc_u = np.asarray(run["taxable_income_less_qbid"], dtype=np.float64)
+        thresholds_exact = [
+            Fraction(str(float(t)))
+            for t in getattr(p.deduction_floor.amount, "thresholds", ())
+            if float(t) > 0
+        ]
+        eligible_tu = np.zeros(len(deduction), dtype=np.float64)
+        for u in range(len(deduction)):
+            len_f = Fraction(float(length_u[u]))
+            rem_f = (
+                max(
+                    Fraction(0),
+                    len_f
+                    - max(
+                        Fraction(0),
+                        Fraction(float(taxinc_u[u])) - Fraction(float(start_u[u])),
+                    ),
                 )
-                else float(unit_non_exact[u]) + float(tu_sstb_scaled[u])
-                for u in range(len(deduction))
-            ],
-            dtype=np.float64,
-        )
+                if len_f > 0
+                else Fraction(0)
+            )
+            if len_f <= 0 or rem_f <= 0:
+                scaled_sstb_f = Fraction(0)
+            elif rem_f >= len_f:
+                scaled_sstb_f = unit_sstb_exact[u]
+            else:
+                scaled_sstb_f = unit_sstb_exact[u] * rem_f / len_f
+            elig_f = unit_non_exact[u] + scaled_sstb_f
+            val = float(elig_f)
+            for thresh_f in thresholds_exact:
+                t_float = float(thresh_f)
+                if abs(val - t_float) < 1e-4:
+                    if elig_f >= thresh_f and val < t_float:
+                        val = t_float
+                    elif elig_f < thresh_f and val >= t_float:
+                        val = np.nextafter(t_float, -np.inf)
+            eligible_tu[u] = val
         floor = p.deduction_floor.amount.calc(eligible_tu)
         reference = np.maximum(pre_floor, floor)
         ceiling = np.maximum(cap, floor)
@@ -384,3 +410,19 @@ def test_dependents_stay_off_the_filers_qbid_2026(units):
 
 def test_seeded_population_2025():
     _check(_seeded_units(), 2025)
+
+
+def test_exact_boundary_partial_sstb_phaseout_ten_filers_2026():
+    """Dedicated regression for exact $1,000 active QBI under partial SSTB phaseout."""
+    unit = {
+        "state": "TX",
+        "head": {
+            "employment_income": 184_373,
+            "self_employment_income": 2_880,
+            "sstb_self_employment_income": 5_120,
+            "partnership_s_corp_income": -5_308,
+        },
+        "spouse": {"employment_income": 295_625},
+        "dependents": [],
+    }
+    _check([unit] * 10, 2026)
