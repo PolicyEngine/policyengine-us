@@ -1,0 +1,34 @@
+description: Whether California applies its CalFresh MCE gross percentage to the rounded monthly poverty guideline.
+
+values:
+  2015-10-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: California CalFresh MCE gross limit uses rounded monthly poverty guideline
+  reference:
+    - title: CDSS ACIN I-75-15, CalFresh COLAs effective October 1, 2015
+      href: https://www.cdss.ca.gov/lettersnotices/EntRes/getinfo/acin/2015/I-75_15.pdf
+    - title: CDSS ACIN I-68-16, CalFresh COLAs effective October 1, 2016
+      href: https://www.cdss.ca.gov/lettersnotices/entres/getinfo/acin/2016/i-68_16.pdf
+    - title: CDSS ACIN I-63-17, CalFresh COLAs effective October 1, 2017
+      href: https://www.cdss.ca.gov/Portals/9/ACIN/2017/I-63_17.pdf
+    - title: CDSS ACIN I-54-18, CalFresh COLAs effective October 1, 2018
+      href: https://www.cdss.ca.gov/portals/9/acin/2018/i-54_18.pdf
+    - title: CDSS ACIN I-54-19, CalFresh COLAs effective October 1, 2019
+      href: https://www.cdss.ca.gov/Portals/9/ACIN/2019/I_54_19_ES.pdf
+    - title: CDSS ACIN I-65-20, CalFresh COLAs effective October 1, 2020
+      href: https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACINs/2020/I-65_20.pdf
+    - title: CDSS ACIN I-78-21, CalFresh COLAs effective October 1, 2021
+      href: https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACINs/2021/I-78_21.pdf
+    - title: CDSS ACIN I-60-22, CalFresh COLAs effective October 1, 2022
+      href: https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACINs/2022/I-60-22.pdf
+    - title: CDSS ACIN I-48-23, CalFresh COLAs effective October 1, 2023
+      href: https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACINs/2023/I-48-23.pdf
+    - title: CDSS ACIN I-45-24, CalFresh COLAs effective October 1, 2024
+      href: https://cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACINs/2024/I-45_24.pdf
+    - title: CDSS ACIN I-46-25, CalFresh COLAs effective October 1, 2025
+      href: https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACINs/2025/I-46_25.pdf
+    - title: CDSS ACIN I-40-26, CalFresh COLAs effective October 1, 2026
+      href: https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACINs/2026/I-40_26.pdf

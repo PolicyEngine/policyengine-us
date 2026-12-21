@@ -464,3 +464,267 @@
     tanf_non_cash_gross_income_limit:
       2026-01: 1_695.42
       2026-10: 1_729
+
+- name: CA one person in January 2026 uses the published MCE standard
+  # ACIN I-46-25 Attachment I: one-person MCE gross is $2,610, equal to
+  # 2 x ceil(15,650 / 12). The unrounded product is $2,608.33.
+  period: 2026-01
+  input:
+    age: 30
+    state_code: CA
+  output:
+    tanf_non_cash_gross_income_limit: 2_610
+
+- name: CA two-person household in January 2026 uses the published MCE standard
+  # ACIN I-46-25 Attachment I: two-person MCE gross is $3,526, equal to
+  # 2 x ceil((15,650 + 5,500) / 12). The unrounded product is $3,525.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 38
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+  output:
+    tanf_non_cash_gross_income_limit: 3_526
+
+- name: CA two-person household in October 2026 uses the new published MCE standard
+  # ACIN I-40-26: two-person MCE gross is $3,608, equal to
+  # 2 x ceil((15,960 + 5,680) / 12). The unrounded product is $3,606.67.
+  # snap_unit_size is an input so the standard does not depend on who the
+  # October composition rules count in the unit.
+  period: 2026-10
+  input:
+    state_code:
+      2026: [CA]
+    snap_unit_size: [2]
+  output:
+    tanf_non_cash_gross_income_limit: [3_608]
+
+- name: CA one person in October 2026 stays on the exact published standard
+  # 15,960 / 12 is already a whole dollar, so 200% is $2,660 either way.
+  period: 2026-10
+  input:
+    state_code:
+      2026: [CA]
+    snap_unit_size: [1]
+  output:
+    tanf_non_cash_gross_income_limit: [2_660]
+
+- name: CA two-person household in January 2025 uses the FFY 2025 published standard
+  # ACIN I-45-24, effective October 1, 2024: two-person MCE gross is $3,408,
+  # equal to 2 x ceil((15,060 + 5,380) / 12). The unrounded product is $3,406.67.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 38
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+  output:
+    tanf_non_cash_gross_income_limit: 3_408
+
+- name: CA October 2015 two-person household uses the published MCE standard
+  # ACIN I-75-15, effective October 1, 2015, is the first COLA table in the
+  # model's California BBCE period. Two-person MCE gross is $2,656.
+  period: 2015-10
+  input:
+    state_code:
+      2015: [CA]
+    snap_unit_size: [2]
+  output:
+    tanf_non_cash_gross_income_limit: [2_656]
+
+- name: CA September 2016 stays on the FFY 2016 published MCE standard
+  # I-75-15 remains in effect through September 30, 2016. Two-person MCE
+  # gross is $2,656, not the unrounded $2,655.
+  period: 2016-09
+  input:
+    state_code:
+      2016: [CA]
+    snap_unit_size: [2]
+  output:
+    tanf_non_cash_gross_income_limit: [2_656]
+
+- name: CA October 2016 two-person household uses the 2016 HHS table
+  # ACIN I-68-16 publishes $2,670. The 2016 guidelines are not a uniform
+  # increment: the literal two-person amount is $16,020, so
+  # 2 x ceil(16,020 / 12) = 2,670. The linear product is $2,673.33.
+  period: 2016-10
+  input:
+    state_code:
+      2016: [CA]
+    snap_unit_size: [2]
+  output:
+    tanf_non_cash_gross_income_limit: [2_670]
+
+- name: CA October 2017 two-person household uses the published MCE standard
+  # ACIN I-63-17: two-person MCE gross is $2,708.
+  period: 2017-10
+  input:
+    state_code:
+      2017: [CA]
+    snap_unit_size: [2]
+  output:
+    tanf_non_cash_gross_income_limit: [2_708]
+
+- name: CA October 2018 two-person household uses the published MCE standard
+  # ACIN I-54-18: two-person MCE gross is $2,744, equal to
+  # 2 x ceil((12,140 + 4,320) / 12). The unrounded product is $2,743.33.
+  period: 2018-10
+  input:
+    state_code:
+      2018: [CA]
+    snap_unit_size: [2]
+  output:
+    tanf_non_cash_gross_income_limit: [2_744]
+
+- name: CA September 2019 stays on the FFY 2019 published MCE standard
+  # I-54-18 remains in effect through September 30, 2019.
+  period: 2019-09
+  input:
+    state_code:
+      2019: [CA]
+    snap_unit_size: [2]
+  output:
+    tanf_non_cash_gross_income_limit: [2_744]
+
+- name: CA October 2019 two-person household uses the published MCE standard
+  # ACIN I-54-19: two-person MCE gross is $2,820, equal to
+  # 2 x ceil((12,490 + 4,420) / 12). The unrounded product is $2,818.33.
+  period: 2019-10
+  input:
+    state_code:
+      2019: [CA]
+    snap_unit_size: [2]
+  output:
+    tanf_non_cash_gross_income_limit: [2_820]
+
+- name: CA September 2020 stays on the FFY 2020 published MCE standard
+  # I-54-19 remains in effect through September 30, 2020. Two-person MCE
+  # gross is $2,820, not the unrounded $2,818.33.
+  period: 2020-09
+  input:
+    state_code:
+      2020: [CA]
+    snap_unit_size: [2]
+  output:
+    tanf_non_cash_gross_income_limit: [2_820]
+
+- name: CA October 2020 two-person household uses the published MCE standard
+  # ACIN I-65-20: two-person MCE gross is $2,874, equal to
+  # 2 x ceil((12,760 + 4,480) / 12). The unrounded product is $2,873.33.
+  period: 2020-10
+  input:
+    state_code:
+      2020: [CA]
+    snap_unit_size: [2]
+  output:
+    tanf_non_cash_gross_income_limit: [2_874]
+
+- name: CA October 2021 two-person household uses the published MCE standard
+  # ACIN I-78-21: two-person MCE gross is $2,904, equal to
+  # 2 x ceil((12,880 + 4,540) / 12). The unrounded product is $2,903.33.
+  period: 2021-10
+  input:
+    state_code:
+      2021: [CA]
+    snap_unit_size: [2]
+  output:
+    tanf_non_cash_gross_income_limit: [2_904]
+
+- name: CA September 2022 uses the FFY 2022 published MCE standard
+  # ACIN I-78-21 remains in effect through September 30, 2022.
+  # Two-person MCE gross is $2,904, not the unrounded $2,903.33.
+  period: 2022-09
+  input:
+    state_code:
+      2022: [CA]
+    snap_unit_size: [2]
+  output:
+    tanf_non_cash_gross_income_limit: [2_904]
+
+- name: CA October 2022 two-person household uses the published MCE standard
+  # ACIN I-60-22: two-person MCE gross is $3,052.
+  period: 2022-10
+  input:
+    state_code:
+      2022: [CA]
+    snap_unit_size: [2]
+  output:
+    tanf_non_cash_gross_income_limit: [3_052]
+
+- name: CA published MCE standards for sizes 1, 8, and 9 in October 2015
+  # ACIN I-75-15 sizes 1 and 8 are $1,962 and $6,816. Size 9 adds $694.
+  period: 2015-10
+  input:
+    state_code:
+      2015: [CA, CA, CA]
+    snap_unit_size: [1, 8, 9]
+  output:
+    tanf_non_cash_gross_income_limit: [1_962, 6_816, 7_510]
+
+- name: CA published MCE standards for sizes 1, 8, and 9 in October 2019
+  # ACIN I-54-19 sizes 1 and 8 are $2,082 and $7,240. Size 9 adds $738.
+  period: 2019-10
+  input:
+    state_code:
+      2019: [CA, CA, CA]
+    snap_unit_size: [1, 8, 9]
+  output:
+    tanf_non_cash_gross_income_limit: [2_082, 7_240, 7_978]
+
+- name: CA published MCE standards for sizes 1, 8, and 9 in October 2020
+  # ACIN I-65-20 sizes 1 and 8 are $2,128 and $7,354. Size 9 adds $748.
+  period: 2020-10
+  input:
+    state_code:
+      2020: [CA, CA, CA]
+    snap_unit_size: [1, 8, 9]
+  output:
+    tanf_non_cash_gross_income_limit: [2_128, 7_354, 8_102]
+
+- name: CA published MCE standards for sizes 1, 8, and 9 in October 2021
+  # ACIN I-78-21 sizes 1 and 8 are $2,148 and $7,444. Size 9 adds $758.
+  period: 2021-10
+  input:
+    state_code:
+      2021: [CA, CA, CA]
+    snap_unit_size: [1, 8, 9]
+  output:
+    tanf_non_cash_gross_income_limit: [2_148, 7_444, 8_202]
+
+- name: CA published MCE standards for sizes 3, 8, and 9 in January 2026
+  # ACIN I-46-25 sizes 3 and 8 are $4,442 and $9,026. Size 9 is the size-8
+  # standard plus the published additional-person amount of $918.
+  period: 2026-01
+  input:
+    state_code:
+      2026: [CA, CA, CA]
+    snap_unit_size: [3, 8, 9]
+  output:
+    tanf_non_cash_gross_income_limit: [4_442, 9_026, 9_944]
+
+- name: CA published MCE standards for sizes 3, 8, and 9 in October 2024
+  # ACIN I-45-24 sizes 3 and 8 are $4,304 and $8,788. Size 9 adds $898.
+  period: 2024-10
+  input:
+    state_code:
+      2024: [CA, CA, CA]
+    snap_unit_size: [3, 8, 9]
+  output:
+    tanf_non_cash_gross_income_limit: [4_304, 8_788, 9_686]
