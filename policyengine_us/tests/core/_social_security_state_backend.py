@@ -84,8 +84,13 @@ CORE_MODULES_AT_IMPORT = {
     for module_name, module in sys.modules.items()
     if module_name.startswith(CORE_PACKAGE)
 }
-# The split of Core's simulation.py moves dependency recording into this
-# module. Looked up once here, for the same reason.
+# The planned split of Core's simulation.py, the third pull request that
+# policyengine-core issue 793 lists, moves dependency recording into this
+# module; no Core release has it yet. This module name and the three
+# stand-ins in Backend._setup are the names that split is planned to use:
+# update them if its pull request uses others. Looked up once, when this
+# helper loads, because an open Backend replaces Core's modules in
+# sys.modules, where find_spec then fails.
 CORE_HAS_FRAMES_MODULE = (
     importlib.util.find_spec("policyengine_core.simulations._frames") is not None
 )
