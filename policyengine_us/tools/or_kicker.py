@@ -154,13 +154,21 @@ def record_or_build_unit_meta(situation, default_period, meta, *, merge_only=Fal
 
     unit_order = meta.setdefault("unit_order", {})
     unit_f32 = meta.setdefault("unit_f32", {})
-    unit_supplied = meta.setdefault("unit_supplied", set())
-    meta["n_units"] = len(tax_units)
+    unit_supplied = meta.setdefault("unit_supplied", {})
+    n_u = len(tax_units)
+    meta["n_units"] = n_u
     tracked_vars = (
         set(OR_REPORTED_INPUT_COMPANIONS)
         | set(OR_REPORTED_INPUT_COMPANIONS.values())
         | {OR_OTHER_STATE_CREDIT}
     )
+
+    def _mark_supplied(tname, bk, u_idx):
+        prev = unit_supplied.get((tname, bk))
+        if prev is not None and prev[0] == n_u:
+            prev[1].add(u_idx)
+        else:
+            unit_supplied[(tname, bk)] = (n_u, {u_idx})
 
     for unit_idx, tax_unit in enumerate(tax_units.values()):
         if not isinstance(tax_unit, dict):
@@ -195,9 +203,9 @@ def record_or_build_unit_meta(situation, default_period, meta, *, merge_only=Fal
                         continue
                     bk = str(pk)
                     if bk not in ord_map:
-                        ord_map[bk] = len(ord_map)
+                        ord_map[bk] = max(ord_map.values(), default=-1) + 1
                     unit_f32[(tname, bk, unit_idx)] = _is_float32_input(v)
-                    unit_supplied.add((tname, bk, unit_idx))
+                    _mark_supplied(tname, bk, unit_idx)
 
     axes = situation.get("axes")
     if isinstance(axes, (list, tuple)):
@@ -228,10 +236,10 @@ def record_or_build_unit_meta(situation, default_period, meta, *, merge_only=Fal
                 for tname in target_names:
                     ord_map = unit_order.setdefault((tname, idx_key), {})
                     if bk not in ord_map:
-                        ord_map[bk] = len(ord_map)
+                        ord_map[bk] = max(ord_map.values(), default=-1) + 1
                     # Core's expand_axes uses np.linspace (float64).
                     unit_f32[(tname, bk, idx_key)] = False
-                    unit_supplied.add((tname, bk, idx_key))
+                    _mark_supplied(tname, bk, idx_key)
 
 
 def _move_sparse_variable(
@@ -416,6 +424,26 @@ def move_sparse_oregon_tax_inputs(situation, default_period, tax_benefit_system=
         return
 
     public_vars = {pub for pub, _ in OR_KICKER_CANONICAL_VARIABLES}
+    tracked_vars = (
+        public_vars
+        | {rep for _, rep in OR_KICKER_CANONICAL_VARIABLES}
+        | {OR_OTHER_STATE_CREDIT}
+    )
+    has_tracked_axis = any(
+        isinstance(axis, dict) and axis.get("name") in tracked_vars
+        for group in situation.get("axes") or ()
+        if isinstance(group, (list, tuple))
+        for axis in group
+    )
+    has_tracked_unit_input = any(
+        isinstance(tax_unit, dict) and any(v in tax_unit for v in tracked_vars)
+        for tax_unit in tax_units.values()
+    )
+    meta = OR_BUILD_UNIT_META.get()
+    if has_tracked_axis or has_tracked_unit_input:
+        _complete_tax_units(situation, tax_units)
+    record_or_build_unit_meta(situation, default_period, meta, merge_only=True)
+
     has_axis = any(
         isinstance(axis, dict) and axis.get("name") in public_vars
         for group in situation.get("axes") or ()
@@ -426,13 +454,7 @@ def move_sparse_oregon_tax_inputs(situation, default_period, tax_benefit_system=
         isinstance(tax_unit, dict) and any(v in tax_unit for v in public_vars)
         for tax_unit in tax_units.values()
     )
-    meta = OR_BUILD_UNIT_META.get()
-    if not has_axis and not has_unit_input:
-        record_or_build_unit_meta(situation, default_period, meta, merge_only=True)
-        return
-    _complete_tax_units(situation, tax_units)
-    record_or_build_unit_meta(situation, default_period, meta, merge_only=False)
-    if len(tax_units) < 2:
+    if (not has_axis and not has_unit_input) or len(tax_units) < 2:
         return
 
     for public_var, reported_var in OR_KICKER_CANONICAL_VARIABLES:
@@ -447,12 +469,18 @@ def move_sparse_oregon_tax_inputs(situation, default_period, tax_benefit_system=
 
 
 def resolve_buffered_or_kicker_years(
-    sub_buf, *, var_name=None, unit_order=None, unit_f32=None, n_units=None
+    sub_buf,
+    *,
+    var_name=None,
+    unit_order=None,
+    unit_f32=None,
+    unit_supplied=None,
+    n_units=None,
 ):
     """Resolve a SimulationBuilder input_buffer dict for an OR kicker variable
     into per-year arrays matching Core's key_period_size execution order,
-    tiling unequal-length arrays and honoring per-unit period order and
-    float32 provenance."""
+    tiling unequal-length arrays and honoring per-unit period order,
+    supplied-row provenance, and float32 provenance."""
     raw_entries = []
     target_count = 0
     for buf_idx, (bk, arr) in enumerate(sub_buf.items()):
@@ -484,6 +512,15 @@ def resolve_buffered_or_kicker_years(
     entries.sort(key=lambda item: (item[0], item[1]))
     eff_n_units = n_units if (n_units and n_units > 0) else target_count
 
+    def _row_supplied(bk, row_idx):
+        if not isinstance(unit_supplied, dict) or var_name is None:
+            return True
+        sup_info = unit_supplied.get((var_name, bk))
+        if sup_info is None:
+            return True
+        rec_n, sup_idxs = sup_info
+        return (row_idx % rec_n) in sup_idxs if rec_n > 0 else True
+
     # Group entries by key_period_size so equal-size periods respect each
     # tax unit's own declaration order.
     grouped = []
@@ -496,16 +533,18 @@ def resolve_buffered_or_kicker_years(
     resolved = {}
     for _ord_k, group in grouped:
         if all(item[3].unit == YEAR for item in group):
-            for _ok, _bi, _bk, _bp, ys, arr, _f32 in group:
+            for _ok, _bi, bk, _bp, ys, arr, _f32 in group:
                 yr = ys[0]
-                if yr in resolved:
-                    resolved[yr] = np.where(
-                        arr > OR_MISSING_REPORTED_THRESHOLD,
-                        arr.astype(np.float32),
-                        resolved[yr],
+                if yr not in resolved:
+                    resolved[yr] = np.full(
+                        target_count, OR_MISSING_REPORTED_SENTINEL, dtype=np.float32
                     )
-                else:
-                    resolved[yr] = arr.astype(np.float32)
+                for i in range(target_count):
+                    if not _row_supplied(bk, i):
+                        continue
+                    val_i = float(arr[i])
+                    if val_i > OR_MISSING_REPORTED_THRESHOLD:
+                        resolved[yr][i] = np.float32(val_i)
             continue
 
         all_ys = set()
@@ -539,6 +578,8 @@ def resolve_buffered_or_kicker_years(
             else:
                 ordered_group = group
             for _ok, _bi, bk, bp, ys, arr, arr_f32 in ordered_group:
+                if not _row_supplied(bk, i):
+                    continue
                 if bp.unit == YEAR:
                     val_i = float(arr[i])
                     if val_i > OR_MISSING_REPORTED_THRESHOLD:
@@ -1026,6 +1067,24 @@ def apply_or_kicker_non_year_set_input(
     return True
 
 
+def _lookup_credit_supplied_mask(holder, yr, eff_branch):
+    """Look up the supplied-row boolean mask for OR_OTHER_STATE_CREDIT."""
+    yr_key = str(yr)
+    mask_map = getattr(holder, "_or_credit_supplied_mask", None)
+    sim = getattr(holder, "simulation", None)
+    bns = (
+        sim._get_visible_branch_names()
+        if sim is not None and eff_branch == getattr(sim, "branch_name", "default")
+        else (eff_branch,)
+    )
+    if isinstance(mask_map, dict):
+        for bn in bns:
+            mask = mask_map.get((bn, yr_key))
+            if mask is not None:
+                return mask
+    return None
+
+
 def finalize_or_other_state_credit(
     holder,
     buf,
@@ -1051,8 +1110,10 @@ def finalize_or_other_state_credit(
     )
     from policyengine_core.simulations.simulation_builder import _buffer_period
 
-    sim = getattr(holder, "simulation", None)
     var = holder.variable
+    if getattr(var, "is_neutralized", False):
+        return
+    sim = getattr(holder, "simulation", None)
     v_name = var.name
     eff_branch = get_input_branch(holder)
     eff_n_units = n_units if (n_units and n_units > 0) else population_count
@@ -1078,7 +1139,15 @@ def finalize_or_other_state_credit(
         if yr not in per_yr:
             ex = get_stored_input(holder, yr, eff_branch)
             if ex is not None and len(ex) == population_count:
-                per_yr[yr] = np.array(ex, dtype=np.float32, copy=True)
+                arr_ex = np.array(ex, dtype=np.float32, copy=True)
+                sup_mask = _lookup_credit_supplied_mask(holder, yr, eff_branch)
+                if sup_mask is not None and len(sup_mask) == population_count:
+                    arr_ex = np.where(
+                        sup_mask,
+                        arr_ex,
+                        np.float32(OR_MISSING_REPORTED_SENTINEL),
+                    )
+                per_yr[yr] = arr_ex
             else:
                 per_yr[yr] = np.full(
                     population_count, OR_MISSING_REPORTED_SENTINEL, dtype=np.float32
@@ -1087,10 +1156,10 @@ def finalize_or_other_state_credit(
             seen_yrs.add(yr)
             touched_yrs.append(yr)
 
-    def _has_supplied_info(bk):
-        if not unit_supplied:
-            return False
-        return any(item[0] == v_name and item[1] == bk for item in unit_supplied)
+    def _sup_info_for(bk):
+        if not isinstance(unit_supplied, dict):
+            return None
+        return unit_supplied.get((v_name, bk))
 
     for _sz, grp_ps in groups:
         prepared = []
@@ -1112,8 +1181,8 @@ def finalize_or_other_state_credit(
                 non_year_ps.append(pv)
             _check_one_value_each(holder, total)
             arr_is_f32 = getattr(total, "dtype", None) == np.float32
-            has_sup = _has_supplied_info(bk)
-            prepared.append((buf_idx, pv, bk, years, total, arr_is_f32, arr, has_sup))
+            sup_info = _sup_info_for(bk)
+            prepared.append((buf_idx, pv, bk, years, total, arr_is_f32, arr, sup_info))
             for yr in years:
                 _ensure_year(yr)
 
@@ -1136,9 +1205,11 @@ def finalize_or_other_state_credit(
             else:
                 ordered = prepared
 
-            for _bi, pv, bk, years, total, arr_is_f32, raw_arr, has_sup in ordered:
-                if has_sup and (v_name, bk, unit_i) not in unit_supplied:
-                    continue
+            for _bi, pv, bk, years, total, arr_is_f32, raw_arr, sup_info in ordered:
+                if sup_info is not None:
+                    rec_n, sup_idxs = sup_info
+                    if rec_n > 0 and (i % rec_n) not in sup_idxs:
+                        continue
                 val_i = float(total[i])
                 if pv.unit == YEAR:
                     per_yr[years[0]][i] = np.float32(val_i)
@@ -1183,13 +1254,19 @@ def finalize_or_other_state_credit(
                             input_index=i,
                         )
 
+    prev_masks = getattr(holder, "_or_credit_supplied_mask", None)
+    new_masks = dict(prev_masks) if isinstance(prev_masks, dict) else {}
     for yr in touched_yrs:
+        sup_arr = per_yr[yr] > OR_MISSING_REPORTED_THRESHOLD
         clean_arr = np.where(
-            per_yr[yr] > OR_MISSING_REPORTED_THRESHOLD,
+            sup_arr,
             per_yr[yr],
             np.float32(0.0),
         ).astype(var.dtype)
         orig_h_set_input(holder, yr, clean_arr, branch_name="default")
+        new_masks[(eff_branch, str(yr))] = sup_arr.copy()
+    if touched_yrs:
+        holder._or_credit_supplied_mask = new_masks
     for pv in non_year_ps:
         try:
             selected = _selected_input_period(var, pv)

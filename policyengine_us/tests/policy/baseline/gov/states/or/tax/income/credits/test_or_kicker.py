@@ -2084,7 +2084,8 @@ def test_or_kicker_r10_regressions():
             sit["axes"] = axes
         return sit
 
-    # P1 #1: Rejected builder update leaves existing child branch untouched
+    # P1 #1: Rejected builder update after substantive tax write preserves
+    # provenance, cache invalidation, and subsequent valid writes
     s1 = Simulation(
         situation=two_units(
             {"2024": 2_000, "2025": 3_000}, {"2024": 2_000, "2025": 3_000}
@@ -2096,12 +2097,17 @@ def test_or_kicker_r10_regressions():
         SimulationBuilder().build_from_entities(
             tbs,
             two_units(
-                {"2024-01": 500, "month:2024-01:2": 1_000},
-                {"2024": 2_000, "2025": 3_000},
+                {"2024": 500},
+                {"2024": 500},
+                a_cred={"2024-01": 500, "month:2024-01:2": 1_000},
             ),
             simulation=br1,
         )
     assert br1.calculate("or_kicker", 2025) == pytest.approx([197.26, 197.26])
+    br1.drop_computed_arrays()
+    assert br1.calculate("or_kicker", 2025) == pytest.approx([197.26, 197.26])
+    br1.set_input("or_credit_for_taxes_paid_to_another_state", 2024, [1_000, 1_000])
+    assert br1.calculate("or_kicker", 2025) == pytest.approx([98.63, 98.63])
 
     # P1 #2: Tax-unit declaration order does not alter equal-size period allocation
     s2_ab = Simulation(
@@ -2426,3 +2432,306 @@ def test_or_kicker_r10_regressions():
                 },
             },
         )
+
+
+def test_r12_or_kicker_rollback_credit_reuse_and_export_regressions():
+    """Cover R11 P0/P1 regressions: read-only rollback, provenance, kicker
+    override rollback, cache invalidation, credit masks/reuse/axes/neutralize,
+    and multi-year YEAR export/reload."""
+    from policyengine_core.errors import (
+        PeriodMismatchError,
+        ReadOnlySimulationError,
+        SituationParsingError,
+    )
+    from policyengine_core.reforms import Reform
+    from policyengine_core.simulations import SimulationBuilder
+    from policyengine_us.system import system as tbs
+
+    def two_units(
+        a_tax=None,
+        b_tax=None,
+        *,
+        a_cred=None,
+        b_cred=None,
+        a_kick=None,
+        b_kick=None,
+        rev=False,
+    ):
+        tu_a = {"members": ["a"]}
+        if a_tax is not None:
+            tu_a["or_income_tax_before_credits"] = a_tax
+        if a_cred is not None:
+            tu_a["or_credit_for_taxes_paid_to_another_state"] = a_cred
+        if a_kick is not None:
+            tu_a["or_kicker"] = a_kick
+        tu_b = {"members": ["b"]}
+        if b_tax is not None:
+            tu_b["or_income_tax_before_credits"] = b_tax
+        if b_cred is not None:
+            tu_b["or_credit_for_taxes_paid_to_another_state"] = b_cred
+        if b_kick is not None:
+            tu_b["or_kicker"] = b_kick
+        tus = {"b": tu_b, "a": tu_a} if rev else {"a": tu_a, "b": tu_b}
+        return {
+            "people": {"a": {}, "b": {}},
+            "households": {
+                "a": {"members": ["a"], "state_fips": {"2025": 41}},
+                "b": {"members": ["b"], "state_fips": {"2025": 41}},
+            },
+            "tax_units": tus,
+        }
+
+    # P0: Read-only rejected update preserves non-writable arrays
+    s0 = Simulation(
+        situation=two_units(
+            {"2024": 2_000, "2025": 3_000}, {"2024": 2_000, "2025": 3_000}
+        )
+    )
+    s0.make_read_only()
+    with pytest.raises(ReadOnlySimulationError):
+        SimulationBuilder().build_from_entities(
+            tbs, two_units({"2024": 500}, {"2024": 500}), simulation=s0
+        )
+    assert (
+        s0.get_holder("or_income_tax_before_credits").get_array("2024").flags.writeable
+        is False
+    )
+
+    # P1 #1: Rejected update does not turn calculated 2024 zeros into inputs
+    s1 = Simulation(situation=two_units({"2025": 3_000}, {"2025": 3_000}))
+    s1.calculate("or_income_tax_before_credits", 2024)
+    c1 = s1.get_branch("child")
+    with pytest.raises((SituationParsingError, PeriodMismatchError)):
+        SimulationBuilder().build_from_entities(
+            tbs,
+            two_units(
+                {"2024": 500},
+                {"2024": 500},
+                a_cred={"2024-01": 500, "month:2024-01:2": 1_000},
+            ),
+            simulation=c1,
+        )
+    c1.drop_computed_arrays()
+    assert c1.calculate("or_kicker", 2025) == pytest.approx([295.89, 295.89])
+
+    # P1 #2: Rejected update rolls back explicit or_kicker overrides
+    for init_k, want_k in [({"2025": 111}, [111.0, 111.0]), (None, [197.26, 197.26])]:
+        s2 = Simulation(
+            situation=two_units(
+                {"2024": 2_000, "2025": 3_000},
+                {"2024": 2_000, "2025": 3_000},
+                a_kick=init_k,
+                b_kick=init_k,
+            )
+        )
+        c2 = s2.get_branch("child")
+        with pytest.raises((SituationParsingError, PeriodMismatchError)):
+            SimulationBuilder().build_from_entities(
+                tbs,
+                two_units(
+                    {"2024": 500},
+                    {"2024": 500},
+                    a_cred={"2024-01": 500, "month:2024-01:2": 1_000},
+                    a_kick={"2025": 777},
+                    b_kick={"2025": 777},
+                ),
+                simulation=c2,
+            )
+        assert c2.calculate("or_kicker", 2025) == pytest.approx(want_k)
+        c2.drop_computed_arrays()
+        assert c2.calculate("or_kicker", 2025) == pytest.approx(want_k)
+
+    # P1 #3: Restored kicker cache invalidates on subsequent valid credit write
+    s3 = Simulation(
+        situation=two_units(
+            {"2024": 2_000, "2025": 3_000}, {"2024": 2_000, "2025": 3_000}
+        )
+    )
+    c3 = s3.get_branch("child")
+    assert c3.calculate("or_kicker", 2025) == pytest.approx([197.26, 197.26])
+    with pytest.raises((SituationParsingError, PeriodMismatchError)):
+        SimulationBuilder().build_from_entities(
+            tbs,
+            two_units(
+                {"2024": 500},
+                {"2024": 500},
+                a_cred={"2024-01": 500, "month:2024-01:2": 1_000},
+            ),
+            simulation=c3,
+        )
+    c3.set_input("or_credit_for_taxes_paid_to_another_state", 2024, [1_000, 1_000])
+    assert c3.calculate("or_kicker", 2025) == pytest.approx([98.63, 98.63])
+
+    # P1 #4: Builder reuse preserves per-filer period order on unrelated updates
+    b4 = SimulationBuilder()
+    b4.build_from_entities(
+        tbs,
+        two_units(
+            {"month:2023-01:24": 4_000, "month:2024-01:24": 5_000},
+            {"month:2024-01:24": 3_000},
+            rev=True,
+        ),
+    )
+    s4 = b4.build_from_entities(tbs, two_units({"2026": 2_222}, None, rev=True))
+    assert s4.calculate("or_kicker", 2025)[1] == pytest.approx(197.26)
+
+    # P1 #5: Fresh builder does not treat omitted other-state credits as zeros
+    s5 = Simulation(
+        situation=two_units(
+            {"2024": 3_000, "2025": 3_000},
+            {"2024": 3_000, "2025": 3_000},
+            b_cred={"2024": 500},
+        )
+    )
+    SimulationBuilder().build_from_entities(
+        tbs, two_units(a_cred={"month:2023-01:24": 3_000}), simulation=s5
+    )
+    assert [
+        s5.calculate("or_credit_for_taxes_paid_to_another_state", 2023)[0],
+        s5.calculate("or_credit_for_taxes_paid_to_another_state", 2024)[0],
+    ] == pytest.approx([1_500.0, 1_500.0])
+
+    # P1 #6: Buffered credit replay preserves historical amounts without negatives
+    b6 = SimulationBuilder()
+    b6.build_from_entities(
+        tbs,
+        two_units(
+            {"2024": 3_000, "2025": 3_000},
+            {"2024": 3_000, "2025": 3_000},
+            a_cred={"month:2023-01:24": 3_000},
+            b_cred={"2023-01": 500},
+        ),
+    )
+    s6 = b6.build_from_entities(tbs, two_units(a_cred={"2023-01": 600}))
+    assert s6.calculate(
+        "or_credit_for_taxes_paid_to_another_state", 2024
+    ) == pytest.approx([1_500.0, 0.0])
+
+    b6b = SimulationBuilder()
+    b6b.build_from_entities(
+        tbs,
+        two_units(
+            {"2024": 3_000, "2025": 3_000},
+            {"2024": 3_000, "2025": 3_000},
+            a_cred={"month:2023-01:24": 3_000},
+            b_cred={"2024": 500},
+        ),
+    )
+    s6b = b6b.build_from_entities(tbs, two_units(a_cred={"2023-01": 600}))
+    assert s6b.calculate(
+        "or_credit_for_taxes_paid_to_another_state", 2024
+    ) == pytest.approx([1_500.0, 500.0])
+
+    # P1 #7: Reused builder prunes obsolete credit flags across YEAR/DAY swaps
+    b7 = SimulationBuilder()
+    b7.build_from_entities(tbs, two_units(a_cred={"2024": 100}))
+    s7 = b7.build_from_entities(
+        tbs, two_units(a_cred={"2024-01-01": 500}, b_cred={"2024": 200})
+    )
+    assert s7.calculate(
+        "or_credit_for_taxes_paid_to_another_state", 2024
+    ) == pytest.approx([500.0, 200.0])
+
+    # P1 #8: Credit-only axis preserves inferred tax units' values
+    s8 = Simulation(
+        situation={
+            "people": {"a": {}, "b": {}},
+            "households": {
+                "a": {"members": ["a"], "state_fips": {"2025": 41}},
+                "b": {"members": ["b"], "state_fips": {"2025": 41}},
+            },
+            "tax_units": {"a": {"members": ["a"]}},
+            "axes": [
+                [
+                    {
+                        "name": "or_credit_for_taxes_paid_to_another_state",
+                        "min": 300,
+                        "max": 700,
+                        "count": 2,
+                        "period": 2024,
+                        "index": 1,
+                    }
+                ]
+            ],
+        }
+    )
+    assert s8.calculate(
+        "or_credit_for_taxes_paid_to_another_state", 2024
+    ) == pytest.approx([0.0, 300.0, 0.0, 700.0])
+
+    # P1 #9: Builder reuse preserves expanded credit-axis cells
+    b9 = SimulationBuilder()
+    b9.build_from_entities(
+        tbs,
+        {
+            "people": {"a": {}},
+            "households": {"a": {"members": ["a"], "state_fips": {"2025": 41}}},
+            "tax_units": {"a": {"members": ["a"]}},
+            "axes": [
+                [
+                    {
+                        "name": "or_credit_for_taxes_paid_to_another_state",
+                        "min": 500,
+                        "max": 1_000,
+                        "count": 2,
+                        "period": 2024,
+                        "index": 0,
+                    }
+                ]
+            ],
+        },
+    )
+    s9 = b9.build_from_entities(
+        tbs,
+        {
+            "people": {"a0": {}, "a1": {}},
+            "households": {"a0": {"members": ["a0"]}, "a1": {"members": ["a1"]}},
+            "tax_units": {"a0": {"members": ["a0"]}, "a1": {"members": ["a1"]}},
+        },
+    )
+    assert s9.calculate(
+        "or_credit_for_taxes_paid_to_another_state", 2024
+    ) == pytest.approx([500.0, 1_000.0])
+
+    # P1 #10: Neutralized other-state credit skips consistency validation
+    class NeutralizeOrCredit(Reform):
+        def apply(self):
+            self.neutralize_variable("or_credit_for_taxes_paid_to_another_state")
+
+    s10 = Simulation(
+        reform=NeutralizeOrCredit,
+        situation=two_units(
+            {"2024": 3_000, "2025": 3_000},
+            {"2025": 3_000},
+            a_cred={"2024-01": 500, "month:2024-01:2": 1_000},
+        ),
+    )
+    assert s10.calculate(
+        "or_credit_for_taxes_paid_to_another_state", 2024
+    ) == pytest.approx([0.0, 0.0])
+
+    # P1 #11: Multi-year YEAR report survives to_input_dict() export and reload
+    for sit11, want11 in [
+        (
+            {
+                "people": {"a": {}},
+                "households": {"a": {"members": ["a"]}},
+                "tax_units": {
+                    "a": {
+                        "members": ["a"],
+                        "or_income_tax_before_credits": {"year:2023:2": 2_400},
+                    }
+                },
+            },
+            [2_400.0],
+        ),
+        (
+            two_units({"year:2023:2": 2_400, "2025": 3_000}, {"2025": 3_000}),
+            [2_400.0, 0.0],
+        ),
+    ]:
+        s11 = Simulation(situation=sit11)
+        s11_re = Simulation(situation=s11.to_input_dict())
+        assert s11_re.calculate(
+            "or_income_tax_before_credits", "year:2023:2"
+        ) == pytest.approx(want11)
