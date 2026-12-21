@@ -11,8 +11,8 @@ class snap_self_employment_expense_deduction(Variable):
     label = "SNAP self-employment expense deduction"
     unit = USD
     reference = (
-        "https://www.law.cornell.edu/cfr/text/7/273.9#c_9",
-        "https://www.law.cornell.edu/cfr/text/7/273.11#b",
+        "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(c)(9)",
+        "https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(b)",
     )
 
     def formula(spm_unit, period, parameters):

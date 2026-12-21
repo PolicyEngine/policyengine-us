@@ -17,6 +17,10 @@
       tax_unit:
         members: [person1, person2]
         ri_social_security_modification_eligible: true
+    households:
+      household:
+        members: [person1, person2]
+        state_code: RI
   output:
     ri_social_security_modification: 0
 
@@ -39,6 +43,10 @@
       tax_unit:
         members: [person1, person2]
         ri_social_security_modification_eligible: false
+    households:
+      household:
+        members: [person1, person2]
+        state_code: RI
   output:
     ri_social_security_modification: 0
 
@@ -61,6 +69,10 @@
       tax_unit:
         members: [person1, person2]
         ri_social_security_modification_eligible: true
+    households:
+      household:
+        members: [person1, person2]
+        state_code: RI
   output:
     ri_social_security_modification: 47_743.316
 
@@ -83,6 +95,10 @@
       tax_unit:
         members: [person1, person2]
         ri_social_security_modification_eligible: true
+    households:
+      household:
+        members: [person1, person2]
+        state_code: RI
   output:
     ri_social_security_modification: 47_746.032
 
@@ -107,6 +123,10 @@
       tax_unit:
         members: [person1, person2]
         ri_social_security_modification_eligible: true
+    households:
+      household:
+        members: [person1, person2]
+        state_code: RI
   output:
     ri_social_security_modification: 96_000
 

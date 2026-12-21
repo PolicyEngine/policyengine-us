@@ -23,7 +23,28 @@ class pa_ccw_age_group(Variable):
     )
 
     def formula(person, period, parameters):
-        # monthly_age returns years and falls back to annual age when omitted.
-        age_in_months = person("monthly_age", period) * MONTHS_IN_YEAR
+        year = period.this_year
+        # Core pads missing monthly ages with zero when a sibling supplies one.
+        # The per-person marker preserves an explicit zero for a newborn.
+        has_monthly_age = person("medicaid_ltss_monthly_age_explicit_marker", period)
+        birth_year = person("birth_year", year)
+        birth_month = person("social_security_birth_month", year)
+        has_birth_date = (
+            person("medicaid_ltss_birth_year_explicit_marker", year)
+            & (birth_year > 0)
+            & (birth_month >= 1)
+            & (birth_month <= MONTHS_IN_YEAR)
+        )
+        # Section 408.7 counts calendar months regardless of the day of birth.
+        months_since_birth = (
+            (period.start.year - birth_year) * MONTHS_IN_YEAR
+            + period.start.month
+            - birth_month
+        )
+        age_in_months = select(
+            [has_monthly_age, has_birth_date],
+            [person("monthly_age", period) * MONTHS_IN_YEAR, months_since_birth],
+            default=person("age", year) * MONTHS_IN_YEAR,
+        )
         p = parameters(period).gov.states.pa.dhs.ccw.age_group
         return p.months.calc(age_in_months)

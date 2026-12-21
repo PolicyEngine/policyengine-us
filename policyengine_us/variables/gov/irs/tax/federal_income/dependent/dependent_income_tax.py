@@ -93,10 +93,10 @@ class dependent_income_tax(Variable):
     definition_period = YEAR
     defined_for = "is_tax_unit_dependent"
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/1#c",
-        "https://www.law.cornell.edu/uscode/text/26/1#g",
-        "https://www.law.cornell.edu/uscode/text/26/1#h",
-        "https://www.law.cornell.edu/uscode/text/26/63#c_5",
+        "https://uscode.house.gov/us/usc/t26/s1/#c",
+        "https://uscode.house.gov/us/usc/t26/s1/#g",
+        "https://uscode.house.gov/us/usc/t26/s1/#h",
+        "https://uscode.house.gov/us/usc/t26/s63/#c-5",
         "https://www.irs.gov/pub/irs-prior/i8615--2025.pdf",
     )
 

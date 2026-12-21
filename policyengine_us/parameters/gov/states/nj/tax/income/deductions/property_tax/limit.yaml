@@ -6,13 +6,11 @@ metadata:
   reference:
     - title: 2021 New Jersey NJ-1040 Resident Return
       href: https://www.state.nj.us/treasury/taxation/pdf/other_forms/tgi-ee/2021/1040i.pdf#page=30
-    - title: Instructions for Form NJ-1040 (Worksheet H, Line 2)
-      href: https://www.state.nj.us/treasury/taxation/pdf/current/1040i.pdf#page=30
     - title: 2023 NJ-1040 Instructions (Worksheet H, Line 2)
-      href: https://www.state.nj.us/treasury/taxation/pdf/current/1040i.pdf#page=32
-    - title: Instructions for Form NJ-1040 (Worksheet H, Line 2)
-      href: https://www.state.nj.us/treasury/taxation/pdf/current/1040i.pdf#page=32
+      href: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2023/1040i.pdf#page=32
     - title: 2025 NJ-1040 Instructions (Worksheet H, Line 2)
+      href: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=32
+    - title: 2026 NJ-1040 Instructions (Worksheet H, Line 2)
       href: https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=32
 
 values:

@@ -15,9 +15,9 @@ class is_child_dependent(Variable):
     3. Permanently disabled: exempt from age test per IRC 152(c)(3)(B)
     """
     reference = [
-        "https://www.law.cornell.edu/uscode/text/26/152#c_3_A",
-        "https://www.law.cornell.edu/uscode/text/26/152#c_3_B",
-        "https://www.law.cornell.edu/uscode/text/26/152#d",
+        "https://uscode.house.gov/us/usc/t26/s152/#c-3-A",
+        "https://uscode.house.gov/us/usc/t26/s152/#c-3-B",
+        "https://uscode.house.gov/us/usc/t26/s152/#d",
     ]
     definition_period = YEAR
     defined_for = "is_tax_unit_dependent"

@@ -150,3 +150,44 @@
     pa_ccw_age_group:
       2025-07: [INFANT, YOUNG_TODDLER, OLD_TODDLER]
       2025-08: [YOUNG_TODDLER, OLD_TODDLER, PRE_SCHOOL]
+
+- name: A newborn's explicit zero monthly age leaves a sibling's annual age intact.
+  period: 2025
+  input:
+    people:
+      newborn:
+        monthly_age:
+          2025-08: 0
+      sibling:
+        age: 4
+    households:
+      household:
+        members: [newborn, sibling]
+        state_code: PA
+  output:
+    pa_ccw_age_group:
+      2025-08: [INFANT, PRE_SCHOOL]
+
+- name: July 1 and July 15 birthdays change care levels on August 1 without monthly ages.
+  period: 2025
+  input:
+    people:
+      child1:
+        age: 1
+        birth_year: 2024
+        social_security_birth_month: 7
+        social_security_birth_day: 1
+      child2:
+        age: 1
+        birth_year: 2024
+        social_security_birth_month: 7
+        social_security_birth_day: 15
+    households:
+      household:
+        members: [child1, child2]
+        state_code: PA
+  output:
+    # OCDEL Enrollment & Co-Payment Manual, Section 408.7, examples 1 and 2.
+    pa_ccw_age_group:
+      2025-07: [INFANT, INFANT]
+      2025-08: [YOUNG_TODDLER, YOUNG_TODDLER]

@@ -11,7 +11,7 @@ class is_qualifying_child_dependent(Variable):
     This variable does NOT include the disability exception - that is
     handled separately in is_child_dependent.
     """
-    reference = "https://www.law.cornell.edu/uscode/text/26/152#c_3_A"
+    reference = "https://uscode.house.gov/us/usc/t26/s152/#c-3-A"
     definition_period = YEAR
     defined_for = "is_tax_unit_dependent"
 

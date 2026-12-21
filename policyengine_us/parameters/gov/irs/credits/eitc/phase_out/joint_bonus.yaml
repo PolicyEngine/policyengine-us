@@ -79,6 +79,11 @@ brackets:
         2035-01-01: 8_670
       metadata:
         unit: currency-USD
+        uprating:
+          parameter: gov.irs.uprating
+          rounding:
+            type: nearest
+            interval: 10
         period: year
         label: EITC phase-out start joint filer bonus (no children)
     threshold:
@@ -118,6 +123,11 @@ brackets:
         2035-01-01: 8_680
       metadata:
         unit: currency-USD
+        uprating:
+          parameter: gov.irs.uprating
+          rounding:
+            type: nearest
+            interval: 10
         period: year
         label: EITC phase-out start joint filer bonus (with children)
     threshold:

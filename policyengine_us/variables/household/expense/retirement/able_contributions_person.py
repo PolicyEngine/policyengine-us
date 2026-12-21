@@ -13,6 +13,6 @@ class able_contributions_person(Variable):
         "amount. Arizona and Colorado subtract ABLE contributions through "
         "able_contributions."
     )
-    reference = "https://www.law.cornell.edu/uscode/text/26/25B#d_1"
+    reference = "https://uscode.house.gov/us/usc/t26/s25B/#d-1"
     unit = USD
     definition_period = YEAR

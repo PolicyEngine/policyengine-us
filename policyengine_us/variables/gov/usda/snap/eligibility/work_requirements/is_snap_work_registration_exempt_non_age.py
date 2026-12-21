@@ -7,10 +7,10 @@ class is_snap_work_registration_exempt_non_age(Variable):
     label = "Person is exempt from SNAP work registration under non-age criteria"
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/cfr/text/7/273.7#b_1",
-        "https://www.law.cornell.edu/uscode/text/7/2015#d_2",
-        "https://www.law.cornell.edu/cfr/text/7/273.24#c_2",
-        "https://www.law.cornell.edu/uscode/text/7/2015#o_3",
+        "https://www.ecfr.gov/current/title-7/section-273.7#p-273.7(b)(1)",
+        "https://uscode.house.gov/us/usc/t7/s2015/#d-2",
+        "https://www.ecfr.gov/current/title-7/section-273.24#p-273.24(c)(2)",
+        "https://uscode.house.gov/us/usc/t7/s2015/#o-3",
     )
 
     def formula(person, period, parameters):

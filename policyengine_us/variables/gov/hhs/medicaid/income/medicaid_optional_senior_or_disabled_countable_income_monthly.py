@@ -21,7 +21,7 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1396a#m",
+        "https://uscode.house.gov/us/usc/t42/s1396a/#m",
         "https://www.law.cornell.edu/cfr/text/42/435.601",
         "https://www.kff.org/medicaid/medicaid-financial-eligibility-for-seniors-and-people-with-disabilities-findings-from-a-50-state-survey/",
         # Missouri MHABD budgeting order and rounding
@@ -34,7 +34,7 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
         "https://www.dhcs.ca.gov/services/medi-cal/eligibility/letters/Documents/20-24.pdf#page=3",
         "https://www.dhcs.ca.gov/services/medi-cal/eligibility/letters/Documents/20-18.pdf#page=2",
         "https://www.law.cornell.edu/regulations/california/22-CCR-50555.2",
-        "https://www.law.cornell.edu/uscode/text/42/1395r#i",
+        "https://uscode.house.gov/us/usc/t42/s1395r/#i",
         "https://www.law.cornell.edu/cfr/text/20/416.1163",
     )
 

@@ -15,7 +15,7 @@ class is_qualifying_relative_dependent(Variable):
     """
     definition_period = YEAR
     reference = [
-        "https://www.law.cornell.edu/uscode/text/26/152#d",
+        "https://uscode.house.gov/us/usc/t26/s152/#d",
         "https://www.irs.gov/publications/p501",
     ]
 

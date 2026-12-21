@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.head_start.head_start_qualifying_months import (
+    head_start_share_of_year,
+)
 
 
 class early_head_start(Variable):
@@ -19,4 +22,7 @@ class early_head_start(Variable):
         result = np.zeros_like(p.spending[state])
         result[mask] = spending[mask] / enrollment[mask]
         takes_up = person("takes_up_early_head_start_if_eligible", period)
-        return result * takes_up
+        # Spending per enrolled child covers a year; a family that qualifies
+        # partway through the year gets the share from its first month.
+        share = head_start_share_of_year(person, period, "is_early_head_start_eligible")
+        return result * takes_up * share

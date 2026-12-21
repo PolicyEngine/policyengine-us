@@ -15,11 +15,11 @@ class is_eitc_qualifying_child(Variable):
     definition_period = YEAR
     reference = (
         # IRC 32(c)(3)(A) applies the IRC 152(c) qualifying-child definition.
-        "https://www.law.cornell.edu/uscode/text/26/32#c_3_A",
+        "https://uscode.house.gov/us/usc/t26/s32/#c-3-A",
         # IRC 152(c)(2) is the relationship test.
-        "https://www.law.cornell.edu/uscode/text/26/152#c_2",
+        "https://uscode.house.gov/us/usc/t26/s152/#c-2",
         # IRC 152(c)(3)(B) waives the age test for permanently and totally disabled individuals.
-        "https://www.law.cornell.edu/uscode/text/26/152#c_3_B",
+        "https://uscode.house.gov/us/usc/t26/s152/#c-3-B",
     )
 
     def formula(person, period, parameters):

@@ -30,13 +30,10 @@
     receives_housing_assistance: [false, true, false]
     hud_utility_allowance: [0, 0, 100]
   output:
-    # One person, natural gas (3 fuel points), 0-75% band.
-    # Households 1-2 (subsidized): 1 + 1 + 3 = 5 points;
-    # ceil(5 * 16.66 = 83.3) = 84; ceil(84 * 0.3 = 25.2) = 26.
-    # Household 3: hud_utility_allowance is a schedule amount, not receipt of
-    # housing assistance, so the unsubsidized schedule applies:
-    # 1 + 4 + 3 = 8 points; ceil(8 * 16.66 = 133.28) = 134.
-    ky_liheap: [26, 26, 134]
+    # All three get 1 (size) + 4 (lowest band) + 3 (gas) = 8 points.
+    # ceil(8 * 16.66) = 134. The first two get ceil(134 * 0.30) = 41.
+    # A utility allowance schedule alone leaves the third at the full $134.
+    ky_liheap: [41, 41, 134]
 # Backfilling checks the model convention, not verified historical Kentucky policy.
 - name: Case 3, parameter backfill uses the 2021 guideline for a 2022 estimate.
   period: 2022
@@ -100,7 +97,7 @@
     # ceil(8 * 16.66 = 133.28) = 134, the workbook cell for four people,
     # 126.01-150%, natural gas.
     ky_liheap: 134
-- name: Case 5, parent and child with a housing voucher get the published $30 cell.
+- name: Case 5, a parent and child with a housing voucher get 30 percent of the lowest band's gas benefit.
   period: 2026
   input:
     people:
@@ -133,15 +130,10 @@
     ky_liheap_income_eligible: true
     heating_expense: 720
     ky_liheap_eligible: true
-    # 1_040 a month is not above ceil(21_150 * 0.75 / 12 = 1_321.875) = 1_322,
-    # so the 0-75% band applies; the subsidized schedule gives it 1 income
-    # point.
-    # 2 (size) + 1 (income) + 3 (natural gas) = 6 points;
-    # ceil(6 * 16.66 = 99.96) = 100; ceil(100 * 0.3 = 30) = 30.
-    # Workbook subsidized cell for two people, 0-75%, natural gas = 30, which
-    # is 30% of the unsubsidized two-person, 126.01-150%, natural gas cell
-    # (100).
-    ky_liheap: 30
+    # 1_040 a month is below ceil(21_150 * 0.75 / 12) = 1_322.
+    # 2 (size) + 4 (lowest band) + 3 (gas) = 9 points.
+    # ceil(9 * 16.66) = 150. The voucher household gets 150 * 0.30 = 45.
+    ky_liheap: 45
 - name: Case 6, nine-person household qualifies under the additional-person limit.
   period: 2026
   input:

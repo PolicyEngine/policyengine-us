@@ -29,6 +29,10 @@ metadata:
       href: https://www.medicaid.gov/medicaid/spa/downloads/CT-24-0003.pdf#page=7
     - title: Connecticut State Plan Amendment CT-24-0006, Medically Needy Income Level (effective March 1, 2024)
       href: https://www.medicaid.gov/medicaid/spa/downloads/CT-24-0006.pdf#page=7
+    - title: Connecticut Public Act 24-81, section 38 (Conn. Gen. Stat. § 17b-261(a))
+      href: https://www.cga.ct.gov/2024/ACT/PA/PDF/2024PA-00081-R00HB-05523-PA.PDF#page=68
+    - title: Connecticut State Plan Amendment CT-24-0026, Medically Needy Income Level (effective October 1, 2024)
+      href: https://www.medicaid.gov/medicaid/spa/downloads/CT-24-0026.pdf#page=7
     - title: Connecticut State Plan Amendment CT-25-0013, Medically Needy Income Level (effective March 1, 2025)
       href: https://www.medicaid.gov/medicaid/spa/downloads/CT-25-0013.pdf#page=7
     - title: Connecticut State Plan Amendment CT-26-0006, Medically Needy Income Level (effective March 1, 2026)
@@ -107,6 +111,8 @@ CT:
   2022-07-01: 879
   2024-01-01: 946
   2024-03-01: 980
+  # CT-24-0026 implements the increase under Public Act 24-81, section 38.
+  2024-10-01: 1_090
   2025-03-01: 1_128
   2026-03-01: 1_153
 DC:

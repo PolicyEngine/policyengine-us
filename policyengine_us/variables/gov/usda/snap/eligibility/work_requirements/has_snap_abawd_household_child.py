@@ -25,8 +25,8 @@ class has_snap_abawd_household_child(Variable):
         "even though HR1 is otherwise in effect."
     )
     reference = (
-        "https://www.law.cornell.edu/cfr/text/7/273.24#c_4",
-        "https://www.law.cornell.edu/uscode/text/7/2015#o_3",
+        "https://www.ecfr.gov/current/title-7/section-273.24#p-273.24(c)(4)",
+        "https://uscode.house.gov/us/usc/t7/s2015/#o-3",
     )
 
     def formula(person, period, parameters):

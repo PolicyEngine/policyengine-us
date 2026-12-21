@@ -1,6 +1,7 @@
 - name: alternate heating credit, heating costs below 3_340
   period: 2022
   input:
+    state_code: MI
     mi_household_resources: 1_000
     heating_expenses: 1_000
     mi_alternate_home_heating_credit_eligible: true
@@ -10,6 +11,7 @@
 - name: alternate heating credit, heating costs over 3_340
   period: 2022
   input:
+    state_code: MI
     mi_household_resources: 1_000
     heating_expenses: 4_000
     mi_alternate_home_heating_credit_eligible: true
@@ -19,6 +21,7 @@
 - name: alternate heating credit, alternate credit is 0
   period: 2022
   input:
+    state_code: MI
     mi_household_resources: 3_000
     heating_expenses: 300
     mi_alternate_home_heating_credit_eligible: true
@@ -30,6 +33,7 @@
   period: 2025
   absolute_error_margin: 0.01
   input:
+    state_code: MI
     mi_household_resources: 1_000
     heating_expenses: 4_000
     mi_alternate_home_heating_credit_eligible: true

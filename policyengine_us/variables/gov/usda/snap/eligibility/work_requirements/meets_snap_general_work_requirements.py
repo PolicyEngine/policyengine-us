@@ -23,11 +23,11 @@ class meets_snap_general_work_requirements(Variable):
         "compliance and overrides the noncompliance hook."
     )
     reference = (
-        "https://www.law.cornell.edu/cfr/text/7/273.7#a_1",
-        "https://www.law.cornell.edu/cfr/text/7/273.7#b_1",
-        "https://www.law.cornell.edu/cfr/text/7/273.7#f_1",
-        "https://www.law.cornell.edu/cfr/text/7/273.24#c_2",
-        "https://www.law.cornell.edu/cfr/text/7/273.7#j",
+        "https://www.ecfr.gov/current/title-7/section-273.7#p-273.7(a)(1)",
+        "https://www.ecfr.gov/current/title-7/section-273.7#p-273.7(b)(1)",
+        "https://www.ecfr.gov/current/title-7/section-273.7#p-273.7(f)(1)",
+        "https://www.ecfr.gov/current/title-7/section-273.24#p-273.24(c)(2)",
+        "https://www.ecfr.gov/current/title-7/section-273.7#p-273.7(j)",
     )
 
     def formula(person, period, parameters):

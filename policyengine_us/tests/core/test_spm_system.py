@@ -813,35 +813,39 @@ class RedefineHouseholdHead(Reform):
         self.update_variable(is_household_head)
 
 
-def test_reform_baseline_drops_holders_built_for_a_redefined_variable():
-    """A reform simulation's baseline is bound to its policy as core binds one.
-
-    The reform makes ``is_household_head``, an ``ETERNITY`` variable, yearly,
-    and the situation supplies it, so the reform simulation keeps it in yearly
-    storage. The baseline the simulation ends construction with is a branch of
-    it, given the baseline policy, and yearly storage cannot hold the baseline's
-    ``ETERNITY`` variable. Core's binding drops such a holder and the
-    variable's input records, as it does for the baseline core builds and the
-    one ``subsample`` builds, so the baseline reads the variable's default
-    rather than a value supplied for the reform's definition. The branch the
-    behavioural-response measurements run under baseline policy is also a
-    branch of the reform simulation given a baseline system, and is bound the
-    same way.
-    """
+def test_reform_baseline_refuses_input_built_for_a_redefined_variable():
+    """Construction must not silently replace a recorded input with a default."""
     situation = single_person_situation()
     situation["people"]["person"]["employment_income"] = {2024: 50_000}
     situation["people"]["person"]["is_household_head"] = {2024: True}
     # Without a supplied system the situation is read under the reform, whose
-    # definition is the yearly one.
+    # yearly storage cannot be bound to the baseline's ETERNITY variable.
+    with pytest.raises(
+        ValueError,
+        match="Baseline policy cannot hold the input given for is_household_head:",
+    ) as refused:
+        Simulation(
+            situation=situation,
+            reform=RedefineHouseholdHead,
+            spm={"geography_kind": "national"},
+        )
+    assert "_rebuild_baseline_branch" in [entry.name for entry in refused.traceback]
+
+
+def test_baseline_measurement_drops_holders_built_for_a_redefined_variable():
+    """An input set after construction is specific to the reform's definition."""
+    situation = single_person_situation()
+    situation["people"]["person"]["employment_income"] = {2024: 50_000}
     changed = Simulation(
         situation=situation,
         reform=RedefineHouseholdHead,
         spm={"geography_kind": "national"},
     )
     baseline = changed.baseline
+    changed.set_input("is_household_head", 2024, [True])
 
     assert changed.calculate("is_household_head", 2024)[0]
-    assert "is_household_head" not in baseline.person._holders
+    assert "is_household_head" in changed.person._holders
     assert "is_household_head" not in baseline.input_variables
     assert not any(
         name == "is_household_head" for name, _, _ in baseline._user_input_keys
@@ -850,8 +854,12 @@ def test_reform_baseline_drops_holders_built_for_a_redefined_variable():
     assert baseline.input_variables is not changed.input_variables
     assert_bound_to_own_policy(baseline)
     assert not baseline.calculate("is_household_head", 2024)[0]
+    # 2024 single: taxable income = 50,000 - 14,600 = 35,400;
+    # 11,600 * 10% + (35,400 - 11,600) * 12% = 4,016.
     np.testing.assert_array_equal(baseline.calculate("income_tax", 2024), 4_016)
 
+    reform_input_keys = set(changed._user_input_keys)
+    reform_input_variables = list(changed.input_variables)
     measurement = _baseline_measurement_branch(changed)
     assert "is_household_head" not in measurement.person._holders
     assert "is_household_head" not in measurement.input_variables
@@ -859,8 +867,20 @@ def test_reform_baseline_drops_holders_built_for_a_redefined_variable():
         name == "is_household_head" for name, _, _ in measurement._user_input_keys
     )
     assert measurement.input_variables is not changed.input_variables
+    assert measurement._user_input_keys is not changed._user_input_keys
+    assert changed._user_input_keys == reform_input_keys
+    assert changed.input_variables == reform_input_variables
+    assert "employment_income_before_lsr" in measurement.input_variables
+    assert any(
+        name == "employment_income_before_lsr"
+        for name, _, _ in measurement._user_input_keys
+    )
+    np.testing.assert_array_equal(
+        measurement.calculate("employment_income_before_lsr", 2024), 50_000
+    )
     assert_bound_to_own_policy(measurement)
     assert not measurement.calculate("is_household_head", 2024)[0]
+    assert changed.calculate("is_household_head", 2024)[0]
 
 
 SUBSAMPLED_REFORMS = {
@@ -916,7 +936,9 @@ def test_subsampling_never_changes_which_policy_a_holder_belongs_to(
     belongs to that policy. The rebuilt baseline arm has no baseline of its
     own, holds nothing that only the reform defines, and keeps no holder the
     reform built for its own definition of a variable: here, yearly storage
-    for the baseline's ``ETERNITY`` ``is_household_head``.
+    for the baseline's ``ETERNITY`` ``is_household_head``. Construction branches
+    the arm again after it moves inputs, and that arm holds to the same
+    invariant before any subsampling.
 
     Core 3.33.1 and later rebuild from recorded inputs without exporting
     calculated values as inputs; earlier versions also exported calculated
@@ -932,6 +954,13 @@ def test_subsampling_never_changes_which_policy_a_holder_belongs_to(
         reform=SUBSAMPLED_REFORMS[reform],
         spm={"geography_kind": "national"},
     )
+    # The dataset gives no is_household_head, and after construction neither
+    # the reform nor its arm holds a holder for it, with or without the
+    # rebuild's drop. So this checks that both arms start bound to their own
+    # policy; test_the_rebuild_drops_a_holder_the_reform_built_with_no_input,
+    # in tests/core/test_reform_baseline_arm_inputs.py, pins that drop.
+    for simulation in (changed, changed.baseline):
+        assert_bound_to_own_policy(simulation)
     policies = {
         "reform": changed.tax_benefit_system,
         "baseline": changed.baseline.tax_benefit_system,
