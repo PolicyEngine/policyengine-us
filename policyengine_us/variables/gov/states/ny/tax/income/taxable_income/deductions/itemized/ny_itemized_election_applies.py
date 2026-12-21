@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ny.tax.income.taxable_income.deductions.itemized.ny_itemizes import (
     coordinated_spouse_heads,
+    federal_itemization_eligibility,
     get_ny_itemization_branch,
     release_ny_itemization_branch,
     require_matching_spouse_elections,
@@ -32,7 +33,9 @@ class ny_itemized_election_applies(Variable):
                 branch_name, branch = get_ny_itemization_branch(
                     tax_unit, period, itemizes=True
                 )
-                elects = elects & branch.calculate("tax_unit_itemizes", period)
+                elects = elects & federal_itemization_eligibility(
+                    tax_unit, period, branch
+                )
             finally:
                 release_ny_itemization_branch(simulation, branch_name, branch)
         spouse_heads = coordinated_spouse_heads(tax_unit, period, elects)

@@ -3,6 +3,37 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
 
 
+def _expand_annual_alias_years(raw_period):
+    """Return annual ``Period``s that ``raw_period`` stores into in Core."""
+    if isinstance(raw_period, (bool, np.bool_)):
+        return []
+    try:
+        p_key = as_period(raw_period)
+    except Exception:
+        return []
+    if p_key is None:
+        return []
+    if p_key.unit == YEAR and p_key.size == 1:
+        return [p_key]
+    if p_key.unit not in (DAY, MONTH) or p_key.size < 1 or p_key.start.day != 1:
+        return []
+    start = p_key.start
+    end = start.offset(p_key.size, p_key.unit)
+    is_date = p_key.unit == DAY and p_key.size == 1
+    is_short_months = p_key.unit == MONTH and end < start.offset(1, YEAR)
+    is_whole_years = end.day == 1 and end.month == start.month and end > start
+    if is_date or is_short_months:
+        return [start.period(YEAR)]
+    if is_whole_years:
+        years = []
+        cur = start.period(YEAR)
+        while cur.start < end:
+            years.append(cur)
+            cur = cur.offset(1)
+        return years
+    return []
+
+
 def _period_targets_year(raw_period, target_period):
     """Return True if ``raw_period`` stores into ``target_period`` in Core."""
     if isinstance(raw_period, (bool, np.bool_)):
@@ -17,22 +48,41 @@ def _period_targets_year(raw_period, target_period):
         return True
     if target_period.unit != YEAR or target_period.size != 1:
         return False
-    if p_key.unit not in (DAY, MONTH) or p_key.size < 1 or p_key.start.day != 1:
-        return False
-    start = p_key.start
-    end = start.offset(p_key.size, p_key.unit)
-    is_date = p_key.unit == DAY and p_key.size == 1
-    is_short_months = p_key.unit == MONTH and end < start.offset(1, YEAR)
-    is_whole_years = end.day == 1 and end.month == start.month and end > start
-    if is_date or is_short_months:
-        return start.period(YEAR) == target_period
-    if is_whole_years:
-        cur = start.period(YEAR)
-        while cur.start < end:
-            if cur == target_period:
-                return True
-            cur = cur.offset(1)
-    return False
+    return target_period in _expand_annual_alias_years(p_key)
+
+
+def _is_linked_marital_pair(person):
+    """Return per-person mask for 2-person marital pairs that represent spouses.
+
+    Explicitly declared ``marital_units`` represent spouses even when they live
+    at separate addresses (N.Y. Tax Law §§ 615(b)(1), 606(b)(3)(C)). When a
+    batch situation omits ``marital_units``, Core places every person into a
+    single default marital unit, so require co-residence in that fallback case.
+    """
+    marital_unit = person.marital_unit
+    two_person = marital_unit.nb_persons() == 2
+    home = person.household.members_entity_id
+    same_home = marital_unit.min(home) == marital_unit.max(home)
+    simulation = person.simulation
+    situation = getattr(simulation, "_ltss_builder_input", None)
+    if not isinstance(situation, dict):
+        situation = getattr(simulation, "situation_input", None)
+    if isinstance(situation, dict):
+        declared_mus = situation.get("marital_units")
+        if not isinstance(declared_mus, dict) or not declared_mus:
+            return two_person & same_home
+        declared_ids = {str(k) for k in declared_mus}
+        axes = situation.get("axes")
+        if not axes:
+            mu_ids = marital_unit.ids
+            declared_mu_flag = np.asarray(
+                [str(mid) in declared_ids for mid in mu_ids], dtype=bool
+            )
+            return two_person & (same_home | marital_unit.project(declared_mu_flag))
+        # Axes replicate declared marital units by appending cell suffixes;
+        # check whether each marital unit was declared (not an auto-singleton).
+        return two_person
+    return two_person
 
 
 def _tax_unit_explicit_input_mask(tax_unit, variable_name, period):
@@ -52,8 +102,7 @@ def _tax_unit_explicit_input_mask(tax_unit, variable_name, period):
             visible_branches.add(getattr(cur, "branch_name", "default"))
             cur = getattr(cur, "parent_branch", None)
         if any(
-            bn in visible_branches and _period_targets_year(p_set, target_period)
-            for bn, p_set in live_sets
+            bn in visible_branches and p_set == target_period for bn, p_set in live_sets
         ):
             return np.ones(tax_unit.count, dtype=bool)
     situation = getattr(simulation, "_ltss_builder_input", None)
@@ -66,8 +115,9 @@ def _tax_unit_explicit_input_mask(tax_unit, variable_name, period):
         return np.ones(tax_unit.count, dtype=bool)
 
     default_period = getattr(simulation, "_ltss_builder_default_period", None)
+    explicit_by_id = {}
     base_mask = []
-    for unit_data in tax_units.values():
+    for unit_id, unit_data in tax_units.items():
         supplied = False
         if isinstance(unit_data, dict) and variable_name in unit_data:
             raw = unit_data[variable_name]
@@ -84,13 +134,22 @@ def _tax_unit_explicit_input_mask(tax_unit, variable_name, period):
                     if default_period is None
                     else _period_targets_year(default_period, target_period)
                 )
+        explicit_by_id[str(unit_id)] = supplied
         base_mask.append(supplied)
 
     axes = situation.get("axes")
-    if isinstance(axes, (list, tuple)):
+    n_cells = 1
+    if isinstance(axes, (list, tuple)) and axes:
         for group in axes:
-            if not isinstance(group, (list, tuple)):
+            if not isinstance(group, (list, tuple)) or not group:
                 continue
+            first_cnt = group[0].get("count") if isinstance(group[0], dict) else None
+            if (
+                isinstance(first_cnt, (int, np.integer))
+                and not isinstance(first_cnt, (bool, np.bool_))
+                and int(first_cnt) >= 1
+            ):
+                n_cells *= int(first_cnt)
             for axis in group:
                 if isinstance(axis, dict) and axis.get("name") == variable_name:
                     ax_period = axis.get("period", default_period)
@@ -107,10 +166,30 @@ def _tax_unit_explicit_input_mask(tax_unit, variable_name, period):
                             base_mask[idx_int] = True
 
     n_base = len(base_mask)
-    if n_base == tax_unit.count:
-        return np.asarray(base_mask, dtype=bool)
-    if tax_unit.count % n_base == 0:
-        return np.tile(np.asarray(base_mask, dtype=bool), tax_unit.count // n_base)
+    if n_cells == 1:
+        # Match by actual tax-unit ID so auto-created singleton tax units for
+        # undeclared people never inherit another return's explicit-input mask.
+        tu_ids = getattr(tax_unit, "ids", None)
+        if tu_ids is not None and len(tu_ids) == tax_unit.count:
+            return np.asarray(
+                [explicit_by_id.get(str(uid), False) for uid in tu_ids], dtype=bool
+            )
+        if n_base == tax_unit.count:
+            return np.asarray(base_mask, dtype=bool)
+        if n_base < tax_unit.count:
+            padded = np.zeros(tax_unit.count, dtype=bool)
+            padded[:n_base] = np.asarray(base_mask, dtype=bool)
+            return padded
+        return np.ones(tax_unit.count, dtype=bool)
+
+    if tax_unit.count % n_cells == 0:
+        n_pre = tax_unit.count // n_cells
+        if n_pre == n_base:
+            return np.tile(np.asarray(base_mask, dtype=bool), n_cells)
+        if n_base < n_pre:
+            pre_mask = np.zeros(n_pre, dtype=bool)
+            pre_mask[:n_base] = np.asarray(base_mask, dtype=bool)
+            return np.tile(pre_mask, n_cells)
     return np.ones(tax_unit.count, dtype=bool)
 
 
@@ -132,14 +211,9 @@ def linked_separate_spouse_household_inputs(
 
     person = tax_unit.members
     marital_unit = person.marital_unit
-    home = person.household.members_entity_id
-    same_home = marital_unit.min(home) == marital_unit.max(home)
     sep_head = person("is_tax_unit_head", period) & tax_unit.project(separate)
     linked_sep_head = (
-        sep_head
-        & same_home
-        & (marital_unit.nb_persons() == 2)
-        & (marital_unit.sum(sep_head) == 2)
+        sep_head & _is_linked_marital_pair(person) & (marital_unit.sum(sep_head) == 2)
     )
     if not linked_sep_head.any():
         return spouse_agi, spouse_exemptions

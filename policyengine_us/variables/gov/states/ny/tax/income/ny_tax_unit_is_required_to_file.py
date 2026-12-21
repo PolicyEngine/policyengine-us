@@ -80,13 +80,14 @@ class ny_tax_unit_is_required_to_file(Variable):
         # exemption amount), federal tax_unit_is_required_to_file adds the full
         # exemption amount even for a claimable dependent whose exemption
         # amount is zero under IRC section 6012(a)(1)(D)(ii). Following the
-        # statute directly, IRC section 6012(a)(1)(A)(i), (B), (C), and (D)(ii)
-        # require a return when gross income equals or exceeds (>=) the limited
-        # basic standard deduction plus the age-65+ additional standard
-        # deduction (excluding blindness) plus exemption amounts only for
-        # non-claimable spouses — and gross_income >= 0 for a married separate
-        # dependent (2017 Form 1040 Chart B, p. 9 instead states $5; statute
-        # controls).
+        # statute directly, IRC section 6012(a)(1)(A)(i)-(iv), (B), (C), and
+        # (D)(ii) require a return when gross income equals or exceeds (>=) the
+        # limited basic standard deduction plus the age-65+ additional standard
+        # deduction (excluding blindness) with zero exemption amount (including
+        # 2 x $0 on a joint return when either spouse is claimable), and
+        # gross_income >= 0 when filing married separately or when the other
+        # spouse itemizes (2017 Form 1040 Chart B, p. 9 instead states $5;
+        # statute controls).
         if not p_irs.standard_deduction_rule.applies:
             p_fed = parameters(period).gov.irs
             exemption_amount = (

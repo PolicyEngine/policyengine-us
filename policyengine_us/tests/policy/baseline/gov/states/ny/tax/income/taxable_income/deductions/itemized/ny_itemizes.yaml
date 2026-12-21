@@ -1210,3 +1210,88 @@
   output:
     ny_tax_unit_is_required_to_file: [true, true]
     ny_itemized_election_applies: [false, false]
+
+- name: 2017 joint return with one claimable spouse uses statutory zero-exemption $3,350 threshold
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 30, employment_income: 3_000}
+      spouse: {age: 20, claimable_as_dependent_on_another_return: true, taxable_interest_income: 350}
+    tax_units:
+      tu: {members: [head, spouse]}
+    households:
+      hh: {members: [head, spouse], state_code: NY}
+  output:
+    ny_tax_unit_is_required_to_file: true
+
+- name: Mixed annual input aliases for ny_tax_unit_is_required_to_file preserve both returns
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 16_000}
+      b: {age: 38, claimable_as_dependent_on_another_return: true, aca_advance_ptc_paid_on_eligible_estimate: true}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE, ny_itemizes: true, ny_tax_unit_is_required_to_file: {2025: true}}
+      b_return: {members: [b], filing_status: SEPARATE, ny_itemizes: false, ny_tax_unit_is_required_to_file: {"2025-01": true}}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: NY}
+  output:
+    ny_tax_unit_is_required_to_file: [true, true]
+    ny_income_tax: [2_145, 0]
+
+- name: Explicitly linked spouses living at separate NY addresses coordinate deductions
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 16_000}
+      b: {age: 38, employment_income: 50_000}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE, ny_itemizes: true}
+      b_return: {members: [b], filing_status: SEPARATE, ny_itemizes: false}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home_a: {members: [a], state_code: NY}
+      home_b: {members: [b], state_code: NY}
+  output:
+    ny_itemized_election_applies: [false, false]
+    ny_income_tax: [2_145, 2_145]
+
+- name: Automatically created singleton tax unit does not inherit another unit's explicit filing override
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000}
+      b: {age: 40, employment_income: 50_000}
+    tax_units:
+      tu_a: {members: [a], ny_tax_unit_is_required_to_file: false}
+    households:
+      hh_a: {members: [a], state_code: NY}
+      hh_b: {members: [b], state_code: NY}
+  output:
+    ny_tax_unit_is_required_to_file: [false, true]
+
+- name: 2017 paired separate election propagates linked spouse federal itemization under IRC 63(c)(6)(A)
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, real_estate_taxes: 20_000}
+      b: {age: 38, employment_income: 50_000, real_estate_taxes: 2_000}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE}
+      b_return: {members: [b], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: NY}
+  output:
+    ny_itemizes: [true, true]
+    ny_itemized_election_applies: [true, true]
+    ny_income_tax: [1_555.42, 2_630.02]

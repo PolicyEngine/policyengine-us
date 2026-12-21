@@ -297,6 +297,108 @@ def _is_valid_ltci_axis(ax, n_people):
     return True
 
 
+def _normalize_ny_annual_aliases(input_dict, tax_benefit_system):
+    """Normalize mixed annual aliases for NY sparse-explicit tax-unit vars.
+
+    Core builds one array per distinct period key across all tax units, so
+    mixing ``{2025: true}`` on one return and ``{"2025-01": true}`` on another
+    causes the second key to overwrite or skip the first. Normalizing single-
+    and whole-year aliases to canonical annual keys before building preserves
+    every unit's supplied entry.
+    """
+    if not isinstance(input_dict, dict):
+        return input_dict
+    tax_units = input_dict.get("tax_units")
+    if not isinstance(tax_units, dict) or not tax_units:
+        return input_dict
+    _ny_vars = (
+        "ny_tax_unit_is_required_to_file",
+        "spouse_separate_adjusted_gross_income",
+        "spouse_separate_tax_unit_size",
+    )
+    needs_norm = False
+    for udata in tax_units.values():
+        if not isinstance(udata, dict):
+            continue
+        for vname in _ny_vars:
+            raw = udata.get(vname)
+            if isinstance(raw, dict):
+                for rk in raw:
+                    if not (
+                        isinstance(rk, int)
+                        or (isinstance(rk, str) and rk.isdigit() and len(rk) == 4)
+                    ):
+                        needs_norm = True
+                        break
+            if needs_norm:
+                break
+        if needs_norm:
+            break
+    if not needs_norm:
+        return input_dict
+
+    from policyengine_core.holders import set_input_divide_by_period
+    from policyengine_us.variables.gov.states.ny.tax.income.credits.ny_household_credit_potential import (
+        _expand_annual_alias_years,
+    )
+
+    new_tus = {}
+    changed = False
+    for uid, udata in tax_units.items():
+        if not isinstance(udata, dict):
+            new_tus[uid] = udata
+            continue
+        new_u = None
+        for vname in _ny_vars:
+            raw = udata.get(vname)
+            if not isinstance(raw, dict):
+                continue
+            var = tax_benefit_system.variables.get(vname)
+            divides = (
+                var is not None
+                and getattr(var, "set_input", None) is set_input_divide_by_period
+            )
+            norm_map = {}
+            unit_changed = False
+            for rk, rv in raw.items():
+                years = _expand_annual_alias_years(rk)
+                if not years:
+                    norm_map[rk] = rv
+                    continue
+                if len(years) == 1 and str(rk) == str(years[0]):
+                    norm_map[str(years[0])] = rv
+                    continue
+                unit_changed = True
+                per_year_val = (
+                    rv / len(years)
+                    if (
+                        divides
+                        and len(years) > 1
+                        and isinstance(rv, (int, float))
+                        and not isinstance(rv, bool)
+                    )
+                    else rv
+                )
+                for yr in years:
+                    yr_key = str(yr)
+                    # Core's set_input_dispatch_by_period / divide_by_period skips
+                    # sub-periods that already have an input when expanding a
+                    # non-YEAR alias; an exact YEAR key overwrites.
+                    if yr_key not in norm_map:
+                        norm_map[yr_key] = per_year_val
+            if unit_changed:
+                if new_u is None:
+                    new_u = dict(udata)
+                new_u[vname] = norm_map
+                changed = True
+        new_tus[uid] = new_u if new_u is not None else udata
+    if not changed:
+        return input_dict
+    new_input = dict(input_dict)
+    new_input["tax_units"] = new_tus
+    return new_input
+
+
 def _install_ltci_multidim_hook():
     from policyengine_core.simulations.simulation import Simulation as CoreSimBuild
     from policyengine_core.simulations.simulation_builder import SimulationBuilder
@@ -308,12 +410,12 @@ def _install_ltci_multidim_hook():
         def wrapped_build_from_entities(
             self, tax_benefit_system, input_dict, simulation=None, *args, **kwargs
         ):
-            raw_input = input_dict
+            raw_input = _normalize_ny_annual_aliases(input_dict, tax_benefit_system)
             tok_b = _IN_CSRA_BUILD.set(True)
             target = _ENTITY_BUILD_SIMULATION.set(simulation)
             try:
                 sim = orig_build(
-                    self, tax_benefit_system, input_dict, simulation, *args, **kwargs
+                    self, tax_benefit_system, raw_input, simulation, *args, **kwargs
                 )
             finally:
                 _ENTITY_BUILD_SIMULATION.reset(target)
@@ -812,41 +914,84 @@ def _install_ltci_multidim_hook():
                 "spouse_separate_tax_unit_size",
                 "ny_tax_unit_is_required_to_file",
             )
-            _ny_new_prov = False
-            _p_h_ny = None
-            if (
+            _is_ny_prov_var = (
                 is_live_rt
                 and v_name_s in _NY_EXPLICIT_PROVENANCE_VARS
                 and period is not None
                 and not getattr(self.variable, "is_neutralized", False)
-            ):
+            )
+            _ny_before_arrs = None
+            _ny_before_seq = None
+            if _is_ny_prov_var:
                 try:
-                    from policyengine_core import periods as _pe_h_ny
+                    from policyengine_core.holders import get_stored_input as _ny_gsi
 
-                    _p_h_ny = _pe_h_ny.period(period)
-                    _rec_ny = getattr(self, "_ltss_set_inputs", None) or ()
-                    _ny_new_prov = (branch_name, _p_h_ny) not in _rec_ny
+                    _ny_before_arrs = {
+                        _p_b: _ny_gsi(self, _p_b, branch_name)
+                        for _p_b in self.get_input_periods(branch_name=branch_name)
+                    }
+                    _ms = getattr(self, "_memory_storage", None)
+                    _ny_before_seq = (
+                        dict(getattr(_ms, "_sequence_numbers", ()))
+                        if _ms is not None
+                        else {}
+                    )
                 except Exception:
-                    pass
+                    _ny_before_arrs = {}
+                    _ny_before_seq = {}
             res = orig_h_set_input(self, period, array, branch_name=branch_name)
             # Batch 6 R60 P2 #2: an ignored write to a neutralized variable
             # must NEVER mutate explicit markers, _ltss_set_inputs, or _inputs_set.
             if getattr(self.variable, "is_neutralized", False):
                 return res
+            _ny_written_periods = []
+            _ny_new_prov = False
+            if _is_ny_prov_var:
+                try:
+                    from policyengine_core.holders import get_stored_input as _ny_gsi
+
+                    _ms_a = getattr(self, "_memory_storage", None)
+                    _ny_after_seq = (
+                        getattr(_ms_a, "_sequence_numbers", {})
+                        if _ms_a is not None
+                        else {}
+                    )
+                    for _p_a in self.get_input_periods(branch_name=branch_name):
+                        _arr_a = _ny_gsi(self, _p_a, branch_name)
+                        _skey = f"{branch_name}:{_p_a}"
+                        if (
+                            _p_a not in _ny_before_arrs
+                            or _arr_a is not _ny_before_arrs[_p_a]
+                            or _ny_after_seq.get(_skey) != _ny_before_seq.get(_skey)
+                        ):
+                            _ny_written_periods.append(_p_a)
+                    _rec_ny = getattr(self, "_ltss_set_inputs", None) or ()
+                    _ny_new_prov = any(
+                        (branch_name, _pw) not in _rec_ny for _pw in _ny_written_periods
+                    )
+                except Exception:
+                    pass
             if is_noop_h and not _ny_new_prov:
                 return res
             if is_live_rt:
                 # Batch 6 R60 P2 #4 & R66 P2 #1: direct Holder.set_input writes on
                 # age, pregnancy, ABD, or LTSS inputs must record _ltss_set_inputs
                 # identically to Simulation.set_input and clear stale derived caches.
+                # For NY sparse-explicit vars, record ONLY surviving annual periods
+                # actually written by Core (never ignored aliases or raw spans).
                 try:
-                    from policyengine_core import periods as _pe_h_set
-
-                    _p_h_set = _pe_h_set.period(period)
                     _rec_h = getattr(self, "_ltss_set_inputs", None)
-                    self._ltss_set_inputs = (
-                        frozenset(_rec_h) if _rec_h is not None else frozenset()
-                    ) | {(branch_name, _p_h_set)}
+                    _base_rec = frozenset(_rec_h) if _rec_h is not None else frozenset()
+                    if _is_ny_prov_var:
+                        if _ny_written_periods:
+                            self._ltss_set_inputs = _base_rec | {
+                                (branch_name, _pw) for _pw in _ny_written_periods
+                            }
+                    else:
+                        from policyengine_core import periods as _pe_h_set
+
+                        _p_h_set = _pe_h_set.period(period)
+                        self._ltss_set_inputs = _base_rec | {(branch_name, _p_h_set)}
                 except Exception:
                     pass
                 if _ny_new_prov and sim_s is not None:
@@ -980,13 +1125,23 @@ def _install_ltci_multidim_hook():
                         from policyengine_core import periods as _pe_h_del
 
                         _p_h_del = _pe_h_del.period(period)
+                        _surviving_in = set(self.get_input_periods(branch_name=bn_d))
                         self._ltss_set_inputs = frozenset(
                             e
                             for e in _rec_d
                             if not (
                                 e[0] == bn_d
-                                and e[1].start >= _p_h_del.start
-                                and e[1].stop <= _p_h_del.stop
+                                and (
+                                    (
+                                        e[1].start >= _p_h_del.start
+                                        and e[1].stop <= _p_h_del.stop
+                                    )
+                                    or (
+                                        e[1].start <= _p_h_del.stop
+                                        and e[1].stop >= _p_h_del.start
+                                        and e[1] not in _surviving_in
+                                    )
+                                )
                             )
                         )
                 except Exception:
@@ -7131,8 +7286,23 @@ def _install_sparse_initial_flag_hook():
             ny_req_v = self.tax_benefit_system.variables.get(
                 "ny_tax_unit_is_required_to_file"
             )
+            ny_req_abolished = False
             if (
                 ny_req_v is not None
+                and not getattr(ny_req_v, "is_neutralized", False)
+                and not getattr(ny_req_v, "is_deleted", False)
+            ):
+                try:
+                    ab_ny = self.tax_benefit_system.parameters(period).gov.abolitions
+                    if "ny_tax_unit_is_required_to_file" in ab_ny and bool(
+                        ab_ny["ny_tax_unit_is_required_to_file"]
+                    ):
+                        ny_req_abolished = True
+                except Exception:
+                    pass
+            if (
+                ny_req_v is not None
+                and not ny_req_abolished
                 and not getattr(ny_req_v, "is_neutralized", False)
                 and not getattr(ny_req_v, "is_deleted", False)
             ):
@@ -7148,14 +7318,20 @@ def _install_sparse_initial_flag_hook():
                     in_resolve = _in_ny_req_resolve.get()
                     if resolve_key not in in_resolve:
                         formula = ny_req_v.get_formula(period)
-                        if formula is not None:
+                        if formula is not None or ny_req_v.adds or ny_req_v.subtracts:
                             tok = _in_ny_req_resolve.set(in_resolve | {resolve_key})
                             try:
-                                computed_req = formula(
-                                    self.tax_unit,
-                                    period,
-                                    self.tax_benefit_system.parameters,
+                                computed_req = self._run_formula(
+                                    ny_req_v, self.tax_unit, period
                                 )
+                                if computed_req is None:
+                                    import numpy as np
+
+                                    computed_req = np.full(
+                                        self.tax_unit.count,
+                                        ny_req_v.default_value,
+                                        dtype=bool,
+                                    )
                                 defined_for = getattr(ny_req_v, "defined_for", None)
                                 if defined_for is not None:
                                     import numpy as np

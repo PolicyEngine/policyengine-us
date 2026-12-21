@@ -81,8 +81,14 @@ def test_ny_itemizes_releases_comparison_branches_post_and_pre_2018():
         sim = Simulation(situation=situation)
         tax = sim.calculate("ny_income_tax", year)
         branch_names = _all_branch_names(sim)
-        assert "ny_itemizing" not in branch_names
-        assert "ny_not_itemizing" not in branch_names
+        for temp_name in (
+            "ny_itemizing",
+            "ny_not_itemizing",
+            "__ny_itemizing",
+            "__ny_not_itemizing",
+            "__ny_coord_not_itemizing",
+        ):
+            assert temp_name not in branch_names
 
         ro_sim = Simulation(situation=situation)
         ro_sim.make_read_only()
@@ -115,6 +121,52 @@ def test_ny_preexisting_same_name_branches_preserved():
         sim.calculate("ny_itemizes", 2026)
         assert sim.branches["ny_itemizing"] is orig_itemizing
         assert sim.branches["ny_not_itemizing"] is orig_not_itemizing
+        for temp_name in (
+            "__ny_itemizing",
+            "__ny_not_itemizing",
+            "__ny_coord_not_itemizing",
+        ):
+            assert temp_name not in _all_branch_names(sim)
+
+
+def test_ny_comparison_branch_cleanup_on_set_input_failure(monkeypatch):
+    """Failed comparison-branch initialization must not leave temporary branches registered."""
+    from policyengine_core.simulations import Simulation as CoreSim
+
+    sit = {
+        "people": {
+            "a": {
+                "age": {"2025": 40},
+                "employment_income": {"2025": 50_000},
+                "deductible_mortgage_interest": {"2025": 16_000},
+            },
+            "b": {"age": {"2025": 38}, "employment_income": {"2025": 50_000}},
+        },
+        "tax_units": {
+            "a_return": {"members": ["a"], "filing_status": {"2025": "SEPARATE"}},
+            "b_return": {"members": ["b"], "filing_status": {"2025": "SEPARATE"}},
+        },
+        "marital_units": {"couple": {"members": ["a", "b"]}},
+        "households": {"home": {"members": ["a", "b"], "state_code": {"2025": "NY"}}},
+    }
+    orig_set_input = CoreSim.set_input
+    for target_prefix in (
+        "__ny_coord_not_itemizing",
+        "__ny_itemizing",
+        "__ny_not_itemizing",
+    ):
+        sim = Simulation(situation=sit)
+
+        def _failing_set_input(self, variable, period, value, _pfx=target_prefix):
+            if getattr(self, "branch_name", "") == _pfx:
+                raise RuntimeError("injected branch set_input failure")
+            return orig_set_input(self, variable, period, value)
+
+        monkeypatch.setattr(CoreSim, "set_input", _failing_set_input)
+        with pytest.raises(RuntimeError, match="injected branch set_input failure"):
+            sim.calculate("ny_itemizes", 2025)
+        monkeypatch.setattr(CoreSim, "set_input", orig_set_input)
+        assert target_prefix not in _all_branch_names(sim)
 
 
 def test_medicaid_medically_needy_parental_deeming_guard_and_precision(monkeypatch):

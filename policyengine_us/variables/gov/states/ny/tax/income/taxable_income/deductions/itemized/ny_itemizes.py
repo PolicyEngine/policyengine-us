@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ny.tax.income.credits.ny_household_credit_potential import (
+    _is_linked_marital_pair,
     _tax_unit_explicit_input_mask,
 )
 
@@ -30,6 +31,25 @@ EITCS_THE_ELECTION_MOVES = ["ny_eitc", "ny_supplemental_eitc"]
 def _unique_ny_branch_name(simulation, base_name: str) -> str:
     """Return a collision-free temporary branch name for NY comparisons."""
     reserved = set(simulation._get_visible_branch_names()) | set(simulation.branches)
+    for pop in simulation.populations.values():
+        for holder in pop._holders.values():
+            for storage in (
+                getattr(holder, "_memory_storage", None),
+                getattr(holder, "_disk_storage", None),
+            ):
+                if storage is None:
+                    continue
+                arrays = getattr(storage, "_arrays", None)
+                if isinstance(arrays, dict):
+                    for key in arrays:
+                        if isinstance(key, str) and ":" in key:
+                            reserved.add(key.split(":", 1)[0])
+                elif hasattr(storage, "get_known_branch_periods"):
+                    try:
+                        for bname, _p in storage.get_known_branch_periods():
+                            reserved.add(bname)
+                    except Exception:
+                        pass
     branch_name = base_name
     suffix = 0
     while branch_name in reserved:
@@ -38,7 +58,7 @@ def _unique_ny_branch_name(simulation, base_name: str) -> str:
     return branch_name
 
 
-def get_ny_itemization_branch(tax_unit, period, itemizes: bool):
+def get_ny_itemization_branch(tax_unit, period, itemizes: bool, extra_overrides=None):
     """Calculate the tax under a hypothetical New York election on an isolated branch."""
     # Before 2018, federal itemization depends on NYC tax under the proposed
     # election. Apply the hypothetical election before testing federal
@@ -50,19 +70,76 @@ def get_ny_itemization_branch(tax_unit, period, itemizes: bool):
     overrides = {
         "ny_itemized_election_applies": np.full(tax_unit.count, itemizes, dtype=bool)
     }
-    branch = get_override_branch(simulation, branch_name, period, overrides)
+    if extra_overrides:
+        overrides.update(extra_overrides)
+    try:
+        branch = get_override_branch(simulation, branch_name, period, overrides)
+    except BaseException:
+        simulation.branches.pop(branch_name, None)
+        raise
     return branch_name, branch
 
 
 def release_ny_itemization_branch(simulation, name: str | None, branch):
     """Release an isolated temporary NY comparison branch."""
-    if (
-        name is not None
-        and branch is not None
-        and branch is not simulation
-        and simulation.branches.get(name) is branch
-    ):
+    if name is None:
+        return
+    if branch is None:
+        simulation.branches.pop(name, None)
+    elif branch is not simulation and simulation.branches.get(name) is branch:
         del simulation.branches[name]
+
+
+def federal_itemization_eligibility(tax_unit, period, itemizing):
+    """Return pre-2018 federal itemization eligibility with IRC § 63(c)(6)(A) pairing.
+
+    When two linked separate spouses are modeled together and one itemizes
+    federally, IRC § 63(c)(6)(A) sets the other spouse's federal standard
+    deduction to zero (``separate_filer_itemizes=True``), enabling both spouses
+    to itemize federally and on their coordinated New York returns.
+    """
+    may_itemize = itemizing.calculate("tax_unit_itemizes", period)
+    person = tax_unit.members
+    filing_status = tax_unit("filing_status", period)
+    separate = filing_status == filing_status.possible_values.SEPARATE
+    if not (separate.any() and may_itemize.any()):
+        return may_itemize
+    head = person("is_tax_unit_head", period)
+    in_ny = person.household("state_code", period) == StateCode.NY
+    separate_head = head & in_ny & tax_unit.project(separate)
+    marital_unit = person.marital_unit
+    linked_heads = (
+        separate_head
+        & _is_linked_marital_pair(person)
+        & (marital_unit.sum(separate_head) == 2)
+    )
+    if not linked_heads.any():
+        return may_itemize
+    fed_item_head = linked_heads & tax_unit.project(may_itemize)
+    partner_fed_item = tax_unit.any(
+        linked_heads & ((marital_unit.sum(fed_item_head) - fed_item_head) > 0)
+    )
+    explicit_sfi = _tax_unit_explicit_input_mask(
+        tax_unit, "separate_filer_itemizes", period
+    )
+    needs_sfi = partner_fed_item & ~may_itemize & ~explicit_sfi
+    if not needs_sfi.any():
+        return may_itemize
+    current_sfi = itemizing.calculate("separate_filer_itemizes", period)
+    sfi_name = None
+    sfi_branch = None
+    try:
+        sfi_name, sfi_branch = get_ny_itemization_branch(
+            tax_unit,
+            period,
+            itemizes=True,
+            extra_overrides={"separate_filer_itemizes": current_sfi | needs_sfi},
+        )
+        return may_itemize | (
+            needs_sfi & sfi_branch.calculate("tax_unit_itemizes", period)
+        )
+    finally:
+        release_ny_itemization_branch(tax_unit.simulation, sfi_name, sfi_branch)
 
 
 def coordinated_spouse_heads(tax_unit, period, elects):
@@ -77,15 +154,7 @@ def coordinated_spouse_heads(tax_unit, period, elects):
     in_ny = person.household("state_code", period) == StateCode.NY
     separate_head = head & in_ny & tax_unit.project(separate)
     marital_unit = person.marital_unit
-    # The marital unit represents cohabiting spouses. The default unit
-    # can span unrelated households in a batch of returns.
-    home = person.household.members_entity_id
-    same_home = marital_unit.min(home) == marital_unit.max(home)
-    couple = (
-        same_home
-        & (marital_unit.nb_persons() == 2)
-        & (marital_unit.sum(separate_head) == 2)
-    )
+    couple = _is_linked_marital_pair(person) & (marital_unit.sum(separate_head) == 2)
     linked_heads = separate_head & couple
     if not linked_heads.any():
         return linked_heads
@@ -209,7 +278,9 @@ class ny_itemizes(Variable):
                 itemizing_name, itemizing = get_ny_itemization_branch(
                     tax_unit, period, itemizes=True
                 )
-                may_itemize = itemizing.calculate("tax_unit_itemizes", period)
+                may_itemize = federal_itemization_eligibility(
+                    tax_unit, period, itemizing
+                )
                 if not may_itemize.any():
                     return may_itemize
             else:

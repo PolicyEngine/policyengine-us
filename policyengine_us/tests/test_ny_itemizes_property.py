@@ -441,3 +441,163 @@ def test_r9_ny_nyc_order_aliases_nonresident_branch_equality_and_2017_joint():
     assert sim_2017.calculate("ny_tax_unit_is_required_to_file", 2017).tolist() == [
         True
     ]
+
+
+def test_r10_ny_filing_override_abolition_reform_and_holder_isolation():
+    """R10 regressions: ignored/deleted overrides, abolition, 2-arg reform, holder branch collision."""
+    from policyengine_core.reforms import Reform
+
+    partial_sit = {
+        "people": {
+            "a": {
+                "age": {"2025": 40},
+                "employment_income": {"2025": 50_000},
+                "deductible_mortgage_interest": {"2025": 16_000},
+            },
+            "b": {
+                "age": {"2025": 38},
+                "claimable_as_dependent_on_another_return": {"2025": True},
+                "aca_advance_ptc_paid_on_eligible_estimate": {"2025": True},
+            },
+        },
+        "tax_units": {
+            "a_return": {
+                "members": ["a"],
+                "filing_status": {"2025": "SEPARATE"},
+                "ny_itemizes": {"2025": True},
+            },
+            "b_return": {
+                "members": ["b"],
+                "filing_status": {"2025": "SEPARATE"},
+                "ny_itemizes": {"2025": False},
+                "ny_tax_unit_is_required_to_file": {"2025": True},
+            },
+        },
+        "marital_units": {"couple": {"members": ["a", "b"]}},
+        "households": {"home": {"members": ["a", "b"], "state_code": {"2025": "NY"}}},
+    }
+
+    # P1 #2a: Ignored "2025-01" runtime write does not suppress computed filing obligation.
+    sim_ign = Simulation(situation=partial_sit)
+    sim_ign.set_input("ny_tax_unit_is_required_to_file", "2025-01", [True, True])
+    assert sim_ign.calculate("ny_tax_unit_is_required_to_file", 2025).tolist() == [
+        True,
+        True,
+    ]
+    assert abs(float(sim_ign.calculate("ny_income_tax", 2025).sum()) - 2_145.0) < 0.01
+
+    # P1 #2b: Deleting branch 2025 override originally supplied via month:2024-01:24.
+    sim_del = Simulation(situation=partial_sit)
+    br_del = sim_del.get_branch("br_del")
+    br_del.set_input(
+        "ny_tax_unit_is_required_to_file", "month:2024-01:24", [False, True]
+    )
+    br_del.delete_arrays("ny_tax_unit_is_required_to_file", 2025)
+    br_del.drop_computed_arrays()
+    assert br_del.calculate("ny_tax_unit_is_required_to_file", 2025).tolist() == [
+        True,
+        True,
+    ]
+    assert abs(float(br_del.calculate("ny_income_tax", 2025).sum()) - 2_145.0) < 0.01
+
+    # P1 #5: Partial filing override honors gov.abolitions.ny_tax_unit_is_required_to_file.
+    ab_reform = Reform.from_dict(
+        {
+            "gov.abolitions.ny_tax_unit_is_required_to_file": {
+                "2025-01-01.2025-12-31": True
+            }
+        },
+        country_id="us",
+    )
+    sit_ab = {
+        "people": {
+            "a": {
+                "age": {"2025": 40},
+                "employment_income": {"2025": 50_000},
+                "deductible_mortgage_interest": {"2025": 16_000},
+            },
+            "b": {"age": {"2025": 38}, "employment_income": {"2025": 50_000}},
+            "c": {"age": {"2025": 40}, "employment_income": {"2025": 50_000}},
+        },
+        "tax_units": {
+            "a_return": {
+                "members": ["a"],
+                "filing_status": {"2025": "SEPARATE"},
+                "ny_itemizes": {"2025": True},
+            },
+            "b_return": {
+                "members": ["b"],
+                "filing_status": {"2025": "SEPARATE"},
+                "ny_itemizes": {"2025": False},
+            },
+            "c_return": {
+                "members": ["c"],
+                "ny_tax_unit_is_required_to_file": {"2025": False},
+            },
+        },
+        "marital_units": {
+            "couple": {"members": ["a", "b"]},
+            "single_c": {"members": ["c"]},
+        },
+        "households": {
+            "home": {"members": ["a", "b"], "state_code": {"2025": "NY"}},
+            "home_c": {"members": ["c"], "state_code": {"2025": "NY"}},
+        },
+    }
+    sim_ab = Simulation(situation=sit_ab, reform=ab_reform)
+    assert sim_ab.calculate("ny_tax_unit_is_required_to_file", 2025).tolist() == [
+        False,
+        False,
+        False,
+    ]
+    assert (
+        abs(float(sim_ab.calculate("ny_income_tax", 2025)[:2].sum()) - 3_850.0) < 0.01
+    )
+
+    # P1 #6: Two-argument reform formula works under partial filing overrides.
+    from policyengine_core.variables import Variable
+
+    class TwoArgReqReform(Reform):
+        def apply(self):
+            class ny_tax_unit_is_required_to_file(Variable):
+                def formula(tax_unit, period):
+                    return tax_unit("tax_unit_is_required_to_file", period)
+
+            self.update_variable(ny_tax_unit_is_required_to_file)
+
+    sim_2arg = Simulation(situation=partial_sit, reform=TwoArgReqReform)
+    assert sim_2arg.calculate("ny_tax_unit_is_required_to_file", 2025).tolist() == [
+        True,
+        True,
+    ]
+
+    # P1 #7: Caller-supplied holder input under unregistered __ny_coord_not_itemizing.
+    sit_col = {
+        "people": {
+            "a": {
+                "age": {"2025": 40},
+                "employment_income": {"2025": 50_000},
+                "deductible_mortgage_interest": {"2025": 16_000},
+            },
+            "b": {"age": {"2025": 38}, "employment_income": {"2025": 50_000}},
+        },
+        "tax_units": {
+            "a_return": {
+                "members": ["a"],
+                "filing_status": {"2025": "SEPARATE"},
+                "ny_itemizes": {"2025": True},
+            },
+            "b_return": {
+                "members": ["b"],
+                "filing_status": {"2025": "SEPARATE"},
+                "ny_itemizes": {"2025": False},
+            },
+        },
+        "marital_units": {"couple": {"members": ["a", "b"]}},
+        "households": {"home": {"members": ["a", "b"], "state_code": {"2025": "NY"}}},
+    }
+    sim_col = Simulation(situation=sit_col)
+    sim_col.get_holder("ny_tax_unit_is_required_to_file").set_input(
+        2025, [False, True], branch_name="__ny_coord_not_itemizing"
+    )
+    assert abs(float(sim_col.calculate("ny_income_tax", 2025).sum()) - 4_290.0) < 0.01
