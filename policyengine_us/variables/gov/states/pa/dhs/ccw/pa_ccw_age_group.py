@@ -49,7 +49,7 @@ class pa_ccw_age_group(Variable):
         )
         age_in_months = select(
             [has_monthly_age, has_birth_date],
-            [person("monthly_age", period) * MONTHS_IN_YEAR, months_since_birth],
+            [person("age_in_month", period) * MONTHS_IN_YEAR, months_since_birth],
             default=months_from_yearly_age,
         )
         p = parameters(period).gov.states.pa.dhs.ccw.age_group
