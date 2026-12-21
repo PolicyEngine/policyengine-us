@@ -3099,7 +3099,7 @@ def test_r13_or_kicker_rollback_credit_reuse_and_provenance():
     )
     c11 = s11.get_branch("child")
     c11.get_holder("or_credit_for_taxes_paid_to_another_state").set_input(
-        2024, [100, 500]
+        2024, [100, 500], branch_name="child"
     )
     SimulationBuilder().build_from_entities(
         tbs, two_units(a_cred={"month:2023-01:24": 3_000}), simulation=c11
@@ -3565,10 +3565,21 @@ def test_or_kicker_r15_row_written_branch_order_reorder_and_float32():
     ch2 = s2.get_branch("child")
     ch2.set_input("or_income_tax_before_credits", 2023, [2_000, 0])
     gch2 = ch2.get_branch("grandchild")
+    # Effective-branch allocation matches single-unit Core (no inherited 2023 on gch2)
     SimulationBuilder().build_from_entities(
         tbs, _two({"month:2023-01:24": 3_000}), gch2
     )
-    assert float(gch2.calculate("or_kicker", 2025)[0]) == pytest.approx(98.63, abs=0.02)
+    assert float(gch2.calculate("or_kicker", 2025)[0]) == pytest.approx(
+        147.945, abs=0.02
+    )
+    gch2b = ch2.get_branch("grandchild_own")
+    gch2b.set_input("or_income_tax_before_credits", 2023, [2_000, 0])
+    SimulationBuilder().build_from_entities(
+        tbs, _two({"month:2023-01:24": 3_000}), gch2b
+    )
+    assert float(gch2b.calculate("or_kicker", 2025)[0]) == pytest.approx(
+        98.63, abs=0.02
+    )
 
     # R15 P1 #3: Ordinary reordered tax units preserve per-person prior-year liabilities
     b3 = SimulationBuilder()
@@ -4856,3 +4867,448 @@ def test_r18_or_kicker_regressions():
         assert float(ch.calculate("or_kicker", 2025)[0]) == pytest.approx(
             98.63, abs=0.05
         )
+
+
+def test_r19_regressions(tmp_path):
+    """Verify all 6 P0s and 10 P1s from Round 18 review."""
+    import copy
+    import json
+    import os
+    import numpy as np
+    from policyengine_core.data_storage import OnDiskStorage
+    from policyengine_core.data_storage import on_disk_storage as _ods_mod
+    from policyengine_core.errors import PeriodMismatchError, SituationParsingError
+    from policyengine_core.experimental.memory_config import MemoryConfig
+    from policyengine_core.reforms import Reform
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+    import policyengine_us.system as us_sys
+    import policyengine_us.tools.or_kicker as ok_mod
+    from policyengine_us.system import system as tbs
+
+    tax = "or_income_tax_before_credits"
+    rep = "or_reported_income_tax_before_credits"
+    cred = "or_credit_for_taxes_paid_to_another_state"
+    p = "month:2023-01:24"
+
+    def _two(a_tax=None, b_tax=None, *, a_extra=None, b_extra=None, axes=None):
+        tu_a = {"members": ["a"]}
+        tu_b = {"members": ["b"]}
+        if a_tax is not None:
+            tu_a[tax] = a_tax
+        if b_tax is not None:
+            tu_b[tax] = b_tax
+        if a_extra:
+            tu_a.update(a_extra)
+        if b_extra:
+            tu_b.update(b_extra)
+        sit = {
+            "people": {
+                "a": {"age": {2025: 40}, "employment_income": {2025: 50_000}},
+                "b": {"age": {2025: 40}, "employment_income": {2025: 50_000}},
+            },
+            "households": {
+                "hh_a": {"members": ["a"], "state_code": {2025: "OR"}},
+                "hh_b": {"members": ["b"], "state_code": {2025: "OR"}},
+            },
+            "tax_units": {"tu_a": tu_a, "tu_b": tu_b},
+        }
+        if axes is not None:
+            sit["axes"] = axes
+        return sit
+
+    # P0 #1: Empty axes list from preprocessed fragment does not leak provenance
+    a1 = _two({p: 1_234}, None, a_extra={rep: {p: 500}})
+    pp1 = tbs.preprocess_situation({"tax_units": a1["tax_units"], "axes": []})
+    b1 = _two(None, None, a_extra={rep: {p: 500}})
+    b1["axes"] = copy.deepcopy(pp1["axes"])
+    s_p0_1 = SimulationBuilder().build_from_entities(tbs, b1)
+    assert float(s_p0_1.calculate("or_kicker", 2025)[0]) == pytest.approx(
+        24.6575, abs=0.05
+    )
+
+    # P0 #2: Failed snapshot creation resets OR_SNAPSHOT_ACTIVE and OR_DISK_BACKUP
+    s_p0_2 = Simulation(
+        tax_benefit_system=tbs,
+        situation=_two({2024: 3_000, 2025: 3_000}, {2025: 3_000}),
+    )
+    b_p0_2 = SimulationBuilder()
+    orig_snap = us_sys.snapshot_or_build_simulation
+    called = [False]
+
+    def _boom_snap(*a, **kw):
+        if not called[0]:
+            called[0] = True
+            raise MemoryError("simulated snapshot OOM")
+        return orig_snap(*a, **kw)
+
+    us_sys.snapshot_or_build_simulation = _boom_snap
+    try:
+        with pytest.raises(MemoryError):
+            b_p0_2.build_from_entities(tbs, _two({2024: 500}, None), s_p0_2)
+    finally:
+        us_sys.snapshot_or_build_simulation = orig_snap
+    assert ok_mod.OR_SNAPSHOT_ACTIVE.get() is None
+    assert ok_mod.OR_DISK_BACKUP.get() is None
+    with pytest.raises(SituationParsingError):
+        b_p0_2.build_from_entities(
+            tbs,
+            _two(
+                {2024: 500},
+                None,
+                a_extra={cred: {"2024-01": 500, "month:2024-01:2": 1_000}},
+            ),
+            s_p0_2,
+        )
+    s_p0_2.drop_computed_arrays()
+    assert float(s_p0_2.calculate(tax, 2024)[0]) == pytest.approx(3_000.0)
+
+    # P0 #3: Mid-build fork between disk overwrite and rollback restores via private file
+    s_fork = Simulation(
+        tax_benefit_system=tbs,
+        situation=_two(None, None),
+    )
+    s_fork.memory_config = MemoryConfig(max_memory_occupation=0)
+    s_fork.set_input(tax, 2024, [3_000.0, 3_000.0])
+    h_fork = s_fork.get_holder(tax)
+    ds_fork = h_fork._disk_storage
+    assert ds_fork is not None
+    orig_fork_path = ds_fork._files["default_2024"]
+    orig_put_f = OnDiskStorage.put
+    forked_once = [False]
+
+    def _fork_after_put(self_ds, val, per, *a, **kw):
+        res = orig_put_f(self_ds, val, per, *a, **kw)
+        if self_ds is ds_fork and not forked_once[0]:
+            forked_once[0] = True
+            _ods_mod._count_fork()
+        return res
+
+    OnDiskStorage.put = _fork_after_put
+    try:
+        with pytest.raises(SituationParsingError):
+            SimulationBuilder().build_from_entities(
+                tbs,
+                _two(
+                    {2024: 500},
+                    {2024: 500},
+                    a_extra={cred: {"2024-01": 500, "month:2024-01:2": 1_000}},
+                ),
+                s_fork,
+            )
+    finally:
+        OnDiskStorage.put = orig_put_f
+    assert forked_once[0]
+    assert ds_fork._files["default_2024"] != orig_fork_path
+    assert float(np.load(orig_fork_path)[0]) == pytest.approx(500.0)
+    s_fork.drop_computed_arrays()
+    assert float(s_fork.calculate(tax, 2024)[0]) == pytest.approx(3_000.0)
+
+    # P0 #4: Parent rollback preserves interleaved child-branch disk inputs
+    s_par = Simulation(
+        tax_benefit_system=tbs,
+        situation=_two(None, None),
+    )
+    s_par.memory_config = MemoryConfig(max_memory_occupation=0)
+    s_par.set_input(tax, 2024, [3_000.0, 3_000.0])
+    ch_par = s_par.get_branch("child")
+    ch_par.memory_config = MemoryConfig(max_memory_occupation=0)
+    orig_put_p = OnDiskStorage.put
+    interleaved = [False]
+
+    def _interleave_child(self_ds, val, per, *a, **kw):
+        res = orig_put_p(self_ds, val, per, *a, **kw)
+        if not interleaved[0] and kw.get("branch_name", "default") == "default":
+            interleaved[0] = True
+            ch_par.set_input(tax, 2023, [4_700.0, 4_700.0])
+        return res
+
+    OnDiskStorage.put = _interleave_child
+    try:
+        with pytest.raises(SituationParsingError):
+            SimulationBuilder().build_from_entities(
+                tbs,
+                _two(
+                    {2024: 500},
+                    {2024: 500},
+                    a_extra={cred: {"2024-01": 500, "month:2024-01:2": 1_000}},
+                ),
+                s_par,
+            )
+    finally:
+        OnDiskStorage.put = orig_put_p
+    assert interleaved[0]
+    assert float(ch_par.calculate(tax, 2023)[0]) == pytest.approx(4_700.0)
+
+    # P0 #5: Unexpected os.listdir OSError during snapshot aborts instead of deleting preexisting files
+    ds_enum_dir = tmp_path / "enum_ds"
+    ds_enum_dir.mkdir()
+    ds1 = OnDiskStorage(str(ds_enum_dir))
+    ds2 = OnDiskStorage(str(ds_enum_dir))
+    ds2.put(np.array([7_000.0, 7_000.0], dtype=np.float32), 2023)
+    s_enum = Simulation(
+        tax_benefit_system=tbs,
+        situation=_two({2024: 3_000, 2025: 3_000}, {2025: 3_000}),
+    )
+    s_enum.get_holder(tax)._disk_storage = ds1
+    orig_listdir = os.listdir
+
+    def _fail_listdir(path):
+        if str(ds_enum_dir) in str(path):
+            raise PermissionError("simulated listdir error")
+        return orig_listdir(path)
+
+    os.listdir = _fail_listdir
+    try:
+        with pytest.raises(PermissionError):
+            SimulationBuilder().build_from_entities(
+                tbs,
+                _two(
+                    {2023: 500},
+                    {2023: 500},
+                    a_extra={cred: {"2024-01": 500, "month:2024-01:2": 1_000}},
+                ),
+                s_enum,
+            )
+    finally:
+        os.listdir = orig_listdir
+    assert float(ds2.get(2023)[0]) == pytest.approx(7_000.0)
+
+    # P0 #6: Primary restoration error still rolls back reform baseline
+    no_op_ref = Reform.from_dict({}, country_id="us")
+    s_ref = Simulation(
+        reform=no_op_ref,
+        situation={
+            "people": {
+                "a": {
+                    "age": {2024: 66, 2025: 67},
+                    "social_security_retirement": {2024: 3_000},
+                },
+                "b": {"age": {2025: 40}},
+            },
+            "households": {
+                "hh_a": {"members": ["a"], "state_code": {2024: "OR", 2025: "OR"}},
+                "hh_b": {"members": ["b"], "state_code": {2024: "OR", 2025: "OR"}},
+            },
+            "tax_units": {
+                "tu_a": {"members": ["a"]},
+                "tu_b": {"members": ["b"]},
+            },
+        },
+    )
+    s_ref.memory_config = MemoryConfig(max_memory_occupation=0)
+    s_ref.set_input(tax, 2024, [3_000.0, 3_000.0])
+    ds_ref = s_ref.get_holder(tax)._disk_storage
+    assert ds_ref is not None
+    orig_np_save = np.save
+
+    def _fail_restore_save(path, arr, *a, **kw):
+        if ds_ref.storage_dir in str(path) and float(arr[0]) == 3_000.0:
+            raise OSError("simulated restore save error")
+        return orig_np_save(path, arr, *a, **kw)
+
+    np.save = _fail_restore_save
+    try:
+        with pytest.raises(OSError):
+            SimulationBuilder().build_from_entities(
+                tbs,
+                {
+                    "people": {
+                        "a": {
+                            "age": {2024: 66, 2025: 67},
+                            "social_security_retirement": {2024: 1_500},
+                        },
+                        "b": {"age": {2025: 40}},
+                    },
+                    "households": {
+                        "hh_a": {
+                            "members": ["a"],
+                            "state_code": {2024: "OR", 2025: "OR"},
+                        },
+                        "hh_b": {
+                            "members": ["b"],
+                            "state_code": {2024: "OR", 2025: "OR"},
+                        },
+                    },
+                    "tax_units": {
+                        "tu_a": {
+                            "members": ["a"],
+                            tax: {2024: 500},
+                            cred: {"2024-01": 500, "month:2024-01:2": 1_000},
+                        },
+                        "tu_b": {"members": ["b"], tax: {2024: 500}},
+                    },
+                },
+                s_ref,
+            )
+    finally:
+        np.save = orig_np_save
+    if s_ref.baseline is not None:
+        s_ref.baseline.drop_computed_arrays()
+        assert float(
+            s_ref.baseline.calculate("social_security_retirement", 2024)[0]
+        ) == pytest.approx(3_000.0)
+
+    # P1 #1: Reordering inherited liabilities preserves branch ownership & delete-override
+    s_ro = Simulation(
+        tax_benefit_system=tbs,
+        situation=_two({2024: 2_000, 2025: 3_000}, {2024: 3_000, 2025: 3_000}),
+    )
+    ch_ro = s_ro.get_branch("child")
+    rev_ro = _two(None, None)
+    rev_ro["tax_units"] = {
+        "tu_b": rev_ro["tax_units"]["tu_b"],
+        "tu_a": rev_ro["tax_units"]["tu_a"],
+    }
+    SimulationBuilder().build_from_entities(tbs, rev_ro, ch_ro)
+    ch_ro.set_input(tax, "2024-01", [1_000.0, 1_000.0])
+    assert [float(x) for x in ch_ro.calculate(tax, 2024)] == pytest.approx(
+        [1_000.0, 1_000.0]
+    )
+    s_ro2 = Simulation(
+        tax_benefit_system=tbs,
+        situation=_two({2024: 2_000, 2025: 3_000}, {2024: 3_000, 2025: 3_000}),
+    )
+    ch_ro2 = s_ro2.get_branch("child")
+    ch_ro2.set_input(tax, 2024, [1_000.0, 1_000.0])
+    SimulationBuilder().build_from_entities(tbs, rev_ro, ch_ro2)
+    ch_ro2.get_holder(tax).delete_arrays(2024, branch_name="child")
+    ch_ro2.drop_computed_arrays()
+    assert [
+        float(x)
+        for x in ch_ro2.map_result(
+            ch_ro2.calculate("or_kicker", 2025), "tax_unit", "person"
+        )
+    ] == pytest.approx([197.26, 295.89], abs=0.05)
+
+    # P1 #2: Child entity builds allocate public aggregates against eff_branch only
+    s_ch_al = Simulation(
+        tax_benefit_system=tbs,
+        situation=_two({2024: 2_000, 2025: 3_000}, {2024: 2_000, 2025: 3_000}),
+    )
+    ch_al = s_ch_al.get_branch("child_a")
+    SimulationBuilder().build_from_entities(tbs, _two({p: 1_000}, None), ch_al)
+    assert float(ch_al.calculate("or_kicker", 2025)[0]) == pytest.approx(
+        49.315, abs=0.05
+    )
+    ch_al2 = s_ch_al.get_branch("child_b")
+    SimulationBuilder().build_from_entities(tbs, _two({"2024-01": 1_000}, None), ch_al2)
+    assert float(ch_al2.calculate("or_kicker", 2025)[0]) == pytest.approx(
+        98.63, abs=0.05
+    )
+
+    # P1 #3 & P1 #4: Reordering with builder reuse or preprocessing keeps collisions on tu_a
+    d_col = _two({2023: 1_000}, None, a_extra={rep: {p: 1_000, 2023: 500}})
+    b_col = SimulationBuilder()
+    b_col.build_from_entities(tbs, _two(None, None))
+    d_col_rev = copy.deepcopy(d_col)
+    d_col_rev["tax_units"]["tu_a"] = d_col_rev["tax_units"].pop("tu_a")
+    s_col_re = b_col.build_from_entities(tbs, d_col_rev)
+    assert float(s_col_re.calculate("or_kicker", 2025)[1]) == pytest.approx(
+        0.0, abs=0.01
+    )
+
+    pp_col = tbs.preprocess_situation(copy.deepcopy(d_col))
+    pp_col["tax_units"]["tu_a"] = pp_col["tax_units"].pop("tu_a")
+    s_col_pp = SimulationBuilder().build_from_entities(tbs, pp_col)
+    assert float(s_col_pp.calculate("or_kicker", 2025)[1]) == pytest.approx(
+        0.0, abs=0.01
+    )
+
+    # P1 #5: Non-canonical axis period "year:2023" survives preprocess_situation
+    sit_yr_ax = _two(
+        None,
+        None,
+        a_extra={rep: {p: 3_000}},
+        axes=[
+            [
+                {
+                    "name": tax,
+                    "min": 1_000,
+                    "max": 2_000,
+                    "count": 2,
+                    "period": "year:2023",
+                }
+            ]
+        ],
+    )
+    s_yr_ax = SimulationBuilder().build_from_entities(
+        tbs, tbs.preprocess_situation(sit_yr_ax)
+    )
+    k_yr = s_yr_ax.calculate("or_kicker", 2025)
+    assert [float(k_yr[0]), float(k_yr[2])] == pytest.approx([197.26, 98.63], abs=0.05)
+
+    # P1 #6: Plain dict / JSON round-trip of preprocessed situation preserves result
+    pp_plain = tbs.preprocess_situation(
+        _two({2023: 1_000}, None, a_extra={rep: {p: 1_000}})
+    )
+    for variant in (
+        {**pp_plain, "tax_units": dict(pp_plain["tax_units"])},
+        json.loads(json.dumps(pp_plain)),
+    ):
+        s_v = SimulationBuilder().build_from_entities(tbs, variant)
+        assert float(s_v.calculate("or_kicker", 2025)[0]) == pytest.approx(
+            0.0, abs=0.01
+        )
+
+    # P1 #7: Another filer's reported tax does not suppress unit A's public axis
+    s_other_ax = Simulation(
+        tax_benefit_system=tbs,
+        situation=_two(
+            {2024: 500, 2025: 3_000},
+            {2025: 3_000},
+            b_extra={rep: {2024: 800}},
+            axes=[
+                [
+                    {
+                        "name": tax,
+                        "min": 1_000,
+                        "max": 2_000,
+                        "count": 2,
+                        "period": 2024,
+                        "index": 0,
+                    }
+                ]
+            ],
+        ),
+    )
+    k_oa = s_other_ax.calculate("or_kicker", 2025)
+    assert [float(k_oa[0]), float(k_oa[2])] == pytest.approx([98.63, 197.26], abs=0.05)
+
+    # P1 #8: Reported axis still detects conflict with public aggregate when B is present
+    with pytest.raises(SituationParsingError):
+        Simulation(
+            tax_benefit_system=tbs,
+            situation=_two(
+                {p: 500},
+                None,
+                axes=[
+                    [
+                        {
+                            "name": rep,
+                            "min": 1_000,
+                            "max": 2_000,
+                            "count": 2,
+                            "period": p,
+                            "index": 0,
+                        }
+                    ]
+                ],
+            ),
+        )
+
+    # P1 #9: Builder reuse preserves dense public amounts needed for untouched years
+    b_p9 = SimulationBuilder()
+    b_p9.build_from_entities(
+        tbs, _two({2023: 1_000}, {2023: 20}, a_extra={rep: {p: 1_000, 2023: 500}})
+    )
+    s_p9 = b_p9.build_from_entities(tbs, _two({2023: 200}, {2023: 200}))
+    assert float(s_p9.calculate(tax, 2024)[0]) == pytest.approx(0.0, abs=0.01)
+
+    # P1 #10: Builder reuse clears obsolete public aggregate ranks
+    x_p = "month:2022-01:24"
+    b_p10 = SimulationBuilder()
+    b_p10.build_from_entities(tbs, _two({x_p: 2_000, p: 1_500}, None))
+    s_p10 = b_p10.build_from_entities(tbs, _two({p: 1_500, x_p: 2_000}, None))
+    assert float(s_p10.calculate("or_kicker", 2025)[0]) == pytest.approx(
+        73.9725, abs=0.05
+    )

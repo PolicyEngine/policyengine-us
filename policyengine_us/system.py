@@ -387,28 +387,39 @@ def _install_ltci_multidim_hook():
         if (need_sim or need_base) and disk_map is None:
             disk_map = {}
             tok_disk = OR_DISK_BACKUP.set(disk_map)
-        saved_builder = _snapshot_builder_full(builder) if need_builder else None
-        saved_sim = (
-            snapshot_or_build_simulation(simulation, disk_backup_map=disk_map)
-            if need_sim
-            else None
-        )
-        saved_base = (
-            snapshot_or_build_simulation(base, disk_backup_map=disk_map)
-            if need_base
-            else None
-        )
+        try:
+            saved_builder = _snapshot_builder_full(builder) if need_builder else None
+            saved_sim = (
+                snapshot_or_build_simulation(simulation, disk_backup_map=disk_map)
+                if need_sim
+                else None
+            )
+            saved_base = (
+                snapshot_or_build_simulation(base, disk_backup_map=disk_map)
+                if need_base
+                else None
+            )
+        except BaseException:
+            _end_or_rollback_scope(tok_active, tok_disk)
+            raise
         return tok_active, tok_disk, saved_builder, saved_sim, saved_base
 
     def _rollback_or_scope(builder, simulation, saved_builder, saved_sim, saved_base):
         if saved_builder is not None:
             _restore_builder_full(builder, saved_builder)
-        if saved_sim is not None:
-            restore_or_build_simulation(simulation, saved_sim)
-        if saved_base is not None:
-            restore_or_build_simulation(
-                getattr(simulation, "baseline", None), saved_base
-            )
+        primary_err = None
+        try:
+            if saved_sim is not None:
+                restore_or_build_simulation(simulation, saved_sim)
+        except BaseException as exc:
+            primary_err = exc
+        finally:
+            if saved_base is not None:
+                restore_or_build_simulation(
+                    getattr(simulation, "baseline", None), saved_base
+                )
+        if primary_err is not None:
+            raise primary_err
 
     def _end_or_rollback_scope(tok_active, tok_disk):
         if tok_disk is not None:
@@ -558,51 +569,69 @@ def _install_ltci_multidim_hook():
                                     if _ys_b:
                                         _touched.update(_ys_b)
                         if _touched:
-                            for _vn_b in _var_group:
-                                _sub_b = _buf_or.get(_vn_b)
-                                if not isinstance(_sub_b, dict):
-                                    continue
-                                # Compute full connected closure of overlapping
-                                # multi-year aggregates touching _touched so
-                                # indirect overlaps are materialized intact.
-                                _closure_bks = set()
-                                _closure_yrs = set(_touched)
-                                _changed_cl = True
-                                while _changed_cl:
-                                    _changed_cl = False
+                            _pub_b, _rep_b = _var_group
+                            _sub_pub = _buf_or.get(_pub_b)
+                            _sub_rep = _buf_or.get(_rep_b)
+                            # Compute the joint connected closure of overlapping
+                            # multi-year aggregates across BOTH public and
+                            # companion buffers so dense public inputs remain
+                            # visible when materializing untouched years.
+                            _closure_bks_by_v = {_pub_b: set(), _rep_b: set()}
+                            _closure_yrs = set(_touched)
+                            _changed_cl = True
+                            while _changed_cl:
+                                _changed_cl = False
+                                for _vn_b, _sub_b in (
+                                    (_pub_b, _sub_pub),
+                                    (_rep_b, _sub_rep),
+                                ):
+                                    if not isinstance(_sub_b, dict):
+                                        continue
                                     for _bk in list(_sub_b):
-                                        if _bk in _closure_bks:
+                                        if _bk in _closure_bks_by_v[_vn_b]:
                                             continue
                                         _bys = oregon_kicker_target_years(_bk)
                                         if _bys and any(
                                             _by in _closure_yrs for _by in _bys
                                         ):
-                                            _closure_bks.add(_bk)
+                                            _closure_bks_by_v[_vn_b].add(_bk)
                                             if len(_bys) > 1:
                                                 _before_cl = len(_closure_yrs)
                                                 _closure_yrs.update(_bys)
                                                 if len(_closure_yrs) > _before_cl:
                                                     _changed_cl = True
-                                if not _closure_bks:
-                                    continue
-                                _untouched_yrs = _closure_yrs - _touched
-                                _res_yrs_b = (
-                                    resolve_buffered_or_kicker_years(
-                                        _sub_b,
-                                        var_name=_vn_b,
-                                        unit_order=_prev_or_order,
-                                        unit_f32=_prev_or_f32,
-                                        unit_supplied=_prev_or_sup,
-                                        unit_public_origin=_prev_or_pub,
-                                        colliding_pub=_prev_or_coll,
-                                        n_units=_prev_or_n,
-                                        existing_sim=simulation,
-                                    )
-                                    if _untouched_yrs
-                                    else None
+                            _all_closure_bks = (
+                                _closure_bks_by_v[_pub_b] | _closure_bks_by_v[_rep_b]
+                            )
+                            if not _all_closure_bks:
+                                continue
+                            _untouched_yrs = _closure_yrs - _touched
+                            _has_rep_buf = isinstance(_sub_rep, dict) and bool(_sub_rep)
+                            _has_pub_buf = isinstance(_sub_pub, dict) and bool(_sub_pub)
+                            _res_yrs_b = (
+                                resolve_buffered_or_kicker_years(
+                                    _sub_rep if _has_rep_buf else {},
+                                    pub_sub_buf=_sub_pub if _has_pub_buf else None,
+                                    var_name=_rep_b if _has_rep_buf else _pub_b,
+                                    unit_order=_prev_or_order,
+                                    unit_f32=_prev_or_f32,
+                                    unit_supplied=_prev_or_sup,
+                                    unit_public_origin=_prev_or_pub,
+                                    colliding_pub=_prev_or_coll,
+                                    n_units=_prev_or_n,
+                                    existing_sim=simulation,
                                 )
-                                for _bk in list(_closure_bks):
-                                    del _sub_b[_bk]
+                                if _untouched_yrs
+                                else None
+                            )
+                            for _vn_b, _sub_b in (
+                                (_pub_b, _sub_pub),
+                                (_rep_b, _sub_rep),
+                            ):
+                                if isinstance(_sub_b, dict):
+                                    for _bk in list(_closure_bks_by_v[_vn_b]):
+                                        _sub_b.pop(_bk, None)
+                                for _bk in list(_all_closure_bks):
                                     _or_meta["unit_supplied"].pop((_vn_b, _bk), None)
                                     _or_meta["unit_order"].pop((_vn_b, _bk), None)
                                     _or_meta["unit_f32"].pop((_vn_b, _bk), None)
@@ -617,44 +646,47 @@ def _install_ltci_multidim_hook():
                                     _or_meta["colliding_pub"][_vn_b] = [
                                         _ce
                                         for _ce in _coll_v
-                                        if str(_ce[2]) not in _closure_bks
+                                        if str(_ce[2]) not in _all_closure_bks
                                     ]
                                     if not _or_meta["colliding_pub"][_vn_b]:
                                         del _or_meta["colliding_pub"][_vn_b]
-                                if _res_yrs_b is not None:
-                                    for _uy in _untouched_yrs:
-                                        if _uy not in _res_yrs_b:
-                                            continue
-                                        _mat_arr = _res_yrs_b[_uy]
-                                        _uy_key = str(_uy)
-                                        if _uy_key in _sub_b:
-                                            _cur_arr = _np_mat.asarray(
-                                                _sub_b[_uy_key],
-                                                dtype=_np_mat.float32,
-                                            )
-                                            _n_mat = max(len(_cur_arr), len(_mat_arr))
-                                            if len(_cur_arr) != _n_mat:
-                                                _cur_arr = _np_mat.tile(
-                                                    _cur_arr,
-                                                    _n_mat // len(_cur_arr),
-                                                )
-                                            if len(_mat_arr) != _n_mat:
-                                                _mat_arr = _np_mat.tile(
-                                                    _mat_arr,
-                                                    _n_mat // len(_mat_arr),
-                                                )
-                                            _cur_mask = (
-                                                _cur_arr > OR_MISSING_REPORTED_THRESHOLD
-                                            )
-                                            _merged_arr = _np_mat.where(
-                                                _cur_mask,
+                            if _res_yrs_b is not None:
+                                _mat_target_vn = _rep_b if _has_rep_buf else _pub_b
+                                _mat_target_sub = _buf_or.setdefault(_mat_target_vn, {})
+                                for _uy in _untouched_yrs:
+                                    if _uy not in _res_yrs_b:
+                                        continue
+                                    _mat_arr = _res_yrs_b[_uy]
+                                    _uy_key = str(_uy)
+                                    if _uy_key in _mat_target_sub:
+                                        _cur_arr = _np_mat.asarray(
+                                            _mat_target_sub[_uy_key],
+                                            dtype=_np_mat.float32,
+                                        )
+                                        _n_mat = max(len(_cur_arr), len(_mat_arr))
+                                        if len(_cur_arr) != _n_mat:
+                                            _cur_arr = _np_mat.tile(
                                                 _cur_arr,
-                                                _mat_arr,
+                                                _n_mat // len(_cur_arr),
                                             )
-                                        else:
-                                            _merged_arr = _mat_arr
-                                        _sub_b[_uy_key] = _merged_arr
-                                if not _sub_b:
+                                        if len(_mat_arr) != _n_mat:
+                                            _mat_arr = _np_mat.tile(
+                                                _mat_arr,
+                                                _n_mat // len(_mat_arr),
+                                            )
+                                        _cur_mask = (
+                                            _cur_arr > OR_MISSING_REPORTED_THRESHOLD
+                                        )
+                                        _merged_arr = _np_mat.where(
+                                            _cur_mask,
+                                            _cur_arr,
+                                            _mat_arr,
+                                        )
+                                    else:
+                                        _merged_arr = _mat_arr
+                                    _mat_target_sub[_uy_key] = _merged_arr
+                            for _vn_b in (_pub_b, _rep_b):
+                                if _vn_b in _buf_or and not _buf_or[_vn_b]:
                                     del _buf_or[_vn_b]
                 _preserved_or_buf_ids = {}
                 if _prev_ord_tu_ids and isinstance(_buf_or, dict):
@@ -666,10 +698,16 @@ def _install_ltci_multidim_hook():
                         if isinstance(_sub_p, dict):
                             for _bk_p, _arr_p in _sub_p.items():
                                 _preserved_or_buf_ids[(_vn_p, _bk_p)] = id(_arr_p)
+                _prev_coll_counts = {
+                    _ck: len(_cv)
+                    for _ck, _cv in _or_meta["colliding_pub"].items()
+                    if isinstance(_cv, list)
+                }
                 self._or_kicker_reorder_ctx = (
                     _prev_ord_tu_ids,
                     _preserved_or_buf_ids,
                     _prev_sim_tu_ids,
+                    _prev_coll_counts,
                 )
                 sim = orig_build(
                     self, tax_benefit_system, input_dict, simulation, *args, **kwargs
@@ -725,7 +763,7 @@ def _install_ltci_multidim_hook():
             if getattr(population.entity, "plural", None) == "tax_units":
                 _rctx = getattr(self, "_or_kicker_reorder_ctx", None)
                 if _rctx is not None:
-                    _prev_ids_r, _pres_ids_r, _prev_sim_ids_r = _rctx
+                    _prev_ids_r, _pres_ids_r, _prev_sim_ids_r, _prev_cc_r = _rctx
                     _raw_final_r = (
                         self.entity_ids.get("tax_units")
                         if isinstance(getattr(self, "entity_ids", None), dict)
@@ -789,9 +827,16 @@ def _install_ltci_multidim_hook():
                         _coll_r = _meta_r.get("colliding_pub")
                         if isinstance(_coll_r, dict):
                             for _cvn, _clist in list(_coll_r.items()):
+                                _n_retained_c = _prev_cc_r.get(_cvn, 0)
                                 _new_cl = []
-                                for _cn_u, _cu_idx, _cpk, _cval, _cf32 in _clist:
-                                    if _cn_u == len(_perm_r):
+                                for _c_pos, (
+                                    _cn_u,
+                                    _cu_idx,
+                                    _cpk,
+                                    _cval,
+                                    _cf32,
+                                ) in enumerate(_clist):
+                                    if _c_pos < _n_retained_c and _cn_u == len(_perm_r):
                                         _cu_idx = _inv_perm_r.get(_cu_idx, _cu_idx)
                                     _new_cl.append((_cn_u, _cu_idx, _cpk, _cval, _cf32))
                                 _coll_r[_cvn] = _new_cl
@@ -836,17 +881,13 @@ def _install_ltci_multidim_hook():
                                 _h_s = population.get_holder(_vn_s)
                             except ValueError:
                                 continue
-                            _seen_ps = set()
                             for _bn_v in _vis_ro_bns:
                                 for _p_s in list(
                                     _h_s.get_input_periods(branch_name=_bn_v)
                                 ):
-                                    if _p_s in _seen_ps:
-                                        continue
                                     _arr_s = _ro_get_in(_h_s, _p_s, _bn_v)
                                     if _arr_s is None:
                                         continue
-                                    _seen_ps.add(_p_s)
                                     _np_s = _np_ro_s.asarray(_arr_s)
                                     if len(_np_s) == _n_psim:
                                         _perm_arr = _np_s[_perm_sim]
@@ -861,7 +902,7 @@ def _install_ltci_multidim_hook():
                                     else:
                                         continue
                                     _raw_ro_set(
-                                        _h_s, _p_s, _perm_arr, branch_name=_sim_ro_bn
+                                        _h_s, _p_s, _perm_arr, branch_name=_bn_v
                                     )
 
             _pub_vars = tuple(OR_REPORTED_INPUT_COMPANIONS)
