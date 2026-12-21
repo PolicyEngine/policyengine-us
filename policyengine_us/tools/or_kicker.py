@@ -22,16 +22,19 @@ REPORTED_OR_TAX_BEFORE_CREDITS = "or_reported_income_tax_before_credits"
 OR_PRIOR_YEAR_TAX = "or_tax_before_credits_in_prior_year"
 REPORTED_OR_PRIOR_YEAR_TAX = "or_reported_tax_before_credits_in_prior_year"
 OR_OTHER_STATE_CREDIT = "or_credit_for_taxes_paid_to_another_state"
+REPORTED_OR_OTHER_STATE_CREDIT = "or_reported_credit_for_taxes_paid_to_another_state"
 OR_MISSING_REPORTED_SENTINEL = -1e30
 OR_MISSING_REPORTED_THRESHOLD = -1e20
 OR_REPORTED_INPUT_COMPANIONS = {
     OR_TAX_BEFORE_CREDITS: REPORTED_OR_TAX_BEFORE_CREDITS,
     OR_PRIOR_YEAR_TAX: REPORTED_OR_PRIOR_YEAR_TAX,
+    OR_OTHER_STATE_CREDIT: REPORTED_OR_OTHER_STATE_CREDIT,
 }
 OR_REPORTED_TO_PUBLIC = {rep: pub for pub, rep in OR_REPORTED_INPUT_COMPANIONS.items()}
 OR_KICKER_CANONICAL_VARIABLES = (
     (OR_TAX_BEFORE_CREDITS, REPORTED_OR_TAX_BEFORE_CREDITS),
     (OR_PRIOR_YEAR_TAX, REPORTED_OR_PRIOR_YEAR_TAX),
+    (OR_OTHER_STATE_CREDIT, REPORTED_OR_OTHER_STATE_CREDIT),
 )
 OR_BUILD_WRITTEN_YEARS = ContextVar("OR_BUILD_WRITTEN_YEARS", default=None)
 OR_BUILD_UNIT_META = ContextVar("OR_BUILD_UNIT_META", default=None)
@@ -144,8 +147,32 @@ def _complete_tax_units(situation, tax_units):
         unit_ids.add(unit_id)
 
 
+def _lookup_unit_rank(unit_order, var_name, bk, row_idx, fallback):
+    if not isinstance(unit_order, dict) or var_name is None:
+        return fallback
+    info = unit_order.get((var_name, bk))
+    if info is None:
+        return fallback
+    rec_n, rank_map = info
+    if rec_n <= 0:
+        return fallback
+    return rank_map.get(row_idx % rec_n, fallback)
+
+
+def _lookup_unit_f32(unit_f32, var_name, bk, row_idx):
+    if not isinstance(unit_f32, dict) or var_name is None:
+        return False
+    info = unit_f32.get((var_name, bk))
+    if info is None:
+        return False
+    rec_n, f32_map = info
+    if rec_n <= 0:
+        return False
+    return bool(f32_map.get(row_idx % rec_n, False))
+
+
 def record_or_build_unit_meta(situation, default_period, meta, *, merge_only=False):
-    """Record per-unit period declaration order and float32 provenance."""
+    """Record per-unit period declaration order and float32 provenance with per-key unit counts."""
     if meta is None or not isinstance(situation, dict):
         return
     tax_units = situation.get("tax_units")
@@ -157,10 +184,8 @@ def record_or_build_unit_meta(situation, default_period, meta, *, merge_only=Fal
     unit_supplied = meta.setdefault("unit_supplied", {})
     n_u = len(tax_units)
     meta["n_units"] = n_u
-    tracked_vars = (
-        set(OR_REPORTED_INPUT_COMPANIONS)
-        | set(OR_REPORTED_INPUT_COMPANIONS.values())
-        | {OR_OTHER_STATE_CREDIT}
+    tracked_vars = set(OR_REPORTED_INPUT_COMPANIONS) | set(
+        OR_REPORTED_INPUT_COMPANIONS.values()
     )
 
     def _mark_supplied(tname, bk, u_idx):
@@ -169,6 +194,29 @@ def record_or_build_unit_meta(situation, default_period, meta, *, merge_only=Fal
             prev[1].add(u_idx)
         else:
             unit_supplied[(tname, bk)] = (n_u, {u_idx})
+
+    def _set_order(tname, bk, u_idx, rank):
+        prev = unit_order.get((tname, bk))
+        if prev is not None and prev[0] == n_u:
+            if u_idx not in prev[1]:
+                prev[1][u_idx] = rank
+        else:
+            unit_order[(tname, bk)] = (n_u, {u_idx: rank})
+
+    def _set_f32(tname, bk, u_idx, flag):
+        prev = unit_f32.get((tname, bk))
+        if prev is not None and prev[0] == n_u:
+            prev[1][u_idx] = flag
+        else:
+            unit_f32[(tname, bk)] = (n_u, {u_idx: flag})
+
+    def _next_rank_for(tname, u_idx):
+        max_rank = -1
+        for (vn, _bk), (rec_n, rmap) in unit_order.items():
+            if vn == tname and rec_n == n_u and u_idx in rmap:
+                if rmap[u_idx] > max_rank:
+                    max_rank = rmap[u_idx]
+        return max_rank + 1
 
     for unit_idx, tax_unit in enumerate(tax_units.values()):
         if not isinstance(tax_unit, dict):
@@ -189,9 +237,11 @@ def record_or_build_unit_meta(situation, default_period, meta, *, merge_only=Fal
                 continue
 
             for tname in target_names:
-                ord_map = unit_order.setdefault((tname, unit_idx), {})
                 if not merge_only:
-                    ord_map.clear()
+                    for (vn, _bk), (rec_n, rmap) in list(unit_order.items()):
+                        if vn == tname and rec_n == n_u:
+                            rmap.pop(unit_idx, None)
+                next_rank = _next_rank_for(tname, unit_idx)
                 for k, v in items:
                     if v is None:
                         continue
@@ -202,9 +252,9 @@ def record_or_build_unit_meta(situation, default_period, meta, *, merge_only=Fal
                     if pk is None:
                         continue
                     bk = str(pk)
-                    if bk not in ord_map:
-                        ord_map[bk] = max(ord_map.values(), default=-1) + 1
-                    unit_f32[(tname, bk, unit_idx)] = _is_float32_input(v)
+                    _set_order(tname, bk, unit_idx, next_rank)
+                    next_rank += 1
+                    _set_f32(tname, bk, unit_idx, _is_float32_input(v))
                     _mark_supplied(tname, bk, unit_idx)
 
     axes = situation.get("axes")
@@ -234,11 +284,9 @@ def record_or_build_unit_meta(situation, default_period, meta, *, merge_only=Fal
                 if comp is not None:
                     target_names.append(comp)
                 for tname in target_names:
-                    ord_map = unit_order.setdefault((tname, idx_key), {})
-                    if bk not in ord_map:
-                        ord_map[bk] = max(ord_map.values(), default=-1) + 1
+                    _set_order(tname, bk, idx_key, _next_rank_for(tname, idx_key))
                     # Core's expand_axes uses np.linspace (float64).
-                    unit_f32[(tname, bk, idx_key)] = False
+                    _set_f32(tname, bk, idx_key, False)
                     _mark_supplied(tname, bk, idx_key)
 
 
@@ -476,17 +524,20 @@ def resolve_buffered_or_kicker_years(
     unit_f32=None,
     unit_supplied=None,
     n_units=None,
+    existing_sim=None,
 ):
     """Resolve a SimulationBuilder input_buffer dict for an OR kicker variable
     into per-year arrays matching Core's key_period_size execution order,
-    tiling unequal-length arrays and honoring per-unit period order,
-    supplied-row provenance, and float32 provenance."""
+    tiling unequal-length arrays and honoring pre-existing simulation inputs,
+    per-unit period order, supplied-row provenance, and float32 provenance."""
     raw_entries = []
     target_count = 0
+    candidate_years = set()
     for buf_idx, (bk, arr) in enumerate(sub_buf.items()):
         ys = oregon_kicker_target_years(bk)
         if not ys:
             continue
+        candidate_years.update(ys)
         bp = as_period(bk)
         raw_arr = np.asarray(arr)
         if raw_arr.ndim == 0:
@@ -497,6 +548,33 @@ def resolve_buffered_or_kicker_years(
 
     if not raw_entries or target_count == 0:
         return {}
+
+    sim_seed = {}
+    if existing_sim is not None and var_name is not None:
+        from policyengine_core.holders.helpers import get_stored_input
+
+        eff_bn = getattr(existing_sim, "branch_name", "default")
+        pub_n = OR_REPORTED_TO_PUBLIC.get(var_name, var_name)
+        rep_n = OR_REPORTED_INPUT_COMPANIONS.get(pub_n)
+        pub_h = (
+            existing_sim.get_holder(pub_n)
+            if pub_n in existing_sim.tax_benefit_system.variables
+            else None
+        )
+        rep_h = (
+            existing_sim.get_holder(rep_n)
+            if rep_n is not None and rep_n in existing_sim.tax_benefit_system.variables
+            else None
+        )
+        for yr in candidate_years:
+            ex = get_stored_input(rep_h, yr, eff_bn) if rep_h is not None else None
+            if ex is None and pub_h is not None:
+                ex = get_stored_input(pub_h, yr, eff_bn)
+            if ex is not None and len(ex) > 0:
+                ex_arr = np.array(ex, dtype=np.float32, copy=True)
+                sim_seed[yr] = ex_arr
+                if len(ex_arr) > target_count and len(ex_arr) % target_count == 0:
+                    target_count = len(ex_arr)
 
     entries = []
     for ord_k, buf_idx, bk, bp, ys, raw_arr in raw_entries:
@@ -510,7 +588,6 @@ def resolve_buffered_or_kicker_years(
         entries.append((ord_k, buf_idx, bk, bp, ys, arr_f64, is_f32))
 
     entries.sort(key=lambda item: (item[0], item[1]))
-    eff_n_units = n_units if (n_units and n_units > 0) else target_count
 
     def _row_supplied(bk, row_idx):
         if not isinstance(unit_supplied, dict) or var_name is None:
@@ -531,6 +608,12 @@ def resolve_buffered_or_kicker_years(
             grouped.append((entry[0], [entry]))
 
     resolved = {}
+    for yr, ex_arr in sim_seed.items():
+        if len(ex_arr) == target_count:
+            resolved[yr] = ex_arr.copy()
+        elif target_count % len(ex_arr) == 0:
+            resolved[yr] = np.tile(ex_arr, target_count // len(ex_arr))
+
     for _ord_k, group in grouped:
         if all(item[3].unit == YEAR for item in group):
             for _ok, _bi, bk, _bp, ys, arr, _f32 in group:
@@ -561,17 +644,13 @@ def resolve_buffered_or_kicker_years(
             for yr in all_ys
         }
         for i in range(target_count):
-            unit_i = i % eff_n_units
-            u_ord = (
-                unit_order.get((var_name, unit_i), {})
-                if (unit_order is not None and var_name is not None)
-                else {}
-            )
-            if len(group) > 1 and u_ord:
+            if len(group) > 1 and unit_order is not None and var_name is not None:
                 ordered_group = sorted(
                     group,
                     key=lambda item: (
-                        u_ord.get(item[2], len(group) + item[1]),
+                        _lookup_unit_rank(
+                            unit_order, var_name, item[2], i, len(group) + item[1]
+                        ),
                         item[1],
                     ),
                 )
@@ -588,11 +667,7 @@ def resolve_buffered_or_kicker_years(
                 total_i = float(arr[i])
                 if total_i <= OR_MISSING_REPORTED_THRESHOLD:
                     continue
-                is_f32_i = arr_f32 or (
-                    bool(unit_f32.get((var_name, bk, unit_i), False))
-                    if (unit_f32 is not None and var_name is not None)
-                    else False
-                )
+                is_f32_i = arr_f32 or _lookup_unit_f32(unit_f32, var_name, bk, i)
                 known_vals = []
                 missing_yrs = []
                 for yr in ys:
@@ -733,24 +808,25 @@ def apply_or_reported_group_set_input(
         for yr in all_years
     }
     yr_needs_write = {yr: existing_map[yr] is None for yr in all_years}
-    eff_n_units = n_units if (n_units and n_units > 0) else count
 
     for i in range(count):
-        unit_i = i % eff_n_units
-        u_ord = unit_order.get((v_name, unit_i), {}) if unit_order is not None else {}
-        ordered = sorted(
-            prepared,
-            key=lambda item: (u_ord.get(item[2], len(prepared) + item[0]), item[0]),
-        )
+        if len(prepared) > 1 and unit_order is not None:
+            ordered = sorted(
+                prepared,
+                key=lambda item: (
+                    _lookup_unit_rank(
+                        unit_order, v_name, item[2], i, len(prepared) + item[0]
+                    ),
+                    item[0],
+                ),
+            )
+        else:
+            ordered = prepared
         for _bi, p_obj, bk, years, total, arr_is_f32, raw_array in ordered:
             total_i = float(total[i])
             if total_i <= OR_MISSING_REPORTED_THRESHOLD:
                 continue
-            is_f32_i = arr_is_f32 or (
-                bool(unit_f32.get((v_name, bk, unit_i), False))
-                if unit_f32 is not None
-                else False
-            )
+            is_f32_i = arr_is_f32 or _lookup_unit_f32(unit_f32, v_name, bk, i)
             known_vals = []
             missing_yrs = []
             for yr in years:
@@ -1064,215 +1140,210 @@ def apply_or_kicker_non_year_set_input(
     for yr in years:
         if yr_needs_write[yr]:
             orig_h_set_input(holder, yr, per_yr_arrs[yr], branch_name=branch_name)
+    try:
+        from policyengine_core.holders.helpers import (
+            _drop_calculated_over_own_period,
+            _selected_input_period,
+        )
+
+        selected = _selected_input_period(holder.variable, p_obj)
+        _drop_calculated_over_own_period(holder, selected, eff_branch)
+    except Exception:
+        pass
     return True
 
 
-def _lookup_credit_supplied_mask(holder, yr, eff_branch):
-    """Look up the supplied-row boolean mask for OR_OTHER_STATE_CREDIT."""
-    yr_key = str(yr)
-    mask_map = getattr(holder, "_or_credit_supplied_mask", None)
-    sim = getattr(holder, "simulation", None)
-    bns = (
-        sim._get_visible_branch_names()
-        if sim is not None and eff_branch == getattr(sim, "branch_name", "default")
-        else (eff_branch,)
-    )
-    if isinstance(mask_map, dict):
-        for bn in bns:
-            mask = mask_map.get((bn, yr_key))
-            if mask is not None:
-                return mask
-    return None
+_POP_SNAP_ATTRS = (
+    "ids",
+    "count",
+    "_members_entity_id",
+    "_members_position",
+    "_members_role",
+    "_ordered_members_map",
+)
 
 
-def finalize_or_other_state_credit(
-    holder,
-    buf,
-    population_count,
-    orig_h_set_input,
-    *,
-    unit_order=None,
-    unit_f32=None,
-    unit_supplied=None,
-    n_units=None,
-):
-    """Finalize buffered or_credit_for_taxes_paid_to_another_state inputs while
-    preserving omitted tax units across mixed YEAR / non-YEAR selectors."""
-    from policyengine_core.errors import PeriodMismatchError
-    from policyengine_core.holders.helpers import (
-        _check_one_value_each,
-        _drop_calculated_over_own_period,
-        _selected_input_period,
-        get_input_branch,
-        get_stored_input,
-        parse_boolean_input,
-        refuse_on_read_only,
-    )
-    from policyengine_core.simulations.simulation_builder import _buffer_period
+def _copy_snap_val(val):
+    if hasattr(val, "copy"):
+        if hasattr(val, "flags"):
+            return ("arr", val.copy(), bool(val.flags.writeable))
+        return ("copy", val.copy())
+    if isinstance(val, list):
+        return ("list", list(val))
+    return ("raw", val)
 
-    var = holder.variable
-    if getattr(var, "is_neutralized", False):
-        return
-    sim = getattr(holder, "simulation", None)
-    v_name = var.name
-    eff_branch = get_input_branch(holder)
-    eff_n_units = n_units if (n_units and n_units > 0) else population_count
 
-    in_ps = [_buffer_period(k) for k in buf]
-    sorted_ps = sorted(in_ps, key=key_period_size)
-    groups = []
-    for pv in sorted_ps:
-        if var.end is not None and pv.start.date > var.end:
-            continue
-        sz = key_period_size(pv)
-        if groups and groups[-1][0] == sz:
-            groups[-1][1].append(pv)
-        else:
-            groups.append((sz, [pv]))
+def _restore_snap_val(entry):
+    kind = entry[0]
+    if kind == "arr":
+        arr = entry[1].copy()
+        if not entry[2] and hasattr(arr, "setflags"):
+            arr.setflags(write=False)
+        return arr
+    if kind == "copy":
+        return entry[1].copy()
+    if kind == "list":
+        return list(entry[1])
+    return entry[1]
 
-    per_yr = {}
-    touched_yrs = []
-    seen_yrs = set()
-    non_year_ps = []
 
-    def _ensure_year(yr):
-        if yr not in per_yr:
-            ex = get_stored_input(holder, yr, eff_branch)
-            if ex is not None and len(ex) == population_count:
-                arr_ex = np.array(ex, dtype=np.float32, copy=True)
-                sup_mask = _lookup_credit_supplied_mask(holder, yr, eff_branch)
-                if sup_mask is not None and len(sup_mask) == population_count:
-                    arr_ex = np.where(
-                        sup_mask,
-                        arr_ex,
-                        np.float32(OR_MISSING_REPORTED_SENTINEL),
-                    )
-                per_yr[yr] = arr_ex
+def snapshot_or_build_simulation(simulation):
+    """Capture complete mutable state of ``simulation`` for atomic rollback."""
+    if simulation is None:
+        return None
+    pop_snaps = {}
+    for pop_key, pop in simulation.populations.items():
+        pop_attrs = {}
+        for attr in _POP_SNAP_ATTRS:
+            if attr in pop.__dict__:
+                pop_attrs[attr] = (True, _copy_snap_val(pop.__dict__[attr]))
             else:
-                per_yr[yr] = np.full(
-                    population_count, OR_MISSING_REPORTED_SENTINEL, dtype=np.float32
+                pop_attrs[attr] = (False, None)
+        holder_snaps = {}
+        for h_name, sh in pop._holders.items():
+            ms = getattr(sh, "_memory_storage", None)
+            if ms is not None:
+                arr_snap = {}
+                for k, v in ms._arrays.items():
+                    if hasattr(v, "copy"):
+                        was_w = bool(
+                            getattr(getattr(v, "flags", None), "writeable", True)
+                        )
+                        arr_snap[k] = (v.copy(), was_w)
+                    else:
+                        arr_snap[k] = (v, True)
+                has_shared = "_shared" in ms.__dict__
+                shared_snap = set(ms.__dict__["_shared"]) if has_shared else None
+                has_inputs = "_inputs" in ms.__dict__
+                inputs_snap = set(ms.__dict__["_inputs"]) if has_inputs else None
+                seqs_snap = dict(getattr(ms, "_sequence_numbers", {}))
+                ms_snap = (
+                    arr_snap,
+                    seqs_snap,
+                    has_inputs,
+                    inputs_snap,
+                    has_shared,
+                    shared_snap,
                 )
-        if yr not in seen_yrs:
-            seen_yrs.add(yr)
-            touched_yrs.append(yr)
-
-    def _sup_info_for(bk):
-        if not isinstance(unit_supplied, dict):
-            return None
-        return unit_supplied.get((v_name, bk))
-
-    for _sz, grp_ps in groups:
-        prepared = []
-        for buf_idx, pv in enumerate(grp_ps):
-            bk = str(pv)
-            vals = buf[bk]
-            arr = np.tile(vals, population_count // len(vals))
-            years = oregon_kicker_target_years(pv)
-            if not years:
-                holder.set_input(pv, arr)
-                continue
-            refuse_on_read_only(sim, "set_input")
-            evaluated = _eval_numeric_input(arr)
-            parsed = parse_boolean_input(var, pv, evaluated)
-            if pv.unit == YEAR:
-                total = holder._to_array(parsed, validate_nan=True)
             else:
-                total = holder._to_array(parsed, validate_nan=True, divide=True)
-                non_year_ps.append(pv)
-            _check_one_value_each(holder, total)
-            arr_is_f32 = getattr(total, "dtype", None) == np.float32
-            sup_info = _sup_info_for(bk)
-            prepared.append((buf_idx, pv, bk, years, total, arr_is_f32, arr, sup_info))
-            for yr in years:
-                _ensure_year(yr)
-
-        if not prepared:
-            continue
-
-        for i in range(population_count):
-            unit_i = i % eff_n_units
-            u_ord = (
-                unit_order.get((v_name, unit_i), {}) if unit_order is not None else {}
+                ms_snap = None
+            uis_has = "_user_input_storage" in sh.__dict__
+            uis_snap = dict(sh.__dict__["_user_input_storage"]) if uis_has else None
+            ltss_has = "_ltss_set_inputs" in sh.__dict__
+            ltss_snap = sh.__dict__["_ltss_set_inputs"] if ltss_has else None
+            holder_snaps[h_name] = (
+                sh,
+                ms_snap,
+                uis_has,
+                uis_snap,
+                ltss_has,
+                ltss_snap,
             )
-            if len(prepared) > 1 and u_ord:
-                ordered = sorted(
-                    prepared,
-                    key=lambda item: (
-                        u_ord.get(item[2], len(prepared) + item[0]),
-                        item[0],
-                    ),
-                )
+        pop_snaps[pop_key] = (pop, pop_attrs, holder_snaps)
+
+    prev_uik = getattr(simulation, "_user_input_keys", None)
+    prev_sh = getattr(simulation, "_store_history", None)
+    prev_rc = getattr(simulation, "_ltss_csra_resolved_cache", None)
+    return (
+        pop_snaps,
+        dict(getattr(simulation, "_fast_cache", {})),
+        getattr(simulation, "_input_epoch", 0),
+        getattr(simulation, "_inputs_set", 0),
+        set(prev_uik) if prev_uik is not None else None,
+        prev_sh.copy() if hasattr(prev_sh, "copy") else None,
+        getattr(simulation, "has_axes", False),
+        getattr(simulation, "_ltss_csra_del_epoch", 0),
+        dict(prev_rc) if isinstance(prev_rc, dict) else None,
+    )
+
+
+def restore_or_build_simulation(simulation, snapshot):
+    """Restore ``simulation`` to the exact state captured before a failed build."""
+    if simulation is None or snapshot is None:
+        return
+    (
+        pop_snaps,
+        prev_fc,
+        prev_ep,
+        prev_is,
+        prev_uik,
+        prev_sh,
+        prev_has_axes,
+        prev_del_ep,
+        prev_rc,
+    ) = snapshot
+    for pop_key, (pop, pop_attrs, holder_snaps) in pop_snaps.items():
+        for attr, (had_attr, val_entry) in pop_attrs.items():
+            if had_attr:
+                pop.__dict__[attr] = _restore_snap_val(val_entry)
             else:
-                ordered = prepared
-
-            for _bi, pv, bk, years, total, arr_is_f32, raw_arr, sup_info in ordered:
-                if sup_info is not None:
-                    rec_n, sup_idxs = sup_info
-                    if rec_n > 0 and (i % rec_n) not in sup_idxs:
-                        continue
-                val_i = float(total[i])
-                if pv.unit == YEAR:
-                    per_yr[years[0]][i] = np.float32(val_i)
-                    continue
-                is_f32_i = arr_is_f32 or (
-                    bool(unit_f32.get((v_name, bk, unit_i), False))
-                    if unit_f32 is not None
-                    else False
-                )
-                known_vals = []
-                missing_yrs = []
-                for yr in years:
-                    cur_v = float(per_yr[yr][i])
-                    if cur_v > OR_MISSING_REPORTED_THRESHOLD:
-                        known_vals.append(float(np.float32(cur_v)))
-                    else:
-                        missing_yrs.append(yr)
-                if missing_yrs:
-                    if known_vals and _matches_core_float_total(
-                        val_i, known_vals, is_float32=is_f32_i
-                    ):
-                        share_i = np.float32(0.0)
-                    else:
-                        share_i = np.float32(
-                            (val_i - sum(known_vals)) / len(missing_yrs)
-                        )
-                    for yr in missing_yrs:
-                        per_yr[yr][i] = share_i
+                pop.__dict__.pop(attr, None)
+        for h_name in list(pop._holders):
+            if h_name not in holder_snaps:
+                del pop._holders[h_name]
+        for h_name, (
+            sh,
+            ms_snap,
+            uis_has,
+            uis_snap,
+            ltss_has,
+            ltss_snap,
+        ) in holder_snaps.items():
+            pop._holders[h_name] = sh
+            ms = getattr(sh, "_memory_storage", None)
+            if ms is not None and ms_snap is not None:
+                (
+                    arr_snap,
+                    seqs_snap,
+                    has_inputs,
+                    inputs_snap,
+                    has_shared,
+                    shared_snap,
+                ) = ms_snap
+                ms._arrays.clear()
+                for k, (v, was_w) in arr_snap.items():
+                    arr_c = v.copy() if hasattr(v, "copy") else v
+                    if hasattr(arr_c, "setflags") and not was_w:
+                        arr_c.setflags(write=False)
+                    ms._arrays[k] = arr_c
+                if hasattr(ms, "_sequence_numbers"):
+                    ms._sequence_numbers = dict(seqs_snap)
+                if has_inputs:
+                    ms.__dict__["_inputs"] = set(inputs_snap)
                 else:
-                    if not _matches_core_float_total(
-                        val_i, known_vals, is_float32=is_f32_i
-                    ):
-                        message = (
-                            f"Inconsistent input for {v_name} at {pv}: "
-                            f"{raw_arr} != {sum(known_vals)}."
-                        )
-                        raise PeriodMismatchError(
-                            v_name,
-                            pv,
-                            var.definition_period,
-                            message,
-                            input_index=i,
-                        )
+                    ms.__dict__.pop("_inputs", None)
+                if has_shared:
+                    ms.__dict__["_shared"] = set(shared_snap)
+                else:
+                    ms.__dict__.pop("_shared", None)
+            if uis_has:
+                sh.__dict__["_user_input_storage"] = dict(uis_snap)
+            else:
+                sh.__dict__.pop("_user_input_storage", None)
+            if ltss_has:
+                sh.__dict__["_ltss_set_inputs"] = ltss_snap
+            else:
+                sh.__dict__.pop("_ltss_set_inputs", None)
 
-    prev_masks = getattr(holder, "_or_credit_supplied_mask", None)
-    new_masks = dict(prev_masks) if isinstance(prev_masks, dict) else {}
-    for yr in touched_yrs:
-        sup_arr = per_yr[yr] > OR_MISSING_REPORTED_THRESHOLD
-        clean_arr = np.where(
-            sup_arr,
-            per_yr[yr],
-            np.float32(0.0),
-        ).astype(var.dtype)
-        orig_h_set_input(holder, yr, clean_arr, branch_name="default")
-        new_masks[(eff_branch, str(yr))] = sup_arr.copy()
-    if touched_yrs:
-        holder._or_credit_supplied_mask = new_masks
-    for pv in non_year_ps:
-        try:
-            selected = _selected_input_period(var, pv)
-            _drop_calculated_over_own_period(holder, selected, eff_branch)
-        except Exception:
-            pass
+    if prev_uik is not None and hasattr(simulation, "_user_input_keys"):
+        simulation._user_input_keys.clear()
+        simulation._user_input_keys.update(prev_uik)
+    if prev_sh is not None and hasattr(simulation, "_store_history"):
+        simulation._store_history = prev_sh
+    if hasattr(simulation, "_fast_cache"):
+        simulation._fast_cache = dict(prev_fc)
+    if hasattr(simulation, "_input_epoch"):
+        simulation._input_epoch = prev_ep
+    if hasattr(simulation, "_inputs_set"):
+        simulation._inputs_set = prev_is
+    simulation.has_axes = prev_has_axes
+    if "_ltss_csra_del_epoch" in simulation.__dict__:
+        simulation._ltss_csra_del_epoch = prev_del_ep
+    if prev_rc is not None and isinstance(
+        getattr(simulation, "_ltss_csra_resolved_cache", None), dict
+    ):
+        simulation._ltss_csra_resolved_cache.clear()
+        simulation._ltss_csra_resolved_cache.update(prev_rc)
 
 
 def read_or_tax_input(tax_unit, variable, period):

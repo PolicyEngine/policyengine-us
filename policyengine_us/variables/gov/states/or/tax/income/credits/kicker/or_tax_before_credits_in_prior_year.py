@@ -1,7 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.or_kicker import (
     OR_MISSING_REPORTED_THRESHOLD,
+    OR_OTHER_STATE_CREDIT,
     OR_TAX_BEFORE_CREDITS,
+    REPORTED_OR_OTHER_STATE_CREDIT,
     REPORTED_OR_PRIOR_YEAR_TAX,
     REPORTED_OR_TAX_BEFORE_CREDITS,
     read_or_tax_input,
@@ -52,11 +54,25 @@ class or_tax_before_credits_in_prior_year(Variable):
         if reported is None:
             fallback = tax_unit(OR_TAX_BEFORE_CREDITS, period)
         else:
-            credit = read_or_tax_input(
-                tax_unit, "or_credit_for_taxes_paid_to_another_state", prior_year
+            cred_var = tax_unit.simulation.tax_benefit_system.variables.get(
+                OR_OTHER_STATE_CREDIT
             )
-            if credit is None:
+            if cred_var is not None and getattr(cred_var, "is_neutralized", False):
                 credit = 0
+            else:
+                credit = read_or_tax_input(tax_unit, OR_OTHER_STATE_CREDIT, prior_year)
+                if credit is None:
+                    rep_credit = read_or_tax_input(
+                        tax_unit, REPORTED_OR_OTHER_STATE_CREDIT, prior_year
+                    )
+                    if rep_credit is not None:
+                        credit = where(
+                            rep_credit > OR_MISSING_REPORTED_THRESHOLD,
+                            rep_credit,
+                            0,
+                        )
+                if credit is None:
+                    credit = 0
             supplied = reported >= 0
             net_tax = max_(0, reported - max_(0, credit))
             if np.all(supplied):

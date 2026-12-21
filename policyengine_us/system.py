@@ -59,20 +59,20 @@ from .tools.or_kicker import (
     OR_BUILD_WRITTEN_YEARS,
     OR_MISSING_REPORTED_THRESHOLD,
     OR_OTHER_STATE_CREDIT,
-    OR_PRIOR_YEAR_TAX,
     OR_REPORTED_INPUT_COMPANIONS,
-    OR_TAX_BEFORE_CREDITS,
-    REPORTED_OR_PRIOR_YEAR_TAX,
-    REPORTED_OR_TAX_BEFORE_CREDITS,
+    OR_REPORTED_TO_PUBLIC,
+    REPORTED_OR_OTHER_STATE_CREDIT,
+    _lookup_unit_f32,
     annual_oregon_kicker_period,
     apply_or_kicker_non_year_set_input,
     apply_or_reported_group_set_input,
     apply_or_reported_set_input,
-    finalize_or_other_state_credit,
     move_sparse_oregon_tax_inputs,
     oregon_kicker_target_years,
     record_or_build_unit_meta,
     resolve_buffered_or_kicker_years,
+    restore_or_build_simulation,
+    snapshot_or_build_simulation,
 )
 from .tools.only_household import put_everyone_in_only_household
 from .tools.tob import TobCalculationMixin
@@ -339,19 +339,35 @@ def _install_ltci_multidim_hook():
             # touched by this build so an older hidden buffer cannot clobber a
             # newer dense replacement (or vice versa).
             _buf_or = getattr(self, "input_buffer", None)
-            _saved_or_dicts = {}
+            _saved_full_buf = (
+                {
+                    _bvn: (
+                        {
+                            _bsk: (_bsv.copy() if hasattr(_bsv, "copy") else _bsv)
+                            for _bsk, _bsv in _bsub.items()
+                        }
+                        if isinstance(_bsub, dict)
+                        else _bsub
+                    )
+                    for _bvn, _bsub in _buf_or.items()
+                }
+                if isinstance(_buf_or, dict)
+                else None
+            )
             _prev_or_order = getattr(self, "_or_kicker_unit_order", None)
             _prev_or_f32 = getattr(self, "_or_kicker_unit_f32", None)
             _prev_or_sup = getattr(self, "_or_kicker_unit_supplied", None)
             _prev_or_n = getattr(self, "_or_kicker_n_units", None)
             _or_meta = {
                 "unit_order": (
-                    {k: dict(v) for k, v in _prev_or_order.items()}
+                    {k: (v[0], dict(v[1])) for k, v in _prev_or_order.items()}
                     if isinstance(_prev_or_order, dict)
                     else {}
                 ),
                 "unit_f32": (
-                    dict(_prev_or_f32) if isinstance(_prev_or_f32, dict) else {}
+                    {k: (v[0], dict(v[1])) for k, v in _prev_or_f32.items()}
+                    if isinstance(_prev_or_f32, dict)
+                    else {}
                 ),
                 "unit_supplied": (
                     {k: (v[0], set(v[1])) for k, v in _prev_or_sup.items()}
@@ -360,76 +376,7 @@ def _install_ltci_multidim_hook():
                 ),
                 "n_units": _prev_or_n,
             }
-            _saved_sim_or = None
-            if simulation is not None:
-                _or_sim_vars = (
-                    OR_TAX_BEFORE_CREDITS,
-                    REPORTED_OR_TAX_BEFORE_CREDITS,
-                    OR_PRIOR_YEAR_TAX,
-                    REPORTED_OR_PRIOR_YEAR_TAX,
-                    OR_OTHER_STATE_CREDIT,
-                    "or_kicker",
-                )
-                _holder_snaps = {}
-                for _sv in _or_sim_vars:
-                    _sv_var = simulation.tax_benefit_system.variables.get(_sv)
-                    if _sv_var is None:
-                        continue
-                    _sv_pop = simulation.populations.get(_sv_var.entity.key)
-                    if _sv_pop is None:
-                        continue
-                    _sh = _sv_pop._holders.get(_sv)
-                    if _sh is None:
-                        _holder_snaps[_sv] = (_sv_pop, None)
-                        continue
-                    _ms = getattr(_sh, "_memory_storage", None)
-                    if _ms is not None:
-                        _arr_snap = {}
-                        for _k, _v in _ms._arrays.items():
-                            if hasattr(_v, "copy"):
-                                _was_w = bool(
-                                    getattr(
-                                        getattr(_v, "flags", None), "writeable", True
-                                    )
-                                )
-                                _arr_snap[_k] = (_v.copy(), _was_w)
-                            else:
-                                _arr_snap[_k] = (_v, True)
-                        _uis_has = hasattr(_sh, "_user_input_storage")
-                        _uis_snap = dict(_sh._user_input_storage) if _uis_has else None
-                        _csm_has = hasattr(_sh, "_or_credit_supplied_mask")
-                        _csm_snap = (
-                            {
-                                _ck: _cv.copy()
-                                for _ck, _cv in _sh._or_credit_supplied_mask.items()
-                            }
-                            if _csm_has
-                            and isinstance(_sh._or_credit_supplied_mask, dict)
-                            else None
-                        )
-                        _holder_snaps[_sv] = (
-                            _sv_pop,
-                            (
-                                _sh,
-                                _arr_snap,
-                                dict(getattr(_ms, "_sequence_numbers", {})),
-                                set(getattr(_ms, "_inputs", ())),
-                                _uis_has,
-                                _uis_snap,
-                                _csm_has,
-                                _csm_snap,
-                            ),
-                        )
-                _prev_uik = getattr(simulation, "_user_input_keys", None)
-                _prev_sh = getattr(simulation, "_store_history", None)
-                _saved_sim_or = (
-                    _holder_snaps,
-                    dict(getattr(simulation, "_fast_cache", {})),
-                    getattr(simulation, "_input_epoch", 0),
-                    getattr(simulation, "_inputs_set", 0),
-                    set(_prev_uik) if _prev_uik is not None else None,
-                    _prev_sh.copy() if hasattr(_prev_sh, "copy") else None,
-                )
+            _saved_sim_or = snapshot_or_build_simulation(simulation)
             tok_b = _IN_CSRA_BUILD.set(True)
             tok_or_w = OR_BUILD_WRITTEN_YEARS.set(set())
             tok_or_m = OR_BUILD_UNIT_META.set(_or_meta)
@@ -444,7 +391,7 @@ def _install_ltci_multidim_hook():
                     _or_groups = [
                         (_pub_b, _rep_b)
                         for _pub_b, _rep_b in OR_REPORTED_INPUT_COMPANIONS.items()
-                    ] + [(OR_OTHER_STATE_CREDIT,)]
+                    ]
                     for _var_group in _or_groups:
                         if not any(_vn_b in _buf_or for _vn_b in _var_group):
                             continue
@@ -519,23 +466,16 @@ def _install_ltci_multidim_hook():
                                         unit_f32=_prev_or_f32,
                                         unit_supplied=_prev_or_sup,
                                         n_units=_prev_or_n,
+                                        existing_sim=simulation,
                                     )
                                     if _untouched_yrs
                                     else None
                                 )
-                                if _vn_b not in _saved_or_dicts:
-                                    _saved_or_dicts[_vn_b] = dict(_sub_b)
                                 for _bk in list(_closure_bks):
                                     del _sub_b[_bk]
                                     _or_meta["unit_supplied"].pop((_vn_b, _bk), None)
-                                    for _ok_m, _omap_m in _or_meta[
-                                        "unit_order"
-                                    ].items():
-                                        if _ok_m[0] == _vn_b:
-                                            _omap_m.pop(_bk, None)
-                                    for _fk_m in list(_or_meta["unit_f32"]):
-                                        if _fk_m[0] == _vn_b and _fk_m[1] == _bk:
-                                            del _or_meta["unit_f32"][_fk_m]
+                                    _or_meta["unit_order"].pop((_vn_b, _bk), None)
+                                    _or_meta["unit_f32"].pop((_vn_b, _bk), None)
                                 if _res_yrs_b is not None:
                                     for _uy in _untouched_yrs:
                                         if _uy not in _res_yrs_b:
@@ -558,56 +498,17 @@ def _install_ltci_multidim_hook():
                                                     _mat_arr,
                                                     _n_mat // len(_mat_arr),
                                                 )
-                                            _cur_sup_info = _or_meta[
-                                                "unit_supplied"
-                                            ].get((_vn_b, _uy_key))
-                                            if (
-                                                _vn_b == OR_OTHER_STATE_CREDIT
-                                                and _cur_sup_info is not None
-                                            ):
-                                                _cr_n, _cr_idxs = _cur_sup_info
-                                                _cur_mask = _np_mat.array(
-                                                    [
-                                                        (_ri % _cr_n) in _cr_idxs
-                                                        for _ri in range(_n_mat)
-                                                    ],
-                                                    dtype=bool,
-                                                )
-                                            else:
-                                                _cur_mask = (
-                                                    _cur_arr
-                                                    > OR_MISSING_REPORTED_THRESHOLD
-                                                )
+                                            _cur_mask = (
+                                                _cur_arr > OR_MISSING_REPORTED_THRESHOLD
+                                            )
                                             _merged_arr = _np_mat.where(
                                                 _cur_mask,
                                                 _cur_arr,
                                                 _mat_arr,
                                             )
-                                            _sup_mask = _cur_mask | (
-                                                _mat_arr > OR_MISSING_REPORTED_THRESHOLD
-                                            )
                                         else:
                                             _merged_arr = _mat_arr
-                                            _sup_mask = (
-                                                _mat_arr > OR_MISSING_REPORTED_THRESHOLD
-                                            )
-                                        if _vn_b == OR_OTHER_STATE_CREDIT:
-                                            _sup_idxs = {
-                                                _ri
-                                                for _ri in range(len(_sup_mask))
-                                                if bool(_sup_mask[_ri])
-                                            }
-                                            if _sup_idxs:
-                                                _sub_b[_uy_key] = _np_mat.where(
-                                                    _sup_mask,
-                                                    _merged_arr,
-                                                    _np_mat.float32(0.0),
-                                                )
-                                                _or_meta["unit_supplied"][
-                                                    (_vn_b, _uy_key)
-                                                ] = (len(_sup_mask), _sup_idxs)
-                                        else:
-                                            _sub_b[_uy_key] = _merged_arr
+                                        _sub_b[_uy_key] = _merged_arr
                                 if not _sub_b:
                                     del _buf_or[_vn_b]
                 sim = orig_build(
@@ -619,72 +520,14 @@ def _install_ltci_multidim_hook():
                 self._or_kicker_n_units = _or_meta["n_units"]
             except BaseException:
                 _cur_buf_or = getattr(self, "input_buffer", None)
-                if isinstance(_cur_buf_or, dict):
-                    for _vn_b, _orig_dict in _saved_or_dicts.items():
-                        _cur_buf_or[_vn_b] = _orig_dict
+                if isinstance(_cur_buf_or, dict) and _saved_full_buf is not None:
+                    _cur_buf_or.clear()
+                    _cur_buf_or.update(_saved_full_buf)
                 self._or_kicker_unit_order = _prev_or_order
                 self._or_kicker_unit_f32 = _prev_or_f32
                 self._or_kicker_unit_supplied = _prev_or_sup
                 self._or_kicker_n_units = _prev_or_n
-                if simulation is not None and _saved_sim_or is not None:
-                    (
-                        _holder_snaps,
-                        _prev_fc,
-                        _prev_ep,
-                        _prev_is,
-                        _prev_uik,
-                        _prev_sh,
-                    ) = _saved_sim_or
-                    for _sv, (_sv_pop, _snap) in _holder_snaps.items():
-                        if _snap is None:
-                            _sv_pop._holders.pop(_sv, None)
-                            continue
-                        (
-                            _sh,
-                            _arr_snap,
-                            _seqs,
-                            _inps,
-                            _uis_has,
-                            _uis_snap,
-                            _csm_has,
-                            _csm_snap,
-                        ) = _snap
-                        _ms = getattr(_sh, "_memory_storage", None)
-                        if _ms is not None:
-                            _ms._arrays.clear()
-                            for _k, (_v, _was_w) in _arr_snap.items():
-                                if hasattr(_v, "setflags") and not _was_w:
-                                    _v.setflags(write=False)
-                                _ms._arrays[_k] = _v
-                            if hasattr(_ms, "_sequence_numbers"):
-                                _ms._sequence_numbers = dict(_seqs)
-                            if hasattr(_ms, "_inputs"):
-                                _ms._inputs = set(_inps)
-                        if _uis_has:
-                            _sh._user_input_storage = dict(_uis_snap)
-                        elif hasattr(_sh, "_user_input_storage"):
-                            delattr(_sh, "_user_input_storage")
-                        if _csm_has:
-                            _sh._or_credit_supplied_mask = (
-                                {_ck: _cv.copy() for _ck, _cv in _csm_snap.items()}
-                                if _csm_snap is not None
-                                else None
-                            )
-                        elif hasattr(_sh, "_or_credit_supplied_mask"):
-                            delattr(_sh, "_or_credit_supplied_mask")
-                    if _prev_uik is not None and hasattr(
-                        simulation, "_user_input_keys"
-                    ):
-                        simulation._user_input_keys.clear()
-                        simulation._user_input_keys.update(_prev_uik)
-                    if _prev_sh is not None and hasattr(simulation, "_store_history"):
-                        simulation._store_history = _prev_sh
-                    if hasattr(simulation, "_fast_cache"):
-                        simulation._fast_cache = dict(_prev_fc)
-                    if hasattr(simulation, "_input_epoch"):
-                        simulation._input_epoch = _prev_ep
-                    if hasattr(simulation, "_inputs_set"):
-                        simulation._inputs_set = _prev_is
+                restore_or_build_simulation(simulation, _saved_sim_or)
                 raise
             finally:
                 _ENTITY_BUILD_SIMULATION.reset(target)
@@ -718,9 +561,8 @@ def _install_ltci_multidim_hook():
         @wraps(orig_finalize)
         def wrapped_finalize_variables_init(self, population):
             _rep_vars = tuple(OR_REPORTED_INPUT_COMPANIONS.values())
-            _special_vars = _rep_vars + (OR_OTHER_STATE_CREDIT,)
             if getattr(population.entity, "plural", None) != "tax_units" or not any(
-                _rv in self.input_buffer for _rv in _special_vars
+                _rv in self.input_buffer for _rv in _rep_vars
             ):
                 return orig_finalize(self, population)
 
@@ -732,7 +574,7 @@ def _install_ltci_multidim_hook():
             )
 
             _saved_rep_bufs = {}
-            for _rv in _special_vars:
+            for _rv in _rep_vars:
                 if _rv in self.input_buffer:
                     _saved_rep_bufs[_rv] = self.input_buffer.pop(_rv)
             try:
@@ -743,9 +585,6 @@ def _install_ltci_multidim_hook():
                 )
                 _u_f32 = _meta.get("unit_f32") or getattr(
                     self, "_or_kicker_unit_f32", None
-                )
-                _u_sup = _meta.get("unit_supplied") or getattr(
-                    self, "_or_kicker_unit_supplied", None
                 )
                 _n_u = _meta.get("n_units") or getattr(self, "_or_kicker_n_units", None)
                 if not _n_u:
@@ -758,18 +597,6 @@ def _install_ltci_multidim_hook():
                     try:
                         _holder = population.get_holder(_rv)
                     except ValueError:
-                        continue
-                    if _rv == OR_OTHER_STATE_CREDIT:
-                        finalize_or_other_state_credit(
-                            _holder,
-                            _buf,
-                            population.count,
-                            _raw_h_set,
-                            unit_order=_u_ord,
-                            unit_f32=_u_f32,
-                            unit_supplied=_u_sup,
-                            n_units=_n_u,
-                        )
                         continue
                     _var = _holder.variable
                     _in_ps = [_buffer_period(_k) for _k in _buf]
@@ -819,7 +646,7 @@ def _install_ltci_multidim_hook():
                             if _u_f32:
                                 _bk = str(_pv)
                                 _mask = [
-                                    bool(_u_f32.get((_rv, _bk, _i % _n_u), False))
+                                    _lookup_unit_f32(_u_f32, _rv, _bk, _i)
                                     for _i in range(len(_arr))
                                 ]
                             _tok_m = OR_BUILD_F32_MASK.set(_mask)
@@ -843,6 +670,11 @@ def _install_ltci_multidim_hook():
         def wrapped_build_from_variables(
             self, tax_benefit_system, input_dict, simulation=None, *args, **kwargs
         ):
+            if simulation is not None and getattr(simulation, "read_only", False):
+                return orig_build_vars(
+                    self, tax_benefit_system, input_dict, simulation, *args, **kwargs
+                )
+            _saved_sim_bv = snapshot_or_build_simulation(simulation)
             # Flat input skips preprocess_situation, which does this for the rest.
             renamed_input = _enter_flat_inputs_before_response(
                 input_dict, self.default_period, tax_benefit_system, simulation
@@ -857,6 +689,9 @@ def _install_ltci_multidim_hook():
                     *args,
                     **kwargs,
                 )
+            except BaseException:
+                restore_or_build_simulation(simulation, _saved_sim_bv)
+                raise
             finally:
                 _IN_CSRA_BUILD.reset(tok_bv)
                 _CSRA_SENTINEL_PERIOD.set(None)
@@ -1331,10 +1166,7 @@ def _install_ltci_multidim_hook():
                         orig_h_set_input,
                         _rep_h_pre,
                     )
-                elif v_name_s in (
-                    REPORTED_OR_TAX_BEFORE_CREDITS,
-                    REPORTED_OR_PRIOR_YEAR_TAX,
-                ):
+                elif v_name_s in OR_REPORTED_TO_PUBLIC:
                     _or_handled_pre = apply_or_reported_set_input(
                         self,
                         period,
@@ -1468,24 +1300,6 @@ def _install_ltci_multidim_hook():
             ):
                 _invalidate_csra_sim_caches(self, branch_name=branch_name)
             if isinstance(v_name_s, str) and sim_s is not None and period is not None:
-                if v_name_s == OR_OTHER_STATE_CREDIT:
-                    import numpy as _np_cr
-
-                    _cr_yrs = oregon_kicker_target_years(period) or [period]
-                    _eff_bn_cr = (
-                        getattr(sim_s, "branch_name", "default")
-                        if branch_name == "default"
-                        else branch_name
-                    )
-                    _prev_cr_m = getattr(self, "_or_credit_supplied_mask", None)
-                    _new_cr_m = dict(_prev_cr_m) if isinstance(_prev_cr_m, dict) else {}
-                    for _cr_yr in _cr_yrs:
-                        _cr_arr = self.get_array(_cr_yr, branch_name)
-                        if _cr_arr is not None:
-                            _new_cr_m[(_eff_bn_cr, str(_cr_yr))] = _np_cr.ones(
-                                len(_cr_arr), dtype=bool
-                            )
-                    self._or_credit_supplied_mask = _new_cr_m
                 _or_rep = OR_REPORTED_INPUT_COMPANIONS.get(v_name_s)
                 _or_pub = None
                 if _or_rep is None:
@@ -1623,36 +1437,10 @@ def _install_ltci_multidim_hook():
                 if isinstance(rc_d, dict) and rc_d:
                     rc_d.clear()
             v_name_d = getattr(self.variable, "name", None)
-            if v_name_d == OR_OTHER_STATE_CREDIT:
-                _prev_cr_d = getattr(self, "_or_credit_supplied_mask", None)
-                if isinstance(_prev_cr_d, dict) and _prev_cr_d:
-                    _eff_bn_d = (
-                        getattr(sim_d, "branch_name", "default")
-                        if bn_d == "default" and sim_d is not None
-                        else bn_d
-                    )
-                    if period is None:
-                        _new_cr_d = {
-                            _k: _v
-                            for _k, _v in _prev_cr_d.items()
-                            if _k[0] != _eff_bn_d
-                        }
-                    else:
-                        _cr_del_yrs = oregon_kicker_target_years(period) or [period]
-                        _del_keys = {(_eff_bn_d, str(_dy)) for _dy in _cr_del_yrs}
-                        _new_cr_d = {
-                            _k: _v
-                            for _k, _v in _prev_cr_d.items()
-                            if _k not in _del_keys
-                        }
-                    self._or_credit_supplied_mask = _new_cr_d
             if isinstance(v_name_d, str) and sim_d is not None:
                 _or_comp_d = OR_REPORTED_INPUT_COMPANIONS.get(v_name_d)
                 if _or_comp_d is None:
-                    for _pub_d, _rep_d in OR_REPORTED_INPUT_COMPANIONS.items():
-                        if _rep_d == v_name_d:
-                            _or_comp_d = _pub_d
-                            break
+                    _or_comp_d = OR_REPORTED_TO_PUBLIC.get(v_name_d)
                 if _or_comp_d is not None:
                     _comp_h_d = (
                         sim_d.get_holder(_or_comp_d)
@@ -1663,19 +1451,42 @@ def _install_ltci_multidim_hook():
                         if _comp_h_d is not None:
                             orig_h_del(_comp_h_d, None, branch_name=bn_d)
                     else:
-                        _del_years_d = oregon_kicker_target_years(period)
-                        _targets_d = _del_years_d if _del_years_d else [period]
-                        for _dy in _targets_d:
-                            if str(_dy) != str(period):
-                                orig_h_del(self, _dy, branch_name=bn_d)
-                            if _comp_h_d is not None:
-                                orig_h_del(_comp_h_d, _dy, branch_name=bn_d)
-                            if hasattr(sim_d, "_drop_values_that_may_depend_on"):
-                                sim_d._drop_values_that_may_depend_on(v_name_d, _dy)
+                        from policyengine_core import periods as _pe_or_del
+
+                        try:
+                            _p_del_d = _pe_or_del.period(period)
+                        except Exception:
+                            _p_del_d = None
+                        if _p_del_d is not None:
+                            _del_years_d = oregon_kicker_target_years(_p_del_d)
+                            if v_name_d in (
+                                OR_OTHER_STATE_CREDIT,
+                                REPORTED_OR_OTHER_STATE_CREDIT,
+                            ):
+                                _targets_d = (
+                                    [
+                                        _dy
+                                        for _dy in _del_years_d
+                                        if _p_del_d.contains(_dy)
+                                    ]
+                                    if _del_years_d
+                                    else [_p_del_d]
+                                )
+                            else:
+                                _targets_d = (
+                                    _del_years_d if _del_years_d else [_p_del_d]
+                                )
+                            for _dy in _targets_d:
+                                if str(_dy) != str(_p_del_d):
+                                    orig_h_del(self, _dy, branch_name=bn_d)
                                 if _comp_h_d is not None:
-                                    sim_d._drop_values_that_may_depend_on(
-                                        _or_comp_d, _dy
-                                    )
+                                    orig_h_del(_comp_h_d, _dy, branch_name=bn_d)
+                                if hasattr(sim_d, "_drop_values_that_may_depend_on"):
+                                    sim_d._drop_values_that_may_depend_on(v_name_d, _dy)
+                                    if _comp_h_d is not None:
+                                        sim_d._drop_values_that_may_depend_on(
+                                            _or_comp_d, _dy
+                                        )
             marker_v_d = _LTSS_SPARSE_MARKER_MAP.get(v_name_d)
             if marker_v_d is not None:
                 _drop_unmarked_later_ltci_carry(self, period, branch_name=bn_d)

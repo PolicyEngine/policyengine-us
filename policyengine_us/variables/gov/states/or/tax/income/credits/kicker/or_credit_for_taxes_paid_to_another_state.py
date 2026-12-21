@@ -1,4 +1,9 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.or_kicker import (
+    OR_MISSING_REPORTED_THRESHOLD,
+    REPORTED_OR_OTHER_STATE_CREDIT,
+    read_or_tax_input,
+)
 
 
 class or_credit_for_taxes_paid_to_another_state(Variable):
@@ -17,3 +22,9 @@ class or_credit_for_taxes_paid_to_another_state(Variable):
         "credits."
     )
     reference = "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf#page=20"
+
+    def formula(tax_unit, period, parameters):
+        reported = read_or_tax_input(tax_unit, REPORTED_OR_OTHER_STATE_CREDIT, period)
+        if reported is None:
+            return 0
+        return where(reported > OR_MISSING_REPORTED_THRESHOLD, reported, 0)

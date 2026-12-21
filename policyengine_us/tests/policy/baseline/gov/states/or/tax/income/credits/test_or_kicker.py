@@ -2735,3 +2735,376 @@ def test_r12_or_kicker_rollback_credit_reuse_and_export_regressions():
         assert s11_re.calculate(
             "or_income_tax_before_credits", "year:2023:2"
         ) == pytest.approx(want11)
+
+
+def test_r13_or_kicker_rollback_credit_reuse_and_provenance():
+    """Cover all 11 R12 P1 regressions: full atomic rollback (entities, all
+    holders, _shared COW, flat builds, deep-copied buffers), pre-existing sim
+    inputs on reuse, per-key rec_n order/f32 across expanded axes, and unified
+    reported-credit companion across direct setters, export/reload, partial
+    deletes, and child-holder default writes."""
+    import numpy as np
+    from policyengine_core.errors import PeriodMismatchError, SituationParsingError
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+    from policyengine_us.system import system as tbs
+
+    def two_units(
+        a_tax=None,
+        b_tax=None,
+        *,
+        a_cred=None,
+        b_cred=None,
+        rev=False,
+        a_extra=None,
+        b_extra=None,
+        axes=None,
+        full_groups=False,
+    ):
+        tu_a = {"members": ["a"]}
+        tu_b = {"members": ["b"]}
+        if a_tax is not None:
+            tu_a["or_income_tax_before_credits"] = a_tax
+        if b_tax is not None:
+            tu_b["or_income_tax_before_credits"] = b_tax
+        if a_cred is not None:
+            tu_a["or_credit_for_taxes_paid_to_another_state"] = a_cred
+        if b_cred is not None:
+            tu_b["or_credit_for_taxes_paid_to_another_state"] = b_cred
+        if a_extra:
+            tu_a.update(a_extra)
+        if b_extra:
+            tu_b.update(b_extra)
+        tus = {"b": tu_b, "a": tu_a} if rev else {"a": tu_a, "b": tu_b}
+        sit = {
+            "people": {"a": {}, "b": {}},
+            "households": {
+                "a": {"members": ["a"], "state_fips": {"2025": 41}},
+                "b": {"members": ["b"], "state_fips": {"2025": 41}},
+            },
+            "tax_units": tus,
+        }
+        if full_groups:
+            sit["spm_units"] = {"a": {"members": ["a"]}, "b": {"members": ["b"]}}
+            sit["families"] = {"a": {"members": ["a"]}, "b": {"members": ["b"]}}
+            sit["marital_units"] = {"a": {"members": ["a"]}, "b": {"members": ["b"]}}
+        if axes is not None:
+            sit["axes"] = axes
+        return sit
+
+    bad_cred = {"2024-01": 500, "month:2024-01:2": 1_000}
+
+    # P1 #1: Rejected update with reversed tax-unit order preserves person kickers
+    s1 = Simulation(
+        situation=two_units(
+            {"2024": 2_000, "2025": 2_000}, {"2024": 1_000, "2025": 1_000}
+        )
+    )
+    c1 = s1.get_branch("child")
+    with pytest.raises((SituationParsingError, PeriodMismatchError)):
+        SimulationBuilder().build_from_entities(
+            tbs,
+            two_units({"2024": 500}, {"2024": 500}, a_cred=bad_cred, rev=True),
+            simulation=c1,
+        )
+    assert c1.calculate("or_kicker", 2025, map_to="person") == pytest.approx(
+        [197.26, 98.63]
+    )
+    c1.drop_computed_arrays()
+    assert c1.calculate("or_kicker", 2025, map_to="person") == pytest.approx(
+        [197.26, 98.63]
+    )
+
+    # P1 #2: Rejected update rolls back unrelated input changes behind cached kickers
+    s2 = Simulation(
+        situation=two_units(
+            a_extra={"or_taxable_income": {2025: 20_000}},
+            b_extra={"or_taxable_income": {2025: 20_000}},
+        )
+    )
+    c2 = s2.get_branch("child")
+    k2 = c2.calculate("or_kicker", 2025).copy()
+    with pytest.raises((SituationParsingError, PeriodMismatchError)):
+        SimulationBuilder().build_from_entities(
+            tbs,
+            two_units(a_extra={"or_taxable_income": {2025: 80_000}}, a_cred=bad_cred),
+            simulation=c2,
+        )
+    assert c2.calculate("or_taxable_income", 2025) == pytest.approx([20_000, 20_000])
+    c2.drop_computed_arrays()
+    assert c2.calculate("or_kicker", 2025) == pytest.approx(k2)
+
+    # P1 #3: Rejected update preserves _shared copy-on-write on writable child branch
+    s3 = Simulation(
+        situation=two_units(
+            {"2024": 2_000, "2025": 2_000}, {"2024": 2_000, "2025": 2_000}
+        )
+    )
+    c3 = s3.get_branch("child")
+    with pytest.raises((SituationParsingError, PeriodMismatchError)):
+        SimulationBuilder().build_from_entities(
+            tbs,
+            two_units({"2024": 500}, {"2024": 500}, a_cred=bad_cred),
+            simulation=c3,
+        )
+    arr3 = c3.get_holder("or_income_tax_before_credits").get_array("2024")
+    assert arr3.flags.writeable
+    arr3[0] = 9_999
+
+    # P1 #4: Flat build_from_dict updates roll back atomically
+    s4 = Simulation(
+        situation={
+            "or_income_tax_before_credits": {
+                "2024": [3_000, 3_000],
+                "2025": [3_000, 3_000],
+            },
+            "state_fips": {"2025": [41, 41]},
+        }
+    )
+    c4 = s4.get_branch("child")
+    with pytest.raises((SituationParsingError, PeriodMismatchError)):
+        SimulationBuilder().build_from_dict(
+            tbs,
+            {
+                "or_income_tax_before_credits": {"2024": [500, 500]},
+                "or_credit_for_taxes_paid_to_another_state": {
+                    "2024-01": [500, 0],
+                    "month:2024-01:2": [1_000, 0],
+                },
+            },
+            simulation=c4,
+        )
+    assert c4.calculate("or_kicker", 2025) == pytest.approx([295.89, 295.89])
+
+    # P1 #5: Rejected multi-year replacements do not mutate reused builder buffers
+    b5 = SimulationBuilder()
+    b5.build_from_entities(
+        tbs, two_units({"year:2023:2": 2_400, "2024": 2_000}, {"2024": 2_000})
+    )
+    with pytest.raises((SituationParsingError, PeriodMismatchError)):
+        b5.build_from_entities(
+            tbs,
+            two_units(
+                {"year:2023:2": 999, "2024": 500}, {"2024": 500}, a_cred=bad_cred
+            ),
+        )
+    s5 = b5.build_from_entities(tbs, two_units())
+    assert s5.calculate("or_income_tax_before_credits", "year:2023:2") == pytest.approx(
+        [2_400, 0]
+    )
+
+    # P1 #6: Reused builder preserves pre-existing simulation tax and credit inputs
+    s6 = Simulation(
+        situation=two_units({"2024": 2_000, "2025": 2_000}, {"2025": 2_000})
+    )
+    b6 = SimulationBuilder()
+    b6.build_from_entities(tbs, two_units({"month:2023-01:24": 3_000}), simulation=s6)
+    b6.build_from_entities(tbs, two_units({"2023": 600}), simulation=s6)
+    assert s6.calculate("or_income_tax_before_credits", 2024)[0] == pytest.approx(2_000)
+
+    s6c = Simulation(
+        situation=two_units(
+            {"2024": 3_000, "2025": 3_000},
+            {"2024": 3_000, "2025": 3_000},
+            a_cred={"2024": 500},
+        )
+    )
+    b6c = SimulationBuilder()
+    b6c.build_from_entities(
+        tbs, two_units(a_cred={"month:2023-01:24": 3_000}), simulation=s6c
+    )
+    b6c.build_from_entities(tbs, two_units(a_cred={"2023": 600}), simulation=s6c)
+    assert s6c.calculate("or_credit_for_taxes_paid_to_another_state", 2024)[
+        0
+    ] == pytest.approx(500)
+
+    # P1 #7: Expanded-axis reuse preserves declaration order and float32 provenance
+    b7 = SimulationBuilder()
+    b7.build_from_entities(
+        tbs,
+        two_units(
+            {"month:2023-01:24": 4_000, "month:2024-01:24": 5_000},
+            {"month:2024-01:24": 3_000},
+            rev=True,
+            axes=[
+                [
+                    {
+                        "name": "employment_income",
+                        "min": 0,
+                        "max": 10_000,
+                        "count": 2,
+                        "period": 2025,
+                    }
+                ]
+            ],
+        ),
+    )
+    s7 = b7.build_from_entities(
+        tbs,
+        {
+            "people": {"a0": {}, "b0": {}, "a1": {}, "b1": {}},
+            "households": {
+                "a0": {"members": ["a0"]},
+                "b0": {"members": ["b0"]},
+                "a1": {"members": ["a1"]},
+                "b1": {"members": ["b1"]},
+            },
+            "tax_units": {
+                "b0": {"members": ["b0"]},
+                "a0": {
+                    "members": ["a0"],
+                    "or_income_tax_before_credits": {"2026": 2_222},
+                },
+                "b1": {"members": ["b1"]},
+                "a1": {
+                    "members": ["a1"],
+                    "or_income_tax_before_credits": {"2026": 2_222},
+                },
+            },
+        },
+    )
+    t24 = s7.calculate("or_income_tax_before_credits", 2024)
+    assert [t24[1], t24[3]] == pytest.approx([2_000, 2_000])
+
+    b7f = SimulationBuilder()
+    b7f.build_from_entities(
+        tbs,
+        two_units(
+            {
+                "2022-01": 1_000,
+                "2023-01": 500.19,
+                "month:2022-01:36": np.float32(1_500.19),
+                "2025": 3_000,
+            },
+            {"month:2022-01:36": 3_000, "2025": 3_000},
+            axes=[
+                [
+                    {
+                        "name": "or_credit_for_taxes_paid_to_another_state",
+                        "min": 0,
+                        "max": 100,
+                        "count": 2,
+                        "period": 2024,
+                    }
+                ]
+            ],
+        ),
+    )
+    s7f = b7f.build_from_entities(
+        tbs,
+        {
+            "people": {"a0": {}, "b0": {}, "a1": {}, "b1": {}},
+            "households": {
+                "a0": {"members": ["a0"]},
+                "b0": {"members": ["b0"]},
+                "a1": {"members": ["a1"]},
+                "b1": {"members": ["b1"]},
+            },
+            "tax_units": {
+                "a0": {"members": ["a0"]},
+                "b0": {"members": ["b0"]},
+                "a1": {"members": ["a1"]},
+                "b1": {"members": ["b1"]},
+            },
+        },
+    )
+    k7f = s7f.calculate("or_kicker", 2025)
+    assert [k7f[0], k7f[2]] == pytest.approx([0.0, 0.0])
+
+    # P1 #8: Direct sim/holder credit setters preserve omitted-credit provenance
+    for via_holder in (False, True):
+        s8 = Simulation(
+            situation=two_units(
+                {"2024": 3_000, "2025": 3_000},
+                {"2024": 3_000, "2025": 3_000},
+                b_cred={"2024": 500},
+            )
+        )
+        if via_holder:
+            s8.get_holder("or_credit_for_taxes_paid_to_another_state").set_input(
+                "month:2023-01:24", [3_000, 500]
+            )
+        else:
+            s8.set_input(
+                "or_credit_for_taxes_paid_to_another_state",
+                "month:2023-01:24",
+                [3_000, 500],
+            )
+        assert [
+            s8.calculate("or_credit_for_taxes_paid_to_another_state", 2023)[0],
+            s8.calculate("or_credit_for_taxes_paid_to_another_state", 2024)[0],
+        ] == pytest.approx([1_500, 1_500])
+
+        s8j = Simulation(
+            situation=two_units(
+                {"2024": 3_000, "2025": 3_000},
+                {"2024": 3_000, "2025": 3_000},
+                b_cred={"2024": 500},
+            )
+        )
+        if via_holder:
+            s8j.get_holder("or_credit_for_taxes_paid_to_another_state").set_input(
+                "2024-01", [100, 500]
+            )
+        else:
+            s8j.set_input(
+                "or_credit_for_taxes_paid_to_another_state", "2024-01", [100, 500]
+            )
+        assert s8j.calculate(
+            "or_credit_for_taxes_paid_to_another_state", 2024
+        ) == pytest.approx([100, 500])
+
+    # P1 #9: Export and reload preserve omitted-credit provenance
+    s9 = Simulation(
+        situation=two_units(
+            {"2024": 3_000, "2025": 3_000},
+            {"2024": 3_000, "2025": 3_000},
+            b_cred={"2024": 500},
+            full_groups=True,
+        )
+    )
+    s9_re = Simulation(situation=s9.to_input_dict())
+    SimulationBuilder().build_from_entities(
+        tbs,
+        two_units(a_cred={"month:2023-01:24": 3_000}, full_groups=True),
+        simulation=s9_re,
+    )
+    assert s9_re.calculate("or_kicker", 2025)[0] == pytest.approx(147.945)
+
+    # P1 #10: Partial-period credit deletions keep annual input and provenance
+    for sel in ("2024-01", "2024-01-01", "month:2024-01:6"):
+        s10 = Simulation(
+            situation=two_units(
+                {"2024": 3_000, "2025": 3_000},
+                {"2024": 3_000, "2025": 3_000},
+                b_cred={"2024": 500},
+            )
+        )
+        s10.delete_arrays("or_credit_for_taxes_paid_to_another_state", sel)
+        SimulationBuilder().build_from_entities(
+            tbs, two_units(a_cred={"month:2023-01:24": 3_000}), simulation=s10
+        )
+        assert [
+            s10.calculate("or_credit_for_taxes_paid_to_another_state", 2023)[0],
+            s10.calculate("or_credit_for_taxes_paid_to_another_state", 2024)[0],
+            s10.calculate("or_credit_for_taxes_paid_to_another_state", 2024)[1],
+        ] == pytest.approx([1_500, 1_500, 500])
+
+    # P1 #11: Direct holder write on child branch matches parent default branch
+    s11 = Simulation(
+        situation=two_units(
+            {"2024": 3_000, "2025": 3_000},
+            {"2024": 3_000, "2025": 3_000},
+            b_cred={"2024": 500},
+        )
+    )
+    c11 = s11.get_branch("child")
+    c11.get_holder("or_credit_for_taxes_paid_to_another_state").set_input(
+        2024, [100, 500]
+    )
+    SimulationBuilder().build_from_entities(
+        tbs, two_units(a_cred={"month:2023-01:24": 3_000}), simulation=c11
+    )
+    assert [
+        c11.calculate("or_credit_for_taxes_paid_to_another_state", 2023)[0],
+        c11.calculate("or_credit_for_taxes_paid_to_another_state", 2024)[0],
+    ] == pytest.approx([2_900, 100])
