@@ -1,6 +1,5 @@
 from policyengine_us.model_api import USD
 
-
 DEFAULT_DOLLAR_INPUT_UPRATING = (
     "calibration.gov.cbo.income_by_source.adjusted_gross_income"
 )
@@ -123,6 +122,8 @@ NO_DEFAULT_UPRATING_VARIABLES = {
     # calendar-year boundaries without AGI uprating absent a qualifying revision.
     "nm_medicaid_ltss_prior_csra_award",
     "nm_medicaid_ltss_prior_csra_award_precision_residual",
+    # Keep each Oklahoma CCS certification at its reported nominal amount.
+    "ok_ccs_certified_assets",
 }
 
 

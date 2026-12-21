@@ -22,6 +22,8 @@ metadata:
       href: https://www.irs.gov/pub/irs-drop/rp-22-38.pdf#page=10
     - title: 2022 IRS data release
       href: https://www.irs.gov/pub/irs-drop/rp-21-45.pdf#page=10
+    - title: IRS Rev. Proc. 2021-23, section 4.01
+      href: https://www.irs.gov/pub/irs-drop/rp-21-23.pdf#page=4
     - title: 2021 IRS data release
       href: https://www.irs.gov/pub/irs-drop/rp-20-45.pdf#page=10
     - title: 2020 IRS data release
@@ -61,7 +63,7 @@ brackets:
         2018-01-01: 5_680 # 14_170 - 8_490
         2019-01-01: 5_800 # 14_450 - 8_650
         2020-01-01: 5_890 # 14_680 - 8_790
-        2021-01-01: 5_940 # 14_820 - 8_880
+        2021-01-01: 5_950 # 17_560 - 11_610 (Rev. Proc. 2021-23, section 4.01)
         2022-01-01: 6_130 # 15_290 - 9_160
         2023-01-01: 6_570 # 16_370 - 9_800
         2024-01-01: 6_920 # 17_250 - 10_330 

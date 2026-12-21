@@ -8,8 +8,8 @@ class is_qualifying_child_dependent(Variable):
     documentation = """
     A qualifying child must meet the age test under IRC 152(c)(3)(A):
     under 19 at end of year, or under 24 if a full-time student.
-    This variable does NOT include the disability exception - that is
-    handled separately in is_child_dependent.
+    is_irs_qualifying_child applies the disability exception and the
+    relationship test separately.
     """
     reference = "https://uscode.house.gov/us/usc/t26/s152/#c-3-A"
     definition_period = YEAR
