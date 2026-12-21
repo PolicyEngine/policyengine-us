@@ -375,11 +375,15 @@ def _merge_mixed_ny_alias_buffers(builder, population):
             base_row = row % n_base if cell_count > 1 else row
             ordered_keys = v_orders.get(base_row)
             if ordered_keys:
-                sig = tuple(
+                sig_list = [
                     key
                     for key in ordered_keys
                     if key in expanded_masks and row in expanded_masks[key]
-                )
+                ]
+                for key in buf:
+                    if key not in sig_list and row in expanded_masks[key]:
+                        sig_list.append(key)
+                sig = tuple(sig_list)
             else:
                 sig = tuple(key for key in buf if row in expanded_masks[key])
             sig_groups.setdefault(sig, []).append(row)
@@ -387,7 +391,8 @@ def _merge_mixed_ny_alias_buffers(builder, population):
             continue
 
         # Capture any pre-existing stored inputs on the target holder (for
-        # rebuilds via build_from_entities(..., simulation=s)) so scratch
+        # rebuilds via build_from_entities(..., simulation=s) on root or child
+        # branches) including inputs inherited from parent branches so scratch
         # holders preserve existing annual values and enforce Core's
         # conflicting-total validation.
         existing_inputs = {}
@@ -395,14 +400,24 @@ def _merge_mixed_ny_alias_buffers(builder, population):
             population.get_holder(vname) if hasattr(population, "get_holder") else None
         )
         if existing_holder is not None:
-            try:
-                exist_periods = list(existing_holder.get_input_periods(branch_name))
-            except Exception:
-                exist_periods = []
-            for p_ex in sorted(exist_periods, key=_ny_periods.key_period_size):
-                ex_arr = _ny_get_stored(existing_holder, p_ex, branch_name)
-                if ex_arr is not None and len(ex_arr) == n_total:
-                    existing_inputs[p_ex] = _np_ny.asarray(ex_arr).copy()
+            branch_chain = []
+            cur_s = sim_obj
+            seen_s = set()
+            while cur_s is not None and id(cur_s) not in seen_s:
+                seen_s.add(id(cur_s))
+                branch_chain.append(getattr(cur_s, "branch_name", "default"))
+                cur_s = getattr(cur_s, "parent_branch", None)
+            if not branch_chain:
+                branch_chain = [branch_name]
+            for bn_src in reversed(branch_chain):
+                try:
+                    exist_periods = list(existing_holder.get_input_periods(bn_src))
+                except Exception:
+                    exist_periods = []
+                for p_ex in sorted(exist_periods, key=_ny_periods.key_period_size):
+                    ex_arr = _ny_get_stored(existing_holder, p_ex, bn_src)
+                    if ex_arr is not None and len(ex_arr) == n_total:
+                        existing_inputs[p_ex] = _np_ny.asarray(ex_arr).copy()
 
         merged_by_period = {}
         for sig, rows in sig_groups.items():
@@ -482,10 +497,15 @@ def _install_ltci_multidim_hook():
                     try:
                         import copy
 
-                        sim._ltss_builder_input = copy.deepcopy(input_dict)
-                        sim._ltss_builder_default_period = getattr(
-                            self, "default_period", None
-                        )
+                        copied_in = copy.deepcopy(input_dict)
+                        def_p = getattr(self, "default_period", None)
+                        sim._ltss_builder_input = copied_in
+                        sim._ltss_builder_default_period = def_p
+                        hist = getattr(sim, "_ltss_builder_history", None)
+                        if not isinstance(hist, list):
+                            hist = []
+                            sim._ltss_builder_history = hist
+                        hist.append((copied_in, def_p))
                     except Exception:
                         pass
             return sim
@@ -1652,6 +1672,7 @@ def _install_ltci_multidim_hook():
                                     for c in range(cell_count)
                                     for idx in r_set
                                 }
+                    orders = getattr(self, "_ny_row_orders", None)
                     for grp in self.axes:
                         for ax in grp:
                             if (
@@ -1662,6 +1683,12 @@ def _install_ltci_multidim_hook():
                                 masks.setdefault(ax_name, {}).setdefault(
                                     ax_p, set()
                                 ).update(range(ax_idx, n_total, n_base))
+                                if isinstance(orders, dict):
+                                    row_list = orders.setdefault(
+                                        ax_name, {}
+                                    ).setdefault(ax_idx, [])
+                                    if ax_p not in row_list:
+                                        row_list.append(ax_p)
             _merge_mixed_ny_alias_buffers(self, population)
             return orig_finalize(self, population)
 
@@ -7417,6 +7444,7 @@ def _install_sparse_initial_flag_hook():
             in (
                 "ny_tax_unit_is_required_to_file",
                 "ny_itemizes",
+                "ny_elects_tuition_credit_when_itemizing",
                 "separate_filer_itemizes",
                 "tax_unit_itemizes",
             )
@@ -7464,7 +7492,7 @@ def _install_sparse_initial_flag_hook():
                     res_arr = np.asarray(result, dtype=bool)
                     has_mixed_sfi = bool(res_arr.any() and not res_arr.all())
                     if is_active_fed_branch:
-                        needs_sfi_pair_enforce = has_mixed_sfi
+                        needs_sfi_pair_enforce = True
                     else:
                         has_exp_tui = bool(
                             _tax_unit_explicit_input_mask(
@@ -7479,12 +7507,20 @@ def _install_sparse_initial_flag_hook():
                     in_resolve = _in_ny_req_resolve.get()
                     if resolve_key not in in_resolve:
                         formula = ny_req_v.get_formula(period)
-                        if formula is not None or ny_req_v.adds or ny_req_v.subtracts:
+                        has_formula = bool(
+                            formula is not None or ny_req_v.adds or ny_req_v.subtracts
+                        )
+                        if has_formula or (
+                            variable_name == "ny_elects_tuition_credit_when_itemizing"
+                        ):
                             tok = _in_ny_req_resolve.set(in_resolve | {resolve_key})
                             try:
-                                computed_req = self._run_formula(
-                                    ny_req_v, self.tax_unit, period
-                                )
+                                if has_formula:
+                                    computed_req = self._run_formula(
+                                        ny_req_v, self.tax_unit, period
+                                    )
+                                else:
+                                    computed_req = None
                                 if computed_req is None:
                                     import numpy as np
 

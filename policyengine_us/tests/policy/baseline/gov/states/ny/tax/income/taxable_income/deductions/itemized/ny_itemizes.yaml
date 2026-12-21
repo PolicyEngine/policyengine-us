@@ -1556,6 +1556,29 @@
     ny_income_tax: [2_145, -291.31]
     nyc_income_tax: [0, 184.09]
 
+- name: 2023 coordinated NY separate spouses account for additional Empire State child credit shift via NYC tax
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 20_200}
+      b: {age: 38, taxable_interest_income: 18_500}
+      c1: {age: 5}
+      c2: {age: 6}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE}
+      b_return: {members: [b, c1, c2], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      ha: {members: [a], state_code: NY, in_nyc: false}
+      hb: {members: [b, c1, c2], state_code: NY, in_nyc: true}
+  output:
+    ny_itemizes: [false, false]
+    ny_additional_ctc: [0, 474.04]
+    ny_income_tax: [1_945, -966.08]
+    nyc_income_tax: [0, 184.09]
+
 - name: 2025 coordinated NY separate spouses exclude tuition credit when ny_refundable_credits is overridden
   period: 2025
   absolute_error_margin: 0.01

@@ -124,6 +124,12 @@ def _pair_itemization_tax_and_deductions(
 def _linked_mfs_pair_itemizes(tax_unit, period, parameters, linked_heads):
     """Choose the permissible IRC § 63(c)(6)(A) joint itemization outcome for linked MFS pairs."""
     simulation = tax_unit.simulation
+    if (
+        getattr(simulation, "branch_name", None)
+        in ("claim_of_right_credit", "claim_of_right_deduction")
+        and getattr(simulation, "parent_branch", None) is not None
+    ):
+        return simulation.parent_branch.calculate("separate_filer_itemizes", period)
     marital_unit = tax_unit.members.marital_unit
     in_linked_pair = tax_unit.any(linked_heads)
 
@@ -168,14 +174,6 @@ def _linked_mfs_pair_itemizes(tax_unit, period, parameters, linked_heads):
             "tax_unit_itemizes": np.zeros(tax_unit.count, dtype=bool),
             "separate_filer_itemizes": base_sfi_std,
         }
-        # Pin the simulation's section 1341 claim-of-right method before
-        # branching (matching tools/general.py:get_itemization_branch) so the
-        # linked-pair comparison never picks an itemization election under a
-        # different section 1341 method than the simulation actually uses.
-        if tax_unit("claim_of_right_section_1341_eligible", period).any():
-            cor_method = tax_unit("claim_of_right_credit_applies", period)
-            item_overrides["claim_of_right_credit_applies"] = cor_method
-            std_overrides["claim_of_right_credit_applies"] = cor_method
         try:
             b_item = get_override_branch(
                 simulation,
@@ -273,6 +271,10 @@ class separate_filer_itemizes(Variable):
         ):
             parent = simulation.parent_branch
             choice = bool(getattr(simulation, "_fed_itemization_choice", False))
+            if choice and _is_variable_abolished_or_disabled(
+                simulation, period, "tax_unit_itemizes"
+            ):
+                choice = False
             if not in_linked_pair.any():
                 return parent.calculate("separate_filer_itemizes", period)
             exp_sfi, val_sfi = _explicit_bool_input(

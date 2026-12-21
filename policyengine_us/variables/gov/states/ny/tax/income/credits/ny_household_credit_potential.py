@@ -87,40 +87,17 @@ def _is_linked_marital_pair(person):
     return two_person
 
 
-def _tax_unit_explicit_input_mask(tax_unit, variable_name, period):
-    """Per-tax-unit mask of entries explicitly supplied for ``variable_name``."""
-    simulation = tax_unit.simulation
-    if not has_input_for_period(simulation, variable_name, period):
-        return np.zeros(tax_unit.count, dtype=bool)
-    target_period = as_period(period)
-    holder = simulation.get_holder(variable_name)
-    live_sets = getattr(holder, "_ltss_set_inputs", None) or ()
-    if live_sets:
-        visible_branches = {getattr(simulation, "branch_name", "default")}
-        cur = getattr(simulation, "parent_branch", None)
-        seen = {id(simulation)}
-        while cur is not None and id(cur) not in seen:
-            seen.add(id(cur))
-            visible_branches.add(getattr(cur, "branch_name", "default"))
-            cur = getattr(cur, "parent_branch", None)
-        if any(
-            bn in visible_branches and p_set == target_period for bn, p_set in live_sets
-        ):
-            return np.ones(tax_unit.count, dtype=bool)
-    situation = getattr(simulation, "_ltss_builder_input", None)
-    if not isinstance(situation, dict):
-        situation = getattr(simulation, "situation_input", None)
-    if not isinstance(situation, dict):
-        return np.ones(tax_unit.count, dtype=bool)
+def _explicit_mask_from_situation(
+    tax_unit, variable_name, target_period, situation, default_period
+):
     axes = situation.get("axes")
     has_axes = bool(isinstance(axes, (list, tuple)) and axes)
     tax_units = situation.get("tax_units")
     if not isinstance(tax_units, dict) or not tax_units:
         if not has_axes:
-            return np.ones(tax_unit.count, dtype=bool)
+            return None
         tax_units = {}
 
-    default_period = getattr(simulation, "_ltss_builder_default_period", None)
     explicit_by_id = {}
     base_mask = []
     for unit_id, unit_data in tax_units.items():
@@ -187,8 +164,6 @@ def _tax_unit_explicit_input_mask(tax_unit, variable_name, period):
 
     n_base = len(base_mask)
     if not has_axes:
-        # Match by actual tax-unit ID so auto-created singleton tax units for
-        # undeclared people never inherit another return's explicit-input mask.
         tu_ids = getattr(tax_unit, "ids", None)
         if tu_ids is not None and len(tu_ids) == tax_unit.count:
             return np.asarray(
@@ -210,6 +185,60 @@ def _tax_unit_explicit_input_mask(tax_unit, variable_name, period):
             pre_mask = np.zeros(n_pre, dtype=bool)
             pre_mask[:n_base] = np.asarray(base_mask, dtype=bool)
             return np.tile(pre_mask, n_cells)
+    return np.ones(tax_unit.count, dtype=bool)
+
+
+def _tax_unit_explicit_input_mask(tax_unit, variable_name, period):
+    """Per-tax-unit mask of entries explicitly supplied for ``variable_name``."""
+    simulation = tax_unit.simulation
+    if not has_input_for_period(simulation, variable_name, period):
+        return np.zeros(tax_unit.count, dtype=bool)
+    target_period = as_period(period)
+    holder = simulation.get_holder(variable_name)
+    live_sets = getattr(holder, "_ltss_set_inputs", None) or ()
+    if live_sets:
+        visible_branches = {getattr(simulation, "branch_name", "default")}
+        cur = getattr(simulation, "parent_branch", None)
+        seen = {id(simulation)}
+        while cur is not None and id(cur) not in seen:
+            seen.add(id(cur))
+            visible_branches.add(getattr(cur, "branch_name", "default"))
+            cur = getattr(cur, "parent_branch", None)
+        if any(
+            bn in visible_branches and p_set == target_period for bn, p_set in live_sets
+        ):
+            return np.ones(tax_unit.count, dtype=bool)
+
+    history = getattr(simulation, "_ltss_builder_history", None)
+    entries = []
+    if isinstance(history, list) and history:
+        entries.extend(reversed(history))
+    else:
+        situation = getattr(simulation, "_ltss_builder_input", None)
+        if not isinstance(situation, dict):
+            situation = getattr(simulation, "situation_input", None)
+        if isinstance(situation, dict):
+            entries.append(
+                (situation, getattr(simulation, "_ltss_builder_default_period", None))
+            )
+    if not entries:
+        return np.ones(tax_unit.count, dtype=bool)
+
+    last_mask = None
+    for sit, def_p in entries:
+        if not isinstance(sit, dict):
+            continue
+        mask = _explicit_mask_from_situation(
+            tax_unit, variable_name, target_period, sit, def_p
+        )
+        if mask is None:
+            continue
+        if mask.any():
+            return mask
+        if last_mask is None:
+            last_mask = mask
+    if last_mask is not None:
+        return last_mask
     return np.ones(tax_unit.count, dtype=bool)
 
 

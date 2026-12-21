@@ -496,8 +496,9 @@ def get_itemization_branch(tax_unit, period, itemizes: bool):
     simulation = tax_unit.simulation
     target_period = to_period(period)
     base_name = "itemizing" if itemizes else "not_itemizing"
+    parent_epoch = getattr(simulation, "_input_epoch", None)
 
-    def _is_reusable_fed_branch(br):
+    def _is_owned_fed_branch(br):
         return (
             br is not None
             and getattr(br, "_is_fed_itemization_branch", False)
@@ -506,11 +507,19 @@ def get_itemization_branch(tax_unit, period, itemizes: bool):
             == getattr(br, "_input_epoch", None)
         )
 
+    def _is_reusable_fed_branch(br):
+        return (
+            _is_owned_fed_branch(br)
+            and getattr(br, "_fed_parent_input_epoch", None) == parent_epoch
+        )
+
     existing_base = simulation.branches.get(base_name)
     if base_name != getattr(simulation, "branch_name", None) and (
-        existing_base is None or _is_reusable_fed_branch(existing_base)
+        existing_base is None or _is_owned_fed_branch(existing_base)
     ):
         branch_name = base_name
+        if existing_base is not None and not _is_reusable_fed_branch(existing_base):
+            simulation.branches.pop(branch_name, None)
     else:
         # Leave any caller-owned or caller-mutated registration intact and
         # reuse a single dedicated internal comparison branch instead of
@@ -521,8 +530,12 @@ def get_itemization_branch(tax_unit, period, itemizes: bool):
         while True:
             existing_alt = simulation.branches.get(branch_name)
             if branch_name != getattr(simulation, "branch_name", None) and (
-                existing_alt is None or _is_reusable_fed_branch(existing_alt)
+                existing_alt is None or _is_owned_fed_branch(existing_alt)
             ):
+                if existing_alt is not None and not _is_reusable_fed_branch(
+                    existing_alt
+                ):
+                    simulation.branches.pop(branch_name, None)
                 break
             suffix += 1
             branch_name = f"{alt_base}_{suffix}"
@@ -536,6 +549,7 @@ def get_itemization_branch(tax_unit, period, itemizes: bool):
     branch._fed_itemization_choice = bool(itemizes)
     branch._fed_itemization_period = target_period
     branch._fed_itemization_epoch = getattr(branch, "_input_epoch", None)
+    branch._fed_parent_input_epoch = parent_epoch
     return branch
 
 

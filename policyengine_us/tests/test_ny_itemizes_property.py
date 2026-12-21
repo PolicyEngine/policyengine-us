@@ -8,6 +8,7 @@ calculated in a Simulation of its own with ``ny_itemizes`` set as an input.
 YAML cannot draw households or set an input from another simulation's result.
 """
 
+import numpy as np
 import pytest
 
 pytest.importorskip("hypothesis")
@@ -20,6 +21,7 @@ from hypothesis import (  # noqa: E402
     settings,
     strategies as st,
 )
+from policyengine_core.reforms import Reform  # noqa: E402
 
 from policyengine_us import Simulation  # noqa: E402
 
@@ -1336,4 +1338,402 @@ def test_r15_rebuild_scratch_stale_marker_abolition_caller_branch_and_axis_masks
     s_nb = Simulation(situation=tx_pair, reform=ref_nb)
     with s_nb.count_calculations() as cnt:
         s_nb.calculate("tax_unit_itemizes", 2025)
-    assert "income_tax" not in cnt.to_dict().get("by_variable", cnt.to_dict())
+    assert all(
+        rec.get("variable") != "income_tax" for rec in cnt.to_dict().get("formulas", [])
+    )
+
+
+def test_auto_created_tax_unit_preserves_tuition_election_mask():
+    """Auto-created tax units must not inherit another filer's tuition election."""
+    s = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {2025: 35},
+                    "employment_income": {2025: 50_000},
+                    "deductible_mortgage_interest": {2025: 16_000},
+                    "qualified_tuition_expenses": {2025: 2_000},
+                },
+                "b": {
+                    "age": {2025: 35},
+                    "employment_income": {2025: 50_000},
+                    "deductible_mortgage_interest": {2025: 16_000},
+                    "qualified_tuition_expenses": {2025: 2_000},
+                },
+            },
+            "tax_units": {
+                "tu_a": {
+                    "members": ["a"],
+                    "ny_elects_tuition_credit_when_itemizing": {2025: True},
+                },
+            },
+            "households": {
+                "h_a": {"members": ["a"], "state_code": {2025: "NY"}},
+                "h_b": {"members": ["b"], "state_code": {2025: "NY"}},
+            },
+        }
+    )
+    assert s.calculate("ny_elects_tuition_credit_when_itemizing", 2025).tolist() == [
+        True,
+        False,
+    ]
+    assert np.allclose(s.calculate("ny_college_tuition_credit", 2025), [200.0, 0.0])
+    assert np.allclose(s.calculate("ny_income_tax", 2025), [1_505.0, 1_595.0])
+
+
+def test_tuition_election_axis_preserved_with_existing_annual_input():
+    """Existing annual tuition inputs must not drop a new axis period."""
+    s = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {2024: 34, 2025: 35},
+                    "employment_income": {2025: 50_000},
+                    "deductible_mortgage_interest": {2025: 16_000},
+                    "qualified_tuition_expenses": {2025: 2_000},
+                },
+                "b": {
+                    "age": {2024: 34, 2025: 35},
+                    "employment_income": {2025: 50_000},
+                    "deductible_mortgage_interest": {2025: 16_000},
+                    "qualified_tuition_expenses": {2025: 2_000},
+                },
+            },
+            "tax_units": {
+                "tu_a": {
+                    "members": ["a"],
+                    "ny_elects_tuition_credit_when_itemizing": {2024: False},
+                },
+                "tu_b": {"members": ["b"]},
+            },
+            "households": {
+                "h_a": {"members": ["a"], "state_code": {2025: "NY"}},
+                "h_b": {"members": ["b"], "state_code": {2025: "NY"}},
+            },
+            "axes": [
+                [
+                    {
+                        "name": "ny_elects_tuition_credit_when_itemizing",
+                        "index": 0,
+                        "count": 2,
+                        "min": 1,
+                        "max": 1,
+                        "period": "2025",
+                    }
+                ]
+            ],
+        }
+    )
+    assert np.allclose(s.calculate("ny_income_tax", 2025)[0::2], [1_505.0, 1_505.0])
+
+
+def test_caller_branch_rebuild_inherits_annual_inputs_and_validates():
+    """Rebuilding on a caller branch inherits parent annual inputs and checks conflicts."""
+    from policyengine_core.errors import SituationParsingError
+    from policyengine_core.simulations import SimulationBuilder
+
+    s_reb = Simulation(
+        situation={
+            "people": {"a": {"age": {2024: 40}}, "b": {"age": {2024: 40}}},
+            "tax_units": {
+                "tu_a": {
+                    "members": ["a"],
+                    "spouse_separate_adjusted_gross_income": {2024: 5_000},
+                },
+                "tu_b": {
+                    "members": ["b"],
+                    "spouse_separate_adjusted_gross_income": {2024: 5_000},
+                },
+            },
+            "households": {
+                "hh_a": {"members": ["a"], "state_code": {2024: "NY"}},
+                "hh_b": {"members": ["b"], "state_code": {2024: "NY"}},
+            },
+        }
+    )
+    br = s_reb.get_branch("caller")
+    SimulationBuilder().build_from_entities(
+        s_reb.tax_benefit_system,
+        {
+            "people": {"a": {"age": {2024: 40}}, "b": {"age": {2024: 40}}},
+            "tax_units": {
+                "tu_a": {
+                    "members": ["a"],
+                    "spouse_separate_adjusted_gross_income": {
+                        "month:2024-01:24": 30_000
+                    },
+                },
+                "tu_b": {
+                    "members": ["b"],
+                    "spouse_separate_adjusted_gross_income": {
+                        "month:2024-01:24": 30_000,
+                        2026: 6_000,
+                    },
+                },
+            },
+            "households": {
+                "hh_a": {"members": ["a"], "state_code": {2024: "NY"}},
+                "hh_b": {"members": ["b"], "state_code": {2024: "NY"}},
+            },
+        },
+        simulation=br,
+    )
+    assert np.allclose(
+        br.calculate("spouse_separate_adjusted_gross_income", 2024), [5_000, 5_000]
+    )
+    assert np.allclose(
+        br.calculate("spouse_separate_adjusted_gross_income", 2025), [25_000, 25_000]
+    )
+
+    s_conf = Simulation(
+        situation={
+            "people": {"a": {"age": {2024: 40}}, "b": {"age": {2024: 40}}},
+            "tax_units": {
+                "tu_a": {
+                    "members": ["a"],
+                    "spouse_separate_adjusted_gross_income": {2024: 5_000, 2025: 5_000},
+                },
+                "tu_b": {
+                    "members": ["b"],
+                    "spouse_separate_adjusted_gross_income": {2024: 5_000, 2025: 5_000},
+                },
+            },
+            "households": {
+                "hh_a": {"members": ["a"], "state_code": {2024: "NY"}},
+                "hh_b": {"members": ["b"], "state_code": {2024: "NY"}},
+            },
+        }
+    )
+    br_conf = s_conf.get_branch("caller")
+    with pytest.raises(SituationParsingError):
+        SimulationBuilder().build_from_entities(
+            s_conf.tax_benefit_system,
+            {
+                "people": {"a": {"age": {2024: 40}}, "b": {"age": {2024: 40}}},
+                "tax_units": {
+                    "tu_a": {
+                        "members": ["a"],
+                        "spouse_separate_adjusted_gross_income": {
+                            "month:2024-01:24": 30_000
+                        },
+                    },
+                    "tu_b": {
+                        "members": ["b"],
+                        "spouse_separate_adjusted_gross_income": {
+                            "month:2024-01:24": 30_000,
+                            2026: 6_000,
+                        },
+                    },
+                },
+                "households": {
+                    "hh_a": {"members": ["a"], "state_code": {2024: "NY"}},
+                    "hh_b": {"members": ["b"], "state_code": {2024: "NY"}},
+                },
+            },
+            simulation=br_conf,
+        )
+
+
+def test_rebuild_retains_prior_year_federal_election_provenance():
+    """Rebuilding with 2026 declarations must preserve 2025 explicit election masks."""
+    from policyengine_core.simulations import SimulationBuilder
+
+    s = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {2025: 40, 2026: 41},
+                    "employment_income": {2025: 50_000, 2026: 50_000},
+                },
+                "b": {
+                    "age": {2025: 40, 2026: 41},
+                    "employment_income": {2025: 50_000, 2026: 50_000},
+                },
+            },
+            "tax_units": {
+                "tu_a": {
+                    "members": ["a"],
+                    "filing_status": {2025: "SEPARATE", 2026: "SEPARATE"},
+                    "tax_unit_itemizes": {2025: True},
+                },
+                "tu_b": {
+                    "members": ["b"],
+                    "filing_status": {2025: "SEPARATE", 2026: "SEPARATE"},
+                    "tax_unit_itemizes": {2025: False},
+                },
+            },
+            "marital_units": {"mu": {"members": ["a", "b"]}},
+            "households": {
+                "h": {"members": ["a", "b"], "state_code": {2025: "TX", 2026: "TX"}}
+            },
+        }
+    )
+    tax_before = s.calculate("income_tax", 2025)
+    SimulationBuilder().build_from_entities(
+        s.tax_benefit_system,
+        {
+            "people": {"a": {}, "b": {}},
+            "tax_units": {
+                "tu_a": {"members": ["a"], "tax_unit_itemizes": {2026: False}},
+                "tu_b": {"members": ["b"], "tax_unit_itemizes": {2026: False}},
+            },
+            "marital_units": {"mu": {"members": ["a", "b"]}},
+            "households": {"h": {"members": ["a", "b"]}},
+        },
+        s,
+    )
+    s.delete_arrays("income_tax", 2025)
+    s.delete_arrays("standard_deduction", 2025)
+    s.delete_arrays("separate_filer_itemizes", 2025)
+    assert s.calculate("tax_unit_itemizes", 2025).tolist() == [True, False]
+    assert np.allclose(s.calculate("standard_deduction", 2025), [0.0, 0.0])
+    assert np.allclose(s.calculate("income_tax", 2025), tax_before)
+
+
+def test_itemizing_caller_branch_invalidates_stale_comparison_on_input_change():
+    """Updating inputs on a caller branch named 'itemizing' refreshes federal comparisons."""
+    s = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {2025: 40},
+                    "employment_income": {2025: 50_000},
+                    "deductible_mortgage_interest": {2025: 0},
+                }
+            },
+            "tax_units": {"tu_a": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {2025: "TX"}}},
+        }
+    )
+    br = s.get_branch("itemizing")
+    assert np.isclose(br.calculate("income_tax", 2025)[0], 3_871.5)
+    br.set_input("deductible_mortgage_interest", 2025, np.array([25_000.0]))
+    fresh = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {2025: 40},
+                    "employment_income": {2025: 50_000},
+                    "deductible_mortgage_interest": {2025: 25_000},
+                }
+            },
+            "tax_units": {"tu_a": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {2025: "TX"}}},
+        }
+    ).get_branch("itemizing")
+    assert np.isclose(
+        br.calculate("income_tax", 2025)[0], fresh.calculate("income_tax", 2025)[0]
+    )
+
+
+def test_uniform_false_sfi_and_abolished_itemization_in_hypothetical_branch():
+    """Hypothetical federal itemizing enforces § 63(c)(6)(A) and respects abolition."""
+    from policyengine_us.tools.general import get_itemization_branch
+
+    s_co = Simulation(
+        situation={
+            "people": {
+                "a": {"age": {2025: 40}, "employment_income": {2025: 50_000}},
+                "b": {"age": {2025: 40}, "employment_income": {2025: 50_000}},
+            },
+            "tax_units": {
+                "tu_a": {
+                    "members": ["a"],
+                    "filing_status": {2025: "SEPARATE"},
+                    "separate_filer_itemizes": {2025: False},
+                },
+                "tu_b": {
+                    "members": ["b"],
+                    "filing_status": {2025: "SEPARATE"},
+                    "separate_filer_itemizes": {2025: False},
+                },
+            },
+            "marital_units": {"mu": {"members": ["a", "b"]}},
+            "households": {"h": {"members": ["a", "b"], "state_code": {2025: "CO"}}},
+        }
+    )
+    br_co = get_itemization_branch(s_co.tax_unit, 2025, itemizes=True)
+    assert np.allclose(br_co.calculate("standard_deduction", 2025), [0.0, 0.0])
+    assert np.allclose(
+        br_co.calculate("co_income_tax", 2025), [2_181.0, 2_181.0], atol=0.5
+    )
+
+    class AbolishItemizes(Reform):
+        def apply(self):
+            self.neutralize_variable("tax_unit_itemizes")
+
+    s_ab = Simulation(
+        situation={
+            "people": {
+                "a": {"age": {2025: 40}, "employment_income": {2025: 50_000}},
+                "b": {"age": {2025: 40}, "employment_income": {2025: 50_000}},
+            },
+            "tax_units": {
+                "tu_a": {"members": ["a"], "filing_status": {2025: "SEPARATE"}},
+                "tu_b": {"members": ["b"], "filing_status": {2025: "SEPARATE"}},
+            },
+            "marital_units": {"mu": {"members": ["a", "b"]}},
+            "households": {"h": {"members": ["a", "b"], "state_code": {2025: "TX"}}},
+        },
+        reform=AbolishItemizes,
+    )
+    br_ab = get_itemization_branch(s_ab.tax_unit, 2025, itemizes=True)
+    assert np.allclose(br_ab.calculate("income_tax", 2025), [3_871.5, 3_871.5])
+    assert np.allclose(s_ab.calculate("income_tax", 2025), [3_871.5, 3_871.5])
+
+
+def test_ny_itemizes_respects_reformed_refundable_credit_list():
+    """Removing ny_college_tuition_credit from active refundable credits updates NY choice."""
+    sit = {
+        "people": {
+            "a": {
+                "age": {2025: 40},
+                "employment_income": {2025: 50_000},
+                "deductible_mortgage_interest": {2025: 17_000},
+                "qualified_tuition_expenses": {2025: 2_000},
+            },
+            "b": {"age": {2025: 38}, "employment_income": {2025: 50_000}},
+        },
+        "tax_units": {
+            "a_return": {
+                "members": ["a"],
+                "filing_status": {2025: "SEPARATE"},
+                "ny_tax_unit_is_required_to_file": {2025: True},
+                "tax_unit_itemizes": {2025: False},
+            },
+            "b_return": {
+                "members": ["b"],
+                "filing_status": {2025: "SEPARATE"},
+                "ny_tax_unit_is_required_to_file": {2025: True},
+                "tax_unit_itemizes": {2025: False},
+            },
+        },
+        "marital_units": {"couple": {"members": ["a", "b"]}},
+        "households": {"home": {"members": ["a", "b"], "state_code": {2025: "NY"}}},
+    }
+    base_ref = list(
+        Simulation(
+            situation=sit
+        ).tax_benefit_system.parameters.gov.states.ny.tax.income.credits.refundable(
+            "2025-01-01"
+        )
+    )
+    ref = Reform.from_dict(
+        {
+            "gov.states.ny.tax.income.credits.refundable": {
+                "2025-01-01.2100-12-31": [
+                    c for c in base_ref if c != "ny_college_tuition_credit"
+                ]
+            }
+        },
+        country_id="us",
+    )
+    s = Simulation(situation=sit, reform=ref)
+    assert s.calculate("ny_itemizes", 2025).tolist() == [True, True]
+    assert np.isclose(
+        (
+            s.calculate("ny_income_tax", 2025) + s.calculate("nyc_income_tax", 2025)
+        ).sum(),
+        4_125.0,
+        atol=0.5,
+    )

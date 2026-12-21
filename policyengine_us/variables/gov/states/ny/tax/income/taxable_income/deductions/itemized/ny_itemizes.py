@@ -182,13 +182,11 @@ def tax_the_election_moves(
 ):
     """
     The New York State, City, and Yonkers resident surcharge tax in ``branch``
-    that the election can move: tax before refundable credits, less credits,
-    with the Yonkers resident surcharge applied per tax unit to State net tax
-    when State and Yonkers taxes are active and not explicitly overridden.
-
-    It leaves out credits the election moves only through federal tax,
-    such as the Empire State child credit, so the branch does not
-    recalculate federal tax.
+    that the election can move: tax before refundable credits, less active
+    refundable credits (including the college tuition credit, EITC when the
+    capped household credit moves, and Empire State child credits when a
+    comparing return has dependents), with the Yonkers resident surcharge
+    applied per tax unit to State net tax when active and not overridden.
     """
     if ny_tax_fixed:
         state_net = np.zeros(branch.tax_unit.count, dtype=float)
@@ -338,12 +336,29 @@ class ny_itemizes(Variable):
             # The election moves New York taxable income, which New York City
             # taxable income adds, the Yonkers resident surcharge (a share of
             # each Yonkers resident's net State tax, which can differ across
-            # separately living spouses), and the college tuition credit.
-            state_credits = list(STATE_CREDITS_THE_ELECTION_MOVES)
-            city_credits = list(CITY_CREDITS_THE_ELECTION_MOVES)
+            # separately living spouses), and active State/City refundable
+            # credits listed in the active refundable-credit parameter lists.
+            try:
+                active_ny_ref = set(
+                    parameters(period).gov.states.ny.tax.income.credits.refundable
+                )
+            except Exception:
+                active_ny_ref = None
+            try:
+                active_nyc_ref = set(
+                    parameters(period).gov.local.ny.nyc.tax.income.credits.refundable
+                )
+            except Exception:
+                active_nyc_ref = None
+
             from policyengine_us.variables.gov.states.ny.tax.income.credits.ny_household_credit_potential import (
                 _is_variable_abolished_or_disabled,
             )
+
+            def _is_active_credit(name, active_set):
+                if active_set is not None and name not in active_set:
+                    return False
+                return not _is_variable_abolished_or_disabled(simulation, period, name)
 
             ny_tax_fixed = _is_variable_abolished_or_disabled(
                 simulation, period, "ny_income_tax"
@@ -357,10 +372,24 @@ class ny_itemizes(Variable):
             nyc_ref_fixed = _is_variable_abolished_or_disabled(
                 simulation, period, "nyc_refundable_credits"
             ) or _has_stored_input(simulation, "nyc_refundable_credits", period)
-            if ny_ref_fixed:
-                state_credits = []
-            if nyc_ref_fixed:
-                city_credits = []
+            state_credits = (
+                []
+                if ny_ref_fixed
+                else [
+                    c
+                    for c in STATE_CREDITS_THE_ELECTION_MOVES
+                    if _is_active_credit(c, active_ny_ref)
+                ]
+            )
+            city_credits = (
+                []
+                if nyc_ref_fixed
+                else [
+                    c
+                    for c in CITY_CREDITS_THE_ELECTION_MOVES
+                    if _is_active_credit(c, active_nyc_ref)
+                ]
+            )
             yonkers_fixed = (
                 ny_tax_fixed
                 or _is_variable_abolished_or_disabled(
@@ -379,7 +408,8 @@ class ny_itemizes(Variable):
             # same under both choices, so is the New York EITC; check the
             # capped credit so supplied ny_household_credit inputs do not hide
             # an EITC shift caused by tax-before-credits dropping below it.
-            # Also include ny_ctc when a comparing unit has dependents so
+            # Also include active Empire State child credits (ny_ctc and
+            # ny_additional_ctc) when a comparing unit has dependents so
             # NYC-tax-driven federal SALT/CTC shifts are reflected.
             if not ny_tax_fixed and not ny_ref_fixed:
                 item_hh = min_(
@@ -392,13 +422,15 @@ class ny_itemizes(Variable):
                 )
                 household_credit_moves = item_hh != std_hh
                 if (compare_tax & household_credit_moves).any():
-                    state_credits += EITCS_THE_ELECTION_MOVES
-                if (
-                    compare_tax & (tax_unit("tax_unit_dependents", period) > 0)
-                ).any() and not _is_variable_abolished_or_disabled(
-                    simulation, period, "ny_ctc"
-                ):
-                    state_credits.append("ny_ctc")
+                    state_credits += [
+                        c
+                        for c in EITCS_THE_ELECTION_MOVES
+                        if _is_active_credit(c, active_ny_ref)
+                    ]
+                if (compare_tax & (tax_unit("tax_unit_dependents", period) > 0)).any():
+                    for ctc_name in ("ny_ctc", "ny_additional_ctc"):
+                        if _is_active_credit(ctc_name, active_ny_ref):
+                            state_credits.append(ctc_name)
             tax_if_itemizing = tax_the_election_moves(
                 itemizing,
                 period,

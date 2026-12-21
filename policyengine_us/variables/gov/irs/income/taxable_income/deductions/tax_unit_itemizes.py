@@ -19,6 +19,13 @@ class tax_unit_itemizes(Variable):
     )
 
     def formula(tax_unit, period, parameters):
+        linked_heads = _linked_mfs_heads(tax_unit, period)
+        if linked_heads.any():
+            in_linked_pair = tax_unit.any(linked_heads)
+            if in_linked_pair.all():
+                return _linked_mfs_pair_itemizes(
+                    tax_unit, period, parameters, linked_heads
+                )
         p = parameters(period).gov.irs
         limitation = p.deductions.itemized.limitation
         if "charitable_contributions_ald" in p.ald.deductions:

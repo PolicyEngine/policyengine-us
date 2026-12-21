@@ -552,7 +552,7 @@
     standard_deduction: 0
     income_tax: 5_755.38
 
-- name: 2025 linked separate spouses pin section 1341 claim-of-right method during itemization comparison
+- name: 2025 linked separate spouses compare section 1341 methods within each coordinated election
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -567,6 +567,25 @@
     households:
       home: {members: [a, b], state_code: TX}
   output:
+    tax_unit_itemizes: [false, false]
+    claim_of_right_credit_applies: [true, false]
+    income_tax: [3_271.50, 3_871.50]
+
+- name: 2025 linked separate spouses use section 1341 credit when explicit itemization favors it
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 28_000, claim_of_right_repayment: 6_000}
+      b: {age: 40, employment_income: 50_000}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE, state_and_local_sales_tax: 0, claim_of_right_prior_year_tax_decrease: 900, tax_unit_itemizes: true}
+      b_return: {members: [b], filing_status: SEPARATE, state_and_local_sales_tax: 0, tax_unit_itemizes: true}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: TX}
+  output:
     tax_unit_itemizes: [true, true]
-    claim_of_right_credit_applies: [false, false]
-    income_tax: [1_681.50, 5_914]
+    claim_of_right_credit_applies: [true, false]
+    income_tax: [1_501.50, 5_914]
