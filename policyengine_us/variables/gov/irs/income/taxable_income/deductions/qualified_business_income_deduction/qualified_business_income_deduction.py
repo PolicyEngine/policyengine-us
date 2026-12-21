@@ -89,7 +89,9 @@ def _person_explicit_input_mask(person, variable_name, period):
                 continue
             for axis in group:
                 if isinstance(axis, dict) and axis.get("name") == variable_name:
-                    ax_period = axis.get("period", default_period)
+                    ax_period = axis.get("period")
+                    if ax_period is None:
+                        ax_period = default_period
                     if ax_period is not None and not _period_targets_exact_year(
                         ax_period, target_period
                     ):
@@ -111,9 +113,12 @@ def _person_explicit_input_mask(person, variable_name, period):
 
 
 def _is_f32_cent(values):
-    arr64 = np.asarray(values, dtype=np.float64)
+    arr = np.asarray(values)
+    if arr.dtype == np.float64:
+        return _is_exact_cent_f64(arr)
+    arr64 = arr.astype(np.float64)
     rounded = np.round(arr64, 2)
-    return rounded.astype(np.float32) == np.asarray(values, dtype=np.float32)
+    return rounded.astype(np.float32) == arr.astype(np.float32)
 
 
 def _is_exact_cent_f64(values):
@@ -123,8 +128,11 @@ def _is_exact_cent_f64(values):
 
 def _normalize_f32_cents(values):
     """Recover exact cent values from float32 storage without altering sub-cent inputs."""
-    arr64 = np.asarray(values, dtype=np.float64)
-    return np.where(_is_f32_cent(values), np.round(arr64, 2), arr64)
+    arr = np.asarray(values)
+    if arr.dtype == np.float64:
+        return np.where(_is_exact_cent_f64(arr), np.round(arr, 2), arr)
+    arr64 = arr.astype(np.float64)
+    return np.where(_is_f32_cent(arr), np.round(arr64, 2), arr64)
 
 
 def _exact_cent_linear(terms, count=None):
@@ -193,19 +201,40 @@ def _has_reformed_pass_through_or_estate(simulation, variable_name, period):
         return True
     adds = list(getattr(variable, "adds", None) or [])
     if variable_name == "partnership_s_corp_income":
-        return adds != ["partnership_income", "s_corp_income"]
+        return sorted(adds) != ["partnership_income", "s_corp_income"]
     return bool(adds)
 
 
 def _deduction_f64(person, variable_name, period):
-    """Keep calculated float32 deductions exact; cent-normalize explicit inputs only."""
+    """Keep capped float32 deductions exact; cent-normalize explicit or uncapped pass-through inputs."""
     raw = person(variable_name, period)
+    raw_f32 = np.asarray(raw, dtype=np.float32)
+    raw_f64 = np.asarray(raw, dtype=np.float64)
     explicit = _person_explicit_input_mask(person, variable_name, period)
-    if explicit.any():
-        return where(
-            explicit, _normalize_f32_cents(raw), np.asarray(raw, dtype=np.float64)
+    res = (
+        where(explicit, _normalize_f32_cents(raw), raw_f64)
+        if explicit.any()
+        else raw_f64
+    )
+    if variable_name == "self_employed_pension_contribution_ald_person":
+        contrib = person("self_employed_pension_contributions", period)
+        uncapped = (~explicit) & (raw_f32 == np.asarray(contrib, dtype=np.float32))
+        if uncapped.any():
+            res = where(uncapped, _normalize_f32_cents(contrib), res)
+    elif variable_name == "self_employed_health_insurance_ald_person":
+        prem = person("self_employed_health_insurance_premiums", period)
+        ltc = person("self_employed_long_term_care_premiums", period)
+        prem_sum_f32 = np.asarray(prem, dtype=np.float32) + np.asarray(
+            ltc, dtype=np.float32
         )
-    return np.asarray(raw, dtype=np.float64)
+        uncapped = (~explicit) & (raw_f32 == prem_sum_f32)
+        if uncapped.any():
+            res = where(
+                uncapped,
+                _exact_cent_linear([(1, prem), (1, ltc)], person.count),
+                res,
+            )
+    return res
 
 
 def _owners_draw_params(person, period, parameters):
@@ -477,6 +506,12 @@ def _exact_person_active_qbi(val_f64, exact_parts, idx, *, is_sstb):
                 sehi_exact = _to_exact_fraction(sehi_ald) * _to_exact_fraction(
                     exact_parts[f"active_{key}_share"][idx]
                 )
+        elif not is_sstb and exact_parts["sehi_active_den"][idx] > 0:
+            sehi_exact = (
+                _to_exact_fraction(sehi_ald)
+                * _to_exact_fraction(exact_parts["sehi_active_num"][idx])
+                / _to_exact_fraction(exact_parts["sehi_active_den"][idx])
+            )
         else:
             sehi_exact = _to_exact_fraction(sehi_approx)
     return base - se_exact - pension_exact - sehi_exact
@@ -517,160 +552,27 @@ def exclude_passive_qbi(
     pt_reformed = (~combined_supplied) & _has_reformed_pass_through_or_estate(
         simulation, "partnership_s_corp_income", period
     )
-    uses_components = (
-        (~pt_reformed)
-        & (
-            np.asarray(combined, dtype=np.float32)
-            == np.asarray(partnership, dtype=np.float32)
-            + np.asarray(s_corp, dtype=np.float32)
-        )
-        & (
-            (~combined_supplied)
-            | components_supplied
-            | (np.asarray(partnership) != 0)
-            | (np.asarray(s_corp) != 0)
-        )
-    )
-    baseline_pass_through_active = where(
-        qualified_pass_through,
-        where(
-            uses_components,
-            _exact_cent_linear([(1, partnership), (1, s_corp), (-1, passive_qbi)]),
-            _exact_cent_linear([(1, combined), (-1, passive_qbi)]),
-        ),
-        0.0,
-    )
-    if pt_reformed.any():
-        from policyengine_us.tools.period_branch import get_override_branch
-
-        pt_ov_part = where(
-            np.asarray(partnership) == 0,
-            0.0,
-            _exact_cent_linear([(1, partnership), (-1, passive_qbi)], person.count),
-        )
-        pt_ov_scorp = where(
-            np.asarray(partnership) == 0,
-            _exact_cent_linear([(1, s_corp), (-1, passive_qbi)], person.count),
-            _normalize_f32_cents(s_corp),
-        )
-        pt_reserved = set(simulation._get_visible_branch_names()) | set(
-            simulation.branches
-        )
-        pt_bname = "__qbi_pt_active_eval"
-        pt_suffix = 0
-        while pt_bname in pt_reserved:
-            pt_suffix += 1
-            pt_bname = f"__qbi_pt_active_eval_{pt_suffix}"
-        pt_branch = get_override_branch(
-            simulation,
-            pt_bname,
-            period,
-            {
-                "passive_partnership_s_corp_income": np.zeros(
-                    person.count, dtype=np.float32
-                ),
-                "partnership_income": np.asarray(pt_ov_part, dtype=np.float32),
-                "s_corp_income": np.asarray(pt_ov_scorp, dtype=np.float32),
-            },
-            inherit_calculated=False,
-        )
-        try:
-            reformed_pt_active = _normalize_f32_cents(
-                pt_branch.calculate("partnership_s_corp_income", period)
+    comp_sum_64 = _exact_cent_linear([(1, partnership), (1, s_corp)], person.count)
+    combined_f32 = np.asarray(combined, dtype=np.float32)
+    combined_matches_comp = (
+        combined_f32
+        == np.asarray(partnership, dtype=np.float32)
+        + np.asarray(s_corp, dtype=np.float32)
+    ) | (combined_f32 == np.asarray(comp_sum_64, dtype=np.float32))
+    uses_components = (~pt_reformed) & (
+        (~combined_supplied)
+        | (
+            combined_matches_comp
+            & (
+                components_supplied
+                | (np.asarray(partnership) != 0)
+                | (np.asarray(s_corp) != 0)
             )
-        finally:
-            simulation.branches.pop(pt_bname, None)
-        pass_through_active = where(
-            qualified_pass_through,
-            where(pt_reformed, reformed_pt_active, baseline_pass_through_active),
-            0.0,
         )
-    else:
-        pass_through_active = baseline_pass_through_active
-    estate_supplied = _person_explicit_input_mask(person, "estate_income", period)
-    estate_raw = person("estate_income", period)
-    estate_reformed_zero = (
-        (~estate_supplied)
-        & _has_reformed_pass_through_or_estate(simulation, "estate_income", period)
-        & (np.asarray(estate_raw, dtype=np.float32) == 0)
     )
-    eff_passive_estate_qbi = where(estate_reformed_zero, 0.0, passive_estate_qbi)
     passive_qbi_64 = _normalize_f32_cents(passive_qbi)
-
-    # Under IRC section 199A(i), only businesses with material participation
-    # count toward active QBI. Form 4835 farm_rent_income is by definition
-    # without material participation, and rental_income is classified passive.
-    passive_only_sources = {"farm_rent_income", "rental_income"}
-    other_terms = []
-    orig_non_sstb_terms = []
-    orig_non_sstb_gross_f32 = np.zeros(person.count, dtype=np.float32)
-    orig_non_sstb_abs = np.zeros(person.count, dtype=np.float64)
-    passive_only_abs = np.zeros(person.count, dtype=np.float64)
-    for var in p.income_definition:
-        var_val = person(var, period)
-        var_qual = person(var + "_would_be_qualified", period)
-        orig_non_sstb_gross_f32 = orig_non_sstb_gross_f32 + var_val * var_qual
-        qual_val = where(business_is_qualified & var_qual, var_val, 0.0)
-        if var == "partnership_s_corp_income":
-            orig_pt_term = where(
-                qualified_pass_through,
-                where(
-                    uses_components,
-                    _exact_cent_linear([(1, partnership), (1, s_corp)], person.count),
-                    _normalize_f32_cents(combined),
-                ),
-                0.0,
-            )
-            orig_non_sstb_terms.append((1, orig_pt_term))
-            orig_non_sstb_abs = orig_non_sstb_abs + where(
-                qualified_pass_through,
-                where(
-                    uses_components,
-                    np.abs(_normalize_f32_cents(partnership))
-                    + np.abs(_normalize_f32_cents(s_corp)),
-                    np.abs(_normalize_f32_cents(combined)),
-                ),
-                0.0,
-            )
-        else:
-            if var not in passive_only_sources:
-                other_terms.append((1, qual_val))
-            else:
-                passive_only_abs = passive_only_abs + np.abs(
-                    _normalize_f32_cents(qual_val)
-                )
-            orig_non_sstb_terms.append((1, qual_val))
-            orig_non_sstb_abs = orig_non_sstb_abs + np.abs(
-                _normalize_f32_cents(qual_val)
-            )
-    other_terms.append((-1, eff_passive_estate_qbi))
-    orig_non_sstb_gross_64 = _exact_cent_linear(orig_non_sstb_terms, person.count)
-
-    active_gross = _exact_cent_linear([(1, pass_through_active)] + other_terms)
-    sstb_se_raw = person("sstb_self_employment_income", period)
-    sstb_se_qual = person("sstb_self_employment_income_would_be_qualified", period)
-    sstb_gross = _normalize_f32_cents(sstb_se_raw) * sstb_se_qual
-    positive_sstb = max_(0.0, sstb_gross)
-
-    # Fallback shares across positive active non-SSTB and SSTB income for
-    # deductions without a specific business source (e.g. direct overrides).
-    positive_active_non_sstb = max_(0.0, active_gross)
-    positive_active_total = positive_active_non_sstb + positive_sstb
-    active_non_sstb_share = np.divide(
-        positive_active_non_sstb,
-        positive_active_total,
-        out=np.zeros_like(positive_active_total),
-        where=positive_active_total > 0,
-    )
-    active_sstb_share = np.divide(
-        positive_sstb,
-        positive_active_total,
-        out=np.zeros_like(positive_active_total),
-        where=positive_active_total > 0,
-    )
-
-    def supplied(var):
-        return has_input_for_period(simulation, var, period)
+    partnership_64 = _normalize_f32_cents(partnership)
+    s_corp_64 = _normalize_f32_cents(s_corp)
 
     draw = _owners_draw_params(person, period, parameters)
     partnership_se_signed = _normalize_f32_cents(
@@ -711,6 +613,197 @@ def exclude_passive_qbi(
     passive_se_income = max_(0.0, min_(partnership_se, passive_se_signed))
     active_partnership_se = max_(0.0, partnership_se - passive_se_income)
     active_partnership_se_signed = partnership_se_signed - passive_se_signed
+
+    # Split passive_qbi across partnership_income and s_corp_income respecting
+    # explicit passive SE attribution (so non-SE S-corp passive income never
+    # reduces an active SE partnership under component-selective reforms).
+    rem_passive_pt = passive_qbi_64 - passive_se_signed
+    non_se_part_pt = partnership_64 - partnership_se_signed
+    same_sign_part = ((rem_passive_pt > 0) & (non_se_part_pt > 0)) | (
+        (rem_passive_pt < 0) & (non_se_part_pt < 0)
+    )
+    same_sign_scorp = ((rem_passive_pt > 0) & (s_corp_64 > 0)) | (
+        (rem_passive_pt < 0) & (s_corp_64 < 0)
+    )
+    part_non_se_abs = where(same_sign_part, np.abs(non_se_part_pt), 0.0)
+    scorp_same_abs = where(same_sign_scorp, np.abs(s_corp_64), 0.0)
+    rem_denom_abs = part_non_se_abs + scorp_same_abs
+    rem_part_share = where(
+        rem_denom_abs > 0,
+        np.divide(
+            part_non_se_abs,
+            rem_denom_abs,
+            out=np.zeros_like(rem_denom_abs, dtype=np.float64),
+            where=rem_denom_abs > 0,
+        ),
+        where(np.asarray(partnership) != 0, 1.0, 0.0),
+    )
+    passive_part_split = passive_se_signed + rem_passive_pt * rem_part_share
+    passive_scorp_split = passive_qbi_64 - passive_part_split
+    active_part_split = partnership_64 - passive_part_split
+    active_scorp_split = s_corp_64 - passive_scorp_split
+
+    baseline_pass_through_active = where(
+        qualified_pass_through,
+        where(
+            uses_components,
+            _exact_cent_linear([(1, partnership), (1, s_corp), (-1, passive_qbi)]),
+            _exact_cent_linear([(1, combined), (-1, passive_qbi)]),
+        ),
+        0.0,
+    )
+    if pt_reformed.any():
+        from policyengine_us.tools.period_branch import get_override_branch
+
+        pt_ov_part = where(np.asarray(partnership) == 0, 0.0, active_part_split)
+        pt_ov_scorp = where(np.asarray(s_corp) == 0, 0.0, active_scorp_split)
+        pt_reserved = set(simulation._get_visible_branch_names()) | set(
+            simulation.branches
+        )
+        pt_bname = "__qbi_pt_active_eval"
+        pt_suffix = 0
+        while pt_bname in pt_reserved:
+            pt_suffix += 1
+            pt_bname = f"__qbi_pt_active_eval_{pt_suffix}"
+        pt_branch = get_override_branch(
+            simulation,
+            pt_bname,
+            period,
+            {
+                "passive_partnership_s_corp_income": np.zeros(
+                    person.count, dtype=np.float32
+                ),
+                "partnership_income": np.asarray(pt_ov_part, dtype=np.float32),
+                "s_corp_income": np.asarray(pt_ov_scorp, dtype=np.float32),
+            },
+            inherit_calculated=False,
+        )
+        try:
+            reformed_pt_active = _normalize_f32_cents(
+                pt_branch.calculate("partnership_s_corp_income", period)
+            )
+        finally:
+            simulation.branches.pop(pt_bname, None)
+        pass_through_active = where(
+            qualified_pass_through,
+            where(pt_reformed, reformed_pt_active, baseline_pass_through_active),
+            0.0,
+        )
+    else:
+        pass_through_active = baseline_pass_through_active
+    estate_supplied = _person_explicit_input_mask(person, "estate_income", period)
+    estate_raw = person("estate_income", period)
+    estate_reformed = (~estate_supplied) & _has_reformed_pass_through_or_estate(
+        simulation, "estate_income", period
+    )
+    reformed_estate_active = None
+    if estate_reformed.any():
+        from policyengine_us.tools.period_branch import get_override_branch
+
+        est_reserved = set(simulation._get_visible_branch_names()) | set(
+            simulation.branches
+        )
+        est_bname = "__qbi_est_active_eval"
+        est_suffix = 0
+        while est_bname in est_reserved:
+            est_suffix += 1
+            est_bname = f"__qbi_est_active_eval_{est_suffix}"
+        est_branch = get_override_branch(
+            simulation,
+            est_bname,
+            period,
+            {"passive_estate_income": np.zeros(person.count, dtype=np.float32)},
+            inherit_calculated=False,
+        )
+        try:
+            reformed_estate_active = _normalize_f32_cents(
+                est_branch.calculate("estate_income", period)
+            )
+        finally:
+            simulation.branches.pop(est_bname, None)
+    eff_passive_estate_qbi = where(estate_reformed, 0.0, passive_estate_qbi)
+
+    # Under IRC section 199A(i), only businesses with material participation
+    # count toward active QBI. Form 4835 farm_rent_income is by definition
+    # without material participation, and rental_income is classified passive.
+    passive_only_sources = {"farm_rent_income", "rental_income"}
+    other_terms = []
+    orig_non_sstb_terms = []
+    orig_non_sstb_gross_f32 = np.zeros(person.count, dtype=np.float32)
+    orig_non_sstb_abs = np.zeros(person.count, dtype=np.float64)
+    passive_only_abs = np.zeros(person.count, dtype=np.float64)
+    for var in p.income_definition:
+        var_val = person(var, period)
+        var_qual = person(var + "_would_be_qualified", period)
+        orig_non_sstb_gross_f32 = orig_non_sstb_gross_f32 + var_val * var_qual
+        qual_val = where(business_is_qualified & var_qual, var_val, 0.0)
+        if var == "partnership_s_corp_income":
+            orig_pt_term = where(
+                qualified_pass_through,
+                where(
+                    uses_components,
+                    _exact_cent_linear([(1, partnership), (1, s_corp)], person.count),
+                    _normalize_f32_cents(combined),
+                ),
+                0.0,
+            )
+            orig_non_sstb_terms.append((1, orig_pt_term))
+            orig_non_sstb_abs = orig_non_sstb_abs + where(
+                qualified_pass_through,
+                where(
+                    uses_components,
+                    np.abs(_normalize_f32_cents(partnership))
+                    + np.abs(_normalize_f32_cents(s_corp)),
+                    np.abs(_normalize_f32_cents(combined)),
+                ),
+                0.0,
+            )
+        else:
+            if var == "estate_income" and reformed_estate_active is not None:
+                active_est_val = where(
+                    business_is_qualified & var_qual,
+                    where(estate_reformed, reformed_estate_active, var_val),
+                    0.0,
+                )
+                other_terms.append((1, active_est_val))
+            elif var not in passive_only_sources:
+                other_terms.append((1, qual_val))
+            else:
+                passive_only_abs = passive_only_abs + np.abs(
+                    _normalize_f32_cents(qual_val)
+                )
+            orig_non_sstb_terms.append((1, qual_val))
+            orig_non_sstb_abs = orig_non_sstb_abs + np.abs(
+                _normalize_f32_cents(qual_val)
+            )
+    other_terms.append((-1, eff_passive_estate_qbi))
+    orig_non_sstb_gross_64 = _exact_cent_linear(orig_non_sstb_terms, person.count)
+
+    active_gross = _exact_cent_linear([(1, pass_through_active)] + other_terms)
+    sstb_se_raw = person("sstb_self_employment_income", period)
+    sstb_se_qual = person("sstb_self_employment_income_would_be_qualified", period)
+    sstb_gross = _normalize_f32_cents(sstb_se_raw) * sstb_se_qual
+    positive_sstb = max_(0.0, sstb_gross)
+
+    # Fallback shares across positive active non-SSTB and SSTB income for
+    # deductions without a specific business source (e.g. direct overrides).
+    positive_active_non_sstb = max_(0.0, active_gross)
+    positive_active_total = positive_active_non_sstb + positive_sstb
+    active_non_sstb_share = np.divide(
+        positive_active_non_sstb,
+        positive_active_total,
+        out=np.zeros_like(positive_active_total),
+        where=positive_active_total > 0,
+    )
+    active_sstb_share = np.divide(
+        positive_sstb,
+        positive_active_total,
+        out=np.zeros_like(positive_active_total),
+        where=positive_active_total > 0,
+    )
+
+    def supplied(var):
+        return has_input_for_period(simulation, var, period)
 
     # Split owners' draw profits subject to SECA between active and passive
     # pass-through income when material_participation_only is disabled.
@@ -887,7 +980,10 @@ def exclude_passive_qbi(
     sehi_ald = np.zeros(person.count, dtype=np.float64)
     sehi_non_sstb = np.zeros(person.count, dtype=np.float64)
     sehi_sstb = np.zeros(person.count, dtype=np.float64)
+    passive_sehi = np.zeros(person.count, dtype=np.float64)
     sehi_is_sc = np.zeros(person.count, dtype=bool)
+    sehi_active_num = np.zeros(person.count, dtype=np.float64)
+    sehi_active_den = np.zeros(person.count, dtype=np.float64)
     if "self_employed_health_insurance_ald_person" in p.deduction_definition:
         sehi_ald = _deduction_f64(
             person, "self_employed_health_insurance_ald_person", period
@@ -1051,6 +1147,60 @@ def exclude_passive_qbi(
                 comp_passive_s_corp_share,
                 direct_passive_s_corp_share,
             )
+            # Exact active share numerator/denominator for rational SEHI attribution
+            part_act_den = where(partnership_se > 0, partnership_se, 0.0)
+            part_act_num = where(
+                partnership_se > 0,
+                max_(0.0, partnership_se - passive_se_income),
+                0.0,
+            )
+            comp_sc_den = where(
+                s_corp_pos > 0,
+                s_corp_denom,
+                where(
+                    (s_corp_neg > 0) & (rem_passive_signed < 0), s_corp_neg_denom, 0.0
+                ),
+            )
+            comp_sc_pas = where(
+                s_corp_pos > 0,
+                rem_passive_pos,
+                where(
+                    (s_corp_neg > 0) & (rem_passive_signed < 0),
+                    -rem_passive_signed,
+                    0.0,
+                ),
+            )
+            dir_sc_den = where(
+                combined_non_se > 0,
+                combined_non_se,
+                where(
+                    (combined_non_se < 0) & (rem_passive_signed < 0),
+                    -combined_non_se,
+                    0.0,
+                ),
+            )
+            dir_sc_pas = where(
+                combined_non_se > 0,
+                rem_passive_pos,
+                where(
+                    (combined_non_se < 0) & (rem_passive_signed < 0),
+                    -rem_passive_signed,
+                    0.0,
+                ),
+            )
+            sc_act_den = where(uses_components, comp_sc_den, dir_sc_den)
+            sc_act_pas = where(uses_components, comp_sc_pas, dir_sc_pas)
+            sc_act_num = where(sc_act_den > 0, max_(0.0, sc_act_den - sc_act_pas), 0.0)
+            sehi_active_den = select(
+                [is_part & qualified_pass_through, is_scorp & qualified_pass_through],
+                [part_act_den, sc_act_den],
+                default=0.0,
+            )
+            sehi_active_num = select(
+                [is_part & qualified_pass_through, is_scorp & qualified_pass_through],
+                [part_act_num, sc_act_num],
+                default=0.0,
+            )
 
             sc_sehi_non_sstb = where(
                 total_se_profit > 0,
@@ -1185,6 +1335,8 @@ def exclude_passive_qbi(
         (np.asarray(passive_qbi) != 0)
         | (np.asarray(eff_passive_estate_qbi) != 0)
         | (passive_only_abs != 0)
+        | (passive_se_signed != 0)
+        | (passive_deductions != 0)
     )
     reformed_branch_non_sstb = None
     reformed_branch_sstb = None
@@ -1199,20 +1351,30 @@ def exclude_passive_qbi(
             where(
                 np.asarray(s_corp) == 0,
                 pass_through_active,
-                _exact_cent_linear([(1, partnership), (-1, passive_qbi)], person.count),
+                active_part_split,
             ),
         )
         ov_scorp = where(
-            np.asarray(partnership) == 0,
-            pass_through_active,
+            np.asarray(s_corp) == 0,
+            0.0,
             where(
-                np.asarray(s_corp) == 0,
-                0.0,
-                _normalize_f32_cents(s_corp),
+                np.asarray(partnership) == 0,
+                pass_through_active,
+                active_scorp_split,
             ),
         )
-        estate_active = _exact_cent_linear(
-            [(1, estate_raw), (-1, eff_passive_estate_qbi)], person.count
+        estate_active = (
+            where(
+                estate_reformed,
+                reformed_estate_active,
+                _exact_cent_linear(
+                    [(1, estate_raw), (-1, eff_passive_estate_qbi)], person.count
+                ),
+            )
+            if reformed_estate_active is not None
+            else _exact_cent_linear(
+                [(1, estate_raw), (-1, eff_passive_estate_qbi)], person.count
+            )
         )
         ov_map = {
             "farm_rent_income": np.zeros(person.count, dtype=np.float32),
@@ -1234,6 +1396,10 @@ def exclude_passive_qbi(
                 active_partnership_se_signed, dtype=np.float32
             ),
         }
+        if (passive_sehi != 0).any():
+            ov_map["self_employed_health_insurance_ald_person"] = np.asarray(
+                max_(0.0, sehi_ald - passive_sehi), dtype=np.float32
+            )
         reserved = set(simulation._get_visible_branch_names()) | set(
             simulation.branches
         )
@@ -1297,11 +1463,6 @@ def exclude_passive_qbi(
     same_as_computed = np.asarray(non_sstb_qbi_raw, dtype=np.float32) == np.asarray(
         computed_orig_non_sstb_f32, dtype=np.float32
     )
-    delegating_non = (
-        qbi_reformed
-        & same_as_computed
-        & ((~has_any_passive) | reformed_branch_matches_base_non)
-    )
     if qbi_abolished:
         active_non_sstb = np.zeros(person.count, dtype=np.float64)
         use_exact_non_sstb = np.zeros(person.count, dtype=bool)
@@ -1322,7 +1483,7 @@ def exclude_passive_qbi(
             _normalize_f32_cents(non_sstb_qbi_raw) - computed_orig_non_sstb_64
         )
         non_reformed_active = where(
-            same_as_computed,
+            (~qbi_explicit) | same_as_computed,
             computed_active_non_sstb,
             where(
                 no_components,
@@ -1339,20 +1500,77 @@ def exclude_passive_qbi(
             if reformed_branch_non_sstb is not None
             else _normalize_f32_cents(non_sstb_qbi_raw)
         )
+        ambig_zero_non = (
+            qbi_reformed
+            & same_as_computed
+            & ((~has_any_passive) | reformed_branch_matches_base_non)
+            & (np.asarray(non_sstb_qbi_raw, dtype=np.float32) == 0)
+            & (computed_active_non_sstb != 0)
+        )
+        non_probe_ok = np.ones(person.count, dtype=bool)
+        if ambig_zero_non.any():
+            from policyengine_us.tools.period_branch import get_override_branch
+
+            pr_reserved = set(simulation._get_visible_branch_names()) | set(
+                simulation.branches
+            )
+            pr_bname = "__qbi_deleg_probe"
+            pr_suffix = 0
+            while pr_bname in pr_reserved:
+                pr_suffix += 1
+                pr_bname = f"__qbi_deleg_probe_{pr_suffix}"
+            pr_ov = {
+                "business_is_qualified": np.ones(person.count, dtype=bool),
+                "partnership_s_corp_income_would_be_qualified": np.ones(
+                    person.count, dtype=bool
+                ),
+                "partnership_s_corp_income": np.full(
+                    person.count, 1_000.0, dtype=np.float32
+                ),
+                "s_corp_income": np.full(person.count, 1_000.0, dtype=np.float32),
+                "partnership_income": np.zeros(person.count, dtype=np.float32),
+                "self_employment_income": np.zeros(person.count, dtype=np.float32),
+                "farm_operations_income": np.zeros(person.count, dtype=np.float32),
+                "farm_rent_income": np.zeros(person.count, dtype=np.float32),
+                "rental_income": np.zeros(person.count, dtype=np.float32),
+                "estate_income": np.zeros(person.count, dtype=np.float32),
+                "self_employment_tax_ald_person": np.zeros(
+                    person.count, dtype=np.float32
+                ),
+                "self_employed_pension_contribution_ald_person": np.zeros(
+                    person.count, dtype=np.float32
+                ),
+                "self_employed_health_insurance_ald_person": np.zeros(
+                    person.count, dtype=np.float32
+                ),
+            }
+            pr_branch = get_override_branch(
+                simulation, pr_bname, period, pr_ov, inherit_calculated=False
+            )
+            try:
+                pr_val = np.asarray(
+                    pr_branch.calculate("qualified_business_income", period),
+                    dtype=np.float32,
+                )
+            finally:
+                simulation.branches.pop(pr_bname, None)
+            non_probe_ok = np.isclose(pr_val, 1_000.0, atol=1e-2)
+        delegating_non = (
+            qbi_reformed
+            & same_as_computed
+            & non_probe_ok
+            & ((~has_any_passive) | reformed_branch_matches_base_non)
+        )
         active_non_sstb = where(
             qbi_reformed & (~delegating_non), reformed_active, non_reformed_active
         )
         use_exact_non_sstb = np.asarray(
-            same_as_computed & ((~qbi_reformed) | delegating_non), dtype=bool
+            ((~qbi_explicit) | same_as_computed) & ((~qbi_reformed) | delegating_non),
+            dtype=bool,
         )
 
     same_sstb = np.asarray(sstb_qbi_raw, dtype=np.float32) == np.asarray(
         computed_orig_sstb_f32, dtype=np.float32
-    )
-    delegating_sstb = (
-        sstb_reformed
-        & same_sstb
-        & ((~has_any_passive) | reformed_branch_matches_base_sstb)
     )
     if sstb_abolished:
         active_sstb = np.zeros(person.count, dtype=np.float64)
@@ -1361,7 +1579,7 @@ def exclude_passive_qbi(
         no_sstb_components = np.abs(sstb_gross) == 0
         delta_sstb = _normalize_f32_cents(sstb_qbi_raw) - computed_orig_sstb_64
         non_reformed_sstb = where(
-            same_sstb,
+            (~sstb_explicit) | same_sstb,
             computed_active_sstb,
             where(
                 no_sstb_components,
@@ -1378,11 +1596,65 @@ def exclude_passive_qbi(
             if reformed_branch_sstb is not None
             else _normalize_f32_cents(sstb_qbi_raw)
         )
+        ambig_zero_sstb = (
+            sstb_reformed
+            & same_sstb
+            & ((~has_any_passive) | reformed_branch_matches_base_sstb)
+            & (np.asarray(sstb_qbi_raw, dtype=np.float32) == 0)
+            & (computed_active_sstb != 0)
+        )
+        sstb_probe_ok = np.ones(person.count, dtype=bool)
+        if ambig_zero_sstb.any():
+            from policyengine_us.tools.period_branch import get_override_branch
+
+            pr_reserved = set(simulation._get_visible_branch_names()) | set(
+                simulation.branches
+            )
+            pr_bname = "__qbi_sstb_deleg_probe"
+            pr_suffix = 0
+            while pr_bname in pr_reserved:
+                pr_suffix += 1
+                pr_bname = f"__qbi_sstb_deleg_probe_{pr_suffix}"
+            pr_ov = {
+                "sstb_self_employment_income_would_be_qualified": np.ones(
+                    person.count, dtype=bool
+                ),
+                "sstb_self_employment_income": np.full(
+                    person.count, 1_000.0, dtype=np.float32
+                ),
+                "self_employment_tax_ald_person": np.zeros(
+                    person.count, dtype=np.float32
+                ),
+                "self_employed_pension_contribution_ald_person": np.zeros(
+                    person.count, dtype=np.float32
+                ),
+                "self_employed_health_insurance_ald_person": np.zeros(
+                    person.count, dtype=np.float32
+                ),
+            }
+            pr_branch = get_override_branch(
+                simulation, pr_bname, period, pr_ov, inherit_calculated=False
+            )
+            try:
+                pr_val = np.asarray(
+                    pr_branch.calculate("sstb_qualified_business_income", period),
+                    dtype=np.float32,
+                )
+            finally:
+                simulation.branches.pop(pr_bname, None)
+            sstb_probe_ok = np.isclose(pr_val, 1_000.0, atol=1e-2)
+        delegating_sstb = (
+            sstb_reformed
+            & same_sstb
+            & sstb_probe_ok
+            & ((~has_any_passive) | reformed_branch_matches_base_sstb)
+        )
         active_sstb = where(
             sstb_reformed & (~delegating_sstb), reformed_sstb, non_reformed_sstb
         )
         use_exact_sstb = np.asarray(
-            same_sstb & ((~sstb_reformed) | delegating_sstb), dtype=bool
+            ((~sstb_explicit) | same_sstb) & ((~sstb_reformed) | delegating_sstb),
+            dtype=bool,
         )
 
     exact_parts = {
@@ -1399,6 +1671,8 @@ def exclude_passive_qbi(
         "sehi_non_sstb": sehi_non_sstb,
         "sehi_sstb": sehi_sstb,
         "sehi_is_sc": sehi_is_sc,
+        "sehi_active_num": sehi_active_num,
+        "sehi_active_den": sehi_active_den,
         "total_se_profit": total_se_profit,
         "pos_se_sum": pos_se_sum,
         "pos_se_non_sstb": where(se_non_sstb_qual, pos_se_non_sstb, 0.0),

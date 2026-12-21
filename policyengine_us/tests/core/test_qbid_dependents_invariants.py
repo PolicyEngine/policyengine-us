@@ -292,7 +292,11 @@ def _check(units, year):
     if p.deduction_floor.in_effect:
         # IRC section 199A(i) requires material participation, so passive
         # rental_income is excluded from active QBI and SE tax is attributed
-        # solely to active self-employment sources.
+        # solely to active self-employment sources. Use exact Fractions for the
+        # threshold check so split SE-tax shares never lose $1,000 eligibility
+        # to floating-point rounding.
+        from fractions import Fraction
+
         legacy = run["business_is_sstb"] > 0
         qual = run["business_is_qualified"] > 0
         se_non = run["self_employment_income"]
@@ -302,19 +306,46 @@ def _check(units, year):
         pos_se_non = np.maximum(0.0, se_non)
         pos_se_sstb = np.maximum(0.0, se_sstb)
         pos_se_sum = pos_se_non + pos_se_sstb
-        se_non_share = np.divide(
-            pos_se_non, pos_se_sum, out=np.zeros_like(pos_se_sum), where=pos_se_sum > 0
+        unit_non_exact = [Fraction(0)] * len(deduction)
+        unit_sstb_exact = [Fraction(0)] * len(deduction)
+        unit_ids = run["unit"]
+        for i in range(len(se_non)):
+            if not filer[i]:
+                continue
+            tot_se = Fraction(float(pos_se_sum[i]))
+            stax = Fraction(float(se_tax[i]))
+            if tot_se > 0:
+                non_ded = stax * Fraction(float(pos_se_non[i])) / tot_se
+                sstb_ded = stax * Fraction(float(pos_se_sstb[i])) / tot_se
+            else:
+                non_ded = Fraction(0)
+                sstb_ded = Fraction(0)
+            act_non = (
+                Fraction(float(se_non[i])) + Fraction(float(pt[i])) - non_ded
+                if qual[i]
+                else Fraction(0)
+            )
+            act_sstb = Fraction(float(se_sstb[i])) - sstb_ded
+            u = int(unit_ids[i])
+            if legacy[i]:
+                unit_sstb_exact[u] += act_non + act_sstb
+            else:
+                unit_non_exact[u] += act_non
+                unit_sstb_exact[u] += act_sstb
+        tu_sstb_scaled = _scaled_sstb(
+            run, np.array([float(x) for x in unit_sstb_exact], dtype=np.float64)
         )
-        se_sstb_share = np.divide(
-            pos_se_sstb, pos_se_sum, out=np.zeros_like(pos_se_sum), where=pos_se_sum > 0
+        eligible_tu = np.array(
+            [
+                float(unit_non_exact[u] + unit_sstb_exact[u])
+                if np.isclose(
+                    tu_sstb_scaled[u], float(unit_sstb_exact[u]), rtol=0.0, atol=1e-9
+                )
+                else float(unit_non_exact[u]) + float(tu_sstb_scaled[u])
+                for u in range(len(deduction))
+            ],
+            dtype=np.float64,
         )
-        active_non = np.where(qual, se_non + pt - se_tax * se_non_share, 0.0)
-        active_sstb = se_sstb - se_tax * se_sstb_share
-        non_sstb = np.where(legacy, 0.0, active_non)
-        sstb = active_sstb + np.where(legacy, active_non, 0.0)
-        tu_non_sstb = _unit_sum(run, filer * non_sstb)
-        tu_sstb = _unit_sum(run, filer * sstb)
-        eligible_tu = tu_non_sstb + _scaled_sstb(run, tu_sstb)
         floor = p.deduction_floor.amount.calc(eligible_tu)
         reference = np.maximum(pre_floor, floor)
         ceiling = np.maximum(cap, floor)

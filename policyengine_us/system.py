@@ -1039,6 +1039,22 @@ def _install_ltci_multidim_hook():
                 if isinstance(rc_d, dict) and rc_d:
                     rc_d.clear()
             v_name_d = getattr(self.variable, "name", None)
+            if (
+                v_name_d
+                in (
+                    "partnership_income",
+                    "s_corp_income",
+                    "partnership_s_corp_income",
+                    "estate_income",
+                    "qualified_business_income",
+                    "sstb_qualified_business_income",
+                )
+                and sim_d is not None
+            ):
+                try:
+                    sim_d.drop_computed_arrays()
+                except Exception:
+                    pass
             marker_v_d = _LTSS_SPARSE_MARKER_MAP.get(v_name_d)
             if marker_v_d is not None:
                 _drop_unmarked_later_ltci_carry(self, period, branch_name=bn_d)
