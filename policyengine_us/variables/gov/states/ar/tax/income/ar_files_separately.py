@@ -174,8 +174,42 @@ class ar_files_separately(Variable):
             + person("ar_other_subtractions", period)
         )
         negative_total_income = tax_unit.any(head_or_spouse & (total_income < 0))
+        # When joint AGI is supplied directly without individual-column inputs
+        # and exceeds the AGI implied by underlying income inputs (e.g., joint
+        # AGI plus ar_other_subtractions or aggregate ar_exemptions with wages
+        # omitted), do not route to separate filing with zero individual income.
+        incomplete_indiv_inputs = np.zeros(tax_unit.count, dtype=bool)
+        if has_input_for_period(sim, "ar_agi_joint", period) and not any(
+            has_input_for_period(sim, v, period)
+            for v in (
+                "ar_agi_indiv",
+                "ar_taxable_income_indiv",
+                "ar_income_tax_before_non_refundable_credits_indiv",
+            )
+        ):
+            gross_ref = (
+                person("ar_gross_income_indiv", period)
+                if has_input_for_period(sim, "ar_gross_income_joint", period)
+                else person("ar_gross_income_joint", period)
+            )
+            computed_joint_agi = tax_unit.sum(
+                where(
+                    head_or_spouse,
+                    gross_ref + waived_military_pay - person("ar_exemptions", period),
+                    0,
+                )
+            )
+            supplied_joint_agi = tax_unit.sum(
+                where(head_or_spouse, person("ar_agi_joint", period), 0)
+            )
+            incomplete_indiv_inputs = supplied_joint_agi > computed_joint_agi + 1.0
         # Compare after filing-method-sensitive credits.
         separate_cheaper = max_(itax_indiv - credit_sep - infl_sep, 0) < max_(
             itax_joint - credit_joint - infl_joint, 0
         )
-        return married & ~negative_total_income & separate_cheaper
+        return (
+            married
+            & ~negative_total_income
+            & ~incomplete_indiv_inputs
+            & separate_cheaper
+        )

@@ -27,8 +27,18 @@ class ar_charitable_deduction_indiv(Variable):
         # including a supplied loss.
         person = tax_unit.members
         agi = person("ar_agi_indiv", period)
-        net_income = person("ar_gross_income_indiv", period) - person(
-            "ar_exemptions", period
+        claims_military_exemption = tax_unit(
+            "ar_claims_military_service_income_exemption", period
+        )
+        waived_military_pay = where(
+            tax_unit.project(claims_military_exemption),
+            0,
+            max_(person("military_service_income", period), 0),
+        )
+        net_income = (
+            person("ar_gross_income_indiv", period)
+            + waived_military_pay
+            - person("ar_exemptions", period)
         )
         dependent = person("is_tax_unit_dependent", period)
         signed_agi = where(agi != 0, agi, where(dependent, 0, min_(0, net_income)))

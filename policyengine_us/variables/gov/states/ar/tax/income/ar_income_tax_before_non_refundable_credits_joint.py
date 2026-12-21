@@ -79,6 +79,15 @@ class ar_income_tax_before_non_refundable_credits_joint(Variable):
                 claims_mil_flag = person.tax_unit(
                     "ar_claims_military_service_income_exemption", period
                 )
+                if has_input_for_period(sim, "ar_exemptions", period):
+                    exempt_addback = max_(
+                        person("ar_exemptions", period) - us_govt_interest, 0
+                    )
+                else:
+                    exempt_addback = person("ar_other_subtractions", period) + person(
+                        "ar_capped_retirement_or_disability_benefits_exemption_person",
+                        period,
+                    )
                 agi_reconstructed = person.tax_unit.sum(
                     where(
                         is_dependent,
@@ -86,11 +95,7 @@ class ar_income_tax_before_non_refundable_credits_joint(Variable):
                         person("ar_agi_joint", period)
                         + cap_loss_addback
                         + other_losses_addback
-                        + person("ar_other_subtractions", period)
-                        + person(
-                            "ar_capped_retirement_or_disability_benefits_exemption_person",
-                            period,
-                        )
+                        + exempt_addback
                         + where(
                             claims_mil_flag,
                             max_(person("military_service_income", period), 0),

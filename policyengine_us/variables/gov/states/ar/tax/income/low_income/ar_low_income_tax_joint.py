@@ -139,13 +139,33 @@ class ar_low_income_tax_joint(Variable):
         # A.C.A. § 26-51-301(h) and AR1000F Line 26: a taxpayer claiming a
         # retirement/disability benefits exemption (§ 26-51-307) or an
         # active-duty military compensation exemption (§ 26-51-306) is not
-        # eligible to use the Low Income Tax Tables.
+        # eligible to use the Low Income Tax Tables. Include inferred claims
+        # from aggregate ar_exemptions overrides as well as calculated amounts.
+        p_ret = parameters(
+            period
+        ).gov.states.ar.tax.income.exemptions.retirement_or_disability_benefits
         claims_retirement_exemption = person.tax_unit.any(
-            person(
-                "ar_capped_retirement_or_disability_benefits_exemption_person",
-                period,
+            ~is_dependent
+            & (
+                (
+                    person(
+                        "ar_capped_retirement_or_disability_benefits_exemption_person",
+                        period,
+                    )
+                    > 0
+                )
+                | person(
+                    "ar_claims_retirement_or_disability_benefits_exemption_person",
+                    period,
+                )
+                | (
+                    p_ret.military_retirement_fully_exempt
+                    & person(
+                        "ar_claims_military_retirement_exemption_person",
+                        period,
+                    )
+                )
             )
-            > 0
         )
         claims_military_exemption_flag = person.tax_unit(
             "ar_claims_military_service_income_exemption", period
@@ -194,23 +214,29 @@ class ar_low_income_tax_joint(Variable):
             # us_govt_interest_person, and military retirement exemptions, and
             # already includes military_service_income whenever the military
             # pay exclusion was waived (~claims_military_exemption_flag).
-            p_ret = parameters(
-                period
-            ).gov.states.ar.tax.income.exemptions.retirement_or_disability_benefits
             mil_ret_exempt = where(
                 p_ret.military_retirement_fully_exempt
                 & person("ar_claims_military_retirement_exemption_person", period),
                 person("ar_military_retirement_income_person", period),
                 0,
             )
+            exempt_adj = (
+                max_(
+                    person("ar_exemptions", period),
+                    person("us_govt_interest_person", period)
+                    + person("ar_other_subtractions", period)
+                    + mil_ret_exempt,
+                )
+                if has_input_for_period(sim, "ar_exemptions", period)
+                else person("us_govt_interest_person", period)
+                + person("ar_other_subtractions", period)
+                + mil_ret_exempt
+            )
             extra_agi_adj = person.tax_unit.sum(
                 where(
                     is_dependent,
                     0,
-                    person("us_govt_interest_person", period)
-                    + person("ar_other_subtractions", period)
-                    + mil_ret_exempt
-                    + where(claims_military_exemption_flag, mil_income, 0),
+                    exempt_adj + where(claims_military_exemption_flag, mil_income, 0),
                 )
             )
         else:
@@ -235,11 +261,24 @@ class ar_low_income_tax_joint(Variable):
             person("dependent_care_employer_benefits", period) - ar_taxable_dep_care,
             0,
         )
-        excluded_pretax_wages = max_(
-            person("employment_income", period)
-            - person("irs_employment_income", period)
-            - ar_taxable_dep_care,
+        emp_inc = person("employment_income", period)
+        irs_emp_inc = person("irs_employment_income", period)
+        known_pretax = max_(
+            person("pre_tax_contributions", period) - ar_taxable_dep_care,
             excluded_dep_care,
+        )
+        # When Box 1 wages are supplied directly (without employment_income),
+        # recover known pretax payroll reductions (401k, 403b, HSA, pretax
+        # health premiums, excluded dependent-care benefits).
+        irs_emp_supplied = has_input_for_period(sim, "irs_employment_income", period)
+        pretax_floor = where(
+            irs_emp_supplied | (emp_inc <= 0),
+            known_pretax,
+            excluded_dep_care,
+        )
+        excluded_pretax_wages = max_(
+            emp_inc - irs_emp_inc - ar_taxable_dep_care,
+            pretax_floor,
         )
         exempt_other = exempt_other + excluded_pretax_wages
         # Add total unemployment compensation when Arkansas excludes it from

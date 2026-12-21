@@ -152,7 +152,9 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
         gross_indiv = person("ar_gross_income_indiv", period)
 
         min_ret_exempt = where(
-            act_141_choice & (eligible_pension > 0),
+            act_141_choice
+            & (eligible_pension > 0)
+            & ~(claims_mil_ret & (military_retirement > 0)),
             min_(eff_mil_ret, civilian_exempt_act141),
             where(
                 p_retirement.military_retirement_fully_exempt,
@@ -175,16 +177,12 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
             can_use_joint_person = np.ones_like(married_person, dtype=bool)
             can_use_sep_person = married_person & ~spouse_has_loss
 
-        if act_141_choice:
-            exempt_if_false = non_retirement_exempt + eff_mil_ret
-            exempt_if_true = non_retirement_exempt + civilian_exempt_act141
-            can_infer = (eligible_pension > 0) & (
-                np.abs(civilian_exempt_act141 - eff_mil_ret) > 1e-3
-            )
-        else:
-            exempt_if_false = always_exempt
-            exempt_if_true = always_exempt + potential_exemption
-            can_infer = has_exemption
+        # Under Act 141 §3(f), when military retirement is already claimed
+        # (claims_mil_ret & (military_retirement > 0)), potential_exemption is
+        # 0 and has_exemption is False, so civilian inference is barred.
+        exempt_if_false = always_exempt
+        exempt_if_true = always_exempt + potential_exemption
+        can_infer = has_exemption
 
         default_claims = has_exemption.copy()
         agi_joint_supplied = has_input_for_period(sim, "ar_agi_joint", period)
@@ -347,16 +345,45 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
                 default_claims,
             )
 
+        # When ar_agi_joint is not supplied, resolve the tax-unit active-duty
+        # military pay election once so individual AGI inference and branch
+        # optimization stay consistent with the active-duty optimizer.
+        mil_pay_raw = max_(person("military_service_income", period), 0)
+        pin_mil_svc = (not agi_joint_supplied) and np.any(
+            ~is_dependent & (mil_pay_raw > 0)
+        )
+        claims_mil_svc_unit = (
+            sim.tax_unit("ar_claims_military_service_income_exemption", period)
+            if pin_mil_svc
+            else None
+        )
+        waived_mil_indiv = (
+            where(
+                tax_unit("ar_claims_military_service_income_exemption", period),
+                0,
+                mil_pay_raw,
+            )
+            if pin_mil_svc
+            else np.zeros(person.count, dtype=np.float32)
+        )
+
         # If ar_agi_indiv was supplied directly (without ar_agi_joint), infer
         # whether each spouse's supplied individual AGI already reflects a
-        # claimed or waived retirement exemption.
+        # claimed or waived retirement exemption, accounting for any waived
+        # active-duty military pay included in ar_agi_indiv.
+        agi_indiv_false = None
+        agi_indiv_true = None
         if agi_indiv_supplied and not agi_joint_supplied:
             supplied_agi_indiv = person("ar_agi_indiv", period)
             agi_indiv_false = where(
-                is_dependent, 0, max_(gross_indiv - exempt_if_false, 0)
+                is_dependent,
+                0,
+                max_(gross_indiv + waived_mil_indiv - exempt_if_false, 0),
             )
             agi_indiv_true = where(
-                is_dependent, 0, max_(gross_indiv - exempt_if_true, 0)
+                is_dependent,
+                0,
+                max_(gross_indiv + waived_mil_indiv - exempt_if_true, 0),
             )
             indiv_differs = np.abs(agi_indiv_false - agi_indiv_true) > 1e-3
             err_indiv_false = np.abs(supplied_agi_indiv - agi_indiv_false)
@@ -465,26 +492,19 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
         joint_fixed = agi_joint_supplied
         joint_fixed_person = agi_joint_supplied & ~lumped_agi_ambiguous
         # When ar_agi_indiv is supplied and both alternatives floor to 0 (e.g.
-        # Act 141 -10 loss vs 0), keep optimization open so the branch check
-        # below can verify exact match against supplied ar_agi_indiv.
-        agi_indiv_ambiguous = False
+        # Act 141 -10 loss vs 0), keep optimization open only for that tax unit
+        # so an ambiguous couple in a batch cannot affect unrelated units.
+        agi_indiv_ambiguous = np.zeros(person.count, dtype=bool)
         if agi_indiv_supplied and not agi_joint_supplied:
             ambig_mask = (
                 can_use_sep_person
                 & can_infer
-                & (
-                    np.abs(
-                        where(is_dependent, 0, max_(gross_indiv - exempt_if_false, 0))
-                        - where(is_dependent, 0, max_(gross_indiv - exempt_if_true, 0))
-                    )
-                    <= 1e-3
-                )
+                & (np.abs(agi_indiv_false - agi_indiv_true) <= 1e-3)
             )
-            if np.any(ambig_mask):
-                agi_indiv_ambiguous = True
-        sep_fixed = agi_indiv_supplied and not agi_indiv_ambiguous
+            agi_indiv_ambiguous = tax_unit.any(ambig_mask)
+        sep_fixed_person = agi_indiv_supplied & ~agi_indiv_ambiguous
         has_unfixed_joint = can_use_joint_person & ~joint_fixed_person
-        has_unfixed_sep = can_use_sep_person & (not sep_fixed)
+        has_unfixed_sep = can_use_sep_person & ~sep_fixed_person
         blocked_person = forced_waive_65_special | ~(
             has_unfixed_joint | has_unfixed_sep
         )
@@ -584,6 +604,12 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
                 # incompatible winning flags from different branches.
                 branch_overrides["ar_claims_military_retirement_exemption_person"] = (
                     claims_mil_ret
+                )
+            if pin_mil_svc:
+                # Pin the already-selected active-duty military pay election so
+                # active-duty and retirement optimizers agree on one combination.
+                branch_overrides["ar_claims_military_service_income_exemption"] = (
+                    claims_mil_svc_unit
                 )
             branch = get_override_branch(
                 sim,

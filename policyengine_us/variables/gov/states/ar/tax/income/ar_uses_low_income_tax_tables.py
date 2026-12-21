@@ -66,12 +66,32 @@ class ar_uses_low_income_tax_tables(Variable):
             except Exception:
                 has_ret_params = False
             if has_ret_params:
+                p_ret = parameters(
+                    period
+                ).gov.states.ar.tax.income.exemptions.retirement_or_disability_benefits
+                is_dep_ret = person("is_tax_unit_dependent", period)
                 claims_retirement = tax_unit.any(
-                    person(
-                        "ar_capped_retirement_or_disability_benefits_exemption_person",
-                        period,
+                    ~is_dep_ret
+                    & (
+                        (
+                            person(
+                                "ar_capped_retirement_or_disability_benefits_exemption_person",
+                                period,
+                            )
+                            > 0
+                        )
+                        | person(
+                            "ar_claims_retirement_or_disability_benefits_exemption_person",
+                            period,
+                        )
+                        | (
+                            p_ret.military_retirement_fully_exempt
+                            & person(
+                                "ar_claims_military_retirement_exemption_person",
+                                period,
+                            )
+                        )
                     )
-                    > 0
                 )
             else:
                 claims_retirement = np.zeros(tax_unit.count, dtype=bool)

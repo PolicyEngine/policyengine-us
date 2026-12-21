@@ -733,7 +733,7 @@
     ar_taxable_income_joint: [35_600, 0]
 
 - name: Military and civilian retirement optimizers select one consistent winning election (R12)
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   period: 2025
   input:
     people:
@@ -758,7 +758,7 @@
     ar_income_tax: 8_371
 
 - name: Explicit military retirement claim under Act 141 is mutually exclusive with civilian claim (R12)
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   period: 2022
   input:
     people:
@@ -826,7 +826,7 @@
     ar_income_tax: 1_242
 
 - name: Aggregate ar_exemptions override implies retirement claim and precludes 65 Special (R12)
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   period: 2025
   input:
     people:
@@ -931,16 +931,16 @@
     ar_income_tax: 148
 
 - name: All-source low-income threshold includes employee pretax health premiums (R12)
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   period: 2025
   input:
     people:
       head:
-        age: 66
+        age: 40
         employment_income: 30_300
         pre_tax_health_insurance_premiums: 4_000
       spouse:
-        age: 66
+        age: 38
     tax_units:
       tu:
         members: [head, spouse]
@@ -950,7 +950,7 @@
         state_code: AR
   output:
     ar_uses_low_income_tax_tables: false
-    ar_income_tax: 180
+    ar_income_tax: 260
 
 - name: Federal SEPARATE two-spouse mandatory Arkansas joint return gets $5,000 dependent-care cap (R12)
   absolute_error_margin: 1
@@ -1008,3 +1008,329 @@
   output:
     ar_federal_cdcc: 0
     ar_income_tax: 1_542
+
+- name: Active-duty and civilian retirement optimizers choose one compatible election (R13)
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 230_000
+        charitable_cash_donations: 10_000
+      spouse:
+        age: 38
+        military_service_income: 500
+        taxable_pension_income: 500
+        partnership_s_corp_income: -500
+    tax_units:
+      tu:
+        members: [head, spouse]
+    households:
+      hh:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_files_separately: true
+    ar_income_tax: 8_371
+
+- name: Act 141 joint AGI inference respects explicit military retirement election (R13)
+  absolute_error_margin: 0.01
+  period: 2022
+  input:
+    people:
+      a:
+        age: 66
+        employment_income: 50_000
+        military_retirement_income: 6_000
+        taxable_pension_income: 1_000
+        military_service_income: 5_000
+        ar_claims_military_retirement_exemption_person: true
+        ar_agi_joint: 56_000
+    households:
+      hh:
+        members: [a]
+        state_code: AR
+  output:
+    ar_claims_retirement_or_disability_benefits_exemption_person: false
+    ar_claims_military_service_income_exemption: false
+    ar_income_tax: 1_786
+
+- name: Individual AGI inference includes waived active-duty military pay (R13)
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      head:
+        age: 66
+        employment_income: 40_000
+        taxable_pension_income: 4_000
+        military_service_income: 5_000
+        ar_agi_indiv: 45_000
+      spouse:
+        age: 40
+        employment_income: 40_000
+        ar_agi_indiv: 40_000
+    tax_units:
+      tu:
+        members: [head, spouse]
+        ar_claims_military_service_income_exemption: false
+        ar_files_separately: true
+    households:
+      hh:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_claims_retirement_or_disability_benefits_exemption_person: [true, false]
+    ar_income_tax: 2_205
+
+- name: Replaying joint taxable income preserves active-duty waiver for separate filing (R13)
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 230_000
+        charitable_cash_donations: 10_000
+        ar_taxable_income_joint: 220_000
+      spouse:
+        age: 38
+        military_service_income: 500
+        partnership_s_corp_income: -500
+        ar_taxable_income_joint: 0
+    tax_units:
+      tu:
+        members: [head, spouse]
+    households:
+      hh:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_files_separately: true
+    ar_income_tax: 8_371
+
+- name: 2026 separate charitable ceiling includes waived military pay (R13)
+  absolute_error_margin: 1
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 100_000
+        charitable_cash_donations: 55_000
+      spouse:
+        age: 38
+        military_service_income: 5_000
+        ar_other_subtractions: 5_000
+    tax_units:
+      tu:
+        members: [head, spouse]
+        ar_claims_military_service_income_exemption: false
+    households:
+      hh:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_charitable_deduction_indiv: 50_000
+    ar_income_tax: 1_355
+
+- name: Supplied joint AGI with other subtractions stays on joint path (R13)
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        ar_agi_joint: 23_000
+        ar_other_subtractions: 3_000
+        railroad_benefits: 15_000
+      spouse:
+        age: 38
+    tax_units:
+      tu:
+        members: [head, spouse]
+    households:
+      hh:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_files_separately: false
+    ar_income_tax: 148
+
+- name: Aggregate ar_exemptions retirement claim disqualifies low-income tables (R13)
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      a:
+        age: 66
+        ar_gross_income_joint: 16_000
+        ssi: 0
+        ar_exemptions: 500
+    households:
+      hh:
+        members: [a]
+        state_code: AR
+  output:
+    ar_uses_low_income_tax_tables: false
+    ar_income_tax: 59
+
+- name: Gross-income reconstruction restores aggregate ar_exemptions retirement deduction (R13)
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      a:
+        age: 40
+        ar_agi_joint: 14_000
+        railroad_benefits: 15_000
+        ar_exemptions: 3_000
+    households:
+      hh:
+        members: [a]
+        state_code: AR
+  output:
+    ar_income_tax: 34
+
+- name: Direct Box 1 wages retain known pretax payroll reductions in all-source check (R13)
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        irs_employment_income: 26_300
+        pre_tax_health_insurance_premiums: 4_000
+      spouse:
+        age: 38
+    tax_units:
+      tu:
+        members: [head, spouse]
+    households:
+      hh:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_uses_low_income_tax_tables: false
+    ar_income_tax: 260
+
+- name: Federal SEPARATE two-spouse dependent-care exclusion uses both spouses earned income (R13)
+  absolute_error_margin: 1
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 100_000
+        dependent_care_employer_benefits: 5_000
+      spouse:
+        age: 38
+        employment_income: 1_000
+        rental_income: -2_000
+      child:
+        age: 5
+    tax_units:
+      tu:
+        members: [head, spouse, child]
+        filing_status: SEPARATE
+        dependent_care_assistance_qualified_expenses: 5_000
+    households:
+      hh:
+        members: [head, spouse, child]
+        state_code: AR
+  output:
+    ar_income_tax: 3_122
+
+- name: Federal SEPARATE two-spouse Arkansas joint filer receives childcare credit (R13)
+  absolute_error_margin: 1
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 100_000
+        dependent_care_employer_benefits: 2_500
+      spouse:
+        age: 38
+        employment_income: 15_000
+        partnership_s_corp_income: -20_000
+        dependent_care_employer_benefits: 2_500
+      c1:
+        age: 5
+      c2:
+        age: 7
+    tax_units:
+      tu:
+        members: [head, spouse, c1, c2]
+        filing_status: SEPARATE
+        dependent_care_assistance_qualified_expenses: 6_000
+    spm_units:
+      su:
+        members: [head, spouse, c1, c2]
+        childcare_expenses: 6_000
+    households:
+      hh:
+        members: [head, spouse, c1, c2]
+        state_code: AR
+  output:
+    ar_income_tax: 2_741
+
+- name: Taxable dependent-care benefits count toward Arkansas childcare credit earned income (R13)
+  absolute_error_margin: 1
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 100_000
+      spouse:
+        age: 38
+        employment_income: 3_000
+        dependent_care_employer_benefits: 2_000
+      child:
+        age: 5
+    tax_units:
+      tu:
+        members: [head, spouse, child]
+        dependent_care_assistance_qualified_expenses: 3_000
+    spm_units:
+      su:
+        members: [head, spouse, child]
+        childcare_expenses: 3_000
+    households:
+      hh:
+        members: [head, spouse, child]
+        state_code: AR
+  output:
+    ar_cdcc: 80
+    ar_income_tax: 3_449
+
+- name: Dependent employer dependent-care benefits do not reduce parent Arkansas childcare credit (R13)
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+      child:
+        age: 5
+      teen:
+        age: 17
+        employment_income: 12_000
+        dependent_care_employer_benefits: 1_000
+    tax_units:
+      tu:
+        members: [head, child, teen]
+        dependent_care_assistance_qualified_expenses: 3_000
+    spm_units:
+      su:
+        members: [head, child, teen]
+        childcare_expenses: 3_000
+    households:
+      hh:
+        members: [head, child, teen]
+        state_code: AR
+  output:
+    ar_cdcc: 120

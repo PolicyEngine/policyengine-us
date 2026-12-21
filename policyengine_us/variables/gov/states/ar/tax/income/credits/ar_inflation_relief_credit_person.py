@@ -28,11 +28,13 @@ class ar_inflation_relief_credit_person(Variable):
         statuses = filing_status.possible_values
         has_spouse = person.tax_unit.any(person("is_tax_unit_spouse", period))
         # A married couple filing combined (status 4) computes the credit for
-        # each spouse separately in the single-filer table (max $150, phased
-        # out from $87,000), per the Inflationary Relief Credit Worksheet.
-        # A married couple filing a joint Arkansas return (status 2) uses the
-        # joint table (max $300, phased out from $174,000) on combined income
-        # and splits it in half, even if their federal filing_status is SEPARATE.
+        # each spouse separately in the single-filer table (max $150; phased
+        # out from $87,000 in 2022 under Act 1 of 2022S3 and $89,600 in 2023
+        # under Act 6 of 2023S1 §4), per the Inflationary Relief Credit
+        # Worksheet. A married couple filing a joint Arkansas return (status 2)
+        # uses the joint table (max $300; phased out from $174,000 in 2022 and
+        # $179,200 in 2023) on combined income and splits it in half, even if
+        # their federal filing_status is SEPARATE.
         true_joint = ~filing_separately & (
             (filing_status == statuses.JOINT)
             | ((filing_status == statuses.SEPARATE) & has_spouse)

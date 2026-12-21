@@ -170,7 +170,7 @@ class ar_claims_military_service_income_exemption(Variable):
             tax, files_sep, uses_li, err_net_ti, err_pu, err_pj = res
             valid = np.ones_like(has_military, dtype=bool)
             if taxable_joint_supplied and not is_default:
-                valid = valid & uses_li
+                valid = valid & (files_sep | uses_li)
             if net_ti_joint_supplied:
                 matches_net = where(
                     min_err_net_ti <= 1.0,

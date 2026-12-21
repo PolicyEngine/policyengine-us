@@ -163,6 +163,18 @@ class ar_claims_military_retirement_exemption_person(Variable):
             person(_PRE_CREDIT_INDIV_VAR, period) if pre_indiv_supplied else None
         )
 
+        # When ar_agi_joint is not supplied, resolve and pin the tax-unit
+        # active-duty military pay election first so active-duty and
+        # retirement optimizers select from one compatible combination.
+        pin_mil_svc = (not agi_joint_supplied) and np.any(
+            ~is_dependent & (person("military_service_income", period) > 0)
+        )
+        claims_mil_svc = (
+            sim.tax_unit("ar_claims_military_service_income_exemption", period)
+            if pin_mil_svc
+            else None
+        )
+
         def eval_branch(claims_mask, tag):
             reserved = set(sim._get_visible_branch_names()) | set(sim.branches)
             suffix = 0
@@ -170,11 +182,18 @@ class ar_claims_military_retirement_exemption_person(Variable):
             while branch_name in reserved:
                 suffix += 1
                 branch_name = f"__ar_mil_ret_opt_{tag}_{suffix}"
+            branch_overrides = {
+                "ar_claims_military_retirement_exemption_person": claims_mask
+            }
+            if pin_mil_svc:
+                branch_overrides["ar_claims_military_service_income_exemption"] = (
+                    claims_mil_svc
+                )
             branch = get_override_branch(
                 sim,
                 branch_name,
                 period,
-                {"ar_claims_military_retirement_exemption_person": claims_mask},
+                branch_overrides,
                 inherit_calculated=False,
             )
             try:
