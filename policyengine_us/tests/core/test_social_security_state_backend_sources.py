@@ -39,6 +39,8 @@ backend_module = load_backend_module()
 FIXTURE_MODULE_SOURCES = {
     "fixture_core_base": dedent(
         """
+        from fixture_decorators import passes_through
+
         SHARED_LIMIT = "defined in the base module"
 
 
@@ -46,9 +48,17 @@ FIXTURE_MODULE_SOURCES = {
             return "from the base module"
 
 
+        @passes_through
+        def _decorated():
+            return "decorated in the base module"
+
+
         class Base:
             def shared(self):
                 return _helper()
+
+            def overridden(self):
+                return "from the base class"
         """
     ),
     "fixture_core_main": dedent(
@@ -60,6 +70,9 @@ FIXTURE_MODULE_SOURCES = {
         class Main(Base):
             def own(self):
                 return "from the main module"
+
+            def overridden(self):
+                return "from the class that overrides it"
         """
     ),
     # Outside the walk: its name doesn't start with the prefix the tests pass.
@@ -67,6 +80,21 @@ FIXTURE_MODULE_SOURCES = {
         """
         SHARED_LIMIT = "defined outside the walk"
         IMPORTED_ONLY = "defined outside the walk, imported by the main module"
+        """
+    ),
+    # Outside the walk too: a decorator in another module, as a Core function
+    # may be wrapped by one.
+    "fixture_decorators": dedent(
+        """
+        import functools
+
+
+        def passes_through(function):
+            @functools.wraps(function)
+            def wrapper(*args, **kwargs):
+                return function(*args, **kwargs)
+
+            return wrapper
         """
     ),
 }
@@ -115,6 +143,26 @@ def test_finds_a_method_defined_on_a_base_class_in_another_module(
 
     assert members["shared"].__code__.co_filename == str(base_file)
     assert members["own"].__code__.co_filename == str(main_file)
+
+
+def test_takes_an_overridden_method_from_the_class_that_overrides_it(
+    fixture_core_modules,
+):
+    main_module, _ = fixture_core_modules
+    main_file = Path(main_module.__file__)
+
+    nodes_by_file = backend_module.core_function_nodes(
+        main_module.Main, ("overridden",), module_prefix="fixture_core_"
+    )
+
+    assert list(nodes_by_file) == [main_file]
+    assert [node.name for node in nodes_by_file[main_file]] == ["overridden"]
+
+    members = backend_module.execute_core_members(
+        main_module.Main, ("overridden",), {}, module_prefix="fixture_core_"
+    )
+
+    assert members["overridden"](object()) == "from the class that overrides it"
 
 
 def test_names_the_class_and_method_when_no_class_in_the_walk_defines_it(
@@ -172,6 +220,16 @@ def test_prefers_the_defining_module_then_an_importing_one_then_the_fallback(
     assert core_attribute("NOWHERE", walked_modules, fallback, None) is None
     with pytest.raises(AttributeError):
         core_attribute("NOWHERE", walked_modules, fallback)
+
+
+def test_finds_the_file_that_defines_a_decorated_function(fixture_core_modules):
+    _, base_module = fixture_core_modules
+    decorators_module = sys.modules["fixture_decorators"]
+    assert base_module._decorated.__code__.co_filename == decorators_module.__file__
+
+    assert backend_module.core_function_source(base_module, "_decorated") == Path(
+        base_module.__file__
+    )
 
 
 def test_the_backend_sets_up_and_closes_with_the_installed_core():
