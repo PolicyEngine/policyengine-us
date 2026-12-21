@@ -83,10 +83,6 @@ class ar_claims_military_service_income_exemption(Variable):
             or pre_indiv_supplied
         )
 
-        gross_joint = (
-            person("ar_gross_income_joint", period) if agi_joint_supplied else None
-        )
-        gross_indiv = person("ar_gross_income_indiv", period)
         supplied_agi_j = person("ar_agi_joint", period) if agi_joint_supplied else None
         supplied_agi_j_unit = (
             tax_unit.sum(supplied_agi_j) if agi_joint_supplied else None
@@ -113,11 +109,12 @@ class ar_claims_military_service_income_exemption(Variable):
             if pre_joint_supplied
             else None
         )
+        files_sep_supplied = has_input_for_period(sim, "ar_files_separately", period)
         supplied_pre_indiv = (
             person(_PRE_CREDIT_INDIV_VAR, period) if pre_indiv_supplied else None
         )
 
-        def eval_branch(claims_mask, tag):
+        def eval_branch(claims_mask, tag, include_gross_indiv=False):
             reserved = set(sim._get_visible_branch_names()) | set(sim.branches)
             suffix = 0
             branch_name = f"__ar_mil_opt_{tag}"
@@ -135,7 +132,7 @@ class ar_claims_military_service_income_exemption(Variable):
                 tax = tax_unit.project(branch.calculate("ar_income_tax", period))
                 files_sep = (
                     tax_unit.project(branch.calculate("ar_files_separately", period))
-                    if need_files_sep
+                    if (need_files_sep or files_sep_supplied)
                     else None
                 )
                 uses_li = (
@@ -146,12 +143,18 @@ class ar_claims_military_service_income_exemption(Variable):
                     else None
                 )
                 waived_mil = where(claims_mask, 0, mil_pay)
+                b_gross_i = (
+                    branch.calculate("ar_gross_income_indiv", period)
+                    if (agi_indiv_supplied or files_sep_supplied or include_gross_indiv)
+                    else None
+                )
                 err_agi_jp = None
                 err_agi_ju = None
                 if agi_joint_supplied:
+                    b_gross_j = branch.calculate("ar_gross_income_joint", period)
                     b_exempt = branch.calculate("ar_exemptions", period)
                     calc_agi_j = where(
-                        is_dependent, 0, gross_joint + waived_mil - b_exempt
+                        is_dependent, 0, b_gross_j + waived_mil - b_exempt
                     )
                     err_agi_jp = tax_unit.sum(
                         where(
@@ -167,7 +170,7 @@ class ar_claims_military_service_income_exemption(Variable):
                     calc_agi_i = where(
                         is_dependent,
                         0,
-                        max_(gross_indiv + waived_mil - b_exempt_i, 0),
+                        max_(b_gross_i + waived_mil - b_exempt_i, 0),
                     )
                     err_agi_i = tax_unit.sum(
                         where(
@@ -236,6 +239,12 @@ class ar_claims_military_service_income_exemption(Variable):
                                 0.0,
                             )
                         )
+                neg_total = None
+                if files_sep_supplied:
+                    b_ex_neg = branch.calculate("ar_exemptions", period)
+                    b_sub_neg = branch.calculate("ar_other_subtractions", period)
+                    b_tot_inc = b_gross_i + waived_mil - b_ex_neg + b_sub_neg
+                    neg_total = tax_unit.any(head_or_spouse & (b_tot_inc < 0))
                 return (
                     tax,
                     files_sep,
@@ -249,6 +258,8 @@ class ar_claims_military_service_income_exemption(Variable):
                     err_pre_unit,
                     err_pre_joint,
                     err_pre_indiv,
+                    neg_total,
+                    b_gross_i,
                 )
             finally:
                 sim.branches.pop(branch_name, None)
@@ -258,7 +269,7 @@ class ar_claims_military_service_income_exemption(Variable):
         flip_b_claims = has_military ^ slot_b
         flip_both_claims = has_military ^ (slot_a | slot_b)
 
-        keep_res = eval_branch(keep_claims, "keep")
+        keep_res = eval_branch(keep_claims, "keep", include_gross_indiv=True)
         if np.any(slot_a):
             flip_a_res = eval_branch(flip_a_claims, "flip_a")
         else:
@@ -295,6 +306,11 @@ class ar_claims_military_service_income_exemption(Variable):
         min_err_pu = _min_err(9)
         min_err_pj = _min_err(10)
         min_err_pi = _min_err(11)
+        any_nonneg = None
+        if files_sep_supplied:
+            any_nonneg = ~all_results[0][12]
+            for r in all_results[1:]:
+                any_nonneg = any_nonneg | (~r[12])
 
         def score_choice(res, is_default=False):
             if res is None:
@@ -312,8 +328,12 @@ class ar_claims_military_service_income_exemption(Variable):
                 err_pu,
                 err_pj,
                 err_pi,
+                neg_total,
+                _b_gross_i,
             ) = res
             valid = np.ones(person.count, dtype=bool)
+            if files_sep_supplied:
+                valid = valid & (~(files_sep & any_nonneg) | ~neg_total)
             if agi_joint_supplied:
                 use_per_person = min_err_agi_jp <= 1e-2
                 err_j = where(use_per_person, err_agi_jp, err_agi_ju)
@@ -382,8 +402,9 @@ class ar_claims_military_service_income_exemption(Variable):
         person_idx = np.arange(person.count, dtype=int)
         mp_a = tax_unit.sum(where(slot_a, mil_pay, 0.0))
         mp_b = tax_unit.sum(where(slot_b, mil_pay, 0.0))
-        inc_a = tax_unit.sum(where(slot_a, gross_indiv, 0.0))
-        inc_b = tax_unit.sum(where(slot_b, gross_indiv, 0.0))
+        keep_gross_indiv = keep_res[13]
+        inc_a = tax_unit.sum(where(slot_a, keep_gross_indiv, 0.0))
+        inc_b = tax_unit.sum(where(slot_b, keep_gross_indiv, 0.0))
         age_a = tax_unit.sum(where(slot_a, age_person, 0.0))
         age_b = tax_unit.sum(where(slot_b, age_person, 0.0))
         idx_a = tax_unit.sum(where(slot_a, person_idx, 0))

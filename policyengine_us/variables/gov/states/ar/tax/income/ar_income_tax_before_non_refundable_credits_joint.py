@@ -75,7 +75,7 @@ class ar_income_tax_before_non_refundable_credits_joint(Variable):
             gross_unit = max_(person.tax_unit.sum(gross_non_dep), 0)
             ti_supplied = has_input_for_period(sim, "ar_taxable_income_joint", period)
             agi_supplied = has_input_for_period(sim, "ar_agi_joint", period)
-            if agi_supplied:
+            if agi_supplied or ti_supplied:
                 claims_mil_flag = person(
                     "ar_claims_military_service_income_exemption", period
                 )
@@ -88,6 +88,12 @@ class ar_income_tax_before_non_refundable_credits_joint(Variable):
                         "ar_capped_retirement_or_disability_benefits_exemption_person",
                         period,
                     )
+                claimed_mil_addback = where(
+                    claims_mil_flag,
+                    max_(person("military_service_income", period), 0),
+                    0,
+                )
+            if agi_supplied:
                 agi_reconstructed = person.tax_unit.sum(
                     where(
                         is_dependent,
@@ -96,11 +102,7 @@ class ar_income_tax_before_non_refundable_credits_joint(Variable):
                         + cap_loss_addback
                         + other_losses_addback
                         + exempt_addback
-                        + where(
-                            claims_mil_flag,
-                            max_(person("military_service_income", period), 0),
-                            0,
-                        ),
+                        + claimed_mil_addback,
                     )
                 )
                 gross_unit = max_(gross_unit, max_(agi_reconstructed, 0))
@@ -110,11 +112,26 @@ class ar_income_tax_before_non_refundable_credits_joint(Variable):
                 # tests that supply ar_taxable_income_joint with no gross
                 # income inputs.
                 has_real_gross = (gross_unit > 0) | agi_supplied
-                ded_unit = max_(
-                    person.tax_unit.sum(person("ar_deduction_joint", period)), 0
-                )
-                implied_from_ti = where(ti_unit > 0, ti_unit + ded_unit, 0)
-                gross_unit = max_(gross_unit, implied_from_ti)
+                if not agi_supplied:
+                    ded_unit = max_(
+                        person.tax_unit.sum(person("ar_deduction_joint", period)), 0
+                    )
+                    reconstructed_adj_unit = person.tax_unit.sum(
+                        where(
+                            is_dependent,
+                            0,
+                            cap_loss_addback
+                            + other_losses_addback
+                            + exempt_addback
+                            + claimed_mil_addback,
+                        )
+                    )
+                    implied_from_ti = where(
+                        ti_unit > 0,
+                        ti_unit + ded_unit + reconstructed_adj_unit,
+                        0,
+                    )
+                    gross_unit = max_(gross_unit, implied_from_ti)
             else:
                 has_real_gross = np.ones_like(gross_unit, dtype=bool)
             head = person("is_tax_unit_head", period)

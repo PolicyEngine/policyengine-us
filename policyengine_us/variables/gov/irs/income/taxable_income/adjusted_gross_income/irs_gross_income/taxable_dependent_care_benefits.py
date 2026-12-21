@@ -9,8 +9,10 @@ class taxable_dependent_care_benefits(Variable):
         "Employer dependent care benefits above the IRC 129 exclusion (Form "
         "2441 line 26, reported on Form 1040 line 1e). Box 1 wages leave out "
         "all of dependent_care_employer_benefits, so this adds back the part "
-        "the filer cannot exclude. The tax unit's amount is split among its "
-        "members in proportion to their benefits."
+        "the filer cannot exclude. The tax unit's Form 2441 Part III exclusion "
+        "is allocated among the filers (head and spouse) in proportion to "
+        "their benefits; a dependent's own employer benefits remain taxable "
+        "to the dependent."
     )
     unit = USD
     definition_period = YEAR

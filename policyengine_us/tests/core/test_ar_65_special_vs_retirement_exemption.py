@@ -381,3 +381,352 @@ def test_ar_dep_care_override_per_unit_and_errstate_safe_optimizers():
                 },
             )
             sim.calculate("ar_income_tax", 2025)
+
+
+def test_r15_replays_rounding_and_childcare_earnings():
+    """Verify R15 replay, rounding, military-waiver, and childcare-earnings invariants."""
+    tbs = _get_tbs()
+
+    def _sim(sit):
+        return Simulation(tax_benefit_system=tbs, situation=sit)
+
+    def _couple(
+        year=2025,
+        h_age=40,
+        s_age=38,
+        h_extra=None,
+        s_extra=None,
+        tu_extra=None,
+        child=None,
+        spm_extra=None,
+    ):
+        people = {
+            "head": {"age": {year: h_age}},
+            "spouse": {"age": {year: s_age}},
+        }
+        for k, v in (h_extra or {}).items():
+            people["head"][k] = {year: v}
+        for k, v in (s_extra or {}).items():
+            people["spouse"][k] = {year: v}
+        members = ["head", "spouse"]
+        if child is not None:
+            people["child"] = {k: {year: v} for k, v in child.items()}
+            members.append("child")
+        tu = {"members": members}
+        for k, v in (tu_extra or {}).items():
+            tu[k] = {year: v}
+        spm = {"members": members}
+        for k, v in (spm_extra or {}).items():
+            spm[k] = {year: v}
+        return _sim(
+            {
+                "people": people,
+                "households": {"hh": {"members": members, "state_code": {year: "AR"}}},
+                "tax_units": {"tu": tu},
+                "spm_units": {"spm": spm},
+                "marital_units": {"mu": {"members": ["head", "spouse"]}},
+            }
+        )
+
+    def _single(year=2025, age=40, p_extra=None):
+        p = {"age": {year: age}}
+        for k, v in (p_extra or {}).items():
+            p[k] = {year: v}
+        return _sim(
+            {
+                "people": {"head": p},
+                "households": {"hh": {"members": ["head"], "state_code": {year: "AR"}}},
+                "tax_units": {"tu": {"members": ["head"]}},
+            }
+        )
+
+    # Capital-gain netting replay preserves separate filing
+    s_cg = _couple(
+        h_extra={"employment_income": 40_000, "long_term_capital_gains": 2_000},
+        s_extra={"employment_income": 40_000, "long_term_capital_gains": -1_000},
+    )
+    gi_j = s_cg.calculate("ar_gross_income_joint", 2025)
+    nti_j = s_cg.calculate("ar_net_taxable_income_joint", 2025)
+    assert s_cg.calculate("ar_income_tax", 2025)[0] == pytest.approx(2_030.0)
+    assert _couple(
+        h_extra={
+            "employment_income": 40_000,
+            "long_term_capital_gains": 2_000,
+            "ar_gross_income_joint": float(gi_j[0]),
+        },
+        s_extra={
+            "employment_income": 40_000,
+            "long_term_capital_gains": -1_000,
+            "ar_gross_income_joint": float(gi_j[1]),
+        },
+    ).calculate("ar_income_tax", 2025)[0] == pytest.approx(2_030.0)
+    assert _couple(
+        h_extra={
+            "employment_income": 40_000,
+            "long_term_capital_gains": 2_000,
+            "ar_net_taxable_income_joint": float(nti_j[0]),
+        },
+        s_extra={
+            "employment_income": 40_000,
+            "long_term_capital_gains": -1_000,
+            "ar_net_taxable_income_joint": float(nti_j[1]),
+        },
+    ).calculate("ar_income_tax", 2025)[0] == pytest.approx(2_030.0)
+
+    # Dual AGI replay with fixed separate filing preserves both 65 Special waivers
+    assert _couple(
+        h_age=66,
+        s_age=66,
+        h_extra={
+            "employment_income": 40_000,
+            "taxable_pension_income": 400,
+            "ar_agi_joint": 40_400,
+            "ar_agi_indiv": 40_400,
+        },
+        s_extra={
+            "employment_income": 40_000,
+            "taxable_pension_income": 400,
+            "ar_agi_joint": 40_400,
+            "ar_agi_indiv": 40_400,
+        },
+        tu_extra={"ar_files_separately": True},
+    ).calculate("ar_income_tax", 2025)[0] == pytest.approx(1_982.0)
+
+    # Fixed separate filing avoids negative-total-income dual military election
+    assert list(
+        _couple(
+            h_extra={"employment_income": 230_000, "military_service_income": 1_000},
+            s_extra={
+                "military_service_income": 1_000,
+                "partnership_s_corp_income": -500,
+            },
+            tu_extra={"ar_files_separately": True},
+        ).calculate("ar_claims_military_service_income_exemption", 2025)
+    ) == [True, False]
+
+    # Civilian-only exemption replay under Act 358 and pre-2018 shared waiver
+    s_civ = _couple(
+        h_age=50,
+        s_age=48,
+        h_extra={
+            "employment_income": 230_000,
+            "charitable_cash_donations": 10_000,
+            "ar_exemptions": 0,
+        },
+        s_extra={
+            "ar_military_retirement_income_person": 1_000,
+            "taxable_pension_income": 3_000,
+            "partnership_s_corp_income": -1_000,
+            "ar_exemptions": 3_000,
+        },
+    )
+    assert list(
+        s_civ.calculate("ar_claims_military_retirement_exemption_person", 2025)
+    ) == [False, False]
+    assert s_civ.calculate(
+        "ar_capped_retirement_or_disability_benefits_exemption_person", 2025
+    )[1] == pytest.approx(3_000.0)
+    assert not bool(
+        _single(
+            year=2017,
+            age=66,
+            p_extra={
+                "employment_income": 50_000,
+                "ar_military_retirement_income_person": 300,
+            },
+        ).calculate("ar_claims_military_retirement_exemption_person", 2017)[0]
+    )
+
+    # Taxable-income replay: no double-counted waived military pay, table pricing, & exemptions
+    s_mil_ti = _couple(
+        h_extra={
+            "employment_income": 26_300,
+            "military_service_income": 100,
+            "railroad_benefits": 2_600,
+        }
+    )
+    ti_j = s_mil_ti.calculate("ar_taxable_income_joint", 2025)
+    assert _couple(
+        h_extra={
+            "employment_income": 26_300,
+            "military_service_income": 100,
+            "railroad_benefits": 2_600,
+            "ar_taxable_income_joint": float(ti_j[0]),
+        },
+        s_extra={"ar_taxable_income_joint": float(ti_j[1])},
+    ).calculate("ar_income_tax", 2025)[0] == pytest.approx(76.0)
+    assert _single(
+        p_extra={"ar_taxable_income_joint": 13_530, "taxable_interest_income": 1}
+    ).calculate("ar_income_tax", 2025)[0] == pytest.approx(28.0)
+    assert _single(
+        p_extra={
+            "ar_taxable_income_joint": 11_530,
+            "taxable_pension_income": 3_000,
+            "ar_claims_retirement_or_disability_benefits_exemption_person": True,
+            "taxable_interest_income": 1,
+            "railroad_benefits": 15_000,
+        }
+    ).calculate("ar_income_tax", 2025)[0] == pytest.approx(34.0)
+
+    # Whole-dollar half-up rounding on low-income tables and additional tax credit
+    assert _couple(
+        h_extra={"employment_income": 24_695.50, "railroad_benefits": 18_000}
+    ).calculate("ar_income_tax", 2025)[0] == pytest.approx(206.0)
+    assert _couple(
+        h_extra={
+            "employment_income": 29_000.50,
+            "traditional_401k_contributions": 2_700,
+        }
+    ).calculate("ar_income_tax", 2025)[0] == pytest.approx(260.0)
+    assert _couple(h_extra={"employment_income": 26_500.01}).calculate(
+        "ar_income_tax", 2025
+    )[0] == pytest.approx(86.0)
+
+    # Waived military pay in dependent-care earnings, farm/loss replays, & pre-2021 AR CDCC
+    s_mil_dc = _couple(
+        h_extra={
+            "employment_income": 230_000,
+            "dependent_care_employer_benefits": 1_000,
+        },
+        s_extra={"military_service_income": 1_000},
+        tu_extra={"dependent_care_assistance_qualified_expenses": 3_000},
+        child={"age": 5},
+        spm_extra={"childcare_expenses": 3_000},
+    )
+    s_wages_dc = _couple(
+        h_extra={
+            "employment_income": 230_000,
+            "dependent_care_employer_benefits": 1_000,
+        },
+        s_extra={"employment_income": 1_000},
+        tu_extra={"dependent_care_assistance_qualified_expenses": 3_000},
+        child={"age": 5},
+        spm_extra={"childcare_expenses": 3_000},
+    )
+    assert s_mil_dc.calculate(
+        "ar_taxable_dependent_care_benefits", 2025
+    ).sum() == pytest.approx(0.0)
+    assert s_mil_dc.calculate("ar_income_tax", 2025)[0] == pytest.approx(
+        s_wages_dc.calculate("ar_income_tax", 2025)[0]
+    )
+
+    s_farm_replay = _couple(
+        h_extra={
+            "employment_income": 100_000,
+            "dependent_care_employer_benefits": 2_000,
+        },
+        s_extra={"farm_operations_income": 10_000},
+        tu_extra={"dependent_care_assistance_qualified_expenses": 3_000},
+        child={"age": 5},
+        spm_extra={"childcare_expenses": 3_000},
+    )
+    t_farm_r = float(s_farm_replay.calculate("ar_income_tax", 2025)[0])
+    se_farm_r = float(s_farm_replay.calculate("spouse_earned", 2025)[0])
+    assert _couple(
+        h_extra={
+            "employment_income": 100_000,
+            "dependent_care_employer_benefits": 2_000,
+        },
+        s_extra={"farm_operations_income": 10_000},
+        tu_extra={
+            "dependent_care_assistance_qualified_expenses": 3_000,
+            "spouse_earned": se_farm_r,
+        },
+        child={"age": 5},
+        spm_extra={"childcare_expenses": 3_000},
+    ).calculate("ar_income_tax", 2025)[0] == pytest.approx(t_farm_r)
+
+    s_se_loss = _couple(
+        h_extra={
+            "employment_income": 100_000,
+            "dependent_care_employer_benefits": 2_000,
+        },
+        s_extra={"employment_income": 3_000, "self_employment_income": -2_000},
+        tu_extra={"dependent_care_assistance_qualified_expenses": 3_000},
+        child={"age": 5},
+        spm_extra={"childcare_expenses": 3_000},
+    )
+    t_se_l = float(s_se_loss.calculate("ar_income_tax", 2025)[0])
+    se_loss_val = float(s_se_loss.calculate("spouse_earned", 2025)[0])
+    assert _couple(
+        h_extra={
+            "employment_income": 100_000,
+            "dependent_care_employer_benefits": 2_000,
+        },
+        s_extra={"employment_income": 3_000, "self_employment_income": -2_000},
+        tu_extra={
+            "dependent_care_assistance_qualified_expenses": 3_000,
+            "spouse_earned": se_loss_val,
+        },
+        child={"age": 5},
+        spm_extra={"childcare_expenses": 3_000},
+    ).calculate("ar_income_tax", 2025)[0] == pytest.approx(t_se_l)
+
+    s_min_loss = _couple(
+        h_extra={"employment_income": 100_000},
+        s_extra={"employment_income": 3_000, "farm_operations_income": -2_000},
+        child={"age": 5},
+        spm_extra={"childcare_expenses": 3_000},
+    )
+    t_min_l = float(s_min_loss.calculate("ar_income_tax", 2025)[0])
+    min_val = float(s_min_loss.calculate("min_head_spouse_earned", 2025)[0])
+    assert _couple(
+        h_extra={"employment_income": 100_000},
+        s_extra={"employment_income": 3_000, "farm_operations_income": -2_000},
+        tu_extra={"min_head_spouse_earned": min_val},
+        child={"age": 5},
+        spm_extra={"childcare_expenses": 3_000},
+    ).calculate("ar_income_tax", 2025)[0] == pytest.approx(t_min_l)
+
+    s_farm = _couple(
+        h_extra={
+            "employment_income": 30_000,
+            "dependent_care_employer_benefits": 2_000,
+        },
+        s_extra={"farm_operations_income": 10_000},
+        tu_extra={"dependent_care_assistance_qualified_expenses": 3_000},
+        child={"age": 5},
+        spm_extra={"childcare_expenses": 3_000},
+    )
+    s_schedc = _couple(
+        h_extra={
+            "employment_income": 30_000,
+            "dependent_care_employer_benefits": 2_000,
+        },
+        s_extra={"self_employment_income": 10_000},
+        tu_extra={"dependent_care_assistance_qualified_expenses": 3_000},
+        child={"age": 5},
+        spm_extra={"childcare_expenses": 3_000},
+    )
+    assert s_farm.calculate("adjusted_gross_income", 2025)[0] == pytest.approx(
+        s_schedc.calculate("adjusted_gross_income", 2025)[0]
+    )
+    assert s_farm.calculate("ar_income_tax", 2025)[0] == pytest.approx(367.0)
+    assert s_farm.calculate("ar_cdcc", 2025)[0] == pytest.approx(46.0)
+
+    s_2020_farm = _couple(
+        year=2020,
+        h_extra={
+            "employment_income": 100_000,
+            "dependent_care_employer_benefits": 2_000,
+        },
+        s_extra={"farm_operations_income": 10_000},
+        tu_extra={"dependent_care_assistance_qualified_expenses": 3_000},
+        child={"age": 5},
+        spm_extra={"childcare_expenses": 3_000},
+    )
+    s_2020_schedc = _couple(
+        year=2020,
+        h_extra={
+            "employment_income": 100_000,
+            "dependent_care_employer_benefits": 2_000,
+        },
+        s_extra={"self_employment_income": 10_000},
+        tu_extra={"dependent_care_assistance_qualified_expenses": 3_000},
+        child={"age": 5},
+        spm_extra={"childcare_expenses": 3_000},
+    )
+    assert s_2020_farm.calculate("ar_cdcc", 2020)[0] == pytest.approx(40.0)
+    assert s_2020_farm.calculate("ar_income_tax", 2020)[0] == pytest.approx(
+        s_2020_schedc.calculate("ar_income_tax", 2020)[0]
+    )

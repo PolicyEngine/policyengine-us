@@ -61,11 +61,24 @@ def _ar_joint_effective_status(person, period):
     )
 
 
+def _ar_round_whole_dollar(amount):
+    """Round Arkansas dollar amounts to the nearest whole dollar (half-up).
+
+    AR1000F instructions (p. 12): round 50 cents or more up to the next whole
+    dollar; drop 49 cents or less.
+    """
+    return where(
+        amount >= 0,
+        np.floor(amount + 0.5 + 1e-6),
+        -np.floor(-amount + 0.5 + 1e-6),
+    )
+
+
 def _eval_low_income_table(income_attributed_to_head, filing_status, dependents, p):
     status = filing_status.possible_values
-    # AR1000F instructions (p. 12) drop cents before reading the whole-dollar
-    # Low Income Tax Tables and gross-income exemption thresholds.
-    whole_income = np.floor(income_attributed_to_head + 1e-6)
+    # AR1000F instructions (p. 12) round to nearest whole dollar (half-up)
+    # before reading the Low Income Tax Tables and zero-tax thresholds.
+    whole_income = _ar_round_whole_dollar(income_attributed_to_head)
     return select(
         [
             filing_status == status.SINGLE,
@@ -202,37 +215,41 @@ class ar_low_income_tax_joint(Variable):
             where(is_dependent, 0, _ar_deductible_losses(person, period))
         )
         mil_income = person("military_service_income", period)
-        if has_input_for_period(sim, "ar_agi_joint", period):
+        mil_ret_exempt = where(
+            p_ret.military_retirement_fully_exempt
+            & person("ar_claims_military_retirement_exemption_person", period),
+            person("ar_military_retirement_income_person", period),
+            0,
+        )
+        exempt_adj = (
+            max_(
+                person("ar_exemptions", period),
+                person("us_govt_interest_person", period)
+                + person("ar_other_subtractions", period)
+                + mil_ret_exempt,
+            )
+            if has_input_for_period(sim, "ar_exemptions", period)
+            else person("us_govt_interest_person", period)
+            + person("ar_other_subtractions", period)
+            + mil_ret_exempt
+        )
+        claimed_mil_adj_unit = person.tax_unit.sum(
+            where(
+                is_dependent,
+                0,
+                exempt_adj + where(claims_military_exemption_flag, mil_income, 0),
+            )
+        )
+        agi_supplied = has_input_for_period(sim, "ar_agi_joint", period)
+        ti_supplied = has_input_for_period(sim, "ar_taxable_income_joint", period)
+        table_agi = agi
+        if agi_supplied:
             base_income = agi + exempt_cap_gains_unit + other_losses_unit
             # ar_agi_joint already subtracted ar_other_subtractions,
             # us_govt_interest_person, and military retirement exemptions, and
             # already includes military_service_income whenever the military
             # pay exclusion was waived (~claims_military_exemption_flag).
-            mil_ret_exempt = where(
-                p_ret.military_retirement_fully_exempt
-                & person("ar_claims_military_retirement_exemption_person", period),
-                person("ar_military_retirement_income_person", period),
-                0,
-            )
-            exempt_adj = (
-                max_(
-                    person("ar_exemptions", period),
-                    person("us_govt_interest_person", period)
-                    + person("ar_other_subtractions", period)
-                    + mil_ret_exempt,
-                )
-                if has_input_for_period(sim, "ar_exemptions", period)
-                else person("us_govt_interest_person", period)
-                + person("ar_other_subtractions", period)
-                + mil_ret_exempt
-            )
-            extra_agi_adj = person.tax_unit.sum(
-                where(
-                    is_dependent,
-                    0,
-                    exempt_adj + where(claims_military_exemption_flag, mil_income, 0),
-                )
-            )
+            income_before_exempt_other = base_income + claimed_mil_adj_unit
         else:
             gross_non_dep = where(
                 is_dependent, 0, person("ar_gross_income_joint", period)
@@ -243,20 +260,32 @@ class ar_low_income_tax_joint(Variable):
                 + other_losses_unit,
                 0,
             )
-            extra_agi_adj = person.tax_unit.sum(where(is_dependent, 0, mil_income))
-
-        if has_input_for_period(sim, "ar_taxable_income_joint", period):
-            ti_unit = max_(
-                person.tax_unit.sum(person("ar_taxable_income_joint", period)), 0
+            gross_all = base_income + person.tax_unit.sum(
+                where(is_dependent, 0, mil_income)
             )
-            if has_input_for_period(sim, "ar_agi_joint", period):
-                implied_from_ti = ti_unit
-            else:
+            if ti_supplied:
+                ti_unit = max_(
+                    person.tax_unit.sum(person("ar_taxable_income_joint", period)), 0
+                )
                 ded_unit = max_(
                     person.tax_unit.sum(person("ar_deduction_joint", period)), 0
                 )
-                implied_from_ti = where(ti_unit > 0, ti_unit + ded_unit, 0)
-            base_income = max_(base_income, implied_from_ti)
+                implied_agi_from_ti = where(ti_unit > 0, ti_unit + ded_unit, 0)
+                table_agi = max_(table_agi, implied_agi_from_ti)
+                # implied_agi_from_ti reconstructs ar_agi_joint, which already
+                # includes any waived active-duty military pay and has already
+                # subtracted exemptions, so add only claimed_mil_adj_unit.
+                ti_all = where(
+                    ti_unit > 0,
+                    implied_agi_from_ti
+                    + exempt_cap_gains_unit
+                    + other_losses_unit
+                    + claimed_mil_adj_unit,
+                    0,
+                )
+                income_before_exempt_other = max_(gross_all, ti_all)
+            else:
+                income_before_exempt_other = gross_all
 
         exempt_other = add(person, period, _AR_LOW_INCOME_EXEMPT_SOURCES)
         # Employee-paid pretax salary reductions (401k, 403b, HSA, pretax
@@ -297,10 +326,8 @@ class ar_low_income_tax_joint(Variable):
             exempt_other = exempt_other + person(
                 "total_unemployment_compensation", period
             )
-        all_source_income = (
-            base_income
-            + extra_agi_adj
-            + person.tax_unit.sum(where(is_dependent, 0, exempt_other))
+        all_source_income = income_before_exempt_other + person.tax_unit.sum(
+            where(is_dependent, 0, exempt_other)
         )
         all_source_check = _eval_low_income_table(
             all_source_income * head,
@@ -332,7 +359,7 @@ class ar_low_income_tax_joint(Variable):
             )
 
         low_income_tax = _eval_low_income_table(
-            agi_attributed_to_head, filing_status_separate, dependents, p
+            table_agi * head, filing_status_separate, dependents, p
         )
         return where(
             claims_retirement_exemption

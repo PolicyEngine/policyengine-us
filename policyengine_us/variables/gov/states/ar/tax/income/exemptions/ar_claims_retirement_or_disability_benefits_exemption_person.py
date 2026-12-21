@@ -314,13 +314,15 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
                 default_claims,
             )
 
-        # If ar_agi_indiv was supplied directly (without ar_agi_joint), infer
-        # whether each spouse's supplied individual AGI already reflects a
-        # claimed or waived retirement exemption, accounting for any waived
-        # active-duty military pay included in ar_agi_indiv.
+        # If ar_agi_indiv was supplied directly, infer whether each spouse's
+        # supplied individual AGI already reflects a claimed or waived
+        # retirement exemption, accounting for any waived active-duty military
+        # pay included in ar_agi_indiv. Apply whenever separate filing is
+        # fixed (even if ar_agi_joint was also supplied) or ar_agi_joint was
+        # not supplied.
         agi_indiv_false = None
         agi_indiv_true = None
-        if agi_indiv_supplied and not agi_joint_supplied:
+        if agi_indiv_supplied:
             supplied_agi_indiv = person("ar_agi_indiv", period)
             agi_indiv_false = where(
                 is_dependent,
@@ -340,8 +342,11 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
                 True,
                 where(err_indiv_false + 1e-3 < err_indiv_true, False, default_claims),
             )
+            use_indiv_infer = can_use_sep_person & (
+                (~can_use_joint_person) | (not agi_joint_supplied)
+            )
             default_claims = where(
-                can_use_sep_person & can_infer & indiv_differs,
+                use_indiv_infer & can_infer & indiv_differs,
                 inferred_indiv,
                 default_claims,
             )
@@ -442,7 +447,7 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
         # Act 141 -10 loss vs 0), keep optimization open only for that tax unit
         # so an ambiguous couple in a batch cannot affect unrelated units.
         agi_indiv_ambiguous = np.zeros(person.count, dtype=bool)
-        if agi_indiv_supplied and not agi_joint_supplied:
+        if agi_indiv_supplied:
             ambig_mask = (
                 can_use_sep_person
                 & can_infer
@@ -480,7 +485,7 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
         check_ti_joint = taxable_joint_supplied and not agi_joint_supplied
         check_ti_indiv = taxable_indiv_supplied and not agi_indiv_supplied
         check_net_ti_joint = net_ti_joint_supplied and not agi_joint_supplied
-        check_agi_indiv = agi_indiv_supplied and not agi_joint_supplied
+        check_agi_indiv = agi_indiv_supplied
         supplied_ti_joint = (
             tax_unit.sum(person("ar_taxable_income_joint", period))
             if check_ti_joint

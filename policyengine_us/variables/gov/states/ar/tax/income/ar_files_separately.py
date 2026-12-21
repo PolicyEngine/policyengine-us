@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ar.tax.income.low_income.ar_low_income_tax_joint import (
+    _ar_round_whole_dollar,
+)
 
 _ADDITIONAL_CREDIT_OVERRIDE_VARS = (
     "ar_additional_tax_credit_for_qualified_individuals",
@@ -82,7 +85,9 @@ class ar_files_separately(Variable):
             multiplier = where(joint, p.joint_multiplier, 1)
             max_joint = p.max_amount * multiplier
             increment = max_(p.reduction.increment, 1)
-            excess_joint = max_(joint_income - p.reduction.start, 0)
+            excess_joint = max_(
+                _ar_round_whole_dollar(joint_income) - p.reduction.start, 0
+            )
             increments_joint = np.ceil(excess_joint / increment)
             reduction_joint = increments_joint * p.reduction.amount * multiplier
             divisor_joint = where(joint, 2, 1)
@@ -91,7 +96,9 @@ class ar_files_separately(Variable):
                 tax_unit.project(joint_credit_person) * head_or_spouse
             )
 
-            excess_sep = max_(indiv_income - p.reduction.start, 0)
+            excess_sep = max_(
+                _ar_round_whole_dollar(indiv_income) - p.reduction.start, 0
+            )
             increments_sep = np.ceil(excess_sep / increment)
             reduction_sep = increments_sep * p.reduction.amount
             sep_credit_person = max_(p.max_amount - reduction_sep, 0)
@@ -199,19 +206,26 @@ class ar_files_separately(Variable):
             net_ti_joint_supplied = has_input_for_period(
                 sim, "ar_net_taxable_income_joint", period
             )
+            cap_gain_diff = person("ar_taxable_capital_gains_joint", period) - person(
+                "ar_taxable_capital_gains_indiv", period
+            )
             if gross_joint_supplied:
                 supplied_gross_j = tax_unit.sum(
                     where(head_or_spouse, person("ar_gross_income_joint", period), 0)
                 )
-                indiv_gross = tax_unit.sum(
-                    where(head_or_spouse, person("ar_gross_income_indiv", period), 0)
+                expected_gross_j = tax_unit.sum(
+                    where(
+                        head_or_spouse,
+                        person("ar_gross_income_indiv", period) + cap_gain_diff,
+                        0,
+                    )
                 )
                 incomplete_indiv_inputs = incomplete_indiv_inputs | (
-                    supplied_gross_j > indiv_gross + 1.0
+                    supplied_gross_j > expected_gross_j + 1.0
                 )
             if agi_joint_supplied:
                 gross_ref = (
-                    person("ar_gross_income_indiv", period)
+                    person("ar_gross_income_indiv", period) + cap_gain_diff
                     if gross_joint_supplied
                     else person("ar_gross_income_joint", period)
                 )
@@ -232,7 +246,7 @@ class ar_files_separately(Variable):
                 )
             if ti_joint_supplied:
                 gross_ref_ti = (
-                    person("ar_gross_income_indiv", period)
+                    person("ar_gross_income_indiv", period) + cap_gain_diff
                     if gross_joint_supplied
                     else person("ar_gross_income_joint", period)
                 )
@@ -257,10 +271,26 @@ class ar_files_separately(Variable):
                     supplied_ti_j > computed_ti_j + 1.0
                 )
             if net_ti_joint_supplied and not agi_joint_supplied:
-                indiv_ti = tax_unit.sum(where(head_or_spouse, indiv_income, 0))
+                gross_ref_net = (
+                    person("ar_gross_income_indiv", period) + cap_gain_diff
+                    if gross_joint_supplied
+                    else person("ar_gross_income_joint", period)
+                )
+                computed_agi_for_net = max_(
+                    tax_unit.sum(
+                        where(
+                            head_or_spouse,
+                            gross_ref_net
+                            + waived_military_pay
+                            - person("ar_exemptions", period),
+                            0,
+                        )
+                    ),
+                    0,
+                )
                 supplied_net_ti_j = tax_unit.sum(where(head_or_spouse, net_income, 0))
                 incomplete_indiv_inputs = incomplete_indiv_inputs | (
-                    supplied_net_ti_j > indiv_ti + 1.0
+                    supplied_net_ti_j > computed_agi_for_net + 1.0
                 )
         # Compare after filing-method-sensitive credits.
         separate_cheaper = max_(itax_indiv - credit_sep - infl_sep, 0) < max_(

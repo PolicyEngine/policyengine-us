@@ -92,6 +92,16 @@ class ar_taxable_dependent_care_benefits(Variable):
             0,
         )
         unit_benefits = tax_unit.sum(benefits)
+        if not np.any(unit_benefits > 0):
+            if has_input_for_period(
+                person.simulation, "taxable_dependent_care_benefits", period
+            ):
+                return where(
+                    head_or_spouse,
+                    person("taxable_dependent_care_benefits", period),
+                    0,
+                )
+            return np.zeros(person.count, dtype=float)
         p_cap = parameters(
             period
         ).gov.states.ar.tax.income.gross_income.dependent_care_exclusion_cap
@@ -121,20 +131,38 @@ class ar_taxable_dependent_care_benefits(Variable):
         on_line_1z = person(
             "elects_medicaid_waiver_payments_in_earned_income", period
         ) | person("elects_medicaid_waiver_payments_in_actc_earned_income", period)
-        base_taxable_wages = (
+        waived_mil_pay = where(
+            person("ar_claims_military_service_income_exemption", period),
+            0,
+            max_(person("military_service_income", period), 0),
+        )
+        fed_taxable_wages = (
             person("irs_employment_income", period) - excluded_mw * ~on_line_1z
         )
-        ar_base_earned = max_(
+        ar_taxable_wages = fed_taxable_wages + waived_mil_pay
+        fed_base_earned = max_(
             0,
-            ar_earned_before_zero_floor(person, period, parameters, base_taxable_wages),
+            earnings_before_zero_floor(person, period, parameters, fed_taxable_wages),
         )
+        ar_raw_earned = ar_earned_before_zero_floor(
+            person, period, parameters, ar_taxable_wages
+        )
+        ar_base_earned = max_(0, ar_raw_earned)
         adj_supplied = has_input_for_period(sim, "adjusted_earnings", period)
         if has_input_for_period(sim, "head_earned", period) or adj_supplied:
-            head_earned = tax_unit("head_earned", period)
+            fed_head = tax_unit.sum(is_head * fed_base_earned)
+            ar_head_raw = tax_unit.sum(is_head * ar_raw_earned)
+            head_earned = max_(
+                0, ar_head_raw + (tax_unit("head_earned", period) - fed_head)
+            )
         else:
             head_earned = tax_unit.sum(is_head * ar_base_earned)
         if has_input_for_period(sim, "spouse_earned", period) or adj_supplied:
-            spouse_earned = tax_unit("spouse_earned", period)
+            fed_spouse = tax_unit.sum(is_spouse * fed_base_earned)
+            ar_spouse_raw = tax_unit.sum(is_spouse * ar_raw_earned)
+            spouse_earned = max_(
+                0, ar_spouse_raw + (tax_unit("spouse_earned", period) - fed_spouse)
+            )
         else:
             spouse_earned = tax_unit.sum(is_spouse * ar_base_earned)
         earned_income_limit = ar_lesser_head_spouse_earned(

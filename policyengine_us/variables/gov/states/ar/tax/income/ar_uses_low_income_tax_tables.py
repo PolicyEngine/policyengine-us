@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ar.tax.income.ar_income_tax_helpers import (
     ar_regular_income_tax,
 )
+from policyengine_us.variables.gov.states.ar.tax.income.low_income.ar_low_income_tax_joint import (
+    _ar_round_whole_dollar,
+)
 
 _ADDITIONAL_CREDIT_OVERRIDE_VARS = (
     "ar_additional_tax_credit_for_qualified_individuals",
@@ -25,7 +28,8 @@ def _ar_joint_additional_credit(tax_unit, period, parameters, joint_income):
     multiplier = where(joint, p.joint_multiplier, 1)
     max_amount = p.max_amount * multiplier
     increment = max_(p.reduction.increment, 1)
-    excess = max_(joint_income - p.reduction.start, 0)
+    rounded_income = _ar_round_whole_dollar(joint_income)
+    excess = max_(rounded_income - p.reduction.start, 0)
     increments = np.ceil(excess / increment)
     reduction = increments * p.reduction.amount * multiplier
     return max_(max_amount - reduction, 0)

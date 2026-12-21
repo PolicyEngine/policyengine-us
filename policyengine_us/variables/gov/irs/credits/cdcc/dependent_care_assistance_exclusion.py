@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.credits.cdcc.min_head_spouse_earned import (
+    lesser_head_spouse_earned,
+)
+from policyengine_us.variables.gov.irs.income.adjusted_earnings import (
+    earnings_before_zero_floor,
+)
 
 
 class dependent_care_assistance_exclusion(Variable):
@@ -57,9 +63,70 @@ class dependent_care_assistance_exclusion(Variable):
         # Section 129(b) earned-income limitation: the exclusion cannot exceed
         # the taxpayer's earned income, or, for a married taxpayer, the lesser
         # of the taxpayer's and spouse's earned income (Form 2441 lines 18-19).
-        # min_head_spouse_earned returns the taxpayer's earnings when unmarried
-        # and the lesser of the two when married filing jointly.
-        earned_income_limit = tax_unit("min_head_spouse_earned", period)
+        # Under IRC §§ 32(c)(2) and 1402(a), earned income includes net
+        # earnings from Schedule F farm operations and active partnership SE
+        # earnings in addition to wages and Schedule C profit.
+        sim = tax_unit.simulation
+        is_head = person("is_tax_unit_head", period)
+        is_spouse = person("is_tax_unit_spouse", period)
+        excluded_mw = person("excluded_medicaid_waiver_payments", period)
+        on_line_1z = person(
+            "elects_medicaid_waiver_payments_in_earned_income", period
+        ) | person("elects_medicaid_waiver_payments_in_actc_earned_income", period)
+        taxable_wages = (
+            person("irs_employment_income", period) - excluded_mw * ~on_line_1z
+        )
+        fed_raw = earnings_before_zero_floor(person, period, parameters, taxable_wages)
+        fed_base = max_(0, fed_raw)
+        full_raw = (
+            fed_raw
+            + person("farm_operations_income", period)
+            + person("partnership_self_employment_net_earnings", period)
+        )
+        full_base = max_(0, full_raw)
+        fed_head = tax_unit.sum(is_head * fed_base)
+        fed_spouse = tax_unit.sum(is_spouse * fed_base)
+        full_head = tax_unit.sum(is_head * full_base)
+        full_spouse = tax_unit.sum(is_spouse * full_base)
+        calc_limit = lesser_head_spouse_earned(
+            tax_unit, period, parameters, full_head, full_spouse
+        )
+        min_supplied = has_input_for_period(sim, "min_head_spouse_earned", period)
+        head_supplied = has_input_for_period(sim, "head_earned", period)
+        spouse_supplied = has_input_for_period(sim, "spouse_earned", period)
+        adj_supplied = has_input_for_period(sim, "adjusted_earnings", period)
+        if min_supplied:
+            fed_min = lesser_head_spouse_earned(
+                tax_unit, period, parameters, fed_head, fed_spouse
+            )
+            earned_income_limit = max_(
+                calc_limit + (tax_unit("min_head_spouse_earned", period) - fed_min),
+                0,
+            )
+        elif head_supplied or spouse_supplied or adj_supplied:
+            h_val = (
+                max_(
+                    0,
+                    tax_unit.sum(is_head * full_raw)
+                    + (tax_unit("head_earned", period) - fed_head),
+                )
+                if (head_supplied or adj_supplied)
+                else full_head
+            )
+            s_val = (
+                max_(
+                    0,
+                    tax_unit.sum(is_spouse * full_raw)
+                    + (tax_unit("spouse_earned", period) - fed_spouse),
+                )
+                if (spouse_supplied or adj_supplied)
+                else full_spouse
+            )
+            earned_income_limit = lesser_head_spouse_earned(
+                tax_unit, period, parameters, h_val, s_val
+            )
+        else:
+            earned_income_limit = calc_limit
         # Form 2441 line 16 is independent of the modeled net childcare bill:
         # state subsidies can depend on AGI, which includes taxable benefits.
         qualified_expenses = where(

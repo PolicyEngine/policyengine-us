@@ -22,13 +22,15 @@ class ar_cdcc_potential(Variable):
         # § 26-51-502(c) for care at a Department of Education-approved
         # early childhood facility is not modeled; we don't track facility
         # approval at the moment.
-        # Arkansas's static conformity to the January 2, 2013 IRC excludes
-        # both ARPA's 2021 expansion and the scheduled 2026 federal CDCC
-        # change, so from 2021 onward the credit uses the pinned 2013-law
-        # replica. Before 2021 the live federal CDCC equals the 2013 law, so
-        # cdcc_potential (pre-liability-cap) is used directly.
-        if period.start.year >= 2021:
-            federal_credit = tax_unit("ar_federal_cdcc", period)
-        else:
+        # Arkansas's static conformity to the January 2, 2013 IRC uses the
+        # pinned 2013-law replica (which also reflects Arkansas's Status 2/4
+        # filing eligibility, Arkansas § 129 exclusion, waived military pay,
+        # and active farm/partnership SE earnings) across all years unless a
+        # pre-2021 caller directly supplies cdcc_potential.
+        if period.start.year < 2021 and has_input_for_period(
+            tax_unit.simulation, "cdcc_potential", period
+        ):
             federal_credit = tax_unit("cdcc_potential", period)
+        else:
+            federal_credit = tax_unit("ar_federal_cdcc", period)
         return federal_credit * p.match

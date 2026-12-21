@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ar.tax.income.low_income.ar_low_income_tax_joint import (
+    _ar_round_whole_dollar,
+)
 
 
 class ar_additional_tax_credit_for_qualified_individuals_person(Variable):
@@ -32,7 +35,8 @@ class ar_additional_tax_credit_for_qualified_individuals_person(Variable):
         filing_jointly = joint & ~filing_separately
         multiplier = where(filing_jointly, p.joint_multiplier, 1)
         max_amount = where(filing_jointly, p.max_amount * multiplier, p.max_amount)
-        excess = max_(income - p.reduction.start, 0)
+        rounded_income = _ar_round_whole_dollar(income)
+        excess = max_(rounded_income - p.reduction.start, 0)
         increments = np.ceil(excess / p.reduction.increment)
         reduction_amount = where(
             filing_jointly,

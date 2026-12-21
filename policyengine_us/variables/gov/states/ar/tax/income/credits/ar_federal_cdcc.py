@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.credits.cdcc.min_head_spouse_earned import (
+    lesser_head_spouse_earned,
+)
+from policyengine_us.variables.gov.irs.income.adjusted_earnings import (
+    earnings_before_zero_floor,
+)
 from policyengine_us.variables.gov.states.ar.tax.income.ar_taxable_dependent_care_benefits import (
     ar_earned_before_zero_floor,
     ar_lesser_head_spouse_earned,
@@ -88,16 +94,20 @@ class ar_federal_cdcc(Variable):
             0,
             max_(person("military_service_income", period), 0),
         )
-        ar_taxable_wages = (
-            person("irs_employment_income", period)
-            - excluded_mw * ~on_line_1z
-            + ar_taxable_dep_care
-            + waived_mil_pay
+        fed_taxable_wages = (
+            person("irs_employment_income", period) - excluded_mw * ~on_line_1z
         )
-        ar_credit_earnings = max_(
+        ar_taxable_wages = fed_taxable_wages + ar_taxable_dep_care + waived_mil_pay
+        fed_base_earned = max_(
             0,
-            ar_earned_before_zero_floor(person, period, parameters, ar_taxable_wages),
+            earnings_before_zero_floor(person, period, parameters, fed_taxable_wages),
         )
+        fed_calc_head = tax_unit.sum(is_head * fed_base_earned)
+        fed_calc_spouse = tax_unit.sum(is_spouse * fed_base_earned)
+        ar_raw_credit_earnings = ar_earned_before_zero_floor(
+            person, period, parameters, ar_taxable_wages
+        )
+        ar_credit_earnings = max_(0, ar_raw_credit_earnings)
         calc_head_earned = tax_unit.sum(is_head * ar_credit_earnings)
         calc_spouse_earned = tax_unit.sum(is_spouse * ar_credit_earnings)
         calc_earned_limit = ar_lesser_head_spouse_earned(
@@ -111,25 +121,24 @@ class ar_federal_cdcc(Variable):
 
         if min_supplied:
             supplied_min = tax_unit("min_head_spouse_earned", period)
-            fed_min = ar_lesser_head_spouse_earned(
-                tax_unit,
-                period,
-                parameters,
-                tax_unit("head_earned", period),
-                tax_unit("spouse_earned", period),
+            fed_calc_min = lesser_head_spouse_earned(
+                tax_unit, period, parameters, fed_calc_head, fed_calc_spouse
             )
-            ar_extra_limit = max_(calc_earned_limit - fed_min, 0)
-            earned_limit = supplied_min + ar_extra_limit
+            earned_limit = max_(calc_earned_limit + (supplied_min - fed_calc_min), 0)
         elif head_supplied or spouse_supplied or adj_supplied:
-            extra_person = ar_taxable_dep_care + waived_mil_pay
+            ar_head_raw = tax_unit.sum(is_head * ar_raw_credit_earnings)
+            ar_spouse_raw = tax_unit.sum(is_spouse * ar_raw_credit_earnings)
             head_earned = (
-                tax_unit("head_earned", period) + tax_unit.sum(is_head * extra_person)
+                max_(0, ar_head_raw + (tax_unit("head_earned", period) - fed_calc_head))
                 if (head_supplied or adj_supplied)
                 else calc_head_earned
             )
             spouse_earned = (
-                tax_unit("spouse_earned", period)
-                + tax_unit.sum(is_spouse * extra_person)
+                max_(
+                    0,
+                    ar_spouse_raw
+                    + (tax_unit("spouse_earned", period) - fed_calc_spouse),
+                )
                 if (spouse_supplied or adj_supplied)
                 else calc_spouse_earned
             )
