@@ -116,9 +116,17 @@ def coordinated_spouse_heads(tax_unit, period, elects):
 
     head = person("is_tax_unit_head", period)
     in_ny = person.household("state_code", period) == StateCode.NY
-    separate_head = head & in_ny & tax_unit.project(separate)
+    separate_head = head & tax_unit.project(separate)
+    explicit_req = _tax_unit_explicit_input_mask(
+        tax_unit, "ny_tax_unit_is_required_to_file", period
+    )
+    ny_relevant = in_ny | tax_unit.project(explicit_req)
     marital_unit = person.marital_unit
-    couple = _is_linked_marital_pair(person) & (marital_unit.sum(separate_head) == 2)
+    couple = (
+        _is_linked_marital_pair(person)
+        & (marital_unit.sum(separate_head) == 2)
+        & marital_unit.any(separate_head & ny_relevant)
+    )
     linked_heads = separate_head & couple
     if not linked_heads.any():
         return linked_heads
@@ -128,9 +136,6 @@ def coordinated_spouse_heads(tax_unit, period, elects):
     # tax -> ny_deductions / ny_itemizes) never re-enters ny_itemizes or
     # coordinated_spouse_heads, cannot trigger a CycleError, and never touches
     # any caller-owned pre-existing branch (including ``ny_not_itemizing``).
-    explicit_req = _tax_unit_explicit_input_mask(
-        tax_unit, "ny_tax_unit_is_required_to_file", period
-    )
     if explicit_req.all():
         required = tax_unit("ny_tax_unit_is_required_to_file", period)
     else:
@@ -431,7 +436,12 @@ class ny_itemizes(Variable):
                         if _is_active_credit(c, active_ny_ref)
                     ]
                 if (compare_tax & (tax_unit("tax_unit_dependents", period) > 0)).any():
-                    for ctc_name in ("ny_ctc", "ny_additional_ctc"):
+                    for ctc_name in (
+                        "ny_ctc",
+                        "ny_ctc_post_2024",
+                        "ny_ctc_pre_2024",
+                        "ny_additional_ctc",
+                    ):
                         if _is_active_credit(ctc_name, active_ny_ref):
                             state_credits.append(ctc_name)
             tax_if_itemizing = tax_the_election_moves(

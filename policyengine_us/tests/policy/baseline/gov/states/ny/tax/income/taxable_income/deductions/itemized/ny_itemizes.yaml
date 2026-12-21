@@ -1694,3 +1694,101 @@
     ny_deductions: 8_000
     ny_income_tax: 1_945
     nyc_income_tax: 1_355.25
+
+- name: 2025 multiyear tuition credit election starting in 2025 overrides older 2024 false input
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 16_000}
+    tax_units:
+      tu:
+        members: [a]
+        ny_allowable_college_tuition_expenses: 2_000
+        ny_elects_tuition_credit_when_itemizing: {2024: false, "year:2025:2": true}
+    households:
+      hh: {members: [a], state_code: NY}
+  output:
+    ny_elects_tuition_credit_when_itemizing: true
+    ny_income_tax: 1_505
+
+- name: 2025 separate filer receives zero federal standard deduction when linked HOH spouse itemizes
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 60_000}
+      child: {age: 10}
+      b: {age: 40, employment_income: 50_000}
+    marital_units:
+      couple: {members: [a, b]}
+    tax_units:
+      tu_a: {members: [a, child], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_itemizes: true}
+      tu_b: {members: [b], filing_status: SEPARATE, state_and_local_sales_tax: 0}
+    households:
+      hh_a: {members: [a, child], state_code: TX}
+      hh_b: {members: [b], state_code: TX}
+  output:
+    separate_filer_itemizes: [false, true]
+    standard_deduction: [23_625, 0]
+    income_tax: [4_660, 5_914]
+
+- name: 2025 linked NY resident and NJ nonresident separate spouses both required to file NY match elections
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 16_000}
+      b: {age: 40, employment_income: 50_000}
+    marital_units:
+      couple: {members: [a, b]}
+    tax_units:
+      tu_a:
+        members: [a]
+        filing_status: SEPARATE
+        ny_tax_unit_is_required_to_file: true
+        ny_itemizes: true
+      tu_b:
+        members: [b]
+        filing_status: SEPARATE
+        ny_tax_unit_is_required_to_file: true
+        ny_itemizes: false
+    households:
+      hh_a: {members: [a], state_code: NY}
+      hh_b: {members: [b], state_code: NJ}
+  output:
+    ny_tax_unit_is_required_to_file: [true, true]
+    ny_deductions: [8_000, 0]
+    ny_income_tax: [2_145, 0]
+
+- name: 2024 coordinated NY separate spouses account for Empire State child credit component variables
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.branch_to_determine_itemization: true
+    gov.states.ny.tax.income.credits.refundable:
+      - ny_eitc
+      - ny_supplemental_eitc
+      - ny_ctc_post_2024
+      - ny_ctc_pre_2024
+      - ny_cdcc
+      - ny_real_property_tax_credit
+      - ny_college_tuition_credit
+      - ny_pass_through_entity_tax_credit
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 20_100}
+      b: {age: 38, taxable_interest_income: 18_500}
+      c1: {age: 5}
+      c2: {age: 6}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE}
+      b_return: {members: [b, c1, c2], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      ha: {members: [a], state_code: NY, in_nyc: false}
+      hb: {members: [b, c1, c2], state_code: NY, in_nyc: true}
+  output:
+    ny_itemizes: [false, false]
+    ny_income_tax: [2_145, -291.31]
+    nyc_income_tax: [0, 184.09]

@@ -218,12 +218,17 @@ def get_override_branch(
             for variable, input_period, _ in overrides
         )
         branch = simulation.get_branch(name)
-        branch.branch_period = period
-        if parent_knows_override or not inherit_calculated:
-            drop_inherited_values(branch)
-        for variable, input_period, value in overrides:
-            branch.set_input(variable, input_period, value)
-        branch.branch_overrides = overrides
+        try:
+            branch.branch_period = period
+            if parent_knows_override or not inherit_calculated:
+                drop_inherited_values(branch)
+            for variable, input_period, value in overrides:
+                branch.set_input(variable, input_period, value)
+            branch.branch_overrides = overrides
+        except BaseException:
+            if simulation.branches.get(name) is branch:
+                del simulation.branches[name]
+            raise
     return branch
 
 

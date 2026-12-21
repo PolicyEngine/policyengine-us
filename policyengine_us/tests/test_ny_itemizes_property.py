@@ -2375,3 +2375,338 @@ def test_r18_ny_and_federal_branch_regressions():
         s_acc.set_input("deductible_mortgage_interest", 2025, [float(amt)])
         get_itemization_branch(s_acc.tax_unit, 2025, True).calculate("income_tax", 2025)
     assert list(s_acc.branches) == ["itemizing"]
+
+
+def test_r19_axis_rebuild_and_branch_cleanup():
+    """R19 regressions: entity-scoped buffer padding before axis expansion,
+    reform formula precedence over historical carryover, partial/deleted/branch
+    rebuilds, and cleanup of failed comparison branch initializations."""
+    from policyengine_core.reforms import Reform
+    from policyengine_core.simulations import SimulationBuilder
+    from policyengine_core.variables import Variable
+    from policyengine_us.entities import TaxUnit
+    from policyengine_us.system import system as pe_sys
+    from policyengine_us.tools.general import (
+        get_claim_of_right_branch,
+        get_itemization_branch,
+    )
+
+    # P1 #1: Tax-unit padding never corrupts marital-unit inputs under axes.
+    s_mu = Simulation(
+        situation={
+            "people": {
+                "a": {"age": {2025: 40}, "employment_income": {2025: 50_000}},
+                "b": {"age": {2025: 40}},
+            },
+            "marital_units": {
+                "m": {"members": ["a", "b"], "marital_unit_weight": {2025: 3}}
+            },
+            "tax_units": {
+                "tu1": {"members": ["a"], "filing_status": {2025: "SEPARATE"}},
+                "tu2": {"members": ["b"], "filing_status": {2025: "SEPARATE"}},
+            },
+            "households": {"hh": {"members": ["a", "b"], "state_code": {2025: "NY"}}},
+            "axes": [
+                [
+                    {
+                        "name": "employment_income",
+                        "min": 40_000,
+                        "max": 50_000,
+                        "count": 2,
+                        "period": 2025,
+                    }
+                ]
+            ],
+        }
+    )
+    assert np.allclose(s_mu.calculate("marital_unit_weight", 2025), [3.0, 3.0])
+
+    # P1 #2: Short tax-unit buffers pad before expand_axes and _check_entity_inputs.
+    s_ax3 = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {2025: 40},
+                    "employment_income": {2025: 50_000},
+                    "home_mortgage_interest": {2025: 16_000},
+                },
+                "b": {"age": {2025: 40}, "employment_income": {2025: 50_000}},
+                "c": {"age": {2025: 35}, "employment_income": {2025: 30_000}},
+            },
+            "tax_units": {
+                "tu1": {
+                    "members": ["a"],
+                    "ny_allowable_college_tuition_expenses": {2025: 2_000},
+                    "ny_elects_tuition_credit_when_itemizing": {2025: True},
+                },
+                "tu2": {"members": ["b"]},
+            },
+            "households": {
+                "hh": {"members": ["a", "b", "c"], "state_code": {2025: "NY"}}
+            },
+            "axes": [
+                [
+                    {
+                        "name": "employment_income",
+                        "min": 40_000,
+                        "max": 60_000,
+                        "count": 3,
+                        "period": 2025,
+                    }
+                ]
+            ],
+        }
+    )
+    assert len(s_ax3.calculate("ny_elects_tuition_credit_when_itemizing", 2025)) == 9
+
+    s_ax_el = Simulation(
+        situation={
+            "people": {
+                "a": {"age": {2025: 40}, "employment_income": {2025: 50_000}},
+                "b": {"age": {2025: 35}, "employment_income": {2025: 30_000}},
+            },
+            "tax_units": {
+                "tu1": {
+                    "members": ["a"],
+                    "ny_elects_tuition_credit_when_itemizing": {2025: True},
+                },
+            },
+            "households": {"hh": {"members": ["a", "b"], "state_code": {2025: "NY"}}},
+            "axes": [
+                [
+                    {
+                        "name": "ny_elects_tuition_credit_when_itemizing",
+                        "min": 0,
+                        "max": 1,
+                        "count": 2,
+                        "period": 2025,
+                    }
+                ]
+            ],
+        }
+    )
+    assert len(s_ax_el.calculate("ny_elects_tuition_credit_when_itemizing", 2025)) == 4
+
+    # P1 #4: Active reform formula takes precedence over historical carryover.
+    class ForceFalseTuition(Reform):
+        def apply(self):
+            class ny_elects_tuition_credit_when_itemizing(Variable):
+                value_type = bool
+                entity = TaxUnit
+                definition_period = "year"
+                label = "NY elects tuition credit when itemizing"
+
+                def formula_2025(tax_unit, period, parameters):
+                    return np.zeros(tax_unit.count, dtype=bool)
+
+            self.update_variable(ny_elects_tuition_credit_when_itemizing)
+
+    two_people = {
+        "a": {
+            "age": {2025: 40},
+            "employment_income": {2025: 50_000},
+            "home_mortgage_interest": {2025: 16_000},
+        },
+        "b": {
+            "age": {2025: 40},
+            "employment_income": {2025: 50_000},
+            "home_mortgage_interest": {2025: 16_000},
+        },
+    }
+    two_hhs = {
+        "hh1": {"members": ["a"], "state_code": {2025: "NY"}},
+        "hh2": {"members": ["b"], "state_code": {2025: "NY"}},
+    }
+    s_ref = Simulation(
+        reform=ForceFalseTuition,
+        situation={
+            "people": two_people,
+            "tax_units": {
+                "tu1": {
+                    "members": ["a"],
+                    "ny_allowable_college_tuition_expenses": {2025: 2_000},
+                    "ny_elects_tuition_credit_when_itemizing": {2024: True},
+                },
+                "tu2": {
+                    "members": ["b"],
+                    "ny_allowable_college_tuition_expenses": {2025: 2_000},
+                },
+            },
+            "households": two_hhs,
+        },
+    )
+    assert list(s_ref.calculate("ny_elects_tuition_credit_when_itemizing", 2025)) == [
+        False,
+        False,
+    ]
+    assert np.allclose(s_ref.calculate("ny_income_tax", 2025), [1_595.0, 1_595.0])
+
+    # P1 #5: Partial rebuild with month alias "2025-01" is not blocked by omitted placeholder.
+    s_rb = SimulationBuilder().build_from_entities(
+        pe_sys,
+        {
+            "people": two_people,
+            "tax_units": {
+                "tu1": {
+                    "members": ["a"],
+                    "ny_allowable_college_tuition_expenses": {2025: 2_000},
+                    "ny_elects_tuition_credit_when_itemizing": {2025: True},
+                },
+                "tu2": {
+                    "members": ["b"],
+                    "ny_allowable_college_tuition_expenses": {2025: 2_000},
+                },
+            },
+            "households": two_hhs,
+        },
+    )
+    SimulationBuilder().build_from_entities(
+        pe_sys,
+        {
+            "people": two_people,
+            "tax_units": {
+                "tu1": {
+                    "members": ["a"],
+                    "ny_allowable_college_tuition_expenses": {2025: 2_000},
+                    "ny_elects_tuition_credit_when_itemizing": {2026: True},
+                },
+                "tu2": {
+                    "members": ["b"],
+                    "ny_allowable_college_tuition_expenses": {2025: 2_000},
+                    "ny_elects_tuition_credit_when_itemizing": {"2025-01": True},
+                },
+            },
+            "households": two_hhs,
+        },
+        simulation=s_rb,
+    )
+    s_rb.drop_computed_arrays()
+    assert list(s_rb.calculate("ny_elects_tuition_credit_when_itemizing", 2025)) == [
+        True,
+        True,
+    ]
+    assert np.allclose(s_rb.calculate("ny_income_tax", 2025), [1_505.0, 1_505.0])
+
+    # P1 #6: Deleted builder provenance does not suppress prior-year carryover on rebuild.
+    s_del = SimulationBuilder().build_from_entities(
+        pe_sys,
+        {
+            "people": two_people,
+            "tax_units": {
+                "tu1": {
+                    "members": ["a"],
+                    "ny_allowable_college_tuition_expenses": {2025: 2_000},
+                    "ny_elects_tuition_credit_when_itemizing": {2024: True, 2025: True},
+                },
+                "tu2": {
+                    "members": ["b"],
+                    "ny_allowable_college_tuition_expenses": {2025: 2_000},
+                },
+            },
+            "households": two_hhs,
+        },
+    )
+    s_del.get_holder("ny_elects_tuition_credit_when_itemizing").delete_arrays(2025)
+    SimulationBuilder().build_from_entities(
+        pe_sys,
+        {
+            "people": two_people,
+            "tax_units": {
+                "tu1": {
+                    "members": ["a"],
+                    "ny_allowable_college_tuition_expenses": {2025: 2_000},
+                    "ny_elects_tuition_credit_when_itemizing": {2026: True},
+                },
+                "tu2": {
+                    "members": ["b"],
+                    "ny_allowable_college_tuition_expenses": {2025: 2_000},
+                    "ny_elects_tuition_credit_when_itemizing": {2025: True},
+                },
+            },
+            "households": two_hhs,
+        },
+        simulation=s_del,
+    )
+    s_del.drop_computed_arrays()
+    assert list(s_del.calculate("ny_elects_tuition_credit_when_itemizing", 2025)) == [
+        True,
+        True,
+    ]
+    assert np.allclose(s_del.calculate("ny_income_tax", 2025), [1_505.0, 1_505.0])
+
+    # P1 #7: Mixed-period rebuild on caller branch does not copy caller overrides to default.
+    s_br = SimulationBuilder().build_from_entities(
+        pe_sys,
+        {
+            "people": two_people,
+            "tax_units": {
+                "tu1": {
+                    "members": ["a"],
+                    "ny_allowable_college_tuition_expenses": {2025: 2_000},
+                    "ny_elects_tuition_credit_when_itemizing": {2025: False},
+                },
+                "tu2": {
+                    "members": ["b"],
+                    "ny_allowable_college_tuition_expenses": {2025: 2_000},
+                    "ny_elects_tuition_credit_when_itemizing": {2025: False},
+                },
+            },
+            "households": two_hhs,
+        },
+    )
+    br = s_br.get_branch("caller")
+    br.set_input(
+        "ny_elects_tuition_credit_when_itemizing", 2025, np.array([True, False])
+    )
+    SimulationBuilder().build_from_entities(
+        pe_sys,
+        {
+            "people": two_people,
+            "tax_units": {
+                "tu1": {
+                    "members": ["a"],
+                    "ny_allowable_college_tuition_expenses": {2025: 2_000},
+                    "ny_elects_tuition_credit_when_itemizing": {2026: True},
+                },
+                "tu2": {
+                    "members": ["b"],
+                    "ny_allowable_college_tuition_expenses": {2025: 2_000},
+                    "ny_elects_tuition_credit_when_itemizing": {2027: True},
+                },
+            },
+            "households": two_hhs,
+        },
+        simulation=br,
+    )
+    br.get_holder("ny_elects_tuition_credit_when_itemizing").delete_arrays(
+        2025, branch_name="caller"
+    )
+    br.drop_computed_arrays()
+    assert list(br.calculate("ny_elects_tuition_credit_when_itemizing", 2025)) == [
+        False,
+        False,
+    ]
+    assert np.allclose(br.calculate("ny_income_tax", 2025), [1_595.0, 1_595.0])
+
+    # P2 #1: Failed comparison branch initialization cleans up newly registered branch.
+    orig_set_input = Simulation.set_input
+
+    def _boom(self, *args, **kwargs):
+        raise RuntimeError("injected set_input failure")
+
+    Simulation.set_input = _boom
+    try:
+        for _ in range(3):
+            for fn in (get_itemization_branch, get_claim_of_right_branch):
+                try:
+                    fn(s_mu.tax_unit, 2025, True)
+                except RuntimeError:
+                    pass
+        assert len(s_mu.branches) == 0
+    finally:
+        Simulation.set_input = orig_set_input
+    assert get_itemization_branch(s_mu.tax_unit, 2025, True).branch_name == "itemizing"
+    assert (
+        get_claim_of_right_branch(s_mu.tax_unit, 2025, True).branch_name
+        == "claim_of_right_credit"
+    )

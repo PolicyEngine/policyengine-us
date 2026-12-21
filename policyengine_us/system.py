@@ -390,74 +390,94 @@ def _merge_mixed_ny_alias_buffers(builder, population):
         if len(sig_groups) <= 1:
             continue
 
-        # Capture any pre-existing stored inputs on the target holder (for
-        # rebuilds via build_from_entities(..., simulation=s) on root or child
-        # branches) including inputs inherited from parent branches so scratch
-        # holders preserve existing annual values and enforce Core's
-        # conflicting-total validation.
+        # Capture any pre-existing stored inputs on the target holder's
+        # "default" storage tier (where finalize_variables_init writes),
+        # along with their explicit-input masks so omitted placeholders on
+        # other rows never block sub-period aliases and caller-branch
+        # overrides are never copied into default storage.
         existing_inputs = {}
+        existing_exp = {}
         existing_holder = (
             population.get_holder(vname) if hasattr(population, "get_holder") else None
         )
         if existing_holder is not None:
-            branch_chain = []
-            cur_s = sim_obj
-            seen_s = set()
-            while cur_s is not None and id(cur_s) not in seen_s:
-                seen_s.add(id(cur_s))
-                branch_chain.append(getattr(cur_s, "branch_name", "default"))
-                cur_s = getattr(cur_s, "parent_branch", None)
-            if not branch_chain:
-                branch_chain = [branch_name]
-            for bn_src in reversed(branch_chain):
-                try:
-                    exist_periods = list(existing_holder.get_input_periods(bn_src))
-                except Exception:
-                    exist_periods = []
-                for p_ex in sorted(exist_periods, key=_ny_periods.key_period_size):
-                    ex_arr = _ny_get_stored(existing_holder, p_ex, bn_src)
-                    if ex_arr is not None and len(ex_arr) == n_total:
-                        existing_inputs[p_ex] = _np_ny.asarray(ex_arr).copy()
+            from policyengine_us.variables.gov.states.ny.tax.income.credits.ny_household_credit_potential import (
+                _tax_unit_explicit_input_mask as _ny_exp_mask,
+            )
+
+            try:
+                exist_periods = list(existing_holder.get_input_periods("default"))
+            except Exception:
+                exist_periods = []
+            for p_ex in sorted(exist_periods, key=_ny_periods.key_period_size):
+                ex_arr = _ny_get_stored(existing_holder, p_ex, "default")
+                if ex_arr is not None and len(ex_arr) == n_total:
+                    existing_inputs[p_ex] = _np_ny.asarray(ex_arr).copy()
+                    existing_exp[p_ex] = _ny_exp_mask(
+                        population, vname, p_ex, storage_branch="default"
+                    )
 
         merged_by_period = {}
         for sig, rows in sig_groups.items():
             if not sig:
                 continue
-            scratch_holder = _NyScratchHolder(
-                variable, _NyAliasScratchPop(len(rows), population.entity)
-            )
-            for p_ex, ex_arr in existing_inputs.items():
-                if variable.end is None or p_ex.start.date <= variable.end:
-                    scratch_holder.set_input(p_ex, ex_arr[rows].copy())
             input_periods = [_ny_buffer_period(k) for k in sig]
-            for p_val in sorted(input_periods, key=_ny_periods.key_period_size):
-                sub_arr = expanded_arrays[str(p_val)][rows]
-                if variable.end is None or p_val.start.date <= variable.end:
-                    try:
-                        scratch_holder.set_input(p_val, sub_arr)
-                    except PeriodMismatchError as err:
-                        if err.input_index is not None and 0 <= err.input_index < len(
-                            rows
-                        ):
-                            err.input_index = rows[err.input_index]
-                        raise
-            for p_out in scratch_holder.get_known_periods():
-                out_arr = scratch_holder.get_array(p_out)
-                if out_arr is None:
-                    continue
-                if p_out not in merged_by_period:
-                    if p_out in existing_inputs:
-                        merged_by_period[p_out] = existing_inputs[p_out].copy()
-                    else:
-                        merged_by_period[p_out] = variable.default_array(n_total)
-                    if (
-                        out_arr.dtype != merged_by_period[p_out].dtype
-                        and out_arr.dtype == _np_ny.float64
-                    ):
-                        merged_by_period[p_out] = merged_by_period[p_out].astype(
-                            _np_ny.float64
+            overlap_ex = [
+                p_ex
+                for p_ex in existing_inputs
+                if any(
+                    p_ex.start <= p_val.stop and p_ex.stop >= p_val.start
+                    for p_val in input_periods
+                )
+            ]
+            sub_groups = {}
+            for row in rows:
+                ex_sig = tuple(
+                    p_ex
+                    for p_ex in overlap_ex
+                    if existing_exp.get(p_ex) is not None
+                    and len(existing_exp[p_ex]) == n_total
+                    and bool(existing_exp[p_ex][row])
+                )
+                sub_groups.setdefault(ex_sig, []).append(row)
+            for ex_sig, sub_rows in sub_groups.items():
+                scratch_holder = _NyScratchHolder(
+                    variable, _NyAliasScratchPop(len(sub_rows), population.entity)
+                )
+                for p_ex in ex_sig:
+                    if variable.end is None or p_ex.start.date <= variable.end:
+                        scratch_holder.set_input(
+                            p_ex, existing_inputs[p_ex][sub_rows].copy()
                         )
-                merged_by_period[p_out][rows] = out_arr
+                for p_val in sorted(input_periods, key=_ny_periods.key_period_size):
+                    sub_arr = expanded_arrays[str(p_val)][sub_rows]
+                    if variable.end is None or p_val.start.date <= variable.end:
+                        try:
+                            scratch_holder.set_input(p_val, sub_arr)
+                        except PeriodMismatchError as err:
+                            if (
+                                err.input_index is not None
+                                and 0 <= err.input_index < len(sub_rows)
+                            ):
+                                err.input_index = sub_rows[err.input_index]
+                            raise
+                for p_out in scratch_holder.get_known_periods():
+                    out_arr = scratch_holder.get_array(p_out)
+                    if out_arr is None:
+                        continue
+                    if p_out not in merged_by_period:
+                        if p_out in existing_inputs:
+                            merged_by_period[p_out] = existing_inputs[p_out].copy()
+                        else:
+                            merged_by_period[p_out] = variable.default_array(n_total)
+                        if (
+                            out_arr.dtype != merged_by_period[p_out].dtype
+                            and out_arr.dtype == _np_ny.float64
+                        ):
+                            merged_by_period[p_out] = merged_by_period[p_out].astype(
+                                _np_ny.float64
+                            )
+                    merged_by_period[p_out][sub_rows] = out_arr
 
         if merged_by_period:
             builder.input_buffer[vname] = {
@@ -1249,6 +1269,20 @@ def _install_ltci_multidim_hook():
         def wrapped_h_del(self, period=None, *args, **kwargs):
             res = orig_h_del(self, period, *args, **kwargs)
             bn_d = args[0] if len(args) >= 1 else kwargs.get("branch_name", "default")
+            try:
+                _del_p_ev = None
+                if period is not None:
+                    from policyengine_core import periods as _pe_h_del_ev
+
+                    _del_p_ev = _pe_h_del_ev.period(period)
+                _prev_del_ev = getattr(self, "_ltss_del_events", None)
+                if not isinstance(_prev_del_ev, tuple):
+                    _prev_del_ev = ()
+                self._ltss_del_events = _prev_del_ev + (
+                    (bn_d, _del_p_ev, _next_ny_prov_seq()),
+                )
+            except Exception:
+                pass
             # Batch 6 R70 P2 #2: discard deleted (branch, period) entries from
             # _ltss_set_inputs so deleting a named-branch ABD override restores
             # sparse parent/root eligibility instead of treating it as explicit.
@@ -1711,47 +1745,79 @@ def _install_ltci_multidim_hook():
         wrapped_add_variable_value._tracks_ny_alias_rows = True
         SimulationBuilder.add_variable_value = wrapped_add_variable_value
 
+    def _pad_short_tax_unit_buffers(builder, entity):
+        if getattr(entity, "plural", None) != "tax_units":
+            return
+        n_base_pad = builder.entity_counts.get("tax_units", 0)
+        if n_base_pad <= 0:
+            return
+        import numpy as _np_pad
+
+        var_entities = getattr(builder, "variable_entities", None) or {}
+        for _v_pad, _buf_pad in list(builder.input_buffer.items()):
+            if not isinstance(_buf_pad, dict):
+                continue
+            _v_ent = var_entities.get(_v_pad)
+            if _v_ent is None or getattr(_v_ent, "plural", None) != "tax_units":
+                continue
+            try:
+                _var_pad = entity.get_variable(_v_pad)
+            except Exception:
+                continue
+            _var_ent = getattr(_var_pad, "entity", None)
+            if (
+                _var_ent is not None
+                and getattr(_var_ent, "plural", None) != "tax_units"
+            ):
+                continue
+            for _k_pad, _vals_pad in list(_buf_pad.items()):
+                try:
+                    _cur_len = len(_vals_pad)
+                except TypeError:
+                    continue
+                if 0 < _cur_len < n_base_pad:
+                    _arr_in = _np_pad.asarray(_vals_pad)
+                    if _arr_in.dtype == object:
+                        _padded = _np_pad.empty(n_base_pad, dtype=object)
+                        _padded[:_cur_len] = _arr_in
+                        _padded[_cur_len:] = _var_pad.default_value
+                    else:
+                        _padded = _var_pad.default_array(n_base_pad)
+                        if (
+                            isinstance(_padded, _np_pad.ndarray)
+                            and _padded.dtype != _arr_in.dtype
+                        ):
+                            _padded = _np_pad.full(
+                                n_base_pad,
+                                _var_pad.default_value,
+                                dtype=_arr_in.dtype,
+                            )
+                        _padded[:_cur_len] = _arr_in
+                    _buf_pad[_k_pad] = _padded
+
+    orig_add_group = SimulationBuilder.add_group_entity
+    if not getattr(orig_add_group, "_pads_short_tax_unit_buffers", False):
+
+        @wraps(orig_add_group)
+        def wrapped_add_group_entity(
+            self, persons_plural, persons_ids, entity, instances_json
+        ):
+            res = orig_add_group(
+                self, persons_plural, persons_ids, entity, instances_json
+            )
+            _pad_short_tax_unit_buffers(self, entity)
+            return res
+
+        wrapped_add_group_entity._pads_short_tax_unit_buffers = True
+        SimulationBuilder.add_group_entity = wrapped_add_group_entity
+
     orig_finalize = SimulationBuilder.finalize_variables_init
     if not getattr(orig_finalize, "_merges_ny_alias_rows", False):
 
         @wraps(orig_finalize)
         def wrapped_finalize_variables_init(self, population):
             if population.entity.plural == "tax_units":
-                n_base_pad = self.entity_counts.get("tax_units", 0)
-                if n_base_pad > 0:
-                    import numpy as _np_pad
-
-                    for _v_pad, _buf_pad in list(self.input_buffer.items()):
-                        if not isinstance(_buf_pad, dict):
-                            continue
-                        try:
-                            _var_pad = population.entity.get_variable(_v_pad)
-                        except Exception:
-                            continue
-                        for _k_pad, _vals_pad in list(_buf_pad.items()):
-                            try:
-                                _cur_len = len(_vals_pad)
-                            except TypeError:
-                                continue
-                            if 0 < _cur_len < n_base_pad:
-                                _arr_in = _np_pad.asarray(_vals_pad)
-                                if _arr_in.dtype == object:
-                                    _padded = _np_pad.empty(n_base_pad, dtype=object)
-                                    _padded[:_cur_len] = _arr_in
-                                    _padded[_cur_len:] = _var_pad.default_value
-                                else:
-                                    _padded = _var_pad.default_array(n_base_pad)
-                                    if (
-                                        isinstance(_padded, _np_pad.ndarray)
-                                        and _padded.dtype != _arr_in.dtype
-                                    ):
-                                        _padded = _np_pad.full(
-                                            n_base_pad,
-                                            _var_pad.default_value,
-                                            dtype=_arr_in.dtype,
-                                        )
-                                    _padded[:_cur_len] = _arr_in
-                                _buf_pad[_k_pad] = _padded
+                _pad_short_tax_unit_buffers(self, population.entity)
             masks = getattr(self, "_ny_row_masks", None)
             if (
                 isinstance(masks, dict)
@@ -7574,8 +7640,14 @@ def _install_sparse_initial_flag_hook():
                 explicit_req = _tax_unit_explicit_input_mask(
                     self.tax_unit, variable_name, period
                 )
+                ny_req_has_formula = bool(
+                    ny_req_v.get_formula(period) is not None
+                    or ny_req_v.adds
+                    or ny_req_v.subtracts
+                )
                 if (
                     variable_name == "ny_elects_tuition_credit_when_itemizing"
+                    and not ny_req_has_formula
                     and not explicit_req.all()
                 ):
                     import numpy as np
@@ -7602,7 +7674,7 @@ def _install_sparse_initial_flag_hook():
                                 except Exception:
                                     ps_co = ()
                                 for p_co in ps_co:
-                                    if p_co.start < period.start:
+                                    if p_co != period and p_co.start <= period.start:
                                         a_co = tu_holder.get_array(p_co, bn_co)
                                         if (
                                             a_co is not None
@@ -7682,7 +7754,9 @@ def _install_sparse_initial_flag_hook():
                     )
                     res_arr = np.asarray(result, dtype=bool)
                     has_mixed_sfi = bool(res_arr.any() and not res_arr.all())
-                    if is_active_fed_branch:
+                    if getattr(self, "_is_fed_hoh_probe", False):
+                        needs_sfi_pair_enforce = False
+                    elif is_active_fed_branch:
                         needs_sfi_pair_enforce = True
                     else:
                         has_exp_tui = bool(

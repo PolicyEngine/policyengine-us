@@ -188,29 +188,38 @@ def _explicit_mask_from_situation(
     return np.ones(tax_unit.count, dtype=bool)
 
 
-def _tax_unit_explicit_input_mask(tax_unit, variable_name, period):
+def _tax_unit_explicit_input_mask(
+    tax_unit, variable_name, period, *, storage_branch=None
+):
     """Per-tax-unit mask of entries explicitly supplied for ``variable_name``."""
     from policyengine_core.holders.helpers import get_stored_input
 
     simulation = tax_unit.simulation
-    if not has_input_for_period(simulation, variable_name, period):
-        return np.zeros(tax_unit.count, dtype=bool)
     target_period = as_period(period)
-    visible_order = (
-        tuple(simulation._get_visible_branch_names())
-        if hasattr(simulation, "_get_visible_branch_names")
-        else (getattr(simulation, "branch_name", "default"),)
-    )
-    visible_branches = set(visible_order)
-
     holder = simulation.get_holder(variable_name)
-    eff_bn = None
-    if holder is not None:
-        for bn in visible_order:
-            if get_stored_input(holder, target_period, bn) is not None:
-                eff_bn = bn
-                break
-    active_branches = {eff_bn} if eff_bn is not None else visible_branches
+    if storage_branch is not None:
+        if (
+            holder is None
+            or get_stored_input(holder, target_period, storage_branch) is None
+        ):
+            return np.zeros(tax_unit.count, dtype=bool)
+        active_branches = {storage_branch}
+    else:
+        if not has_input_for_period(simulation, variable_name, period):
+            return np.zeros(tax_unit.count, dtype=bool)
+        visible_order = (
+            tuple(simulation._get_visible_branch_names())
+            if hasattr(simulation, "_get_visible_branch_names")
+            else (getattr(simulation, "branch_name", "default"),)
+        )
+        visible_branches = set(visible_order)
+        eff_bn = None
+        if holder is not None:
+            for bn in visible_order:
+                if get_stored_input(holder, target_period, bn) is not None:
+                    eff_bn = bn
+                    break
+        active_branches = {eff_bn} if eff_bn is not None else visible_branches
 
     events = []
     live_sets = getattr(holder, "_ltss_set_inputs", None) or ()
@@ -219,6 +228,15 @@ def _tax_unit_explicit_input_mask(tax_unit, variable_name, period):
         if bn in active_branches and p_set == target_period:
             seq = live_seqs.get((bn, p_set))
             events.append((seq if seq is not None else float("inf"), 1, "live", None))
+
+    del_events = getattr(holder, "_ltss_del_events", None) or ()
+    for bn_del, p_del, seq_del in del_events:
+        if bn_del in active_branches and (
+            p_del is None
+            or p_del == target_period
+            or (target_period.start >= p_del.start and target_period.stop <= p_del.stop)
+        ):
+            events.append((seq_del, 2, "del", None))
 
     history = getattr(simulation, "_ltss_builder_history", None)
     if isinstance(history, list) and history:
@@ -258,6 +276,9 @@ def _tax_unit_explicit_input_mask(tax_unit, variable_name, period):
     events.sort(key=lambda item: (item[0], item[1]))
     mask = None
     for _seq, _kind_ord, kind, payload in events:
+        if kind == "del":
+            mask = None
+            continue
         if kind == "live":
             mask = np.ones(tax_unit.count, dtype=bool)
             continue

@@ -14,6 +14,59 @@ from policyengine_us.variables.gov.states.ny.tax.income.taxable_income.deduction
 )
 
 
+def _linked_hoh_spouse_itemizes(tax_unit, period):
+    """Return (asym_sep_tu, hoh_spouse_itemizes) for MFS filers with a linked
+    head-of-household spouse (IRC § 63(c)(6)(A); IRS CCA 200030023)."""
+    zeros = np.zeros(tax_unit.count, dtype=bool)
+    filing_status = tax_unit("filing_status", period)
+    separate = filing_status == filing_status.possible_values.SEPARATE
+    hoh = filing_status == filing_status.possible_values.HEAD_OF_HOUSEHOLD
+    if not (separate.any() and hoh.any()):
+        return zeros, zeros
+    person = tax_unit.members
+    head = person("is_tax_unit_head", period)
+    separate_head = head & tax_unit.project(separate)
+    hoh_head = head & tax_unit.project(hoh)
+    marital_unit = person.marital_unit
+    asym_pair = (
+        _is_linked_marital_pair(person)
+        & (marital_unit.sum(separate_head) == 1)
+        & (marital_unit.sum(hoh_head) == 1)
+    )
+    asym_sep_head = separate_head & asym_pair
+    if not asym_sep_head.any():
+        return zeros, zeros
+    asym_hoh_head = hoh_head & asym_pair
+    asym_sep_tu = tax_unit.any(asym_sep_head)
+    asym_hoh_tu = tax_unit.any(asym_hoh_head)
+    simulation = tax_unit.simulation
+    if _is_variable_abolished_or_disabled(simulation, period, "tax_unit_itemizes"):
+        return asym_sep_tu, zeros
+    exp_tui, val_tui = _explicit_bool_input(tax_unit, "tax_unit_itemizes", period)
+    if (asym_hoh_tu & ~exp_tui).any():
+        probe_name = _unique_ny_branch_name(simulation, "__fed_hoh_item")
+        probe = None
+        try:
+            probe = get_override_branch(
+                simulation,
+                probe_name,
+                period,
+                {"separate_filer_itemizes": np.zeros(tax_unit.count, dtype=bool)},
+            )
+            probe._is_fed_hoh_probe = True
+            computed_tui = np.asarray(
+                probe.calculate("tax_unit_itemizes", period), dtype=bool
+            )
+        finally:
+            release_ny_itemization_branch(simulation, probe_name, probe)
+        hoh_item_tu = where(exp_tui, val_tui, computed_tui)
+    else:
+        hoh_item_tu = val_tui
+    hoh_item_head = asym_hoh_head & tax_unit.project(hoh_item_tu)
+    spouse_itemizes = tax_unit.any(asym_sep_head & marital_unit.any(hoh_item_head))
+    return asym_sep_tu, spouse_itemizes
+
+
 def _linked_mfs_heads(tax_unit, period):
     """Return per-person mask of heads in linked 2-spouse MFS marital pairs."""
     filing_status = tax_unit("filing_status", period)
@@ -312,6 +365,16 @@ class separate_filer_itemizes(Variable):
             return where(in_linked_pair, linked_val, parent_val)
 
         carried = _carried_over_separate_filer_itemizes(tax_unit, period)
+        asym_sep_tu, hoh_spouse_itemizes = _linked_hoh_spouse_itemizes(tax_unit, period)
+        if asym_sep_tu.any():
+            exp_sfi_a, val_sfi_a = _explicit_bool_input(
+                tax_unit, "separate_filer_itemizes", period
+            )
+            carried = where(
+                asym_sep_tu,
+                hoh_spouse_itemizes | (exp_sfi_a & val_sfi_a),
+                carried,
+            )
         if not in_linked_pair.any():
             return carried
 
