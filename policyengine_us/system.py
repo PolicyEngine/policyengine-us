@@ -54,6 +54,7 @@ from .tools.default_uprating import add_default_uprating
 from .tools.general import record_model_variable_classes
 from .tools.marital_units import infer_missing_marital_units
 from .tools.or_kicker import (
+    OR_BUILD_DEFER_CLEAR,
     OR_BUILD_F32_MASK,
     OR_BUILD_UNIT_META,
     OR_BUILD_WRITTEN_YEARS,
@@ -71,6 +72,7 @@ from .tools.or_kicker import (
     apply_or_kicker_non_year_set_input,
     apply_or_reported_group_set_input,
     apply_or_reported_set_input,
+    flush_deferred_or_omission_clears,
     install_or_disk_backup_hook,
     move_sparse_oregon_tax_inputs,
     oregon_kicker_target_years,
@@ -339,6 +341,8 @@ def _install_ltci_multidim_hook():
         "_or_kicker_unit_f32",
         "_or_kicker_unit_supplied",
         "_or_kicker_unit_public_origin",
+        "_or_kicker_colliding_pub",
+        "_or_kicker_colliding_pub_axis_units",
         "_or_kicker_n_units",
     )
 
@@ -432,6 +436,10 @@ def _install_ltci_multidim_hook():
             _prev_or_f32 = getattr(self, "_or_kicker_unit_f32", None)
             _prev_or_sup = getattr(self, "_or_kicker_unit_supplied", None)
             _prev_or_pub = getattr(self, "_or_kicker_unit_public_origin", None)
+            _prev_or_coll = getattr(self, "_or_kicker_colliding_pub", None)
+            _prev_or_coll_ax = getattr(
+                self, "_or_kicker_colliding_pub_axis_units", None
+            )
             _prev_or_n = getattr(self, "_or_kicker_n_units", None)
             _axes_eids_or = getattr(self, "axes_entity_ids", None)
             _retained_tu_ids = (
@@ -458,6 +466,16 @@ def _install_ltci_multidim_hook():
                 "unit_public_origin": (
                     {k: (v[0], set(v[1])) for k, v in _prev_or_pub.items()}
                     if isinstance(_prev_or_pub, dict)
+                    else {}
+                ),
+                "colliding_pub": (
+                    {k: list(v) for k, v in _prev_or_coll.items()}
+                    if isinstance(_prev_or_coll, dict)
+                    else {}
+                ),
+                "colliding_pub_axis_units": (
+                    {k: (v[0], set(v[1])) for k, v in _prev_or_coll_ax.items()}
+                    if isinstance(_prev_or_coll_ax, dict)
                     else {}
                 ),
                 "n_units": _prev_or_n,
@@ -488,6 +506,7 @@ def _install_ltci_multidim_hook():
                     _prev_sim_tu_ids = [str(_x) for _x in _sim_tu_raw]
             tok_b = _IN_CSRA_BUILD.set(True)
             tok_or_w = OR_BUILD_WRITTEN_YEARS.set({})
+            tok_or_dc = OR_BUILD_DEFER_CLEAR.set({})
             tok_or_m = OR_BUILD_UNIT_META.set(_or_meta)
             target = _ENTITY_BUILD_SIMULATION.set(simulation)
             try:
@@ -575,6 +594,7 @@ def _install_ltci_multidim_hook():
                                         unit_f32=_prev_or_f32,
                                         unit_supplied=_prev_or_sup,
                                         unit_public_origin=_prev_or_pub,
+                                        colliding_pub=_prev_or_coll,
                                         n_units=_prev_or_n,
                                         existing_sim=simulation,
                                     )
@@ -589,6 +609,18 @@ def _install_ltci_multidim_hook():
                                     _or_meta["unit_public_origin"].pop(
                                         (_vn_b, _bk), None
                                     )
+                                    _or_meta["colliding_pub_axis_units"].pop(
+                                        (_vn_b, _bk), None
+                                    )
+                                _coll_v = _or_meta["colliding_pub"].get(_vn_b)
+                                if isinstance(_coll_v, list):
+                                    _or_meta["colliding_pub"][_vn_b] = [
+                                        _ce
+                                        for _ce in _coll_v
+                                        if str(_ce[2]) not in _closure_bks
+                                    ]
+                                    if not _or_meta["colliding_pub"][_vn_b]:
+                                        del _or_meta["colliding_pub"][_vn_b]
                                 if _res_yrs_b is not None:
                                     for _uy in _untouched_yrs:
                                         if _uy not in _res_yrs_b:
@@ -646,6 +678,10 @@ def _install_ltci_multidim_hook():
                 self._or_kicker_unit_f32 = _or_meta["unit_f32"]
                 self._or_kicker_unit_supplied = _or_meta["unit_supplied"]
                 self._or_kicker_unit_public_origin = _or_meta["unit_public_origin"]
+                self._or_kicker_colliding_pub = _or_meta["colliding_pub"]
+                self._or_kicker_colliding_pub_axis_units = _or_meta[
+                    "colliding_pub_axis_units"
+                ]
                 self._or_kicker_n_units = _or_meta["n_units"]
             except BaseException:
                 _rollback_or_scope(
@@ -656,6 +692,7 @@ def _install_ltci_multidim_hook():
                 self._or_kicker_reorder_ctx = None
                 _ENTITY_BUILD_SIMULATION.reset(target)
                 OR_BUILD_UNIT_META.reset(tok_or_m)
+                OR_BUILD_DEFER_CLEAR.reset(tok_or_dc)
                 OR_BUILD_WRITTEN_YEARS.reset(tok_or_w)
                 _IN_CSRA_BUILD.reset(tok_b)
                 _PENDING_LTCI_MULTIDIM.set(None)
@@ -724,6 +761,7 @@ def _install_ltci_multidim_hook():
                                     "unit_f32",
                                     "unit_supplied",
                                     "unit_public_origin",
+                                    "colliding_pub_axis_units",
                                 ):
                                     _mmap = _meta_r.get(_mkey)
                                     if (
@@ -748,6 +786,15 @@ def _install_ltci_multidim_hook():
                                                         for _k in _rec_v
                                                     },
                                                 )
+                        _coll_r = _meta_r.get("colliding_pub")
+                        if isinstance(_coll_r, dict):
+                            for _cvn, _clist in list(_coll_r.items()):
+                                _new_cl = []
+                                for _cn_u, _cu_idx, _cpk, _cval, _cf32 in _clist:
+                                    if _cn_u == len(_perm_r):
+                                        _cu_idx = _inv_perm_r.get(_cu_idx, _cu_idx)
+                                    _new_cl.append((_cn_u, _cu_idx, _cpk, _cval, _cf32))
+                                _coll_r[_cvn] = _new_cl
                     _raw_final_sim_r = (
                         self.get_ids("tax_units")
                         if hasattr(self, "get_ids")
@@ -796,10 +843,10 @@ def _install_ltci_multidim_hook():
                                 ):
                                     if _p_s in _seen_ps:
                                         continue
-                                    _seen_ps.add(_p_s)
                                     _arr_s = _ro_get_in(_h_s, _p_s, _bn_v)
                                     if _arr_s is None:
                                         continue
+                                    _seen_ps.add(_p_s)
                                     _np_s = _np_ro_s.asarray(_arr_s)
                                     if len(_np_s) == _n_psim:
                                         _perm_arr = _np_s[_perm_sim]
@@ -842,18 +889,38 @@ def _install_ltci_multidim_hook():
                     _saved_rep_bufs[_rv] = self.input_buffer.pop(_rv)
             try:
                 orig_finalize(self, population)
-                _meta = OR_BUILD_UNIT_META.get() or {}
-                _u_ord = _meta.get("unit_order") or getattr(
-                    self, "_or_kicker_unit_order", None
+                _raw_meta = OR_BUILD_UNIT_META.get()
+                _has_meta = isinstance(_raw_meta, dict)
+                _u_ord = (
+                    _raw_meta.get("unit_order")
+                    if _has_meta
+                    else getattr(self, "_or_kicker_unit_order", None)
                 )
-                _u_f32 = _meta.get("unit_f32") or getattr(
-                    self, "_or_kicker_unit_f32", None
+                _u_f32 = (
+                    _raw_meta.get("unit_f32")
+                    if _has_meta
+                    else getattr(self, "_or_kicker_unit_f32", None)
                 )
-                _u_pub = _meta.get("unit_public_origin") or getattr(
-                    self, "_or_kicker_unit_public_origin", None
+                _u_pub = (
+                    _raw_meta.get("unit_public_origin")
+                    if _has_meta
+                    else getattr(self, "_or_kicker_unit_public_origin", None)
                 )
-                _coll_map = _meta.get("colliding_pub_non_year") or {}
-                _n_u = _meta.get("n_units") or getattr(self, "_or_kicker_n_units", None)
+                _coll_map = (
+                    _raw_meta.get("colliding_pub")
+                    if _has_meta
+                    else getattr(self, "_or_kicker_colliding_pub", None)
+                ) or {}
+                _coll_ax_units = (
+                    _raw_meta.get("colliding_pub_axis_units")
+                    if _has_meta
+                    else getattr(self, "_or_kicker_colliding_pub_axis_units", None)
+                ) or {}
+                _n_u = (
+                    _raw_meta.get("n_units")
+                    if _has_meta and _raw_meta.get("n_units")
+                    else getattr(self, "_or_kicker_n_units", None)
+                )
                 if not _n_u:
                     _n_u = self.entity_counts.get("tax_units") or population.count
                 _raw_h_set = getattr(
@@ -864,7 +931,9 @@ def _install_ltci_multidim_hook():
                 # Finalize dense/public OR kicker inputs on the simulation's active
                 # branch before companion writes so child branch overrides are
                 # updated and dense public rows are preserved when a sparse
-                # companion is also supplied.
+                # companion is also supplied. Colliding public axes are routed into
+                # Phase 1 of the companion variable with non-axis rows masked out.
+                _coll_ax_phase1 = {}
                 for _pv_n, _pbuf in _saved_pub_bufs.items():
                     try:
                         _pholder = population.get_holder(_pv_n)
@@ -878,15 +947,37 @@ def _install_ltci_multidim_hook():
                     for _pv in _p_in_ps:
                         if _pvar.end is not None and _pv.start.date > _pvar.end:
                             continue
-                        _vals = _pbuf[str(_pv)]
+                        _bk = str(_pv)
+                        _vals = _pbuf[_bk]
                         _arr = _np_fin.tile(_vals, population.count // len(_vals))
                         _mask = None
                         if _u_f32:
-                            _bk = str(_pv)
                             _mask = [
                                 _lookup_unit_f32(_u_f32, _pv_n, _bk, _i)
                                 for _i in range(len(_arr))
                             ]
+                        if (_pv_n, _bk) in _coll_ax_units:
+                            _ax_n_u, _ax_idxs = _coll_ax_units[(_pv_n, _bk)]
+                            _ax_flags = _np_fin.array(
+                                [
+                                    ((_i % _ax_n_u) in _ax_idxs)
+                                    if _ax_n_u > 0
+                                    else (_i in _ax_idxs)
+                                    for _i in range(len(_arr))
+                                ],
+                                dtype=bool,
+                            )
+                            _ax_arr = _np_fin.where(
+                                _ax_flags,
+                                _arr.astype(_np_fin.float64),
+                                OR_MISSING_REPORTED_SENTINEL,
+                            )
+                            _rep_target = OR_REPORTED_INPUT_COMPANIONS.get(_pv_n)
+                            if _rep_target is not None:
+                                _coll_ax_phase1.setdefault(_rep_target, []).append(
+                                    (_pv, _ax_arr, _mask)
+                                )
+                            continue
                         _tok_m = OR_BUILD_F32_MASK.set(_mask)
                         try:
                             _pholder.set_input(_pv, _arr, branch_name=_sim_bn)
@@ -899,6 +990,7 @@ def _install_ltci_multidim_hook():
                     except ValueError:
                         continue
                     _var = _holder.variable
+                    _pub_for_rv = OR_REPORTED_TO_PUBLIC.get(_rv, _rv)
                     _in_ps = [
                         _buffer_period(_k)
                         for _k in _buf
@@ -907,7 +999,7 @@ def _install_ltci_multidim_hook():
                             and _buffer_period(_k).start.date > _var.end
                         )
                     ]
-                    _phase1_items = []
+                    _phase1_items = list(_coll_ax_phase1.get(_rv) or ())
                     _phase2_items = []
                     _coll_entries = _coll_map.get(_rv) or []
                     if _coll_entries:
@@ -948,7 +1040,15 @@ def _install_ltci_multidim_hook():
                         _bk = str(_pv)
                         _vals = _buf[_bk]
                         _arr = _np_fin.tile(_vals, population.count // len(_vals))
-                        _mask = (
+                        _mask_p1 = (
+                            [
+                                _lookup_unit_f32(_u_f32, _pub_for_rv, _bk, _i)
+                                for _i in range(len(_arr))
+                            ]
+                            if _u_f32
+                            else None
+                        )
+                        _mask_p2 = (
                             [
                                 _lookup_unit_f32(_u_f32, _rv, _bk, _i)
                                 for _i in range(len(_arr))
@@ -977,18 +1077,25 @@ def _install_ltci_multidim_hook():
                                     OR_MISSING_REPORTED_SENTINEL,
                                     _arr,
                                 )
-                                _phase1_items.append((_pv, _arr_p1, _mask))
-                                _phase2_items.append((_pv, _arr_p2, _mask))
+                                _phase1_items.append((_pv, _arr_p1, _mask_p1))
+                                _phase2_items.append((_pv, _arr_p2, _mask_p2))
                             elif _has_p1:
-                                _phase1_items.append((_pv, _arr, _mask))
+                                _phase1_items.append((_pv, _arr, _mask_p1))
                             else:
-                                _phase2_items.append((_pv, _arr, _mask))
+                                _phase2_items.append((_pv, _arr, _mask_p2))
                         else:
-                            _phase2_items.append((_pv, _arr, _mask))
+                            _phase2_items.append((_pv, _arr, _mask_p2))
 
-                    _phases = [_ph for _ph in (_phase1_items, _phase2_items) if _ph]
+                    _phases = [
+                        (_ord_vn, _ph)
+                        for _ord_vn, _ph in (
+                            (_pub_for_rv, _phase1_items),
+                            (_rv, _phase2_items),
+                        )
+                        if _ph
+                    ]
                     _groups = []
-                    for _phase_list in _phases:
+                    for _ord_vn, _phase_list in _phases:
                         _sorted_phase = sorted(
                             _phase_list,
                             key=lambda _it: _pe_fin_periods.key_period_size(_it[0]),
@@ -997,12 +1104,12 @@ def _install_ltci_multidim_hook():
                         for _item in _sorted_phase:
                             _sz = _pe_fin_periods.key_period_size(_item[0])
                             if _phase_groups and _phase_groups[-1][0] == _sz:
-                                _phase_groups[-1][1].append(_item)
+                                _phase_groups[-1][2].append(_item)
                             else:
-                                _phase_groups.append((_sz, [_item]))
+                                _phase_groups.append((_sz, _ord_vn, [_item]))
                         _groups.extend(_phase_groups)
 
-                    for _sz, _grp_items in _groups:
+                    for _sz, _ord_vn, _grp_items in _groups:
                         _non_year_targets = [
                             _it
                             for _it in _grp_items
@@ -1020,6 +1127,7 @@ def _install_ltci_multidim_hook():
                                 _raw_h_set,
                                 unit_order=_u_ord,
                                 unit_f32=_u_f32,
+                                order_var_name=_ord_vn,
                                 n_units=_n_u,
                             )
                             continue
@@ -1030,6 +1138,7 @@ def _install_ltci_multidim_hook():
                                 _holder.set_input(_pv, _arr, branch_name=_sim_bn)
                             finally:
                                 OR_BUILD_F32_MASK.reset(_tok_m)
+                    flush_deferred_or_omission_clears(_holder, _raw_h_set)
             finally:
                 for _pv_n, _pbuf in _saved_pub_bufs.items():
                     self.input_buffer[_pv_n] = _pbuf

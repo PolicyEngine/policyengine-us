@@ -12,6 +12,9 @@ class or_schedule_1a_subtraction_overlap(Variable):
         "Enter the part of or_other_subtractions also claimed as a modeled "
         "Oregon Schedule 1-A subtraction. Use this for saved inputs that "
         "already include amounts for codes 390, 391 or 392. Both amounts "
-        "reduce Oregon AGI until you identify the overlap with this input."
+        "reduce Oregon AGI until you identify the overlap with this input. "
+        "Because PolicyEngine carries forward and uprates USD inputs across "
+        "years alongside or_other_subtractions, explicitly set this input to "
+        "0 in any later year when a prior-year overlap no longer applies."
     )
     reference = "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf#page=70"

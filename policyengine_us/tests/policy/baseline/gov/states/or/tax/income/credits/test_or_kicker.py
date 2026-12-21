@@ -4542,3 +4542,317 @@ def test_or_kicker_r17_regressions():
     ds_io.get = _counting_get
     SimulationBuilder().build_from_dict(tbs, {"age": {2025: [40]}}, s_io)
     assert len(get_calls) == 0
+
+
+def test_r18_or_kicker_regressions():
+    """Verify all R17 P0/P1 findings on copied disk storage, backup errors,
+    per-situation preprocessing provenance, deferred clearing, colliding annual
+    and axis inputs, insertion-order independence, builder reuse, NaN checks,
+    short annual selectors, and child-branch conflict parity."""
+    import copy
+    import pickle
+    import numpy as np
+    from policyengine_core.errors import PeriodMismatchError, SituationParsingError
+    from policyengine_core.experimental.memory_config import MemoryConfig
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+
+    from policyengine_us.system import system as tbs
+
+    tax = "or_income_tax_before_credits"
+    rep = "or_reported_income_tax_before_credits"
+    cred = "or_credit_for_taxes_paid_to_another_state"
+    p = "month:2023-01:24"
+
+    def _two(a_tax, b_tax, *, a_extra=None, b_extra=None, full=False):
+        tu_a = {"members": ["a"]}
+        tu_b = {"members": ["b"]}
+        if a_tax is not None:
+            tu_a[tax] = a_tax
+        if b_tax is not None:
+            tu_b[tax] = b_tax
+        if a_extra:
+            tu_a.update(a_extra)
+        if b_extra:
+            tu_b.update(b_extra)
+        sit = {
+            "people": {
+                "a": {"age": {2025: 35}, "employment_income": {2025: 50_000}},
+                "b": {"age": {2025: 35}, "employment_income": {2025: 50_000}},
+            },
+            "tax_units": {"tu_a": tu_a, "tu_b": tu_b},
+            "households": {
+                "h_a": {"members": ["a"], "state_code": {2025: "OR"}},
+                "h_b": {"members": ["b"], "state_code": {2025: "OR"}},
+            },
+        }
+        if full:
+            sit["families"] = {
+                "f_a": {"members": ["a"]},
+                "f_b": {"members": ["b"]},
+            }
+            sit["spm_units"] = {
+                "s_a": {"members": ["a"]},
+                "s_b": {"members": ["b"]},
+            }
+            sit["marital_units"] = {
+                "m_a": {"members": ["a"]},
+                "m_b": {"members": ["b"]},
+            }
+        return sit
+
+    # P0 #1: Copied and pickled disk storage restores privately owned files on rejected build
+    for mode in ("copy", "pickle"):
+        s_cp = Simulation(
+            tax_benefit_system=tbs,
+            situation={
+                "people": {
+                    "a": {"age": {2025: 35}, "employment_income": {2025: 50_000}}
+                },
+                "tax_units": {"a": {"members": ["a"]}},
+                "households": {"h": {"members": ["a"], "state_code": {2025: "OR"}}},
+            },
+        )
+        s_cp.memory_config = MemoryConfig(max_memory_occupation=0)
+        s_cp.set_input(tax, 2024, [3_000])
+        h_cp = s_cp.get_holder(tax)
+        if mode == "copy":
+            h_cp._disk_storage = copy.copy(h_cp._disk_storage)
+        else:
+            h_cp._disk_storage = pickle.loads(pickle.dumps(h_cp._disk_storage))
+        s_cp.set_input(tax, 2024, [3_210])
+        with pytest.raises(PeriodMismatchError):
+            SimulationBuilder().build_from_variables(
+                tbs,
+                {
+                    tax: {2024: [500]},
+                    cred: {2024: [100], "month:2024-01:12": [999]},
+                },
+                s_cp,
+            )
+        s_cp.drop_computed_arrays()
+        assert float(s_cp.calculate(tax, 2024)[0]) == pytest.approx(3_210.0)
+
+    # P0 #2: Failed disk backup aborts before destructive overwrite
+    s_bk = Simulation(
+        tax_benefit_system=tbs,
+        situation={
+            "people": {"a": {"age": {2025: 35}, "employment_income": {2025: 50_000}}},
+            "tax_units": {"a": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {2025: "OR"}}},
+        },
+    )
+    s_bk.memory_config = MemoryConfig(max_memory_occupation=0)
+    s_bk.set_input(tax, 2024, [3_000])
+    orig_np_load = np.load
+    fired = [False]
+
+    def _failing_load(file, *a, **kw):
+        if not fired[0] and isinstance(file, str) and "default_2024" in file:
+            fired[0] = True
+            raise OSError("simulated backup read error")
+        return orig_np_load(file, *a, **kw)
+
+    np.load = _failing_load
+    try:
+        with pytest.raises(OSError, match="simulated backup read error"):
+            SimulationBuilder().build_from_variables(
+                tbs,
+                {
+                    tax: {2024: [500]},
+                    cred: {2024: [100], "month:2024-01:12": [999]},
+                },
+                s_bk,
+            )
+    finally:
+        np.load = orig_np_load
+    s_bk.drop_computed_arrays()
+    assert float(s_bk.calculate(tax, 2024)[0]) == pytest.approx(3_000.0)
+
+    # P0 #3 & P1 #1: No cross-situation leakage and no 64-entry LRU eviction
+    tbs.preprocess_situation(_two({p: 1_234}, None, a_extra={rep: {p: 500}}, full=True))
+    s_iso = SimulationBuilder().build_from_entities(
+        tbs, _two(None, None, a_extra={rep: {p: 500}}, full=True)
+    )
+    assert float(s_iso.calculate("or_kicker", 2025)[0]) == pytest.approx(
+        24.6575, abs=0.05
+    )
+
+    tbs.preprocess_situation(
+        _two({2023: 1_000}, None, a_extra={rep: {p: 1_000}}, full=True)
+    )
+    s_unch = SimulationBuilder().build_from_entities(
+        tbs, _two(None, None, a_extra={rep: {p: 1_000, 2023: 1_000}}, full=True)
+    )
+    assert float(s_unch.calculate("or_kicker", 2025)[0]) == pytest.approx(
+        49.315, abs=0.05
+    )
+
+    pp_sit = tbs.preprocess_situation(
+        _two({2023: 1_000}, None, a_extra={rep: {p: 1_000}}, full=True)
+    )
+    for k_i in range(70):
+        tbs.preprocess_situation(_two({2023: 100 + k_i}, None, full=True))
+    s_ev = SimulationBuilder().build_from_entities(tbs, pp_sit)
+    assert float(s_ev.calculate("or_kicker", 2025)[0]) == pytest.approx(0.0, abs=0.01)
+
+    # P1 #2: Fresh-builder reordering preserves inherited liabilities on child branches
+    s_ch_re = Simulation(
+        tax_benefit_system=tbs,
+        situation=_two(
+            {2024: 2_000, 2025: 3_000}, {2024: 3_000, 2025: 3_000}, full=True
+        ),
+    )
+    ch_re = s_ch_re.get_branch("child")
+    rev_sit = _two(None, None, full=True)
+    rev_sit["tax_units"] = {
+        "tu_b": rev_sit["tax_units"]["tu_b"],
+        "tu_a": rev_sit["tax_units"]["tu_a"],
+    }
+    SimulationBuilder().build_from_entities(tbs, rev_sit, ch_re)
+    ch_re.drop_computed_arrays()
+    assert [float(x) for x in ch_re.calculate("or_kicker", 2025)] == pytest.approx(
+        [295.89, 197.26], abs=0.05
+    )
+    assert [
+        float(x)
+        for x in ch_re.map_result(
+            ch_re.calculate("or_kicker", 2025), "tax_unit", "person"
+        )
+    ] == pytest.approx([197.26, 295.89], abs=0.05)
+
+    # P1 #3: Deferred omission clearing across equivalent period selectors
+    for b_sel in (2024, "day:2024-01-01:366", "2024-01"):
+        s_def = Simulation(
+            tax_benefit_system=tbs,
+            situation=_two({2024: 2_000, 2025: 3_000}, {2025: 3_000}, full=True),
+        )
+        SimulationBuilder().build_from_entities(
+            tbs, _two({p: 3_000}, {b_sel: 500}, full=True), s_def
+        )
+        assert float(s_def.calculate("or_kicker", 2025)[0]) == pytest.approx(
+            197.26, abs=0.05
+        )
+
+    # P1 #4: Annual public collision preserves Phase 1 amount for aggregate allocation
+    s_ann_d = Simulation(
+        tax_benefit_system=tbs,
+        situation=_two(
+            {2023: 1_000}, {2023: 20}, a_extra={rep: {p: 1_000, 2023: 500}}, full=True
+        ),
+    )
+    s_ann_s = Simulation(
+        tax_benefit_system=tbs,
+        situation=_two(
+            {2023: 1_000}, {2025: 20}, a_extra={rep: {p: 1_000, 2023: 500}}, full=True
+        ),
+    )
+    assert float(s_ann_d.calculate("or_kicker", 2025)[0]) == pytest.approx(
+        0.0, abs=0.01
+    )
+    assert float(s_ann_s.calculate("or_kicker", 2025)[0]) == pytest.approx(
+        0.0, abs=0.01
+    )
+
+    # P1 #5: Public axes do not overwrite reported values and preserve aggregate conflicts
+    sit_ax = _two(None, None, a_extra={rep: {2024: 500}}, full=True)
+    sit_ax["axes"] = [
+        [{"name": tax, "min": 1_000, "max": 2_000, "count": 2, "period": 2024}]
+    ]
+    s_ax = Simulation(tax_benefit_system=tbs, situation=sit_ax)
+    k_ax = s_ax.calculate("or_kicker", 2025)
+    assert [float(k_ax[0]), float(k_ax[2])] == pytest.approx([49.315, 49.315], abs=0.05)
+
+    sit_ax_c = _two(None, None, a_extra={rep: {p: 500}}, full=True)
+    sit_ax_c["axes"] = [
+        [{"name": tax, "min": 1_000, "max": 2_000, "count": 2, "period": p}]
+    ]
+    with pytest.raises((PeriodMismatchError, SituationParsingError)):
+        Simulation(tax_benefit_system=tbs, situation=sit_ax_c)
+
+    # P1 #6: Public and reported aggregate ordering is independent of variable insertion order
+    x = "month:2022-01:24"
+    y = "month:2023-01:24"
+    s_ord1 = Simulation(
+        tax_benefit_system=tbs,
+        situation=_two(
+            None,
+            None,
+            a_extra={rep: {y: 1_500, x: 2_000}, tax: {x: 2_000, y: 1_500}},
+            full=True,
+        ),
+    )
+    s_ord2 = Simulation(
+        tax_benefit_system=tbs,
+        situation=_two(
+            None,
+            None,
+            a_extra={tax: {x: 2_000, y: 1_500}, rep: {y: 1_500, x: 2_000}},
+            full=True,
+        ),
+    )
+    assert float(s_ord1.calculate("or_kicker", 2025)[0]) == pytest.approx(
+        49.315, abs=0.05
+    )
+    assert float(s_ord2.calculate("or_kicker", 2025)[0]) == pytest.approx(
+        49.315, abs=0.05
+    )
+
+    # P1 #7: Builder reuse does not resurrect removed public-origin metadata
+    b_p7 = SimulationBuilder()
+    b_p7.build_from_entities(tbs, _two({2023: 1_000}, None, full=True))
+    s_p7_1 = b_p7.build_from_entities(
+        tbs, _two(None, None, a_extra={rep: {p: 1_000, 2023: 1_000}}, full=True)
+    )
+    assert float(s_p7_1.calculate("or_kicker", 2025)[0]) == pytest.approx(
+        49.315, abs=0.05
+    )
+
+    # P1 #8: Builder reuse preserves colliding public inputs
+    m_p = "month:2022-01:36"
+    n_p = "month:2024-01:24"
+    b_p8 = SimulationBuilder()
+    s_p8_1 = b_p8.build_from_entities(
+        tbs,
+        _two(
+            {m_p: 1_500},
+            {2025: 3_000},
+            a_extra={rep: {m_p: 1_500, n_p: 1_500}},
+            full=True,
+        ),
+    )
+    assert float(s_p8_1.calculate("or_kicker", 2025)[0]) == pytest.approx(
+        49.315, abs=0.05
+    )
+    s_p8_2 = b_p8.build_from_entities(tbs, _two({2020: 100}, {2020: 100}, full=True))
+    assert float(s_p8_2.calculate("or_kicker", 2025)[0]) == pytest.approx(
+        49.315, abs=0.05
+    )
+
+    # P1 #9: Colliding NaN public inputs still raise Core validation error
+    with pytest.raises((ValueError, SituationParsingError)):
+        Simulation(
+            tax_benefit_system=tbs,
+            situation=_two(
+                {2024: float("nan")}, None, a_extra={rep: {2024: 500}}, full=True
+            ),
+        )
+
+    # P1 #10 & #11: Short annual selectors enforce root conflicts, and child branches match dense
+    for sel_s in ("2024-01-01", "2024-01", "month:2024-01:6"):
+        s_sh = Simulation(
+            tax_benefit_system=tbs,
+            situation=_two({2024: 2_000, 2025: 3_000}, {2025: 3_000}, full=True),
+        )
+        with pytest.raises(PeriodMismatchError):
+            s_sh.set_input(tax, sel_s, [1_000, 0])
+
+    for sel_c in ("day:2024-01-01:366", "month:2024-01:12"):
+        s_ch = Simulation(
+            tax_benefit_system=tbs,
+            situation=_two({2024: 2_000, 2025: 3_000}, {2025: 3_000}, full=True),
+        )
+        ch = s_ch.get_branch("child")
+        ch.set_input(tax, sel_c, [1_000, 0])
+        assert float(ch.calculate("or_kicker", 2025)[0]) == pytest.approx(
+            98.63, abs=0.05
+        )

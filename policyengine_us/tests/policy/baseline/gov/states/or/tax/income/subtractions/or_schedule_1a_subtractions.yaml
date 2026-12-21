@@ -115,3 +115,39 @@
     # 30,000 − 0 − 3,000.
     or_schedule_1a_subtractions: 0
     or_taxable_income: 27_000
+
+- name: Resetting expired Schedule 1-A overlap to zero in 2026 preserves unrelated other subtractions
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        ssn_card_type: CITIZEN
+        tip_income:
+          2026: 1_000
+        treasury_tipped_occupation_code:
+          2026: 102
+    tax_units:
+      unit:
+        members: [head]
+        filing_status:
+          2025: SINGLE
+          2026: SINGLE
+        adjusted_gross_income:
+          2026: 30_000
+        or_federal_tax_liability_subtraction:
+          2026: 0
+        or_other_subtractions:
+          2025: 500
+          2026: 500
+        or_schedule_1a_subtraction_overlap:
+          2025: 500
+          2026: 0
+    households:
+      home:
+        members: [head]
+        state_code: OR
+  output:
+    # 30,000 − 1,000 (tips) − 500 (unrelated 2026 other subtraction) = 28,500.
+    or_schedule_1a_subtractions: 1_000
+    or_agi: 28_500
