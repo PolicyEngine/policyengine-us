@@ -191,85 +191,54 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
         lumped_unit_err_fn = None
         min_lumped_err = None
 
+        # Resolve the per-person active-duty military pay election once so
+        # joint/individual AGI inference and branch optimization stay
+        # consistent with the active-duty optimizer.
+        mil_pay_raw = max_(person("military_service_income", period), 0)
+        pin_mil_svc = False
+        claims_mil_svc_person = None
+        if np.any(~is_dependent & (mil_pay_raw > 0)):
+            claims_mil_svc_person = person(
+                "ar_claims_military_service_income_exemption", period
+            )
+            if not has_input_for_period(
+                sim, "ar_claims_military_service_income_exemption", period
+            ):
+                pin_mil_svc = True
+        waived_mil_person = (
+            where(claims_mil_svc_person, 0, mil_pay_raw)
+            if claims_mil_svc_person is not None
+            else np.zeros(person.count, dtype=np.float32)
+        )
+
         # If ar_agi_joint was supplied directly, infer whether the supplied AGI
-        # reflects a claimed or waived retirement exemption (including 2018-2022
-        # Act 141 §3 smaller-civilian elections and equal pension/military-pay ties).
+        # reflects a claimed or waived retirement exemption using the resolved
+        # per-person active-duty military pay election.
         if agi_joint_supplied:
             supplied_agi = person("ar_agi_joint", period)
             gross_j = person("ar_gross_income_joint", period)
-            mil_pay = max_(person("military_service_income", period), 0)
 
-            agi_false_mil_keep = where(is_dependent, 0, gross_j - exempt_if_false)
-            agi_true_mil_keep = where(is_dependent, 0, gross_j - exempt_if_true)
-            agi_false_mil_waive = where(is_dependent, 0, agi_false_mil_keep + mil_pay)
-            agi_true_mil_waive = where(is_dependent, 0, agi_true_mil_keep + mil_pay)
-
-            if has_input_for_period(
-                sim, "ar_claims_military_service_income_exemption", period
-            ):
-                claims_mil = tax_unit(
-                    "ar_claims_military_service_income_exemption", period
-                )
-                err_false = where(
-                    claims_mil,
-                    np.abs(supplied_agi - agi_false_mil_keep),
-                    np.abs(supplied_agi - agi_false_mil_waive),
-                )
-                err_true = where(
-                    claims_mil,
-                    np.abs(supplied_agi - agi_true_mil_keep),
-                    np.abs(supplied_agi - agi_true_mil_waive),
-                )
-                inferred_claim = can_infer & (err_true + 1e-3 < err_false)
-                per_person_exact = tax_unit.all(
-                    ~head_or_spouse | (min_(err_false, err_true) <= 1e-2)
-                )
-            else:
-                # ar_claims_military_service_income_exemption is tax-unit-wide,
-                # so evaluate per-person exactness under one consistent military
-                # pay election (keep or waive) across all members of the unit.
-                err_ft = np.abs(supplied_agi - agi_false_mil_keep)
-                err_ff = np.abs(supplied_agi - agi_false_mil_waive)
-                err_tt = np.abs(supplied_agi - agi_true_mil_keep)
-                err_tf = np.abs(supplied_agi - agi_true_mil_waive)
-                exact_keep = tax_unit.all(
-                    ~head_or_spouse | (min_(err_ft, err_tt) <= 1e-2)
-                )
-                exact_waive = tax_unit.all(
-                    ~head_or_spouse | (min_(err_ff, err_tf) <= 1e-2)
-                )
-                claim_keep = can_infer & (err_tt + 1e-3 < err_ft)
-                claim_waive = can_infer & (err_tf + 1e-3 < err_ff)
-                inferred_claim = where(exact_keep, claim_keep, claim_waive)
-                per_person_exact = exact_keep | exact_waive
+            agi_false = where(
+                is_dependent, 0, gross_j + waived_mil_person - exempt_if_false
+            )
+            agi_true = where(
+                is_dependent, 0, gross_j + waived_mil_person - exempt_if_true
+            )
+            err_false = np.abs(supplied_agi - agi_false)
+            err_true = np.abs(supplied_agi - agi_true)
+            inferred_claim = can_infer & (err_true + 1e-3 < err_false)
+            per_person_exact = tax_unit.all(
+                ~head_or_spouse | (min_(err_false, err_true) <= 1e-2)
+            )
             if not np.all(per_person_exact):
                 is_head_inf = person("is_tax_unit_head", period)
                 inf_a = head_or_spouse & can_infer & is_head_inf
                 inf_b = head_or_spouse & can_infer & ~is_head_inf
                 supplied_unit = tax_unit.sum(supplied_agi)
-                mil_supplied_inf = has_input_for_period(
-                    sim, "ar_claims_military_service_income_exemption", period
-                )
-                claims_mil_inf = (
-                    tax_unit("ar_claims_military_service_income_exemption", period)
-                    if mil_supplied_inf
-                    else None
-                )
 
                 def _unit_err(mask):
-                    pred_keep = tax_unit.sum(
-                        where(mask, agi_true_mil_keep, agi_false_mil_keep)
-                    )
-                    pred_waive = tax_unit.sum(
-                        where(mask, agi_true_mil_waive, agi_false_mil_waive)
-                    )
-                    if mil_supplied_inf:
-                        pred = where(claims_mil_inf, pred_keep, pred_waive)
-                        return np.abs(supplied_unit - pred)
-                    return min_(
-                        np.abs(supplied_unit - pred_keep),
-                        np.abs(supplied_unit - pred_waive),
-                    )
+                    pred = tax_unit.sum(where(mask, agi_true, agi_false))
+                    return np.abs(supplied_unit - pred)
 
                 m_keep = default_claims
                 m_a = default_claims ^ inf_a
@@ -345,28 +314,6 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
                 default_claims,
             )
 
-        # When ar_agi_joint is not supplied, resolve the tax-unit active-duty
-        # military pay election once so individual AGI inference and branch
-        # optimization stay consistent with the active-duty optimizer.
-        mil_pay_raw = max_(person("military_service_income", period), 0)
-        pin_mil_svc = (not agi_joint_supplied) and np.any(
-            ~is_dependent & (mil_pay_raw > 0)
-        )
-        claims_mil_svc_unit = (
-            sim.tax_unit("ar_claims_military_service_income_exemption", period)
-            if pin_mil_svc
-            else None
-        )
-        waived_mil_indiv = (
-            where(
-                tax_unit("ar_claims_military_service_income_exemption", period),
-                0,
-                mil_pay_raw,
-            )
-            if pin_mil_svc
-            else np.zeros(person.count, dtype=np.float32)
-        )
-
         # If ar_agi_indiv was supplied directly (without ar_agi_joint), infer
         # whether each spouse's supplied individual AGI already reflects a
         # claimed or waived retirement exemption, accounting for any waived
@@ -378,12 +325,12 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
             agi_indiv_false = where(
                 is_dependent,
                 0,
-                max_(gross_indiv + waived_mil_indiv - exempt_if_false, 0),
+                max_(gross_indiv + waived_mil_person - exempt_if_false, 0),
             )
             agi_indiv_true = where(
                 is_dependent,
                 0,
-                max_(gross_indiv + waived_mil_indiv - exempt_if_true, 0),
+                max_(gross_indiv + waived_mil_person - exempt_if_true, 0),
             )
             indiv_differs = np.abs(agi_indiv_false - agi_indiv_true) > 1e-3
             err_indiv_false = np.abs(supplied_agi_indiv - agi_indiv_false)
@@ -609,7 +556,7 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
                 # Pin the already-selected active-duty military pay election so
                 # active-duty and retirement optimizers agree on one combination.
                 branch_overrides["ar_claims_military_service_income_exemption"] = (
-                    claims_mil_svc_unit
+                    claims_mil_svc_person
                 )
             branch = get_override_branch(
                 sim,
@@ -662,10 +609,8 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
                 else:
                     err_net_j = None
                 if check_agi_indiv:
-                    b_claims_mil_i = tax_unit.project(
-                        branch.calculate(
-                            "ar_claims_military_service_income_exemption", period
-                        )
+                    b_claims_mil_i = branch.calculate(
+                        "ar_claims_military_service_income_exemption", period
                     )
                     waived_mil_i = where(
                         b_claims_mil_i,

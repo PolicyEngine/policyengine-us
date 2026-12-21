@@ -27,9 +27,17 @@ class dependent_care_assistance_exclusion(Variable):
     )
 
     def formula(tax_unit, period, parameters):
-        # Total employer-provided dependent care benefits (Form 2441 line 12,
-        # W-2 box 10).
-        benefits = add(tax_unit, period, ["dependent_care_employer_benefits"])
+        # Total employer-provided dependent care benefits of the filers (head
+        # and spouse; Form 2441 line 12, W-2 box 10). A dependent's own
+        # employer benefits belong on the dependent's separate return.
+        person = tax_unit.members
+        benefits = tax_unit.sum(
+            where(
+                person("is_tax_unit_head_or_spouse", period),
+                person("dependent_care_employer_benefits", period),
+                0,
+            )
+        )
         if not np.any(benefits > 0):
             return np.zeros_like(benefits)
         p = parameters(period).gov.irs.gross_income.dependent_care_assistance_programs

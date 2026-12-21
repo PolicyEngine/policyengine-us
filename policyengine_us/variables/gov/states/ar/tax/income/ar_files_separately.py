@@ -159,11 +159,11 @@ class ar_files_separately(Variable):
         # income. Total income (line 23) is each spouse's column of gross
         # income (including any waived active-duty military pay) less the
         # exemptions subtracted within it, before any floor.
-        claims_military_exemption = tax_unit(
+        claims_military_exemption = person(
             "ar_claims_military_service_income_exemption", period
         )
         waived_military_pay = where(
-            tax_unit.project(claims_military_exemption),
+            claims_military_exemption,
             0,
             max_(person("military_service_income", period), 0),
         )
@@ -174,35 +174,94 @@ class ar_files_separately(Variable):
             + person("ar_other_subtractions", period)
         )
         negative_total_income = tax_unit.any(head_or_spouse & (total_income < 0))
-        # When joint AGI is supplied directly without individual-column inputs
-        # and exceeds the AGI implied by underlying income inputs (e.g., joint
-        # AGI plus ar_other_subtractions or aggregate ar_exemptions with wages
-        # omitted), do not route to separate filing with zero individual income.
+        # When joint gross, AGI, or taxable income is supplied directly
+        # without individual-column inputs and exceeds the amount implied by
+        # underlying income inputs, do not route to separate filing with empty
+        # individual columns.
         incomplete_indiv_inputs = np.zeros(tax_unit.count, dtype=bool)
-        if has_input_for_period(sim, "ar_agi_joint", period) and not any(
+        has_indiv_column_input = any(
             has_input_for_period(sim, v, period)
             for v in (
+                "ar_gross_income_indiv",
                 "ar_agi_indiv",
                 "ar_taxable_income_indiv",
                 "ar_income_tax_before_non_refundable_credits_indiv",
             )
-        ):
-            gross_ref = (
-                person("ar_gross_income_indiv", period)
-                if has_input_for_period(sim, "ar_gross_income_joint", period)
-                else person("ar_gross_income_joint", period)
+        )
+        if not has_indiv_column_input:
+            gross_joint_supplied = has_input_for_period(
+                sim, "ar_gross_income_joint", period
             )
-            computed_joint_agi = tax_unit.sum(
-                where(
-                    head_or_spouse,
-                    gross_ref + waived_military_pay - person("ar_exemptions", period),
+            agi_joint_supplied = has_input_for_period(sim, "ar_agi_joint", period)
+            ti_joint_supplied = has_input_for_period(
+                sim, "ar_taxable_income_joint", period
+            )
+            net_ti_joint_supplied = has_input_for_period(
+                sim, "ar_net_taxable_income_joint", period
+            )
+            if gross_joint_supplied:
+                supplied_gross_j = tax_unit.sum(
+                    where(head_or_spouse, person("ar_gross_income_joint", period), 0)
+                )
+                indiv_gross = tax_unit.sum(
+                    where(head_or_spouse, person("ar_gross_income_indiv", period), 0)
+                )
+                incomplete_indiv_inputs = incomplete_indiv_inputs | (
+                    supplied_gross_j > indiv_gross + 1.0
+                )
+            if agi_joint_supplied:
+                gross_ref = (
+                    person("ar_gross_income_indiv", period)
+                    if gross_joint_supplied
+                    else person("ar_gross_income_joint", period)
+                )
+                computed_joint_agi = tax_unit.sum(
+                    where(
+                        head_or_spouse,
+                        gross_ref
+                        + waived_military_pay
+                        - person("ar_exemptions", period),
+                        0,
+                    )
+                )
+                supplied_joint_agi = tax_unit.sum(
+                    where(head_or_spouse, person("ar_agi_joint", period), 0)
+                )
+                incomplete_indiv_inputs = incomplete_indiv_inputs | (
+                    supplied_joint_agi > computed_joint_agi + 1.0
+                )
+            if ti_joint_supplied:
+                gross_ref_ti = (
+                    person("ar_gross_income_indiv", period)
+                    if gross_joint_supplied
+                    else person("ar_gross_income_joint", period)
+                )
+                computed_agi_for_ti = tax_unit.sum(
+                    where(
+                        head_or_spouse,
+                        gross_ref_ti
+                        + waived_military_pay
+                        - person("ar_exemptions", period),
+                        0,
+                    )
+                )
+                computed_ti_j = max_(
+                    computed_agi_for_ti
+                    - tax_unit.sum(person("ar_deduction_joint", period)),
                     0,
                 )
-            )
-            supplied_joint_agi = tax_unit.sum(
-                where(head_or_spouse, person("ar_agi_joint", period), 0)
-            )
-            incomplete_indiv_inputs = supplied_joint_agi > computed_joint_agi + 1.0
+                supplied_ti_j = tax_unit.sum(
+                    where(head_or_spouse, person("ar_taxable_income_joint", period), 0)
+                )
+                incomplete_indiv_inputs = incomplete_indiv_inputs | (
+                    supplied_ti_j > computed_ti_j + 1.0
+                )
+            if net_ti_joint_supplied and not agi_joint_supplied:
+                indiv_ti = tax_unit.sum(where(head_or_spouse, indiv_income, 0))
+                supplied_net_ti_j = tax_unit.sum(where(head_or_spouse, net_income, 0))
+                incomplete_indiv_inputs = incomplete_indiv_inputs | (
+                    supplied_net_ti_j > indiv_ti + 1.0
+                )
         # Compare after filing-method-sensitive credits.
         separate_cheaper = max_(itax_indiv - credit_sep - infl_sep, 0) < max_(
             itax_joint - credit_joint - infl_joint, 0

@@ -76,7 +76,7 @@ class ar_income_tax_before_non_refundable_credits_joint(Variable):
             ti_supplied = has_input_for_period(sim, "ar_taxable_income_joint", period)
             agi_supplied = has_input_for_period(sim, "ar_agi_joint", period)
             if agi_supplied:
-                claims_mil_flag = person.tax_unit(
+                claims_mil_flag = person(
                     "ar_claims_military_service_income_exemption", period
                 )
                 if has_input_for_period(sim, "ar_exemptions", period):
@@ -110,7 +110,11 @@ class ar_income_tax_before_non_refundable_credits_joint(Variable):
                 # tests that supply ar_taxable_income_joint with no gross
                 # income inputs.
                 has_real_gross = (gross_unit > 0) | agi_supplied
-                gross_unit = max_(gross_unit, ti_unit)
+                ded_unit = max_(
+                    person.tax_unit.sum(person("ar_deduction_joint", period)), 0
+                )
+                implied_from_ti = where(ti_unit > 0, ti_unit + ded_unit, 0)
+                gross_unit = max_(gross_unit, implied_from_ti)
             else:
                 has_real_gross = np.ones_like(gross_unit, dtype=bool)
             head = person("is_tax_unit_head", period)

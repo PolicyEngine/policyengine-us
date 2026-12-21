@@ -63,6 +63,9 @@ def _ar_joint_effective_status(person, period):
 
 def _eval_low_income_table(income_attributed_to_head, filing_status, dependents, p):
     status = filing_status.possible_values
+    # AR1000F instructions (p. 12) drop cents before reading the whole-dollar
+    # Low Income Tax Tables and gross-income exemption thresholds.
+    whole_income = np.floor(income_attributed_to_head + 1e-6)
     return select(
         [
             filing_status == status.SINGLE,
@@ -75,23 +78,15 @@ def _eval_low_income_table(income_attributed_to_head, filing_status, dependents,
             (filing_status == status.JOINT) & (dependents > 1),
         ],
         [
-            p.single.calc(income_attributed_to_head, right=True),
-            p.head_of_household.no_or_one_dependent.calc(
-                income_attributed_to_head, right=True
-            ),
-            p.head_of_household.two_or_more_dependents.calc(
-                income_attributed_to_head, right=True
-            ),
+            p.single.calc(whole_income, right=True),
+            p.head_of_household.no_or_one_dependent.calc(whole_income, right=True),
+            p.head_of_household.two_or_more_dependents.calc(whole_income, right=True),
             # Separate filers are ineligible to use the low income tax tables
             np.inf,
-            p.surviving_spouse.no_or_one_dependent.calc(
-                income_attributed_to_head, right=True
-            ),
-            p.surviving_spouse.two_or_more_dependents.calc(
-                income_attributed_to_head, right=True
-            ),
-            p.joint.no_or_one_dependent.calc(income_attributed_to_head, right=True),
-            p.joint.two_or_more_dependents.calc(income_attributed_to_head, right=True),
+            p.surviving_spouse.no_or_one_dependent.calc(whole_income, right=True),
+            p.surviving_spouse.two_or_more_dependents.calc(whole_income, right=True),
+            p.joint.no_or_one_dependent.calc(whole_income, right=True),
+            p.joint.two_or_more_dependents.calc(whole_income, right=True),
         ],
         default=0,
     )
@@ -167,13 +162,12 @@ class ar_low_income_tax_joint(Variable):
                 )
             )
         )
-        claims_military_exemption_flag = person.tax_unit(
+        claims_military_exemption_flag = person(
             "ar_claims_military_service_income_exemption", period
         )
-        claims_military_service_exemption = (
-            person.tax_unit.any(
-                ~is_dependent & (person("military_service_income", period) > 0)
-            )
+        claims_military_service_exemption = person.tax_unit.any(
+            ~is_dependent
+            & (person("military_service_income", period) > 0)
             & claims_military_exemption_flag
         )
 
@@ -251,20 +245,32 @@ class ar_low_income_tax_joint(Variable):
             )
             extra_agi_adj = person.tax_unit.sum(where(is_dependent, 0, mil_income))
 
+        if has_input_for_period(sim, "ar_taxable_income_joint", period):
+            ti_unit = max_(
+                person.tax_unit.sum(person("ar_taxable_income_joint", period)), 0
+            )
+            if has_input_for_period(sim, "ar_agi_joint", period):
+                implied_from_ti = ti_unit
+            else:
+                ded_unit = max_(
+                    person.tax_unit.sum(person("ar_deduction_joint", period)), 0
+                )
+                implied_from_ti = where(ti_unit > 0, ti_unit + ded_unit, 0)
+            base_income = max_(base_income, implied_from_ti)
+
         exempt_other = add(person, period, _AR_LOW_INCOME_EXEMPT_SOURCES)
         # Employee-paid pretax salary reductions (401k, 403b, HSA, pretax
         # health premiums, and excluded employer-provided dependent-care
         # benefits) reduce Box 1 wages (irs_employment_income) but remain part
         # of total income from all sources under § 26-51-301(g) / Qual. 1.
         ar_taxable_dep_care = person("ar_taxable_dependent_care_benefits", period)
-        excluded_dep_care = max_(
-            person("dependent_care_employer_benefits", period) - ar_taxable_dep_care,
-            0,
-        )
+        dep_care_emp = person("dependent_care_employer_benefits", period)
+        pretax_dep_care_taxable = min_(ar_taxable_dep_care, dep_care_emp)
+        excluded_dep_care = max_(dep_care_emp - ar_taxable_dep_care, 0)
         emp_inc = person("employment_income", period)
         irs_emp_inc = person("irs_employment_income", period)
         known_pretax = max_(
-            person("pre_tax_contributions", period) - ar_taxable_dep_care,
+            person("pre_tax_contributions", period) - pretax_dep_care_taxable,
             excluded_dep_care,
         )
         # When Box 1 wages are supplied directly (without employment_income),
@@ -277,7 +283,7 @@ class ar_low_income_tax_joint(Variable):
             excluded_dep_care,
         )
         excluded_pretax_wages = max_(
-            emp_inc - irs_emp_inc - ar_taxable_dep_care,
+            emp_inc - irs_emp_inc - pretax_dep_care_taxable,
             pretax_floor,
         )
         exempt_other = exempt_other + excluded_pretax_wages

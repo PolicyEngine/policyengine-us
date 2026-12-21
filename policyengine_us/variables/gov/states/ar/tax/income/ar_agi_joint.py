@@ -28,7 +28,7 @@ class ar_agi_joint(Variable):
     def formula(person, period, parameters):
         gross_income = person("ar_gross_income_joint", period)
         income_exemptions = person("ar_exemptions", period)
-        claims_military_exemption = person.tax_unit(
+        claims_military_exemption = person(
             "ar_claims_military_service_income_exemption", period
         )
         waived_military_pay = where(

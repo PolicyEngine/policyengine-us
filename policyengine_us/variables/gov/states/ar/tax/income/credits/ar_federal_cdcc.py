@@ -1,8 +1,6 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.irs.income.adjusted_earnings import (
-    earnings_before_zero_floor,
-)
 from policyengine_us.variables.gov.states.ar.tax.income.ar_taxable_dependent_care_benefits import (
+    ar_earned_before_zero_floor,
     ar_lesser_head_spouse_earned,
 )
 
@@ -78,49 +76,68 @@ class ar_federal_cdcc(Variable):
 
         # AR2441 lines 4-5 & 26 CFR § 1.21-2(b)(3): earned income for the
         # credit includes taxable dependent-care benefits (line 25 / 1040 line
-        # 1e) in addition to Box 1 wages and net self-employment earnings.
-        if any(
-            has_input_for_period(sim, v, period)
-            for v in (
-                "min_head_spouse_earned",
-                "head_earned",
-                "spouse_earned",
-                "adjusted_earnings",
+        # 1e), waived active-duty military compensation taxed by Arkansas, and
+        # active farm/partnership SE earnings in addition to Box 1 wages and
+        # Schedule C earnings.
+        excluded_mw = person("excluded_medicaid_waiver_payments", period)
+        on_line_1z = person(
+            "elects_medicaid_waiver_payments_in_earned_income", period
+        ) | person("elects_medicaid_waiver_payments_in_actc_earned_income", period)
+        waived_mil_pay = where(
+            person("ar_claims_military_service_income_exemption", period),
+            0,
+            max_(person("military_service_income", period), 0),
+        )
+        ar_taxable_wages = (
+            person("irs_employment_income", period)
+            - excluded_mw * ~on_line_1z
+            + ar_taxable_dep_care
+            + waived_mil_pay
+        )
+        ar_credit_earnings = max_(
+            0,
+            ar_earned_before_zero_floor(person, period, parameters, ar_taxable_wages),
+        )
+        calc_head_earned = tax_unit.sum(is_head * ar_credit_earnings)
+        calc_spouse_earned = tax_unit.sum(is_spouse * ar_credit_earnings)
+        calc_earned_limit = ar_lesser_head_spouse_earned(
+            tax_unit, period, parameters, calc_head_earned, calc_spouse_earned
+        )
+
+        adj_supplied = has_input_for_period(sim, "adjusted_earnings", period)
+        head_supplied = has_input_for_period(sim, "head_earned", period)
+        spouse_supplied = has_input_for_period(sim, "spouse_earned", period)
+        min_supplied = has_input_for_period(sim, "min_head_spouse_earned", period)
+
+        if min_supplied:
+            supplied_min = tax_unit("min_head_spouse_earned", period)
+            fed_min = ar_lesser_head_spouse_earned(
+                tax_unit,
+                period,
+                parameters,
+                tax_unit("head_earned", period),
+                tax_unit("spouse_earned", period),
             )
-        ):
-            if has_input_for_period(sim, "min_head_spouse_earned", period):
-                earned_limit = tax_unit("min_head_spouse_earned", period)
-            else:
-                head_earned = tax_unit("head_earned", period) + tax_unit.sum(
-                    is_head * ar_taxable_dep_care
-                )
-                spouse_earned = tax_unit("spouse_earned", period) + tax_unit.sum(
-                    is_spouse * ar_taxable_dep_care
-                )
-                earned_limit = ar_lesser_head_spouse_earned(
-                    tax_unit, period, parameters, head_earned, spouse_earned
-                )
-        else:
-            excluded_mw = person("excluded_medicaid_waiver_payments", period)
-            on_line_1z = person(
-                "elects_medicaid_waiver_payments_in_earned_income", period
-            ) | person("elects_medicaid_waiver_payments_in_actc_earned_income", period)
-            ar_taxable_wages = (
-                person("irs_employment_income", period)
-                - excluded_mw * ~on_line_1z
-                + ar_taxable_dep_care
+            ar_extra_limit = max_(calc_earned_limit - fed_min, 0)
+            earned_limit = supplied_min + ar_extra_limit
+        elif head_supplied or spouse_supplied or adj_supplied:
+            extra_person = ar_taxable_dep_care + waived_mil_pay
+            head_earned = (
+                tax_unit("head_earned", period) + tax_unit.sum(is_head * extra_person)
+                if (head_supplied or adj_supplied)
+                else calc_head_earned
             )
-            ar_credit_earnings = max_(
-                0,
-                earnings_before_zero_floor(
-                    person, period, parameters, ar_taxable_wages
-                ),
+            spouse_earned = (
+                tax_unit("spouse_earned", period)
+                + tax_unit.sum(is_spouse * extra_person)
+                if (spouse_supplied or adj_supplied)
+                else calc_spouse_earned
             )
-            head_earned = tax_unit.sum(is_head * ar_credit_earnings)
-            spouse_earned = tax_unit.sum(is_spouse * ar_credit_earnings)
             earned_limit = ar_lesser_head_spouse_earned(
                 tax_unit, period, parameters, head_earned, spouse_earned
             )
+        else:
+            earned_limit = calc_earned_limit
 
         # AR2441 lines 4-6: cap at the lower of head and spouse earnings.
         relevant_expenses = min_(capped_expenses, earned_limit)

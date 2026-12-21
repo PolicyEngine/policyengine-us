@@ -28,7 +28,11 @@ class ar_retirement_or_disability_benefits_exemption_person(Variable):
         ira_distributions = add(
             person,
             period,
-            ["taxable_ira_distributions", "taxable_roth_conversions"],
+            [
+                "taxable_ira_distributions",
+                "taxable_roth_conversions",
+                "ar_unallocated_taxable_retirement_distributions",
+            ],
         )
         age_eligible_ira_distributions = ira_age_eligible * ira_distributions
         return head_or_spouse * (

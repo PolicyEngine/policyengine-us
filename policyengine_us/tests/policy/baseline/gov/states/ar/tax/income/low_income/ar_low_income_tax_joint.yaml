@@ -907,13 +907,13 @@
         employment_income: 22_300
         military_service_income: 4_000
         ar_agi_joint: 26_300
+        ar_claims_military_service_income_exemption: false
       p2:
         age: 38
     tax_units:
       tu:
         members: [p1, p2]
         filing_status: JOINT
-        ar_claims_military_service_income_exemption: false
     households:
       hh:
         members: [p1, p2]
@@ -1260,7 +1260,7 @@
         members: [head, spouse]
         state_code: AR
   output:
-    ar_claims_military_service_income_exemption: false
+    ar_claims_military_service_income_exemption: [false, false]
     ar_income_tax: 65
 
 - name: Directly reported non-Schedule D capital gains count toward all-source low-income cutoff

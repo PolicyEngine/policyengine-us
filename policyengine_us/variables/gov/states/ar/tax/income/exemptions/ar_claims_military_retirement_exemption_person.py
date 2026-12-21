@@ -43,6 +43,24 @@ class ar_claims_military_retirement_exemption_person(Variable):
 
         allows_remaining = p_ret.military_retirement_allows_remaining_cap
         sim = person.simulation
+
+        # Under 2018-2022 Act 141 §3(f), an explicit civilian retirement claim
+        # precludes claiming the military retirement exemption for that person.
+        # Apply this statutory constraint before amount-based inference so equal
+        # civilian and military retirement amounts cannot set both flags true.
+        if not allows_remaining and has_input_for_period(
+            sim,
+            "ar_claims_retirement_or_disability_benefits_exemption_person",
+            period,
+        ):
+            explicit_civ = person(
+                "ar_claims_retirement_or_disability_benefits_exemption_person",
+                period,
+            )
+            has_mil_ret = has_mil_ret & ~explicit_civ
+            if not np.any(has_mil_ret):
+                return has_mil_ret
+
         if has_input_for_period(
             sim,
             "ar_capped_retirement_or_disability_benefits_exemption_person",
@@ -67,21 +85,6 @@ class ar_claims_military_retirement_exemption_person(Variable):
 
         if any(has_input_for_period(sim, v, period) for v in _FINAL_FIXED_VARS):
             return has_mil_ret
-
-        # Under 2018-2022 Act 141 §3(f), an explicit civilian retirement claim
-        # precludes claiming the military retirement exemption for that person.
-        if not allows_remaining and has_input_for_period(
-            sim,
-            "ar_claims_retirement_or_disability_benefits_exemption_person",
-            period,
-        ):
-            explicit_civ = person(
-                "ar_claims_retirement_or_disability_benefits_exemption_person",
-                period,
-            )
-            has_mil_ret = has_mil_ret & ~explicit_civ
-            if not np.any(has_mil_ret):
-                return has_mil_ret
 
         tax_unit = person.tax_unit
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
@@ -163,17 +166,19 @@ class ar_claims_military_retirement_exemption_person(Variable):
             person(_PRE_CREDIT_INDIV_VAR, period) if pre_indiv_supplied else None
         )
 
-        # When ar_agi_joint is not supplied, resolve and pin the tax-unit
-        # active-duty military pay election first so active-duty and
-        # retirement optimizers select from one compatible combination.
-        pin_mil_svc = (not agi_joint_supplied) and np.any(
-            ~is_dependent & (person("military_service_income", period) > 0)
-        )
-        claims_mil_svc = (
-            sim.tax_unit("ar_claims_military_service_income_exemption", period)
-            if pin_mil_svc
-            else None
-        )
+        # When ar_claims_military_service_income_exemption is not already
+        # overridden, resolve and pin the per-person active-duty military pay
+        # election first so active-duty and retirement optimizers select from
+        # one compatible combination.
+        pin_mil_svc = False
+        claims_mil_svc = None
+        if not has_input_for_period(
+            sim, "ar_claims_military_service_income_exemption", period
+        ) and np.any(~is_dependent & (person("military_service_income", period) > 0)):
+            pin_mil_svc = True
+            claims_mil_svc = person(
+                "ar_claims_military_service_income_exemption", period
+            )
 
         def eval_branch(claims_mask, tag):
             reserved = set(sim._get_visible_branch_names()) | set(sim.branches)
@@ -214,10 +219,8 @@ class ar_claims_military_retirement_exemption_person(Variable):
                 err_agi_ju = None
                 if agi_joint_supplied:
                     b_exempt = branch.calculate("ar_exemptions", period)
-                    b_claims_mil = tax_unit.project(
-                        branch.calculate(
-                            "ar_claims_military_service_income_exemption", period
-                        )
+                    b_claims_mil = branch.calculate(
+                        "ar_claims_military_service_income_exemption", period
                     )
                     waived_mil = where(b_claims_mil, 0, mil_pay)
                     calc_agi_j = where(
@@ -234,10 +237,8 @@ class ar_claims_military_retirement_exemption_person(Variable):
                 err_agi_i = None
                 if agi_indiv_supplied:
                     b_exempt_i = branch.calculate("ar_exemptions", period)
-                    b_claims_mil_i = tax_unit.project(
-                        branch.calculate(
-                            "ar_claims_military_service_income_exemption", period
-                        )
+                    b_claims_mil_i = branch.calculate(
+                        "ar_claims_military_service_income_exemption", period
                     )
                     waived_mil_i = where(b_claims_mil_i, 0, mil_pay)
                     calc_agi_i = where(

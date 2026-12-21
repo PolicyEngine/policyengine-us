@@ -24,15 +24,19 @@ class taxable_dependent_care_benefits(Variable):
 
     def formula(person, period, parameters):
         tax_unit = person.tax_unit
+        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         benefits = person("dependent_care_employer_benefits", period)
-        # The tax_unit projector returns each member's unit-level value.
-        unit_benefits = tax_unit.sum(benefits)
+        filer_benefits = where(head_or_spouse, benefits, 0)
+        # Allocate the tax unit's Form 2441 Part III exclusion only across the
+        # filers (head and spouse); a dependent's own employer benefits belong
+        # on the dependent's separate return.
+        unit_filer_benefits = tax_unit.sum(filer_benefits)
         exclusion = tax_unit("dependent_care_assistance_exclusion", period)
-        unit_taxable = max_(unit_benefits - exclusion, 0)
+        unit_filer_taxable = max_(unit_filer_benefits - exclusion, 0)
         share = np.divide(
-            benefits,
-            unit_benefits,
-            out=np.zeros_like(benefits),
-            where=unit_benefits > 0,
+            filer_benefits,
+            unit_filer_benefits,
+            out=np.zeros_like(filer_benefits),
+            where=unit_filer_benefits > 0,
         )
-        return unit_taxable * share
+        return where(head_or_spouse, unit_filer_taxable * share, benefits)

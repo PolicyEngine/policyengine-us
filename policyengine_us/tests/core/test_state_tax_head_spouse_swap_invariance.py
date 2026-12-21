@@ -394,12 +394,14 @@ def _edge_cases(states):
                 "state": "AR",
                 "adults": [
                     adult(
-                        40, employment_income=40_000.0, military_service_income=5_000.0
+                        40,
+                        employment_income=40_000.0,
+                        military_service_income=5_000.0,
+                        ar_claims_military_service_income_exemption=False,
                     ),
                     adult(38, employment_income=40_000.0),
                 ],
                 "dependents": [],
-                "tax_unit": {"ar_claims_military_service_income_exemption": False},
             }
         )
     return edge
@@ -489,11 +491,10 @@ def _own_amounts(sim, year, column):
         return np.asarray(sim.calculate(name, year), dtype=float)
 
     if column == "ar_agi_indiv":
-        unit = np.asarray(sim.populations["tax_unit"].members_entity_id)
         claims_mil = np.asarray(
             sim.calculate("ar_claims_military_service_income_exemption", year),
             dtype=bool,
-        )[unit]
+        )
         waived_mil = np.where(
             claims_mil, 0.0, np.maximum(calc("military_service_income"), 0.0)
         )

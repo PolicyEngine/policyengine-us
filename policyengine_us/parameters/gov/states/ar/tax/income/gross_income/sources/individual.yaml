@@ -23,6 +23,7 @@ values:
     - taxable_403b_distributions # Line 17A/17B
     - taxable_sep_distributions # Line 17A/17B
     - keogh_distributions # Line 17A/17B
+    - ar_unallocated_taxable_retirement_distributions # Line 17A/17B
     - taxable_disability_benefits # Line 17A/17B
     - rental_income # Line 18
     - partnership_s_corp_income # Line 18
@@ -64,6 +65,7 @@ values:
     - taxable_403b_distributions # Line 18A/18B
     - taxable_sep_distributions # Line 18A/18B
     - keogh_distributions # Line 18A/18B
+    - ar_unallocated_taxable_retirement_distributions # Line 18A/18B
     - taxable_disability_benefits # Line 18A/18B
     - rental_income # Line 19
     - partnership_s_corp_income # Line 19
@@ -95,6 +97,7 @@ values:
     - taxable_403b_distributions # Line 18A/18B
     - taxable_sep_distributions # Line 18A/18B
     - keogh_distributions # Line 18A/18B
+    - ar_unallocated_taxable_retirement_distributions # Line 18A/18B
     - taxable_disability_benefits # Line 18A/18B
     - rental_income # Line 19
     - partnership_s_corp_income # Line 19
@@ -126,6 +129,7 @@ values:
     - taxable_403b_distributions # Line 18A/18B
     - taxable_sep_distributions # Line 18A/18B
     - keogh_distributions # Line 18A/18B
+    - ar_unallocated_taxable_retirement_distributions # Line 18A/18B
     - taxable_disability_benefits # Line 18A/18B
     - rental_income # Line 19
     - partnership_s_corp_income # Line 19

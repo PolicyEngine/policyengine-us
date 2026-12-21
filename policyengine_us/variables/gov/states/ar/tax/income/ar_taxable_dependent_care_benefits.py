@@ -1,4 +1,22 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.adjusted_earnings import (
+    earnings_before_zero_floor,
+)
+
+
+def ar_earned_before_zero_floor(person, period, parameters, taxable_wages):
+    """IRC §32(c)(2) / §1402(a) earned income before the zero floor.
+
+    Includes Schedule F farm operations and active general-partner
+    self-employment earnings alongside Schedule C net profit and wages so
+    farm and active partnership income are not omitted from dependent-care
+    and childcare earned-income limits.
+    """
+    return (
+        earnings_before_zero_floor(person, period, parameters, taxable_wages)
+        + person("farm_operations_income", period)
+        + person("partnership_self_employment_net_earnings", period)
+    )
 
 
 def ar_lesser_head_spouse_earned(
@@ -96,12 +114,35 @@ class ar_taxable_dependent_care_benefits(Variable):
             p_cap["SINGLE"],
             p_cap[eff_status],
         )
+        sim = person.simulation
+        is_head = person("is_tax_unit_head", period)
+        is_spouse = person("is_tax_unit_spouse", period)
+        excluded_mw = person("excluded_medicaid_waiver_payments", period)
+        on_line_1z = person(
+            "elects_medicaid_waiver_payments_in_earned_income", period
+        ) | person("elects_medicaid_waiver_payments_in_actc_earned_income", period)
+        base_taxable_wages = (
+            person("irs_employment_income", period) - excluded_mw * ~on_line_1z
+        )
+        ar_base_earned = max_(
+            0,
+            ar_earned_before_zero_floor(person, period, parameters, base_taxable_wages),
+        )
+        adj_supplied = has_input_for_period(sim, "adjusted_earnings", period)
+        if has_input_for_period(sim, "head_earned", period) or adj_supplied:
+            head_earned = tax_unit("head_earned", period)
+        else:
+            head_earned = tax_unit.sum(is_head * ar_base_earned)
+        if has_input_for_period(sim, "spouse_earned", period) or adj_supplied:
+            spouse_earned = tax_unit("spouse_earned", period)
+        else:
+            spouse_earned = tax_unit.sum(is_spouse * ar_base_earned)
         earned_income_limit = ar_lesser_head_spouse_earned(
             tax_unit,
             period,
             parameters,
-            tax_unit("head_earned", period),
-            tax_unit("spouse_earned", period),
+            head_earned,
+            spouse_earned,
         )
         qualified_expenses = where(
             tax_unit("count_cdcc_eligible", period) > 0,

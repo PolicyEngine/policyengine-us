@@ -97,8 +97,10 @@ class ar_uses_low_income_tax_tables(Variable):
                 claims_retirement = np.zeros(tax_unit.count, dtype=bool)
             is_dependent = person("is_tax_unit_dependent", period)
             claims_military = tax_unit.any(
-                ~is_dependent & (person("military_service_income", period) > 0)
-            ) & tax_unit("ar_claims_military_service_income_exemption", period)
+                ~is_dependent
+                & (person("military_service_income", period) > 0)
+                & person("ar_claims_military_service_income_exemption", period)
+            )
             low_income_tax = where(
                 claims_retirement | claims_military, np.inf, low_income_tax
             )

@@ -742,7 +742,7 @@
     households:
       hh: {members: [a, b], state_code: AR}
   output:
-    ar_claims_military_service_income_exemption: false
+    ar_claims_military_service_income_exemption: [false, false]
     ar_income_tax: 147
 
 - name: Pre-credit unit override preserves low-income military retirement waiver and credit
@@ -796,10 +796,10 @@
   absolute_error_margin: 0.01
   input:
     people:
-      a: {age: 67, employment_income: 50_000, military_service_income: 400, ar_agi_joint: 50_400}
+      a: {age: 67, employment_income: 50_000, military_service_income: 400, ar_agi_joint: 50_400, ar_claims_military_service_income_exemption: true}
       b: {age: 66, taxable_pension_income: 400, ar_agi_joint: 0}
     tax_units:
-      tu: {members: [a, b], ar_claims_military_service_income_exemption: true}
+      tu: {members: [a, b]}
     households:
       hh: {members: [a, b], state_code: AR}
   output:

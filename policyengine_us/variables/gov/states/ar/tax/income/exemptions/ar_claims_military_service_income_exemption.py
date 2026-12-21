@@ -7,18 +7,20 @@ _FINAL_FIXED_VARS = (
 )
 _PRE_CREDIT_UNIT_VAR = "ar_income_tax_before_non_refundable_credits_unit"
 _PRE_CREDIT_JOINT_VAR = "ar_income_tax_before_non_refundable_credits_joint"
+_PRE_CREDIT_INDIV_VAR = "ar_income_tax_before_non_refundable_credits_indiv"
 
 
 class ar_claims_military_service_income_exemption(Variable):
     value_type = bool
-    entity = TaxUnit
-    label = "Tax unit claims the Arkansas active-duty military pay exemption"
+    entity = Person
+    label = "Person claims the Arkansas active-duty military pay exemption"
     documentation = (
-        "Whether an Arkansas tax unit claims the active-duty military service "
-        "pay exclusion under A.C.A. § 26-51-306 rather than waiving it and "
-        "including military service income in Arkansas AGI to qualify for the "
-        "Low Income Tax Tables under A.C.A. § 26-51-301(h) and AR1000F Line "
-        "26. Filers choose whichever yields lower Arkansas income tax."
+        "Whether an Arkansas head or spouse claims the active-duty military "
+        "service pay exclusion under A.C.A. § 26-51-306 rather than waiving "
+        "it and including military service income in Arkansas AGI to qualify "
+        "for the Low Income Tax Tables under A.C.A. § 26-51-301(h), raise "
+        "charitable or childcare limits, or optimize combined/joint filing. "
+        "Each service member elects whichever yields lower Arkansas income tax."
     )
     definition_period = YEAR
     reference = (
@@ -28,52 +30,79 @@ class ar_claims_military_service_income_exemption(Variable):
     )
     defined_for = StateCode.AR
 
-    def formula(tax_unit, period, parameters):
-        person = tax_unit.members
+    def formula(person, period, parameters):
         is_dependent = person("is_tax_unit_dependent", period)
-        mil_non_dep = where(is_dependent, 0, person("military_service_income", period))
-        has_military = tax_unit.any(mil_non_dep > 0)
+        mil_pay = where(
+            is_dependent, 0, max_(person("military_service_income", period), 0)
+        )
+        has_military = mil_pay > 0
         if not np.any(has_military):
             return has_military
 
-        sim = tax_unit.simulation
-        # If ar_agi_joint was supplied directly, infer whether the supplied AGI
-        # already includes the non-dependent military pay (i.e. waived).
-        if has_input_for_period(sim, "ar_agi_joint", period):
-            supplied_agi = tax_unit.sum(person("ar_agi_joint", period))
-            gross_non_dep = where(
-                is_dependent, 0, person("ar_gross_income_joint", period)
-            )
-            exempt_non_dep = where(is_dependent, 0, person("ar_exemptions", period))
-            unwaived_agi = tax_unit.sum(gross_non_dep - exempt_non_dep)
-            waived_agi = tax_unit.sum(gross_non_dep + mil_non_dep - exempt_non_dep)
-            already_waived = (waived_agi > unwaived_agi + 1e-2) & (
-                np.abs(supplied_agi - waived_agi) < np.abs(supplied_agi - unwaived_agi)
-            )
-            return has_military & ~already_waived
-
-        blocked = np.zeros_like(has_military, dtype=bool)
+        sim = person.simulation
         if any(has_input_for_period(sim, v, period) for v in _FINAL_FIXED_VARS):
-            blocked = np.ones_like(has_military, dtype=bool)
-        if has_input_for_period(sim, "ar_files_separately", period):
-            blocked = blocked | tax_unit("ar_files_separately", period)
+            return has_military
 
-        in_ar = tax_unit.household("state_code", period) == StateCode.AR
-        candidate = in_ar & has_military & ~blocked
+        tax_unit = person.tax_unit
+        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        in_ar = person.household("state_code", period) == StateCode.AR
+        candidate = in_ar & head_or_spouse & has_military
         if not np.any(candidate):
             return has_military
 
+        is_head = person("is_tax_unit_head", period)
+        slot_a = candidate & is_head
+        slot_b = candidate & ~is_head
+
+        agi_joint_supplied = has_input_for_period(sim, "ar_agi_joint", period)
+        agi_indiv_supplied = has_input_for_period(sim, "ar_agi_indiv", period)
         taxable_joint_supplied = has_input_for_period(
             sim, "ar_taxable_income_joint", period
+        )
+        taxable_indiv_supplied = has_input_for_period(
+            sim, "ar_taxable_income_indiv", period
         )
         net_ti_joint_supplied = has_input_for_period(
             sim, "ar_net_taxable_income_joint", period
         )
         pre_unit_supplied = has_input_for_period(sim, _PRE_CREDIT_UNIT_VAR, period)
         pre_joint_supplied = has_input_for_period(sim, _PRE_CREDIT_JOINT_VAR, period)
-        supplied_net_ti_j = (
+        pre_indiv_supplied = has_input_for_period(sim, _PRE_CREDIT_INDIV_VAR, period)
+
+        check_ti_joint = taxable_joint_supplied and not agi_joint_supplied
+        check_ti_indiv = taxable_indiv_supplied and not agi_indiv_supplied
+        check_net_ti_joint = net_ti_joint_supplied and not agi_joint_supplied
+        need_files_sep = (
+            agi_joint_supplied
+            or agi_indiv_supplied
+            or check_ti_joint
+            or check_ti_indiv
+            or check_net_ti_joint
+            or pre_unit_supplied
+            or pre_joint_supplied
+            or pre_indiv_supplied
+        )
+
+        gross_joint = (
+            person("ar_gross_income_joint", period) if agi_joint_supplied else None
+        )
+        gross_indiv = person("ar_gross_income_indiv", period)
+        supplied_agi_j = person("ar_agi_joint", period) if agi_joint_supplied else None
+        supplied_agi_j_unit = (
+            tax_unit.sum(supplied_agi_j) if agi_joint_supplied else None
+        )
+        supplied_agi_i = person("ar_agi_indiv", period) if agi_indiv_supplied else None
+        supplied_ti_j = (
+            tax_unit.sum(person("ar_taxable_income_joint", period))
+            if check_ti_joint
+            else None
+        )
+        supplied_ti_i = (
+            person("ar_taxable_income_indiv", period) if check_ti_indiv else None
+        )
+        supplied_net_j = (
             tax_unit.sum(person("ar_net_taxable_income_joint", period))
-            if net_ti_joint_supplied
+            if check_net_ti_joint
             else None
         )
         supplied_pre_unit = (
@@ -84,11 +113,8 @@ class ar_claims_military_service_income_exemption(Variable):
             if pre_joint_supplied
             else None
         )
-        need_files_sep = (
-            taxable_joint_supplied
-            or net_ti_joint_supplied
-            or pre_unit_supplied
-            or pre_joint_supplied
+        supplied_pre_indiv = (
+            person(_PRE_CREDIT_INDIV_VAR, period) if pre_indiv_supplied else None
         )
 
         def eval_branch(claims_mask, tag):
@@ -106,95 +132,286 @@ class ar_claims_military_service_income_exemption(Variable):
                 inherit_calculated=False,
             )
             try:
-                tax = branch.calculate("ar_income_tax", period)
+                tax = tax_unit.project(branch.calculate("ar_income_tax", period))
                 files_sep = (
-                    branch.calculate("ar_files_separately", period)
+                    tax_unit.project(branch.calculate("ar_files_separately", period))
                     if need_files_sep
                     else None
                 )
                 uses_li = (
-                    branch.calculate("ar_uses_low_income_tax_tables", period)
-                    if (taxable_joint_supplied or net_ti_joint_supplied)
+                    tax_unit.project(
+                        branch.calculate("ar_uses_low_income_tax_tables", period)
+                    )
+                    if (check_ti_joint or check_net_ti_joint)
                     else None
                 )
-                if net_ti_joint_supplied:
+                waived_mil = where(claims_mask, 0, mil_pay)
+                err_agi_jp = None
+                err_agi_ju = None
+                if agi_joint_supplied:
+                    b_exempt = branch.calculate("ar_exemptions", period)
+                    calc_agi_j = where(
+                        is_dependent, 0, gross_joint + waived_mil - b_exempt
+                    )
+                    err_agi_jp = tax_unit.sum(
+                        where(
+                            head_or_spouse,
+                            np.abs(calc_agi_j - supplied_agi_j),
+                            0.0,
+                        )
+                    )
+                    err_agi_ju = np.abs(tax_unit.sum(calc_agi_j) - supplied_agi_j_unit)
+                err_agi_i = None
+                if agi_indiv_supplied:
+                    b_exempt_i = branch.calculate("ar_exemptions", period)
+                    calc_agi_i = where(
+                        is_dependent,
+                        0,
+                        max_(gross_indiv + waived_mil - b_exempt_i, 0),
+                    )
+                    err_agi_i = tax_unit.sum(
+                        where(
+                            head_or_spouse,
+                            np.abs(calc_agi_i - supplied_agi_i),
+                            0.0,
+                        )
+                    )
+                err_ti_j = None
+                if check_ti_joint:
                     b_agi_j = branch.calculate("ar_agi_joint", period)
                     b_ded_j = branch.calculate("ar_deduction_joint", period)
-                    calc_net_ti = where(
-                        uses_li,
-                        max_(tax_unit.sum(b_agi_j), 0),
-                        max_(tax_unit.sum(b_agi_j) - tax_unit.sum(b_ded_j), 0),
+                    calc_ti_j = max_(tax_unit.sum(b_agi_j) - tax_unit.sum(b_ded_j), 0)
+                    err_ti_j = np.abs(calc_ti_j - supplied_ti_j)
+                err_ti_i = None
+                if check_ti_indiv:
+                    b_agi_i = branch.calculate("ar_agi_indiv", period)
+                    b_ded_i = branch.calculate("ar_deduction_indiv", period)
+                    calc_ti_i = max_(b_agi_i - b_ded_i, 0)
+                    err_ti_i = tax_unit.sum(
+                        where(head_or_spouse, np.abs(calc_ti_i - supplied_ti_i), 0.0)
                     )
-                    err_net_ti = np.abs(calc_net_ti - supplied_net_ti_j)
-                else:
-                    err_net_ti = None
+                err_net_j = None
+                if check_net_ti_joint:
+                    b_agi_j2 = branch.calculate("ar_agi_joint", period)
+                    b_ded_j2 = branch.calculate("ar_deduction_joint", period)
+                    calc_net_j = where(
+                        uses_li,
+                        max_(tax_unit.sum(b_agi_j2), 0),
+                        max_(tax_unit.sum(b_agi_j2) - tax_unit.sum(b_ded_j2), 0),
+                    )
+                    err_net_j = np.abs(calc_net_j - supplied_net_j)
                 err_pre_unit = None
                 err_pre_joint = None
-                if pre_unit_supplied or pre_joint_supplied:
-                    pj_var = sim.tax_benefit_system.variables[_PRE_CREDIT_JOINT_VAR]
-                    calc_pj = tax_unit.sum(
-                        pj_var.get_formula(period)(branch.person, period, parameters)
-                    )
-                    if pre_joint_supplied:
-                        err_pre_joint = np.abs(calc_pj - supplied_pre_joint)
-                    if pre_unit_supplied:
+                err_pre_indiv = None
+                if pre_unit_supplied or pre_joint_supplied or pre_indiv_supplied:
+                    p_main = parameters(period).gov.states.ar.tax.income.rates.main
+                    calc_pj = None
+                    calc_pi = None
+                    if pre_joint_supplied or pre_unit_supplied:
+                        pj_var = sim.tax_benefit_system.variables[_PRE_CREDIT_JOINT_VAR]
+                        calc_pj = pj_var.get_formula(period)(
+                            branch.person, period, parameters
+                        )
+                    if pre_indiv_supplied or pre_unit_supplied:
                         from policyengine_us.variables.gov.states.ar.tax.income.ar_income_tax_helpers import (
                             ar_regular_income_tax,
                         )
 
-                        p_main = parameters(period).gov.states.ar.tax.income.rates.main
                         ti_i = branch.calculate("ar_taxable_income_indiv", period)
-                        calc_pi = tax_unit.sum(
-                            max_(ar_regular_income_tax(ti_i, p_main), 0)
+                        calc_pi = max_(ar_regular_income_tax(ti_i, p_main), 0)
+                    if pre_unit_supplied:
+                        calc_pu = where(
+                            files_sep, tax_unit.sum(calc_pi), tax_unit.sum(calc_pj)
                         )
-                        calc_pu = where(files_sep, calc_pi, calc_pj)
                         err_pre_unit = np.abs(calc_pu - supplied_pre_unit)
-                return tax, files_sep, uses_li, err_net_ti, err_pre_unit, err_pre_joint
+                    if pre_joint_supplied:
+                        err_pre_joint = np.abs(
+                            tax_unit.sum(calc_pj) - supplied_pre_joint
+                        )
+                    if pre_indiv_supplied:
+                        err_pre_indiv = tax_unit.sum(
+                            where(
+                                head_or_spouse,
+                                np.abs(calc_pi - supplied_pre_indiv),
+                                0.0,
+                            )
+                        )
+                return (
+                    tax,
+                    files_sep,
+                    uses_li,
+                    err_agi_jp,
+                    err_agi_ju,
+                    err_agi_i,
+                    err_ti_j,
+                    err_ti_i,
+                    err_net_j,
+                    err_pre_unit,
+                    err_pre_joint,
+                    err_pre_indiv,
+                )
             finally:
                 sim.branches.pop(branch_name, None)
 
-        keep_res = eval_branch(has_military.copy(), "keep")
-        waive_res = eval_branch(has_military & ~candidate, "waive")
+        keep_claims = has_military.copy()
+        flip_a_claims = has_military ^ slot_a
+        flip_b_claims = has_military ^ slot_b
+        flip_both_claims = has_military ^ (slot_a | slot_b)
 
-        min_err_net_ti = (
-            np.minimum(keep_res[3], waive_res[3]) if net_ti_joint_supplied else None
-        )
-        min_err_pre_unit = (
-            np.minimum(keep_res[4], waive_res[4]) if pre_unit_supplied else None
-        )
-        min_err_pre_joint = (
-            np.minimum(keep_res[5], waive_res[5]) if pre_joint_supplied else None
-        )
+        keep_res = eval_branch(keep_claims, "keep")
+        if np.any(slot_a):
+            flip_a_res = eval_branch(flip_a_claims, "flip_a")
+        else:
+            flip_a_res = None
+        if np.any(slot_b):
+            flip_b_res = eval_branch(flip_b_claims, "flip_b")
+        else:
+            flip_b_res = None
+        if np.any(tax_unit.any(slot_a) & tax_unit.any(slot_b)):
+            flip_both_res = eval_branch(flip_both_claims, "flip_both")
+        else:
+            flip_both_res = None
 
-        def score(res, is_default=False):
-            tax, files_sep, uses_li, err_net_ti, err_pu, err_pj = res
-            valid = np.ones_like(has_military, dtype=bool)
-            if taxable_joint_supplied and not is_default:
-                valid = valid & (files_sep | uses_li)
-            if net_ti_joint_supplied:
-                matches_net = where(
-                    min_err_net_ti <= 1.0,
-                    err_net_ti <= min_err_net_ti + 1e-2,
+        all_results = [
+            r
+            for r in (keep_res, flip_a_res, flip_b_res, flip_both_res)
+            if r is not None
+        ]
+
+        def _min_err(idx):
+            if all_results[0][idx] is None:
+                return None
+            m = all_results[0][idx].copy()
+            for r in all_results[1:]:
+                m = np.minimum(m, r[idx])
+            return m
+
+        min_err_agi_jp = _min_err(3)
+        min_err_agi_ju = _min_err(4)
+        min_err_agi_i = _min_err(5)
+        min_err_ti_j = _min_err(6)
+        min_err_ti_i = _min_err(7)
+        min_err_net_j = _min_err(8)
+        min_err_pu = _min_err(9)
+        min_err_pj = _min_err(10)
+        min_err_pi = _min_err(11)
+
+        def score_choice(res, is_default=False):
+            if res is None:
+                return np.full(person.count, np.inf)
+            (
+                tax,
+                files_sep,
+                uses_li,
+                err_agi_jp,
+                err_agi_ju,
+                err_agi_i,
+                err_ti_j,
+                err_ti_i,
+                err_net_j,
+                err_pu,
+                err_pj,
+                err_pi,
+            ) = res
+            valid = np.ones(person.count, dtype=bool)
+            if agi_joint_supplied:
+                use_per_person = min_err_agi_jp <= 1e-2
+                err_j = where(use_per_person, err_agi_jp, err_agi_ju)
+                min_j = where(use_per_person, min_err_agi_jp, min_err_agi_ju)
+                matches_j = where(min_j <= 1.0, err_j <= min_j + 1e-2, is_default)
+                valid = valid & (files_sep | matches_j)
+            if agi_indiv_supplied:
+                matches_i = where(
+                    min_err_agi_i <= 1.0,
+                    err_agi_i <= min_err_agi_i + 1e-2,
                     is_default,
                 )
-                valid = valid & (files_sep | matches_net)
+                valid = valid & (~files_sep | matches_i)
+            if check_ti_joint:
+                on_fixed_reg_j = ~files_sep & ~uses_li
+                matches_ti_j = where(
+                    min_err_ti_j <= 1.0,
+                    err_ti_j <= min_err_ti_j + 1e-2,
+                    is_default,
+                )
+                valid = valid & (~on_fixed_reg_j | matches_ti_j)
+            if check_ti_indiv:
+                matches_ti_i = where(
+                    min_err_ti_i <= 1.0,
+                    err_ti_i <= min_err_ti_i + 1e-2,
+                    is_default,
+                )
+                valid = valid & (~files_sep | matches_ti_i)
+            if check_net_ti_joint:
+                matches_net_j = where(
+                    min_err_net_j <= 1.0,
+                    err_net_j <= min_err_net_j + 1e-2,
+                    is_default,
+                )
+                valid = valid & (files_sep | matches_net_j)
             if pre_unit_supplied:
                 matches_pu = where(
-                    min_err_pre_unit <= 1.0,
-                    err_pu <= min_err_pre_unit + 1e-2,
+                    min_err_pu <= 1.0,
+                    err_pu <= min_err_pu + 1e-2,
                     is_default,
                 )
                 valid = valid & matches_pu
             if pre_joint_supplied:
                 matches_pj = where(
-                    min_err_pre_joint <= 1.0,
-                    err_pj <= min_err_pre_joint + 1e-2,
+                    min_err_pj <= 1.0,
+                    err_pj <= min_err_pj + 1e-2,
                     is_default,
                 )
                 valid = valid & (files_sep | matches_pj)
+            if pre_indiv_supplied:
+                matches_pi = where(
+                    min_err_pi <= 1.0,
+                    err_pi <= min_err_pi + 1e-2,
+                    is_default,
+                )
+                valid = valid & (~files_sep | matches_pi)
             return where(valid, tax, np.inf)
 
-        keep_score = score(keep_res, is_default=True)
-        waive_score = score(waive_res)
-        waive_better = candidate & (waive_score < keep_score - 1e-3)
-        return where(waive_better, False, has_military)
+        keep_tax = score_choice(keep_res, is_default=True)
+        flip_a_tax = score_choice(flip_a_res)
+        flip_b_tax = score_choice(flip_b_res)
+        flip_both_tax = score_choice(flip_both_res)
+
+        tol = 1e-3
+        age_person = person("age", period)
+        person_idx = np.arange(person.count, dtype=int)
+        mp_a = tax_unit.sum(where(slot_a, mil_pay, 0.0))
+        mp_b = tax_unit.sum(where(slot_b, mil_pay, 0.0))
+        inc_a = tax_unit.sum(where(slot_a, gross_indiv, 0.0))
+        inc_b = tax_unit.sum(where(slot_b, gross_indiv, 0.0))
+        age_a = tax_unit.sum(where(slot_a, age_person, 0.0))
+        age_b = tax_unit.sum(where(slot_b, age_person, 0.0))
+        idx_a = tax_unit.sum(where(slot_a, person_idx, 0))
+        idx_b = tax_unit.sum(where(slot_b, person_idx, 0))
+        a_pref = where(
+            np.abs(mp_a - mp_b) > 1e-6,
+            mp_a < mp_b,
+            where(
+                np.abs(inc_a - inc_b) > 1e-6,
+                inc_a < inc_b,
+                where(np.abs(age_a - age_b) > 1e-6, age_a > age_b, idx_a < idx_b),
+            ),
+        )
+        both_fin = np.isfinite(flip_a_tax) & np.isfinite(flip_b_tax)
+        safe_a = where(both_fin, flip_a_tax, 0.0)
+        safe_b = where(both_fin, flip_b_tax, 0.0)
+        pick_a = where(
+            both_fin & (np.abs(safe_a - safe_b) <= tol),
+            a_pref,
+            flip_a_tax < flip_b_tax,
+        )
+        best_single_tax = where(pick_a, flip_a_tax, flip_b_tax)
+        best_single_claims = where(pick_a, flip_a_claims, flip_b_claims)
+
+        best_tax = keep_tax
+        best_claims = keep_claims
+        single_better = best_single_tax < best_tax - tol
+        best_tax = where(single_better, best_single_tax, best_tax)
+        best_claims = where(single_better, best_single_claims, best_claims)
+        both_better = flip_both_tax < best_tax - tol
+        return where(both_better, flip_both_claims, best_claims)

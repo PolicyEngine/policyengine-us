@@ -27,11 +27,11 @@ class ar_charitable_deduction_indiv(Variable):
         # including a supplied loss.
         person = tax_unit.members
         agi = person("ar_agi_indiv", period)
-        claims_military_exemption = tax_unit(
+        claims_military_exemption = person(
             "ar_claims_military_service_income_exemption", period
         )
         waived_military_pay = where(
-            tax_unit.project(claims_military_exemption),
+            claims_military_exemption,
             0,
             max_(person("military_service_income", period), 0),
         )
