@@ -1,3 +1,10 @@
+## [2.239.24] - 2026-12-21
+
+### Changed
+
+- Find the core methods the Social Security state-machine test compiles in whichever core module defines them.
+
+
 ## [2.239.23] - 2026-12-20
 
 ### Fixed
