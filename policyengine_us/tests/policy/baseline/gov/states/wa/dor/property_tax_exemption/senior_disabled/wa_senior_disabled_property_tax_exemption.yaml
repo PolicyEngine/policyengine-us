@@ -672,3 +672,61 @@
     wa_pte_combined_disposable_income: 32_500
     wa_pte_tier: 1
     wa_senior_disabled_property_tax_exemption: 5_340
+
+- name: Case 24, Seattle levy code 0010 in 2025, reported exempt levies.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: WA
+    county: KING_COUNTY_WA
+    adjusted_gross_income: 80_000
+    assessed_property_value: 700_000
+    # King County 2025 levy table, p. 1: ordinary rate $9.19418 per $1,000,
+    # senior rate $4.21855 per $1,000 on the same valuation.
+    # https://kingcounty.gov/en/dept/assessor/buildings-and-property/property-value-and-information/reports/levy-rate-reports/-/media/king-county/depts/assessor/buildings-property/reports/levy-rate-info/collective-rates-by-city-and-school-district/taxrate25.pdf#page=1
+    real_estate_taxes: 6_435.926
+    wa_pte_levies_exempt_for_all_tiers: 3_482.941
+  output:
+    wa_pte_tier: 3
+    # RCW 84.36.381(5)(a): (9.19418 - 4.21855) * 700.
+    wa_senior_disabled_property_tax_exemption: 3_482.94
+
+- name: Case 25, Seattle levy code 0010 in 2026, all three income tiers.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [70, 70, 70]
+    state_code: [WA, WA, WA]
+    county: [KING_COUNTY_WA, KING_COUNTY_WA, KING_COUNTY_WA]
+    adjusted_gross_income: [40_000, 70_000, 80_000]
+    assessed_property_value: [700_000, 700_000, 700_000]
+    # King County 2026 levy table, p. 1: ordinary rate $9.90845 per $1,000,
+    # senior rate $4.24803 per $1,000 on the same valuation.
+    # https://kingcounty.gov/-/media/king-county/depts/assessor/buildings-property/reports/levy-rate-info/collective-rates-by-city-and-school-district/taxrate26.pdf#page=1
+    real_estate_taxes: [6_935.915, 6_935.915, 6_935.915]
+    wa_pte_levies_exempt_for_all_tiers: [3_962.294, 3_962.294, 3_962.294]
+  output:
+    wa_pte_tier: [1, 2, 3]
+    # RCW 84.36.381(5): all tiers exempt (9.90845 - 4.24803) * 700.
+    # Tier 1 additionally exempts 60% of the remaining bill:
+    # 3,962.294 + 4.24803 * 420 = 5,746.4666.
+    # Tier 2 additionally exempts the remaining levies on $70,000:
+    # 3,962.294 + 4.24803 * 70 = 4,259.6561.
+    wa_senior_disabled_property_tax_exemption: [5_746.47, 4_259.66, 3_962.29]
+
+- name: Case 26, reported zero, unavailable, over-bill and ineligible levy amounts.
+  period: 2026
+  input:
+    age: [70, 70, 70, 70, 70]
+    state_code: [WA, WA, WA, WA, SD]
+    county: [KING_COUNTY_WA, KING_COUNTY_WA, KING_COUNTY_WA, KING_COUNTY_WA, MARSHALL_COUNTY_SD]
+    adjusted_gross_income: [80_000, 80_000, 40_000, 90_000, 80_000]
+    assessed_property_value: [700_000, 700_000, 700_000, 700_000, 700_000]
+    real_estate_taxes: [6_000, 6_000, 6_000, 6_000, 6_000]
+    wa_pte_levies_exempt_for_all_tiers: [0, -1, 7_000, 4_000, 4_000]
+  output:
+    # RCW 84.36.381(5): zero qualifying levies means no tier 3 relief;
+    # relief cannot exceed the entire bill, and ineligible claimants get $0.
+    # Unknown levies retain the current model's 30% estimate.
+    wa_senior_disabled_property_tax_exemption: [0, 1_800, 6_000, 0, 0]

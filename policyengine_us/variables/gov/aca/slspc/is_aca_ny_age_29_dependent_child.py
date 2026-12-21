@@ -6,7 +6,7 @@ def ny_age_29_child_condition(person, period, parameters):
     p = parameters(period).gov.aca
     state_code = person.household("state_code", period)
     in_ny = state_code == state_code.possible_values.NY
-    age = person("monthly_age", period)
+    age = person("age_in_month", period)
     lower_age = p.family_tier_dependent_child_age_threshold
     upper_age = p.ny_age_29_dependent_child_age_threshold
     in_age_range = (age >= lower_age) & (age < upper_age)

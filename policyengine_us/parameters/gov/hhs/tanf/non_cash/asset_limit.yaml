@@ -61,6 +61,8 @@ IN:
   2018-01-01: 5_000
 IA:
   2015-10-01: .inf
+  # Iowa Code 239.1(2) and (3), and 441 IAC 48.2(2) from June 1, 2025.
+  2025-06-01: 15_000
 KS:
   2015-10-01: -.inf # Non-BBCE.
 KY: # *
@@ -149,6 +151,10 @@ metadata:
       href: https://arkleg.state.ar.us/Home/FTPDocument?path=/Assembly/Meeting+Attachments/045/27347/Exhibit+B.01+-+DHS+DCO+Emergency+Rule+-+Supplemental+Nutrition+Assistance+Program+updates+pursuant+to+Act+675+of+2023+3.31.2025.pdf#page=12
     - title: "Arkansas SNAP Certification Manual, Appendix D (resource limits) and Appendix AA (Broad Based Categorical Eligibility) #page 42,80"
       href: https://humanservices.arkansas.gov/wp-content/uploads/SNAP-Appendices-10.01.2026.pdf#page=42
+    - title: Iowa Code 239.1, SNAP asset test definitions
+      href: https://www.legis.iowa.gov/docs/code/239.1.pdf#page=1
+    - title: "Iowa ARC 9065C, 441 IAC 48.2(2), $15,000 asset limit (effective June 1, 2025)"
+      href: https://www.legis.iowa.gov/docs/aco/arc/9065C.pdf#page=2
     - title: USDA BBCE States Chart, June 2026
       href: https://www.fns.usda.gov/sites/default/files/resource-files/BBCE-States-Chart-June2026.pdf#page=1
     - title: USDA Broad-based Categorical Eligibility

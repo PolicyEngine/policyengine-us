@@ -1,0 +1,129 @@
+# $8,000 ÷ 25 = $320. $160 − $160 = $0 reduction, paying $320.
+- name: Earnings exactly at the statutory disregard
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        az_ui_high_quarter_wages: 8000
+        az_ui_gross_weekly_earnings: 160
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    people:
+      person1:
+        az_ui_weekly_payable: 320
+
+# $320 − ($160.50 − $160) = $319.50, rounding up to $320.
+- name: Half-dollar reduction is rounded back up
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        az_ui_high_quarter_wages: 8000
+        az_ui_gross_weekly_earnings: 160.5
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    people:
+      person1:
+        az_ui_weekly_payable: 320
+
+# $320 − ($160.51 − $160) = $319.49, rounding to $319.
+- name: One cent past the half-dollar tie reduces the benefit
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        az_ui_high_quarter_wages: 8000
+        az_ui_gross_weekly_earnings: 160.51
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    people:
+      person1:
+        az_ui_weekly_payable: 319
+
+# DES A Guide to Arizona UI Benefits, PDF page 11.
+# https://des.az.gov/sites/default/files/legacy/dl/UIB-1240A.pdf#page=11
+# $320 − ($175.61 − $160) = $304.39, rounding to $304.
+- name: DES handbook worked partial benefit
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        az_ui_high_quarter_wages: 8000
+        az_ui_gross_weekly_earnings: 175.61
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    people:
+      person1:
+        az_ui_weekly_payable: 304
+
+# DES Arizona Unemployment Basic Information, PDF page 1.
+# https://des.az.gov/sites/default/files/dl/UIA-1057A.pdf#page=1
+# $320 − ($170 − $160) = $310.
+- name: DES basic information worked partial benefit
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        az_ui_high_quarter_wages: 8000
+        az_ui_gross_weekly_earnings: 170
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    people:
+      person1:
+        az_ui_weekly_payable: 310
+
+# $319.99 < $320. $320 − ($319.99 − $160) = $160.01, rounding to $160.
+- name: Weekly earnings one cent below the weekly benefit are allowed
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        az_ui_high_quarter_wages: 8000
+        az_ui_gross_weekly_earnings: 319.99
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    people:
+      person1:
+        az_ui_weekly_payable: 160
+
+# $320 is at least the $320 weekly benefit, so no partial benefit is payable.
+- name: Weekly earnings equal to the benefit make the week ineligible
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        az_ui_high_quarter_wages: 8000
+        az_ui_gross_weekly_earnings: 320
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    people:
+      person1:
+        az_ui_weekly_payable: 0

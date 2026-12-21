@@ -117,7 +117,7 @@
   output:
     pell_grant_simplified_formula_applies: true
 
-- name: Someone else has a benefit
+- name: Someone in another tax unit has a benefit
   period: 2023
   input:
     people:
@@ -129,14 +129,46 @@
         medicaid_enrolled: true
         ssi: 0
         wic: 0
-    tax_unit:
-      pell_grant_primary_income: 49_999
-    spm_unit:
-      snap: 0
-      school_meal_net_subsidy: 0
-      tanf: 0
+    tax_units:
+      main_unit:
+        members: [main]
+        pell_grant_primary_income: 49_999
+      other_unit:
+        members: [other]
+        pell_grant_primary_income: 49_999
+    spm_units:
+      spm_unit:
+        members: [main, other]
+        snap: 0
+        school_meal_net_subsidy: 0
+        tanf: 0
   output:
     pell_grant_simplified_formula_applies: [false, true]  # main has no benefits, other has medicaid
+
+- name: Someone else in the tax unit has a benefit
+  period: 2023
+  input:
+    people:
+      main:
+        medicaid_enrolled: false
+        ssi: 0
+        wic: 0
+      other:
+        medicaid_enrolled: true
+        ssi: 0
+        wic: 0
+    tax_units:
+      tax_unit:
+        members: [main, other]
+        pell_grant_primary_income: 49_999
+    spm_units:
+      spm_unit:
+        members: [main, other]
+        snap: 0
+        school_meal_net_subsidy: 0
+        tanf: 0
+  output:
+    pell_grant_simplified_formula_applies: [true, true]  # other has medicaid
 
 - name: Too much income
   period: 2023

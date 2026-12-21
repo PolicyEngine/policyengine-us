@@ -14,7 +14,7 @@ class dc_tanf_resources_eligible(Variable):
         person = spm_unit.members
         # Check if the household has at least one elderly member.
         has_elderly = spm_unit.any(
-            person("monthly_age", period) >= p.higher.age_threshold
+            person("age_in_month", period) >= p.higher.age_threshold
         )
         # Check if the household has at least one disabled member.
         has_disabled = spm_unit.any(person("is_disabled", period))
