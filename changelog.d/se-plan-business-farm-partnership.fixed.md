@@ -1,0 +1,1 @@
+Extended the self-employed retirement deduction to farm and partnership plans, applied separate limits where specified, corrected its attribution for health insurance and qualified business income, and limited the saver’s credit to elective deferrals.
