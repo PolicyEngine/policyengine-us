@@ -38,11 +38,17 @@ class or_tax_before_credits_in_prior_year(Variable):
 
         # ORS 291.349(5)(c): preceding tax year (preserves fiscal-year start month).
         prior_year = period.offset(-1, YEAR)
-        reported = read_or_tax_input(tax_unit, OR_TAX_BEFORE_CREDITS, prior_year)
-        if reported is None:
-            reported = read_or_tax_input(
-                tax_unit, REPORTED_OR_TAX_BEFORE_CREDITS, prior_year
-            )
+        pub_var = tax_unit.simulation.tax_benefit_system.variables.get(
+            OR_TAX_BEFORE_CREDITS
+        )
+        if pub_var is not None and getattr(pub_var, "is_neutralized", False):
+            reported = None
+        else:
+            reported = read_or_tax_input(tax_unit, OR_TAX_BEFORE_CREDITS, prior_year)
+            if reported is None:
+                reported = read_or_tax_input(
+                    tax_unit, REPORTED_OR_TAX_BEFORE_CREDITS, prior_year
+                )
         if reported is None:
             fallback = tax_unit(OR_TAX_BEFORE_CREDITS, period)
         else:

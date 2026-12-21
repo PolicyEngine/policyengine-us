@@ -54,17 +54,24 @@ from .tools.default_uprating import add_default_uprating
 from .tools.general import record_model_variable_classes
 from .tools.marital_units import infer_missing_marital_units
 from .tools.or_kicker import (
+    OR_BUILD_F32_MASK,
+    OR_BUILD_UNIT_META,
     OR_BUILD_WRITTEN_YEARS,
+    OR_MISSING_REPORTED_THRESHOLD,
     OR_OTHER_STATE_CREDIT,
     OR_PRIOR_YEAR_TAX,
     OR_REPORTED_INPUT_COMPANIONS,
+    OR_TAX_BEFORE_CREDITS,
     REPORTED_OR_PRIOR_YEAR_TAX,
     REPORTED_OR_TAX_BEFORE_CREDITS,
     annual_oregon_kicker_period,
     apply_or_kicker_non_year_set_input,
+    apply_or_reported_group_set_input,
     apply_or_reported_set_input,
+    finalize_or_other_state_credit,
     move_sparse_oregon_tax_inputs,
     oregon_kicker_target_years,
+    record_or_build_unit_meta,
     resolve_buffered_or_kicker_years,
 )
 from .tools.only_household import put_everyone_in_only_household
@@ -329,12 +336,70 @@ def _install_ltci_multidim_hook():
             # newer dense replacement (or vice versa).
             _buf_or = getattr(self, "input_buffer", None)
             _saved_or_dicts = {}
+            _prev_or_order = getattr(self, "_or_kicker_unit_order", None)
+            _prev_or_f32 = getattr(self, "_or_kicker_unit_f32", None)
+            _prev_or_sup = getattr(self, "_or_kicker_unit_supplied", None)
+            _prev_or_n = getattr(self, "_or_kicker_n_units", None)
+            _or_meta = {
+                "unit_order": (
+                    {k: dict(v) for k, v in _prev_or_order.items()}
+                    if isinstance(_prev_or_order, dict)
+                    else {}
+                ),
+                "unit_f32": (
+                    dict(_prev_or_f32) if isinstance(_prev_or_f32, dict) else {}
+                ),
+                "unit_supplied": (
+                    set(_prev_or_sup) if isinstance(_prev_or_sup, set) else set()
+                ),
+                "n_units": _prev_or_n,
+            }
+            _saved_sim_or = None
+            if simulation is not None:
+                _or_sim_vars = (
+                    OR_TAX_BEFORE_CREDITS,
+                    REPORTED_OR_TAX_BEFORE_CREDITS,
+                    OR_PRIOR_YEAR_TAX,
+                    REPORTED_OR_PRIOR_YEAR_TAX,
+                    OR_OTHER_STATE_CREDIT,
+                )
+                _holder_snaps = {}
+                for _sv in _or_sim_vars:
+                    if _sv in simulation.tax_benefit_system.variables:
+                        try:
+                            _sh = simulation.get_holder(_sv)
+                        except Exception:
+                            _sh = None
+                        if _sh is not None:
+                            _ms = getattr(_sh, "_memory_storage", None)
+                            if _ms is not None:
+                                _holder_snaps[_sv] = (
+                                    _sh,
+                                    {
+                                        _k: (_v.copy() if hasattr(_v, "copy") else _v)
+                                        for _k, _v in _ms._arrays.items()
+                                    },
+                                    dict(getattr(_ms, "_sequence_numbers", {})),
+                                )
+                _saved_sim_or = (
+                    _holder_snaps,
+                    dict(getattr(simulation, "_fast_cache", {})),
+                    getattr(simulation, "_input_epoch", 0),
+                    getattr(simulation, "_inputs_set", 0),
+                )
             tok_b = _IN_CSRA_BUILD.set(True)
             tok_or_w = OR_BUILD_WRITTEN_YEARS.set(set())
+            tok_or_m = OR_BUILD_UNIT_META.set(_or_meta)
             target = _ENTITY_BUILD_SIMULATION.set(simulation)
             try:
+                _or_def_p = getattr(self, "default_period", None)
+                if isinstance(input_dict, dict):
+                    record_or_build_unit_meta(
+                        input_dict, _or_def_p, _or_meta, merge_only=True
+                    )
                 if isinstance(_buf_or, dict) and isinstance(input_dict, dict):
-                    _or_def_p = getattr(self, "default_period", None)
+                    import numpy as _np_mat
+
                     _or_tus = input_dict.get("tax_units")
                     _or_axes = input_dict.get("axes") or ()
                     _or_groups = [
@@ -383,59 +448,125 @@ def _install_ltci_multidim_hook():
                                 _sub_b = _buf_or.get(_vn_b)
                                 if not isinstance(_sub_b, dict):
                                     continue
-                                _needs_mat = False
-                                for _bk in _sub_b:
-                                    _bys = oregon_kicker_target_years(_bk)
-                                    if (
-                                        _bys
-                                        and any(_by in _touched for _by in _bys)
-                                        and not all(_by in _touched for _by in _bys)
-                                    ):
-                                        _needs_mat = True
-                                        break
+                                # Compute full connected closure of overlapping
+                                # multi-year aggregates touching _touched so
+                                # indirect overlaps are materialized intact.
+                                _closure_bks = set()
+                                _closure_yrs = set(_touched)
+                                _changed_cl = True
+                                while _changed_cl:
+                                    _changed_cl = False
+                                    for _bk in list(_sub_b):
+                                        if _bk in _closure_bks:
+                                            continue
+                                        _bys = oregon_kicker_target_years(_bk)
+                                        if _bys and any(
+                                            _by in _closure_yrs for _by in _bys
+                                        ):
+                                            _closure_bks.add(_bk)
+                                            if len(_bys) > 1:
+                                                _before_cl = len(_closure_yrs)
+                                                _closure_yrs.update(_bys)
+                                                if len(_closure_yrs) > _before_cl:
+                                                    _changed_cl = True
+                                if not _closure_bks:
+                                    continue
+                                _untouched_yrs = _closure_yrs - _touched
                                 _res_yrs_b = (
-                                    resolve_buffered_or_kicker_years(_sub_b)
-                                    if _needs_mat
+                                    resolve_buffered_or_kicker_years(
+                                        _sub_b,
+                                        var_name=_vn_b,
+                                        unit_order=_prev_or_order,
+                                        unit_f32=_prev_or_f32,
+                                        n_units=_prev_or_n,
+                                    )
+                                    if _untouched_yrs
                                     else None
                                 )
-                                _touched_bks = [
-                                    _bk
-                                    for _bk in list(_sub_b)
-                                    if (
-                                        (_bys := oregon_kicker_target_years(_bk))
-                                        and any(_by in _touched for _by in _bys)
-                                    )
-                                ]
-                                if not _touched_bks:
-                                    continue
                                 if _vn_b not in _saved_or_dicts:
                                     _saved_or_dicts[_vn_b] = dict(_sub_b)
-                                for _bk in _touched_bks:
-                                    _bys = oregon_kicker_target_years(_bk)
-                                    if _res_yrs_b is not None and not all(
-                                        _by in _touched for _by in _bys
-                                    ):
-                                        for _uy in _bys:
-                                            if (
-                                                _uy not in _touched
-                                                and _uy in _res_yrs_b
-                                                and str(_uy) not in _sub_b
-                                            ):
-                                                _sub_b[str(_uy)] = _res_yrs_b[_uy]
+                                for _bk in list(_closure_bks):
                                     del _sub_b[_bk]
+                                if _res_yrs_b is not None:
+                                    for _uy in _untouched_yrs:
+                                        if _uy not in _res_yrs_b:
+                                            continue
+                                        _mat_arr = _res_yrs_b[_uy]
+                                        _uy_key = str(_uy)
+                                        if _uy_key in _sub_b:
+                                            _cur_arr = _np_mat.asarray(
+                                                _sub_b[_uy_key],
+                                                dtype=_np_mat.float32,
+                                            )
+                                            _n_mat = max(len(_cur_arr), len(_mat_arr))
+                                            if len(_cur_arr) != _n_mat:
+                                                _cur_arr = _np_mat.tile(
+                                                    _cur_arr,
+                                                    _n_mat // len(_cur_arr),
+                                                )
+                                            if len(_mat_arr) != _n_mat:
+                                                _mat_arr = _np_mat.tile(
+                                                    _mat_arr,
+                                                    _n_mat // len(_mat_arr),
+                                                )
+                                            _sub_b[_uy_key] = _np_mat.where(
+                                                _cur_arr
+                                                > OR_MISSING_REPORTED_THRESHOLD,
+                                                _cur_arr,
+                                                _mat_arr,
+                                            )
+                                        else:
+                                            _sub_b[_uy_key] = _mat_arr
                                 if not _sub_b:
                                     del _buf_or[_vn_b]
                 sim = orig_build(
                     self, tax_benefit_system, input_dict, simulation, *args, **kwargs
                 )
+                self._or_kicker_unit_order = _or_meta["unit_order"]
+                self._or_kicker_unit_f32 = _or_meta["unit_f32"]
+                self._or_kicker_unit_supplied = _or_meta["unit_supplied"]
+                self._or_kicker_n_units = _or_meta["n_units"]
             except BaseException:
                 _cur_buf_or = getattr(self, "input_buffer", None)
                 if isinstance(_cur_buf_or, dict):
                     for _vn_b, _orig_dict in _saved_or_dicts.items():
                         _cur_buf_or[_vn_b] = _orig_dict
+                self._or_kicker_unit_order = _prev_or_order
+                self._or_kicker_unit_f32 = _prev_or_f32
+                self._or_kicker_unit_supplied = _prev_or_sup
+                self._or_kicker_n_units = _prev_or_n
+                if simulation is not None and _saved_sim_or is not None:
+                    _holder_snaps, _prev_fc, _prev_ep, _prev_is = _saved_sim_or
+                    for _sv, (_sh, _arrs, _seqs) in _holder_snaps.items():
+                        _ms = getattr(_sh, "_memory_storage", None)
+                        if _ms is not None:
+                            _ms._arrays.clear()
+                            _ms._arrays.update(_arrs)
+                            if hasattr(_ms, "_sequence_numbers"):
+                                _ms._sequence_numbers.clear()
+                                _ms._sequence_numbers.update(_seqs)
+                    if hasattr(simulation, "_fast_cache"):
+                        simulation._fast_cache = dict(_prev_fc)
+                    if hasattr(simulation, "_input_epoch"):
+                        simulation._input_epoch = _prev_ep
+                    if hasattr(simulation, "_inputs_set"):
+                        simulation._inputs_set = _prev_is
+                    for _drop_v in (
+                        "or_kicker",
+                        OR_PRIOR_YEAR_TAX,
+                        OR_TAX_BEFORE_CREDITS,
+                    ):
+                        if _drop_v in simulation.tax_benefit_system.variables:
+                            try:
+                                _dh = simulation.get_holder(_drop_v)
+                                if _dh is not None:
+                                    _dh._drop_computed(0)
+                            except Exception:
+                                pass
                 raise
             finally:
                 _ENTITY_BUILD_SIMULATION.reset(target)
+                OR_BUILD_UNIT_META.reset(tok_or_m)
                 OR_BUILD_WRITTEN_YEARS.reset(tok_or_w)
                 _IN_CSRA_BUILD.reset(tok_b)
                 _PENDING_LTCI_MULTIDIM.set(None)
@@ -456,6 +587,130 @@ def _install_ltci_multidim_hook():
 
         wrapped_build_from_entities._clears_ltci_multidim = True
         SimulationBuilder.build_from_entities = wrapped_build_from_entities
+
+    orig_finalize = getattr(SimulationBuilder, "finalize_variables_init", None)
+    if callable(orig_finalize) and not getattr(
+        orig_finalize, "_or_kicker_finalize", False
+    ):
+
+        @wraps(orig_finalize)
+        def wrapped_finalize_variables_init(self, population):
+            _rep_vars = tuple(OR_REPORTED_INPUT_COMPANIONS.values())
+            _special_vars = _rep_vars + (OR_OTHER_STATE_CREDIT,)
+            if getattr(population.entity, "plural", None) != "tax_units" or not any(
+                _rv in self.input_buffer for _rv in _special_vars
+            ):
+                return orig_finalize(self, population)
+
+            import numpy as _np_fin
+            from policyengine_core import periods as _pe_fin_periods
+            from policyengine_core.holders import Holder as _FinHolder
+            from policyengine_core.simulations.simulation_builder import (
+                _buffer_period,
+            )
+
+            _saved_rep_bufs = {}
+            for _rv in _special_vars:
+                if _rv in self.input_buffer:
+                    _saved_rep_bufs[_rv] = self.input_buffer.pop(_rv)
+            try:
+                orig_finalize(self, population)
+                _meta = OR_BUILD_UNIT_META.get() or {}
+                _u_ord = _meta.get("unit_order") or getattr(
+                    self, "_or_kicker_unit_order", None
+                )
+                _u_f32 = _meta.get("unit_f32") or getattr(
+                    self, "_or_kicker_unit_f32", None
+                )
+                _u_sup = _meta.get("unit_supplied") or getattr(
+                    self, "_or_kicker_unit_supplied", None
+                )
+                _n_u = _meta.get("n_units") or getattr(self, "_or_kicker_n_units", None)
+                if not _n_u:
+                    _n_u = self.entity_counts.get("tax_units") or population.count
+                _raw_h_set = getattr(
+                    _FinHolder.set_input, "__wrapped__", _FinHolder.set_input
+                )
+
+                for _rv, _buf in _saved_rep_bufs.items():
+                    try:
+                        _holder = population.get_holder(_rv)
+                    except ValueError:
+                        continue
+                    if _rv == OR_OTHER_STATE_CREDIT:
+                        finalize_or_other_state_credit(
+                            _holder,
+                            _buf,
+                            population.count,
+                            _raw_h_set,
+                            unit_order=_u_ord,
+                            unit_f32=_u_f32,
+                            unit_supplied=_u_sup,
+                            n_units=_n_u,
+                        )
+                        continue
+                    _var = _holder.variable
+                    _in_ps = [_buffer_period(_k) for _k in _buf]
+                    _sorted_ps = sorted(_in_ps, key=_pe_fin_periods.key_period_size)
+                    _groups = []
+                    for _pv in _sorted_ps:
+                        if _var.end is not None and _pv.start.date > _var.end:
+                            continue
+                        _sz = _pe_fin_periods.key_period_size(_pv)
+                        if _groups and _groups[-1][0] == _sz:
+                            _groups[-1][1].append(_pv)
+                        else:
+                            _groups.append((_sz, [_pv]))
+
+                    for _sz, _grp_ps in _groups:
+                        _non_year_targets = [
+                            _pv
+                            for _pv in _grp_ps
+                            if _pv.unit != _pe_fin_periods.YEAR
+                            and oregon_kicker_target_years(_pv) is not None
+                        ]
+                        if len(_non_year_targets) >= 2 and len(
+                            _non_year_targets
+                        ) == len(_grp_ps):
+                            _items = []
+                            for _pv in _grp_ps:
+                                _vals = _buf[str(_pv)]
+                                _arr = _np_fin.tile(
+                                    _vals, population.count // len(_vals)
+                                )
+                                _items.append((_pv, _arr))
+                            apply_or_reported_group_set_input(
+                                _holder,
+                                _items,
+                                "default",
+                                _raw_h_set,
+                                unit_order=_u_ord,
+                                unit_f32=_u_f32,
+                                n_units=_n_u,
+                            )
+                            continue
+
+                        for _pv in _grp_ps:
+                            _vals = _buf[str(_pv)]
+                            _arr = _np_fin.tile(_vals, population.count // len(_vals))
+                            _mask = None
+                            if _u_f32:
+                                _bk = str(_pv)
+                                _mask = [
+                                    bool(_u_f32.get((_rv, _bk, _i % _n_u), False))
+                                    for _i in range(len(_arr))
+                                ]
+                            _tok_m = OR_BUILD_F32_MASK.set(_mask)
+                            try:
+                                _holder.set_input(_pv, _arr)
+                            finally:
+                                OR_BUILD_F32_MASK.reset(_tok_m)
+            finally:
+                for _rv, _buf in _saved_rep_bufs.items():
+                    self.input_buffer[_rv] = _buf
+
+        wrapped_finalize_variables_init._or_kicker_finalize = True
+        SimulationBuilder.finalize_variables_init = wrapped_finalize_variables_init
 
     orig_build_vars = getattr(SimulationBuilder, "build_from_variables", None)
     if callable(orig_build_vars) and not getattr(
@@ -1645,7 +1900,9 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         import numpy as np
 
         situation = put_everyone_in_only_household(situation)
-        move_sparse_oregon_tax_inputs(situation, default_period)
+        move_sparse_oregon_tax_inputs(
+            situation, default_period, tax_benefit_system=self
+        )
         situation = infer_missing_marital_units(situation, default_period, self)
         people = situation.get("people")
         if isinstance(people, dict):
