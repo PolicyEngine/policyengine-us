@@ -7,4 +7,4 @@ class is_nonresident_alien_for_lifetime_learning_credit(Variable):
     label = "Nonresident alien for Lifetime Learning Credit"
     documentation = "Whether the taxpayer is a nonresident alien for Lifetime Learning Credit purposes and is not treated as a resident alien under section 6013(g) or 6013(h)."
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/25A#g_7"
+    reference = "https://uscode.house.gov/us/usc/t26/s25A/#g-7"

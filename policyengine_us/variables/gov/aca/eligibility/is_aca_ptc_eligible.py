@@ -7,7 +7,7 @@ class is_aca_ptc_eligible(Variable):
     label = "Person is eligible for ACA premium tax credit and pays ACA premium"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/36B#c_1",
+        "https://uscode.house.gov/us/usc/t26/s36B/#c-1",
         "https://www.law.cornell.edu/cfr/text/26/1.36B-2#b",
     )
 

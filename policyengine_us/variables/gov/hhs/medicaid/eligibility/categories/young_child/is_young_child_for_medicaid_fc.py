@@ -1,6 +1,11 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_income_level import (
+<<<<<<< ca6e94853de9369ddc83b95f79373215f65932a7
     medicaid_child_income_eligible,
+=======
+    medicaid_child_income_limit,
+    medicaid_income_eligible,
+>>>>>>> 20a2bd7f49e1b1bd34532465a792040caa2ce311
 )
 
 
@@ -22,4 +27,9 @@ class is_young_child_for_medicaid_fc(Variable):
         ma = parameters(period).gov.hhs.medicaid.eligibility.categories.young_child
         state = person.household("state_code_str", period)
         income_limit = ma.income_limit[state]
+<<<<<<< ca6e94853de9369ddc83b95f79373215f65932a7
         return medicaid_child_income_eligible(person, period, parameters, income_limit)
+=======
+        income_limit = medicaid_child_income_limit(person, period, ma, income_limit)
+        return medicaid_income_eligible(person, period, parameters, income_limit)
+>>>>>>> 20a2bd7f49e1b1bd34532465a792040caa2ce311

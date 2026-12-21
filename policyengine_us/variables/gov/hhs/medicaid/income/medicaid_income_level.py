@@ -21,9 +21,19 @@ class medicaid_income_level(Variable):
 
 
 def medicaid_income_eligible(
+<<<<<<< ca6e94853de9369ddc83b95f79373215f65932a7
     person, period, parameters, income_limit, *, separate_fpl_disregard=0
 ):
     """Compare income with the applicable monthly whole-dollar ceiling.
+=======
+    person, period, parameters, income_limit, *, florida_category=None, chip=False
+):
+    """Apply one monthly whole-dollar ceiling convention in every state.
+>>>>>>> 20a2bd7f49e1b1bd34532465a792040caa2ce311
+
+    With ``chip``, the test uses the CHIP household size and income level,
+    which follow the state's CHIP election for a pregnant household member
+    (42 CFR 457.315(a), plan page CS15).
 
     The MAGI standards are inclusive: household income "at or below" the
     standard qualifies (42 CFR 435.110(b), 435.116(b), 435.118(b),
@@ -60,16 +70,59 @@ def medicaid_income_eligible(
     rounded up):
     https://www.dhcs.ca.gov/services/medi-cal-resources/medi-cal-eligibility-division/all-county-welfare-directors-medi-cal-eligibility-division-information-letters/2026-fpl-calculation-chart-monthly-values-enclosure-1/
     """
-    income = person("medicaid_income_level", period)
+    program = "chip" if chip else "medicaid"
+    income = person(f"{program}_income_level", period)
 
+    household_size = person(f"{program}_household_size", period)
     annual_fpg = fpg(
-        person("medicaid_household_size", period),
+        household_size,
         person.household("state_group_str", period),
         period,
         parameters,
     )
+    monthly_limit = annual_fpg * income_limit / MONTHS_IN_YEAR
+    if florida_category is not None:
+        # Use the year-end schedule for this annual income test.
+        florida = parameters(period.stop).gov.states.fl.dcf.medicaid.income_limits
+        if florida.schedule_available:
+            state = person.household("state_code_str", period)
+            uses_florida_schedule = (state == "FL") & (
+                household_size >= florida.min_household_size
+            )
+            table_size = np.clip(
+                household_size, florida.min_household_size, florida.max_household_size
+            )
+            additional_people = max_(household_size - florida.max_household_size, 0)
+            listed_fpl = florida.fpl[table_size]
+            monthly_fpl = listed_fpl + additional_people * florida.additional_person.fpl
+            additional_person = getattr(florida.additional_person, florida_category)
+
+            # The table already includes each listed row's disregards. Extend
+            # them using Appendix A-7's separate whole-dollar round-ups.
+            magi_disregard = np.ceil(monthly_fpl * 5 / 100)
+            florida_limit = (
+                getattr(florida, florida_category)[table_size]
+                + additional_people * additional_person
+                + magi_disregard
+                - np.ceil(listed_fpl * 5 / 100)
+            )
+            if florida_category != "older_child":
+                florida_limit += np.ceil(monthly_fpl * 6 / 100) - np.ceil(
+                    listed_fpl * 6 / 100
+                )
+            elif (
+                "is_pregnant_for_medicaid"
+                in parameters(period).gov.hhs.medicaid.eligibility.categories.covered
+            ):
+                # 42 CFR 435.603(d)(4) reserves the MAGI disregard for the
+                # highest applicable standard. Pregnancy has the higher cutoff.
+                florida_limit -= where(
+                    person("is_pregnant_for_medicaid_nfc", period), magi_disregard, 0
+                )
+            monthly_limit = where(uses_florida_schedule, florida_limit, monthly_limit)
     # Stabilize the calculated limit at cent precision before ceiling it, so
     # floating-point noise cannot turn an exact whole dollar into an extra dollar.
+<<<<<<< ca6e94853de9369ddc83b95f79373215f65932a7
     monthly_standard = (
         annual_fpg * (income_limit - separate_fpl_disregard) / MONTHS_IN_YEAR
     )
@@ -77,6 +130,9 @@ def medicaid_income_eligible(
     monthly_limit = np.ceil(np.round(monthly_standard, 2)) + np.ceil(
         np.round(monthly_disregard, 2)
     )
+=======
+    monthly_limit = np.ceil(np.round(monthly_limit, 2))
+>>>>>>> 20a2bd7f49e1b1bd34532465a792040caa2ce311
     effective_limit = monthly_limit * MONTHS_IN_YEAR / annual_fpg
     # Use the same inclusive comparison for every state. Matching the stored
     # ratio's precision admits the exact limit without an isclose tolerance
@@ -84,6 +140,7 @@ def medicaid_income_eligible(
     return income <= np.asarray(effective_limit, dtype=income.dtype)
 
 
+<<<<<<< ca6e94853de9369ddc83b95f79373215f65932a7
 def medicaid_child_income_eligible(person, period, parameters, income_limit):
     """Apply Ohio's coverage tiers and round each tier's disregard separately."""
     ohio_medicaid = parameters(period).gov.states.oh.odm.medicaid
@@ -98,4 +155,24 @@ def medicaid_child_income_eligible(person, period, parameters, income_limit):
     disregard = where(ohio, ohio_medicaid.child_fpl_disregard, 0)
     return medicaid_income_eligible(
         person, period, parameters, effective_limit, separate_fpl_disregard=disregard
+=======
+def medicaid_child_income_limit(person, period, category, income_limit):
+    """Return a child's Medicaid income limit, given any other coverage.
+
+    Some states' only income-based route for children above their ordinary
+    Medicaid standard is the optional targeted low-income children group, which
+    takes uninsured children only (42 CFR 435.4 and 435.229). Groups with their
+    own tests, such as children in public foster care, are separate. For those
+    states, ``category.income_limit_with_other_coverage`` holds the ordinary
+    standard, which applies to a child with other coverage. Elsewhere it is
+    infinite.
+    """
+    state = person.household("state_code_str", period)
+    limit_with_other_coverage = category.income_limit_with_other_coverage[state]
+    has_other_coverage = person("medicaid_child_has_other_coverage", period)
+    return where(
+        has_other_coverage,
+        min_(income_limit, limit_with_other_coverage),
+        income_limit,
+>>>>>>> 20a2bd7f49e1b1bd34532465a792040caa2ce311
     )

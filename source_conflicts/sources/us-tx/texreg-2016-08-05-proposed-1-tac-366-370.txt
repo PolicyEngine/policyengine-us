@@ -1,0 +1,202 @@
+Source: https://web.archive.org/web/20170906002357/https://www.sos.state.tx.us/texreg/archive/August52016/Proposed%20Rules/1.ADMINISTRATION.html
+Extracted: pandoc -f html -t plain --wrap=none from the Wayback Machine capture saved on 2026-12-06. Excerpts only; [...] marks omitted text. Marks: the notice underlines added words and strikes deleted words. Here added words are {+like this+} and deleted words are [~~like this~~].
+
+=== Texas Register, August 5, 2016, Proposed Rules: TITLE 1. ADMINISTRATION; PART 15. TEXAS HEALTH AND HUMAN SERVICES COMMISSION ===
+
+=== Chapter 366: heading and preamble paragraphs on section 366.1107 ===
+
+CHAPTER 366. MEDICAID ELIGIBILITY FOR WOMEN, CHILDREN, YOUTH, AND NEEDY FAMILIES
+
+The Texas Health and Human Services Commission (HHSC) proposes amendments to §366.319, concerning Child Support and Medical Support; §366.703, concerning Definitions; §366.707, concerning Eligible Group; §366.821, concerning Child Support and Medical Support; §366.847, concerning Exempt Resources; and §366.1107, concerning Determination of Household Composition.
+
+HHSC proposes to amend §366.1107, concerning Determination of Household Composition for the Modified Adjusted Gross Income Methodology used for Medicaid programs, to align state rules with federally required changes and the Medicaid State Plan. The proposed amendment clarifies that the number of unborn children a pregnant individual is expected to deliver is included in the household composition of that pregnant individual and in the household composition of any individual whose household includes the pregnant individual.
+
+Subchapter K (relating to Modified Adjusted Gross Income Methodology)
+
+Section 366.1107 describes the modified adjusted gross income methodology for determining household composition when making eligibility determinations for certain Medicaid programs. The proposed amendment requires that when a pregnant woman is included in the household of another individual applying for Medicaid, the pregnant woman must be counted as herself plus the number of children she is expected to deliver.
+
+[...]
+
+=== Chapter 366: the rule item that lists section 366.1107, in full ===
+
+SUBCHAPTER K. MODIFIED ADJUSTED GROSS INCOME METHODOLOGY
+
+1 TAC §366.1107
+
+STATUTORY AUTHORITY (MEDICAID)
+
+The amendment is proposed under Texas Government Code §531.033, which provides the Executive Commissioner of HHSC with broad rulemaking authority, and Texas Human Resources Code §32.021 and Texas Government Code §531.021(a), which provide HHSC with the authority to administer the federal medical assistance (Medicaid) program in Texas. Amendments related to the school-based savings accounts are proposed under Texas Human Resources Code §32.02611.
+
+The amendment affects Texas Government Code Chapter 531 and Texas Human Resources Code Chapter 32. No other statutes, articles, or codes are affected by this proposal.
+
+§366.1107.Determination of Household Composition.
+
+(a) To determine household composition, an individual is designated as:
+
+(1) a taxpayer;
+
+(2) a tax dependent who does not meet any exceptions;
+
+(3) a tax dependent who meets one or more of the exceptions set out in 42 CFR §435.603(f)(2); or
+
+(4) not a taxpayer or tax dependent.
+
+(b) If the individual is a taxpayer, the following individuals are included in the taxpayer's household composition:
+
+(1) the taxpayer;
+
+(2) the taxpayer's spouse, if the taxpayer and the spouse live together;
+
+(3) the taxpayer's spouse, if the taxpayer and spouse file a joint federal income tax return; and
+
+(4) any individual the taxpayer expects to claim as a tax dependent for the taxable year in which Medicaid eligibility is requested.
+
+(c) If the individual is a tax dependent, the following individuals are included in the tax dependent's household composition:
+
+(1) the tax dependent;
+
+(2) the household composition of the taxpayer claiming the tax dependent; and
+
+(3) the tax dependent's spouse, if the tax dependent and the spouse live together.
+
+(d) The rules in subsection (e) of this section apply to a tax dependent who:
+
+(1) is not the taxpayer's spouse or the taxpayer's child;
+
+(2) is a child who lives with both parents who did not file a joint federal income tax return and was claimed by one parent; or
+
+(3) is a child who is claimed as a tax dependent only by a non-custodial parent.
+
+(e) The household composition of an individual who is not a taxpayer or a tax dependent includes:
+
+(1) the individual's spouse;
+
+(2) the individual's children; and
+
+(3) if a child, the individual's parents and siblings.
+
+(f) A spouse is included in an individual's household composition if living together or filing a joint federal income tax return.
+
+(g) Subsection (c) of this section applies to an individual who is both a tax dependent and taxpayer.
+
+(h) {+The number of+} [~~An~~] unborn {+children +} [~~child~~] is included in the household composition of:
+
+(1) a pregnant woman; and
+
+(2) {+any individual whose+} [~~a child included in the~~] household composition {+includes the+} [~~of a~~] pregnant woman.
+
+The agency certifies that legal counsel has reviewed the proposal and found it to be within the state agency's legal authority to adopt.
+
+Filed with the Office of the Secretary of State on July 20, 2016.
+
+TRD-201603611
+
+Karen Ray
+
+Chief Counsel
+
+Texas Health and Human Services Commission
+
+Earliest possible date of adoption: September 4, 2016
+
+For further information, please call: (512) 424-6900
+
+[...]
+
+=== Chapter 370: heading and preamble paragraphs on section 370.807 ===
+
+CHAPTER 370. STATE CHILDREN'S HEALTH INSURANCE PROGRAM
+
+The Texas Health and Human Services Commission (HHSC) proposes amendments to §370.307, concerning the Continuous Enrollment Period for CHIP; and §370.807, concerning Determination of Household Composition, to align the rules with federal law and current HHSC policy and processes.
+
+The proposed amendment to §370.807 requires that the number of unborn children a pregnant individual is expected to deliver is included in the household composition of the pregnant individual for purposes of CHIP. The proposed amendment aligns state rules with federally-required changes and the CHIP State Plan.
+
+Subchapter I (relating to Modified Adjusted Gross Income Methodology)
+
+Section 370.807 describes how household composition is determined for purposes of CHIP. The proposed amendment requires that the number of unborn children a pregnant individual is expected to deliver is included in the household composition of that pregnant individual. The number of unborn children a pregnant individual is expected to deliver continues to be included in the household composition of an applicant for the CHIP-Perinatal Program under §370.401 (relating to Perinates).
+
+[...]
+
+=== Chapter 370: the rule item that lists section 370.807, in full ===
+
+SUBCHAPTER I. MODIFIED ADJUSTED GROSS INCOME METHODOLOGY
+
+1 TAC §370.807
+
+STATUTORY AUTHORITY (CHIP)
+
+The amendments are proposed under the authority granted to HHSC by Government Code §531.033, which authorizes the Executive Commissioner of HHSC to adopt rules necessary to implement HHSC's duties under Chapter 531 of the Government Code, and Texas Health and Safety Code §62.051(d), which directs HHSC to adopt rules necessary to implement the Children's Health Insurance Program.
+
+The proposed amendments affect Texas Health and Safety Code, Chapter 62, and Texas Government Code, Chapter 531. No other statutes, articles, or codes are affected by these proposed amendments.
+
+§370.807.Determination of Household Composition.
+
+(a) To determine household composition, an individual is designated as:
+
+(1) a taxpayer;
+
+(2) a tax dependent who does not meet any exceptions;
+
+(3) a tax dependent who meets one or more of the exceptions; or
+
+(4) not a taxpayer or tax dependent.
+
+(b) If the individual is a taxpayer, the following individuals are included in the taxpayer's household composition:
+
+(1) the taxpayer;
+
+(2) the taxpayer's spouse, if the taxpayer and the spouse live together;
+
+(3) the taxpayer's spouse, if the taxpayer and spouse file a joint federal income tax return; and
+
+(4) any individual the taxpayer expects to claim as a tax dependent for the taxable year in which CHIP eligibility is requested.
+
+(c) If the individual is a tax dependent, the following individuals are included in the tax dependent's household composition:
+
+(1) the tax dependent;
+
+(2) the taxpayer's household claiming the tax dependent; and
+
+(3) the tax dependent's spouse, if the tax dependent and the spouse live together.
+
+(d) The rules in subsection (e) of this section apply to a tax dependent who:
+
+(1) is not the taxpayer's spouse or the taxpayer's child;
+
+(2) is a child who lives with both parents whose parents did not file a joint federal income tax return and was claimed as a tax dependent by one parent; or
+
+(3) is a child who is claimed as a tax dependent by a non-custodial parent pursuant to 42 CFR §435.603(f)(2).
+
+(e) The household composition of an individual who is not a taxpayer or a tax dependent includes:
+
+(1) the individual;
+
+(2) the individual's spouse;
+
+(3) the individual's children; and
+
+(4) if the individual is a child, the individual's parents and siblings.
+
+(f) A spouse is included in an individual's household composition if living together or filing a joint federal income tax return.
+
+(g) Subsection (c) of this section applies to an individual who is both a tax dependent and taxpayer.
+
+(h) {+The number of unborn children a pregnant individual is expected to deliver is included in the household composition of that pregnant individual or+} [~~For~~] an applicant under §370.401 of this chapter (relating to Perinates) [~~, an unborn child is included in the household composition~~].
+
+The agency certifies that legal counsel has reviewed the proposal and found it to be within the state agency's legal authority to adopt.
+
+Filed with the Office of the Secretary of State on July 20, 2016.
+
+TRD-201603613
+
+Karen Ray
+
+Chief Counsel
+
+Texas Health and Human Services Commission
+
+Earliest possible date of adoption: September 4, 2016
+
+For further information, please call: (512) 424-6900
+
+[...]

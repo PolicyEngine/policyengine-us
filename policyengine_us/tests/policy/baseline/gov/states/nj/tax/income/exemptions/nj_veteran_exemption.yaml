@@ -1,0 +1,231 @@
+- name: Single veteran gets the $6,000 exemption in 2026.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 40
+        is_veteran: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_veteran_exemption: 6_000
+
+- name: Single filer who is not a veteran gets no exemption.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 40
+        is_veteran: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_veteran_exemption: 0
+
+- name: Joint return on which both spouses are veterans gets one exemption, for the head (N.J.S.A. 54A:3-1(b)(7) names only the taxpayer).
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 40
+        is_veteran: true
+      person2:
+        age: 40
+        is_veteran: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
+  output:
+    nj_veteran_exemption: 6_000
+
+- name: Joint return on which only the spouse is a veteran gets no exemption.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 40
+        is_tax_unit_head: true
+        is_veteran: false
+      person2:
+        age: 40
+        is_tax_unit_spouse: true
+        is_veteran: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
+  output:
+    nj_veteran_exemption: 0
+
+- name: Separate return cannot claim the exemption for a veteran spouse.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 40
+        is_tax_unit_head: true
+        is_veteran: false
+      person2:
+        age: 40
+        is_tax_unit_spouse: true
+        is_veteran: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: SEPARATE
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
+  output:
+    nj_veteran_exemption: 0
+
+- name: Separate return of a veteran head gets one exemption.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 40
+        is_tax_unit_head: true
+        is_veteran: true
+      person2:
+        age: 40
+        is_tax_unit_spouse: true
+        is_veteran: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: SEPARATE
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
+  output:
+    nj_veteran_exemption: 6_000
+
+- name: A veteran dependent does not give the filer an exemption.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 50
+        is_tax_unit_head: true
+        is_veteran: false
+      person2:
+        age: 25
+        is_tax_unit_dependent: true
+        is_veteran: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
+  output:
+    nj_veteran_exemption: 0
+
+- name: Single veteran gets no exemption in 2016, before P.L.2016, c.57 created it.
+  # The exemption starts with taxable years beginning on or after January 1,
+  # 2017. Taxable income is 60,000 less the 1,000 regular exemption = 59,000;
+  # the 2016 single schedule gives 280 + 262.50 + 175 + 0.05525 x 19,000 =
+  # 1,767.25.
+  period: 2016
+  input:
+    people:
+      person1:
+        age: 40
+        is_veteran: true
+        employment_income: 60_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_veteran_exemption: 0
+    nj_taxable_income: 59_000
+    nj_main_income_tax: 1_767.25
+
+- name: Single veteran gets $3,000 in 2018, before P.L.2019, c.146.
+  period: 2018
+  absolute_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 40
+        is_veteran: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_veteran_exemption: 3_000
+
+- name: Single veteran gets $6,000 in 2019, the first year of P.L.2019, c.146.
+  period: 2019
+  absolute_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 40
+        is_veteran: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_veteran_exemption: 6_000
+
+- name: The exemption is zero outside New Jersey.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 40
+        is_veteran: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    nj_veteran_exemption: 0

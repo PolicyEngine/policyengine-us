@@ -1,0 +1,13 @@
+description: Massachusetts uses only the highest quarter of wages to determine average weekly wages when the claimant has wages in this many base-period quarters or fewer under the Unemployment Insurance program.
+
+values:
+  2026-01-01: 2
+
+metadata:
+  unit: /1
+  label: Massachusetts UI maximum quarters for the single-quarter wage calculation
+  reference:
+    - title: "M.G.L. c. 151A, § 1(w)"
+      href: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151a/Section1
+    - title: "Massachusetts DUA Employer's Guide to Unemployment Insurance"
+      href: https://www.mass.gov/doc/the-employers-guide-to-unemployment-insurance/download#page=32

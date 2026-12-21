@@ -6,14 +6,18 @@ brackets:
       2025-10-01: 1
   - threshold:
       2025-10-01: 30_038
+      2026-10-01: 30_970
     amount:
       2025-10-01: 2
-  # The matrix prints no band above 60,075, below the size-20 income limit of
-  # 89,477. Zero denotes an interval not covered by the published matrix.
+  # The FY2026 matrix prints no band above 60,075, below the size-20 income
+  # limit of 89,477. Zero denotes that interval. The FY2027 matrix prints a
+  # third band above 61,940.
   - threshold:
       2025-10-01: 60_075
+      2026-10-01: 61_940
     amount:
       2025-10-01: 0
+      2026-10-01: 3
 metadata:
   type: single_amount
   threshold_unit: currency-USD
@@ -23,3 +27,5 @@ metadata:
   reference:
     - title: Mississippi FY2026 benefit matrix, household size 20, page 6
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/MS_BenefitMatrix_Heat-Cool_2026.pdf#page=6
+    - title: Mississippi FY2027 LIHEAP State Plan, 2027 LIHEAP Benefit Matrix, household size 20
+      href: https://www.mdhs.ms.gov/wp-content/uploads/2026/10/FY-2027-LIHEAP-State-Plan-Final-Unmarked.pdf#page=52

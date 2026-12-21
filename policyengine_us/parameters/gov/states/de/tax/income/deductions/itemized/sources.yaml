@@ -1,6 +1,8 @@
 description: Delaware accounts for the following itemized deductions.  
 values:
   2021-01-01:
+    # PIT-RSA lines 1-4, medical and dental expenses exceeding the federal AGI floor (30 Del. C. § 1109(a)).
+    - medical_expense_deduction
     - de_capped_real_estate_tax
     - charitable_deduction
     - interest_deduction

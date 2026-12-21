@@ -10,7 +10,6 @@ class ma_state_supplement(Variable):
     label = "Massachusetts State Supplement payment amount"
     definition_period = MONTH
     defined_for = StateCode.MA
-    exhaustive_parameter_dependencies = "gov.states.ma.dta.ssp"
     reference = "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-327-330"
 
     def formula(person, period, parameters):
