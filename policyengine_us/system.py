@@ -384,8 +384,15 @@ def _install_ltci_multidim_hook():
                 "retained_ids": _retained_tu_ids,
             }
             _saved_sim_or = snapshot_or_build_simulation(simulation)
+            _prev_ord_tu_ids = (
+                list(self.entity_ids["tax_units"])
+                if not _retained_tu_ids
+                and isinstance(getattr(self, "entity_ids", None), dict)
+                and "tax_units" in self.entity_ids
+                else None
+            )
             tok_b = _IN_CSRA_BUILD.set(True)
-            tok_or_w = OR_BUILD_WRITTEN_YEARS.set(set())
+            tok_or_w = OR_BUILD_WRITTEN_YEARS.set({})
             tok_or_m = OR_BUILD_UNIT_META.set(_or_meta)
             target = _ENTITY_BUILD_SIMULATION.set(simulation)
             try:
@@ -484,10 +491,31 @@ def _install_ltci_multidim_hook():
                                     _or_meta["unit_order"].pop((_vn_b, _bk), None)
                                     _or_meta["unit_f32"].pop((_vn_b, _bk), None)
                                 if _res_yrs_b is not None:
+                                    _reorder_perm = None
+                                    if (
+                                        _prev_ord_tu_ids is not None
+                                        and isinstance(_or_tus, dict)
+                                        and len(_or_tus) == len(_prev_ord_tu_ids)
+                                    ):
+                                        _new_ids_l = [str(_k) for _k in _or_tus]
+                                        _old_idx_m = {
+                                            str(_k): _i
+                                            for _i, _k in enumerate(_prev_ord_tu_ids)
+                                        }
+                                        if _new_ids_l != [
+                                            str(_k) for _k in _prev_ord_tu_ids
+                                        ] and set(_new_ids_l) == set(_old_idx_m):
+                                            _reorder_perm = [
+                                                _old_idx_m[_k] for _k in _new_ids_l
+                                            ]
                                     for _uy in _untouched_yrs:
                                         if _uy not in _res_yrs_b:
                                             continue
                                         _mat_arr = _res_yrs_b[_uy]
+                                        if _reorder_perm is not None and len(
+                                            _mat_arr
+                                        ) == len(_reorder_perm):
+                                            _mat_arr = _mat_arr[_reorder_perm]
                                         _uy_key = str(_uy)
                                         if _uy_key in _sub_b:
                                             _cur_arr = _np_mat.asarray(
@@ -638,7 +666,9 @@ def _install_ltci_multidim_hook():
                             apply_or_reported_group_set_input(
                                 _holder,
                                 _items,
-                                "default",
+                                getattr(
+                                    population.simulation, "branch_name", "default"
+                                ),
                                 _raw_h_set,
                                 unit_order=_u_ord,
                                 unit_f32=_u_f32,
@@ -682,11 +712,58 @@ def _install_ltci_multidim_hook():
                     self, tax_benefit_system, input_dict, simulation, *args, **kwargs
                 )
             _saved_sim_bv = snapshot_or_build_simulation(simulation)
+            _flat_meta = {"unit_f32": {}}
+            if isinstance(input_dict, dict):
+                import numpy as _np_bv_f32
+                from policyengine_core.periods import period as _bv_as_period
+
+                _or_tracked_bv = set(OR_REPORTED_INPUT_COMPANIONS) | set(
+                    OR_REPORTED_INPUT_COMPANIONS.values()
+                )
+                for _v_bv, _raw_bv in input_dict.items():
+                    if _v_bv not in _or_tracked_bv:
+                        continue
+                    _items_bv = (
+                        list(_raw_bv.items())
+                        if isinstance(_raw_bv, dict)
+                        else (
+                            [(self.default_period, _raw_bv)]
+                            if self.default_period is not None
+                            else []
+                        )
+                    )
+                    for _pk_bv, _pv_bv in _items_bv:
+                        if not isinstance(_pv_bv, (list, tuple)):
+                            continue
+                        try:
+                            _p_bv_obj = _bv_as_period(_pk_bv)
+                        except Exception:
+                            continue
+                        if _p_bv_obj is None:
+                            continue
+                        _f32_map_bv = {
+                            _i: isinstance(_x, _np_bv_f32.float32)
+                            for _i, _x in enumerate(_pv_bv)
+                        }
+                        if any(_f32_map_bv.values()):
+                            _bk_bv = str(_p_bv_obj)
+                            _targets_bv = [_v_bv]
+                            _comp_bv = OR_REPORTED_INPUT_COMPANIONS.get(_v_bv)
+                            if _comp_bv is not None:
+                                _targets_bv.append(_comp_bv)
+                            for _tn_bv in _targets_bv:
+                                _flat_meta["unit_f32"][(_tn_bv, _bk_bv)] = (
+                                    len(_pv_bv),
+                                    _f32_map_bv,
+                                )
             # Flat input skips preprocess_situation, which does this for the rest.
             renamed_input = _enter_flat_inputs_before_response(
                 input_dict, self.default_period, tax_benefit_system, simulation
             )
             tok_bv = _IN_CSRA_BUILD.set(True)
+            tok_bv_m = (
+                OR_BUILD_UNIT_META.set(_flat_meta) if _flat_meta["unit_f32"] else None
+            )
             try:
                 sim = orig_build_vars(
                     self,
@@ -700,6 +777,8 @@ def _install_ltci_multidim_hook():
                 restore_or_build_simulation(simulation, _saved_sim_bv)
                 raise
             finally:
+                if tok_bv_m is not None:
+                    OR_BUILD_UNIT_META.reset(tok_bv_m)
                 _IN_CSRA_BUILD.reset(tok_bv)
                 _CSRA_SENTINEL_PERIOD.set(None)
             if sim is not None:
@@ -748,6 +827,31 @@ def _install_ltci_multidim_hook():
 
         wrapped_build_from_variables._tracks_ltss_csra_build = True
         SimulationBuilder.build_from_variables = wrapped_build_from_variables
+
+    orig_build_dict = getattr(SimulationBuilder, "build_from_dict", None)
+    if callable(orig_build_dict) and not getattr(
+        orig_build_dict, "_rolls_back_or_build_dict", False
+    ):
+
+        @wraps(orig_build_dict)
+        def wrapped_build_from_dict(
+            self, tax_benefit_system, input_dict, simulation=None, *args, **kwargs
+        ):
+            if simulation is not None and getattr(simulation, "read_only", False):
+                return orig_build_dict(
+                    self, tax_benefit_system, input_dict, simulation, *args, **kwargs
+                )
+            _saved_sim_bd = snapshot_or_build_simulation(simulation)
+            try:
+                return orig_build_dict(
+                    self, tax_benefit_system, input_dict, simulation, *args, **kwargs
+                )
+            except BaseException:
+                restore_or_build_simulation(simulation, _saved_sim_bd)
+                raise
+
+        wrapped_build_from_dict._rolls_back_or_build_dict = True
+        SimulationBuilder.build_from_dict = wrapped_build_from_dict
 
     orig_build_ds = getattr(CoreSimBuild, "build_from_dataset", None)
     if callable(orig_build_ds) and not getattr(
@@ -1404,8 +1508,16 @@ def _install_ltci_multidim_hook():
 
         @wraps(orig_h_del)
         def wrapped_h_del(self, period=None, *args, **kwargs):
-            res = orig_h_del(self, period, *args, **kwargs)
             bn_d = args[0] if len(args) >= 1 else kwargs.get("branch_name", "default")
+            _self_del_ps = []
+            if period is None and getattr(self.variable, "name", None) in (
+                set(OR_REPORTED_INPUT_COMPANIONS) | set(OR_REPORTED_TO_PUBLIC)
+            ):
+                try:
+                    _self_del_ps = list(self.get_known_periods(branch_name=bn_d))
+                except Exception:
+                    pass
+            res = orig_h_del(self, period, *args, **kwargs)
             # Batch 6 R70 P2 #2: discard deleted (branch, period) entries from
             # _ltss_set_inputs so deleting a named-branch ABD override restores
             # sparse parent/root eligibility instead of treating it as explicit.
@@ -1455,8 +1567,42 @@ def _install_ltci_multidim_hook():
                         else None
                     )
                     if period is None:
+                        _all_del_ps = list(_self_del_ps)
                         if _comp_h_d is not None:
+                            try:
+                                _all_del_ps.extend(
+                                    _comp_h_d.get_known_periods(branch_name=bn_d)
+                                )
+                            except Exception:
+                                pass
                             orig_h_del(_comp_h_d, None, branch_name=bn_d)
+                        if v_name_d in (
+                            OR_OTHER_STATE_CREDIT,
+                            REPORTED_OR_OTHER_STATE_CREDIT,
+                        ):
+                            _targets_all = (
+                                [
+                                    OR_OTHER_STATE_CREDIT,
+                                    REPORTED_OR_OTHER_STATE_CREDIT,
+                                ]
+                                if _comp_h_d is not None
+                                else [v_name_d]
+                            )
+                        else:
+                            _targets_all = (
+                                [v_name_d, _or_comp_d]
+                                if _comp_h_d is not None
+                                else [v_name_d]
+                            )
+                        if hasattr(sim_d, "_drop_values_that_may_depend_on"):
+                            for _t_var_all in _targets_all:
+                                for _kp_all in set(_all_del_ps):
+                                    try:
+                                        sim_d._drop_values_that_may_depend_on(
+                                            _t_var_all, _kp_all
+                                        )
+                                    except Exception:
+                                        pass
                     else:
                         from policyengine_core import periods as _pe_or_del
 

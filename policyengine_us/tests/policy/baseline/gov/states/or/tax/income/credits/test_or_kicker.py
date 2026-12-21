@@ -3304,6 +3304,8 @@ def test_r14_kicker_edge_regressions():
     assert np.allclose(s4.calculate("or_kicker", 2025), 0.0, atol=1e-4)
 
     # P1 #5: Multiyear deletion month:2023-07:24 clears covered 2024 credit and tax
+    from policyengine_core.errors import PeriodMismatchError, SituationParsingError
+
     s5 = Simulation(
         tax_benefit_system=tbs,
         situation={
@@ -3318,12 +3320,24 @@ def test_r14_kicker_edge_regressions():
             "households": {"h": {"members": ["a"], "state_code": {2025: "OR"}}},
         },
     )
+    ch5 = s5.get_branch("ch5_all")
+    assert float(ch5.calculate("or_kicker", 2025)[0]) == pytest.approx(
+        246.575, abs=0.05
+    )
+    ch5.delete_arrays(cred)
+    assert float(ch5.calculate("or_kicker", 2025)[0]) == pytest.approx(295.89, abs=0.05)
+
     s5.delete_arrays(cred, "month:2023-07:24")
     s5.drop_computed_arrays()
     assert float(s5.calculate(cred, 2024)[0]) == 0.0
     assert float(s5.calculate("or_kicker", 2025)[0]) == pytest.approx(295.89, abs=0.01)
+    s5.delete_arrays("or_income_tax_before_credits", "month:2023-07:24")
+    s5.drop_computed_arrays()
+    assert float(
+        s5.calculate("or_income_tax_before_credits", 2024)[0]
+    ) != pytest.approx(3_000.0)
 
-    # P1 #6: Disk-backed inputs rollback on rejected flat update
+    # P1 #6: Disk-backed inputs rollback on rejected flat update (including object string arrays)
     s6 = Simulation(
         tax_benefit_system=tbs,
         situation={
@@ -3334,8 +3348,9 @@ def test_r14_kicker_edge_regressions():
     )
     s6.memory_config = MemoryConfig(max_memory_occupation=0)
     s6.set_input("or_income_tax_before_credits", 2024, [3_000])
+    s6.set_input("tax_unit_state", 2024, ["OR"])
     assert s6.get_holder("or_income_tax_before_credits")._disk_storage is not None
-    with pytest.raises(Exception):
+    with pytest.raises(PeriodMismatchError):
         SimulationBuilder().build_from_variables(
             tbs,
             {
@@ -3350,7 +3365,7 @@ def test_r14_kicker_edge_regressions():
     ) == pytest.approx(3_000.0)
     assert float(s6.calculate("or_kicker", 2025)[0]) == pytest.approx(295.89, abs=0.01)
 
-    # P1 #7: Rollback preserves actual copy-on-write sharing for _shared keys
+    # P1 #7: Rollback preserves actual copy-on-write sharing for both child and parent sides
     s7 = Simulation(
         tax_benefit_system=tbs,
         situation={
@@ -3363,7 +3378,8 @@ def test_r14_kicker_edge_regressions():
     )
     c7_a = s7.get_branch("c7a")
     c7_b = s7.get_branch("c7b")
-    with pytest.raises(Exception):
+    _ = s7.calculate("or_kicker", 2025)
+    with pytest.raises(SituationParsingError):
         SimulationBuilder().build_from_entities(
             tbs,
             {
@@ -3378,7 +3394,7 @@ def test_r14_kicker_edge_regressions():
                 },
                 "households": {"h": {"members": ["a"], "state_code": {2025: "OR"}}},
             },
-            c7_a,
+            s7,
         )
     ph = s7.get_holder("or_income_tax_before_credits")
     for k, arr in ph._memory_storage._arrays.items():
@@ -3391,8 +3407,12 @@ def test_r14_kicker_edge_regressions():
     assert float(
         c7_b.calculate("or_income_tax_before_credits", 2024)[0]
     ) == pytest.approx(9_999.0)
+    ka7 = s7.get_array("or_kicker", 2025)
+    ka7.setflags(write=True)
+    ka7[0] = 42.0
+    assert float(s7.calculate("or_kicker", 2025)[0]) == pytest.approx(42.0)
 
-    # P1 #8: Rollback restores start_instant and macro_cache_read
+    # P1 #8: Rollback restores start_instant, macro_cache_read, input_variables, and SS inputs
     s8 = Simulation(
         tax_benefit_system=tbs,
         situation={
@@ -3404,7 +3424,7 @@ def test_r14_kicker_edge_regressions():
     c8 = s8.get_branch("c8")
     orig_si = c8.start_instant
     c8.macro_cache_read = True
-    with pytest.raises(Exception):
+    with pytest.raises(PeriodMismatchError):
         SimulationBuilder().build_from_variables(
             tbs,
             {
@@ -3415,3 +3435,248 @@ def test_r14_kicker_edge_regressions():
         )
     assert c8.start_instant == orig_si
     assert c8.macro_cache_read is True
+    assert "or_income_tax_before_credits" not in c8.get_input_variables()
+    assert "or_reported_income_tax_before_credits" not in c8.get_input_variables()
+
+    s8_ss = Simulation(
+        tax_benefit_system=tbs,
+        situation={
+            "people": {"a": {"age": {2025: 67}, "employment_income": {2025: 50_000}}},
+            "tax_units": {"a": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {2025: "OR"}}},
+        },
+    )
+    s8_ss.set_input("social_security_across_the_board_factor", 2025, [0.5])
+    s8_ss.set_input("social_security_retirement", 2025, [3_000])
+    with pytest.raises(PeriodMismatchError):
+        SimulationBuilder().build_from_dict(
+            tbs,
+            {
+                "social_security_retirement": {2025: [999]},
+                cred: {2024: [100], "month:2024-01:12": [999]},
+            },
+            s8_ss,
+        )
+    s8_ss.drop_computed_arrays()
+    assert float(
+        s8_ss.calculate("social_security_retirement", 2025)[0]
+    ) == pytest.approx(3_000.0)
+
+
+def test_or_kicker_r15_row_written_branch_order_reorder_and_float32():
+    """R15 regressions: per-row written tracking, branch precedence, reordering, float32 lists/axes, scalar companion."""
+    import numpy as np
+    from policyengine_core.simulations import SimulationBuilder
+    from policyengine_us import CountryTaxBenefitSystem, Simulation
+
+    tbs = CountryTaxBenefitSystem()
+
+    # R15 P1 #1: Multiyear write + replacement omitting A's 2024 clears A's stale 2024
+    s1 = Simulation(
+        tax_benefit_system=tbs,
+        situation={
+            "people": {
+                "a": {"age": {2025: 35}, "employment_income": {2025: 50_000}},
+                "b": {"age": {2025: 35}, "employment_income": {2025: 50_000}},
+                "c": {"age": {2025: 35}, "employment_income": {2025: 50_000}},
+            },
+            "tax_units": {
+                "a": {
+                    "members": ["a"],
+                    "or_income_tax_before_credits": {2024: 1_000, 2025: 3_000},
+                },
+                "b": {
+                    "members": ["b"],
+                    "or_income_tax_before_credits": {2024: 500, 2025: 3_000},
+                },
+                "c": {
+                    "members": ["c"],
+                    "or_income_tax_before_credits": {2024: 1_500, 2025: 3_000},
+                },
+            },
+            "households": {
+                "ha": {"members": ["a"], "state_code": {2025: "OR"}},
+                "hb": {"members": ["b"], "state_code": {2025: "OR"}},
+                "hc": {"members": ["c"], "state_code": {2025: "OR"}},
+            },
+        },
+    )
+    SimulationBuilder().build_from_entities(
+        tbs,
+        {
+            "people": {
+                "a": {"age": {2025: 35}, "employment_income": {2025: 50_000}},
+                "b": {"age": {2025: 35}, "employment_income": {2025: 50_000}},
+                "c": {"age": {2025: 35}, "employment_income": {2025: 50_000}},
+            },
+            "tax_units": {
+                "a": {"members": ["a"], "or_income_tax_before_credits": {2025: 3_000}},
+                "b": {
+                    "members": ["b"],
+                    "or_income_tax_before_credits": {
+                        "month:2023-01:24": 1_000,
+                        2025: 3_000,
+                    },
+                },
+                "c": {
+                    "members": ["c"],
+                    "or_income_tax_before_credits": {2024: 500, 2025: 3_000},
+                },
+            },
+            "households": {
+                "ha": {"members": ["a"], "state_code": {2025: "OR"}},
+                "hb": {"members": ["b"], "state_code": {2025: "OR"}},
+                "hc": {"members": ["c"], "state_code": {2025: "OR"}},
+            },
+        },
+        s1,
+    )
+    s1.drop_computed_arrays()
+    assert float(s1.calculate("or_kicker", 2025)[0]) == pytest.approx(295.89, abs=0.02)
+
+    # R15 P1 #2: Nearer branch override beats root during builder update
+    def _two(a_tax=None, b_tax=None, *, rev=False, full=False, a_extra=None):
+        ta = {"members": ["a"]}
+        tb = {"members": ["b"]}
+        if a_tax is not None:
+            ta["or_income_tax_before_credits"] = a_tax
+        if b_tax is not None:
+            tb["or_income_tax_before_credits"] = b_tax
+        if a_extra:
+            ta.update(a_extra)
+        sit = {
+            "people": {
+                "a": {"age": {2025: 35}, "employment_income": {2025: 50_000}},
+                "b": {"age": {2025: 35}, "employment_income": {2025: 50_000}},
+            },
+            "tax_units": {"b": tb, "a": ta} if rev else {"a": ta, "b": tb},
+            "households": {
+                "ha": {"members": ["a"], "state_code": {2025: "OR"}},
+                "hb": {"members": ["b"], "state_code": {2025: "OR"}},
+            },
+        }
+        if full:
+            sit["families"] = {"fa": {"members": ["a"]}, "fb": {"members": ["b"]}}
+            sit["spm_units"] = {"sa": {"members": ["a"]}, "sb": {"members": ["b"]}}
+            sit["marital_units"] = {"ma": {"members": ["a"]}, "mb": {"members": ["b"]}}
+        return sit
+
+    s2 = Simulation(tax_benefit_system=tbs, situation=_two({2023: 500}))
+    ch2 = s2.get_branch("child")
+    ch2.set_input("or_income_tax_before_credits", 2023, [2_000, 0])
+    gch2 = ch2.get_branch("grandchild")
+    SimulationBuilder().build_from_entities(
+        tbs, _two({"month:2023-01:24": 3_000}), gch2
+    )
+    assert float(gch2.calculate("or_kicker", 2025)[0]) == pytest.approx(98.63, abs=0.02)
+
+    # R15 P1 #3: Ordinary reordered tax units preserve per-person prior-year liabilities
+    b3 = SimulationBuilder()
+    b3.build_from_entities(
+        tbs, _two({"month:2023-01:24": 4_000}, {"month:2023-01:24": 1_000}, full=True)
+    )
+    s3 = b3.build_from_entities(
+        tbs, _two({2023: 600}, {2023: 600}, rev=True, full=True)
+    )
+    assert np.allclose(
+        s3.calculate("or_kicker", 2025, map_to="person"), [197.26, 49.315], atol=0.05
+    )
+
+    # R15 P1 #5 + #6 + #7: count=1 no-max axis, no-tax_units parallel axes, mixed float32 list, scalar companion
+    s5a = SimulationBuilder().build_from_entities(
+        tbs,
+        {
+            "people": {"a": {"age": {2025: 35}, "employment_income": {2025: 50_000}}},
+            "tax_units": {
+                "a": {
+                    "members": ["a"],
+                    "or_income_tax_before_credits": {
+                        "2022-01": 1_000,
+                        "2023-01": 500.19,
+                        2025: 3_000,
+                    },
+                }
+            },
+            "households": {"h": {"members": ["a"], "state_code": {2025: "OR"}}},
+            "axes": [
+                [
+                    {
+                        "name": "or_income_tax_before_credits",
+                        "min": np.float32(1500.19),
+                        "count": 1,
+                        "period": "month:2022-01:36",
+                    }
+                ]
+            ],
+        },
+    )
+    assert np.allclose(s5a.calculate("or_kicker", 2025), 0.0, atol=1e-4)
+
+    s5b = SimulationBuilder().build_from_entities(
+        tbs,
+        {
+            "people": {"a": {"age": {2025: 35}, "employment_income": {2025: 50_000}}},
+            "households": {"h": {"members": ["a"], "state_code": {2025: "OR"}}},
+            "axes": [
+                [
+                    {
+                        "name": "or_income_tax_before_credits",
+                        "min": 1_000,
+                        "max": 1_000,
+                        "count": 2,
+                        "period": "2022-01",
+                    },
+                    {
+                        "name": "or_income_tax_before_credits",
+                        "min": 500.19,
+                        "max": 500.19,
+                        "count": 2,
+                        "period": "2023-01",
+                    },
+                    {
+                        "name": "or_income_tax_before_credits",
+                        "min": 3_000,
+                        "max": 3_000,
+                        "count": 2,
+                        "period": "2025",
+                    },
+                    {
+                        "name": "or_income_tax_before_credits",
+                        "min": np.float32(1500.19),
+                        "max": np.float32(1500.19),
+                        "count": 2,
+                        "period": "month:2022-01:36",
+                    },
+                ]
+            ],
+        },
+    )
+    assert np.allclose(s5b.calculate("or_kicker", 2025), 0.0, atol=1e-4)
+
+    s6 = SimulationBuilder().build_from_variables(
+        tbs,
+        {
+            "age": {2025: [35, 35]},
+            "employment_income": {2025: [50_000, 50_000]},
+            "state_code": {2025: ["OR", "OR"]},
+            "or_income_tax_before_credits": {
+                "2022-01": [1_000, 1_000],
+                "2023-01": [500.19, 500.19],
+                "month:2022-01:36": [np.float32(1500.19), 2_000.0],
+                2025: [3_000, 3_000],
+            },
+        },
+    )
+    assert abs(float(s6.calculate("or_kicker", 2025)[0])) < 1e-4
+
+    b7 = SimulationBuilder()
+    b7.default_period = 2025
+    s7 = b7.build_from_entities(
+        tbs,
+        _two(
+            {2024: 2_000},
+            a_extra={"or_reported_income_tax_before_credits": 3_000},
+            full=True,
+        ),
+    )
+    assert float(s7.calculate("or_kicker", 2025)[0]) == pytest.approx(197.26, abs=0.05)
