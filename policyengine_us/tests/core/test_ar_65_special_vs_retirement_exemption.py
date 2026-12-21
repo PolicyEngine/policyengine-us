@@ -387,172 +387,39 @@ def test_ar_r8_regressions_overrides_and_swap_invariance():
     assert tax0 == pytest.approx(tax1)
 
 
-def test_r9_fixed_income_act141_cap_gains_debt_relief_and_separate_cap():
-    """R9 regressions for fixed-income guards, Act 141 §3, joint cap gains, debt relief, and Status 4 cap."""
-    # 1. Fixed joint income must not allow double-dipping exemption + 65 Special
-    #    even when separate filing is available.
-    base_couple = {
-        "people": {
-            "a": {
-                "age": {2025: 67},
-                "employment_income": {2025: 49_784},
-                "taxable_pension_income": {2025: 5_000},
-            },
-            "b": {"age": {2025: 66}, "taxable_pension_income": {2025: 5_000}},
-        },
-        "tax_units": {"t": {"members": ["a", "b"]}},
-        "households": {"h": {"members": ["a", "b"], "state_code": {2025: "AR"}}},
-    }
-    base_tax = float(
-        Simulation(situation=base_couple).calculate("ar_income_tax", 2025)[0]
-    )
-    assert base_tax == pytest.approx(1_231.0)
-    for ov_var, vals in [
-        ("ar_agi_joint", [49_784, 0]),
-        ("ar_taxable_income_joint", [0, 44_844]),
-    ]:
+def test_lumped_joint_agi_fallback_is_head_spouse_swap_invariant():
+    """Swapping head/spouse role flags with lumped ar_agi_joint keeps individual AGI invariant."""
+
+    def _run(head_flags):
         sit = {
-            **base_couple,
             "people": {
-                "a": {**base_couple["people"]["a"], ov_var: {2025: vals[0]}},
-                "b": {**base_couple["people"]["b"], ov_var: {2025: vals[1]}},
+                "a": {
+                    "age": {2025: 66},
+                    "employment_income": {2025: 49_784},
+                    "taxable_pension_income": {2025: 400},
+                    "ar_agi_joint": {2025: 51_184},
+                    "is_tax_unit_head": {2025: head_flags[0]},
+                    "is_tax_unit_spouse": {2025: not head_flags[0]},
+                },
+                "b": {
+                    "age": {2025: 58},
+                    "employment_income": {2025: 1_000},
+                    "taxable_pension_income": {2025: 400},
+                    "ar_agi_joint": {2025: 0},
+                    "is_tax_unit_head": {2025: head_flags[1]},
+                    "is_tax_unit_spouse": {2025: not head_flags[1]},
+                },
             },
+            "tax_units": {"t": {"members": ["a", "b"]}},
+            "households": {"h": {"members": ["a", "b"], "state_code": {2025: "AR"}}},
         }
-        assert Simulation(situation=sit).calculate("ar_income_tax", 2025)[
-            0
-        ] == pytest.approx(base_tax)
-
-    # 2. Fixed income inputs preserve legitimate retirement waivers already in supplied income.
-    sep_waive = {
-        "people": {
-            "a": {
-                "age": {2025: 67},
-                "employment_income": {2025: 40_000},
-                "taxable_pension_income": {2025: 400},
-                "ar_agi_indiv": {2025: 40_400},
-            },
-            "b": {
-                "age": {2025: 66},
-                "employment_income": {2025: 40_000},
-                "taxable_pension_income": {2025: 400},
-                "ar_agi_indiv": {2025: 40_400},
-            },
-        },
-        "tax_units": {"t": {"members": ["a", "b"]}},
-        "households": {"h": {"members": ["a", "b"], "state_code": {2025: "AR"}}},
-    }
-    assert Simulation(situation=sep_waive).calculate("ar_income_tax", 2025)[
-        0
-    ] == pytest.approx(1_982.0)
-
-    single_waive = {
-        "people": {
-            "a": {
-                "age": {2025: 66},
-                "employment_income": {2025: 50_000},
-                "taxable_pension_income": {2025: 400},
-                "ar_taxable_income_joint": {2025: 47_930},
-            }
-        },
-        "tax_units": {"t": {"members": ["a"]}},
-        "households": {"h": {"members": ["a"], "state_code": {2025: "AR"}}},
-    }
-    assert Simulation(situation=single_waive).calculate("ar_income_tax", 2025)[
-        0
-    ] == pytest.approx(1_381.0)
-
-    # 3. Calculated joint taxable income still permits active-duty military waiver.
-    mil_waive = {
-        "people": {
-            "a": {
-                "age": {2025: 40},
-                "employment_income": {2025: 26_300},
-                "military_service_income": {2025: 100},
-                "ar_taxable_income_joint": {2025: 21_460},
-            },
-            "b": {"age": {2025: 38}, "ar_taxable_income_joint": {2025: 0}},
-        },
-        "tax_units": {"t": {"members": ["a", "b"]}},
-        "households": {"h": {"members": ["a", "b"], "state_code": {2025: "AR"}}},
-    }
-    assert Simulation(situation=mil_waive).calculate("ar_income_tax", 2025)[
-        0
-    ] == pytest.approx(76.0)
-
-    # 4. 2022 Act 141 §3 automatic optimization elects smaller civilian exemption to unlock separate filing.
-    act141 = {
-        "people": {
-            "a": {
-                "age": {2022: 50},
-                "employment_income": {2022: 230_000},
-                "charitable_cash_donations": {2022: 10_000},
-            },
-            "b": {
-                "age": {2022: 48},
-                "military_retirement_pay": {2022: 5_000},
-                "taxable_pension_income": {2022: 4_990},
-                "partnership_s_corp_income": {2022: -5_000},
-            },
-        },
-        "tax_units": {"t": {"members": ["a", "b"]}},
-        "households": {"h": {"members": ["a", "b"], "state_code": {2022: "AR"}}},
-    }
-    sim_act141 = Simulation(situation=act141)
-    assert sim_act141.calculate("ar_income_tax", 2022)[0] == pytest.approx(
-        10_494.80, abs=0.05
-    )
-    assert list(
-        sim_act141.calculate(
-            "ar_claims_retirement_or_disability_benefits_exemption_person", 2022
+        sim = Simulation(situation=sit)
+        return (
+            sim.calculate("ar_agi_indiv", 2025),
+            float(sim.calculate("ar_income_tax", 2025)[0]),
         )
-    ) == [False, True]
 
-    # 5. Joint capital gains net spouses' gains and losses together (A.C.A. § 26-51-815(a), 26 CFR § 1.6013-4).
-    cg_split = {
-        "people": {
-            "a": {
-                "age": {2025: 40},
-                "employment_income": {2025: 60_000},
-                "non_sch_d_capital_gains": {2025: 12_000},
-            },
-            "b": {"age": {2025: 38}, "long_term_capital_gains": {2025: -12_000}},
-        },
-        "tax_units": {"t": {"members": ["a", "b"]}},
-        "households": {"h": {"members": ["a", "b"], "state_code": {2025: "AR"}}},
-    }
-    assert Simulation(situation=cg_split).calculate("ar_income_tax", 2025)[
-        0
-    ] == pytest.approx(1_669.0)
-
-    # 6. Canceled debt (debt_relief) counts toward gross income and all-source low-income cutoff.
-    debt_sit = {
-        "people": {
-            "a": {
-                "age": {2025: 40},
-                "employment_income": {2025: 26_300},
-                "taxable_pension_income": {2025: 100},
-                "debt_relief": {2025: 4_000},
-            },
-            "b": {"age": {2025: 38}},
-        },
-        "tax_units": {"t": {"members": ["a", "b"]}},
-        "households": {"h": {"members": ["a", "b"], "state_code": {2025: "AR"}}},
-    }
-    assert Simulation(situation=debt_sit).calculate("ar_income_tax", 2025)[
-        0
-    ] == pytest.approx(396.0)
-
-    # 7. 2023 inflation-relief individual-tax cap applies for filing_status=SEPARATE too.
-    sep_infl = {
-        "people": {
-            "a": {"age": {2023: 40}, "employment_income": {2023: 60_000}},
-            "b": {"age": {2023: 38}, "employment_income": {2023: 7_000}},
-        },
-        "tax_units": {
-            "t": {"members": ["a", "b"], "filing_status": {2023: "SEPARATE"}}
-        },
-        "households": {"h": {"members": ["a", "b"], "state_code": {2023: "AR"}}},
-    }
-    assert Simulation(situation=sep_infl).calculate("ar_income_tax", 2023)[
-        0
-    ] == pytest.approx(1_844.0)
+    agi0, tax0 = _run((True, False))
+    agi1, tax1 = _run((False, True))
+    np.testing.assert_allclose(agi0, agi1, atol=0.01)
+    assert tax0 == pytest.approx(tax1)

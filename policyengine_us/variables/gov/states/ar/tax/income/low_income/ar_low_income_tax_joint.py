@@ -20,6 +20,9 @@ _AR_LOW_INCOME_EXEMPT_SOURCES = (
     "tax_exempt_strike_benefits",
     "tax_exempt_pension_income",
     "tax_exempt_retirement_distributions",
+    "survivor_benefits",
+    "gi_cash_assistance",
+    "pfml_benefits",
 )
 
 
@@ -151,7 +154,8 @@ class ar_low_income_tax_joint(Variable):
                 period
             ).gov.states.ar.tax.income.exemptions.retirement_or_disability_benefits
             mil_ret_exempt = where(
-                p_ret.military_retirement_fully_exempt,
+                p_ret.military_retirement_fully_exempt
+                & person("ar_claims_military_retirement_exemption_person", period),
                 person("ar_military_retirement_income_person", period),
                 0,
             )

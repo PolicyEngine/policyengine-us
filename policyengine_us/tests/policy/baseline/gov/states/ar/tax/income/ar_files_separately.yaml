@@ -538,3 +538,146 @@
   output:
     ar_files_separately: true
     ar_income_tax: 527
+
+- name: Fixed joint income guards prevent double-dipping retirement exemption and 65 Special
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 67, employment_income: 49_784, taxable_pension_income: 5_000, ar_agi_joint: 49_784}
+      b: {age: 66, taxable_pension_income: 5_000, ar_agi_joint: 0}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_income_tax: 1_231
+
+- name: Lumped joint AGI with non-candidate wage earner preserves spouse retirement waiver
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 67, employment_income: 50_000, ar_agi_joint: 50_400}
+      b: {age: 66, taxable_pension_income: 400, ar_agi_joint: 0}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_income_tax: 1_215
+
+- name: Supplying calculated pre-credit joint tax preserves single 65 Special waiver
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 66
+        employment_income: 50_000
+        taxable_pension_income: 400
+        ar_income_tax_before_non_refundable_credits_joint: 1_450
+    tax_units:
+      tu: {members: [a]}
+    households:
+      hh: {members: [a], state_code: AR}
+  output:
+    ar_income_tax: 1_381
+
+- name: Supplying calculated pre-credit individual tax preserves separate 65 Special waivers
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 67
+        employment_income: 40_000
+        taxable_pension_income: 400
+        ar_income_tax_before_non_refundable_credits_indiv: 1_060
+      b:
+        age: 66
+        employment_income: 40_000
+        taxable_pension_income: 400
+        ar_income_tax_before_non_refundable_credits_indiv: 1_060
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_income_tax: 1_982
+
+- name: 2022 Act 141 civilian-only election unlocks separate filing even when ar_agi_indiv is replayed
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    people:
+      a: {age: 50, employment_income: 230_000, charitable_cash_donations: 10_000, ar_agi_indiv: 230_000}
+      b: {age: 48, military_retirement_pay: 5_000, taxable_pension_income: 4_990, partnership_s_corp_income: -5_000, ar_agi_indiv: 0}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_files_separately: true
+    ar_claims_retirement_or_disability_benefits_exemption_person: [false, true]
+    ar_income_tax: 10_494.80
+
+- name: 2025 post-Act-358 optimizer retains civilian-only election to unlock separate filing
+  period: 2025
+  absolute_error_margin: 0.05
+  input:
+    people:
+      a: {age: 50, employment_income: 230_000, charitable_cash_donations: 10_000}
+      b: {age: 48, military_retirement_pay: 5_000, taxable_pension_income: 4_990, partnership_s_corp_income: -5_000}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_files_separately: true
+    ar_claims_military_retirement_exemption_person: [false, false]
+    ar_capped_retirement_or_disability_benefits_exemption_person: [0, 4_990]
+    ar_income_tax: 8_371
+
+- name: Joint capital gains net spouses gains and losses together on Arkansas return
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 60_000, non_sch_d_capital_gains: 12_000}
+      b: {age: 38, long_term_capital_gains: -12_000}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_income_tax: 1_669
+
+- name: 2023 federal SEPARATE couple filing comparison counts per-spouse additional credit
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 22_500}
+      b: {age: 38, employment_income: 4_000}
+    tax_units:
+      tu: {members: [a, b], filing_status: SEPARATE}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_files_separately: false
+    ar_income_tax: 71
+
+- name: 2023 inflation-relief individual-tax cap applies for federal SEPARATE couples
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 60_000}
+      b: {age: 38, employment_income: 7_000}
+    tax_units:
+      tu: {members: [a, b], filing_status: SEPARATE}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_income_tax: 1_844

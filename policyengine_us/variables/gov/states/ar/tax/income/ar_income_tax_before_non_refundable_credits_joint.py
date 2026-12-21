@@ -38,60 +38,66 @@ class ar_income_tax_before_non_refundable_credits_joint(Variable):
 
         # A.C.A. § 26-51-301(b) independently exempts single, head-of-household,
         # surviving-spouse, and joint filers whose Arkansas gross income
-        # (§ 26-51-404, which excludes Social Security, railroad retirement
-        # under § 26-51-404(b)(6)(B), and active-duty military pay under
-        # § 26-51-306) does not exceed the indexed zero-tax threshold, even when
-        # § 26-51-301(g) all-source income or § 26-51-301(h) disqualifies the
-        # filer from the low-income tax credit.
+        # (§ 26-51-404 — which excludes Social Security, railroad retirement
+        # under § 26-51-404(b)(6)(B), and U.S. government interest under
+        # § 26-51-404(b)(5), while including active-duty military pay per 2025
+        # AR1000F Instructions pp. 9-10) does not exceed the indexed zero-tax
+        # threshold, even when § 26-51-301(g) all-source income or § 26-51-301(h)
+        # disqualifies the filer from the low-income tax tables.
         sim = person.simulation
-        if not has_input_for_period(sim, "ar_low_income_tax_joint", period):
-            p_li = parameters(
-                period
-            ).gov.states.ar.tax.income.rates.low_income_tax_tables
-            try:
-                has_li_thresholds = len(p_li.single.thresholds) > 1
-            except Exception:
-                has_li_thresholds = False
-            if has_li_thresholds:
-                is_dependent = person("is_tax_unit_dependent", period)
-                gross_non_dep = where(
-                    is_dependent, 0, person("ar_gross_income_joint", period)
-                )
-                gross_unit = max_(person.tax_unit.sum(gross_non_dep), 0)
-                ti_supplied = has_input_for_period(
-                    sim, "ar_taxable_income_joint", period
-                )
-                agi_supplied = has_input_for_period(sim, "ar_agi_joint", period)
-                if agi_supplied:
-                    agi_unit = max_(
-                        person.tax_unit.sum(person("ar_agi_joint", period)), 0
-                    )
-                    gross_unit = max_(gross_unit, agi_unit)
-                if ti_supplied:
-                    ti_unit = max_(person.tax_unit.sum(taxable_income), 0)
-                    # Do not apply the gross-income exemption to synthetic unit
-                    # tests that supply ar_taxable_income_joint with no gross
-                    # income inputs.
-                    has_real_gross = (gross_unit > 0) | agi_supplied
-                    gross_unit = max_(gross_unit, ti_unit)
-                else:
-                    has_real_gross = np.ones_like(gross_unit, dtype=bool)
-                head = person("is_tax_unit_head", period)
-                filing_status = person.tax_unit("filing_status", period)
-                filer_is_dependent = person.tax_unit(
-                    "head_or_spouse_is_dependent_elsewhere_without_filing_exception",
-                    period,
-                )
-                dependents = where(
-                    filer_is_dependent,
-                    0,
-                    person.tax_unit("tax_unit_dependents", period),
-                )
-                gross_exemption_tax = _eval_low_income_table(
-                    gross_unit * head, filing_status, dependents, p_li
-                )
-                exempt_gross = has_real_gross & person.tax_unit.any(
-                    head & (gross_exemption_tax == 0)
-                )
-                tax = where(exempt_gross, 0, tax)
+        low_income_supplied = has_input_for_period(
+            sim, "ar_low_income_tax_joint", period
+        )
+        p_li = parameters(period).gov.states.ar.tax.income.rates.low_income_tax_tables
+        try:
+            has_li_thresholds = len(p_li.single.thresholds) > 1
+        except Exception:
+            has_li_thresholds = False
+        if has_li_thresholds:
+            is_dependent = person("is_tax_unit_dependent", period)
+            us_govt_interest = person("us_govt_interest_person", period)
+            gross_person = (
+                person("ar_gross_income_joint", period)
+                + person("military_service_income", period)
+                - us_govt_interest
+            )
+            gross_non_dep = where(is_dependent, 0, gross_person)
+            gross_unit = max_(person.tax_unit.sum(gross_non_dep), 0)
+            ti_supplied = has_input_for_period(sim, "ar_taxable_income_joint", period)
+            agi_supplied = has_input_for_period(sim, "ar_agi_joint", period)
+            if agi_supplied:
+                agi_unit = max_(person.tax_unit.sum(person("ar_agi_joint", period)), 0)
+                gross_unit = max_(gross_unit, agi_unit)
+            if ti_supplied:
+                ti_unit = max_(person.tax_unit.sum(taxable_income), 0)
+                # Do not apply the gross-income exemption to synthetic unit
+                # tests that supply ar_taxable_income_joint with no gross
+                # income inputs.
+                has_real_gross = (gross_unit > 0) | agi_supplied
+                gross_unit = max_(gross_unit, ti_unit)
+            else:
+                has_real_gross = np.ones_like(gross_unit, dtype=bool)
+            head = person("is_tax_unit_head", period)
+            filing_status = person.tax_unit("filing_status", period)
+            filer_is_dependent = person.tax_unit(
+                "head_or_spouse_is_dependent_elsewhere_without_filing_exception",
+                period,
+            )
+            dependents = where(
+                filer_is_dependent,
+                0,
+                person.tax_unit("tax_unit_dependents", period),
+            )
+            gross_exemption_tax = _eval_low_income_table(
+                gross_unit * head, filing_status, dependents, p_li
+            )
+            # Only preserve an explicitly supplied finite low-income tax when
+            # the unit actually uses the low-income table.
+            skip_for_supplied_li = low_income_supplied & uses_low_income
+            exempt_gross = (
+                has_real_gross
+                & ~skip_for_supplied_li
+                & person.tax_unit.any(head & (gross_exemption_tax == 0))
+            )
+            tax = where(exempt_gross, 0, tax)
         return tax

@@ -38,6 +38,7 @@ SOURCES = (
 
 TY2015_2017 = {
     "irs_employment_income": "8",
+    "taxable_dependent_care_benefits": "8",
     "self_employment_income": "13",
     "sstb_self_employment_income": "13",
     "interest_income": "10",
@@ -68,6 +69,7 @@ TY2015_2017 = {
 
 TY2018_ON = {
     "irs_employment_income": "8",
+    "taxable_dependent_care_benefits": "8",
     "self_employment_income": "13",
     "sstb_self_employment_income": "13",
     "interest_income": "10",

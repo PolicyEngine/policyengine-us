@@ -70,6 +70,14 @@ class ar_claims_military_service_income_exemption(Variable):
         taxable_joint_supplied = has_input_for_period(
             sim, "ar_taxable_income_joint", period
         )
+        net_ti_joint_supplied = has_input_for_period(
+            sim, "ar_net_taxable_income_joint", period
+        )
+        supplied_net_ti_j = (
+            tax_unit.sum(person("ar_net_taxable_income_joint", period))
+            if net_ti_joint_supplied
+            else None
+        )
 
         def eval_tax(claims_mask, tag):
             reserved = set(sim._get_visible_branch_names()) | set(sim.branches)
@@ -89,15 +97,34 @@ class ar_claims_military_service_income_exemption(Variable):
                 tax = branch.calculate("ar_income_tax", period)
                 uses_li = (
                     branch.calculate("ar_uses_low_income_tax_tables", period)
-                    if taxable_joint_supplied
+                    if (taxable_joint_supplied or net_ti_joint_supplied)
                     else None
                 )
-                return tax, uses_li
+                if net_ti_joint_supplied:
+                    b_agi_j = branch.calculate("ar_agi_joint", period)
+                    b_ded_j = branch.calculate("ar_deduction_joint", period)
+                    calc_net_ti = where(
+                        uses_li,
+                        max_(tax_unit.sum(b_agi_j), 0),
+                        max_(tax_unit.sum(b_agi_j) - tax_unit.sum(b_ded_j), 0),
+                    )
+                    err_net_ti = np.abs(calc_net_ti - supplied_net_ti_j)
+                else:
+                    err_net_ti = None
+                return tax, uses_li, err_net_ti
             finally:
                 sim.branches.pop(branch_name, None)
 
-        tax_keep, _ = eval_tax(has_military.copy(), "keep")
-        tax_waive, waive_uses_li = eval_tax(has_military & ~candidate, "waive")
-        waive_allowed = waive_uses_li if waive_uses_li is not None else True
+        tax_keep, _, err_keep = eval_tax(has_military.copy(), "keep")
+        tax_waive, waive_uses_li, err_waive = eval_tax(
+            has_military & ~candidate, "waive"
+        )
+        waive_allowed = waive_uses_li if taxable_joint_supplied else True
+        if net_ti_joint_supplied:
+            min_err = np.minimum(err_keep, err_waive)
+            waive_matches_net_ti = where(
+                min_err <= 1.0, err_waive <= min_err + 1e-2, False
+            )
+            waive_allowed = waive_allowed & waive_matches_net_ti
         waive_better = candidate & waive_allowed & (tax_waive < tax_keep - 1e-3)
         return where(waive_better, False, has_military)

@@ -815,7 +815,7 @@
 
 - name: 2021 exempt unemployment_compensation counts toward all-source limit
   period: 2021
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       p1:
@@ -835,11 +835,11 @@
         state_code: AR
   output:
     ar_uses_low_income_tax_tables: false
-    ar_income_tax: 329
+    ar_income_tax: 328
 
 - name: 2021 exempt total_unemployment_compensation aggregate counts toward all-source limit
   period: 2021
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       p1:
@@ -859,7 +859,7 @@
         state_code: AR
   output:
     ar_uses_low_income_tax_tables: false
-    ar_income_tax: 329
+    ar_income_tax: 328
 
 - name: Supplying ar_agi_joint preserves exempt LTCG and adjustments in all-source eligibility
   period: 2025
@@ -1350,3 +1350,161 @@
   output:
     ar_uses_low_income_tax_tables: false
     ar_income_tax: 396
+
+- name: Active-duty military pay counts toward gross-income zero-tax threshold
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 23_000, military_service_income: 15_000}
+      b: {age: 38}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_income_tax: 148
+
+- name: U.S. government interest is excluded from gross-income zero-tax threshold
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 23_000, taxable_interest_income: 15_000, us_govt_interest_person: 15_000}
+      b: {age: 38}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_income_tax: 0
+
+- name: Replaying infinite ar_low_income_tax_joint preserves gross-income zero-tax exemption
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 23_000, railroad_benefits: 15_000, ar_low_income_tax_joint: .inf}
+      b: {age: 38, ar_low_income_tax_joint: .inf}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_income_tax: 0
+
+- name: Fixed Line 28 ar_net_taxable_income_joint prevents invalid pension or military waiver
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 27_000, taxable_pension_income: 500, ar_net_taxable_income_joint: 22_060}
+      b: {age: 38, ar_net_taxable_income_joint: 0}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_income_tax: 284
+
+- name: Fixed Line 28 ar_net_taxable_income_joint prevents invalid military pay waiver
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 27_000, military_service_income: 500, ar_net_taxable_income_joint: 22_060}
+      b: {age: 38, ar_net_taxable_income_joint: 0}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_income_tax: 284
+
+- name: Calculated joint taxable income still permits active-duty military waiver
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 26_300, military_service_income: 100, ar_taxable_income_joint: 21_460}
+      b: {age: 38, ar_taxable_income_joint: 0}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_income_tax: 76
+
+- name: Canceled debt counts toward gross income and all-source low-income cutoff
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 26_300, taxable_pension_income: 100, debt_relief: 4_000}
+      b: {age: 38}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_income_tax: 396
+
+- name: Taxable employer dependent-care benefits count toward Arkansas gross and all-source income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 30_300, dependent_care_employer_benefits: 4_000, taxable_pension_income: 100}
+      b: {age: 38}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_uses_low_income_tax_tables: false
+    ar_income_tax: 396
+
+- name: Exempt survivor benefits count toward all-source low-income table limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 26_300, taxable_pension_income: 100, survivor_benefits: 4_000}
+      b: {age: 38}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_uses_low_income_tax_tables: false
+    ar_income_tax: 260
+
+- name: Guaranteed income cash assistance counts toward all-source low-income table limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 26_300, taxable_pension_income: 100, gi_cash_assistance: 4_000}
+      b: {age: 38}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_uses_low_income_tax_tables: false
+    ar_income_tax: 260
+
+- name: Paid family and medical leave benefits count toward all-source low-income table limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 26_300, taxable_pension_income: 100, pfml_benefits: 4_000}
+      b: {age: 38}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_uses_low_income_tax_tables: false
+    ar_income_tax: 260

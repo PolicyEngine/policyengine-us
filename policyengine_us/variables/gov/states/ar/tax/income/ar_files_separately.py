@@ -79,7 +79,11 @@ class ar_files_separately(Variable):
             excess_joint = max_(joint_income - p.reduction.start, 0)
             increments_joint = np.ceil(excess_joint / increment)
             reduction_joint = increments_joint * p.reduction.amount * multiplier
-            credit_joint = max_(max_joint - reduction_joint, 0)
+            divisor_joint = where(joint, 2, 1)
+            joint_credit_person = max_(max_joint - reduction_joint, 0) / divisor_joint
+            credit_joint = tax_unit.sum(
+                tax_unit.project(joint_credit_person) * head_or_spouse
+            )
 
             excess_sep = max_(indiv_income - p.reduction.start, 0)
             increments_sep = np.ceil(excess_sep / increment)

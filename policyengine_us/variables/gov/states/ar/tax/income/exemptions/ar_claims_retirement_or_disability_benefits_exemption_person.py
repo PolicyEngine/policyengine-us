@@ -1,15 +1,14 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.period_branch import get_override_branch
 
-_COMMON_FIXED_VARS = (
-    "ar_income_tax_before_non_refundable_credits_unit",
+_FINAL_FIXED_VARS = (
     "ar_income_tax_before_refundable_credits",
     "ar_income_tax",
 )
 
-_JOINT_FIXED_VARS = ("ar_income_tax_before_non_refundable_credits_joint",)
-
-_SEPARATE_FIXED_VARS = ("ar_income_tax_before_non_refundable_credits_indiv",)
+_PRE_CREDIT_UNIT_VAR = "ar_income_tax_before_non_refundable_credits_unit"
+_PRE_CREDIT_JOINT_VAR = "ar_income_tax_before_non_refundable_credits_joint"
+_PRE_CREDIT_INDIV_VAR = "ar_income_tax_before_non_refundable_credits_indiv"
 
 
 class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
@@ -45,9 +44,22 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
             "ar_retirement_or_disability_benefits_exemption_person", period
         )
         military_retirement = person("ar_military_retirement_income_person", period)
+        act_358_mode = (
+            p_retirement.military_retirement_fully_exempt
+            and p_retirement.military_retirement_allows_remaining_cap
+        )
         act_141_choice = (
             p_retirement.military_retirement_fully_exempt
             and not p_retirement.military_retirement_allows_remaining_cap
+        )
+        eff_mil_ret = (
+            where(
+                person("ar_claims_military_retirement_exemption_person", period),
+                military_retirement,
+                0,
+            )
+            if act_358_mode
+            else military_retirement
         )
 
         # If the capped exemption itself was supplied as an explicit input,
@@ -64,13 +76,13 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
             )
             if p_retirement.military_retirement_fully_exempt:
                 if p_retirement.military_retirement_allows_remaining_cap:
-                    return capped > military_retirement
+                    return capped > eff_mil_ret
                 return (capped > 0) & (capped != military_retirement)
             return capped > 0
 
         if p_retirement.military_retirement_fully_exempt:
             if p_retirement.military_retirement_allows_remaining_cap:
-                remaining_cap = max_(p_retirement.cap - military_retirement, 0)
+                remaining_cap = max_(p_retirement.cap - eff_mil_ret, 0)
                 potential_exemption = min_(eligible_pension, remaining_cap)
             else:
                 civilian_exempt = min_(eligible_pension, p_retirement.cap)
@@ -102,7 +114,7 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
         # subsection (a) retirement exemption).
         always_exempt = non_retirement_exempt + where(
             p_retirement.military_retirement_fully_exempt,
-            military_retirement,
+            eff_mil_ret,
             0,
         )
 
@@ -120,9 +132,9 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
                 )
             return has_exemption & (supplied_exempt > always_exempt + 1e-3)
 
-        # Scope override guards to the filing path each tax unit can use.
+        # Final post-credit tax inputs cannot reflect pre-credit optimization.
         tax_unit = person.tax_unit
-        if any(has_input_for_period(sim, v, period) for v in _COMMON_FIXED_VARS):
+        if any(has_input_for_period(sim, v, period) for v in _FINAL_FIXED_VARS):
             return has_exemption
 
         filing_status = tax_unit("filing_status", period)
@@ -140,7 +152,7 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
             min_(military_retirement, civilian_exempt_act141),
             where(
                 p_retirement.military_retirement_fully_exempt,
-                military_retirement,
+                eff_mil_ret,
                 0,
             ),
         )
@@ -215,38 +227,74 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
                 inferred_claim = can_infer & (err_true + 1e-3 < err_false)
 
             # Handle tax-unit-lumped ar_agi_joint (e.g. [total, 0] or [0, total])
-            # when per-person residuals do not match.
+            # when ANY head or spouse has a per-person residual (including a
+            # wage earner whose spouse holds the pension). Break single-flip
+            # ties symmetrically (independent of head/spouse label).
             per_person_exact = tax_unit.all(
-                ~(head_or_spouse & can_infer) | (min_(err_false, err_true) <= 1e-2)
+                ~head_or_spouse | (min_(err_false, err_true) <= 1e-2)
             )
             if not np.all(per_person_exact):
                 is_head_inf = person("is_tax_unit_head", period)
                 inf_a = head_or_spouse & can_infer & is_head_inf
                 inf_b = head_or_spouse & can_infer & ~is_head_inf
                 supplied_unit = tax_unit.sum(supplied_agi)
-                best_unit_err = np.full(person.count, np.inf)
-                best_unit_claims = default_claims.copy()
-                # Check combos in preference order (default first, then single
-                # flips, then both) so ties preserve default_claims.
-                for mask in (
-                    default_claims,
-                    default_claims ^ inf_a,
-                    default_claims ^ inf_b,
-                    default_claims ^ (inf_a | inf_b),
-                ):
+
+                def _unit_err(mask):
                     pred_keep = tax_unit.sum(
                         where(mask, agi_true_mil_keep, agi_false_mil_keep)
                     )
                     pred_waive = tax_unit.sum(
                         where(mask, agi_true_mil_waive, agi_false_mil_waive)
                     )
-                    u_err = min_(
+                    return min_(
                         np.abs(supplied_unit - pred_keep),
                         np.abs(supplied_unit - pred_waive),
                     )
-                    better = u_err + 1e-3 < best_unit_err
-                    best_unit_err = where(better, u_err, best_unit_err)
-                    best_unit_claims = where(better, mask, best_unit_claims)
+
+                m_keep = default_claims
+                m_a = default_claims ^ inf_a
+                m_b = default_claims ^ inf_b
+                m_both = default_claims ^ (inf_a | inf_b)
+                e_keep = _unit_err(m_keep)
+                e_a = _unit_err(m_a)
+                e_b = _unit_err(m_b)
+                e_both = _unit_err(m_both)
+
+                ex_delta_inf = where(
+                    has_smaller_civilian_option,
+                    military_retirement - civilian_exempt_act141,
+                    potential_exemption,
+                )
+                age_inf = person("age", period)
+                pidx_inf = np.arange(person.count, dtype=int)
+                exa = tax_unit.sum(where(inf_a, ex_delta_inf, 0.0))
+                exb = tax_unit.sum(where(inf_b, ex_delta_inf, 0.0))
+                inca = tax_unit.sum(where(inf_a, gross_indiv, 0.0))
+                incb = tax_unit.sum(where(inf_b, gross_indiv, 0.0))
+                agea = tax_unit.sum(where(inf_a, age_inf, 0.0))
+                ageb = tax_unit.sum(where(inf_b, age_inf, 0.0))
+                idxa = tax_unit.sum(where(inf_a, pidx_inf, 0))
+                idxb = tax_unit.sum(where(inf_b, pidx_inf, 0))
+                a_pref_inf = where(
+                    np.abs(exa - exb) > 1e-6,
+                    exa < exb,
+                    where(
+                        np.abs(inca - incb) > 1e-6,
+                        inca < incb,
+                        where(np.abs(agea - ageb) > 1e-6, agea > ageb, idxa < idxb),
+                    ),
+                )
+                pick_a_inf = where(np.abs(e_a - e_b) <= 1e-3, a_pref_inf, e_a < e_b)
+                best_single_e = where(pick_a_inf, e_a, e_b)
+                best_single_m = where(pick_a_inf, m_a, m_b)
+
+                best_unit_err = e_keep
+                best_unit_claims = m_keep
+                s_better = best_single_e + 1e-3 < best_unit_err
+                best_unit_err = where(s_better, best_single_e, best_unit_err)
+                best_unit_claims = where(s_better, best_single_m, best_unit_claims)
+                b_better = e_both + 1e-3 < best_unit_err
+                best_unit_claims = where(b_better, m_both, best_unit_claims)
                 inferred_claim = where(
                     per_person_exact, inferred_claim, best_unit_claims
                 )
@@ -360,20 +408,38 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
             )
             default_claims = default_claims & ~forced_waive_65_special
 
-        joint_fixed = agi_joint_supplied or any(
-            has_input_for_period(sim, v, period) for v in _JOINT_FIXED_VARS
-        )
-        sep_fixed = agi_indiv_supplied or any(
-            has_input_for_period(sim, v, period) for v in _SEPARATE_FIXED_VARS
-        )
+        pre_unit_supplied = has_input_for_period(sim, _PRE_CREDIT_UNIT_VAR, period)
+        pre_joint_supplied = has_input_for_period(sim, _PRE_CREDIT_JOINT_VAR, period)
+        pre_indiv_supplied = has_input_for_period(sim, _PRE_CREDIT_INDIV_VAR, period)
         taxable_joint_supplied = has_input_for_period(
             sim, "ar_taxable_income_joint", period
         )
         taxable_indiv_supplied = has_input_for_period(
             sim, "ar_taxable_income_indiv", period
         )
-        # Block optimization only when every filing path available to the tax
-        # unit is fixed (or when the person is already forced to waive).
+        net_ti_joint_supplied = has_input_for_period(
+            sim, "ar_net_taxable_income_joint", period
+        )
+        joint_fixed = agi_joint_supplied
+        # When ar_agi_indiv is supplied and both alternatives floor to 0 (e.g.
+        # Act 141 -10 loss vs 0), keep optimization open so the branch check
+        # below can verify exact match against supplied ar_agi_indiv.
+        agi_indiv_ambiguous = False
+        if agi_indiv_supplied and not agi_joint_supplied:
+            ambig_mask = (
+                can_use_sep_person
+                & can_infer
+                & (
+                    np.abs(
+                        where(is_dependent, 0, max_(gross_indiv - exempt_if_false, 0))
+                        - where(is_dependent, 0, max_(gross_indiv - exempt_if_true, 0))
+                    )
+                    <= 1e-3
+                )
+            )
+            if np.any(ambig_mask):
+                agi_indiv_ambiguous = True
+        sep_fixed = agi_indiv_supplied and not agi_indiv_ambiguous
         has_unfixed_joint = can_use_joint_person & (not joint_fixed)
         has_unfixed_sep = can_use_sep_person & (not sep_fixed)
         blocked_person = forced_waive_65_special | ~(
@@ -392,10 +458,19 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
         person_idx = np.arange(person.count, dtype=int)
 
         need_files_sep = (
-            joint_fixed or sep_fixed or taxable_joint_supplied or taxable_indiv_supplied
+            joint_fixed
+            or agi_indiv_supplied
+            or taxable_joint_supplied
+            or taxable_indiv_supplied
+            or net_ti_joint_supplied
+            or pre_joint_supplied
+            or pre_indiv_supplied
+            or pre_unit_supplied
         )
         check_ti_joint = taxable_joint_supplied and not agi_joint_supplied
         check_ti_indiv = taxable_indiv_supplied and not agi_indiv_supplied
+        check_net_ti_joint = net_ti_joint_supplied and not agi_joint_supplied
+        check_agi_indiv = agi_indiv_supplied and not agi_joint_supplied
         supplied_ti_joint = (
             tax_unit.sum(person("ar_taxable_income_joint", period))
             if check_ti_joint
@@ -404,6 +479,53 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
         supplied_ti_indiv = (
             person("ar_taxable_income_indiv", period) if check_ti_indiv else None
         )
+        supplied_net_ti_joint = (
+            tax_unit.sum(person("ar_net_taxable_income_joint", period))
+            if check_net_ti_joint
+            else None
+        )
+        supplied_agi_indiv_chk = (
+            person("ar_agi_indiv", period) if check_agi_indiv else None
+        )
+        supplied_pre_unit = (
+            tax_unit.project(tax_unit(_PRE_CREDIT_UNIT_VAR, period))
+            if pre_unit_supplied
+            else None
+        )
+        supplied_pre_joint = (
+            tax_unit.sum(person(_PRE_CREDIT_JOINT_VAR, period))
+            if pre_joint_supplied
+            else None
+        )
+        supplied_pre_indiv = (
+            person(_PRE_CREDIT_INDIV_VAR, period) if pre_indiv_supplied else None
+        )
+
+        def _eval_unoverridden_pre_credit(branch, files_sep_val):
+            p_main = parameters(period).gov.states.ar.tax.income.rates.main
+            calc_pj = None
+            calc_pi = None
+            if pre_joint_supplied or pre_unit_supplied:
+                pj_var = sim.tax_benefit_system.variables[_PRE_CREDIT_JOINT_VAR]
+                calc_pj = pj_var.get_formula(period)(branch.person, period, parameters)
+            if pre_indiv_supplied or pre_unit_supplied:
+                from policyengine_us.variables.gov.states.ar.tax.income.ar_income_tax_helpers import (
+                    ar_regular_income_tax,
+                )
+
+                ti_i = branch.calculate("ar_taxable_income_indiv", period)
+                calc_pi = max_(ar_regular_income_tax(ti_i, p_main), 0)
+            calc_pu = None
+            if pre_unit_supplied:
+                fs = (
+                    files_sep_val
+                    if files_sep_val is not None
+                    else tax_unit.project(
+                        branch.calculate("ar_files_separately", period)
+                    )
+                )
+                calc_pu = where(fs, tax_unit.sum(calc_pi), tax_unit.sum(calc_pj))
+            return calc_pu, calc_pj, calc_pi
 
         def eval_branch(claims_mask, tag):
             reserved = set(sim._get_visible_branch_names()) | set(sim.branches)
@@ -427,7 +549,7 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
                     tax_unit.project(
                         branch.calculate("ar_uses_low_income_tax_tables", period)
                     )
-                    if taxable_joint_supplied
+                    if (taxable_joint_supplied or check_net_ti_joint)
                     else None
                 )
                 files_sep = (
@@ -453,7 +575,69 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
                     )
                 else:
                     err_ti_i = None
-                return tax, uses_low_income, files_sep, err_ti_j, err_ti_i
+                if check_net_ti_joint:
+                    b_agi_j2 = branch.calculate("ar_agi_joint", period)
+                    b_ded_j2 = branch.calculate("ar_deduction_joint", period)
+                    calc_net_j = where(
+                        uses_low_income,
+                        max_(tax_unit.sum(b_agi_j2), 0),
+                        max_(tax_unit.sum(b_agi_j2) - tax_unit.sum(b_ded_j2), 0),
+                    )
+                    err_net_j = np.abs(calc_net_j - supplied_net_ti_joint)
+                else:
+                    err_net_j = None
+                if check_agi_indiv:
+                    calc_agi_i = where(
+                        is_dependent,
+                        0,
+                        max_(
+                            gross_indiv
+                            - where(claims_mask, exempt_if_true, exempt_if_false),
+                            0,
+                        ),
+                    )
+                    err_agi_i = tax_unit.sum(
+                        where(
+                            head_or_spouse,
+                            np.abs(calc_agi_i - supplied_agi_indiv_chk),
+                            0.0,
+                        )
+                    )
+                else:
+                    err_agi_i = None
+                err_pre_unit = None
+                err_pre_joint = None
+                err_pre_indiv = None
+                if pre_unit_supplied or pre_joint_supplied or pre_indiv_supplied:
+                    calc_pu, calc_pj, calc_pi = _eval_unoverridden_pre_credit(
+                        branch, files_sep
+                    )
+                    if pre_unit_supplied:
+                        err_pre_unit = np.abs(calc_pu - supplied_pre_unit)
+                    if pre_joint_supplied:
+                        err_pre_joint = np.abs(
+                            tax_unit.sum(calc_pj) - supplied_pre_joint
+                        )
+                    if pre_indiv_supplied:
+                        err_pre_indiv = tax_unit.sum(
+                            where(
+                                head_or_spouse,
+                                np.abs(calc_pi - supplied_pre_indiv),
+                                0.0,
+                            )
+                        )
+                return (
+                    tax,
+                    uses_low_income,
+                    files_sep,
+                    err_ti_j,
+                    err_ti_i,
+                    err_net_j,
+                    err_agi_i,
+                    err_pre_unit,
+                    err_pre_joint,
+                    err_pre_indiv,
+                )
             finally:
                 sim.branches.pop(branch_name, None)
 
@@ -481,18 +665,22 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
             for r in (keep_res, flip_a_res, flip_b_res, flip_both_res)
             if r is not None
         ]
-        if check_ti_joint:
-            min_err_ti_j = all_results[0][3].copy()
+
+        def _min_err_at(idx):
+            if all_results[0][idx] is None:
+                return None
+            m = all_results[0][idx].copy()
             for r in all_results[1:]:
-                min_err_ti_j = np.minimum(min_err_ti_j, r[3])
-        else:
-            min_err_ti_j = None
-        if check_ti_indiv:
-            min_err_ti_i = all_results[0][4].copy()
-            for r in all_results[1:]:
-                min_err_ti_i = np.minimum(min_err_ti_i, r[4])
-        else:
-            min_err_ti_i = None
+                m = np.minimum(m, r[idx])
+            return m
+
+        min_err_ti_j = _min_err_at(3)
+        min_err_ti_i = _min_err_at(4)
+        min_err_net_j = _min_err_at(5)
+        min_err_agi_i = _min_err_at(6)
+        min_err_pre_unit = _min_err_at(7)
+        min_err_pre_joint = _min_err_at(8)
+        min_err_pre_indiv = _min_err_at(9)
 
         default_violates_special = (
             tax_unit.sum(head_or_spouse & aged & ~default_claims).astype(int)
@@ -504,33 +692,36 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
         def score_choice(claims_mask, res, is_default=False):
             if res is None:
                 return np.full(person.count, np.inf)
-            tax, uses_li, files_sep, err_ti_j, err_ti_i = res
+            (
+                tax,
+                uses_li,
+                files_sep,
+                err_ti_j,
+                err_ti_i,
+                err_net_j,
+                err_agi_i,
+                err_pre_unit,
+                err_pre_joint,
+                err_pre_indiv,
+            ) = res
             eligible_special = tax_unit.sum(
                 head_or_spouse & aged & ~claims_mask
             ).astype(int)
             valid = eligible_special >= required_special
 
-            # When joint AGI / joint pre-credit tax is fixed, do not let a
-            # non-default choice win while staying on the fixed joint path
-            # (it may only win by switching to an unfixed separate path, or
-            # when required to satisfy supplied personal credits).
             if joint_fixed and not is_default and files_sep is not None:
                 valid = valid & (
                     (files_sep & tu_has_unfixed_sep) | default_violates_special
                 )
 
-            # When separate AGI / separate pre-credit tax is fixed, do not let
-            # a non-default choice win while staying on the fixed separate path.
-            if sep_fixed and not is_default and files_sep is not None:
-                valid = valid & (
-                    (~files_sep & tu_has_unfixed_joint) | default_violates_special
+            if check_agi_indiv and files_sep is not None:
+                matches_agi_i = where(
+                    min_err_agi_i <= 1.0,
+                    err_agi_i <= min_err_agi_i + 1e-2,
+                    is_default,
                 )
+                valid = valid & (~files_sep | matches_agi_i | default_violates_special)
 
-            # When ar_taxable_income_joint is supplied (without ar_agi_joint),
-            # regular joint tax cannot respond to exemption changes. On the
-            # regular joint path (~files_sep & ~uses_li), only allow choices
-            # consistent with the supplied taxable income (or default when
-            # supplied taxable income is synthetic).
             if check_ti_joint and uses_li is not None and files_sep is not None:
                 on_fixed_reg_joint = ~files_sep & ~uses_li
                 matches_supplied_ti_j = where(
@@ -544,8 +735,14 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
                     | default_violates_special
                 )
 
-            # Symmetric consistency check when ar_taxable_income_indiv is
-            # supplied (without ar_agi_indiv).
+            if check_net_ti_joint and files_sep is not None:
+                matches_net_j = where(
+                    min_err_net_j <= 1.0,
+                    err_net_j <= min_err_net_j + 1e-2,
+                    is_default,
+                )
+                valid = valid & (files_sep | matches_net_j | default_violates_special)
+
             if check_ti_indiv and files_sep is not None:
                 matches_supplied_ti_i = where(
                     min_err_ti_i <= 1.0,
@@ -555,6 +752,30 @@ class ar_claims_retirement_or_disability_benefits_exemption_person(Variable):
                 valid = valid & (
                     ~files_sep | matches_supplied_ti_i | default_violates_special
                 )
+
+            if pre_unit_supplied:
+                matches_pu = where(
+                    min_err_pre_unit <= 1.0,
+                    err_pre_unit <= min_err_pre_unit + 1e-2,
+                    is_default,
+                )
+                valid = valid & (matches_pu | default_violates_special)
+
+            if pre_joint_supplied and files_sep is not None:
+                matches_pj = where(
+                    min_err_pre_joint <= 1.0,
+                    err_pre_joint <= min_err_pre_joint + 1e-2,
+                    is_default,
+                )
+                valid = valid & (files_sep | matches_pj | default_violates_special)
+
+            if pre_indiv_supplied and files_sep is not None:
+                matches_pi = where(
+                    min_err_pre_indiv <= 1.0,
+                    err_pre_indiv <= min_err_pre_indiv + 1e-2,
+                    is_default,
+                )
+                valid = valid & (~files_sep | matches_pi | default_violates_special)
 
             return where(valid, tax, np.inf)
 

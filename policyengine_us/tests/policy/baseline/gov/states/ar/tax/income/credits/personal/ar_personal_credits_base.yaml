@@ -213,7 +213,7 @@
     ar_retirement_or_disability_benefits_exemption_person: 5_000
     ar_personal_credits_base: 49
 
-- name: Arkansas personal tax credits are $26 each in 2015
+- name: Arkansas indexed personal credits are $26 and additional credits are statutory $20 in 2015
   period: 2015
   input:
     people:
@@ -242,7 +242,7 @@
     # (2 aged + 2 blind + 2 deaf under § 26-51-501(a) + 2 65 Special under § 26-51-307(d)(1)) = 238
     ar_personal_credits_base: 238
 
-- name: Arkansas personal tax credits are $26 each in 2019
+- name: Arkansas indexed personal credits are $26 and additional credits are statutory $20 in 2019
   period: 2019
   input:
     people:
@@ -271,7 +271,7 @@
     # (2 aged + 2 blind + 2 deaf under § 26-51-501(a) + 2 65 Special under § 26-51-307(d)(1)) = 238
     ar_personal_credits_base: 238
 
-- name: Arkansas personal tax credits are $29 each in 2020
+- name: Arkansas indexed personal credits are $29 and additional credits are statutory $20 in 2020
   period: 2020
   input:
     people:
