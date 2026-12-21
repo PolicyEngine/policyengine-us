@@ -182,7 +182,13 @@ def record_or_build_unit_meta(situation, default_period, meta, *, merge_only=Fal
     unit_order = meta.setdefault("unit_order", {})
     unit_f32 = meta.setdefault("unit_f32", {})
     unit_supplied = meta.setdefault("unit_supplied", {})
-    n_u = len(tax_units)
+    retained_ids = meta.get("retained_ids")
+    id_to_idx = None
+    if isinstance(retained_ids, (list, tuple)) and retained_ids:
+        cand_map = {str(eid): idx for idx, eid in enumerate(retained_ids)}
+        if all(str(uid) in cand_map for uid in tax_units):
+            id_to_idx = cand_map
+    n_u = len(retained_ids) if id_to_idx is not None else len(tax_units)
     meta["n_units"] = n_u
     tracked_vars = set(OR_REPORTED_INPUT_COMPANIONS) | set(
         OR_REPORTED_INPUT_COMPANIONS.values()
@@ -218,7 +224,8 @@ def record_or_build_unit_meta(situation, default_period, meta, *, merge_only=Fal
                     max_rank = rmap[u_idx]
         return max_rank + 1
 
-    for unit_idx, tax_unit in enumerate(tax_units.values()):
+    for raw_idx, (uid, tax_unit) in enumerate(tax_units.items()):
+        unit_idx = id_to_idx[str(uid)] if id_to_idx is not None else raw_idx
         if not isinstance(tax_unit, dict):
             continue
         for var_name in tracked_vars:
@@ -283,10 +290,20 @@ def record_or_build_unit_meta(situation, default_period, meta, *, merge_only=Fal
                 comp = OR_REPORTED_INPUT_COMPANIONS.get(ax_name)
                 if comp is not None:
                     target_names.append(comp)
+                ax_min = axis.get("min")
+                ax_max = axis.get("max")
+                ax_cnt = axis.get("count", 1)
+                try:
+                    ax_is_f32 = (
+                        np.linspace(ax_min, ax_max, int(ax_cnt)).dtype == np.float32
+                        if ax_min is not None and ax_max is not None
+                        else False
+                    )
+                except Exception:
+                    ax_is_f32 = _is_float32_input(ax_min) and _is_float32_input(ax_max)
                 for tname in target_names:
                     _set_order(tname, bk, idx_key, _next_rank_for(tname, idx_key))
-                    # Core's expand_axes uses np.linspace (float64).
-                    _set_f32(tname, bk, idx_key, False)
+                    _set_f32(tname, bk, idx_key, ax_is_f32)
                     _mark_supplied(tname, bk, idx_key)
 
 
@@ -554,6 +571,7 @@ def resolve_buffered_or_kicker_years(
         from policyengine_core.holders.helpers import get_stored_input
 
         eff_bn = getattr(existing_sim, "branch_name", "default")
+        visible_bns = _visible_branch_names(existing_sim, eff_bn)
         pub_n = OR_REPORTED_TO_PUBLIC.get(var_name, var_name)
         rep_n = OR_REPORTED_INPUT_COMPANIONS.get(pub_n)
         pub_h = (
@@ -567,9 +585,14 @@ def resolve_buffered_or_kicker_years(
             else None
         )
         for yr in candidate_years:
-            ex = get_stored_input(rep_h, yr, eff_bn) if rep_h is not None else None
-            if ex is None and pub_h is not None:
-                ex = get_stored_input(pub_h, yr, eff_bn)
+            ex = None
+            for bn_v in visible_bns:
+                if rep_h is not None:
+                    ex = get_stored_input(rep_h, yr, bn_v)
+                if ex is None and pub_h is not None:
+                    ex = get_stored_input(pub_h, yr, bn_v)
+                if ex is not None:
+                    break
             if ex is not None and len(ex) > 0:
                 ex_arr = np.array(ex, dtype=np.float32, copy=True)
                 sim_seed[yr] = ex_arr
@@ -691,24 +714,40 @@ def resolve_buffered_or_kicker_years(
     return resolved
 
 
+def _visible_branch_names(sim, eff_branch):
+    """Return branch lookup order starting at ``eff_branch`` up through ancestors."""
+    bns = [eff_branch]
+    if sim is not None and hasattr(sim, "_get_visible_branch_names"):
+        for bn in sim._get_visible_branch_names():
+            if bn not in bns:
+                bns.append(bn)
+    if "default" not in bns:
+        bns.append("default")
+    return tuple(bns)
+
+
 def _read_existing_or_companion_input(holder, yr, eff_branch, count):
     """Read an existing stored input for ``yr`` from ``holder`` (or its public
-    counterpart if ``holder`` has none) when its length matches ``count``."""
+    counterpart if ``holder`` has none) across visible branches when its length
+    matches ``count``."""
     from policyengine_core.holders.helpers import get_stored_input
 
-    ex = get_stored_input(holder, yr, eff_branch)
-    if ex is not None and len(ex) == count:
-        return ex
     sim = getattr(holder, "simulation", None)
+    visible_bns = _visible_branch_names(sim, eff_branch)
     pub_name = OR_REPORTED_TO_PUBLIC.get(getattr(holder.variable, "name", None))
-    if (
-        sim is not None
+    pub_h = (
+        sim.get_holder(pub_name)
+        if sim is not None
         and pub_name is not None
         and pub_name in sim.tax_benefit_system.variables
-    ):
-        pub_h = sim.get_holder(pub_name)
+        else None
+    )
+    for bn_v in visible_bns:
+        ex = get_stored_input(holder, yr, bn_v)
+        if ex is not None and len(ex) == count:
+            return ex
         if pub_h is not None:
-            pub_ex = get_stored_input(pub_h, yr, eff_branch)
+            pub_ex = get_stored_input(pub_h, yr, bn_v)
             if pub_ex is not None and len(pub_ex) == count:
                 return pub_ex
     return None
@@ -866,8 +905,8 @@ def apply_or_reported_group_set_input(
         if yr_needs_write[yr]:
             orig_h_set_input(holder, yr, per_yr_arrs[yr], branch_name=branch_name)
             written_yrs.append(yr)
-            if written is not None:
-                written.add((id(holder), eff_branch, str(yr)))
+        if written is not None:
+            written.add((id(holder), eff_branch, str(yr)))
     if written_yrs:
         _clear_public_or_for_years(holder, written_yrs, branch_name)
     for _bi, p_obj, _bk, _ys, _tot, _f32, _raw in prepared:
@@ -917,17 +956,20 @@ def apply_or_reported_set_input(
         w_key = (id(holder), eff_branch, str(p_obj))
         if written is None:
             return False
-        if w_key not in written:
-            written.add(w_key)
-            return False
-        existing = get_stored_input(holder, p_obj, eff_branch)
-        if existing is None:
+        already_written = w_key in written
+        written.add(w_key)
+        if not already_written:
             return False
         refuse_on_read_only(sim, "set_input")
         evaluated = _eval_numeric_input(array)
         parsed_arr = parse_boolean_input(holder.variable, p_obj, evaluated)
         incoming = holder._to_array(parsed_arr, validate_nan=True)
         _check_one_value_each(holder, incoming)
+        existing = _read_existing_or_companion_input(
+            holder, p_obj, eff_branch, len(incoming)
+        )
+        if existing is None:
+            return False
         merged = np.where(
             incoming > OR_MISSING_REPORTED_THRESHOLD, incoming, existing
         ).astype(holder.variable.dtype)
@@ -1006,8 +1048,8 @@ def apply_or_reported_set_input(
     for yr in years:
         if yr_needs_write[yr]:
             orig_h_set_input(holder, yr, per_yr_arrs[yr], branch_name=branch_name)
-            if written is not None:
-                written.add((id(holder), eff_branch, str(yr)))
+        if written is not None:
+            written.add((id(holder), eff_branch, str(yr)))
     try:
         selected = _selected_input_period(holder.variable, p_obj)
         _drop_calculated_over_own_period(holder, selected, eff_branch)
@@ -1044,21 +1086,26 @@ def apply_or_kicker_non_year_set_input(
     if p_obj is None or p_obj.unit == YEAR:
         return False
     years = oregon_kicker_target_years(p_obj)
-    if not years:
+    if not years or len(years) <= 1:
         return False
 
+    sim = getattr(holder, "simulation", None)
     eff_branch = get_input_branch(holder) if branch_name == "default" else branch_name
+    visible_bns = _visible_branch_names(sim, eff_branch)
     pub_inputs = {}
     rep_inputs = {}
     has_companion_only = False
     has_any_known = False
     for yr in years:
-        pub_in = get_stored_input(holder, yr, eff_branch)
-        rep_in = (
-            get_stored_input(rep_holder, yr, eff_branch)
-            if rep_holder is not None
-            else None
-        )
+        pub_in = None
+        rep_in = None
+        for bn_v in visible_bns:
+            if pub_in is None:
+                pub_in = get_stored_input(holder, yr, bn_v)
+            if rep_in is None and rep_holder is not None:
+                rep_in = get_stored_input(rep_holder, yr, bn_v)
+            if pub_in is not None and (rep_holder is None or rep_in is not None):
+                break
         pub_inputs[yr] = pub_in
         rep_inputs[yr] = rep_in
         if pub_in is not None:
@@ -1072,7 +1119,6 @@ def apply_or_kicker_non_year_set_input(
     if not has_companion_only and not (len(years) > 1 and has_any_known):
         return False
 
-    sim = getattr(holder, "simulation", None)
     refuse_on_read_only(sim, "set_input")
     evaluated = _eval_numeric_input(array)
     parsed_arr = parse_boolean_input(holder.variable, p_obj, evaluated)
@@ -1080,6 +1126,10 @@ def apply_or_kicker_non_year_set_input(
     _check_one_value_each(holder, total)
 
     is_f32 = getattr(total, "dtype", None) == np.float32
+    f32_mask = OR_BUILD_F32_MASK.get()
+    unit_f32 = (OR_BUILD_UNIT_META.get() or {}).get("unit_f32")
+    bk_ny = str(p_obj)
+    v_ny = holder.variable.name
     count = len(total)
     per_yr_arrs = {yr: np.empty(count, dtype=np.float32) for yr in years}
     yr_needs_write = {yr: False for yr in years}
@@ -1105,9 +1155,14 @@ def apply_or_kicker_non_year_set_input(
                 missing_yrs.append(yr)
 
         total_i = float(total[i])
+        is_f32_i = (
+            is_f32
+            or (f32_mask is not None and i < len(f32_mask) and bool(f32_mask[i]))
+            or _lookup_unit_f32(unit_f32, v_ny, bk_ny, i)
+        )
         if missing_yrs:
             if known_vals and _matches_core_float_total(
-                total_i, known_vals, is_float32=is_f32
+                total_i, known_vals, is_float32=is_f32_i
             ):
                 share_i = np.float32(0.0)
             else:
@@ -1120,7 +1175,7 @@ def apply_or_kicker_non_year_set_input(
                 if pub_inputs[yr] is None:
                     yr_needs_write[yr] = True
         else:
-            if not _matches_core_float_total(total_i, known_vals, is_float32=is_f32):
+            if not _matches_core_float_total(total_i, known_vals, is_float32=is_f32_i):
                 message = (
                     f"Inconsistent input for {holder.variable.name} at {p_obj}: "
                     f"{array} != {sum(known_vals)}."
@@ -1203,17 +1258,21 @@ def snapshot_or_build_simulation(simulation):
         for h_name, sh in pop._holders.items():
             ms = getattr(sh, "_memory_storage", None)
             if ms is not None:
+                has_shared = "_shared" in ms.__dict__
+                shared_snap = set(ms.__dict__["_shared"]) if has_shared else None
                 arr_snap = {}
                 for k, v in ms._arrays.items():
-                    if hasattr(v, "copy"):
+                    is_shared_k = bool(shared_snap is not None and k in shared_snap)
+                    if is_shared_k:
+                        # Preserve exact shared array object identity for copy-on-write.
+                        arr_snap[k] = (v, False, True)
+                    elif hasattr(v, "copy"):
                         was_w = bool(
                             getattr(getattr(v, "flags", None), "writeable", True)
                         )
-                        arr_snap[k] = (v.copy(), was_w)
+                        arr_snap[k] = (v.copy(), was_w, False)
                     else:
-                        arr_snap[k] = (v, True)
-                has_shared = "_shared" in ms.__dict__
-                shared_snap = set(ms.__dict__["_shared"]) if has_shared else None
+                        arr_snap[k] = (v, True, False)
                 has_inputs = "_inputs" in ms.__dict__
                 inputs_snap = set(ms.__dict__["_inputs"]) if has_inputs else None
                 seqs_snap = dict(getattr(ms, "_sequence_numbers", {}))
@@ -1227,6 +1286,32 @@ def snapshot_or_build_simulation(simulation):
                 )
             else:
                 ms_snap = None
+            ds = getattr(sh, "_disk_storage", None)
+            if ds is not None:
+                ds_entries = []
+                for bn_d, p_d in ds.get_known_branch_periods():
+                    arr_d = ds.get(p_d, bn_d)
+                    if arr_d is not None:
+                        ds_entries.append(
+                            (
+                                bn_d,
+                                p_d,
+                                arr_d.copy() if hasattr(arr_d, "copy") else arr_d,
+                            )
+                        )
+                ds_derived = set(getattr(ds, "_derived", ()))
+                ds_seqs = dict(getattr(ds, "_sequence_numbers", {}))
+                ds_has_inputs = "_inputs" in ds.__dict__
+                ds_inputs = set(ds.__dict__["_inputs"]) if ds_has_inputs else None
+                ds_snap = (
+                    ds_entries,
+                    ds_derived,
+                    ds_seqs,
+                    ds_has_inputs,
+                    ds_inputs,
+                )
+            else:
+                ds_snap = None
             uis_has = "_user_input_storage" in sh.__dict__
             uis_snap = dict(sh.__dict__["_user_input_storage"]) if uis_has else None
             ltss_has = "_ltss_set_inputs" in sh.__dict__
@@ -1234,6 +1319,7 @@ def snapshot_or_build_simulation(simulation):
             holder_snaps[h_name] = (
                 sh,
                 ms_snap,
+                ds_snap,
                 uis_has,
                 uis_snap,
                 ltss_has,
@@ -1244,6 +1330,10 @@ def snapshot_or_build_simulation(simulation):
     prev_uik = getattr(simulation, "_user_input_keys", None)
     prev_sh = getattr(simulation, "_store_history", None)
     prev_rc = getattr(simulation, "_ltss_csra_resolved_cache", None)
+    has_si = "start_instant" in simulation.__dict__
+    prev_si = simulation.__dict__.get("start_instant")
+    has_mcr = "macro_cache_read" in simulation.__dict__
+    prev_mcr = simulation.__dict__.get("macro_cache_read")
     return (
         pop_snaps,
         dict(getattr(simulation, "_fast_cache", {})),
@@ -1254,6 +1344,10 @@ def snapshot_or_build_simulation(simulation):
         getattr(simulation, "has_axes", False),
         getattr(simulation, "_ltss_csra_del_epoch", 0),
         dict(prev_rc) if isinstance(prev_rc, dict) else None,
+        has_si,
+        prev_si,
+        has_mcr,
+        prev_mcr,
     )
 
 
@@ -1271,6 +1365,10 @@ def restore_or_build_simulation(simulation, snapshot):
         prev_has_axes,
         prev_del_ep,
         prev_rc,
+        has_si,
+        prev_si,
+        has_mcr,
+        prev_mcr,
     ) = snapshot
     for pop_key, (pop, pop_attrs, holder_snaps) in pop_snaps.items():
         for attr, (had_attr, val_entry) in pop_attrs.items():
@@ -1284,6 +1382,7 @@ def restore_or_build_simulation(simulation, snapshot):
         for h_name, (
             sh,
             ms_snap,
+            ds_snap,
             uis_has,
             uis_snap,
             ltss_has,
@@ -1301,11 +1400,14 @@ def restore_or_build_simulation(simulation, snapshot):
                     shared_snap,
                 ) = ms_snap
                 ms._arrays.clear()
-                for k, (v, was_w) in arr_snap.items():
-                    arr_c = v.copy() if hasattr(v, "copy") else v
-                    if hasattr(arr_c, "setflags") and not was_w:
-                        arr_c.setflags(write=False)
-                    ms._arrays[k] = arr_c
+                for k, (v, was_w, is_shared_k) in arr_snap.items():
+                    if is_shared_k:
+                        ms._arrays[k] = v
+                    else:
+                        arr_c = v.copy() if hasattr(v, "copy") else v
+                        if hasattr(arr_c, "setflags") and not was_w:
+                            arr_c.setflags(write=False)
+                        ms._arrays[k] = arr_c
                 if hasattr(ms, "_sequence_numbers"):
                     ms._sequence_numbers = dict(seqs_snap)
                 if has_inputs:
@@ -1316,6 +1418,36 @@ def restore_or_build_simulation(simulation, snapshot):
                     ms.__dict__["_shared"] = set(shared_snap)
                 else:
                     ms.__dict__.pop("_shared", None)
+            ds = getattr(sh, "_disk_storage", None)
+            if ds is not None:
+                if ds_snap is None:
+                    for bn_c in {bn for bn, _ in ds.get_known_branch_periods()}:
+                        ds.delete(branch_name=bn_c)
+                    sh._disk_storage = None
+                else:
+                    (
+                        ds_entries,
+                        ds_derived,
+                        ds_seqs,
+                        ds_has_inputs,
+                        ds_inputs,
+                    ) = ds_snap
+                    for bn_c in {bn for bn, _ in ds.get_known_branch_periods()}:
+                        ds.delete(branch_name=bn_c)
+                    for bn_d, p_d, arr_d in ds_entries:
+                        ds.put(
+                            arr_d.copy() if hasattr(arr_d, "copy") else arr_d,
+                            p_d,
+                            bn_d,
+                        )
+                    if hasattr(ds, "_derived"):
+                        ds._derived = set(ds_derived)
+                    if hasattr(ds, "_sequence_numbers"):
+                        ds._sequence_numbers = dict(ds_seqs)
+                    if ds_has_inputs:
+                        ds.__dict__["_inputs"] = set(ds_inputs)
+                    else:
+                        ds.__dict__.pop("_inputs", None)
             if uis_has:
                 sh.__dict__["_user_input_storage"] = dict(uis_snap)
             else:
@@ -1344,6 +1476,14 @@ def restore_or_build_simulation(simulation, snapshot):
     ):
         simulation._ltss_csra_resolved_cache.clear()
         simulation._ltss_csra_resolved_cache.update(prev_rc)
+    if has_si:
+        simulation.__dict__["start_instant"] = prev_si
+    else:
+        simulation.__dict__.pop("start_instant", None)
+    if has_mcr:
+        simulation.__dict__["macro_cache_read"] = prev_mcr
+    else:
+        simulation.__dict__.pop("macro_cache_read", None)
 
 
 def read_or_tax_input(tax_unit, variable, period):

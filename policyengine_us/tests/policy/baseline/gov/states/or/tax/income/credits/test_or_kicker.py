@@ -3108,3 +3108,310 @@ def test_r13_or_kicker_rollback_credit_reuse_and_provenance():
         c11.calculate("or_credit_for_taxes_paid_to_another_state", 2023)[0],
         c11.calculate("or_credit_for_taxes_paid_to_another_state", 2024)[0],
     ] == pytest.approx([2_900, 100])
+
+
+def test_r14_kicker_edge_regressions():
+    """Regressions for R13 P1s #1-#8 (builder reuse, float32 axes, multiyear delete, disk/COW/meta rollback)."""
+    import numpy as np
+    from policyengine_core.experimental.memory_config import MemoryConfig
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+    from policyengine_us.system import system as tbs
+
+    cred = "or_credit_for_taxes_paid_to_another_state"
+
+    # P1 #1: Annual input for B preserves A's previously supplied 2024 tax & explicit 0
+    for a_2024, exp_kicker in ((2_000, 197.26), (0, 0.0)):
+        b1 = SimulationBuilder()
+        s1 = Simulation(
+            tax_benefit_system=tbs,
+            situation={
+                "people": {
+                    "a": {"age": {2025: 35}, "employment_income": {2025: 50_000}},
+                    "b": {"age": {2025: 35}, "employment_income": {2025: 50_000}},
+                },
+                "tax_units": {
+                    "tu_a": {
+                        "members": ["a"],
+                        "or_income_tax_before_credits": {2024: a_2024, 2025: 3_000},
+                    },
+                    "tu_b": {"members": ["b"]},
+                },
+                "households": {
+                    "h": {"members": ["a", "b"], "state_code": {2025: "OR"}}
+                },
+            },
+        )
+        b1.build_from_dict(
+            tbs,
+            {
+                "people": {
+                    "a": {"age": {2025: 35}, "employment_income": {2025: 50_000}},
+                    "b": {"age": {2025: 35}, "employment_income": {2025: 50_000}},
+                },
+                "tax_units": {
+                    "tu_a": {
+                        "members": ["a"],
+                        "or_income_tax_before_credits": {"month:2023-01:24": 3_000},
+                    },
+                    "tu_b": {
+                        "members": ["b"],
+                        "or_income_tax_before_credits": {2024: 500},
+                    },
+                },
+                "households": {
+                    "h": {"members": ["a", "b"], "state_code": {2025: "OR"}}
+                },
+            },
+            s1,
+        )
+        assert float(s1.calculate("or_kicker", 2025)[0]) == pytest.approx(
+            exp_kicker, abs=0.05
+        )
+
+    # P1 #2: Reusing a builder on a fresh writable child branch keeps inherited 2024 inputs
+    b2 = SimulationBuilder()
+    s2 = b2.build_from_dict(
+        tbs,
+        {
+            "people": {"a": {"age": {2025: 35}, "employment_income": {2025: 50_000}}},
+            "tax_units": {
+                "tu_a": {
+                    "members": ["a"],
+                    "or_income_tax_before_credits": {
+                        2024: 2_000,
+                        "month:2023-01:24": 3_000,
+                    },
+                    cred: {2024: 500, "month:2023-01:24": 3_000},
+                }
+            },
+            "households": {"h": {"members": ["a"], "state_code": {2025: "OR"}}},
+        },
+    )
+    ch2 = s2.get_branch("child")
+    b2.build_from_dict(
+        tbs,
+        {
+            "people": {"a": {"age": {2025: 35}, "employment_income": {2025: 50_000}}},
+            "tax_units": {
+                "tu_a": {
+                    "members": ["a"],
+                    "or_income_tax_before_credits": {2023: 600},
+                    cred: {2023: 600},
+                }
+            },
+            "households": {"h": {"members": ["a"], "state_code": {2025: "OR"}}},
+        },
+        ch2,
+    )
+    ch2.drop_computed_arrays()
+    assert float(
+        ch2.calculate("or_income_tax_before_credits", 2024)[0]
+    ) == pytest.approx(2_000.0)
+    assert float(ch2.calculate(cred, 2024)[0]) == pytest.approx(500.0)
+
+    # P1 #3: Expanded-axis builder reuse maps reordered tax_units to retained entity IDs
+    b3 = SimulationBuilder()
+    s3 = b3.build_from_entities(
+        tbs,
+        {
+            "people": {"a": {}, "b": {}},
+            "tax_units": {"a": {"members": ["a"]}, "b": {"members": ["b"]}},
+            "households": {
+                "ha": {"members": ["a"], "state_code": {2025: "OR"}},
+                "hb": {"members": ["b"], "state_code": {2025: "OR"}},
+            },
+            "axes": [
+                [
+                    {
+                        "name": "employment_income",
+                        "min": 40_000,
+                        "max": 50_000,
+                        "count": 2,
+                        "period": "2025",
+                    }
+                ]
+            ],
+        },
+    )
+    tu_ids = list(s3.tax_unit.ids)
+    p_ids = list(s3.person.ids)
+    h_ids = list(s3.household.ids)
+    a0, b0, a1, b1_id = tu_ids
+    pa0, pb0, pa1, pb1 = p_ids
+    s3_2 = b3.build_from_entities(
+        tbs,
+        {
+            "people": {pid: {} for pid in p_ids},
+            "tax_units": {
+                b0: {
+                    "members": [pb0],
+                    "or_income_tax_before_credits": {"month:2024-01:24": 3_000},
+                },
+                a0: {
+                    "members": [pa0],
+                    "or_income_tax_before_credits": {
+                        "month:2023-01:24": 4_000,
+                        "month:2024-01:24": 5_000,
+                    },
+                },
+                a1: {
+                    "members": [pa1],
+                    "or_income_tax_before_credits": {
+                        "month:2023-01:24": 4_000,
+                        "month:2024-01:24": 5_000,
+                    },
+                },
+                b1_id: {
+                    "members": [pb1],
+                    "or_income_tax_before_credits": {"month:2024-01:24": 3_000},
+                },
+            },
+            "households": {hid: {"members": [pid]} for hid, pid in zip(h_ids, p_ids)},
+        },
+    )
+    t3_24 = s3_2.calculate("or_income_tax_before_credits", 2024)
+    assert [float(t3_24[0]), float(t3_24[2])] == pytest.approx([2_000.0, 2_000.0])
+
+    # P1 #4: Float32 axis bounds preserve float32 provenance
+    s4 = SimulationBuilder().build_from_entities(
+        tbs,
+        {
+            "people": {"a": {"age": {2025: 35}, "employment_income": {2025: 50_000}}},
+            "tax_units": {
+                "a": {
+                    "members": ["a"],
+                    "or_income_tax_before_credits": {
+                        "2022-01": 1_000,
+                        "2023-01": 500.19,
+                        2025: 3_000,
+                    },
+                }
+            },
+            "households": {"h": {"members": ["a"], "state_code": {2025: "OR"}}},
+            "axes": [
+                [
+                    {
+                        "name": "or_income_tax_before_credits",
+                        "min": np.float32(1500.19),
+                        "max": np.float32(1500.19),
+                        "count": 2,
+                        "period": "month:2022-01:36",
+                    }
+                ]
+            ],
+        },
+    )
+    assert np.allclose(s4.calculate("or_kicker", 2025), 0.0, atol=1e-4)
+
+    # P1 #5: Multiyear deletion month:2023-07:24 clears covered 2024 credit and tax
+    s5 = Simulation(
+        tax_benefit_system=tbs,
+        situation={
+            "people": {"a": {"age": {2025: 35}, "employment_income": {2025: 50_000}}},
+            "tax_units": {
+                "a": {
+                    "members": ["a"],
+                    "or_income_tax_before_credits": {2024: 3_000},
+                    cred: {2024: 500},
+                }
+            },
+            "households": {"h": {"members": ["a"], "state_code": {2025: "OR"}}},
+        },
+    )
+    s5.delete_arrays(cred, "month:2023-07:24")
+    s5.drop_computed_arrays()
+    assert float(s5.calculate(cred, 2024)[0]) == 0.0
+    assert float(s5.calculate("or_kicker", 2025)[0]) == pytest.approx(295.89, abs=0.01)
+
+    # P1 #6: Disk-backed inputs rollback on rejected flat update
+    s6 = Simulation(
+        tax_benefit_system=tbs,
+        situation={
+            "people": {"a": {"age": {2025: 35}, "employment_income": {2025: 50_000}}},
+            "tax_units": {"a": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {2025: "OR"}}},
+        },
+    )
+    s6.memory_config = MemoryConfig(max_memory_occupation=0)
+    s6.set_input("or_income_tax_before_credits", 2024, [3_000])
+    assert s6.get_holder("or_income_tax_before_credits")._disk_storage is not None
+    with pytest.raises(Exception):
+        SimulationBuilder().build_from_variables(
+            tbs,
+            {
+                "or_income_tax_before_credits": {2024: [500]},
+                cred: {2024: [100], "month:2024-01:12": [999]},
+            },
+            s6,
+        )
+    s6.drop_computed_arrays()
+    assert float(
+        s6.calculate("or_income_tax_before_credits", 2024)[0]
+    ) == pytest.approx(3_000.0)
+    assert float(s6.calculate("or_kicker", 2025)[0]) == pytest.approx(295.89, abs=0.01)
+
+    # P1 #7: Rollback preserves actual copy-on-write sharing for _shared keys
+    s7 = Simulation(
+        tax_benefit_system=tbs,
+        situation={
+            "people": {"a": {"age": {2025: 35}, "employment_income": {2025: 50_000}}},
+            "tax_units": {
+                "a": {"members": ["a"], "or_income_tax_before_credits": {2024: 3_000}}
+            },
+            "households": {"h": {"members": ["a"], "state_code": {2025: "OR"}}},
+        },
+    )
+    c7_a = s7.get_branch("c7a")
+    c7_b = s7.get_branch("c7b")
+    with pytest.raises(Exception):
+        SimulationBuilder().build_from_entities(
+            tbs,
+            {
+                "people": {
+                    "a": {"age": {2025: 35}, "employment_income": {2025: 50_000}}
+                },
+                "tax_units": {
+                    "a": {
+                        "members": ["a"],
+                        cred: {"2023-01": 100, "2024-01": 100, "month:2023-01:24": 999},
+                    }
+                },
+                "households": {"h": {"members": ["a"], "state_code": {2025: "OR"}}},
+            },
+            c7_a,
+        )
+    ph = s7.get_holder("or_income_tax_before_credits")
+    for k, arr in ph._memory_storage._arrays.items():
+        if "2024" in str(k):
+            arr.setflags(write=True)
+            arr[0] = 9_999.0
+    assert float(
+        c7_a.calculate("or_income_tax_before_credits", 2024)[0]
+    ) == pytest.approx(9_999.0)
+    assert float(
+        c7_b.calculate("or_income_tax_before_credits", 2024)[0]
+    ) == pytest.approx(9_999.0)
+
+    # P1 #8: Rollback restores start_instant and macro_cache_read
+    s8 = Simulation(
+        tax_benefit_system=tbs,
+        situation={
+            "people": {"a": {"age": {2024: 35}, "employment_income": {2024: 50_000}}},
+            "tax_units": {"a": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {2024: "OR"}}},
+        },
+    )
+    c8 = s8.get_branch("c8")
+    orig_si = c8.start_instant
+    c8.macro_cache_read = True
+    with pytest.raises(Exception):
+        SimulationBuilder().build_from_variables(
+            tbs,
+            {
+                "or_income_tax_before_credits": {2020: [100]},
+                cred: {2024: [100], "month:2024-01:12": [999]},
+            },
+            c8,
+        )
+    assert c8.start_instant == orig_si
+    assert c8.macro_cache_read is True

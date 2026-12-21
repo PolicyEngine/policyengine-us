@@ -358,6 +358,12 @@ def _install_ltci_multidim_hook():
             _prev_or_f32 = getattr(self, "_or_kicker_unit_f32", None)
             _prev_or_sup = getattr(self, "_or_kicker_unit_supplied", None)
             _prev_or_n = getattr(self, "_or_kicker_n_units", None)
+            _axes_eids_or = getattr(self, "axes_entity_ids", None)
+            _retained_tu_ids = (
+                list(_axes_eids_or["tax_units"])
+                if isinstance(_axes_eids_or, dict) and "tax_units" in _axes_eids_or
+                else None
+            )
             _or_meta = {
                 "unit_order": (
                     {k: (v[0], dict(v[1])) for k, v in _prev_or_order.items()}
@@ -375,6 +381,7 @@ def _install_ltci_multidim_hook():
                     else {}
                 ),
                 "n_units": _prev_or_n,
+                "retained_ids": _retained_tu_ids,
             }
             _saved_sim_or = snapshot_or_build_simulation(simulation)
             tok_b = _IN_CSRA_BUILD.set(True)
@@ -1458,6 +1465,17 @@ def _install_ltci_multidim_hook():
                         except Exception:
                             _p_del_d = None
                         if _p_del_d is not None:
+                            _contained_ps = []
+                            if _comp_h_d is not None:
+                                try:
+                                    for _kp in _comp_h_d.get_known_periods(
+                                        branch_name=bn_d
+                                    ):
+                                        if _p_del_d.contains(_kp):
+                                            _contained_ps.append(_kp)
+                                except Exception:
+                                    pass
+                                orig_h_del(_comp_h_d, _p_del_d, branch_name=bn_d)
                             _del_years_d = oregon_kicker_target_years(_p_del_d)
                             if v_name_d in (
                                 OR_OTHER_STATE_CREDIT,
@@ -1476,6 +1494,9 @@ def _install_ltci_multidim_hook():
                                 _targets_d = (
                                     _del_years_d if _del_years_d else [_p_del_d]
                                 )
+                            for _kp in _contained_ps:
+                                if _kp not in _targets_d:
+                                    _targets_d.append(_kp)
                             for _dy in _targets_d:
                                 if str(_dy) != str(_p_del_d):
                                     orig_h_del(self, _dy, branch_name=bn_d)
