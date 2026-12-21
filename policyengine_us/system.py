@@ -58,8 +58,10 @@ from .tools.or_kicker import (
     OR_PRIOR_YEAR_TAX,
     OR_REPORTED_INPUT_COMPANIONS,
     annual_oregon_kicker_period,
+    apply_or_kicker_non_year_set_input,
     move_sparse_oregon_tax_inputs,
     oregon_kicker_target_years,
+    resolve_buffered_or_kicker_years,
 )
 from .tools.only_household import put_everyone_in_only_household
 from .tools.tob import TobCalculationMixin
@@ -323,6 +325,7 @@ def _install_ltci_multidim_hook():
             # newer dense replacement (or vice versa).
             _buf_or = getattr(self, "input_buffer", None)
             _saved_or_buf = []
+            _added_or_buf = []
             tok_b = _IN_CSRA_BUILD.set(True)
             target = _ENTITY_BUILD_SIMULATION.set(simulation)
             try:
@@ -376,11 +379,28 @@ def _install_ltci_multidim_hook():
                                 _sub_b = _buf_or.get(_vn_b)
                                 if not isinstance(_sub_b, dict):
                                     continue
+                                _res_yrs_b = None
                                 for _bk in list(_sub_b):
                                     _bys = oregon_kicker_target_years(_bk)
-                                    if _bys and all(_by in _touched for _by in _bys):
-                                        _saved_or_buf.append((_vn_b, _bk, _sub_b[_bk]))
-                                        del _sub_b[_bk]
+                                    if not _bys or not any(
+                                        _by in _touched for _by in _bys
+                                    ):
+                                        continue
+                                    if not all(_by in _touched for _by in _bys):
+                                        if _res_yrs_b is None:
+                                            _res_yrs_b = (
+                                                resolve_buffered_or_kicker_years(_sub_b)
+                                            )
+                                        for _uy in _bys:
+                                            if (
+                                                _uy not in _touched
+                                                and _uy in _res_yrs_b
+                                                and str(_uy) not in _sub_b
+                                            ):
+                                                _sub_b[str(_uy)] = _res_yrs_b[_uy]
+                                                _added_or_buf.append((_vn_b, str(_uy)))
+                                    _saved_or_buf.append((_vn_b, _bk, _sub_b[_bk]))
+                                    del _sub_b[_bk]
                                 if not _sub_b:
                                     del _buf_or[_vn_b]
                 sim = orig_build(
@@ -388,7 +408,11 @@ def _install_ltci_multidim_hook():
                 )
             except BaseException:
                 _cur_buf_or = getattr(self, "input_buffer", None)
-                if _saved_or_buf and isinstance(_cur_buf_or, dict):
+                if isinstance(_cur_buf_or, dict):
+                    for _vn_b, _ak in _added_or_buf:
+                        _cur_sub_b = _cur_buf_or.get(_vn_b)
+                        if isinstance(_cur_sub_b, dict):
+                            _cur_sub_b.pop(_ak, None)
                     for _vn_b, _bk, _bv in _saved_or_buf:
                         _cur_buf_or.setdefault(_vn_b, {})[_bk] = _bv
                 raise
@@ -885,7 +909,37 @@ def _install_ltci_multidim_hook():
             is_noop_h = is_live_rt and _is_noop_h_write(
                 sim_s, self, period, array, branch_name
             )
-            res = orig_h_set_input(self, period, array, branch_name=branch_name)
+            _or_handled_pre = False
+            if (
+                isinstance(v_name_s, str)
+                and sim_s is not None
+                and period is not None
+                and not getattr(self.variable, "is_neutralized", False)
+                and v_name_s in OR_REPORTED_INPUT_COMPANIONS
+            ):
+                _or_rep_pre = OR_REPORTED_INPUT_COMPANIONS[v_name_s]
+                _rep_h_pre = (
+                    sim_s.get_holder(_or_rep_pre)
+                    if _or_rep_pre in sim_s.tax_benefit_system.variables
+                    else None
+                )
+                if _rep_h_pre is not None and getattr(
+                    _rep_h_pre.variable, "is_neutralized", False
+                ):
+                    _rep_h_pre = None
+                _or_handled_pre = apply_or_kicker_non_year_set_input(
+                    self,
+                    period,
+                    array,
+                    branch_name,
+                    orig_h_set_input,
+                    _rep_h_pre,
+                )
+            res = (
+                None
+                if _or_handled_pre
+                else orig_h_set_input(self, period, array, branch_name=branch_name)
+            )
             # Batch 6 R60 P2 #2: an ignored write to a neutralized variable
             # must NEVER mutate explicit markers, _ltss_set_inputs, or _inputs_set.
             if getattr(self.variable, "is_neutralized", False):
