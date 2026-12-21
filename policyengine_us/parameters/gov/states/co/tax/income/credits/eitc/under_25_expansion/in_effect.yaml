@@ -1,0 +1,18 @@
+description: Colorado applies the Earned Income Tax Credit under-25 expansion for filers without qualifying children when this is true.
+
+# C.R.S. 39-22-123.5(2.7) applies to income tax years commencing on or after
+# January 1, 2022: (2.7)(a) covers 2022, (2.7)(b) covers 2023, and (2.7)(c)
+# covers 2024 and later.
+values:
+  0000-01-01: false
+  2022-01-01: true
+
+metadata:
+  unit: bool
+  period: year
+  label: Colorado EITC under-25 expansion in effect
+  reference:
+    - title: HB21-1311, ch. 298, sec. 4, adding C.R.S. 39-22-123.5(2.7) for income tax years commencing on or after January 1, 2022
+      href: https://leg.colorado.gov/laws/session-laws/693/download#page=6
+    - title: C.R.S. 39-22-123.5(2.7) (Colorado Revised Statutes 2024, page 423)
+      href: https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-39.pdf#page=423
