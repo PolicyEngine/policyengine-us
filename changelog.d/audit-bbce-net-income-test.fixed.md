@@ -1,1 +1,0 @@
-SNAP broad-based categorical eligibility no longer applies the net income test in North Dakota from November 1, 2024. Nebraska applies it to households without an elderly or disabled member from May 26, 2021, and Oklahoma, at certification, from October 2, 2023.
