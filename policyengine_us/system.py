@@ -816,10 +816,12 @@ def _install_ltci_multidim_hook():
                 "partnership_income",
                 "s_corp_income",
                 "partnership_s_corp_income",
+                "estate_income",
                 "qualified_business_income",
                 "sstb_qualified_business_income",
             )
             _qbi_new_prov = False
+            _qbi_prov_periods = None
             if (
                 is_live_rt
                 and v_name_s in _QBI_PROV_VARS
@@ -828,10 +830,33 @@ def _install_ltci_multidim_hook():
             ):
                 try:
                     from policyengine_core import periods as _pe_h_qbi
+                    from policyengine_core.holders.helpers import (
+                        get_input_branch as _get_in_br_qbi,
+                        get_stored_input as _get_st_in_qbi,
+                    )
+                    from policyengine_us.tools.qbi_overlap_inputs import (
+                        _target_annual_periods as _qbi_target_yrs,
+                    )
 
                     _p_h_qbi = _pe_h_qbi.period(period)
+                    _eff_br_qbi = (
+                        _get_in_br_qbi(self)
+                        if branch_name == "default"
+                        else branch_name
+                    )
+                    _t_yrs_qbi = _qbi_target_yrs(_p_h_qbi)
+                    if _p_h_qbi.unit != _pe_h_qbi.YEAR and _t_yrs_qbi:
+                        _qbi_prov_periods = [
+                            _yr
+                            for _yr in _t_yrs_qbi
+                            if _get_st_in_qbi(self, _yr, _eff_br_qbi) is None
+                        ]
+                    else:
+                        _qbi_prov_periods = [_p_h_qbi]
                     _rec_qbi = getattr(self, "_ltss_set_inputs", None) or ()
-                    _qbi_new_prov = (branch_name, _p_h_qbi) not in _rec_qbi
+                    _qbi_new_prov = any(
+                        (branch_name, _qp) not in _rec_qbi for _qp in _qbi_prov_periods
+                    )
                 except Exception:
                     pass
             res = orig_h_set_input(self, period, array, branch_name=branch_name)
@@ -848,11 +873,15 @@ def _install_ltci_multidim_hook():
                 try:
                     from policyengine_core import periods as _pe_h_set
 
-                    _p_h_set = _pe_h_set.period(period)
                     _rec_h = getattr(self, "_ltss_set_inputs", None)
-                    self._ltss_set_inputs = (
+                    _base_rec_h = (
                         frozenset(_rec_h) if _rec_h is not None else frozenset()
-                    ) | {(branch_name, _p_h_set)}
+                    )
+                    if _qbi_prov_periods is not None:
+                        _add_h = {(branch_name, _qp) for _qp in _qbi_prov_periods}
+                    else:
+                        _add_h = {(branch_name, _pe_h_set.period(period))}
+                    self._ltss_set_inputs = _base_rec_h | _add_h
                 except Exception:
                     pass
                 if _qbi_new_prov and sim_s is not None:
@@ -5514,10 +5543,12 @@ class Simulation(
             "partnership_income",
             "s_corp_income",
             "partnership_s_corp_income",
+            "estate_income",
             "qualified_business_income",
             "sstb_qualified_business_income",
         )
         _qbi_sim_was_recorded = True
+        _qbi_sim_periods = None
         if (
             variable_name in _qbi_prov_vars
             and period is not None
@@ -5528,14 +5559,32 @@ class Simulation(
         ):
             try:
                 from policyengine_core import periods as _pe_qbi_s
+                from policyengine_core.holders.helpers import (
+                    get_stored_input as _get_st_in_qbi_s,
+                )
+                from policyengine_us.tools.qbi_overlap_inputs import (
+                    _target_annual_periods as _qbi_target_yrs_s,
+                )
 
                 _h_qbi_s = self.get_holder(variable_name)
                 if _h_qbi_s is not None and not getattr(
                     _h_qbi_s.variable, "is_neutralized", False
                 ):
                     _p_qbi_s = _pe_qbi_s.period(period)
+                    _t_yrs_s = _qbi_target_yrs_s(_p_qbi_s)
+                    if _p_qbi_s.unit != _pe_qbi_s.YEAR and _t_yrs_s:
+                        _qbi_sim_periods = [
+                            _yr
+                            for _yr in _t_yrs_s
+                            if _get_st_in_qbi_s(_h_qbi_s, _yr, self.branch_name) is None
+                        ]
+                    else:
+                        _qbi_sim_periods = [_p_qbi_s]
                     _rec_qbi_s = getattr(_h_qbi_s, "_ltss_set_inputs", None) or ()
-                    _qbi_sim_was_recorded = (self.branch_name, _p_qbi_s) in _rec_qbi_s
+                    _qbi_sim_was_recorded = all(
+                        (self.branch_name, _qp) in _rec_qbi_s
+                        for _qp in _qbi_sim_periods
+                    )
             except Exception:
                 pass
         _is_noop_s = _is_noop_ltss_sim_set_input(self, variable_name, period, value)
@@ -5554,9 +5603,12 @@ class Simulation(
                 holder = self.get_holder(variable_name)
                 if holder is not None:
                     rec = getattr(holder, "_ltss_set_inputs", None)
-                    holder._ltss_set_inputs = (
-                        frozenset(rec) if rec is not None else frozenset()
-                    ) | {(self.branch_name, pe_periods.period(period))}
+                    base_rec = frozenset(rec) if rec is not None else frozenset()
+                    if _qbi_sim_periods is not None:
+                        add_rec = {(self.branch_name, _qp) for _qp in _qbi_sim_periods}
+                    else:
+                        add_rec = {(self.branch_name, pe_periods.period(period))}
+                    holder._ltss_set_inputs = base_rec | add_rec
             except Exception:
                 pass
             if not _qbi_sim_was_recorded:
@@ -6089,7 +6141,14 @@ def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
         holder = simulation.get_holder(variable_name)
         if holder is not None and getattr(holder.variable, "is_neutralized", False):
             return
-        if holder is not None:
+        if holder is not None and variable_name not in (
+            "partnership_income",
+            "s_corp_income",
+            "partnership_s_corp_income",
+            "estate_income",
+            "qualified_business_income",
+            "sstb_qualified_business_income",
+        ):
             rec = getattr(holder, "_ltss_set_inputs", None)
             holder._ltss_set_inputs = (
                 frozenset(rec) if rec is not None else frozenset()
@@ -7642,10 +7701,12 @@ class Microsimulation(
             "partnership_income",
             "s_corp_income",
             "partnership_s_corp_income",
+            "estate_income",
             "qualified_business_income",
             "sstb_qualified_business_income",
         )
         _qbi_sim_was_recorded = True
+        _qbi_sim_periods = None
         if (
             variable_name in _qbi_prov_vars
             and period is not None
@@ -7656,14 +7717,32 @@ class Microsimulation(
         ):
             try:
                 from policyengine_core import periods as _pe_qbi_s
+                from policyengine_core.holders.helpers import (
+                    get_stored_input as _get_st_in_qbi_s,
+                )
+                from policyengine_us.tools.qbi_overlap_inputs import (
+                    _target_annual_periods as _qbi_target_yrs_s,
+                )
 
                 _h_qbi_s = self.get_holder(variable_name)
                 if _h_qbi_s is not None and not getattr(
                     _h_qbi_s.variable, "is_neutralized", False
                 ):
                     _p_qbi_s = _pe_qbi_s.period(period)
+                    _t_yrs_s = _qbi_target_yrs_s(_p_qbi_s)
+                    if _p_qbi_s.unit != _pe_qbi_s.YEAR and _t_yrs_s:
+                        _qbi_sim_periods = [
+                            _yr
+                            for _yr in _t_yrs_s
+                            if _get_st_in_qbi_s(_h_qbi_s, _yr, self.branch_name) is None
+                        ]
+                    else:
+                        _qbi_sim_periods = [_p_qbi_s]
                     _rec_qbi_s = getattr(_h_qbi_s, "_ltss_set_inputs", None) or ()
-                    _qbi_sim_was_recorded = (self.branch_name, _p_qbi_s) in _rec_qbi_s
+                    _qbi_sim_was_recorded = all(
+                        (self.branch_name, _qp) in _rec_qbi_s
+                        for _qp in _qbi_sim_periods
+                    )
             except Exception:
                 pass
         _is_noop_s = _is_noop_ltss_sim_set_input(self, variable_name, period, value)
@@ -7682,9 +7761,12 @@ class Microsimulation(
                 holder = self.get_holder(variable_name)
                 if holder is not None:
                     rec = getattr(holder, "_ltss_set_inputs", None)
-                    holder._ltss_set_inputs = (
-                        frozenset(rec) if rec is not None else frozenset()
-                    ) | {(self.branch_name, pe_periods.period(period))}
+                    base_rec = frozenset(rec) if rec is not None else frozenset()
+                    if _qbi_sim_periods is not None:
+                        add_rec = {(self.branch_name, _qp) for _qp in _qbi_sim_periods}
+                    else:
+                        add_rec = {(self.branch_name, pe_periods.period(period))}
+                    holder._ltss_set_inputs = base_rec | add_rec
             except Exception:
                 pass
             if not _qbi_sim_was_recorded:

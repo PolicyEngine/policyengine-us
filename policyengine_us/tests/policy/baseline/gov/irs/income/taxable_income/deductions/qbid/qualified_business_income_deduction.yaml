@@ -835,3 +835,83 @@
       b_hh: {members: [b]}
   output:
     qualified_business_income_deduction: [400, 0]
+
+- name: Fractional pension allocation at exact $1,000 active QBI meets the 2026 minimum
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 50_000
+    s_corp_income: 700
+    self_employment_income: 100
+    sstb_self_employment_income: 201
+    self_employed_pension_contributions: 1
+  output:
+    qualified_business_income_deduction: 400
+
+- name: Fractional Schedule C health insurance allocation at exact $1,000 active QBI meets the 2026 minimum
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 50_000
+    s_corp_income: 700
+    self_employment_income: 100
+    sstb_self_employment_income: 201
+    self_employed_health_insurance_premiums: 1
+  output:
+    qualified_business_income_deduction: 400
+
+- name: Net-zero pass-through income under ordinary law preserves qualifying active S-corp income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    employment_income: 50_000
+    s_corp_income: 1_000
+    partnership_income: -1_000
+    passive_partnership_s_corp_income: -1_000
+    rental_income: 1_000
+    rental_income_would_be_qualified: false
+  output:
+    qualified_business_income_deduction: 400
+
+- name: SSTB phase-out boundary preserves exact float32 taxable income above minimum
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    employment_income: 226_559
+    sstb_self_employment_income: 1_167
+  output:
+    qualified_business_income_deduction: 400
+
+- name: SSTB phase-out boundary preserves exact float32 taxable income below minimum
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    state_code: TX
+    employment_income: 237_208
+    sstb_self_employment_income: 1_401
+  output:
+    qualified_business_income_deduction: 144.69
+
+- name: Unrounded calculated SE-tax deduction keeps SSTB phase-out active QBI at $1,000 minimum
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    employment_income: 222_850
+    sstb_self_employment_income: 26_531
+    partnership_s_corp_income: -21_959
+  output:
+    qualified_business_income_deduction: 400
+
+- name: Unrounded calculated SE-tax deduction keeps SSTB phase-out active QBI below $1,000 minimum
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    state_code: TX
+    employment_income: 221_672
+    sstb_self_employment_income: 31_002
+    partnership_s_corp_income: -26_266
+  output:
+    qualified_business_income_deduction: 178.29

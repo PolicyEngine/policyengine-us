@@ -961,10 +961,7 @@ def test_qbi_wrapper_and_structural_pass_through_reforms_exclude_passive():
     ] == pytest.approx(0.0, abs=0.01)
 
 
-def test_compound_overlap_and_short_period_marker_and_branch_delete():
-    from policyengine_core.reforms import Reform
-
-    # Two-year overlap input preserves preexisting 2026 ($400) while marking 2027 explicit ($404.74)
+def test_compound_overlap_write_preserves_preexisting_year_and_marks_new_year():
     sim_2yr = Simulation(situation=_two_person_overlap_situation())
     sim_2yr.set_input(
         "eitc_passive_income_also_in_earned_income", "month:2026-01:24", [0.0, 0.0]
@@ -976,7 +973,30 @@ def test_compound_overlap_and_short_period_marker_and_branch_delete():
         0
     ] == pytest.approx(404.74, abs=0.5)
 
-    # Equivalent short-period true marker keys canonicalize cleanly across people
+
+def test_compound_branch_overlap_write_marks_newly_supplied_branch_years():
+    sim = Simulation(situation=_two_person_overlap_situation())
+    br = sim.get_branch("compound_overlap_branch")
+    br.set_input(
+        "eitc_passive_income_also_in_earned_income", "month:2026-01:24", [0.0, 0.0]
+    )
+    assert br.calculate("qualified_business_income_deduction", 2026)[
+        0
+    ] == pytest.approx(385.87, abs=0.1)
+
+
+def test_short_period_overlap_writes_preserve_existing_annual_marker():
+    for short_period in ("2026-01", "2026-01-01", "month:2026-01:12"):
+        sim = Simulation(situation=_two_person_overlap_situation())
+        sim.set_input(
+            "eitc_passive_income_also_in_earned_income", short_period, [0.0, 0.0]
+        )
+        assert sim.calculate("qualified_business_income_deduction", 2026)[
+            0
+        ] == pytest.approx(400.0, abs=0.01)
+
+
+def test_short_period_explicit_marker_keys_canonicalize_across_people():
     for short_key in ("2026-01", "2026-01-01"):
         sit_mk = _two_person_overlap_situation()
         sit_mk["people"]["a"]["eitc_passive_income_also_in_earned_income"] = {2026: 0}
@@ -993,7 +1013,8 @@ def test_compound_overlap_and_short_period_marker_and_branch_delete():
             0
         ] == pytest.approx(385.87, abs=0.1)
 
-    # Deleting an overlap override on a branch with or without a period invalidates caches safely
+
+def test_branch_delete_overlap_without_period_invalidates_cache_safely():
     sim_br = Simulation(situation=_two_person_overlap_situation())
     br = sim_br.get_branch("b")
     br.set_input("eitc_passive_income_also_in_earned_income", 2026, [0.0, 0.0])
@@ -1005,7 +1026,10 @@ def test_compound_overlap_and_short_period_marker_and_branch_delete():
         0
     ] == pytest.approx(400.0, abs=0.01)
 
-    # Neutralized overlap variable is ignored on entity-based simulations
+
+def test_neutralized_overlap_variable_ignored_on_entity_simulation():
+    from policyengine_core.reforms import Reform
+
     class NeutralizeOverlap(Reform):
         def apply(self):
             self.neutralize_variable("eitc_passive_income_also_in_earned_income")
@@ -1018,58 +1042,8 @@ def test_compound_overlap_and_short_period_marker_and_branch_delete():
     ] == pytest.approx(400.0, abs=0.01)
 
 
-def test_r7_pension_fraction_sstb_boundary_noncalendar_and_branch_provenance():
-    # R7 P1 #2: Fractional pension allocation at exact $1,000 active QBI awards $400
-    sim_pen = Simulation(
-        situation=_one_person(
-            {
-                "employment_income": {2026: 50_000},
-                "s_corp_income": {2026: 700},
-                "self_employment_income": {2026: 100},
-                "sstb_self_employment_income": {2026: 201},
-                "self_employed_pension_contributions": {2026: 1},
-            }
-        )
-    )
-    assert sim_pen.calculate("qualified_business_income_deduction", 2026)[
-        0
-    ] == pytest.approx(400.0, abs=0.01)
-
-    # R7 P1 #3: Calculated taxable income $211,610.375 is not rounded to cents
-    sim_b1 = Simulation(
-        situation={
-            "people": {
-                "a": {
-                    "employment_income": {2026: 226_559},
-                    "sstb_self_employment_income": {2026: 1_167},
-                }
-            },
-            "tax_units": {"tu": {"members": ["a"]}},
-            "households": {"hh": {"members": ["a"], "state_code": {2026: "TX"}}},
-        }
-    )
-    assert sim_b1.calculate("qualified_business_income_deduction", 2026)[
-        0
-    ] == pytest.approx(400.0, abs=0.01)
-
-    sim_b2 = Simulation(
-        situation={
-            "people": {
-                "a": {
-                    "employment_income": {2026: 237_208},
-                    "sstb_self_employment_income": {2026: 1_401},
-                }
-            },
-            "tax_units": {"tu": {"members": ["a"]}},
-            "households": {"hh": {"members": ["a"], "state_code": {2026: "TX"}}},
-        }
-    )
-    assert sim_b2.calculate("qualified_business_income_deduction", 2026)[
-        0
-    ] == pytest.approx(144.69, abs=0.05)
-
-    # R7 P1 #9, #10, #11: Noncalendar partnership zero, extract_person(0), and branch set_input([0, 0])
-    sit_sehi = {
+def _sehi_noncalendar_situation():
+    return {
         "people": {
             "a": {
                 "employment_income": {2026: 50_000},
@@ -1083,25 +1057,186 @@ def test_r7_pension_fraction_sstb_boundary_noncalendar_and_branch_provenance():
                 "self_employed_health_insurance_premiums": {2026: 100},
                 "self_employed_health_insurance_plan_business": {2026: "S_CORPORATION"},
             },
-            "b": {
-                "partnership_income": {2026: 0},
-            },
+            "b": {"partnership_income": {2026: 0}},
         },
         "tax_units": {"a": {"members": ["a"]}, "b": {"members": ["b"]}},
         "households": {"a": {"members": ["a"]}, "b": {"members": ["b"]}},
     }
-    sim_sehi = Simulation(situation=sit_sehi)
+
+
+def test_noncalendar_partnership_zero_and_extract_person_preserve_minimum():
+    sim_sehi = Simulation(situation=_sehi_noncalendar_situation())
     assert sim_sehi.calculate("qualified_business_income_deduction", 2026)[
         0
     ] == pytest.approx(400.0, abs=0.01)
-    # extract_person(0) preserves $400
     sim_sehi_ex = Simulation(situation=sim_sehi.extract_person(0))
     assert sim_sehi_ex.calculate("qualified_business_income_deduction", 2026)[
         0
     ] == pytest.approx(400.0, abs=0.01)
-    # Setting explicit [0, 0] on a branch invalidates cached QBID immediately
+
+
+def test_branch_partnership_provenance_invalidation_and_compound_preservation():
+    sim_sehi = Simulation(situation=_sehi_noncalendar_situation())
+    assert sim_sehi.calculate("qualified_business_income_deduction", 2026)[
+        0
+    ] == pytest.approx(400.0, abs=0.01)
+    # Compound write spanning preexisting 2026 must preserve 2026 provenance ($400).
+    sim_sehi.set_input("partnership_income", "month:2026-01:24", [0.0, 0.0])
+    assert sim_sehi.calculate("qualified_business_income_deduction", 2026)[
+        0
+    ] == pytest.approx(400.0, abs=0.01)
+    # Explicit annual [0, 0] on a branch invalidates cached QBID immediately.
     br_sehi = sim_sehi.get_branch("explicit_part_zero")
     br_sehi.set_input("partnership_income", 2026, [0.0, 0.0])
     assert br_sehi.calculate("qualified_business_income_deduction", 2026)[
         0
     ] == pytest.approx(191.52, abs=0.1)
+
+
+def test_delegating_qbi_reform_preserves_passive_se_and_sstb_attribution():
+    from policyengine_core.reforms import Reform
+    from policyengine_core.variables import Variable
+
+    class WrapperQBIReform(Reform):
+        def apply(self):
+            orig = self.variables["qualified_business_income"].get_formula("2026")
+
+            class qualified_business_income(Variable):
+                def formula(person, period, parameters):
+                    return orig(person, period, parameters)
+
+            self.update_variable(qualified_business_income)
+
+    # With passive partnership SE income, delegation preserves $400 (not $385.87)
+    sim_passive = Simulation(
+        situation=_one_person(
+            {
+                "employment_income": {2026: 50_000},
+                "s_corp_income": {2026: 1_000},
+                "partnership_income": {2026: 1_000},
+                "partnership_self_employment_net_earnings": {2026: 1_000},
+                "passive_partnership_s_corp_income": {2026: 1_000},
+            }
+        ),
+        reform=WrapperQBIReform,
+    )
+    assert sim_passive.calculate("qualified_business_income_deduction", 2026)[
+        0
+    ] == pytest.approx(400.0, abs=0.01)
+
+    # Without passive sources, delegation preserves SSTB SE-tax attribution ($400)
+    sim_sstb = Simulation(
+        situation=_one_person(
+            {
+                "employment_income": {2026: 300_000},
+                "s_corp_income": {2026: 1_000},
+                "sstb_self_employment_income": {2026: 1_000},
+            }
+        ),
+        reform=WrapperQBIReform,
+    )
+    assert sim_sstb.calculate("qualified_business_income_deduction", 2026)[
+        0
+    ] == pytest.approx(400.0, abs=0.01)
+
+    # Without passive sources, delegation preserves exact fractional pension ($400)
+    sim_pen = Simulation(
+        situation=_one_person(
+            {
+                "employment_income": {2026: 50_000},
+                "s_corp_income": {2026: 700},
+                "self_employment_income": {2026: 100},
+                "sstb_self_employment_income": {2026: 201},
+                "self_employed_pension_contributions": {2026: 1},
+            }
+        ),
+        reform=WrapperQBIReform,
+    )
+    assert sim_pen.calculate("qualified_business_income_deduction", 2026)[
+        0
+    ] == pytest.approx(400.0, abs=0.01)
+
+
+def test_half_scaled_pass_through_reform_creates_no_fictitious_active_qbi():
+    from policyengine_core.reforms import Reform
+    from policyengine_core.variables import Variable
+
+    class HalfPassThroughReform(Reform):
+        def apply(self):
+            class partnership_s_corp_income(Variable):
+                adds = None
+
+                def formula(person, period, parameters):
+                    return 0.5 * (
+                        person("partnership_income", period)
+                        + person("s_corp_income", period)
+                    )
+
+            self.update_variable(partnership_s_corp_income)
+
+    sim_half = Simulation(
+        situation=_one_person(
+            {
+                "employment_income": {2026: 50_000},
+                "partnership_income": {2026: -2_000},
+                "passive_partnership_s_corp_income": {2026: -2_000},
+                "rental_income": {2026: 2_000},
+                "rental_income_would_be_qualified": {2026: False},
+            }
+        ),
+        reform=HalfPassThroughReform,
+    )
+    assert sim_half.calculate("qualified_business_income_deduction", 2026)[
+        0
+    ] == pytest.approx(0.0, abs=0.01)
+
+
+def test_zero_estate_reform_extract_person_and_branch_provenance_invalidation():
+    from policyengine_core.reforms import Reform
+    from policyengine_core.variables import Variable
+
+    class ZeroEstateReform(Reform):
+        def apply(self):
+            class estate_income(Variable):
+                def formula(person, period, parameters):
+                    return np.zeros(person.count, dtype=np.float32)
+
+            self.update_variable(estate_income)
+
+    sit_est = {
+        "people": {
+            "a": {
+                "employment_income": {2026: 50_000},
+                "estate_income_would_be_qualified": {2026: True},
+                "passive_estate_income": {2026: -1_000},
+                "rental_income": {2026: 1_000},
+                "rental_income_would_be_qualified": {2026: False},
+            },
+            "b": {"estate_income": {2026: 0}},
+        },
+        "tax_units": {"a": {"members": ["a"]}, "b": {"members": ["b"]}},
+        "households": {
+            "a": {"members": ["a"], "state_code": {2026: "TX"}},
+            "b": {"members": ["b"], "state_code": {2026: "TX"}},
+        },
+    }
+    sim_est = Simulation(situation=sit_est, reform=ZeroEstateReform)
+    assert sim_est.calculate("qualified_business_income_deduction", 2026)[
+        0
+    ] == pytest.approx(0.0, abs=0.01)
+    # extract_person(0) strips non-explicit estate_income: 0 so A stays $0
+    sim_est_ex = Simulation(
+        situation=sim_est.extract_person(0), reform=ZeroEstateReform
+    )
+    assert sim_est_ex.calculate("qualified_business_income_deduction", 2026)[
+        0
+    ] == pytest.approx(0.0, abs=0.01)
+    # Branch set_input([0, 0]) invalidates cached QBID immediately (no stale $0)
+    br_est = sim_est.get_branch("explicit_estate_zero")
+    assert br_est.calculate("qualified_business_income_deduction", 2026)[
+        0
+    ] == pytest.approx(0.0, abs=0.01)
+    br_est.set_input("estate_income", 2026, [0.0, 0.0])
+    assert br_est.calculate("qualified_business_income_deduction", 2026)[
+        0
+    ] == pytest.approx(400.0, abs=0.01)

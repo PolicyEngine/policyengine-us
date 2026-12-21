@@ -15,6 +15,7 @@ QBI_PROVENANCE_SENSITIVE_VARS = (
     "partnership_income",
     "s_corp_income",
     "partnership_s_corp_income",
+    "estate_income",
     "qualified_business_income",
     "sstb_qualified_business_income",
 )
@@ -305,11 +306,25 @@ def install_qbi_overlap_input_tracking():
             and getattr(_builder_state, "depth", 0) == 0
             and not holder.variable.is_neutralized
         ):
+            from policyengine_core.holders.helpers import (
+                get_input_branch,
+                get_stored_input,
+            )
+
+            try:
+                p_obj = as_period(period)
+            except Exception:
+                p_obj = None
             target_years = _target_annual_periods(period) or []
-            if len(target_years) > 1:
+            if p_obj is not None and p_obj.unit != YEAR and target_years:
+                eff_branch = (
+                    get_input_branch(holder)
+                    if branch_name == "default"
+                    else branch_name
+                )
                 for yr in target_years:
                     try:
-                        if holder.get_array(yr, branch_name) is not None:
+                        if get_stored_input(holder, yr, eff_branch) is not None:
                             preexisting.add(yr)
                     except Exception:
                         pass
