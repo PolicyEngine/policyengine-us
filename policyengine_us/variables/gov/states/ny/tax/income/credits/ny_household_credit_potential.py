@@ -229,8 +229,14 @@ def _tax_unit_explicit_input_mask(
             seq = live_seqs.get((bn, p_set))
             events.append((seq if seq is not None else float("inf"), 1, "live", None))
 
-    del_events = getattr(holder, "_ltss_del_events", None) or ()
-    for bn_del, p_del, seq_del in del_events:
+    del_events = getattr(holder, "_ltss_del_events", None)
+    if isinstance(del_events, dict):
+        del_iter = (
+            (bn_del, p_del, seq_del) for (bn_del, p_del), seq_del in del_events.items()
+        )
+    else:
+        del_iter = del_events or ()
+    for bn_del, p_del, seq_del in del_iter:
         if bn_del in active_branches and (
             p_del is None
             or p_del == target_period

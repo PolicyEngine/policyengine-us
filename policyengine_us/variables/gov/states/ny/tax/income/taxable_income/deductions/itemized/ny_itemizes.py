@@ -111,12 +111,15 @@ def coordinated_spouse_heads(tax_unit, period, elects):
     no_spouses = np.zeros(person.count, dtype=bool)
     filing_status = tax_unit("filing_status", period)
     separate = filing_status == filing_status.possible_values.SEPARATE
-    if not (separate & elects).any():
+    hoh = filing_status == filing_status.possible_values.HEAD_OF_HOUSEHOLD
+    if not ((separate | hoh) & elects).any():
         return no_spouses
 
     head = person("is_tax_unit_head", period)
     in_ny = person.household("state_code", period) == StateCode.NY
     separate_head = head & tax_unit.project(separate)
+    hoh_head = head & tax_unit.project(hoh)
+    pair_head = separate_head | hoh_head
     explicit_req = _tax_unit_explicit_input_mask(
         tax_unit, "ny_tax_unit_is_required_to_file", period
     )
@@ -124,10 +127,16 @@ def coordinated_spouse_heads(tax_unit, period, elects):
     marital_unit = person.marital_unit
     couple = (
         _is_linked_marital_pair(person)
-        & (marital_unit.sum(separate_head) == 2)
-        & marital_unit.any(separate_head & ny_relevant)
+        & (
+            (marital_unit.sum(separate_head) == 2)
+            | (
+                (marital_unit.sum(separate_head) == 1)
+                & (marital_unit.sum(hoh_head) == 1)
+            )
+        )
+        & marital_unit.any(pair_head & ny_relevant)
     )
-    linked_heads = separate_head & couple
+    linked_heads = pair_head & couple
     if not linked_heads.any():
         return linked_heads
 
@@ -236,7 +245,6 @@ class ny_itemizes(Variable):
         "has college tuition expenses."
     )
     definition_period = YEAR
-    defined_for = StateCode.NY
     reference = (
         "https://www.nysenate.gov/legislation/laws/TAX/613",
         # N.Y. Tax Law 615(a), current text (supports the 2018 rule), and
@@ -292,8 +300,11 @@ class ny_itemizes(Variable):
                     return may_itemize
             else:
                 may_itemize = np.ones(tax_unit.count, dtype=bool)
-            exceeds_standard = may_itemize & (itemized > standard)
-            potential_elects = exceeds_standard | (may_itemize & in_nyc)
+            in_ny_tu = tax_unit.any(
+                tax_unit.members.household("state_code", period) == StateCode.NY
+            )
+            exceeds_standard = may_itemize & in_ny_tu & (itemized > standard)
+            potential_elects = exceeds_standard | (may_itemize & in_ny_tu & in_nyc)
             spouse_heads = coordinated_spouse_heads(tax_unit, period, potential_elects)
             marital_unit = tax_unit.members.marital_unit
             pair_has_not_exceeding = np.zeros(tax_unit.count, dtype=bool)
@@ -307,7 +318,7 @@ class ny_itemizes(Variable):
                     spouse_heads & tax_unit.project(potential_elects)
                 )
                 in_coordinated_pair = tax_unit.any(spouse_heads)
-                not_exceeding = itemized <= standard
+                not_exceeding = (~in_ny_tu) | (itemized <= standard)
                 pair_has_not_exceeding = tax_unit.any(
                     spouse_heads
                     & marital_unit.any(spouse_heads & tax_unit.project(not_exceeding))

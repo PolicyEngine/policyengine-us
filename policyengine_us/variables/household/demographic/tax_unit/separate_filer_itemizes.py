@@ -14,6 +14,53 @@ from policyengine_us.variables.gov.states.ny.tax.income.taxable_income.deduction
 )
 
 
+def _is_valid_claim_of_right_branch(simulation, period):
+    """Return True if ``simulation`` is an active § 1341 comparison branch."""
+    return bool(
+        getattr(simulation, "_is_claim_of_right_branch", False)
+        and getattr(simulation, "_claim_of_right_self_id", None) == id(simulation)
+        and getattr(simulation, "parent_branch", None) is not None
+        and getattr(simulation, "_claim_of_right_parent_id", None)
+        == id(simulation.parent_branch)
+        and getattr(simulation, "_claim_of_right_period", None) == as_period(period)
+        and getattr(simulation, "_claim_of_right_state", None)
+        == _sim_input_state(simulation)
+    )
+
+
+def _is_tax_unit_itemizes_reformed(simulation, period):
+    """Return True if ``tax_unit_itemizes`` is abolished, disabled, or reformed."""
+    if _is_variable_abolished_or_disabled(simulation, period, "tax_unit_itemizes"):
+        return True
+    tui_var = simulation.tax_benefit_system.variables.get("tax_unit_itemizes")
+    if tui_var is None:
+        return True
+    if (
+        getattr(tui_var, "adds", None)
+        or getattr(tui_var, "subtracts", None)
+        or getattr(tui_var, "calculate_output", None) is not None
+    ):
+        return True
+    active_f = tui_var.get_formula(period)
+    if active_f is None:
+        return True
+    from policyengine_us.variables.gov.irs.income.taxable_income.deductions.tax_unit_itemizes import (
+        tax_unit_itemizes as _base_tui_cls,
+    )
+
+    base_f = getattr(_base_tui_cls, "formula", None)
+    active_code = getattr(active_f, "__code__", None)
+    base_code = getattr(base_f, "__code__", None)
+    if active_code is None or base_code is None:
+        return True
+    return (
+        active_code.co_code != base_code.co_code
+        or active_code.co_names != base_code.co_names
+        or active_code.co_varnames != base_code.co_varnames
+        or active_code.co_consts != base_code.co_consts
+    )
+
+
 def _linked_hoh_spouse_itemizes(tax_unit, period):
     """Return (asym_sep_tu, hoh_spouse_itemizes) for MFS filers with a linked
     head-of-household spouse (IRC § 63(c)(6)(A); IRS CCA 200030023)."""
@@ -191,16 +238,7 @@ def _pair_itemization_tax_and_deductions(
 def _linked_mfs_pair_itemizes(tax_unit, period, parameters, linked_heads):
     """Choose the permissible IRC § 63(c)(6)(A) joint itemization outcome for linked MFS pairs."""
     simulation = tax_unit.simulation
-    if (
-        getattr(simulation, "_is_claim_of_right_branch", False)
-        and getattr(simulation, "_claim_of_right_self_id", None) == id(simulation)
-        and getattr(simulation, "parent_branch", None) is not None
-        and getattr(simulation, "_claim_of_right_parent_id", None)
-        == id(simulation.parent_branch)
-        and getattr(simulation, "_claim_of_right_period", None) == as_period(period)
-        and getattr(simulation, "_claim_of_right_state", None)
-        == _sim_input_state(simulation)
-    ):
+    if _is_valid_claim_of_right_branch(simulation, period):
         return simulation.parent_branch.calculate("separate_filer_itemizes", period)
     marital_unit = tax_unit.members.marital_unit
     in_linked_pair = tax_unit.any(linked_heads)
@@ -310,6 +348,114 @@ def _linked_mfs_pair_itemizes(tax_unit, period, parameters, linked_heads):
     )
 
 
+def compute_effective_separate_filer_itemizes(
+    tax_unit, period, parameters, *, raw_result=None, explicit_mask=None
+):
+    """Compute effective IRC § 63(c)(6)(A) spouse itemization while keeping
+    ``separate_filer_itemizes`` a pure structural input variable for export."""
+    simulation = tax_unit.simulation
+    if getattr(simulation, "_is_fed_hoh_probe", False):
+        if raw_result is not None:
+            return np.asarray(raw_result, dtype=bool)
+        return np.zeros(tax_unit.count, dtype=bool)
+
+    if _is_valid_claim_of_right_branch(simulation, period):
+        return np.asarray(
+            simulation.parent_branch.calculate("separate_filer_itemizes", period),
+            dtype=bool,
+        )
+
+    linked_heads = _linked_mfs_heads(tax_unit, period)
+    in_linked_pair = tax_unit.any(linked_heads)
+
+    if (
+        getattr(simulation, "_is_fed_itemization_branch", False)
+        and getattr(simulation, "_fed_itemization_self_id", None) == id(simulation)
+        and getattr(simulation, "parent_branch", None) is not None
+        and getattr(simulation, "_fed_itemization_parent_id", None)
+        == id(simulation.parent_branch)
+        and getattr(simulation, "_fed_itemization_period", None) == as_period(period)
+        and getattr(simulation, "_fed_itemization_state", None)
+        == _sim_input_state(simulation)
+    ):
+        parent = simulation.parent_branch
+        choice = bool(getattr(simulation, "_fed_itemization_choice", False))
+        if choice and _is_variable_abolished_or_disabled(
+            simulation, period, "tax_unit_itemizes"
+        ):
+            choice = False
+        if not in_linked_pair.any():
+            return np.asarray(
+                parent.calculate("separate_filer_itemizes", period), dtype=bool
+            )
+        exp_sfi, val_sfi = _explicit_bool_input(
+            parent.tax_unit, "separate_filer_itemizes", period
+        )
+        marital_unit = tax_unit.members.marital_unit
+        pair_exp_true = tax_unit.any(
+            linked_heads
+            & marital_unit.any(linked_heads & tax_unit.project(exp_sfi & val_sfi))
+        )
+        linked_val = pair_exp_true | np.full(tax_unit.count, choice, dtype=bool)
+        if in_linked_pair.all():
+            return linked_val
+        parent_val = np.asarray(
+            parent.calculate("separate_filer_itemizes", period), dtype=bool
+        )
+        return where(in_linked_pair, linked_val, parent_val)
+
+    carried = _carried_over_separate_filer_itemizes(tax_unit, period)
+    if explicit_mask is not None and raw_result is not None:
+        exp_arr = np.asarray(explicit_mask, dtype=bool)
+        base_val = where(exp_arr, np.asarray(raw_result, dtype=bool), carried)
+    else:
+        exp_sfi_cur, val_sfi_cur = _explicit_bool_input(
+            tax_unit, "separate_filer_itemizes", period
+        )
+        base_val = where(exp_sfi_cur, val_sfi_cur, carried)
+
+    asym_sep_tu, hoh_spouse_itemizes = _linked_hoh_spouse_itemizes(tax_unit, period)
+    if asym_sep_tu.any():
+        base_val = where(asym_sep_tu, base_val | hoh_spouse_itemizes, base_val)
+
+    if not in_linked_pair.any():
+        return base_val
+
+    exp_tui, val_tui = _explicit_bool_input(tax_unit, "tax_unit_itemizes", period)
+    exp_sfi, val_sfi = _explicit_bool_input(tax_unit, "separate_filer_itemizes", period)
+    if _is_tax_unit_itemizes_reformed(simulation, period):
+        if _is_variable_abolished_or_disabled(simulation, period, "tax_unit_itemizes"):
+            reformed_tui = np.zeros(tax_unit.count, dtype=bool)
+        else:
+            probe_name = _unique_ny_branch_name(simulation, "__fed_mfs_ref_probe")
+            probe = None
+            try:
+                probe = get_override_branch(
+                    simulation,
+                    probe_name,
+                    period,
+                    {"separate_filer_itemizes": np.zeros(tax_unit.count, dtype=bool)},
+                )
+                probe._is_fed_hoh_probe = True
+                reformed_tui = np.asarray(
+                    probe.calculate("tax_unit_itemizes", period), dtype=bool
+                )
+            finally:
+                release_ny_itemization_branch(simulation, probe_name, probe)
+        final_tui = where(exp_tui, val_tui, reformed_tui)
+    else:
+        linked_choice = _linked_mfs_pair_itemizes(
+            tax_unit, period, parameters, linked_heads
+        )
+        final_tui = where(exp_tui, val_tui, linked_choice)
+
+    marital_unit = tax_unit.members.marital_unit
+    head_item = linked_heads & tax_unit.project(final_tui | (exp_sfi & val_sfi))
+    pair_item_head = marital_unit.any(head_item)
+    linked_sfi = tax_unit.any(linked_heads & pair_item_head)
+    return where(in_linked_pair, linked_sfi, base_val)
+
+
 class separate_filer_itemizes(Variable):
     value_type = bool
     entity = TaxUnit
@@ -318,76 +464,8 @@ class separate_filer_itemizes(Variable):
     documentation = (
         "Whether the taxpayer in this tax unit has a spouse who files "
         "separately and itemizes deductions (IRC section 63(c)(6)(A)). "
-        "When both separate spouses are modeled in the same linked marital "
-        "unit, coordinates both spouses to either both itemize or both take "
-        "the standard deduction to minimize combined federal tax while "
-        "respecting explicit overrides; unlinked filers retain prior-year "
-        "input carryover."
+        "Kept as a structural input variable for export; linked separate "
+        "and head-of-household spouse coordination is resolved dynamically "
+        "at calculation time."
     )
     reference = "https://www.law.cornell.edu/uscode/text/26/63#c_6_A"
-
-    def formula(tax_unit, period, parameters):
-        simulation = tax_unit.simulation
-        linked_heads = _linked_mfs_heads(tax_unit, period)
-        in_linked_pair = tax_unit.any(linked_heads)
-
-        if (
-            getattr(simulation, "_is_fed_itemization_branch", False)
-            and getattr(simulation, "_fed_itemization_self_id", None) == id(simulation)
-            and getattr(simulation, "parent_branch", None) is not None
-            and getattr(simulation, "_fed_itemization_parent_id", None)
-            == id(simulation.parent_branch)
-            and getattr(simulation, "_fed_itemization_period", None)
-            == as_period(period)
-            and getattr(simulation, "_fed_itemization_state", None)
-            == _sim_input_state(simulation)
-        ):
-            parent = simulation.parent_branch
-            choice = bool(getattr(simulation, "_fed_itemization_choice", False))
-            if choice and _is_variable_abolished_or_disabled(
-                simulation, period, "tax_unit_itemizes"
-            ):
-                choice = False
-            if not in_linked_pair.any():
-                return parent.calculate("separate_filer_itemizes", period)
-            exp_sfi, val_sfi = _explicit_bool_input(
-                parent.tax_unit, "separate_filer_itemizes", period
-            )
-            marital_unit = tax_unit.members.marital_unit
-            pair_exp_true = tax_unit.any(
-                linked_heads
-                & marital_unit.any(linked_heads & tax_unit.project(exp_sfi & val_sfi))
-            )
-            linked_val = pair_exp_true | np.full(tax_unit.count, choice, dtype=bool)
-            if in_linked_pair.all():
-                return linked_val
-            parent_val = parent.calculate("separate_filer_itemizes", period)
-            return where(in_linked_pair, linked_val, parent_val)
-
-        carried = _carried_over_separate_filer_itemizes(tax_unit, period)
-        asym_sep_tu, hoh_spouse_itemizes = _linked_hoh_spouse_itemizes(tax_unit, period)
-        if asym_sep_tu.any():
-            exp_sfi_a, val_sfi_a = _explicit_bool_input(
-                tax_unit, "separate_filer_itemizes", period
-            )
-            carried = where(
-                asym_sep_tu,
-                hoh_spouse_itemizes | (exp_sfi_a & val_sfi_a),
-                carried,
-            )
-        if not in_linked_pair.any():
-            return carried
-
-        linked_choice = _linked_mfs_pair_itemizes(
-            tax_unit, period, parameters, linked_heads
-        )
-        exp_tui, val_tui = _explicit_bool_input(tax_unit, "tax_unit_itemizes", period)
-        exp_sfi, val_sfi = _explicit_bool_input(
-            tax_unit, "separate_filer_itemizes", period
-        )
-        final_tui = where(exp_tui, val_tui, linked_choice)
-        marital_unit = tax_unit.members.marital_unit
-        head_item = linked_heads & tax_unit.project(final_tui | (exp_sfi & val_sfi))
-        pair_item_head = marital_unit.any(head_item)
-        linked_sfi = tax_unit.any(linked_heads & pair_item_head)
-        return where(in_linked_pair, linked_sfi, carried)
