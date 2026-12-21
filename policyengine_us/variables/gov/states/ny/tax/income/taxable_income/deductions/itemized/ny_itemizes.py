@@ -11,10 +11,13 @@ TAXES_THE_ELECTION_MOVES = [
     "ny_income_tax_before_refundable_credits",
     "nyc_income_tax_before_refundable_credits",
 ]
-# The refundable credits that follow the election.
-CREDITS_THE_ELECTION_MOVES = [
+# The refundable credits that follow the election, split by jurisdiction so
+# the Yonkers resident surcharge applies only to New York State net tax.
+STATE_CREDITS_THE_ELECTION_MOVES = [
     # The tuition credit depends on the deduction and tuition elections.
     "ny_college_tuition_credit",
+]
+CITY_CREDITS_THE_ELECTION_MOVES = [
     # The school tax credit's rate reduction amount is a schedule of City
     # taxable income.
     "nyc_school_tax_credit",
@@ -22,6 +25,9 @@ CREDITS_THE_ELECTION_MOVES = [
     # refundable credits, less the City EITC and child care credit.
     "nyc_income_tax_elimination_credit",
 ]
+CREDITS_THE_ELECTION_MOVES = (
+    STATE_CREDITS_THE_ELECTION_MOVES + CITY_CREDITS_THE_ELECTION_MOVES
+)
 # The New York EITC is reduced by the household credit allowed, which tax
 # before credits caps, and the supplemental EITC is a share of the EITC. The
 # election moves them only where it moves the household credit allowed.
@@ -91,55 +97,9 @@ def release_ny_itemization_branch(simulation, name: str | None, branch):
 
 
 def federal_itemization_eligibility(tax_unit, period, itemizing):
-    """Return pre-2018 federal itemization eligibility with IRC § 63(c)(6)(A) pairing.
-
-    When two linked separate spouses are modeled together and one itemizes
-    federally, IRC § 63(c)(6)(A) sets the other spouse's federal standard
-    deduction to zero (``separate_filer_itemizes=True``), enabling both spouses
-    to itemize federally and on their coordinated New York returns.
-    """
-    may_itemize = itemizing.calculate("tax_unit_itemizes", period)
-    person = tax_unit.members
-    filing_status = tax_unit("filing_status", period)
-    separate = filing_status == filing_status.possible_values.SEPARATE
-    if not (separate.any() and may_itemize.any()):
-        return may_itemize
-    head = person("is_tax_unit_head", period)
-    in_ny = person.household("state_code", period) == StateCode.NY
-    separate_head = head & in_ny & tax_unit.project(separate)
-    marital_unit = person.marital_unit
-    linked_heads = (
-        separate_head
-        & _is_linked_marital_pair(person)
-        & (marital_unit.sum(separate_head) == 2)
-    )
-    if not linked_heads.any():
-        return may_itemize
-    fed_item_head = linked_heads & tax_unit.project(may_itemize)
-    partner_fed_item = tax_unit.any(
-        linked_heads & ((marital_unit.sum(fed_item_head) - fed_item_head) > 0)
-    )
-    explicit_sfi = _tax_unit_explicit_input_mask(
-        tax_unit, "separate_filer_itemizes", period
-    )
-    needs_sfi = partner_fed_item & ~may_itemize & ~explicit_sfi
-    if not needs_sfi.any():
-        return may_itemize
-    current_sfi = itemizing.calculate("separate_filer_itemizes", period)
-    sfi_name = None
-    sfi_branch = None
-    try:
-        sfi_name, sfi_branch = get_ny_itemization_branch(
-            tax_unit,
-            period,
-            itemizes=True,
-            extra_overrides={"separate_filer_itemizes": current_sfi | needs_sfi},
-        )
-        return may_itemize | (
-            needs_sfi & sfi_branch.calculate("tax_unit_itemizes", period)
-        )
-    finally:
-        release_ny_itemization_branch(tax_unit.simulation, sfi_name, sfi_branch)
+    """Return pre-2018 federal itemization eligibility (IRC § 63(c)(6)(A)
+    spouse propagation is applied natively via ``separate_filer_itemizes``)."""
+    return itemizing.calculate("tax_unit_itemizes", period)
 
 
 def coordinated_spouse_heads(tax_unit, period, elects):
@@ -197,17 +157,28 @@ def require_matching_spouse_elections(tax_unit, elects, spouse_heads):
     return elects & ~tax_unit.any(spouse_heads & split)
 
 
-def tax_the_election_moves(branch, period, credits):
+def tax_the_election_moves(
+    branch, period, state_credits, city_credits, yonkers_rate=0.0
+):
     """
-    The New York State and City tax in ``branch`` that the election can move:
-    tax before refundable credits, less ``credits``.
+    The New York State, City, and Yonkers resident surcharge tax in ``branch``
+    that the election can move: tax before refundable credits, less credits,
+    with the Yonkers resident surcharge applied per tax unit to State net tax.
 
-    It leaves out the credits the election moves only through federal tax,
+    It leaves out credits the election moves only through federal tax,
     such as the Empire State child credit, so the branch does not
     recalculate federal tax.
     """
-    tax = sum(branch.calculate(name, period) for name in TAXES_THE_ELECTION_MOVES)
-    return tax - sum(branch.calculate(name, period) for name in credits)
+    state_tax = branch.calculate("ny_income_tax_before_refundable_credits", period)
+    state_net = state_tax - sum(
+        branch.calculate(name, period) for name in state_credits
+    )
+    city_tax = branch.calculate("nyc_income_tax_before_refundable_credits", period)
+    city_net = city_tax - sum(branch.calculate(name, period) for name in city_credits)
+    if yonkers_rate:
+        in_yonkers = branch.tax_unit.household("in_yonkers", period)
+        state_net = state_net * where(in_yonkers, 1 + yonkers_rate, 1)
+    return state_net + city_net
 
 
 class ny_itemizes(Variable):
@@ -335,11 +306,14 @@ class ny_itemizes(Variable):
                 tax_unit, period, itemizes=False
             )
             # The election moves New York taxable income, which New York City
-            # taxable income adds, and it decides the college tuition credit, so
-            # the choices are compared on the State plus City tax they move. The
-            # Yonkers resident surcharge is a fixed share of State tax, so it
-            # cannot change which choice costs less.
-            credits = list(CREDITS_THE_ELECTION_MOVES)
+            # taxable income adds, the Yonkers resident surcharge (a share of
+            # each Yonkers resident's net State tax, which can differ across
+            # separately living spouses), and the college tuition credit.
+            state_credits = list(STATE_CREDITS_THE_ELECTION_MOVES)
+            city_credits = list(CITY_CREDITS_THE_ELECTION_MOVES)
+            yonkers_rate = parameters(
+                period
+            ).gov.local.ny.yonkers.tax.income.resident_surcharge_rate
             # Where the household credit allowed is the same under both choices,
             # so is the New York EITC, and leaving it out of both sides spares
             # the branches its federal credit (in 2021, recalculated under the
@@ -348,10 +322,12 @@ class ny_itemizes(Variable):
                 "ny_household_credit", period
             ) != not_itemizing.calculate("ny_household_credit", period)
             if (compare_tax & household_credit_moves).any():
-                credits += EITCS_THE_ELECTION_MOVES
-            tax_if_itemizing = tax_the_election_moves(itemizing, period, credits)
+                state_credits += EITCS_THE_ELECTION_MOVES
+            tax_if_itemizing = tax_the_election_moves(
+                itemizing, period, state_credits, city_credits, yonkers_rate
+            )
             tax_if_not_itemizing = tax_the_election_moves(
-                not_itemizing, period, credits
+                not_itemizing, period, state_credits, city_credits, yonkers_rate
             )
         finally:
             release_ny_itemization_branch(simulation, itemizing_name, itemizing)

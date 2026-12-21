@@ -297,105 +297,221 @@ def _is_valid_ltci_axis(ax, n_people):
     return True
 
 
-def _normalize_ny_annual_aliases(input_dict, tax_benefit_system):
+def _normalize_ny_annual_aliases(input_dict, tax_benefit_system, default_period=None):
     """Normalize mixed annual aliases for NY sparse-explicit tax-unit vars.
 
     Core builds one array per distinct period key across all tax units, so
     mixing ``{2025: true}`` on one return and ``{"2025-01": true}`` on another
     causes the second key to overwrite or skip the first. Normalizing single-
     and whole-year aliases to canonical annual keys before building preserves
-    every unit's supplied entry.
+    every unit's supplied entry while matching Core's key_period_size
+    allocation and string-expression conversion semantics.
     """
     if not isinstance(input_dict, dict):
         return input_dict
     tax_units = input_dict.get("tax_units")
-    if not isinstance(tax_units, dict) or not tax_units:
+    axes = input_dict.get("axes")
+    if (not isinstance(tax_units, dict) or not tax_units) and not isinstance(
+        axes, (list, tuple)
+    ):
         return input_dict
     _ny_vars = (
         "ny_tax_unit_is_required_to_file",
         "spouse_separate_adjusted_gross_income",
         "spouse_separate_tax_unit_size",
+        "ny_elects_tuition_credit_when_itemizing",
+        "ny_itemizes",
+        "separate_filer_itemizes",
+        "tax_unit_itemizes",
     )
+
+    def _is_canonical_year_key(rk):
+        return isinstance(rk, int) or (
+            isinstance(rk, str) and rk.isdigit() and len(rk) == 4
+        )
+
     needs_norm = False
-    for udata in tax_units.values():
-        if not isinstance(udata, dict):
-            continue
-        for vname in _ny_vars:
-            raw = udata.get(vname)
-            if isinstance(raw, dict):
-                for rk in raw:
-                    if not (
-                        isinstance(rk, int)
-                        or (isinstance(rk, str) and rk.isdigit() and len(rk) == 4)
-                    ):
+    if isinstance(tax_units, dict):
+        for udata in tax_units.values():
+            if not isinstance(udata, dict):
+                continue
+            for vname in _ny_vars:
+                raw = udata.get(vname)
+                if isinstance(raw, dict):
+                    for rk in raw:
+                        if not _is_canonical_year_key(rk):
+                            needs_norm = True
+                            break
+                if needs_norm:
+                    break
+            if needs_norm:
+                break
+    if not needs_norm and isinstance(axes, (list, tuple)):
+        for group in axes:
+            if not isinstance(group, (list, tuple)):
+                continue
+            for axis in group:
+                if isinstance(axis, dict) and axis.get("name") in _ny_vars:
+                    ax_p = axis.get("period", default_period)
+                    if ax_p is not None and not _is_canonical_year_key(ax_p):
                         needs_norm = True
                         break
             if needs_norm:
                 break
-        if needs_norm:
-            break
     if not needs_norm:
         return input_dict
 
+    from decimal import Decimal
+    import math
+    import numbers
+    import numpy as _np_ny
     from policyengine_core.holders import set_input_divide_by_period
+    from policyengine_core.periods import (
+        YEAR as _NY_YEAR,
+        key_period_size as _ny_kps,
+        period as _ny_as_period,
+    )
+    from policyengine_core.tools import eval_expression as _ny_eval_expr
     from policyengine_us.variables.gov.states.ny.tax.income.credits.ny_household_credit_potential import (
         _expand_annual_alias_years,
     )
 
-    new_tus = {}
+    def _to_num(val):
+        if isinstance(val, str):
+            try:
+                val = _ny_eval_expr(val)
+            except Exception:
+                return None
+        if isinstance(val, _np_ny.ndarray):
+            if val.ndim != 0:
+                return None
+            val = val.item()
+        if isinstance(val, (bool, _np_ny.bool_)):
+            return None
+        if isinstance(val, (numbers.Real, Decimal, _np_ny.number)):
+            fval = float(val)
+            return fval if math.isfinite(fval) else None
+        return None
+
     changed = False
-    for uid, udata in tax_units.items():
-        if not isinstance(udata, dict):
-            new_tus[uid] = udata
-            continue
-        new_u = None
-        for vname in _ny_vars:
-            raw = udata.get(vname)
-            if not isinstance(raw, dict):
+    new_tus = {}
+    if isinstance(tax_units, dict):
+        for uid, udata in tax_units.items():
+            if not isinstance(udata, dict):
+                new_tus[uid] = udata
                 continue
-            var = tax_benefit_system.variables.get(vname)
-            divides = (
-                var is not None
-                and getattr(var, "set_input", None) is set_input_divide_by_period
-            )
-            norm_map = {}
-            unit_changed = False
-            for rk, rv in raw.items():
-                years = _expand_annual_alias_years(rk)
-                if not years:
-                    norm_map[rk] = rv
+            new_u = None
+            for vname in _ny_vars:
+                raw = udata.get(vname)
+                if not isinstance(raw, dict):
                     continue
-                if len(years) == 1 and str(rk) == str(years[0]):
-                    norm_map[str(years[0])] = rv
-                    continue
-                unit_changed = True
-                per_year_val = (
-                    rv / len(years)
-                    if (
-                        divides
-                        and len(years) > 1
-                        and isinstance(rv, (int, float))
-                        and not isinstance(rv, bool)
-                    )
-                    else rv
+                var = tax_benefit_system.variables.get(vname)
+                divides = (
+                    var is not None
+                    and getattr(var, "set_input", None) is set_input_divide_by_period
                 )
-                for yr in years:
-                    yr_key = str(yr)
-                    # Core's set_input_dispatch_by_period / divide_by_period skips
-                    # sub-periods that already have an input when expanding a
-                    # non-YEAR alias; an exact YEAR key overwrites.
-                    if yr_key not in norm_map:
-                        norm_map[yr_key] = per_year_val
-            if unit_changed:
-                if new_u is None:
-                    new_u = dict(udata)
-                new_u[vname] = norm_map
-                changed = True
-        new_tus[uid] = new_u if new_u is not None else udata
+                parsed_entries = []
+                passthrough = {}
+                for idx_e, (rk, rv) in enumerate(raw.items()):
+                    years = _expand_annual_alias_years(rk)
+                    if not years:
+                        passthrough[rk] = rv
+                        continue
+                    try:
+                        p_obj = _ny_as_period(rk)
+                    except Exception:
+                        passthrough[rk] = rv
+                        continue
+                    parsed_entries.append((_ny_kps(p_obj), idx_e, p_obj, rk, rv, years))
+                parsed_entries.sort(key=lambda item: (item[0], item[1]))
+
+                norm_map = {}
+                leftover = dict(passthrough)
+                unit_changed = False
+                for _ord, _idx, p_obj, rk, rv, years in parsed_entries:
+                    if p_obj.unit == _NY_YEAR and p_obj.size == 1:
+                        yr_key = str(years[0])
+                        norm_map[yr_key] = rv
+                        if str(rk) != yr_key:
+                            unit_changed = True
+                        continue
+                    if len(years) == 1:
+                        yr_key = str(years[0])
+                        unit_changed = True
+                        if yr_key not in norm_map:
+                            norm_map[yr_key] = rv
+                        continue
+                    missing_yrs = [yr for yr in years if str(yr) not in norm_map]
+                    if not missing_yrs:
+                        leftover[rk] = rv
+                        continue
+                    if divides:
+                        num_val = _to_num(rv)
+                        if num_val is None:
+                            leftover[rk] = rv
+                            continue
+                        known_nums = []
+                        can_div = True
+                        for yr in years:
+                            yr_k = str(yr)
+                            if yr_k in norm_map:
+                                kn = _to_num(norm_map[yr_k])
+                                if kn is None:
+                                    can_div = False
+                                    break
+                                known_nums.append(kn)
+                        if not can_div:
+                            leftover[rk] = rv
+                            continue
+                        per_year_val = (num_val - sum(known_nums)) / len(missing_yrs)
+                    else:
+                        per_year_val = rv
+                    unit_changed = True
+                    for yr in missing_yrs:
+                        norm_map[str(yr)] = per_year_val
+
+                if unit_changed:
+                    merged_map = dict(norm_map)
+                    merged_map.update(leftover)
+                    if new_u is None:
+                        new_u = dict(udata)
+                    new_u[vname] = merged_map
+                    changed = True
+            new_tus[uid] = new_u if new_u is not None else udata
+
+    new_axes = axes
+    if isinstance(axes, (list, tuple)):
+        axes_changed = False
+        rebuilt_axes = []
+        for group in axes:
+            if not isinstance(group, (list, tuple)):
+                rebuilt_axes.append(group)
+                continue
+            rebuilt_group = []
+            for axis in group:
+                if isinstance(axis, dict) and axis.get("name") in _ny_vars:
+                    ax_p = axis.get("period", default_period)
+                    if ax_p is not None and not _is_canonical_year_key(ax_p):
+                        yrs = _expand_annual_alias_years(ax_p)
+                        if len(yrs) == 1:
+                            ax_copy = dict(axis)
+                            ax_copy["period"] = str(yrs[0])
+                            rebuilt_group.append(ax_copy)
+                            axes_changed = True
+                            continue
+                rebuilt_group.append(axis)
+            rebuilt_axes.append(rebuilt_group)
+        if axes_changed:
+            new_axes = rebuilt_axes
+            changed = True
+
     if not changed:
         return input_dict
     new_input = dict(input_dict)
-    new_input["tax_units"] = new_tus
+    if isinstance(tax_units, dict):
+        new_input["tax_units"] = new_tus
+    if isinstance(axes, (list, tuple)):
+        new_input["axes"] = new_axes
     return new_input
 
 
@@ -410,7 +526,9 @@ def _install_ltci_multidim_hook():
         def wrapped_build_from_entities(
             self, tax_benefit_system, input_dict, simulation=None, *args, **kwargs
         ):
-            raw_input = _normalize_ny_annual_aliases(input_dict, tax_benefit_system)
+            raw_input = _normalize_ny_annual_aliases(
+                input_dict, tax_benefit_system, getattr(self, "default_period", None)
+            )
             tok_b = _IN_CSRA_BUILD.set(True)
             target = _ENTITY_BUILD_SIMULATION.set(simulation)
             try:
@@ -913,6 +1031,8 @@ def _install_ltci_multidim_hook():
                 "spouse_separate_adjusted_gross_income",
                 "spouse_separate_tax_unit_size",
                 "ny_tax_unit_is_required_to_file",
+                "separate_filer_itemizes",
+                "tax_unit_itemizes",
             )
             _is_ny_prov_var = (
                 is_live_rt
@@ -924,7 +1044,9 @@ def _install_ltci_multidim_hook():
             _ny_before_seq = None
             if _is_ny_prov_var:
                 try:
-                    from policyengine_core.holders import get_stored_input as _ny_gsi
+                    from policyengine_core.holders.helpers import (
+                        get_stored_input as _ny_gsi,
+                    )
 
                     _ny_before_arrs = {
                         _p_b: _ny_gsi(self, _p_b, branch_name)
@@ -948,7 +1070,9 @@ def _install_ltci_multidim_hook():
             _ny_new_prov = False
             if _is_ny_prov_var:
                 try:
-                    from policyengine_core.holders import get_stored_input as _ny_gsi
+                    from policyengine_core.holders.helpers import (
+                        get_stored_input as _ny_gsi,
+                    )
 
                     _ms_a = getattr(self, "_memory_storage", None)
                     _ny_after_seq = (
@@ -7280,12 +7404,15 @@ def _install_sparse_initial_flag_hook():
             return resolved
         if (
             period is not None
-            and variable_name == "ny_tax_unit_is_required_to_file"
+            and variable_name
+            in (
+                "ny_tax_unit_is_required_to_file",
+                "separate_filer_itemizes",
+                "tax_unit_itemizes",
+            )
             and getattr(period, "unit", None) == "year"
         ):
-            ny_req_v = self.tax_benefit_system.variables.get(
-                "ny_tax_unit_is_required_to_file"
-            )
+            ny_req_v = self.tax_benefit_system.variables.get(variable_name)
             ny_req_abolished = False
             if (
                 ny_req_v is not None
@@ -7294,9 +7421,7 @@ def _install_sparse_initial_flag_hook():
             ):
                 try:
                     ab_ny = self.tax_benefit_system.parameters(period).gov.abolitions
-                    if "ny_tax_unit_is_required_to_file" in ab_ny and bool(
-                        ab_ny["ny_tax_unit_is_required_to_file"]
-                    ):
+                    if variable_name in ab_ny and bool(ab_ny[variable_name]):
                         ny_req_abolished = True
                 except Exception:
                     pass
@@ -7311,10 +7436,10 @@ def _install_sparse_initial_flag_hook():
                 )
 
                 explicit_req = _tax_unit_explicit_input_mask(
-                    self.tax_unit, "ny_tax_unit_is_required_to_file", period
+                    self.tax_unit, variable_name, period
                 )
                 if explicit_req.any() and not explicit_req.all():
-                    resolve_key = (id(self), period)
+                    resolve_key = (id(self), variable_name, period)
                     in_resolve = _in_ny_req_resolve.get()
                     if resolve_key not in in_resolve:
                         formula = ny_req_v.get_formula(period)
@@ -7330,7 +7455,11 @@ def _install_sparse_initial_flag_hook():
                                     computed_req = np.full(
                                         self.tax_unit.count,
                                         ny_req_v.default_value,
-                                        dtype=bool,
+                                        dtype=ny_req_v.dtype,
+                                    )
+                                elif hasattr(self, "_cast_formula_result"):
+                                    computed_req = self._cast_formula_result(
+                                        computed_req, ny_req_v
                                     )
                                 defined_for = getattr(ny_req_v, "defined_for", None)
                                 if defined_for is not None:
@@ -7352,7 +7481,9 @@ def _install_sparse_initial_flag_hook():
                             import numpy as np
 
                             resolved = np.where(explicit_req, result, computed_req)
-                            resolved = np.array(resolved, copy=True)
+                            resolved = np.array(
+                                resolved, dtype=ny_req_v.dtype, copy=True
+                            )
                             resolved.setflags(write=False)
                             fc = getattr(self, "_fast_cache", None)
                             if isinstance(fc, dict):

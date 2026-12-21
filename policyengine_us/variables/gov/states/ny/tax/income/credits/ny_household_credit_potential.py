@@ -138,8 +138,9 @@ def _tax_unit_explicit_input_mask(tax_unit, variable_name, period):
         base_mask.append(supplied)
 
     axes = situation.get("axes")
+    has_axes = bool(isinstance(axes, (list, tuple)) and axes)
     n_cells = 1
-    if isinstance(axes, (list, tuple)) and axes:
+    if has_axes:
         for group in axes:
             if not isinstance(group, (list, tuple)) or not group:
                 continue
@@ -166,7 +167,7 @@ def _tax_unit_explicit_input_mask(tax_unit, variable_name, period):
                             base_mask[idx_int] = True
 
     n_base = len(base_mask)
-    if n_cells == 1:
+    if not has_axes:
         # Match by actual tax-unit ID so auto-created singleton tax units for
         # undeclared people never inherit another return's explicit-input mask.
         tu_ids = getattr(tax_unit, "ids", None)
@@ -191,6 +192,23 @@ def _tax_unit_explicit_input_mask(tax_unit, variable_name, period):
             pre_mask[:n_base] = np.asarray(base_mask, dtype=bool)
             return np.tile(pre_mask, n_cells)
     return np.ones(tax_unit.count, dtype=bool)
+
+
+def _is_variable_abolished_or_disabled(simulation, period, variable_name):
+    var = simulation.tax_benefit_system.variables.get(variable_name)
+    if (
+        var is None
+        or getattr(var, "is_neutralized", False)
+        or getattr(var, "is_deleted", False)
+    ):
+        return True
+    try:
+        abol_node = simulation.tax_benefit_system.parameters(period).gov.abolitions
+        if variable_name in abol_node and bool(abol_node[variable_name]):
+            return True
+    except Exception:
+        pass
+    return False
 
 
 def linked_separate_spouse_household_inputs(
@@ -218,36 +236,45 @@ def linked_separate_spouse_household_inputs(
     if not linked_sep_head.any():
         return spouse_agi, spouse_exemptions
 
+    simulation = tax_unit.simulation
     in_linked_pair = tax_unit.any(linked_sep_head)
-    explicit_agi = _tax_unit_explicit_input_mask(
-        tax_unit, "spouse_separate_adjusted_gross_income", period
-    )
-    if (in_linked_pair & ~explicit_agi).any():
-        head_agi = where(linked_sep_head, tax_unit.project(own_agi), 0)
-        linked_spouse_agi = tax_unit.sum(
-            where(linked_sep_head, marital_unit.sum(head_agi) - head_agi, 0)
+    if not _is_variable_abolished_or_disabled(
+        simulation, period, "spouse_separate_adjusted_gross_income"
+    ):
+        explicit_agi = _tax_unit_explicit_input_mask(
+            tax_unit, "spouse_separate_adjusted_gross_income", period
         )
-        spouse_agi = where(
-            in_linked_pair & ~explicit_agi, linked_spouse_agi, spouse_agi
-        )
-
-    explicit_size = _tax_unit_explicit_input_mask(
-        tax_unit, "spouse_separate_tax_unit_size", period
-    )
-    if (in_linked_pair & ~explicit_size).any():
-        head_exemptions = where(linked_sep_head, tax_unit.project(own_exemptions), 0)
-        linked_spouse_exemptions = tax_unit.sum(
-            where(
-                linked_sep_head,
-                marital_unit.sum(head_exemptions) - head_exemptions,
-                0,
+        if (in_linked_pair & ~explicit_agi).any():
+            head_agi = where(linked_sep_head, tax_unit.project(own_agi), 0)
+            linked_spouse_agi = tax_unit.sum(
+                where(linked_sep_head, marital_unit.sum(head_agi) - head_agi, 0)
             )
+            spouse_agi = where(
+                in_linked_pair & ~explicit_agi, linked_spouse_agi, spouse_agi
+            )
+
+    if not _is_variable_abolished_or_disabled(
+        simulation, period, "spouse_separate_tax_unit_size"
+    ):
+        explicit_size = _tax_unit_explicit_input_mask(
+            tax_unit, "spouse_separate_tax_unit_size", period
         )
-        spouse_exemptions = where(
-            in_linked_pair & ~explicit_size,
-            linked_spouse_exemptions,
-            spouse_exemptions,
-        )
+        if (in_linked_pair & ~explicit_size).any():
+            head_exemptions = where(
+                linked_sep_head, tax_unit.project(own_exemptions), 0
+            )
+            linked_spouse_exemptions = tax_unit.sum(
+                where(
+                    linked_sep_head,
+                    marital_unit.sum(head_exemptions) - head_exemptions,
+                    0,
+                )
+            )
+            spouse_exemptions = where(
+                in_linked_pair & ~explicit_size,
+                linked_spouse_exemptions,
+                spouse_exemptions,
+            )
 
     return spouse_agi, spouse_exemptions
 
