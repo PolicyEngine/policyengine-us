@@ -35,17 +35,21 @@ class vt_ccfap(Variable):
         # attendance under the revision issued June 28, 2024 and effective
         # June 30, 2024. The 2009 rule uses the first and last days of actual
         # attendance. Use positive child care hours to estimate attendance
-        # when a child in the unit has them. Hours cannot capture payable
-        # coded days on an active certificate. Use positive bill shares
-        # when no child has positive hours.
-        p = parameters(period).gov.states.vt.dcf.ccfap.rates
+        # when a child young enough for the program has them, and count a
+        # sibling without hours who has a positive charge of their own. Hours
+        # cannot capture payable coded days on an active certificate. Use
+        # positive bill shares when no such child has positive hours.
+        p = parameters(period).gov.states.vt.dcf.ccfap
         person = spm_unit.members
         year = period.this_year
         eligible_child = person("vt_ccfap_eligible_child", period)
         is_child = person("is_child", year)
         hours = person("childcare_hours_per_week", year)
         child_has_hours = (hours > 0) & (is_child | eligible_child)
-        unit_has_hours = spm_unit.project(spm_unit.any(child_has_hours))
+        # Hours on anyone too old for the program, such as a parent under 18,
+        # say nothing about which covered child attends.
+        young_enough = (person("age", year) < p.age_threshold.base) | eligible_child
+        unit_has_hours = spm_unit.project(spm_unit.any(child_has_hours & young_enough))
 
         # When any family itemizes, Core fills omitted charges with -0.0, and a
         # reported 0 means free care. Only a positive charge in this unit
@@ -54,7 +58,8 @@ class vt_ccfap(Variable):
         reports_charge = has_input_for_period(
             person.simulation, "pre_subsidy_childcare_expenses", year
         ) & ~np.signbit(charges)
-        itemizes = spm_unit.any(reports_charge & (charges > 0))
+        own_charge = reports_charge & (charges > 0)
+        itemizes = spm_unit.any(own_charge)
         unit_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
         split_bill = (unit_bill > 0) & ~itemizes
         shares_bill = where(unit_has_hours, child_has_hours, is_child) & ~reports_charge
@@ -64,11 +69,11 @@ class vt_ccfap(Variable):
             spm_unit.project(per_child) * shares_bill,
             charges,
         )
-        in_care = where(unit_has_hours, child_has_hours, annual_bill > 0)
+        in_care = where(unit_has_hours, child_has_hours | own_charge, annual_bill > 0)
         state_rate = person("vt_ccfap_state_rate", period)
         charge_unknown = (annual_bill == 0) & ~reports_charge
         weekly_rate = where(
-            p.pays_above_provider_charge | charge_unknown,
+            p.rates.pays_above_provider_charge | charge_unknown,
             state_rate,
             min_(state_rate, annual_bill / WEEKS_IN_YEAR),
         )

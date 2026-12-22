@@ -1,12 +1,14 @@
 """Check Vermont CCFAP attendance across bills, family shares and rate schedules.
 
-Once a child has care hours, adding a sibling with zero hours leaves the
-payment, family expense and counted subsidy unchanged for the same pooled
-bill. Care hours on a parent outside Vermont's child eligibility rules leave
-all three amounts unchanged, including when the model uses bills as a proxy.
+Once a child has care hours, adding a sibling with zero hours and no charge
+of their own leaves the payment, family expense and counted subsidy unchanged
+for the same pooled bill and family share. A sibling's own positive charge
+counts the same as an hour of care. Care hours on an adult parent leave all
+three amounts unchanged, including when the model uses bills as a proxy. From
+2024 on, so do care hours on a parent under 18, with or without tax unit roles.
 Each family's payment is the same alone and beside a family that reports
-charges differently. While charges cap the state rate, a sibling in reported
-free care adds nothing to the payment.
+charges differently. While charges cap the state rate, a sibling
+in reported free care adds nothing to the payment.
 """
 
 import pytest
@@ -22,19 +24,28 @@ PROVIDERS = ["LICENSED_CENTER", "REGISTERED_HOME"]
 YEARS = [2023, 2024, 2026]
 
 
-def vermont(children, weekly_bill, weekly_share, year=2026, adult_hours=0):
+def vermont(
+    children,
+    weekly_bill,
+    weekly_share,
+    year=2026,
+    parent_hours=0,
+    parent_age=30,
+    roles=True,
+):
     """Weekly state payment, family expense and counted subsidy."""
     members = ["parent", *children]
-    parent = {"age": {year: 30}}
-    if adult_hours:
-        parent["childcare_hours_per_week"] = {year: adult_hours}
+    parent = {"age": {year: parent_age}}
+    if parent_hours:
+        parent["childcare_hours_per_week"] = {year: parent_hours}
     people = {"parent": parent}
     for name, child in children.items():
         person = {
             "age": {year: child["age"]},
-            "is_tax_unit_dependent": {year: True},
             "vt_ccfap_provider_type": {year: child["provider"]},
         }
+        if roles:
+            person["is_tax_unit_dependent"] = {year: True}
         if child["hours"]:
             person["childcare_hours_per_week"] = {year: child["hours"]}
         if "charge" in child:
@@ -206,12 +217,52 @@ def test_a_sibling_with_no_hours_adds_nothing(
 
 
 @settings(max_examples=10, deadline=None)
-# Hours on the parent alone, and on the parent beside a child with hours before
-# 2024.
-@example(adult_hours=10, hours=0, sibling_hours=0, bill=350, share=0, year=2026)
-@example(adult_hours=40, hours=35, sibling_hours=0, bill=350, share=0, year=2023)
+# Hours on the parent alone, on a 17-year-old parent alone with and without
+# tax unit roles, and on the parent beside a child with hours before 2024.
+@example(
+    parent_hours=10,
+    parent_age=30,
+    roles=True,
+    hours=0,
+    sibling_hours=0,
+    bill=350,
+    share=0,
+    year=2026,
+)
+@example(
+    parent_hours=10,
+    parent_age=17,
+    roles=True,
+    hours=0,
+    sibling_hours=0,
+    bill=350,
+    share=0,
+    year=2026,
+)
+@example(
+    parent_hours=10,
+    parent_age=17,
+    roles=False,
+    hours=0,
+    sibling_hours=0,
+    bill=350,
+    share=0,
+    year=2026,
+)
+@example(
+    parent_hours=40,
+    parent_age=18,
+    roles=False,
+    hours=35,
+    sibling_hours=0,
+    bill=350,
+    share=0,
+    year=2023,
+)
 @given(
-    adult_hours=st.integers(min_value=1, max_value=70),
+    parent_hours=st.integers(min_value=1, max_value=70),
+    parent_age=st.integers(min_value=14, max_value=60),
+    roles=st.booleans(),
     hours=st.integers(min_value=0, max_value=70),
     sibling_hours=st.integers(min_value=0, max_value=70),
     bill=st.integers(min_value=0, max_value=800),
@@ -219,15 +270,54 @@ def test_a_sibling_with_no_hours_adds_nothing(
     year=st.sampled_from(YEARS),
 )
 def test_a_parents_care_hours_change_nothing(
-    adult_hours, hours, sibling_hours, bill, share, year
+    parent_hours, parent_age, roles, hours, sibling_hours, bill, share, year
 ):
+    # Through 2023 every minor with hours takes a share of the capped bill.
+    if year == 2023:
+        parent_age = max(parent_age, 18)
     children = {
-        "preschooler": {"age": 3, "hours": hours, "provider": "LICENSED_CENTER"},
-        "sibling": {"age": 10, "hours": sibling_hours, "provider": "REGISTERED_HOME"},
+        "toddler": {"age": 1, "hours": hours, "provider": "LICENSED_CENTER"},
+        "sibling": {"age": 0, "hours": sibling_hours, "provider": "REGISTERED_HOME"},
     }
-    without = vermont(children, bill, share, year)
-    with_adult_hours = vermont(children, bill, share, year, adult_hours)
-    assert with_adult_hours == pytest.approx(without, abs=TOLERANCE)
+    without = vermont(children, bill, share, year, 0, parent_age, roles)
+    with_parent_hours = vermont(
+        children, bill, share, year, parent_hours, parent_age, roles
+    )
+    assert with_parent_hours == pytest.approx(without, abs=TOLERANCE)
+
+
+@settings(max_examples=6, deadline=None)
+@example(hours=35, charge=400, sibling_charge=96, share=0, year=2026)
+@example(hours=35, charge=400, sibling_charge=96, share=50, year=2023)
+@given(
+    hours=st.integers(min_value=1, max_value=70),
+    charge=st.integers(min_value=1, max_value=800),
+    sibling_charge=st.integers(min_value=1, max_value=800),
+    share=st.integers(min_value=0, max_value=600),
+    year=st.sampled_from(YEARS),
+)
+def test_a_siblings_own_charge_counts_as_care(
+    hours, charge, sibling_charge, share, year
+):
+    def family(sibling_hours):
+        children = {
+            "preschooler": {
+                "age": 3,
+                "hours": hours,
+                "provider": "LICENSED_CENTER",
+                "charge": charge * WEEKS,
+            },
+            "sibling": {
+                "age": 10,
+                "hours": sibling_hours,
+                "provider": "LICENSED_CENTER",
+                "charge": sibling_charge * WEEKS,
+            },
+        }
+        return vermont(children, charge + sibling_charge, share, year)
+
+    # One hour and no hours both draw the part-time rate.
+    assert family(0) == pytest.approx(family(1), abs=TOLERANCE)
 
 
 @settings(max_examples=5, deadline=None)

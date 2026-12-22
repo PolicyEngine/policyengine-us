@@ -1,1 +1,1 @@
-Used reported care hours when available for Vermont child care payments and applied the historical cap using supplied provider charges or pooled bills split among children with hours.
+Pay Vermont child care subsidies only for children with care hours, or with a positive charge of their own, once a child young enough for the program has care hours. Apply the pre-2024 cap to each child's own charge or to a pooled bill split among the children with hours.
