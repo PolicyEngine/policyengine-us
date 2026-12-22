@@ -313,3 +313,33 @@
     misc_deduction: 2_500
     # Only the gift comes off: 100,000 - 20,000.
     mn_amt_taxable_income: 80_000
+
+- name: Minnesota AMT income ignores a dependent's investment fees in 2017
+  period: 2017
+  input:
+    people:
+      parent1:
+        age: 45
+        is_tax_unit_head: true
+        unreimbursed_business_employee_expenses: 5_000
+      parent2:
+        age: 45
+        is_tax_unit_spouse: true
+      child:
+        age: 15
+        is_tax_unit_dependent: true
+        other_limited_miscellaneous_deductions: 2_500
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child]
+        adjusted_gross_income: 100_000
+        mn_itemizing: true
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: MN
+  output:
+    # Employee expenses only: 5,000 - 2% * 100,000.
+    misc_deduction: 3_000
+    # The child's fees take nothing off that deduction: 100,000 - 3,000.
+    mn_amt_taxable_income: 97_000

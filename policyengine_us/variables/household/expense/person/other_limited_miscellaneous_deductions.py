@@ -20,10 +20,13 @@ class other_limited_miscellaneous_deductions(Variable):
         "leaves out three costs that Arkansas does not allow, so that one "
         "amount fits every state: fees to collect interest and dividends, "
         "service charges on dividend reinvestment plans, and expenses passed "
-        "through from an entity. To deduct a fee, use this input and not "
-        "investment_expenses, which only limits California's investment "
-        "interest deduction. Entering the same fee in both counts it twice in "
-        "California."
+        "through from an entity. Federal law to 2017 and some other states "
+        "allow some of these, so the deduction can be too small there. To "
+        "deduct a fee, use this input and not investment_expenses, which "
+        "limits California's investment interest deduction and enters its "
+        "minimum tax. California's Form FTB 3526 line 5 also counts the part "
+        "of these fees deducted above the 2% floor. The model does not carry "
+        "that part over."
     )
     definition_period = YEAR
     reference = (
