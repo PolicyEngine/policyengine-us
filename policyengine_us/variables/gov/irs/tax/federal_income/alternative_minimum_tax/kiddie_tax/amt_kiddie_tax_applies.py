@@ -18,11 +18,15 @@ class amt_kiddie_tax_applies(Variable):
         "(care_and_support_costs, or estimated_care_and_support_costs when "
         "nobody reports support), and must not file a joint return. The model "
         "has no input for whether a parent is alive at year end (IRC "
-        "1(g)(2)(B)), so it assumes one is."
+        "1(g)(2)(B)), so it assumes one is. Nor does it know whether capital "
+        "helps produce a business's income. IRC 911(d)(2)(B) counts at most "
+        "30% of such a business's net profits as earned income; the model "
+        "counts all of them, as for a business built on services alone."
     )
     reference = [
         "https://www.govinfo.gov/content/pkg/USCODE-2016-title26/html/USCODE-2016-title26-subtitleA-chap1-subchapA-partI-sec1.htm",
         "https://www.law.cornell.edu/uscode/text/26/1#g_2",
+        "https://www.law.cornell.edu/uscode/text/26/911#d_2",
         "https://www.irs.gov/pub/irs-prior/i6251--2017.pdf#page=10",
         "https://www.irs.gov/pub/irs-prior/p929--2021.pdf",
         # Earned income for the support test: "wages, tips, and other

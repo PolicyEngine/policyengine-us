@@ -12,10 +12,11 @@ class estimated_care_and_support_costs(Variable):
         "person in their state, for food, lodging, medical care and other "
         "living costs, to their qualified_tuition_expenses, for education. It "
         "adds no scholarships, which IRC 152(f)(5) leaves out of a student's "
-        "support. If tuition is entered before subtracting scholarships, the "
-        "estimate is too high for a full-time student. The IRC 1(g) support "
-        "test for filers uses it only when care_and_support_costs is not "
-        "entered; entering that replaces it."
+        "support. If a full-time student's tuition is entered before "
+        "subtracting scholarships, the education part is too high by the "
+        "scholarship amount. The IRC 1(g) support test for filers uses the "
+        "estimate only when care_and_support_costs is not entered; entering "
+        "that replaces it."
     )
     definition_period = YEAR
     reference = (
