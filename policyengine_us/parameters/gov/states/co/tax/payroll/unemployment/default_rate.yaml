@@ -1,4 +1,4 @@
-description: Colorado assigns this combined premium rate, including any support and solvency surcharges, to each new employer outside the construction industry.
+description: Colorado sets this combined premium rate, including any support and solvency surcharges, for new employers outside the construction industry whose computed rate is not higher.
 values:
   # No solvency surcharge applied from 2018 to 2023.
   2018-01-01: 0.017

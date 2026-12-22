@@ -1,4 +1,4 @@
-description: Illinois assigns this standard unemployment insurance contribution rate, including the fund building rate, to each new employer.
+description: Illinois sets this standard unemployment insurance contribution rate, including the fund building rate, for new employers whose industry has no higher average rate.
 values:
   2018-01-01: 0.03225
   2019-01-01: 0.03175
