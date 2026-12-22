@@ -11,7 +11,7 @@ eligible. Every person is a citizen, and the household enters each charge.
 1. How a family divides its in-home provider's charge among the children whose
    in-home care the rules allow never changes the payment.
 2. The payment for those children's in-home care never exceeds the charge. From
-   October 2025, when the family enters hours for any of them, it also never
+   October 2025, when any of them has weekly hours above zero, it also never
    exceeds $13.50 for the longest of those weekly hours, plus 25 percent for
    each of them with a special need.
 3. In-home care that meets none of the conditions adds nothing to the payment.

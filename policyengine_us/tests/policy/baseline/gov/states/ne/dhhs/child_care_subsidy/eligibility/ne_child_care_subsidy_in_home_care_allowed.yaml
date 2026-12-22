@@ -193,3 +193,38 @@
     # The family test has no age limit, so each adult passes it here.
     ne_child_care_subsidy_family_eligible_child: [true, true, true, true]
     ne_child_care_subsidy_in_home_care_allowed: [false, false, false, true]
+
+- name: A 17-year-old parent with a special need is not a child in care
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 17, ne_dhhs_has_special_needs: true, own_children_in_household: 2}
+      infant: {age: 1, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+      toddler: {age: 2, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+    spm_units:
+      unit: {members: [parent, infant, toddler]}
+    households:
+      home: {members: [parent, infant, toddler], state_code: NE}
+  output:
+    ne_child_care_subsidy_in_home_care_allowed: [true, false, false]
+
+- name: An 18-year-old parent with an unmarried partner is not a child in care
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 18, immigration_status: UNDOCUMENTED, ne_dhhs_has_special_needs: true, own_children_in_household: 2}
+      partner: {age: 20}
+      infant: {age: 1, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+      toddler: {age: 2, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+    marital_units:
+      parent_unit: {members: [parent]}
+      partner_unit: {members: [partner]}
+      infant_unit: {members: [infant]}
+      toddler_unit: {members: [toddler]}
+    spm_units:
+      unit: {members: [parent, partner, infant, toddler]}
+    households:
+      home: {members: [parent, partner, infant, toddler], state_code: NE}
+  output:
+    ne_child_care_subsidy_family_eligible_child: [true, false, true, true]
+    ne_child_care_subsidy_in_home_care_allowed: [true, false, false, false]
