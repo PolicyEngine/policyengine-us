@@ -125,7 +125,7 @@
     # min($600, $700) - $50
     mt_ccap: 550
 
-- name: Nebraska pays the part of the bill for the 18-year-old it covers
+- name: Nebraska puts the whole bill on the 18-year-old it covers
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -150,8 +150,10 @@
       household: {members: [adult, disabled_teen, supervised_teen], state_code: NE}
   output:
     pre_subsidy_childcare_expenses: [0, 300, 300]
-    # The CCDF plan doesn't extend the age limit for court supervision.
-    ne_child_care_subsidy: 300
+    # 392 NAC 1-001.04(A) counts care past age 12 as child care only for a
+    # child with a special need, and the CCDF plan doesn't extend the age limit
+    # for court supervision. So the $600 is all for the disabled teen.
+    ne_child_care_subsidy: 600
 
 - name: Colorado pays the part of the bill for the 18-year-old it covers
   period: 2026-01
