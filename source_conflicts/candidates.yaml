@@ -7404,14 +7404,17 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: Does the indexed Kansas taxable wage base ($15,100 in 2026, $15,700 in 2027) limit the contributions of a new employer that has no rate group, or does a new employer pay on all wages?
+  question: Does the indexed Kansas taxable wage base ($15,100 in 2026, $15,700 in 2027) limit the contributions of a new contributing employer that has no rate group, or does that employer pay on all wages?
   sources:
   - kind: statute
-    citation: K.S.A. 44-703(o)(1) and (2), wages
+    citation: K.S.A. 44-703(o)(1) and (2), wages, and (y), contributing employer
     url: https://ksrevisor.gov/statutes/chapters/ch44/044_007_0003.html
   - kind: statute
     citation: K.S.A. 44-710a(a)(1)(B)(i)(a), (a)(3)(B)(i) and (a)(4)(C)(ii), new-employer rate, reduced rate for growing employers and classification by rate group
     url: https://ksrevisor.gov/statutes/chapters/ch44/044_007_0010a.html
+  - kind: statute
+    citation: K.S.A. 44-710d(d), rated governmental employers' payments on total wages
+    url: https://ksrevisor.gov/statutes/chapters/ch44/044_007_0010d.html
   - kind: guidance
     citation: Kansas Department of Labor, Employer Services, Employer Tax Rates, Rated Contributing Employers (2024 to 2027)
     url: https://www.dol.ks.gov/employers/employer-services
@@ -7419,11 +7422,11 @@ candidates:
     citation: 'Kansas Department of Labor, Action Required: 2026 Kansas UI Wage Base Increase (April 6, 2026)'
     url: https://content.govdelivery.com/accounts/KSDOL/bulletins/40b913a
   - kind: guidance
-    citation: Kansas Legislative Research Department, Conference Committee Report Brief, Substitute for House Bill 2570, as agreed to April 3, 2024, page 2
+    citation: Kansas Legislative Research Department, Conference Committee Report Brief, Substitute for House Bill 2570, as agreed to April 3, 2024, pages 1 (footnote) and 2
     url: https://kslegislature.gov/b2023_24/bills/download/?apn=b2023_24/ds_docs_li/ccrb_hb2570_01_20240403am.pdf#page=2
   readings:
-    statute: 'Subsection (o) makes "all compensation for services" wages unless a paragraph excludes it. Paragraph (1) excludes pay above $14,000 paid by "an employer", but only "For calendar years 2016 through 2025". Paragraph (2)(A), which replaces it from 2026, excludes pay above the indexed base "for contributing rated employers assigned rate groups 0-N11". A new employer pays a flat 1.75% "of wages paid", and only "Eligible employers shall be classified by rate group". On these words a new employer has no rate group, so nothing limits its taxable wages.'
-    other: 'The department lists one taxable wage base for each year and puts the new-employer rate in the same table, under the heading "Rated Contributing Employers". Its bulletin says "Employers will now pay unemployment taxes on the first $15,100 of wages paid to each employee", with no exception for new employers. Parts of the statute also assume one base: paragraph (2)(B) raises the paragraph (2)(A) amount to a higher federal limit for any "employer subject to this act", and 44-710a(a)(3)(B)(i) offers the new-employer rate as a "reduced rate" to a growing employer. The Legislative Research Department''s brief on the 2024 bill describes one "taxable wage base for employer contributions to the Employment Security Fund" and says the bill would "decrease rates for new employers". Without the base, a new employer''s tax on a $100,000 wage would rise from $245 in 2025 to $1,750 in 2026.'
+    statute: 'Subsection (o) makes "all compensation for services" wages unless a paragraph excludes it. Paragraph (1) excludes pay above $14,000 paid by "an employer", but only "For calendar years 2016 through 2025". Paragraph (2)(A), which replaces it from 2026, excludes pay above the indexed base "for contributing rated employers assigned rate groups 0-N11". A new employer pays a flat 1.75% (5.55% in construction) "of wages paid", and only "Eligible employers shall be classified by rate group". On these words a new employer has no rate group, so nothing limits its taxable wages.'
+    other: 'The department lists one taxable wage base for each year and puts the new-employer rate in the same table, under the heading "Rated Contributing Employers". Its bulletin says "Employers will now pay unemployment taxes on the first $15,100 of wages paid to each employee", with no exception for new employers. Nothing in the act says that the base covers new employers, but three texts fit one base for all contributing employers. Paragraph (2)(B) applies only if the federal limit comes to exceed the paragraph (2)(A) amount, and would then raise the limit for any "employer subject to this act". Section 44-710a(a)(3)(B) gives an eligible employer with a positive balance, whose taxable payroll at least doubles through job growth, a "reduced rate" that is either the new-employer rate or one based on its own reserve history. The Legislative Research Department''s brief on the 2024 bill describes one "taxable wage base for employer contributions to the Employment Security Fund" and says the bill would "decrease rates for new employers". Without the base, the tax of a new employer outside construction on a $100,000 wage would rise from $245 in 2025 to $1,750 in 2026.'
   example: In 2027 a new employer outside construction owes $274.75 on a worker paid $100,000 if the $15,700 base applies, or $1,750 if all wages are taxed. In 2026 the amounts are $264.25 and $1,750.
   pe_us:
     follows: gap-fill
@@ -7434,7 +7437,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12749
   state: ruled
-  note: 'The words of paragraph (2)(A) point one way and the rest of the act the other, so PolicyEngine treats this as a true tie. Under the repository''s rule the administering agency breaks it, and the department applies the base without an exception for new employers, so a new employer gets the indexed base. The brief is a staff summary that says such briefs "do not express legislative intent", so it is support, not law. The default Kansas rate is the new-employer rate, so the reading decides the default Kansas result from 2026. Employers in rate groups 0 to N11 get the indexed base on either reading, and through 2025 the $14,000 limit covered every employer. We found no department statement that names new employers and no court decision on paragraph (2)(A). Either one would reopen this.'
+  note: 'The words of paragraph (2)(A) point to no limit for a new employer. The inferences from the rest of the act and the bill''s history point to one base. PolicyEngine treats this as a true tie. Under the repository''s rule the administering agency breaks it, and the department applies the base without an exception for new employers, so a new contributing employer gets the indexed base. The ruling covers contributing employers only, which 44-703(y) defines as every employer that is neither a reimbursing employer nor a rated governmental employer. Rated governmental employers pay on total wages (44-710d(d)), and the model has no input for them. The brief is a staff summary that says such briefs "do not express legislative intent", so it is support, not law. The default Kansas rate is the new-employer rate, so the reading decides the default Kansas result from 2026. Employers in rate groups 0 to N11 get the indexed base on either reading, and through 2025 the $14,000 limit covered every contributing employer. We found no department statement that says outright whether the base covers new employers, and no court decision on paragraph (2)(A). Either one would reopen this.'
 - id: us-ga:medicaid-parent-dependent-child-age
   program: medicaid
   years:
