@@ -226,5 +226,6 @@
     households:
       home: {members: [parent, partner, infant, toddler], state_code: NE}
   output:
-    ne_child_care_subsidy_family_eligible_child: [true, false, true, true]
+    # The family test has no age limit, so the 20-year-old passes it too.
+    ne_child_care_subsidy_family_eligible_child: [true, true, true, true]
     ne_child_care_subsidy_in_home_care_allowed: [true, false, false, false]
