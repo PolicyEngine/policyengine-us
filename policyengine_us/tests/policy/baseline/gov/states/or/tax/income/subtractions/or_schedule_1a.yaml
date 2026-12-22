@@ -1,0 +1,244 @@
+# Pin the federal tax liability subtraction where needed to isolate Schedule 1-A.
+# In 2024 and 2029, supply nonzero deductions to test Oregon's own date limits.
+- name: 2024 precedes all three subtractions
+  period: 2024
+  input:
+    state_code: OR
+    adjusted_gross_income: 50_000
+    or_federal_tax_liability_subtraction: 0
+    tip_income_deduction: 3_000
+    overtime_income_deduction: 2_000
+    auto_loan_interest_deduction: 1_000
+  output:
+    or_income_subtractions: 0
+    or_agi: 50_000
+    or_ctc_qualifying_income: 50_000
+
+- name: 2025 tips after the federal phaseout
+  period: 2025
+  input:
+    state_code: OR
+    adjusted_gross_income: 152_500
+    or_federal_tax_liability_subtraction: 0
+    tip_income: 3_000
+    treasury_tipped_occupation_code: 101
+  output:
+    # Two full $1,000 increments over $150,000 reduce $3,000 by $200.
+    tip_income_deduction: 2_800
+    or_income_subtractions: 2_800
+    or_agi: 149_700
+    or_ctc_qualifying_income: 152_500
+
+- name: 2025 overtime after the federal cap and phaseout
+  period: 2025
+  input:
+    state_code: OR
+    adjusted_gross_income: 152_500
+    or_federal_tax_liability_subtraction: 0
+    fsla_overtime_premium: 14_000
+  output:
+    # Single cap of $12,500 less two $100 reductions.
+    overtime_income_deduction: 12_300
+    or_income_subtractions: 12_300
+    or_agi: 140_200
+    or_ctc_qualifying_income: 152_500
+
+- name: 2025 vehicle interest after the federal phaseout
+  period: 2025
+  input:
+    state_code: OR
+    adjusted_gross_income: 101_500
+    or_federal_tax_liability_subtraction: 0
+    qualified_passenger_vehicle_loan_interest_person: 1_400
+  output:
+    # Round $1,500 of excess up to two $1,000 increments at $200 each.
+    auto_loan_interest_deduction: 1_000
+    or_income_subtractions: 1_000
+    or_agi: 100_500
+    or_ctc_qualifying_income: 101_500
+
+- name: 2025 all three subtractions leave unrelated subtractions out of the add-back
+  period: 2025
+  input:
+    state_code: OR
+    adjusted_gross_income: 50_000
+    or_federal_tax_liability_subtraction: 1_000
+    or_other_subtractions: 500
+    tip_income: 3_000
+    treasury_tipped_occupation_code: 101
+    fsla_overtime_premium: 2_000
+    qualified_passenger_vehicle_loan_interest_person: 1_000
+  output:
+    # Subtract $1,500 + $6,000, then add back only $6,000 on line 2.
+    or_income_subtractions: 7_500
+    or_agi: 42_500
+    taxsim_state_agi: 42_500
+    or_ctc_qualifying_income: 48_500
+
+- name: 2025 a dependent's own tips, overtime and interest stay off the parent's return
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 45
+        employment_income: 50_000
+      child:
+        age: 18
+        is_tax_unit_dependent: true
+        employment_income: 10_000
+        tip_income: 3_000
+        treasury_tipped_occupation_code: 101
+        fsla_overtime_premium: 2_000
+        qualified_passenger_vehicle_loan_interest_person: 1_000
+    tax_units:
+      unit:
+        members: [parent, child]
+        or_federal_tax_liability_subtraction: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: OR
+  output:
+    tip_income_deduction: 0
+    overtime_income_deduction: 0
+    auto_loan_interest_deduction: 0
+    or_agi: 50_000
+    or_ctc_qualifying_income: 50_000
+
+- name: 2025 fully phased out amounts cannot reduce other subtractions
+  period: 2025
+  input:
+    state_code: OR
+    adjusted_gross_income: 200_000
+    or_other_subtractions: 500
+    tip_income: 3_000
+    treasury_tipped_occupation_code: 101
+    fsla_overtime_premium: 2_000
+    qualified_passenger_vehicle_loan_interest_person: 1_000
+  output:
+    # Phaseouts of $5,000, $5,000 and $20,000 all exceed the payments.
+    tip_income_deduction: 0
+    overtime_income_deduction: 0
+    auto_loan_interest_deduction: 0
+    or_income_subtractions: 500
+    or_agi: 199_500
+    or_ctc_qualifying_income: 199_500
+
+- name: 2025 federal senior deduction alone leaves Oregon AGI unchanged
+  period: 2025
+  input:
+    state_code: OR
+    age: 68
+    adjusted_gross_income: 50_000
+    or_federal_tax_liability_subtraction: 0
+  output:
+    additional_senior_deduction: 6_000
+    or_income_subtractions: 0
+    or_agi: 50_000
+    or_ctc_qualifying_income: 50_000
+
+- name: 2025 tips within the same wages reduce Oregon tax but leave the phased-out Kids Credit unchanged
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 29_050
+      child:
+        age: 4
+      tipped_parent:
+        age: 35
+        employment_income: 29_050
+        tip_income: 2_000
+        treasury_tipped_occupation_code: 101
+      other_child:
+        age: 4
+    tax_units:
+      regular:
+        members: [parent, child]
+        or_eitc: 0
+        or_tax_before_credits_in_prior_year: 0
+      tipped:
+        members: [tipped_parent, other_child]
+        or_eitc: 0
+        or_tax_before_credits_in_prior_year: 0
+    households:
+      first:
+        members: [parent, child]
+        state_code: OR
+      second:
+        members: [tipped_parent, other_child]
+        state_code: OR
+  output:
+    adjusted_gross_income: [29_050, 29_050]
+    or_federal_tax_liability_subtraction: [0, 0]
+    or_agi: [29_050, 27_050]
+    or_ctc_qualifying_income: [29_050, 29_050]
+    # $1,050 x (1 - ($29,050 - $26,550) / $5,000) = $525.
+    or_ctc: [525, 525]
+    # Subtract the $4,560 head-of-household standard deduction.
+    or_taxable_income: [24_490, 22_490]
+    # $8,800 x 4.75% + $13,400 x 6.75% + ($2,290 or $290) x 8.75%.
+    or_income_tax_before_credits: [1_522.875, 1_347.875]
+    # Subtract two $256 exemptions and the $525 Kids Credit.
+    or_income_tax: [485.875, 310.875]
+
+- name: 2026 vehicle interest is still deductible federally but has no Oregon effect
+  period: 2026
+  input:
+    state_code: OR
+    adjusted_gross_income: 50_000
+    or_federal_tax_liability_subtraction: 0
+    qualified_passenger_vehicle_loan_interest_person: 1_000
+  output:
+    auto_loan_interest_deduction: 1_000
+    or_income_subtractions: 0
+    or_agi: 50_000
+    or_ctc_qualifying_income: 50_000
+
+- name: 2028 only tips and overtime remain
+  period: 2028
+  input:
+    state_code: OR
+    adjusted_gross_income: 50_000
+    or_federal_tax_liability_subtraction: 0
+    tip_income: 3_000
+    treasury_tipped_occupation_code: 101
+    fsla_overtime_premium: 2_000
+    qualified_passenger_vehicle_loan_interest_person: 1_000
+  output:
+    auto_loan_interest_deduction: 1_000
+    or_income_subtractions: 5_000
+    or_agi: 45_000
+    or_ctc_qualifying_income: 50_000
+
+- name: 2029 excludes all three deductions and retains other subtractions
+  period: 2029
+  input:
+    state_code: OR
+    adjusted_gross_income: 50_000
+    or_federal_tax_liability_subtraction: 0
+    or_other_subtractions: 500
+    tip_income_deduction: 3_000
+    overtime_income_deduction: 2_000
+    auto_loan_interest_deduction: 1_000
+  output:
+    or_income_subtractions: 500
+    or_agi: 49_500
+    or_ctc_qualifying_income: 49_500
+
+- name: 2025 Colorado filer retains federal AGI for state reporting
+  period: 2025
+  input:
+    state_code: CO
+    adjusted_gross_income: 50_000
+    tip_income_deduction: 3_000
+    overtime_income_deduction: 2_000
+    auto_loan_interest_deduction: 1_000
+  output:
+    or_income_subtractions: 0
+    or_agi: 0
+    or_ctc_qualifying_income: 0
+    or_income_tax: 0
+    taxsim_state_agi: 50_000
