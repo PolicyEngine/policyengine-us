@@ -1,3 +1,10 @@
+## [2.242.3] - 2026-12-22
+
+### Fixed
+
+- Pennsylvania's Child and Dependent Care Enhancement Tax Credit now needs a federal child and dependent care credit above zero.
+
+
 ## [2.242.2] - 2026-12-22
 
 ### Fixed
