@@ -395,3 +395,27 @@
     # 2,000 / 10,000 (600). The child's 50,000 gain is on the child's own
     # return: 30,000 - 2,400 and 20,000 - 600.
     ms_agi: [27_600, 19_400, 0]
+
+- name: Miscellaneous income is included in Mississippi AGI for filers but not dependents
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        irs_employment_income: 30_000
+        miscellaneous_income: 5_000
+      child:
+        age: 16
+        miscellaneous_income: 2_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: MS
+  output:
+    # Miss. Code Ann. § 27-7-15(1) / Form 80-105, Line 48 (Form 80-108, Part V)
+    # includes miscellaneous income; the dependent's income belongs on the
+    # dependent's own return.
+    ms_agi: [35_000, 0]

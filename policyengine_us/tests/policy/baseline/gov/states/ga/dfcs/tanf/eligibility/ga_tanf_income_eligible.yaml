@@ -571,3 +571,36 @@
     # Unit 2 deducts $175 for care and receives the $280 maximum.
     ga_tanf:
       2026-06: [174, 280]
+
+- name: Deemed parental income brings one family exactly to the gross ceiling while both pass the net test.
+  period: 2026-01
+  input:
+    people:
+      person1: &earner {age: 34, employment_income_before_lsr: 7_200}
+      person2: &parent
+        age: 36
+        immigration_status: UNDOCUMENTED
+        employment_income_before_lsr: 6_516  # $543 monthly
+      person3: &child {age: 5}
+      person4: *earner
+      person5: {<<: *parent, employment_income_before_lsr: 6_528}  # $544 monthly
+      person6: *child
+    tax_units:
+      tax_unit1: &family1 {members: [person1, person2, person3]}
+      tax_unit2: &family2 {members: [person4, person5, person6]}
+    spm_units:
+      spm_unit1: {<<: *family1, childcare_expenses: 2_100}
+      spm_unit2: {<<: *family2, childcare_expenses: 2_100}
+    households:
+      household1: {<<: *family1, state_code: GA}
+      household2: {<<: *family2, state_code: GA}
+  output:
+    # Section 1626 leaves $58 or $59 after the $250 deduction and $235 for the parent.
+    ga_tanf_deemed_income: [58, 59]
+    # Both families deduct $250 for work and $175 for care from $600.
+    ga_tanf_countable_income: [233, 234]
+    ga_tanf_standard_of_need: [356, 356]
+    # The gross test uses $600 plus deemed income before deductions.
+    ga_tanf_gross_income_ceiling: [659, 659]
+    ga_tanf_income_eligible: [true, false]
+    ga_tanf: [123, 0]

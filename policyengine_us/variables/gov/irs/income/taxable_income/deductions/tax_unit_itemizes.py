@@ -8,6 +8,11 @@ class tax_unit_itemizes(Variable):
     unit = USD
     documentation = "Whether tax unit elects to itemize deductions rather than claim the standard deduction."
     definition_period = YEAR
+    reference = (
+        # 26 U.S.C. 63(e) lets the taxpayer elect to itemize.
+        "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section63&num=0&edition=prelim",
+        "https://interactive.marylandtaxes.gov/Individuals/iFile_ChooseForm/PriorYearForms/Resident_Booklet_2022.pdf#page=5",
+    )
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.irs
@@ -87,6 +92,26 @@ class tax_unit_itemizes(Variable):
                     ).calculate("co_income_tax", period)
                     itemizing_tax = itemizing_tax + where(colorado, co_itemizing_tax, 0)
                     standard_tax = standard_tax + where(colorado, co_standard_tax, 0)
+            # Form 502 instructions, FAQ 3: "You may claim itemized deductions
+            # on your Maryland return only if you claimed itemized deductions
+            # on your federal return." Modeled county rates start in 2021.
+            maryland = tax_unit.household("state_code", period) == StateCode.MD
+            if period.start.year >= 2021 and maryland.any():
+
+                def maryland_tax(itemizes):
+                    branch = get_itemization_branch(tax_unit, period, itemizes)
+                    # As in local_tax, subtract Montgomery County's refundable
+                    # match, which depends on the state tax before credits.
+                    return (
+                        branch.calculate("md_income_tax", period)
+                        + branch.calculate(
+                            "md_local_income_tax_before_refundable_credits", period
+                        )
+                        - branch.calculate("md_montgomery_eitc", period)
+                    )
+
+                itemizing_tax = itemizing_tax + where(maryland, maryland_tax(True), 0)
+                standard_tax = standard_tax + where(maryland, maryland_tax(False), 0)
             # Use a small tolerance for floating-point comparison due to floating point imprecision
             TOLERANCE = 0.01
             tax_is_tied = np.abs(itemizing_tax - standard_tax) <= TOLERANCE

@@ -1,10 +1,8 @@
 # Amplifi (California) partner API signature-replay contract tests.
-# 2026-07-04 fidelity fix: reproduce PRODUCTION values that the API's Python wrapper
-# produces but the raw YAML runner does not. The wrapper backfills the labor-supply-
-# response inputs (employment_income -> employment_income_before_lsr, self_employment_income
-# -> self_employment_income_before_lsr, etc.); the YAML runner does NOT (issue #8802), so
-# those keys are written in *_before_lsr form here. Values are unchanged; only the key names
-# are the wrapper's. Outputs pin CURRENT model results.
+# The API moves the labor-supply-response inputs (employment_income ->
+# employment_income_before_lsr, self_employment_income -> self_employment_income_before_lsr,
+# etc.), so those keys are written in *_before_lsr form here (issue #8802). Values are
+# unchanged; only the key names differ. Outputs pin CURRENT model results.
 # state_code_str: CA is kept exactly as Amplifi sends it (verified in the analytics database).
 # state_code_str does not backfill the state_code enum (issue #8887), but the enum default IS
 # California, so for these CA households production and YAML agree either way.
@@ -170,7 +168,7 @@
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 3729.0
+        snap: 3750.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -372,7 +370,7 @@
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 3729.0
+        snap: 3750.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -1327,7 +1325,7 @@
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 3729.0
+        snap: 3750.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -1521,7 +1519,7 @@
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 3729.0
+        snap: 3750.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -1911,8 +1909,7 @@
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        # Oct-Dec uses the model-uprated California phone allowance ($20 to
-        # $20.71), because FY2027 values are not in the model yet.
+        # CDSS ACIN I-40-26 raises the phone allowance from $20 to $21 on October 1, 2026.
         # FY2026/FY2027 net $2,946/$2,936; contribution $884/$881.
         # SNAP $110/$142/month; annual 9 x 110 + 3 x 142 = $1,416.
         snap: 1416.0
@@ -2688,8 +2685,7 @@
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        # Oct-Dec uses the model-uprated California phone allowance ($20 to
-        # $20.71), because FY2027 values are not in the model yet.
+        # CDSS ACIN I-40-26 raises the phone allowance from $20 to $21 on October 1, 2026.
         # FY2026/FY2027 net $2,946/$2,936; contribution $884/$881.
         # SNAP $110/$142/month; annual 9 x 110 + 3 x 142 = $1,416.
         snap: 1416.0
@@ -2892,8 +2888,7 @@
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        # Oct-Dec uses the model-uprated California phone allowance ($20 to
-        # $20.71), because FY2027 values are not in the model yet.
+        # CDSS ACIN I-40-26 raises the phone allowance from $20 to $21 on October 1, 2026.
         # FY2026/FY2027 net $2,946/$2,936; contribution $884/$881.
         # SNAP $110/$142/month; annual 9 x 110 + 3 x 142 = $1,416.
         snap: 1416.0
@@ -3084,7 +3079,7 @@
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 7956.0
+        snap: 7977.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -3858,7 +3853,7 @@
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 3729.0
+        snap: 3750.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -4052,7 +4047,7 @@
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 3729.0
+        snap: 3750.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -4821,8 +4816,7 @@
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        # Oct-Dec uses the model-uprated California phone allowance ($20 to
-        # $20.71), because FY2027 values are not in the model yet.
+        # CDSS ACIN I-40-26 raises the phone allowance from $20 to $21 on October 1, 2026.
         # FY2026/FY2027 net $2,946/$2,936; contribution $884/$881.
         # SNAP $110/$142/month; annual 9 x 110 + 3 x 142 = $1,416.
         snap: 1416.0
@@ -5590,7 +5584,7 @@
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 7956.0
+        snap: 7977.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
