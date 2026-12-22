@@ -34,11 +34,13 @@ isolation):
   leaves every individual's ``medicaid_cost_if_enrolled`` unchanged.
 - The DISABLED cell (#12744): a program disability, never ``is_disabled``,
   defines the group; its relative index is 1.0 for every member in dataset
-  mode, on the baseline, on constructor and named reform branches, and when an
-  older index is stored on the dataset or supplied as a current-law value; and
-  reforms that cut or end Social Security disability benefits never move the
-  group, and move the price only for a recipient whose Medicare rests on the
-  benefit.
+  mode, and its price ignores the index on constructor and named reform
+  branches and when an older index is stored on the dataset or supplied as a
+  current-law value; and
+  reforms that cut or end Social Security disability benefits or SSI never move
+  the group, and move the price only for a recipient whose Medicare rests on the
+  benefit. The exception is a constructor reform that neutralizes a benefit's
+  public name, which makes core drop amounts supplied under it.
 - Dataset mode (#8669): within-cell SLCSP allocation recovers each
   ``(state, valuation cell)`` anchor exactly (including with zero-index
   enrollees), reform-branch eligibility expansion freezes both numerator and
@@ -64,7 +66,7 @@ from policyengine_core.simulations import CurrentLawValues, PeriodKey
 
 from policyengine_us import Microsimulation, Simulation
 from policyengine_us.data.dataset_schema import US_ENTITIES, USSingleYearDataset
-from policyengine_us.model_api import YEAR, Person, Variable
+from policyengine_us.model_api import MONTH, YEAR, Person, Variable
 from policyengine_us.parameters.uprating_extensions import (
     extend_medicaid_per_enrollee,
 )
@@ -1918,12 +1920,12 @@ def _dataset_mode_pair(situation, reform, route):
 def test_disabled_cell_index_is_one_and_other_cells_keep_their_indices(
     route, medicare_months, switcher_name, gains_medicare
 ):
-    """Every member of the DISABLED cell gets 1.0 at any age and raw index, on
-    the baseline and under a reform, while every other cell keeps the
-    normalized index. Moving disability-based Medicare from 24 to 60 months
+    """Every member of the DISABLED cell gets 1.0 at any age and raw index,
+    while every other cell keeps the normalized index, and a reform keeps the
+    baseline's index. Moving disability-based Medicare from 24 to 60 months
     moves one recipient from the Medicare dual cell to DISABLED: that person's
-    frozen dual index must not carry over. Moving it to 3 months moves another
-    the other way, carrying the DISABLED cell's 1.0."""
+    frozen dual index must not reach the price. Moving it to 3 months moves
+    another the other way, keeping the DISABLED cell's 1.0."""
     names = list(DISABLED_CELL_PEOPLE)
     cells = [cell for _, cell, *_ in DISABLED_CELL_PEOPLE.values()]
     move_medicare = Reform.from_dict(
@@ -1972,7 +1974,6 @@ def test_disabled_cell_index_is_one_and_other_cells_keep_their_indices(
     dual_anchor = float(costs[senior_dual]) / expected[senior_dual]
     if not gains_medicare:
         assert expected[switcher] != pytest.approx(1.0, rel=0.1)
-    expected[switcher] = 1.0
     np.testing.assert_allclose(
         reformed.calculate("medicaid_slcsp_relative_cost_index", 2026),
         expected,
@@ -2039,7 +2040,7 @@ def test_older_stored_or_supplied_index_does_not_reprice_the_disabled_cell():
     )
     np.testing.assert_allclose(
         supplied.calculate("medicaid_slcsp_relative_cost_index", 2026),
-        expected_index,
+        older_index,
         rtol=1e-6,
     )
     np.testing.assert_allclose(
@@ -2049,28 +2050,33 @@ def test_older_stored_or_supplied_index_does_not_reprice_the_disabled_cell():
     )
 
 
-def _disability_benefit_dataset(column):
-    """Four New Jersey adults of 45; the first two receive disability benefits,
-    six months and 30 months long, under ``column``."""
-    ids = np.arange(1, 5)
+def _new_jersey_adults(**columns):
+    """New Jersey adults of 45, each alone and enrolled in Medicaid, with the
+    given person columns."""
+    ids = np.arange(1, len(next(iter(columns.values()))) + 1)
     person = pd.DataFrame(
-        {
-            "person_id": ids,
-            "age": [45] * 4,
-            column: [18_000.0, 18_000.0, 0.0, 0.0],
-            "months_receiving_social_security_disability": [6, 30, 0, 0],
-            "is_disabled": [False, False, True, False],
-            "medicaid_enrolled": [True] * 4,
-        }
+        {"person_id": ids, "age": 45, "medicaid_enrolled": True, **columns}
     )
     tables = {"person": person}
     for entity in US_ENTITIES:
         if entity != "person":
             person[f"person_{entity}_id"] = ids
             tables[entity] = pd.DataFrame({f"{entity}_id": ids})
-    tables["household"]["household_weight"] = [1_000.0] * 4
-    tables["household"]["state_fips"] = [34] * 4
+    tables["household"]["household_weight"] = 1_000.0
+    tables["household"]["state_fips"] = 34
     return USSingleYearDataset(**tables, time_period=2026)
+
+
+def _disability_benefit_dataset(column):
+    """Four adults; the first two receive disability benefits, six months and 30
+    months long, under ``column``."""
+    return _new_jersey_adults(
+        **{
+            column: [18_000.0, 18_000.0, 0.0, 0.0],
+            "months_receiving_social_security_disability": [6, 30, 0, 0],
+            "is_disabled": [False, False, True, False],
+        }
+    )
 
 
 @pytest.mark.parametrize(
@@ -2175,3 +2181,131 @@ def test_structural_benefit_reform_on_public_name_data_keeps_group_and_price(rou
         assert values(reformed, "medicaid_cost_if_enrolled")[person] == pytest.approx(
             values(baseline, "medicaid_cost_if_enrolled")[person], rel=1e-9
         )
+
+
+class NoSSI(Reform):
+    """Ends SSI in code, as a structural reform does."""
+
+    def apply(self):
+        class ssi(Variable):
+            value_type = float
+            entity = Person
+            definition_period = MONTH
+            label = "SSI"
+            unit = "currency-USD"
+
+            def formula(person, period, parameters):
+                return np.zeros(person.count)
+
+        self.replace_variable(ssi)
+
+
+ABOLISH_SSI = Reform.from_dict(
+    {"gov.ssa.ssi.abolish_ssi": {"2020-01-01.2100-12-31": True}}, country_id="us"
+)
+
+
+@pytest.mark.parametrize("reform", [ABOLISH_SSI, NoSSI])
+@pytest.mark.parametrize("route", ["constructor", "named_branch"])
+def test_only_a_supplied_ssi_amount_counts_and_ssi_reforms_keep_group_and_price(
+    route, reform
+):
+    """An amount supplied for ssi puts a person under 65 in DISABLED. One the
+    model calculates does not, even when it is calculated first. Neither
+    ending SSI by parameter nor replacing its formula moves anyone."""
+    traits = {
+        "is_disabled": [True, True, False],
+        # Set directly, so the second person gets calculated SSI while no trait
+        # of the cost group holds.
+        "is_ssi_disabled": [False, True, False],
+    }
+    dataset = _new_jersey_adults(**traits, ssi=[11_000.0, 0.0, 0.0])
+    baseline = Microsimulation(dataset=dataset)
+    if route == "constructor":
+        reformed = Microsimulation(dataset=dataset, reform=reform)
+    else:
+        reformed = baseline.get_branch("no_ssi", clone_system=True)
+        reformed.apply_reform(reform)
+
+    def values(simulation, variable):
+        return np.asarray(
+            simulation.calculate(variable, 2026, use_weights=False, decode_enums=True)
+            if variable == "medicaid_cost_group"
+            else simulation.calculate(variable, 2026, use_weights=False)
+        )
+
+    calculated = Microsimulation(dataset=_new_jersey_adults(**traits))
+    amounts = values(calculated, "ssi")
+    assert amounts[1] > 0 and amounts[0] == amounts[2] == 0
+    assert list(values(calculated, "medicaid_cost_group")) == ["ADULT_OTHER"] * 3
+
+    groups = ["DISABLED", "ADULT_OTHER", "ADULT_OTHER"]
+    prices = [_disabled_anchor("NJ")] + [PER_ENROLLEE.new_adult.NJ("2026-01-01")] * 2
+    for simulation in (baseline, reformed):
+        values(simulation, "ssi")
+        assert list(values(simulation, "medicaid_cost_group")) == groups
+        np.testing.assert_allclose(
+            values(simulation, "medicaid_cost_if_enrolled"), prices, rtol=1e-6
+        )
+
+
+class NeutralizedBenefits(Reform):
+    def apply(self):
+        self.neutralize_variable("ssi")
+        self.neutralize_variable("social_security_disability")
+
+
+@pytest.mark.parametrize(
+    "route, groups",
+    [
+        ("named_branch", ["DISABLED", "DISABLED", "DISABLED", "ADULT_OTHER"]),
+        # Core never stores an input for a variable the constructor's reform
+        # neutralizes, so only the reported name survives.
+        ("constructor", ["ADULT_OTHER", "DISABLED", "ADULT_OTHER", "ADULT_OTHER"]),
+    ],
+)
+def test_neutralized_benefits_keep_groups_on_a_branch_and_drop_inputs_in_a_constructor(
+    route, groups
+):
+    """The first person's benefit is under its public name, the second's under
+    its reported name and the third's is an SSI amount."""
+    dataset = _new_jersey_adults(
+        social_security_disability=[18_000.0, 0.0, 0.0, 0.0],
+        social_security_disability_reported=[0.0, 18_000.0, 0.0, 0.0],
+        months_receiving_social_security_disability=[6, 6, 0, 0],
+        ssi=[0.0, 0.0, 11_000.0, 0.0],
+    )
+    baseline = Microsimulation(dataset=dataset)
+    if route == "constructor":
+        reformed = Microsimulation(dataset=dataset, reform=NeutralizedBenefits)
+    else:
+        reformed = baseline.get_branch("no_benefits", clone_system=True)
+        reformed.apply_reform(NeutralizedBenefits)
+
+    def values(simulation, variable):
+        return np.asarray(
+            simulation.calculate(variable, 2026, use_weights=False, decode_enums=True)
+            if variable == "medicaid_cost_group"
+            else simulation.calculate(variable, 2026, use_weights=False)
+        )
+
+    assert list(values(baseline, "medicaid_cost_group")) == [
+        "DISABLED",
+        "DISABLED",
+        "DISABLED",
+        "ADULT_OTHER",
+    ]
+    for benefit in ("ssi", "social_security_disability"):
+        np.testing.assert_array_equal(values(reformed, benefit), 0)
+    assert list(values(reformed, "medicaid_cost_group")) == groups
+    if route == "constructor":
+        assert list(values(reformed.baseline, "medicaid_cost_group")) == groups
+    other_adult = PER_ENROLLEE.new_adult.NJ("2026-01-01")
+    np.testing.assert_allclose(
+        values(reformed, "medicaid_cost_if_enrolled"),
+        [
+            _disabled_anchor("NJ") if group == "DISABLED" else other_adult
+            for group in groups
+        ],
+        rtol=1e-6,
+    )

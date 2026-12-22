@@ -410,7 +410,25 @@
         members: [recipient_without_medicare, recipient_with_medicare]
         state_code: NJ
   output:
-    # The dual price is NJ's 2023 $6,958.62 projected to 2026 (x 1.18889012).
+    # The dual price is NJ's 2023 $6,958.62 (premiums from MACStats Exhibit 19,
+    # wraparound from the MedPAC-MACPAC Data Book, Exhibits 18 and 29) projected
+    # to 2026 (x 1.18889012).
     social_security_disability: [13_500, 13_500]
     medicare_enrolled: [false, true]
     medicaid_cost_if_enrolled: [40_936.15, 8_273.04]
+
+- name: Case 12, an SSI amount supplied as an input gets the disabled price.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      ssi_recipient:
+        age: 40
+        is_disabled: true
+        ssi: 11_000
+    households:
+      household:
+        members: [ssi_recipient]
+        state_code: NJ
+  output:
+    medicaid_cost_if_enrolled: 40_936.15

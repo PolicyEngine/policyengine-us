@@ -10,12 +10,19 @@ def _supplied_input(person, variable_name, period):
 
     Checks ``holder.is_derived`` so formula-computed caches (which may depend
     on IRS policy parameters) are never read and results stay strictly
-    policy-invariant and independent of calculation order.
+    policy-invariant and independent of calculation order. Core reads a
+    neutralized variable as its default, so read the input a reform neutralized
+    on a branch from storage.
     """
     holder = person.simulation.get_holder(variable_name)
     branch_name = person.simulation.branch_name
     if holder.is_derived(period, branch_name):
         return None
+    if holder.variable.is_neutralized:
+        storing = holder._branch_storing(period, branch_name)
+        if storing is None:
+            return None
+        return holder._get_array_from_storage(period, storing)
     return holder.get_array(period, branch_name)
 
 
@@ -27,11 +34,23 @@ def _supplied_bool_input(person, variable_name, period):
     return np.asarray(arr, dtype=bool)
 
 
+def _reports_ssi(person, month):
+    """Whether the person's data report SSI for the month, as receipt or as an
+    amount supplied for ssi. A calculated amount never counts."""
+    reports = person("receives_ssi", month)
+    supplied = _supplied_input(person, "ssi", month)
+    if supplied is not None:
+        reports = reports | (np.asarray(supplied) > 0)
+    return reports
+
+
 def _receives_disability_benefits(person, period):
     """Whether the person's data report Social Security disability benefits.
 
     Reads inputs only, so a reform that cuts or ends the benefit moves
-    social_security_disability and not this. An amount supplied under that
+    social_security_disability and not this. The exception is a reform passed
+    to the constructor that neutralizes social_security_disability: core then
+    never stores an amount supplied under that name. An amount supplied under that
     public name reaches social_security_disability_reported, unless the
     simulation also holds the reported name for the same or an earlier period:
     the reported array then stands for everyone, with 0 for people it was not
@@ -82,7 +101,8 @@ class medicaid_cost_group(Variable):
         "(3) AGED for individuals age 65 and older (non-LTSS); "
         "(4) DISABLED for individuals under age 65 with a program disability: "
         "meets_ssi_disability_criteria (evaluated before the SSI SGA screen), "
-        "is_blind, reported SSI receipt in any month (receives_ssi), or "
+        "is_blind, reported SSI in any month (receives_ssi, or an amount "
+        "supplied as an input for ssi), or "
         "reported Social Security disability benefits above zero "
         "(social_security_disability_reported, or an amount supplied as an "
         "input for social_security_disability). Under 65, SSI requires "
@@ -90,8 +110,8 @@ class medicaid_cost_group(Variable):
         "defines this category as children and adults under 65 'who qualify "
         "for Medicaid on the basis of disability'. is_disabled is left out "
         "because the microdata sets it for a yes to any of six survey "
-        "difficulty questions (or for reported SSI, which receives_ssi covers "
-        "when supplied). is_blind means statutory blindness in the SSI rules, "
+        "difficulty questions (or for reported SSI, which counts here when "
+        "supplied under either name). is_blind means statutory blindness in the SSI rules, "
         "but the microdata fills it from the survey question about serious "
         "difficulty seeing. The calculated ssi and "
         "social_security_disability are never read, because benefit reforms "
@@ -123,7 +143,7 @@ class medicaid_cost_group(Variable):
         reports_ssi_any_month = np.zeros(person.count, dtype=bool)
         for month in period.get_subperiods(MONTH):
             in_facility_any_month |= person("is_in_medicaid_facility", month)
-            reports_ssi_any_month |= person("receives_ssi", month)
+            reports_ssi_any_month |= _reports_ssi(person, month)
             setting = person("medicaid_ltss_setting", month)
             hcbs_setting_any_month |= setting == setting.possible_values.HCBS
 

@@ -370,3 +370,58 @@
         state_code: NJ
   output:
     medicaid_cost_group: [DISABLED, DISABLED, DISABLED, ADULT_OTHER, AGED]
+
+- name: An SSI amount supplied for the year or for one month puts a person under 65 in DISABLED.
+  period: 2026
+  input:
+    people:
+      year_amount:
+        age: 40
+        is_disabled: true
+        ssi: 11_000
+      june_amount:
+        age: 12
+        ssi:
+          2026-06: 900
+      no_amount:
+        age: 40
+        is_disabled: true
+        ssi: 0
+      senior:
+        age: 65
+        ssi: 11_000
+    tax_units:
+      tu1:
+        members: [year_amount]
+      tu2:
+        members: [june_amount]
+      tu3:
+        members: [no_amount]
+      tu4:
+        members: [senior]
+    households:
+      household:
+        members: [year_amount, june_amount, no_amount, senior]
+        state_code: NJ
+  output:
+    medicaid_cost_group: [DISABLED, DISABLED, ADULT_OTHER, AGED]
+
+- name: SSI that the model calculates does not put a person in DISABLED.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      person:
+        age: 40
+        is_disabled: true
+        # Set directly, so that SSI is paid while no trait of the group holds.
+        is_ssi_disabled: true
+    households:
+      household:
+        members: [person]
+        state_code: NJ
+  output:
+    # The 2026 individual Federal benefit rate is $994 a month. New Jersey's
+    # state supplement is a separate variable.
+    ssi: 11_928
+    medicaid_cost_group: ADULT_OTHER
