@@ -1,3 +1,10 @@
+## [2.241.0] - 2026-12-22
+
+### Added
+
+- Add Alaska's 2027 unemployment insurance benefit table, $470 maximum weekly benefit and $72 dependent allowance.
+
+
 ## [2.240.4] - 2026-12-22
 
 ### Fixed
