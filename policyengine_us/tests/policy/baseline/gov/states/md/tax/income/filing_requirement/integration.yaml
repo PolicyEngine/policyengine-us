@@ -1,0 +1,109 @@
+# How credits work for someone who does not have to file. State and county tax
+# before credits are zero (Tax-General 10-809(1)), so nothing comes off the
+# refundable credits. The filer may still claim them (10-809(2)).
+# https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-809&enactments=false
+
+- name: Couple with one child and $25,000 of wages keeps the whole refundable credit
+  # Gross income of $25,000 is below the $31,500 joint level for 2025.
+  # If tax were due, it would be $360.75: 25,000 - 6,700 - 3 x 3,200 = 8,700 of
+  # taxable income, and 90 + 4.75% x 5,700 = 360.75.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 25_000
+      spouse:
+        age: 40
+      child:
+        age: 10
+    tax_units:
+      tax_unit1:
+        members: [head, spouse, child]
+    households:
+      household1:
+        members: [head, spouse, child]
+        state_code: MD
+        county: MONTGOMERY_COUNTY_MD
+  output:
+    filing_status: JOINT
+    md_gross_income: 25_000
+    md_must_file: false
+    md_income_tax_before_credits: 0
+    md_non_refundable_credits: 0
+    # The federal credit is the 2025 maximum for one child.
+    eitc: 4_328
+    # 45% x 4,328 = 1,947.60, with no State tax taken off.
+    md_refundable_eitc: 1_947.60
+    md_income_tax: -1_947.60
+    # No county tax, so no credit against it.
+    md_local_income_tax_before_credits: 0
+    md_local_eitc: 0
+    md_local_income_tax_before_refundable_credits: 0
+    # Montgomery County adds 56% of the State refundable credit.
+    # 56% x 1,947.60 = 1,090.656.
+    md_montgomery_eitc: 1_090.656
+
+- name: Single filer with no child keeps the whole refundable credit
+  # Gross income of $15,000 is below the $15,750 level for 2025. It is also below
+  # the $15,650 poverty guideline, but the poverty level credits only reduce tax,
+  # and there is none.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 40
+        employment_income: 15_000
+    tax_units:
+      tax_unit1:
+        members: [person]
+    households:
+      household1:
+        members: [person]
+        state_code: MD
+        county: BALTIMORE_CITY_MD
+  output:
+    md_must_file: false
+    md_income_tax_before_credits: 0
+    # Federal credit: 649 - 7.65% x (15,000 - 10,620) = 313.93. Maryland gives
+    # 100% of it to a filer with no child.
+    md_non_refundable_eitc: 0
+    md_refundable_eitc: 313.93
+    md_poverty_line_credit: 0
+    md_local_poverty_line_credit: 0
+    md_income_tax: -313.93
+    md_local_income_tax_before_refundable_credits: 0
+
+- name: Refundable child care credit has no tax taken off in 2021
+  # The federal child care credit was refundable in 2021, so a parent below the
+  # $18,800 head of household level can have one.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 18_000
+      child:
+        age: 4
+    tax_units:
+      tax_unit1:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 8_000
+    households:
+      household1:
+        members: [parent, child]
+        state_code: MD
+  output:
+    md_must_file: false
+    md_income_tax_before_credits: 0
+    # Federal: 50% x 8,000 = 4,000. Maryland: 32% x 4,000 = 1,280.
+    md_cdcc: 0
+    md_refundable_cdcc: 1_280
+    # 45% x 3,618, the 2021 federal maximum for one child, is 1,628.10.
+    md_refundable_eitc: 1_628.10
+    # -(1,280 + 1,628.10)
+    md_income_tax: -2_908.10

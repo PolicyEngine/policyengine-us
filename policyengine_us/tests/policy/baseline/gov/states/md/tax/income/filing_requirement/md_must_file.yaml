@@ -1,0 +1,663 @@
+# Md. Code, Tax-General 10-809(1): someone who does not have to file a return
+# "is not liable for income tax". 1-101(i)(2): "income tax" includes the State
+# income tax and the county income tax.
+# https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-809&enactments=false
+#
+# 2025 resident booklet, Instruction 1: "You must file a Maryland return if your
+# Maryland gross income equals or exceeds" the minimum filing level. The levels
+# are $15,750 single, $31,500 joint, $23,625 head of household and $17,750
+# single at 65 or over.
+# https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=9
+#
+# Amounts used below for 2025, from the same booklet:
+# - Standard deduction: $3,350 single or separate; $6,700 joint or head of
+#   household.
+# - Exemptions: $3,200 a person; $1,000 more at 65 or over, or if blind.
+# - State tax on taxable income over $3,000: $90 plus 4.75% of the excess.
+# - Baltimore City tax: 3.2% of taxable income.
+#
+# In each case named "around the level", the three filers are $1 below it, at it
+# and $1 above it.
+
+- name: Single filers around the level (2025)
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 15_749
+      person2:
+        age: 40
+        employment_income: 15_750
+      person3:
+        age: 40
+        employment_income: 15_751
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        filing_status: SINGLE
+      tax_unit2:
+        members: [person2]
+        filing_status: SINGLE
+      tax_unit3:
+        members: [person3]
+        filing_status: SINGLE
+    households:
+      household1:
+        members: [person1]
+        state_code: MD
+        county: BALTIMORE_CITY_MD
+      household2:
+        members: [person2]
+        state_code: MD
+        county: BALTIMORE_CITY_MD
+      household3:
+        members: [person3]
+        state_code: MD
+        county: BALTIMORE_CITY_MD
+  output:
+    md_gross_income: [15_749, 15_750, 15_751]
+    md_must_file: [false, true, true]
+    # At the level: 15,750 - 3,350 - 3,200 = 9,200 of taxable income.
+    # 90 + 4.75% x 6,200 = 384.50. Another $1 adds 0.0475.
+    md_income_tax_before_credits: [0, 384.50, 384.5475]
+    # 3.2% x 9,200 = 294.40. Another $1 adds 0.032.
+    md_local_income_tax_before_credits: [0, 294.40, 294.432]
+
+- name: Joint filers around the level (2025)
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head1:
+        age: 40
+        employment_income: 31_499
+      spouse1:
+        age: 40
+        is_tax_unit_spouse: true
+      head2:
+        age: 40
+        employment_income: 31_500
+      spouse2:
+        age: 40
+        is_tax_unit_spouse: true
+      head3:
+        age: 40
+        employment_income: 31_501
+      spouse3:
+        age: 40
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit1:
+        members: [head1, spouse1]
+        filing_status: JOINT
+      tax_unit2:
+        members: [head2, spouse2]
+        filing_status: JOINT
+      tax_unit3:
+        members: [head3, spouse3]
+        filing_status: JOINT
+    households:
+      household1:
+        members: [head1, spouse1]
+        state_code: MD
+        county: BALTIMORE_CITY_MD
+      household2:
+        members: [head2, spouse2]
+        state_code: MD
+        county: BALTIMORE_CITY_MD
+      household3:
+        members: [head3, spouse3]
+        state_code: MD
+        county: BALTIMORE_CITY_MD
+  output:
+    md_gross_income: [31_499, 31_500, 31_501]
+    md_must_file: [false, true, true]
+    # At the level: 31,500 - 6,700 - 2 x 3,200 = 18,400 of taxable income.
+    # 90 + 4.75% x 15,400 = 821.50. Another $1 adds 0.0475.
+    md_income_tax_before_credits: [0, 821.50, 821.5475]
+    # 3.2% x 18,400 = 588.80. Another $1 adds 0.032.
+    md_local_income_tax_before_credits: [0, 588.80, 588.832]
+
+- name: Head of household filers around the level (2025)
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent1:
+        age: 40
+        employment_income: 23_624
+      child1:
+        age: 10
+        is_tax_unit_dependent: true
+      parent2:
+        age: 40
+        employment_income: 23_625
+      child2:
+        age: 10
+        is_tax_unit_dependent: true
+      parent3:
+        age: 40
+        employment_income: 23_626
+      child3:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit1:
+        members: [parent1, child1]
+        filing_status: HEAD_OF_HOUSEHOLD
+      tax_unit2:
+        members: [parent2, child2]
+        filing_status: HEAD_OF_HOUSEHOLD
+      tax_unit3:
+        members: [parent3, child3]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household1:
+        members: [parent1, child1]
+        state_code: MD
+        county: BALTIMORE_CITY_MD
+      household2:
+        members: [parent2, child2]
+        state_code: MD
+        county: BALTIMORE_CITY_MD
+      household3:
+        members: [parent3, child3]
+        state_code: MD
+        county: BALTIMORE_CITY_MD
+  output:
+    md_gross_income: [23_624, 23_625, 23_626]
+    md_must_file: [false, true, true]
+    # At the level: 23,625 - 6,700 - 2 x 3,200 = 10,525 of taxable income.
+    # 90 + 4.75% x 7,525 = 447.4375. Another $1 adds 0.0475.
+    md_income_tax_before_credits: [0, 447.4375, 447.485]
+    # 3.2% x 10,525 = 336.80. Another $1 adds 0.032.
+    md_local_income_tax_before_credits: [0, 336.80, 336.832]
+
+- name: Single filers aged 67 around the level (2025)
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 67
+        employment_income: 17_749
+      person2:
+        age: 67
+        employment_income: 17_750
+      person3:
+        age: 67
+        employment_income: 17_751
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        filing_status: SINGLE
+      tax_unit2:
+        members: [person2]
+        filing_status: SINGLE
+      tax_unit3:
+        members: [person3]
+        filing_status: SINGLE
+    households:
+      household1:
+        members: [person1]
+        state_code: MD
+        county: BALTIMORE_CITY_MD
+      household2:
+        members: [person2]
+        state_code: MD
+        county: BALTIMORE_CITY_MD
+      household3:
+        members: [person3]
+        state_code: MD
+        county: BALTIMORE_CITY_MD
+  output:
+    md_gross_income: [17_749, 17_750, 17_751]
+    md_must_file: [false, true, true]
+    # At the level: 17,750 - 3,350 - 3,200 - 1,000 = 10,200 of taxable income.
+    # 90 + 4.75% x 7,200 = 432. Another $1 adds 0.0475.
+    md_income_tax_before_credits: [0, 432, 432.0475]
+    # 3.2% x 10,200 = 326.40. Another $1 adds 0.032.
+    md_local_income_tax_before_credits: [0, 326.40, 326.432]
+
+- name: Counties with rate brackets charge no tax below the level
+  # $1 below the level and at the level in each county. 2025 rates at this income:
+  # 2.70% in Anne Arundel County and 2.25% in Frederick County.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 15_749
+      person2:
+        age: 40
+        employment_income: 15_750
+      person3:
+        age: 40
+        employment_income: 15_749
+      person4:
+        age: 40
+        employment_income: 15_750
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        filing_status: SINGLE
+      tax_unit2:
+        members: [person2]
+        filing_status: SINGLE
+      tax_unit3:
+        members: [person3]
+        filing_status: SINGLE
+      tax_unit4:
+        members: [person4]
+        filing_status: SINGLE
+    households:
+      household1:
+        members: [person1]
+        state_code: MD
+        county: ANNE_ARUNDEL_COUNTY_MD
+      household2:
+        members: [person2]
+        state_code: MD
+        county: ANNE_ARUNDEL_COUNTY_MD
+      household3:
+        members: [person3]
+        state_code: MD
+        county: FREDERICK_COUNTY_MD
+      household4:
+        members: [person4]
+        state_code: MD
+        county: FREDERICK_COUNTY_MD
+  output:
+    # Taxable income at the level is 9,200 (see the first case).
+    # 2.70% x 9,200 = 248.40; 2.25% x 9,200 = 207.
+    md_local_income_tax_before_credits: [0, 248.40, 0, 207]
+
+- name: Filers who can be claimed as dependents around the level (2025)
+  # Table 1: "Single person (including dependent taxpayers)", $15,750.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      student1:
+        age: 20
+        claimable_as_dependent_on_another_return: true
+        employment_income: 15_749
+      student2:
+        age: 20
+        claimable_as_dependent_on_another_return: true
+        employment_income: 15_750
+      student3:
+        age: 20
+        claimable_as_dependent_on_another_return: true
+        employment_income: 15_751
+    tax_units:
+      tax_unit1:
+        members: [student1]
+        filing_status: SINGLE
+      tax_unit2:
+        members: [student2]
+        filing_status: SINGLE
+      tax_unit3:
+        members: [student3]
+        filing_status: SINGLE
+    households:
+      household1:
+        members: [student1]
+        state_code: MD
+      household2:
+        members: [student2]
+        state_code: MD
+      household3:
+        members: [student3]
+        state_code: MD
+  output:
+    md_minimum_filing_level: [15_750, 15_750, 15_750]
+    md_must_file: [false, true, true]
+
+- name: A dependent with unearned income has the full single level
+  # A federal return is due over $1,350 of unearned income. Maryland's level stays
+  # $15,750 "regardless of whether income is earned or unearned" (2025 booklet,
+  # PDF page 12, filing status 6).
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      student:
+        age: 20
+        claimable_as_dependent_on_another_return: true
+        taxable_interest_income: 10_000
+    tax_units:
+      tax_unit1:
+        members: [student]
+        filing_status: SINGLE
+    households:
+      household1:
+        members: [student]
+        state_code: MD
+  output:
+    tax_unit_is_required_to_file: true
+    md_must_file: false
+    md_income_tax_before_credits: 0
+
+- name: Only a dependent takes Maryland subtractions off gross income
+  # Two filers with the same income. The first can be claimed as a dependent, so
+  # Tax-General 10-805(b) also subtracts the U.S. bond interest.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 20
+        claimable_as_dependent_on_another_return: true
+        employment_income: 10_000
+        taxable_interest_income: 6_000
+        us_govt_interest_person: 6_000
+      person2:
+        age: 20
+        claimable_as_dependent_on_another_return: false
+        employment_income: 10_000
+        taxable_interest_income: 6_000
+        us_govt_interest_person: 6_000
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        filing_status: SINGLE
+      tax_unit2:
+        members: [person2]
+        filing_status: SINGLE
+    households:
+      household1:
+        members: [person1]
+        state_code: MD
+      household2:
+        members: [person2]
+        state_code: MD
+  output:
+    # 10,000 + 6,000 - 6,000 = 10,000; 10,000 + 6,000 = 16,000.
+    md_gross_income: [10_000, 16_000]
+    md_must_file: [false, true]
+
+- name: A head of household who can be claimed as a dependent keeps subtractions in gross income
+  # Tax-General 10-805(b) covers a dependent described in IRC 6012(a)(1)(A)(i),
+  # which leaves out a head of household.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 20
+        claimable_as_dependent_on_another_return: true
+        employment_income: 20_000
+        taxable_interest_income: 5_000
+        us_govt_interest_person: 5_000
+      child:
+        age: 1
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, child]
+        state_code: MD
+  output:
+    # 20,000 + 5,000, over the $23,625 head of household level.
+    md_gross_income: 25_000
+    md_must_file: true
+
+- name: Social Security comes off a dependent's gross income once
+  # Half of $20,000 of Social Security plus $15,750 of wages is $25,750, which is
+  # $750 over the $25,000 federal base. Half of that, $375, is taxable.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      student:
+        age: 18
+        claimable_as_dependent_on_another_return: true
+        employment_income: 15_750
+        social_security: 20_000
+    tax_units:
+      tax_unit1:
+        members: [student]
+        filing_status: SINGLE
+    households:
+      household1:
+        members: [student]
+        state_code: MD
+  output:
+    tax_unit_taxable_social_security: 375
+    # 15,750 + 375 - 375
+    md_gross_income: 15_750
+    md_must_file: true
+
+- name: Social Security does not count toward the level
+  # Half of $24,000 of Social Security plus $17,000 of wages is $29,000, which is
+  # $4,000 over the $25,000 federal base. Half of that, $2,000, is taxable. Federal
+  # gross income of $19,000 is over the $17,750 federal threshold.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person:
+        age: 67
+        employment_income: 17_000
+        social_security: 24_000
+    tax_units:
+      tax_unit1:
+        members: [person]
+        filing_status: SINGLE
+    households:
+      household1:
+        members: [person]
+        state_code: MD
+  output:
+    tax_unit_taxable_social_security: 2_000
+    tax_unit_is_required_to_file: true
+    # 19,000 - 2,000 = 17,000, below 17,750.
+    md_gross_income: 17_000
+    md_must_file: false
+    md_income_tax_before_credits: 0
+
+- name: Maryland additions count toward the level
+  # $1 below the level and at the level.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 15_000
+      person2:
+        age: 40
+        employment_income: 15_000
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        filing_status: SINGLE
+        md_other_additions: 749
+      tax_unit2:
+        members: [person2]
+        filing_status: SINGLE
+        md_other_additions: 750
+    households:
+      household1:
+        members: [person1]
+        state_code: MD
+      household2:
+        members: [person2]
+        state_code: MD
+  output:
+    md_gross_income: [15_749, 15_750]
+    md_must_file: [false, true]
+    # Taxable income at the level is 9,200, as in the first case.
+    md_income_tax_before_credits: [0, 384.50]
+
+- name: Maryland additions count for a dependent filer too
+  # 2025 booklet, Instruction 1, step d: "If you are a dependent taxpayer, add to
+  # your total federal income any Maryland additions and subtract any Maryland
+  # subtractions."
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      student:
+        age: 20
+        claimable_as_dependent_on_another_return: true
+        employment_income: 15_000
+    tax_units:
+      tax_unit1:
+        members: [student]
+        filing_status: SINGLE
+        md_other_additions: 750
+    households:
+      household1:
+        members: [student]
+        state_code: MD
+  output:
+    md_gross_income: 15_750
+    md_must_file: true
+
+- name: Foreign income excluded under IRC 911 counts toward the level
+  # IRC 6012(c) counts it for the federal filing test, which Tax-General
+  # 10-805(a)(1) follows.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person:
+        age: 40
+        taxable_interest_income: 10_000
+    tax_units:
+      tax_unit1:
+        members: [person]
+        filing_status: SINGLE
+        foreign_earned_income_exclusion: 20_000
+    households:
+      household1:
+        members: [person]
+        state_code: MD
+  output:
+    md_gross_income: 30_000
+    md_must_file: true
+
+- name: Self-employed filers have the same level
+  # IRC 6017 requires a federal return with $400 or more of net self-employment
+  # earnings. Tax-General 10-805(a) cites only IRC 6012(a), and the booklet has no
+  # rule for the self-employed, so the first two filers owe no Maryland income tax.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        self_employment_income: 10_000
+      person2:
+        age: 40
+        self_employment_income: 15_749
+      person3:
+        age: 40
+        self_employment_income: 15_750
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        filing_status: SINGLE
+      tax_unit2:
+        members: [person2]
+        filing_status: SINGLE
+      tax_unit3:
+        members: [person3]
+        filing_status: SINGLE
+    households:
+      household1:
+        members: [person1]
+        state_code: MD
+      household2:
+        members: [person2]
+        state_code: MD
+      household3:
+        members: [person3]
+        state_code: MD
+  output:
+    # Net earnings are 92.35% of profit.
+    taxable_self_employment_income: [9_235, 14_544.2015, 14_545.125]
+    md_gross_income: [10_000, 15_749, 15_750]
+    md_must_file: [false, false, true]
+    # At the level, half of self-employment tax comes off adjusted gross income:
+    # 14,545.125 x 15.3% / 2 = 1,112.70.
+    # 15,750 - 1,112.70 - 3,350 - 3,200 = 8,087.30 of taxable income.
+    # 90 + 4.75% x 5,087.30 = 331.65.
+    md_income_tax_before_credits: [0, 0, 331.65]
+
+- name: Married people filing separately have the $15,750 level at any age
+  # A federal return is due at any income. The booklet's tables give $15,750, both
+  # under 65 and at 65 or over.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 15_749
+      person2:
+        age: 40
+        employment_income: 15_750
+      person3:
+        age: 67
+        employment_income: 15_750
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        filing_status: SEPARATE
+      tax_unit2:
+        members: [person2]
+        filing_status: SEPARATE
+      tax_unit3:
+        members: [person3]
+        filing_status: SEPARATE
+    households:
+      household1:
+        members: [person1]
+        state_code: MD
+      household2:
+        members: [person2]
+        state_code: MD
+      household3:
+        members: [person3]
+        state_code: MD
+  output:
+    tax_unit_is_required_to_file: [true, true, true]
+    md_must_file: [false, true, true]
+    # The third filer has the $1,000 exemption for age:
+    # 15,750 - 3,350 - 3,200 - 1,000 = 8,200 of taxable income.
+    # 90 + 4.75% x 5,200 = 337.
+    md_income_tax_before_credits: [0, 384.50, 337]
+
+- name: Blindness does not raise the level
+  # The federal threshold for 2025 is $17,750 for a blind single filer.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person:
+        age: 40
+        is_blind: true
+        employment_income: 16_000
+    tax_units:
+      tax_unit1:
+        members: [person]
+        filing_status: SINGLE
+    households:
+      household1:
+        members: [person]
+        state_code: MD
+  output:
+    tax_unit_is_required_to_file: false
+    md_must_file: true
+    # 16,000 - 3,350 - 3,200 - 1,000 = 8,450 of taxable income.
+    # 90 + 4.75% x 5,450 = 348.875.
+    md_income_tax_before_credits: 348.875
