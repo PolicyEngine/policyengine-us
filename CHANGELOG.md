@@ -1,3 +1,14 @@
+## [2.242.0] - 2026-12-22
+
+### Added
+
+- Add 2027 unemployment insurance taxable wage bases for 20 states, the default employer rates that change with them in Colorado, Illinois and Oregon, and California's 2027 disability insurance employee rate.
+
+### Fixed
+
+- Pay no SNAP emergency allotment to a household whose regular federal benefit is zero, leave the Maryland supplement for March 2020 out of the regular benefit that the emergency allotment tops up, and pay no DC or New Jersey supplement in a month with emergency allotments.
+
+
 ## [2.241.2] - 2026-12-22
 
 ### Fixed
