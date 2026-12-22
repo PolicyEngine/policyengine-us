@@ -11569,7 +11569,8 @@ candidates:
     follows: gap-fill
     code:
     - policyengine_us/parameters/gov/states/mn/tax/payroll/unemployment/default_rate.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12789
   state: open
   note: 'The default rate uses the department''s assigned rates, because it publishes no averages from which to compute the statute''s total for an industry below 1.00%. The reading matters only for those industries. Rates before 2018 come from the single new-employer rate then in force, which was above the minimum on either reading.'
 - id: us-mn:wagering-losses-itemized-limitation-exclusion
