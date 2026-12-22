@@ -231,7 +231,9 @@
     # IRC 1(g)(2)(A)(i): under 18, so no support test.
     amt_kiddie_tax_applies: true
 
-- name: An 18-year-old with earnings and no reported support is covered
+# care_and_support_costs is 0 when nobody reports support. The test then uses
+# an estimate: the poverty guideline for one person plus the filer's tuition.
+- name: An 18-year-old who earns more than half of estimated support is not covered
   period: 2017
   input:
     people:
@@ -243,7 +245,80 @@
       unit:
         members: [head]
         filing_status: SINGLE
+    households:
+      household:
+        members: [head]
+        state_code: TX
   output:
-    # care_and_support_costs is 0, so nobody reported support, and the model
-    # treats the test as met.
+    # 2017 guideline 12,060 + tuition 0 = 12,060; half is 6,030 < 10,000.
+    estimated_care_and_support_costs: 12_060
+    amt_kiddie_tax_applies: false
+
+- name: An 18-year-old who earns exactly half of estimated support is covered
+  period: 2017
+  input:
+    people:
+      head:
+        age: 18
+        employment_income: 6_030
+        is_tax_unit_head: true
+    tax_units:
+      unit:
+        members: [head]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [head]
+        state_code: TX
+  output:
+    # 6,030 <= 0.5 * 12,060 = 6,030.
     amt_kiddie_tax_applies: true
+
+- name: An 18-year-old with no earnings and no reported support is covered
+  period: 2017
+  input:
+    people:
+      head:
+        age: 18
+        employment_income: 0
+        is_tax_unit_head: true
+    tax_units:
+      unit:
+        members: [head]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [head]
+        state_code: TX
+  output:
+    # 0 <= 6,030.
+    amt_kiddie_tax_applies: true
+
+- name: Only the filer's own tuition counts toward the filer's estimated support
+  period: 2025
+  input:
+    people:
+      head:
+        age: 20
+        is_full_time_college_student: true
+        employment_income: 9_000
+        is_tax_unit_head: true
+      dependent:
+        age: 19
+        is_full_time_college_student: true
+        qualified_tuition_expenses: 4_000
+        is_tax_unit_dependent: true
+    tax_units:
+      unit:
+        members: [head, dependent]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, dependent]
+        state_code: TX
+  output:
+    # Head: 15,650 + 0 = 15,650; half is 7,825 < 9,000, so not covered. With
+    # the dependent's 4,000 of tuition, half would be 9,825 and the head would
+    # be covered.
+    estimated_care_and_support_costs: [15_650, 19_650]
+    amt_kiddie_tax_applies: false
