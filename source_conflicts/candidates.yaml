@@ -17427,7 +17427,7 @@ candidates:
     - policyengine_us/parameters/gov/states/oh/odjfs/unemployment_insurance/eligibility/min_average_weekly_wage_share.yaml
     - policyengine_us/parameters/gov/states/oh/odjfs/unemployment_insurance/eligibility/statewide_average_weekly_wage.yaml
     prs:
-    - PR_URL
+    - https://github.com/PolicyEngine/policyengine-us/pull/12750
   state: ruled
   note: PE-US compares the whole-dollar average weekly wage with the unrounded product. The readings differ only for
     an average weekly wage of exactly $365 in 2027; in 2026 the product was exactly $352, so they agreed. The $1,330
