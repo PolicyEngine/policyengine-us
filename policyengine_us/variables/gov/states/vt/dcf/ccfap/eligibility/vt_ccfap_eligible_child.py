@@ -11,6 +11,7 @@ class vt_ccfap_eligible_child(Variable):
         "https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/CCFAP/CCFAP-Regulations.pdf#page=4",
         "https://legislature.vermont.gov/statutes/section/33/035/03512",
         "https://dcf.vermont.gov/cdd-blog/act-76-and-ccfap-updates-june-2024",
+        "https://outside.vermont.gov/dept/DCF/Policies%20Procedures%20Guidance/CDD.1105-Asset-Limit.pdf#page=2",
     )
 
     def formula(person, period, parameters):
@@ -34,3 +35,7 @@ class vt_ccfap_eligible_child(Variable):
             True,
         )
         return age_eligible & is_dependent & immigration_eligible
+
+    def formula_2024_10_01(person, period, parameters):
+        eligible_child = vt_ccfap_eligible_child.formula(person, period, parameters)
+        return eligible_child & person("vt_ccfap_asset_eligible_child", period)
