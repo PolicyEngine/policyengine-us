@@ -322,3 +322,29 @@
     # be covered.
     estimated_care_and_support_costs: [15_650, 19_650]
     amt_kiddie_tax_applies: false
+
+- name: Support reported for a dependent does not replace the filer's estimated support
+  period: 2025
+  input:
+    people:
+      head:
+        age: 20
+        is_full_time_college_student: true
+        employment_income: 7_000
+        is_tax_unit_head: true
+      dependent:
+        age: 1
+        care_and_support_costs: 10_000
+        is_tax_unit_dependent: true
+    tax_units:
+      unit:
+        members: [head, dependent]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, dependent]
+        state_code: TX
+  output:
+    # Nobody reports the head's support, so the test uses the estimate of
+    # 15,650 + 0 = 15,650. Half is 7,825 >= 7,000, so the head is covered.
+    amt_kiddie_tax_applies: true

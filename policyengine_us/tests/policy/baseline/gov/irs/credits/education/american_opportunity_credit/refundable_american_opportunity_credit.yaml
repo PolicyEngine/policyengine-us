@@ -59,8 +59,9 @@
 #   half of it        = 9,825
 #   whole credit      = 100% of 2,000 + 25% of the next 2,000 = 2,500
 #   refundable part   = 40% of 2,500 = 1,000, or 0 for a child under IRC 1(g)
-# The four students earn 0, 9,825, 9,826 and 40,000. The refundable part and the
-# non-refundable potential always add up to the whole credit.
+# In the first six cases the four students earn 0, 9,825, 9,826 and 40,000. In
+# every case the refundable part and the non-refundable potential add up to the
+# whole credit.
 - name: Full-time student aged 20, support not reported
   period: 2025
   input:

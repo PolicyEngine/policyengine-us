@@ -11,23 +11,25 @@ class amt_kiddie_tax_applies(Variable):
         "exemption limitation, which IRC 55(d)(4)(A)(iii) turns off for "
         "taxable years beginning after 2017. California's AMT still applies "
         "the limitation (Schedule P (540) line 22) and reads this variable. "
-        "The filer must be under 18, or "
-        "meet the IRC 152(c)(3) age test with earned income no more than "
-        "half of their support (care_and_support_costs, or "
-        "estimated_care_and_support_costs when nobody reports support), and "
-        "must not file a joint return. The model has no input for whether a "
-        "parent is alive at year end (IRC 1(g)(2)(B)), so it assumes one is."
+        "So does refundable_american_opportunity_credit, in every year: IRC "
+        "25A(i) makes none of that credit refundable for a child to whom IRC "
+        "1(g) applies. The filer must be under 18, or meet the IRC 152(c)(3) "
+        "age test with earned income no more than half of their support "
+        "(care_and_support_costs, or estimated_care_and_support_costs when "
+        "nobody reports support), and must not file a joint return. The model "
+        "has no input for whether a parent is alive at year end (IRC "
+        "1(g)(2)(B)), so it assumes one is."
     )
     reference = [
         "https://www.govinfo.gov/content/pkg/USCODE-2016-title26/html/USCODE-2016-title26-subtitleA-chap1-subchapA-partI-sec1.htm",
         "https://www.law.cornell.edu/uscode/text/26/1#g_2",
         "https://www.irs.gov/pub/irs-prior/i6251--2017.pdf#page=10",
         "https://www.irs.gov/pub/irs-prior/p929--2021.pdf",
-        # Earned income for the support test, which the model applies
-        # through 2017: "wages, tips, and other payments received for
-        # personal services performed" (page 2). The instructions' sentence
-        # naming Form 1040 lines 7, 12 and 18 covers a child's trade or
-        # business in which capital is not an income-producing factor.
+        # Earned income for the support test: "wages, tips, and other
+        # payments received for personal services performed" (page 2). The
+        # instructions' sentence naming Form 1040 lines 7, 12 and 18 covers a
+        # child's trade or business in which capital is not an
+        # income-producing factor.
         "https://www.irs.gov/pub/irs-prior/i8615--2017.pdf#page=2",
     ]
 
