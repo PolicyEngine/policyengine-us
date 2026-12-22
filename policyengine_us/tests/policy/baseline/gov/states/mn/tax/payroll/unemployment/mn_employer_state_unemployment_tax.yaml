@@ -34,7 +34,7 @@
     mn_employer_state_unemployment_tax: 385
     employer_state_unemployment_tax: 385
 
-- name: Minnesota 2021, its lowest new-employer rate, 1.10%, on the $35,000 wage base.
+- name: Minnesota 2021, its lowest new-employer rate before the 4% special assessment, 1.10%, on the $35,000 wage base.
   period: 2021
   absolute_error_margin: 0.01
   input:

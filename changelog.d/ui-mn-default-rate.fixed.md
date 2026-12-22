@@ -1,1 +1,1 @@
-Set Minnesota's default employer unemployment tax rate to the rate the state assigns new employers whose industry has no higher average rate, from 2014 on.
+Set Minnesota's default employer unemployment tax rate to its general new-employer rate for 2014 to 2017, and from 2018 to its lowest published industry rate plus the base tax rate and additional assessment.

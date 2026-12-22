@@ -6,11 +6,12 @@ tests compare the model with those publications and not with its own
 parameters. Where new employers take their industry's rate, the tables hold the
 state's new-employer rule applied to the statewide averages that its agencies
 or the U.S. Department of Labor published. Minnesota publishes the rates it
-assigns by industry, so its table holds the lowest and most common of them,
-with the base tax rate and additional assessment. Oklahoma's 2026 wage base
-applies the 41.25% share that Senate Bill 911 set to the average annual wage
-that the Oklahoma Employment Security Commission published, which gives
-$24,200; the Commission lists $25,000, the share that applied before the act.
+assigns by industry, so its table holds the lowest of them, the most common
+outside construction, with the base tax rate and additional assessment.
+Oklahoma's 2026 wage base applies the 41.25% share that Senate Bill 911 set to
+the average annual wage that the Oklahoma Employment Security Commission
+published, which gives $24,200; the Commission lists $25,000, the share that
+applied before the act.
 
 Three tests run without a simulation:
 
@@ -835,10 +836,12 @@ STATEWIDE_AVERAGE_RATE = {
     "MT": ("1.32", "1.12", "1.12", "1.12", "1.12", "1.12", "1.12", "1.12", "0.95"),
     "NM": ("0.90", "0.81", "0.73", "0.76", "0.73", "0.85", "0.87", "0.93", "0.99"),
 }
-# Minnesota's lowest published industry rate, which is also its most common, and
-# its base tax rate and additional assessment (percent), 2018 to 2026, from the
-# Department of Employment and Economic Development's new-employer rates,
-# February 2025 slides and histories of tax rate factors and assessments.
+# Minnesota's lowest published industry rate, which is also the most common
+# outside construction, and its base tax rate and additional assessment
+# (percent), 2018 to 2026, from the Department of Employment and Economic
+# Development's new-employer rates, February 2025 slides and histories of tax
+# rate factors and assessments. The 4% special assessment on 2021 taxes is left
+# out, as in the model.
 MN_LOWEST_INDUSTRY_RATE = Decimal("1.00")
 MN_BASE_RATE_AND_ADDITIONAL_ASSESSMENT = (
     ("0.10", "0"),

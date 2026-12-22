@@ -1,17 +1,18 @@
-description: Minnesota assigns this unemployment tax rate, including the base tax rate and any additional assessment, to new employers whose industry has no higher average rate.
+description: Minnesota assigns this unemployment tax rate to new employers outside high-experience industries through 2017, and from 2018 to new employers in the industries with its lowest average rate, including the base tax rate and any additional assessment.
 values:
   # Through 2017, Minnesota assigned one rate to new employers outside
   # high-experience industries. The U.S. Department of Labor publishes 2016's
-  # to one decimal place.
+  # to one decimal place, and does not say whether these rates include the
+  # base tax rate.
   2014-01-01: 0.0223
   2015-01-01: 0.0186
   2016-01-01: 0.014
   2017-01-01: 0.0164
   # From 2018, a new employer pays its industry's average experience rating
   # plus the base tax rate, times one plus the additional assessment. The
-  # agency publishes no industry average below 1.00%, the most common rate in
-  # every year. PE-US leaves out the 0.1% workforce development fee and the 4%
-  # federal loan interest assessment on 2021 taxes.
+  # agency publishes no industry average below 1.00%, the most common rate
+  # outside construction in every year. PE-US leaves out the 0.1% workforce
+  # development fee and the 4% federal loan interest assessment on 2021 taxes.
   # (1.00% + 0.10%) x 1.00
   2018-01-01: 0.011
   # (1.00% + 0.40%) x 1.05
