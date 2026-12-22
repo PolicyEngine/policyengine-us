@@ -400,7 +400,7 @@
       parent: {age: 30}
       younger: {age: 4, pre_subsidy_childcare_expenses: 6_000, ne_child_care_subsidy_maximum_provider_rate: 100}
       older: {age: 18, is_tax_unit_dependent: true, ne_dhhs_has_special_needs: true, ne_child_care_subsidy_maximum_provider_rate: 500}
-      teen: {age: 15, pre_subsidy_childcare_expenses: 0, ne_child_care_subsidy_provider_type: NONE}
+      teen: {age: 15, pre_subsidy_childcare_expenses: 0}
     spm_units:
       unit: {<<: *equal_bill_unit, members: [parent, younger, older, teen]}
     households:
@@ -409,6 +409,26 @@
     # ($12,000 - $6,000 - $0) / 12 = $500 for the omitted charge.
     # min($500, $100) + min($500, $500) + $0 = $600.
     ne_child_care_subsidy: 600
+
+- name: Reported charges above the family's bill leave nothing for a sibling
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30}
+      younger: {age: 4, pre_subsidy_childcare_expenses: 12_000}
+      older: {age: 6}
+    spm_units:
+      unit:
+        members: [parent, younger, older]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+    households:
+      home: {members: [parent, younger, older], state_code: NE}
+  output:
+    # max($6,000 - $12,000, $0) = $0 for the 6-year-old, plus $12,000 / 12.
+    ne_child_care_subsidy: 1_000
 
 - name: Age 13 without special needs expires at redetermination
   period: 2026-01
@@ -633,11 +653,34 @@
     ne_child_care_subsidy: 1_000
 
 - name: A parent under 18 takes no share of her baby's bill before the rate matrix
-  period: 2025-09
+  period: 2025-01
   absolute_error_margin: 0.01
   input: *minor_parent
   output:
     # $12,000 / 12 - $0 fee = $1,000.
+    ne_child_care_subsidy: 1_000
+
+- name: A 17-year-old wife takes no share of a baby's bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      husband: {age: 19}
+      wife: {age: 17}
+      baby: {age: 1}
+    marital_units:
+      couple: {members: [husband, wife]}
+      single: {members: [baby]}
+    spm_units:
+      unit:
+        members: [husband, wife, baby]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [husband, wife, baby], state_code: NE}
+  output:
+    # The couple's one $12,000 / 12 monthly bill is the baby's.
     ne_child_care_subsidy: 1_000
 
 - name: An 18-year-old parent with a special need takes no share of her child's bill
@@ -723,7 +766,7 @@
     ne_child_care_subsidy: 250
 
 - name: A covered 18-year-old who files their own return keeps a share of the bill
-  period: 2025-09
+  period: 2025-01
   absolute_error_margin: 0.01
   input:
     people:
@@ -767,7 +810,7 @@
     ne_child_care_subsidy: 1_790.25
 
 - name: A covered 18-year-old keeps a share beside a sister the program doesn't cover
-  period: 2025-09
+  period: 2025-01
   absolute_error_margin: 0.01
   input:
     people:
@@ -806,6 +849,48 @@
     # age 18. $12,000 / 12 = $1,000.
     ne_child_care_subsidy: 1_000
 
+- name: A covered parent keeps her share when her baby's provider isn't approved
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent: {age: 45}
+      mother: {age: 17, ne_dhhs_has_special_needs: true, own_children_in_household: 1}
+      baby: {age: 1, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+    spm_units:
+      unit:
+        members: [grandparent, mother, baby]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [grandparent, mother, baby], state_code: NE}
+  output:
+    # The baby meets none of the conditions for in-home care, so the state pays
+    # only for the mother's half: $12,000 / 12 / 2 = $500.
+    ne_child_care_subsidy_provider_eligible: [false, true, false]
+    ne_child_care_subsidy: 500
+
+- name: A covered parent takes what's left of the bill beside her baby's own charge
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent: {age: 45}
+      mother: {age: 17, ne_dhhs_has_special_needs: true, own_children_in_household: 1}
+      baby: {age: 1, pre_subsidy_childcare_expenses: 6_000}
+    spm_units:
+      unit:
+        members: [grandparent, mother, baby]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [grandparent, mother, baby], state_code: NE}
+  output:
+    # $6,000 / 12 for the baby and ($12,000 - $6,000) / 12 for the mother.
+    ne_child_care_subsidy: 1_000
+
 - name: A third child in a center counts toward the in-home minimum
   period: 2026-01
   absolute_error_margin: 0.01
@@ -840,12 +925,33 @@
     ne_child_care_subsidy: 1_947
 
 - name: A third child in a center counts toward the in-home minimum before the rate matrix
-  period: 2025-09
+  period: 2025-01
   absolute_error_margin: 0.01
   input: *two_in_home_one_center
   output:
     # Three $12,000 / 12 charges.
     ne_child_care_subsidy: 3_000
+
+- name: A 5-year-old the program doesn't cover shares the bill when no adult is present
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 17}
+      baby: {age: 1, is_tax_unit_dependent: true}
+      brother: {age: 5, is_tax_unit_dependent: true, immigration_status: UNDOCUMENTED}
+    spm_units:
+      unit:
+        members: [mother, baby, brother]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [mother, baby, brother], state_code: NE}
+  output:
+    # The mother is past the age limit, so she counts as the parent. Her baby and
+    # brother split $12,000 / 12, and the program covers only the baby.
+    ne_child_care_subsidy: 500
 
 - name: A child with no provider takes no share of a sibling's bill
   period: 2026-01
@@ -869,7 +975,7 @@
     ne_child_care_subsidy: 500
 
 - name: A child with no provider takes no share of a sibling's bill before the rate matrix
-  period: 2025-09
+  period: 2025-01
   absolute_error_margin: 0.01
   input: *no_provider_sibling
   output:

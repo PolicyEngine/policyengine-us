@@ -43,17 +43,26 @@ class ne_child_care_subsidy(Variable):
             person("ne_child_care_subsidy_provider_type", period)
             != NEChildCareSubsidyProviderType.NONE
         )
+        # 392 NAC 2-004(H) and 3-001.02(C) require an approved, enrolled
+        # provider for each child the state pays for.
+        covered = eligible_child & person(
+            "ne_child_care_subsidy_provider_eligible", period
+        )
         # 392 NAC 2-006 treats a minor parent as the parent, so a parent over
-        # the age limit takes no share beside a covered child. The inputs
-        # identify one through is_parent or because nobody else in the unit is
-        # an adult. A covered minor there may be a sibling and keeps a share.
+        # the age limit takes no share while the bill can be for a covered
+        # child. The inputs identify one through is_parent, a spouse or the
+        # lack of any other adult in the unit. Under the last two, a covered
+        # minor may be a sibling and keeps a share.
         over_age_limit = person("age", period.this_year) >= p.age_threshold.base + 1
+        has_spouse = person.marital_unit.nb_persons() == 2
         other_adults = spm_unit.project(spm_unit.sum(~is_child)) - ~is_child
-        in_charge = (other_adults == 0) & ~(is_child & eligible_child)
+        in_charge = (has_spouse | (other_adults == 0)) & ~(is_child & eligible_child)
         parent = over_age_limit & (person("is_parent", period.this_year) | in_charge)
         child_with_bill = may_have_bill & ~parent
         bill_members = where(
-            spm_unit.project(spm_unit.any(child_with_bill & eligible_child)),
+            spm_unit.project(
+                spm_unit.any(child_with_bill & covered & ~charge_reported)
+            ),
             child_with_bill,
             may_have_bill,
         )
@@ -64,11 +73,6 @@ class ne_child_care_subsidy(Variable):
         split_bill = bill_members & ~charge_reported
         private_charge = bill_share + split_bill * spm_unit.project(
             unshared_bill / max_(spm_unit.sum(split_bill), 1)
-        )
-        # 392 NAC 2-004(H) and 3-001.02(C) require an approved, enrolled
-        # provider for each child the state pays for.
-        covered = eligible_child & person(
-            "ne_child_care_subsidy_provider_eligible", period
         )
         if not p.provider_rate_model_in_effect:
             childcare_expenses = spm_unit.sum(private_charge * covered)

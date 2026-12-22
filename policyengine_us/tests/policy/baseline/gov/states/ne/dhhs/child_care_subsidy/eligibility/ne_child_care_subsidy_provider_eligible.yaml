@@ -121,7 +121,7 @@
 - name: Case 10, an hourly center qualifies before the rate matrix starts.
   period: 2025-09
   input: &hourly_center
-    state_code: NE
+    state_code: {2025: NE}
     ne_child_care_subsidy_eligible_child: true
     ne_child_care_subsidy_provider_type: CENTER
     ne_child_care_subsidy_rate_unit: HOUR
@@ -158,3 +158,36 @@
   output:
     # Two children are in care, one short of the three in 392 NAC 2-014.01(C).
     ne_child_care_subsidy_provider_eligible: [false, false, false]
+
+- name: Case 13, a child who fails only the immigration test counts toward the in-home minimum.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      toddler: {age: 2, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+      preschooler: {age: 3, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+      kindergartner:
+        age: 5
+        immigration_status: UNDOCUMENTED
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+    spm_units:
+      spm_unit:
+        members: [parent, toddler, preschooler, kindergartner]
+    households:
+      household:
+        members: [parent, toddler, preschooler, kindergartner]
+        state_code: NE
+  output:
+    # 392 NAC 2-014.01(C) counts "children in care", and 1-001.04 defines child
+    # care by age. The program still covers only the two citizens.
+    ne_child_care_subsidy_eligible_child: [false, true, true, false]
+    ne_child_care_subsidy_provider_eligible: [false, true, true, false]
+
+- name: Case 14, a child with no provider is ineligible before the rate matrix starts.
+  period: 2025-01
+  input:
+    state_code: NE
+    ne_child_care_subsidy_eligible_child: true
+    ne_child_care_subsidy_provider_type: NONE
+  output:
+    ne_child_care_subsidy_provider_eligible: false

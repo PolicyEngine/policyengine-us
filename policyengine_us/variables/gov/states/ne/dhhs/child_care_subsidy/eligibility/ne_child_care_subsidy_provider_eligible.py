@@ -28,8 +28,11 @@ class ne_child_care_subsidy_provider_eligible(Variable):
         special_needs = person("ne_dhhs_has_special_needs", period.this_year)
         members = person.spm_unit.members
         # 392 NAC 2-014.01(C) counts the family's "children in care", whichever
-        # provider each one uses.
-        children_in_care = members("ne_child_care_subsidy_eligible_child", period) & (
+        # provider or immigration status each one has.
+        children_in_care = (
+            members("ne_child_care_subsidy_eligible_child", period)
+            | members("ne_child_care_subsidy_age_eligible", period)
+        ) & (
             members("ne_child_care_subsidy_provider_type", period)
             != NEChildCareSubsidyProviderType.NONE
         )

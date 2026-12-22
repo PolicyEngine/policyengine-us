@@ -14,21 +14,7 @@ class ne_child_care_subsidy_eligible_child(Variable):
     defined_for = StateCode.NE
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.ne.dhhs.child_care_subsidy.age_threshold
-        # CCDF Plan 2.2.1(c) explicitly declines an age extension based only
-        # on court supervision; do not treat that status as special needs.
-        age = person("age", period.this_year)
-        has_special_needs = person("ne_dhhs_has_special_needs", period.this_year)
-        enrolled = person.spm_unit("ne_child_care_subsidy_enrolled", period)
-        at_redetermination = person.spm_unit(
-            "ne_child_care_subsidy_at_redetermination", period
-        )
-        continuing = enrolled & ~at_redetermination
-        age_eligible = (
-            (age < p.base + 1)
-            | (continuing & (age < p.enrolled + 1))
-            | (has_special_needs & (age < p.special_needs + 1))
-        )
+        age_eligible = person("ne_child_care_subsidy_age_eligible", period)
         immigration_eligible = person(
             "is_ccdf_immigration_eligible_child", period.this_year
         )
