@@ -1,3 +1,11 @@
+## [2.240.4] - 2026-12-22
+
+### Fixed
+
+- Compare earnings with an estimate of support (the poverty guideline for one person plus tuition) when a filer aged 18 to 23 reports no support, so working students keep the refundable part of the American Opportunity Credit.
+- Apply the qualifying child relationship test to the federal Child Tax Credit and Oregon Kids Credit, exclude married taxpayers filing separately from the Oregon credit, and count every child who earns the filer any federal section 24 credit for the Utah Child Tax Credit.
+
+
 ## [2.240.3] - 2026-12-22
 
 ### Fixed
