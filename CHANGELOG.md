@@ -1,3 +1,10 @@
+## [2.241.1] - 2026-12-22
+
+### Fixed
+
+- Subtract California CalWORKs' $450 applicant earnings disregard once for each worker when rounding makes the family's two earnings totals differ slightly.
+
+
 ## [2.241.0] - 2026-12-22
 
 ### Added
