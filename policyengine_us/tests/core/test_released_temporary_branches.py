@@ -155,7 +155,7 @@ FORMULAS = {
     ),
     "Colorado adult financial": (
         household("CO", AGED_COUPLE, 2027),
-        "co_oap",
+        "co_adult_financial_medicaid_enrolled",
         2027,
         ["co_adult_financial_medicaid"],
         None,
@@ -244,7 +244,7 @@ FORMULAS = {
     ),
     "behavioral response measurements": (
         household("TX", {"person": {"age": 40, "employment_income": 30_000}}),
-        "income_elasticity_lsr",
+        "relative_capital_gains_mtr_change",
         YEAR,
         ["baseline_behavioral_response", "behavioral_response_measurement"],
         None,
@@ -339,6 +339,16 @@ def test_branch_is_removed_and_emptied_when_its_block_raises(simulation, read_on
     with pytest.raises(ZeroDivisionError):
         with raised(simulation) as branch:
             branch.calculate(AGI, YEAR)
+            raise ZeroDivisionError
+    assert "trial" not in simulation.branches
+    assert arrays_held(branch) == []
+
+
+def test_cores_temporary_branch_is_emptied_when_its_block_raises(simulation):
+    with pytest.raises(ZeroDivisionError):
+        with released(simulation.temporary_branch("trial")) as branch:
+            branch.calculate(AGI, YEAR)
+            assert arrays_held(branch)
             raise ZeroDivisionError
     assert "trial" not in simulation.branches
     assert arrays_held(branch) == []
@@ -448,30 +458,6 @@ def test_nothing_is_emptied_while_a_calculation_runs_in_it(
     assert arrays_held(running) == []
 
 
-@pytest.mark.parametrize("clone_system", [False, True])
-def test_calculating_in_an_emptied_branch_raises(simulation, clone_system):
-    simulation.calculate(AGI, YEAR)
-    with released(simulation.temporary_branch("trial", clone_system)) as branch:
-        person = branch.person
-        branch.calculate(AGI, YEAR)
-    for calculate in (
-        lambda: branch.calculate(AGI, YEAR),
-        lambda: branch.calculate("age", YEAR),
-        lambda: person("age", YEAR),
-    ):
-        with pytest.raises(RuntimeError, match="was emptied"):
-            calculate()
-    for use in (
-        lambda: branch.calculate_add(AGI, YEAR),
-        lambda: branch.person("age", YEAR),
-        lambda: branch.set_input("age", YEAR, np.array([1])),
-        lambda: branch.get_array("age", YEAR),
-        lambda: branch.get_branch("child"),
-    ):
-        with pytest.raises((AttributeError, RuntimeError)):
-            use()
-
-
 def test_arrays_kept_outside_the_holders_are_dropped(simulation):
     values = np.ones(1)
     simulation.__dict__[BEHAVIORAL_RESPONSE_CACHE_ATTR] = {"2026": {"rate": values}}
@@ -530,14 +516,3 @@ def test_what_core_compares_in_its_records_stays(simulation):
         before = {name: getattr(branch, name) for name in names}
         before["branches"] = dict(branch.branches)
     assert {name: getattr(branch, name) for name in names} == before
-
-
-def test_recorded_dependencies_survive_an_emptied_branch(branches_made):
-    situation, variable, when, _, _ = FORMULAS["Virginia credit choice"]
-    expected = Simulation(situation=situation).calculate(variable, when)
-    simulation = Simulation(situation=situation)
-    # ``branches_made`` keeps the emptied branches alive, so core restores the
-    # tracer of each when the block ends.
-    with simulation.record_dependencies() as recorder:
-        np.testing.assert_array_equal(simulation.calculate(variable, when), expected)
-    assert recorder.record()

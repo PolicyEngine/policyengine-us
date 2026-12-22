@@ -273,13 +273,6 @@ def get_branch_for_period(
     return get_override_branch(simulation, name, period, {})
 
 
-def _refuse_released(*args, **kwargs):
-    raise RuntimeError(
-        "This branch was emptied when the formula that opened it had finished "
-        "with it. Calculate inside the block that opens the branch."
-    )
-
-
 def release_branch(branch: Simulation) -> None:
     """Empty a branch that the formula which opened it has finished with.
 
@@ -288,12 +281,14 @@ def release_branch(branch: Simulation) -> None:
     and keeps the records until the outermost calculation returns. This drops
     what the recorded object holds, and leaves what core compares in its
     records: names, parents, child branches and counts of inputs. Arrays
-    already read from the branch keep their values. Calculating in the branch
-    afterwards raises ``RuntimeError``.
+    already read from the branch keep their values. The branch can't calculate
+    afterwards, because it no longer has a tax-benefit system.
 
     Branches created from it, at any depth, are emptied too; one it only
     refers to, such as a shared current-law copy, is not. If a calculation is
     still running in any of them, nothing is emptied.
+
+    Pass a branch, never the main simulation: that is emptied without an error.
     """
     family = [branch]
     for member in family:
@@ -308,7 +303,6 @@ def release_branch(branch: Simulation) -> None:
             if name in _HELD_OUTSIDE_POPULATIONS or isinstance(value, Population):
                 del state[name]
         member.populations = {}
-        member.calculate = _refuse_released
 
 
 @contextmanager
