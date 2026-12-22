@@ -8,22 +8,11 @@ MONTH = "2026-01"
 PAYMENT = "ne_child_care_subsidy"
 ATTENDANCE = "childcare_attending_days_per_month"
 ATTENDANCE_REPORTED = "ne_child_care_subsidy_attendance_reported"
-CHARGE = "pre_subsidy_childcare_expenses"
-CHARGE_REPORTED = "ne_child_care_subsidy_charge_reported"
 
 
 @pytest.mark.parametrize("mask_first", [True, False], ids=["mask-first", "mask-last"])
-@pytest.mark.parametrize(
-    "variable, values, report, mask, payments",
-    [
-        (CHARGE, [0, 120], CHARGE_REPORTED, [False, True], [100, 10]),
-        (ATTENDANCE, [1, 0], ATTENDANCE_REPORTED, [True, False], [39, 100]),
-    ],
-    ids=["charge", "attendance"],
-)
-def test_flat_reporting_masks_in_either_order(
-    mask_first, variable, values, report, mask, payments
-):
+def test_a_flat_reporting_mask_works_in_either_order(mask_first):
+    mask = [True, False]
     inputs = {
         "age": {YEAR: [4, 4]},
         "state_code": {YEAR: ["NE", "NE"]},
@@ -34,16 +23,19 @@ def test_flat_reporting_masks_in_either_order(
         "ne_child_care_subsidy_family_fee": {MONTH: [0, 0]},
         "spm_unit_pre_subsidy_childcare_expenses": {YEAR: [1_200, 1_200]},
     }
-    tracked_inputs = [(variable, {YEAR: values}), (report, {YEAR: mask})]
+    tracked_inputs = [(ATTENDANCE, {YEAR: [1, 0]}), (ATTENDANCE_REPORTED, {YEAR: mask})]
     if mask_first:
         tracked_inputs.reverse()
     simulation = Simulation(situation={**inputs, **dict(tracked_inputs)})
 
     payment = simulation.calculate(PAYMENT, MONTH)
     assert_array_equal(
-        simulation.calculate(report, YEAR), mask, err_msg=f"Observed payments {payment}"
+        simulation.calculate(ATTENDANCE_REPORTED, YEAR),
+        mask,
+        err_msg=f"Observed payments {payment}",
     )
-    assert_array_equal(payment, payments)
+    # One $39 day for the reported row and the $100 bill for the omitted row.
+    assert_array_equal(payment, [39, 100])
 
 
 @pytest.mark.parametrize("group_type", [list, tuple])

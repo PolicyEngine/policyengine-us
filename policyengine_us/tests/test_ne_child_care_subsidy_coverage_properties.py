@@ -22,6 +22,8 @@ eligible older children when it splits an aggregate bill. Before October 1,
 3. Before and after October 1, 2025, a lone child with a special need gets the
    same payment at 18 as at 17, with school attendance and the other rate inputs
    held fixed. The lone child receives the full aggregate bill share at both ages.
+4. Before October 1, 2025, changing the authorized rate unit leaves the
+   payment unchanged for every provider type.
 """
 
 import pytest
@@ -55,6 +57,8 @@ def nebraska(children, monthly_bill, monthly_fee, year=2026):
             person["childcare_attending_days_per_month"] = {year: child["days"]}
         if "in_school" in child:
             person["is_in_k12_school"] = {year: child["in_school"]}
+        if "rate_unit" in child:
+            person["ne_child_care_subsidy_rate_unit"] = {month: child["rate_unit"]}
         people[name] = person
     situation = {
         "people": people,
@@ -63,6 +67,8 @@ def nebraska(children, monthly_bill, monthly_fee, year=2026):
             "spm_unit": {
                 "members": members,
                 "ne_child_care_subsidy_eligible": {month: True},
+                # Historical months compute the fee directly from income.
+                "ne_child_care_subsidy_countable_income": {month: 0},
                 "ne_child_care_subsidy_family_fee": {month: monthly_fee},
                 "spm_unit_pre_subsidy_childcare_expenses": {year: monthly_bill * 12},
             }
@@ -261,3 +267,35 @@ def test_a_child_with_a_special_need_gets_the_same_payment_at_18(
         return nebraska({"child": child}, bill, fee, year)
 
     assert lone_child(18) == pytest.approx(lone_child(17), abs=TOLERANCE)
+
+
+@settings(max_examples=3, deadline=None)
+@example(year=2023, provider="CENTER", special_needs=False)
+@example(year=2024, provider="HOME_I_II", special_needs=False)
+@example(year=2024, provider="LICENSE_EXEMPT_FAMILY_HOME", special_needs=False)
+@example(year=2025, provider="LICENSE_EXEMPT_IN_HOME", special_needs=True)
+@example(year=2025, provider="LICENSE_EXEMPT_IN_HOME", special_needs=False)
+@example(year=2025, provider="NONE", special_needs=False)
+@given(
+    year=st.integers(min_value=2023, max_value=2025),
+    provider=st.sampled_from([*PROVIDERS, "LICENSE_EXEMPT_IN_HOME", "NONE"]),
+    special_needs=st.booleans(),
+)
+def test_historical_payment_is_independent_of_rate_unit(year, provider, special_needs):
+    child = {
+        "age": 6,
+        "special_needs": special_needs,
+        "days": None,
+        "provider": provider,
+    }
+    # One child, no nontraditional hours. Only a special need qualifies in-home
+    # care. An approved provider gets $1,200 / 12 - $0 = $100, otherwise $0.
+    approved = provider != "NONE" and (
+        provider != "LICENSE_EXEMPT_IN_HOME" or special_needs
+    )
+    expected = 100 if approved else 0
+    for unit in ("PARTIAL_DAY", "FULL_DAY", "FULL_PLUS_PARTIAL", "HOUR"):
+        children = {"child": {**child, "rate_unit": unit}}
+        assert nebraska(children, 100, 0, year) == pytest.approx(
+            expected, abs=TOLERANCE
+        )

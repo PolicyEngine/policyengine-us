@@ -117,3 +117,21 @@
         state_code: NE
   output:
     ne_child_care_subsidy_provider_eligible: [false, false]
+
+- name: Case 10, an hourly center qualifies before the rate matrix starts.
+  period: 2025-09
+  input: &hourly_center
+    state_code: NE
+    ne_child_care_subsidy_eligible_child: true
+    ne_child_care_subsidy_provider_type: CENTER
+    ne_child_care_subsidy_rate_unit: HOUR
+  output:
+    # A center and a reported unit suffice when the model uses billed charges.
+    ne_child_care_subsidy_provider_eligible: true
+
+- name: Case 11, an hourly center fails the rate matrix unit check.
+  period: 2025-10
+  input: *hourly_center
+  output:
+    # The matrix prices center care only in daily units.
+    ne_child_care_subsidy_provider_eligible: false

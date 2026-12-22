@@ -15,11 +15,13 @@ class ne_child_care_subsidy_provider_eligible(Variable):
     defined_for = "ne_child_care_subsidy_eligible_child"
     reference = (
         "https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/title-pdfs/Title_392.pdf/180#page=17",
+        "https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/title-pdfs/Title_392.pdf/180#page=23",
+        "https://dhhs.ne.gov/Child%20Care%20Documents/Rate%20Structure%20Frequently%20Asked%20Questions%20%28FAQ%29.pdf#page=1",
         "https://dhhs.ne.gov/Child%20Care%20Documents/ACF-118%20CCDF%20FFY%202025-2027%20For%20Nebraska%20-%20APPROVED.pdf#page=57",
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.ne.dhhs.child_care_subsidy.provider
+        p = parameters(period).gov.states.ne.dhhs.child_care_subsidy
         provider = person("ne_child_care_subsidy_provider_type", period)
         rate_unit = person("ne_child_care_subsidy_rate_unit", period)
         in_home = provider == NEChildCareSubsidyProviderType.LICENSE_EXEMPT_IN_HOME
@@ -30,7 +32,7 @@ class ne_child_care_subsidy_provider_eligible(Variable):
             == NEChildCareSubsidyProviderType.LICENSE_EXEMPT_IN_HOME
         )
         enough_children = (
-            person.spm_unit.sum(in_home_children) >= p.in_home_min_children
+            person.spm_unit.sum(in_home_children) >= p.provider.in_home_min_children
         )
         nontraditional_hours = person(
             "ne_child_care_subsidy_verified_nontraditional_hours", period
@@ -48,9 +50,13 @@ class ne_child_care_subsidy_provider_eligible(Variable):
             rate_unit == NEChildCareSubsidyRateUnit.HOUR,
             daily_unit,
         )
+        # 392 NAC 2-014 and 2-014.01 govern provider approval. Under 3-004.02,
+        # billing units follow enrollment. The DHHS FAQ confirms centers could
+        # bill hourly before July 2023. Only the matrix prices care by unit.
+        # The historical payment uses billed charges less the fee.
         return (
             (provider != NEChildCareSubsidyProviderType.NONE)
             & (rate_unit != NEChildCareSubsidyRateUnit.NONE)
-            & unit_compatible
+            & where(p.provider_rate_model_in_effect, unit_compatible, True)
             & in_home_condition
         )

@@ -613,7 +613,7 @@
     # min($100 monthly bill, $80 matrix cap) = $80.
     ne_child_care_subsidy: 80
 
-- name: A flat charge mask before the charges preserves the unitemized bill
+- name: A flat charge input keeps an omitted charge apart from a reported one
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -625,12 +625,11 @@
     ne_child_care_subsidy_eligible: [true, true]
     ne_child_care_subsidy_family_fee: [0, 0]
     spm_unit_pre_subsidy_childcare_expenses: {2026: [1_200, 1_200]}
-    ne_child_care_subsidy_charge_reported: {2026: [false, true]}
-    pre_subsidy_childcare_expenses: {2026: [0, 120]}
+    # -0.0 marks the omitted charge.
+    pre_subsidy_childcare_expenses: {2026: [-0.0, 120]}
   output:
     # The omitted row gets $1,200 / 12 = $100. The reported row gets $120 / 12 = $10.
     ne_child_care_subsidy: [100, 10]
-    ne_child_care_subsidy_charge_reported: {2026: [false, true]}
 
 - name: A flat attendance mask before the days preserves the omitted schedule
   period: 2026-01
@@ -696,3 +695,51 @@
     # One child is below the three-child minimum, and neither exception applies.
     ne_child_care_subsidy_provider_eligible: {"2025-09": false, "2025-10": false}
     ne_child_care_subsidy: {"2025-09": 0, "2025-10": 0}
+
+- name: Three hours of center care in June 2023 derive a partial day
+  period: 2023-06
+  absolute_error_margin: 0.01
+  input: &june_center
+    state_code: {2023: NE}
+    age: {2023: 4}
+    childcare_hours_per_day: {2023: 3}
+    ne_child_care_subsidy_provider_type: CENTER
+    ne_child_care_subsidy_eligible: true
+    ne_child_care_subsidy_countable_income: 0
+    spm_unit_pre_subsidy_childcare_expenses: {2023: 1_200}
+  output:
+    # 3 hours < the backdated 5-hour threshold. The bill is $1,200 / 12 - $0 = $100.
+    ne_child_care_subsidy_rate_unit: PARTIAL_DAY
+    ne_child_care_subsidy: 100
+
+- name: Hourly center care in June 2023 receives the same payment
+  period: 2023-06
+  absolute_error_margin: 0.01
+  input:
+    <<: *june_center
+    ne_child_care_subsidy_rate_unit: HOUR
+  output:
+    # The center could bill by the hour. The payment is $1,200 / 12 - $0 = $100.
+    ne_child_care_subsidy: 100
+
+- name: Verified nontraditional in-home care in September 2025 needs no weekly hours
+  period: 2025-09
+  absolute_error_margin: 0.01
+  input:
+    <<: *no_provider
+    age: {2025: 6}
+    ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+    ne_child_care_subsidy_verified_nontraditional_hours: true
+  output:
+    # Verified hours qualify this child for in-home care. $1,200 / 12 - $0 = $100.
+    ne_child_care_subsidy: 100
+
+- name: A provider marked NONE receives no June 2023 payment
+  period: 2023-06
+  absolute_error_margin: 0.01
+  input:
+    <<: *june_center
+    ne_child_care_subsidy_provider_type: NONE
+  output:
+    # No approved provider covers the bill. 0 x ($1,200 / 12) = $0.
+    ne_child_care_subsidy: 0

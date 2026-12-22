@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.tools.ne_child_care_inputs import (
     ATTENDANCE_INPUT,
-    CHARGE_INPUT,
     reported_child_care_input,
 )
 from policyengine_us.variables.gov.states.ne.dhhs.child_care_subsidy.rates.ne_child_care_subsidy_provider_type import (
@@ -31,10 +31,13 @@ class ne_child_care_subsidy(Variable):
         # the program's age limit, so the state pays nothing toward the bill
         # share of any other member, such as a teenager without a special need.
         eligible_child = person("ne_child_care_subsidy_eligible_child", period)
-        charge_reported = reported_child_care_input(
-            person, CHARGE_INPUT, period.this_year
-        )
-        bill_share = where(charge_reported, person(CHARGE_INPUT, period), 0)
+        # An omitted charge is -0.0 and reported free care is 0. With no charges
+        # in the simulation, Core returns equal shares of the unit's bill instead.
+        charge = person("pre_subsidy_childcare_expenses", period.this_year)
+        charge_reported = has_input_for_period(
+            person.simulation, "pre_subsidy_childcare_expenses", period.this_year
+        ) & ~np.signbit(charge)
+        bill_share = where(charge_reported, charge / MONTHS_IN_YEAR, 0)
         unit_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
         # Include covered-age 18-year-olds in the split of an aggregate bill.
         # Other under-18 members retain their shares even if care is uncovered.

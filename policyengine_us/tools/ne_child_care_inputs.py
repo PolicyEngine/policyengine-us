@@ -9,11 +9,7 @@ from policyengine_core.simulations import SimulationBuilder
 from policyengine_us.tools.general import has_input_for_period
 
 ATTENDANCE_INPUT = "childcare_attending_days_per_month"
-CHARGE_INPUT = "pre_subsidy_childcare_expenses"
-_REPORTS = {
-    ATTENDANCE_INPUT: "ne_child_care_subsidy_attendance_reported",
-    CHARGE_INPUT: "ne_child_care_subsidy_charge_reported",
-}
+_REPORTS = {ATTENDANCE_INPUT: "ne_child_care_subsidy_attendance_reported"}
 _loading_people = ContextVar("loading_ne_child_care_inputs", default=False)
 _flat_reports = ContextVar("loading_ne_child_care_flat_reports", default=None)
 
