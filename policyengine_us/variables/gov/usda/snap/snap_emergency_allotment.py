@@ -34,7 +34,8 @@ class snap_emergency_allotment(Variable):
         participating = eligible & (normal_allotment >= 1)
         # FNS leaves a state supplement out of the base benefit (question 15).
         # Maryland still paid its supplement in March 2020. A regular benefit
-        # entered as an input counts as federal, all of it.
+        # entered as an input counts as federal, all of it, unless it equals the
+        # calculated one, which can't be told apart from no entry.
         calculated = spm_unit("snap_allotment_before_eligibility", period)
         federal_allotment = where(
             normal_allotment == calculated,
