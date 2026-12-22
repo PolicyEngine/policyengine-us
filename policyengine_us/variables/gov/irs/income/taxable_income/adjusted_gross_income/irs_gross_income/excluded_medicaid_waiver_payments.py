@@ -12,7 +12,7 @@ class excluded_medicaid_waiver_payments(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/131",
+        "https://uscode.house.gov/us/usc/t26/s131/",
         "https://www.irs.gov/pub/irs-drop/n-14-07.pdf",
         "https://www.irs.gov/instructions/i1040gi",  # Schedule 1 line 8s
     )

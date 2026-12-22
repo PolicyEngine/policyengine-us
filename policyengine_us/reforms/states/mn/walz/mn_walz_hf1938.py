@@ -80,7 +80,29 @@ def create_mn_walz_hf1938_repeal() -> Reform:
             base_amt = p.base[filing_status]
             aged_blind_count = tax_unit("aged_blind_count", period)
             extra_amt = aged_blind_count * p.extra[filing_status]
-            std_ded = base_amt + extra_amt
+            unlimited_std_ded = base_amt + extra_amt
+            # The repeal leaves Minn. Stat. 290.0123, subd. 3 in place: as in
+            # the baseline, a filer whom another taxpayer can claim as a
+            # dependent is limited to the greater of a minimum amount or
+            # earned income plus an additional amount, up to the single base.
+            dependent_elsewhere = tax_unit(
+                "head_or_spouse_is_dependent_elsewhere", period
+            )
+            earned_income = tax_unit(
+                "standard_deduction_worksheet_earned_income", period
+            )
+            dependent_limit = max_(
+                p.dependent.amount,
+                min_(
+                    earned_income + p.dependent.additional_earned_income,
+                    p.base.SINGLE,
+                ),
+            )
+            std_ded = where(
+                dependent_elsewhere,
+                min_(unlimited_std_ded, dependent_limit),
+                unlimited_std_ded,
+            )
             # ... calculate standard deduction offset
             std_ded_offset = p.reduction.alternate.rate * std_ded
             agi = tax_unit("adjusted_gross_income", period)
@@ -123,10 +145,16 @@ def create_mn_walz_hf1938_repeal() -> Reform:
             # loss (Schedule M1CAT) in place of the federal one.
             federal_casualty_loss = tax_unit("casualty_loss_deduction", period)
             mn_casualty_loss = tax_unit("mn_casualty_loss_deduction", period)
+            # Subd. 6 (Minnesota's 10% medical floor) also stands under the
+            # repeal, as in the baseline.
+            federal_medical = tax_unit("medical_expense_deduction", period)
+            mn_medical = tax_unit("mn_medical_expense_deduction", period)
             mn_itm_deds = (
                 itm_deds_less_salt
                 - federal_casualty_loss
                 + mn_casualty_loss
+                - federal_medical
+                + mn_medical
                 + property_taxes
                 + charity_adjustment
             )
@@ -139,7 +167,7 @@ def create_mn_walz_hf1938_repeal() -> Reform:
                 tax_unit,
                 period,
                 [
-                    "medical_expense_deduction",
+                    "mn_medical_expense_deduction",
                     "mn_casualty_loss_deduction",
                     "wagering_losses_deduction",
                 ],
@@ -167,24 +195,23 @@ def create_mn_walz_hf1938_repeal() -> Reform:
 
         def formula(tax_unit, period, parameters):
             p = parameters(period).gov.states.mn.tax.income.credits.cdcc
-            person = tax_unit.members
-            # determine eligibility for Minnesota CDCC
-            filing_status = tax_unit("filing_status", period)
-            eligible = filing_status != filing_status.possible_values.SEPARATE
-            # calculate number of qualifying dependents
-            # ... children
-            age = person("age", period)
-            qualifies_by_age = age < p.child_age
-            # ... disability
-            non_head = ~person("is_tax_unit_head", period)
-            disabled = person("is_incapable_of_self_care", period)
-            qualifies_by_disability = non_head & disabled
-            dep_count = tax_unit.sum(qualifies_by_age | qualifies_by_disability)
-            # calculate qualifying care expenses
-            expense = tax_unit("tax_unit_childcare_expenses", period)
+            # The pre-2023 credit was the IRC 21 credit (Minn. Stat. 290.067,
+            # subd. 1(a)), as in the baseline: IRC 21(e)(2) and (4) for
+            # separate filers, IRC 21(b)(1) qualifying individuals, and the
+            # IRC 21(c) reduction for excluded dependent care benefits.
+            eligible = tax_unit("cdcc_filing_status_eligible", period)
+            dep_count = tax_unit("count_cdcc_eligible", period)
+            excluded_benefits = tax_unit("dependent_care_assistance_exclusion", period)
+            expense = max_(
+                tax_unit("cdcc_qualified_care_expenses", period) - excluded_benefits,
+                0,
+            )
             # ... cap expense by number of qualifying dependents
             eligible_count = min_(dep_count, p.maximum_dependents)
-            expense = min_(expense, p.maximum_expense * eligible_count)
+            expense = min_(
+                expense,
+                max_(p.maximum_expense * eligible_count - excluded_benefits, 0),
+            )
             # ... cap expense by lower earnings of head and spouse if present
             expense = min_(expense, tax_unit("min_head_spouse_earned", period))
             # calculate pre-phaseout credit amount

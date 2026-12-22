@@ -7,8 +7,8 @@ class is_aca_tax_family_member(Variable):
     label = "Member of the premium tax credit tax family"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/36B#c_1_D",
-        "https://www.law.cornell.edu/uscode/text/26/152#b_1",
+        "https://uscode.house.gov/us/usc/t26/s36B/#c-1-D",
+        "https://uscode.house.gov/us/usc/t26/s152/#b-1",
         "https://www.law.cornell.edu/cfr/text/26/1.36B-1#d_2",
         "https://www.law.cornell.edu/cfr/text/26/1.36B-2#b_3",
         "https://www.irs.gov/pub/irs-prior/i8962--2025.pdf#page=8",

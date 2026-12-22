@@ -15,7 +15,7 @@ class cdcc_treated_as_unmarried(Variable):
     definition_period = YEAR
     reference = (
         "https://uscode.house.gov/us/usc/t26/s21/#e-4",
-        "https://www.law.cornell.edu/uscode/text/26/129#a_2_C",
+        "https://uscode.house.gov/us/usc/t26/s129/#a-2-C",
     )
 
     def formula(tax_unit, period, parameters):

@@ -372,10 +372,10 @@
     refundable_ctc_barred_by_section_911_exclusion: true
     refundable_ctc: 0
 
-# The bill has no section 911 bar and no sunset, so the bar applies only to
-# years before 2025. The reform's parameter changes stop in 2039 (an existing
-# limitation), which leaves 2040 on the partial-refund branch: $825 here,
-# where the bill would pay the full credit. The bar must not zero it.
+# Both 2040 cases keep AFA on. The reform removes the section 911 bar from
+# 2025 onward, but its separate fully_refundable update ends in 2039.
+# That limit leaves a partial refund of $825 in 2040. The bill itself has
+# no sunset and would pay the full credit.
 - name: Section 911 filer keeps the reform's refundable CTC after 2039
   period: 2040
   absolute_error_margin: 0.01
@@ -426,3 +426,68 @@
     refundable_ctc_barred_by_section_911_exclusion: false
     refundable_ctc: 825
     pr_refundable_ctc: 825
+
+# Proposed section 24A(c)(1) counts a "specified child": one who lives with the
+# taxpayer, is younger and under 18, and gets the taxpayer's unpaid care. It has
+# no relationship test, so an unrelated dependent child keeps the 2,000 floor.
+- name: An unrelated child gets the reform's floor
+  period: 2025
+  reforms: policyengine_us.reforms.congress.afa.afa_other_dependent_credit.afa_other_dependent_credit
+  input:
+    gov.contrib.congress.afa.in_effect: true
+    people:
+      head: {age: 30, is_tax_unit_head: true, employment_income: 200_000}
+      other: {age: 10, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units: {tax_unit: {members: [head, other]}}
+    households: {household: {members: [head, other], state_code: TX}}
+  output:
+    # 3,600 - 50 x 88 steps of 1,000 above 112,500 is below 2,000. The second
+    # phase-out starts at 300,000.
+    ctc_lower_phase_out: 4_400
+    ctc: 2_000
+    refundable_ctc: 2_000
+
+- name: An own child and an unrelated child both count toward the reform's floor
+  period: 2025
+  reforms: policyengine_us.reforms.congress.afa.afa_other_dependent_credit.afa_other_dependent_credit
+  input:
+    gov.contrib.congress.afa.in_effect: true
+    people:
+      head: {age: 30, is_tax_unit_head: true, employment_income: 200_000}
+      own: {age: 8, is_tax_unit_dependent: true}
+      other: {age: 10, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units: {tax_unit: {members: [head, own, other]}}
+    households: {household: {members: [head, own, other], state_code: TX}}
+  output:
+    # 2 x 3,600 - 4,400 = 2,800 is below the floor of 2 x 2,000.
+    ctc: 4_000
+    refundable_ctc: 4_000
+
+- name: A 17-year-old filer does not count as a child on her own return
+  period: 2025
+  reforms: policyengine_us.reforms.congress.afa.afa_other_dependent_credit.afa_other_dependent_credit
+  input:
+    gov.contrib.congress.afa.in_effect: true
+    people:
+      head: {age: 17, is_tax_unit_head: true, is_tax_unit_dependent: false}
+      own: {age: 0, is_tax_unit_dependent: true}
+    tax_units: {tax_unit: {members: [head, own]}}
+    households: {household: {members: [head, own], state_code: TX}}
+  output:
+    ctc_qualifying_child_ignoring_filer_identification: [false, true]
+
+# The reform sets the $500 credit for other dependents to 0, and a filer with an
+# ITIN gets no federal child amount. Utah still counts the filer's child, as it
+# does without the reform.
+- name: A Utah filer with an ITIN keeps the state credit under the reform
+  period: 2025
+  reforms: policyengine_us.reforms.congress.afa.afa_other_dependent_credit.afa_other_dependent_credit
+  input:
+    gov.contrib.congress.afa.in_effect: true
+    people:
+      head: {age: 35, is_tax_unit_head: true, employment_income: 40_000, ssn_card_type: OTHER_NON_CITIZEN}
+      own: {age: 2, is_tax_unit_dependent: true}
+    tax_units: {tax_unit: {members: [head, own]}}
+    households: {household: {members: [head, own], state_code: UT}}
+  output:
+    ut_ctc_potential: 1_000
