@@ -10,8 +10,10 @@ values:
   # whole-dollar wage that raises the 2026 maximums of $624, $757 and $842 to
   # the published 2027 maximums of $648, $786 and $874 under ORC
   # 4141.30(B)(3). It also gives the published 2027 minimum average weekly
-  # wage of $365 (27.5% of $1,330 is $365.75). ORC 4141.01(R)(3) starts it on
-  # the Sunday of the calendar week that includes January 1.
+  # wage of $365 (27.5% of $1,330 is $365.75). BWC prints the same ODJFS wage
+  # raised to the next dollar, $1,331 for 2027 (ORC 4123.62(C)); ORC
+  # 4141.01(R)(3) rounds it down instead, to $1,330, and starts it on the
+  # Sunday of the calendar week that includes January 1.
   2026-12-27: 1_330
 
 metadata:

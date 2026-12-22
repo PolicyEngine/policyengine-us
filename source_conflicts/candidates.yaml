@@ -17401,7 +17401,7 @@ candidates:
 - id: us-oh:ui-minimum-average-weekly-wage-rounding
   program: unemployment-insurance
   years:
-    from: 2027
+    from: 2025
     type: calendar
   question: Is Ohio's minimum average weekly wage exactly 27.5% of the statewide average weekly wage, as ORC 4141.01(R)(1)
     states it, or that amount rounded down to a whole dollar, as ODJFS publishes it?
@@ -17412,14 +17412,23 @@ candidates:
   - kind: guidance
     citation: ODJFS, How UI Benefits are Calculated, "Minimum wages earned?" (2027)
     url: https://jfs.ohio.gov/unemployment-services/for-workers/resources/how-ui-benefits-are-calculated
+  - kind: policy
+    citation: ODJFS, Qualifying Week, Average Weekly Wage, and Weekly Benefit Amount, effective June 16, 2025, PDF
+      page 1
+    url: https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/OUIO/Qualifying_Week_AWW_and_WBA_FINAL.pdf#page=1
+  - kind: guidance
+    citation: Ohio Legislative Service Commission, FY 2026-27 ODJFS Greenbook, as enacted, PDF page 26 (2025 minimum)
+    url: https://www.lsc.ohio.gov/assets/legislation/136/hb96/en0/files/hb96-jfs-greenbook-as-enacted-136th-general-assembly.pdf#page=26
   readings:
     statute: The claimant needs "an average weekly wage of not less than twenty-seven and one-half per cent of the
       statewide average weekly wage". (R)(3) rounds the statewide wage down to the nearest dollar and states no rounding
-      for the 27.5% product.
+      for the 27.5% product. ODJFS's staff policy says the claimant's wage "must equal or exceed 27½ percent of the
+      statewide average weekly wage" and states no rounding of that product.
     other: ODJFS says "If you file your application during 2027, you must have an average weekly wage of at least $365",
-      which is the product rounded down.
+      which is the product rounded down. The Greenbook gives "$338 on average per week for 2025", also rounded down.
   example: For 2027 the statewide wage is $1,330 and 27.5% of it is $365.75. An average weekly wage of $365 qualifies
-    under the ODJFS page and not under the statute.
+    under the ODJFS page and not under the statute. For 2025 the wage was $1,230 and the product $338.25, against the
+    printed $338.
   pe_us:
     follows: statute
     code:
@@ -17429,9 +17438,11 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12750
   state: ruled
-  note: PE-US compares the whole-dollar average weekly wage with the unrounded product. The readings differ only for
-    an average weekly wage of exactly $365 in 2027; in 2026 the product was exactly $352, so they agreed. The $1,330
-    is derived from the published 2027 maximums, because ODJFS does not print it.
+  note: PE-US compares the average weekly wage, which ORC 4141.01(O)(2) rounds down to a whole dollar, with the unrounded
+    product. In 2027 the readings differ only for a rounded average of $365. In 2026 the product was exactly $352, so
+    they agreed. PE-US encodes the statewide wage only from December 28, 2025, so 2025 is not modeled. The $1,330 is
+    derived from the published 2027 maximums, because ODJFS does not print it, and matches the $1,331 that BWC prints
+    for the same wage raised to the next dollar (ORC 4123.62(C)).
 - id: us-ok:eitc-2020-rules-claimant-filing-exception
   program: income-tax
   years:
