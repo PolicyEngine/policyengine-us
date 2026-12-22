@@ -12,6 +12,17 @@ REVIEWED_APPLIED_CREDIT_EXTERNAL_REFERENCES = {
         "variables/gov/states/de/tax/income/credits/eitc/de_eitc.py",
         "variables/gov/states/de/tax/income/credits/eitc/refundability_calculation/de_income_tax_if_claiming_non_refundable_eitc.py",
     },
+    "ar_additional_tax_credit_for_qualified_individuals": {
+        # Checked only via has_input_for_period to detect caller overrides
+        # before comparing regular vs low-income or joint vs separate paths.
+        "variables/gov/states/ar/tax/income/ar_files_separately.py",
+        "variables/gov/states/ar/tax/income/ar_uses_low_income_tax_tables.py",
+    },
+    "ar_personal_credits": {
+        # Checked only when the caller explicitly inputs ar_personal_credits
+        # to infer required 65 Special retirement exemption waivers.
+        "variables/gov/states/ar/tax/income/exemptions/ar_claims_retirement_or_disability_benefits_exemption_person.py",
+    },
     "az_dependent_tax_credit": {
         # Arizona refundable dependent credit contrib reform references
         # "az_dependent_tax_credit" only as the ordering key for

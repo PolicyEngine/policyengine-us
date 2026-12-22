@@ -386,6 +386,24 @@ def _edge_cases(states):
         }
         for state in states
     ]
+    # Arkansas active-duty military pay waiver case (verifies ar_agi_indiv
+    # reference includes waived military_service_income).
+    if "AR" in states:
+        edge.append(
+            {
+                "state": "AR",
+                "adults": [
+                    adult(
+                        40,
+                        employment_income=40_000.0,
+                        military_service_income=5_000.0,
+                        ar_claims_military_service_income_exemption=False,
+                    ),
+                    adult(38, employment_income=40_000.0),
+                ],
+                "dependents": [],
+            }
+        )
     return edge
 
 
@@ -473,7 +491,16 @@ def _own_amounts(sim, year, column):
         return np.asarray(sim.calculate(name, year), dtype=float)
 
     if column == "ar_agi_indiv":
-        return np.maximum(calc("ar_gross_income_indiv") - calc("ar_exemptions"), 0)
+        claims_mil = np.asarray(
+            sim.calculate("ar_claims_military_service_income_exemption", year),
+            dtype=bool,
+        )
+        waived_mil = np.where(
+            claims_mil, 0.0, np.maximum(calc("military_service_income"), 0.0)
+        )
+        return np.maximum(
+            calc("ar_gross_income_indiv") + waived_mil - calc("ar_exemptions"), 0
+        )
     if column == "de_agi_indiv":
         return np.maximum(
             calc("de_pre_exclusions_agi")

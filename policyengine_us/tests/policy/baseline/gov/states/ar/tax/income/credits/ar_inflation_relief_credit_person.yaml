@@ -56,7 +56,10 @@
         members: [person1, person2]
         state_code: AR
   output:
-    ar_inflation_relief_credit_person: [150, 120]
+    # Under Act 1 of 2022S3 / Act 6 §4(b)(1)(B), (d), each spouse filing
+    # separately on the same return (Status 4) is limited to their own
+    # individual tax liability ($99 on $10,000 taxable income in 2022).
+    ar_inflation_relief_credit_person: [99, 120]
 
 - name: Single-adult HoH household with $98,200 taxable income
   period: 2022

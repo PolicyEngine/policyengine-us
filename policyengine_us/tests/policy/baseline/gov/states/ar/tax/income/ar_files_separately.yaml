@@ -271,6 +271,93 @@
     people:
       person1:
         age: 40
+        employment_income: 37_000
+        charitable_cash_donations: 10_000
+      person2:
+        age: 38
+        partnership_s_corp_income: -10
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: AR
+  output:
+    ar_gross_income_indiv: [37_000, -10]
+    # Separate path: person1 37,000 - 10,000 = 27,000, regular table $645;
+    # person2 has $0 taxable income and qualifies for $60 additional credit,
+    # so separate nets 645 - 60 = 585.
+    ar_income_tax_before_non_refundable_credits_indiv: [645, 0]
+    # Joint path: net taxable income 36,990 - 10,000 = 26,990, regular table
+    # $641, joint additional credit $0 (phases out above 25,800 and reaches $0
+    # above 26,900), so joint nets 641.
+    # Separate (585) < joint (641), but person2's total income is negative.
+    ar_files_separately: false
+    ar_income_tax_before_non_refundable_credits_unit: 641
+    # 641 - 2 x 29 personal credits = 583
+    ar_non_refundable_credits: 58
+    ar_income_tax: 583
+
+- name: Head partnership loss of $10 also forces a joint return
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 40
+        partnership_s_corp_income: -10
+      person2:
+        age: 38
+        employment_income: 37_000
+        charitable_cash_donations: 10_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: AR
+  output:
+    ar_gross_income_indiv: [-10, 37_000]
+    ar_income_tax_before_non_refundable_credits_indiv: [0, 645]
+    # Same as above with the spouses swapped: joint 641 - 58 = 583.
+    ar_files_separately: false
+    ar_income_tax: 583
+
+- name: Spouse with zero total income can still file separately (regression)
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 37_000
+        charitable_cash_donations: 10_000
+      person2:
+        age: 38
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: AR
+  output:
+    # Zero is not negative. Separate 645 - 60 = 585 < joint 645 (taxable 27,000,
+    # additional credit 0), so the couple files separately.
+    ar_files_separately: true
+    ar_income_tax_before_non_refundable_credits_unit: 645
+    # 645 - 58 personal credits - 60 additional credit = 527
+    ar_income_tax: 527
+
+- name: Spouse partnership loss of $10 at $27,850 wages files jointly on regular table after additional credit
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 40
         employment_income: 27_850
       person2:
         age: 38
@@ -285,71 +372,15 @@
         state_code: AR
   output:
     ar_gross_income_indiv: [27_850, -10]
-    # Separate path: person1 27,850 - 2,410 = 25,440, 2024 Regular Income Tax
-    # Table row $25,400-$25,500: $584 (p.31); person2 has no taxable income.
     ar_income_tax_before_non_refundable_credits_indiv: [584, 0]
-    # Separate additional credit: 60 each (25,440 and 0 are below 25,800) = 120,
-    # so the separate path nets 584 - 120 = 464.
-    # Joint path: AGI 27,850 - 10 = 27,840, joint low income table (0-1
-    # dependents) row $27,801-$27,900: $470 (p.29); the joint additional credit
-    # 120 - ceil((27,840 - 25,800) / 100) x 10 phases out to 0, so it nets 470.
+    # Joint regular table on 27,840 - 4,820 = 23,020 is $502 less $120 joint
+    # additional credit = $382, beating both the $470 low-income table and
+    # separate $464; 502 - 58 personal - 120 additional = 324.
     ar_low_income_tax_joint: [470, 0]
-    # Separate (464) < joint (470), but person2's total income is negative.
     ar_files_separately: false
-    ar_income_tax_before_non_refundable_credits_unit: 470
-    # 470 - 2 x 29 personal credits = 412
-    ar_non_refundable_credits: 58
-    ar_income_tax: 412
-
-- name: Head partnership loss of $10 also forces a joint return
-  period: 2024
-  input:
-    people:
-      person1:
-        age: 40
-        partnership_s_corp_income: -10
-      person2:
-        age: 38
-        employment_income: 27_850
-    tax_units:
-      tax_unit:
-        members: [person1, person2]
-        filing_status: JOINT
-    households:
-      household:
-        members: [person1, person2]
-        state_code: AR
-  output:
-    ar_gross_income_indiv: [-10, 27_850]
-    ar_income_tax_before_non_refundable_credits_indiv: [0, 584]
-    # Same as above with the spouses swapped: joint 470 - 58 = 412.
-    ar_files_separately: false
-    ar_income_tax: 412
-
-- name: Spouse with zero total income can still file separately (regression)
-  period: 2024
-  input:
-    people:
-      person1:
-        age: 40
-        employment_income: 27_850
-      person2:
-        age: 38
-    tax_units:
-      tax_unit:
-        members: [person1, person2]
-        filing_status: JOINT
-    households:
-      household:
-        members: [person1, person2]
-        state_code: AR
-  output:
-    # Zero is not negative. Separate 584 - 120 = 464 < joint 470 (AGI 27,850,
-    # row $27,801-$27,900), so the couple files separately.
-    ar_files_separately: true
-    ar_income_tax_before_non_refundable_credits_unit: 584
-    # 584 - 58 personal credits - 120 additional credits = 406
-    ar_income_tax: 406
+    ar_income_tax_before_non_refundable_credits_unit: 502
+    ar_non_refundable_credits: 178
+    ar_income_tax: 324
 
 - name: Both spouses with positive income keep the cheaper separate election (regression)
   period: 2024
@@ -380,10 +411,7 @@
     # 2,110 - 58 = 2,052
     ar_income_tax: 2_052
 
-- name: Spouse partnership loss of $300 files jointly, where the joint and separate paths tie (issue 9680)
-  # The tie already keeps this couple on the joint path (strict <), so this case
-  # passes without the negative-income rule. The $10 loss cases above isolate
-  # the rule.
+- name: Spouse partnership loss of $300 files jointly on regular table after additional credit (issue 9680)
   period: 2024
   input:
     people:
@@ -402,20 +430,16 @@
         members: [person1, person2]
         state_code: AR
   output:
-    # Joint AGI 28,450 - 300 = 28,150, joint low income table row
-    # $28,101-$28,200: $501 (p.29). Separately, person1's 26,040 falls in the
-    # regular row $26,000-$26,100: $606 (p.31), less 45 + 60 of additional
-    # credits = 501, a tie, which keeps the joint return; the negative total
-    # income also requires it.
-    ar_low_income_tax_joint: [501, 0]
+    # Joint regular table on 28,150 - 4,820 = 23,330 is $513 less $120 joint
+    # additional credit = $393; gross income $28,450 exceeds the 2024 low-income
+    # cap (§ 26-51-301(g) / § 26-51-403(b)), and separate is $501.
+    ar_uses_low_income_tax_tables: false
     ar_income_tax_before_non_refundable_credits_indiv: [606, 0]
     ar_files_separately: false
-    # 501 - 58 = 443
-    ar_income_tax: 443
+    # 513 - 58 personal - 120 additional = 335
+    ar_income_tax: 335
 
 - name: Spouse capital loss of $500 files jointly, where the joint path is already cheaper
-  # The joint path costs less even without the negative-income rule, so this
-  # case does not isolate the rule. The $10 loss cases above do.
   period: 2024
   input:
     people:
@@ -436,14 +460,592 @@
   output:
     # person2's total income is the -500 capital loss.
     ar_gross_income_indiv: [27_850, -500]
-    # Separate path: person1 27,850 - 2,410 = 25,440, row $25,400-$25,500:
-    # $584 (p.31), less 60 + 60 of additional credits = 464.
     ar_income_tax_before_non_refundable_credits_indiv: [584, 0]
-    # Joint path: AGI 27,850 - 500 = 27,350, joint low income table row
-    # $27,301-$27,400: $418 (p.29); the joint additional credit
-    # 120 - ceil((27,350 - 25,800) / 100) x 10 phases out to 0, so it nets 418.
+    # Joint regular table on 27,350 - 4,820 = 22,530 is $485 less $120 joint
+    # additional credit = $365, beating both low-income $418 and separate $464.
     ar_low_income_tax_joint: [418, 0]
-    # Joint (418) < separate (464), so the couple files jointly either way.
     ar_files_separately: false
-    # 418 - 58 = 360
-    ar_income_tax: 360
+    # 485 - 58 personal - 120 additional = 307
+    ar_income_tax: 307
+
+- name: 2023 inflation relief credit differences steer joint filing with retirement waiver
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p1:
+        age: 66
+        employment_income: 99_600
+        taxable_pension_income: 300
+      p2:
+        age: 66
+        employment_income: 2_500
+    tax_units:
+      tu:
+        members: [p1, p2]
+        filing_status: JOINT
+    households:
+      hh:
+        members: [p1, p2]
+        state_code: AR
+  output:
+    ar_files_separately: false
+    ar_income_tax: 4_003
+
+- name: 2023 inflation relief credit grants $0 to a spouse with zero taxable income (Act 6 §4)
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p1:
+        age: 66
+        employment_income: 50_000
+        taxable_pension_income: 500
+      p2:
+        age: 66
+        employment_income: 2_200
+    tax_units:
+      tu:
+        members: [p1, p2]
+        filing_status: JOINT
+    households:
+      hh:
+        members: [p1, p2]
+        state_code: AR
+  output:
+    ar_files_separately: false
+    ar_income_tax: 1_219
+
+- name: Line 24 adjustment does not make spouse Line 23 total income negative for separate filing
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 37_000
+        charitable_cash_donations: 10_000
+      spouse:
+        age: 40
+        taxable_pension_income: 500
+        ar_other_subtractions: 10
+    tax_units:
+      tu:
+        members: [head, spouse]
+    households:
+      hh:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_files_separately: true
+    ar_income_tax: 527
+
+- name: Fixed joint income guards prevent double-dipping retirement exemption and 65 Special
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 67, employment_income: 49_784, taxable_pension_income: 5_000, ar_agi_joint: 49_784}
+      b: {age: 66, taxable_pension_income: 5_000, ar_agi_joint: 0}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_income_tax: 1_231
+
+- name: Lumped joint AGI with non-candidate wage earner preserves spouse retirement waiver
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 67, employment_income: 50_000, ar_agi_joint: 50_400}
+      b: {age: 66, taxable_pension_income: 400, ar_agi_joint: 0}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_income_tax: 1_215
+
+- name: Supplying calculated pre-credit joint tax preserves single 65 Special waiver
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 66
+        employment_income: 50_000
+        taxable_pension_income: 400
+        ar_income_tax_before_non_refundable_credits_joint: 1_450
+    tax_units:
+      tu: {members: [a]}
+    households:
+      hh: {members: [a], state_code: AR}
+  output:
+    ar_income_tax: 1_381
+
+- name: Supplying calculated pre-credit individual tax preserves separate 65 Special waivers
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 67
+        employment_income: 40_000
+        taxable_pension_income: 400
+        ar_income_tax_before_non_refundable_credits_indiv: 1_060
+      b:
+        age: 66
+        employment_income: 40_000
+        taxable_pension_income: 400
+        ar_income_tax_before_non_refundable_credits_indiv: 1_060
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_income_tax: 1_982
+
+- name: 2022 Act 141 civilian-only election unlocks separate filing even when ar_agi_indiv is replayed
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    people:
+      a: {age: 50, employment_income: 230_000, charitable_cash_donations: 10_000, ar_agi_indiv: 230_000}
+      b: {age: 48, military_retirement_pay: 5_000, taxable_pension_income: 4_990, partnership_s_corp_income: -5_000, ar_agi_indiv: 0}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_files_separately: true
+    ar_claims_retirement_or_disability_benefits_exemption_person: [false, true]
+    ar_income_tax: 10_494.80
+
+- name: 2025 post-Act-358 optimizer retains civilian-only election to unlock separate filing
+  period: 2025
+  absolute_error_margin: 0.05
+  input:
+    people:
+      a: {age: 50, employment_income: 230_000, charitable_cash_donations: 10_000}
+      b: {age: 48, military_retirement_pay: 5_000, taxable_pension_income: 4_990, partnership_s_corp_income: -5_000}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_files_separately: true
+    ar_claims_military_retirement_exemption_person: [false, false]
+    ar_capped_retirement_or_disability_benefits_exemption_person: [0, 4_990]
+    ar_income_tax: 8_371
+
+- name: Joint capital gains net spouses gains and losses together on Arkansas return
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 60_000, non_sch_d_capital_gains: 12_000}
+      b: {age: 38, long_term_capital_gains: -12_000}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_income_tax: 1_669
+
+- name: 2023 federal SEPARATE couple filing jointly in Arkansas receives joint standard deduction
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 22_500}
+      b: {age: 38, employment_income: 4_000}
+    tax_units:
+      tu: {members: [a, b], filing_status: SEPARATE}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_files_separately: false
+    ar_standard_deduction_joint: [4_680, 0]
+    ar_income_tax: 0
+
+- name: 2023 inflation-relief individual-tax cap applies for federal SEPARATE couples
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 60_000}
+      b: {age: 38, employment_income: 7_000}
+    tax_units:
+      tu: {members: [a, b], filing_status: SEPARATE}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_income_tax: 1_844
+
+- name: Replaying tax-unit pre-credit tax preserves retirement optimization for couples
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 67, employment_income: 40_000, taxable_pension_income: 400}
+      b: {age: 66, employment_income: 40_000, taxable_pension_income: 400}
+    tax_units:
+      tu: {members: [a, b], ar_income_tax_before_non_refundable_credits_unit: 2_120}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_income_tax: 1_982
+
+- name: 2025 Act 358 civilian-only election preserved when ar_agi_indiv is replayed
+  period: 2025
+  absolute_error_margin: 0.05
+  input:
+    people:
+      a: {age: 50, employment_income: 230_000, charitable_cash_donations: 10_000, ar_agi_indiv: 230_000}
+      b: {age: 48, military_retirement_pay: 5_000, taxable_pension_income: 4_990, partnership_s_corp_income: -5_000, ar_agi_indiv: 0}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_files_separately: true
+    ar_claims_military_retirement_exemption_person: [false, false]
+    ar_income_tax: 8_371
+
+- name: 2025 Act 358 civilian-only election preserved when ar_agi_joint is replayed
+  period: 2025
+  absolute_error_margin: 0.05
+  input:
+    people:
+      a: {age: 50, employment_income: 230_000, charitable_cash_donations: 10_000, ar_agi_joint: 230_000}
+      b: {age: 48, military_retirement_pay: 5_000, taxable_pension_income: 4_990, partnership_s_corp_income: -5_000, ar_agi_joint: 0}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_files_separately: true
+    ar_claims_military_retirement_exemption_person: [false, false]
+    ar_income_tax: 8_371
+
+- name: Pre-credit override preserves low-income military pay waiver and credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 26_700, military_service_income: 100, ar_income_tax_before_non_refundable_credits_joint: 295}
+      b: {age: 38, ar_income_tax_before_non_refundable_credits_joint: 0}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_claims_military_service_income_exemption: [false, false]
+    ar_income_tax: 147
+
+- name: Pre-credit unit override preserves low-income military retirement waiver and credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 26_700, military_retirement_pay: 100}
+      b: {age: 38}
+    tax_units:
+      tu: {members: [a, b], ar_income_tax_before_non_refundable_credits_unit: 295}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_claims_military_retirement_exemption_person: [false, false]
+    ar_income_tax: 147
+
+- name: 2021 Act 141 optimizer waives both retirement exemptions for Low Income Tax Tables
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 23_000, military_retirement_pay: 100}
+      b: {age: 38}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_claims_military_retirement_exemption_person: [false, false]
+    ar_capped_retirement_or_disability_benefits_exemption_person: [0, 0]
+    ar_income_tax: 116
+
+- name: Lumped joint AGI prefers aged spouse waiver to preserve 65 Special credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 67, employment_income: 28_000, taxable_pension_income: 400, ar_agi_joint: 29_400}
+      b: {age: 58, employment_income: 1_000, taxable_pension_income: 400, ar_agi_joint: 0}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_claims_retirement_or_disability_benefits_exemption_person: [false, true]
+    ar_income_tax: 325
+
+- name: Lumped joint AGI honors explicit military service exemption election
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 67, employment_income: 50_000, military_service_income: 400, ar_agi_joint: 50_400, ar_claims_military_service_income_exemption: true}
+      b: {age: 66, taxable_pension_income: 400, ar_agi_joint: 0}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_claims_retirement_or_disability_benefits_exemption_person: [false, false]
+    ar_income_tax: 1_215
+
+- name: Federal SEPARATE couple nets capital gains and losses on Arkansas joint return
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 60_000, non_sch_d_capital_gains: 12_000}
+      b: {age: 38, long_term_capital_gains: -12_000}
+    tax_units:
+      tu: {members: [a, b], filing_status: SEPARATE}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_taxable_capital_gains_joint: [0, 0]
+    ar_income_tax: 1_669
+
+- name: Capital losses do not reduce section 26-51-301(b) gross income threshold
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 26_000, long_term_capital_gains: -3_000, railroad_benefits: 15_000}
+      b: {age: 38}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_income_tax: 148
+
+- name: Capital losses do not reduce section 26-51-301(g) all-source low-income threshold
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 29_300, taxable_pension_income: 100, long_term_capital_gains: -3_000}
+      b: {age: 38}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_income_tax: 260
+
+- name: Arkansas retains frozen January 2005 $5,000 IRC 129 dependent care exclusion in 2026
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      a: {age: 35, employment_income: 60_000, dependent_care_employer_benefits: 7_500}
+      b: {age: 35, employment_income: 60_000}
+      c: {age: 5}
+    tax_units:
+      tu: {members: [a, b, c], dependent_care_assistance_qualified_expenses: 7_500}
+    households:
+      hh: {members: [a, b, c], state_code: AR}
+  output:
+    ar_taxable_dependent_care_benefits: [2_500, 0, 0]
+    ar_income_tax: 3_222
+
+- name: Arkansas retains frozen January 2005 $5,000 IRC 129 dependent care exclusion in 2021
+  period: 2021
+  absolute_error_margin: 0.05
+  input:
+    people:
+      a: {age: 35, employment_income: 60_000, dependent_care_employer_benefits: 9_000}
+      b: {age: 35, employment_income: 60_000}
+      c: {age: 5}
+    tax_units:
+      tu: {members: [a, b, c], dependent_care_assistance_qualified_expenses: 9_000}
+    households:
+      hh: {members: [a, b, c], state_code: AR}
+  output:
+    ar_taxable_dependent_care_benefits: [4_000, 0, 0]
+    ar_income_tax: 4_850
+
+- name: SSI counts toward Arkansas all-source low-income threshold
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 66, employment_income: 16_000, ssi: 3_600}
+    tax_units:
+      tu: {members: [a]}
+    households:
+      hh: {members: [a], state_code: AR}
+  output:
+    ar_income_tax: 54
+
+- name: Excluded dependent care salary reductions count toward Arkansas all-source low-income threshold
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 35, employment_income: 26_300, dependent_care_employer_benefits: 4_000}
+      b: {age: 35, employment_income: 4_000}
+      c: {age: 5}
+    tax_units:
+      tu: {members: [a, b, c], dependent_care_assistance_qualified_expenses: 4_000}
+    households:
+      hh: {members: [a, b, c], state_code: AR}
+  output:
+    ar_income_tax: 180
+
+- name: Illicit income is included in Arkansas gross income and all-source cutoff
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 26_300, taxable_pension_income: 100, illicit_income: 4_000}
+      b: {age: 38}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_income_tax: 396
+
+- name: Fixed ar_taxable_income_joint on spouse blocks double-dipping retirement exemption and 65 Special
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 67, employment_income: 49_784, taxable_pension_income: 5_000, ar_taxable_income_joint: 0}
+      b: {age: 66, taxable_pension_income: 5_000, ar_taxable_income_joint: 44_844}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_income_tax: 1_231
+
+- name: Fixed ar_agi_indiv preserves waived retirement exemption on separate filing path
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 67, employment_income: 40_000, taxable_pension_income: 400, ar_agi_indiv: 40_400}
+      b: {age: 66, employment_income: 40_000, taxable_pension_income: 400, ar_agi_indiv: 40_400}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_income_tax: 1_982
+
+- name: Single filer supplied ar_taxable_income_joint preserves retirement waiver for 65 Special
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 66, employment_income: 50_000, taxable_pension_income: 400, ar_taxable_income_joint: 47_930}
+    tax_units:
+      tu: {members: [a]}
+    households:
+      hh: {members: [a], state_code: AR}
+  output:
+    ar_income_tax: 1_381
+
+- name: 2022 Act 141 automatic optimizer elects civilian-only exemption to unlock separate filing
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    people:
+      a: {age: 50, employment_income: 230_000, charitable_cash_donations: 10_000}
+      b: {age: 48, military_retirement_pay: 5_000, taxable_pension_income: 4_990, partnership_s_corp_income: -5_000}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_files_separately: true
+    ar_claims_retirement_or_disability_benefits_exemption_person: [false, true]
+    ar_income_tax: 10_494.80
+
+- name: Direct capped retirement exemption override blocks fake waiver for 65 Special
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p: {age: 66, employment_income: 50_000, ar_capped_retirement_or_disability_benefits_exemption_person: 500}
+    tax_units:
+      tu: {members: [p], filing_status: SINGLE}
+    households:
+      hh: {members: [p], state_code: AR}
+  output:
+    ar_claims_retirement_or_disability_benefits_exemption_person: true
+    ar_personal_credits_base: 49
+
+- name: Unused separate pre-credit override does not block unmarried retirement optimization
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p: {age: 66, employment_income: 50_000, taxable_pension_income: 400, ar_income_tax_before_non_refundable_credits_indiv: 0}
+    tax_units:
+      tu: {members: [p], filing_status: SINGLE}
+    households:
+      hh: {members: [p], state_code: AR}
+  output:
+    ar_claims_retirement_or_disability_benefits_exemption_person: false
+    ar_income_tax: 1_381
+
+- name: Equal pension and active-duty military pay tie waives pension while keeping military exclusion
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 66, employment_income: 50_000, taxable_pension_income: 400, military_service_income: 400, ar_agi_joint: 50_400}
+    tax_units:
+      tu: {members: [a]}
+    households:
+      hh: {members: [a], state_code: AR}
+  output:
+    ar_claims_retirement_or_disability_benefits_exemption_person: false
+    ar_claims_military_service_income_exemption: true
+
+- name: Calculated ar_agi_indiv does not block joint Low Income Tax Table retirement waiver
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 26_300, taxable_pension_income: 100, ar_agi_indiv: 26_400}
+      b: {age: 38, ar_agi_indiv: 0}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_income_tax: 76
+
+- name: Calculated ar_taxable_income_joint does not block joint Low Income Tax Table retirement waiver
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 26_300, taxable_pension_income: 100, ar_taxable_income_joint: 21_460}
+      b: {age: 38, ar_taxable_income_joint: 0}
+    tax_units:
+      tu: {members: [a, b]}
+    households:
+      hh: {members: [a, b], state_code: AR}
+  output:
+    ar_income_tax: 76

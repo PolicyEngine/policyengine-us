@@ -1,0 +1,15 @@
+description: Whether Arkansas taxpayers claiming less than the $6,000 retirement cap in exempt military retirement pay may also claim the remaining cap against non-military employer-sponsored retirement or IRA income.
+values:
+  2015-01-01: false
+  # Act 358 of 2023 amends A.C.A. § 26-51-307(f) effective for tax years
+  # beginning on or after January 1, 2023.
+  2023-01-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Arkansas military retirement allows remaining retirement cap
+  reference:
+    - title: Arkansas Act 141 of 2017, section 3 (A.C.A. § 26-51-307(f), prohibiting combining military and civilian retirement exemptions for 2018-2022)
+      href: https://www.arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/2017R/Public/ACT141.pdf#page=5
+    - title: Arkansas Act 358 of 2023, sections 1 and 2 (A.C.A. § 26-51-307(f)(2), effective January 1, 2023)
+      href: https://www.arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/2023R/Public/ACT358.pdf

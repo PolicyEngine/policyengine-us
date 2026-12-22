@@ -1,0 +1,12 @@
+description: Additional unindexed personal tax credit amount for Arkansas filers who are age 65 or older, blind, or deaf under Ark. Code Ann. § 26-51-501(a)(1)(B)-(D) and (a)(2)(B).
+values:
+  2014-01-01: 20
+metadata:
+  unit: currency-USD
+  period: year
+  label: Arkansas additional personal tax credit amount (aged, blind, or deaf)
+  reference:
+    - title: Ark. Code Ann. § 26-51-501(a)(1)(B)-(D), (a)(2)(B) (additional $20.00 credit for blind, deaf, or age 65 or older)
+      href: https://law.justia.com/codes/arkansas/title-26/subtitle-5/chapter-51/subchapter-5/section-26-51-501/
+    - title: Ark. Code Ann. § 26-51-501(d)-(e) (CPI-U indexing applies only to adjusted individual and joint credits in § 26-51-501(d)(1)-(2))
+      href: https://law.justia.com/codes/arkansas/title-26/subtitle-5/chapter-51/subchapter-5/section-26-51-501/

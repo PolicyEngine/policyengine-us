@@ -18,8 +18,21 @@ class ar_standard_deduction_joint(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ar.tax.income.deductions
         filing_status = person.tax_unit("filing_status", period)
+        statuses = filing_status.possible_values
+        has_spouse = person.tax_unit.any(person("is_tax_unit_spouse", period))
+        # A married couple in the same tax unit filing jointly in Arkansas
+        # (Status 2) receives the Arkansas joint standard deduction under
+        # A.C.A. § 26-51-430 regardless of federal filing status; a single-
+        # spouse SEPARATE tax unit (Status 5) keeps the separate deduction.
+        effective_status = statuses.encode(
+            where(
+                (filing_status == statuses.SEPARATE) & has_spouse,
+                statuses.JOINT,
+                filing_status.decode(),
+            )
+        )
         is_head = person("is_tax_unit_head", period)
         # Arkansas grants each taxpayer and spouse a deduction in 26-51-430.
         # DFA says the deduction does not apply to dependents.
         # Keep each filer's entitlement rather than the instructions' restriction.
-        return is_head * p.standard[filing_status]
+        return is_head * p.standard[effective_status]

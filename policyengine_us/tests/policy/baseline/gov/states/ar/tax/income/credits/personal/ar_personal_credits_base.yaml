@@ -23,7 +23,7 @@
         members: [person1, person2]
         filing_status: SURVIVING_SPOUSE
   output:
-    ar_personal_credits_base: 319
+    ar_personal_credits_base: 247
 
 - name: Head and spouse eligible for the maximum amount of personal tax credits 
   period: 2022
@@ -50,7 +50,7 @@
         members: [person1, person2]
         filing_status: SURVIVING_SPOUSE
   output:
-    ar_personal_credits_base: 319
+    ar_personal_credits_base: 247
 
 - name: Head and spouse ineligible for the aged credit amounts 
   period: 2022
@@ -77,7 +77,7 @@
         members: [person1, person2]
         filing_status: SURVIVING_SPOUSE
   output:
-    ar_personal_credits_base: 203
+    ar_personal_credits_base: 167
 
 - name: Head and spouse ineligible for the aged special credit amounts 
   period: 2022
@@ -104,7 +104,7 @@
         members: [person1, person2]
         filing_status: SURVIVING_SPOUSE
   output:
-    ar_personal_credits_base: 261
+    ar_personal_credits_base: 207
 
 - name: Not head or spouse are ineligible for any credits
   period: 2022
@@ -137,7 +137,7 @@
         members: [person1, person2, person3]
         filing_status: SURVIVING_SPOUSE
   output:
-    ar_personal_credits_base: 319
+    ar_personal_credits_base: 247
 
 - name: Joint filers are ineligible for the filing status
   period: 2022
@@ -164,7 +164,7 @@
         members: [person1, person2]
         filing_status: JOINT
   output:
-    ar_personal_credits_base: 290
+    ar_personal_credits_base: 218
 
 - name: Not blind or deaf filers are not receiving the blind or deaf amounts
   period: 2022
@@ -191,7 +191,7 @@
         members: [person1, person2]
         filing_status: SURVIVING_SPOUSE
   output:
-    ar_personal_credits_base: 203
+    ar_personal_credits_base: 167
 
 - name: Single age-66 filer with Roth conversion loses aged special credit due to retirement exemption
   period: 2022
@@ -211,9 +211,9 @@
         filing_status: SINGLE
   output:
     ar_retirement_or_disability_benefits_exemption_person: 5_000
-    ar_personal_credits_base: 58
+    ar_personal_credits_base: 49
 
-- name: Arkansas personal tax credits are $26 each in 2015
+- name: Arkansas indexed personal credits are $26 and additional credits are statutory $20 in 2015
   period: 2015
   input:
     people:
@@ -238,10 +238,11 @@
         members: [person1, person2]
         filing_status: SURVIVING_SPOUSE
   output:
-    # 11 credits at $26 (DFA 2015 instructions, Lines 7A and 7B)
-    ar_personal_credits_base: 286
+    # 3 indexed credits (2 head/spouse + surviving spouse) at $26 + 8 statutory $20 credits
+    # (2 aged + 2 blind + 2 deaf under § 26-51-501(a) + 2 65 Special under § 26-51-307(d)(1)) = 238
+    ar_personal_credits_base: 238
 
-- name: Arkansas personal tax credits are $26 each in 2019
+- name: Arkansas indexed personal credits are $26 and additional credits are statutory $20 in 2019
   period: 2019
   input:
     people:
@@ -266,10 +267,11 @@
         members: [person1, person2]
         filing_status: SURVIVING_SPOUSE
   output:
-    # 11 credits at $26 (DFA 2019 instructions, Lines 7A and 7B)
-    ar_personal_credits_base: 286
+    # 3 indexed credits (2 head/spouse + surviving spouse) at $26 + 8 statutory $20 credits
+    # (2 aged + 2 blind + 2 deaf under § 26-51-501(a) + 2 65 Special under § 26-51-307(d)(1)) = 238
+    ar_personal_credits_base: 238
 
-- name: Arkansas personal tax credits are $29 each in 2020
+- name: Arkansas indexed personal credits are $29 and additional credits are statutory $20 in 2020
   period: 2020
   input:
     people:
@@ -294,8 +296,9 @@
         members: [person1, person2]
         filing_status: SURVIVING_SPOUSE
   output:
-    # 11 credits at $29 (DFA 2020 instructions, Lines 7A and 7B)
-    ar_personal_credits_base: 319
+    # 3 indexed credits (2 head/spouse + surviving spouse) at $29 + 8 statutory $20 credits
+    # (2 aged + 2 blind + 2 deaf under § 26-51-501(a) + 2 65 Special under § 26-51-307(d)(1)) = 247
+    ar_personal_credits_base: 247
 
 - name: Arkansas 65 Special credit for a military retiree aged 66 (2017)
   period: 2017
@@ -313,8 +316,8 @@
         members: [person1]
         state_code: AR
   output:
-    # Military retirement was claimed on the Line 17 retirement exemption before 2018, so no 65 Special credit: 2 credits at $26
-    ar_personal_credits_base: 52
+    # Military retirement was claimed on the Line 17 retirement exemption before 2018, so no 65 Special credit: $26 base + $20 aged = $46
+    ar_personal_credits_base: 46
 
 - name: Arkansas 65 Special credit for a military retiree aged 66 (2018)
   period: 2018
@@ -332,5 +335,314 @@
         members: [person1]
         state_code: AR
   output:
-    # From 2018 military retirement has its own exemption line, so the 65 Special credit applies: 3 credits at $26
-    ar_personal_credits_base: 78
+    # From 2018 military retirement has its own exemption line, so the statutory $20 65 Special credit applies: $26 base + $20 aged + $20 65 Special = $66
+    ar_personal_credits_base: 66
+
+- name: Arkansas aged joint filers with $581 pensions keep exemption under statutory $20 65 Special credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 65
+        employment_income: 49_784
+        taxable_pension_income: 581
+      spouse:
+        age: 67
+        taxable_pension_income: 581
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    # Under A.C.A. § 26-51-307(d)(1), 65 Special is $20 (unindexed), whereas
+    # each $581 pension exemption saves ~$23 at 3.9%, so both keep exemptions.
+    ar_claims_retirement_or_disability_benefits_exemption_person: [true, true]
+    ar_capped_retirement_or_disability_benefits_exemption_person: [581, 581]
+    ar_personal_credits_base: 98
+    ar_income_tax: 1_231
+
+- name: Arkansas aged joint filers with small pensions take statutory $20 65 Special credit over retirement exemption
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 65
+        employment_income: 49_784
+        taxable_pension_income: 400
+      spouse:
+        age: 67
+        taxable_pension_income: 400
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    # Each $400 pension exemption saves ~$15.60 < $20 statutory 65 Special.
+    ar_claims_retirement_or_disability_benefits_exemption_person: [false, false]
+    ar_capped_retirement_or_disability_benefits_exemption_person: [0, 0]
+    ar_personal_credits_base: 138
+    ar_income_tax: 1_222
+
+- name: Arkansas aged joint filers with large pensions keep retirement exemption over 65 Special credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 65
+        employment_income: 49_784
+        taxable_pension_income: 5_000
+      spouse:
+        age: 67
+        taxable_pension_income: 5_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_claims_retirement_or_disability_benefits_exemption_person: [true, true]
+    ar_capped_retirement_or_disability_benefits_exemption_person: [5_000, 5_000]
+    ar_personal_credits_base: 98
+    ar_income_tax: 1_231
+
+- name: Arkansas aged joint filers optimize 65 Special credit per spouse independently
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 65
+        employment_income: 49_784
+        taxable_pension_income: 400
+      spouse:
+        age: 67
+        taxable_pension_income: 5_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_claims_retirement_or_disability_benefits_exemption_person: [false, true]
+    ar_capped_retirement_or_disability_benefits_exemption_person: [0, 5_000]
+    ar_personal_credits_base: 118
+    ar_income_tax: 1_227
+
+- name: Arkansas aged military retiree with small remaining pension cap waives pension exemption while keeping military exemption
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 66
+        employment_income: 50_000
+        military_retirement_pay: 5_500
+        taxable_pension_income: 2_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [person1]
+        state_code: AR
+  output:
+    ar_claims_retirement_or_disability_benefits_exemption_person: false
+    ar_capped_retirement_or_disability_benefits_exemption_person: 5_500
+    ar_personal_credits_base: 69
+
+- name: Arkansas pre-2018 aged military retiree with small retirement waives shared exemption for 65 Special credit
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 66
+        employment_income: 50_000
+        military_retirement_pay: 300
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [person1]
+        state_code: AR
+  output:
+    ar_claims_retirement_or_disability_benefits_exemption_person: false
+    ar_capped_retirement_or_disability_benefits_exemption_person: 0
+    ar_personal_credits_base: 66
+
+- name: Unused separate-filing override does not block optimization for couple with negative-income spouse
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 66
+        employment_income: 50_000
+        taxable_pension_income: 400
+      spouse:
+        age: 66
+        self_employment_income: -1_000
+        ar_agi_indiv: -1_000
+    tax_units:
+      tu:
+        members: [head, spouse]
+    households:
+      hh:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_claims_retirement_or_disability_benefits_exemption_person: [false, false]
+    ar_income_tax: 1_176
+
+- name: Supplied 2022 capped retirement exemption of $1,000 keeps civilian election over $5,000 military retirement (Act 141 §3)
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p:
+        age: 66
+        employment_income: 50_000
+        military_retirement_income: 5_000
+        taxable_pension_income: 1_000
+        ar_capped_retirement_or_disability_benefits_exemption_person: 1_000
+    tax_units:
+      tu:
+        members: [p]
+        filing_status: SINGLE
+    households:
+      hh:
+        members: [p]
+        state_code: AR
+  output:
+    ar_capped_retirement_or_disability_benefits_exemption_person: 1_000
+    ar_income_tax: 1_757
+
+- name: Fixed 2022 ar_exemptions=1000 with $5,000 military retirement and $1,000 pension bars 65 Special
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p:
+        age: 66
+        employment_income: 50_000
+        military_retirement_income: 5_000
+        taxable_pension_income: 1_000
+        ar_exemptions: 1_000
+    tax_units:
+      tu:
+        members: [p]
+        filing_status: SINGLE
+    households:
+      hh:
+        members: [p]
+        state_code: AR
+  output:
+    ar_claims_retirement_or_disability_benefits_exemption_person: true
+    ar_personal_credits_base: 49
+    ar_income_tax: 1_757
+
+- name: Fixed 2022 ar_agi_joint=55000 with $5,000 military retirement and $1,000 pension preserves civilian election (Act 141 §3)
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p:
+        age: 66
+        employment_income: 50_000
+        military_retirement_income: 5_000
+        taxable_pension_income: 1_000
+        ar_agi_joint: 55_000
+    tax_units:
+      tu:
+        members: [p]
+        filing_status: SINGLE
+    households:
+      hh:
+        members: [p]
+        state_code: AR
+  output:
+    ar_claims_retirement_or_disability_benefits_exemption_person: true
+    ar_personal_credits_base: 49
+    ar_income_tax: 1_757
+
+- name: Fixed ar_personal_credits_base including 65 Special requires waiving pension exemption
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p:
+        age: 66
+        employment_income: 50_000
+        taxable_pension_income: 500
+    tax_units:
+      tu:
+        members: [p]
+        ar_personal_credits_base: 69
+    households:
+      hh:
+        members: [p]
+        state_code: AR
+  output:
+    ar_claims_retirement_or_disability_benefits_exemption_person: false
+    ar_income_tax: 1_385
+
+- name: Fixed ar_personal_credits_base with one 65 Special waives only one spouse's pension exemption
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 65
+        employment_income: 49_784
+        taxable_pension_income: 581
+      spouse:
+        age: 67
+        taxable_pension_income: 5_000
+    tax_units:
+      tu:
+        members: [head, spouse]
+        ar_personal_credits_base: 118
+    households:
+      hh:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_claims_retirement_or_disability_benefits_exemption_person: [false, true]
+    ar_income_tax: 1_235
+
+- name: Fixed ar_personal_credits_potential including 65 Special requires waiving pension exemption
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p:
+        age: 66
+        employment_income: 50_000
+        taxable_pension_income: 500
+    tax_units:
+      tu:
+        members: [p]
+        ar_personal_credits_potential: 69
+    households:
+      hh:
+        members: [p]
+        state_code: AR
+  output:
+    ar_claims_retirement_or_disability_benefits_exemption_person: false
+    ar_income_tax: 1_385

@@ -103,8 +103,7 @@
     ar_income_tax: 4_431
 
 - name: Tax unit with taxsimid 77552 in e21.its.csv and e21.ots.csv
-  # High error margin because of rounding in the tax tables
-  absolute_error_margin: 5
+  absolute_error_margin: 0.01
   period: 2021
   input:
     people:
@@ -112,10 +111,12 @@
         age: 66
         employment_income: 14_010
         taxable_interest_income: 5_505.0
+        ssi: 0  # not in TAXSIM35
       person2:
         age: 66
         employment_income: 7_010
         taxable_interest_income: 5_505.0
+        ssi: 0  # not in TAXSIM35
       person3:
         age: 11
       person4:
@@ -137,8 +138,11 @@
     ar_income_tax_before_non_refundable_credits_joint: [933, 0, 0, 0, 0]
     ar_income_tax_before_non_refundable_credits_unit: 462
     ar_files_separately: true
-    ar_personal_credits: [261]
-    ar_non_refundable_credits: 261
+    # 5 indexed credits (2 spouses + 3 dependents) at $29 + 2 ordinary 65+ credits at $20
+    # (A.C.A. § 26-51-501(a)(2)(B)) + 2 65 Special credits at $20 (A.C.A. § 26-51-307(d)(1)) = 225
+    # (TAXSIM-35/Form AR1000F Line 7A indexes all 9 boxes to $29 -> 261).
+    ar_personal_credits: [225]
+    ar_non_refundable_credits: 225
     ar_refundable_credits: 0
     # ar_income_tax: 687.03 expected value from TAXSIM35
 
@@ -310,8 +314,8 @@
     # Tax: $5,662.67 - $29 = $5,633.67
     ar_income_tax: 5_633.67
 
-- name: Case 10, 2024 joint filer where low income table is cheaper and joint path wins.
-  absolute_error_margin: 1
+- name: Case 10, 2024 joint filer where regular table plus additional credit beats low income table.
+  absolute_error_margin: 0.01
   period: 2024
   input:
     people:
@@ -336,22 +340,54 @@
         members: [person1, person2]
         state_fips: 5  # AR
   output:
-    # Joint AGI: $27,000 (within low income table range for 0-1 dep)
-    # Low income table tax: $376
-    # Regular rate tax on taxable income $22,180: higher → low income table used
-    ar_uses_low_income_tax_tables: true
-    # Net taxable income uses AGI ($27,000) since low income table active
-    ar_net_taxable_income_joint: [27_000, 0]
+    # Joint AGI: $27,000 (low income table tax: $376; additional credit starts phasing out above $25,800 and reaches $0 above $26,900 -> $376)
+    # Regular table on taxable income $22,180: $472 - $120 joint additional credit = $352 < $376
+    # Regular table wins after the Additional Tax Credit for Qualified Individuals.
+    ar_uses_low_income_tax_tables: false
+    ar_net_taxable_income_joint: [22_180, 0]
     ar_low_income_tax_joint: [376, 0]
-    # Separate path: indiv tax $554.69, additional credit $60 (income < $25,800)
-    #   net separate = $554.69 - $60 = $494.69
-    # Joint path: low income table $376, additional credit $0 (AGI > $25,800)
-    #   net joint = $376
-    # Joint ($376) < Separate ($494.69) → files jointly
     ar_files_separately: false
-    # Personal credits: 2 * $29 = $58
+    # Personal credits: 2 * $29 = $58; additional credit: $120
+    # Tax: $472 - $58 - $120 = $294
     ar_personal_credits: [58]
-    ar_income_tax: 318
+    ar_income_tax: 294
+
+- name: Case 10b, 2024 joint filer where low income table is cheaper after additional credit and joint path wins.
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 26_000
+      person2:
+        age: 38
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        premium_tax_credit: 0
+        local_income_tax: 0
+        state_sales_tax: 0
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        snap: 0
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_fips: 5  # AR
+  output:
+    # Joint AGI: $26,000 -> low income table tax $272, additional credit $100 -> $172
+    # Regular table on taxable income $21,180 -> $438 - $120 = $318 > $172
+    ar_uses_low_income_tax_tables: true
+    ar_net_taxable_income_joint: [26_000, 0]
+    ar_low_income_tax_joint: [272, 0]
+    ar_files_separately: false
+    # Personal credits: 2 * $29 = $58; additional credit: $100
+    # Tax: $272 - $58 - $100 = $114
+    ar_personal_credits: [58]
+    ar_income_tax: 114
 
 - name: Case 9, 2024 joint filers using low income tax table with 2 dependents.
   absolute_error_margin: 1
@@ -452,7 +488,7 @@
     # 961 - 58 = 903
     ar_income_tax: 903
 
-- name: Married joint couple, spouse loss offsets wages, positive combined income on the low income table
+- name: Married joint couple, spouse loss offsets wages, gross income above low income limit uses regular table
   absolute_error_margin: 0.01
   period: 2024
   input:
@@ -476,20 +512,54 @@
     # Combined AGI = 47,050 - 21,000 = 26,050; taxable income =
     # 26,050 - 4,820 = 21,230.
     ar_taxable_income_joint: [21_230, 0]
-    # Low income table (joint, 0-1 dependents), 26,000 < 26,050 <= 26,100: 283.
+    # Under Ark. Code §§ 26-51-301(g) and 26-51-403(b), business/partnership
+    # losses are deductions when computing AGI rather than reductions to gross
+    # income; $47,050 gross income exceeds the 2024 joint low-income cap.
+    ar_uses_low_income_tax_tables: false
+    ar_net_taxable_income_joint: [21_230, 0]
+    # 2024 Regular Income Tax Table row $21,200-$21,300: $441.
+    ar_income_tax_before_non_refundable_credits_joint: [441, 0]
+    ar_files_separately: false
+    ar_income_tax_before_non_refundable_credits_unit: 441
+    # Additional credit on $21,230 (< $25,800): full $120.
+    ar_additional_tax_credit_for_qualified_individuals: 120
+    # Personal credits 2 x 29 = 58; 58 + 120 = 178.
+    ar_non_refundable_credits: 178
+    # 441 - 178 = 263
+    ar_income_tax: 263
+
+- name: Married joint couple, spouse loss offsets wages within gross-income cap on the low income table
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 27_050
+      person2:
+        age: 38
+        partnership_s_corp_income: -1_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: AR
+  output:
+    ar_agi_joint: [27_050, -1_000]
+    ar_taxable_income_joint: [21_230, 0]
+    # Gross income $27,050 is within the 2024 joint low-income cap;
+    # low income table (joint, 0-1 dependents), 26,000 < 26,050 <= 26,100: 283.
     ar_low_income_tax_joint: [283, 0]
-    # Regular table: 21,230 x 3.4% - 281.37 = 721.82 - 281.37 = 440.45 > 283.
     ar_uses_low_income_tax_tables: true
-    # The low income table uses AGI rather than taxable income.
     ar_net_taxable_income_joint: [26_050, 0]
     ar_income_tax_before_non_refundable_credits_joint: [283, 0]
     ar_files_separately: false
     ar_income_tax_before_non_refundable_credits_unit: 283
-    # Additional credit: 120 - ceil((26,050 - 25,800) / 100) x 5 x 2 = 120 - 30 = 90.
     ar_additional_tax_credit_for_qualified_individuals: 90
-    # Personal credits 2 x 29 = 58; 58 + 90 = 148.
     ar_non_refundable_credits: 148
-    # 283 - 148 = 135
     ar_income_tax: 135
 
 - name: Married joint couple, spouse loss exactly cancels wages, zero combined income
@@ -583,7 +653,9 @@
     ar_agi_joint: [30_000, -45_000]
     # Combined AGI = 30,000 - 45,000 = -15,000; max(0, -15,000 - 4,820) = 0.
     ar_taxable_income_joint: [0, 0]
-    ar_low_income_tax_joint: [0, 0]
+    # $30,000 gross income exceeds the 2024 low-income cap, so the low-income
+    # table is ineligible, while regular tax on $0 taxable income is $0.
+    ar_uses_low_income_tax_tables: false
     ar_net_taxable_income_joint: [0, 0]
     ar_income_tax_before_non_refundable_credits_joint: [0, 0]
     # Person2's total income is negative, so the couple must file jointly
@@ -659,3 +731,962 @@
     # Combined AGI = 60,000 - 20,000 = 40,000; taxable income =
     # 40,000 - 4,400 (2021 joint standard deduction) = 35,600.
     ar_taxable_income_joint: [35_600, 0]
+
+- name: Military and civilian retirement optimizers select one consistent winning election (R12)
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 230_000
+        charitable_cash_donations: 10_000
+      spouse:
+        age: 38
+        military_retirement_income: 500
+        taxable_pension_income: 500
+        partnership_s_corp_income: -500
+    tax_units:
+      tu:
+        members: [head, spouse]
+    households:
+      hh:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_files_separately: true
+    ar_income_tax: 8_371
+
+- name: Explicit military retirement claim under Act 141 is mutually exclusive with civilian claim (R12)
+  absolute_error_margin: 0.01
+  period: 2022
+  input:
+    people:
+      a:
+        age: 66
+        employment_income: 50_000
+        taxable_pension_income: 6_000
+        military_retirement_income: 1_000
+        ar_claims_military_retirement_exemption_person: true
+    households:
+      hh:
+        members: [a]
+        state_code: AR
+  output:
+    ar_claims_retirement_or_disability_benefits_exemption_person: false
+    ar_income_tax: 1_786
+
+- name: Waived active-duty military pay is included in separate-filing individual AGI (R12)
+  absolute_error_margin: 1
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 40_000
+        military_service_income: 5_000
+        ar_claims_military_service_income_exemption: false
+      spouse:
+        age: 38
+        employment_income: 40_000
+    tax_units:
+      tu:
+        members: [head, spouse]
+    households:
+      hh:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_agi_indiv: [45_000, 40_000]
+    ar_income_tax: 2_225
+
+- name: Per-person joint AGI inference optimizes per-person military pay and retirement elections (R12/R14)
+  absolute_error_margin: 1
+  period: 2025
+  input:
+    people:
+      head:
+        age: 67
+        employment_income: 50_000
+        taxable_pension_income: 400
+        military_service_income: 400
+        ar_agi_joint: 50_400
+      spouse:
+        age: 66
+        military_service_income: 200
+        ar_agi_joint: 200
+    tax_units:
+      tu:
+        members: [head, spouse]
+    households:
+      hh:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_claims_military_service_income_exemption: [true, false]
+    ar_claims_retirement_or_disability_benefits_exemption_person: [false, false]
+    ar_income_tax: 1_222
+
+- name: Aggregate ar_exemptions override implies retirement claim and precludes 65 Special (R12)
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      a:
+        age: 66
+        ar_gross_income_joint: 50_000
+        ar_exemptions: 500
+    households:
+      hh:
+        members: [a]
+        state_code: AR
+  output:
+    ar_claims_retirement_or_disability_benefits_exemption_person: true
+    ar_income_tax: 1_366
+
+- name: Federal SEPARATE two-spouse mandatory Arkansas joint return qualifies for low-income relief (R12)
+  absolute_error_margin: 1
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 26_500
+      spouse:
+        age: 38
+        long_term_capital_gains: -100
+    tax_units:
+      tu:
+        members: [head, spouse]
+        filing_status: SEPARATE
+    households:
+      hh:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_income_tax: 76
+
+- name: Federal SEPARATE two-spouse mandatory Arkansas joint return receives $300 joint inflation relief (R12)
+  absolute_error_margin: 1
+  period: 2023
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 110_000
+      spouse:
+        age: 38
+        long_term_capital_gains: -100
+    tax_units:
+      tu:
+        members: [head, spouse]
+        filing_status: SEPARATE
+    households:
+      hh:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_income_tax: 4_433.64
+
+- name: Form 4797 ordinary loss does not reduce gross-income zero-tax threshold (R12)
+  absolute_error_margin: 1
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 26_000
+        railroad_benefits: 15_000
+      spouse:
+        age: 38
+        other_net_gain_person: -3_000
+    tax_units:
+      tu:
+        members: [head, spouse]
+    households:
+      hh:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_income_tax: 148
+
+- name: Supplied joint AGI restores capital loss when testing gross-income zero-tax threshold (R12)
+  absolute_error_margin: 1
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        ar_agi_joint: 23_000
+        railroad_benefits: 15_000
+        long_term_capital_gains: -3_000
+      spouse:
+        age: 38
+    tax_units:
+      tu:
+        members: [head, spouse]
+    households:
+      hh:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_income_tax: 148
+
+- name: All-source low-income threshold includes employee pretax health premiums (R12)
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 30_300
+        pre_tax_health_insurance_premiums: 4_000
+      spouse:
+        age: 38
+    tax_units:
+      tu:
+        members: [head, spouse]
+    households:
+      hh:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_uses_low_income_tax_tables: false
+    ar_income_tax: 260
+
+- name: Federal SEPARATE two-spouse mandatory Arkansas joint return gets $5,000 dependent-care cap (R12)
+  absolute_error_margin: 1
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 100_000
+        dependent_care_employer_benefits: 2_500
+      spouse:
+        age: 38
+        employment_income: 15_000
+        partnership_s_corp_income: -20_000
+        dependent_care_employer_benefits: 2_500
+      c1:
+        age: 5
+      c2:
+        age: 7
+    tax_units:
+      tu:
+        members: [head, spouse, c1, c2]
+        filing_status: SEPARATE
+        dependent_care_assistance_qualified_expenses: 5_000
+    households:
+      hh:
+        members: [head, spouse, c1, c2]
+        state_code: AR
+  output:
+    ar_income_tax: 2_781
+
+- name: Arkansas dependent-care exclusion reduces Arkansas childcare credit per IRC 21(c) (R12)
+  absolute_error_margin: 1
+  period: 2025
+  input:
+    people:
+      head:
+        age: 35
+        employment_income: 60_000
+        dependent_care_employer_benefits: 5_000
+      child:
+        age: 5
+    tax_units:
+      tu:
+        members: [head, child]
+        dependent_care_assistance_qualified_expenses: 5_000
+    spm_units:
+      su:
+        members: [head, child]
+        childcare_expenses: 5_000
+    households:
+      hh:
+        members: [head, child]
+        state_code: AR
+  output:
+    ar_federal_cdcc: 0
+    ar_income_tax: 1_542
+
+- name: Active-duty and civilian retirement optimizers choose one compatible election (R13)
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 230_000
+        charitable_cash_donations: 10_000
+      spouse:
+        age: 38
+        military_service_income: 500
+        taxable_pension_income: 500
+        partnership_s_corp_income: -500
+    tax_units:
+      tu:
+        members: [head, spouse]
+    households:
+      hh:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_files_separately: true
+    ar_income_tax: 8_371
+
+- name: Act 141 joint AGI inference respects explicit military retirement election (R13)
+  absolute_error_margin: 0.01
+  period: 2022
+  input:
+    people:
+      a:
+        age: 66
+        employment_income: 50_000
+        military_retirement_income: 6_000
+        taxable_pension_income: 1_000
+        military_service_income: 5_000
+        ar_claims_military_retirement_exemption_person: true
+        ar_agi_joint: 56_000
+    households:
+      hh:
+        members: [a]
+        state_code: AR
+  output:
+    ar_claims_retirement_or_disability_benefits_exemption_person: false
+    ar_claims_military_service_income_exemption: false
+    ar_income_tax: 1_786
+
+- name: Individual AGI inference includes waived active-duty military pay (R13)
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      head:
+        age: 66
+        employment_income: 40_000
+        taxable_pension_income: 4_000
+        military_service_income: 5_000
+        ar_agi_indiv: 45_000
+        ar_claims_military_service_income_exemption: false
+      spouse:
+        age: 40
+        employment_income: 40_000
+        ar_agi_indiv: 40_000
+    tax_units:
+      tu:
+        members: [head, spouse]
+        ar_files_separately: true
+    households:
+      hh:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_claims_retirement_or_disability_benefits_exemption_person: [true, false]
+    ar_income_tax: 2_205
+
+- name: Replaying joint taxable income preserves active-duty waiver for separate filing (R13)
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 230_000
+        charitable_cash_donations: 10_000
+        ar_taxable_income_joint: 220_000
+      spouse:
+        age: 38
+        military_service_income: 500
+        partnership_s_corp_income: -500
+        ar_taxable_income_joint: 0
+    tax_units:
+      tu:
+        members: [head, spouse]
+    households:
+      hh:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_files_separately: true
+    ar_income_tax: 8_371
+
+- name: 2026 separate charitable ceiling includes waived military pay (R13)
+  absolute_error_margin: 1
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 100_000
+        charitable_cash_donations: 55_000
+      spouse:
+        age: 38
+        military_service_income: 5_000
+        ar_other_subtractions: 5_000
+        ar_claims_military_service_income_exemption: false
+    tax_units:
+      tu:
+        members: [head, spouse]
+    households:
+      hh:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_charitable_deduction_indiv: 50_000
+    ar_income_tax: 1_355
+
+- name: Supplied joint AGI with other subtractions stays on joint path (R13)
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        ar_agi_joint: 23_000
+        ar_other_subtractions: 3_000
+        railroad_benefits: 15_000
+      spouse:
+        age: 38
+    tax_units:
+      tu:
+        members: [head, spouse]
+    households:
+      hh:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_files_separately: false
+    ar_income_tax: 148
+
+- name: Aggregate ar_exemptions retirement claim disqualifies low-income tables (R13)
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      a:
+        age: 66
+        ar_gross_income_joint: 16_000
+        ssi: 0
+        ar_exemptions: 500
+    households:
+      hh:
+        members: [a]
+        state_code: AR
+  output:
+    ar_uses_low_income_tax_tables: false
+    ar_income_tax: 59
+
+- name: Gross-income reconstruction restores aggregate ar_exemptions retirement deduction (R13)
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      a:
+        age: 40
+        ar_agi_joint: 14_000
+        railroad_benefits: 15_000
+        ar_exemptions: 3_000
+    households:
+      hh:
+        members: [a]
+        state_code: AR
+  output:
+    ar_income_tax: 34
+
+- name: Direct Box 1 wages retain known pretax payroll reductions in all-source check (R13)
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        irs_employment_income: 26_300
+        pre_tax_health_insurance_premiums: 4_000
+      spouse:
+        age: 38
+    tax_units:
+      tu:
+        members: [head, spouse]
+    households:
+      hh:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_uses_low_income_tax_tables: false
+    ar_income_tax: 260
+
+- name: Federal SEPARATE two-spouse dependent-care exclusion uses both spouses earned income (R13)
+  absolute_error_margin: 1
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 100_000
+        dependent_care_employer_benefits: 5_000
+      spouse:
+        age: 38
+        employment_income: 1_000
+        rental_income: -2_000
+      child:
+        age: 5
+    tax_units:
+      tu:
+        members: [head, spouse, child]
+        filing_status: SEPARATE
+        dependent_care_assistance_qualified_expenses: 5_000
+    households:
+      hh:
+        members: [head, spouse, child]
+        state_code: AR
+  output:
+    ar_income_tax: 3_122
+
+- name: Federal SEPARATE two-spouse Arkansas joint filer receives childcare credit (R13)
+  absolute_error_margin: 1
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 100_000
+        dependent_care_employer_benefits: 2_500
+      spouse:
+        age: 38
+        employment_income: 15_000
+        partnership_s_corp_income: -20_000
+        dependent_care_employer_benefits: 2_500
+      c1:
+        age: 5
+      c2:
+        age: 7
+    tax_units:
+      tu:
+        members: [head, spouse, c1, c2]
+        filing_status: SEPARATE
+        dependent_care_assistance_qualified_expenses: 6_000
+    spm_units:
+      su:
+        members: [head, spouse, c1, c2]
+        childcare_expenses: 6_000
+    households:
+      hh:
+        members: [head, spouse, c1, c2]
+        state_code: AR
+  output:
+    ar_income_tax: 2_741
+
+- name: Taxable dependent-care benefits count toward Arkansas childcare credit earned income (R13)
+  absolute_error_margin: 1
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 100_000
+      spouse:
+        age: 38
+        employment_income: 3_000
+        dependent_care_employer_benefits: 2_000
+      child:
+        age: 5
+    tax_units:
+      tu:
+        members: [head, spouse, child]
+        dependent_care_assistance_qualified_expenses: 3_000
+    spm_units:
+      su:
+        members: [head, spouse, child]
+        childcare_expenses: 3_000
+    households:
+      hh:
+        members: [head, spouse, child]
+        state_code: AR
+  output:
+    ar_cdcc: 80
+    ar_income_tax: 3_449
+
+- name: Dependent employer dependent-care benefits do not reduce parent Arkansas childcare credit (R13)
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+      child:
+        age: 5
+      teen:
+        age: 17
+        employment_income: 12_000
+        dependent_care_employer_benefits: 1_000
+    tax_units:
+      tu:
+        members: [head, child, teen]
+        dependent_care_assistance_qualified_expenses: 3_000
+    spm_units:
+      su:
+        members: [head, child, teen]
+        childcare_expenses: 3_000
+    households:
+      hh:
+        members: [head, child, teen]
+        state_code: AR
+  output:
+    ar_cdcc: 120
+
+- name: Unspecified active-duty military election matches supplied individual AGI (R14)
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      head:
+        age: 66
+        employment_income: 40_000
+        taxable_pension_income: 4_000
+        military_service_income: 5_000
+        ar_agi_indiv: 45_000
+      spouse:
+        age: 40
+        employment_income: 40_000
+        ar_agi_indiv: 40_000
+    tax_units:
+      tu:
+        members: [head, spouse]
+        ar_files_separately: true
+    households:
+      hh:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_claims_military_service_income_exemption: [false, false]
+    ar_claims_retirement_or_disability_benefits_exemption_person: [true, false]
+    ar_income_tax: 2_205
+
+- name: Explicit separate filing still waives active-duty military pay for 2026 charitable ceiling (R14)
+  absolute_error_margin: 1
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 100_000
+        charitable_cash_donations: 55_000
+      spouse:
+        age: 38
+        military_service_income: 500
+        ar_other_subtractions: 500
+    tax_units:
+      tu:
+        members: [head, spouse]
+        ar_files_separately: true
+    households:
+      hh:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_claims_military_service_income_exemption: [false, false]
+    ar_income_tax: 1_355
+
+- name: Dual-service couple elects active-duty military exemption per service member (R14)
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 230_000
+        charitable_cash_donations: 10_000
+        military_service_income: 10_000
+      spouse:
+        age: 38
+        military_service_income: 500
+        partnership_s_corp_income: -500
+    tax_units:
+      tu:
+        members: [head, spouse]
+    households:
+      hh:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_claims_military_service_income_exemption: [true, false]
+    ar_files_separately: true
+    ar_income_tax: 8_371
+
+- name: 2022 Act 141 explicit civilian claim precludes military retirement flag under equal-amount overrides (R14)
+  absolute_error_margin: 0.01
+  period: 2022
+  input:
+    people:
+      a:
+        age: 66
+        employment_income: 50_000
+        taxable_pension_income: 1_000
+        military_retirement_income: 1_000
+        ar_claims_retirement_or_disability_benefits_exemption_person: true
+        ar_exemptions: 1_000
+    tax_units:
+      tu:
+        members: [a]
+    households:
+      hh:
+        members: [a]
+        state_code: AR
+  output:
+    ar_claims_retirement_or_disability_benefits_exemption_person: true
+    ar_claims_military_retirement_exemption_person: false
+    ar_income_tax: 1_561
+
+- name: Supplied joint gross income blocks separate filing on empty individual columns (R14)
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      a:
+        age: 40
+        ar_gross_income_joint: 80_000
+      b:
+        age: 38
+        ar_gross_income_joint: 0
+    tax_units:
+      tu:
+        members: [a, b]
+    households:
+      hh:
+        members: [a, b]
+        state_code: AR
+  output:
+    ar_files_separately: false
+    ar_income_tax: 2_449
+
+- name: Supplied high taxable income disqualifies filer from Low Income Tax Tables (R14)
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      a:
+        age: 40
+        ar_taxable_income_joint: 78_000
+        military_service_income: 500
+    tax_units:
+      tu:
+        members: [a]
+    households:
+      hh:
+        members: [a]
+        state_code: AR
+  output:
+    ar_uses_low_income_tax_tables: false
+    ar_income_tax: 2_591
+
+- name: Supplied taxable income adds standard deduction when checking gross-income exemption (R14)
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      a:
+        age: 40
+        ar_taxable_income_joint: 13_530
+        railroad_benefits: 18_000
+        interest_income: 1
+    tax_units:
+      tu:
+        members: [a]
+    households:
+      hh:
+        members: [a]
+        state_code: AR
+  output:
+    ar_income_tax: 94
+
+- name: Fractional wages round down on gross-income exemption and all-source low-income cutoffs (R14)
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      a:
+        age: 40
+        employment_income: 24_695.01
+        railroad_benefits: 18_000
+      b:
+        age: 38
+      c:
+        age: 40
+        employment_income: 29_000.01
+        pre_tax_contributions: 2_700
+      d:
+        age: 38
+    tax_units:
+      tu1:
+        members: [a, b]
+      tu2:
+        members: [c, d]
+    households:
+      hh1:
+        members: [a, b]
+        state_code: AR
+      hh2:
+        members: [c, d]
+        state_code: AR
+  output:
+    ar_income_tax: [0, 65]
+
+- name: Direct taxable dependent-care benefits preserve unrelated pretax payroll reductions (R14)
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      a:
+        age: 40
+        irs_employment_income: 24_300
+        pre_tax_contributions: 4_000
+        taxable_dependent_care_benefits: 2_000
+      b:
+        age: 38
+    tax_units:
+      tu:
+        members: [a, b]
+    households:
+      hh:
+        members: [a, b]
+        state_code: AR
+  output:
+    ar_income_tax: 260
+
+- name: Waived active-duty military pay counts toward Arkansas childcare credit earnings (R14)
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      a:
+        age: 40
+        employment_income: 230_000
+        charitable_cash_donations: 10_000
+      b:
+        age: 38
+        military_service_income: 1_000
+        rental_income: -1_000
+      c:
+        age: 5
+    tax_units:
+      tu:
+        members: [a, b, c]
+        tax_unit_childcare_expenses: 3_000
+    households:
+      hh:
+        members: [a, b, c]
+        state_code: AR
+  output:
+    ar_cdcc: 40
+    ar_income_tax: 8_302
+
+- name: Active farm earnings count in Arkansas dependent-care and childcare earned-income limits (R14)
+  absolute_error_margin: 1
+  period: 2025
+  input:
+    people:
+      a:
+        age: 40
+        employment_income: 100_000
+        dependent_care_employer_benefits: 2_000
+      b:
+        age: 38
+        farm_operations_income: 20_000
+      c:
+        age: 5
+    tax_units:
+      tu:
+        members: [a, b, c]
+        tax_unit_childcare_expenses: 3_000
+        dependent_care_assistance_qualified_expenses: 3_000
+    households:
+      hh:
+        members: [a, b, c]
+        state_code: AR
+  output:
+    ar_taxable_dependent_care_benefits: [0, 0, 0]
+    ar_cdcc: 40
+    ar_income_tax: 3_529
+
+- name: Replaying min_head_spouse_earned preserves Arkansas childcare credit with taxable benefits (R14)
+  absolute_error_margin: 1
+  period: 2025
+  input:
+    people:
+      a:
+        age: 40
+        employment_income: 100_000
+      b:
+        age: 38
+        employment_income: 3_000
+        dependent_care_employer_benefits: 2_000
+      c:
+        age: 5
+    tax_units:
+      tu:
+        members: [a, b, c]
+        tax_unit_childcare_expenses: 3_000
+        dependent_care_assistance_qualified_expenses: 3_000
+        min_head_spouse_earned: 1_000
+    households:
+      hh:
+        members: [a, b, c]
+        state_code: AR
+  output:
+    ar_cdcc: 80
+    ar_income_tax: 3_449
+
+- name: Dependent employer dependent-care benefits do not increase parent federal AGI or cut AR credit (R14)
+  absolute_error_margin: 1
+  period: 2025
+  input:
+    people:
+      a:
+        age: 40
+        employment_income: 40_000
+        dependent_care_employer_benefits: 1_000
+      c:
+        age: 5
+      t:
+        age: 17
+        employment_income: 12_000
+        dependent_care_employer_benefits: 3_000
+    tax_units:
+      tu:
+        members: [a, c, t]
+        tax_unit_childcare_expenses: 3_000
+        dependent_care_assistance_qualified_expenses: 3_000
+    households:
+      hh:
+        members: [a, c, t]
+        state_code: AR
+  output:
+    adjusted_gross_income: 39_000
+    ar_cdcc: 92
+    ar_income_tax: 797
+
+- name: Unallocated aggregate taxable_retirement_distributions included in Arkansas gross income and exemption (R14)
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      a:
+        age: 66
+        employment_income: 26_300
+        taxable_retirement_distributions: 4_000
+        ssi: 0
+      b:
+        age: 66
+        ssi: 0
+    tax_units:
+      tu:
+        members: [a, b]
+    households:
+      hh:
+        members: [a, b]
+        state_code: AR
+  output:
+    ar_income_tax: 200
