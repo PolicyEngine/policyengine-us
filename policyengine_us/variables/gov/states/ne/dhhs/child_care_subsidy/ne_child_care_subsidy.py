@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.states.ne.dhhs.child_care_subsidy.rates.ne_child_care_subsidy_provider_type import (
+    NEChildCareSubsidyProviderType,
+)
 
 
 class ne_child_care_subsidy(Variable):
@@ -10,36 +14,73 @@ class ne_child_care_subsidy(Variable):
     reference = (
         "https://dhhs.ne.gov/Documents/CC-Subsidy-Provider-Booklet.pdf#page=28",
         "https://dhhs.ne.gov/Child%20Care%20Documents/ACF-118%20CCDF%20FFY%202025-2027%20For%20Nebraska%20-%20APPROVED.pdf#page=52",
+        # PDF pages 3, 9-10, 21-23
+        "https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/title-pdfs/Title_392.pdf/180#page=3",
+        "https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/title-pdfs/Title_392.pdf/180#page=10",
+        "https://dhhs.ne.gov/Guidance%20Docs/Title%20392%20-%20Child%20Care%20Subsidy.pdf#page=9",
     )
     defined_for = "ne_child_care_subsidy_eligible"
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ne.dhhs.child_care_subsidy
+        person = spm_unit.members
+        is_child = person("is_child", period.this_year)
+        eligible_child = person("ne_child_care_subsidy_eligible_child", period)
+        # 392 NAC 2-004(H) and 3-001.02(C) require an approved, enrolled
+        # provider for each child the state pays for. NONE marks a child
+        # without one.
+        has_provider = (
+            person("ne_child_care_subsidy_provider_type", period)
+            != NEChildCareSubsidyProviderType.NONE
+        )
+        covered = eligible_child & has_provider
+        # An omitted charge is -0.0 and reported free care is 0. With no charges
+        # in the simulation, Core returns equal shares of the unit's bill instead.
+        charge = person("pre_subsidy_childcare_expenses", period.this_year)
+        charge_reported = has_input_for_period(
+            person.simulation, "pre_subsidy_childcare_expenses", period.this_year
+        ) & ~np.signbit(charge)
+        bill_share = where(charge_reported, charge / MONTHS_IN_YEAR, 0)
+        unit_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
+        # 392 NAC 1-001.04(A) defines child care as care for a child age 12 or
+        # younger, unless the child has a special need. So one bill for the
+        # unit is for its children within those ages, whatever their
+        # immigration status, and never for another teenager.
+        in_care_ages = (
+            (person("age", period.this_year) < p.age_threshold.base + 1)
+            | person("ne_dhhs_has_special_needs", period.this_year)
+            | eligible_child
+        )
+        shares_bill = is_child & in_care_ages & has_provider & ~charge_reported
+        # The bill goes to a covered 18-year-old only when no covered child
+        # under 18 can take it, since an 18-year-old may be the parent.
+        minor_takes_bill = spm_unit.project(spm_unit.any(shares_bill & covered))
+        split_bill = shares_bill | (
+            covered & ~is_child & ~charge_reported & ~minor_takes_bill
+        )
+        remainder = unit_bill - spm_unit.sum(bill_share)
+        unshared_bill = where(
+            spm_unit.any(charge_reported), max_(remainder, 0), remainder
+        )
+        private_charge = bill_share + split_bill * spm_unit.project(
+            unshared_bill / max_(spm_unit.sum(split_bill), 1)
+        )
         if not p.provider_rate_model_in_effect:
-            # Preserve the prior expense-based approximation until the first
-            # fully encoded provider-rate matrix takes effect.
-            childcare_expenses = spm_unit(
-                "spm_unit_pre_subsidy_childcare_expenses", period
-            )
+            childcare_expenses = spm_unit.sum(private_charge * covered)
             income = spm_unit("ne_child_care_subsidy_countable_income", period)
             fpg = spm_unit("spm_unit_fpg", period)
             fee_applies = income > fpg * p.fpg_fraction.fee_free_limit
-            return where(
-                fee_applies,
-                max_(childcare_expenses - p.rate * income, 0),
-                childcare_expenses,
-            )
-        person = spm_unit.members
+            family_fee = where(fee_applies, p.rate * income, 0)
+            return max_(childcare_expenses - family_fee, 0)
         state_maximum = person("ne_child_care_subsidy_maximum_provider_rate", period)
-        private_charge = person("pre_subsidy_childcare_expenses", period)
         # When the rate matrix prices nothing for a child (the care
         # schedule is unreported, the general survey and microdata case),
-        # the reimbursement falls back to the billed childcare expenses.
+        # the reimbursement falls back to the child's part of the bill.
         capped_charge = where(
             state_maximum > 0,
             min_(state_maximum, private_charge),
             private_charge,
         )
-        reimbursement = spm_unit.sum(capped_charge)
+        reimbursement = spm_unit.sum(capped_charge * covered)
         family_fee = spm_unit("ne_child_care_subsidy_family_fee", period)
         return max_(reimbursement - family_fee, 0)

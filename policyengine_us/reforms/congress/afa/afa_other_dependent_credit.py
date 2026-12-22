@@ -1,10 +1,28 @@
 from policyengine_us.model_api import *
 from policyengine_core.periods import period as period_
 from policyengine_core.periods import instant
+from policyengine_us.variables.gov.irs.credits.ctc.maximum.ctc_qualifying_child_ignoring_filer_identification import (
+    meets_ctc_child_tests_except_relationship,
+)
 import numpy as np
 
 
 def create_afa_other_dependent_credit() -> Reform:
+    class ctc_qualifying_child_ignoring_filer_identification(Variable):
+        reference = "https://www.bennet.senate.gov/wp-content/uploads/2025/04/American-Family-Act-2025.pdf#page=8"
+        documentation = (
+            "Child who counts toward the $2,000-per-child floor in the "
+            "American Family Act's phase-out. The bill's section 24A(c)(1) "
+            "replaces the qualifying child with a 'specified child', who "
+            "lives with the taxpayer and receives their care. It has no "
+            "relationship test, so an unrelated dependent child counts."
+        )
+        # A reform variable doesn't inherit defined_for.
+        defined_for = "is_tax_unit_dependent"
+
+        def formula(person, period, parameters):
+            return meets_ctc_child_tests_except_relationship(person, period, parameters)
+
     class refundable_ctc_barred_by_section_911_exclusion(Variable):
         reference = "https://www.bennet.senate.gov/wp-content/uploads/2025/04/American-Family-Act-2025.pdf"
         documentation = (
@@ -280,6 +298,7 @@ def create_afa_other_dependent_credit() -> Reform:
 
     class reform(Reform):
         def apply(self):
+            self.update_variable(ctc_qualifying_child_ignoring_filer_identification)
             self.update_variable(other_dependent_credit_maximum)
             self.update_variable(other_dependent_credit_phase_out)
             self.update_variable(other_dependent_credit)
