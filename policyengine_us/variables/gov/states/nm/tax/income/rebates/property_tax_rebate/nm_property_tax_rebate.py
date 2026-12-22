@@ -1,5 +1,5 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.nm.tax.income.rebates.property_tax_rebate.nm_property_tax_rebate_eligible import (
+from policyengine_us.variables.gov.states.nm.tax.income._separate_returns import (
     joint_return_amount,
 )
 
@@ -37,5 +37,5 @@ class nm_property_tax_rebate(Variable):
         # NMSA 7-2-18(E) and PIT-RC line 17c require separate filers
         # to halve the excess before applying the cap in subsection (H).
         separate = filing_status == filing_status.possible_values.SEPARATE
-        rebate = where(separate, rebate / 2, rebate)
-        return min_(rebate, p.max_amount[filing_status])
+        share = where(separate, p.separate_filer_share, 1)
+        return min_(share * rebate, p.max_amount[filing_status])
