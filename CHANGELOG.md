@@ -1,3 +1,22 @@
+## [2.240.0] - 2026-12-22
+
+### Added
+
+- Add an input for investment fees and other costs of producing income that count as miscellaneous itemized deductions above 2% of income.
+- Add Ohio's 2027 unemployment insurance maximum benefits and qualifying wage, and Rhode Island's 2027 minimum benefit.
+
+### Fixed
+
+- Give the second spouse the remainder when Arkansas spouses filing separately on one return split their itemized deductions, so the shares always add to 100%.
+
+
+## [2.239.29] - 2026-12-22
+
+### Fixed
+
+- Once a child young enough for Vermont's child care subsidy has care hours or days, pay only for children with care hours or days, a positive charge of their own or a share of the family's pooled bill. Split a pooled bill among the children with hours, days or an after-school bill, and apply the pre-2024 cap to each child's charge or share.
+
+
 ## [2.239.28] - 2026-12-22
 
 ### Fixed
