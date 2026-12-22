@@ -1565,3 +1565,28 @@
     # (439 - 300) x 52 = 7,228 and (350 - 139) x 52 = 10,972.
     vt_ccfap: 7_228
     childcare_expenses: 10_972
+
+- name: Before December 17, 2023, a zero regular charge beside an after-school bill isn't free care
+  period: 2023-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2023: 30}}
+      school_ager:
+        age: {2023: 10}
+        is_tax_unit_dependent: {2023: true}
+        childcare_hours_per_week: {2023: 10}
+        pre_subsidy_childcare_expenses: {2023: 0}
+        after_school_expenses: {2023: 7_852}
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit:
+        members: [parent, school_ager]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 0
+    households:
+      home: {members: [parent, school_ager], state_code: {2023: VT}}
+  output:
+    # The model doesn't read the after-school bill as a cap, so the part-time
+    # rate stands: 151 x 52 / 12 = 654.33.
+    vt_ccfap: 654.33

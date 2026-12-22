@@ -68,18 +68,21 @@ class vt_ccfap(Variable):
         # When any family itemizes, Core fills omitted charges with -0.0, and a
         # reported 0 means free care. Only a positive charge in this unit
         # displaces its pooled bill, and a child in free care takes no share. A
-        # separate after-school bill shows that its child shares the pooled bill.
+        # separate after-school bill shows that its child shares the pooled bill,
+        # and leaves the charge unknown when the regular charge is 0.
         charges = person("pre_subsidy_childcare_expenses", year)
         reports_charge = has_input_for_period(
             person.simulation, "pre_subsidy_childcare_expenses", year
         ) & ~np.signbit(charges)
         own_charge = reports_charge & (charges > 0)
         itemizes = spm_unit.any(own_charge)
-        after_school = (person("after_school_expenses", year) > 0) & is_child
+        after_school = person("after_school_expenses", year) > 0
         unit_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
         split_bill = (unit_bill > 0) & ~itemizes
         shares_bill = (
-            where(unit_has_schedule, child_attends | after_school, is_child)
+            where(
+                unit_has_schedule, child_attends | (after_school & is_child), is_child
+            )
             & ~reports_charge
         )
         per_child = unit_bill / max_(spm_unit.sum(shares_bill), 1)
@@ -90,7 +93,7 @@ class vt_ccfap(Variable):
         )
         in_care = child_attends | (annual_bill > 0)
         state_rate = person("vt_ccfap_state_rate", period)
-        charge_unknown = (annual_bill == 0) & ~reports_charge
+        charge_unknown = (annual_bill == 0) & (~reports_charge | after_school)
         weekly_rate = where(
             p.rates.pays_above_provider_charge | charge_unknown,
             state_rate,

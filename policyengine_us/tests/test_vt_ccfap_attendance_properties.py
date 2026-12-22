@@ -4,15 +4,16 @@ Once a child under 13 has care hours, adding a sibling with no schedule and no
 bill of their own leaves the payment, family expense and counted subsidy
 unchanged for the same pooled bill and family share. A sibling's own positive
 charge counts the same as an hour of care. When the family enters one bill, so
-does care entered by days or as a separate after-school bill. A sibling counts
-exactly when some schedule input the family types for them is positive. When each child's care is entered
-in weekly hours, care hours on an adult parent the program doesn't cover leave
-all three amounts unchanged, including when the model uses bills as a proxy.
-From 2024 on, so do care hours on such a parent under 18, with or without tax
-unit roles. Each family's payment is the same alone and beside a family that
-reports charges differently, when both enter care hours and tax unit roles the
-same way. While charges cap the state rate, a sibling in reported free care
-adds nothing to the payment.
+does care entered by days or, for a sibling under 18, as a separate after-school
+bill. Of the schedule inputs a family types for a sibling, one positive input is
+enough to count, and zero and negative inputs never do. When each child's care
+is entered in weekly hours, care hours on an adult parent the program doesn't
+cover leave all three amounts unchanged, including when the model uses bills as
+a proxy. From 2024 on, so do care hours on such a parent under 18, with or
+without tax unit roles. Each family's payment is the same alone and beside a
+family that reports charges differently, when both enter care hours and tax unit
+roles the same way. While charges cap the state rate, a sibling in reported free
+care adds nothing to the payment.
 """
 
 from itertools import combinations, product
