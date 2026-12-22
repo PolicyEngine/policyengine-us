@@ -1,3 +1,31 @@
+## [2.239.28] - 2026-12-22
+
+### Fixed
+
+- Oregon now subtracts federal deductions for tips and overtime from 2025 through 2028 and vehicle loan interest in 2025 while adding them back for the Oregon Kids Credit.
+
+
+## [2.239.27] - 2026-12-22
+
+### Fixed
+
+- SNAP broad-based categorical eligibility applies a state's net income test only where the state makes net income a condition of becoming categorically eligible. Arkansas, Hawaii, Idaho, Indiana, Louisiana, Mississippi, North Dakota and Rhode Island no longer apply it; Nebraska applies it to elderly or disabled households only from May 26, 2021, when LB108 made it a condition; Alabama applies it only to households whose members are all elderly or disabled and whose gross income is above 130% of the poverty level. Oklahoma applies it to households without an elderly or disabled member from September 15, 2017, rather than October 2, 2023. Elderly or disabled households in Idaho, Indiana and Nebraska now take the state's general BBCE gross limit, and in Oklahoma they take its 130% limit from October 2, 2023. Indiana's BBCE ends on July 1, 2026. Hawaii, Idaho (from July 2024), Louisiana, Mississippi, Nebraska (until September 2024), North Dakota and Rhode Island deny households of three or more that are categorically eligible through BBCE and whose allotment is zero. Mississippi keeps them eligible with no benefit when they are also categorically eligible through TANF cash or SSI, which the model reads from TANF cash anywhere in the unit or SSI for every SNAP household member; the model infers the same for Nebraska. From November 2024 the model denies them in North Dakota only where 30% of net income exceeds the maximum allotment or every SNAP household member receives SSI. The minimum-allotment exemption for small Louisiana and Rhode Island households is removed.
+
+
+## [2.239.26] - 2026-12-22
+
+### Fixed
+
+- Add the 2027 employee contribution rates for state disability and family leave insurance: 0.24% for each of New Jersey's two programs (0.19% and 0.23% in 2026) and 1.2% in Rhode Island (1.1%), and raise Hawaii's maximum weekly wage base to $1,563.69.
+
+
+## [2.239.25] - 2026-12-22
+
+### Fixed
+
+- Pay Vermont child care subsidies for 5-year-olds at the preschool rate from July 2024. The state ended the preschool age group at 72 months, up from 60, on June 30, 2024.
+
+
 ## [2.239.24] - 2026-12-21
 
 ### Changed
