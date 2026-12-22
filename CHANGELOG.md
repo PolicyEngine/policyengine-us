@@ -1,3 +1,24 @@
+## [2.241.2] - 2026-12-22
+
+### Fixed
+
+- Count only active income toward the minimum qualified business income deduction from 2026, so passive partnership, S corporation, estate and trust income and farm rent no longer count. Project passive partnership and S corporation income to later years at the same rate as the total.
+
+
+## [2.241.1] - 2026-12-22
+
+### Fixed
+
+- Subtract California CalWORKs' $450 applicant earnings disregard once for each worker when rounding makes the family's two earnings totals differ slightly.
+
+
+## [2.241.0] - 2026-12-22
+
+### Added
+
+- Add Alaska's 2027 unemployment insurance benefit table, $470 maximum weekly benefit and $72 dependent allowance.
+
+
 ## [2.240.4] - 2026-12-22
 
 ### Fixed
