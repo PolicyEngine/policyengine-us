@@ -1,0 +1,1 @@
+Simulations of many households no longer repeat the same spouse, parent and student-earnings lookups, or calculate Medicaid for state supplements no one could receive, so SSI and Medicaid deeming run faster with the same results.

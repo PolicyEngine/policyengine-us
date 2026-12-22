@@ -1,0 +1,222 @@
+"""SSI and Medicaid deeming must not repeat work for each month, caller or state.
+
+YAML tests check values. These count calculations, so a slowdown shows without
+timing anything.
+"""
+
+import cProfile
+import pstats
+from collections import Counter
+
+import numpy as np
+import pytest
+from policyengine_core.periods import period
+from policyengine_core.simulations import Simulation as CoreSimulation
+
+from policyengine_us import Simulation
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._ssi_parental_child_allocation_scope import (
+    ssi_parental_child_allocation_total,
+)
+
+# The Medicaid community engagement requirement applies in 2027, so the state
+# supplements calculate Medicaid in a branch.
+YEAR = 2027
+ROWS = [
+    "co_resident_parent_1_index",
+    "co_resident_parent_2_index",
+    "ssi_co_resident_spouse_index",
+    "is_ssi_married",
+    "is_ssi_married_and_co_resident",
+]
+STUDENT_EARNINGS = [
+    "ssi_student_earned_income",
+    "ssi_ineligible_spouse_student_earned_income",
+]
+FACILITY = {
+    "KS": ["ssi_lives_in_medical_treatment_facility"],
+    "UT": ["ssi_lives_in_medical_treatment_facility"],
+    "IN": ["in_resides_in_licensed_residential_facility"],
+    "OH": ["oh_rss_certified"],
+}
+
+
+def family():
+    """Working parents, a blind child and a working student sibling."""
+    return {
+        "mother": {"age": 40, "employment_income": 18_000},
+        "father": {"age": 41},
+        "child": {"age": 10, "is_blind": True, "parents": (1, 2)},
+        "student": {
+            "age": 17,
+            "is_full_time_student": True,
+            "employment_income": 3_000,
+            "parents": (1, 2),
+        },
+    }
+
+
+def student_couple():
+    """A blind adult whose ineligible spouse is a working student."""
+    return {
+        "mother": {
+            "age": 21,
+            "is_full_time_student": True,
+            "employment_income": 9_000,
+        },
+        "father": {"age": 25, "is_blind": True},
+    }
+
+
+def situation(*households):
+    """Each household is a state code and its people."""
+    entities = ("tax_units", "spm_units", "families", "marital_units", "households")
+    result = {"people": {}, **{entity: {} for entity in entities}}
+    for number, (state, people) in enumerate(households):
+        members = [f"{name}_{number}" for name in people]
+        for position, (name, inputs) in enumerate(zip(members, people.values())):
+            inputs = dict(inputs, person_id=10 * number + position + 1)
+            for slot, parent in enumerate(inputs.pop("parents", ())):
+                inputs[f"parent_{slot + 1}_id"] = 10 * number + parent
+            result["people"][name] = {k: {YEAR: v} for k, v in inputs.items()}
+        for entity in ("tax_units", "spm_units", "families", "households"):
+            result[entity][f"unit_{number}"] = {"members": members}
+        result["households"][f"unit_{number}"]["state_code"] = {YEAR: state}
+        result["marital_units"][f"couple_{number}"] = {"members": members[:2]}
+        for name in members[2:]:
+            result["marital_units"][name] = {"members": [name]}
+    return result
+
+
+def count_formulas(monkeypatch, households):
+    """Formula runs in calculating benefits, by (branch, variable, period)."""
+    runs = Counter()
+    original = CoreSimulation._run_formula
+
+    def run_formula(simulation, variable, population, when):
+        runs[id(simulation), simulation.branch_name, variable.name, str(when)] += 1
+        kept.append(simulation)
+        return original(simulation, variable, population, when)
+
+    kept = []  # Keeps each branch alive, so no two share an id.
+    simulation = Simulation(situation=situation(*households))
+    with monkeypatch.context() as patch:
+        patch.setattr(CoreSimulation, "_run_formula", run_formula)
+        simulation.calculate("household_benefits", YEAR)
+    return runs
+
+
+def branches(runs):
+    return {(key, name) for key, name, _, _ in runs}
+
+
+def test_states_that_open_branches_do_not_multiply_each_others_work(monkeypatch):
+    """Utah's supplement and Virginia's parental deeming each calculate Medicaid
+    in a branch. Were both open, each would repeat the other's inside its own."""
+    alone = [count_formulas(monkeypatch, [(state, family())]) for state in ("UT", "VA")]
+    together = count_formulas(monkeypatch, [("UT", family()), ("VA", family())])
+    assert len(branches(together)) <= max(len(branches(runs)) for runs in alone)
+    assert sum(together.values()) < 1.2 * max(sum(runs.values()) for runs in alone)
+
+
+@pytest.mark.parametrize("state", FACILITY)
+def test_supplements_calculate_medicaid_only_for_a_candidate(monkeypatch, state):
+    def opened(people):
+        runs = count_formulas(monkeypatch, [(state, people)])
+        return any(
+            "ssi_state_supplement_medicaid" in name for _, name in branches(runs)
+        )
+
+    assert not opened(family())
+    resident = {"age": 70, **{name: True for name in FACILITY[state]}}
+    if state in ("KS", "UT"):
+        resident["ssi_medicaid_pays_majority_of_care"] = True
+    if state == "IN":
+        # Social Security leaves no SSI payment, so Medicaid decides.
+        resident["social_security_retirement"] = 14_000
+    assert opened({"resident": resident})
+
+
+def test_each_simulation_resolves_relationships_and_student_earnings_once(monkeypatch):
+    households = [("VA", family()), ("MO", family()), ("TX", student_couple())]
+    runs = count_formulas(monkeypatch, households)
+    for name in ROWS + STUDENT_EARNINGS:
+        counts = [n for (_, _, variable, _), n in runs.items() if variable == name]
+        assert counts and max(counts) == 1, name
+
+
+def test_formulas_share_the_relationship_rows():
+    """A formula that called these helpers itself would repeat them each month."""
+    simulation = Simulation(
+        situation=situation(("TX", family()), ("TX", student_couple())),
+    )
+    profile = cProfile.Profile()
+    profile.enable()
+    simulation.calculate("household_benefits", YEAR)
+    profile.disable()
+    calls = Counter()
+    for (_, _, name), (_, count, *_) in pstats.Stats(profile).stats.items():
+        calls[name] += count
+    # The main simulation and the two itemization branches may each resolve
+    # them once.
+    assert 1 <= calls["_ssi_established_spouse_indices"] <= 3
+    assert 1 <= calls["_ssi_established_marriage"] <= 6
+    assert 1 <= calls["_parent_indices"] <= 12
+    # Each month's student earnings, not each earlier month again.
+    assert 12 <= calls["ssi_student_earnings"] <= 36
+    assert 12 <= calls["ineligible_spouse_income_after_support"] <= 60
+
+
+@pytest.mark.parametrize(
+    "people, name, changed",
+    [
+        (family(), "parent_1_id", [0, 1, 0, 1]),
+        (
+            {"wife": {"age": 40}, "husband": {"age": 41}},
+            "is_tax_unit_dependent",
+            [0, 1],
+        ),
+    ],
+    ids=["parent", "dependent"],
+)
+def test_a_branch_that_changes_a_relationship_input_resolves_it_again(
+    people, name, changed
+):
+    people = situation(("TX", people))
+    # In one default marital unit, no one is the spouse of their own dependent.
+    del people["marital_units"]
+    changed = np.array(changed)
+
+    def rows(simulation):
+        return {row: np.array(simulation.calculate(row, YEAR)) for row in ROWS}
+
+    simulation = Simulation(situation=people)
+    before = rows(simulation)
+    branch = simulation.get_branch("changed")
+    branch.set_input(name, YEAR, changed)
+    fresh = Simulation(situation=people)
+    fresh.set_input(name, YEAR, changed)
+    after, expected = rows(branch), rows(fresh)
+    for row in ROWS:
+        np.testing.assert_array_equal(after[row], expected[row], err_msg=row)
+    assert any(np.any(before[row] != after[row]) for row in ROWS)
+    unchanged = rows(simulation)
+    for row in ROWS:
+        np.testing.assert_array_equal(unchanged[row], before[row], err_msg=row)
+
+
+def test_allocations_are_resolved_only_for_recipients():
+    simulation = Simulation(situation=situation(("TX", family())))
+    person = simulation.populations["person"]
+    month = period(f"{YEAR}-01")
+    nobody = np.zeros(4, dtype=bool)
+    np.testing.assert_array_equal(
+        ssi_parental_child_allocation_total(person, month, nobody), np.zeros(4)
+    )
+    allocation = simulation.get_holder("ssi_ineligible_child_allocation_monthly")
+    assert not allocation.get_known_periods()
+    amounts = np.array([1.0, 2.0, 4.0, 8.0])
+    child = np.array([False, False, True, False])
+    np.testing.assert_array_equal(
+        ssi_parental_child_allocation_total(person, month, child, amounts),
+        [0, 0, 8, 0],
+    )
