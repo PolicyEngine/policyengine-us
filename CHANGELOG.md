@@ -1,3 +1,10 @@
+## [2.242.1] - 2026-12-22
+
+### Changed
+
+- Update the locked policyengine-core from 3.49.28 to 3.49.41.
+
+
 ## [2.242.0] - 2026-12-22
 
 ### Added
