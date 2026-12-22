@@ -1,0 +1,12 @@
+description: The Congressional Budget Office's option limits head of household filing status to filers whose qualifying child is below this age.
+values:
+  2027-01-01: 17
+metadata:
+  unit: year
+  period: year
+  label: CBO head of household qualifying child age limit
+  reference:
+    - title: CBO, Options for Reducing the Deficit, 2027 to 2036, Option 39, Eliminate or Modify Head-of-Household Filing Status
+      href: https://www.cbo.gov/system/files/2026-12/62259-budget-options.pdf#page=57
+    - title: 26 U.S. Code § 24(c)(1)
+      href: https://www.law.cornell.edu/uscode/text/26/24#c_1

@@ -1,6 +1,8 @@
 description: San Francisco provides this working families tax credit amount.
 values:
   2022-01-01: 250
+  # The San Francisco Human Services Agency confirms the program ended.
+  2026-01-01: 0
 metadata:
   unit: currency-USD
   period: year
@@ -10,6 +12,10 @@ metadata:
       href: https://web.archive.org/web/20240630043054/https://www.sfhsa.org/sites/default/files/media/document/2023-01/form_wfc_ty22_eng_code41.pdf#page=4
     - title: San Francisco Working Families Credits Application, Tax Year 2023
       href: https://www.sf.gov/news--san-francisco-launches-free-tax-preparation-assistance-and-local-tax-credit-program-and
+    - title: San Francisco Working Families Credit Application, Tax Year 2024
+      href: https://www.sfhsa.org/sites/default/files/media/document/2025-01/form_wfc_ty24_english_1.24.25.pdf#page=4
+    - title: San Francisco Human Services Agency Working Families Credit closure notice
+      href: https://www.sfhsa.org/services/financial-assistance/free-tax-help/working-families-credit-wfc
     # The legal code states the San Francisco Human Services Agency shall publish the 
     # credit amount independently
     - title: American Legal Publishing CHAPTER 12S-SEC. 12S.1. WORKING FAMILIES CREDIT PROGRAM

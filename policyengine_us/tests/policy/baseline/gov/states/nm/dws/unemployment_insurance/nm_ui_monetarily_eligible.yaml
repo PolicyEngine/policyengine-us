@@ -1,0 +1,45 @@
+# NMSA 1978 §§ 51-1-4(B)(1), 51-1-5(A)(5): wages in at least two quarters and
+# a computed WBA (HQW / 13 * 53.5%) of at least the $116 minimum.
+- name: Just below the two-quarter threshold
+  period: 2026
+  input:
+    people:
+      claimant:
+        nm_ui_quarters_with_wages: 1
+        nm_ui_high_quarter_wages: 10_000
+    households:
+      household:
+        members: [claimant]
+        state_code: NM
+  output:
+    nm_ui_monetarily_eligible: false
+
+- name: At the two-quarter threshold
+  period: 2026
+  input:
+    people:
+      claimant:
+        nm_ui_quarters_with_wages: 2
+        nm_ui_high_quarter_wages: 2_818.70
+    households:
+      household:
+        members: [claimant]
+        state_code: NM
+  output:
+    # 2,818.70 / 13 * .535 = 116.0003 >= $116.
+    nm_ui_monetarily_eligible: true
+
+- name: One cent below the minimum qualifying wage
+  period: 2026
+  input:
+    people:
+      claimant:
+        nm_ui_quarters_with_wages: 2
+        nm_ui_high_quarter_wages: 2_818.69
+    households:
+      household:
+        members: [claimant]
+        state_code: NM
+  output:
+    # 2,818.69 / 13 * .535 = 115.9999 < $116.
+    nm_ui_monetarily_eligible: false

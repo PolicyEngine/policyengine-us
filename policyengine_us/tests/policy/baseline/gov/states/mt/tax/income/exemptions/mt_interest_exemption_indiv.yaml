@@ -1,0 +1,766 @@
+- name: Separate filing denies senior interest exemption to spouse under 65 (issue #11844)
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    people:
+      head:
+        age: 69
+        taxable_interest_income: 36_776
+      spouse:
+        age: 64
+        taxable_interest_income: 36_776
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MT
+  output:
+    # Head (69) qualifies for $800 on separate return; spouse (64) gets $0.
+    mt_interest_exemption_indiv: [800, 0]
+    mt_income_tax_indiv: [1_116.46, 1_353.38]
+    # Joint return keeps $1,600 combined exemption ($3,018.34); separate is lower.
+    mt_income_tax_joint: 3_018.34
+    mt_income_tax: 2_469.84
+
+- name: Separate filing caps senior interest exemption at filer's own interest
+  period: 2022
+  input:
+    people:
+      head:
+        age: 69
+        taxable_interest_income: 200
+      spouse:
+        age: 64
+        taxable_interest_income: 2_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MT
+  output:
+    # Head gets only their own $200; spouse under 65 gets $0.
+    mt_interest_exemption_indiv: [200, 0]
+
+- name: Separate filing gives $800 each when both spouses are 65 or older
+  period: 2023
+  input:
+    people:
+      head:
+        age: 67
+        taxable_interest_income: 1_500
+      spouse:
+        age: 65
+        taxable_interest_income: 1_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MT
+  output:
+    mt_interest_exemption_indiv: [800, 800]
+
+- name: Repealed starting in 2024
+  period: 2024
+  input:
+    people:
+      head:
+        age: 69
+        taxable_interest_income: 2_000
+      spouse:
+        age: 65
+        taxable_interest_income: 2_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MT
+  output:
+    mt_interest_exemption_indiv: [0, 0]
+
+- name: Negative interest does not create a positive separate-filing deduction
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      elder:
+        age: 69
+        employment_income: 50_000
+        taxable_interest_income: -100
+      younger:
+        age: 64
+        employment_income: 50_000
+        taxable_interest_income: 1_100
+    tax_units:
+      tax_unit:
+        members: [elder, younger]
+    households:
+      household:
+        members: [elder, younger]
+        state_code: MT
+  output:
+    mt_interest_exemption_indiv: [0, 0]
+    mt_agi_indiv: [50_000, 51_100]
+
+- name: Senior interest exemption excludes U.S. government interest already exempt on Line 2
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      elder:
+        age: 69
+        taxable_interest_income: 1_000
+        us_govt_interest_person: 600
+    tax_units:
+      tax_unit:
+        members: [elder]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [elder]
+        state_code: MT
+  output:
+    # ARM 42.15.215: $1,000 total interest - $600 Treasury interest = $400 eligible ordinary interest.
+    mt_interest_exemption_indiv: 400
+
+- name: Separate disability income exclusion phaseout uses separate-column interest exemptions
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      elder:
+        age: 69
+        employment_income: 8_000
+      younger:
+        age: 64
+        retired_on_total_disability: true
+        taxable_disability_benefits: 5_200
+        taxable_interest_income: 3_600
+    tax_units:
+      tax_unit:
+        members: [elder, younger]
+    households:
+      household:
+        members: [elder, younger]
+        state_code: MT
+  output:
+    # Separate columns have $0 interest exemption (elder has $0 interest, younger is <65).
+    # Combined AGI before disability = $16,800 -> excess over $15,000 = $1,800 ->
+    # separate disability exclusion = $5,200 - $1,800 = $3,400 -> younger AGI = $8,800 - $3,400 = $5,400.
+    mt_interest_exemption_indiv: [0, 0]
+    mt_agi_indiv: [8_000, 5_400]
+
+- name: Separate-filing interest substitution honors mt_subtractions override and upstream abolitions
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    gov.abolitions.mt_interest_exemption: true
+    people:
+      elder:
+        age: 69
+        employment_income: 30_000
+        taxable_interest_income: 2_000
+      younger:
+        age: 64
+        employment_income: 30_000
+        taxable_interest_income: 2_000
+    tax_units:
+      tax_unit:
+        members: [elder, younger]
+    households:
+      household:
+        members: [elder, younger]
+        state_code: MT
+  output:
+    mt_agi_indiv: [32_000, 32_000]
+
+- name: Separate-filing interest exemption honors single-filer cap reforms
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    gov.states.mt.tax.income.exemptions.interest.cap.SINGLE: 0
+    people:
+      elder:
+        age: 69
+        employment_income: 30_000
+        taxable_interest_income: 2_000
+    tax_units:
+      tax_unit:
+        members: [elder]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [elder]
+        state_code: MT
+  output:
+    mt_interest_exemption_indiv: 0
+    mt_agi_indiv: 32_000
+
+- name: Separate-filing Montana taxable Social Security uses separate-column senior interest exemption
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      elder:
+        age: 69
+        taxable_interest_income: 14_000
+        social_security: 10_000
+      younger:
+        age: 64
+        taxable_interest_income: 14_000
+        social_security: 10_000
+    tax_units:
+      tax_unit:
+        members: [elder, younger]
+    households:
+      household:
+        members: [elder, younger]
+        state_code: MT
+  output:
+    mt_taxable_social_security: [1_100, 1_500]
+    mt_taxable_social_security_joint: 2_200
+
+- name: Separate disability exclusion phaseout uses separate-column pension exemption (2022 Line 32 worksheet)
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    people:
+      elder:
+        age: 69
+        employment_income: 8_000
+        taxable_pension_income: 4_640
+        taxable_interest_income: 20_000
+        us_govt_interest_person: 20_000
+      younger:
+        age: 64
+        retired_on_total_disability: true
+        taxable_disability_benefits: 5_200
+        taxable_interest_income: 3_600
+    tax_units:
+      tax_unit:
+        members: [elder, younger]
+    households:
+      household:
+        members: [elder, younger]
+        state_code: MT
+  output:
+    mt_interest_exemption_indiv: [0, 0]
+    mt_agi_indiv: [8_000, 5_400]
+    mt_income_tax: 7.50
+
+- name: Treasury interest is excluded consistently from both joint and separate senior interest exemptions
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    people:
+      elder:
+        age: 69
+        employment_income: 50_000
+        taxable_interest_income: 800
+        us_govt_interest_person: 800
+      younger:
+        age: 64
+        employment_income: 10_000
+        taxable_interest_income: 800
+        us_govt_interest_person: 800
+    tax_units:
+      tax_unit:
+        members: [elder, younger]
+    households:
+      household:
+        members: [elder, younger]
+        state_code: MT
+  output:
+    mt_interest_exemption: 0
+    mt_interest_exemption_indiv: [0, 0]
+
+- name: Treasury mutual fund dividends do not erase senior interest exemption for unrelated bank interest
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      elder:
+        age: 69
+        taxable_interest_income: 800
+        non_qualified_dividend_income: 1_000
+        us_govt_interest_person: 1_000
+        mt_us_govt_mutual_fund_dividends_person: 1_000
+    tax_units:
+      tax_unit:
+        members: [elder]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [elder]
+        state_code: MT
+  output:
+    mt_interest_exemption: 800
+    mt_interest_exemption_indiv: 800
+
+- name: Negative us_govt_interest_person does not create a senior interest exemption without taxable interest
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      elder:
+        age: 69
+        taxable_interest_income: 0
+        us_govt_interest_person: -200
+    tax_units:
+      tax_unit:
+        members: [elder]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [elder]
+        state_code: MT
+  output:
+    mt_interest_exemption: 0
+    mt_interest_exemption_indiv: 0
+
+- name: Separate-filing interest substitution honors direct mt_subtractions override
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      elder:
+        age: 69
+        employment_income: 30_000
+        taxable_interest_income: 2_000
+        mt_subtractions: 100
+      younger:
+        age: 64
+        employment_income: 30_000
+        taxable_interest_income: 2_000
+        mt_subtractions: 100
+    tax_units:
+      tax_unit:
+        members: [elder, younger]
+    households:
+      household:
+        members: [elder, younger]
+        state_code: MT
+  output:
+    mt_agi_indiv: [31_900, 31_900]
+
+- name: Separate-filing interest substitution honors eligibility abolition
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    gov.abolitions.mt_interest_exemption_eligible_person: true
+    people:
+      elder:
+        age: 69
+        employment_income: 30_000
+        taxable_interest_income: 2_000
+      younger:
+        age: 64
+        employment_income: 30_000
+        taxable_interest_income: 2_000
+    tax_units:
+      tax_unit:
+        members: [elder, younger]
+    households:
+      household:
+        members: [elder, younger]
+        state_code: MT
+  output:
+    mt_agi_indiv: [32_000, 32_000]
+
+- name: Separate-filing disability exclusion honors direct mt_disability_income_exclusion_person override
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      elder:
+        age: 69
+        employment_income: 8_000
+      younger:
+        age: 64
+        retired_on_total_disability: true
+        taxable_disability_benefits: 5_200
+        taxable_interest_income: 3_600
+        mt_disability_income_exclusion_person: 1_000
+    tax_units:
+      tax_unit:
+        members: [elder, younger]
+    households:
+      household:
+        members: [elder, younger]
+        state_code: MT
+  output:
+    mt_agi_indiv: [8_000, 7_800]
+
+- name: Qualified stock dividends do not restore senior interest exemption on Treasury interest
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    people:
+      elder:
+        age: 69
+        employment_income: 50_000
+        taxable_interest_income: 800
+        us_govt_interest_person: 800
+        qualified_dividend_income: 800
+    tax_units:
+      tax_unit:
+        members: [elder]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [elder]
+        state_code: MT
+  output:
+    mt_interest_exemption: 0
+    mt_interest_exemption_indiv: 0
+    mt_income_tax: 2_044.33
+
+- name: Dependent interest does not dilute joint senior interest exemption allocation
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    people:
+      head:
+        age: 69
+        employment_income: 50_000
+      spouse:
+        age: 64
+        taxable_interest_income: 900
+        us_govt_interest_person: 450
+      child:
+        age: 10
+        taxable_interest_income: 900
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: MT
+  output:
+    mt_interest_exemption: 450
+    mt_interest_exemption_person: [0, 450, 0]
+    mt_income_tax: 1_365.80
+
+- name: Abolishing interest exemption still applies separate-column pension phaseout to disability exclusion
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    gov.abolitions.mt_interest_exemption: true
+    people:
+      elder:
+        age: 69
+        employment_income: 8_000
+        taxable_pension_income: 4_640
+        taxable_interest_income: 20_000
+        us_govt_interest_person: 20_000
+      younger:
+        age: 64
+        retired_on_total_disability: true
+        taxable_disability_benefits: 5_200
+        non_qualified_dividend_income: 3_600
+    tax_units:
+      tax_unit:
+        members: [elder, younger]
+    households:
+      household:
+        members: [elder, younger]
+        state_code: MT
+  output:
+    mt_agi_indiv: [8_000, 5_400]
+    mt_income_tax: 7.50
+
+- name: Treasury mutual fund dividends reported via aggregate ordinary_dividend_income preserve bank interest exemption
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    people:
+      elder:
+        age: 69
+        employment_income: 50_000
+        taxable_interest_income: 800
+        ordinary_dividend_income: 1_000
+        qualified_dividend_income: 0
+        us_govt_interest_person: 1_000
+        mt_us_govt_mutual_fund_dividends_person: 1_000
+    tax_units:
+      tax_unit:
+        members: [elder]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [elder]
+        state_code: MT
+  output:
+    mt_interest_exemption: 800
+    mt_interest_exemption_indiv: 800
+    mt_income_tax: 1_982.23
+
+- name: Unrelated non-qualified stock dividends do not restore senior interest exemption on Treasury interest
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    people:
+      elder:
+        age: 69
+        employment_income: 50_000
+        taxable_interest_income: 800
+        non_qualified_dividend_income: 800
+        us_govt_interest_person: 800
+    tax_units:
+      tax_unit:
+        members: [elder]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [elder]
+        state_code: MT
+  output:
+    mt_interest_exemption: 0
+    mt_interest_exemption_indiv: 0
+    mt_income_tax: 2_037.85
+
+- name: Senior dependent parent does not qualify younger spouses for Montana senior interest exemption
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    people:
+      head:
+        age: 45
+        employment_income: 50_000
+        taxable_interest_income: 800
+      spouse:
+        age: 44
+      parent:
+        age: 75
+        is_tax_unit_dependent: true
+        taxable_interest_income: 800
+    tax_units:
+      tax_unit:
+        members: [head, spouse, parent]
+    households:
+      household:
+        members: [head, spouse, parent]
+        state_code: MT
+  output:
+    mt_interest_exemption_eligible_person: [false, false, false]
+    mt_interest_exemption_person: [0, 0, 0]
+
+- name: Dependent Treasury interest subtraction does not leak into joint taxable Social Security
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    people:
+      head:
+        age: 69
+        employment_income: 25_000
+        social_security: 20_000
+        taxable_interest_income: 300
+      spouse:
+        age: 64
+      child:
+        age: 10
+        taxable_interest_income: 600
+        us_govt_interest_person: 600
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: MT
+  output:
+    mt_agi_joint: 26_500
+    mt_income_tax: 125.72
+
+- name: Treasury mutual fund dividends reported via legacy dividend_income preserve bank interest exemption
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    people:
+      elder:
+        age: 69
+        employment_income: 50_000
+        taxable_interest_income: 800
+        dividend_income: 1_000
+        us_govt_interest_person: 1_000
+        mt_us_govt_mutual_fund_dividends_person: 1_000
+    tax_units:
+      tax_unit:
+        members: [elder]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [elder]
+        state_code: MT
+  output:
+    mt_interest_exemption: 800
+    mt_interest_exemption_indiv: 800
+    mt_income_tax: 1_982.23
+
+- name: Explicit mutual fund dividend attribution is capped at non-qualified dividends
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    people:
+      elder:
+        age: 69
+        employment_income: 50_000
+        taxable_interest_income: 1_000
+        ordinary_dividend_income: 700
+        qualified_dividend_income: 400
+        us_govt_interest_person: 900
+        mt_us_govt_mutual_fund_dividends_person: 600
+    tax_units:
+      tax_unit:
+        members: [elder]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [elder]
+        state_code: MT
+  output:
+    # Non-qualified dividends = 700 - 400 = 300, capping attributed mutual fund
+    # dividends at 300; direct U.S. govt interest = 900 - 300 = 600; eligible
+    # senior interest = 1,000 - 600 = 400.
+    mt_interest_exemption: 400
+    mt_interest_exemption_indiv: 400
+
+- name: Dependent Social Security benefits and Treasury interest do not create joint taxable Social Security
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    people:
+      head:
+        age: 69
+        employment_income: 31_400
+      spouse:
+        age: 64
+      child:
+        age: 10
+        social_security: 2_000
+        us_govt_interest_person: 600
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: MT
+  output:
+    mt_taxable_social_security_joint: 0
+    mt_income_tax: 326.65
+
+- name: Negative net spouse Social Security repayment floors joint taxable Social Security at zero
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    people:
+      head:
+        age: 69
+        employment_income: 31_400
+      spouse:
+        age: 64
+        social_security: -2_000
+      child:
+        age: 10
+        social_security: 2_000
+        us_govt_interest_person: 600
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: MT
+  output:
+    mt_taxable_social_security_joint: 0
+    mt_income_tax: 326.65
+
+- name: Dependent tax-exempt interest does not inflate joint Montana taxable Social Security (Line 5)
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    people:
+      head:
+        age: 69
+        employment_income: 25_000
+        social_security: 20_000
+        taxable_interest_income: 300
+      spouse:
+        age: 64
+      child:
+        age: 10
+        tax_exempt_interest_income: 600
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: MT
+  output:
+    mt_taxable_social_security_joint: 1_500
+
+- name: 2022 joint SS Line 8 applies joint 529 tuition election while excluding dependent interest subtraction
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 69
+        employment_income: 30_000
+        social_security: 20_000
+        investment_in_529_plan_indv: 3_600
+      spouse:
+        age: 64
+      child:
+        age: 10
+        us_govt_interest_person: 600
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: MT
+  output:
+    mt_taxable_social_security_joint: 2_200
+    mt_income_tax: 227.12
+
+- name: Joint disability income exclusion worksheet applies joint 529 tuition subtraction election
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 69
+        employment_income: 17_200
+        taxable_interest_income: 300
+        us_govt_interest_person: 300
+        investment_in_529_plan_indv: 3_600
+      spouse:
+        age: 64
+        retired_on_total_disability: true
+        taxable_disability_benefits: 5_200
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MT
+  output:
+    mt_disability_income_exclusion_person: [0, 1_400]
+    mt_income_tax: 62

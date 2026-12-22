@@ -7,5 +7,5 @@ class prior_year_minimum_tax_credit(Variable):
     definition_period = YEAR
     label = "Prior year minimum tax credit"
     documentation = "Prior year minimum tax credit from Form 8801"
-    reference = "https://www.law.cornell.edu/uscode/text/26/53"
+    reference = "https://uscode.house.gov/us/usc/t26/s53/"
     unit = USD
