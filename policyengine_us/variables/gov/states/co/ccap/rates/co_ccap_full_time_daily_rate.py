@@ -2,6 +2,10 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.co.ccap.rates.co_ccap_provider_type import (
     COCCAPProviderType,
 )
+from policyengine_us.tools.geography.county_helpers import county_has_state_suffix
+from policyengine_us.variables.household.demographic.geographic.county.county_str import (
+    household_county_str,
+)
 
 
 class co_ccap_full_time_daily_rate(Variable):
@@ -22,16 +26,16 @@ class co_ccap_full_time_daily_rate(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.co.ccap.rates
-        county = person.household("county_str", period.this_year)
+        county = household_county_str(person.household, period.this_year)
         # A county outside Colorado, or UNKNOWN, reads Denver's rates, as
         # co_ccap_fpg_eligible does. A household that reports neither a
         # county nor a county FIPS code gets Adams County, which county's
-        # formula assigns as Colorado's first county, unless other
-        # households in the simulation report a county; then it gets
+        # formula assigns as Colorado's first county, unless another
+        # household in the simulation supplies `county`; then it gets
         # UNKNOWN, and so Denver's rates. The tables list Colorado's 64
         # counties only, so any other county would fail the lookup; the state
         # suffix in each county's name picks out the ones they hold.
-        in_colorado = np.char.endswith(county.astype(str), "_CO")
+        in_colorado = county_has_state_suffix(county, "CO")
         county = np.where(in_colorado, county, "DENVER_COUNTY_CO")
         tier = person("co_ccap_quality_tier", period)
         center = p.licensed_center[person("co_ccap_center_age_band", period)][tier][

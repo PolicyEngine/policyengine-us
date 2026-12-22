@@ -199,3 +199,24 @@
           2026: LOGAN_COUNTY_CO
   output:
     co_ccap_full_time_daily_rate: 24
+
+- name: Case 12, a neighbor that names its county by string leaves an Adams County child on Adams County's rate.
+  period: 2026-01
+  input:
+    people:
+      child:
+        age: 3
+      neighbor:
+        age: 3
+    households:
+      # Core gives this household a blank county_str.
+      household:
+        members: [child]
+        state_code: CO
+        county: ADAMS_COUNTY_CO
+      other_household:
+        members: [neighbor]
+        state_code: CO
+        county_str: DENVER_COUNTY_CO
+  output:
+    co_ccap_full_time_daily_rate: [44.24, 50.61]

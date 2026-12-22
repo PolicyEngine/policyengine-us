@@ -29,8 +29,8 @@ recompute each rate by the rule, apart from the model's formulas:
 5. 3.128(T) bars a provider from charging a CCCAP family more than the daily
    reimbursement rate, so the provider absorbs each eligible child's charges
    above the county rate. `childcare_expenses` leaves after-school care out,
-   so it comes to each child's child care charges up to the county rate, less
-   the payment: the capped fees, for children with no after-school care.
+   along with the payment for it, so it comes to the parent fee, up to the
+   reimbursement for the children's other care.
 6. Where the county rate is below the charges, a lower rate that stays above
    the fee cuts the payment and raises the charges the provider absorbs by
    the same amount, so the family's expense stays at the fee, in a household
@@ -704,23 +704,18 @@ def test_the_family_pays_only_the_capped_fee(year, unit):
         rates = [county_rate(kid, unit["county"], instant) for kid in unit["children"]]
         charges = [child_charges(kid) for kid in unit["children"]]
         above_rate += sum(max(c - r, 0) for c, r in zip(charges, rates))
-        payment = max(
-            sum(min(c, r) for c, r in zip(charges, rates)) - unit["fee"],
-            0,
+        # childcare_expenses leaves after-school care out, so the family pays
+        # the fee up to the reimbursement for the rest of its care.
+        other_care = sum(
+            min(kid["charge"], r) for kid, r in zip(unit["children"], rates)
         )
-        expense -= payment
-        expense += sum(min(kid["charge"], r) for kid, r in zip(unit["children"], rates))
+        expense += min(unit["fee"], other_care)
     # A month's rounding in each of 12 months.
     tolerance = MONTHS_IN_YEAR * TOLERANCE
     assert results["child_care_charges_providers_absorb"][0] == pytest.approx(
         above_rate, abs=tolerance
     )
-    # childcare_expenses leaves after-school care out. It counts each child's
-    # child care charges up to the county rate, less the payment, floored at
-    # zero. With no after-school care, that is the capped fees.
-    assert results["childcare_expenses"][0] == pytest.approx(
-        max(expense, 0), abs=tolerance
-    )
+    assert results["childcare_expenses"][0] == pytest.approx(expense, abs=tolerance)
 
 
 def full_time_family(unit_bill, child_bill=None):
@@ -826,11 +821,9 @@ def programs_without_colorado():
         ({ANNUAL_SWITCH: {SECOND_HALF: True}}, 2_497.60, 1_518),
         ({ANNUAL_SWITCH: {FIRST_HALF: True}}, 0, 14_000),
         # The monthly payment reads each month's switch: six months of
-        # $208.13 above the $958.53 monthly rate stay. The expense is left
-        # out, because Core reads only January's switch when it adds the
-        # monthly payment into the annual total.
-        ({MONTHLY_SWITCH: {FIRST_HALF: True}}, 1_248.80, None),
-        ({MONTHLY_SWITCH: {SECOND_HALF: True}}, 1_248.80, None),
+        # $208.13 above the $958.53 monthly rate stay.
+        ({MONTHLY_SWITCH: {FIRST_HALF: True}}, 1_248.80, 7_750),
+        ({MONTHLY_SWITCH: {SECOND_HALF: True}}, 1_248.80, 7_768),
         # Off the shared list, the program's payment and write-off both drop
         # out of the family's expense.
         ({PROGRAMS: {WHOLE_YEAR: "drop Colorado"}}, 0, 14_000),
@@ -847,8 +840,7 @@ def test_the_write_off_follows_the_program(change, absorbed, expense):
     assert float(
         simulation.calculate("child_care_charges_providers_absorb", 2026)[0]
     ) == pytest.approx(absorbed, abs=TOLERANCE)
-    if expense is not None:
-        for name in ("childcare_expenses", "spm_unit_capped_work_childcare_expenses"):
-            assert float(simulation.calculate(name, 2026)[0]) == pytest.approx(
-                expense, abs=TOLERANCE
-            )
+    for name in ("childcare_expenses", "spm_unit_capped_work_childcare_expenses"):
+        assert float(simulation.calculate(name, 2026)[0]) == pytest.approx(
+            expense, abs=TOLERANCE
+        )

@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.ccdf.child_care_charges_providers_absorb import (
-    listed_write_offs,
+    listed_amounts,
 )
 
 # The part of each program's write-off that covers child care other than
@@ -24,4 +24,4 @@ class regular_child_care_charges_providers_absorb(Variable):
     unit = USD
 
     def formula(spm_unit, period, parameters):
-        return listed_write_offs(spm_unit, period, parameters, REGULAR_CARE_WRITE_OFFS)
+        return listed_amounts(spm_unit, period, parameters, REGULAR_CARE_WRITE_OFFS)

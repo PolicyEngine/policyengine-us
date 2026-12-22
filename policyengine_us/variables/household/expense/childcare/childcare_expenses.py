@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.social_security_inputs import holds_dataset_inputs
+from policyengine_us.variables.gov.hhs.ccdf.child_care_charges_providers_absorb import (
+    listed_amounts,
+)
 from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
     get_childcare_bill,
 )
@@ -11,6 +14,10 @@ SUBSIDIES_AND_WRITE_OFFS = (
     "child_care_subsidies",
     "child_care_charges_providers_absorb",
 )
+
+# The part of each program's payment that covers after-school care. Colorado's
+# is the only state program that reads after_school_expenses.
+AFTER_SCHOOL_SUBSIDIES = {"co_child_care_subsidies": "co_ccap_after_school_subsidy"}
 
 
 def reported_childcare_expenses(spm_unit, period):
@@ -60,10 +67,14 @@ class childcare_expenses(Variable):
         # Division takes the state's payment off tuition.
         bill = get_childcare_bill(spm_unit, period)
         subsidies = spm_unit("child_care_subsidies", period)
-        # The bill leaves out after-school care, so the after-school charges
-        # a provider absorbs don't come off it.
+        # The bill leaves out after-school care, so neither a payment for that
+        # care nor the after-school charges a provider absorbs come off it.
+        after_school = listed_amounts(
+            spm_unit, period, parameters, AFTER_SCHOOL_SUBSIDIES
+        )
+        paid = subsidies - min_(after_school, max_(subsidies, 0))
         absorbed = spm_unit("regular_child_care_charges_providers_absorb", period)
-        return max_(bill - subsidies - absorbed, 0)
+        return max_(bill - paid - absorbed, 0)
 
     def formula_2024(spm_unit, period, parameters):
         if holds_dataset_inputs(spm_unit.simulation):

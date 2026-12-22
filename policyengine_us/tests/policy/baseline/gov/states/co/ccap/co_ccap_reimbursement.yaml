@@ -105,8 +105,8 @@
         state_code: CO
   output:
     # The infant's $2,000 meets the $1,662.05 cap; the 4-year-old's $500
-    # falls below the $958.53 cap ($44.24 x 260 / 12). The infant's unused
-    # rate doesn't carry over to the other child.
+    # falls below the $958.53 cap ($44.24 x 260 / 12). The 4-year-old's unused
+    # rate doesn't carry over to the infant.
     co_ccap_maximum_monthly_payment: [0, 1_662.05, 958.53]
     co_ccap_reimbursement: 2_162.05
     co_ccap_subsidy: 1_862.05

@@ -1,8 +1,14 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.social_security_inputs import holds_dataset_inputs
+from policyengine_us.variables.gov.hhs.ccdf.child_care_charges_providers_absorb import (
+    listed_amounts,
+)
 from policyengine_us.variables.household.expense.childcare.childcare_expenses import (
     reported_childcare_expenses,
 )
+
+# The child care charges each program's regular write-off comes out of.
+COVERED_CHARGES = {"co_child_care_subsidies": "co_ccap_covered_childcare_charges"}
 
 
 class spm_unit_capped_work_childcare_expenses(Variable):
@@ -61,14 +67,17 @@ class spm_unit_capped_work_childcare_expenses(Variable):
             regular_expenses = spm_unit(
                 "spm_unit_pre_subsidy_childcare_expenses", period
             )
-            # The charges providers absorb come from each child's charges.
-            # Where those add up to more than this bill, the difference isn't
-            # in the bill, so it can't come off it either.
-            charges = add(spm_unit, period, ["pre_subsidy_childcare_expenses"])
+            # The charges providers absorb come from each covered child's
+            # charges. Where those add up to more than the regular bill, the
+            # difference isn't in the bill, so it can't come off it either.
+            # After-school care has its own bill, which holds all its charges.
+            charges = listed_amounts(spm_unit, period, parameters, COVERED_CHARGES)
             unbilled = max_(charges - regular_expenses, 0)
-            absorbed = max_(
-                spm_unit("child_care_charges_providers_absorb", period) - unbilled, 0
+            absorbed = spm_unit("child_care_charges_providers_absorb", period) - min_(
+                spm_unit("regular_child_care_charges_providers_absorb", period),
+                unbilled,
             )
+            absorbed = max_(absorbed, 0)
             subsidies = spm_unit("child_care_subsidies", period)
             out_of_pocket_expenses = (
                 regular_expenses + after_school_expenses - subsidies - absorbed
