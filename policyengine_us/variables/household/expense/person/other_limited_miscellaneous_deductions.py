@@ -15,9 +15,11 @@ class other_limited_miscellaneous_deductions(Variable):
         "legal and accounting fees (2017 Schedule A line 23). Leaves out "
         "investment interest, repayments of income held under a claim of "
         "right (claim_of_right_repayment), and deductions without the floor, "
-        "such as gambling losses. The investment_expenses input only limits "
-        "California's investment interest deduction, so enter those expenses "
-        "here too."
+        "such as gambling losses. Not modeled: line 23 also held repayments "
+        "of $3,000 or less, which the model does not deduct for federal tax "
+        "before 2018 or in California and New York. The investment_expenses "
+        "input only limits California's investment interest deduction, so "
+        "enter those expenses here too."
     )
     definition_period = YEAR
     reference = (

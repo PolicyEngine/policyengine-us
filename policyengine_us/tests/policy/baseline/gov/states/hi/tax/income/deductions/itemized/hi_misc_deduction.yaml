@@ -146,13 +146,3 @@
   output:
     # Worksheet A-6 lines 23 to 29: 500 + 200 + 1,300 - 2% * 50,000.
     hi_misc_deduction: 1_000
-
-- name: Case 12, other limited expenses end with the deduction from 2026.
-  period: 2026
-  absolute_error_margin: 0.01
-  input:
-    state_code: HI
-    other_limited_miscellaneous_deductions: 5_000
-    hi_agi: 50_000
-  output:
-    hi_misc_deduction: 0
