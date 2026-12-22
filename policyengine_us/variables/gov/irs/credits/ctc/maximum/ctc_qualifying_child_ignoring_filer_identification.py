@@ -4,6 +4,30 @@ from policyengine_us.variables.household.demographic.person.is_irs_qualifying_ch
 )
 
 
+def meets_ctc_child_tests_except_relationship(person, period, parameters):
+    """Every Child Tax Credit child test but the relationship test.
+
+    For reforms whose own child definition has no relationship test. The
+    caller checks that the person is a tax unit dependent.
+    """
+    age = person("age", period)
+    p = parameters(period).gov.irs.credits.ctc
+    age_limit = p.amount.base.thresholds[-1]
+    age_eligible = age < age_limit
+    meets_identification_requirements = person(
+        "meets_ctc_child_identification_requirements", period
+    )
+    # IRC 24(a) allows the credit only for a qualifying child for whom the
+    # taxpayer is allowed a deduction under section 151. Under IRC
+    # 152(b)(1) a taxpayer who can be claimed as a dependent is treated as
+    # having no dependents, and on a joint return neither spouse may be
+    # claimable (Publication 501, Dependent Taxpayer Test).
+    filer_is_dependent = person.tax_unit(
+        "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
+    )
+    return age_eligible & meets_identification_requirements & ~filer_is_dependent
+
+
 class ctc_qualifying_child_ignoring_filer_identification(Variable):
     value_type = bool
     entity = Person
@@ -30,24 +54,6 @@ class ctc_qualifying_child_ignoring_filer_identification(Variable):
     )
 
     def formula(person, period, parameters):
-        age = person("age", period)
-        p = parameters(period).gov.irs.credits.ctc
-        age_limit = p.amount.base.thresholds[-1]
-        age_eligible = age < age_limit
-        meets_identification_requirements = person(
-            "meets_ctc_child_identification_requirements", period
-        )
-        # IRC 24(a) allows the credit only for a qualifying child for whom the
-        # taxpayer is allowed a deduction under section 151. Under IRC
-        # 152(b)(1) a taxpayer who can be claimed as a dependent is treated as
-        # having no dependents, and on a joint return neither spouse may be
-        # claimable (Publication 501, Dependent Taxpayer Test).
-        filer_is_dependent = person.tax_unit(
-            "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
-        )
-        return (
-            age_eligible
-            & ~fails_child_relationship_test(person, period)
-            & meets_identification_requirements
-            & ~filer_is_dependent
-        )
+        return meets_ctc_child_tests_except_relationship(
+            person, period, parameters
+        ) & ~fails_child_relationship_test(person, period)

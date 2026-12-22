@@ -181,4 +181,6 @@
     ctc_qualifying_children: 0
     ctc_value: 500
     refundable_ctc: 0
+    # 10% of 9,950 = 995; 12% of (50,000 - 12,550 - 9,950) = 3,300. Then less
+    # the 500 credit and two 1,400 recovery rebates: 995 + 3,300 - 3,300.
     income_tax: 995
