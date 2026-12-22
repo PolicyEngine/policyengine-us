@@ -1,0 +1,319 @@
+- name: 26 CFR 1.32-4(f)(6), earned income credit alone
+  # $2,272 of credit less $1,451 of tax.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    immigration_status: TPS
+    filing_status: SINGLE
+    income_tax_before_refundable_credits: 1_451
+    eitc: 2_272
+    refundable_ctc: 0
+    refundable_american_opportunity_credit: 0
+  output:
+    refundable_credits_denied_by_immigration_status: 821
+    income_tax_refundable_credits: 1_451
+    income_tax: 0
+
+- name: 26 CFR 1.32-4(f)(7), earned income and child credits
+  # $2,272 + $1,455 = $3,727 of credits, less $706 of tax.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    immigration_status: TPS
+    filing_status: SINGLE
+    income_tax_before_refundable_credits: 706
+    eitc: 2_272
+    refundable_ctc: 1_455
+    refundable_american_opportunity_credit: 0
+  output:
+    refundable_credits_denied_by_immigration_status: 3_021
+    income_tax_refundable_credits: 706
+    income_tax: 0
+
+- name: 26 CFR 1.24-3(f)(6), child credit alone
+  # $955 less $706.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    immigration_status: DACA
+    filing_status: SINGLE
+    income_tax_before_refundable_credits: 706
+    eitc: 0
+    refundable_ctc: 955
+    refundable_american_opportunity_credit: 0
+  output:
+    refundable_credits_denied_by_immigration_status: 249
+
+- name: 26 CFR 1.24-3(f)(7), child and earned income credits
+  # $955 + $2,272 = $3,227, less $706.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    immigration_status: DACA
+    filing_status: SINGLE
+    income_tax_before_refundable_credits: 706
+    eitc: 2_272
+    refundable_ctc: 955
+    refundable_american_opportunity_credit: 0
+  output:
+    refundable_credits_denied_by_immigration_status: 2_521
+
+- name: 26 CFR 1.25A-7(f)(6), American Opportunity credit alone
+  # $1,000 less $148.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    immigration_status: UNDOCUMENTED
+    filing_status: SINGLE
+    income_tax_before_refundable_credits: 148
+    eitc: 0
+    refundable_ctc: 0
+    refundable_american_opportunity_credit: 1_000
+  output:
+    refundable_credits_denied_by_immigration_status: 852
+
+- name: 26 CFR 1.25A-7(f)(7), American Opportunity and earned income credits
+  # $1,000 + $1,110 = $2,110, less $812.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    immigration_status: DACA
+    filing_status: SINGLE
+    income_tax_before_refundable_credits: 812
+    eitc: 1_110
+    refundable_ctc: 0
+    refundable_american_opportunity_credit: 1_000
+  output:
+    refundable_credits_denied_by_immigration_status: 1_298
+
+- name: The credits still cancel tax
+  # $1,451 of tax is more than $1,000 of credit, so nothing would be refunded.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    immigration_status: TPS
+    filing_status: SINGLE
+    income_tax_before_refundable_credits: 1_451
+    eitc: 1_000
+    refundable_ctc: 0
+    refundable_american_opportunity_credit: 0
+  output:
+    refundable_credits_denied_by_immigration_status: 0
+    income_tax: 451
+
+- name: A citizen is paid in full
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    immigration_status: CITIZEN
+    filing_status: SINGLE
+    income_tax_before_refundable_credits: 706
+    eitc: 2_272
+    refundable_ctc: 1_455
+    refundable_american_opportunity_credit: 0
+  output:
+    refundable_credits_denied_by_immigration_status: 0
+    income_tax_refundable_credits: 3_727
+    income_tax: -3_021
+
+- name: A permanent resident is paid in full
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    filing_status: SINGLE
+    income_tax_before_refundable_credits: 706
+    eitc: 2_272
+    refundable_ctc: 1_455
+    refundable_american_opportunity_credit: 0
+  output:
+    refundable_credits_denied_by_immigration_status: 0
+    income_tax_refundable_credits: 3_727
+    income_tax: -3_021
+
+- name: A resident under a compact of free association is paid in full
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    immigration_status: COFA_RESIDENT
+    filing_status: SINGLE
+    income_tax_before_refundable_credits: 706
+    eitc: 2_272
+    refundable_ctc: 1_455
+    refundable_american_opportunity_credit: 0
+  output:
+    refundable_credits_denied_by_immigration_status: 0
+    income_tax_refundable_credits: 3_727
+    income_tax: -3_021
+
+- name: The rule starts with 2026
+  # Taxable years ending on or after December 23, 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    immigration_status: TPS
+    filing_status: SINGLE
+    income_tax_before_refundable_credits: 706
+    eitc: 2_272
+    refundable_ctc: 1_455
+    refundable_american_opportunity_credit: 0
+  output:
+    refundable_credits_denied_by_immigration_status: 0
+    income_tax: -3_021
+
+- name: Self-employment tax is part of the tax that the credits offset
+  # $2,272 of credit less $451 of income tax and $1,000 of self-employment tax.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    immigration_status: TPS
+    filing_status: SINGLE
+    income_tax_before_refundable_credits: 451
+    eitc: 2_272
+    refundable_ctc: 0
+    refundable_american_opportunity_credit: 0
+    self_employment_tax: 1_000
+  output:
+    refundable_credits_denied_by_immigration_status: 821
+    income_tax: -1_000
+
+- name: Social Security and Medicare tax on unreported tips is not
+  # Of the $1,451, $451 is payroll tax. $2,272 less $1,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    immigration_status: TPS
+    filing_status: SINGLE
+    income_tax_before_refundable_credits: 1_451
+    eitc: 2_272
+    refundable_ctc: 0
+    refundable_american_opportunity_credit: 0
+    unreported_payroll_tax: 451
+  output:
+    refundable_credits_denied_by_immigration_status: 1_272
+
+- name: Other refundable credits are paid
+  # The rule doesn't name the credit for repaid income. $2,272 less $1,451 is denied.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    immigration_status: TPS
+    filing_status: SINGLE
+    income_tax_before_refundable_credits: 1_451
+    eitc: 2_272
+    refundable_ctc: 0
+    refundable_american_opportunity_credit: 0
+    claim_of_right_credit: 300
+  output:
+    refundable_credits_denied_by_immigration_status: 821
+    income_tax: -300
+
+- name: One qualifying spouse is enough on a joint return
+  # 26 CFR 1.32-4(b)(4).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        immigration_status: UNDOCUMENTED
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      spouse:
+        age: 40
+        immigration_status: CITIZEN
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        income_tax_before_refundable_credits: 706
+        eitc: 2_272
+        refundable_ctc: 1_455
+        refundable_american_opportunity_credit: 0
+  output:
+    refundable_credits_denied_by_immigration_status: 0
+
+- name: Neither spouse qualifies
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        immigration_status: UNDOCUMENTED
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      spouse:
+        age: 40
+        immigration_status: TPS
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        income_tax_before_refundable_credits: 706
+        eitc: 2_272
+        refundable_ctc: 1_455
+        refundable_american_opportunity_credit: 0
+  output:
+    refundable_credits_denied_by_immigration_status: 3_021
+
+- name: A spouse doesn't count on a separate return
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        immigration_status: UNDOCUMENTED
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      spouse:
+        age: 40
+        immigration_status: CITIZEN
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: SEPARATE
+        income_tax_before_refundable_credits: 706
+        eitc: 2_272
+        refundable_ctc: 1_455
+        refundable_american_opportunity_credit: 0
+  output:
+    refundable_credits_denied_by_immigration_status: 3_021
+
+- name: A citizen child doesn't count
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        immigration_status: UNDOCUMENTED
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      spouse:
+        age: 40
+        immigration_status: TPS
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+      child:
+        age: 8
+        immigration_status: CITIZEN
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+        income_tax_before_refundable_credits: 706
+        eitc: 2_272
+        refundable_ctc: 1_455
+        refundable_american_opportunity_credit: 0
+  output:
+    refundable_credits_denied_by_immigration_status: 3_021

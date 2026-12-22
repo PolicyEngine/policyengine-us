@@ -97,7 +97,9 @@ def create_end_child_poverty_act() -> Reform:
 
         def formula(tax_unit, period, parameters):
             p = parameters(period).gov.irs.credits
-            previous_credits = add(tax_unit, period, p.refundable)
+            previous_credits = add(tax_unit, period, p.refundable) - tax_unit(
+                "refundable_credits_denied_by_immigration_status", period
+            )
             filer_credit = tax_unit("ecpa_filer_credit", period)
             adult_dependent_credit = tax_unit("ecpa_adult_dependent_credit", period)
             return filer_credit + adult_dependent_credit + previous_credits

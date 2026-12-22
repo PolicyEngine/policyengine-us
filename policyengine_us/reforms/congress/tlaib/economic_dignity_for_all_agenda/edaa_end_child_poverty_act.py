@@ -93,6 +93,11 @@ def create_ecpa_only() -> Reform:
         household = parameters.gov.household
         add_to_list_parameter(household.household_benefits, ["ecpa_child_benefit"])
         add_to_list_parameter(household.spm_unit_benefits, ["ecpa_child_benefit"])
+        # The reform stops paying the EITC and the refundable CTC, so filers
+        # without a qualified status can lose only the third credit.
+        parameters.gov.irs.credits.refund_requires_qualified_status.update(
+            start="2026-01-01", value=["refundable_american_opportunity_credit"]
+        )
         return parameters
 
     class income_tax_refundable_credits(Variable):
