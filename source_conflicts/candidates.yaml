@@ -11536,6 +11536,42 @@ candidates:
     prs: []
   state: unreviewed
   note: Establish the guidance's statutory basis and reconcile M1SA with M1REF.
+- id: us-mn:ui-new-employer-rate-floor
+  program: unemployment-insurance
+  years:
+    from: 2018
+    type: calendar
+  question: Does Minnesota's 1% minimum for a new employer apply to the whole assigned rate, or to the industry's average experience rating before the base tax rate and additional assessment are added?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 268.051, subd. 5(a) and (b), tax rate for new employers, and subd. 2(c), additional assessments
+    url: https://www.revisor.mn.gov/statutes/cite/268.051#stat.268.051.5
+  - kind: statute
+    citation: Minn. Stat. 268.051, subd. 5(a) (2014), the rule for new employers before 2018
+    url: https://www.revisor.mn.gov/statutes/2014/cite/268.051#stat.268.051.5
+  - kind: agency-practice
+    citation: Minnesota Department of Employment and Economic Development, Tax rate for new employers, 2021 to 2026
+    url: https://ui.mn.gov/employers/wages-taxes/tax-rates/new-employer-rates.jsp
+  - kind: agency-practice
+    citation: Minnesota Department of Employment and Economic Development, 2025 UI Update (February 12, 2025), average experience rates by industry, 2018 to 2024
+    url: https://www.lrl.mn.gov/archive/minutes/senate/2025/jobs/20250212/Jobs_20250212_2025-UI-Update-Presentation.pdf#page=21
+  - kind: agency-practice
+    citation: Minnesota Department of Employment and Economic Development, Overview of 2027 UI tax rates
+    url: https://ui.mn.gov/employers/employer-account/news-updates/overview-tax-rates.jsp
+  - kind: agency-practice
+    citation: Minnesota Department of Employment and Economic Development, Update on 2026 UI Rate Factors (March 10, 2026), pages 3 and 11
+    url: https://www.house.mn.gov/comm/docs/X0arZ1Jv30W-UOvI-pIaow.pdf#page=3
+  readings:
+    statute: 'The rate is "equal to the average experience rating for the employer''s industry, plus the applicable base tax rate and any additional assessments", and "The tax rate assigned may not be less than one percent." On these words the minimum applies to the total, so an industry with an average below 1% can have a total below 1.00% plus the base tax rate. The commissioner computes the averages, and we found no published average below 1.00%.'
+    other: 'The department lists no industry below 1.00% in any year from 2018 to 2027, and 11 to 18 of its 23 rows outside construction sit at exactly 1.00%. It adds the base tax rate to the listed rate and applies the additional assessment to the result, so its lowest total is 1.10% for 2018 to 2024, 1.47% for 2025 and 1.596% for 2026 and 2027. The law before 2018 set the higher of one percent or a computed rate, "plus the applicable base tax rate and any additional assessments", which can be read as putting the minimum under the base tax rate.'
+  example: In 2026, if an industry's average were 0.50%, a new employer in it would owe $451.44 on a worker paid $44,000 or more with the minimum on the total, (0.50% + 0.40%) x 1.14 = 1.026%, or $702.24 as the department assigns rates, (1.00% + 0.40%) x 1.14 = 1.596%.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/mn/tax/payroll/unemployment/default_rate.yaml
+    prs: []
+  state: open
+  note: 'The default rate uses the department''s assigned rates, because it publishes no averages from which to compute the statute''s total for an industry below 1.00%. The reading matters only for those industries. Rates before 2018 come from the single new-employer rate then in force, which was above the minimum on either reading.'
 - id: us-mn:wagering-losses-itemized-limitation-exclusion
   program: income-tax
   years:
