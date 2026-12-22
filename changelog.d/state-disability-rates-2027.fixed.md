@@ -1,1 +1,1 @@
-Add the 2027 employee contribution rates for state disability and family leave insurance: 1.4% in California (1.3% in 2026), 0.24% for each of New Jersey's two programs (0.19% and 0.23%) and 1.2% in Rhode Island (1.1%), and raise Hawaii's maximum weekly wage base to $1,563.69.
+Add the 2027 employee contribution rates for state disability and family leave insurance: 0.24% for each of New Jersey's two programs (0.19% and 0.23% in 2026) and 1.2% in Rhode Island (1.1%), and raise Hawaii's maximum weekly wage base to $1,563.69.
