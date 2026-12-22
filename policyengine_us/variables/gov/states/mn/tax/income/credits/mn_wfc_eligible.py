@@ -28,7 +28,16 @@ class mn_wfc_eligible(Variable):
         max_age = p.wfc.eligible.childless_adult_age.maximum
         in_age_range = (age >= min_age) & (age <= max_age)
         age_eligible = in_age_range & ~person("is_tax_unit_dependent", period)
-        demographic_eligible = has_qualifying_child | tax_unit.any(age_eligible)
+        # IRC 32(c)(1)(A)(ii)(III): without a qualifying child, neither filer may
+        # be a dependent of another taxpayer. Minn. Stat. 290.0671, subd. 1(a)(1)
+        # changes only the childless age range and keeps "otherwise eligible for
+        # a credit under section 32".
+        dependent_elsewhere = tax_unit(
+            "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
+        )
+        demographic_eligible = has_qualifying_child | (
+            tax_unit.any(age_eligible) & ~dependent_elsewhere
+        )
         # determine investment income eligibility using federal EITC rules
         invinc_eligible = tax_unit("eitc_investment_income_eligible", period)
         # Minn. Stat. 290.0671, subd. 1(a) requires eligibility for the
