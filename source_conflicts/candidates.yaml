@@ -25922,6 +25922,9 @@ candidates:
     citation: 7 CFR 273.10(e)(2)(ii)(C)
     url: https://www.govinfo.gov/content/pkg/CFR-2026-title7-vol4/pdf/CFR-2026-title7-vol4-sec273-10.pdf#page=8
   - kind: guidance
+    citation: USDA SNAP FY2023 Minimum Allotments, p. 1
+    url: https://www.fna.usda.gov/sites/default/files/resource-files/FY23-Minimum-Allotments.pdf#page=1
+  - kind: guidance
     citation: USDA SNAP FY2025 Minimum Allotments, p. 1
     url: https://www.fna.usda.gov/sites/default/files/media/file/FY2025-Minimum-Allotments.pdf#page=1
   - kind: guidance
@@ -25948,8 +25951,8 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11339
   state: unreviewed
   note: PE-US uses the USDA-published minimum where rounding from the published maximum gives a dollar less.
-    It uses a $1 adjustment in Alaska Rural 1 and Guam for FY2025, Hawaii for FY2026, and the 48 states and DC
-    for FY2027. The adjustments represent the Secretary's published determination for those years.
+    It uses a $1 adjustment in the 48 states and DC for FY2023 and FY2027, Alaska Rural 1 and Guam for FY2025,
+    and Hawaii for FY2026. The adjustments represent the Secretary's published determination for those years.
 - id: us:snap-waiting-period-age-based-ssi
   program: snap
   years:
