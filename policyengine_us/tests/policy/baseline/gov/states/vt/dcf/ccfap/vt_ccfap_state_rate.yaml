@@ -471,8 +471,8 @@
         members: [person1]
         state_code: {2024: VT}
   output:
-    # Registered home, full time, school age = $321
-    vt_ccfap_state_rate: [321]
+    # Registered home, full time, school age = $270 (rates from January 1, 2024)
+    vt_ccfap_state_rate: [270]
 
 - name: Case 26, registered home full time at 5 years old in July 2024.
   absolute_error_margin: 0.01
