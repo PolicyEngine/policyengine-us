@@ -1131,3 +1131,72 @@
     ne_child_care_subsidy_rate_unit: [FULL_DAY, HOUR]
     ne_child_care_subsidy_provider_eligible: [false, true]
     ne_child_care_subsidy: 100
+
+- name: In-home siblings with no hours take no share of the maximum for a child with 40 hours.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, is_tax_unit_head: true, ne_child_care_subsidy_eligible_parent: true}
+      toddler:
+        age: 2
+        is_tax_unit_dependent: true
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        ne_child_care_subsidy_authorized_weekly_hours: 40
+        pre_subsidy_childcare_expenses: 18_000
+      preschooler:
+        age: 3
+        is_tax_unit_dependent: true
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 4_800
+      kindergartner:
+        age: 5
+        is_tax_unit_dependent: true
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 4_800
+    spm_units:
+      unit:
+        members: [parent, toddler, preschooler, kindergartner]
+        ne_child_care_subsidy_income_eligible: true
+        is_ccdf_asset_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+    households:
+      home: {members: [parent, toddler, preschooler, kindergartner], state_code: NE}
+  output:
+    # $13.50 x 40 x 52 / 12 = $2,340 for the toddler, above the $1,500 charge.
+    ne_child_care_subsidy_maximum_provider_rate: [0, 2_340, 0, 0]
+    # $1,500 + $400 + $400.
+    ne_child_care_subsidy: 2_300
+
+- name: A child with a special need and no hours is paid the charge beside a sibling with 10 hours.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, is_tax_unit_head: true, ne_child_care_subsidy_eligible_parent: true}
+      older:
+        age: 8
+        is_tax_unit_dependent: true
+        ne_dhhs_has_special_needs: true
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        ne_child_care_subsidy_authorized_weekly_hours: 10
+        pre_subsidy_childcare_expenses: 6_000
+      younger:
+        age: 6
+        is_tax_unit_dependent: true
+        ne_dhhs_has_special_needs: true
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 18_000
+    spm_units:
+      unit:
+        members: [parent, older, younger]
+        ne_child_care_subsidy_income_eligible: true
+        is_ccdf_asset_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+    households:
+      home: {members: [parent, older, younger], state_code: NE}
+  output:
+    # $13.50 x 10 x 52 / 12 = $585, plus 25 percent.
+    ne_child_care_subsidy_maximum_provider_rate: [0, 731.25, 0]
+    # $500 + $1,500.
+    ne_child_care_subsidy: 2_000
