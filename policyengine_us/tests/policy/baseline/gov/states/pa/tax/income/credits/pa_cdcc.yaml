@@ -105,7 +105,8 @@
     tax_units:
       tax_unit:
         members: [person_a, child_1]
-        # Federal tax above zero, so the federal tax limit leaves a credit.
+        # Federal tax above zero, so only the rule on filers who can be claimed
+        # takes the credit away.
         income_tax_before_credits: 1_000
     households:
       household:
@@ -145,7 +146,8 @@
       tax_unit:
         members: [person_a, person_b, child_1]
         filing_status: JOINT
-        # Federal tax above zero, so the federal tax limit leaves a credit.
+        # Federal tax above zero, so only the rule on filers who can be claimed
+        # takes the credit away.
         income_tax_before_credits: 1_000
     households:
       household:
@@ -183,7 +185,8 @@
       tax_unit:
         members: [person_b, person_a, child_1]
         filing_status: JOINT
-        # Federal tax above zero, so the federal tax limit leaves a credit.
+        # Federal tax above zero, so only the rule on filers who can be claimed
+        # takes the credit away.
         income_tax_before_credits: 1_000
     households:
       household:
@@ -221,7 +224,8 @@
       tax_unit:
         members: [person_a, person_b, child_1]
         filing_status: JOINT
-        # Federal tax above zero, so the federal tax limit leaves a credit.
+        # Federal tax above zero, so only the rule on filers who can be claimed
+        # takes the credit away.
         income_tax_before_credits: 1_000
     households:
       household:
@@ -543,3 +547,69 @@
     cdcc_potential: 1_410
     cdcc: 0
     pa_cdcc: 0
+
+- name: Case 21, no Pennsylvania credit when the foreign tax credit uses all the federal tax.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 33
+        employment_income: 60_000
+        is_tax_unit_head: true
+      child_1:
+        age: 7
+        is_tax_unit_dependent: true
+      child_2:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child_1, child_2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 6_500
+        income_tax_before_credits: 100
+        foreign_tax_credit: 100
+    households:
+      household:
+        members: [parent, child_1, child_2]
+        state_code: PA
+  output:
+    # Line 9a: $6,000 (cap for two children) x 20% (AGI over $43,000) = $1,200.
+    cdcc_potential: 1_200
+    # Credit Limit Worksheet: $100 of tax less $100 of foreign tax credit.
+    cdcc: 0
+    pa_cdcc: 0
+
+- name: Case 22, $1 of federal credit after the foreign tax credit brings the full Pennsylvania credit.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 33
+        employment_income: 60_000
+        is_tax_unit_head: true
+      child_1:
+        age: 7
+        is_tax_unit_dependent: true
+      child_2:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child_1, child_2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 6_500
+        income_tax_before_credits: 100
+        foreign_tax_credit: 99
+    households:
+      household:
+        members: [parent, child_1, child_2]
+        state_code: PA
+  output:
+    # Line 9a: $6,000 (cap for two children) x 20% (AGI over $43,000) = $1,200.
+    cdcc_potential: 1_200
+    # Credit Limit Worksheet: $100 of tax less $99 of foreign tax credit.
+    cdcc: 1
+    pa_cdcc: 1_200
