@@ -34,22 +34,30 @@ class vt_ccfap(Variable):
         # Section V pays from the first through the last week of submitted
         # attendance under the revision issued June 28, 2024 and effective
         # June 30, 2024. The 2009 rule uses the first and last days of actual
-        # attendance. Use positive child care hours to estimate attendance
-        # when a child young enough for the program has them, and count a
-        # sibling without hours who has a positive charge of their own. Hours
-        # cannot capture payable coded days on an active certificate. Use
-        # positive bill shares when no such child has positive hours.
+        # attendance. Use the care hours or days a household enters to estimate
+        # attendance when a child young enough for the program has them, and
+        # count a sibling without a schedule who has a positive charge of their
+        # own. A schedule cannot capture payable coded days on an active
+        # certificate. Use positive bill shares when no such child has one.
         p = parameters(period).gov.states.vt.dcf.ccfap
         person = spm_unit.members
         year = period.this_year
         eligible_child = person("vt_ccfap_eligible_child", period)
         is_child = person("is_child", year)
-        hours = person("childcare_hours_per_week", year)
-        child_has_hours = (hours > 0) & (is_child | eligible_child)
-        # Hours on anyone too old for the program, such as a parent under 18,
-        # say nothing about which covered child attends.
+        # Once anyone types weekly hours, Core fills 0 for a child whose care the
+        # household enters by days, so any positive schedule input counts.
+        schedule_inputs = [
+            "childcare_hours_per_week",
+            "childcare_hours_per_day",
+            "childcare_days_per_week",
+            "childcare_attending_days_per_month",
+        ]
+        has_schedule = add(person, year, schedule_inputs) > 0
+        child_attends = has_schedule & (is_child | eligible_child)
+        # A schedule for anyone 13 or older whom the program doesn't cover, such
+        # as a parent under 18, says nothing about which covered child attends.
         young_enough = (person("age", year) < p.age_threshold.base) | eligible_child
-        unit_has_hours = spm_unit.project(spm_unit.any(child_has_hours & young_enough))
+        unit_has_schedule = spm_unit.project(spm_unit.any(child_attends & young_enough))
 
         # When any family itemizes, Core fills omitted charges with -0.0, and a
         # reported 0 means free care. Only a positive charge in this unit
@@ -62,14 +70,23 @@ class vt_ccfap(Variable):
         itemizes = spm_unit.any(own_charge)
         unit_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
         split_bill = (unit_bill > 0) & ~itemizes
-        shares_bill = where(unit_has_hours, child_has_hours, is_child) & ~reports_charge
+        shares_bill = (
+            where(unit_has_schedule, child_attends, is_child) & ~reports_charge
+        )
         per_child = unit_bill / max_(spm_unit.sum(shares_bill), 1)
-        annual_bill = where(
+        regular_bill = where(
             spm_unit.project(split_bill),
             spm_unit.project(per_child) * shares_bill,
             charges,
         )
-        in_care = where(unit_has_hours, child_has_hours | own_charge, annual_bill > 0)
+        # Households enter a separate after-school bill for each child.
+        after_school = person("after_school_expenses", year)
+        annual_bill = regular_bill + after_school
+        in_care = where(
+            unit_has_schedule,
+            child_attends | own_charge | (after_school > 0),
+            annual_bill > 0,
+        )
         state_rate = person("vt_ccfap_state_rate", period)
         charge_unknown = (annual_bill == 0) & ~reports_charge
         weekly_rate = where(

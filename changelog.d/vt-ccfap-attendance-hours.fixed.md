@@ -1,1 +1,1 @@
-Pay Vermont child care subsidies only for children with care hours, or with a positive charge of their own, once a child young enough for the program has care hours. Apply the pre-2024 cap to each child's own charge or to a pooled bill split among the children with hours.
+Once a child young enough for Vermont's child care subsidy has care hours or days, pay only for children with care hours or days, a positive charge or an after-school bill of their own. Apply the pre-2024 cap to each child's own charge or to a pooled bill split among the children with hours or days.
