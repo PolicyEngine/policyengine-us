@@ -1,3 +1,10 @@
+## [2.241.2] - 2026-12-22
+
+### Fixed
+
+- Count only active income toward the minimum qualified business income deduction from 2026, so passive partnership, S corporation, estate and trust income and farm rent no longer count. Project passive partnership and S corporation income to later years at the same rate as the total.
+
+
 ## [2.241.1] - 2026-12-22
 
 ### Fixed
