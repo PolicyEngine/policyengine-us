@@ -109,6 +109,7 @@
   output:
     meets_tanf_non_cash_asset_test:
       2026-06: true
+      2026-07: false
 
 # Arkansas adopted BBCE with a $5,500 resource limit by emergency rule
 # effective April 5, 2025 (SNAP Certification Manual 1919, Appendix D and
