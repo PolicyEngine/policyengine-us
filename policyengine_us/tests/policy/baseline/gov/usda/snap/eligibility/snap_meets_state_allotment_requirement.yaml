@@ -1,10 +1,10 @@
 # States in zero_benefit_denial_states.yaml deny a household of three or more
-# that is categorically eligible through BBCE and whose calculated allotment
-# is zero. Mississippi and Nebraska keep it eligible with no benefit when it is
-# also categorically eligible through TANF cash or SSI
-# (zero_benefit_denial_cash_ssi_exempt_states.yaml). From November 2024 the
-# model denies it in North Dakota only where 30 percent of net income exceeds
-# the maximum allotment or every member receives SSI
+# that is categorically eligible through BBCE and whose calculated allotment is
+# zero. Mississippi keeps it eligible with no benefit, and the model infers the
+# same for Nebraska, when it is also categorically eligible through TANF cash
+# or SSI (zero_benefit_denial_cash_ssi_exempt_states.yaml). From November 2024
+# the model denies it in North Dakota only where 30 percent of net income
+# exceeds the maximum allotment or every member receives SSI
 # (zero_benefit_denial_unrounded_states.yaml). Other households, and households
 # in other states, are left to the rest of the SNAP rules. Each case sets tanf
 # and receives_tanf so that only the inputs named in it make the household
@@ -684,8 +684,9 @@
 # cash for the whole unit, so it cannot tell that every member has it: the
 # $2,560 household with TANF cash stays eligible, as the state keeps it when
 # only some members receive TANF. A household whose members all receive TANF
-# would be denied. SSI is read for each member, so the $2,560 household of
-# three SSI recipients is denied.
+# would be denied. SSI is read for each SNAP household member, so the $2,560
+# household is denied when all three get SSI, even with an ineligible student
+# who gets none (7 CFR 273.2(j)(2)(ix)(B)), and kept when only two of three do.
 - name: North Dakota three-person BBCE household with $2,560 net income and a zero allotment that also receives TANF cash meets the state allotment requirement in November 2024.
   period: 2024-11
   input:
@@ -702,7 +703,7 @@
     snap_allotment_before_eligibility: 0
     snap_meets_state_allotment_requirement: true
 
-- name: North Dakota BBCE household of three SSI recipients with $2,560 net income and a zero allotment fails the state allotment requirement in November 2024.
+- name: North Dakota BBCE household of three SSI recipients and an ineligible student with $2,560 net income and a zero allotment fails the state allotment requirement in November 2024.
   period: 2024-11
   input:
     people:
@@ -719,6 +720,49 @@
       third:
         ssi: 0
         receives_ssi: true
+        is_snap_ineligible_student: false
+        meets_snap_work_requirements_person: true
+      student:
+        ssi: 0
+        receives_ssi: false
+        is_snap_ineligible_student: true
+        meets_snap_work_requirements_person: true
+    spm_units:
+      spm_unit:
+        members: [first, second, third, student]
+        is_tanf_non_cash_eligible: true
+        meets_snap_categorical_eligibility: true
+        tanf:
+          2024: 0
+        receives_tanf: false
+        snap_net_income: 2_560
+    households:
+      household:
+        members: [first, second, third, student]
+        state_code:
+          2024: ND
+  output:
+    snap_unit_size: 3
+    snap_allotment_before_eligibility: 0
+    snap_meets_state_allotment_requirement: false
+
+- name: North Dakota BBCE household of two SSI recipients and a member without SSI with $2,560 net income and a zero allotment meets the state allotment requirement in November 2024.
+  period: 2024-11
+  input:
+    people:
+      first:
+        ssi: 0
+        receives_ssi: true
+        is_snap_ineligible_student: false
+        meets_snap_work_requirements_person: true
+      second:
+        ssi: 0
+        receives_ssi: true
+        is_snap_ineligible_student: false
+        meets_snap_work_requirements_person: true
+      third:
+        ssi: 0
+        receives_ssi: false
         is_snap_ineligible_student: false
         meets_snap_work_requirements_person: true
     spm_units:
@@ -738,4 +782,4 @@
   output:
     snap_unit_size: 3
     snap_allotment_before_eligibility: 0
-    snap_meets_state_allotment_requirement: false
+    snap_meets_state_allotment_requirement: true

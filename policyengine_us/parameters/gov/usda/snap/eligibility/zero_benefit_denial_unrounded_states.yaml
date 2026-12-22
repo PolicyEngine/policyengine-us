@@ -1,4 +1,4 @@
-description: Of the states in zero_benefit_denial_states, these deny a broad-based categorically eligible household of three or more with a zero allotment only where 30 percent of its net income, before rounding, exceeds the maximum allotment or every member receives Supplemental Security Income.
+description: Of the states in zero_benefit_denial_states, those in which the model denies a broad-based categorically eligible household of three or more with a zero allotment only where 30 percent of its net income, before rounding, exceeds the maximum allotment or every member receives Supplemental Security Income.
 values:
   2015-10-01: []
   # North Dakota Manual Letter 3878 (effective November 1, 2024, page 1) makes

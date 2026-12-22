@@ -2,8 +2,9 @@ description: These states deny Supplemental Nutrition Assistance Program eligibi
 # snap_meets_state_allotment_requirement applies this list to households of
 # three or more that are categorically eligible through broad-based
 # categorical eligibility, whether or not they also pass the regular income
-# tests or receive TANF cash or SSI. Mississippi and Nebraska keep those also
-# categorically eligible through TANF cash or SSI eligible with no benefit
+# tests or receive TANF cash or SSI. Mississippi keeps those also
+# categorically eligible through TANF cash or SSI eligible with no benefit, and
+# the model infers the same for Nebraska
 # (zero_benefit_denial_cash_ssi_exempt_states). Federal rules keep one- and
 # two-person households at the minimum allotment outside the initial month.
 # North Dakota's comparison from November 2024 is in

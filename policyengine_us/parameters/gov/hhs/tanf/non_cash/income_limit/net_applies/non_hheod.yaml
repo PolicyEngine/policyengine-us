@@ -12,10 +12,11 @@ description: Whether the SNAP net income limit applies to non-elderly/disabled h
 # at least the minimum allotment except in an initial month (7 CFR
 # 273.10(e)(2)(ii)(A)-(C)). The states listed in
 # gov/usda/snap/eligibility/zero_benefit_denial_states.yaml deny a household
-# of three or more with a zero allotment, except that Mississippi and Nebraska
-# keep it when it is also categorically eligible through TANF cash or SSI. From
-# November 2024 the model denies it in North Dakota only where 30 percent of
-# net income exceeds the maximum allotment or every member receives SSI.
+# of three or more with a zero allotment. Mississippi keeps it, and the model
+# infers the same for Nebraska, when it is also categorically eligible through
+# TANF cash or SSI. From November 2024 the model denies it in North Dakota only
+# where 30 percent of net income exceeds the maximum allotment or every member
+# receives SSI.
 AL:
   # Section 210 B confers expanded categorical eligibility on households at
   # or below "130% of the Federal Poverty Level (FPL)", and sets a net
