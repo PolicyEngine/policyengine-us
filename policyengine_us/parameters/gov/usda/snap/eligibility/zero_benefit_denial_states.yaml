@@ -56,7 +56,8 @@ values:
     # (zero_benefit_denial_unrounded_states). A household whose rounded 30
     # percent equals the maximum allotment gets no benefit but does not
     # exceed it, so it stays eligible (net income of $2,614 to $2,616 for
-    # three people in fiscal year 2026).
+    # three people in fiscal year 2026) unless all members receive TANF or SSI
+    # (430-05-20-80).
     - ND
     # 475 NAC 3-003.02, item 4 (effective 07/17/2013, Manual Letter 20-2016):
     # an ERP household "may meet the net income level but not be entitled to

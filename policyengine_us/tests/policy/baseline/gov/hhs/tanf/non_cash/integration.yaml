@@ -764,10 +764,12 @@
 # Hawaii, Idaho (from July 2024), Louisiana, Mississippi, Nebraska (to
 # September 2024), North Dakota and Rhode Island deny a household of three or
 # more that is categorically eligible through BBCE and whose calculated
-# allotment is zero (zero_benefit_denial_states.yaml); North Dakota, from
-# November 2024, only where 30 percent of net income exceeds the maximum
-# allotment. Without a net test such a household is BBCE, and the denial, not
-# the net standard, ends its eligibility.
+# allotment is zero (zero_benefit_denial_states.yaml). Mississippi and Nebraska
+# keep it when it is also categorically eligible through TANF cash or SSI, and
+# from November 2024 the model denies it in North Dakota only where 30 percent
+# of net income exceeds the maximum allotment or every member receives SSI.
+# Without a net test such a household is BBCE, and the denial, not the net
+# standard, ends its eligibility.
 
 - name: Rhode Island three-person BBCE household with a zero allotment is denied.
   period: 2026-01

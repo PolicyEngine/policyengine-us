@@ -17,8 +17,12 @@ values:
     # members are authorized to receive TANF or SSI".
     - MS
     # Nebraska's denial, 475 NAC 3-003.02 item 4, is a rule for ERP households
-    # (Nebraska's BBCE); no Nebraska text found denies households
-    # categorically eligible through TANF cash or SSI.
+    # (Nebraska's BBCE). DHHS classes households "in which all members
+    # receive" cash assistance or SSI as categorically eligible, and "All
+    # other households are assigned to ERP" (December 2022 report, page 2;
+    # source_conflicts/sources/us-ne/dhhs-snap-report-2022-12-p2.txt). That
+    # the first group stays eligible at a zero allotment is an inference from
+    # this classification: no Nebraska text found says so or denies it.
     - NE
   2024-09-17:
     - MS
@@ -32,6 +36,8 @@ metadata:
       href: https://www.mdhs.ms.gov/wp-content/uploads/2018/02/RevisedSNAPManual-16.pdf#page=318
     - title: Nebraska Title 475 (Manual Letter 20-2016), 475 NAC 3-003.02, item 4
       href: https://dhhs.ne.gov/Documents/Title-475-Complete.pdf#page=133
+    - title: Nebraska DHHS Supplemental Nutrition Assistance Program Report, December 31, 2022
+      href: https://nebraskalegislature.gov/FloorDocs/108/PDF/Agencies/Health_and_Human_Services__Department_of/803_20230127-093102.pdf#page=2
     - title: North Dakota SNAP Manual 430-05-20-80, Categorical Eligibility (Manual Letter 3528 archive)
       href: https://www.nd.gov/dhs/policymanuals/43005/Content/Archive%20Documents/2018%20-%20ML3528/430_05_20_80%20ML3528.htm
     - title: "North Dakota SNAP Manual Letter 3878, Categorical Eligibility and Broad Based Categorically Eligible Households #page 1-4"

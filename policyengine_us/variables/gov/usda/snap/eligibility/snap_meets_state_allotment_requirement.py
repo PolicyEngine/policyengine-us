@@ -13,14 +13,22 @@ class snap_meets_state_allotment_requirement(Variable):
         "273.10(e)(2)(iii)(A), rather than certifying them with no benefit. "
         "The screen covers households categorically eligible through "
         "broad-based categorical eligibility, whether or not they also pass "
-        "the regular income tests or receive TANF cash or SSI. Mississippi and "
-        "Nebraska keep those categorically eligible through TANF cash or SSI "
-        "eligible with no benefit. The screen leaves out households eligible "
-        "only under the regular tests, and households categorically eligible "
-        "through TANF cash or SSI that are not also broad-based categorically "
-        "eligible. TANF cash receipt is read for the whole unit, not for each "
-        "member. California's rule is ca_snap_meets_allotment_requirement. "
-        "Initial-month proration and issuance exceptions are not modeled."
+        "the regular income tests or receive TANF cash or SSI. Mississippi "
+        "keeps those also categorically eligible through TANF cash or SSI "
+        "eligible with no benefit, and the model infers the same for Nebraska. "
+        "From November 2024 the model denies a North Dakota household with a "
+        "zero allotment only where 30 percent of its net income, before "
+        "rounding, exceeds the maximum allotment or every SNAP household "
+        "member receives SSI. TANF cash is read for the whole unit, not for "
+        "each member, so any TANF cash counts in Mississippi and Nebraska. A "
+        "North Dakota household fully covered by TANF cash, or by a mix of "
+        "TANF cash and SSI, stays eligible with no benefit when its 30 "
+        "percent, rounded up, equals the maximum, though the state denies it. "
+        "The screen leaves out households eligible only under the regular "
+        "tests, and households categorically eligible through TANF cash or SSI "
+        "that are not also broad-based categorically eligible. California's "
+        "rule is ca_snap_meets_allotment_requirement. Initial-month proration "
+        "and issuance exceptions are not modeled."
     )
     reference = (
         "https://www.ecfr.gov/current/title-7/section-273.10#p-273.10(e)(2)(iii)",
@@ -69,15 +77,16 @@ class snap_meets_state_allotment_requirement(Variable):
             denies & bbce & ~(cash_or_ssi_eligible & exempts_cash_or_ssi) & larger_unit
         )
         allotment = spm_unit("snap_allotment_before_eligibility", period)
-        # Some states deny BBCE households only where 30 percent of net
-        # income, before rounding up, exceeds the maximum allotment; a
-        # household whose rounded 30 percent equals the maximum stays
-        # eligible with no benefit. North Dakota's rule for households
-        # categorically eligible through TANF cash or SSI denies at a zero
-        # allotment.
+        # From November 2024 North Dakota denies BBCE households only where 30
+        # percent of net income, before rounding up, exceeds the maximum
+        # allotment. It still denies at a zero allotment where all members
+        # receive TANF or SSI. The model can tell that only for SSI, so a
+        # household fully covered by TANF cash, or by a mix of TANF cash and
+        # SSI, stays eligible with no benefit when its 30 percent, rounded up,
+        # equals the maximum.
         unrounded = (
             np.isin(state, p.eligibility.zero_benefit_denial_unrounded_states)
-            & ~cash_or_ssi_eligible
+            & ~all_members_receive_ssi
         )
         net_income = spm_unit("snap_net_income", period)
         contribution = np.round(net_income * p.expected_contribution, 2)
