@@ -184,7 +184,7 @@
     # Subtract two $256 exemptions and the $525 Kids Credit.
     or_income_tax: [485.875, 310.875]
 
-- name: 2026 vehicle interest is still deductible federally but has no Oregon effect
+- name: 2026 vehicle interest is deductible federally with no direct Oregon subtraction
   period: 2026
   input:
     state_code: OR

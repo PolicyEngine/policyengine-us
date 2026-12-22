@@ -37,8 +37,8 @@ class or_ctc_qualifying_income(Variable):
         # Oregon subtractions and additions" (worksheet line 1, Form OR-40
         # line 15).
         or_agi = tax_unit("or_agi", period)
-        # Worksheet line 2 adds back only the Schedule OR-ASC codes 390,
-        # 391 and 392 subtracted in this tax year.
+        # The federal Schedule 1-A part of worksheet line 2: Schedule OR-ASC
+        # codes 390, 391 and 392, where Oregon subtracts them this tax year.
         schedule_1a = (
             "tip_income_deduction",
             "overtime_income_deduction",
