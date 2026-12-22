@@ -587,11 +587,12 @@
   input:
     taxable_income_less_qbid: 239_250
     business_is_sstb: true
-    s_corp_income: 2100
-    passive_partnership_s_corp_income: 200
+    s_corp_income: 2300
+    passive_partnership_s_corp_income: 250
   output:
-    # (2,100 - 200) / 2 = 950 active. Take 2,100 x 50% x 20% x 50%.
-    qualified_business_income_deduction: 105
+    # (2,300 - 250) / 2 = 1,025 active, so the minimum applies. Halving only the
+    # total would leave 2,300 / 2 - 250 = 900 and 2,300 x 50% x 20% x 50% = 115.
+    qualified_business_income_deduction: 400
 
 - name: Unqualified passive income does not reduce direct QBI
   period: 2026
@@ -728,3 +729,16 @@
   output:
     # Only the 500 of rent is on the list, so take 20% of 500.
     qualified_business_income_deduction: 100
+
+- name: Direct SSTB QBI is not reduced by passive income from another business
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    taxable_income_less_qbid: 50_000
+    sstb_qualified_business_income: 1_000
+    s_corp_income: 500
+    passive_partnership_s_corp_income: 500
+  output:
+    # The 1,000 of specified service income is active and the other 500 is not.
+    # The minimum exceeds 20% of 1,500 = 300.
+    qualified_business_income_deduction: 400

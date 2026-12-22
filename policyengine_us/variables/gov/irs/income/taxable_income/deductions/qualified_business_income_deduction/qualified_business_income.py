@@ -44,6 +44,8 @@ class passive_qualified_business_income(Variable):
         "partnership, S corporation, estate and trust income not reported as "
         "passive. Rental and self-employment income have no material "
         "participation input, so some passive income counts as active. The "
+        "draft instructions for the 2026 Form 8995 leave out all income that is "
+        "passive under section 469, which most rental income is. The "
         "deductions for self-employment tax, health insurance and pension "
         "contributions all reduce active income, because they depend on "
         "earnings from work. That is wrong for a general partner who does not "
@@ -51,7 +53,11 @@ class passive_qualified_business_income(Variable):
     )
     unit = USD
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/199A#i"
+    reference = (
+        "https://www.law.cornell.edu/uscode/text/26/199A#i",
+        # Draft instructions for the 2026 Form 8995, line 16.
+        "https://www.irs.gov/pub/irs-dft/i8995--dft.pdf#page=6",
+    )
     defined_for = "business_is_qualified"
 
     def formula(person, period, parameters):
