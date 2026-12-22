@@ -45,6 +45,7 @@ moment: it opens one for a ``with`` block, then removes and empties it.
 
 from contextlib import contextmanager
 from typing import Callable, Dict, Iterable, Iterator, Optional, Set, Tuple, Union
+from weakref import WeakKeyDictionary, WeakSet
 
 import numpy as np
 from policyengine_core.periods import ETERNITY, Period
@@ -64,6 +65,10 @@ _HELD_OUTSIDE_POPULATIONS = (
     "branch_overrides",
     "tax_benefit_system",
 )
+
+# The branches ``get_override_branch`` has replaced, under the simulation each
+# was made from. The references are weak, so this keeps none of them alive.
+_REPLACED: "WeakKeyDictionary[Simulation, WeakSet[Simulation]]" = WeakKeyDictionary()
 
 
 def _overrides(period: Period, inputs: Dict[str, Override]):
@@ -227,6 +232,7 @@ def get_override_branch(
         or not _same_overrides(branch, overrides)
     ):
         del simulation.branches[name]
+        _REPLACED.setdefault(simulation, WeakSet()).add(branch)
         branch = None
     if branch is None:
         parent_knows_override = any(
@@ -234,12 +240,13 @@ def get_override_branch(
             for variable, input_period, _ in overrides
         )
         branch = simulation.get_branch(name)
-        branch.branch_period = period
-        if parent_knows_override or not inherit_calculated:
-            drop_inherited_values(branch)
-        for variable, input_period, value in overrides:
-            branch.set_input(variable, input_period, value)
-        branch.branch_overrides = overrides
+        with discarded_on_error(simulation, branch):
+            branch.branch_period = period
+            if parent_knows_override or not inherit_calculated:
+                drop_inherited_values(branch)
+            for variable, input_period, value in overrides:
+                branch.set_input(variable, input_period, value)
+            branch.branch_overrides = overrides
     return branch
 
 
@@ -284,15 +291,17 @@ def release_branch(branch: Simulation) -> None:
     already read from the branch keep their values. The branch can't calculate
     afterwards, because it no longer has a tax-benefit system.
 
-    Branches created from it, at any depth, are emptied too; one it only
-    refers to, such as a shared current-law copy, is not. If a calculation is
-    still running in any of them, nothing is emptied.
+    Branches created from it, at any depth, are emptied too, and so are those
+    ``get_override_branch`` has replaced; one it only refers to, such as a
+    shared current-law copy, is not. If a calculation is still running in any
+    of them, nothing is emptied.
 
     Pass a branch, never the main simulation: that is emptied without an error.
     """
     family = [branch]
     for member in family:
-        family += [c for c in member.branches.values() if c.parent_branch is member]
+        children = [*member.branches.values(), *_REPLACED.get(member, ())]
+        family += [child for child in children if child.parent_branch is member]
     if any(member._open_frames for member in family):
         return
     for member in family:
@@ -303,6 +312,22 @@ def release_branch(branch: Simulation) -> None:
             if name in _HELD_OUTSIDE_POPULATIONS or isinstance(value, Population):
                 del state[name]
         member.populations = {}
+
+
+@contextmanager
+def discarded_on_error(simulation: Simulation, branch: Simulation) -> Iterator[None]:
+    """Remove and empty ``branch``, just made from ``simulation``, if the block
+    that sets it up raises: its caller then never gets it (see
+    ``release_branch``).
+    """
+    try:
+        yield
+    except BaseException:
+        if branch is not simulation:
+            if simulation.branches.get(branch.branch_name) is branch:
+                del simulation.branches[branch.branch_name]
+            release_branch(branch)
+        raise
 
 
 @contextmanager
@@ -337,7 +362,8 @@ def open_temporarily(
         yield branch
     finally:
         # If opening failed, core may have registered the branch before that.
-        # A read-only simulation never registers one.
+        # A read-only simulation never registers one, so there ``open_branch``
+        # has to discard it (see ``discarded_on_error``).
         registered = simulation.branches.get(name)
         branch = registered if branch is None else branch
         if branch is not None and branch is not simulation:
