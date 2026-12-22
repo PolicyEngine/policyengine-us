@@ -12,8 +12,11 @@ class shares_childcare_bill(Variable):
         "share the bill. In a unit with no one under 18, the bill belongs to "
         "the members whom federal rules let a state's child care subsidy "
         "cover up to their 19th birthday: those who cannot care for "
-        "themselves or are under court supervision. This says whose care the "
-        "bill pays for, not which program covers that person."
+        "themselves or are under court supervision. State programs read "
+        "different inputs for the first group, so is_disabled, "
+        "is_incapable_of_self_care and has_developmental_delay each count. "
+        "This says whose care the bill pays for, not which program covers "
+        "that person."
     )
     reference = "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-98/subpart-C/section-98.20#p-98.20(a)(1)(ii)"
 
@@ -22,7 +25,9 @@ class shares_childcare_bill(Variable):
         is_child = person("is_child", period)
         unit_has_child = person.spm_unit.any(is_child)
         older_child = (person("age", period) < age_limit) & (
-            person("is_child_or_incapacitated", period)
+            person("is_disabled", period)
+            | person("is_incapable_of_self_care", period)
+            | person("has_developmental_delay", period)
             | person("is_under_court_supervision", period)
         )
         return where(unit_has_child, is_child, older_child)

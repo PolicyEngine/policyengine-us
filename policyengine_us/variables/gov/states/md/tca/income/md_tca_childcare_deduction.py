@@ -29,9 +29,6 @@ class md_tca_childcare_deduction(Variable):
         per_person_cap = p.childcare_expenses.cap.calc(max_monthly_hours)
         max_deduction = per_person_cap * num_care_recipients
         # Actual care expenses (capped at regulatory maximum).
-        # Count the bill only for a dependent child or an incapacitated person.
-        childcare_expenses = spm_unit("childcare_expenses", period) * spm_unit(
-            "cash_assistance_share_of_childcare_bill", period.this_year
-        )
+        childcare_expenses = spm_unit("childcare_expenses", period)
         adult_care_expenses = add(spm_unit, period, ["care_expenses"])
         return min_(childcare_expenses + adult_care_expenses, max_deduction)

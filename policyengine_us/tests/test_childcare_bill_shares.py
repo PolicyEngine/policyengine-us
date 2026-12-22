@@ -10,20 +10,22 @@ members' ages, needs and tax units drawn at random:
    depended on its neighbors' bills would fail.
 2. Either the shares sum to the bill, or no one can be in child care and they are
    all zero.
-3. The family pays the bill less the subsidy. With no subsidy it pays the bill.
-4. SNAP deducts the part that pays for a child or for someone who can't care for
-   themselves, and none of the part for someone only under court supervision.
+3. childcare_expenses, which deductions in other programs read, is the part for
+   members under 18 less the subsidy. It leaves out an 18-year-old's part.
 
-A second test runs one family through all 51 programs. YAML can pin one family in
-one state, but it can't draw the mix of members or sweep every state's program in
-one simulation.
+A second test runs a family whose only member in care is 18 through all 51
+programs, with and without a bill. The bill moves its net income only through the
+child care subsidy, so no deduction in another program picks the bill up. Texas is
+the exception, because its programs read the whole bill whoever is in care.
+
+YAML can pin one family in one state, but it can't draw the mix of members or
+sweep every state's program in one simulation.
 """
 
 import numpy as np
 import pytest
 
 from policyengine_us import Simulation
-from policyengine_us.tools.social_security_inputs import _DATASET_INPUTS_ATTRIBUTE
 from test_child_care_subsidy_needs_care import STATES
 
 hypothesis = pytest.importorskip("hypothesis")
@@ -32,12 +34,12 @@ example, given, settings = hypothesis.example, hypothesis.given, hypothesis.sett
 
 YEAR = 2026
 TOLERANCE = 0.01
-CANNOT_SELF_CARE = (
+NEEDS = (
     "is_disabled",
     "is_incapable_of_self_care",
     "has_developmental_delay",
+    "is_under_court_supervision",
 )
-NEEDS = (*CANNOT_SELF_CARE, "is_under_court_supervision")
 # Full-time care. Most programs pay nothing without reported hours.
 SCHEDULE = {
     "childcare_hours_per_week": 30,
@@ -82,7 +84,7 @@ def build(units, states=None, subsidies=True):
         tax_unit = [members[0]]
         people[members[0]] = {
             "age": {YEAR: 45},
-            "employment_income": {YEAR: 12_000},
+            "employment_income": {YEAR: unit.get("earnings", 12_000)},
             "weekly_hours_worked_before_lsr": {YEAR: 35},
             "weeks_worked": {YEAR: 52},
             "is_tax_unit_dependent": {YEAR: False},
@@ -122,7 +124,7 @@ def build(units, states=None, subsidies=True):
             spm_units[f"spm_unit_{i}"]["child_care_subsidies"] = {YEAR: unit["subsidy"]}
         households[f"household_{i}"] = {
             "members": members,
-            "state_code": {YEAR: states[i] if states else "TX"},
+            "state_code": {YEAR: states[i] if states else "OH"},
         }
     return {
         "people": people,
@@ -184,49 +186,54 @@ def test_the_bill_goes_to_the_members_it_pays_for(units):
     simulation = Simulation(situation=build(units))
     shares = per_unit(simulation, "pre_subsidy_childcare_expenses", units)
     expenses = simulation.calculate("childcare_expenses", YEAR)
-    covered = simulation.calculate("dependent_care_share_of_childcare_bill", YEAR)
-    deduction = simulation.calculate("snap_dependent_care_deduction", f"{YEAR}-01")
-    counted = simulation.calculate("snap_expense_counted_share", f"{YEAR}-01")
     for i, unit in enumerate(units):
         reference = reference_shares(unit)
         # 1. The parent, 45, takes nothing.
         assert shares[i] == pytest.approx([0, *reference], abs=TOLERANCE)
         # 2.
-        bill = sum(reference)
         expected_bill = unit["bill"] if any(reference) else 0
         assert sum(shares[i]) == pytest.approx(expected_bill, abs=TOLERANCE)
         # 3.
-        paid = max(bill - unit["subsidy"], 0)
-        assert expenses[i] == pytest.approx(paid, abs=TOLERANCE)
-        # 4.
-        deductible = sum(
+        minors_bill = sum(
             share
             for share, person in zip(reference, unit["members"])
-            if person["age"] < 18 or person["needs"] & set(CANNOT_SELF_CARE)
+            if person["age"] < 18
         )
-        if bill:
-            assert covered[i] == pytest.approx(deductible / bill, abs=1e-6)
-        assert deduction[i] == pytest.approx(
-            paid * (deductible / bill if bill else 1) * counted[i] / 12, abs=TOLERANCE
-        )
+        paid = max(minors_bill - unit["subsidy"], 0)
+        assert expenses[i] == pytest.approx(paid, abs=TOLERANCE)
 
 
-def test_every_state_shows_an_18_year_olds_bill():
-    """With each state's own program paying, the family's expense is the rest."""
-    bill = 9_600
+def test_an_18_year_olds_bill_moves_only_child_care_subsidies():
+    """The teen is in secondary school and disabled, so cash aid is open to many of
+    these families, and their earnings leave room for a deduction to raise it."""
     teen = {
         "age": 18,
         "needs": {"is_disabled", "is_under_court_supervision"},
         "own_tax_unit": False,
     }
-    units = [{"members": [teen], "bill": bill} for _ in STATES]
-    simulation = Simulation(situation=build(units, states=STATES, subsidies=False))
+    cases = [
+        (state, earnings, bill)
+        for state in STATES
+        for earnings in (6_000, 24_000)
+        for bill in (9_600, 0)
+    ]
+    units = [
+        {"members": [teen], "bill": bill, "earnings": earnings}
+        for _, earnings, bill in cases
+    ]
+    states = [state for state, _, _ in cases]
+    simulation = Simulation(situation=build(units, states=states, subsidies=False))
+    counted = simulation.calculate("household_child_care_subsidies", YEAR)
+    net_income = simulation.calculate("household_net_income", YEAR, map_to="spm_unit")
     subsidies = simulation.calculate("child_care_subsidies", YEAR)
-    expenses = simulation.calculate("childcare_expenses", YEAR)
-    for state, subsidy, expense in zip(STATES, subsidies, expenses):
-        assert expense == pytest.approx(max(bill - subsidy, 0), abs=TOLERANCE), state
-    # Where no program pays, the line above only restates the bill.
-    paying = {state for state, subsidy in zip(STATES, subsidies) if subsidy > 0}
+    for i in range(0, len(cases), 2):  # each family with its bill, then without
+        state, earnings, _ = cases[i]
+        if state == "TX":
+            continue
+        assert net_income[i] - net_income[i + 1] == pytest.approx(
+            counted[i] - counted[i + 1], abs=0.1
+        ), (state, earnings)
+    paying = {case[0] for case, paid in zip(cases, subsidies) if case[2] and paid > 0}
     assert PAYING_FOR_18_YEAR_OLDS <= paying, PAYING_FOR_18_YEAR_OLDS - paying
 
 
@@ -235,18 +242,3 @@ PAYING_FOR_18_YEAR_OLDS = set(
     "AL AR CA CO CT DC DE IA ID IL IN KS KY MD ME MI MO MS MT ND NE NJ NM NV NY "
     "OK PA RI SC SD TN TX VT WA WI".split()
 )
-
-
-def test_a_dataset_keeps_the_reported_bill_of_an_18_year_old():
-    """Survey families report what they paid, so a modeled subsidy doesn't
-    reduce it. An 18-year-old who takes the bill keeps it, and a 19-year-old
-    takes none."""
-    units = [
-        pinned((18, COURT)),
-        pinned((18, ["is_disabled"])),
-        pinned((19, COURT)),
-    ]
-    simulation = Simulation(situation=build(units))
-    setattr(simulation, _DATASET_INPUTS_ATTRIBUTE, True)
-    expenses = simulation.calculate("childcare_expenses", YEAR)
-    assert expenses == pytest.approx([9_600, 9_600, 0], abs=TOLERANCE)

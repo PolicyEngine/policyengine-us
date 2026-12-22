@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.household.expense.childcare._childcare_bill_share import (
-    childcare_bill_share,
-)
 
 
 class ms_tanf_countable_earned_income(Variable):
@@ -12,8 +9,7 @@ class ms_tanf_countable_earned_income(Variable):
     definition_period = MONTH
     defined_for = StateCode.MS
     reference = (
-        # PDF pages 189, 470
-        "https://www.mdhs.ms.gov/wp-content/uploads/2019/07/TANF-Manual-Revised_7.19.pdf#page=189",
+        "https://www.mdhs.ms.gov/wp-content/uploads/2019/07/TANF-Manual-Revised_7.19.pdf#page=470",
         "https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=469",
     )
 
@@ -31,13 +27,7 @@ class ms_tanf_countable_earned_income(Variable):
         # individual who pays it. PolicyEngine does not record which earner
         # pays, so the unit's care costs come off the unit's earnings after
         # the per-earner $90.
-        # Chapter 3, Age: "The age limit for dependent children to receive a TANF
-        # benefit is up to 18 years old", in school or not, so the part of the
-        # bill for an 18-year-old does not count.
-        child_share = childcare_bill_share(
-            spm_unit, period.this_year, person("is_child", period.this_year)
-        )
-        childcare_expenses = spm_unit("childcare_expenses", period) * child_share
+        childcare_expenses = spm_unit("childcare_expenses", period)
         adult_care_expenses = add(spm_unit, period, ["care_expenses"])
         dependent_care = childcare_expenses + adult_care_expenses
         return max_(earned_after_work_expense - dependent_care, 0)

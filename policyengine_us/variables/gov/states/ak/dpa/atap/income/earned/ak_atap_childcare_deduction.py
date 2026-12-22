@@ -23,10 +23,7 @@ class ak_atap_childcare_deduction(Variable):
             "is_incapable_of_self_care", period.this_year
         )
         age = person("age", period.this_year)
-        # Count the bill only for a dependent child or an incapacitated person.
-        childcare_expenses = spm_unit("childcare_expenses", period) * spm_unit(
-            "cash_assistance_share_of_childcare_bill", period.this_year
-        )
+        childcare_expenses = spm_unit("childcare_expenses", period)
         adult_care_expenses = add(spm_unit, period, ["care_expenses"])
         care_recipient = dependent | incapacitated_parent
         max_per_person = p.childcare.calc(age) * care_recipient

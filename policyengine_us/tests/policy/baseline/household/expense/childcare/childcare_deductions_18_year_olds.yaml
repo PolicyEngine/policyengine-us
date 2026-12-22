@@ -1,0 +1,314 @@
+# Programs other than child care that deduct a care bill set their own tests for
+# an 18-year-old, and their formulas don't apply them yet. So they leave out a
+# bill the model splits to an 18-year-old, and count a charge entered for one.
+- name: WI, wi_cts_dependent_care_deduction leaves out an 18-year-old's split of the bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, weekly_hours_worked_before_lsr: 40}
+      teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_disabled: true
+        is_incapable_of_self_care: true
+        is_in_secondary_school: true
+    tax_units:
+      tax_unit: {members: [parent, teen]}
+    spm_units:
+      unit:
+        members: [parent, teen]
+        child_care_subsidies: 0
+        spm_unit_pre_subsidy_childcare_expenses: 1_200
+    households:
+      household: {members: [parent, teen], state_code: WI}
+  output:
+    wi_cts_dependent_care_deduction: [0, 0]
+
+- name: WI, wi_cts_dependent_care_deduction counts a charge entered for an 18-year-old
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, weekly_hours_worked_before_lsr: 40}
+      teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_disabled: true
+        is_incapable_of_self_care: true
+        is_in_secondary_school: true
+        pre_subsidy_childcare_expenses: 1_200
+    tax_units:
+      tax_unit: {members: [parent, teen]}
+    spm_units:
+      unit:
+        members: [parent, teen]
+        child_care_subsidies: 0
+    households:
+      household: {members: [parent, teen], state_code: WI}
+  output:
+    wi_cts_dependent_care_deduction: [0, 100]
+
+- name: MA, ma_tafdc_dependent_care_deduction_person leaves out an 18-year-old's split of the bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, weekly_hours_worked_before_lsr: 40}
+      teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_disabled: true
+        is_incapable_of_self_care: true
+        is_in_secondary_school: true
+    tax_units:
+      tax_unit: {members: [parent, teen]}
+    spm_units:
+      unit:
+        members: [parent, teen]
+        child_care_subsidies: 0
+        spm_unit_pre_subsidy_childcare_expenses: 1_200
+    households:
+      household: {members: [parent, teen], state_code: MA}
+  output:
+    ma_tafdc_dependent_care_deduction_person: [0, 0]
+
+- name: MA, ma_tafdc_dependent_care_deduction_person counts a charge entered for an 18-year-old
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, weekly_hours_worked_before_lsr: 40}
+      teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_disabled: true
+        is_incapable_of_self_care: true
+        is_in_secondary_school: true
+        pre_subsidy_childcare_expenses: 1_200
+    tax_units:
+      tax_unit: {members: [parent, teen]}
+    spm_units:
+      unit:
+        members: [parent, teen]
+        child_care_subsidies: 0
+    households:
+      household: {members: [parent, teen], state_code: MA}
+  output:
+    ma_tafdc_dependent_care_deduction_person: [0, 100]
+
+- name: MA, ma_eaedc_dependent_care_deduction_person leaves out an 18-year-old's split of the bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, weekly_hours_worked_before_lsr: 40}
+      teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_disabled: true
+        is_incapable_of_self_care: true
+        is_in_secondary_school: true
+    tax_units:
+      tax_unit: {members: [parent, teen]}
+    spm_units:
+      unit:
+        members: [parent, teen]
+        child_care_subsidies: 0
+        spm_unit_pre_subsidy_childcare_expenses: 1_200
+    households:
+      household: {members: [parent, teen], state_code: MA}
+  output:
+    ma_eaedc_dependent_care_deduction_person: [0, 0]
+
+- name: MA, ma_eaedc_dependent_care_deduction_person counts a charge entered for an 18-year-old
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, weekly_hours_worked_before_lsr: 40}
+      teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_disabled: true
+        is_incapable_of_self_care: true
+        is_in_secondary_school: true
+        pre_subsidy_childcare_expenses: 1_200
+    tax_units:
+      tax_unit: {members: [parent, teen]}
+    spm_units:
+      unit:
+        members: [parent, teen]
+        child_care_subsidies: 0
+    households:
+      household: {members: [parent, teen], state_code: MA}
+  output:
+    ma_eaedc_dependent_care_deduction_person: [0, 100]
+
+- name: TN, snap_dependent_care_deduction leaves out an 18-year-old's split of the bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, weekly_hours_worked_before_lsr: 40}
+      teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_disabled: true
+        is_incapable_of_self_care: true
+        is_in_secondary_school: true
+    tax_units:
+      tax_unit: {members: [parent, teen]}
+    spm_units:
+      unit:
+        members: [parent, teen]
+        child_care_subsidies: 0
+        spm_unit_pre_subsidy_childcare_expenses: 1_200
+    households:
+      household: {members: [parent, teen], state_code: TN}
+  output:
+    snap_dependent_care_deduction: 0
+
+- name: TN, snap_dependent_care_deduction counts a charge entered for an 18-year-old
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, weekly_hours_worked_before_lsr: 40}
+      teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_disabled: true
+        is_incapable_of_self_care: true
+        is_in_secondary_school: true
+        pre_subsidy_childcare_expenses: 1_200
+    tax_units:
+      tax_unit: {members: [parent, teen]}
+    spm_units:
+      unit:
+        members: [parent, teen]
+        child_care_subsidies: 0
+    households:
+      household: {members: [parent, teen], state_code: TN}
+  output:
+    snap_dependent_care_deduction: 100
+
+- name: OH, snap_dependent_care_deduction leaves out an 18-year-old's split of the bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, weekly_hours_worked_before_lsr: 40}
+      teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_disabled: true
+        is_incapable_of_self_care: true
+        is_in_secondary_school: true
+    tax_units:
+      tax_unit: {members: [parent, teen]}
+    spm_units:
+      unit:
+        members: [parent, teen]
+        child_care_subsidies: 0
+        spm_unit_pre_subsidy_childcare_expenses: 1_200
+    households:
+      household: {members: [parent, teen], state_code: OH}
+  output:
+    snap_dependent_care_deduction: 0
+
+- name: OH, snap_dependent_care_deduction counts a charge entered for an 18-year-old
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, weekly_hours_worked_before_lsr: 40}
+      teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_disabled: true
+        is_incapable_of_self_care: true
+        is_in_secondary_school: true
+        pre_subsidy_childcare_expenses: 1_200
+    tax_units:
+      tax_unit: {members: [parent, teen]}
+    spm_units:
+      unit:
+        members: [parent, teen]
+        child_care_subsidies: 0
+    households:
+      household: {members: [parent, teen], state_code: OH}
+  output:
+    snap_dependent_care_deduction: 100
+
+- name: OK, ok_tanf_dependent_care_deduction leaves out an 18-year-old's split of the bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, weekly_hours_worked_before_lsr: 40}
+      teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_disabled: true
+        is_incapable_of_self_care: true
+        is_in_secondary_school: true
+    tax_units:
+      tax_unit: {members: [parent, teen]}
+    spm_units:
+      unit:
+        members: [parent, teen]
+        child_care_subsidies: 0
+        spm_unit_pre_subsidy_childcare_expenses: 1_200
+    households:
+      household: {members: [parent, teen], state_code: OK}
+  output:
+    ok_tanf_dependent_care_deduction: 0
+
+- name: OK, ok_tanf_dependent_care_deduction counts a charge entered for an 18-year-old
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, weekly_hours_worked_before_lsr: 40}
+      teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_disabled: true
+        is_incapable_of_self_care: true
+        is_in_secondary_school: true
+        pre_subsidy_childcare_expenses: 1_200
+    tax_units:
+      tax_unit: {members: [parent, teen]}
+    spm_units:
+      unit:
+        members: [parent, teen]
+        child_care_subsidies: 0
+    households:
+      household: {members: [parent, teen], state_code: OK}
+  output:
+    ok_tanf_dependent_care_deduction: 100
+
+- name: Texas counts the whole bill, whoever is in care
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, weekly_hours_worked_before_lsr: 40}
+      teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_disabled: true
+        is_incapable_of_self_care: true
+        is_in_secondary_school: true
+    tax_units:
+      tax_unit: {members: [parent, teen]}
+    spm_units:
+      unit:
+        members: [parent, teen]
+        child_care_subsidies: 0
+        spm_unit_pre_subsidy_childcare_expenses: 1_200
+    households:
+      household: {members: [parent, teen], state_code: TX}
+  output:
+    childcare_expenses: 1_200

@@ -1,1 +1,1 @@
-Give a family's child care bill to a covered 18-year-old when no one in the family is under 18, so the family's child care expense and the state subsidies capped at the bill are no longer zero. SNAP, LIHEAP and state cash assistance deduct only the part of that bill each program covers.
+Give a family's child care bill to an 18-year-old who cannot care for themselves or is under court supervision when no one in the family is under 18, so state child care programs that cap their payment at the charge no longer pay nothing.

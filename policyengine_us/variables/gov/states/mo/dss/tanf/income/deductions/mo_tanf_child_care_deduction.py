@@ -30,10 +30,7 @@ class mo_tanf_child_care_deduction(Variable):
         # the standard age-two-or-older rate ($175), so evaluate the schedule
         # at the age-two boundary for them.
         cap_age = where(incapacitated_adult, p.amount.thresholds[1], age)
-        # Count the bill only for a dependent child or an incapacitated person.
-        childcare_expenses = spm_unit("childcare_expenses", period) * spm_unit(
-            "cash_assistance_share_of_childcare_bill", period.this_year
-        )
+        childcare_expenses = spm_unit("childcare_expenses", period)
         adult_care_expenses = add(spm_unit, period, ["care_expenses"])
         care_recipient = dependent_child | incapacitated_adult
         max_deduction_per_person = p.amount.calc(cap_age) * care_recipient

@@ -18,10 +18,7 @@ class az_tanf_dependent_care_deduction(Variable):
 
         # Per ARS 46-292, the disregard covers the actual amount billed for
         # the care of an adult or child dependent household member.
-        # Count the bill only for a dependent child or an incapacitated person.
-        childcare_expenses = spm_unit("childcare_expenses", period) * spm_unit(
-            "cash_assistance_share_of_childcare_bill", period.this_year
-        )
+        childcare_expenses = spm_unit("childcare_expenses", period)
         adult_care_expenses = add(spm_unit, period, ["care_expenses"])
 
         # Calculate eligible deduction for dependents (based on age)

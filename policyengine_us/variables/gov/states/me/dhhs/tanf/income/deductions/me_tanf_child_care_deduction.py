@@ -41,9 +41,6 @@ class me_tanf_child_care_deduction(Variable):
         total_max_deduction = spm_unit.sum(max_deduction_per_person)
 
         # Deduction is lesser of actual expenses or maximum.
-        # Count the bill only for a dependent child or an incapacitated person.
-        childcare_expenses = spm_unit("childcare_expenses", period) * spm_unit(
-            "cash_assistance_share_of_childcare_bill", period.this_year
-        )
+        childcare_expenses = spm_unit("childcare_expenses", period)
         adult_care_expenses = add(spm_unit, period, ["care_expenses"])
         return min_(childcare_expenses + adult_care_expenses, total_max_deduction)

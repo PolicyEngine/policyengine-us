@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
+    get_minors_childcare_charge,
+)
 
 
 class ne_child_care_subsidy(Variable):
@@ -31,7 +34,13 @@ class ne_child_care_subsidy(Variable):
             )
         person = spm_unit.members
         state_maximum = person("ne_child_care_subsidy_maximum_provider_rate", period)
-        private_charge = person("pre_subsidy_childcare_expenses", period)
+        # An 18-year-old's split of the unit's bill counts only for one Nebraska
+        # covers: not one who is only under court supervision (Plan 2.2.1(c)).
+        private_charge = where(
+            person("ne_child_care_subsidy_eligible_child", period),
+            person("pre_subsidy_childcare_expenses", period),
+            get_minors_childcare_charge(person, period),
+        )
         # When the rate matrix prices nothing for a child (the care
         # schedule is unreported, the general survey and microdata case),
         # the reimbursement falls back to the billed childcare expenses.

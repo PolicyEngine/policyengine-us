@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
+    get_minors_childcare_charge,
+)
 
 
 class ok_tanf_dependent_care_deduction(Variable):
@@ -44,12 +47,9 @@ class ok_tanf_dependent_care_deduction(Variable):
         total_max_deduction = spm_unit.sum(max_deduction_per_person * care_recipient)
 
         # Cap at actual care expenses.
-        # Count the bill only for a dependent child or an incapacitated person.
-        childcare_expenses = spm_unit("childcare_expenses", period) * spm_unit(
-            "cash_assistance_share_of_childcare_bill", period.this_year
-        )
+        childcare_expenses = spm_unit("childcare_expenses", period)
         # OAC 340:10-3-57(h)(1) prohibits diverting income to nonmembers.
-        person_childcare_expenses = person("pre_subsidy_childcare_expenses", period)
+        person_childcare_expenses = get_minors_childcare_charge(person, period)
         total_childcare_expenses = spm_unit.sum(person_childcare_expenses)
         included_childcare_expenses = spm_unit.sum(person_childcare_expenses * member)
         # Apportion unit-level net expenses by reported or imputed shares.

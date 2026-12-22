@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.social_security_inputs import holds_dataset_inputs
+from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
+    get_minors_childcare_charge,
+)
 
 
 class snap_dependent_care_deduction(Variable):
@@ -52,7 +55,9 @@ class snap_dependent_care_deduction(Variable):
             ):
                 # Spread the annual bill evenly and deduct the subsidy in the
                 # month it pays. Other subsidy amounts keep their usual periods.
-                gross = add(spm_unit, period, ["pre_subsidy_childcare_expenses"])
+                gross = spm_unit.sum(
+                    get_minors_childcare_charge(spm_unit.members, period)
+                )
                 # A reform can change the aggregate without changing the state
                 # program. Allocate only the aid that the aggregate pays:
                 # the Tennessee portion follows its monthly schedule and any
@@ -73,11 +78,6 @@ class snap_dependent_care_deduction(Variable):
                 other_subsidies = (annual - tn_annual) / MONTHS_IN_YEAR
                 paid = max_(gross - other_subsidies - tn_annual * tn_month_share, 0)
                 childcare = where(in_tennessee, paid, childcare)
-        # An 18-year-old under court supervision who can care for themselves
-        # is neither.
-        covered_share = spm_unit(
-            "dependent_care_share_of_childcare_bill", period.this_year
-        )
-        expenses = childcare * covered_share + spm_unit("care_expenses", period)
+        expenses = childcare + spm_unit("care_expenses", period)
         share = spm_unit("snap_expense_counted_share", period)
         return expenses * share
