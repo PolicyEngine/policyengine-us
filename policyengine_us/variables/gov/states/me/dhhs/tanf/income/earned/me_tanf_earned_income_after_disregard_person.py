@@ -10,8 +10,11 @@ class me_tanf_earned_income_after_disregard_person(Variable):
     reference = (
         "https://www.mainelegislature.org/legis/statutes/22/title22sec3762.html",
         "https://www.law.cornell.edu/regulations/maine/10-144-C-M-R-ch-331",
+        # 10-144 C.M.R. Ch. 331, Ch. IV, Section E(4)
+        "https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-10/TANF%20120A%20Rule%20Pages%20%28TC%29.pdf#page=9",
     )
-    defined_for = StateCode.ME
+    # Only the earnings of people in the assistance unit count.
+    defined_for = "me_tanf_is_assistance_unit_member"
 
     def formula(person, period, parameters):
         # Per 22 M.R.S. Section 3762(3)(B)(7-D)(c):

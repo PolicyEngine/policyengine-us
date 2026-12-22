@@ -172,3 +172,80 @@
   output:
     # $1,000 unearned, no child support
     me_tanf_countable_unearned_income: 1_000
+
+- name: Case 9, a caretaker on SSI has income and receives child support.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        receives_ssi: true
+        social_security: 3_600  # $300/month (YEAR variable)
+        child_support_received: 1_200  # $100/month (YEAR variable)
+      person2:
+        age: 5
+        social_security: 2_400  # $200/month (YEAR variable)
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: ME
+  output:
+    # The caretaker is outside the unit, so the caretaker's $300 is not counted.
+    # The child's income: $200 (SS) + $100 (child support) - $50 = $250
+    me_tanf_countable_unearned_income: 250
+
+- name: Case 10, a child on SSI has income and child support.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        social_security: 1_200  # $100/month (YEAR variable)
+        child_support_received: 240  # $20/month (YEAR variable)
+      person2:
+        age: 5
+        receives_ssi: true
+        social_security: 2_400  # $200/month (YEAR variable)
+        child_support_received: 720  # $60/month (YEAR variable)
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: ME
+  output:
+    # The child on SSI is outside the unit, with that child's own $200 and $60.
+    # Counted: $100 (SS) + $20 (child support) - $20 = $100
+    me_tanf_countable_unearned_income: 100
+
+- name: Case 11, a student aged 18 on SSI has child support.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 8
+      person3:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+        receives_ssi: true
+        child_support_received: 3_600  # $300/month (YEAR variable)
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: ME
+  output:
+    # The student is a dependent child, so the $300 is the student's own
+    # income, outside the unit.
+    me_tanf_countable_unearned_income: 0

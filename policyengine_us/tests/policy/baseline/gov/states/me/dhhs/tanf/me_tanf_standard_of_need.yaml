@@ -122,3 +122,143 @@
   output:
     # SON for size 3 (2017-10-01 value) = $717
     me_tanf_standard_of_need: 717
+
+- name: Case 7, adult-included chart for sizes 1 to 10.
+  period: 2026
+  input:
+    people:
+      person1: {}
+      person2: {}
+      person3: {}
+      person4: {}
+      person5: {}
+      person6: {}
+      person7: {}
+      person8: {}
+      person9: {}
+      person10: {}
+    spm_units:
+      size_1:
+        members: [person1]
+        me_tanf_assistance_unit_size: {2025-10: 1, 2026-10: 1}
+      size_2:
+        members: [person2]
+        me_tanf_assistance_unit_size: {2025-10: 2, 2026-10: 2}
+      size_3:
+        members: [person3]
+        me_tanf_assistance_unit_size: {2025-10: 3, 2026-10: 3}
+      size_4:
+        members: [person4]
+        me_tanf_assistance_unit_size: {2025-10: 4, 2026-10: 4}
+      size_5:
+        members: [person5]
+        me_tanf_assistance_unit_size: {2025-10: 5, 2026-10: 5}
+      size_6:
+        members: [person6]
+        me_tanf_assistance_unit_size: {2025-10: 6, 2026-10: 6}
+      size_7:
+        members: [person7]
+        me_tanf_assistance_unit_size: {2025-10: 7, 2026-10: 7}
+      size_8:
+        members: [person8]
+        me_tanf_assistance_unit_size: {2025-10: 8, 2026-10: 8}
+      size_9:
+        members: [person9]
+        me_tanf_assistance_unit_size: {2025-10: 9, 2026-10: 9}
+      size_10:
+        members: [person10]
+        me_tanf_assistance_unit_size: {2025-10: 10, 2026-10: 10}
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10]
+        state_code: {2025: ME, 2026: ME}
+  output:
+    # 2025: Rule 125A, PDF page 2, 2026: Rule 127A, PDF page 4
+    # The charts stop at size 8. Each further person adds the same amount.
+    me_tanf_standard_of_need:
+      2025-10: [500, 786, 1_052, 1_324, 1_591, 1_860, 2_130, 2_400, 2_669, 2_938]  # + 269
+      2026-10: [512, 805, 1_078, 1_356, 1_630, 1_905, 2_182, 2_459, 2_735, 3_011]  # + 276
+    me_tanf_maximum_benefit:
+      2025-10: [436, 686, 917, 1_155, 1_386, 1_620, 1_856, 2_091, 2_325, 2_559]  # + 234
+      2026-10: [448, 705, 943, 1_187, 1_425, 1_665, 1_908, 2_150, 2_391, 2_632]  # + 241
+
+
+- name: Case 8, child-only chart for sizes 1 to 10.
+  period: 2026
+  input:
+    people:
+      person1: {}
+      person2: {}
+      person3: {}
+      person4: {}
+      person5: {}
+      person6: {}
+      person7: {}
+      person8: {}
+      person9: {}
+      person10: {}
+    spm_units:
+      size_1:
+        members: [person1]
+        me_tanf_assistance_unit_size: {2020-10: 1, 2021-10: 1, 2022-10: 1, 2023-10: 1, 2024-10: 1, 2025-10: 1, 2026-10: 1}
+        me_tanf_child_only: {2020-10: true, 2021-10: true, 2022-10: true, 2023-10: true, 2024-10: true, 2025-10: true, 2026-10: true}
+      size_2:
+        members: [person2]
+        me_tanf_assistance_unit_size: {2020-10: 2, 2021-10: 2, 2022-10: 2, 2023-10: 2, 2024-10: 2, 2025-10: 2, 2026-10: 2}
+        me_tanf_child_only: {2020-10: true, 2021-10: true, 2022-10: true, 2023-10: true, 2024-10: true, 2025-10: true, 2026-10: true}
+      size_3:
+        members: [person3]
+        me_tanf_assistance_unit_size: {2020-10: 3, 2021-10: 3, 2022-10: 3, 2023-10: 3, 2024-10: 3, 2025-10: 3, 2026-10: 3}
+        me_tanf_child_only: {2020-10: true, 2021-10: true, 2022-10: true, 2023-10: true, 2024-10: true, 2025-10: true, 2026-10: true}
+      size_4:
+        members: [person4]
+        me_tanf_assistance_unit_size: {2020-10: 4, 2021-10: 4, 2022-10: 4, 2023-10: 4, 2024-10: 4, 2025-10: 4, 2026-10: 4}
+        me_tanf_child_only: {2020-10: true, 2021-10: true, 2022-10: true, 2023-10: true, 2024-10: true, 2025-10: true, 2026-10: true}
+      size_5:
+        members: [person5]
+        me_tanf_assistance_unit_size: {2020-10: 5, 2021-10: 5, 2022-10: 5, 2023-10: 5, 2024-10: 5, 2025-10: 5, 2026-10: 5}
+        me_tanf_child_only: {2020-10: true, 2021-10: true, 2022-10: true, 2023-10: true, 2024-10: true, 2025-10: true, 2026-10: true}
+      size_6:
+        members: [person6]
+        me_tanf_assistance_unit_size: {2020-10: 6, 2021-10: 6, 2022-10: 6, 2023-10: 6, 2024-10: 6, 2025-10: 6, 2026-10: 6}
+        me_tanf_child_only: {2020-10: true, 2021-10: true, 2022-10: true, 2023-10: true, 2024-10: true, 2025-10: true, 2026-10: true}
+      size_7:
+        members: [person7]
+        me_tanf_assistance_unit_size: {2020-10: 7, 2021-10: 7, 2022-10: 7, 2023-10: 7, 2024-10: 7, 2025-10: 7, 2026-10: 7}
+        me_tanf_child_only: {2020-10: true, 2021-10: true, 2022-10: true, 2023-10: true, 2024-10: true, 2025-10: true, 2026-10: true}
+      size_8:
+        members: [person8]
+        me_tanf_assistance_unit_size: {2020-10: 8, 2021-10: 8, 2022-10: 8, 2023-10: 8, 2024-10: 8, 2025-10: 8, 2026-10: 8}
+        me_tanf_child_only: {2020-10: true, 2021-10: true, 2022-10: true, 2023-10: true, 2024-10: true, 2025-10: true, 2026-10: true}
+      size_9:
+        members: [person9]
+        me_tanf_assistance_unit_size: {2020-10: 9, 2021-10: 9, 2022-10: 9, 2023-10: 9, 2024-10: 9, 2025-10: 9, 2026-10: 9}
+        me_tanf_child_only: {2020-10: true, 2021-10: true, 2022-10: true, 2023-10: true, 2024-10: true, 2025-10: true, 2026-10: true}
+      size_10:
+        members: [person10]
+        me_tanf_assistance_unit_size: {2020-10: 10, 2021-10: 10, 2022-10: 10, 2023-10: 10, 2024-10: 10, 2025-10: 10, 2026-10: 10}
+        me_tanf_child_only: {2020-10: true, 2021-10: true, 2022-10: true, 2023-10: true, 2024-10: true, 2025-10: true, 2026-10: true}
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10]
+        state_code: {2020: ME, 2021: ME, 2022: ME, 2023: ME, 2024: ME, 2025: ME, 2026: ME}
+  output:
+    # 2020 to 2024: Rule 121A, PDF page 2. 2025: Rule 125A, PDF page 2.
+    # 2026: Rule 127A, PDF page 4.
+    # The charts stop at size 8. Each further person adds the same amount.
+    me_tanf_standard_of_need:
+      2020-10: [212, 404, 598, 790, 985, 1_177, 1_370, 1_562, 1_754, 1_946]  # + 192
+      2021-10: [214, 409, 605, 798, 995, 1_190, 1_385, 1_579, 1_774, 1_969]  # + 195
+      2022-10: [224, 429, 634, 837, 1_043, 1_247, 1_452, 1_656, 1_860, 2_064]  # + 204
+      2023-10: [241, 460, 680, 897, 1_119, 1_338, 1_557, 1_775, 1_994, 2_213]  # + 219
+      2024-10: [290, 553, 817, 1_077, 1_344, 1_607, 1_870, 2_131, 2_394, 2_657]  # + 263
+      2025-10: [296, 565, 835, 1_100, 1_373, 1_642, 1_911, 2_177, 2_446, 2_715]  # + 269
+      2026-10: [303, 579, 855, 1_127, 1_407, 1_682, 1_958, 2_230, 2_506, 2_782]  # + 276
+    me_tanf_maximum_benefit:
+      2020-10: [176, 334, 493, 649, 810, 966, 1_125, 1_282, 1_439, 1_596]  # + 157
+      2021-10: [178, 339, 500, 657, 820, 979, 1_140, 1_299, 1_459, 1_619]  # + 160
+      2022-10: [188, 359, 529, 696, 868, 1_036, 1_207, 1_376, 1_545, 1_714]  # + 169
+      2023-10: [205, 390, 575, 756, 944, 1_127, 1_312, 1_495, 1_679, 1_863]  # + 184
+      2024-10: [254, 483, 712, 936, 1_169, 1_396, 1_625, 1_851, 2_079, 2_307]  # + 228
+      2025-10: [260, 495, 730, 959, 1_198, 1_431, 1_666, 1_897, 2_131, 2_365]  # + 234
+      2026-10: [267, 509, 750, 986, 1_232, 1_471, 1_713, 1_950, 2_191, 2_432]  # + 241
