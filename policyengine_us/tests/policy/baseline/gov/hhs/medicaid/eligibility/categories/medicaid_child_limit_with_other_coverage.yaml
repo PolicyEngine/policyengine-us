@@ -1,6 +1,6 @@
-# California's and South Carolina's only income-based route for children above
-# their ordinary Medicaid standards is the optional targeted low-income children
-# group, which takes uninsured children only (plan page S54 in each state).
+# California's, Ohio's and South Carolina's only income-based route for children
+# above their ordinary Medicaid standards is the optional targeted low-income
+# children group, which takes uninsured children only (plan page S54 in each state).
 
 - name: California child aged 10 at 200% FPL with employer coverage is above the ordinary 138% limit
   period: 2026
@@ -283,3 +283,108 @@
         state_code: CA
   output:
     is_medicaid_eligible: [false, false, true]
+
+# Ohio's September 2026 help sheet, three-person row: the 156% standard of $3,552
+# plus the 5% disregard of $114 is $3,666 per month, or $43,992 per year. The next
+# whole dollar per month is $3,667, or $44,004 per year.
+# https://dam.assets.ohio.gov/image/upload/benefits.ohio.gov/2026_Medicaid_Standards_Help_Sheet_09012026.pdf#page=1
+- name: Ohio children with employer coverage qualify up to 161% FPL at every age
+  period: 2026
+  input:
+    people:
+      infant_at_limit: {age: 0, medicaid_household_size: 3, medicaid_household_income: 43_992, has_esi: true}
+      infant_above_limit: {age: 0, medicaid_household_size: 3, medicaid_household_income: 44_004, has_esi: true}
+      age_3_at_limit: {age: 3, medicaid_household_size: 3, medicaid_household_income: 43_992, has_esi: true}
+      age_3_above_limit: {age: 3, medicaid_household_size: 3, medicaid_household_income: 44_004, has_esi: true}
+      age_10_at_limit: {age: 10, medicaid_household_size: 3, medicaid_household_income: 43_992, has_esi: true}
+      age_10_above_limit: {age: 10, medicaid_household_size: 3, medicaid_household_income: 44_004, has_esi: true}
+    households:
+      household:
+        members: [infant_at_limit, infant_above_limit, age_3_at_limit, age_3_above_limit, age_10_at_limit, age_10_above_limit]
+        state_code: OH
+  output:
+    is_infant_for_medicaid: [true, false, false, false, false, false]
+    is_young_child_for_medicaid: [false, false, true, false, false, false]
+    is_older_child_for_medicaid: [false, false, false, false, true, false]
+
+# The same row's 206% standard of $4,690 plus $114 is $4,804 per month, or $57,648
+# per year. $4,805 per month is $57,660 per year.
+- name: Ohio children without other coverage qualify up to 211% FPL at every age
+  period: 2026
+  input:
+    people:
+      infant_at_limit: {age: 0, medicaid_household_size: 3, medicaid_household_income: 57_648}
+      infant_above_limit: {age: 0, medicaid_household_size: 3, medicaid_household_income: 57_660}
+      age_3_at_limit: {age: 3, medicaid_household_size: 3, medicaid_household_income: 57_648}
+      age_3_above_limit: {age: 3, medicaid_household_size: 3, medicaid_household_income: 57_660}
+      age_10_at_limit: {age: 10, medicaid_household_size: 3, medicaid_household_income: 57_648}
+      age_10_above_limit: {age: 10, medicaid_household_size: 3, medicaid_household_income: 57_660}
+    households:
+      household:
+        members: [infant_at_limit, infant_above_limit, age_3_at_limit, age_3_above_limit, age_10_at_limit, age_10_above_limit]
+        state_code: OH
+  output:
+    is_infant_for_medicaid: [true, false, false, false, false, false]
+    is_young_child_for_medicaid: [false, false, true, false, false, false]
+    is_older_child_for_medicaid: [false, false, false, false, true, false]
+
+- name: Ohio counts employer, Marketplace and direct-purchase coverage, not public coverage or IHS care
+  period: 2026
+  input:
+    people:
+      employer: {age: 10, medicaid_income_level: 1.8, has_esi: true}
+      marketplace: {age: 10, medicaid_income_level: 1.8, has_marketplace_health_coverage_at_interview: true}
+      direct_purchase: {age: 10, medicaid_income_level: 1.8, has_non_marketplace_direct_purchase_health_coverage_at_interview: true}
+      medicare: {age: 10, medicaid_income_level: 1.8, medicare_enrolled: true}
+      tricare: {age: 10, medicaid_income_level: 1.8, has_tricare_health_coverage_at_interview: true}
+      champva: {age: 10, medicaid_income_level: 1.8, has_champva_health_coverage_at_interview: true}
+      indian_health_service: {age: 10, medicaid_income_level: 1.8, has_indian_health_service_coverage_at_interview: true}
+    households:
+      household:
+        members: [employer, marketplace, direct_purchase, medicare, tricare, champva, indian_health_service]
+        state_code: OH
+  output:
+    medicaid_child_has_other_coverage: [true, true, true, false, false, false, false]
+    is_older_child_for_medicaid: [false, false, false, true, true, true, true]
+
+# $36,288 is 180% of the 2016 poverty guideline for three people, $20,160.
+- name: Ohio's limit for a child with employer coverage already applies in 2016
+  period: 2016
+  input:
+    people:
+      employer: {age: 10, medicaid_household_size: 3, medicaid_household_income: 36_288, has_esi: true}
+      uninsured: {age: 10, medicaid_household_size: 3, medicaid_household_income: 36_288}
+    households:
+      household:
+        members: [employer, uninsured]
+        state_code: OH
+  output:
+    is_older_child_for_medicaid: [false, true]
+
+# 2026 poverty guideline for three people: $27,320; $49,176 is 180% FPL. Ohio has
+# no separate CHIP for the child who does not qualify for Medicaid.
+- name: Ohio family of three at 180% FPL, only the child with employer coverage loses Medicaid
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 49_176
+      child1:
+        age: 7
+        has_esi: true
+      child2:
+        age: 10
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2]
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: OH
+  output:
+    is_medicaid_eligible: [false, false, true]
+    is_chip_eligible_child: [false, false, false]

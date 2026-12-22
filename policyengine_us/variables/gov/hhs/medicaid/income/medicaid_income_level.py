@@ -21,15 +21,9 @@ class medicaid_income_level(Variable):
 
 
 def medicaid_income_eligible(
-<<<<<<< ca6e94853de9369ddc83b95f79373215f65932a7
-    person, period, parameters, income_limit, *, separate_fpl_disregard=0
-):
-    """Compare income with the applicable monthly whole-dollar ceiling.
-=======
     person, period, parameters, income_limit, *, florida_category=None, chip=False
 ):
     """Apply one monthly whole-dollar ceiling convention in every state.
->>>>>>> 20a2bd7f49e1b1bd34532465a792040caa2ce311
 
     With ``chip``, the test uses the CHIP household size and income level,
     which follow the state's CHIP election for a pregnant household member
@@ -57,7 +51,7 @@ def medicaid_income_eligible(
     https://dssmanuals.mo.gov/family-mo-healthnet-magi/1810-000-00/1810-020-00/1810-020-10/
     https://dssmanuals.mo.gov/family-mo-healthnet-magi/1805-000-00/1805-030-00/1805-030-20/1805-030-20-20/1805-030-20-20-05/
 
-    By default this function rounds the combined limit. It is a modeling
+    This function applies that round-up convention uniformly. It is a modeling
     approximation, not an assertion that every state rounds identically:
     against a state that publishes an exact or annual standard (for example,
     California's DHCS program income eligibility comparison chart,
@@ -122,17 +116,7 @@ def medicaid_income_eligible(
             monthly_limit = where(uses_florida_schedule, florida_limit, monthly_limit)
     # Stabilize the calculated limit at cent precision before ceiling it, so
     # floating-point noise cannot turn an exact whole dollar into an extra dollar.
-<<<<<<< ca6e94853de9369ddc83b95f79373215f65932a7
-    monthly_standard = (
-        annual_fpg * (income_limit - separate_fpl_disregard) / MONTHS_IN_YEAR
-    )
-    monthly_disregard = annual_fpg * separate_fpl_disregard / MONTHS_IN_YEAR
-    monthly_limit = np.ceil(np.round(monthly_standard, 2)) + np.ceil(
-        np.round(monthly_disregard, 2)
-    )
-=======
     monthly_limit = np.ceil(np.round(monthly_limit, 2))
->>>>>>> 20a2bd7f49e1b1bd34532465a792040caa2ce311
     effective_limit = monthly_limit * MONTHS_IN_YEAR / annual_fpg
     # Use the same inclusive comparison for every state. Matching the stored
     # ratio's precision admits the exact limit without an isclose tolerance
@@ -140,22 +124,6 @@ def medicaid_income_eligible(
     return income <= np.asarray(effective_limit, dtype=income.dtype)
 
 
-<<<<<<< ca6e94853de9369ddc83b95f79373215f65932a7
-def medicaid_child_income_eligible(person, period, parameters, income_limit):
-    """Apply Ohio's coverage tiers and round each tier's disregard separately."""
-    ohio_medicaid = parameters(period).gov.states.oh.odm.medicaid
-    ohio_limit = ohio_medicaid.child_income_limit_with_other_coverage
-    ohio = person.household("state_code", period) == StateCode.OH
-    has_other_coverage = person(
-        "oh_medicaid_child_has_other_creditable_coverage", period
-    )
-    uses_ohio_limit = ohio & has_other_coverage & (ohio_limit <= income_limit)
-    effective_limit = where(uses_ohio_limit, ohio_limit, income_limit)
-    # Ohio publishes separate whole-dollar amounts for the standard and disregard.
-    disregard = where(ohio, ohio_medicaid.child_fpl_disregard, 0)
-    return medicaid_income_eligible(
-        person, period, parameters, effective_limit, separate_fpl_disregard=disregard
-=======
 def medicaid_child_income_limit(person, period, category, income_limit):
     """Return a child's Medicaid income limit, given any other coverage.
 
@@ -166,6 +134,10 @@ def medicaid_child_income_limit(person, period, category, income_limit):
     states, ``category.income_limit_with_other_coverage`` holds the ordinary
     standard, which applies to a child with other coverage. Elsewhere it is
     infinite.
+
+    The model has no deemed-newborn group. An infant whose mother had Medicaid
+    at the birth qualifies until age one at any income (42 CFR 435.117), but
+    here an insured infant must still meet the lower limit.
     """
     state = person.household("state_code_str", period)
     limit_with_other_coverage = category.income_limit_with_other_coverage[state]
@@ -174,5 +146,4 @@ def medicaid_child_income_limit(person, period, category, income_limit):
         has_other_coverage,
         min_(income_limit, limit_with_other_coverage),
         income_limit,
->>>>>>> 20a2bd7f49e1b1bd34532465a792040caa2ce311
     )

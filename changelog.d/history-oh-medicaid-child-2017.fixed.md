@@ -1,1 +1,1 @@
-Applied Ohio's lower Medicaid income standard from 2017 to children with other creditable coverage, including TRICARE and CHAMPVA, kept children with only Indian Health Service care in the uninsured tier, and rounded the monthly standard and disregard separately for both tiers.
+Ohio children with employer, Marketplace or other direct-purchase health coverage now qualify for Medicaid only up to 161% of the poverty guideline; the 211% limit covers uninsured children.

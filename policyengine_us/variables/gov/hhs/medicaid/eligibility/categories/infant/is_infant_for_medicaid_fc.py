@@ -1,11 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_income_level import (
-<<<<<<< ca6e94853de9369ddc83b95f79373215f65932a7
-    medicaid_child_income_eligible,
-=======
     medicaid_child_income_limit,
     medicaid_income_eligible,
->>>>>>> 20a2bd7f49e1b1bd34532465a792040caa2ce311
 )
 
 
@@ -28,9 +24,6 @@ class is_infant_for_medicaid_fc(Variable):
 
         state_code = person.household("state_code_str", period)  # e.g. "CA", "NY"
         income_limit = p.income_limit[state_code]
-<<<<<<< ca6e94853de9369ddc83b95f79373215f65932a7
-        return medicaid_child_income_eligible(person, period, parameters, income_limit)
-=======
         in_iowa = state_code == "IA"
         if in_iowa.any():
             # Use Iowa's year-end schedule for this annual income test.
@@ -42,4 +35,3 @@ class is_infant_for_medicaid_fc(Variable):
         return medicaid_income_eligible(
             person, period, parameters, income_limit, florida_category="infant"
         )
->>>>>>> 20a2bd7f49e1b1bd34532465a792040caa2ce311

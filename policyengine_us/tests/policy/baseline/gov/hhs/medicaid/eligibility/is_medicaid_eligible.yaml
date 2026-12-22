@@ -621,34 +621,6 @@
     is_older_child_for_medicaid: [false, true, true]
     is_medicaid_eligible: [false, false, true]
     is_chip_eligible_child: [false, false, false]
-<<<<<<< ca6e94853de9369ddc83b95f79373215f65932a7
-
-- name: Ohio child with employer coverage at 180% of the 2017 poverty guideline
-  period: 2017
-  input:
-    age: 10
-    state_code: OH
-    immigration_status: CITIZEN
-    medicaid_household_size: 3
-    medicaid_household_income: 36_756
-    has_esi: true
-  output:
-    is_medicaid_eligible: false
-    is_chip_eligible_child: false
-
-- name: Ohio child without other coverage at 180% of the 2017 poverty guideline
-  period: 2017
-  input:
-    age: 10
-    state_code: OH
-    immigration_status: CITIZEN
-    medicaid_household_size: 3
-    medicaid_household_income: 36_756
-    has_esi: false
-  output:
-    is_medicaid_eligible: true
-    is_chip_eligible_child: false
-=======
 - name: Oregon Medicaid expansion CHIP includes its monthly income limit
   period: 2024
   input:
@@ -874,4 +846,3 @@
     is_medicaid_eligible: true
     medicaid_enrolled: true
     medicaid_federal_share: 0
->>>>>>> 20a2bd7f49e1b1bd34532465a792040caa2ce311
