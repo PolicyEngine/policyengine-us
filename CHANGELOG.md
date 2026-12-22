@@ -1,3 +1,10 @@
+## [2.239.28] - 2026-12-22
+
+### Fixed
+
+- Oregon now subtracts federal deductions for tips and overtime from 2025 through 2028 and vehicle loan interest in 2025 while adding them back for the Oregon Kids Credit.
+
+
 ## [2.239.27] - 2026-12-22
 
 ### Fixed
