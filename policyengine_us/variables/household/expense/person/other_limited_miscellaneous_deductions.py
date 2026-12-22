@@ -4,22 +4,26 @@ from policyengine_us.model_api import *
 class other_limited_miscellaneous_deductions(Variable):
     value_type = float
     entity = Person
-    label = "Other miscellaneous deductions subject to the 2% floor"
+    label = "Investment fees and other costs of producing income, before the 2% floor"
     unit = USD
     documentation = (
-        "Miscellaneous itemized deductions under 26 U.S.C. 67(b), before the "
-        "2% floor, other than unreimbursed employee expenses and tax "
-        "preparation fees, which have their own inputs. Most are section 212 "
-        "expenses of producing income or managing investments, such as "
-        "investment and custodial fees, safe deposit box rent, and certain "
-        "legal and accounting fees (2017 Schedule A line 23). Leaves out "
-        "investment interest, repayments of income held under a claim of "
-        "right (claim_of_right_repayment), and deductions without the floor, "
-        "such as gambling losses. Not modeled: line 23 also held repayments "
-        "of $3,000 or less, which the model does not deduct for federal tax "
-        "before 2018 or in California and New York. The investment_expenses "
-        "input only limits California's investment interest deduction, so "
-        "enter those expenses here too."
+        "Costs of producing or collecting income, or of managing property held "
+        "to produce income, that a filer deducts under 26 U.S.C. 212(1) or (2) "
+        "on the federal miscellaneous lines (2017 Schedule A line 23). Examples "
+        "are investment advice fees, custodial fees and safe deposit box rent. "
+        "Enter the cost before the 2% floor. Only the head's and spouse's "
+        "amounts count. Leaves out employee expenses "
+        "(unreimbursed_business_employee_expenses), tax preparation fees "
+        "(tax_preparation_fees), repayments of income held under a claim of "
+        "right (claim_of_right_repayment), casualty, theft and bank deposit "
+        "losses, card fees for paying tax, and investment interest. Also "
+        "leaves out three costs that Arkansas does not allow, so that one "
+        "amount fits every state: fees to collect interest and dividends, "
+        "service charges on dividend reinvestment plans, and expenses passed "
+        "through from an entity. To deduct a fee, use this input and not "
+        "investment_expenses, which only limits California's investment "
+        "interest deduction. Entering the same fee in both counts it twice in "
+        "California."
     )
     definition_period = YEAR
     reference = (
@@ -27,4 +31,6 @@ class other_limited_miscellaneous_deductions(Variable):
         "https://www.law.cornell.edu/uscode/text/26/212",
         # 2017 Schedule A instructions, line 23
         "https://www.irs.gov/pub/irs-prior/i1040sca--2017.pdf#page=12",
+        # 2025 Arkansas instructions, Form AR3 line 21: "Items not deductible"
+        "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf#page=21",
     )

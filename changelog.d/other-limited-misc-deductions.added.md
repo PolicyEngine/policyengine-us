@@ -1,1 +1,1 @@
-Add an input for miscellaneous deductions subject to the 2% floor other than employee expenses and tax preparation fees, such as investment fees.
+Add an input for investment fees and other costs of producing income that count as miscellaneous itemized deductions above 2% of income.

@@ -297,3 +297,19 @@
     # threshold: 30,000 - 12,500 = 17,500.
     mn_public_pension_subtraction: 12_500
     mn_amt_taxable_income: 17_500
+
+# 2017 Schedule M1MT, lines 9-13, has no line for miscellaneous deductions.
+# https://web.archive.org/web/20180417091248/http://www.revenue.state.mn.us/Forms_and_Instructions/m1mt_17.pdf#page=1
+- name: Minnesota AMT income does not subtract investment fees in 2017
+  period: 2017
+  input:
+    adjusted_gross_income: 100_000
+    charitable_cash_donations: 20_000
+    other_limited_miscellaneous_deductions: 4_500
+    mn_itemizing: true
+    state_code: MN
+  output:
+    # Federal deduction: 4,500 - 2% * 100,000.
+    misc_deduction: 2_500
+    # Only the gift comes off: 100,000 - 20,000.
+    mn_amt_taxable_income: 80_000
