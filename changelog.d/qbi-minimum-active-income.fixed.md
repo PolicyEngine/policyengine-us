@@ -1,0 +1,1 @@
+Count only active income toward the minimum qualified business income deduction from 2026, so passive partnership, S corporation, estate and trust income and farm rent no longer count. Project passive partnership and S corporation income to later years at the same rate as the total.
