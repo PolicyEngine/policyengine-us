@@ -34,3 +34,21 @@
     ri_ui_second_high_quarter_wages: 1_000
   output:
     ri_ui_weekly_benefit_amount: 77
+# floor(.0385 * ($1,000 + $1,000) / 2) = $38, raised to the 2027 $87 minimum.
+- name: Rhode Island minimum weekly benefit amount in 2027
+  period: 2027
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 1_000
+    ri_ui_second_high_quarter_wages: 1_000
+  output:
+    ri_ui_weekly_benefit_amount: 87
+# DLT 2027 Quick Reference: maximum $777. floor(.0385 * $30,000) = $1,155.
+- name: Rhode Island maximum weekly benefit amount in 2027
+  period: 2027
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 30_000
+    ri_ui_second_high_quarter_wages: 30_000
+  output:
+    ri_ui_weekly_benefit_amount: 777
