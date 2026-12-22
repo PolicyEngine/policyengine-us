@@ -22,12 +22,16 @@ class shares_childcare_bill(Variable):
         "that parent, including an older sibling or a disabled adult. It "
         "leaves out the person's spouse or unmarried partner, and anyone with "
         "is_incapable_of_self_care when the parent ids of everyone in care "
-        "name someone else. A shared marital unit shows a spouse. So does "
+        "name someone else. A shared marital unit shows a spouse, and "
+        "is_household_spouse or is_unmarried_partner_of_household_head links "
+        "that person to the household head. When no one is entered as the "
+        "head, one adult counts as it. A spouse also shows in "
         "cohabitating_spouses on two tax units, when only those two adults "
         "report it and neither is in a marital unit with someone else. When "
-        "marital units are left out, the model pairs two separate filers. "
-        "is_married alone could mean a parent whose spouse lives elsewhere, so "
-        "it does not count across tax units. "
+        "marital units are left out, the model pairs a married couple on one "
+        "return or on two separate returns. is_married alone could mean a "
+        "parent whose spouse lives elsewhere, so it does not count across tax "
+        "units. "
         "State programs read different inputs for those who cannot care for "
         "themselves, so is_disabled, is_incapable_of_self_care and "
         "has_developmental_delay each count. "
@@ -89,21 +93,23 @@ class shares_childcare_bill(Variable):
             & (spm_unit.sum(reports_spouse) == 2)
             & (spm_unit.sum(reports_spouse & (tax_unit_id == highest_tax_unit_id)) == 1)
         )
-        # Nor is an unmarried partner, whom the inputs link to the household head.
-        # When no one is entered as the head, any caretaker could be.
+        # The inputs also link a spouse or unmarried partner to the household
+        # head. When no one is entered as the head, a lone caretaker counts as it.
         is_head = person("is_household_head", period)
         may_be_head = is_head | ~person.household.any(is_head)
-        is_partner = person("is_unmarried_partner_of_household_head", period)
-        caretaker_partners = select(
+        is_partner = person("is_household_spouse", period) | person(
+            "is_unmarried_partner_of_household_head", period
+        )
+        has_caretaker_partner = select(
             [is_couple_in_unit, is_couple_filing_apart, is_partner, is_head],
             [
-                marital_unit.sum(is_caretaker),
-                spm_unit.sum(is_caretaker & reports_spouse),
-                spm_unit.sum(is_caretaker & may_be_head),
-                spm_unit.sum(is_caretaker & is_partner),
+                marital_unit.any(is_caretaker),
+                spm_unit.any(is_caretaker & reports_spouse),
+                spm_unit.any(is_caretaker & may_be_head),
+                spm_unit.any(is_caretaker & is_partner),
             ],
-            default=0,
+            default=False,
         )
-        has_caretaker = spm_unit.sum(is_caretaker) > caretaker_partners
+        has_caretaker = spm_unit.sum(is_caretaker) > has_caretaker_partner
         shares_as_older_child = older_child & has_caretaker
         return where(unit_has_minor, is_child, shares_as_older_child)
