@@ -7,25 +7,31 @@ class co_denver_property_tax_relief_homeowner_eligible(Variable):
     label = "Eligible for the homeowner Denver Property Tax Relief"
     defined_for = "in_denver"
     definition_period = YEAR
-    reference = "https://library.municode.com/co/denver/codes/code_of_ordinances?nodeId=TITIIREMUCO_CH53TAMIRE_ARTXIREPRTAASELLCOPROWTE_S53-492DE"  # 53-495 (d)
+    reference = (
+        "https://denver.legistar1.com/denver/attachments/01a4c7e6-4957-4920-a318-d27e056e5f31.pdf#page=5",
+        "https://denvergov.org/files/assets/public/v/1/housing-stability/documents/property-tax-relief-program-guidelines-2026.pdf#page=2",
+    )
 
     def formula(spm_unit, period, parameters):
+        p = parameters(period).gov.local.co.denver.dhs.property_tax_relief
+        person = spm_unit.members
         pays_property_taxes = add(spm_unit, period, ["real_estate_taxes"]) > 0
-        has_elderly_or_disabled = spm_unit("has_co_denver_dhs_elderly_disabled", period)
-        count_dependents = add(spm_unit, period, ["tax_unit_dependents"])
-        has_dependents = count_dependents > 0
-        homeowners_with_elderly_or_disabled_or_dependents = (
-            has_elderly_or_disabled | has_dependents
-        ) & pays_property_taxes
+        adult = person("age", period) >= p.adult_age
+        has_minor_dependent = spm_unit.any(
+            person("is_tax_unit_dependent", period) & ~adult
+        )
+        qualifies = (
+            spm_unit("has_co_denver_dhs_elderly_disabled", period) | has_minor_dependent
+        )
+        if p.surviving_spouse_eligible:
+            applicant = person("co_denver_property_tax_relief_applicant", period)
+            survivor = person("is_surviving_spouse", period)
+            sole_adult = adult & (person.household.sum(adult) == 1)
+            qualifies = qualifies | spm_unit.any(applicant & survivor & sole_adult)
 
         income = spm_unit("co_denver_property_tax_relief_income", period)
         homeowner_income_limit = spm_unit(
             "co_denver_property_tax_relief_homeowner_income_limit", period
         )
 
-        homeowner_income_eligible = income <= homeowner_income_limit
-
-        return (
-            homeowners_with_elderly_or_disabled_or_dependents
-            & homeowner_income_eligible
-        )
+        return pays_property_taxes & qualifies & (income <= homeowner_income_limit)

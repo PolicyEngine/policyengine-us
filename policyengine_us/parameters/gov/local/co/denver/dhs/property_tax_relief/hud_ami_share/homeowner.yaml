@@ -1,0 +1,12 @@
+description: HUD's published low-income limit represents this share of area median income for Denver's homeowner property tax relief calculation.
+values:
+  2025-01-01: 0.8
+metadata:
+  unit: /1
+  period: year
+  label: Denver homeowner HUD income limit share of AMI
+  reference:
+    - title: Denver Council Bill 26-0096 (signed), D.R.M.C. 53-495(d)(5), p. 4
+      href: https://denver.legistar1.com/denver/attachments/01a4c7e6-4957-4920-a318-d27e056e5f31.pdf#page=4
+    - title: Denver Property Tax Relief Program, 2025 homeowner income limits
+      href: https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Department-of-Housing-Stability/Resident-Resources/Property-Tax-Relief

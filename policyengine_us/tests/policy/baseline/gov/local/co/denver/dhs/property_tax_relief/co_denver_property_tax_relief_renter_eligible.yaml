@@ -87,13 +87,14 @@
     co_denver_property_tax_relief_renter_eligible: false
     co_denver_property_tax_relief: 0
 
-- name: Case 8, a disabled Denver renter under 62 qualifies without a county code.
+- name: Case 8, a disabled Denver renter receiving Social Security qualifies without a county code.
   period: 2025
   input:
     age: 61
     is_disabled: true
-    co_denver_property_tax_relief_income: 29_450
-    real_estate_taxes: 0
+    social_security_disability: 12_000
+    employment_income: 29_450
+    state_code: CO
     rent: 6_000
     in_denver: true
   output:
@@ -101,3 +102,39 @@
     co_denver_property_tax_relief_renter_income_limit: 29_450
     co_denver_property_tax_relief_renter_eligible: true
     co_denver_property_tax_relief: 372
+
+- name: Case 9, a disabled renter without a qualifying payment gets no rebate.
+  period: 2025
+  input:
+    age: 61
+    is_disabled: true
+    employment_income: 29_450
+    state_code: CO
+    rent: 6_000
+    in_denver: true
+  output:
+    # Wages meet the $29,450 limit, but without a payment the renter loses the $372 base.
+    co_denver_property_tax_relief_income: 29_450
+    co_denver_property_tax_relief: 0
+
+- name: Case 10, renters can still claim relief in 2028.
+  period: 2028
+  input:
+    age: 62
+    in_denver: true
+    rent: 6_000
+    co_denver_property_tax_relief_income: 0
+  output:
+    # Zero income gives the maximum, min(1,000, 6,000) = 1,000.
+    co_denver_property_tax_relief: 1_000
+
+- name: Case 11, renters cannot claim relief in 2029.
+  period: 2029
+  input:
+    age: 62
+    in_denver: true
+    rent: 6_000
+    co_denver_property_tax_relief_income: 0
+  output:
+    # The sunset removes the full $1,000 rebate.
+    co_denver_property_tax_relief: 0

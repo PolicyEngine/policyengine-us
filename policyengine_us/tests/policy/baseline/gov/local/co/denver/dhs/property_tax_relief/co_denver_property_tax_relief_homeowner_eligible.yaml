@@ -108,6 +108,9 @@
         age: 62
         is_tax_unit_spouse: true
         rent: 0
+    marital_units:
+      couple:
+        members: [head, spouse]
     tax_units:
       tax_unit:
         members: [head, spouse]
@@ -125,3 +128,25 @@
     co_denver_property_tax_relief_homeowner_income_limit: 83_400
     co_denver_property_tax_relief_homeowner_eligible: true
     co_denver_property_tax_relief: 372
+
+- name: Case 9, a dependent aged 17 qualifies the homeowner.
+  period: 2025
+  input:
+    people:
+      owner:
+        age: 50
+        real_estate_taxes: 1_000
+      child:
+        age: 17
+    tax_units:
+      tax_unit:
+        members: [owner, child]
+    spm_units:
+      spm_unit:
+        members: [owner, child]
+    households:
+      household:
+        members: [owner, child]
+        in_denver: true
+  output:
+    co_denver_property_tax_relief_homeowner_eligible: true

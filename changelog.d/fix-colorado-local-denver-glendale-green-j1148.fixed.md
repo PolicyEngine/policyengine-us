@@ -1,1 +1,1 @@
-Update Denver's 2025 property tax relief thresholds, apply the age and disability tests to applicants, and use Denver County income limits even when the county code is missing.
+Denver property tax relief now checks the applicant or spouse for age and disability and counts only minor dependents. Starting in 2025, Denver lowers the qualifying age to 62, updates income limits, covers surviving spouses who own their home and are the only adult there, and requires a public benefit payment for disability claims. Renter relief ends after 2028.

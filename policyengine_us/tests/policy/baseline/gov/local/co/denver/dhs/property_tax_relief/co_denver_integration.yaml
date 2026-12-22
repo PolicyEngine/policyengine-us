@@ -206,34 +206,120 @@
     co_denver_renter_property_tax_relief: 725
     co_denver_property_tax_relief: 725
 
-- name: Case 8, a 61-year-old homeowner cannot qualify through a 62-year-old sibling.
+- name: Case 8, a 62-year-old dependent sibling is not a minor child.
   period: 2025
   input:
     people:
       owner:
         age: 61
-        is_tax_unit_head_or_spouse: true
+        tax_unit_role_input: HEAD
+        employment_income: 83_400
         real_estate_taxes: 1_000
-        rent: 0
       sibling:
         age: 62
-        is_tax_unit_head_or_spouse: false
-        rent: 0
+        tax_unit_role_input: DEPENDENT
+        # Savings above $2,000 rule out Colorado Old Age Pension income.
+        bank_account_assets: 3_000
     spm_units:
       spm_unit:
         members: [owner, sibling]
-        co_denver_property_tax_relief_income: 83_400
     tax_units:
       tax_unit:
         members: [owner, sibling]
-        tax_unit_dependents: 0
     households:
       household:
         members: [owner, sibling]
+        state_code: CO
         in_denver: true
-        county_fips: "08031"
   output:
-    # Income meets the two-person limit, but only the sibling meets the age test.
+    # At the $83,400 limit the base would be $372. The owner has no qualifying condition.
+    tax_unit_dependents: 1
+    co_denver_property_tax_relief_income: 83_400
     co_denver_property_tax_relief_homeowner_income_limit: 83_400
     co_denver_property_tax_relief_homeowner_eligible: false
     co_denver_property_tax_relief: 0
+
+- name: Case 9, an older sibling filing separately does not qualify the owner.
+  period: 2025
+  input:
+    people:
+      owner:
+        age: 61
+        employment_income: 41_700
+        real_estate_taxes: 1_000
+      sibling:
+        age: 62
+        employment_income: 41_700
+    tax_units:
+      owner_return:
+        members: [owner]
+      sibling_return:
+        members: [sibling]
+    spm_units:
+      spm_unit:
+        members: [owner, sibling]
+    households:
+      household:
+        members: [owner, sibling]
+        state_code: CO
+        in_denver: true
+  output:
+    # $41,700 + $41,700 meets the limit, but only the nonowner is 62.
+    is_tax_unit_head: [true, true]
+    co_denver_property_tax_relief_income: 83_400
+    co_denver_property_tax_relief_homeowner_income_limit: 83_400
+    co_denver_property_tax_relief_homeowner_eligible: false
+    co_denver_property_tax_relief: 0
+
+- name: Case 10, a surviving spouse living alone qualifies in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    in_denver: true
+    state_code: CO
+    age: 55
+    is_surviving_spouse: true
+    employment_income: 40_000
+    real_estate_taxes: 2_000
+  output:
+    # min(2,000, 372 + 1,428 x (72,950 - 40,000) / 72,950) = 1,017.00 to cents.
+    co_denver_property_tax_relief: 1_017.00
+
+- name: Case 11, surviving spouse status alone does not qualify in 2024.
+  period: 2024
+  input:
+    in_denver: true
+    state_code: CO
+    county_fips: "08031"
+    age: 55
+    is_surviving_spouse: true
+    employment_income: 40_000
+    real_estate_taxes: 2_000
+  output:
+    # $40,000 is below $54,768, but the owner is under 65 with no other qualifying condition.
+    co_denver_property_tax_relief: 0
+
+- name: Case 12, another adult in a separate SPM unit disqualifies a surviving spouse.
+  period: 2025
+  input:
+    people:
+      owner:
+        age: 55
+        is_surviving_spouse: true
+        employment_income: 40_000
+        real_estate_taxes: 2_000
+      housemate:
+        age: 18
+    spm_units:
+      owner_unit:
+        members: [owner]
+      other_unit:
+        members: [housemate]
+    households:
+      household:
+        members: [owner, housemate]
+        state_code: CO
+        in_denver: true
+  output:
+    # The housemate counts as an adult at 18 and pays no tax or rent.
+    co_denver_property_tax_relief: [0, 0]

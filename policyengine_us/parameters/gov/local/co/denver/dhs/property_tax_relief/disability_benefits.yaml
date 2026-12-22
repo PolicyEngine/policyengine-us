@@ -1,0 +1,14 @@
+description: Denver requires applicants qualifying through disability to receive a payment from at least one of these programs when the list is nonempty.
+values:
+  2023-01-01: []
+  2025-01-01:
+    - social_security
+    - ssi
+    - co_state_supplement
+metadata:
+  unit: list
+  period: year
+  label: Denver property tax relief qualifying disability payments
+  reference:
+    - title: Denver Property Tax Relief Program Guidelines, disability requirements, p. 2
+      href: https://denvergov.org/files/assets/public/v/1/housing-stability/documents/property-tax-relief-program-guidelines-2026.pdf#page=2

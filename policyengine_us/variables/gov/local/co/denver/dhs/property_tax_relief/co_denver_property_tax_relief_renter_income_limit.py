@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.parameters.gov.hud.income_limits import (
     lookup_sized_income_limit,
 )
+from policyengine_us.variables.gov.local.co.denver.dhs.property_tax_relief._constants import (
+    DENVER_COUNTY_FIPS,
+)
 
 
 class co_denver_property_tax_relief_renter_income_limit(Variable):
@@ -26,9 +29,8 @@ class co_denver_property_tax_relief_renter_income_limit(Variable):
     def formula_2025(spm_unit, period, parameters):
         p = parameters(period).gov.local.co.denver.dhs.property_tax_relief
         size = spm_unit("spm_unit_size", period)
-        # Denver publishes HUD's adjusted 30% limits for Denver County.
-        denver_fips = np.full(size.shape, "08031")
+        denver_fips = np.full(size.shape, DENVER_COUNTY_FIPS)
         limit = lookup_sized_income_limit(
             denver_fips, size, period.start.year, "extremely_low_income"
         )
-        return limit * (p.ami_rate.renter.calc(size) / 0.3)
+        return limit * (p.ami_rate.renter.calc(size) / p.hud_ami_share.renter)
