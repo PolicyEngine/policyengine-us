@@ -676,3 +676,38 @@
     taxable_income_deductions: 16_500
     taxable_income: 0
     mt_taxable_income_joint: [0]
+
+- name: The 2017 floor pool includes other limited expenses on a joint return.
+  period: 2017
+  input:
+    state_code: MT
+    mt_agi_joint: 40_000
+    unreimbursed_business_employee_expenses: 300
+    tax_preparation_fees: 200
+    other_limited_miscellaneous_deductions: 1_000
+  output:
+    # 2017 Form 2 Schedule III lines 21 to 26: 300 + 200 + 1,000 - 2% * 40,000.
+    mt_misc_deductions_subject_to_floor_joint: 700
+
+- name: The 2017 floor pool includes each spouse's own other limited expenses on separate returns.
+  period: 2017
+  input:
+    people:
+      head:
+        other_limited_miscellaneous_deductions: 1_500
+        mt_agi_indiv: 40_000
+        mt_married_filing_separately_on_same_return_eligible: true
+      spouse:
+        other_limited_miscellaneous_deductions: 500
+        mt_agi_indiv: 20_000
+        mt_married_filing_separately_on_same_return_eligible: true
+    tax_units:
+      unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MT
+  output:
+    # 1,500 - 2% * 40,000 and 500 - 2% * 20,000.
+    mt_misc_deductions_subject_to_floor_indiv: [700, 100]

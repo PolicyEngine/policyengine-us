@@ -14,3 +14,16 @@
     adjusted_gross_income: 0
   output: 
     misc_deduction: 0
+
+- name: 2017, employee expenses, tax preparation fees and other expenses share one 2% floor
+  period: 2017
+  input:
+    unreimbursed_business_employee_expenses: 1_000
+    tax_preparation_fees: 300
+    other_limited_miscellaneous_deductions: 700
+    adjusted_gross_income: 50_000
+  output:
+    # 2017 Schedule A lines 21 to 24: 1,000 + 300 + 700.
+    total_misc_deductions: 2_000
+    # Lines 26 and 27: 2,000 - 2% * 50,000.
+    misc_deduction: 1_000
