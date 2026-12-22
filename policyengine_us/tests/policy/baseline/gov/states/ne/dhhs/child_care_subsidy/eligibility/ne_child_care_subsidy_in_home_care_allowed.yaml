@@ -102,3 +102,37 @@
       home: {members: [parent, toddler], state_code: NE}
   output:
     ne_child_care_subsidy_in_home_care_allowed: [true, true]
+
+- name: A noncitizen teenager with a special need is the third child in care
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      toddler: {age: 2, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+      preschooler: {age: 3, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+      teenager: {age: 15, ne_dhhs_has_special_needs: true, immigration_status: UNDOCUMENTED}
+    spm_units:
+      unit:
+        members: [parent, toddler, preschooler, teenager]
+    households:
+      home: {members: [parent, toddler, preschooler, teenager], state_code: NE}
+  output:
+    ne_child_care_subsidy_in_home_care_allowed: [true, true, true, true]
+
+- name: A 13-year-old still in the eligibility period is the third child in care
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      toddler: {age: 2, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+      preschooler: {age: 3, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+      teenager: {age: 13}
+    spm_units:
+      unit:
+        members: [parent, toddler, preschooler, teenager]
+        ne_child_care_subsidy_enrolled: true
+        ne_child_care_subsidy_at_redetermination: false
+    households:
+      home: {members: [parent, toddler, preschooler, teenager], state_code: NE}
+  output:
+    ne_child_care_subsidy_in_home_care_allowed: [true, true, true, true]

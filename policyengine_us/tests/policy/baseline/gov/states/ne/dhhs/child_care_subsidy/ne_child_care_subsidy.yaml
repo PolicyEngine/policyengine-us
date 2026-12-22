@@ -1326,3 +1326,124 @@
   output:
     # Half of $24,000 / 12.
     ne_child_care_subsidy: 1_000
+
+- name: A covered child reported at zero takes nothing from the family's bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30}
+      younger: {age: 3, pre_subsidy_childcare_expenses: 6_000}
+      older: {age: 5, pre_subsidy_childcare_expenses: 0}
+    spm_units:
+      unit:
+        members: [parent, younger, older]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [parent, younger, older], state_code: NE}
+  output:
+    # $6,000 / 12 + $0.
+    ne_child_care_subsidy: 500
+
+- name: A 13-year-old still in the eligibility period takes the family's bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30}
+      teen: {age: 13}
+    spm_units:
+      unit:
+        members: [parent, teen]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+        ne_child_care_subsidy_enrolled: true
+        ne_child_care_subsidy_at_redetermination: false
+    households:
+      home: {members: [parent, teen], state_code: NE}
+  output:
+    # $12,000 / 12.
+    ne_child_care_subsidy: 1_000
+
+- name: A noncitizen child leaves a covered 18-year-old a share of the bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 5, immigration_status: UNDOCUMENTED}
+      dependent: {age: 18, is_tax_unit_dependent: true, ne_dhhs_has_special_needs: true}
+    spm_units:
+      unit:
+        members: [parent, child, dependent]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [parent, child, dependent], state_code: NE}
+  output:
+    # Half of $12,000 / 12. The state pays nothing for the 5-year-old.
+    ne_child_care_subsidy: 500
+
+- name: An 18-year-old with a reported charge takes nothing more from the bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30}
+      dependent: {age: 18, is_tax_unit_dependent: true, ne_dhhs_has_special_needs: true, pre_subsidy_childcare_expenses: 4_800}
+    spm_units:
+      unit:
+        members: [parent, dependent]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [parent, dependent], state_code: NE}
+  output:
+    # $4,800 / 12.
+    ne_child_care_subsidy: 400
+
+- name: An uncovered teenager's reported charge comes out of the family's bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 3}
+      teen: {age: 15, pre_subsidy_childcare_expenses: 4_800}
+    spm_units:
+      unit:
+        members: [parent, child, teen]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [parent, child, teen], state_code: NE}
+  output:
+    # ($12,000 - $4,800) / 12 for the 3-year-old.
+    ne_child_care_subsidy: 600
+
+- name: Noncitizen children share the bill at age 12 or with a special need
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 3}
+      sibling: {age: 12, immigration_status: UNDOCUMENTED}
+      teen: {age: 15, immigration_status: UNDOCUMENTED, ne_dhhs_has_special_needs: true}
+    spm_units:
+      unit:
+        members: [parent, child, sibling, teen]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 36_000
+    households:
+      home: {members: [parent, child, sibling, teen], state_code: NE}
+  output:
+    # One third of $36,000 / 12, for the 3-year-old.
+    ne_child_care_subsidy: 1_000

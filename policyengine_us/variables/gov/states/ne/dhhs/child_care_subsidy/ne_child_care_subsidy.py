@@ -61,10 +61,7 @@ class ne_child_care_subsidy(Variable):
         split_bill = shares_bill | (
             covered & ~is_child & ~charge_reported & ~minor_takes_bill
         )
-        remainder = unit_bill - spm_unit.sum(bill_share)
-        unshared_bill = where(
-            spm_unit.any(charge_reported), max_(remainder, 0), remainder
-        )
+        unshared_bill = max_(unit_bill - spm_unit.sum(bill_share), 0)
         private_charge = bill_share + split_bill * spm_unit.project(
             unshared_bill / max_(spm_unit.sum(split_bill), 1)
         )
