@@ -153,6 +153,35 @@
     # The CCDF plan doesn't extend the age limit for court supervision.
     ne_child_care_subsidy: 300
 
+- name: Colorado pays the part of the bill for the 18-year-old it covers
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 42}
+      disabled_teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_disabled: true
+        immigration_status: CITIZEN
+      delayed_teen:
+        age: 18
+        is_tax_unit_dependent: true
+        has_developmental_delay: true
+        immigration_status: CITIZEN
+    spm_units:
+      unit:
+        members: [adult, disabled_teen, delayed_teen]
+        co_ccap_eligible: true
+        co_ccap_parent_fee: 4
+        spm_unit_pre_subsidy_childcare_expenses: 7_200  # $600 a month
+    households:
+      household: {members: [adult, disabled_teen, delayed_teen], state_code: CO}
+  output:
+    co_ccap_child_eligible: [false, true, false]
+    # $600 / 2 - $4
+    co_ccap_subsidy: 296
+
 - name: The federal child care credit still skips an 18-year-old's bill
   period: 2026
   input:

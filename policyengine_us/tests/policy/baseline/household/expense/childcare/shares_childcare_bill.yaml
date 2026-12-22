@@ -74,3 +74,21 @@
       household: {members: [parent, supervised]}
   output:
     pre_subsidy_childcare_expenses: [0, 6_000]
+
+- name: Once anyone's charge is entered, free care included, no one gets a split of the bill
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      in_free_care: {age: 4, pre_subsidy_childcare_expenses: 0}
+      sibling: {age: 2}
+    spm_units:
+      unit:
+        members: [parent, in_free_care, sibling]
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+    households:
+      household: {members: [parent, in_free_care, sibling]}
+  output:
+    # Who shares a bill doesn't depend on entered charges.
+    shares_childcare_bill: [false, true, true]
+    pre_subsidy_childcare_expenses: [0, 0, 0]

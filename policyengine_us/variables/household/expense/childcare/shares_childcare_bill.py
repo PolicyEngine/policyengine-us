@@ -16,7 +16,9 @@ class shares_childcare_bill(Variable):
         "different inputs for the first group, so is_disabled, "
         "is_incapable_of_self_care and has_developmental_delay each count. "
         "This says whose care the bill pays for, not which program covers "
-        "that person."
+        "that person. It doesn't read entered charges: a formula that splits "
+        "a bill itself must also leave out anyone with an entered charge, "
+        "including 0 for free care."
     )
     reference = "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-98/subpart-C/section-98.20#p-98.20(a)(1)(ii)"
 
