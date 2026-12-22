@@ -78,7 +78,7 @@
         members: [three, eight]
         state_code: CO
   output:
-    co_ccap_child_age: [3, 8]
+    age_in_month: [3, 8]
     co_ccap_center_age_band: [MONTHS_36_TO_YEARS_6, SCHOOL_AGE]
     co_ccap_home_age_band: [MONTHS_24_TO_YEARS_6, SCHOOL_AGE]
     co_ccap_qualified_exempt_age_band: [UNDER_5, AGE_5_AND_OVER]
@@ -95,7 +95,7 @@
         members: [turns_six_later]
         state_code: CO
   output:
-    co_ccap_child_age: 5.5
+    age_in_month: 5.5
     co_ccap_center_age_band: MONTHS_36_TO_YEARS_6
     co_ccap_home_age_band: MONTHS_24_TO_YEARS_6
     co_ccap_qualified_exempt_age_band: AGE_5_AND_OVER

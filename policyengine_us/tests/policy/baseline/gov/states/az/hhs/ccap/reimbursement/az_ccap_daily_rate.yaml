@@ -511,3 +511,155 @@
   output:
     az_ccap_special_needs_child: true
     az_ccap_daily_rate: 89.81
+
+- name: Case 21, a foster infant cannot receive payment for care by a noncertified relative.
+  # The provider is barred under R6-5-4911(H)(2). $0 * 20 days = $0.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 35
+      infant:
+        age: 0
+        is_in_foster_care: true
+        childcare_attending_days_per_month: 20
+        az_ccap_provider_type: RELATIVE
+    spm_units:
+      spm_unit:
+        members: [adult, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 18_000
+    households:
+      household:
+        members: [adult, infant]
+        state_code: AZ
+  output:
+    az_ccap_eligible_child: [false, true]
+    az_ccap_eligible: true
+    az_ccap_daily_rate: [0, 0]
+    az_ccap: 0
+
+- name: Case 22, a foster infant with a noncertified relative and another infant at a center.
+  # The relative is barred for the foster infant. Without a qualifying
+  # activity, the parent gets $0 for their own infant despite the center rate.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 35
+        weekly_hours_worked_before_lsr: 0
+      foster_infant:
+        age: 0
+        is_in_foster_care: true
+        childcare_attending_days_per_month: 20
+        az_ccap_provider_type: RELATIVE
+      other_infant:
+        age: 0
+        childcare_attending_days_per_month: 20
+        az_ccap_provider_type: CENTER
+    spm_units:
+      spm_unit:
+        members: [adult, foster_infant, other_infant]
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households:
+      household:
+        members: [adult, foster_infant, other_infant]
+        state_code: AZ
+  output:
+    az_ccap_daily_rate: [0, 0, 64.15]
+    az_ccap: 0
+
+- name: Case 23, a protective services referral bars noncertified relative care for both siblings.
+  # R6-5-4911(H)(2) applies to the family. ($0 + $0) * 20 days = $0.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 35
+      protected_infant:
+        age: 0
+        receives_or_needs_protective_services: true
+        childcare_attending_days_per_month: 20
+        az_ccap_provider_type: RELATIVE
+      other_infant:
+        age: 0
+        childcare_attending_days_per_month: 20
+        az_ccap_provider_type: RELATIVE
+    spm_units:
+      spm_unit:
+        members: [adult, protected_infant, other_infant]
+        spm_unit_pre_subsidy_childcare_expenses: 18_000
+    households:
+      household:
+        members: [adult, protected_infant, other_infant]
+        state_code: AZ
+  output:
+    az_ccap_daily_rate: [0, 0, 0]
+    az_ccap: 0
+
+- name: Case 24, a referral bars a noncertified relative for the sibling of an infant at a center.
+  # R6-5-4911(H)(2) bars only the relative. The referred infant keeps the center rate.
+  # With no copay, ($64.15 + $0) * 20 days = $1,283.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 35
+      protected_infant:
+        age: 0
+        receives_or_needs_protective_services: true
+        childcare_attending_days_per_month: 20
+        az_ccap_provider_type: CENTER
+      other_infant:
+        age: 0
+        childcare_attending_days_per_month: 20
+        az_ccap_provider_type: RELATIVE
+    spm_units:
+      spm_unit:
+        members: [adult, protected_infant, other_infant]
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households:
+      household:
+        members: [adult, protected_infant, other_infant]
+        state_code: AZ
+  output:
+    az_ccap_daily_rate: [0, 64.15, 0]
+    az_ccap_max_reimbursement: [0, 1_283, 0]
+    az_ccap: 1_283
+
+- name: Case 25, a working foster parent can use a noncertified relative for their own infant.
+  # A foster parent applies separately for their own children under R6-5-4914(D)(13),
+  # so R6-5-4911(H)(2) bars the relative only for the foster infant.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      foster_parent:
+        age: 35
+        employment_income: 12_000
+        weekly_hours_worked_before_lsr: 40
+      foster_infant:
+        age: 0
+        is_in_foster_care: true
+        childcare_attending_days_per_month: 20
+        az_ccap_provider_type: RELATIVE
+      own_infant:
+        age: 0
+        childcare_attending_days_per_month: 20
+        az_ccap_provider_type: RELATIVE
+    spm_units:
+      spm_unit:
+        members: [foster_parent, foster_infant, own_infant]
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households:
+      household:
+        members: [foster_parent, foster_infant, own_infant]
+        state_code: AZ
+  output:
+    az_ccap_daily_rate: [0, 0, 15]
+    # $12,000 / 12 = $1,000 is level 1 for two. ($15 - $0.50) * 20 = $290.
+    az_ccap_copay: 10
+    az_ccap: 290

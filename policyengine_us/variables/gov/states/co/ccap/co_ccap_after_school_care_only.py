@@ -34,6 +34,6 @@ class co_ccap_after_school_care_only(Variable):
             & (person("childcare_attending_days_per_month", year) == 0)
         )
         after_school_only = (person("after_school_expenses", year) > 0) & (
-            person("pre_subsidy_childcare_expenses", year) == 0
+            person("co_ccap_childcare_charges", period) == 0
         )
         return in_grade_one_or_above & no_schedule & after_school_only

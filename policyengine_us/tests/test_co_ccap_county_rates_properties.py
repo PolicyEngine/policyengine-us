@@ -28,9 +28,9 @@ recompute each rate by the rule, apart from the model's formulas:
 4. More charges never lower the payment, and a higher fee never raises it.
 5. 3.128(T) bars a provider from charging a CCCAP family more than the daily
    reimbursement rate, so the provider absorbs each eligible child's charges
-   above the county rate, and the family's child care expenses for the year
-   come to the capped fees, less any after-school charges, which
-   `childcare_expenses` leaves out of the charges.
+   above the county rate. `childcare_expenses` leaves after-school care out,
+   so it comes to each child's child care charges up to the county rate, less
+   the payment: the capped fees, for children with no after-school care.
 6. Where the county rate is below the charges, a lower rate that stays above
    the fee cuts the payment and raises the charges the provider absorbs by
    the same amount, so the family's expense stays at the fee, in a household
@@ -697,25 +697,29 @@ def test_the_family_pays_only_the_capped_fee(year, unit):
         ["childcare_expenses", "child_care_charges_providers_absorb"],
         months=months_of_year,
     )
-    capped_fees = 0
     above_rate = 0
+    expense = 0
     for month in months_of_year:
         instant = instant_of(month)
         rates = [county_rate(kid, unit["county"], instant) for kid in unit["children"]]
         charges = [child_charges(kid) for kid in unit["children"]]
-        capped_fees += min(unit["fee"], sum(min(c, r) for c, r in zip(charges, rates)))
         above_rate += sum(max(c - r, 0) for c, r in zip(charges, rates))
-    after_school = sum(kid["after_school"] for kid in unit["children"])
+        payment = max(
+            sum(min(c, r) for c, r in zip(charges, rates)) - unit["fee"],
+            0,
+        )
+        expense -= payment
+        expense += sum(min(kid["charge"], r) for kid, r in zip(unit["children"], rates))
     # A month's rounding in each of 12 months.
     tolerance = MONTHS_IN_YEAR * TOLERANCE
     assert results["child_care_charges_providers_absorb"][0] == pytest.approx(
         above_rate, abs=tolerance
     )
-    # childcare_expenses counts the child care charges, less the payment and
-    # the charges the provider absorbs: the capped fees, less the after-school
-    # charges it leaves out, floored at zero.
+    # childcare_expenses leaves after-school care out. It counts each child's
+    # child care charges up to the county rate, less the payment, floored at
+    # zero. With no after-school care, that is the capped fees.
     assert results["childcare_expenses"][0] == pytest.approx(
-        max(capped_fees - after_school * MONTHS_IN_YEAR, 0), abs=tolerance
+        max(expense, 0), abs=tolerance
     )
 
 

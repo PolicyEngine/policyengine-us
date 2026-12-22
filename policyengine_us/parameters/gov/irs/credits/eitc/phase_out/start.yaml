@@ -77,6 +77,11 @@ brackets:
         2035-01-01: 12_960
       metadata:
         unit: currency-USD
+        uprating:
+          parameter: gov.irs.uprating
+          rounding:
+            type: nearest
+            interval: 10
   - threshold:
       values:
         1995-01-01: 1
@@ -108,6 +113,11 @@ brackets:
         2035-01-01: 28_490
       metadata:
         unit: currency-USD
+        uprating:
+          parameter: gov.irs.uprating
+          rounding:
+            type: nearest
+            interval: 10
   - threshold:
       values:
         1995-01-01: 2
@@ -139,6 +149,11 @@ brackets:
         2035-01-01: 28_490
       metadata:
         unit: currency-USD
+        uprating:
+          parameter: gov.irs.uprating
+          rounding:
+            type: nearest
+            interval: 10
   - threshold:
       values:
         1995-01-01: 3
@@ -170,3 +185,8 @@ brackets:
         2035-01-01: 28_490
       metadata:
         unit: currency-USD
+        uprating:
+          parameter: gov.irs.uprating
+          rounding:
+            type: nearest
+            interval: 10

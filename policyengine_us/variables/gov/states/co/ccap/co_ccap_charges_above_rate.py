@@ -4,6 +4,29 @@ from policyengine_us.variables.gov.hhs.ccdf.child_care_charges_providers_absorb 
 )
 
 
+def eligible_charges_above_rate(spm_unit, period, parameters, charges):
+    """The part of the eligible children's monthly charges above the county
+    rate, while the program is in effect."""
+    # The bar comes with the provider's CCCAP fiscal agreement, so it
+    # lasts only while the program pays. A child whose parent fee covers
+    # the whole reimbursement gets no payment but is still in CCCAP, so
+    # the test reads the program, not the payment.
+    if not all(
+        subsidy_in_effect(spm_unit, name, period, parameters)
+        for name in ("co_ccap_subsidy", "co_child_care_subsidies")
+    ):
+        return spm_unit.filled_array(0)
+    # The county pays each eligible child's charges up to the county rate
+    # (co_ccap_reimbursement), and the provider absorbs the rest. CDEC
+    # lets a provider charge the family for care the county hasn't
+    # authorized, but no input separates that care, so the model reads
+    # every reported charge as authorized care.
+    person = spm_unit.members
+    eligible_child = person("co_ccap_child_eligible", period)
+    county_rate = person("co_ccap_maximum_monthly_payment", period)
+    return spm_unit.sum(max_(charges - county_rate, 0) * eligible_child)
+
+
 class co_ccap_charges_above_rate(Variable):
     value_type = float
     entity = SPMUnit
@@ -25,22 +48,5 @@ class co_ccap_charges_above_rate(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        # The bar comes with the provider's CCCAP fiscal agreement, so it
-        # lasts only while the program pays. A child whose parent fee covers
-        # the whole reimbursement gets no payment but is still in CCCAP, so
-        # the test reads the program, not the payment.
-        if not all(
-            subsidy_in_effect(spm_unit, name, period, parameters)
-            for name in ("co_ccap_subsidy", "co_child_care_subsidies")
-        ):
-            return spm_unit.filled_array(0)
-        # The county pays each eligible child's charges up to the county rate
-        # (co_ccap_reimbursement), and the provider absorbs the rest. CDEC
-        # lets a provider charge the family for care the county hasn't
-        # authorized, but no input separates that care, so the model reads
-        # every reported charge as authorized care.
-        person = spm_unit.members
-        eligible_child = person("co_ccap_child_eligible", period)
-        charges = person("co_ccap_child_charges", period)
-        county_rate = person("co_ccap_maximum_monthly_payment", period)
-        return spm_unit.sum(max_(charges - county_rate, 0) * eligible_child)
+        charges = spm_unit.members("co_ccap_child_charges", period)
+        return eligible_charges_above_rate(spm_unit, period, parameters, charges)

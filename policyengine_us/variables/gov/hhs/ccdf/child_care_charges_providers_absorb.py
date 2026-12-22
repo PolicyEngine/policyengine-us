@@ -26,6 +26,21 @@ def subsidy_in_effect(population, name, period, parameters):
     return not getattr(parameters(period).gov.abolitions, name, False)
 
 
+def listed_write_offs(spm_unit, period, parameters, write_offs):
+    """The year's write-offs for the programs child_care_subsidies counts."""
+    if not subsidy_in_effect(spm_unit, "child_care_subsidies", period, parameters):
+        return spm_unit.filled_array(0)
+    # child_care_subsidies credits only the listed programs, so a program
+    # left off the list leaves both its payment and its write-off out.
+    programs = parameters(period).gov.hhs.ccdf.child_care_subsidy_programs
+    listed = [
+        write_off for program, write_off in write_offs.items() if program in programs
+    ]
+    if not listed:
+        return spm_unit.filled_array(0)
+    return add(spm_unit, period, listed)
+
+
 class child_care_charges_providers_absorb(Variable):
     value_type = float
     entity = SPMUnit
@@ -40,18 +55,7 @@ class child_care_charges_providers_absorb(Variable):
         "these charges with it."
     )
     unit = USD
+    current_law_read = True
 
     def formula(spm_unit, period, parameters):
-        if not subsidy_in_effect(spm_unit, "child_care_subsidies", period, parameters):
-            return spm_unit.filled_array(0)
-        # child_care_subsidies credits only the listed programs, so a program
-        # left off the list leaves both its payment and its write-off out.
-        programs = parameters(period).gov.hhs.ccdf.child_care_subsidy_programs
-        listed = [
-            write_off
-            for program, write_off in WRITE_OFFS.items()
-            if program in programs
-        ]
-        if not listed:
-            return spm_unit.filled_array(0)
-        return add(spm_unit, period, listed)
+        return listed_write_offs(spm_unit, period, parameters, WRITE_OFFS)

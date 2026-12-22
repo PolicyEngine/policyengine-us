@@ -27,8 +27,6 @@ metadata:
     # Line 4 enters federal Form 2441 lines 24 and 25 and caps them at $5,000.
     - title: 2026 Schedule WI-2441 Instructions, Line 4
       href: https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleWI-2441-Inst.pdf#page=3
-    - title: 2026 Schedule WI-2441, lines 3 to 6
-      href: https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleWI-2441f.pdf#page=1
     # Pre-P.L. 119-21 IRC 129(a)(2)(A) amounts: $5,000, or $2,500 for a
     # separate filer who enters the spouse's earned income on line 19.
     - title: 2025 Form 2441, Part III, line 21

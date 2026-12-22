@@ -1,14 +1,16 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.social_security_inputs import holds_dataset_inputs
+from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
+    get_childcare_bill,
+)
 
-
-def subsidies_and_write_offs(spm_unit, period):
-    """What subsidy programs take off a family's child care bills: their
-    payments, and the charges their rules bar providers from collecting,
-    which never reach the family."""
-    return spm_unit("child_care_subsidies", period) + spm_unit(
-        "child_care_charges_providers_absorb", period
-    )
+# What subsidy programs take off a family's child care bills: their payments,
+# and the charges their rules bar providers from collecting, which never reach
+# the family.
+SUBSIDIES_AND_WRITE_OFFS = (
+    "child_care_subsidies",
+    "child_care_charges_providers_absorb",
+)
 
 
 def reported_childcare_expenses(spm_unit, period):
@@ -17,20 +19,31 @@ def reported_childcare_expenses(spm_unit, period):
     without raising the family's share, because the provider absorbs the
     difference."""
     reported = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
-    baseline = spm_unit.simulation.baseline
-    if baseline is None:
+    simulation = spm_unit.simulation
+    if not simulation.compares_with_current_law:
         return reported
-    baseline_spm_unit = baseline.populations["spm_unit"]
-    if not (
-        np.array_equal(spm_unit.ids, baseline_spm_unit.ids)
-        and np.array_equal(spm_unit.members.ids, baseline_spm_unit.members.ids)
-        and np.array_equal(
-            spm_unit.members_entity_id, baseline_spm_unit.members_entity_id
-        )
+    # Supplied values were checked against this simulation's IDs when they were
+    # supplied; otherwise current law's values come from the current-law copy.
+    if any(
+        simulation.supplied_current_law_value(name, period) is None
+        for name in SUBSIDIES_AND_WRITE_OFFS
     ):
-        raise ValueError("The reform and baseline SPM-unit populations do not match.")
-    change = subsidies_and_write_offs(spm_unit, period) - subsidies_and_write_offs(
-        baseline_spm_unit, period
+        current_law_spm_unit = simulation.current_law_simulation().populations[
+            "spm_unit"
+        ]
+        if not (
+            np.array_equal(spm_unit.ids, current_law_spm_unit.ids)
+            and np.array_equal(spm_unit.members.ids, current_law_spm_unit.members.ids)
+            and np.array_equal(
+                spm_unit.members_entity_id, current_law_spm_unit.members_entity_id
+            )
+        ):
+            raise ValueError(
+                "The reform and baseline SPM-unit populations do not match."
+            )
+    change = sum(
+        spm_unit(name, period) - spm_unit.current_law(name, period)
+        for name in SUBSIDIES_AND_WRITE_OFFS
     )
     return reported - change
 
@@ -46,13 +59,12 @@ class childcare_expenses(Variable):
         # On its sample invoices in a January 13, 2026 memo on prekindergarten
         # and CCFAP tuition (PDF pages 1 and 6), Vermont's Child Development
         # Division takes the state's payment off tuition.
-        pre_subsidy_childcare_expenses = add(
-            spm_unit, period, ["pre_subsidy_childcare_expenses"]
-        )
-        return max_(
-            pre_subsidy_childcare_expenses - subsidies_and_write_offs(spm_unit, period),
-            0,
-        )
+        bill = get_childcare_bill(spm_unit, period)
+        subsidies = spm_unit("child_care_subsidies", period)
+        # The bill leaves out after-school care, so the after-school charges
+        # a provider absorbs don't come off it.
+        absorbed = spm_unit("regular_child_care_charges_providers_absorb", period)
+        return max_(bill - subsidies - absorbed, 0)
 
     def formula_2024(spm_unit, period, parameters):
         if holds_dataset_inputs(spm_unit.simulation):

@@ -120,3 +120,131 @@
   output:
     co_ccap_subsidy: 0
     co_ccap_charges_above_rate: 0
+
+- name: Case 5, an after-school charge the provider absorbs leaves the teenager's child care bill alone.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        after_school_expenses: 24_000
+      teenager:
+        age: 17
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 12_000
+    spm_units:
+      spm_unit:
+        members: [parent, child, teenager]
+        co_ccap_parent_fee: 24_000
+        co_ccap_eligible: true
+    households:
+      household:
+        members: [parent, child, teenager]
+        state_code: CO
+  output:
+    # Care after school alone takes the part-time unit: 37.33 x 0.55 = $20.53
+    # a day, or $5,337.80 over 260 days. The fee covers it, and the provider
+    # absorbs $24,000 - $5,337.80.
+    co_ccap_subsidy: 0
+    child_care_charges_providers_absorb: 18_662.20
+    regular_child_care_charges_providers_absorb: 0
+    childcare_expenses: 12_000
+
+- name: Case 6, for a child with both kinds of care, the family's child care expense is the parent fee.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 12_000
+        after_school_expenses: 12_000
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        co_ccap_parent_fee: 2_400
+        co_ccap_eligible: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: CO
+  output:
+    # The county rate is 37.33 x 260 = $9,705.80 a year for both kinds of care.
+    co_ccap_subsidy: 7_305.80
+    # $24,000 - $9,705.80, of which $12,000 - $9,705.80 is child care.
+    child_care_charges_providers_absorb: 14_294.20
+    regular_child_care_charges_providers_absorb: 2_294.20
+    # $12,000 - $7,305.80 - $2,294.20.
+    childcare_expenses: 2_400
+
+- name: Case 7, charges entered for a child above the SPM unit's bill don't lower the SPM expense.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 30_000
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 1
+        pre_subsidy_childcare_expenses: 720
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 530.88
+        co_ccap_parent_fee: 831
+        co_ccap_eligible: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: CO
+  output:
+    # One day a month at $44.24 is $530.88 a year. The fee covers it, and the
+    # provider absorbs the rest of the $720.
+    co_ccap_subsidy: 0
+    child_care_charges_providers_absorb: 189.12
+    childcare_expenses: 530.88
+    # The unit's $530.88 bill holds none of the $189.12.
+    spm_unit_capped_work_childcare_expenses: 530.88
+
+- name: Case 8, with charges entered by child alone, the SPM expense keeps a teenager's after-school bill.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 30_000
+      infant:
+        age: 0
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 24_000
+      teenager:
+        age: 15
+        is_tax_unit_dependent: true
+        after_school_expenses: 6_000
+    spm_units:
+      spm_unit:
+        members: [parent, infant, teenager]
+        co_ccap_parent_fee: 24_000
+        co_ccap_eligible: true
+    households:
+      household:
+        members: [parent, infant, teenager]
+        state_code: CO
+  output:
+    # As in case 3, for the infant.
+    co_ccap_subsidy: 0
+    child_care_charges_providers_absorb: 4_055.40
+    # The SPM reads the unit's bill, which has only the teenager's $6,000.
+    spm_unit_capped_work_childcare_expenses: 6_000

@@ -11,9 +11,6 @@ class co_ccap_child_charges(Variable):
     defined_for = StateCode.CO
 
     def formula(person, period, parameters):
-        charges = add(
-            person,
-            period,
-            ["pre_subsidy_childcare_expenses", "after_school_expenses"],
-        )
-        return max_(charges, 0)
+        childcare = person("co_ccap_childcare_charges", period)
+        after_school = person("after_school_expenses", period, options=[DIVIDE])
+        return max_(childcare + after_school, 0)

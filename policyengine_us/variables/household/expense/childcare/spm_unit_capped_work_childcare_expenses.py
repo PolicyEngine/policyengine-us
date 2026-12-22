@@ -2,7 +2,6 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.social_security_inputs import holds_dataset_inputs
 from policyengine_us.variables.household.expense.childcare.childcare_expenses import (
     reported_childcare_expenses,
-    subsidies_and_write_offs,
 )
 
 
@@ -32,10 +31,9 @@ class spm_unit_capped_work_childcare_expenses(Variable):
         "subsidies in spm_unit_pre_subsidy_childcare_expenses. Enter "
         "after-school costs before "
         "subsidies in after_school_expenses. The SPM expense subtracts "
-        "modeled subsidies from the combined bills, along with any charges a "
-        "subsidy program bars the provider from collecting. To set the capped "
-        "work "
-        "and child care expense directly, supply "
+        "modeled subsidies from the combined bills, along with any charges in "
+        "them that a subsidy program bars the provider from collecting. To set "
+        "the capped work and child care expense directly, supply "
         "spm_unit_capped_work_childcare_expenses; in a simulation with more "
         "than one SPM unit, supply it for every unit, because a value given "
         "for one unit sets the others to zero.\n\n"
@@ -63,10 +61,17 @@ class spm_unit_capped_work_childcare_expenses(Variable):
             regular_expenses = spm_unit(
                 "spm_unit_pre_subsidy_childcare_expenses", period
             )
+            # The charges providers absorb come from each child's charges.
+            # Where those add up to more than this bill, the difference isn't
+            # in the bill, so it can't come off it either.
+            charges = add(spm_unit, period, ["pre_subsidy_childcare_expenses"])
+            unbilled = max_(charges - regular_expenses, 0)
+            absorbed = max_(
+                spm_unit("child_care_charges_providers_absorb", period) - unbilled, 0
+            )
+            subsidies = spm_unit("child_care_subsidies", period)
             out_of_pocket_expenses = (
-                regular_expenses
-                + after_school_expenses
-                - subsidies_and_write_offs(spm_unit, period)
+                regular_expenses + after_school_expenses - subsidies - absorbed
             )
         earned_cap = spm_unit("spm_unit_head_spouse_earned_cap", period)
         return min_(work_expenses + max_(out_of_pocket_expenses, 0), earned_cap)
