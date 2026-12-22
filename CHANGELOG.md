@@ -1,3 +1,15 @@
+## [2.240.0] - 2026-12-22
+
+### Added
+
+- Add an input for investment fees and other costs of producing income that count as miscellaneous itemized deductions above 2% of income.
+- Add Ohio's 2027 unemployment insurance maximum benefits and qualifying wage, and Rhode Island's 2027 minimum benefit.
+
+### Fixed
+
+- Give the second spouse the remainder when Arkansas spouses filing separately on one return split their itemized deductions, so the shares always add to 100%.
+
+
 ## [2.239.29] - 2026-12-22
 
 ### Fixed
