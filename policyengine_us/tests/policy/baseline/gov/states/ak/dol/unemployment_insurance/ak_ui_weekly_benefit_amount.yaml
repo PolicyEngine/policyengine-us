@@ -13,3 +13,33 @@
   period: 2026
   input: {state_code: AK, ak_ui_base_period_wages: 50_000, ak_ui_high_quarter_wages: 20_000, ak_ui_quarters_with_wages: 3}
   output: {ak_ui_weekly_benefit_amount: 370}
+# HB 302, section 10: $2,500 adjusted wages -> $56, unchanged from 2026.
+- name: 2027 minimum WBA
+  period: 2027
+  input: {state_code: AK, ak_ui_base_period_wages: 2_500, ak_ui_high_quarter_wages: 1_250, ak_ui_quarters_with_wages: 3}
+  output: {ak_ui_weekly_benefit_amount: 56}
+# HB 302, section 10: $10,000 -> $116.
+- name: 2027 schedule at the 2026 midpoint case
+  period: 2027
+  input: {state_code: AK, ak_ui_base_period_wages: 10_000, ak_ui_high_quarter_wages: 4_000, ak_ui_quarters_with_wages: 3}
+  output: {ak_ui_weekly_benefit_amount: 116}
+# HB 302, section 10: $30,000 -> $291.
+- name: 2027 schedule at $30,000
+  period: 2027
+  input: {state_code: AK, ak_ui_base_period_wages: 30_000, ak_ui_high_quarter_wages: 12_000, ak_ui_quarters_with_wages: 3}
+  output: {ak_ui_weekly_benefit_amount: 291}
+# HB 302, section 10: $41,750 -> $404. Through 2026 this was the $370 maximum.
+- name: 2027 schedule at the 2026 maximum's wages
+  period: 2027
+  input: {state_code: AK, ak_ui_base_period_wages: 41_750, ak_ui_high_quarter_wages: 16_000, ak_ui_quarters_with_wages: 3}
+  output: {ak_ui_weekly_benefit_amount: 404}
+# HB 302, section 10: $48,500 to $48,749.99 -> $469.
+- name: 2027 schedule just below the top band
+  period: 2027
+  input: {state_code: AK, ak_ui_base_period_wages: 48_749, ak_ui_high_quarter_wages: 18_000, ak_ui_quarters_with_wages: 3}
+  output: {ak_ui_weekly_benefit_amount: 469}
+# HB 302, section 10: $48,750 and above -> $470.
+- name: 2027 maximum WBA
+  period: 2027
+  input: {state_code: AK, ak_ui_base_period_wages: 48_750, ak_ui_high_quarter_wages: 18_000, ak_ui_quarters_with_wages: 3}
+  output: {ak_ui_weekly_benefit_amount: 470}
