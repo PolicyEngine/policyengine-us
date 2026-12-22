@@ -1,3 +1,10 @@
+## [2.242.4] - 2026-12-22
+
+### Fixed
+
+- Nebraska's child care subsidy no longer pays $0 for in-home care when the household leaves out its care hours.
+
+
 ## [2.242.3] - 2026-12-22
 
 ### Fixed
