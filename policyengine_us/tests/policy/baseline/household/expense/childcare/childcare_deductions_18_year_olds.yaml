@@ -312,3 +312,111 @@
       household: {members: [parent, teen], state_code: TX}
   output:
     childcare_expenses: 1_200
+
+# Tennessee's SNAP deduction reads the charge itself when no subsidy is supplied.
+# This parent earns too much for the state's child care program.
+- name: TN, with no subsidy supplied, snap_dependent_care_deduction leaves out an 18-year-old's split of the bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, weekly_hours_worked_before_lsr: 40, employment_income: 300_000}
+      teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_disabled: true
+        is_incapable_of_self_care: true
+        is_in_secondary_school: true
+    tax_units:
+      tax_unit: {members: [parent, teen]}
+    spm_units:
+      unit:
+        members: [parent, teen]
+        spm_unit_pre_subsidy_childcare_expenses: 1_200
+    households:
+      household: {members: [parent, teen], state_code: TN}
+  output:
+    tn_ccap: 0
+    snap_dependent_care_deduction: 0
+
+- name: TN, with no subsidy supplied, snap_dependent_care_deduction counts a charge entered for an 18-year-old
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, weekly_hours_worked_before_lsr: 40, employment_income: 300_000}
+      teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_disabled: true
+        is_incapable_of_self_care: true
+        is_in_secondary_school: true
+        pre_subsidy_childcare_expenses: 1_200
+    tax_units:
+      tax_unit: {members: [parent, teen]}
+    spm_units:
+      unit:
+        members: [parent, teen]
+    households:
+      household: {members: [parent, teen], state_code: TN}
+  output:
+    tn_ccap: 0
+    snap_dependent_care_deduction: 100
+
+- name: OK, ok_tanf_dependent_care_deduction doesn't divide a supplied expense by 18-year-olds' split of the bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, weekly_hours_worked_before_lsr: 40, ok_tanf_is_assistance_unit_member: true}
+      teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_disabled: true
+        is_incapable_of_self_care: true
+        is_in_secondary_school: true
+        ok_tanf_is_assistance_unit_member: true
+      outside:
+        age: 18
+        is_tax_unit_dependent: true
+        is_disabled: true
+        is_incapable_of_self_care: true
+        is_in_secondary_school: true
+        ok_tanf_is_assistance_unit_member: false
+    tax_units:
+      tax_unit: {members: [parent, teen, outside]}
+    spm_units:
+      unit:
+        members: [parent, teen, outside]
+        childcare_expenses: 1_200
+        spm_unit_pre_subsidy_childcare_expenses: 2_400
+    households:
+      household: {members: [parent, teen, outside], state_code: OK}
+  output:
+    # $1,200 / 12. By the split, half would belong to the person outside.
+    ok_tanf_dependent_care_deduction: 100
+
+- name: TX, a reform that raises the Family Planning Program's child age doesn't reach the split
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.states.tx.fpp.income.child_age_threshold: 19
+    people:
+      parent: {age: 40}
+      teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_disabled: true
+        is_incapable_of_self_care: true
+        is_in_secondary_school: true
+    tax_units:
+      tax_unit: {members: [parent, teen]}
+    spm_units:
+      unit:
+        members: [parent, teen]
+        spm_unit_pre_subsidy_childcare_expenses: 1_200
+    households:
+      household: {members: [parent, teen], state_code: TX}
+  output:
+    pre_subsidy_childcare_expenses: [0, 1_200]
+    tx_fpp_dependent_care_deduction: 0

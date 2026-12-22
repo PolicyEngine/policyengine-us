@@ -41,7 +41,9 @@ def get_minors_childcare_charge(person, period):
     person's age.
     """
     charge = person("pre_subsidy_childcare_expenses", period)
-    year = period.this_year
+    # A month reads its calendar year. A year keeps its own period, which can
+    # start in any month, as an input for it does.
+    year = period.this_year if period.unit == MONTH else period
     if has_input_for_period(person.simulation, "pre_subsidy_childcare_expenses", year):
         return charge
     return charge * person("is_child", year)

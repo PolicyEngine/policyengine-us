@@ -15,8 +15,11 @@ members' ages, needs and tax units drawn at random:
 
 A second test runs a family whose only member in care is 18 through all 51
 programs, with and without a bill. The bill moves its net income only through the
-child care subsidy, so no deduction in another program picks the bill up. Texas is
+child care subsidy, and no deduction in another program picks the bill up. Texas is
 the exception, because its programs read the whole bill whoever is in care.
+
+A third test runs a year that starts in July, where an entered charge and a birthday
+both fall in a period other than the calendar year.
 
 YAML can pin one family in one state, but it can't draw the mix of members or
 sweep every state's program in one simulation.
@@ -140,7 +143,7 @@ def reference_shares(unit):
     """The bill each member other than the parent takes, from the regulation."""
     members = unit["members"]
     sharers = [person["age"] < 18 for person in members]
-    if not any(sharers):
+    if not any(sharers):  # The parent, 45, is always there to live with.
         sharers = [person["age"] < 19 and bool(person["needs"]) for person in members]
     count = sum(sharers)
     return [unit["bill"] / count if shares else 0 for shares in sharers]
@@ -226,10 +229,19 @@ def test_an_18_year_olds_bill_moves_only_child_care_subsidies():
     counted = simulation.calculate("household_child_care_subsidies", YEAR)
     net_income = simulation.calculate("household_net_income", YEAR, map_to="spm_unit")
     subsidies = simulation.calculate("child_care_subsidies", YEAR)
+    deductions = {
+        name: simulation.calculate(name, YEAR, map_to="spm_unit") for name in DEDUCTIONS
+    }
     for i in range(0, len(cases), 2):  # each family with its bill, then without
         state, earnings, _ = cases[i]
         if state == "TX":
             continue
+        for name, values in deductions.items():
+            assert values[i] == pytest.approx(values[i + 1], abs=TOLERANCE), (
+                name,
+                state,
+                earnings,
+            )
         assert net_income[i] - net_income[i + 1] == pytest.approx(
             counted[i] - counted[i + 1], abs=0.1
         ), (state, earnings)
@@ -237,8 +249,49 @@ def test_an_18_year_olds_bill_moves_only_child_care_subsidies():
     assert PAYING_FOR_18_YEAR_OLDS <= paying, PAYING_FOR_18_YEAR_OLDS - paying
 
 
+# childcare_expenses, which most deductions read, and those that read each
+# person's charge themselves.
+DEDUCTIONS = (
+    "childcare_expenses",
+    "snap_dependent_care_deduction",
+    "ma_eaedc_dependent_care_deduction_person",
+    "ma_tafdc_dependent_care_deduction_person",
+    "ok_tanf_dependent_care_deduction",
+    "tx_fpp_dependent_care_deduction",
+    "wi_cts_dependent_care_deduction",
+)
+
 # The states and DC whose own child care programs pay for this 18-year-old.
 PAYING_FOR_18_YEAR_OLDS = set(
     "AL AR CA CO CT DC DE IA ID IL IN KS KY MD ME MI MO MS MT ND NE NJ NM NV NY "
     "OK PA RI SC SD TN TX VT WA WI".split()
 )
+
+
+@pytest.mark.parametrize("entered, expected", [(True, 1_200), (False, 0)])
+def test_a_year_that_starts_in_july_reads_its_own_inputs(entered, expected):
+    year = f"year:{YEAR}-07"
+    teen = {"age": {year: 18}, "is_disabled": {year: True}}
+    unit = {"child_care_subsidies": {year: 0}}
+    if entered:
+        teen["pre_subsidy_childcare_expenses"] = {year: 1_200}
+    else:
+        # 17 in the calendar year, so its January age would keep the split.
+        teen["age"] = {str(YEAR): 17, year: 18}
+        unit["spm_unit_pre_subsidy_childcare_expenses"] = {year: 1_200}
+    members = ["parent", "teen"]
+    simulation = Simulation(
+        situation={
+            "people": {"parent": {"age": {year: 45, str(YEAR): 45}}, "teen": teen},
+            "tax_units": {"tax_unit": {"members": members}},
+            "families": {"family": {"members": members}},
+            "marital_units": {name: {"members": [name]} for name in members},
+            "spm_units": {"spm_unit": {"members": members, **unit}},
+            "households": {
+                "household": {"members": members, "state_code": {year: "OH"}}
+            },
+        }
+    )
+    charge = simulation.calculate("pre_subsidy_childcare_expenses", year)
+    assert charge == pytest.approx([0, 1_200])
+    assert simulation.calculate("childcare_expenses", year) == pytest.approx([expected])
