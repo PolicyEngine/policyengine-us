@@ -1047,3 +1047,53 @@
     ne_child_care_subsidy_maximum_provider_rate: [0, 585, 0, 877.50]
     # min($585, $1,000) + the $200 bill + min($877.50, $1,000) = $1,662.50.
     ne_child_care_subsidy: 1_662.50
+
+- name: A grandmother's own child doesn't open in-home care for a minor parent's twins
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {person_id: 1, age: 45}
+      mother: {person_id: 2, parent_1_id: 1, age: 17}
+      twin1: &twin
+        person_id: 3
+        parent_1_id: 2
+        age: 1
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        ne_child_care_subsidy_authorized_weekly_hours: 20
+        pre_subsidy_childcare_expenses: 12_000
+      twin2: {<<: *twin, person_id: 4}
+      uncle: {person_id: 5, parent_1_id: 1, age: 5, immigration_status: UNDOCUMENTED}
+    spm_units:
+      unit:
+        members: [grandmother, mother, twin1, twin2, uncle]
+        meets_ccdf_activity_test: true
+    households:
+      home: {members: [grandmother, mother, twin1, twin2, uncle], state_code: NE}
+  output:
+    # The twins' own family has two children in care under 392 NAC 2-006, and
+    # the program doesn't cover the uncle, so no child has an approved provider.
+    ne_child_care_subsidy_income_eligible: true
+    ne_child_care_subsidy_eligible: false
+    ne_child_care_subsidy: 0
+
+- name: A minor parent's third child opens in-home care for her twins
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {person_id: 1, age: 45}
+      mother: {person_id: 2, parent_1_id: 1, age: 18}
+      twin1: {<<: *twin}
+      twin2: {<<: *twin, person_id: 4}
+      brother: {person_id: 5, parent_1_id: 2, age: 3, immigration_status: UNDOCUMENTED}
+    spm_units:
+      unit:
+        members: [grandmother, mother, twin1, twin2, brother]
+        meets_ccdf_activity_test: true
+    households:
+      home: {members: [grandmother, mother, twin1, twin2, brother], state_code: NE}
+  output:
+    # Three children in care. $13.50 x 20 x 52 / 12 / 2 = $585 for each twin.
+    ne_child_care_subsidy_eligible: true
+    ne_child_care_subsidy: 1_170

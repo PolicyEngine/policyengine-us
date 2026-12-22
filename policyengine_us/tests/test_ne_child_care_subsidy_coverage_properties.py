@@ -11,9 +11,10 @@ eligible. A bill splits evenly among the members under 18 and covered
 18-year-olds who have a provider, leaving out a parent beside a covered child.
 Properties 1 and 2 cover the provider-rate model, which starts October 1, 2025.
 
-1. A member the program doesn't cover, such as a teenager without a special
-   need, a child with no provider or an adult, adds nothing to the payment,
-   with the covered child's part of the bill and schedule held fixed.
+1. When no covered child is in in-home care, a member the program doesn't
+   cover, such as a teenager without a special need, a child with no provider
+   or an adult, adds nothing to the payment, with the covered child's part of
+   the bill and schedule held fixed.
 2. The payment never falls below zero or exceeds the covered children's part
    of the bill. A covered child with no attendance days contributes all of it.
 3. Before and after October 1, 2025, a lone child with a special need gets the
@@ -23,9 +24,9 @@ Properties 1 and 2 cover the provider-rate model, which starts October 1, 2025.
    payment unchanged for every provider type.
 5. Before and after October 1, 2025, for a family of parents and covered
    children, the payment for the same bill doesn't depend on whether a parent
-   is under 18, when no parent is a covered child and that parent is married,
-   lives with no other adult or is linked to the children by the inputs. Tax
-   unit roles don't matter.
+   is under 18. No parent can be a covered child, and every parent must be
+   married or linked to the children by the inputs, or the only parent must
+   live with no other adult. Tax unit roles don't matter.
 """
 
 import pytest
@@ -55,7 +56,8 @@ def nebraska(
     """January payment for an SPM unit of one parent and these children.
 
     The other adult can be the parent's spouse, with no link from either of them
-    to the children, or a grandparent beside a parent linked to the children.
+    to the children, a grandparent beside a parent linked to the children, or an
+    unmarried 17-year-old partner when the inputs link both parents to them.
     """
     month = f"{year}-01"
     members = ["parent", *children]
@@ -70,6 +72,12 @@ def nebraska(
         people["grandparent"] = {"age": {year: 60}}
         people["parent"]["own_children_in_household"] = {year: len(children)}
         marital_units["grandparents"] = {"members": ["grandparent"]}
+    if other_adult == "partner":
+        members = ["partner", *members]
+        linked = {"own_children_in_household": {year: len(children)}}
+        people["partner"] = {"age": {year: 17}, **linked}
+        people["parent"].update(linked)
+        marital_units["partners"] = {"members": ["partner"]}
     for name, child in children.items():
         person = {
             "age": {year: child["age"]},
@@ -327,8 +335,17 @@ def test_historical_payment_is_independent_of_rate_unit(year, provider, special_
 
 @settings(max_examples=10, deadline=None)
 # A baby with a 17-year-old parent in each period, in a three-generation
-# household and with a 19-year-old spouse, and a priced schedule for two
-# children with a fee.
+# household, with a 19-year-old spouse and with an unmarried 17-year-old
+# partner, and a priced schedule for two children with a fee.
+@example(
+    year=2026,
+    parent_age=17,
+    other_adult="partner",
+    roles=False,
+    children=[dict(age=1, special_needs=False, days=None, provider="CENTER")],
+    bill=1_000,
+    fee=0,
+)
 @example(
     year=2025,
     parent_age=17,
@@ -380,7 +397,7 @@ def test_historical_payment_is_independent_of_rate_unit(year, provider, special_
 @given(
     year=st.sampled_from([2025, 2026]),
     parent_age=st.integers(min_value=14, max_value=17),
-    other_adult=st.sampled_from([None, "grandparent", "spouse"]),
+    other_adult=st.sampled_from([None, "grandparent", "spouse", "partner"]),
     roles=st.booleans(),
     children=st.lists(covered_children, min_size=1, max_size=2),
     bill=st.integers(min_value=0, max_value=2_000),
@@ -391,4 +408,7 @@ def test_a_parent_under_18_takes_no_share_of_the_bill(
 ):
     named = {f"child_{i}": child for i, child in enumerate(children)}
     paid = nebraska(named, bill, fee, year, parent_age, other_adult, roles)
+    # The same household with an older parent, then a lone parent aged 30.
+    older = nebraska(named, bill, fee, year, 30, other_adult, roles)
+    assert paid == pytest.approx(older, abs=TOLERANCE)
     assert paid == pytest.approx(nebraska(named, bill, fee, year), abs=TOLERANCE)

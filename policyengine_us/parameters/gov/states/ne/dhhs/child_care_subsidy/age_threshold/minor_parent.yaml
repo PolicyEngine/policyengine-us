@@ -1,0 +1,11 @@
+description: Nebraska treats a parent of this age or younger as a minor parent under the Child Care Subsidy program.
+values:
+  2020-09-15: 18
+
+metadata:
+  period: year
+  unit: year
+  label: Nebraska Child Care Subsidy minor parent age limit
+  reference:
+    - title: 392 NAC 2-006
+      href: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/title-pdfs/Title_392.pdf/180#page=10
