@@ -1,0 +1,1 @@
+Extended Hawaii's employee temporary disability insurance contribution to 2000 and corrected the historical treatment of health savings accounts and designated Roth deferrals. The prior-year wages test now uses reported Hawaii employment and deducts calculated elective deferrals. Negative deferral requests no longer increase what another plan can receive.

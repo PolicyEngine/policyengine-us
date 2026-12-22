@@ -74,7 +74,30 @@
     traditional_401k_contributions: 24_500
     hi_temporary_disability_insurance_wages: 75_500
 
-- name: Hawaii wages leave out deferrals in 2004, the first year the model holds a limit.
+- name: Hawaii wages leave out deferrals in 2000, the first modeled year.
+  period: 2000
+  absolute_error_margin: 0.01
+  input:
+    age: 55
+    employment_income: 60_000
+    traditional_401k_contributions: 4_000
+    state_code: HI
+  output:
+    # 60,000 - 4,000 = 56,000.
+    hi_temporary_disability_insurance_wages: 56_000
+
+- name: Hawaii wages leave out a supplied deferral in 2003.
+  period: 2003
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 60_000
+    traditional_401k_contributions: 4_000
+    state_code: HI
+  output:
+    # 60,000 - 4,000 = 56,000.
+    hi_temporary_disability_insurance_wages: 56_000
+
+- name: Hawaii wages leave out a supplied deferral in 2004.
   period: 2004
   absolute_error_margin: 0.01
   input:
@@ -85,6 +108,58 @@
   output:
     # 60,000 - 4,000 = 56,000.
     hi_temporary_disability_insurance_wages: 56_000
+
+- name: Hawaii wages leave out no catch-up before 2002.
+  period: 2001
+  absolute_error_margin: 0.01
+  input:
+    age: 55
+    employment_income: 100_000
+    traditional_401k_contributions_desired: 30_000
+    state_code: HI
+  output:
+    # The 2001 limit is 10,500 at any age: 100,000 - 10,500 = 89,500.
+    traditional_401k_contributions: 10_500
+    hi_temporary_disability_insurance_wages: 89_500
+
+- name: Hawaii wages leave out the 2002 catch-up from age 50.
+  period: 2002
+  absolute_error_margin: 0.01
+  input:
+    age: 50
+    employment_income: 100_000
+    traditional_401k_contributions_desired: 30_000
+    state_code: HI
+  output:
+    # 11,000 plus the 1,000 catch-up is 12,000: 100,000 - 12,000 = 88,000.
+    traditional_401k_contributions: 12_000
+    hi_temporary_disability_insurance_wages: 88_000
+
+- name: Hawaii wages leave out only the deferral the 2003 limit allows.
+  period: 2003
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 100_000
+    traditional_401k_contributions_desired: 30_000
+    state_code: HI
+  output:
+    # The 2003 limit under age 50 is 12,000: 100,000 - 12,000 = 88,000.
+    traditional_401k_contributions: 12_000
+    hi_temporary_disability_insurance_wages: 88_000
+
+- name: Hawaii wages leave out the 2003 catch-up from age 50.
+  period: 2003
+  absolute_error_margin: 0.01
+  input:
+    age: 50
+    employment_income: 100_000
+    traditional_401k_contributions_desired: 30_000
+    state_code: HI
+  output:
+    # 12,000 plus the 2,000 catch-up is 14,000: 100,000 - 14,000 = 86,000.
+    traditional_401k_contributions: 14_000
+    hi_temporary_disability_insurance_wages: 86_000
 
 - name: Hawaii wages leave out only the deferral the 2004 limit allows.
   period: 2004
@@ -110,14 +185,17 @@
     # 60,000 - 4,000 = 56,000.
     hi_temporary_disability_insurance_wages: 56_000
 
-- name: Hawaii wages keep deferrals in 2003, before the model holds a limit.
-  period: 2003
+- name: Hawaii wages keep deferrals in 1998, before the model holds a limit.
+  period: 1998
   absolute_error_margin: 0.01
   input:
     employment_income: 60_000
     traditional_401k_contributions: 4_000
     state_code: HI
   output:
+    # HRS 383-11 left these deferrals out in 1998 too. excluded_payments.yaml
+    # lists them only from 1999, the year the 2000 wages test looks back to,
+    # and the contribution rate and wage base are zero in 1998.
     hi_temporary_disability_insurance_wages: 60_000
 
 - name: Hawaii wages leave out military basic pay.
@@ -153,18 +231,59 @@
     # 60,000 - 3,000 = 57,000.
     hi_temporary_disability_insurance_wages: 57_000
 
-- name: Hawaii wages leave out premiums, HSA contributions and military basic pay in 2003.
+- name: Hawaii wages leave out premiums and military basic pay in 2003.
   period: 2003
   absolute_error_margin: 0.01
   input:
     employment_income: 50_000
     pre_tax_health_insurance_premiums: 3_000
-    health_savings_account_payroll_contributions: 2_000
     military_basic_pay: 10_000
     state_code: HI
   output:
-    # 50,000 - 3,000 - 2,000 - 10,000 = 35,000.
-    hi_temporary_disability_insurance_wages: 35_000
+    # 50,000 - 3,000 - 10,000 = 37,000.
+    hi_temporary_disability_insurance_wages: 37_000
+
+- name: Hawaii wages keep HSA and designated Roth amounts in 2003.
+  period: 2003
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 15_000
+    pre_tax_health_insurance_premiums: 1_000
+    health_savings_account_payroll_contributions: 2_000
+    roth_401k_contributions: 1_000
+    roth_403b_contributions: 1_000
+    state_code: HI
+  output:
+    # Only the premiums qualify: 15,000 - 1,000 = 14,000.
+    hi_temporary_disability_insurance_wages: 14_000
+
+- name: Hawaii wages first exclude HSA contributions in 2004.
+  period: 2004
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 15_000
+    pre_tax_health_insurance_premiums: 1_000
+    health_savings_account_payroll_contributions: 2_000
+    roth_401k_contributions: 1_000
+    roth_403b_contributions: 1_000
+    state_code: HI
+  output:
+    # Premiums and HSA payments qualify: 15,000 - 1,000 - 2,000 = 12,000.
+    hi_temporary_disability_insurance_wages: 12_000
+
+- name: Hawaii wages first exclude designated Roth contributions in 2006.
+  period: 2006
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 15_000
+    pre_tax_health_insurance_premiums: 1_000
+    health_savings_account_payroll_contributions: 2_000
+    roth_401k_contributions: 1_000
+    roth_403b_contributions: 1_000
+    state_code: HI
+  output:
+    # All four payments qualify: 15,000 - 1,000 - 2,000 - 1,000 - 1,000 = 10,000.
+    hi_temporary_disability_insurance_wages: 10_000
 
 - name: Hawaii wages stop at zero when excluded payments exceed pay.
   period: 2026
