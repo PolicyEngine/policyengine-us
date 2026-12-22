@@ -24,12 +24,16 @@ class ne_child_care_subsidy(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ne.dhhs.child_care_subsidy
         person = spm_unit.members
-        # 392 NAC 1-001.04 and 2-004(E) limit child care to children within
-        # the program's age limit, so the state pays nothing toward the bill
-        # share of any other member, such as a teenager without a special need.
-        age = person("age", period.this_year)
         is_child = person("is_child", period.this_year)
         eligible_child = person("ne_child_care_subsidy_eligible_child", period)
+        # 392 NAC 2-004(H) and 3-001.02(C) require an approved, enrolled
+        # provider for each child the state pays for. NONE marks a child
+        # without one.
+        has_provider = (
+            person("ne_child_care_subsidy_provider_type", period)
+            != NEChildCareSubsidyProviderType.NONE
+        )
+        covered = eligible_child & has_provider
         # An omitted charge is -0.0 and reported free care is 0. With no charges
         # in the simulation, Core returns equal shares of the unit's bill instead.
         charge = person("pre_subsidy_childcare_expenses", period.this_year)
@@ -38,41 +42,26 @@ class ne_child_care_subsidy(Variable):
         ) & ~np.signbit(charge)
         bill_share = where(charge_reported, charge / MONTHS_IN_YEAR, 0)
         unit_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
-        # Split an aggregate bill among the members it can be for: everyone
-        # under 18, covered or not, and covered 18-year-olds, less anyone
-        # with no provider.
-        has_provider = (
-            person("ne_child_care_subsidy_provider_type", period)
-            != NEChildCareSubsidyProviderType.NONE
+        # 392 NAC 1-001.04(A) defines child care as care for a child age 12 or
+        # younger, unless the child has a special need. So one bill for the
+        # unit is for its children within those ages, whatever their
+        # immigration status, and never for another teenager.
+        in_care_ages = (
+            (person("age", period.this_year) < p.age_threshold.base + 1)
+            | person("ne_dhhs_has_special_needs", period.this_year)
+            | eligible_child
         )
-        may_have_bill = (is_child | eligible_child) & has_provider
-        # 392 NAC 2-004(H) and 3-001.02(C) require an approved, enrolled
-        # provider for each child the state pays for. NONE marks a child
-        # without one.
-        covered = eligible_child & has_provider
-        # 392 NAC 2-006 treats a minor parent as the parent, so a parent over
-        # the age limit takes no share while the bill can be for a covered
-        # child. The inputs identify one through is_parent, a spouse or the
-        # lack of any other adult in the unit. Under the last two, a covered
-        # minor may be a sibling and keeps a share.
-        over_age_limit = age >= p.age_threshold.base + 1
-        has_spouse = person.marital_unit.nb_persons() == 2
-        other_adults = spm_unit.project(spm_unit.sum(~is_child)) - ~is_child
-        in_charge = (has_spouse | (other_adults == 0)) & ~(is_child & eligible_child)
-        parent = over_age_limit & (person("is_parent", period.this_year) | in_charge)
-        child_with_bill = may_have_bill & ~parent
-        bill_members = where(
-            spm_unit.project(
-                spm_unit.any(child_with_bill & covered & ~charge_reported)
-            ),
-            child_with_bill,
-            may_have_bill,
+        shares_bill = is_child & in_care_ages & has_provider & ~charge_reported
+        # The bill goes to a covered 18-year-old only when no covered child
+        # under 18 can take it, since an 18-year-old may be the parent.
+        minor_takes_bill = spm_unit.project(spm_unit.any(shares_bill & covered))
+        split_bill = shares_bill | (
+            covered & ~is_child & ~charge_reported & ~minor_takes_bill
         )
         remainder = unit_bill - spm_unit.sum(bill_share)
         unshared_bill = where(
             spm_unit.any(charge_reported), max_(remainder, 0), remainder
         )
-        split_bill = bill_members & ~charge_reported
         private_charge = bill_share + split_bill * spm_unit.project(
             unshared_bill / max_(spm_unit.sum(split_bill), 1)
         )

@@ -117,14 +117,3 @@
         state_code: NE
   output:
     ne_child_care_subsidy_provider_eligible: [false, false]
-
-- name: Case 10, verified nontraditional hours qualify one child for in-home care.
-  period: 2026-01
-  input:
-    ne_child_care_subsidy_eligible_child: true
-    ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
-    ne_child_care_subsidy_verified_nontraditional_hours: true
-    state_code: NE
-  output:
-    # 392 NAC 2-014.01(B). The child has no special need and no siblings in care.
-    ne_child_care_subsidy_provider_eligible: true

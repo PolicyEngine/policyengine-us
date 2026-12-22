@@ -166,3 +166,58 @@
     state_code: NE
   output:
     ne_child_care_subsidy_eligible_child: true
+
+- name: Case 16, a spouse in another SPM unit doesn't displace the parent at home.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40}
+      person: {age: 18, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      spouse: {age: 25}
+    marital_units:
+      parent_alone: {members: [parent]}
+      couple: {members: [person, spouse]}
+    tax_units:
+      parents: {members: [parent, person]}
+      spouses: {members: [spouse]}
+    spm_units:
+      home_unit: {members: [parent, person]}
+      other_unit: {members: [spouse]}
+    households:
+      home: {members: [parent, person], state_code: NE}
+      other: {members: [spouse], state_code: NE}
+  output:
+    ne_child_care_subsidy_eligible_child: [false, true, false]
+
+- name: Case 17, a parent who shares a marital unit with their dependent still counts.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+      person: {age: 18, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true}
+    marital_units:
+      everyone: {members: [parent, person]}
+    spm_units:
+      unit: {members: [parent, person]}
+    households:
+      home: {members: [parent, person], state_code: NE}
+  output:
+    ne_child_care_subsidy_eligible_child: [false, true]
+
+- name: Case 18, a minor parent stands in for an adult, except for themselves and their spouse.
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1}
+      father: {age: 18, own_children_in_household: 1, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      baby: {age: 1, immigration_status: CITIZEN}
+    marital_units:
+      couple: {members: [mother, father]}
+      baby_alone: {members: [baby]}
+    spm_units:
+      unit: {members: [mother, father, baby]}
+    households:
+      home: {members: [mother, father, baby], state_code: NE}
+  output:
+    # The father has no other adult or minor parent beside him.
+    ne_child_care_subsidy_eligible_child: [false, false, true]

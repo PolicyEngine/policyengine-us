@@ -32,12 +32,25 @@ class ne_child_care_subsidy_eligible_child(Variable):
         )
         # 392 NAC 2-006 requires one or more adults aged 19 or older, or a minor
         # parent, beside the child. An 18-year-old is a covered child only when
-        # someone 19 or older, other than their spouse, is in the unit.
-        is_adult = age >= p.special_needs + 1
-        lives_with_adult = person.spm_unit.sum(is_adult) > person.marital_unit.sum(
-            is_adult
+        # the unit has one other than themselves and their spouse.
+        heads_family = (age >= p.special_needs + 1) | person(
+            "is_parent", period.this_year
         )
-        family_eligible = person("is_child", period.this_year) | lives_with_adult
+        # A tax unit's dependent who shares a marital unit with one other person
+        # may be that person's child. A spouse in another SPM unit isn't in this
+        # family.
+        marital_unit = person.marital_unit
+        unit_index = person.spm_unit.reference_entity.members_entity_id
+        has_spouse_in_unit = (
+            (marital_unit.nb_persons() == 2)
+            & (marital_unit.max(unit_index) == marital_unit.min(unit_index))
+            & ~person("is_tax_unit_dependent", period.this_year)
+        )
+        self_and_spouse = where(
+            has_spouse_in_unit, marital_unit.sum(heads_family), heads_family
+        )
+        lives_with_head = person.spm_unit.sum(heads_family) > self_and_spouse
+        family_eligible = person("is_child", period.this_year) | lives_with_head
         immigration_eligible = person(
             "is_ccdf_immigration_eligible_child", period.this_year
         )

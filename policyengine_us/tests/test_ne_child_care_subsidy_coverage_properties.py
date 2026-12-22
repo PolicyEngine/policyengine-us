@@ -3,30 +3,30 @@
 392 NAC 1-001.04 and 2-004(E) limit the Child Care Subsidy program to the care
 of children age 12 or younger and of children age 18 or younger with a special
 need. 392 NAC 2-004(H) and 3-001.02(C) require an approved, enrolled provider,
-3-004.01 pays the lesser of the provider's charge and the Department's maximum
-rate, and 2-006 treats a minor parent as the parent.
+and 3-004.01 pays the lesser of the provider's charge and the Department's
+maximum rate.
 
 Every property fixes the family fee and treats the family as otherwise
-eligible. A bill splits evenly among the members under 18 and covered
-18-year-olds who have a provider, leaving out a parent beside a covered child.
-Properties 1 and 2 cover the provider-rate model, which starts October 1, 2025.
+eligible. Every person is a citizen and lives in one SPM unit. Each property
+covers months before and after October 1, 2025, when the state's rate matrix
+starts, except where it names one side.
 
-1. When no covered child is in in-home care, a member the program doesn't
-   cover, such as a teenager without a special need, a child with no provider
-   or an adult, adds nothing to the payment, with the covered child's part of
-   the bill and schedule held fixed.
-2. The payment never falls below zero or exceeds the covered children's part
-   of the bill. A covered child with no attendance days contributes all of it.
-3. Before and after October 1, 2025, an only child with a special need who lives
-   with a parent aged 30 gets the same payment at 18 as at 17, with school
-   attendance and the other rate inputs held fixed.
-4. Before October 1, 2025, changing the authorized rate unit leaves the
-   payment unchanged for every provider type.
-5. Before and after October 1, 2025, for a family of parents and covered
-   children, the payment for the same bill doesn't depend on whether a parent
-   is under 18. No parent can be a covered child, and every parent must be
-   married or linked to the children by the inputs, or the only parent must
-   live with no other adult. Tax unit roles don't matter.
+1. Adding a person the program doesn't cover, or a covered 18-year-old, leaves
+   the payment unchanged for the same bill when a covered child under 18 has a
+   provider.
+2. A charge entered for a person the program doesn't cover adds nothing to the
+   payment.
+3. The payment is never negative and never exceeds the bill less the fee. It is
+   zero when no covered child has a provider. From October 1, 2025, covered
+   children with no attendance days draw their whole shares.
+4. An only child with a special need who lives with a parent aged 30 gets the
+   same payment at 18 as at 17, with or without a spouse the program doesn't
+   cover, with school attendance and the other rate inputs held fixed.
+5. Before October 1, 2025, changing the authorized rate unit leaves the payment
+   unchanged for every provider type.
+6. The payment for the children's bill doesn't depend on a parent's age from 13
+   to 30, on other adults, or on whether the inputs link the parent to the
+   children, when the parent has no special need.
 """
 
 import pytest
@@ -51,33 +51,27 @@ def nebraska(
     year=2026,
     parent_age=30,
     other_adult=None,
+    linked=False,
     roles=True,
 ):
     """January payment for an SPM unit of one parent and these children.
 
-    The other adult can be the parent's spouse, with no link from either of them
-    to the children, a grandparent beside a parent linked to the children, or an
-    unmarried 17-year-old partner when the inputs link both parents to them.
+    The other adult is the parent's spouse, a grandparent or an unmarried
+    partner. A child's spouse shares the child's marital unit. When a child has
+    a charge, the unit's bill is the sum of the charges.
     """
     month = f"{year}-01"
-    members = ["parent", *children]
     people = {"parent": {"age": {year: parent_age}}}
-    marital_units = {"marital_unit": {"members": ["parent"]}}
-    if other_adult == "spouse":
-        members = ["spouse", *members]
-        people["spouse"] = {"age": {year: 19}}
-        marital_units["marital_unit"]["members"].append("spouse")
-    if other_adult == "grandparent":
-        members = ["grandparent", *members]
-        people["grandparent"] = {"age": {year: 60}}
+    marital_units = {"parents": {"members": ["parent"]}}
+    if linked:
         people["parent"]["own_children_in_household"] = {year: len(children)}
-        marital_units["grandparents"] = {"members": ["grandparent"]}
-    if other_adult == "partner":
-        members = ["partner", *members]
-        linked = {"own_children_in_household": {year: len(children)}}
-        people["partner"] = {"age": {year: 17}, **linked}
-        people["parent"].update(linked)
-        marital_units["partners"] = {"members": ["partner"]}
+    if other_adult:
+        ages = {"spouse": 19, "grandparent": 60, "partner": 17}
+        people["other_adult"] = {"age": {year: ages[other_adult]}}
+        if other_adult == "spouse":
+            marital_units["parents"]["members"].append("other_adult")
+        else:
+            marital_units["others"] = {"members": ["other_adult"]}
     for name, child in children.items():
         person = {
             "age": {year: child["age"]},
@@ -92,34 +86,33 @@ def nebraska(
             person["is_in_k12_school"] = {year: child["in_school"]}
         if "rate_unit" in child:
             person["ne_child_care_subsidy_rate_unit"] = {month: child["rate_unit"]}
+        if "charge" in child:
+            person["pre_subsidy_childcare_expenses"] = {year: child["charge"] * 12}
         people[name] = person
+        marital_units[name] = {"members": [name]}
+        if child.get("spouse_age"):
+            people[f"{name}_spouse"] = {"age": {year: child["spouse_age"]}}
+            marital_units[name]["members"].append(f"{name}_spouse")
+    members = list(people)
+    unit = {
+        "members": members,
+        "ne_child_care_subsidy_eligible": {month: True},
+        # Historical months compute the fee directly from income.
+        "ne_child_care_subsidy_countable_income": {month: 0},
+        "ne_child_care_subsidy_family_fee": {month: monthly_fee},
+    }
+    if monthly_bill is not None:
+        unit["spm_unit_pre_subsidy_childcare_expenses"] = {year: monthly_bill * 12}
     situation = {
         "people": people,
         "tax_units": {"tax_unit": {"members": members}},
-        "spm_units": {
-            "spm_unit": {
-                "members": members,
-                "ne_child_care_subsidy_eligible": {month: True},
-                # Historical months compute the fee directly from income.
-                "ne_child_care_subsidy_countable_income": {month: 0},
-                "ne_child_care_subsidy_family_fee": {month: monthly_fee},
-                "spm_unit_pre_subsidy_childcare_expenses": {year: monthly_bill * 12},
-            }
-        },
+        "spm_units": {"spm_unit": unit},
         "families": {"family": {"members": members}},
         "marital_units": marital_units,
         "households": {"household": {"members": members, "state_name": {year: "NE"}}},
     }
     simulation = Simulation(situation=situation)
     return float(simulation.calculate("ne_child_care_subsidy", month)[0])
-
-
-def equal_shares(children, monthly_share):
-    """The monthly bill that gives each child under 18 with a provider this share."""
-    sharing = sum(
-        child["age"] < 18 and child["provider"] != "NONE" for child in children.values()
-    )
-    return monthly_share * max(sharing, 1)
 
 
 def covered(child):
@@ -185,58 +178,97 @@ any_children = st.fixed_dictionaries(
 )
 
 
+covered_at_18 = st.fixed_dictionaries(
+    dict(
+        age=st.just(SPECIAL_NEEDS_AGE_LIMIT),
+        special_needs=st.just(True),
+        days=attendance_days,
+        provider=st.sampled_from(PROVIDERS),
+    )
+)
+years = st.sampled_from([2025, 2026])
+amounts = st.integers(min_value=0, max_value=2_000)
+fees = st.integers(min_value=0, max_value=500)
+
+
 @settings(max_examples=15, deadline=None)
-# A 3-year-old in 21 days of center care with a 15-year-old sibling and $1,000
-# monthly shares; a child with no attendance days; a sibling with no provider;
-# an 18-year-old without a special need and a 19-year-old with one.
+# A 3-year-old in 21 days of center care with a 15-year-old sibling; a sibling
+# with no provider; a covered 18-year-old; and a 19-year-old with a special need.
 @example(
+    year=2026,
     child=dict(age=3, special_needs=False, days=21, provider="CENTER"),
     other=dict(age=15, special_needs=False, days=0, provider="CENTER"),
-    share=1_000,
+    bill=1_000,
     fee=0,
 )
 @example(
-    child=dict(age=3, special_needs=False, days=0, provider="CENTER"),
-    other=dict(age=13, special_needs=False, days=10, provider="HOME_I_II"),
-    share=1_000,
-    fee=50,
-)
-@example(
+    year=2025,
     child=dict(age=8, special_needs=True, days=12, provider="HOME_I_II"),
     other=dict(age=5, special_needs=False, days=21, provider="NONE"),
-    share=600,
+    bill=600,
     fee=0,
 )
 @example(
-    child=dict(age=12, special_needs=False, days=0, provider="CENTER"),
-    other=dict(age=18, special_needs=False, days=0, provider="CENTER"),
-    share=1_000,
+    year=2026,
+    child=dict(age=3, special_needs=False, days=21, provider="CENTER"),
+    other=dict(age=18, special_needs=True, days=None, provider="CENTER"),
+    bill=2_000,
     fee=0,
 )
 @example(
+    year=2026,
     child=dict(age=0, special_needs=False, days=0, provider="CENTER"),
     other=dict(age=19, special_needs=True, days=0, provider="CENTER"),
-    share=1_000,
+    bill=1_000,
     fee=0,
 )
 @given(
+    year=years,
+    child=covered_children,
+    other=st.one_of(teenagers, children_without_provider, adults, covered_at_18),
+    bill=amounts,
+    fee=fees,
+)
+def test_one_bill_stays_with_the_covered_child_under_18(year, child, other, bill, fee):
+    alone = nebraska({"child": child}, bill, fee, year)
+    with_other = nebraska({"child": child, "other": other}, bill, fee, year)
+    assert with_other == pytest.approx(alone, abs=TOLERANCE)
+
+
+@settings(max_examples=10, deadline=None)
+# A 5-year-old with no provider and a 15-year-old, each with a $1,000 charge.
+@example(
+    year=2026,
+    child=dict(age=3, special_needs=False, days=21, provider="CENTER"),
+    other=dict(age=5, special_needs=False, days=None, provider="NONE"),
+    charges=(1_000, 1_000),
+    fee=0,
+)
+@example(
+    year=2025,
+    child=dict(age=3, special_needs=False, days=None, provider="CENTER"),
+    other=dict(age=15, special_needs=False, days=None, provider="CENTER"),
+    charges=(1_000, 1_000),
+    fee=0,
+)
+@given(
+    year=years,
     child=covered_children,
     other=st.one_of(teenagers, children_without_provider, adults),
-    share=st.integers(min_value=0, max_value=2_000),
-    fee=st.integers(min_value=0, max_value=500),
+    charges=st.tuples(amounts, amounts),
+    fee=fees,
 )
-def test_a_member_the_program_does_not_cover_adds_nothing(child, other, share, fee):
-    alone = {"child": child}
-    with_other = {"child": child, "other": other}
-    paid_alone = nebraska(alone, equal_shares(alone, share), fee)
-    paid_with_other = nebraska(with_other, equal_shares(with_other, share), fee)
-    assert paid_with_other == pytest.approx(paid_alone, abs=TOLERANCE)
+def test_an_uncovered_persons_charge_adds_nothing(year, child, other, charges, fee):
+    child = {**child, "charge": charges[0]}
+    other = {**other, "charge": charges[1]}
+    alone = nebraska({"child": child}, None, fee, year)
+    with_other = nebraska({"child": child, "other": other}, None, fee, year)
+    assert with_other == pytest.approx(alone, abs=TOLERANCE)
 
 
 @settings(max_examples=20, deadline=None)
-# No schedule and no fee: the fallback pays every covered child's share and
-# nothing for the rest.
 @example(
+    year=2026,
     children=[
         dict(age=3, special_needs=False, days=None, provider="CENTER"),
         dict(age=15, special_needs=True, days=None, provider="CENTER"),
@@ -246,11 +278,13 @@ def test_a_member_the_program_does_not_cover_adds_nothing(child, other, share, f
     fee=0,
 )
 @example(
+    year=2026,
     children=[dict(age=10, special_needs=False, days=0, provider="NONE")],
     share=800,
     fee=0,
 )
 @example(
+    year=2025,
     children=[
         dict(age=4, special_needs=False, days=0, provider="CENTER"),
         dict(age=4, special_needs=False, days=None, provider="CENTER"),
@@ -259,44 +293,56 @@ def test_a_member_the_program_does_not_cover_adds_nothing(child, other, share, f
     fee=0,
 )
 @given(
+    year=years,
     children=st.lists(any_children, min_size=1, max_size=3),
-    share=st.integers(min_value=0, max_value=2_000),
-    fee=st.integers(min_value=0, max_value=500),
+    share=amounts,
+    fee=fees,
 )
-def test_the_payment_stays_within_the_covered_childrens_bills(children, share, fee):
+def test_the_payment_stays_within_the_covered_childrens_bills(
+    year, children, share, fee
+):
     named = {f"child_{i}": child for i, child in enumerate(children)}
-    paid = nebraska(named, equal_shares(named, share), fee)
-    covered_bills = share * sum(covered(child) for child in children)
-    assert paid >= -TOLERANCE
-    unpriced_bills = share * sum(
-        covered(child) and not child["days"] for child in children
-    )
-    assert paid >= max(unpriced_bills - fee, 0) - TOLERANCE
-    assert paid <= max(covered_bills - fee, 0) + TOLERANCE
+    n_covered = sum(covered(child) for child in children)
+    # Before the rate matrix the fee comes from income, which is zero here.
+    fee = fee if year == 2026 else 0
+    paid = nebraska(named, share * max(n_covered, 1), fee, year)
+    unpriced = sum(covered(child) and not child["days"] for child in children)
+    if year == 2025:
+        unpriced = n_covered
+    assert paid >= max(share * unpriced - fee, 0) - TOLERANCE
+    assert paid <= max(share * n_covered - fee, 0) + TOLERANCE
 
 
 @settings(max_examples=15, deadline=None)
-# A $1,000 monthly bill with no schedule in each period, and a priced schedule
-# with a fee.
-@example(year=2025, days=None, provider="CENTER", bill=1_000, fee=0)
-@example(year=2026, days=None, provider="CENTER", bill=1_000, fee=0)
-@example(year=2026, days=21, provider="HOME_I_II", bill=1_000, fee=100)
+# A $1,000 monthly bill with no schedule in each period, a priced schedule with
+# a fee, and a 17-year-old spouse in each period.
+@example(year=2025, days=None, provider="CENTER", spouse_age=None, bill=1_000, fee=0)
+@example(year=2026, days=None, provider="CENTER", spouse_age=None, bill=1_000, fee=0)
+@example(year=2026, days=21, provider="HOME_I_II", spouse_age=25, bill=1_000, fee=100)
+@example(year=2025, days=None, provider="CENTER", spouse_age=17, bill=1_000, fee=0)
+@example(year=2026, days=None, provider="CENTER", spouse_age=17, bill=1_000, fee=0)
 @given(
-    year=st.sampled_from([2025, 2026]),
+    year=years,
     days=st.integers(min_value=0, max_value=23),
     provider=st.sampled_from(PROVIDERS),
-    bill=st.integers(min_value=0, max_value=2_000),
-    fee=st.integers(min_value=0, max_value=500),
+    spouse_age=st.none() | st.integers(min_value=16, max_value=30),
+    bill=amounts,
+    fee=fees,
 )
 def test_a_child_with_a_special_need_gets_the_same_payment_at_18(
-    year, days, provider, bill, fee
+    year, days, provider, spouse_age, bill, fee
 ):
     def lone_child(age):
         # Both ages attend school, so they share the school-age rates.
         child = dict(
-            age=age, special_needs=True, days=days, provider=provider, in_school=True
+            age=age,
+            special_needs=True,
+            days=days,
+            provider=provider,
+            in_school=True,
+            spouse_age=spouse_age,
         )
-        return nebraska({"child": child}, bill, fee, year)
+        return nebraska({"child": child}, bill, fee, year, roles=spouse_age is None)
 
     assert lone_child(18) == pytest.approx(lone_child(17), abs=TOLERANCE)
 
@@ -329,14 +375,14 @@ def test_historical_payment_is_independent_of_rate_unit(year, provider, special_
         )
 
 
-@settings(max_examples=10, deadline=None)
-# A baby with a 17-year-old parent in each period, in a three-generation
-# household, with a 19-year-old spouse and with an unmarried 17-year-old
-# partner, and a priced schedule for two children with a fee.
+@settings(max_examples=12, deadline=None)
+# A baby whose 17-year-old parent has no link to them beside a grandparent, a
+# spouse, a partner or nobody, and a priced schedule for two children.
 @example(
     year=2026,
     parent_age=17,
-    other_adult="partner",
+    other_adult="grandparent",
+    linked=False,
     roles=False,
     children=[dict(age=1, special_needs=False, days=None, provider="CENTER")],
     bill=1_000,
@@ -346,6 +392,7 @@ def test_historical_payment_is_independent_of_rate_unit(year, provider, special_
     year=2025,
     parent_age=17,
     other_adult="spouse",
+    linked=False,
     roles=False,
     children=[dict(age=1, special_needs=False, days=None, provider="CENTER")],
     bill=1_000,
@@ -354,26 +401,9 @@ def test_historical_payment_is_independent_of_rate_unit(year, provider, special_
 @example(
     year=2026,
     parent_age=17,
-    other_adult="grandparent",
+    other_adult="partner",
+    linked=True,
     roles=False,
-    children=[dict(age=1, special_needs=False, days=None, provider="CENTER")],
-    bill=1_000,
-    fee=0,
-)
-@example(
-    year=2025,
-    parent_age=17,
-    other_adult=None,
-    roles=False,
-    children=[dict(age=1, special_needs=False, days=None, provider="CENTER")],
-    bill=1_000,
-    fee=0,
-)
-@example(
-    year=2026,
-    parent_age=17,
-    other_adult=None,
-    roles=True,
     children=[dict(age=1, special_needs=False, days=None, provider="CENTER")],
     bill=1_000,
     fee=0,
@@ -382,6 +412,7 @@ def test_historical_payment_is_independent_of_rate_unit(year, provider, special_
     year=2026,
     parent_age=16,
     other_adult=None,
+    linked=False,
     roles=True,
     children=[
         dict(age=0, special_needs=False, days=21, provider="HOME_I_II"),
@@ -391,20 +422,18 @@ def test_historical_payment_is_independent_of_rate_unit(year, provider, special_
     fee=100,
 )
 @given(
-    year=st.sampled_from([2025, 2026]),
-    parent_age=st.integers(min_value=14, max_value=17),
+    year=years,
+    parent_age=st.integers(min_value=13, max_value=30),
     other_adult=st.sampled_from([None, "grandparent", "spouse", "partner"]),
+    linked=st.booleans(),
     roles=st.booleans(),
     children=st.lists(covered_children, min_size=1, max_size=2),
-    bill=st.integers(min_value=0, max_value=2_000),
-    fee=st.integers(min_value=0, max_value=500),
+    bill=amounts,
+    fee=fees,
 )
-def test_a_parent_under_18_takes_no_share_of_the_bill(
-    year, parent_age, other_adult, roles, children, bill, fee
+def test_a_parent_takes_no_share_of_the_bill_at_any_age(
+    year, parent_age, other_adult, linked, roles, children, bill, fee
 ):
     named = {f"child_{i}": child for i, child in enumerate(children)}
-    paid = nebraska(named, bill, fee, year, parent_age, other_adult, roles)
-    # The same household with an older parent, then a lone parent aged 30.
-    older = nebraska(named, bill, fee, year, 30, other_adult, roles)
-    assert paid == pytest.approx(older, abs=TOLERANCE)
+    paid = nebraska(named, bill, fee, year, parent_age, other_adult, linked, roles)
     assert paid == pytest.approx(nebraska(named, bill, fee, year), abs=TOLERANCE)
