@@ -246,3 +246,22 @@
     # miscellaneous income; the dependent's income belongs on the dependent's
     # own return.
     al_agi: 35_000
+
+- name: Alabama fully deducts aggregate taxable_pension_income for age 70 filer
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        taxable_pension_income: 40_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    al_agi: 0
+    al_income_tax: 0

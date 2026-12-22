@@ -26,11 +26,9 @@ class ga_tanf_childcare_deduction(Variable):
         incapacitated_adult = person("is_adult", period.this_year) & person(
             "is_incapable_of_self_care", period.this_year
         )
-        age = person("monthly_age", period)
-        # Count the bill only for a dependent child or an incapacitated person.
+        age = person("age_in_month", period)
         childcare_expenses = truncate_monthly_amount(
             spm_unit("childcare_expenses", period)
-            * spm_unit("cash_assistance_share_of_childcare_bill", period.this_year)
         )
         adult_care_expenses = spm_unit.sum(
             truncate_monthly_amount(person("care_expenses", period))
