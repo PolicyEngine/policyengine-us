@@ -17,7 +17,9 @@ class medicaid_person_is_required_to_file(Variable):
         "Medicaid waiver payments from earned income and from the earned "
         "part of gross income. Under section 6012(a)(1), reaching the "
         "limited basic deduction plus the age addition requires filing. "
-        "A spouse's separate return removes the joint-return exception."
+        "A spouse's separate return removes the joint-return exception. "
+        "The model has no input for whether a spouse claimed as someone "
+        "else's dependent files their own return."
     )
     definition_period = YEAR
     reference = (
@@ -99,7 +101,9 @@ class medicaid_person_is_required_to_file(Variable):
         # other member's separate return in a different tax unit counts.
         tax_unit = person.tax_unit.reference_entity.members_entity_id
         spouse_tax_unit = person.marital_unit.sum(tax_unit) - tax_unit
-        separate = person.tax_unit("filing_status", period) == FilingStatus.SEPARATE
+        separate = person("is_tax_unit_head_or_spouse", period) & (
+            person.tax_unit("filing_status", period) == FilingStatus.SEPARATE
+        )
         spouse_files_separately = (
             married
             & (spouse_tax_unit != tax_unit)
