@@ -1,9 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.spm import BEHAVIORAL_RESPONSE_CACHE_ATTR, clone_spm_system
 from policyengine_us.tools.period_branch import (
-    discarded_on_error,
     drop_inherited_values,
     open_temporarily,
+    setting_up_branch,
 )
 
 BEHAVIORAL_RESPONSE_MEASUREMENT_BRANCH = "behavioral_response_measurement"
@@ -94,8 +94,9 @@ def _baseline_measurement_branch(simulation):
     ``relative_*_change`` variables measure without that check.
     """
     baseline = simulation.baseline if simulation.baseline is not None else simulation
-    branch = simulation.get_branch(BASELINE_BEHAVIORAL_RESPONSE_MEASUREMENT_BRANCH)
-    with discarded_on_error(simulation, branch):
+    with setting_up_branch(
+        simulation, BASELINE_BEHAVIORAL_RESPONSE_MEASUREMENT_BRANCH
+    ) as branch:
         branch.tax_benefit_system = clone_spm_system(baseline.tax_benefit_system)
         branch.baseline = None
         # The copied holders were built for reform policy; its entities or

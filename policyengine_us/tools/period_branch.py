@@ -239,8 +239,7 @@ def get_override_branch(
             _is_known(simulation, variable, input_period)
             for variable, input_period, _ in overrides
         )
-        branch = simulation.get_branch(name)
-        with discarded_on_error(simulation, branch):
+        with setting_up_branch(simulation, name) as branch:
             branch.branch_period = period
             if parent_knows_override or not inherit_calculated:
                 drop_inherited_values(branch)
@@ -315,17 +314,18 @@ def release_branch(branch: Simulation) -> None:
 
 
 @contextmanager
-def discarded_on_error(simulation: Simulation, branch: Simulation) -> Iterator[None]:
-    """Remove and empty ``branch``, just made from ``simulation``, if the block
-    that sets it up raises: its caller then never gets it (see
-    ``release_branch``).
+def setting_up_branch(simulation: Simulation, name: str) -> Iterator[Simulation]:
+    """Open the branch ``name`` for the block that sets it up. If the block
+    raises, its caller never gets the branch, so remove and empty it (see
+    ``release_branch``), unless it was there before.
     """
+    known = simulation.branches.get(name)
+    branch = simulation.get_branch(name)
     try:
-        yield
+        yield branch
     except BaseException:
-        if branch is not simulation:
-            if simulation.branches.get(branch.branch_name) is branch:
-                del simulation.branches[branch.branch_name]
+        if branch is not known and branch is not simulation:
+            simulation.branches.pop(name, None)
             release_branch(branch)
         raise
 
@@ -363,7 +363,7 @@ def open_temporarily(
     finally:
         # If opening failed, core may have registered the branch before that.
         # A read-only simulation never registers one, so there ``open_branch``
-        # has to discard it (see ``discarded_on_error``).
+        # has to discard it (see ``setting_up_branch``).
         registered = simulation.branches.get(name)
         branch = registered if branch is None else branch
         if branch is not None and branch is not simulation:

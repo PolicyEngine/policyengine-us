@@ -21,13 +21,14 @@ from policyengine_core.populations import Population
 from policyengine_core.reforms import Reform
 from policyengine_core.simulations import Simulation as CoreSimulation
 
+import policyengine_us.variables.gov.simulation.behavioral_response_measurements as measurements_module
 from policyengine_us import Simulation
 from policyengine_us.spm import BEHAVIORAL_RESPONSE_CACHE_ATTR
 from policyengine_us.tools.period_branch import (
-    discarded_on_error,
     get_override_branch,
     release_branch,
     released,
+    setting_up_branch,
     temporary_override_branch,
 )
 
@@ -446,9 +447,9 @@ def test_branches_of_the_branch_are_emptied_but_not_one_it_shares(simulation):
 
 
 def test_a_branch_replaced_inside_the_branch_is_emptied_with_it(simulation):
-    def comparison(parent, wages):
+    def comparison(parent, wages, name="comparison"):
         branch = get_override_branch(
-            parent, "comparison", period(YEAR), {WAGES: np.array([wages], dtype=float)}
+            parent, name, period(YEAR), {WAGES: np.array([wages], dtype=float)}
         )
         assert branch.calculate(AGI, YEAR).tolist() == [wages]
         return branch
@@ -456,10 +457,13 @@ def test_a_branch_replaced_inside_the_branch_is_emptied_with_it(simulation):
     kept = [comparison(simulation, wages) for wages in (1_000, 2_000)]
     with raised(simulation) as branch:
         made = [comparison(branch, wages) for wages in (3_000, 4_000)]
-        nested = [comparison(made[0], wages) for wages in (5_000, 6_000)]
+        # The first of these was replaced, and here has a branch replaced in it.
+        nested = [comparison(made[0], wages, "nested") for wages in (5_000, 6_000)]
         # A formula may still read a branch after another one replaces it.
         assert made[0].calculate(AGI, YEAR).tolist() == [3_000]
-    for member in (branch, *made, *nested):
+    dropped = [branch, *made, *nested]
+    assert len({id(member) for member in dropped}) == 5
+    for member in dropped:
         assert arrays_held(member) == []
     # The simulation's own branches stay, and so does one it has replaced.
     assert [member.calculate(AGI, YEAR).tolist() for member in kept] == [
@@ -478,12 +482,32 @@ def test_an_override_branch_that_cannot_be_set_up_is_not_left_behind(
     assert arrays_held(opened) == []
 
 
-def test_a_set_up_that_fails_in_the_simulation_itself_does_not_empty_it(simulation):
-    own = simulation.get_branch("trial")
+def test_a_baseline_measurement_branch_that_cannot_be_set_up_is_emptied(
+    simulation, branches_made, monkeypatch
+):
+    def failing(branch):
+        assert arrays_held(branch)
+        raise ZeroDivisionError
+
+    # A read-only simulation never registers the branch, so nothing else finds it.
+    simulation.make_read_only()
+    monkeypatch.setattr(measurements_module, "drop_inherited_values", failing)
     with pytest.raises(ZeroDivisionError):
-        with discarded_on_error(own, own.get_branch("trial")):
-            raise ZeroDivisionError
-    assert own.calculate(AGI, YEAR).tolist() == [30_000]
+        measurements_module._baseline_measurement_branch(simulation)
+    _, _, opened = branches_made[-1]
+    assert arrays_held(opened) == []
+
+
+def test_a_set_up_that_fails_empties_no_branch_that_was_there_before(simulation):
+    held = simulation.get_branch("trial")
+    # Under its own name, the branch itself is what Core returns.
+    for parent in (simulation, held):
+        with pytest.raises(ZeroDivisionError):
+            with setting_up_branch(parent, "trial") as branch:
+                assert branch is held
+                raise ZeroDivisionError
+    assert simulation.branches["trial"] is held
+    assert held.calculate(AGI, YEAR).tolist() == [30_000]
 
 
 def test_the_current_law_copy_the_branch_shares_is_kept():
