@@ -1,3 +1,17 @@
+## [2.239.26] - 2026-12-22
+
+### Fixed
+
+- Add the 2027 employee contribution rates for state disability and family leave insurance: 0.24% for each of New Jersey's two programs (0.19% and 0.23% in 2026) and 1.2% in Rhode Island (1.1%), and raise Hawaii's maximum weekly wage base to $1,563.69.
+
+
+## [2.239.25] - 2026-12-22
+
+### Fixed
+
+- Pay Vermont child care subsidies for 5-year-olds at the preschool rate from July 2024. The state ended the preschool age group at 72 months, up from 60, on June 30, 2024.
+
+
 ## [2.239.24] - 2026-12-21
 
 ### Changed
