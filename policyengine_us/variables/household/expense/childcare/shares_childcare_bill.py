@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    has_parent_ids,
+    linked_child_count,
+)
 
 
 class shares_childcare_bill(Variable):
@@ -9,15 +13,20 @@ class shares_childcare_bill(Variable):
     documentation = (
         "Whether pre_subsidy_childcare_expenses gives this person an equal "
         "share of spm_unit_pre_subsidy_childcare_expenses. Children under 18 "
-        "share the bill. In a unit with no one under 18, the bill belongs to "
-        "the members whom federal rules let a state's child care subsidy "
-        "cover up to their 19th birthday: those who cannot care for themselves "
-        "or are under court supervision, and who live with a parent or someone "
-        "acting as one. The model takes anyone aged 19 or older in the unit as "
-        "that parent, other than the person's spouse. An older brother or "
-        "sister counts, since 45 CFR 98.2 includes anyone standing in for a "
-        "parent. State programs read different inputs for those who cannot "
-        "care for themselves, so is_disabled, is_incapable_of_self_care and "
+        "share the bill. From 1992, in a unit with no one under 18, the bill "
+        "belongs to the members whom federal rules let a state's child care "
+        "subsidy cover up to their 19th birthday: those who cannot care for "
+        "themselves or are under court supervision, and who live with a parent "
+        "or someone acting as one. "
+        "The model assumes that anyone aged 19 or older in the unit acts as "
+        "that parent, including an older sibling. It leaves out the person's "
+        "spouse, and anyone who cannot care for themselves when parent ids "
+        "show that they are not the parent. Spouses in separate tax units need "
+        "a shared marital unit, a separate filing status or "
+        "cohabitating_spouses on both tax units. is_married alone could mean a "
+        "parent whose spouse lives elsewhere, so it does not count. "
+        "State programs read different inputs for those who cannot care for "
+        "themselves, so is_disabled, is_incapable_of_self_care and "
         "has_developmental_delay each count. "
         "This says whose care the bill pays for, not which program covers "
         "that person. It doesn't read entered charges: a formula that splits "
@@ -29,9 +38,9 @@ class shares_childcare_bill(Variable):
     def formula(person, period, parameters):
         return person("is_child", period)
 
-    # The law behind this rule took effect on November 5, 1990 (see
-    # older_child_age_limit), so 1991 is the first full year to apply it.
-    def formula_1991(person, period, parameters):
+    # The federal option for older children began on June 6, 1991 (56 FR 26194),
+    # so 1992 is the first full year to apply it.
+    def formula_1992(person, period, parameters):
         age_limit = parameters(period).gov.hhs.ccdf.older_child_age_limit
         spm_unit = person.spm_unit
         age = person("age", period)
@@ -45,39 +54,46 @@ class shares_childcare_bill(Variable):
             | person("has_developmental_delay", period)
             | person("is_under_court_supervision", period)
         )
+        older_child = (age < age_limit) & needs_care
         # 98.20(a)(3): the child lives with a parent, which 98.2 defines to
-        # include a guardian or someone else acting as one. A spouse isn't
-        # one. An older child is under the age limit, so anyone at or over it
-        # in their two-person marital unit is their spouse.
+        # include a guardian or someone else acting as one. Someone who can't
+        # care for themselves can be a parent but can't act as one, so leave
+        # them out when every older child's parent ids name someone else.
+        may_be_parent = (linked_child_count(person, period, older_child) > 0) | (
+            spm_unit.any(older_child & ~has_parent_ids(person, period))
+        )
+        is_caretaker = (age >= age_limit) & (
+            ~person("is_incapable_of_self_care", period) | may_be_parent
+        )
+        # A spouse isn't a parent. An older child is under the age limit, so
+        # any caretaker in their two-person marital unit is their spouse.
         marital_unit = person.marital_unit
         spm_unit_id = spm_unit.reference_entity.members_entity_id
         is_couple_in_unit = (marital_unit.nb_persons() == 2) & (
             marital_unit.min(spm_unit_id) == marital_unit.max(spm_unit_id)
         )
-        is_adult = age >= age_limit
-        adult_spouses = where(is_couple_in_unit, marital_unit.sum(is_adult), 0)
-        # Spouses who file separately can each have a marital unit of their own.
-        # So when only two people aged 18 or older live in the unit, in different
-        # tax units, the other one is also a spouse if both tax units report
-        # cohabiting spouses, or if the two are the only adults of a married
-        # family.
-        is_grown = age >= 18
+        # Spouses in separate tax units can each have a marital unit of their
+        # own. Two such adults are a couple if both report a cohabiting spouse.
         tax_unit_id = person.tax_unit.reference_entity.members_entity_id
-        in_one_of_their_tax_units = tax_unit_id == spm_unit.max(
-            where(is_grown, tax_unit_id, -1)
+        reports_spouse = (
+            (age >= 18)
+            & (marital_unit.nb_persons() == 1)
+            & person.tax_unit("cohabitating_spouses", period)
         )
-        two_filers = (spm_unit.sum(is_grown) == 2) & (
-            spm_unit.sum(is_grown & in_one_of_their_tax_units) == 1
+        highest_tax_unit_id = spm_unit.max(where(reports_spouse, tax_unit_id, -1))
+        is_couple_filing_apart = (
+            reports_spouse
+            & (spm_unit.sum(reports_spouse) == 2)
+            & (spm_unit.sum(reports_spouse & (tax_unit_id == highest_tax_unit_id)) == 1)
         )
-        family = person.family
-        in_married_pair = family("is_married", period) & (family.sum(is_grown) == 2)
-        in_cohabiting_unit = person.tax_unit("cohabitating_spouses", period)
-        is_couple_filing_apart = two_filers & (
-            (spm_unit.sum(is_grown & in_married_pair) == 2)
-            | (spm_unit.sum(is_grown & in_cohabiting_unit) == 2)
+        caretaker_spouses = select(
+            [is_couple_in_unit, is_couple_filing_apart],
+            [
+                marital_unit.sum(is_caretaker),
+                spm_unit.sum(is_caretaker & reports_spouse),
+            ],
+            default=0,
         )
-        has_caretaker = (
-            spm_unit.sum(is_adult) > adult_spouses
-        ) & ~is_couple_filing_apart
-        older_child = (age < age_limit) & needs_care & has_caretaker
-        return where(unit_has_minor, is_child, older_child)
+        has_caretaker = spm_unit.sum(is_caretaker) > caretaker_spouses
+        shares_as_older_child = older_child & has_caretaker
+        return where(unit_has_minor, is_child, shares_as_older_child)
