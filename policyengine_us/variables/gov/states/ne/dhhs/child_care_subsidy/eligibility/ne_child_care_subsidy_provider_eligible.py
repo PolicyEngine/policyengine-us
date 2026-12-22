@@ -27,12 +27,14 @@ class ne_child_care_subsidy_provider_eligible(Variable):
         in_home = provider == NEChildCareSubsidyProviderType.LICENSE_EXEMPT_IN_HOME
         special_needs = person("ne_dhhs_has_special_needs", period.this_year)
         members = person.spm_unit.members
-        in_home_children = members("ne_child_care_subsidy_eligible_child", period) & (
+        # 392 NAC 2-014.01(C) counts the family's "children in care", whichever
+        # provider each one uses.
+        children_in_care = members("ne_child_care_subsidy_eligible_child", period) & (
             members("ne_child_care_subsidy_provider_type", period)
-            == NEChildCareSubsidyProviderType.LICENSE_EXEMPT_IN_HOME
+            != NEChildCareSubsidyProviderType.NONE
         )
         enough_children = (
-            person.spm_unit.sum(in_home_children) >= p.provider.in_home_min_children
+            person.spm_unit.sum(children_in_care) >= p.provider.in_home_min_children
         )
         nontraditional_hours = person(
             "ne_child_care_subsidy_verified_nontraditional_hours", period
@@ -56,7 +58,6 @@ class ne_child_care_subsidy_provider_eligible(Variable):
         # The historical payment uses billed charges less the fee.
         return (
             (provider != NEChildCareSubsidyProviderType.NONE)
-            & (rate_unit != NEChildCareSubsidyRateUnit.NONE)
             & where(p.provider_rate_model_in_effect, unit_compatible, True)
             & in_home_condition
         )

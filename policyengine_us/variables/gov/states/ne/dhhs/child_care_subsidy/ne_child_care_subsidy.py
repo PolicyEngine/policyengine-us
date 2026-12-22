@@ -1,9 +1,5 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
-from policyengine_us.tools.ne_child_care_inputs import (
-    ATTENDANCE_INPUT,
-    reported_child_care_input,
-)
 from policyengine_us.variables.gov.states.ne.dhhs.child_care_subsidy.rates.ne_child_care_subsidy_provider_type import (
     NEChildCareSubsidyProviderType,
 )
@@ -39,9 +35,28 @@ class ne_child_care_subsidy(Variable):
         ) & ~np.signbit(charge)
         bill_share = where(charge_reported, charge / MONTHS_IN_YEAR, 0)
         unit_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
-        # Include covered-age 18-year-olds in the split of an aggregate bill.
-        # Other under-18 members retain their shares even if care is uncovered.
-        bill_members = person("is_child", period.this_year) | eligible_child
+        # Split an aggregate bill among the members it can be for: everyone
+        # under 18, covered or not, and covered 18-year-olds, less anyone
+        # with no provider.
+        is_child = person("is_child", period.this_year)
+        may_have_bill = (is_child | eligible_child) & (
+            person("ne_child_care_subsidy_provider_type", period)
+            != NEChildCareSubsidyProviderType.NONE
+        )
+        # 392 NAC 2-006 treats a minor parent as the parent, so a parent over
+        # the age limit takes no share beside a covered child. The inputs
+        # identify one through is_parent or because nobody else in the unit is
+        # an adult. A covered minor there may be a sibling and keeps a share.
+        over_age_limit = person("age", period.this_year) >= p.age_threshold.base + 1
+        other_adults = spm_unit.project(spm_unit.sum(~is_child)) - ~is_child
+        in_charge = (other_adults == 0) & ~(is_child & eligible_child)
+        parent = over_age_limit & (person("is_parent", period.this_year) | in_charge)
+        child_with_bill = may_have_bill & ~parent
+        bill_members = where(
+            spm_unit.project(spm_unit.any(child_with_bill & eligible_child)),
+            child_with_bill,
+            may_have_bill,
+        )
         remainder = unit_bill - spm_unit.sum(bill_share)
         unshared_bill = where(
             spm_unit.any(charge_reported), max_(remainder, 0), remainder
@@ -62,19 +77,12 @@ class ne_child_care_subsidy(Variable):
             fee_applies = income > fpg * p.fpg_fraction.fee_free_limit
             family_fee = where(fee_applies, p.rate * income, 0)
             return max_(childcare_expenses - family_fee, 0)
-        provider = person("ne_child_care_subsidy_provider_type", period)
         state_maximum = person("ne_child_care_subsidy_maximum_provider_rate", period)
-        # A daily rate of zero from reported attendance still caps payment.
-        # Fall back to the bill share when the care schedule is unreported.
-        attendance_reported = reported_child_care_input(
-            person, ATTENDANCE_INPUT, period.this_year
-        )
-        daily_provider = (
-            provider != NEChildCareSubsidyProviderType.LICENSE_EXEMPT_IN_HOME
-        )
-        use_state_maximum = (state_maximum > 0) | (daily_provider & attendance_reported)
+        # When the rate matrix prices nothing for a child (the care
+        # schedule is unreported, the general survey and microdata case),
+        # the reimbursement falls back to the child's part of the bill.
         capped_charge = where(
-            use_state_maximum,
+            state_maximum > 0,
             min_(state_maximum, private_charge),
             private_charge,
         )
