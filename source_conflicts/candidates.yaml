@@ -25949,6 +25949,7 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/9162
     - https://github.com/PolicyEngine/policyengine-us/pull/9623
     - https://github.com/PolicyEngine/policyengine-us/pull/11339
+    - https://github.com/PolicyEngine/policyengine-us/pull/12746
   state: unreviewed
   note: PE-US uses the USDA-published minimum where rounding from the published maximum gives a dollar less.
     It uses a $1 adjustment in the 48 states and DC for FY2023 and FY2027, Alaska Rural 1 and Guam for FY2025,
