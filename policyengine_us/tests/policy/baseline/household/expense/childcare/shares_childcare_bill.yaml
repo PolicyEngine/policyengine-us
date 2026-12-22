@@ -33,6 +33,15 @@
       unit:
         members: [parent, disabled, incapable, delayed, supervised, other, nineteen]
         spm_unit_pre_subsidy_childcare_expenses: 6_000
+    # Left out, the model would pair the parent with the 19-year-old.
+    marital_units:
+      parent: {members: [parent]}
+      disabled: {members: [disabled]}
+      incapable: {members: [incapable]}
+      delayed: {members: [delayed]}
+      supervised: {members: [supervised]}
+      other: {members: [other]}
+      nineteen: {members: [nineteen]}
     households:
       household:
         members: [parent, disabled, incapable, delayed, supervised, other, nineteen]
@@ -185,3 +194,102 @@
   output:
     shares_childcare_bill: [false, true]
     pre_subsidy_childcare_expenses: [0, 6_000]
+
+# These adults leave marital units out, so each gets their own.
+- name: A spouse who files separately doesn't count as a parent
+  period: 2026
+  input:
+    people:
+      wife: {age: 18, is_disabled: true}
+      husband: {age: 20}
+      cohabiting_wife: {age: 18, is_disabled: true}
+      cohabiting_husband: {age: 20}
+      sister: {age: 18, is_disabled: true}
+      brother: {age: 20}
+      daughter: {age: 18, is_disabled: true}
+      son_in_law: {age: 20}
+      parent: {age: 45}
+    tax_units:
+      wife: {members: [wife]}
+      husband: {members: [husband]}
+      cohabiting_wife: {members: [cohabiting_wife], cohabitating_spouses: true}
+      cohabiting_husband: {members: [cohabiting_husband], cohabitating_spouses: true}
+      sister: {members: [sister]}
+      brother: {members: [brother]}
+      daughter: {members: [daughter]}
+      son_in_law: {members: [son_in_law]}
+      parent: {members: [parent]}
+    families:
+      married: {members: [wife, husband], is_married: true}
+      cohabiting: {members: [cohabiting_wife, cohabiting_husband]}
+      siblings: {members: [sister, brother]}
+      three_adults: {members: [daughter, son_in_law, parent], is_married: true}
+    spm_units:
+      married:
+        members: [wife, husband]
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+      cohabiting:
+        members: [cohabiting_wife, cohabiting_husband]
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+      siblings:
+        members: [sister, brother]
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+      three_adults:
+        members: [daughter, son_in_law, parent]
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+    households:
+      married: {members: [wife, husband]}
+      cohabiting: {members: [cohabiting_wife, cohabiting_husband]}
+      siblings: {members: [sister, brother]}
+      three_adults: {members: [daughter, son_in_law, parent]}
+  output:
+    # The brother stands in for a parent (45 CFR 98.2), and the daughter lives
+    # with hers.
+    shares_childcare_bill: [false, false, false, false, true, false, true, false, false]
+
+- name: A grandparent isn't a spouse because the parents of the same family are married
+  period: 2026
+  input:
+    people:
+      teen: {age: 18, is_disabled: true}
+      grandparent: {age: 70}
+      mother: {age: 45}
+      father: {age: 45}
+    tax_units:
+      teen: {members: [teen]}
+      grandparent: {members: [grandparent]}
+      parents: {members: [mother, father]}
+    families:
+      family: {members: [teen, grandparent, mother, father], is_married: true}
+    spm_units:
+      unit:
+        members: [teen, grandparent]
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+      parents: {members: [mother, father]}
+    households:
+      household: {members: [teen, grandparent, mother, father]}
+  output:
+    shares_childcare_bill: [true, false, false, false]
+
+# The federal law behind the older-child rule took effect in November 1990.
+- name: In 1990, children under 18 share the bill and an 18-year-old takes none
+  period: 1990
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 8}
+      other_parent: {age: 40}
+      teen: {age: 18, is_disabled: true}
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+      other_unit:
+        members: [other_parent, teen]
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+    households:
+      household: {members: [parent, child]}
+      other_household: {members: [other_parent, teen]}
+  output:
+    shares_childcare_bill: [false, true, false, false]
+    pre_subsidy_childcare_expenses: [0, 6_000, 0, 0]
