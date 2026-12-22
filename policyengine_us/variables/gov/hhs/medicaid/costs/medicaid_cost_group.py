@@ -5,8 +5,8 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
-def _supplied_bool_input(person, variable_name, period):
-    """Return a boolean array only when supplied as an input for period.
+def _supplied_input(person, variable_name, period):
+    """Return the variable's array only when supplied as an input for period.
 
     Checks ``holder.is_derived`` so formula-computed caches (which may depend
     on IRS policy parameters) are never read and results stay strictly
@@ -16,10 +16,36 @@ def _supplied_bool_input(person, variable_name, period):
     branch_name = person.simulation.branch_name
     if holder.is_derived(period, branch_name):
         return None
-    arr = holder.get_array(period, branch_name)
+    return holder.get_array(period, branch_name)
+
+
+def _supplied_bool_input(person, variable_name, period):
+    """Return a boolean array only when supplied as an input for period."""
+    arr = _supplied_input(person, variable_name, period)
     if arr is None:
         return None
     return np.asarray(arr, dtype=bool)
+
+
+def _receives_disability_benefits(person, period):
+    """Whether the person's data report Social Security disability benefits.
+
+    Reads inputs only, so a reform that cuts or ends the benefit moves
+    social_security_disability and not this. An amount supplied under that
+    public name reaches social_security_disability_reported, unless the
+    simulation also holds the reported name for the same or an earlier period:
+    the reported array then stands for everyone, with 0 for people it was not
+    supplied for. A public amount for the same period still counts, as an input
+    of its own. When the reported name is held only for an earlier period, the
+    model reads the public amount as zero, and so does this group. Core may
+    carry a reported amount from an earlier year with a calibration index,
+    which scales it and never changes whether it is above zero.
+    """
+    receives = person("social_security_disability_reported", period) > 0
+    supplied = _supplied_input(person, "social_security_disability", period)
+    if supplied is not None:
+        receives = receives | (np.asarray(supplied) > 0)
+    return receives
 
 
 class MedicaidCostGroup(Enum):
@@ -27,9 +53,9 @@ class MedicaidCostGroup(Enum):
     HCBS_LTSS = "Home and community-based long-term services and supports"
     AGED = "Aged (65 and older, non-LTSS)"
     DISABLED = "Disabled (under 65, non-LTSS)"
-    CHILD = "Child (under 19, non-disabled, non-LTSS)"
+    CHILD = "Child (under 19, not in the disabled group, non-LTSS)"
     ADULT_PARENT_OR_PREGNANT = "Parent or pregnant adult (19 to 64)"
-    ADULT_OTHER = "Other non-disabled adult (19 to 64)"
+    ADULT_OTHER = "Other adult (19 to 64)"
 
 
 class medicaid_cost_group(Variable):
@@ -54,17 +80,30 @@ class medicaid_cost_group(Variable):
         "medicaid_ltss_setting alone selects a financial screen and "
         "never overrides non-receipt or facility status); "
         "(3) AGED for individuals age 65 and older (non-LTSS); "
-        "(4) DISABLED for disabled or blind individuals under age 65 "
-        "(is_disabled, is_blind, or meets_ssi_disability_criteria, evaluated "
-        "before the SSI SGA screen); "
-        "(5) CHILD for non-disabled individuals under age 19; "
+        "(4) DISABLED for individuals under age 65 with a program disability: "
+        "meets_ssi_disability_criteria (evaluated before the SSI SGA screen), "
+        "is_blind, reported SSI receipt in any month (receives_ssi), or "
+        "reported Social Security disability benefits above zero "
+        "(social_security_disability_reported, or an amount supplied as an "
+        "input for social_security_disability). Under 65, SSI requires "
+        "blindness or disability (42 U.S.C. 1382c(a)(1)). MACPAC Exhibit 22 "
+        "defines this category as children and adults under 65 'who qualify "
+        "for Medicaid on the basis of disability'. is_disabled is left out "
+        "because the microdata sets it for a yes to any of six survey "
+        "difficulty questions (or for reported SSI, which receives_ssi covers "
+        "when supplied). is_blind means statutory blindness in the SSI rules, "
+        "but the microdata fills it from the survey question about serious "
+        "difficulty seeing. The calculated ssi and "
+        "social_security_disability are never read, because benefit reforms "
+        "change them; "
+        "(5) CHILD for all other individuals under age 19; "
         "(6) ADULT_PARENT_OR_PREGNANT for pregnant adults, parents "
         "(is_parent), or co-resident demographic adult caretakers of a minor "
         "under age 19 in the same tax unit and household who has no "
         "co-resident linked parent (computed strictly from demographic and "
         "supplied-role inputs without IRS dependent-age rules or inferred "
         "marital units); "
-        "(7) ADULT_OTHER for all other non-disabled adults ages 19 to 64. "
+        "(7) ADULT_OTHER for all other adults ages 19 to 64. "
         "Secondary-payer adjustments grounded in federal third-party liability "
         "rules (42 U.S.C. 1396a(a)(25), 42 CFR 433.139) are applied "
         "separately in medicaid_cost_if_enrolled for non-LTSS enrollees "
@@ -72,7 +111,7 @@ class medicaid_cost_group(Variable):
         "(modeled employer-sponsored insurance TPL multiplier)."
     )
     reference = (
-        # PDF pages 64-65, 69-71
+        # PDF pages 64-65, 69-71 (page 70 defines the disabled category)
         "https://www.macpac.gov/wp-content/uploads/2026/02/MACSTATS_Feb2026_WEB_508.pdf#page=64",
         # PDF pages 38-39, 43-44, 63-64
         "https://www.macpac.gov/wp-content/uploads/2026/10/Dec25_MedPAC_MACPAC_DualsDataBook-WEB508-FINAL.pdf#page=38",
@@ -81,8 +120,10 @@ class medicaid_cost_group(Variable):
     def formula(person, period, parameters):
         in_facility_any_month = np.zeros(person.count, dtype=bool)
         hcbs_setting_any_month = np.zeros(person.count, dtype=bool)
+        reports_ssi_any_month = np.zeros(person.count, dtype=bool)
         for month in period.get_subperiods(MONTH):
             in_facility_any_month |= person("is_in_medicaid_facility", month)
+            reports_ssi_any_month |= person("receives_ssi", month)
             setting = person("medicaid_ltss_setting", month)
             hcbs_setting_any_month |= setting == setting.possible_values.HCBS
 
@@ -102,9 +143,10 @@ class medicaid_cost_group(Variable):
         age = person("age", period)
         is_aged = age >= 65
         is_disabled_trait = ~is_aged & (
-            person("is_disabled", period)
+            person("meets_ssi_disability_criteria", period)
             | person("is_blind", period)
-            | person("meets_ssi_disability_criteria", period)
+            | reports_ssi_any_month
+            | _receives_disability_benefits(person, period)
         )
         is_minor = age < 19
 

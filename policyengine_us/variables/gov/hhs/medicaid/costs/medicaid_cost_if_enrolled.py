@@ -39,7 +39,8 @@ class medicaid_cost_if_enrolled(Variable):
         "multiplier scales the full mixed community anchor for those "
         "unflagged enrollees while identified HCBS_LTSS/LTSS recipients stay "
         "at 1.0x. Multiplies by "
-        "medicaid_slcsp_relative_cost_index (1.0 in household mode for "
+        "medicaid_slcsp_relative_cost_index (1.0 for the DISABLED cell, "
+        "whatever index is stored; 1.0 in household mode for "
         "trait-fixed household isolation #10835; within-cell normalized and "
         "baseline-frozen in dataset mode for #8669 weight-linearity, with "
         "has_esi applied outside the cell partition so stored-input linearity "
@@ -141,5 +142,12 @@ class medicaid_cost_if_enrolled(Variable):
         ).calibration.gov.hhs.medicaid.secondary_payer.esi_cost_multiplier
         payer_multiplier = where(esi_secondary_applies, esi_cost_multiplier, 1.0)
 
-        relative_index = person("medicaid_slcsp_relative_cost_index", period)
+        # An index stored on a dataset replaces that variable's formula, so
+        # price the DISABLED cell at its anchor here as well.
+        in_disabled_cell = (cost_group == groups.DISABLED) & ~medicare_enrolled
+        relative_index = where(
+            in_disabled_cell,
+            1.0,
+            person("medicaid_slcsp_relative_cost_index", period),
+        )
         return base_per_enrollee * relative_index * payer_multiplier

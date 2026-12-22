@@ -74,8 +74,14 @@ class medicaid_slcsp_relative_cost_index(Variable):
     documentation = (
         "Within-(state, valuation cell) relative SLCSP cost index used by "
         "medicaid_cost_if_enrolled to allocate each state-by-cell MACPAC/MedPAC "
-        "per-enrollee anchor across ages and rating areas. In dataset baseline "
-        "mode, equals raw medicaid_slcsp_cost_index divided by the baseline "
+        "per-enrollee anchor across ages and rating areas. Equals 1.0 for "
+        "everyone in the DISABLED valuation cell (medicaid_cost_group DISABLED "
+        "without Medicare) on the baseline and under reforms: Marketplace "
+        "premiums rise with age in most states and follow family tiers in New "
+        "York and Vermont, and nothing in the sources for that cell's anchor "
+        "says its enrollees' costs follow either pattern. For every other "
+        "cell in dataset baseline mode, equals raw medicaid_slcsp_cost_index "
+        "divided by the baseline "
         "enrollment-weighted mean of positive-index enrollees in the same "
         "(state, valuation cell), with 1.0 assigned whenever a person's raw "
         "medicaid_slcsp_cost_index is zero or the baseline cell has no "
@@ -88,10 +94,16 @@ class medicaid_slcsp_relative_cost_index(Variable):
         "including subsampled branches aligned by person_id), returns the "
         "frozen baseline array so neither enrollment-sensitive family-tier "
         "numerators (NY/VT) nor cell-mean denominators drift under eligibility "
-        "reforms. Storing this single variable on a dataset makes "
+        "reforms. Someone who leaves the DISABLED cell under a reform carries "
+        "its 1.0. Storing this single variable on a dataset makes "
         "medicaid_cost_if_enrolled strictly household-local and linear in "
-        "weights (#8669). Outside dataset mode, returns 1.0 for every person, "
-        "preserving household isolation (#10835)."
+        "weights (#8669). A stored value replaces this formula, so "
+        "medicaid_cost_if_enrolled also applies the DISABLED cell's 1.0 and an "
+        "older stored index can't reprice that cell. An index stored before "
+        "that cell became flat (#12744) must still be recomputed on the full "
+        "dataset and stored again, because the other cells' members and means "
+        "changed too. Outside dataset mode, "
+        "returns 1.0 for every person, preserving household isolation (#10835)."
     )
 
     def formula(person, period, parameters):
@@ -99,14 +111,24 @@ class medicaid_slcsp_relative_cost_index(Variable):
         if not simulation.is_over_dataset:
             return np.ones(person.count, dtype=float)
 
+        cost_group = person("medicaid_cost_group", period)
+        groups = cost_group.possible_values
+        medicare_enrolled = person("medicare_enrolled", period)
+        in_disabled_cell = (cost_group == groups.DISABLED) & ~medicare_enrolled
+
+        def with_flat_disabled_cell(index):
+            # Applied to every array returned below: supplied and baseline
+            # values can predate the flat index, and a reform can move people
+            # between this cell and the Medicare dual cell. Returns a new
+            # array, so no caller can write to the baseline's.
+            return np.where(in_disabled_cell, 1.0, index)
+
         if simulation.compares_with_current_law:
             supplied = simulation.supplied_current_law_value(
                 "medicaid_slcsp_relative_cost_index", period
             )
             if supplied is not None:
-                # Core's supplied array is not writable: return a copy, as
-                # _align_baseline_values does.
-                return np.array(supplied, copy=True)
+                return with_flat_disabled_cell(supplied)
 
         baseline_sim = _baseline_simulation(simulation)
         if baseline_sim is not None:
@@ -137,13 +159,11 @@ class medicaid_slcsp_relative_cost_index(Variable):
                 )
             aligned = _align_baseline_values(baseline_sim, simulation, baseline_values)
             if aligned is not None:
-                return aligned
+                return with_flat_disabled_cell(aligned)
 
         state = person.household("state_code_str", period)
-        cost_group = person("medicaid_cost_group", period)
-        groups = cost_group.possible_values
         is_any_ltss = (cost_group == groups.LTSS) | (cost_group == groups.HCBS_LTSS)
-        is_dual_non_ltss = ~is_any_ltss & person("medicare_enrolled", period)
+        is_dual_non_ltss = ~is_any_ltss & medicare_enrolled
         cell = np.where(
             is_dual_non_ltss,
             "MEDICARE_DUAL_NON_LTSS",
@@ -168,9 +188,11 @@ class medicaid_slcsp_relative_cost_index(Variable):
             out=np.zeros_like(cost_index, dtype=float),
             where=cell_weight > 0,
         )
-        return np.divide(
-            cost_index,
-            cell_average,
-            out=np.ones_like(cost_index, dtype=float),
-            where=(cell_average > 0) & positive,
+        return with_flat_disabled_cell(
+            np.divide(
+                cost_index,
+                cell_average,
+                out=np.ones_like(cost_index, dtype=float),
+                where=(cell_average > 0) & positive,
+            )
         )
