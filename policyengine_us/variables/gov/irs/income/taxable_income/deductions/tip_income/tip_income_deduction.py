@@ -1,4 +1,16 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.tip_income.reported_qualified_tips import (
+    qualified_tips_for_deduction,
+)
+
+
+def apply_tip_deduction_limits(qualified_tips, magi, start, p):
+    magi_excess = max_(magi - start, 0)
+    # 26 U.S.C. 224(b)(2)(A): $100 for each $1,000 of excess. Schedule
+    # 1-A, line 11, drops any fraction of a $1,000 increment.
+    increments = np.floor(magi_excess / p.phase_out.increment)
+    phase_out_amount = increments * p.phase_out.increment * p.phase_out.rate
+    return max_(0, min_(p.cap, qualified_tips) - phase_out_amount)
 
 
 def compute_tip_income_deduction(tax_unit, period, parameters, magi):
@@ -9,25 +21,16 @@ def compute_tip_income_deduction(tax_unit, period, parameters, magi):
     if not parameters(period).gov.irs.deductions.tip_income.in_effect:
         return 0
     person = tax_unit.members
-    tip_income = person("tip_income", period)
-    occupation_requirement_met = person(
-        "tip_income_deduction_occupation_requirement_met", period
-    )
+    qualified_tips = qualified_tips_for_deduction(person, period)
     filing_status = tax_unit("filing_status", period)
     p = parameters(period).gov.irs.deductions.tip_income
-    start = p.phase_out.start[filing_status]
-    magi_excess = max_(magi - start, 0)
-    # 26 U.S.C. 224(b)(2)(A): $100 for each $1,000 of excess. Schedule
-    # 1-A, line 11, drops any fraction of a $1,000 increment.
-    increments = np.floor(magi_excess / p.phase_out.increment)
-    phase_out_amount = increments * p.phase_out.increment * p.phase_out.rate
-    qualified_tip_income = tip_income * occupation_requirement_met
     # 26 U.S.C. 224(e)(1): only tips received by a filer with a valid SSN
     # count. Dependents' tips belong on their own returns.
     eligible_person = person("tip_income_deduction_eligible_person", period)
-    total_tip_income = tax_unit.sum(qualified_tip_income * eligible_person)
-    capped_tip_income = min_(p.cap, total_tip_income)
-    deduction = max_(0, capped_tip_income - phase_out_amount)
+    total_tip_income = tax_unit.sum(qualified_tips * eligible_person)
+    deduction = apply_tip_deduction_limits(
+        total_tip_income, magi, p.phase_out.start[filing_status], p
+    )
     # 26 U.S.C. 224(f): a married individual takes the deduction only on
     # a joint return. Spouses considered unmarried under section 7703(b)
     # file as head of household and keep it.
@@ -44,7 +47,7 @@ class tip_income_deduction(Variable):
     definition_period = YEAR
     defined_for = "tip_income_deduction_ssn_requirement_met"
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/224",
+        "https://www.govinfo.gov/content/pkg/PLAW-119publ21/pdf/PLAW-119publ21.pdf#page=100",
         "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf#page=1",
     )
 
