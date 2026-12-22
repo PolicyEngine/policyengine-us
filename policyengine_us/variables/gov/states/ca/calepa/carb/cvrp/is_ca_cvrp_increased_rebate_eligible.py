@@ -6,7 +6,11 @@ class is_ca_cvrp_increased_rebate_eligible(Variable):
     entity = Person
     definition_period = YEAR
     label = "Eligible for CVRP increased rebate"
-    documentation = "Eligible for increased rebate for low- and middle-income participants in California's Clean Vehicle Rebate Project (CVRP)"
+    documentation = (
+        "Checks only income eligibility for the increased California Clean Vehicle "
+        "Rebate Project (CVRP) rebate, including categorical eligibility through "
+        "qualifying programs. This test ignores the program's closure."
+    )
     reference = "https://cleanvehiclerebate.org/en/eligibility-guidelines"
     defined_for = StateCode.CA
 

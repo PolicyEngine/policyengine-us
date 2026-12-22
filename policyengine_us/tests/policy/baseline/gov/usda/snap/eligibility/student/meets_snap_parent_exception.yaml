@@ -814,7 +814,8 @@
     households:
       unit: {members: [noncitizen, citizen, child], state_code: GA}
   output:
-    meets_snap_non_parent_student_exception: [false, false, false]
+    meets_snap_non_parent_student_exception:
+      2026-01: [false, false, false]
     meets_snap_parent_exception:
       2026-01: [true, true, false]
     is_snap_excluded_member:
@@ -952,3 +953,37 @@
       2025-06: 2
     snap:
       2025-06: 521
+
+- name: An adult with no monthly age is not a young child under the parent exception.
+  period: 2024-01
+  input:
+    people:
+      student:
+        is_tax_unit_head_or_spouse:
+          2024: true
+        is_full_time_college_student:
+          2024: true
+        age:
+          2024: 20
+        monthly_age:
+          2024-01: 20
+      other_adult:
+        is_tax_unit_head_or_spouse:
+          2024: true
+        age:
+          2024: 40
+    tax_units:
+      tax_unit:
+        members: [student, other_adult]
+    spm_units:
+      spm_unit:
+        members: [student, other_adult]
+    households:
+      household:
+        members: [student, other_adult]
+        state_code: TX
+  output:
+    # Core gives 0 to the adult without a monthly age once the student has
+    # one. SNAP reads the adult's yearly age, 40, so neither has a child.
+    age_in_month: [20, 40]
+    meets_snap_parent_exception: [false, false]
