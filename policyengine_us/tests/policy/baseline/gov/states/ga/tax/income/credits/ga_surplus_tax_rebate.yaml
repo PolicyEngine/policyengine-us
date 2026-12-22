@@ -69,7 +69,7 @@
     # The rebate pays out past the balance due (O.C.G.A. 48-7-20.2(d)).
     ga_income_tax: -137.89
 
-- name: No rebate in 2022 (the HB 162 refund is keyed to tax year 2021 only)
+- name: No rebate in 2022 (no act refunds 2022 liability)
   period: 2022
   input:
     state_code: GA
@@ -614,3 +614,91 @@
     # A partner's net earnings from self-employment are earned income under
     # O.C.G.A. 48-7-20.2(a)(2): min(250, 600) = 250.
     ga_surplus_tax_rebate: 250
+
+- name: HB 112 refunds 2023 liability to a joint filer
+  period: 2023
+  input:
+    state_code: GA
+    filing_status: JOINT
+    ga_income_tax_before_non_refundable_credits: 1_000
+  output:
+    ga_surplus_tax_rebate: 500
+    ga_refundable_credits: 500
+
+- name: HB 112 refund is capped at 2023 Form 500 Line 16 tax
+  period: 2023
+  input:
+    state_code: GA
+    filing_status: SINGLE
+    ga_income_tax_before_non_refundable_credits: 200
+  output:
+    ga_surplus_tax_rebate: 200
+    ga_refundable_credits: 200
+
+- name: HB 1000 refunds 2024 liability to a single filer
+  period: 2024
+  input:
+    state_code: GA
+    filing_status: SINGLE
+    ga_income_tax_before_non_refundable_credits: 1_000
+  output:
+    ga_surplus_tax_rebate: 250
+    ga_refundable_credits: 250
+
+- name: HB 1000 refunds 2024 liability to a head of household
+  period: 2024
+  input:
+    state_code: GA
+    filing_status: HEAD_OF_HOUSEHOLD
+    ga_income_tax_before_non_refundable_credits: 1_000
+  output:
+    ga_surplus_tax_rebate: 375
+    ga_refundable_credits: 375
+
+- name: No act refunds 2025 liability
+  period: 2025
+  input:
+    state_code: GA
+    filing_status: JOINT
+    ga_income_tax_before_non_refundable_credits: 1_000
+  output:
+    ga_surplus_tax_rebate: 0
+    ga_refundable_credits: 0
+
+- name: Dependent with 2024 earned income gets the HB 1000 refund
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 20
+        employment_income: 30_000
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        ga_income_tax_before_non_refundable_credits: 1_000
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+  output:
+    ga_surplus_tax_rebate: 250
+
+- name: Dependent without 2023 earned income gets no HB 112 refund
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 20
+        taxable_interest_income: 30_000
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        ga_income_tax_before_non_refundable_credits: 1_000
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+  output:
+    ga_surplus_tax_rebate: 0

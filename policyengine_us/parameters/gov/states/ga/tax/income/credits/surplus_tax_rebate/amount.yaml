@@ -1,7 +1,7 @@
 description: >-
   Georgia provides a surplus tax rebate of up to this amount. PolicyEngine attributes
-  this one-time refund to eligibility tax year 2021 rather than to the later payment
-  year; the amount is zero outside 2021.
+  each one-time refund to the tax year whose liability it refunds (2021, 2023 and 2024)
+  rather than to the later payment year; the amount is zero in all other years.
 metadata:
   propagate_metadata_to_children: true
   unit: currency-USD
@@ -14,26 +14,41 @@ metadata:
       href: https://www.legis.ga.gov/api/legislation/document/20232024/217823
     - title: HB 162 (2023), one-time refund of 2021 income taxes
       href: https://www.legis.ga.gov/api/legislation/document/20232024/217823#page=2
+    - title: HB 112 (2025), O.C.G.A. § 48-7-20.3(b)(1), one-time refund of 2023 income taxes
+      href: https://gov.georgia.gov/document/2025-signed-legislation/hb-112/download#page=2
+    - title: HB 1000 (2026), O.C.G.A. § 48-7-20.4(b)(1), one-time refund of 2024 income taxes
+      href: https://gov.georgia.gov/document/2026-signed-legislation/hb-1000/download#page=2
 
-# The HB 162 refund is keyed to tax year 2021 liability only (paid out in
-# 2023); the amount is zero in all other years.
+# Each refund is keyed to the liability of one tax year: HB 162 to 2021 (paid in
+# 2023), HB 112 to 2023 (paid in 2025) and HB 1000 to 2024 (paid in 2026). No act
+# refunds 2022 liability.
 JOINT:
   0000-01-01: 0
   2021-01-01: 500
   2022-01-01: 0
+  2023-01-01: 500
+  2025-01-01: 0
 HEAD_OF_HOUSEHOLD:
   0000-01-01: 0
   2021-01-01: 375
   2022-01-01: 0
+  2023-01-01: 375
+  2025-01-01: 0
 SURVIVING_SPOUSE:
   0000-01-01: 0
   2021-01-01: 375
   2022-01-01: 0
+  2023-01-01: 375
+  2025-01-01: 0
 SINGLE:
   0000-01-01: 0
   2021-01-01: 250
   2022-01-01: 0
+  2023-01-01: 250
+  2025-01-01: 0
 SEPARATE:
   0000-01-01: 0
   2021-01-01: 250
   2022-01-01: 0
+  2023-01-01: 250
+  2025-01-01: 0
