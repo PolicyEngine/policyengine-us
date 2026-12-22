@@ -11,6 +11,7 @@ values:
   # Senate File 607 (2025) cut the base to one-third of the statewide average
   # annual wage from 2026.
   2026-01-01: 20_400
+  2027-01-01: 21_100
 
 metadata:
   period: year
@@ -25,3 +26,5 @@ metadata:
       href: https://workforce.iowa.gov/media/3005/download#page=13
     - title: Iowa Workforce Development, Iowans' Unemployment Benefits to Increase Starting July 6 (June 30, 2025; taxable wage base for 2026)
       href: https://workforce.iowa.gov/media/2622/download#page=2
+    - title: Iowa Workforce Development, Iowans' Unemployment Benefits to Increase Starting July 5 (June 30, 2026; taxable wage base for 2027)
+      href: https://workforce.iowa.gov/announcement/2026-06-30/iowans-unemployment-benefits-increase-starting-july-5

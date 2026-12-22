@@ -145,3 +145,12 @@
     # $29,000 × 0.9% = $261 under the legacy model.
     taxable_earnings_for_state_unemployment_tax: 29_000
     employer_state_unemployment_tax: 261
+
+- name: Minnesota 2027, taxable earnings stop at the $46,000 wage base.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    employment_income: 100_000
+  output:
+    taxable_earnings_for_state_unemployment_tax: 46_000
