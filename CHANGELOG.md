@@ -1,3 +1,10 @@
+## [2.240.1] - 2026-12-22
+
+### Fixed
+
+- Report Virginia's EITC as refundable from 2025 when the refundable and non-refundable credits give the same tax.
+
+
 ## [2.240.0] - 2026-12-22
 
 ### Added
