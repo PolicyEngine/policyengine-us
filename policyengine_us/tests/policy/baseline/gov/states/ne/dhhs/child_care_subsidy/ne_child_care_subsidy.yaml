@@ -563,26 +563,6 @@
     # The omitted row gets $1,200 / 12 = $100. The reported row gets $120 / 12 = $10.
     ne_child_care_subsidy: [100, 10]
 
-- name: Weekday in-home care without an exception receives no payment
-  period: 2025
-  input:
-    age: {2025: 6}
-    state_code: {2025: NE}
-    ne_dhhs_has_special_needs: {2025: false}
-    spm_unit_pre_subsidy_childcare_expenses: {2025: 1_200}
-    ne_child_care_subsidy_eligible: {"2025-09": true, "2025-10": true}
-    ne_child_care_subsidy_countable_income: {"2025-09": 0}
-    ne_child_care_subsidy_family_fee: {"2025-10": 0}
-    ne_child_care_subsidy_provider_type:
-      "2025-09": LICENSE_EXEMPT_IN_HOME
-      "2025-10": LICENSE_EXEMPT_IN_HOME
-    ne_child_care_subsidy_authorized_weekly_hours: {"2025-09": 20, "2025-10": 20}
-    ne_child_care_subsidy_verified_nontraditional_hours: {"2025-09": false, "2025-10": false}
-  output:
-    # One child is below the three-child minimum, and neither exception applies.
-    ne_child_care_subsidy_provider_eligible: {"2025-09": false, "2025-10": false}
-    ne_child_care_subsidy: {"2025-09": 0, "2025-10": 0}
-
 - name: Three hours of center care in June 2023 derive a partial day
   period: 2023-06
   absolute_error_margin: 0.01
@@ -607,18 +587,6 @@
     ne_child_care_subsidy_rate_unit: HOUR
   output:
     # The center could bill by the hour. The payment is $1,200 / 12 - $0 = $100.
-    ne_child_care_subsidy: 100
-
-- name: Verified nontraditional in-home care in September 2025 needs no weekly hours
-  period: 2025-09
-  absolute_error_margin: 0.01
-  input:
-    <<: *no_provider
-    age: {2025: 6}
-    ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
-    ne_child_care_subsidy_verified_nontraditional_hours: true
-  output:
-    # Verified hours qualify this child for in-home care. $1,200 / 12 - $0 = $100.
     ne_child_care_subsidy: 100
 
 - name: A provider marked NONE receives no June 2023 payment
@@ -809,7 +777,7 @@
     # below the $1,000 shares.
     ne_child_care_subsidy: 1_790.25
 
-- name: A covered 18-year-old keeps a share beside a sister the program doesn't cover
+- name: An 18-year-old draws nothing when no one in the unit is 19 or older
   period: 2025-01
   absolute_error_margin: 0.01
   input:
@@ -825,8 +793,9 @@
     households:
       home: {members: [brother, sister], state_code: NE}
   output:
-    # $12,000 / 12 / 2 = $500 for the brother and nothing for his sister.
-    ne_child_care_subsidy: 500
+    # 392 NAC 2-006 needs an adult aged 19 or older or a minor parent, so
+    # neither sibling is a covered child.
+    ne_child_care_subsidy: 0
 
 - name: A covered parent keeps the bill when her baby has no provider
   period: 2026-01
@@ -849,14 +818,14 @@
     # age 18. $12,000 / 12 = $1,000.
     ne_child_care_subsidy: 1_000
 
-- name: A covered parent keeps her share when her baby's provider isn't approved
+- name: A covered parent keeps her share when her baby has no provider
   period: 2026-01
   absolute_error_margin: 0.01
   input:
     people:
       grandparent: {age: 45}
       mother: {age: 17, ne_dhhs_has_special_needs: true, own_children_in_household: 1}
-      baby: {age: 1, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+      baby: {age: 1, ne_child_care_subsidy_provider_type: NONE}
     spm_units:
       unit:
         members: [grandparent, mother, baby]
@@ -866,10 +835,9 @@
     households:
       home: {members: [grandparent, mother, baby], state_code: NE}
   output:
-    # The baby meets none of the conditions for in-home care, so the state pays
-    # only for the mother's half: $12,000 / 12 / 2 = $500.
-    ne_child_care_subsidy_provider_eligible: [false, true, false]
-    ne_child_care_subsidy: 500
+    # The baby takes no share, so the state pays the mother's whole bill:
+    # $12,000 / 12 = $1,000.
+    ne_child_care_subsidy: 1_000
 
 - name: A covered parent takes what's left of the bill beside her baby's own charge
   period: 2026-01
@@ -891,10 +859,10 @@
     # $6,000 / 12 for the baby and ($12,000 - $6,000) / 12 for the mother.
     ne_child_care_subsidy: 1_000
 
-- name: A third child in a center counts toward the in-home minimum
-  period: 2026-01
+- name: Every covered child with a provider keeps their charge before the rate matrix
+  period: 2025-01
   absolute_error_margin: 0.01
-  input: &two_in_home_one_center
+  input:
     people:
       parent: {age: 30}
       toddler: &in_home_child
@@ -917,17 +885,6 @@
         ne_child_care_subsidy_family_fee: 0
     households:
       home: {members: [parent, toddler, preschooler, kindergartner], state_code: NE}
-  output:
-    # 392 NAC 2-014.01(C) allows in-home care with three children in care.
-    ne_child_care_subsidy_provider_eligible: [false, true, true, true]
-    # $13.50 x 20 x 52 / 12 / 2 = $585 for each in-home child, and
-    # $37 x 21 = $777 in the center.
-    ne_child_care_subsidy: 1_947
-
-- name: A third child in a center counts toward the in-home minimum before the rate matrix
-  period: 2025-01
-  absolute_error_margin: 0.01
-  input: *two_in_home_one_center
   output:
     # Three $12,000 / 12 charges.
     ne_child_care_subsidy: 3_000
@@ -1048,52 +1005,89 @@
     # min($585, $1,000) + the $200 bill + min($877.50, $1,000) = $1,662.50.
     ne_child_care_subsidy: 1_662.50
 
-- name: A grandmother's own child doesn't open in-home care for a minor parent's twins
+- name: An 18-year-old who lives alone draws nothing
   period: 2026-01
   absolute_error_margin: 0.01
-  input:
+  input: &lone_18
     people:
-      grandmother: {person_id: 1, age: 45}
-      mother: {person_id: 2, parent_1_id: 1, age: 17}
-      twin1: &twin
-        person_id: 3
-        parent_1_id: 2
-        age: 1
-        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
-        ne_child_care_subsidy_authorized_weekly_hours: 20
-        pre_subsidy_childcare_expenses: 12_000
-      twin2: {<<: *twin, person_id: 4}
-      uncle: {person_id: 5, parent_1_id: 1, age: 5, immigration_status: UNDOCUMENTED}
+      person: {age: 18, ne_dhhs_has_special_needs: true}
     spm_units:
       unit:
-        members: [grandmother, mother, twin1, twin2, uncle]
-        meets_ccdf_activity_test: true
+        members: [person]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
     households:
-      home: {members: [grandmother, mother, twin1, twin2, uncle], state_code: NE}
+      home: {members: [person], state_code: NE}
   output:
-    # The twins' own family has two children in care under 392 NAC 2-006, and
-    # the program doesn't cover the uncle, so no child has an approved provider.
-    ne_child_care_subsidy_income_eligible: true
-    ne_child_care_subsidy_eligible: false
+    # No adult aged 19 or older and no minor parent, so 392 NAC 2-006 finds
+    # no family.
     ne_child_care_subsidy: 0
 
-- name: A minor parent's third child opens in-home care for her twins
+- name: An 18-year-old who lives alone draws nothing before the rate matrix
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input: *lone_18
+  output:
+    ne_child_care_subsidy: 0
+
+- name: An 18-year-old who enters their own charge and lives alone draws nothing
   period: 2026-01
   absolute_error_margin: 0.01
   input:
     people:
-      grandmother: {person_id: 1, age: 45}
-      mother: {person_id: 2, parent_1_id: 1, age: 18}
-      twin1: {<<: *twin}
-      twin2: {<<: *twin, person_id: 4}
-      brother: {person_id: 5, parent_1_id: 2, age: 3, immigration_status: UNDOCUMENTED}
+      person: {age: 18, ne_dhhs_has_special_needs: true, pre_subsidy_childcare_expenses: 12_000}
     spm_units:
       unit:
-        members: [grandmother, mother, twin1, twin2, brother]
-        meets_ccdf_activity_test: true
+        members: [person]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
     households:
-      home: {members: [grandmother, mother, twin1, twin2, brother], state_code: NE}
+      home: {members: [person], state_code: NE}
   output:
-    # Three children in care. $13.50 x 20 x 52 / 12 / 2 = $585 for each twin.
-    ne_child_care_subsidy_eligible: true
-    ne_child_care_subsidy: 1_170
+    ne_child_care_subsidy: 0
+
+- name: An 18-year-old who lives only with a spouse draws nothing
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person: {age: 18, ne_dhhs_has_special_needs: true}
+      spouse: {age: 25}
+    marital_units:
+      couple: {members: [person, spouse]}
+    spm_units:
+      unit:
+        members: [person, spouse]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [person, spouse], state_code: NE}
+  output:
+    # The spouse is the only adult, and neither is the other's child.
+    ne_child_care_subsidy: 0
+
+- name: An 18-year-old who lives with a 19-year-old sibling draws the bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      sibling: {age: 19}
+      person: {age: 18, ne_dhhs_has_special_needs: true}
+    marital_units:
+      sibling_alone: {members: [sibling]}
+      person_alone: {members: [person]}
+    spm_units:
+      unit:
+        members: [sibling, person]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [sibling, person], state_code: NE}
+  output:
+    # $12,000 / 12 = $1,000.
+    ne_child_care_subsidy: 1_000

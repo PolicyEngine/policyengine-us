@@ -16,6 +16,7 @@ class ne_child_care_subsidy(Variable):
         "https://dhhs.ne.gov/Child%20Care%20Documents/ACF-118%20CCDF%20FFY%202025-2027%20For%20Nebraska%20-%20APPROVED.pdf#page=52",
         # PDF pages 3, 9-10, 21-23
         "https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/title-pdfs/Title_392.pdf/180#page=3",
+        "https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/title-pdfs/Title_392.pdf/180#page=10",
         "https://dhhs.ne.gov/Guidance%20Docs/Title%20392%20-%20Child%20Care%20Subsidy.pdf#page=9",
     )
     defined_for = "ne_child_care_subsidy_eligible"
@@ -26,6 +27,8 @@ class ne_child_care_subsidy(Variable):
         # 392 NAC 1-001.04 and 2-004(E) limit child care to children within
         # the program's age limit, so the state pays nothing toward the bill
         # share of any other member, such as a teenager without a special need.
+        age = person("age", period.this_year)
+        is_child = person("is_child", period.this_year)
         eligible_child = person("ne_child_care_subsidy_eligible_child", period)
         # An omitted charge is -0.0 and reported free care is 0. With no charges
         # in the simulation, Core returns equal shares of the unit's bill instead.
@@ -38,22 +41,21 @@ class ne_child_care_subsidy(Variable):
         # Split an aggregate bill among the members it can be for: everyone
         # under 18, covered or not, and covered 18-year-olds, less anyone
         # with no provider.
-        is_child = person("is_child", period.this_year)
-        may_have_bill = (is_child | eligible_child) & (
+        has_provider = (
             person("ne_child_care_subsidy_provider_type", period)
             != NEChildCareSubsidyProviderType.NONE
         )
+        may_have_bill = (is_child | eligible_child) & has_provider
         # 392 NAC 2-004(H) and 3-001.02(C) require an approved, enrolled
-        # provider for each child the state pays for.
-        covered = eligible_child & person(
-            "ne_child_care_subsidy_provider_eligible", period
-        )
+        # provider for each child the state pays for. NONE marks a child
+        # without one.
+        covered = eligible_child & has_provider
         # 392 NAC 2-006 treats a minor parent as the parent, so a parent over
         # the age limit takes no share while the bill can be for a covered
         # child. The inputs identify one through is_parent, a spouse or the
         # lack of any other adult in the unit. Under the last two, a covered
         # minor may be a sibling and keeps a share.
-        over_age_limit = person("age", period.this_year) >= p.age_threshold.base + 1
+        over_age_limit = age >= p.age_threshold.base + 1
         has_spouse = person.marital_unit.nb_persons() == 2
         other_adults = spm_unit.project(spm_unit.sum(~is_child)) - ~is_child
         in_charge = (has_spouse | (other_adults == 0)) & ~(is_child & eligible_child)

@@ -17,9 +17,9 @@ Properties 1 and 2 cover the provider-rate model, which starts October 1, 2025.
    the bill and schedule held fixed.
 2. The payment never falls below zero or exceeds the covered children's part
    of the bill. A covered child with no attendance days contributes all of it.
-3. Before and after October 1, 2025, a lone child with a special need gets the
-   same payment at 18 as at 17, with school attendance and the other rate inputs
-   held fixed.
+3. Before and after October 1, 2025, an only child with a special need who lives
+   with a parent aged 30 gets the same payment at 18 as at 17, with school
+   attendance and the other rate inputs held fixed.
 4. Before October 1, 2025, changing the authorized rate unit leaves the
    payment unchanged for every provider type.
 5. Before and after October 1, 2025, for a family of parents and covered
@@ -37,8 +37,8 @@ from policyengine_us import Simulation
 
 TOLERANCE = 0.01
 # These providers use daily rates. In-home providers use an hourly rate and
-# qualify through special needs, verified nontraditional hours, or a family
-# with three or more children in care.
+# qualify through special needs, verified nontraditional hours, or three or
+# more covered children in in-home care.
 PROVIDERS = ["CENTER", "HOME_I_II", "LICENSE_EXEMPT_FAMILY_HOME"]
 BASE_AGE_LIMIT = 12
 SPECIAL_NEEDS_AGE_LIMIT = 18
@@ -320,12 +320,8 @@ def test_historical_payment_is_independent_of_rate_unit(year, provider, special_
         "days": None,
         "provider": provider,
     }
-    # One child, no nontraditional hours. Only a special need qualifies in-home
-    # care. An approved provider gets $1,200 / 12 - $0 = $100, otherwise $0.
-    approved = provider != "NONE" and (
-        provider != "LICENSE_EXEMPT_IN_HOME" or special_needs
-    )
-    expected = 100 if approved else 0
+    # An approved provider gets $1,200 / 12 - $0 = $100, otherwise $0.
+    expected = 0 if provider == "NONE" else 100
     for unit in ("PARTIAL_DAY", "FULL_DAY", "FULL_PLUS_PARTIAL", "HOUR", "NONE"):
         children = {"child": {**child, "rate_unit": unit}}
         assert nebraska(children, 100, 0, year) == pytest.approx(

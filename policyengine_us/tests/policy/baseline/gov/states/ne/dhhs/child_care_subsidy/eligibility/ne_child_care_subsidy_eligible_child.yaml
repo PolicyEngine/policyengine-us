@@ -39,12 +39,15 @@
 - name: Case 5, a special-needs child at age 18 is eligible.
   period: 2026-01
   input:
-    age: 18
-    immigration_status: CITIZEN
-    ne_dhhs_has_special_needs: true
-    state_code: NE
+    people:
+      parent: {age: 40}
+      child: {age: 18, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NE}
   output:
-    ne_child_care_subsidy_eligible_child: true
+    ne_child_care_subsidy_eligible_child: [false, true]
 
 - name: Case 6, special-needs eligibility ends after age 18.
   period: 2026-01
@@ -96,7 +99,68 @@
 - name: Case 11, a special-needs child remains eligible until age 19.
   period: 2026-01
   input:
-    age: 18.5
+    people:
+      parent: {age: 40}
+      child: {age: 18.5, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    ne_child_care_subsidy_eligible_child: [false, true]
+
+- name: Case 12, an 18-year-old with a special need who lives alone is not a covered child.
+  period: 2026-01
+  input:
+    age: 18
+    immigration_status: CITIZEN
+    ne_dhhs_has_special_needs: true
+    state_code: NE
+  output:
+    # 392 NAC 2-006 needs an adult aged 19 or older or a minor parent.
+    ne_child_care_subsidy_eligible_child: false
+
+- name: Case 13, an 18-year-old's spouse doesn't count as the adult.
+  period: 2026-01
+  input:
+    people:
+      person: {age: 18, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      spouse: {age: 25}
+    marital_units:
+      couple: {members: [person, spouse]}
+    spm_units:
+      unit: {members: [person, spouse]}
+    households:
+      home: {members: [person, spouse], state_code: NE}
+  output:
+    ne_child_care_subsidy_eligible_child: [false, false]
+
+- name: Case 14, an 18-year-old with no adult doesn't open in-home care for a younger child.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      teen: {age: 18, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME, ne_child_care_subsidy_eligible_parent: true}
+      child: {age: 12, immigration_status: CITIZEN, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME, ne_child_care_subsidy_eligible_parent: true}
+    spm_units:
+      unit:
+        members: [teen, child]
+        ne_child_care_subsidy_income_eligible: true
+        is_ccdf_asset_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [teen, child], state_code: NE}
+  output:
+    ne_child_care_subsidy_eligible_child: [false, true]
+    # One covered child is below the minimum of three for in-home care.
+    ne_child_care_subsidy_provider_eligible: [false, false]
+    ne_child_care_subsidy: 0
+
+- name: Case 15, a covered child under 18 needs no adult in the unit.
+  period: 2026-01
+  input:
+    age: 17
     immigration_status: CITIZEN
     ne_dhhs_has_special_needs: true
     state_code: NE
