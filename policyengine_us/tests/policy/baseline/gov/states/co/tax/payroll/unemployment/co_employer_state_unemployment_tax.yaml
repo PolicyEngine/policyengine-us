@@ -124,7 +124,7 @@
   output:
     co_employer_state_unemployment_tax: 0
 
-- name: Colorado 2027, taxable earnings stop at the $32,100 wage base.
+- name: Colorado 2027, its 1.7% new-employer rate on the $32,100 wage base.
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -132,3 +132,6 @@
     employment_income: 100_000
   output:
     taxable_earnings_for_state_unemployment_tax: 32_100
+    employer_state_unemployment_tax_default_rate: 0.017
+    # 1.7% x 32,100 = 545.70.
+    co_employer_state_unemployment_tax: 545.70

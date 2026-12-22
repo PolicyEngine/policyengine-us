@@ -211,7 +211,7 @@
   output:
     ri_employer_state_unemployment_tax: 0
 
-- name: Rhode Island 2027, taxable earnings stop at the $32,000 wage base.
+- name: Rhode Island 2027, its 1% new-employer rate on the $32,000 wage base.
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -219,3 +219,20 @@
     employment_income: 100_000
   output:
     taxable_earnings_for_state_unemployment_tax: 32_000
+    # DLT publishes 1.21%, which includes the 0.21% Job Development Assessment.
+    employer_state_unemployment_tax_default_rate: 0.01
+    ri_employer_state_unemployment_tax: 320
+
+- name: Rhode Island 2027, an employer at the highest experience rate pays on $33,500.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    employment_income: 100_000
+    employer_state_unemployment_tax_rate_override: 0.0919
+  output:
+    # DLT: the base is $1,500 higher for employers at the highest rate. That
+    # rate is 9.4% with the 0.21% Job Development Assessment, or 9.19% without.
+    taxable_earnings_for_state_unemployment_tax: 33_500
+    # 9.19% x 33,500 = 3,078.65.
+    ri_employer_state_unemployment_tax: 3_078.65

@@ -8,6 +8,7 @@ values:
   2023-01-01: 0.0395
   2025-01-01: 0.0365
   2026-01-01: 0.0335
+  2027-01-01: 0.0375
 
 metadata:
   period: year
@@ -18,3 +19,5 @@ metadata:
       href: https://www.ilga.gov/documents/legislation/ilcs/documents/082004050K1506.1.htm
     - title: Illinois Department of Employment Security, Historical Rate Chart, 2016 to 2026 (standard rate, which includes the fund building rate, and wage base)
       href: https://ides.illinois.gov/content/dam/soi/en/web/ides/ides_forms_and_publications/UI_tax_rates_2026.pdf#page=1
+    - title: Illinois Department of Employment Security, Historical Rate Chart, 2027 column (standard rate, which includes the fund building rate, and wage base)
+      href: https://ides.illinois.gov/content/dam/soi/en/web/ides/ides_forms_and_publications/ui-tax-rates-2027.pdf#page=1

@@ -1,1 +1,1 @@
-Add 2027 unemployment insurance taxable wage bases for 20 states and California's 2027 disability insurance employee rate.
+Add 2027 unemployment insurance taxable wage bases for 20 states, the default employer rates that change with them in Colorado, Illinois and Oregon, and California's 2027 disability insurance employee rate.
