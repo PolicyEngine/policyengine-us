@@ -6,16 +6,29 @@ description: Alaska provides this weekly benefit amount based on adjusted base-p
 # that, the Secretary of Labor approves it, or finds approval unnecessary, by
 # July 1, 2027. A search on December 22, 2026 found no published determination.
 #
-# If all of sections 10 to 12 are refused, undo the whole change together:
-# - delete this file, formula_2027 in ak_ui_weekly_benefit_amount and the 2027
-#   tests, and remove the 2027 values in max_amount and dependents/amount.
-#   Removing only the values would leave formula_2027 reading an empty table;
-# - delete Alaska's candidates.yaml item on the first yearly increase, which
-#   lists this file. If the register shared with Axiom already holds it, update
-#   that entry and refresh the pinned copy.
-# If only some sections are approved, keep the approved ones. Section 10 is this
-# table and max_amount, section 11 is dependents/amount, and section 12 is the
-# yearly increase, which isn't modeled.
+# If the Secretary refuses any of sections 10 to 12, or makes no determination on
+# it by July 1, 2027, undo that section's part and the references added for 2027:
+# - Section 10, the table: delete this file, formula_2027 in
+#   ak_ui_weekly_benefit_amount and that variable's 2027 tests, and remove
+#   max_amount's 2027 value. Delete them together, because formula_2027 reads
+#   this file. Take "through 2026" out of the min_amount, wage_increment and
+#   benefit_increment descriptions, since the constant step then continues. If
+#   section 11 or 12 is still pending, move its steps to the ak_ui docstring.
+# - Section 11, the allowance: remove the 2027 value in dependents/amount and
+#   its 2027 test.
+# - Section 12, the yearly increase: no value changes, since it isn't modeled. If
+#   section 10 stands, delete the $52,000 test of ak_ui_weekly_benefit_amount.
+# - Section 10 or 12: Alaska's candidates.yaml item on the first yearly increase
+#   rests on both and lists this file. Delete it, or, if section 12 stands
+#   without section 10, rewrite it without this file. If the register shared
+#   with Axiom already holds it, update that entry, then refresh the pinned copy
+#   and remove or move its markers here in one PR.
+# - Any of them: update the ak_ui docstring and, if this file stays, this comment.
+# - Section 10 or 11: update the 2027 two-dependent case in integration.yaml. Its
+#   weekly benefit, allowance, maximum and annual benefit become:
+#   - 10 refused, 11 approved: $276, $144, $9,240 and $3,780;
+#   - 11 refused, 10 approved: $291, $48, $7,458 and $3,051;
+#   - both refused: $276, $48, $7,128 and $2,916.
 #
 # The department applies the table to new claims filed on or after Sunday,
 # January 3, 2027. Through 2026 the amounts follow a constant step, set by
