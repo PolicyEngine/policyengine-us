@@ -37,8 +37,7 @@ from policyengine_us import Simulation
 
 TOLERANCE = 0.01
 # These providers use daily rates. In-home providers use an hourly rate and
-# qualify through special needs, verified nontraditional hours, or three or
-# more covered children in in-home care.
+# need a child with a special need or three covered children in in-home care.
 PROVIDERS = ["CENTER", "HOME_I_II", "LICENSE_EXEMPT_FAMILY_HOME"]
 BASE_AGE_LIMIT = 12
 SPECIAL_NEEDS_AGE_LIMIT = 18
