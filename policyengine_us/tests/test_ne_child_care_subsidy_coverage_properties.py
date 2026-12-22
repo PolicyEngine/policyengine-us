@@ -9,7 +9,8 @@ maximum rate.
 Every property fixes the family fee and treats the family as otherwise
 eligible. Every person is a citizen and lives in one SPM unit. Each property
 covers months before and after October 1, 2025, when the state's rate matrix
-starts, except where it names one side.
+starts, except where it names one side. Only property 5 includes care in the
+child's own home, which 392 NAC 2-014.01 limits.
 
 1. Adding a person the program doesn't cover, or a covered 18-year-old, leaves
    the payment unchanged for the same bill when a covered child under 18 has a

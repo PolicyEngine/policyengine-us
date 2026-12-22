@@ -136,3 +136,60 @@
       home: {members: [parent, toddler, preschooler, teenager], state_code: NE}
   output:
     ne_child_care_subsidy_in_home_care_allowed: [true, true, true, true]
+
+- name: An 18-year-old parent with a special need is not a child in care
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 18, ne_dhhs_has_special_needs: true, own_children_in_household: 2}
+      infant: {age: 1, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+      toddler: {age: 2, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+    spm_units:
+      unit: {members: [parent, infant, toddler]}
+    households:
+      home: {members: [parent, infant, toddler], state_code: NE}
+  output:
+    ne_child_care_subsidy_family_eligible_child: [false, true, true]
+    ne_child_care_subsidy_in_home_care_allowed: [true, false, false]
+
+- name: A parent's 18-year-old spouse with a special need is not a child in care
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 20, own_children_in_household: 2}
+      spouse: {age: 18, ne_dhhs_has_special_needs: true}
+      infant: {age: 1, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+      toddler: {age: 2, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+    marital_units:
+      couple: {members: [parent, spouse]}
+      infant_unit: {members: [infant]}
+      toddler_unit: {members: [toddler]}
+    spm_units:
+      unit: {members: [parent, spouse, infant, toddler]}
+    households:
+      home: {members: [parent, spouse, infant, toddler], state_code: NE}
+  output:
+    ne_child_care_subsidy_family_eligible_child: [false, false, true, true]
+    ne_child_care_subsidy_in_home_care_allowed: [false, true, false, false]
+
+- name: A 19-year-old with a special need is not a child in care
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 45}
+      toddler: {age: 2, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+      preschooler: {age: 3, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+      sibling: {age: 19, ne_dhhs_has_special_needs: true}
+    marital_units:
+      parent_unit: {members: [parent]}
+      toddler_unit: {members: [toddler]}
+      preschooler_unit: {members: [preschooler]}
+      sibling_unit: {members: [sibling]}
+    spm_units:
+      unit: {members: [parent, toddler, preschooler, sibling]}
+    households:
+      home: {members: [parent, toddler, preschooler, sibling], state_code: NE}
+  output:
+    # The family test has no age limit, so each adult passes it here.
+    ne_child_care_subsidy_family_eligible_child: [true, true, true, true]
+    ne_child_care_subsidy_in_home_care_allowed: [false, false, false, true]

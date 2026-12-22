@@ -24,18 +24,20 @@ class ne_child_care_subsidy_in_home_care_allowed(Variable):
         )
         # 392 NAC 2-014.01(C) counts the "children in care", with any provider.
         # 1-001.04(A) defines child care by the child's age and special need, so
-        # a child who fails only the immigration test counts.
+        # a child who fails only the immigration test counts. An 18-year-old
+        # parent or a parent's spouse doesn't.
         age = person("age", period.this_year)
-        in_care_ages = (
-            (age < p.age_threshold.base + 1)
-            | (special_needs & (age < p.age_threshold.special_needs + 1))
-            | person("ne_child_care_subsidy_eligible_child", period)
+        in_care_ages = (age < p.age_threshold.base + 1) | (
+            special_needs & (age < p.age_threshold.special_needs + 1)
         )
+        child_in_care = (
+            in_care_ages & person("ne_child_care_subsidy_family_eligible_child", period)
+        ) | person("ne_child_care_subsidy_eligible_child", period)
         has_provider = (
             person("ne_child_care_subsidy_provider_type", period)
             != NEChildCareSubsidyProviderType.NONE
         )
-        children_in_care = person.spm_unit.sum(in_care_ages & has_provider)
+        children_in_care = person.spm_unit.sum(child_in_care & has_provider)
         return (
             special_needs
             | nontraditional_hours

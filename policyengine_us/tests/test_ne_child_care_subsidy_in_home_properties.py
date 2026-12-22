@@ -8,11 +8,12 @@ DHHS's rate chart prices that provider at $13.50 an hour.
 Every property fixes a zero family fee and treats the family as otherwise
 eligible. Every person is a citizen, and the household enters each charge.
 
-1. How a family divides its in-home provider's charge among the children never
-   changes the payment.
-2. The payment for in-home care never exceeds the charge, or $13.50 for the
-   longest weekly hours any child is authorized, plus 25 percent for each child
-   with a special need.
+1. How a family divides its in-home provider's charge among the children whose
+   in-home care the rules allow never changes the payment.
+2. The payment for those children's in-home care never exceeds the charge. From
+   October 2025, when the family enters hours for any of them, it also never
+   exceeds $13.50 for the longest of those weekly hours, plus 25 percent for
+   each of them with a special need.
 3. In-home care that meets none of the conditions adds nothing to the payment.
 4. Which provider a third child uses never changes whether the first two
    qualify for in-home care.
