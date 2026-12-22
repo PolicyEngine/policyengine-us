@@ -1,0 +1,16 @@
+description: Advance premium tax credit payments require filing a federal income tax return to reconcile Form 8962, if this is true. Suspended for taxable year 2020 by ARPA section 9662.
+values:
+  2014-01-01: true
+  2020-01-01: false
+  2021-01-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Advance PTC payments require federal return filing
+  reference:
+    - title: 26 CFR section 1.6011-8(a)
+      href: https://www.ecfr.gov/current/title-26/section-1.6011-8
+    - title: IRS Internal Revenue Manual 21.6.3.4.2.12(10) (2020 ARPA excess APTC filing exception)
+      href: https://www.irs.gov/irm/part21/irm_21-006-003r
+    - title: 2020 IRS Publication 974, page 8
+      href: https://www.irs.gov/pub/irs-prior/p974--2020.pdf#page=8

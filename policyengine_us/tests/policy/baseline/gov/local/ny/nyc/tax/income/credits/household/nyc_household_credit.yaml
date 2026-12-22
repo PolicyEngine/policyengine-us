@@ -548,3 +548,21 @@
   output:
     # $30 x 2.
     nyc_household_credit: 60
+
+- name: Linked separate NYC spouses use aggregate AGI for NYC household credit
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000}
+      b: {age: 38, employment_income: 8_000}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE}
+      b_return: {members: [b], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: NY, in_nyc: true}
+  output:
+    # Combined AGI $58,000 exceeds the NYC household credit limit ($22,500).
+    nyc_household_credit: [0, 0]

@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.tax_unit.separate_filer_itemizes import (
+    _linked_mfs_heads,
+    _linked_mfs_pair_itemizes,
+)
 
 
 class tax_unit_itemizes(Variable):
@@ -15,6 +19,13 @@ class tax_unit_itemizes(Variable):
     )
 
     def formula(tax_unit, period, parameters):
+        linked_heads = _linked_mfs_heads(tax_unit, period)
+        if linked_heads.any():
+            in_linked_pair = tax_unit.any(linked_heads)
+            if in_linked_pair.all():
+                return _linked_mfs_pair_itemizes(
+                    tax_unit, period, parameters, linked_heads
+                )
         p = parameters(period).gov.irs
         limitation = p.deductions.itemized.limitation
         if "charitable_contributions_ald" in p.ald.deductions:
@@ -120,10 +131,19 @@ class tax_unit_itemizes(Variable):
             # deduction comparison. This matches the non-branching path below and
             # the IRS / TaxAct / TAXSIM-comparison default of itemizing whenever
             # itemized deductions exceed the standard deduction.
-            return where(
+            result = where(
                 tax_is_tied,
                 itemized_deductions > standard_deduction,
                 itemizing_tax < standard_tax,
             )
-        # determine federal itemization behavior by comparing deductions
-        return itemized_deductions > standard_deduction
+        else:
+            # determine federal itemization behavior by comparing deductions
+            result = itemized_deductions > standard_deduction
+        linked_heads = _linked_mfs_heads(tax_unit, period)
+        if linked_heads.any():
+            in_linked_pair = tax_unit.any(linked_heads)
+            pair_choice = _linked_mfs_pair_itemizes(
+                tax_unit, period, parameters, linked_heads
+            )
+            result = where(in_linked_pair, pair_choice, result)
+        return result

@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import get_claim_of_right_branch
 
 
 class income_tax_if_claiming_claim_of_right_credit(Variable):
@@ -15,13 +16,5 @@ class income_tax_if_claiming_claim_of_right_credit(Variable):
     reference = "https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap1-subchapQ-partV-sec1341.htm"
 
     def formula(tax_unit, period, parameters):
-        branch = get_override_branch(
-            tax_unit.simulation,
-            "claim_of_right_credit",
-            period,
-            {"claim_of_right_credit_applies": np.ones(tax_unit.count, dtype=bool)},
-            # A value the parent calculated in another branch reflects the
-            # method that branch chose, so start from inputs only.
-            inherit_calculated=False,
-        )
+        branch = get_claim_of_right_branch(tax_unit, period, True)
         return branch.calculate("income_tax", period)

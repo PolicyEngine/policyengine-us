@@ -25,5 +25,7 @@ class ny_allowable_college_tuition_expenses(Variable):
             "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
         )
         allowed = ~claimed & ~(dependent & dependent_filer)
-        capped = min_(person("qualified_tuition_expenses", period), p.cap)
+        # Refunds reduce qualified tuition to zero for each student.
+        paid = max_(person("qualified_tuition_expenses", period), 0)
+        capped = min_(paid, p.cap)
         return tax_unit.sum(capped * allowed)

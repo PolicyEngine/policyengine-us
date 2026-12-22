@@ -475,6 +475,82 @@ def filer_share(person, period, amounts):
     return where(total > 0, proportional, equal)
 
 
+def _sim_own_input_state(simulation):
+    """Return a freshness token for ``simulation``'s own inputs, deletions, and builds."""
+    return (
+        id(simulation),
+        getattr(simulation, "_input_epoch", None),
+        getattr(simulation, "_inputs_set", None),
+        getattr(simulation, "_ltss_csra_del_epoch", 0),
+        getattr(simulation, "_ltss_builder_seq", 0),
+    )
+
+
+def _sim_input_state(simulation):
+    """Return a freshness token capturing inputs, deletions, and builds up the branch chain."""
+    chain = []
+    cur = simulation
+    seen = set()
+    while cur is not None and id(cur) not in seen:
+        seen.add(id(cur))
+        chain.append(_sim_own_input_state(cur))
+        cur = getattr(cur, "parent_branch", None)
+    return tuple(chain)
+
+
+def _reserved_internal_branch_names(simulation):
+    """Return branch names reserved by visible ancestors or stored in holders."""
+    reserved = set(
+        simulation._get_visible_branch_names()
+        if hasattr(simulation, "_get_visible_branch_names")
+        else (getattr(simulation, "branch_name", "default"),)
+    )
+    for pop in simulation.populations.values():
+        for holder in pop._holders.values():
+            for storage in (
+                getattr(holder, "_memory_storage", None),
+                getattr(holder, "_disk_storage", None),
+            ):
+                if storage is None:
+                    continue
+                arrays = getattr(storage, "_arrays", None)
+                if isinstance(arrays, dict):
+                    for key in arrays:
+                        if isinstance(key, str) and ":" in key:
+                            reserved.add(key.split(":", 1)[0])
+                elif hasattr(storage, "get_known_branch_periods"):
+                    try:
+                        for bname, _p in storage.get_known_branch_periods():
+                            reserved.add(bname)
+                    except Exception:
+                        pass
+    return reserved
+
+
+def _select_managed_branch_name(
+    simulation, base_name, alt_base, is_owned, is_reusable, reserved
+):
+    """Select an uncolliding managed comparison branch name, popping stale owned branches in place."""
+    existing_base = simulation.branches.get(base_name)
+    if base_name not in reserved and (existing_base is None or is_owned(existing_base)):
+        if existing_base is not None and not is_reusable(existing_base):
+            simulation.branches.pop(base_name, None)
+        return base_name
+
+    branch_name = alt_base
+    suffix = 0
+    while True:
+        existing_alt = simulation.branches.get(branch_name)
+        if branch_name not in reserved and (
+            existing_alt is None or is_owned(existing_alt)
+        ):
+            if existing_alt is not None and not is_reusable(existing_alt):
+                simulation.branches.pop(branch_name, None)
+            return branch_name
+        suffix += 1
+        branch_name = f"{alt_base}_{suffix}"
+
+
 def get_itemization_branch(tax_unit, period, itemizes: bool):
     """
     The branch of ``tax_unit``'s simulation that fixes ``tax_unit_itemizes``.
@@ -493,12 +569,112 @@ def get_itemization_branch(tax_unit, period, itemizes: bool):
         overrides["claim_of_right_credit_applies"] = tax_unit(
             "claim_of_right_credit_applies", period
         )
-    return get_override_branch(
-        tax_unit.simulation,
-        "itemizing" if itemizes else "not_itemizing",
-        period,
+    simulation = tax_unit.simulation
+    target_period = to_period(period)
+    base_name = "itemizing" if itemizes else "not_itemizing"
+    parent_state = _sim_input_state(simulation)
+    reserved = _reserved_internal_branch_names(simulation)
+
+    def _is_owned_fed_branch(br):
+        return (
+            br is not None
+            and getattr(br, "_is_fed_itemization_branch", False)
+            and getattr(br, "_fed_itemization_self_id", None) == id(br)
+            and getattr(br, "_fed_itemization_parent_id", None) == id(simulation)
+            and getattr(br, "_fed_itemization_choice", None) is bool(itemizes)
+            and getattr(br, "_fed_itemization_own_state", None)
+            == _sim_own_input_state(br)
+        )
+
+    def _is_reusable_fed_branch(br):
+        return (
+            _is_owned_fed_branch(br)
+            and getattr(br, "_fed_parent_input_state", None) == parent_state
+        )
+
+    branch_name = _select_managed_branch_name(
+        simulation,
+        base_name,
+        f"__fed_{base_name}",
+        _is_owned_fed_branch,
+        _is_reusable_fed_branch,
+        reserved,
+    )
+    branch = get_override_branch(
+        simulation,
+        branch_name,
+        target_period,
         overrides,
     )
+    branch._is_fed_itemization_branch = True
+    branch._fed_itemization_self_id = id(branch)
+    branch._fed_itemization_parent_id = id(simulation)
+    branch._fed_itemization_choice = bool(itemizes)
+    branch._fed_itemization_period = target_period
+    branch._fed_itemization_epoch = getattr(branch, "_input_epoch", None)
+    branch._fed_itemization_own_state = _sim_own_input_state(branch)
+    branch._fed_itemization_state = _sim_input_state(branch)
+    branch._fed_parent_input_state = parent_state
+    return branch
+
+
+def get_claim_of_right_branch(tax_unit, period, credit_applies: bool):
+    """Return a fresh, isolated IRC § 1341 comparison branch for credit or deduction."""
+    simulation = tax_unit.simulation
+    target_period = to_period(period)
+    base_name = (
+        "claim_of_right_credit" if credit_applies else "claim_of_right_deduction"
+    )
+    parent_state = _sim_input_state(simulation)
+    reserved = _reserved_internal_branch_names(simulation)
+
+    def _is_owned_cor_branch(br):
+        return (
+            br is not None
+            and getattr(br, "_is_claim_of_right_branch", False)
+            and getattr(br, "_claim_of_right_self_id", None) == id(br)
+            and getattr(br, "_claim_of_right_parent_id", None) == id(simulation)
+            and getattr(br, "_claim_of_right_choice", None) is bool(credit_applies)
+            and getattr(br, "_claim_of_right_own_state", None)
+            == _sim_own_input_state(br)
+        )
+
+    def _is_reusable_cor_branch(br):
+        return (
+            _is_owned_cor_branch(br)
+            and getattr(br, "_claim_of_right_parent_input_state", None) == parent_state
+        )
+
+    branch_name = _select_managed_branch_name(
+        simulation,
+        base_name,
+        f"__{base_name}",
+        _is_owned_cor_branch,
+        _is_reusable_cor_branch,
+        reserved,
+    )
+    branch = get_override_branch(
+        simulation,
+        branch_name,
+        target_period,
+        {
+            "claim_of_right_credit_applies": np.full(
+                tax_unit.count, credit_applies, dtype=bool
+            )
+        },
+        # A value the parent calculated in another branch reflects the
+        # method that branch chose, so start from inputs only.
+        inherit_calculated=False,
+    )
+    branch._is_claim_of_right_branch = True
+    branch._claim_of_right_self_id = id(branch)
+    branch._claim_of_right_parent_id = id(simulation)
+    branch._claim_of_right_choice = bool(credit_applies)
+    branch._claim_of_right_period = target_period
+    branch._claim_of_right_own_state = _sim_own_input_state(branch)
+    branch._claim_of_right_state = _sim_input_state(branch)
+    branch._claim_of_right_parent_input_state = parent_state
+    return branch
 
 
 def sum_contained_tax_units(var, population, period):

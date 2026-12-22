@@ -427,3 +427,256 @@
     md_income_tax: -675.90
     md_local_income_tax_before_refundable_credits: 0
     md_montgomery_eitc: 675.90
+
+- name: 2025 linked separate spouses propagate partial explicit separate_filer_itemizes under IRC 63(c)(6)(A)
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 10_000}
+      b: {age: 38, employment_income: 50_000, real_estate_taxes: 1_500}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE, separate_filer_itemizes: true}
+      b_return: {members: [b], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: TX}
+  output:
+    tax_unit_itemizes: [true, true]
+    separate_filer_itemizes: [true, true]
+    standard_deduction: [0, 0]
+    tax_liability_if_not_itemizing: [5_914, 5_914]
+    income_tax: [4_474.98, 5_494.98]
+
+- name: 2025 linked separate spouses choose standard deduction when both-standard minimizes combined federal tax
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 16_000}
+      b: {age: 38, employment_income: 50_000, real_estate_taxes: 1_000}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE}
+      b_return: {members: [b], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: TX}
+  output:
+    tax_unit_itemizes: [false, false]
+    separate_filer_itemizes: [false, false]
+    income_tax: [3_871.50, 3_871.50]
+    tax_liability_if_not_itemizing: [3_871.50, 3_871.50]
+
+- name: 2025 unlinked separate filer retains prior-year separate_filer_itemizes input carryover
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: {2024: 39, 2025: 40}
+        employment_income: {2024: 50_000, 2025: 50_000}
+    tax_units:
+      a_return:
+        members: [a]
+        filing_status: {2024: SEPARATE, 2025: SEPARATE}
+        separate_filer_itemizes: {2024: true}
+    households:
+      home:
+        members: [a]
+        state_code: {2024: TX, 2025: TX}
+  output:
+    separate_filer_itemizes: true
+    standard_deduction: 0
+    income_tax: 5_755.38
+
+- name: 2025 linked separate spouses with mixed explicit separate_filer_itemizes both get zero standard deduction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 10_000}
+      b: {age: 38, employment_income: 50_000, real_estate_taxes: 1_500}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE, separate_filer_itemizes: false}
+      b_return: {members: [b], filing_status: SEPARATE, separate_filer_itemizes: true}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: TX}
+  output:
+    tax_unit_itemizes: [true, true]
+    separate_filer_itemizes: [true, true]
+    standard_deduction: [0, 0]
+    tax_liability_if_not_itemizing: [5_914, 5_914]
+
+- name: 2025 linked separate spouses with mixed explicit tax_unit_itemizes both get zero standard deduction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 10_000}
+      b: {age: 38, employment_income: 50_000, real_estate_taxes: 1_500}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE, tax_unit_itemizes: false}
+      b_return: {members: [b], filing_status: SEPARATE, tax_unit_itemizes: true}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: TX}
+  output:
+    tax_unit_itemizes: [false, true]
+    separate_filer_itemizes: [true, true]
+    standard_deduction: [0, 0]
+
+- name: 2025 unlinked separate filer retains multiyear separate_filer_itemizes input carryover
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: {2025: 40}
+        employment_income: {2025: 50_000}
+    tax_units:
+      a_return:
+        members: [a]
+        filing_status: {2025: SEPARATE}
+        separate_filer_itemizes: {"year:2024:2": true}
+    households:
+      home:
+        members: [a]
+        state_code: {2025: TX}
+  output:
+    separate_filer_itemizes: true
+    standard_deduction: 0
+    income_tax: 5_755.38
+
+- name: 2025 linked separate spouses compare section 1341 methods within each coordinated election
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.branch_to_determine_itemization: true
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 28_000, claim_of_right_repayment: 6_000}
+      b: {age: 40, employment_income: 50_000}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE, state_and_local_sales_tax: 0, claim_of_right_prior_year_tax_decrease: 600}
+      b_return: {members: [b], filing_status: SEPARATE, state_and_local_sales_tax: 0}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: TX}
+  output:
+    tax_unit_itemizes: [false, false]
+    claim_of_right_credit_applies: [true, false]
+    income_tax: [3_271.50, 3_871.50]
+
+- name: 2025 linked separate spouses use section 1341 credit when explicit itemization favors it
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 28_000, claim_of_right_repayment: 6_000}
+      b: {age: 40, employment_income: 50_000}
+    tax_units:
+      a_return: {members: [a], filing_status: SEPARATE, state_and_local_sales_tax: 0, claim_of_right_prior_year_tax_decrease: 900, tax_unit_itemizes: true}
+      b_return: {members: [b], filing_status: SEPARATE, state_and_local_sales_tax: 0, tax_unit_itemizes: true}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: TX}
+  output:
+    tax_unit_itemizes: [true, true]
+    claim_of_right_credit_applies: [true, false]
+    income_tax: [1_501.50, 5_914]
+
+- name: 2025 explicit separate_filer_itemizes false cannot override linked itemizing HOH spouse
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 60_000, deductible_mortgage_interest: 30_000}
+      child: {age: 10}
+      b: {age: 40, employment_income: 50_000}
+    marital_units:
+      mu: {members: [a, b]}
+    tax_units:
+      tu1: {members: [a, child], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_itemizes: true}
+      tu2: {members: [b], filing_status: SEPARATE, state_and_local_sales_tax: 0, separate_filer_itemizes: false}
+    households:
+      hh1: {members: [a, child], state_code: TX}
+      hh2: {members: [b], state_code: TX}
+  output:
+    separate_filer_itemizes: [false, true]
+    standard_deduction: [23_625, 0]
+    income_tax: [1_060, 5_914]
+
+- name: 2025 explicit separate_filer_itemizes false cannot override automatic itemizing HOH spouse
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 60_000, deductible_mortgage_interest: 30_000}
+      child: {age: 10}
+      b: {age: 40, employment_income: 50_000}
+    marital_units:
+      mu: {members: [a, b]}
+    tax_units:
+      tu1: {members: [a, child], filing_status: HEAD_OF_HOUSEHOLD}
+      tu2: {members: [b], filing_status: SEPARATE, state_and_local_sales_tax: 0, separate_filer_itemizes: false}
+    households:
+      hh1: {members: [a, child], state_code: TX}
+      hh2: {members: [b], state_code: TX}
+  output:
+    separate_filer_itemizes: [false, true]
+    standard_deduction: [23_625, 0]
+    income_tax: [1_060, 5_914]
+
+- name: 2025 section 1341 comparison preserves linked HOH spouse itemization
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 60_000, deductible_mortgage_interest: 20_000, claim_of_right_repayment: 6_000}
+      child: {age: 10}
+      b: {age: 40, employment_income: 50_000, claim_of_right_repayment: 6_000}
+    marital_units:
+      mu: {members: [a, b]}
+    tax_units:
+      tu1: {members: [a, child], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_tax: 0, claim_of_right_prior_year_tax_decrease: 100}
+      tu2: {members: [b], filing_status: SEPARATE, state_and_local_sales_tax: 0, claim_of_right_prior_year_tax_decrease: 300}
+    households:
+      hh1: {members: [a, child], state_code: TX}
+      hh2: {members: [b], state_code: TX}
+  output:
+    tax_unit_itemizes: [true, true]
+    income_tax: [1_540, 5_041.50]
+
+- name: 2025 prior-year separate_filer_itemizes carryover does not override non-itemizing linked HOH spouse
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 60_000}
+      child: {age: 10}
+      b: {age: 40, employment_income: 50_000}
+    marital_units:
+      mu: {members: [a, b]}
+    tax_units:
+      tu1:
+        members: [a, child]
+        filing_status: {2025: HEAD_OF_HOUSEHOLD}
+        tax_unit_itemizes: {2025: false}
+      tu2:
+        members: [b]
+        filing_status: {2025: SEPARATE}
+        state_and_local_sales_tax: {2025: 0}
+        separate_filer_itemizes: {2024: true}
+    households:
+      hh1: {members: [a, child], state_code: TX}
+      hh2: {members: [b], state_code: TX}
+  output:
+    tax_unit_itemizes: [false, false]
+    standard_deduction: [23_625, 15_750]
+    income_tax: [1_825, 3_871.50]
