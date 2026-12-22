@@ -133,3 +133,139 @@
     part_d_lis_countable_income: [11_760, 4_760]
     # Compare $0 and $20,000 separately with $16,590 + $1,500 = $18,090.
     part_d_lis_resource_eligible: [true, false]
+
+- name: A relative living elsewhere and an unrelated roommate do not raise the income limit.
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 70
+        part_d_lis_countable_income: 25_000
+      parent:
+        age: 93
+        is_tax_unit_dependent: true
+      roommate:
+        age: 62
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+    tax_units:
+      return:
+        members: [applicant, parent, roommate]
+    households:
+      parents_home:
+        members: [parent]
+      applicants_home:
+        members: [applicant, roommate]
+  output:
+    part_d_lis_family_size: [1, 1, 1]
+    # Applicant exceeds the one-person limit of $23,940.
+    people:
+      applicant:
+        part_d_lis_income_eligible: false
+
+- name: A reported dependent count can include relatives omitted from the household record.
+  period: 2026
+  input:
+    age: 70
+    tax_unit_dependents: 2
+  output:
+    part_d_lis_family_size: 3
+
+- name: A supported relative lives with the spouse on a joint return while the filers live apart.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 70
+        is_tax_unit_head: true
+      spouse:
+        age: 68
+        is_tax_unit_spouse: true
+        part_d_lis_countable_income: 25_000
+      child:
+        age: 12
+        is_tax_unit_dependent: true
+    tax_units:
+      joint_return:
+        members: [head, spouse, child]
+        filing_status: JOINT
+    households:
+      first_home:
+        members: [head]
+      second_home:
+        members: [spouse, child]
+  output:
+    part_d_lis_family_size: [1, 2, 1]
+    people:
+      spouse:
+        part_d_lis_income_eligible: true
+
+- name: A dependent at home counts while a dependent living elsewhere does not.
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 70
+        is_tax_unit_dependent: false
+        part_d_lis_countable_income: 25_000
+      grandchild:
+        age: 12
+        is_tax_unit_dependent: true
+        part_d_lis_countable_income: 0
+      parent:
+        age: 93
+        is_tax_unit_dependent: true
+        part_d_lis_countable_income: 0
+    tax_units:
+      return:
+        members: [applicant, grandchild, parent]
+    households:
+      applicants_home:
+        members: [applicant, grandchild]
+      parents_home:
+        members: [parent]
+  output:
+    part_d_lis_family_size: [2, 1, 1]
+    # Applicant is under the two-person limit of $32,460.
+    people:
+      applicant:
+        part_d_lis_income_eligible: true
+
+- name: A relative living with a spouse counts for that spouse when the other spouse files separately, lives apart, and claims the relative.
+  period: 2026
+  input:
+    people:
+      spouse1:
+        age: 70
+        is_tax_unit_dependent: false
+        part_d_lis_countable_income: 30_000
+      spouse2:
+        age: 68
+        is_tax_unit_dependent: false
+        part_d_lis_countable_income: 25_000
+      mother:
+        age: 92
+        is_tax_unit_dependent: true
+        part_d_lis_countable_income: 0
+    marital_units:
+      couple:
+        members: [spouse1, spouse2]
+      mother_unit:
+        members: [mother]
+    tax_units:
+      spouse1_return:
+        members: [spouse1, mother]
+      spouse2_return:
+        members: [spouse2]
+    households:
+      spouse1_home:
+        members: [spouse1]
+      spouse2_home:
+        members: [spouse2, mother]
+  output:
+    # spouse1 claims spouse2's mother, who lives with spouse2.
+    part_d_lis_family_size: [1, 2, 1]
+    # spouse2 is under the two-person limit of $32,460.
+    people:
+      spouse2:
+        part_d_lis_income_eligible: true
