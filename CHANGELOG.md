@@ -1,3 +1,10 @@
+## [2.242.2] - 2026-12-22
+
+### Fixed
+
+- Free the arrays of the temporary branches that Medicaid, state tax, marginal tax rate and other formulas open as soon as each formula has finished with its branch, instead of when the whole calculation ends.
+
+
 ## [2.242.1] - 2026-12-22
 
 ### Changed
