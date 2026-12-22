@@ -1092,3 +1092,237 @@
   output:
     # Neither is aged 19 or older or a parent, so 392 NAC 2-006 finds no family.
     ne_child_care_subsidy: 0
+
+- name: A sibling in a center opens in-home care for two younger children
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, is_tax_unit_head: true, ne_child_care_subsidy_eligible_parent: true}
+      toddler:
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        ne_child_care_subsidy_authorized_weekly_hours: 20
+        pre_subsidy_childcare_expenses: 12_000
+      preschooler:
+        age: 3
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        ne_child_care_subsidy_authorized_weekly_hours: 20
+        pre_subsidy_childcare_expenses: 12_000
+      kindergartner:
+        age: 5
+        childcare_attending_days_per_month: 21
+        pre_subsidy_childcare_expenses: 12_000
+    spm_units:
+      unit:
+        members: [parent, toddler, preschooler, kindergartner]
+        ne_child_care_subsidy_income_eligible: true
+        is_ccdf_asset_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        ne_child_care_subsidy_countable_income: 0
+    households:
+      home: {members: [parent, toddler, preschooler, kindergartner], state_code: NE}
+  output:
+    # $13.50 * 20 * 52 / 12 = $1,170 for the in-home provider, below the
+    # $2,000 charged, and $37 * 21 = $777 for the center.
+    ne_child_care_subsidy: 1_947
+
+- name: In-home care that meets no condition adds nothing beside a sibling's center care
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, is_tax_unit_head: true, ne_child_care_subsidy_eligible_parent: true}
+      toddler:
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        ne_child_care_subsidy_authorized_weekly_hours: 20
+        pre_subsidy_childcare_expenses: 12_000
+      kindergartner:
+        age: 5
+        childcare_attending_days_per_month: 21
+        pre_subsidy_childcare_expenses: 12_000
+    spm_units:
+      unit:
+        members: [parent, toddler, kindergartner]
+        ne_child_care_subsidy_income_eligible: true
+        is_ccdf_asset_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        ne_child_care_subsidy_countable_income: 0
+    households:
+      home: {members: [parent, toddler, kindergartner], state_code: NE}
+  output:
+    # $37 * 21 for the center alone.
+    ne_child_care_subsidy: 777
+
+- name: In-home care that meets no condition adds nothing before the rate matrix
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, is_tax_unit_head: true, ne_child_care_subsidy_eligible_parent: true}
+      toddler:
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        ne_child_care_subsidy_authorized_weekly_hours: 20
+        pre_subsidy_childcare_expenses: 12_000
+      kindergartner:
+        age: 5
+        childcare_attending_days_per_month: 21
+        pre_subsidy_childcare_expenses: 12_000
+    spm_units:
+      unit:
+        members: [parent, toddler, kindergartner]
+        ne_child_care_subsidy_income_eligible: true
+        is_ccdf_asset_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        ne_child_care_subsidy_countable_income: 0
+    households:
+      home: {members: [parent, toddler, kindergartner], state_code: NE}
+  output:
+    # $12,000 / 12 for the center alone.
+    ne_child_care_subsidy: 1_000
+
+- name: Verified nontraditional hours open in-home care for one child
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, is_tax_unit_head: true, ne_child_care_subsidy_eligible_parent: true}
+      toddler:
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        ne_child_care_subsidy_authorized_weekly_hours: 20
+        pre_subsidy_childcare_expenses: 12_000
+      kindergartner:
+        age: 5
+        childcare_attending_days_per_month: 21
+        pre_subsidy_childcare_expenses: 12_000
+    spm_units:
+      unit:
+        members: [parent, toddler, kindergartner]
+        ne_child_care_subsidy_income_eligible: true
+        is_ccdf_asset_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_nontraditional_hours: true
+    households:
+      home: {members: [parent, toddler, kindergartner], state_code: NE}
+  output:
+    # $1,000 for the in-home provider, below the $1,170 maximum, and $777.
+    ne_child_care_subsidy: 1_777
+
+- name: One in-home provider's charge entered on one child
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, is_tax_unit_head: true, ne_child_care_subsidy_eligible_parent: true}
+      toddler:
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        ne_child_care_subsidy_authorized_weekly_hours: 20
+        pre_subsidy_childcare_expenses: 12_000
+      preschooler:
+        age: 3
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        ne_child_care_subsidy_authorized_weekly_hours: 20
+        pre_subsidy_childcare_expenses: 0
+      sibling:
+        age: 4
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        ne_child_care_subsidy_authorized_weekly_hours: 20
+        pre_subsidy_childcare_expenses: 0
+    spm_units:
+      unit:
+        members: [parent, toddler, preschooler, sibling]
+        ne_child_care_subsidy_income_eligible: true
+        is_ccdf_asset_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        ne_child_care_subsidy_countable_income: 0
+    households:
+      home: {members: [parent, toddler, preschooler, sibling], state_code: NE}
+  output:
+    # The $1,000 charge is below the family's $1,170 maximum.
+    ne_child_care_subsidy: 1_000
+
+- name: In-home siblings with no hours share the one hourly maximum
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, is_tax_unit_head: true, ne_child_care_subsidy_eligible_parent: true}
+      toddler:
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        ne_child_care_subsidy_authorized_weekly_hours: 20
+        pre_subsidy_childcare_expenses: 12_000
+      preschooler:
+        age: 3
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 12_000
+      sibling:
+        age: 4
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 12_000
+    spm_units:
+      unit:
+        members: [parent, toddler, preschooler, sibling]
+        ne_child_care_subsidy_income_eligible: true
+        is_ccdf_asset_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        ne_child_care_subsidy_countable_income: 0
+    households:
+      home: {members: [parent, toddler, preschooler, sibling], state_code: NE}
+  output:
+    # One provider serves all three for the toddler's 20 hours a week.
+    ne_child_care_subsidy: 1_170
+
+- name: In-home care with no hours entered pays the bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, is_tax_unit_head: true, ne_child_care_subsidy_eligible_parent: true}
+      child:
+        age: 6
+        ne_dhhs_has_special_needs: true
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+    spm_units:
+      unit:
+        members: [parent, child]
+        ne_child_care_subsidy_income_eligible: true
+        is_ccdf_asset_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        ne_child_care_subsidy_countable_income: 0
+        spm_unit_pre_subsidy_childcare_expenses: 1_200
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # $1,200 / 12.
+    ne_child_care_subsidy: 100
+
+- name: A child in in-home care that meets no condition still shares the family's bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, is_tax_unit_head: true, ne_child_care_subsidy_eligible_parent: true}
+      toddler:
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+      kindergartner:
+        age: 5
+    spm_units:
+      unit:
+        members: [parent, toddler, kindergartner]
+        ne_child_care_subsidy_income_eligible: true
+        is_ccdf_asset_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        ne_child_care_subsidy_countable_income: 0
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households:
+      home: {members: [parent, toddler, kindergartner], state_code: NE}
+  output:
+    # Half of $24,000 / 12.
+    ne_child_care_subsidy: 1_000

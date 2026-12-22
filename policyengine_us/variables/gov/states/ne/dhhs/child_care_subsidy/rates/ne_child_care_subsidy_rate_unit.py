@@ -32,14 +32,13 @@ class ne_child_care_subsidy_rate_unit(Variable):
             person("childcare_hours_per_day", period.this_year),
             p.activity.max_daily_hours,
         )
-        weekly_hours = person("ne_child_care_subsidy_authorized_weekly_hours", period)
-        # Unreported daily hours default to a full-day authorization so
-        # survey households without care schedule detail keep a priceable
-        # unit under the rate matrix.
+        # The rate chart prices in-home care only by the hour. For other
+        # providers, unreported daily hours default to a full-day
+        # authorization so survey households without care schedule detail keep
+        # a priceable unit under the rate matrix.
         derived = select(
             [
-                (provider == NEChildCareSubsidyProviderType.LICENSE_EXEMPT_IN_HOME)
-                & (weekly_hours > 0),
+                provider == NEChildCareSubsidyProviderType.LICENSE_EXEMPT_IN_HOME,
                 hours <= 0,
                 hours < p.provider.partial_day_max_hours,
                 hours < p.provider.full_day_max_hours,
