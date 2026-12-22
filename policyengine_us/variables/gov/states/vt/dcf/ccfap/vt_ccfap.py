@@ -46,13 +46,16 @@ class vt_ccfap(Variable):
         is_child = person("is_child", year)
         # Once anyone types weekly hours, Core fills 0 for a child whose care the
         # household enters by days, so any positive schedule input counts, and a
-        # negative one counts the same as zero.
+        # negative one counts the same as zero. Weekly hours no one types are a
+        # product of the daily inputs, positive when both are negative.
         schedule_inputs = [
-            "childcare_hours_per_week",
             "childcare_hours_per_day",
             "childcare_days_per_week",
             "childcare_attending_days_per_month",
         ]
+        weekly_hours = "childcare_hours_per_week"
+        if has_input_for_period(person.simulation, weekly_hours, year):
+            schedule_inputs.append(weekly_hours)
         has_schedule = np.any(
             [person(schedule, year) > 0 for schedule in schedule_inputs], axis=0
         )
@@ -64,38 +67,34 @@ class vt_ccfap(Variable):
 
         # When any family itemizes, Core fills omitted charges with -0.0, and a
         # reported 0 means free care. Only a positive charge in this unit
-        # displaces its pooled bill, and a child in free care takes no share.
+        # displaces its pooled bill, and a child in free care takes no share. A
+        # separate after-school bill shows that its child shares the pooled bill.
         charges = person("pre_subsidy_childcare_expenses", year)
         reports_charge = has_input_for_period(
             person.simulation, "pre_subsidy_childcare_expenses", year
         ) & ~np.signbit(charges)
         own_charge = reports_charge & (charges > 0)
         itemizes = spm_unit.any(own_charge)
+        after_school = (person("after_school_expenses", year) > 0) & is_child
         unit_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
         split_bill = (unit_bill > 0) & ~itemizes
         shares_bill = (
-            where(unit_has_schedule, child_attends, is_child) & ~reports_charge
+            where(unit_has_schedule, child_attends | after_school, is_child)
+            & ~reports_charge
         )
         per_child = unit_bill / max_(spm_unit.sum(shares_bill), 1)
-        regular_bill = where(
+        annual_bill = where(
             spm_unit.project(split_bill),
             spm_unit.project(per_child) * shares_bill,
             charges,
         )
-        # Households enter a separate after-school bill for each child.
-        after_school = person("after_school_expenses", year)
-        annual_bill = regular_bill + after_school
-        in_care = where(
-            unit_has_schedule,
-            child_attends | own_charge | (after_school > 0),
-            annual_bill > 0,
-        )
+        in_care = child_attends | (annual_bill > 0)
         state_rate = person("vt_ccfap_state_rate", period)
         charge_unknown = (annual_bill == 0) & ~reports_charge
         weekly_rate = where(
             p.rates.pays_above_provider_charge | charge_unknown,
             state_rate,
-            min_(state_rate, annual_bill / WEEKS_IN_YEAR),
+            min_(state_rate, max_(annual_bill, 0) / WEEKS_IN_YEAR),
         )
         total_weekly_rate = spm_unit.sum(weekly_rate * eligible_child * in_care)
         monthly_rate = total_weekly_rate * WEEKS_IN_YEAR / MONTHS_IN_YEAR

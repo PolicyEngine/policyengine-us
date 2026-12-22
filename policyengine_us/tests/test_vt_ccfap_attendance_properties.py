@@ -1,10 +1,11 @@
 """Check Vermont CCFAP attendance across bills, family shares and rate schedules.
 
 Once a child under 13 has care hours, adding a sibling with no schedule and no
-charge of their own leaves the payment, family expense and counted subsidy
+bill of their own leaves the payment, family expense and counted subsidy
 unchanged for the same pooled bill and family share. A sibling's own positive
-charge counts the same as an hour of care. From 2024 on, so does care entered
-by days or as a separate after-school bill. When each child's care is entered
+charge counts the same as an hour of care. When the family enters one bill, so
+does care entered by days or as a separate after-school bill. A sibling counts
+exactly when some schedule input the family types for them is positive. When each child's care is entered
 in weekly hours, care hours on an adult parent the program doesn't cover leave
 all three amounts unchanged, including when the model uses bills as a proxy.
 From 2024 on, so do care hours on such a parent under 18, with or without tax
@@ -13,6 +14,8 @@ reports charges differently, when both enter care hours and tax unit roles the
 same way. While charges cap the state rate, a sibling in reported free care
 adds nothing to the payment.
 """
+
+from itertools import combinations, product
 
 import pytest
 from hypothesis import example, given, settings
@@ -336,6 +339,7 @@ def test_a_siblings_own_charge_counts_as_care(
     year=2024,
 )
 @example(entry=("after_school_expenses", 5_000), hours=10, age=7, share=0, year=2026)
+@example(entry=("after_school_expenses", 5_000), hours=35, age=10, share=0, year=2023)
 @given(
     entry=st.one_of(
         st.tuples(st.just("childcare_hours_per_day"), st.integers(1, 12)),
@@ -346,7 +350,7 @@ def test_a_siblings_own_charge_counts_as_care(
     hours=st.integers(min_value=1, max_value=70),
     age=st.integers(min_value=0, max_value=12),
     share=st.integers(min_value=0, max_value=600),
-    year=st.sampled_from([2024, 2026]),
+    year=st.sampled_from(YEARS),
 )
 def test_care_entered_another_way_counts_as_care(entry, hours, age, share, year):
     def payment(sibling_hours, other_inputs):
@@ -363,6 +367,63 @@ def test_care_entered_another_way_counts_as_care(entry, hours, age, share, year)
 
     # One hour and no weekly hours both draw the part-time rate.
     assert payment(0, dict([entry])) == pytest.approx(payment(1, {}), abs=TOLERANCE)
+
+
+SCHEDULE_INPUTS = [
+    "childcare_hours_per_week",
+    "childcare_hours_per_day",
+    "childcare_days_per_week",
+    "childcare_attending_days_per_month",
+]
+
+
+@pytest.mark.parametrize("count", [1, 2, 3, 4])
+def test_a_sibling_counts_when_a_typed_schedule_is_positive(count):
+    # Every sign of every set of inputs, one simulation for each set, because
+    # Core fills an input for everyone once a household types it for anyone.
+    for typed in combinations(SCHEDULE_INPUTS, count):
+        signs = list(product([-1, 0, 1], repeat=count))
+        people, spm_units, households = {}, {}, {}
+        for i, values in enumerate(signs):
+            members = [f"parent_{i}", f"preschooler_{i}", f"sibling_{i}"]
+            schedules = [{}, {typed[0]: 1}, dict(zip(typed, values))]
+            for name, age, schedule in zip(members, [30, 3, 10], schedules):
+                people[name] = {
+                    "age": {2026: age},
+                    "is_tax_unit_dependent": {2026: age < 18},
+                    "vt_ccfap_provider_type": {"2026-01": "LICENSED_CENTER"},
+                    **{key: {2026: value} for key, value in schedule.items()},
+                }
+            spm_units[f"unit_{i}"] = {
+                "members": members,
+                "vt_ccfap_eligible": {"2026-01": True},
+                "vt_ccfap_family_share": {"2026-01": 0},
+                "spm_unit_pre_subsidy_childcare_expenses": {2026: 18_200},
+            }
+            households[f"home_{i}"] = {"members": members, "state_code": {2026: "VT"}}
+        situation = {"people": people, "spm_units": spm_units, "households": households}
+        payments = Simulation(situation=situation).calculate("vt_ccfap", "2026-01")
+        # Part-time center rates: $240 for the preschooler, $204 for the sibling.
+        expected = [
+            (240 + 204 * any(value > 0 for value in values)) * WEEKS / 12
+            for values in signs
+        ]
+        assert payments == pytest.approx(expected, abs=TOLERANCE), typed
+
+
+@pytest.mark.parametrize("year", YEARS)
+@pytest.mark.parametrize("age", [13, 18])
+def test_an_eligible_teenager_with_no_care_adds_nothing(age, year):
+    child = {"age": 3, "hours": 35, "provider": "LICENSED_CENTER"}
+    teenager = {
+        "age": age,
+        "hours": 0,
+        "provider": "LICENSED_CENTER",
+        "other_inputs": {"is_under_court_supervision": True},
+    }
+    alone = vermont({"child": child}, 350, 0, year)
+    with_teenager = vermont({"child": child, "teenager": teenager}, 350, 0, year)
+    assert with_teenager == pytest.approx(alone, abs=TOLERANCE)
 
 
 @settings(max_examples=5, deadline=None)
