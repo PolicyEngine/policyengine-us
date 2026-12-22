@@ -45,14 +45,17 @@ class vt_ccfap(Variable):
         eligible_child = person("vt_ccfap_eligible_child", period)
         is_child = person("is_child", year)
         # Once anyone types weekly hours, Core fills 0 for a child whose care the
-        # household enters by days, so any positive schedule input counts.
+        # household enters by days, so any positive schedule input counts, and a
+        # negative one counts the same as zero.
         schedule_inputs = [
             "childcare_hours_per_week",
             "childcare_hours_per_day",
             "childcare_days_per_week",
             "childcare_attending_days_per_month",
         ]
-        has_schedule = add(person, year, schedule_inputs) > 0
+        has_schedule = np.any(
+            [person(schedule, year) > 0 for schedule in schedule_inputs], axis=0
+        )
         child_attends = has_schedule & (is_child | eligible_child)
         # A schedule for anyone 13 or older whom the program doesn't cover, such
         # as a parent under 18, says nothing about which covered child attends.

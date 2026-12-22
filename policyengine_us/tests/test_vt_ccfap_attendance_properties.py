@@ -204,7 +204,7 @@ def vermont(
 @given(
     hours=st.integers(min_value=1, max_value=70),
     age=st.integers(min_value=0, max_value=12),
-    sibling_age=st.integers(min_value=0, max_value=12),
+    sibling_age=st.integers(min_value=0, max_value=18),
     provider=st.integers(min_value=0, max_value=1),
     sibling_provider=st.integers(min_value=0, max_value=1),
     bill=st.integers(min_value=0, max_value=800),

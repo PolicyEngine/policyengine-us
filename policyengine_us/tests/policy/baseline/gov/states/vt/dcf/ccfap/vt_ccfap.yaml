@@ -1359,6 +1359,35 @@
     # (439 + 204) x 52 / 12 = 2,786.33.
     vt_ccfap: 2_786.33
 
+- name: Negative daily hours don't cancel a sibling's weekly hours
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30}
+      preschooler:
+        age: 3
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 35
+        vt_ccfap_provider_type: LICENSED_CENTER
+      school_ager:
+        age: 10
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 1
+        childcare_hours_per_day: -1
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit:
+        members: [parent, preschooler, school_ager]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 0
+        spm_unit_pre_subsidy_childcare_expenses: 20_800
+    households:
+      home: {members: [parent, preschooler, school_ager], state_code: VT}
+  output:
+    # The 10-year-old's one weekly hour shows care: (439 + 204) x 52 / 12.
+    vt_ccfap: 2_786.33
+
 - name: Attendance days alone show which child is in care
   period: 2026-01
   absolute_error_margin: 0.01
