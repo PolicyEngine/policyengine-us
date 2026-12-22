@@ -424,7 +424,6 @@
     people:
       ssi_recipient:
         age: 40
-        is_disabled: true
         ssi: 11_000
     households:
       household:

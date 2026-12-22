@@ -57,8 +57,8 @@ def _receives_disability_benefits(person, period):
     supplied for. A public amount for the same period still counts, as an input
     of its own. When the reported name is held only for an earlier period, the
     model reads the public amount as zero, and so does this group. Core may
-    carry a reported amount from an earlier year with a calibration index,
-    which scales it and never changes whether it is above zero.
+    carry a reported amount from an earlier year with a calibration index. An
+    index above zero scales the amount and leaves it above zero.
     """
     receives = person("social_security_disability_reported", period) > 0
     supplied = _supplied_input(person, "social_security_disability", period)

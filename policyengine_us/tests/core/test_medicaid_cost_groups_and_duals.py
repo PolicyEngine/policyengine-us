@@ -2249,6 +2249,47 @@ def test_only_a_supplied_ssi_amount_counts_and_ssi_reforms_keep_group_and_price(
         )
 
 
+@pytest.mark.parametrize("reform", [ABOLISH_SSI, NoSSI])
+@pytest.mark.parametrize("route", ["constructor", "named_branch"])
+def test_ending_calculated_ssi_keeps_every_group_and_price(route, reform):
+    """The first two people get SSI the model calculates, and no SSI is supplied.
+    The first meets the SSI disability criteria, so is in DISABLED. The second
+    has no trait of the group. Ending SSI takes both payments to zero and moves
+    neither person."""
+    dataset = _new_jersey_adults(
+        meets_ssi_disability_criteria=[True, False, False],
+        is_ssi_disabled=[True, True, False],
+    )
+
+    def values(simulation, variable):
+        return np.asarray(
+            simulation.calculate(variable, 2026, use_weights=False, decode_enums=True)
+            if variable == "medicaid_cost_group"
+            else simulation.calculate(variable, 2026, use_weights=False)
+        )
+
+    baseline = Microsimulation(dataset=dataset)
+    payments = values(baseline, "ssi")
+    assert (payments[:2] > 0).all() and payments[2] == 0
+    if route == "constructor":
+        reformed = Microsimulation(dataset=dataset, reform=reform)
+    else:
+        reformed = baseline.get_branch("no_ssi", clone_system=True)
+        reformed.apply_reform(reform)
+    np.testing.assert_array_equal(values(reformed, "ssi"), 0)
+
+    prices = [_disabled_anchor("NJ")] + [PER_ENROLLEE.new_adult.NJ("2026-01-01")] * 2
+    for simulation in (baseline, reformed):
+        assert list(values(simulation, "medicaid_cost_group")) == [
+            "DISABLED",
+            "ADULT_OTHER",
+            "ADULT_OTHER",
+        ]
+        np.testing.assert_allclose(
+            values(simulation, "medicaid_cost_if_enrolled"), prices, rtol=1e-6
+        )
+
+
 class NeutralizedBenefits(Reform):
     def apply(self):
         self.neutralize_variable("ssi")
