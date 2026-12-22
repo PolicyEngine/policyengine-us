@@ -391,6 +391,63 @@ candidates:
     and that no authority for a statewide delay before Alaska''s November 1, 2025 good-faith exemption was found
     (hr1_in_effect.yaml, is_snap_abawd_hr1_in_effect.py). The good-faith window is modeled separately, through the
     waived areas and the retained pre-HR1 exceptions.'
+- id: us-ak:ui-maximum-first-annual-adjustment
+  program: unemployment-insurance
+  years:
+    from: 2027
+    type: calendar
+  question: Does the yearly increase that HB 302 adds as AS 23.20.350(h) first apply on January 1, 2027, the first day
+    the act's new benefit table can take effect, raising the printed $470 maximum to $490, or on January 1, 2028?
+  sources:
+  - kind: statute
+    citation: Enrolled HB 302 (34th Alaska Legislature), ch. 52, SLA 2026, sections 10, 12, 17 and 18, amending AS 23.20.350
+    url: https://www.akleg.gov/basis/Bill/Text/34?Hsid=HB0302Z
+  - kind: statute
+    citation: AS 23.20.175(c), taxable wage base
+    url: https://www.akleg.gov/basis/statutes.asp#23.20.175
+  - kind: guidance
+    citation: Alaska DOLWD, Unemployment Insurance Weekly Benefits Increasing January 3, 2027, updated December 3, 2026
+    url: https://labor.alaska.gov/unemployment/
+  - kind: calculator
+    citation: Alaska DOLWD, 2026-2027 UI Benefits Calculator, updated October 29, 2026
+    url: https://labor.alaska.gov/unemployment/calculator/index-2026-2027.html
+  - kind: guidance
+    citation: Alaska DOLWD, Employment Security Tax FAQ, taxable wage base by year ($54,200 for 2026, $56,900 for 2027)
+    url: https://labor.alaska.gov/estax/faq/w1.htm
+  readings:
+    statute: 'Section 12 says "On January 1 of each year, the department shall increase the maximum base period wages
+      in (d) of this section" by the percentage rise in the taxable wage base, "rounded to the nearest $250", and raise
+      "the corresponding weekly benefit amount in (d) of this section by $2 for each $250 increase in base period wages".
+      It names no first year and makes no exception for 2027. Under section 18, sections 10 to 12 "take effect on January
+      1, 2027, or the day after the United States Secretary of Labor approves the changes", "whichever is later". If
+      approval comes by December 31, 2026, the subsection is in force on January 1, 2027, and read literally it raises
+      the new table that day: $49,000 x 56,900 / 54,200 is $51,441, which rounds to $51,500, ten $250 steps up, for a
+      $490 maximum. If approval comes later, the subsection first meets a January 1 in 2028, and this reading also gives
+      $470 for 2027.'
+    other: 'The first increase comes on January 1, 2028. Section 10 prints the amounts for the same effective date and
+      ends the table at "49,000 470 [370]", and section 12 increases amounts already "in (d) of this section". On the
+      literal reading the printed $470 ceiling would never apply if approval came in 2026, yet would last through 2027
+      if approval came later. The department announces the printed amount: "Beginning January 3, 2027, the maximum weekly
+      benefit amount (WBA) will increase from $370 to $470 per week." Its calculator pays $470 at $48,750 or more for
+      claims started in 2027. Neither page mentions the yearly increase.'
+  example: If federal approval came by December 31, 2026, a claimant who files on January 4, 2027 with $52,000 in base
+    period wages gets $470 a week before dependents on the department's reading and $490 on the literal reading.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/ak/dol/unemployment_insurance/wba/max_amount.yaml
+    - policyengine_us/parameters/gov/states/ak/dol/unemployment_insurance/wba/benefit_table.yaml
+    - policyengine_us/variables/gov/states/ak/dol/unemployment_insurance/ak_ui_weekly_benefit_amount.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12751
+  state: ruled
+  note: 'The act doesn''t say whether amounts that first take effect on a January 1 are also increased that day, and
+    the canons point both ways: the operative words "each year" favor $490, and the specific printed amounts favor $470.
+    Under the repository''s rule that the administering agency breaks such ties, the model follows the department and
+    pays $470 in 2027. The department has published no explanation of its reading. As of December 22, 2026, we found
+    no published federal approval, refusal or finding on HB 302, so the condition for $490 isn''t shown to be met. A
+    department notice of a higher 2027 maximum would reopen this. The model doesn''t yet apply the yearly increase in
+    any year, so its amounts after 2027 follow neither reading.'
 - id: us-al:federal-tax-deduction-credit-list
   program: income-tax
   years:
