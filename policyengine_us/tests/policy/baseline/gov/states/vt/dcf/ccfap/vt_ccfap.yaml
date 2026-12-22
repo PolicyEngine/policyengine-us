@@ -848,7 +848,6 @@
         immigration_status: {2023: CITIZEN}
         childcare_hours_per_week: {2023: 20}
         vt_ccfap_provider_type: LICENSED_CENTER
-        pre_subsidy_childcare_expenses: {2023: 0}
       preschooler:
         age: {2023: 3}
         is_tax_unit_dependent: {2023: true}
@@ -868,6 +867,245 @@
     # The preschooler's $400 weekly charge exceeds $325. The teen's charge
     # is unknown, so the $151 state rate applies: (325 + 151) x 52 / 12.
     vt_ccfap: 2_062.67
+
+- name: A reported charge of zero caps the historical payment at zero.
+  period: 2023-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: {2023: 42}}
+      teen:
+        age: {2023: 18}
+        is_tax_unit_dependent: {2023: true}
+        is_under_court_supervision: {2023: true}
+        immigration_status: {2023: CITIZEN}
+        childcare_hours_per_week: {2023: 20}
+        vt_ccfap_provider_type: LICENSED_CENTER
+        pre_subsidy_childcare_expenses: {2023: 0}
+      preschooler:
+        age: {2023: 3}
+        is_tax_unit_dependent: {2023: true}
+        immigration_status: {2023: CITIZEN}
+        childcare_hours_per_week: {2023: 35}
+        vt_ccfap_provider_type: LICENSED_CENTER
+        pre_subsidy_childcare_expenses: {2023: 20_800}
+    spm_units:
+      unit:
+        members: [adult, teen, preschooler]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 0
+        spm_unit_pre_subsidy_childcare_expenses: {2023: 20_800}
+    households:
+      household: {members: [adult, teen, preschooler], state_code: {2023: VT}}
+  output:
+    # The preschooler's $400 weekly charge exceeds $325. The teen's care is
+    # free: (min(325, 400) + min(151, 0)) x 52 / 12 = 1,408.33.
+    vt_ccfap: 1_408.33
+
+- name: A child in free care takes no share of the pooled bill.
+  period: 2023-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: {2023: 42}}
+      teen:
+        age: {2023: 18}
+        is_tax_unit_dependent: {2023: true}
+        is_under_court_supervision: {2023: true}
+        immigration_status: {2023: CITIZEN}
+        childcare_hours_per_week: {2023: 20}
+        vt_ccfap_provider_type: LICENSED_CENTER
+        pre_subsidy_childcare_expenses: {2023: 0}
+      preschooler:
+        age: {2023: 3}
+        is_tax_unit_dependent: {2023: true}
+        immigration_status: {2023: CITIZEN}
+        childcare_hours_per_week: {2023: 35}
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit:
+        members: [adult, teen, preschooler]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 0
+        spm_unit_pre_subsidy_childcare_expenses: {2023: 20_800}
+    households:
+      household: {members: [adult, teen, preschooler], state_code: {2023: VT}}
+  output:
+    # The preschooler takes the whole $400 weekly bill, and the teen's care is
+    # free: (min(325, 400) + min(151, 0)) x 52 / 12 = 1,408.33.
+    vt_ccfap: 1_408.33
+
+- name: One unit's supplied charge leaves another unit's pooled cap in place
+  period: 2023-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult_a: {age: {2023: 30, 2024: 30}}
+      preschooler:
+        age: {2023: 3, 2024: 3}
+        is_tax_unit_dependent: {2023: true, 2024: true}
+        immigration_status: {2023: CITIZEN, 2024: CITIZEN}
+        childcare_hours_per_week: {2023: 35, 2024: 35}
+        vt_ccfap_provider_type: {2023-12: LICENSED_CENTER, 2024-01: LICENSED_CENTER}
+        pre_subsidy_childcare_expenses: {2023: 20_800, 2024: 20_800}
+      adult_b: {age: {2023: 42, 2024: 42}}
+      teen:
+        age: {2023: 18, 2024: 18}
+        is_tax_unit_dependent: {2023: true, 2024: true}
+        is_under_court_supervision: {2023: true, 2024: true}
+        immigration_status: {2023: CITIZEN, 2024: CITIZEN}
+        childcare_hours_per_week: {2023: 20, 2024: 20}
+        vt_ccfap_provider_type: {2023-12: LICENSED_CENTER, 2024-01: LICENSED_CENTER}
+    spm_units:
+      explicit:
+        members: [adult_a, preschooler]
+        vt_ccfap_eligible: {2023-12: true, 2024-01: true}
+        vt_ccfap_family_share: {2023-12: 0, 2024-01: 0}
+      pooled:
+        members: [adult_b, teen]
+        vt_ccfap_eligible: {2023-12: true, 2024-01: true}
+        vt_ccfap_family_share: {2023-12: 0, 2024-01: 0}
+        spm_unit_pre_subsidy_childcare_expenses: {2023: 5_200, 2024: 5_200}
+    households:
+      first: {members: [adult_a, preschooler], state_code: {2023: VT, 2024: VT}}
+      second: {members: [adult_b, teen], state_code: {2023: VT, 2024: VT}}
+  output:
+    vt_ccfap:
+      # Preschooler with a $20,800 / 52 charge and teen with a $5,200 / 52 bill.
+      # min(325, 400) x 52 / 12 = 1,408.33 and min(151, 100) x 52 / 12 = 433.33.
+      2023-12: [1_408.33, 433.33]
+      # The cap ends, so 439 x 52 / 12 = 1,902.33 and 204 x 52 / 12 = 884.
+      2024-01: [1_902.33, 884]
+
+- name: The pooled cap still applies when the itemizing unit comes second
+  period: 2023-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult_b: {age: {2023: 42, 2024: 42}}
+      teen:
+        age: {2023: 18, 2024: 18}
+        is_tax_unit_dependent: {2023: true, 2024: true}
+        is_under_court_supervision: {2023: true, 2024: true}
+        immigration_status: {2023: CITIZEN, 2024: CITIZEN}
+        childcare_hours_per_week: {2023: 20, 2024: 20}
+        vt_ccfap_provider_type: {2023-12: LICENSED_CENTER, 2024-01: LICENSED_CENTER}
+      adult_a: {age: {2023: 30, 2024: 30}}
+      preschooler:
+        age: {2023: 3, 2024: 3}
+        is_tax_unit_dependent: {2023: true, 2024: true}
+        immigration_status: {2023: CITIZEN, 2024: CITIZEN}
+        childcare_hours_per_week: {2023: 35, 2024: 35}
+        vt_ccfap_provider_type: {2023-12: LICENSED_CENTER, 2024-01: LICENSED_CENTER}
+        pre_subsidy_childcare_expenses: {2023: 20_800, 2024: 20_800}
+    spm_units:
+      pooled:
+        members: [adult_b, teen]
+        vt_ccfap_eligible: {2023-12: true, 2024-01: true}
+        vt_ccfap_family_share: {2023-12: 0, 2024-01: 0}
+        spm_unit_pre_subsidy_childcare_expenses: {2023: 5_200, 2024: 5_200}
+      explicit:
+        members: [adult_a, preschooler]
+        vt_ccfap_eligible: {2023-12: true, 2024-01: true}
+        vt_ccfap_family_share: {2023-12: 0, 2024-01: 0}
+    households:
+      first: {members: [adult_b, teen], state_code: {2023: VT, 2024: VT}}
+      second: {members: [adult_a, preschooler], state_code: {2023: VT, 2024: VT}}
+  output:
+    vt_ccfap:
+      # Teen with a $5,200 / 52 bill and preschooler with a $20,800 / 52 charge.
+      # min(151, 100) x 52 / 12 = 433.33 and min(325, 400) x 52 / 12 = 1,408.33.
+      2023-12: [433.33, 1_408.33]
+      # The cap ends, so 204 x 52 / 12 = 884 and 439 x 52 / 12 = 1,902.33.
+      2024-01: [884, 1_902.33]
+
+- name: A pooled bill still counts as care beside a family that itemizes
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult_a: {age: 30}
+      preschooler_a:
+        age: 3
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 35
+        vt_ccfap_provider_type: LICENSED_CENTER
+        pre_subsidy_childcare_expenses: 20_800
+      adult_b: {age: 30}
+      preschooler_b:
+        age: 3
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        vt_ccfap_provider_type: LICENSED_CENTER
+      school_ager_b:
+        age: 10
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      itemized:
+        members: [adult_a, preschooler_a]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 0
+      pooled:
+        members: [adult_b, preschooler_b, school_ager_b]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 1_300
+        spm_unit_pre_subsidy_childcare_expenses: 18_200
+    households:
+      first: {members: [adult_a, preschooler_a], state_code: VT}
+      second: {members: [adult_b, preschooler_b, school_ager_b], state_code: VT}
+  output:
+    # The itemized family gets 439 x 52 / 12 = 1,902.33.
+    # Each child's share is 18,200 / 52 / 2 = 175 a week. With no hours,
+    # both children count at part-time rates.
+    # (240 + 204) x 52 / 12 - 1,300 = 624, as when it stands alone.
+    vt_ccfap: [1_902.33, 624]
+
+- name: A pooled bill still caps each child's rate beside a family that itemizes
+  period: 2023-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult_a: {age: 30}
+      preschooler_a:
+        age: 3
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 35
+        vt_ccfap_state_rate: 325
+        pre_subsidy_childcare_expenses: 20_800
+      adult_b: {age: 30}
+      preschooler_b:
+        age: 3
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        vt_ccfap_state_rate: 325
+      school_ager_b:
+        age: 10
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        vt_ccfap_state_rate: 151
+    spm_units:
+      itemized:
+        members: [adult_a, preschooler_a]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 0
+      pooled:
+        members: [adult_b, preschooler_b, school_ager_b]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 0
+        spm_unit_pre_subsidy_childcare_expenses: 18_200
+    households:
+      first: {members: [adult_a, preschooler_a], state_code: VT}
+      second: {members: [adult_b, preschooler_b, school_ager_b], state_code: VT}
+  output:
+    # The itemized family's weekly charge is 20,800 / 52 = 400.
+    # min(325, 400) x 52 / 12 = 1,408.33.
+    # The pooled bill gives each child 18,200 / 52 / 2 = 175 per week.
+    # (min(325, 175) + min(151, 175)) x 52 / 12 = 1,412.67.
+    vt_ccfap: [1_408.33, 1_412.67]
 
 - name: A sibling with negative hours has the same effect as one with zero hours.
   period: 2026

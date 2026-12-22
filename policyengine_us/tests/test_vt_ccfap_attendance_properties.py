@@ -4,6 +4,9 @@ Once a child has care hours, adding a sibling with zero hours leaves the
 payment, family expense and counted subsidy unchanged for the same pooled
 bill. Care hours on a parent outside Vermont's child eligibility rules leave
 all three amounts unchanged, including when the model uses bills as a proxy.
+Each family's payment is the same alone and beside a family that reports
+charges differently. While charges cap the state rate, a sibling in reported
+free care adds nothing to the payment.
 """
 
 import pytest
@@ -34,6 +37,8 @@ def vermont(children, weekly_bill, weekly_share, year=2026, adult_hours=0):
         }
         if child["hours"]:
             person["childcare_hours_per_week"] = {year: child["hours"]}
+        if "charge" in child:
+            person["pre_subsidy_childcare_expenses"] = {year: child["charge"]}
         people[name] = person
     situation = {
         "people": people,
@@ -193,8 +198,8 @@ def vermont(children, weekly_bill, weekly_share, year=2026, adult_hours=0):
 def test_a_sibling_with_no_hours_adds_nothing(
     hours, age, sibling_age, provider, sibling_provider, bill, share, year
 ):
-    child = dict(age=age, hours=hours, provider=PROVIDERS[provider])
-    sibling = dict(age=sibling_age, hours=0, provider=PROVIDERS[sibling_provider])
+    child = {"age": age, "hours": hours, "provider": PROVIDERS[provider]}
+    sibling = {"age": sibling_age, "hours": 0, "provider": PROVIDERS[sibling_provider]}
     alone = vermont({"child": child}, bill, share, year)
     with_sibling = vermont({"child": child, "sibling": sibling}, bill, share, year)
     assert with_sibling == pytest.approx(alone, abs=TOLERANCE)
@@ -217,9 +222,90 @@ def test_a_parents_care_hours_change_nothing(
     adult_hours, hours, sibling_hours, bill, share, year
 ):
     children = {
-        "preschooler": dict(age=3, hours=hours, provider="LICENSED_CENTER"),
-        "sibling": dict(age=10, hours=sibling_hours, provider="REGISTERED_HOME"),
+        "preschooler": {"age": 3, "hours": hours, "provider": "LICENSED_CENTER"},
+        "sibling": {"age": 10, "hours": sibling_hours, "provider": "REGISTERED_HOME"},
     }
     without = vermont(children, bill, share, year)
     with_adult_hours = vermont(children, bill, share, year, adult_hours)
     assert with_adult_hours == pytest.approx(without, abs=TOLERANCE)
+
+
+@settings(max_examples=5, deadline=None)
+# A $400 weekly bill above the $325 preschool rate, split evenly, would cap each
+# child at $200.
+@example(hours=35, sibling_hours=20, bill=400)
+@example(hours=35, sibling_hours=0, bill=100)
+@given(
+    hours=st.integers(min_value=1, max_value=70),
+    sibling_hours=st.integers(min_value=0, max_value=70),
+    bill=st.integers(min_value=0, max_value=800),
+)
+def test_free_care_adds_nothing_while_charges_cap_the_rate(hours, sibling_hours, bill):
+    child = {"age": 3, "hours": hours, "provider": "LICENSED_CENTER"}
+    sibling = {
+        "age": 10,
+        "hours": sibling_hours,
+        "provider": "LICENSED_CENTER",
+        "charge": 0,
+    }
+    alone = vermont({"child": child}, bill, 0, 2023)
+    with_sibling = vermont({"child": child, "sibling": sibling}, bill, 0, 2023)
+    assert with_sibling[0] == pytest.approx(alone[0], abs=TOLERANCE)
+
+
+def monthly_payments(period, weekly_bill, **family_hours):
+    """One preschooler and a sibling without hours in each SPM unit."""
+    year = int(period[:4])
+    people = {}
+    spm_units = {}
+    households = {}
+    for family, hours in family_hours.items():
+        parent = f"{family}_parent"
+        child = f"{family}_preschooler"
+        sibling = f"{family}_sibling"
+        members = [parent, child, sibling]
+        people[parent] = {"age": {year: 30}}
+        for name, age in ((child, 3), (sibling, 10)):
+            people[name] = {
+                "age": {year: age},
+                "is_tax_unit_dependent": {year: True},
+                "immigration_status": {year: "CITIZEN"},
+                "vt_ccfap_provider_type": {period: "LICENSED_CENTER"},
+            }
+        if hours:
+            people[child]["childcare_hours_per_week"] = {year: hours}
+        if family == "itemized":
+            people[child]["pre_subsidy_childcare_expenses"] = {
+                year: weekly_bill * WEEKS
+            }
+        spm_units[family] = {
+            "members": members,
+            "vt_ccfap_eligible": {period: True},
+            "vt_ccfap_family_share": {period: 0},
+            "spm_unit_pre_subsidy_childcare_expenses": {year: weekly_bill * WEEKS},
+        }
+        households[family] = {"members": members, "state_code": {year: "VT"}}
+    situation = {"people": people, "spm_units": spm_units, "households": households}
+    return Simulation(situation=situation).calculate("vt_ccfap", period)
+
+
+@settings(max_examples=4, deadline=None)
+@example(period="2023-12", pooled_hours=35, itemized_hours=0, bill=100)
+@example(period="2023-12", pooled_hours=0, itemized_hours=35, bill=350)
+@example(period="2026-01", pooled_hours=0, itemized_hours=35, bill=350)
+@example(period="2026-01", pooled_hours=35, itemized_hours=0, bill=100)
+@given(
+    period=st.sampled_from(["2023-12", "2026-01"]),
+    pooled_hours=st.integers(min_value=0, max_value=70),
+    itemized_hours=st.integers(min_value=0, max_value=70),
+    bill=st.integers(min_value=1, max_value=800),
+)
+def test_another_familys_charges_leave_payment_unchanged(
+    period, pooled_hours, itemized_hours, bill
+):
+    pooled = monthly_payments(period, bill, pooled=pooled_hours)
+    itemized = monthly_payments(period, bill, itemized=itemized_hours)
+    together = monthly_payments(
+        period, bill, pooled=pooled_hours, itemized=itemized_hours
+    )
+    assert together == pytest.approx([pooled[0], itemized[0]], abs=TOLERANCE)

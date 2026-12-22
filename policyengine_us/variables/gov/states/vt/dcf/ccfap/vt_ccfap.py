@@ -10,10 +10,14 @@ class vt_ccfap(Variable):
     defined_for = "vt_ccfap_eligible"
     label = "Vermont Child Care Financial Assistance Program benefit"
     reference = (
-        # PDF pages 13, 17
+        # PDF page 13 covers actual attendance and page 17 the family's remaining fee.
         "https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/CCFAP/CCFAP-Regulations.pdf#page=13",
-        # PDF pages 1, 6, 11
+        "https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/CCFAP/CCFAP-Regulations.pdf#page=17",
+        # PDF pages 1, 6 and 11 cover the effective date, coded days and
+        # payment for weeks of submitted attendance.
         "https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/Act76/Memo-Act-76-CCFAP-Rule-Revision.pdf#page=1",
+        "https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/Act76/Memo-Act-76-CCFAP-Rule-Revision.pdf#page=6",
+        "https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/Act76/Memo-Act-76-CCFAP-Rule-Revision.pdf#page=11",
         "https://legislature.vermont.gov/statutes/section/33/035/03512",
         "https://legislature.vermont.gov/statutes/section/33/035/03514",
     )
@@ -39,29 +43,32 @@ class vt_ccfap(Variable):
         year = period.this_year
         eligible_child = person("vt_ccfap_eligible_child", period)
         is_child = person("is_child", year)
-        bill_share = person("pre_subsidy_childcare_expenses", year)
         hours = person("childcare_hours_per_week", year)
         child_has_hours = (hours > 0) & (is_child | eligible_child)
-        count_with_hours = spm_unit.sum(child_has_hours)
-        unit_has_hours = spm_unit.project(count_with_hours > 0)
-        in_care = where(unit_has_hours, child_has_hours, bill_share > 0)
+        unit_has_hours = spm_unit.project(spm_unit.any(child_has_hours))
 
-        # For the historical cap, preserve supplied person charges. Divide a
-        # pooled bill among children with hours, including eligible 18-year-olds.
-        annual_bill = bill_share
-        if not p.pays_above_provider_charge and not has_input_for_period(
+        # When any family itemizes, Core fills omitted charges with -0.0, and a
+        # reported 0 means free care. Only a positive charge in this unit
+        # displaces its pooled bill, and a child in free care takes no share.
+        charges = person("pre_subsidy_childcare_expenses", year)
+        reports_charge = has_input_for_period(
             person.simulation, "pre_subsidy_childcare_expenses", year
-        ):
-            unit_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
-            bill_per_attendee = spm_unit.project(unit_bill / max_(count_with_hours, 1))
-            annual_bill = where(
-                spm_unit.project(unit_bill > 0) & unit_has_hours,
-                bill_per_attendee,
-                bill_share,
-            )
+        ) & ~np.signbit(charges)
+        itemizes = spm_unit.any(reports_charge & (charges > 0))
+        unit_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
+        split_bill = (unit_bill > 0) & ~itemizes
+        shares_bill = where(unit_has_hours, child_has_hours, is_child) & ~reports_charge
+        per_child = unit_bill / max_(spm_unit.sum(shares_bill), 1)
+        annual_bill = where(
+            spm_unit.project(split_bill),
+            spm_unit.project(per_child) * shares_bill,
+            charges,
+        )
+        in_care = where(unit_has_hours, child_has_hours, annual_bill > 0)
         state_rate = person("vt_ccfap_state_rate", period)
+        charge_unknown = (annual_bill == 0) & ~reports_charge
         weekly_rate = where(
-            p.pays_above_provider_charge | (annual_bill == 0),
+            p.pays_above_provider_charge | charge_unknown,
             state_rate,
             min_(state_rate, annual_bill / WEEKS_IN_YEAR),
         )
