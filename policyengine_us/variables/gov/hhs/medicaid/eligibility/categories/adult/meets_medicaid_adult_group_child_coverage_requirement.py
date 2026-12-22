@@ -76,26 +76,21 @@ class meets_medicaid_adult_group_child_coverage_requirement(Variable):
         branch_name = (
             f"{simulation.branch_name}_medicaid_adult_group_child_coverage_{period}"
         )
-        try:
-            branch = get_override_branch(
-                simulation,
-                branch_name,
-                period,
-                {
-                    "meets_medicaid_adult_group_child_coverage_requirement": np.ones(
-                        person.count, dtype=bool
-                    )
-                },
-            )
+        with temporary_override_branch(
+            simulation,
+            branch_name,
+            period,
+            {
+                "meets_medicaid_adult_group_child_coverage_requirement": np.ones(
+                    person.count, dtype=bool
+                )
+            },
+        ) as branch:
             # A microsimulation branch returns a weighted series; the parent
             # id lookup indexes with a plain array.
             covered = np.asarray(
                 branch.calculate("has_child_coverage_for_medicaid_adult_group", period)
             )
-        finally:
-            # A branch clones cached arrays; retaining it would duplicate a
-            # substantial part of the full-population simulation in memory.
-            simulation.branches.pop(branch_name, None)
 
         # Every child under the age counts, including one eligible for none
         # of Medicaid, CHIP or the Marketplace, as 42 CFR 435.119(c)(1), the

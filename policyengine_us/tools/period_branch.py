@@ -38,16 +38,32 @@ calculates:
 change the tax-benefit system rather than inputs: the caller swaps the system
 and drops the values of the formula variables it recalculates with
 ``drop_recomputed_values``, which keeps plain inputs.
+
+``temporary_override_branch`` is for a formula that needs its branch only for a
+moment: it opens one for a ``with`` block, then removes and empties it.
 """
 
-from typing import Dict, Iterable, Optional, Set, Tuple, Union
+from contextlib import contextmanager
+from typing import Callable, Dict, Iterable, Iterator, Optional, Set, Tuple, Union
 
 import numpy as np
 from policyengine_core.periods import ETERNITY, Period
 from policyengine_core.periods import period as to_period
+from policyengine_core.populations import Population
 from policyengine_core.simulations import Simulation
 
 Override = Union[np.ndarray, Tuple[Period, np.ndarray]]
+
+# What a simulation keeps outside its populations that can hold arrays, and
+# its reference to its tax-benefit system.
+_HELD_OUTSIDE_POPULATIONS = (
+    "_fast_cache",
+    "_behavioral_response_measurements",
+    "_ltss_csra_resolved_cache",
+    "_ltss_explicit_companion_override_masks",
+    "branch_overrides",
+    "tax_benefit_system",
+)
 
 
 def _overrides(period: Period, inputs: Dict[str, Override]):
@@ -255,3 +271,93 @@ def get_branch_for_period(
     dropped and created again from the parent as it stands now.
     """
     return get_override_branch(simulation, name, period, {})
+
+
+def _refuse_released(*args, **kwargs):
+    raise RuntimeError(
+        "This branch was emptied when the formula that opened it had finished "
+        "with it. Calculate inside the block that opens the branch."
+    )
+
+
+def release_branch(branch: Simulation) -> None:
+    """Empty a branch that the formula which opened it has finished with.
+
+    Removing a branch from ``branches`` does not free its memory. While a
+    calculation runs, policyengine-core records every branch created during it,
+    and keeps the records until the outermost calculation returns. This drops
+    what the recorded object holds, and leaves what core compares in its
+    records: names, parents, child branches and counts of inputs. Arrays
+    already read from the branch keep their values. Calculating in the branch
+    afterwards raises ``RuntimeError``.
+
+    Branches created from it, at any depth, are emptied too; one it only
+    refers to, such as a shared current-law copy, is not. If a calculation is
+    still running in any of them, nothing is emptied.
+    """
+    family = [branch]
+    for member in family:
+        family += [c for c in member.branches.values() if c.parent_branch is member]
+    if any(member._open_frames for member in family):
+        return
+    for member in family:
+        for population in member.populations.values():
+            population._holders.clear()
+        state = vars(member)
+        for name, value in list(state.items()):
+            if name in _HELD_OUTSIDE_POPULATIONS or isinstance(value, Population):
+                del state[name]
+        member.populations = {}
+        member.calculate = _refuse_released
+
+
+@contextmanager
+def released(opened) -> Iterator[Simulation]:
+    """Enter ``opened``, a context manager that gives a branch, and empty the
+    branch once ``opened`` has ended (see ``release_branch``).
+    """
+    branch = None
+    try:
+        with opened as branch:
+            yield branch
+    finally:
+        if branch is not None:
+            release_branch(branch)
+
+
+@contextmanager
+def open_temporarily(
+    simulation: Simulation, name: str, open_branch: Callable[[], Simulation]
+) -> Iterator[Simulation]:
+    """Give the branch ``open_branch`` makes under ``name`` for one block, then
+    remove it and empty it (see ``release_branch``), even if the block raises.
+
+    A branch ``simulation`` already holds under ``name`` is set aside for the
+    block and put back as it was. In a simulation that is itself called
+    ``name``, core gives that simulation, which is neither removed nor emptied.
+    """
+    held = simulation.branches.pop(name, None)
+    branch = None
+    try:
+        branch = open_branch()
+        yield branch
+    finally:
+        # If opening failed, core may have registered the branch before that.
+        # A read-only simulation never registers one.
+        registered = simulation.branches.get(name)
+        branch = registered if branch is None else branch
+        if branch is not None and branch is not simulation:
+            if registered is branch:
+                del simulation.branches[name]
+            release_branch(branch)
+        if held is not None:
+            simulation.branches[name] = held
+
+
+def temporary_override_branch(
+    simulation: Simulation, name: str, period: Period, inputs: Dict[str, Override]
+):
+    """``get_override_branch`` for one ``with`` block (see ``open_temporarily``)."""
+    return open_temporarily(
+        simulation, name, lambda: get_override_branch(simulation, name, period, inputs)
+    )
