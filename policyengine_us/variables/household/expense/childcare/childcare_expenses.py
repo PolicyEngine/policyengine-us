@@ -41,10 +41,9 @@ def reported_childcare_expenses(spm_unit, period):
             raise ValueError(
                 "The reform and baseline SPM-unit populations do not match."
             )
-    change = sum(
-        spm_unit(name, period) - spm_unit.current_law(name, period)
-        for name in SUBSIDIES_AND_WRITE_OFFS
-    )
+    change = 0
+    for name in SUBSIDIES_AND_WRITE_OFFS:
+        change += spm_unit(name, period) - spm_unit.current_law(name, period)
     return reported - change
 
 
