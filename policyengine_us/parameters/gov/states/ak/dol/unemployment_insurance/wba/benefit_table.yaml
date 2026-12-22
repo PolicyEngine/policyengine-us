@@ -3,9 +3,12 @@ description: Alaska provides this weekly benefit amount based on adjusted base-p
 # HB 302 (2026), section 10, prints this table in AS 23.20.350(d). Section 18
 # makes it effective January 1, 2027, or the day after U.S. Department of Labor
 # approval if later. Under section 17 it takes effect only if the Secretary of
-# Labor approves it, or finds approval unnecessary, by July 1, 2027. No approval
-# had been published as of December 21, 2026. If it is refused, remove the 2027
-# values here, in max_amount and in dependents/amount.
+# Labor approves it, or finds approval unnecessary, by July 1, 2027. A search on
+# December 22, 2026 found no published determination. If approval is refused,
+# undo the whole change together: delete this file, formula_2027 in
+# ak_ui_weekly_benefit_amount and the 2027 tests, and remove the 2027 values
+# in max_amount and dependents/amount. Removing only the values would leave
+# formula_2027 reading an empty table.
 #
 # The department applies the table to new claims filed on or after Sunday,
 # January 3, 2027. Through 2026 the amounts follow a constant step, set by
