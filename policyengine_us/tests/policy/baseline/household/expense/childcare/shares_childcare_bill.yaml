@@ -289,6 +289,50 @@
     # The entered marital unit outweighs what the first family's tax units say.
     shares_childcare_bill: [true, false, false, true, false, false]
 
+- name: An unmarried partner doesn't count as a parent
+  period: 2026
+  input:
+    people:
+      partner: {age: 18, is_disabled: true, is_unmarried_partner_of_household_head: true}
+      head: {age: 22, is_household_head: true}
+      teen_head: {age: 18, is_disabled: true, is_household_head: true}
+      older_partner: {age: 22, is_unmarried_partner_of_household_head: true}
+      daughter: {age: 18, is_disabled: true, is_unmarried_partner_of_household_head: true}
+      boyfriend: {age: 22, is_household_head: true}
+      parent: {age: 45}
+      other_partner: {age: 18, is_disabled: true, is_unmarried_partner_of_household_head: true}
+      other_adult: {age: 22}
+      brother: {age: 18, is_disabled: true, is_household_head: true}
+      sister: {age: 22}
+    marital_units:
+      partner: {members: [partner]}
+      head: {members: [head]}
+      teen_head: {members: [teen_head]}
+      older_partner: {members: [older_partner]}
+      daughter: {members: [daughter]}
+      boyfriend: {members: [boyfriend]}
+      parent: {members: [parent]}
+      other_partner: {members: [other_partner]}
+      other_adult: {members: [other_adult]}
+      brother: {members: [brother]}
+      sister: {members: [sister]}
+    spm_units:
+      with_head: {members: [partner, head], spm_unit_pre_subsidy_childcare_expenses: 6_000}
+      as_head: {members: [teen_head, older_partner], spm_unit_pre_subsidy_childcare_expenses: 6_000}
+      with_parent: {members: [daughter, boyfriend, parent], spm_unit_pre_subsidy_childcare_expenses: 6_000}
+      no_head_entered: {members: [other_partner, other_adult], spm_unit_pre_subsidy_childcare_expenses: 6_000}
+      head_and_sibling: {members: [brother, sister], spm_unit_pre_subsidy_childcare_expenses: 6_000}
+    households:
+      with_head: {members: [partner, head]}
+      as_head: {members: [teen_head, older_partner]}
+      with_parent: {members: [daughter, boyfriend, parent]}
+      no_head_entered: {members: [other_partner, other_adult]}
+      head_and_sibling: {members: [brother, sister]}
+  output:
+    # The daughter lives with a parent too, and the model assumes the sister acts
+    # as one.
+    shares_childcare_bill: [false, false, false, false, true, false, false, false, false, true, false]
+
 - name: An adult who cannot care for themselves counts only if they may be the parent
   period: 2026
   input:
