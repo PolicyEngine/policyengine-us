@@ -262,9 +262,10 @@
     snap_emergency_allotment: 439
     snap: 459
 
-- name: Case 11, a maximum's leftover cents are not a regular benefit.
+- name: Case 11, a maximum's leftover cents bring no emergency allotment.
   # A reform can set a maximum with cents. Benefits are paid in whole
-  # dollars, so a contribution of $658 leaves no benefit.
+  # dollars, so for this allotment a contribution of $658 leaves no benefit.
+  # The model still counts the cents in the regular benefit.
   period: 2022-01
   absolute_error_margin: 0.01
   input:
@@ -274,6 +275,7 @@
     snap_max_allotment: [658.87, 658.87]
     snap_expected_contribution: [658, 657]
   output:
+    snap_normal_allotment: [0.87, 1.87]
     snap_emergency_allotment: [0, 657]
 
 - name: Case 12, with the minimum benefit set to zero, a one-person household with no benefit left gets no emergency allotment.
@@ -475,3 +477,21 @@
     snap_normal_allotment: 2
     snap_emergency_allotment: 656
     snap: 658
+
+- name: Case 23, a regular benefit entered for Maryland in March 2020 counts as federal.
+  period: 2020-03
+  input:
+    age:
+      2020: [70, 70, 70]
+    state_code:
+      2020: [MD, MD, MD]
+    is_snap_eligible: [true, true, true]
+    snap_unit_size: [1, 1, 1]
+    snap_expected_contribution: [300, 300, 300]
+    snap_normal_allotment: [94, 10, 30]
+  output:
+    # The maximum is $194. The model would calculate $16 of federal benefit and
+    # a $14 supplement. $94 and $10 differ from that $30, so all of each is
+    # federal. $30 is the calculated amount, so $16 of it is federal.
+    snap_emergency_allotment: [100, 184, 178]
+    snap: [194, 194, 208]
