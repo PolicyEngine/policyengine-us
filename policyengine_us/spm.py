@@ -6,16 +6,19 @@ county: callers must explicitly select national or a particular metropolitan are
 """
 
 import copyreg
+import numbers
 import re
 import weakref
 from collections.abc import Mapping
 from contextlib import contextmanager
 from copy import copy, deepcopy
+from decimal import Decimal
 from functools import lru_cache, wraps
 from inspect import signature
 
 import numpy as np
 from policyengine_core import periods as periods_
+from policyengine_core.errors.read_only_simulation_error import refuse_on_read_only
 from policyengine_core.parameters import Parameter, ParameterScale
 from policyengine_core.parameters.parameter_node import change_counting_nodes
 from policyengine_core.simulations import Simulation as CoreSimulation
@@ -87,6 +90,136 @@ REJECTED_DATASET_INPUTS = (
 # fallback formula as ownership of the input. This declaration permits source
 # delivery; it does not permit synthesizing a default value when data are absent.
 DATASET_SOURCE_INPUTS = frozenset({"is_spm_independent_minor_role"})
+
+# County FIPS keeps its lazy SPM_GEOGRAPHY_REQUIRED diagnostic.
+GEOGRAPHY_CODE_WIDTHS = {
+    "block_geoid": 15,
+    "cbsa_code": 5,
+    "place_fips": 5,
+    "puma": 5,
+    "three_digit_zip_code": 3,
+    "tract_geoid": 11,
+    "zcta": 5,
+    "zip_code": 5,
+}
+
+TEXT_GEOGRAPHY_INPUT_FORMS = {
+    **{
+        name: f"text or an exact nonnegative whole number with at most {width} digits"
+        for name, width in GEOGRAPHY_CODE_WIDTHS.items()
+    },
+    "county_str": 'a county name string (for example "AUTAUGA_COUNTY_AL")',
+    "sldl": 'a three-character string (for example "001")',
+    "sldu": 'a three-character string (for example "001")',
+    "state_code_str": 'a two-letter string (for example "CA")',
+    "state_group_str": 'a state-group string (for example "CONTIGUOUS_US")',
+    "tax_unit_state": 'a two-letter string (for example "CA")',
+    "vtd": 'a text code (for example "001")',
+}
+
+
+def _is_active_text_geography_variable(variable):
+    return (
+        variable is not None
+        and variable.value_type is str
+        and not variable.is_neutralized
+        and not getattr(variable, "is_deleted", False)
+    )
+
+
+def validate_text_geography_input(variable_name, value):
+    """Restore leading zeroes on numeric codes without changing supplied text."""
+    expected_form = TEXT_GEOGRAPHY_INPUT_FORMS.get(variable_name)
+    if expected_form is None:
+        return value
+
+    import h5py
+
+    if isinstance(value, h5py.Dataset):
+        # HDF5 marks variable-length strings on an object dtype. Both string
+        # encodings can pass through to Core without reading the column here.
+        if h5py.check_string_dtype(value.dtype) is not None:
+            return value
+        # Pass the materialized values to Core if they survive validation.
+        value = value[()]
+    width = GEOGRAPHY_CODE_WIDTHS.get(variable_name)
+    error = f"{variable_name} must be supplied as {expected_form}."
+
+    def code_limit(dtype):
+        # Beyond the consecutive integers of this float type, a rounded
+        # identifier can look integral even though its last digits were lost.
+        limit = 10**width
+        if dtype.kind == "f":
+            limit = min(limit, 2 ** (np.finfo(dtype).nmant + 1))
+        return limit
+
+    # Keep the precision of typed columns and the individual types in
+    # mixed Python sequences (e.g. ["2134", 2134, True]).
+    array = np.asarray(value, dtype=None if hasattr(value, "dtype") else object)
+    if array.dtype.kind in "SUT" or not array.size:
+        return value
+    if array.dtype.kind in "bc":
+        raise ValueError(error)
+    if array.dtype.kind in "iuf":
+        if array.dtype.kind == "f":
+            missing = np.isnan(array)
+            has_missing = missing.any()
+            codes = array[~missing] if has_missing else array
+        else:
+            has_missing = False
+            codes = array
+        if not codes.size:
+            return value
+        if width is None:
+            raise ValueError(error)
+        limit = code_limit(codes.dtype)
+        exceeds_limit = (
+            codes.dtype.kind == "f" or limit <= np.iinfo(codes.dtype).max
+        ) and (codes >= limit).any()
+        if (
+            (codes < 0).any()
+            or exceeds_limit
+            or (codes.dtype.kind == "f" and (codes != np.trunc(codes)).any())
+        ):
+            raise ValueError(error)
+        padded = np.char.zfill(codes.astype(np.int64, copy=False).astype(str), width)
+        if has_missing:
+            # Keep the original missing marker, including pandas.NA.
+            result = np.array(value, dtype=object, copy=True)
+            result[~missing] = padded
+            return result
+        return padded.item() if padded.ndim == 0 else padded
+
+    # Core's situation holders and mixed columns use object arrays. Copy
+    # only when a numeric entry needs replacing, never mutate caller data.
+    result = None
+    for index, item in enumerate(array.flat):
+        if not isinstance(item, (numbers.Number, np.bool_)):
+            continue
+        if isinstance(item, (float, np.floating)) and np.isnan(item):
+            continue
+        numeric_item = int(item) if isinstance(item, np.integer) else item
+        item_dtype = (
+            np.asarray(item).dtype
+            if isinstance(item, (float, np.floating))
+            else np.dtype(np.int64)
+        )
+        if (
+            width is None
+            or isinstance(item, (bool, np.bool_))
+            or not isinstance(numeric_item, (numbers.Real, Decimal))
+            or (isinstance(numeric_item, Decimal) and not numeric_item.is_finite())
+            or not 0 <= numeric_item < code_limit(item_dtype)
+            or numeric_item != int(numeric_item)
+        ):
+            raise ValueError(error)
+        if result is None:
+            result = array.copy()
+        result.flat[index] = str(int(item)).zfill(width)
+    if result is None:
+        return value
+    return result.item() if result.ndim == 0 else result
+
 
 COUNTY_FIPS_PATTERN = re.compile(r"[0-9]{5}")
 
@@ -1125,6 +1258,28 @@ class SPMSimulationMixin:
         # Core applies the reform set to the system after building the
         # populations, and does not bind them to the result.
         self._rebind_holders()
+        # Core's situation builder writes holders directly on this simulation.
+        # Dataset inputs already pass through set_input during loading.
+        if not getattr(self, "is_over_dataset", False):
+            registered = self.tax_benefit_system.variables
+            for variable_name in (
+                TEXT_GEOGRAPHY_INPUT_FORMS.keys() & self.input_variables
+            ):
+                variable = registered.get(variable_name)
+                if not _is_active_text_geography_variable(variable):
+                    continue
+                holder = self.get_holder(variable_name)
+                for known_period in dict.fromkeys(holder.get_known_periods()):
+                    if (
+                        variable.end is not None
+                        and known_period.start.date > variable.end
+                    ):
+                        continue
+                    array = holder.get_array(known_period, self.branch_name)
+                    if array is not None:
+                        repaired = validate_text_geography_input(variable_name, array)
+                        if repaired is not array:
+                            holder.set_input(known_period, repaired, self.branch_name)
         # Core sets ``trace`` before this simulation owns its policy state.
         self._isolate_parameter_tracing()
         # Every input path - situation builder, dataset loader, direct
@@ -1579,6 +1734,14 @@ class SPMSimulationMixin:
         # measurement/resource outputs here without loading the population twice.
         # Household situation overrides remain available for model unit tests;
         # public consumers validate their household input contract separately.
+        if variable_name in TEXT_GEOGRAPHY_INPUT_FORMS:
+            refuse_on_read_only(self, "set_input")
+            variable = self.tax_benefit_system.variables.get(variable_name)
+            if _is_active_text_geography_variable(variable) and (
+                variable.end is None
+                or periods_.period(period).start.date <= variable.end
+            ):
+                value = validate_text_geography_input(variable_name, value)
         if (
             getattr(self, "is_over_dataset", False)
             and variable_name in REJECTED_DATASET_INPUTS
