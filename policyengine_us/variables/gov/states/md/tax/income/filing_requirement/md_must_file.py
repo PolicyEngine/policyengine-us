@@ -25,15 +25,15 @@ class md_must_file(Variable):
     def formula(tax_unit, period, parameters):
         # § 10-805(a)(2) and (b)(1): gross income with Maryland modifications
         # "exceeds" the level. Gross income is a 32-bit total with Social
-        # Security taken back out, which can be a cent or two off.
+        # Security taken back out, so compare it to the cent.
         excess = tax_unit("md_gross_income", period) - tax_unit(
             "md_minimum_filing_level", period
         )
-        exceeds_level = np.round(excess, 1) > 0
+        exceeds_level = np.round(excess, 2) > 0
         # § 10-805(a)(1): or the resident "would be required to file a federal
         # income tax return under § 6012(a)" after leaving out Social Security.
         # The federal test counts taxable Social Security, so it answers this
-        # only for filers with none.
+        # only for filers with none. The rest have only the test above.
         federal_return_due = tax_unit("tax_unit_is_required_to_file", period) & (
             add(tax_unit, period, ["taxable_social_security"]) == 0
         )

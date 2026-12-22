@@ -33490,7 +33490,7 @@ candidates:
   years:
     from: 2021
     type: tax
-  question: Must a married person filing separately file a Maryland return, and so owe Maryland and county income tax, at any gross income, as Tax-General 10-805(a)(1) and 26 USC 6012 require, or only from the single filing level, as the resident booklet's tables show?
+  question: Must a married person filing separately file a Maryland return, and so owe Maryland and county income tax, from the first dollar of gross income, as Tax-General 10-805(a)(1) and 26 USC 6012 require, or only from the single filing level, as the resident booklet's tables show?
   sources:
   - kind: statute
     citation: Md. Code, Tax-General 10-805(a)(1)

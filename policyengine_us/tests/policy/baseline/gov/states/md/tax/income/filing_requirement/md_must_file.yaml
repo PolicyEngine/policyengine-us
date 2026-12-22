@@ -621,7 +621,7 @@
     # 90 + 4.75% x 5,088.23 = 331.69.
     md_income_tax_before_credits: [0, 0, 331.69]
 
-- name: Married people filing separately must file at any income
+- name: Married people filing separately must file from the first dollar
   # 10-805(a)(1): a return is due from a resident who "would be required to file a
   # federal income tax return under § 6012(a)". That section has no standard
   # deduction exception for a married person whose spouse files separately. The
@@ -770,6 +770,43 @@
     md_minimum_filing_level: [16_100, 16_100, 16_100]
     md_gross_income: [16_100, 16_100, 16_100]
     md_must_file: [true, false, false]
+
+- name: Cents decide at the level (2025)
+  # In 32-bit arithmetic the first filer's incomes add up to $15,750.001, but the
+  # true total is the level itself. The second filer is one cent over it, through a
+  # Maryland addition that federal gross income leaves out.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 12_000.19
+        taxable_interest_income: 3_000.10
+        non_qualified_dividend_income: 749.71
+      person2:
+        age: 40
+        employment_income: 15_000
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        filing_status: SINGLE
+      tax_unit2:
+        members: [person2]
+        filing_status: SINGLE
+        md_other_additions: 750.01
+    households:
+      household1:
+        members: [person1]
+        state_code: MD
+      household2:
+        members: [person2]
+        state_code: MD
+  output:
+    tax_unit_is_required_to_file: [false, false]
+    md_must_file: [false, true]
+    # 15,750.01 - 3,350 - 3,200 = 9,200.01; 90 + 4.75% x 6,200.01 = 384.50.
+    md_income_tax_before_credits: [0, 384.50]
 
 - name: Blindness does not raise the level
   # The federal threshold for 2025 is $17,750 for a blind single filer.

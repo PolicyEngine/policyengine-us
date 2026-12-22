@@ -61,8 +61,11 @@ class tax_unit_is_required_to_file(Variable):
         # stacking amount, which is net of line 44 and worksheet line 2b and
         # includes the line 50 housing deduction.
         section_911_exclusion = section_911_gross_exclusion(tax_unit, period)
-        gross_income = add(tax_unit, period, ["irs_gross_income"]) + (
-            section_911_exclusion
+        # Rounded to the cent: a 32-bit sum of several incomes that equals the
+        # threshold can come out a fraction of a cent above it.
+        gross_income = np.round(
+            add(tax_unit, period, ["irs_gross_income"]) + section_911_exclusion,
+            2,
         )
         p = parameters(period).gov.irs
         exemption_amount = (
