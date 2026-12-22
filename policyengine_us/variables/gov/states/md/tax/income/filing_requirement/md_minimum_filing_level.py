@@ -7,7 +7,7 @@ class md_minimum_filing_level(Variable):
     label = "Maryland minimum filing level"
     unit = USD
     documentation = (
-        "The Maryland gross income at which a resident must file a Maryland "
+        "The Maryland gross income above which a resident must file a Maryland "
         "income tax return, by filing status and age."
     )
     definition_period = YEAR
@@ -35,12 +35,11 @@ class md_minimum_filing_level(Variable):
         aged_count = tax_unit("aged_head", period).astype(int) + tax_unit(
             "aged_spouse", period
         ).astype(int)
-        # § 6012(a) makes a married person filing separately file at any
-        # income. The Comptroller's tables give that person the single level
-        # instead, with nothing more at 65 or over. Years without a published
-        # table keep that treatment.
-        separate = filing_status == filing_status.possible_values.SEPARATE
-        age_addition = where(
-            separate, 0, aged_count * p.aged_or_blind.amount[filing_status]
+        level = (
+            p.amount[filing_status] + aged_count * p.aged_or_blind.amount[filing_status]
         )
-        return p.amount[filing_status] + age_addition
+        # § 6012(a) has no standard deduction exception for a married person
+        # filing separately, so the amount is the exemption amount: zero. The
+        # Comptroller's tables print the single level for that person.
+        separate = filing_status == filing_status.possible_values.SEPARATE
+        return where(separate, 0, level)

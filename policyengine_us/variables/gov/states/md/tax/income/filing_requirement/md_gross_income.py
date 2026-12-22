@@ -9,9 +9,9 @@ class md_gross_income(Variable):
     unit = USD
     documentation = (
         "The income that Maryland compares with its minimum filing level: "
-        "federal gross income without Social Security, plus Maryland "
-        "additions. A single filer who can be claimed as a dependent also "
-        "takes off Maryland subtractions."
+        "federal gross income without Social Security, plus foreign income "
+        "excluded under IRC 911 and Maryland additions. A single filer who "
+        "can be claimed as a dependent also takes off Maryland subtractions."
     )
     definition_period = YEAR
     defined_for = StateCode.MD

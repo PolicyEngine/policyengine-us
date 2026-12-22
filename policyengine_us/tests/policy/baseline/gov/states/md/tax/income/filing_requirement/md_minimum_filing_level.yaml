@@ -4,6 +4,11 @@
 # household, surviving spouse.
 # Table 2, taxpayers 65 or over: single, joint with one spouse 65 or over, joint
 # with both, married filing separately, head of household, surviving spouse.
+#
+# The model matches the tables except for married people filing separately, whose
+# table amount is the single level under 65. Tax-General 10-805 uses "the amount
+# specified in § 6012(a) of the Internal Revenue Code", which gives them only the
+# exemption amount: zero from 2018.
 
 - name: 2021 minimum filing levels match the booklet tables
   # https://interactive.marylandtaxes.gov/Individuals/iFile_ChooseForm/PriorYearForms/Resident_Booklet_2021.pdf#page=7
@@ -29,13 +34,13 @@
     md_minimum_filing_level:
       - 12_550
       - 25_100
-      - 12_550
+      - 0
       - 18_800
       - 25_100
       - 14_250
       - 26_450
       - 27_800
-      - 12_550
+      - 0
       - 20_500
       - 26_450
 
@@ -63,13 +68,13 @@
     md_minimum_filing_level:
       - 12_950
       - 25_900
-      - 12_950
+      - 0
       - 19_400
       - 25_900
       - 14_700
       - 27_300
       - 28_700
-      - 12_950
+      - 0
       - 21_150
       - 27_300
 
@@ -97,13 +102,13 @@
     md_minimum_filing_level:
       - 13_850
       - 27_700
-      - 13_850
+      - 0
       - 20_800
       - 27_700
       - 15_700
       - 29_200
       - 30_700
-      - 13_850
+      - 0
       - 22_650
       - 29_200
 
@@ -131,13 +136,13 @@
     md_minimum_filing_level:
       - 14_600
       - 29_200
-      - 14_600
+      - 0
       - 21_900
       - 29_200
       - 16_550
       - 30_750
       - 32_300
-      - 14_600
+      - 0
       - 23_850
       - 30_750
 
@@ -165,13 +170,13 @@
     md_minimum_filing_level:
       - 15_750
       - 31_500
-      - 15_750
+      - 0
       - 23_625
       - 31_500
       - 17_750
       - 33_100
       - 34_700
-      - 15_750
+      - 0
       - 25_625
       - 33_100
 
@@ -180,13 +185,10 @@
   # amount specified in § 6012(a) of the Internal Revenue Code": the basic
   # standard deduction, plus one additional standard deduction for each spouse
   # aged 65 or over.
-  # Rev. Proc. 2025-32, section 4.14: $16,100 single or separate, $32,200 joint
+  # Rev. Proc. 2025-32, section 4.14: $16,100 single, $32,200 joint
   # or surviving spouse, $24,150 head of household. At 65 or over, $2,050 more for
   # an unmarried person and $1,650 more for a married person or surviving spouse.
   # https://www.irs.gov/pub/irs-drop/rp-25-32.pdf#page=18
-  # The level for married people filing separately follows the 2021 to 2025
-  # tables: the single level, with nothing more at 65 or over. It does not follow
-  # IRC 6012(a), which makes them file at any income.
   period: 2026
   absolute_error_margin: 0
   input:
@@ -209,12 +211,12 @@
     md_minimum_filing_level:
       - 16_100
       - 32_200
-      - 16_100
+      - 0
       - 24_150
       - 32_200
       - 18_150 # 16,100 + 2,050
       - 33_850 # 32,200 + 1,650
       - 35_500 # 32,200 + 2 x 1,650
-      - 16_100
+      - 0
       - 26_200 # 24,150 + 2,050
       - 33_850 # 32,200 + 1,650

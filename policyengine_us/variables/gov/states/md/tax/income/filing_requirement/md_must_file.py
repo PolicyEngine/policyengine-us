@@ -6,7 +6,8 @@ class md_must_file(Variable):
     entity = TaxUnit
     label = "Must file a Maryland income tax return"
     documentation = (
-        "Whether Maryland gross income reaches the minimum filing level. "
+        "Whether Maryland gross income exceeds the minimum filing level, or "
+        "federal law would require a return without Social Security. "
         "Someone who does not have to file is not liable for State or county "
         "income tax, but may file to claim refundable credits. "
         "Self-employment does not change the level. The separate federal duty "
@@ -18,12 +19,28 @@ class md_must_file(Variable):
     reference = (
         "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-805&enactments=false",
         "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-809&enactments=false",
-        # Instruction 1, step e.
-        "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=10",
+        "https://www.law.cornell.edu/uscode/text/26/6012#a",
     )
 
     def formula(tax_unit, period, parameters):
-        # Instruction 1: "You must file a Maryland return if your Maryland
-        # gross income equals or exceeds the income levels".
-        gross_income = tax_unit("md_gross_income", period)
-        return gross_income >= tax_unit("md_minimum_filing_level", period)
+        # § 10-805(a)(2) and (b)(1): gross income with Maryland modifications
+        # "exceeds" the level. Gross income is a 32-bit total with Social
+        # Security taken back out, which can be a cent or two off.
+        excess = tax_unit("md_gross_income", period) - tax_unit(
+            "md_minimum_filing_level", period
+        )
+        exceeds_level = np.round(excess, 1) > 0
+        # § 10-805(a)(1): or the resident "would be required to file a federal
+        # income tax return under § 6012(a)" after leaving out Social Security.
+        # The federal test counts taxable Social Security, so it answers this
+        # only for filers with none.
+        federal_return_due = tax_unit("tax_unit_is_required_to_file", period) & (
+            add(tax_unit, period, ["taxable_social_security"]) == 0
+        )
+        # § 10-805(b) alone covers a single filer who can be claimed as a
+        # dependent.
+        filing_status = tax_unit("filing_status", period)
+        dependent = tax_unit("head_is_dependent_elsewhere", period) & (
+            filing_status == filing_status.possible_values.SINGLE
+        )
+        return exceeds_level | (federal_return_due & ~dependent)

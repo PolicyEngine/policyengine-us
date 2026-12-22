@@ -1,6 +1,7 @@
 # How credits work for someone who does not have to file. State and county tax
 # before credits are zero (Tax-General 10-809(1)), so nothing comes off the
-# refundable credits. The filer may still claim them (10-809(2)).
+# refundable credits. The filer may still file to claim the earned income credit
+# (10-704) and the child tax credit (10-751): 10-809(2).
 # https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-809&enactments=false
 
 - name: Couple with one child and $25,000 of wages keeps the whole refundable credit
@@ -79,6 +80,14 @@
 - name: Refundable child care credit has no tax taken off in 2021
   # The federal child care credit was refundable in 2021, so a parent below the
   # $18,800 head of household level can have one.
+  # 10-716(e): "If the credit allowed under this section in any taxable year exceeds
+  # the State income tax for that taxable year, the taxpayer may claim a refund in
+  # the amount of the excess". 10-716(a)(4) makes anyone "filing an income tax
+  # return" a taxpayer. 10-809(2) does not list 10-716. The booklet covers it: "To
+  # claim ... a refundable credit (see Instruction 21), you must file a Maryland
+  # return."
+  # https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-716&enactments=false
+  # https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=10
   period: 2021
   absolute_error_margin: 0.01
   input:
