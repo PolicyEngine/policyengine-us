@@ -11571,8 +11571,8 @@ candidates:
     - policyengine_us/parameters/gov/states/mn/tax/payroll/unemployment/default_rate.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12789
-  state: open
-  note: 'The default rate uses the department''s assigned rates, because it publishes no averages from which to compute the statute''s total for an industry below 1.00%. The reading matters only for those industries. Rates before 2018 come from the single new-employer rate then in force, which was above the minimum on either reading.'
+  state: ruled
+  note: 'On the statute''s words the 1% minimum covers the total rate. PolicyEngine uses the department''s published industry rates because the statute has the commissioner compute the industry average, and the published rate is the only figure we have for it. That fills a gap in the inputs and does not override the statute. If a published 1.00% is the industry''s true average, both readings give the same rate, 1.596% in 2026 and 2027, because that total is already above 1%. They differ only for an industry whose true average is below 1.00%, so a published average below 1.00% would reopen this. Rates before 2018 come from the single general new-employer rate then in force, which was above the minimum on either reading.'
 - id: us-mn:wagering-losses-itemized-limitation-exclusion
   program: income-tax
   years:
