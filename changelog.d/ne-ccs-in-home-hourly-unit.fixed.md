@@ -1,1 +1,1 @@
-Nebraska's child care subsidy pays in-home providers by the hour even when the household leaves out its care hours.
+Nebraska's child care subsidy no longer pays $0 for in-home care when the household leaves out its care hours.

@@ -1,9 +1,9 @@
-- name: SNAP eligible household with (max - contribution) > min.
+- name: SNAP-eligible household less than $95 below the maximum gets the $95 minimum.
   period: 2022
   input:
     is_snap_eligible: true
-    snap_max_allotment: 3
-    snap_normal_allotment: 1
+    snap_max_allotment: 3 * 12
+    snap_normal_allotment: 1 * 12
     state_code: CA
   output:
     snap_emergency_allotment: 95 * 12
@@ -12,8 +12,8 @@
   period: 2022
   input:
     is_snap_eligible: false
-    snap_max_allotment: 3
-    snap_normal_allotment: 1
+    snap_max_allotment: 3 * 12
+    snap_normal_allotment: 1 * 12
     state_code: CA
   output:
     snap_emergency_allotment: 0
@@ -22,8 +22,8 @@
   period: 2022
   input:
     is_snap_eligible: true
-    snap_max_allotment: 2
-    snap_normal_allotment: 1
+    snap_max_allotment: 2 * 12
+    snap_normal_allotment: 1 * 12
     state_code: CA
   output:
     snap_emergency_allotment: 95 * 12
@@ -42,8 +42,8 @@
   period: 2024
   input:
     is_snap_eligible: true
-    snap_max_allotment: 3
-    snap_normal_allotment: 1
+    snap_max_allotment: 3 * 12
+    snap_normal_allotment: 1 * 12
     state_code: CA
   output:
     snap_emergency_allotment: 0
@@ -199,3 +199,299 @@
     snap:
       2021-03: 0
       2021-04: 0
+
+# FNS, Questions and Answers - SNAP Emergency Allotments (May 20, 2021):
+# questions 18 to 20 give no emergency allotment to a household whose income
+# leaves it a zero benefit, and give one to a household with the minimum
+# benefit. Question 15 leaves a state supplement out of the base benefit.
+# https://web.archive.org/web/20251117084029/https://fns-prod.azureedge.us/sites/default/files/resource-files/EA%20QAs_5_20_2021_FINAL.pdf#page=5
+- name: Case 9, Washington families of three get an emergency allotment with a $1 regular benefit and none with a zero benefit.
+  period: 2022-01
+  input:
+    people:
+      zero_parent: {age: 30, employment_income: 43_200}
+      zero_child_1: {age: 8}
+      zero_child_2: {age: 4}
+      one_dollar_parent: {age: 30, employment_income: 35_505}
+      one_dollar_child_1: {age: 8}
+      one_dollar_child_2: {age: 4}
+      just_under_parent: {age: 30, employment_income: 35_520}
+      just_under_child_1: {age: 8}
+      just_under_child_2: {age: 4}
+    tax_units:
+      zero: {members: [zero_parent, zero_child_1, zero_child_2]}
+      one_dollar: {members: [one_dollar_parent, one_dollar_child_1, one_dollar_child_2]}
+      just_under: {members: [just_under_parent, just_under_child_1, just_under_child_2]}
+    spm_units:
+      zero: {members: [zero_parent, zero_child_1, zero_child_2], tanf: 0}
+      one_dollar: {members: [one_dollar_parent, one_dollar_child_1, one_dollar_child_2], tanf: 0}
+      just_under: {members: [just_under_parent, just_under_child_1, just_under_child_2], tanf: 0}
+    households:
+      zero: {members: [zero_parent, zero_child_1, zero_child_2], state_code: WA}
+      one_dollar: {members: [one_dollar_parent, one_dollar_child_1, one_dollar_child_2], state_code: WA}
+      just_under: {members: [just_under_parent, just_under_child_1, just_under_child_2], state_code: WA}
+  output:
+    # Washington has no net income test for these families, so all three are
+    # eligible. Monthly wages less 20% and the $177 standard deduction:
+    # $3,600 - $720 - $177 = $2,703; $2,958.75 - $591.75 - $177 = $2,190;
+    # $2,960 - $592 - $177 = $2,191. The contribution is 30%, rounded up, and
+    # the maximum for three people is $658.
+    meets_snap_net_income_test: [false, false, false]
+    is_snap_eligible: [true, true, true]
+    snap_net_income: [2_703, 2_190, 2_191]
+    snap_expected_contribution: [811, 657, 658]
+    snap_normal_allotment: [0, 1, 0]
+    snap_emergency_allotment: [0, 657, 0]
+    snap: [0, 658, 0]
+
+- name: Case 10, a two-person household with the minimum benefit gets an emergency allotment.
+  period: 2022-01
+  input:
+    people:
+      parent: {age: 30, employment_income: 33_600}
+      child: {age: 8}
+    spm_units:
+      spm_unit: {members: [parent, child], tanf: 0}
+    households:
+      household: {members: [parent, child], state_code: WA}
+  output:
+    # $2,800 - $560 - $177 = $2,063; 30% rounded up is $619, more than the
+    # $459 maximum for two people. The minimum is $20, and $459 - $20 = $439.
+    snap_expected_contribution: 619
+    snap_normal_allotment: 20
+    snap_emergency_allotment: 439
+    snap: 459
+
+- name: Case 11, a maximum's leftover cents bring no emergency allotment.
+  # A reform can set a maximum with cents. Benefits are paid in whole
+  # dollars, so for this allotment a contribution of $658 leaves no benefit.
+  # The model still counts the cents in the regular benefit.
+  period: 2022-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: [WA, WA]
+    is_snap_eligible: [true, true]
+    snap_unit_size: [3, 3]
+    snap_max_allotment: [658.87, 658.87]
+    snap_expected_contribution: [658, 657]
+  output:
+    snap_normal_allotment: [0.87, 1.87]
+    snap_emergency_allotment: [0, 657]
+
+- name: Case 12, with the minimum benefit set to zero, a one-person household with no benefit left gets no emergency allotment.
+  period: 2022-01
+  input:
+    gov.usda.snap.min_allotment.rate: 0
+    age: [30, 30, 70]
+    state_code: [WA, WA, MD]
+    is_snap_eligible: [true, true, true]
+    snap_unit_size: [1, 1, 1]
+    snap_expected_contribution: [250, 249, 270]
+  output:
+    # The maximum for one person is $250.
+    snap_normal_allotment: [0, 1, 0]
+    snap_emergency_allotment: [0, 249, 0]
+
+- name: Case 13, Maryland's March 2020 supplement does not lower the emergency allotment.
+  period: 2020-03
+  input:
+    # Yearly inputs are keyed by year: a month test period other than January
+    # would store them for a year starting that month.
+    age:
+      2020: [70, 70, 70, 70, 30]
+    state_code:
+      2020: [MD, MD, MD, MD, MD]
+    is_snap_eligible: [true, true, true, true, true]
+    snap_unit_size: [3, 1, 1, 1, 1]
+    snap_expected_contribution: [509, 300, 174, 100, 174]
+  output:
+    # The federal benefits are $0, the $16 minimum, $20, $94 and $20.
+    # Maryland raises the second and third, which have an older member, to
+    # $30. The emergency allotment is the maximum ($509 for three people, $194
+    # for one) minus the federal benefit.
+    snap_normal_allotment: [0, 30, 30, 94, 20]
+    snap_emergency_allotment: [0, 178, 174, 100, 174]
+
+- name: Case 14, Maryland households with an older member in January 2022.
+  period: 2022-01
+  input:
+    age: [70, 70]
+    state_code: [MD, MD]
+    is_snap_eligible: [true, true]
+    snap_unit_size: [3, 1]
+    snap_expected_contribution: [658, 300]
+  output:
+    # Maryland paid no supplement from April 2020 to February 2023.
+    snap_normal_allotment: [0, 20]
+    snap_emergency_allotment: [0, 230]
+
+- name: Case 15, a retired Maryland resident with the minimum benefit, March and April 2020.
+  period: 2020
+  input:
+    age: 70
+    social_security_retirement: 13_200
+    state_code: MD
+  output:
+    # $1,100 a month less the $167 standard deduction is $933; 30% rounded up
+    # is $280, more than the $194 maximum, so the federal benefit is the $16
+    # minimum. Maryland adds $14 in March 2020 and nothing in April.
+    snap_expected_contribution:
+      2020-03: 280
+      2020-04: 280
+    snap_normal_allotment:
+      2020-02: 30
+      2020-03: 30
+      2020-04: 16
+    snap_emergency_allotment:
+      2020-02: 0
+      2020-03: 178
+      2020-04: 178
+    snap:
+      2020-02: 30
+      2020-03: 208
+      2020-04: 194
+
+- name: Case 16, no emergency allotment after February 2023, whatever the regular benefit.
+  period: 2023-03
+  input:
+    state_code:
+      2023: [WA, WA, WA]
+    is_snap_eligible: [true, true, true]
+    snap_unit_size: [3, 1, 3]
+    snap_expected_contribution: [740, 200, 200]
+  output:
+    # The maximum is $740 for three people and $281 for one.
+    snap_normal_allotment: [0, 81, 540]
+    snap_emergency_allotment: [0, 0, 0]
+
+- name: Case 17, an Idaho family that is eligible with a zero regular benefit gets no emergency allotment.
+  period: 2020-10
+  input:
+    people:
+      parent: {age: {2020: 30}, unemployment_compensation: {2020: 23_520}}
+      child_1: {age: {2020: 8}}
+      child_2: {age: {2020: 4}}
+    spm_units:
+      spm_unit: {members: [parent, child_1, child_2], tanf: {2020: 0}}
+    households:
+      household: {members: [parent, child_1, child_2], state_code: {2020: ID}}
+  output:
+    # $1,960 a month is under the $2,353 gross limit. Less the $167 standard
+    # deduction it is $1,793, under the $1,810 net limit, so the family is
+    # eligible. 30% rounded up is $538, more than the $535 maximum for three
+    # people. Question 18: households with zero benefits "because their income
+    # is too high" are "not entitled to EA". Idaho paid emergency allotments
+    # from March 2020 to March 2021.
+    snap_gross_income: 1_960
+    snap_net_income: 1_793
+    snap_expected_contribution: 538
+    is_snap_eligible: true
+    snap_normal_allotment: 0
+    snap_emergency_allotment: 0
+    snap: 0
+
+- name: Case 18, an Idaho family with a regular benefit gets its last emergency allotment in March 2021.
+  period: 2021
+  input:
+    state_code: ID
+    snap_unit_size: 3
+    is_snap_eligible:
+      2021-03: true
+      2021-04: true
+    snap_expected_contribution:
+      2021-03: 416
+      2021-04: 416
+  output:
+    # The maximum is $616 for three people. $616 - $416 = $200.
+    snap_normal_allotment:
+      2021-03: 200
+      2021-04: 200
+    snap_emergency_allotment:
+      2021-03: 416
+      2021-04: 0
+    snap:
+      2021-03: 616
+      2021-04: 200
+
+- name: Case 19, New Jersey and DC pay no supplement in a month with emergency allotments.
+  period: 2024-01
+  input:
+    # A reform that brings emergency allotments back.
+    gov.usda.snap.emergency_allotment.allowed: true
+    age: [30, 30]
+    state_code: [NJ, DC]
+    is_snap_eligible: [true, true]
+    snap_unit_size: [1, 1]
+    snap_expected_contribution: [400, 400]
+  output:
+    # The federal minimum is $23 and the maximum is $291 for one person. New
+    # Jersey supplements a "federal SNAP benefit" under $95 (N.J.S.A.
+    # 44:10-111) and DC a "federally funded benefit" under $30 (D.C. Code
+    # 4-261.04(a)). With the emergency allotment the federal benefit is $291.
+    # DC also pays a separate local benefit of 10% of the maximum, $29.10.
+    snap_normal_allotment: [23, 23]
+    snap_emergency_allotment: [268, 268]
+    snap: [291, 320.1]
+
+- name: Case 20, New Jersey and DC pay their supplements where the state has no emergency allotments.
+  period: 2024-01
+  input:
+    # The same reform, with neither place taking part.
+    gov.usda.snap.emergency_allotment.allowed: true
+    gov.usda.snap.emergency_allotment.in_effect.NJ: false
+    gov.usda.snap.emergency_allotment.in_effect.DC: false
+    age: [30, 30]
+    state_code: [NJ, DC]
+    is_snap_eligible: [true, true]
+    snap_unit_size: [1, 1]
+    snap_expected_contribution: [400, 400]
+  output:
+    snap_normal_allotment: [95, 30]
+    snap_emergency_allotment: [0, 0]
+
+- name: Case 21, a regular benefit supplied above the calculated one is brought to the maximum and no higher.
+  period: 2022-01
+  input:
+    state_code: [WA, WA]
+    is_snap_eligible: [true, true]
+    snap_unit_size: [3, 3]
+    snap_expected_contribution: [643, 643]
+    snap_normal_allotment: [15, 300]
+  output:
+    # The calculated benefit is $658 - $643 = $15 in both households.
+    snap_emergency_allotment: [643, 358]
+    snap: [658, 658]
+
+- name: Case 22, the federal $1 increase in small benefits is part of the regular federal benefit.
+  period: 2022-01
+  input:
+    # Federal rules raised benefits of $1, $3 and $5 by $1 until March 2017. A
+    # reform can bring that back.
+    gov.usda.snap.low_allotment_uplift: [1, 3, 5]
+    state_code: WA
+    is_snap_eligible: true
+    snap_unit_size: 3
+    snap_expected_contribution: 657
+  output:
+    # $658 - $657 = $1, raised to $2.
+    snap_normal_allotment: 2
+    snap_emergency_allotment: 656
+    snap: 658
+
+- name: Case 23, a regular benefit entered for Maryland in March 2020 counts as federal.
+  period: 2020-03
+  input:
+    age:
+      2020: [70, 70, 70]
+    state_code:
+      2020: [MD, MD, MD]
+    is_snap_eligible: [true, true, true]
+    snap_unit_size: [1, 1, 1]
+    snap_expected_contribution: [300, 300, 300]
+    snap_normal_allotment: [94, 10, 30]
+  output:
+    # The maximum is $194. The model would calculate $16 of federal benefit and
+    # a $14 supplement. $94 and $10 differ from that $30, so all of each is
+    # federal. $30 is the calculated amount, so $16 of it is federal.
+    snap_emergency_allotment: [100, 184, 178]
+    snap: [194, 194, 208]
