@@ -6,10 +6,10 @@ values:
   # net income exceeds the SNAP Thrifty Food Plan for the household size"
   # (page 4). A household whose 30 percent, rounded up, equals the maximum
   # allotment gets no benefit but does not exceed it, so it stays eligible.
-  # The letter's rule for households in which all members receive TANF or SSI
-  # (pages 2-3) still denies at a zero allotment. The model knows each
-  # member's SSI but only the unit's TANF cash, so it applies the comparison
-  # unless every member receives SSI.
+  # The letter's rule for households also categorically eligible through TANF
+  # or SSI (pages 2-3) still denies at a zero allotment. That takes TANF or
+  # SSI for all members. The model knows each member's SSI but only the unit's
+  # TANF cash, so it applies the comparison unless every member receives SSI.
   2024-11-01:
     - ND
 

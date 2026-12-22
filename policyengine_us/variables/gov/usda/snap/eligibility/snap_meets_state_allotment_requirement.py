@@ -20,10 +20,13 @@ class snap_meets_state_allotment_requirement(Variable):
         "zero allotment only where 30 percent of its net income, before "
         "rounding, exceeds the maximum allotment or every SNAP household "
         "member receives SSI. TANF cash is read for the whole unit, not for "
-        "each member, so any TANF cash counts in Mississippi and Nebraska. A "
-        "North Dakota household fully covered by TANF cash, or by a mix of "
-        "TANF cash and SSI, stays eligible with no benefit when its 30 "
-        "percent, rounded up, equals the maximum, though the state denies it. "
+        "each member, so any TANF cash counts in Mississippi and Nebraska, and "
+        "the model cannot tell whether TANF covers every member in North "
+        "Dakota. A North Dakota household that is categorically eligible "
+        "through TANF cash, alone or with SSI, therefore stays eligible with "
+        "no benefit when its 30 percent, rounded up, equals the maximum, "
+        "though the state denies it. A household whose members all receive "
+        "SSI is still denied at a zero allotment, with or without TANF cash. "
         "The screen leaves out households eligible only under the regular "
         "tests, and households categorically eligible through TANF cash or SSI "
         "that are not also broad-based categorically eligible. California's "
@@ -79,11 +82,14 @@ class snap_meets_state_allotment_requirement(Variable):
         allotment = spm_unit("snap_allotment_before_eligibility", period)
         # From November 2024 North Dakota denies BBCE households only where 30
         # percent of net income, before rounding up, exceeds the maximum
-        # allotment. It still denies at a zero allotment where all members
-        # receive TANF or SSI. The model can tell that only for SSI, so a
-        # household fully covered by TANF cash, or by a mix of TANF cash and
-        # SSI, stays eligible with no benefit when its 30 percent, rounded up,
-        # equals the maximum.
+        # allotment. It still denies at a zero allotment where the household
+        # is also categorically eligible through TANF or SSI, which takes TANF
+        # or SSI for every member (Manual Letter 3878, page 2). The model
+        # reads TANF cash for the whole unit, so it cannot tell whether TANF
+        # covers every member. It applies the zero-allotment rule only where
+        # all members receive SSI, with or without TANF cash. A household that
+        # qualifies through TANF cash, alone or with SSI, stays eligible with
+        # no benefit when its 30 percent, rounded up, equals the maximum.
         unrounded = (
             np.isin(state, p.eligibility.zero_benefit_denial_unrounded_states)
             & ~all_members_receive_ssi

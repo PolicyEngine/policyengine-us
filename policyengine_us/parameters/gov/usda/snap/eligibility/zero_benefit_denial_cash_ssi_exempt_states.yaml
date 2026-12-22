@@ -4,8 +4,8 @@ description: Of the states in zero_benefit_denial_states, these keep a broad-bas
 # more members"; Idaho's IDAPA 16.03.04.564.02 "All Eligible Three or More
 # Person Households"; Louisiana's LAC 67:III.1957.C and Rhode Island's
 # 1010.30.15 and 1.15.1 all eligible households of three or more; and North
-# Dakota's 430-05-20-80, for households in which all members receive TANF or
-# SSI, says "When a household's net income exceeds the level at which
+# Dakota's 430-05-20-80, for households categorically eligible through TANF
+# or SSI, says "When a household's net income exceeds the level at which
 # benefits are provided, the worker must deny the application" (Manual
 # Letter 3528 archive, revised 10/01/10; Manual Letter 3878, page 3).
 values:
