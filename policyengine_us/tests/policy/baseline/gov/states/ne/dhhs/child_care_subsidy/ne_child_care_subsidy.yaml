@@ -5,6 +5,7 @@
     ne_child_care_subsidy_eligible: true
     ne_child_care_subsidy_family_fee: 0
     ne_child_care_subsidy_maximum_provider_rate: 450
+    age: 4
     ne_child_care_subsidy_provider_type: CENTER
     pre_subsidy_childcare_expenses: 1_200
     state_code: NE
@@ -20,6 +21,7 @@
     ne_child_care_subsidy_eligible: true
     ne_child_care_subsidy_family_fee: 0
     ne_child_care_subsidy_maximum_provider_rate: 80
+    age: 4
     ne_child_care_subsidy_provider_type: CENTER
     pre_subsidy_childcare_expenses: 1_200
     state_code: NE
@@ -34,6 +36,7 @@
     ne_child_care_subsidy_eligible: true
     ne_child_care_subsidy_family_fee: 150
     ne_child_care_subsidy_maximum_provider_rate: 80
+    age: 4
     ne_child_care_subsidy_provider_type: CENTER
     pre_subsidy_childcare_expenses: 1_200
     state_code: NE
@@ -48,10 +51,12 @@
   input:
     people:
       child1:
+        age: 3
         ne_child_care_subsidy_maximum_provider_rate: 100
         ne_child_care_subsidy_provider_type: CENTER
         pre_subsidy_childcare_expenses: 1_800
       child2:
+        age: 5
         ne_child_care_subsidy_maximum_provider_rate: 100
         ne_child_care_subsidy_provider_type: CENTER
         pre_subsidy_childcare_expenses: 0
@@ -72,11 +77,22 @@
   period: 2024
   absolute_error_margin: 0.01
   input:
-    ne_child_care_subsidy_countable_income: 200
-    ne_child_care_subsidy_eligible: true
-    spm_unit_fpg: 100
-    spm_unit_pre_subsidy_childcare_expenses: 50
-    state_code: NE
+    people:
+      parent:
+        age: 30
+      child:
+        age: 4
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        ne_child_care_subsidy_countable_income: 200
+        ne_child_care_subsidy_eligible: true
+        spm_unit_fpg: 100
+        spm_unit_pre_subsidy_childcare_expenses: 50
+    households:
+      household:
+        members: [parent, child]
+        state_code: NE
   output:
     # $50 annual expense less the 7% historical family fee.
     ne_child_care_subsidy: 36
@@ -103,3 +119,976 @@
   output:
     # $100 monthly billed expenses less the $40 family fee.
     ne_child_care_subsidy: 60
+
+- name: Case 7, a teenager without a special need adds nothing to the payment.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      young_child:
+        age: 3
+        ne_child_care_subsidy_maximum_provider_rate: 819
+      teen:
+        age: 15
+    spm_units:
+      spm_unit:
+        members: [parent, young_child, teen]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household:
+        members: [parent, young_child, teen]
+        state_code: NE
+  output:
+    ne_child_care_subsidy_eligible_child: [false, true, false]
+    # 392 NAC 2-004(E) covers children age 12 or younger, so the
+    # $12,000 / 12 monthly bill is for the 3-year-old, capped at $819.
+    ne_child_care_subsidy: 819
+
+- name: Case 8, with no care schedule the fallback pays the covered child's bill.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      young_child:
+        age: 3
+      teen:
+        age: 15
+    spm_units:
+      spm_unit:
+        members: [parent, young_child, teen]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household:
+        members: [parent, young_child, teen]
+        state_code: NE
+  output:
+    # No attending days, so the rate matrix prices nothing for the 3-year-old.
+    ne_child_care_subsidy_maximum_provider_rate: [0, 0, 0]
+    # $12,000 / 12, all of it for the 3-year-old.
+    ne_child_care_subsidy: 1_000
+
+- name: Case 9, a teenager with a special need is a covered child.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      young_child:
+        age: 3
+        ne_child_care_subsidy_maximum_provider_rate: 819
+      teen:
+        age: 15
+        ne_dhhs_has_special_needs: true
+    spm_units:
+      spm_unit:
+        members: [parent, young_child, teen]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households:
+      household:
+        members: [parent, young_child, teen]
+        state_code: NE
+  output:
+    ne_child_care_subsidy_eligible_child: [false, true, true]
+    # $819 for the 3-year-old, and the teenager's $1,000 share, which the
+    # rate matrix does not price without a care schedule.
+    ne_child_care_subsidy: 1_819
+
+- name: Case 10, a child with no eligible provider adds nothing to the payment.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      child_in_care:
+        age: 3
+        ne_child_care_subsidy_maximum_provider_rate: 819
+      child_without_provider:
+        age: 5
+        ne_child_care_subsidy_provider_type: NONE
+    spm_units:
+      spm_unit:
+        members: [parent, child_in_care, child_without_provider]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households:
+      household:
+        members: [parent, child_in_care, child_without_provider]
+        state_code: NE
+  output:
+    ne_child_care_subsidy_provider_eligible: [false, true, false]
+    # 392 NAC 2-004(H) requires an approved provider, so the $24,000 / 12
+    # monthly bill is the 3-year-old's, capped at $819.
+    ne_child_care_subsidy: 819
+
+- name: Case 11, the historical approximation gives the bill to the covered child.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      young_child:
+        age: 4
+      teen:
+        age: 15
+    spm_units:
+      spm_unit:
+        members: [parent, young_child, teen]
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_eligible: true
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household:
+        members: [parent, young_child, teen]
+        state_code: NE
+  output:
+    # No income, so no fee: $12,000 / 12 for the 4-year-old.
+    ne_child_care_subsidy: 1_000
+
+- name: Case 12, the historical approximation pays for an 18-year-old with a special need.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 18
+        ne_dhhs_has_special_needs: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_eligible: true
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: NE
+  output:
+    ne_child_care_subsidy_eligible_child: [false, true]
+    # The eligible 18-year-old gets the $12,000 / 12 monthly bill.
+    ne_child_care_subsidy: 1_000
+
+- name: Case 13, with no care schedule the fallback pays for an 18-year-old with a special need.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 18
+        ne_dhhs_has_special_needs: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: NE
+  output:
+    ne_child_care_subsidy_maximum_provider_rate: [0, 0]
+    # The eligible 18-year-old gets the $12,000 / 12 monthly bill.
+    ne_child_care_subsidy: 1_000
+
+- name: Case 14, a 19-year-old with a special need takes no part of the bill.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 19
+        ne_dhhs_has_special_needs: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: NE
+  output:
+    ne_child_care_subsidy_eligible_child: [false, false]
+    # 392 NAC 2-004(E) covers a child with a special need through age 18.
+    ne_child_care_subsidy: 0
+
+- name: A provider marked NONE receives no September 2025 payment
+  period: 2025-09
+  absolute_error_margin: 0.01
+  input: &no_provider
+    state_code: {2025: NE}
+    age: {2025: 4}
+    ne_child_care_subsidy_provider_type: NONE
+    ne_child_care_subsidy_eligible: true
+    ne_child_care_subsidy_countable_income: 0
+    ne_child_care_subsidy_family_fee: 0
+    spm_unit_pre_subsidy_childcare_expenses: {2025: 1_200}
+  output:
+    # No approved provider, so none of the $1,200 / 12 monthly bill is covered.
+    ne_child_care_subsidy: 0
+
+- name: A provider marked NONE receives no October 2025 payment
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input: *no_provider
+  output:
+    # The provider requirement still excludes the full $100 monthly bill.
+    ne_child_care_subsidy: 0
+
+- name: One bill goes to the covered child under 18 before a covered 18-year-old
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30}
+      younger: {age: 4, ne_child_care_subsidy_maximum_provider_rate: 100}
+      older: {age: 18, is_tax_unit_dependent: true, ne_dhhs_has_special_needs: true, ne_child_care_subsidy_maximum_provider_rate: 500}
+    spm_units: &equal_bill
+      unit: &equal_bill_unit
+        members: [parent, younger, older]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households: &both_children
+      home: {members: [parent, younger, older], state_code: NE}
+  output:
+    # $12,000 / 12 = $1,000 for the 4-year-old, capped at $100.
+    ne_child_care_subsidy: 100
+
+- name: Two equally billed covered children with individually reported charges
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30}
+      younger: {age: 4, pre_subsidy_childcare_expenses: 6_000, ne_child_care_subsidy_maximum_provider_rate: 100}
+      older: {age: 18, is_tax_unit_dependent: true, ne_dhhs_has_special_needs: true, pre_subsidy_childcare_expenses: 6_000, ne_child_care_subsidy_maximum_provider_rate: 500}
+    spm_units: *equal_bill
+    households: *both_children
+  output:
+    # Each $6,000 annual charge is $500/month. The caps give $100 + $500.
+    ne_child_care_subsidy: 600
+
+- name: A reported zero charge takes no part of the unitemized remainder
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30}
+      younger: {age: 4, pre_subsidy_childcare_expenses: 6_000, ne_child_care_subsidy_maximum_provider_rate: 100}
+      older: {age: 18, is_tax_unit_dependent: true, ne_dhhs_has_special_needs: true, ne_child_care_subsidy_maximum_provider_rate: 500}
+      teen: {age: 15, pre_subsidy_childcare_expenses: 0}
+    spm_units:
+      unit: {<<: *equal_bill_unit, members: [parent, younger, older, teen]}
+    households:
+      home: {members: [parent, younger, older, teen], state_code: NE}
+  output:
+    # ($12,000 - $6,000 - $0) / 12 = $500 for the omitted charge.
+    # min($500, $100) + min($500, $500) + $0 = $600.
+    ne_child_care_subsidy: 600
+
+- name: Reported charges above the family's bill leave nothing for a sibling
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30}
+      younger: {age: 4, pre_subsidy_childcare_expenses: 12_000}
+      older: {age: 6}
+    spm_units:
+      unit:
+        members: [parent, younger, older]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+    households:
+      home: {members: [parent, younger, older], state_code: NE}
+  output:
+    # max($6,000 - $12,000, $0) = $0 for the 6-year-old, plus $12,000 / 12.
+    ne_child_care_subsidy: 1_000
+
+- name: Age 13 without special needs expires at redetermination
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: &ages
+      parent: {age: 30}
+      younger: {age: 12, pre_subsidy_childcare_expenses: 1_200}
+      older: {age: 13, pre_subsidy_childcare_expenses: 1_200}
+    spm_units:
+      unit:
+        members: [parent, younger, older]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_enrolled: true
+        ne_child_care_subsidy_at_redetermination: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 2_400
+    households: *both_children
+  output:
+    # $1,200 / 12 = $100 for the 12-year-old and $0 for the 13-year-old.
+    ne_child_care_subsidy: 100
+
+- name: Age 13 without special needs continues within a certification period
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: *ages
+    spm_units:
+      unit:
+        members: [parent, younger, older]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_enrolled: true
+        ne_child_care_subsidy_at_redetermination: false
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 2_400
+    households: *both_children
+  output:
+    # Both $100 monthly charges qualify, for $200.
+    ne_child_care_subsidy: 200
+
+- name: A negative historical bill produces no payment
+  period: 2025-09
+  absolute_error_margin: 0.01
+  input:
+    <<: *no_provider
+    ne_child_care_subsidy_provider_type: CENTER
+    spm_unit_pre_subsidy_childcare_expenses: {2025: -1_200}
+  output:
+    # max(-$1,200 / 12 - $0, $0) = $0.
+    ne_child_care_subsidy: 0
+
+- name: Exactly 100 percent FPG carries no fee
+  period: 2025-09
+  absolute_error_margin: 0.01
+  input: &at_fpg
+    <<: *no_provider
+    ne_child_care_subsidy_provider_type: CENTER
+    spm_unit_fpg: {2025: 12_000}
+    ne_child_care_subsidy_countable_income: 1_000
+  output:
+    # $1,000 equals the monthly guideline. The fee is $0 and the bill is $100.
+    ne_child_care_subsidy: 100
+
+- name: Immediately above 100 percent FPG applies the historical fee
+  period: 2025-09
+  absolute_error_margin: 0.01
+  input:
+    <<: *at_fpg
+    ne_child_care_subsidy_countable_income: 1_001
+  output:
+    # $100 - 7% x $1,001 = $29.93.
+    ne_child_care_subsidy: 29.93
+
+- name: September precedes the model cutoff for a licensed provider
+  period: 2025-09
+  absolute_error_margin: 0.01
+  input: &rate_cutoff
+    <<: *no_provider
+    ne_child_care_subsidy_provider_type: CENTER
+    ne_child_care_subsidy_maximum_provider_rate: 80
+  output:
+    # The historical approximation pays the $100 bill without the $80 matrix cap.
+    ne_child_care_subsidy: 100
+
+- name: October applies the rate matrix for a licensed provider
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input: *rate_cutoff
+  output:
+    # min($100 monthly bill, $80 matrix cap) = $80.
+    ne_child_care_subsidy: 80
+
+- name: A flat charge input keeps an omitted charge apart from a reported one
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: {2026: [4, 4]}
+    state_code: {2026: [NE, NE]}
+    childcare_hours_per_day: {2026: [8, 8]}
+    ne_child_care_subsidy_location: [RURAL, RURAL]
+    ne_child_care_subsidy_provider_type: [CENTER, CENTER]
+    ne_child_care_subsidy_eligible: [true, true]
+    ne_child_care_subsidy_family_fee: [0, 0]
+    spm_unit_pre_subsidy_childcare_expenses: {2026: [1_200, 1_200]}
+    # -0.0 marks the omitted charge.
+    pre_subsidy_childcare_expenses: {2026: [-0.0, 120]}
+  output:
+    # The omitted row gets $1,200 / 12 = $100. The reported row gets $120 / 12 = $10.
+    ne_child_care_subsidy: [100, 10]
+
+- name: Three hours of center care in June 2023 derive a partial day
+  period: 2023-06
+  absolute_error_margin: 0.01
+  input: &june_center
+    state_code: {2023: NE}
+    age: {2023: 4}
+    childcare_hours_per_day: {2023: 3}
+    ne_child_care_subsidy_provider_type: CENTER
+    ne_child_care_subsidy_eligible: true
+    ne_child_care_subsidy_countable_income: 0
+    spm_unit_pre_subsidy_childcare_expenses: {2023: 1_200}
+  output:
+    # 3 hours < the backdated 5-hour threshold. The bill is $1,200 / 12 - $0 = $100.
+    ne_child_care_subsidy_rate_unit: PARTIAL_DAY
+    ne_child_care_subsidy: 100
+
+- name: Hourly center care in June 2023 receives the same payment
+  period: 2023-06
+  absolute_error_margin: 0.01
+  input:
+    <<: *june_center
+    ne_child_care_subsidy_rate_unit: HOUR
+  output:
+    # The center could bill by the hour. The payment is $1,200 / 12 - $0 = $100.
+    ne_child_care_subsidy: 100
+
+- name: A provider marked NONE receives no June 2023 payment
+  period: 2023-06
+  absolute_error_margin: 0.01
+  input:
+    <<: *june_center
+    ne_child_care_subsidy_provider_type: NONE
+  output:
+    # No approved provider covers the bill. 0 x ($1,200 / 12) = $0.
+    ne_child_care_subsidy: 0
+
+- name: A parent under 18 takes no share of her baby's bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: &minor_parent
+    people:
+      mother: {age: 17}
+      baby: {age: 1, is_tax_unit_dependent: true}
+    spm_units:
+      unit:
+        members: [mother, baby]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [mother, baby], state_code: NE}
+  output:
+    # 392 NAC 2-006 treats a minor parent as the parent, so the whole
+    # $12,000 / 12 monthly bill is the baby's.
+    ne_child_care_subsidy: 1_000
+
+- name: A parent under 18 takes no share of her baby's bill before the rate matrix
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input: *minor_parent
+  output:
+    # $12,000 / 12 - $0 fee = $1,000.
+    ne_child_care_subsidy: 1_000
+
+- name: A 17-year-old wife takes no share of a baby's bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      husband: {age: 19}
+      wife: {age: 17}
+      baby: {age: 1}
+    marital_units:
+      couple: {members: [husband, wife]}
+      single: {members: [baby]}
+    spm_units:
+      unit:
+        members: [husband, wife, baby]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [husband, wife, baby], state_code: NE}
+  output:
+    # The couple's one $12,000 / 12 monthly bill is the baby's.
+    ne_child_care_subsidy: 1_000
+
+- name: An 18-year-old parent with a special need takes no share of her child's bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 18, ne_dhhs_has_special_needs: true}
+      toddler: {age: 2, is_tax_unit_dependent: true, ne_child_care_subsidy_maximum_provider_rate: 861}
+    spm_units:
+      unit:
+        members: [mother, toddler]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [mother, toddler], state_code: NE}
+  output:
+    # The toddler's $1,000 monthly bill is above the $861 maximum.
+    ne_child_care_subsidy: 861
+
+- name: A 17-year-old takes no share of a baby's bill beside a grandparent
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent: {age: 45}
+      teen: {age: 17}
+      baby: {age: 1}
+    spm_units:
+      unit:
+        members: [grandparent, teen, baby]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [grandparent, teen, baby], state_code: NE}
+  output:
+    # Care for a 17-year-old without a special need isn't child care, so
+    # $12,000 / 12 is the baby's whether or not she is the mother.
+    ne_child_care_subsidy: 1_000
+
+- name: A covered child who heads a tax unit draws the bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aunt: {age: 40, tax_unit_role_input: HEAD}
+      cousin: {age: 15, tax_unit_role_input: DEPENDENT}
+      niece: {age: 8, tax_unit_role_input: HEAD}
+    tax_units:
+      aunts: {members: [aunt, cousin]}
+      nieces: {members: [niece]}
+    spm_units:
+      unit:
+        members: [aunt, cousin, niece]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+    households:
+      home: {members: [aunt, cousin, niece], state_code: NE}
+  output:
+    # $6,000 / 12 = $500 for the niece and nothing for the 15-year-old.
+    ne_child_care_subsidy: 500
+
+- name: A covered 18-year-old who files their own return draws the bill
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 45}
+      sister: {age: 15}
+      son: {age: 18, ne_dhhs_has_special_needs: true}
+    tax_units:
+      parents: {members: [parent, sister]}
+      sons: {members: [son]}
+    spm_units:
+      unit:
+        members: [parent, sister, son]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [parent, sister, son], state_code: NE}
+  output:
+    # $12,000 / 12 = $1,000 for the son and nothing for his sister.
+    ne_child_care_subsidy: 1_000
+
+- name: A covered teenager keeps a share beside a younger child when no adult is present
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      teen: {age: 14, ne_dhhs_has_special_needs: true, childcare_attending_days_per_month: 21}
+      younger: {age: 4, childcare_attending_days_per_month: 21}
+    spm_units:
+      unit:
+        members: [teen, younger]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households:
+      home: {members: [teen, younger], state_code: NE}
+  output:
+    # Rural center rates: $37 x 21 x 1.25 = $971.25 for the 14-year-old, whose
+    # special need adds 25%, and $39 x 21 = $819 for the 4-year-old. Both are
+    # below the $1,000 shares.
+    ne_child_care_subsidy: 1_790.25
+
+- name: An 18-year-old draws nothing when no one in the unit is 19 or older
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      brother: {age: 18, ne_dhhs_has_special_needs: true}
+      sister: {age: 17}
+    spm_units:
+      unit:
+        members: [brother, sister]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [brother, sister], state_code: NE}
+  output:
+    # 392 NAC 2-006 needs an adult aged 19 or older or a minor parent, so
+    # neither sibling is a covered child.
+    ne_child_care_subsidy: 0
+
+- name: A covered parent keeps the bill when her baby has no provider
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent: {age: 45}
+      mother: {age: 17, ne_dhhs_has_special_needs: true, own_children_in_household: 1}
+      baby: {age: 1, ne_child_care_subsidy_provider_type: NONE}
+    spm_units:
+      unit:
+        members: [grandparent, mother, baby]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [grandparent, mother, baby], state_code: NE}
+  output:
+    # Only the mother has a provider, and her special need covers her through
+    # age 18. $12,000 / 12 = $1,000.
+    ne_child_care_subsidy: 1_000
+
+- name: A covered parent takes what's left of the bill beside her baby's own charge
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent: {age: 45}
+      mother: {age: 17, ne_dhhs_has_special_needs: true, own_children_in_household: 1}
+      baby: {age: 1, pre_subsidy_childcare_expenses: 6_000}
+    spm_units:
+      unit:
+        members: [grandparent, mother, baby]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [grandparent, mother, baby], state_code: NE}
+  output:
+    # $6,000 / 12 for the baby and ($12,000 - $6,000) / 12 for the mother.
+    ne_child_care_subsidy: 1_000
+
+- name: Every covered child with a provider keeps their charge before the rate matrix
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30}
+      toddler: &in_home_child
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        ne_child_care_subsidy_authorized_weekly_hours: 20
+        pre_subsidy_childcare_expenses: 12_000
+      preschooler:
+        <<: *in_home_child
+        age: 3
+      kindergartner:
+        age: 5
+        childcare_attending_days_per_month: 21
+        pre_subsidy_childcare_expenses: 12_000
+    spm_units:
+      unit:
+        members: [parent, toddler, preschooler, kindergartner]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_family_fee: 0
+    households:
+      home: {members: [parent, toddler, preschooler, kindergartner], state_code: NE}
+  output:
+    # Three $12,000 / 12 charges.
+    ne_child_care_subsidy: 3_000
+
+- name: A 5-year-old the program doesn't cover shares the bill when no adult is present
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 17}
+      baby: {age: 1, is_tax_unit_dependent: true}
+      brother: {age: 5, is_tax_unit_dependent: true, immigration_status: UNDOCUMENTED}
+    spm_units:
+      unit:
+        members: [mother, baby, brother]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [mother, baby, brother], state_code: NE}
+  output:
+    # Care for either child is child care, so the baby and brother split
+    # $12,000 / 12. The program covers only the baby.
+    ne_child_care_subsidy: 500
+
+- name: A child with no provider takes no share of a sibling's bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: &no_provider_sibling
+    people:
+      parent: {age: 30}
+      in_care: {age: 4, is_tax_unit_dependent: true}
+      at_home: {age: 10, is_tax_unit_dependent: true, ne_child_care_subsidy_provider_type: NONE}
+    spm_units:
+      unit:
+        members: [parent, in_care, at_home]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+    households:
+      home: {members: [parent, in_care, at_home], state_code: NE}
+  output:
+    # $6,000 / 12 = $500, all of it for the 4-year-old.
+    ne_child_care_subsidy: 500
+
+- name: A child with no provider takes no share of a sibling's bill before the rate matrix
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input: *no_provider_sibling
+  output:
+    # $6,000 / 12 - $0 fee = $500.
+    ne_child_care_subsidy: 500
+
+- name: An 18-year-old who lives alone draws nothing
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: &lone_18
+    people:
+      person: {age: 18, ne_dhhs_has_special_needs: true}
+    spm_units:
+      unit:
+        members: [person]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [person], state_code: NE}
+  output:
+    # No adult aged 19 or older and no minor parent, so 392 NAC 2-006 finds
+    # no family.
+    ne_child_care_subsidy: 0
+
+- name: An 18-year-old who lives alone draws nothing before the rate matrix
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input: *lone_18
+  output:
+    ne_child_care_subsidy: 0
+
+- name: An 18-year-old who enters their own charge and lives alone draws nothing
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person: {age: 18, ne_dhhs_has_special_needs: true, pre_subsidy_childcare_expenses: 12_000}
+    spm_units:
+      unit:
+        members: [person]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [person], state_code: NE}
+  output:
+    ne_child_care_subsidy: 0
+
+- name: An 18-year-old who lives only with a spouse draws nothing
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person: {age: 18, ne_dhhs_has_special_needs: true}
+      spouse: {age: 25}
+    marital_units:
+      couple: {members: [person, spouse]}
+    spm_units:
+      unit:
+        members: [person, spouse]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [person, spouse], state_code: NE}
+  output:
+    # The spouse is the only adult, and neither is the other's child.
+    ne_child_care_subsidy: 0
+
+- name: An 18-year-old who lives with a 19-year-old sibling draws the bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      sibling: {age: 19}
+      person: {age: 18, ne_dhhs_has_special_needs: true}
+    marital_units:
+      sibling_alone: {members: [sibling]}
+      person_alone: {members: [person]}
+    spm_units:
+      unit:
+        members: [sibling, person]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [sibling, person], state_code: NE}
+  output:
+    # $12,000 / 12 = $1,000.
+    ne_child_care_subsidy: 1_000
+
+- name: A charge entered for a child with no provider adds nothing
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30}
+      in_care: {age: 3, pre_subsidy_childcare_expenses: 12_000, childcare_attending_days_per_month: 21}
+      at_home: {age: 5, pre_subsidy_childcare_expenses: 12_000, ne_child_care_subsidy_provider_type: NONE}
+    spm_units:
+      unit:
+        members: [parent, in_care, at_home]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_family_fee: 0
+    households:
+      home: {members: [parent, in_care, at_home], state_code: NE}
+  output:
+    # Rural center rate: $39 x 21 = $819 for the 3-year-old. No approved provider,
+    # so nothing for the 5-year-old.
+    ne_child_care_subsidy: 819
+
+- name: A charge entered for a teenager adds nothing
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30}
+      in_care: {age: 3, pre_subsidy_childcare_expenses: 12_000, childcare_attending_days_per_month: 21}
+      teen: {age: 15, pre_subsidy_childcare_expenses: 12_000, childcare_attending_days_per_month: 21}
+    spm_units:
+      unit:
+        members: [parent, in_care, teen]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_family_fee: 0
+    households:
+      home: {members: [parent, in_care, teen], state_code: NE}
+  output:
+    # $39 x 21 = $819 for the 3-year-old and nothing for the 15-year-old.
+    ne_child_care_subsidy: 819
+
+- name: An 18-year-old mother with a special need takes no share beside a grandparent
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 45}
+      mother: {age: 18, ne_dhhs_has_special_needs: true}
+      toddler: {age: 3, childcare_attending_days_per_month: 21}
+    tax_units:
+      grandmothers: {members: [grandmother]}
+      mothers: {members: [mother, toddler]}
+    spm_units:
+      unit:
+        members: [grandmother, mother, toddler]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households:
+      home: {members: [grandmother, mother, toddler], state_code: NE}
+  output:
+    # The $24,000 / 12 monthly bill is the toddler's, capped at $39 x 21 = $819.
+    ne_child_care_subsidy: 819
+
+- name: A covered 18-year-old's 17-year-old spouse takes no share of the bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 45}
+      person: {age: 18, ne_dhhs_has_special_needs: true}
+      spouse: {age: 17}
+    marital_units:
+      parent_alone: {members: [parent]}
+      couple: {members: [person, spouse]}
+    spm_units:
+      unit:
+        members: [parent, person, spouse]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [parent, person, spouse], state_code: NE}
+  output:
+    # $12,000 / 12 for the 18-year-old. Care for the spouse isn't child care.
+    ne_child_care_subsidy: 1_000
+
+- name: An 18-year-old in the family of a minor parent draws their charge
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1}
+      baby: {age: 1, pre_subsidy_childcare_expenses: 12_000}
+      brother: {age: 18, ne_dhhs_has_special_needs: true, pre_subsidy_childcare_expenses: 12_000}
+    spm_units:
+      unit:
+        members: [mother, baby, brother]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_family_fee: 0
+    households:
+      home: {members: [mother, baby, brother], state_code: NE}
+  output:
+    # 392 NAC 2-006 accepts a minor parent in place of an adult aged 19 or older,
+    # so both children are covered. Two $12,000 / 12 charges.
+    ne_child_care_subsidy: 2_000
+
+- name: An 18-year-old who lives with another 18-year-old draws nothing
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person: {age: 18, ne_dhhs_has_special_needs: true}
+      sibling: {age: 18, ne_dhhs_has_special_needs: true}
+    marital_units:
+      person_alone: {members: [person]}
+      sibling_alone: {members: [sibling]}
+    spm_units:
+      unit:
+        members: [person, sibling]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [person, sibling], state_code: NE}
+  output:
+    # Neither is aged 19 or older or a parent, so 392 NAC 2-006 finds no family.
+    ne_child_care_subsidy: 0
