@@ -37,16 +37,17 @@ class fl_ui(Variable):
       the claimant served only the unpaid waiting week, does not trigger the
       test, and neither does another state's. The law does not settle whether
       a year counts if its benefits were later repaid.
-    - Weekly benefit amount: the new claim's, which the model computes.
-      Florida does not use unemployment_insurance_prior_weekly_benefit_amount.
+    - Weekly benefit amount: the new claim's, which the model computes. If the
+      state later corrects the wages behind it, enter the corrected
+      base-period wages and quarters, and the test moves with them. Florida
+      does not use unemployment_insurance_prior_weekly_benefit_amount.
     - Pay to count: pay for any work done since that year began, in any state,
       whether or not unemployment insurance covers the job. The statute says
       "earned", so include pay that is not yet paid. Include part-time pay
       earned while drawing benefits. That year normally began on the Sunday of
       the week its claim was filed (§ 443.036(9) and Fla. Admin. Code r.
-      73B-11.011(16)); the Department of Revenue's employer guide counts from
-      the filing date instead (source-conflict candidate
-      us-fl:ui-requalifying-start-date).
+      73B-11.011(16)). The Department of Revenue's employer guide counts from
+      the filing date instead; the model follows the statute.
     - Self-employment: include pay for your own services. The statute counts
       service that is not employment. An appellate court left out $40 of a
       $150 payment that covered pool chemicals (666 So. 2d 254, 1996). Its
@@ -72,12 +73,16 @@ class fl_ui(Variable):
       leaving them out is the model's choice.
     - The claim-history inputs carry over: a later year without its own values
       keeps the last ones entered, in the same dollars. For a claim that
-      continues past January 1, keep the history it was filed with, and do not
-      mark its own benefit year as an earlier one. Enter its base-period wages
+      continues past January 1, keep describing the same earlier benefit year,
+      add pay earned since then to the total, and do not mark the claim's own
+      benefit year as an earlier one. Enter its base-period wages
       again too: unlike the pay since the earlier year, they grow with incomes
       when carried over, which can raise the weekly benefit amount and so the
-      test. For a different claim, enter that claim's own history, or set the
-      history inputs to false and zero if it is a first claim.
+      test. These steps keep this test right, but not the payments: the model
+      charges a new waiting week and gives a new maximum benefit in each
+      calendar year, whatever the claim has already used. For a different
+      claim, enter that claim's own history, or set the history inputs to false
+      and zero if it is a first claim.
 
     Not modeled: non-monetary eligibility (including the less-than-full-time
     requirement for partial unemployment), disqualifications, offsets for

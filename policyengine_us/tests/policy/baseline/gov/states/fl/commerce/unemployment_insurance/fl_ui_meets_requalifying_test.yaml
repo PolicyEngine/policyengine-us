@@ -108,8 +108,8 @@
         members: [person1]
         state_code: FL
   output:
-    # 6,317.03 / 26 = 242.96, rounded down to 242. 3 x 242 = 726; 3 x 242.96 = 728.89
-    # would fail. 12 x 242 = 2,904, below 11,794.83 / 4 = 2,948.71.
+    # 6,317.03 / 26 = 242.96..., rounded down to 242. 3 x 242 = 726; without the
+    # rounding, 3 x 6,317.03 / 26 = 728.89 would fail. 12 x 242 = 2,904, below 11,794.83 / 4 = 2,948.71.
     fl_ui_meets_requalifying_test: true
     fl_ui: 2_904
 
@@ -448,7 +448,8 @@
         members: [person1]
         state_code: FL
   output:
-    # 2,000 / 26 = 76.92, rounded down to 76. 3 x 76 = 228.
+    # 2,000 / 26 = 76.92, rounded down to 76. 3 x 76 = 228, all earned before the
+    # six weeks modeled here.
     # Weekly payable: 76 - (70 - 8 x 7.25) = 64. (6 - 1) x 64 = 320, below 3,400 / 4.
     fl_ui_meets_requalifying_test: true
     fl_ui: 320
