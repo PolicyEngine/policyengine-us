@@ -1,1 +1,0 @@
-Make income measures in Missouri, Montana, D.C., Rhode Island, Vermont, Michigan, Ohio, Illinois, Utah and Maryland follow a reform that repeals the federal deduction for business and capital losses, and keep the deduction in Wisconsin and in Oregon's Kids Credit and retirement income credit, which use a federal code fixed at an earlier date.
