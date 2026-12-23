@@ -40,9 +40,13 @@ class pa_ui(Variable):
     carry the 2026 values forward.
 
     One claim a year. Inputs describe one claim whose benefit year the
-    simulated calendar year covers. Nothing carries across January 1, so a
-    claim crossing January 1 is computed as a new claim in each year, with a
-    new waiting week and a full account.
+    simulated calendar year covers. A claim crossing January 1 is computed as
+    a new claim in each year, with a new waiting week and a full account. The
+    claim-history inputs do carry over: a later year without its own values
+    keeps the last ones entered. For a claim that continues past January 1,
+    keep the history it was filed with. For a different claim, enter that
+    claim's own history, or set the history inputs to false and zero if it is
+    a first claim.
 
     Inputs. pa_ui_high_quarter_wages, pa_ui_base_period_wages and
     pa_ui_credit_weeks describe the standard base year;
@@ -76,18 +80,22 @@ class pa_ui(Variable):
       financial determination for that year, before the 3.2% reduction and any
       deduction for earnings, and without the dependents' allowance. The law
       does not say which rate applies if it was corrected after the year
-      ended. A claimant with an earlier year whose rate is left at zero gets
-      no benefits.
+      ended; using the latest notice then is the model's choice. A claimant
+      with an earlier year whose rate is left at zero gets no benefits.
     - Wages to leave out: self-employment income, and pay received since that
       year began for work done before it began.
     - Work in another state or for the federal government: the law does not
       settle whether work that Pennsylvania's law does not itself cover
-      counts. Section 4(l)(2)(B) leaves work covered by another state's law
-      out of "employment", but § 4(l)(6) deems work subject to the federal
-      unemployment tax to be employment. Section 4(l)(4)(6) leaves out federal
-      service. Section 312(c) lets the department agree to treat wages under
-      another state's or the federal law as wages for employment. The model
-      counts whatever is entered.
+      counts. Section 4(l)(2)(B) leaves work done outside Pennsylvania out of
+      "employment" if contributions on it are required and paid under another
+      state's unemployment law, and § 4(l)(4)(6) leaves out federal service.
+      But § 4(l)(6), "Notwithstanding any of the other provisions" of
+      § 4(l), deems work subject to the federal unemployment tax to be
+      employment. Wages under another state's or the federal law also count as
+      wages for employment where an arrangement the department has made under
+      § 312(c) covers them; that section only authorizes such arrangements,
+      and we found none that names this test. The model counts whatever is
+      entered.
     - Work after the new application is filed does not count. A claimant can
       apply again after earning enough; then describe the later application.
     - Do not mark this claim's own benefit year as an earlier one when the
