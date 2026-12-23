@@ -55,11 +55,8 @@ class ga_caps_priority_group_eligible(Variable):
         parent_group = spm_unit.any(is_parent & (minor_parent | student_parent))
         # 7.12 and Appendix A: gross applicable income against an annual chart built
         # on the year's guideline from the update month on; earlier months keep the
-        # prior year's. Round to cents so floating-point noise can't move a family at
-        # the limit.
-        annual_income = np.round(
-            spm_unit("ga_caps_countable_income", period) * MONTHS_IN_YEAR, 2
-        )
+        # prior year's.
+        annual_income = spm_unit("ga_caps_countable_income", period) * MONTHS_IN_YEAR
         size = spm_unit("ga_caps_family_size", period)
         state_group = spm_unit.household("state_group_str", period.this_year)
         guideline = fpg(
@@ -71,7 +68,7 @@ class ga_caps_priority_group_eligible(Variable):
         )
         very_low_income_limit = np.round(guideline * p.very_low_income_fpg_rate, 2)
         very_low_income = (
-            annual_income <= very_low_income_limit
+            at_most(annual_income, very_low_income_limit)
         ) & p.very_low_income_in_effect
         # The funding Q&A adds the homeless, domestic violence and very low income
         # groups on October 1, 2016, two months after the other groups.

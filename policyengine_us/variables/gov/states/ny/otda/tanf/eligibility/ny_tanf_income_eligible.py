@@ -47,11 +47,9 @@ class ny_tanf_income_eligible(Variable):
             spm_unit("ny_tanf_countable_income", period),
             earned_after_work_expense + unearned_income,
         )
-        # Income equal to need fails the test. Income is taken to the cent,
-        # as the budget runs in dollars and cents, which also keeps float32
-        # noise from passing income that equals need.
+        # Income equal to budgeted need fails the test.
         need = spm_unit("ny_tanf_budgeted_need", period)
-        needs_test_eligible = np.round(income, 2) < need
+        needs_test_eligible = below(income, need)
 
         # Gross income test (only applies pre-October 2022)
         gross_income_eligible = spm_unit("ny_tanf_gross_income_eligible", period)

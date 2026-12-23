@@ -37,4 +37,4 @@ class claim_of_right_credit_applies(Variable):
         )
         # Ties go to the deduction (26 CFR 1.1341-1(b)(3)). Comparing to the
         # cent keeps floating-point noise from deciding a tie.
-        return eligible & (np.round(tax_if_credit, 2) < np.round(tax_if_deduction, 2))
+        return eligible & (to_cents(tax_if_credit) < to_cents(tax_if_deduction))

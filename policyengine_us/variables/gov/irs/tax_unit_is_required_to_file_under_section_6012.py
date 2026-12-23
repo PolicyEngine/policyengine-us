@@ -89,7 +89,7 @@ class tax_unit_is_required_to_file_under_section_6012(Variable):
         )
         # Compared to the cent: a 32-bit sum of several incomes can come out a
         # fraction of a cent off.
-        income_over_standard_deduction = np.round(gross_income - threshold, 2) > 0
+        income_over_standard_deduction = above(gross_income, threshold)
 
         # Section 6012(a)(1)(A) and (B), from 2026 (and before 2018): no return
         # is required when gross income is less than the exemption amount for
@@ -120,12 +120,8 @@ class tax_unit_is_required_to_file_under_section_6012(Variable):
         # the threshold falls to the exemption amount, without the age
         # addition, whatever the filing status.
         no_exception = separate | tax_unit("separate_filer_itemizes", period)
-        income_at_least_basic_threshold = (
-            np.round(
-                gross_income - where(no_exception, exemption_amount, basic_threshold),
-                2,
-            )
-            >= 0
+        income_at_least_basic_threshold = at_least(
+            gross_income, where(no_exception, exemption_amount, basic_threshold)
         )
 
         # Section 6012(a)(1)(A)(iv), the joint-return exception, "shall not
@@ -252,8 +248,7 @@ class tax_unit_is_required_to_file_under_section_6012(Variable):
             additional_standard_deduction,
         )
         unearned_income_over_threshold = tax_unit.any(
-            can_be_claimed
-            & (np.round(unearned_income - unearned_income_threshold, 2) > 0)
+            can_be_claimed & above(unearned_income, unearned_income_threshold)
         )
 
         return income_over_threshold | unearned_income_over_threshold

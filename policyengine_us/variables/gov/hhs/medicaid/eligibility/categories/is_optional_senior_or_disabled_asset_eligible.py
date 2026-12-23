@@ -95,9 +95,10 @@ class is_optional_senior_or_disabled_asset_eligible(Variable):
                 0,
             ),
         )
-        # Inputs are stored as float32, so compare whole cents with the limit.
-        assets = np.round(
-            _ssi_couple_total(person, period, personal_assets) + deemed_resources, 2
+        # A cent over California's $130,000 limit must still fail. Round
+        # the stored assets to cents before applying the savings exclusion.
+        assets = to_cents(
+            _ssi_couple_total(person, period, personal_assets) + deemed_resources
         )
 
         # Maine excludes savings up to a set amount (22 M.R.S. § 3174-AA(2)).

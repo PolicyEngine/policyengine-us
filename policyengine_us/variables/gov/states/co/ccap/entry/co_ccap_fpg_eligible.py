@@ -18,10 +18,7 @@ class co_ccap_fpg_eligible(Variable):
     def formula(spm_unit, period, parameters):
         household = spm_unit.household
         state_eligible = household("state_code_str", period.this_year) == "CO"
-        monthly_gross_income = np.round(
-            spm_unit("co_ccap_countable_income", period),
-            2,
-        )
+        monthly_gross_income = spm_unit("co_ccap_countable_income", period)
         instant_str = co_ccap_parameter_instant(period)
         p = parameters(instant_str).gov.states.co.ccap
         # Calculate monthly fpg limit, only for counties in Colorado.
@@ -38,5 +35,5 @@ class co_ccap_fpg_eligible(Variable):
             fpg_rate[mask] = p.entry.fpg_rate[lookup_county[mask]]
         fpg = spm_unit("spm_unit_fpg", period)
         fpg_limit = np.round(fpg * fpg_rate, 2)
-        meets_income_limit = monthly_gross_income < fpg_limit
+        meets_income_limit = below(monthly_gross_income, fpg_limit)
         return state_eligible & meets_income_limit

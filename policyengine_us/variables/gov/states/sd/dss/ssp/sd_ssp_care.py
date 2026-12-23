@@ -57,10 +57,7 @@ class sd_ssp_care(Variable):
             person("sd_ssp_care_certified", period)
             & person("is_ssi_aged_blind_disabled", period.this_year)
             & citizenship
-            & (
-                np.round(np.asarray(resources, dtype=np.float64) * 100)
-                <= np.round(np.asarray(limit, dtype=np.float64) * 100)
-            )
+            & at_most(resources, limit)
             & ~person("is_incarcerated", period)
             & pursues_ssi
         )
@@ -102,10 +99,6 @@ class sd_ssp_care(Variable):
             "sd_ssp_care_died_or_transferred", period
         )
         contribution = where(income_not_applied, 0, net_income)
-        net_income_cents = np.round(np.asarray(net_income, dtype=np.float64) * 100)
-        monthly_rate_cents = np.round(np.asarray(monthly_rate, dtype=np.float64) * 100)
         return (
-            eligible
-            * (net_income_cents <= monthly_rate_cents)
-            * max_(cost - contribution, 0)
+            eligible * at_most(net_income, monthly_rate) * max_(cost - contribution, 0)
         )

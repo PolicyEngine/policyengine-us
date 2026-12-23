@@ -28,7 +28,7 @@ class mn_eap_pay_share(Variable):
         # that summation order does not decide the test.
         qualified_income = add(spm_unit, period, p.income.qualified_eligibility_sources)
         qualified_only = (qualified_income > 0) & (
-            np.round(income, 2) <= np.round(qualified_income, 2)
+            to_cents(income) <= to_cents(qualified_income)
         )
         # The income percentile is income over the limit for the household
         # size; annual equivalents give the same ratio as monthly amounts.

@@ -70,4 +70,4 @@ class nj_taking_property_tax_deduction(Variable):
         )
 
         # Compare in cents to absorb rounding from float32 taxable income.
-        return np.round(deduction_benefit, 2) >= credit_amount
+        return at_least(deduction_benefit, credit_amount)

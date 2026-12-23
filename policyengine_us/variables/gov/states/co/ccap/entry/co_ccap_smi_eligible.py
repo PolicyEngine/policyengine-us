@@ -13,13 +13,10 @@ class co_ccap_smi_eligible(Variable):
     # defined_for = StateCode.CO
 
     def formula(spm_unit, period, parameters):
-        monthly_gross_income = np.round(
-            spm_unit("co_ccap_countable_income", period),
-            2,
-        )
+        monthly_gross_income = spm_unit("co_ccap_countable_income", period)
         instant_str = co_ccap_parameter_instant(period)
         p = parameters(instant_str).gov.states.co.ccap
         # Calculate monthly smi limit
         smi = spm_unit("co_ccap_smi", period)
         income_limit = np.round(smi * p.entry.smi_rate, 2)
-        return monthly_gross_income < income_limit
+        return below(monthly_gross_income, income_limit)

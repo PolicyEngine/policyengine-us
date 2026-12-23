@@ -29,7 +29,7 @@ class co_state_supplement(Variable):
         # countable income has SSI plus that income exactly at the standard,
         # so the test is on the grant in cents: single-precision arithmetic
         # must not turn a $0 grant into a positive one.
-        eligible = np.round(grant, 2) > 0
+        eligible = above(grant, 0)
         # 3.546(C)(2), (E), 3.549(B): an eligible client's grant below the
         # payment floor standard is raised to it by a state supplementary
         # payment.
