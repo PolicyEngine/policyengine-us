@@ -586,3 +586,26 @@
     co_ui_weekly_benefit_amount: [415, 415]
     co_ui_meets_requalifying_test: [false, true]
     co_ui_monetarily_eligible: [false, true]
+
+- name: Case 25, an earlier year that paid nothing, and pay that would have met the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        co_ui_base_period_wages: 20_000
+        co_ui_high_quarter_wages: 13_000
+        co_ui_second_high_quarter_wages: 5_000
+        co_ui_highest_consecutive_two_quarter_wages: 18_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    # No benefits were paid, so the test does not apply. Every amount is as in Case 1.
+    co_ui_meets_requalifying_test: true
+    co_ui_monetarily_eligible: true
+    co_ui_weekly_benefit_amount: 415
+    co_ui: 4_150
