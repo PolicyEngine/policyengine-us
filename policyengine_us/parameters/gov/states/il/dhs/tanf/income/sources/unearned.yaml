@@ -12,6 +12,10 @@ values:
     # NOTE: 112.110(aa) disregards a parent's disability-based Social
     # Security, Railroad Retirement and 100% VA disability payments up to the
     # one-person SSI payment level. This list counts them in full.
+    # NOTE: 112.110(cc) and IDHS PM 08-01-07-q exempt up to $50 a quarter of
+    # petty income, such as cash gifts and prizes. No input identifies petty
+    # income. financial_assistance is help from friends or relatives, which PM
+    # 08-01-07-e budgets, so it counts in full.
     - social_security
     - railroad_benefits
     - veterans_benefits

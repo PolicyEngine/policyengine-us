@@ -74,7 +74,25 @@
     # $631 - $200 = $431.
     il_tanf: 431
 
-- name: Exempt petty cash gifts totaling 45 dollars per quarter
+- name: A grandparent's regular grocery money counts in full
+  period: 2026-10
+  input:
+    people:
+      parent: {<<: *parent, financial_assistance: {2026: 240}}
+      child: *child
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # PM 08-01-07-e budgets contributions from relatives. $240 / 12 = $20.
+    il_tanf_gross_unearned_income: [20, 0]
+    il_tanf_countable_unearned_income: 20
+    il_tanf_countable_income_for_initial_eligibility: 20
+    il_tanf_countable_income_for_grant_calculation: 20
+    # $631 - $20 = $611.
+    il_tanf: 611
+
+- name: A child's regular support of 45 dollars a quarter counts every month
   period: 2026-10
   input:
     people:
@@ -84,29 +102,10 @@
     spm_units: *spm
     households: *households
   output:
-    # $180 / 12 = $15 per month, or $45 per quarter. All $15 is exempt.
-    il_tanf_gross_unearned_income: [0, 15]
-    il_tanf_countable_unearned_income: 0
-    il_tanf_countable_income_for_initial_eligibility: 0
-    il_tanf_countable_income_for_grant_calculation: 0
-    # $631 - $0 = $631.
-    il_tanf: 631
-
-- name: Apply the petty cash gift exemption per person and reset it each quarter
-  period: 2026-09
-  input:
-    people:
-      parent: {<<: *parent, financial_assistance: {2026: 240}}
-      child: {<<: *child, financial_assistance: {2026: 240}}
-    tax_units: *tax
-    spm_units: *spm
-    households: *households
-  output:
-    il_tanf_countable_unearned_income:
-      # $20 per month per person. Each has $50 - (2 x $20) = $10 left.
-      2026-09: 20
-      # A new quarter exempts each person's first $20 in October.
-      2026-10: 0
+    # $180 / 12 = $15, in the last month of one quarter and the first of the next.
+    il_tanf_countable_unearned_income: {2026-09: 15, 2026-10: 15}
+    # $631 - $15 = $616.
+    il_tanf: 616
 
 - name: A participating child at the last payable dollar
   period: 2026-10
