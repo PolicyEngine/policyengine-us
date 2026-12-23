@@ -13,9 +13,9 @@ class co_resident_parent_1_index(Variable):
     documentation = (
         "The position, in this simulation's list of people, of the household "
         "member parent_1_id names, or -1 when it names none. Formulas share "
-        "this lookup so each simulation resolves the ids once. Positions "
-        "change with the people in the simulation: supply parent_1_id, not "
-        "this variable."
+        "this lookup, so a simulation works it out once a year. Positions "
+        "change with the people in the simulation, so it can't be an input: "
+        "supply parent_1_id."
     )
 
     def formula(person, period, parameters):

@@ -107,8 +107,8 @@ def _parent_indices(person, period, group):
 def co_resident_parent_indices(person, period):
     """Rows of the parents each person's ids name within their household.
 
-    The rows are person-level variables, so a simulation resolves them once
-    a year however many formulas ask.
+    The rows are person-level variables, so a simulation works each one out
+    once a year however many formulas ask.
     """
     year = period.this_year
     return (

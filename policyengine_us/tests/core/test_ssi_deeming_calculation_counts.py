@@ -6,14 +6,19 @@ timing anything.
 
 import cProfile
 import pstats
+import re
 from collections import Counter
+from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import pytest
+from policyengine_core.data import Dataset
 from policyengine_core.periods import period
 from policyengine_core.simulations import Simulation as CoreSimulation
 
-from policyengine_us import Simulation
+import policyengine_us
+from policyengine_us import Microsimulation, Simulation
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._ssi_parental_child_allocation_scope import (
     ssi_parental_child_allocation_total,
 )
@@ -185,6 +190,37 @@ def test_formulas_share_the_relationship_rows():
     assert 12 <= calls["ineligible_spouse_income_after_support"] <= 60
 
 
+def test_only_the_shared_variables_call_the_helpers():
+    """The counts above can't see a state they don't calculate. This can."""
+    callers = {
+        "_parent_indices": {
+            "co_resident_parent_1_index.py",
+            "co_resident_parent_2_index.py",
+            # Rows in the tax unit or the marital unit, not in the household.
+            "_parent_links.py",
+            "_spouses.py",
+            "_ssi_spouses.py",
+        },
+        "_ssi_established_spouse_indices": {"ssi_co_resident_spouse_index.py"},
+        "_ssi_established_marriage": {
+            "is_ssi_married.py",
+            "is_ssi_married_and_co_resident.py",
+        },
+        "ssi_student_earnings": {
+            "ssi_student_earned_income.py",
+            # A parent's earnings under a state's own rule.
+            "_ssi_parental_deemed_income.py",
+        },
+    }
+    found = {name: set() for name in callers}
+    calls = re.compile(rf"(?<!def )\b({'|'.join(callers)})\(")
+    for path in Path(policyengine_us.__file__).parent.rglob("*.py"):
+        if "tests" not in path.parts:
+            for name in calls.findall(path.read_text("utf-8")):
+                found[name].add(path.name)
+    assert found == callers
+
+
 def test_virginia_shares_a_student_parents_earnings():
     """Virginia's Medicaid adds up a parent's student earnings in its own way."""
     calls = count_calls(("VA", student_parent()))
@@ -232,8 +268,12 @@ def test_a_changed_relationship_input_is_resolved_again(people, name, changed):
         np.testing.assert_array_equal(after[row], expected[row], err_msg=row)
 
 
+@pytest.mark.parametrize("on_branch", [False, True], ids=["main", "branch"])
+@pytest.mark.parametrize("through", ["simulation", "holder"])
 @pytest.mark.parametrize("change", ["set", "deleted"])
-def test_ssi_uses_parent_ids_changed_after_a_tax_calculation(change):
+def test_ssi_uses_parent_ids_changed_after_a_tax_calculation(
+    change, through, on_branch
+):
     """Adjusted gross income stores the parents' rows, which SSI reads too."""
     people = family()
     people["mother"]["employment_income"] = 60_000
@@ -243,16 +283,76 @@ def test_ssi_uses_parent_ids_changed_after_a_tax_calculation(change):
         simulation = Simulation(situation=people)
         if first:
             simulation.calculate(first, YEAR)
+        if on_branch:
+            simulation = simulation.get_branch("changed")
         for name in ("parent_1_id", "parent_2_id"):
+            target, where = simulation, (name, YEAR)
+            if through == "holder":
+                target, where = simulation.get_holder(name), (YEAR,)
             if change == "set":
-                simulation.set_input(name, YEAR, np.zeros(4))
+                target.set_input(*where, np.zeros(4))
             elif change == "deleted":
-                simulation.delete_arrays(name, YEAR)
+                target.delete_arrays(*where)
         return simulation.calculate("ssi", YEAR)[2]
 
     # Income is deemed to the child from the parents the ids name.
     assert 0 < child_ssi() < child_ssi(change=change)
     assert child_ssi("adjusted_gross_income", change) == child_ssi(change=change)
+
+
+@pytest.mark.parametrize("name", ROWS[:3])
+def test_rows_are_refused_as_inputs(name):
+    people = situation(("TX", family()))
+    people["people"]["child_0"][name] = {YEAR: 0}
+    with pytest.raises(ValueError, match=f"{name} can't be supplied"):
+        Simulation(situation=people)
+    with pytest.raises(ValueError, match=f"{name} can't be supplied"):
+        Microsimulation(dataset=dataset(two_households().assign(**{name: 0})))
+
+
+def two_households():
+    """One row per person: a couple alone, then a couple with two children."""
+    unit = [1, 1, 2, 2, 2, 2]
+    groups = ("tax_unit", "spm_unit", "family", "household")
+    return pd.DataFrame(
+        {
+            "person_id": [11, 12, 21, 22, 23, 24],
+            **{f"{group}_id": unit for group in groups},
+            "marital_unit_id": [1, 1, 2, 2, 3, 4],
+            "age": [50, 51, 40, 41, 10, 8],
+            "parent_1_id": [0, 0, 0, 0, 21, 21],
+            "parent_2_id": [0, 0, 0, 0, 22, 22],
+        }
+    )
+
+
+def dataset(people):
+    """A stored dataset of these people, in this order."""
+    ids = [name for name in people if name.endswith("_id") and "parent" not in name]
+    values = people.drop(columns=ids).assign(person_id=people.person_id)
+    values["state_fips"], values["household_weight"] = 48, 1
+    frame = pd.concat([people[ids], values.add_suffix(f"__{YEAR}")], axis=1)
+    return Dataset.from_dataframe(frame, time_period=YEAR)
+
+
+@pytest.mark.parametrize(
+    "order", [[0, 1, 2, 3, 4, 5], [5, 2, 0, 4, 1, 3], [2, 3, 4, 5]]
+)
+def test_rows_follow_the_people_a_dataset_keeps(order):
+    """Reordered or selected people name the same parents and spouses."""
+    everyone = two_households()
+    kept = everyone.iloc[order].reset_index(drop=True)
+    simulation = Microsimulation(dataset=dataset(kept))
+
+    def named(row):
+        rows = np.asarray(simulation.calculate(row, YEAR, use_weights=False))
+        ids = kept.person_id.to_numpy()
+        return dict(zip(ids, np.where(rows >= 0, ids[rows], 0)))
+
+    assert named(ROWS[0]) == dict(zip(kept.person_id, kept.parent_1_id))
+    assert named(ROWS[1]) == dict(zip(kept.person_id, kept.parent_2_id))
+    spouses = {11: 12, 12: 11, 21: 22, 22: 21, 23: 0, 24: 0}
+    assert named(ROWS[2]) == {person: spouses[person] for person in kept.person_id}
 
 
 def test_supplied_student_earnings_survive_a_later_input():

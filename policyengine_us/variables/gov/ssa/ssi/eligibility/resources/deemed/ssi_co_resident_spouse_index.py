@@ -16,9 +16,9 @@ class ssi_co_resident_spouse_index(Variable):
     documentation = (
         "The position, in this simulation's list of people, of the co-resident "
         "spouse whose income and resources SSI considers, or -1 without one. "
-        "Formulas share this lookup so each simulation finds spouses once. "
-        "Positions change with the people in the simulation: supply marital "
-        "units and tax roles, not this variable."
+        "Formulas share this lookup, so a simulation works it out once a year. "
+        "Positions change with the people in the simulation, so it can't be an "
+        "input: supply marital units and tax roles."
     )
     reference = (
         "https://www.ecfr.gov/current/title-20/section-416.1202",
