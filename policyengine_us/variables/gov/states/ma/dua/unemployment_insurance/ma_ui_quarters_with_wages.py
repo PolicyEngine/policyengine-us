@@ -2,7 +2,9 @@ from policyengine_us.model_api import *
 
 
 class ma_ui_quarters_with_wages(Variable):
-    """Number of base-period quarters with qualifying wages.
+    documentation = """
+    Number of base-period quarters with qualifying wages. Leave out the wages
+    that ma_ui_base_period_wages lists.
 
     This is a direct input PolicyEngine cannot derive from annual data.
     """

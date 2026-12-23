@@ -493,3 +493,57 @@
   output:
     # 25% x $4,000 = $1,000.
     mo_federal_income_tax_deduction: 1_000
+
+- name: Case 35, a refund denied for immigration status isn't federal tax.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    mo_adjusted_gross_income: 48_000
+    income_tax_before_refundable_credits: 1_500
+    eitc: 1_000
+    refundable_ctc: 1_892
+    refundable_american_opportunity_credit: 0
+    immigration_status: TPS
+    filing_status: SINGLE
+    state_code: MO
+  output:
+    # The credits exceed the tax by $1,000 + $1,892 - $1,500 = $1,392. That part
+    # is denied, so federal income tax is $0 and not -$1,392.
+    refundable_credits_denied_by_immigration_status: 1_392
+    income_tax: 0
+    # 25% x ($1,500 of tax - $1,000 of EITC) = $125, as for a citizen.
+    mo_federal_income_tax_deduction: 125
+
+- name: Case 36, a citizen with the same tax and credits.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    mo_adjusted_gross_income: 48_000
+    income_tax_before_refundable_credits: 1_500
+    eitc: 1_000
+    refundable_ctc: 1_892
+    refundable_american_opportunity_credit: 0
+    immigration_status: CITIZEN
+    filing_status: SINGLE
+    state_code: MO
+  output:
+    income_tax: -1_392
+    # 25% x (-$1,392 + $1,892 of child credit added back) = $125.
+    mo_federal_income_tax_deduction: 125
+
+- name: Case 37, no federal tax and a denied refund leave nothing to deduct.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    mo_adjusted_gross_income: 48_000
+    income_tax_before_refundable_credits: 0
+    eitc: 1_000
+    refundable_ctc: 1_892
+    refundable_american_opportunity_credit: 0
+    immigration_status: TPS
+    filing_status: SINGLE
+    state_code: MO
+  output:
+    refundable_credits_denied_by_immigration_status: 2_892
+    income_tax: 0
+    mo_federal_income_tax_deduction: 0

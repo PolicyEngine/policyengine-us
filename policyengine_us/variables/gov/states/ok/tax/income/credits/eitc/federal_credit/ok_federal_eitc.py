@@ -64,7 +64,7 @@ class ok_federal_eitc(Variable):
         # Sec. 211(b)(1) measures both years' earned income under IRC
         # 32(c)(2), so the comparison uses this year's EITC earned income and
         # the prior year's on the same basis.
-        earnings = tax_unit("eitc_earned_income", period)
+        earnings = tax_unit("ok_federal_eitc_earned_income", period)
         prior_earnings = tax_unit("ok_federal_eitc_prior_year_earned_income", period)
         prior_year_credit = tax_unit(
             "ok_federal_eitc_with_prior_year_earned_income", period
