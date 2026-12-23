@@ -107,6 +107,44 @@
     # $631 - $15 = $616.
     il_tanf: 616
 
+- name: A child's active farm profit is exempt earned income
+  period: 2026-10
+  input:
+    people:
+      parent: {<<: *parent, taxable_interest_income: {2026: 2_400}}
+      child: {<<: *child, farm_operations_income: {2026: 1_200}}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # PM 08-01-01-a lists farming as self-employment, which is earned income.
+    # PM 08-01-01-e exempts a dependent child's earned income.
+    il_tanf_gross_earned_income: [0, 100]
+    il_tanf_countable_gross_earned_income: 0
+    # Only the parent's $2,400 / 12 = $200 of interest counts.
+    il_tanf_gross_unearned_income: [200, 0]
+    il_tanf_countable_income_for_initial_eligibility: 200
+    il_tanf_countable_income_for_grant_calculation: 200
+    # $631 - $200 = $431.
+    il_tanf: 431
+
+- name: A child's active farm loss cannot offset a parent's interest
+  period: 2026-10
+  input:
+    people:
+      parent: {<<: *parent, taxable_interest_income: {2026: 2_400}}
+      child: {<<: *child, farm_operations_income: {2026: -1_200}}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # The child's $100 monthly loss stays out. The parent's $200 counts.
+    il_tanf_gross_unearned_income: [200, 0]
+    il_tanf_countable_income_for_initial_eligibility: 200
+    il_tanf_countable_income_for_grant_calculation: 200
+    # $631 - $200 = $431.
+    il_tanf: 431
+
 - name: A participating child at the last payable dollar
   period: 2026-10
   input:

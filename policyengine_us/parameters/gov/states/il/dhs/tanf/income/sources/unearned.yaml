@@ -31,7 +31,6 @@ values:
     - financial_assistance
     - dividend_income
     - interest_income
-    - farm_operations_income
     - farm_rent_income
     - il_tanf_investment_sale_profit
     - debt_relief

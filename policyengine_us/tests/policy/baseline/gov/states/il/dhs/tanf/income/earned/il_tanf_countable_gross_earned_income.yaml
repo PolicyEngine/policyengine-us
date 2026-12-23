@@ -15,3 +15,24 @@
     state_code: IL
   output:
     il_tanf_countable_gross_earned_income: 0
+
+- name: A parent's active farm profit is earned income.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 30}, farm_operations_income: {2026: 4_800}}
+      child: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    spm_units:
+      spm_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: {2026: IL}}
+  output:
+    # PM 08-01-01-a lists farming as self-employment. $4,800 / 12 = $400.
+    il_tanf_countable_gross_earned_income: 400
+    il_tanf_countable_unearned_income: 0
+    # PM 10-02-02-c, Step 2: $400 - $400 x 3/4 = $100.
+    il_tanf_countable_income_for_grant_calculation: 100
+    # WAG 25-03-05: $631 - $100 = $531.
+    il_tanf: 531
