@@ -1322,6 +1322,34 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12120
   state: ruled
   note: The readings give the same amount for a totally unemployed claimant, whose 12 full payments reach the 12 × weekly benefit cap. They differ only when partial earnings reduce the weekly payment below the weekly benefit. The same handbook's glossary, page 17, defines the maximum benefit amount as "The total amount of benefits you may receive during the benefit year."
+- id: us-az:adoption-subtraction-separate-limit
+  program: income-tax
+  years:
+    from: 2023
+    to: 2025
+    type: tax
+  question: When spouses file separate Arizona returns for 2023 through 2025, does the $40,000 limit on the adoption expense subtraction apply to each spouse or to the couple?
+  sources:
+  - kind: statute
+    citation: Laws 2023, chapter 147 (S.B. 1734), section 2(A) (PDF page 3)
+    url: https://www.azleg.gov/legtext/56leg/1R/laws/0147.pdf#page=3
+  - kind: statute
+    citation: A.R.S. 43-1022(12)
+    url: https://www.azleg.gov/ars/43/01022.htm
+  - kind: instructions
+    citation: 2025 Form 140 instructions, other subtractions, item D (PDF page 17)
+    url: https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf#page=17
+  readings:
+    statute: Section 2(A) applies "notwithstanding any other law". For a couple filing separate returns, it says "the total subtractions allowed to each spouse may not exceed $40,000", so each return has its own limit. Section 43-1022(12) words its $3,000 and $10,000 limits differently, as "the total subtractions allowed both husband and wife".
+    other: Item D says "the total subtraction taken by both you and your spouse cannot exceed $ 40,000", so the two returns share one limit.
+  example: A couple adopts two children in 2025 and pays $30,000 for each. Each spouse files separately and subtracts $30,000 for one child. The act allows both subtractions, $60,000 in all. The instructions stop the couple at $40,000, which adds $20,000 x 2.5% = $500 of tax.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/az/tax/income/subtractions/adoption/max_amount.yaml
+    prs: []
+  state: unreviewed
+  note: The 2023 and 2024 instructions, page 17, print the same limit for the couple. Section 2(A) also caps "the subtraction amount" at $40,000 and lets a couple divide "the subtraction" between them, so a reader could reach the instructions' result from the act itself. PE-US follows the words "to each spouse", because section 43-1022(12) says "both husband and wife" where it means one limit for the couple. The conflict ends with 2025, because section 43-1022(12)(c) sets one $10,000 limit for both returns from 2026.
 - id: us-az:claim-of-right-addback-condition
   program: income-tax
   years:
@@ -1496,6 +1524,62 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12104
   state: ruled
   note: Another FAQ answer on the same page keeps the award at 24 weeks unless the rate "averages 5% or above over 3 months", and DES's claimant guide (UIB-1240A, PDF page 10) and DOL's July 2026 table follow the statute. Every quarterly average the model uses for 2026 (4.13% to 4.9%) is below 5%, so the choice changes no 2026 result.
+- id: us-az:ui-requalifying-self-employment
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does self-employment income count toward the eight times the weekly benefit amount that Arizona requires before it pays benefits in a later benefit year?
+  sources:
+  - kind: statute
+    citation: A.R.S. § 23-771(A)(7)
+    url: https://www.azleg.gov/ars/23/00771.htm
+  - kind: statute
+    citation: A.R.S. § 23-622(A)
+    url: https://www.azleg.gov/ars/23/00622.htm
+  - kind: regulation
+    citation: Ariz. Admin. Code R6-3-1810(B)
+    url: https://www.law.cornell.edu/regulations/arizona/Ariz-Admin-Code-SS-R6-3-1810
+  readings:
+    statute: It can count. Section 23-771(A)(7) asks for "services whether or not in employment as defined in section 23-615 for which wages were payable", and § 23-622(A) defines wages as "all remuneration for services from whatever source". Neither names self-employment.
+    other: It does not count. For this test the rule says the Department "shall use both insured and non-insured wages, but shall not use income from self-employment."
+  example: An earlier Arizona benefit year began on Sunday, June 8, 2025. The claimant files again in the week of June 14, 2026, after it ended, with $6,000 and $3,000 of insured wages paid in the first and second quarters of 2025, all for work done before June 8, 2025. The new weekly benefit amount is $240, so the test needs 8 × $240 = $1,920. The only work since is $1,500 in wages for a job done in April 2026 and $420 of self-employment income earned in May 2026, both paid in the quarter earned. Counting both meets the test, and 11 weeks out of work with no earnings pay 10 × $240 = $2,400. Counting the $1,500 alone fails it, and the claimant gets nothing.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/az/des/unemployment_insurance/az_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12826
+  state: ruled
+  note: The statute says wages must have been payable and does not say whether income from one's own business is wages. The regulation answers that question, and CONTRIBUTING.md treats regulations as law. The model tests the amount entered, and az_ui tells users to leave self-employment income out.
+- id: us-az:ui-requalifying-separation-pay
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Do severance pay, pay in place of notice, unused leave paid out at the end of a job and awards for time not worked count toward the eight times the weekly benefit amount that Arizona requires before it pays benefits in a later benefit year?
+  sources:
+  - kind: statute
+    citation: A.R.S. § 23-771(A)(7)
+    url: https://www.azleg.gov/ars/23/00771.htm
+  - kind: regulation
+    citation: Ariz. Admin. Code R6-3-1810(A) and (C)(2)
+    url: https://www.law.cornell.edu/regulations/arizona/Ariz-Admin-Code-SS-R6-3-1810
+  - kind: regulation
+    citation: Ariz. Admin. Code R6-3-1705(E)
+    url: https://www.law.cornell.edu/regulations/arizona/Ariz-Admin-Code-SS-R6-3-1705
+  readings:
+    statute: They do not count, because they pay for the end of the job or for time not worked. The claimant must have "performed services" after the earlier benefit year began "for which wages were payable" in the required amount, and R6-3-1810(C)(2) considers "services performed during the period".
+    other: They count. R6-3-1810(A) says the Department "shall apply the definitions of wages in R6-3-1705 for requalification under this Section", and R6-3-1705(E)(6) includes "Any other payments made on account of the employment relationship, except those listed in subsection (F) of this rule".
+  example: An earlier Arizona benefit year began on Sunday, June 8, 2025. The claimant files again in the week of June 14, 2026, after it ended, with $6,000 and $3,000 of insured wages paid in the first and second quarters of 2025, all for work done before June 8, 2025. The new weekly benefit amount is $240, so the test needs 8 × $240 = $1,920. The only pay since is from a job that began and ended in April 2026, with $1,500 in wages for the work and $600 in severance, both paid by May 2026. Counting both meets the test, and 11 weeks out of work with no earnings pay 10 × $240 = $2,400. Counting the $1,500 alone fails it, and the claimant gets nothing.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/az/des/unemployment_insurance/az_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12826
+  state: unreviewed
+  note: The law does not settle this. The model tests the amount entered, and az_ui suggests leaving this pay out, because a claimant who passes without it passes on either reading.
 - id: us-ca:capi-payment-standard-offset
   program: capi
   years:
@@ -4365,7 +4449,7 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/states/fl/commerce/unemployment_insurance/fl_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/fl/commerce/unemployment_insurance/fl_ui_meets_base_period_test.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12096
   state: ruled
@@ -4423,6 +4507,37 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12096
   state: ruled
   note: The text does not settle whether paragraph (c) limits the number of paid weeks or only sets the weeks that size the total in paragraph (b), which pays that total at a weekly rate no greater than the weekly benefit. Under the repository's rule that the administering agency breaks such ties, the model follows FloridaCommerce and caps dollars, not weeks. A totally unemployed claimant gets the same result under either reading, because the maximum benefit amount never exceeds the weekly benefit times the maximum weeks.
+- id: us-fl:ui-requalifying-start-date
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: From what date does pay count toward the three times the weekly benefit amount that Florida requires before it pays benefits in a later benefit year?
+  sources:
+  - kind: statute
+    citation: Fla. Stat. § 443.091(2)
+    url: https://www.flsenate.gov/Laws/Statutes/2026/443.091
+  - kind: statute
+    citation: Fla. Stat. § 443.036(9)
+    url: https://www.flsenate.gov/Laws/Statutes/2026/443.036
+  - kind: regulation
+    citation: Fla. Admin. Code r. 73B-11.011(16)
+    url: https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-73B-11-011
+  - kind: guidance
+    citation: Florida Department of Revenue, Employer Guide to Reemployment Assistance Benefits, RT-800001 (R. 08/23), page 2
+    url: https://floridarevenue.com/Forms_library/current/brochure/rt800001.pdf#page=2
+  readings:
+    statute: The beginning of the earlier benefit year. Section 443.091(2) counts service performed "after the beginning of the next preceding benefit year during which she or he received benefits", and § 443.036(9) starts that year on "the first day of the first week for which the individual first files a valid claim for benefits". Rule 73B-11.011(16) runs a week from Sunday through Saturday.
+    other: The day the earlier claim was filed. The guide says the claimant must "Have worked and earned three times the current weekly benefit amount since the filing date of the prior claim, provided the individual received benefits on the prior claim."
+  example: An earlier claim was filed on Friday, June 13, 2025, so its benefit year began on Sunday, June 8. The claimant earned $200 for part-time work on June 9 to 12, below that year's $275 weekly benefit amount, was later paid benefits in that year, earned $625 in early 2026, and claims again later in June 2026, after that year ends, with $7,150 in the high quarter and $14,000 across two base-period quarters. The new weekly benefit amount is $275, so the claimant needs 3 × $275 = $825. The statute counts $825, and 12 paid weeks give $3,300; the guide counts $625, and the claimant gets nothing.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/fl/commerce/unemployment_insurance/fl_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12821
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The model tests the amount entered, and fl_ui tells users to count from the Sunday of the filing week.
 - id: us-ga:cash-tips-rla-employees
   program: income-tax
   years:
@@ -23124,6 +23239,37 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12092
   state: ruled
   note: The code applies the test only when wa_ui_base_period_includes_pre_claim_wages is true. ESD's Commissioner's Review Office reads the statute the same way in a precedential decision that requalification_wba_multiple.yaml cites.
+- id: us-wa:cascade-care-savings-plan-level
+  program: health-insurance-premium-assistance
+  years:
+    from: 2026
+    type: calendar
+  question: Does Washington's Cascade Care Savings pay only for silver and gold standard plans, as RCW 43.71.110(4)(a)(iii) says, or also for the other plans the exchange's policy lists?
+  sources:
+  - kind: statute
+    citation: RCW 43.71.110(4)(a)(iii) and (4)(b)
+    url: https://app.leg.wa.gov/rcw/default.aspx?cite=43.71.110
+  - kind: statute
+    citation: Laws of 2026, chapter 268, section 213(3) (PDF page 227)
+    url: https://lawfilesext.leg.wa.gov/biennium/2025-26/Pdf/Bills/Session%20Laws/Senate/5998-S.SL.pdf#page=227
+  - kind: policy
+    citation: Washington Health Benefit Exchange, State Premium Assistance Policy for plan year 2026, section 3(15) (PDF page 10)
+    url: https://www.wahbexchange.org/content/dam/wahbe-assets/materials/collateral/cc/FinalPY2026CascadeCareSavingsPolicy_Combined.pdf#page=10
+  - kind: policy
+    citation: Washington Health Benefit Exchange, State Premium Assistance Policy for plan year 2027, section 4(2) (PDF page 3)
+    url: https://www.wahbexchange.org/content/dam/materials/communications/policy/2026/Final_PY_2027_Cascade_Care_Savings_Policy.pdf#page=3
+  readings:
+    statute: Subsection (4)(a)(iii) covers a person who "Is enrolled in a silver or gold standard plan offered in the enrollee's county of residence". Subsection (4)(b) allows "alternate eligibility criteria as established in the omnibus appropriations act", but the 2026 act sends the question back to "RCW 43.71.110(4)(a)".
+    other: The policy also covers "any QHP in which an American Indian or Alaska Native eligible for a zero-dollar cost-sharing plan" is enrolled and, from plan year 2027, a bronze Cascade Care plan for an enrollee who is not eligible for federal subsidies.
+  example: In 2027 a person without federal subsidies at 200% of the federal poverty line, enrolled in a bronze Cascade Care plan, receives up to $2,220 (12 × $185) under the policy and nothing under the statute.
+  pe_us:
+    follows: not-modelled
+    code:
+    - policyengine_us/variables/gov/states/wa/wahbe/cascade_care_savings/wa_cascade_care_savings_eligible.py
+    - policyengine_us/variables/gov/states/wa/wahbe/cascade_care_savings/wa_cascade_care_savings.py
+    prs: []
+  state: unreviewed
+  note: The model doesn't test the plan level, so it counts the help for every otherwise eligible tax unit that takes up coverage. Both readings require enrollment. The 2026 act runs through June 2027.
 - id: us-wi:additional-child-dependent-care-credit-federal-rate
   program: income-tax
   years:
@@ -26242,6 +26388,9 @@ candidates:
     citation: 7 CFR 273.10(e)(2)(ii)(C)
     url: https://www.govinfo.gov/content/pkg/CFR-2026-title7-vol4/pdf/CFR-2026-title7-vol4-sec273-10.pdf#page=8
   - kind: guidance
+    citation: USDA SNAP FY2023 Minimum Allotments, p. 1
+    url: https://www.fna.usda.gov/sites/default/files/resource-files/FY23-Minimum-Allotments.pdf#page=1
+  - kind: guidance
     citation: USDA SNAP FY2025 Minimum Allotments, p. 1
     url: https://www.fna.usda.gov/sites/default/files/media/file/FY2025-Minimum-Allotments.pdf#page=1
   - kind: guidance
@@ -26266,10 +26415,11 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/9162
     - https://github.com/PolicyEngine/policyengine-us/pull/9623
     - https://github.com/PolicyEngine/policyengine-us/pull/11339
+    - https://github.com/PolicyEngine/policyengine-us/pull/12746
   state: unreviewed
   note: PE-US uses the USDA-published minimum where rounding from the published maximum gives a dollar less.
-    It uses a $1 adjustment in Alaska Rural 1 and Guam for FY2025, Hawaii for FY2026, and the 48 states and DC
-    for FY2027. The adjustments represent the Secretary's published determination for those years.
+    It uses a $1 adjustment in the 48 states and DC for FY2023 and FY2027, Alaska Rural 1 and Guam for FY2025,
+    and Hawaii for FY2026. The adjustments represent the Secretary's published determination for those years.
 - id: us:snap-waiting-period-age-based-ssi
   program: snap
   years:
@@ -26614,10 +26764,14 @@ candidates:
       earned income as wages, tips and other payments received for personal services performed. In 2017 their one
       sentence naming Form 1040 lines (7, 12 and 18) covers a child's trade or business in which capital is not an
       income-producing factor. From 2022 the Alternate Worksheet for line 1 adds that earned income is "Generally" Form
-      1040 line 1z and Schedule 1 lines 3 and 6, which would hold taxable strike benefits; the model applies the
-      support test only through 2017. California's Schedule P worksheet uses the same personal services words.
+      1040 line 1z and Schedule 1 lines 3 and 6, which would hold taxable strike benefits, beside the same definition.
+      The section 1(g) support test applies in every year, so the reading can decide it. California's Schedule P
+      worksheet uses the same personal services words.
   example: A 2025 head of household with one child and $20,000 of taxable strike benefits and no other income gets the
-    $4,328 maximum earned income credit; with the benefits outside earned income the credit is zero.
+    $4,328 maximum earned income credit; with the benefits outside earned income the credit is zero. A 2025 dependent
+    aged 18 in the contiguous states has $7,000 of wages, $5,000 of taxable strike benefits, $5,000 of interest and no
+    support entered. Half of the $15,650 the model estimates is $7,825. Earned income under section 911(d)(2) is $7,000,
+    so the kiddie tax applies; with the strike benefits it would be $12,000, and the kiddie tax would not apply.
   pe_us:
     follows: gap-fill
     code:
@@ -26638,9 +26792,12 @@ candidates:
     dependent care credit, section 129, and the state dependent care credits and deductions and EITC-based credits
     that adopt these federal measures, California''s dependent care credit included), and from 2022, when line 1h puts
     it in line 1z, in the dependent earned income sources (standard deduction worksheet and filing test). The kiddie tax
-    support test and the AMT child exemption cap, which the model applies through 2017, follow section 911(d)(2) and
-    the 2017 Form 8615 definition and leave it out of adjusted_earnings; California''s AMT child exemption leaves it out
-    of the head''s earned income the same way. Payroll taxes do not read it.'
+    support test and the federal AMT child exemption cap follow section 911(d)(2) and the Form 8615 definition, whose
+    words are the same in 2017, 2022 and 2025, and leave it out of adjusted_earnings; California''s AMT child exemption
+    leaves it out of the head''s earned income the same way. The federal cap applies through 2017. The support test
+    applies in every year: to dependents through dependent_kiddie_tax_applies, and to filers through
+    amt_kiddie_tax_applies, which California''s AMT and the refundable American Opportunity Credit read. When nobody
+    enters support, both compare earnings with estimated_care_and_support_costs. Payroll taxes do not read it.'
 - id: us-pa:tax-forgiveness-strike-benefits
   program: income-tax
   years:
@@ -33434,6 +33591,122 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12308
   state: open
+- id: us-ca:ui-requalifying-unused-earlier-wages
+  program: unemployment-insurance
+  years:
+    from: 2003
+    type: calendar
+  question: Must a claimant with an earlier California unemployment claim on the standard base period have earned wages during that claim's 52 weeks even when the new claim's base period holds no wages from before the earlier claim that it did not use?
+  sources:
+  - kind: statute
+    citation: Cal. Unemp. Ins. Code § 1277
+    url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=UIC&sectionNum=1277.
+  - kind: manual
+    citation: EDD, A Guide to Benefits and Employment Services (DE 1275A Rev. 49 (2-12)), PDF page 15, item 9
+    url: https://edd.ca.gov/siteassets/files/pdf_pub_ctr/de1275a.pdf#page=15
+  - kind: manual
+    citation: EDD, Benefit Determination Guide, Miscellaneous MI 15, part D
+    url: https://edd.ca.gov/en/UIBDG/Miscellaneous_MI_15
+  readings:
+    statute: No. The test applies only "if the base period of a new claim includes wages which were paid prior to the effective date of, and not used in the computation of the award for, a previous valid claim".
+    other: Yes. The claimant guide states the test for every later claim. "To requalify for a subsequent new claim, you must have worked and earned at least (1) $1,300 in one quarter, or (2) at least $900 in your highest quarter and a total of 1.25 times your high quarter earnings during the benefit year of your original claim."
+  example: 'An earlier claim began Sunday, January 5, 2025, on the standard base period, October 2023 to September 2024. Its 52 weeks ended January 3, 2026. The claimant was paid benefits, did no work in those weeks, and had no pay or disability benefits in them. The claimant then earned and was paid $5,200 for covered California work from January 4 to March 31, 2026, and nothing after that. A new claim begins Sunday, July 5, 2026, with a base period of April 2025 to March 2026. It holds only that $5,200, all in one quarter, for a $200 weekly benefit and a $2,600 maximum. The claimant is out of work for 11 weeks with no earnings, the first an unpaid waiting week. Under the statute the test does not apply, so the claimant gets 10 × $200 = $2,000. Under the guide the claimant earned nothing during the earlier benefit year and gets $0.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ca/edd/unemployment_insurance/ca_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/ca/edd/unemployment_insurance/ca_ui_exempt_from_requalifying_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12852
+  state: ruled
+  note: EDD's Benefit Determination Guide agrees with the statute. "Whenever these "lag period" wages appear in the base period of a subsequent claim, the 1277 test applies." The user marks ca_ui_exempt_from_requalifying_test when there are no such wages. After an earlier claim on the alternate base period, § 1277.1 has no such condition, so this question does not arise. The statute was read in two unofficial copies, because the official site refuses automated reading. Case 23 of ca_ui_meets_requalifying_test.yaml tests this example.
+- id: us-ca:ui-requalifying-wages-period
+  program: unemployment-insurance
+  years:
+    from: 2003
+    type: calendar
+  question: Is the pay that California requires for a later unemployment claim measured in the 52 weeks that began with the earlier claim, or in the new claim's base period?
+  sources:
+  - kind: statute
+    citation: Cal. Unemp. Ins. Code § 1277(a)
+    url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=UIC&sectionNum=1277.
+  - kind: manual
+    citation: EDD, Benefit Determination Guide, Miscellaneous MI 15, part D.1
+    url: https://edd.ca.gov/en/UIBDG/Miscellaneous_MI_15
+  readings:
+    statute: In the 52 weeks. The claimant must have "earned or was paid sufficient wages" and "performed some work" "during the 52-week period beginning with the effective date of the previous valid claim".
+    other: In the base period. One passage of the guide measures "the "high quarter" of the base period of the new claim".
+  example: 'An earlier claim began Sunday, July 6, 2025, on the standard base period, April 2024 to March 2025. Its 52 weeks ended July 4, 2026. The claimant earned and was paid $9,000 for covered California work in April to June 2025. The only later pay is $100, earned and paid for one day of covered work in October 2025, and there were no disability benefits. A new claim begins Sunday, July 5, 2026. Its base period, April 2025 to March 2026, holds $9,100, with a $9,000 high quarter, for a $347 weekly benefit and a $4,550 maximum. The claimant is out of work for 11 weeks with no earnings, the first an unpaid waiting week. Measured in the base period, $9,000 passes, so the claimant gets 10 × $347 = $3,470. Measured in the 52 weeks, the $100 falls short of both $1,300 and $900, so the claimant gets $0.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ca/edd/unemployment_insurance/ca_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/ca/edd/unemployment_insurance/ca_ui_high_quarter_wages_in_prior_benefit_year.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12852
+  state: ruled
+  note: The same part of the guide also says that the wages must come "during the old benefit year", which is the statute's reading, so the guide does not agree with itself. A 2019 court of appeal decision (No. H043742, pages 20 and 21) uses the 52 weeks and rejects the base-period dates of § 1275 for this test. The statute was read in two unofficial copies, because the official site refuses automated reading. Case 16 of ca_ui_meets_requalifying_test.yaml tests this example.
+- id: us-ca:ui-requalifying-reserve-training-pay
+  program: unemployment-insurance
+  years:
+    from: 2003
+    type: calendar
+  question: Does pay for Reserve or National Guard training count toward the pay that California requires in the earlier benefit year for a later unemployment claim?
+  sources:
+  - kind: statute
+    citation: Cal. Unemp. Ins. Code § 1277
+    url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=UIC&sectionNum=1277.
+  - kind: statute
+    citation: Cal. Unemp. Ins. Code § 938.5
+    url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=UIC&sectionNum=938.5.
+  - kind: manual
+    citation: EDD, Benefit Determination Guide, Miscellaneous MI 15, part D
+    url: https://edd.ca.gov/en/UIBDG/Miscellaneous_MI_15
+  - kind: guidance
+    citation: California Unemployment Insurance Appeals Board, Precedent Decisions Overruled, Superseded and Modified, entry for P-B-333
+    url: https://cuiab.ca.gov/precedent-decisions-overruled-superseded-and-modified/
+  readings:
+    statute: Section 1277 counts "any and all compensation for personal services performed as an employee", which on its face takes in this pay. EDD's guide agrees. "Compensation for any military service, whether on an active duty basis or a member of the reserves, constitutes employment."
+    other: Section 938.5 takes out of "wages" "any payment received by a member of the National Guard or reserve component of the armed forces for inactive duty training, annual training, or emergency state active duty". The Appeals Board counted reserve pay for this test in P-B-333, and its list now calls that part of the decision "superseded by enactment of section 938.5".
+  example: 'An earlier claim began Sunday, July 6, 2025, on the standard base period, April 2024 to March 2025. Its 52 weeks ended July 4, 2026. The claimant earned and was paid $9,000 for covered California work in April to June 2025. The only later pay is $1,300 for inactive duty training in the U.S. Army Reserve, earned and paid in October to December 2025, and there were no disability benefits. A new claim begins Sunday, July 5, 2026. Its base period, April 2025 to March 2026, holds $9,000 of covered wages in one quarter, for a $347 weekly benefit and a $4,500 maximum. The claimant is out of work for 11 weeks with no earnings, the first an unpaid waiting week. If the training pay counts, it meets the $1,300 minimum and the claimant gets 10 × $347 = $3,470. If it does not, the claimant gets $0.'
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ca/edd/unemployment_insurance/ca_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/ca/edd/unemployment_insurance/ca_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12852
+  state: unreviewed
+  note: No source says which section controls. Sections 1252(c) and 1279(c) use the same "any and all compensation" words and then leave this pay out in terms of their own, which § 1277 does not do. The model has no input for the kind of pay. ca_ui tells users to count it and says that this is the model's choice. The statutes were read in unofficial copies, because the official site refuses automated reading. Case 33 of ca_ui_meets_requalifying_test.yaml tests this example.
+- id: us-ca:ui-requalifying-disability-after-unpaid-claim
+  program: unemployment-insurance
+  years:
+    from: 2003
+    type: calendar
+  question: When an earlier California unemployment claim paid nothing, do disability benefits count once or twice toward the pay that a later claim requires?
+  sources:
+  - kind: statute
+    citation: Cal. Unemp. Ins. Code § 1277.5
+    url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=UIC&sectionNum=1277.5.
+  - kind: statute
+    citation: Cal. Unemp. Ins. Code § 1277(b)
+    url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=UIC&sectionNum=1277.
+  - kind: manual
+    citation: EDD, Benefit Determination Guide, Miscellaneous MI 15, part D
+    url: https://edd.ca.gov/en/UIBDG/Miscellaneous_MI_15
+  readings:
+    statute: Twice. "In determining, under Sections 1277 and 1277.1, whether a new claim is valid, twice the amount that an individual was entitled to receive" in those benefits "shall be considered as wages earned or paid to the individual during that 52-week period". The section does not ask whether the earlier claim paid anything.
+    other: Once. If the claimant "was not paid any benefits on the prior claim", the guide lets the claimant use "the amount of" the benefits "paid to satisfy the earnings requirement". It allows "twice the dollar amount" only if the claimant "was paid benefits on the prior claim".
+  example: 'An earlier claim began Sunday, July 6, 2025, on the standard base period, April 2024 to March 2025, and paid nothing. Its 52 weeks ended July 4, 2026. The claimant earned and was paid $9,000 for covered California work in April to June 2025. In October 2025 the claimant earned and was paid $100 for one day of covered work, then was disabled and was entitled to and paid $700 of state disability insurance. There was no other pay, disability benefit or workers'' compensation in the 52 weeks. A new claim begins Sunday, July 5, 2026. Its base period, April 2025 to March 2026, holds $9,100, with a $9,000 high quarter, for a $347 weekly benefit and a $4,550 maximum. The claimant is out of work for 11 weeks with no earnings, the first an unpaid waiting week. Counted twice, the benefits and the pay make 2 × $700 + $100 = $1,500 in one quarter, above $1,300, so the claimant gets 10 × $347 = $3,470. Counted once, they make $800, below both $1,300 and $900, so the claimant gets $0.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ca/edd/unemployment_insurance/ca_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/ca/edd/unemployment_insurance/ca_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12852
+  state: ruled
+  note: The model has no input for the kind of pay. ca_ui tells users to enter twice these benefits, whether or not the earlier claim paid, if the claimant also did some work. By its words, § 1277(b) may also let this claimant in with no pay test, because the earlier claim paid nothing. How long the disability must last for that is not settled, and the statute's result here does not depend on it. The $0 does, because it follows the guide's words, under which this claimant must still meet the pay test. A 2019 court of appeal decision (No. H043742) quotes this part of the guide on page 17. It says on page 15 that § 1277.5 applies "without limitation" to any decision on whether a claim is valid under § 1277, but its claimant had been paid benefits. The statute was read in two unofficial copies, because the official site refuses automated reading. Case 35 of ca_ui_meets_requalifying_test.yaml tests this example.
 - id: us-ia:snap-bbce-asset-limit
   program: snap
   years:
@@ -33797,6 +34070,34 @@ candidates:
   state: open
   note: Scoped strictly to FY2027 (2026-10 through 2027-09); FY2028 onward resumes the 75% FPG formula.
 
+- id: us-il:ui-requalifying-unpaid-year-between
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: When a claimant's most recent Illinois benefit year paid nothing but an older one did, from which year's start does work count toward the three times the weekly benefit amount that Illinois requires before it pays benefits in a later benefit year?
+  sources:
+  - kind: statute
+    citation: 820 ILCS 405/607(B)
+    url: https://ftp.ilga.gov/ILCS/Ch%200820/Act%200405/082004050K607.html
+  - kind: guidance
+    citation: IDES, Guide to the Illinois Unemployment Insurance Act (5/19), PDF page 47
+    url: https://ides.illinois.gov/content/dam/soi/en/web/ides/ides_forms_and_publications/ui-law-handbook/GuidetoUIAct.pdf#page=47
+  - kind: guidance
+    citation: IDES, Unemployment Insurance Benefit Handbook, Eligibility
+    url: https://ides.illinois.gov/unemployment/resources/unemployment-insurance-benefit-handbook/ui-benefit-handbook----eligibility.html
+  readings:
+    statute: The older year, the last one that paid. Section 607(B) counts work "subsequent to the beginning of his immediately preceding benefit year with respect to which benefits were paid to him". The handbook agrees, "Since the beginning of your prior benefit year in which you were paid benefits".
+    other: The most recent year, paid or not, if the guide is read literally. It counts work "subsequent to the beginning of the immediately preceding benefit year" and leaves out the statute's words about payment.
+  example: All the work here was covered by Illinois, and all pay was paid in the quarter in which it was earned. A claimant's first benefit year began on July 7, 2024 and paid benefits. The claimant earned $9,000 from April 7 to June 30, 2025 and $3,000 from July 1 to July 25, 2025. A second benefit year began on August 3, 2025, on wages of $9,000 from April to June 2024 and $500 from July 1 to 5, 2024. It paid nothing, because the claimant was a full-time student and so was not available for work, and did no work during it. The claimant then left school and filed again for a year that began on August 9, 2026, with a base period of April 2025 to March 2026. Base-period wages are $12,000 and the weekly benefit amount is $218, so the claimant needs 3 × $218 = $654. The statute counts $12,000, and after 11 weeks out of work in 2026 the claimant is paid 10 × $218 = $2,180. The guide's words count $0, and the claimant gets nothing.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/il/ides/unemployment_insurance/il_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12837
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The model tests the pay entered, and il_ui tells users to look past a year that paid nothing. The guide's sentence begins with "An individual who was paid benefits in his first benefit year", so it may have only two years in mind. No decision found applies § 607(B) to an unpaid year in between.
 - id: us-mt:tanf-cash-standards-effective-date
   program: tanf
   years:
