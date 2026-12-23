@@ -21,7 +21,8 @@ class part_d_lis_deemed_eligible(Variable):
         "the separate Extra Help take-up input. Before 2015, this proxy uses "
         "supplied MSP eligibility because the modeled screening parameters "
         "are unavailable. Deeming from July through December also applies in "
-        "the following year."
+        "the following year. This annual flag cannot show the first month "
+        "of subsidy eligibility within the year."
     )
     definition_period = YEAR
     reference = (
@@ -49,5 +50,6 @@ class part_d_lis_deemed_eligible(Variable):
                 if reported is not None:
                     msp |= reported
         else:
-            msp = add(person, period, ["msp_eligible"]) > 0
+            # 42 CFR 423.773(c)(2): one deemed month lasts at least until 31 December.
+            msp = any_month(person, period, ["msp_eligible"])
         return in_jurisdiction & (known | msp)

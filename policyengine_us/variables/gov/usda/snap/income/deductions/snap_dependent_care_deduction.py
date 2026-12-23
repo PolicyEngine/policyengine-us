@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.social_security_inputs import holds_dataset_inputs
+from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
+    get_minors_childcare_charge,
+)
 
 
 class snap_dependent_care_deduction(Variable):
@@ -52,7 +55,9 @@ class snap_dependent_care_deduction(Variable):
             ):
                 # Spread the annual bill evenly and deduct the subsidy in the
                 # month it pays. Other subsidy amounts keep their usual periods.
-                gross = add(spm_unit, period, ["pre_subsidy_childcare_expenses"])
+                gross = spm_unit.sum(
+                    get_minors_childcare_charge(spm_unit.members, period)
+                )
                 # A reform can change the aggregate without changing the state
                 # program. Allocate only the aid that the aggregate pays:
                 # the Tennessee portion follows its monthly schedule and any

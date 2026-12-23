@@ -3195,7 +3195,7 @@ programs:
     coverage: OH
     variable: oh_ui
     parameter_prefix: gov.states.oh.odjfs.unemployment_insurance
-    verified_years: "2026"
+    verified_years: "2026-2027"
 
   - id: or_ui
     name: Oregon Unemployment Insurance
@@ -3217,7 +3217,7 @@ programs:
     coverage: RI
     variable: ri_ui
     parameter_prefix: gov.states.ri.dlt.unemployment_insurance
-    verified_years: "2026"
+    verified_years: "2026-2027"
 
   - id: sc_ui
     name: South Carolina Unemployment Insurance
