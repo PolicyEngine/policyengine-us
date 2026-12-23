@@ -1,3 +1,10 @@
+## [2.251.0] - 2026-12-23
+
+### Added
+
+- Apply Florida's requalifying pay test for a later unemployment insurance benefit year.
+
+
 ## [2.250.3] - 2026-12-23
 
 ### Fixed
