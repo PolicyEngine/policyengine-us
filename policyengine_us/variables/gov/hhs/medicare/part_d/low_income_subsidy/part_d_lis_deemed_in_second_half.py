@@ -4,7 +4,6 @@ from policyengine_us.variables.gov.hhs.medicare.part_d.low_income_subsidy._part_
     dated_ssi_receipt,
     full_benefit_medicaid_enrolled,
     lis_residence_eligible,
-    msp_amount_supplied,
     msp_eligibility_proxy,
     reported_msp_participation,
 )
@@ -21,11 +20,10 @@ class part_d_lis_deemed_in_second_half(Variable):
         "December SSI or reported Medicare Savings Program payments. "
         "Annual SSI and MSP totals leave payment dates unknown. An annual "
         "msp total counts if the person is also eligible for the program in "
-        "a month from July through December. If the simulation holds no msp "
-        "amount for the year, that eligibility stands in for participation "
-        "for people whose Extra Help take-up input is true that year. An "
-        "msp amount supplied for anyone, including zero, turns this proxy "
-        "off for everyone in the simulation."
+        "a month from July through December. For a person with no msp amount "
+        "above zero in the year, that eligibility stands in for "
+        "participation if their Extra Help take-up input is true that year. "
+        "An msp of zero reads as not entered."
     )
     definition_period = YEAR
     reference = (
@@ -48,12 +46,16 @@ class part_d_lis_deemed_in_second_half(Variable):
         ssi = dated_ssi_receipt(person, second_half)
         msp = reported_msp_participation(person, second_half, require_dates=True)
         known = medicare & (medicaid | ssi | msp)
-        if msp_amount_supplied(person, period) or not (medicare & ~known).any():
+        # A person's own payments show whether they took part and when, so the
+        # proxy is for people without any. A zero can't rule it out: once one
+        # person has an msp input, Core stores a zero for everyone else.
+        unreported = medicare & ~known & ~reported_msp_participation(person, period)
+        if not unreported.any():
             return known
 
         # As in part_d_lis_enrolled, the proxy deems only people who take up
         # the subsidy.
         takes_up = person("takes_up_part_d_lis_if_eligible", period)
         return known | (
-            medicare & takes_up & msp_eligibility_proxy(person, second_half)
+            unreported & takes_up & msp_eligibility_proxy(person, second_half)
         )

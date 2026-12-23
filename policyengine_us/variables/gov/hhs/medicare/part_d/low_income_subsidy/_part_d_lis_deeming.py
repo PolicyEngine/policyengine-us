@@ -107,17 +107,3 @@ def reported_msp_participation(person, period, *, require_dates=False):
                     received_payment &= ~allocated | eligible
             participates |= received_payment
     return participates
-
-
-def msp_amount_supplied(person, year):
-    """Whether the simulation holds an msp input for any month of the year.
-
-    A zero counts. Core stores one array for everyone, so an amount given for
-    one person reads as zero for the rest, in this household and in others.
-    """
-    # Check every month, so Core records each one the caller depends on.
-    supplied = [
-        monthly_input(person, month, "msp") is not None
-        for month in year.get_subperiods(MONTH)
-    ]
-    return any(supplied)

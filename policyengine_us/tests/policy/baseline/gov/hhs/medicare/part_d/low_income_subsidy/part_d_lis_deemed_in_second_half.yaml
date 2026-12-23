@@ -52,7 +52,7 @@
     bank_account_assets: 50_000
     takes_up_part_d_lis_if_eligible: false
   output:
-    # The supplied June amount turns the eligibility proxy off for 2025.
+    # The June payment is the only one in 2025, so July eligibility adds nothing.
     # June is month 6 and current resources exceed $16,590 + $1,500 = $18,090.
     # The 2026 payment is 0 x $1,254 = $0.
     part_d_lis_deemed_in_second_half:
@@ -187,7 +187,7 @@
     part_d_lis_deemed_in_second_half: false
     part_d_lis: 1_254
 
-- name: July MSP eligibility carries into the next year when msp is not supplied.
+- name: July MSP eligibility carries into the next year when no msp payment is reported.
   period: 2026
   input:
     state_code: TX
@@ -271,11 +271,11 @@
     # Part D eligible individual (42 CFR 423.773(a)).
     part_d_lis_deemed_in_second_half: [true, false, false]
 
-- name: A supplied zero msp overrides eligibility, and eligibility dates a yearly msp total.
+- name: Eligibility dates a yearly msp total, and an msp of zero reads as not entered.
   period: 2025
   input:
     people:
-      no_payment:
+      zero_payment:
         medicare_enrolled: true
         medicaid_enrolled: false
         ssi: 0
@@ -297,16 +297,58 @@
         msp: 2_220
         takes_up_part_d_lis_if_eligible: false
     households:
-      no_payment: {members: [no_payment], state_code: TX}
+      zero_payment: {members: [zero_payment], state_code: TX}
       eligible_all_year: {members: [eligible_all_year], state_code: TX}
       eligible_through_june: {members: [eligible_through_june], state_code: TX}
   output:
-    # $0 reports no participation in any month. $2,220 / 12 = $185 a month
-    # confirms participation in 2025 without its dates. The second person is
-    # also eligible in months 7 to 12, which 42 CFR 423.773(c)(2)(ii) carries.
-    # The third is eligible in months 1 to 6 only, which (c)(2)(i) ends with the
+    # Core stores a zero for a person whose msp is left blank, so the first
+    # person counts through eligibility. $2,220 / 12 = $185 a month confirms
+    # participation in 2025 without its dates. The second person is also
+    # eligible in months 7 to 12, which 42 CFR 423.773(c)(2)(ii) carries. The
+    # third is eligible in months 1 to 6 only, which (c)(2)(i) ends with the
     # year. Participants need no application, so the take-up flag isn't used.
-    part_d_lis_deemed_in_second_half: [false, true, false]
+    part_d_lis_deemed_in_second_half: [true, true, false]
+
+- name: One household's msp payment doesn't change another household's carryover.
+  period: 2025
+  input:
+    people:
+      pays_in_march:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: true, 2025-07: true}
+        msp: {2025-03: 185}
+        takes_up_part_d_lis_if_eligible: true
+      pays_in_september:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: true, 2025-07: true}
+        msp: {2025-09: 185}
+        takes_up_part_d_lis_if_eligible: true
+      reports_nothing:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: true, 2025-07: true}
+        takes_up_part_d_lis_if_eligible: true
+      reports_nothing_and_is_not_eligible:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        takes_up_part_d_lis_if_eligible: true
+    households:
+      march: {members: [pays_in_march], state_code: TX}
+      september: {members: [pays_in_september], state_code: TX}
+      nothing: {members: [reports_nothing], state_code: TX}
+      not_eligible: {members: [reports_nothing_and_is_not_eligible], state_code: TX}
+  output:
+    # Month 3 is in 42 CFR 423.773(c)(2)(i), which ends with the year, and
+    # month 9 is in (ii), which carries. The third person has no payment, so
+    # eligibility in months 7 to 12 carries whatever the first two report.
+    part_d_lis_deemed_in_second_half: [false, true, true, false]
 
 - name: A yearly MSP total carries Extra Help into the next year for a person eligible all year.
   period: 2026
