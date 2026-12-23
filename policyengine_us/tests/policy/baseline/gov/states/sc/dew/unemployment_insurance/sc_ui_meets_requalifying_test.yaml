@@ -3,7 +3,7 @@
 # year's weekly benefit amount.
 # Reference: https://www.scstatehouse.gov/code/t41c035.php
 #
-# Dates in Cases 1-19, 22 and 27-31: the earlier benefit year began Sunday, June 1,
+# Dates in Cases 1-19, 22 and 27-32: the earlier benefit year began Sunday, June 1,
 # 2025 (base period January to December 2024) and the new one Sunday, June 7, 2026,
 # 53 weeks later. The new base period is January to December 2025. All of January-
 # March 2025 and April 1 to May 31, 2025 come before the earlier year began. June
@@ -1318,3 +1318,58 @@
       - 42
     sc_ui_weekly_payable: [100, 0, 0, 0, 0, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 0]
     sc_ui: [1_000, 0, 0, 0, 0, 0, 0, 0, 0, 1_000, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: Case 32, a missing prior amount with high wages, and a cent short of 8 x $350.
+  period: 2026
+  input:
+    people:
+      person1:
+        sc_ui_high_quarter_wages: 5_200
+        sc_ui_base_period_wages: 8_800
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 70_400
+        unemployment_insurance_wages_since_prior_benefit_year: 70_400
+      person2:
+        sc_ui_high_quarter_wages: 5_200
+        sc_ui_base_period_wages: 8_800
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 350
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_799.99
+        unemployment_insurance_wages_since_prior_benefit_year: 2_799.99
+      person3:
+        sc_ui_high_quarter_wages: 5_200
+        sc_ui_base_period_wages: 8_800
+        weeks_unemployed: 11
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 70_400
+        unemployment_insurance_wages_since_prior_benefit_year: 70_400
+      person4:
+        sc_ui_high_quarter_wages: 5_200
+        sc_ui_base_period_wages: 8_800
+        weeks_unemployed: 11
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 350
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_799.99
+        unemployment_insurance_wages_since_prior_benefit_year: 2_799.99
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: SC
+  output:
+    # Two claimants marked both ways, then the same two marked only as paid. Each was
+    # paid $5,200 in January-March 2025 and $3,600 in April-May 2025, and nothing else
+    # in the base period, so the weekly benefit amount is 200 and base-period wages of
+    # 8,800 pass the base-period tests. One covered employer paid the first $70,400 in
+    # January-May 2026. That entry leaves out the prior amount, so it is incomplete, and
+    # no other amount takes its place: 70,400 = 8 x 8,800. The second had a prior amount
+    # of 350 and one covered employer paid 2,799.99 in January-May 2026, a cent below 8
+    # x 350 = 2,800.
+    sc_ui_meets_requalifying_test: [false, false, false, false]
+    sc_ui_monetarily_eligible: [false, false, false, false]
+    sc_ui_weekly_benefit_amount: [200, 200, 200, 200]
+    sc_ui_weekly_payable: [0, 0, 0, 0]
+    sc_ui: [0, 0, 0, 0]
