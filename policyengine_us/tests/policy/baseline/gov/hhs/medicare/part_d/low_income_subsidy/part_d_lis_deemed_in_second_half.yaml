@@ -184,3 +184,33 @@
     part_d_lis_automatic_enrollment: true
     part_d_lis_deemed_in_second_half: false
     part_d_lis: 1_254
+
+- name: A known December determination without a separate payment report carries over.
+  period: 2026
+  input:
+    state_code: TX
+    medicare_enrolled: {2025: true, 2026: true}
+    medicare_part_d_enrolled: {2025: true, 2026: true}
+    medicaid_enrolled: {2025: false, 2026: false}
+    msp_eligible: {2025: false, 2026: false}
+    ssi: {2025: 0, 2026: 0}
+    part_d_lis_first_deemed_month: {2025: 12}
+    takes_up_part_d_lis_if_eligible: {2025: false, 2026: false}
+  output:
+    part_d_lis_automatic_enrollment: {2025: true, 2026: false}
+    part_d_lis_deemed_in_second_half: {2025: true}
+    part_d_lis_enrolled: {2025: true, 2026: true}
+    part_d_lis: {2026: 1_254}
+
+- name: A supplied deeming month carries over from July but not from June.
+  period: 2026
+  input:
+    state_code: [TX, TX]
+    medicare_enrolled: [true, true]
+    medicaid_enrolled: [false, false]
+    ssi: [0, 0]
+    part_d_lis_first_deemed_month: [6, 7]
+  output:
+    # 42 CFR 423.773(c)(2)(ii) carries deeming that starts between July 1
+    # and December 31 into the next year. June is month 6; July is month 7.
+    part_d_lis_deemed_in_second_half: [false, true]

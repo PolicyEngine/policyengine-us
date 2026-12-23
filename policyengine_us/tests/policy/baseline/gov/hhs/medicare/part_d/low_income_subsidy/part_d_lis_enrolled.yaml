@@ -133,10 +133,10 @@
     takes_up_part_d_lis_if_eligible: false
   output:
     # A positive reported payment confirms participation under 42 CFR
-    # 423.773(c)(1)(iii). Trustees Table IV.B9 gives 1 x $1,254 = $1,254.
+    # 423.773(c)(1)(iii). From July the value is 6/12 x $1,254 = $627.
     part_d_lis_deemed_eligible: true
     part_d_lis_enrolled: true
-    part_d_lis: 1_254
+    part_d_lis: 627
 
 - name: A modeled QI benefit alone uses the Extra Help take-up flag.
   period: 2026
