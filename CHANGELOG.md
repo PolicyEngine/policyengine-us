@@ -1,3 +1,10 @@
+## [2.243.0] - 2026-12-23
+
+### Added
+
+- Add shared inputs for an unemployment insurance claimant's prior benefit year, and apply Alabama's requalifying wage test for a later benefit year.
+
+
 ## [2.242.11] - 2026-12-23
 
 ### Fixed
