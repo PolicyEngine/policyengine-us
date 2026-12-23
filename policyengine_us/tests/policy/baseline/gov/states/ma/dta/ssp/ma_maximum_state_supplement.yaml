@@ -259,6 +259,9 @@
 # Department of Transitional Assistance's Calendar Year 2026 Payment Levels
 # prints each federal amount, state amount and total:
 # https://www.mass.gov/doc/federal-and-state-payment-levels-for-calendar-year-cy-2026/download#page=1
+# The rest home amount for blind couples ($398.24) has no case. The table's
+# footnote pays blind rest home residents the higher disabled amount, but the
+# model pays that only to people also marked disabled.
 - name: Case 11, couple both blind, FULL_COST, January 2026.
   period: 2026-01
   absolute_error_margin: 0.001
