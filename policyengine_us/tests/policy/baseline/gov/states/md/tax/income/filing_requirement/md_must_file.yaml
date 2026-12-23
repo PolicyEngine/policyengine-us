@@ -613,6 +613,8 @@
   output:
     # Net earnings are 92.35% of profit.
     taxable_self_employment_income: [9_235, 14_545.125, 14_546.05]
+    tax_unit_is_required_to_file: [true, true, true]
+    tax_unit_is_required_to_file_under_section_6012: [false, false, true]
     md_gross_income: [10_000, 15_750, 15_751]
     md_must_file: [false, false, true]
     # Half of self-employment tax comes off adjusted gross income:

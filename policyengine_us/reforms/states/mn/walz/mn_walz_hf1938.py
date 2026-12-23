@@ -54,7 +54,7 @@ def create_mn_walz_hf1938_repeal() -> Reform:
             tax_exempt_int = add(tax_unit, period, ["tax_exempt_interest_income"])
             sum_income = adj_income + oasdi_amount + tax_exempt_int
             us_ald = tax_unit("above_the_line_deductions", period)
-            student_loan_int = add(tax_unit, period, ["student_loan_interest"])
+            student_loan_int = add(tax_unit, period, ["student_loan_interest_ald"])
             mn_ald = max_(0, us_ald - student_loan_int)
             income = max_(0, sum_income - mn_ald)
             net_income = max_(0, income - income_amount)
