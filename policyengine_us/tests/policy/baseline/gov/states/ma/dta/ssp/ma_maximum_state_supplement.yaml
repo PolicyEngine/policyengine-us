@@ -254,3 +254,184 @@
   output:
     # 374.40 * 12 = 4492.80
     ma_maximum_state_supplement: 4_493
+
+# Cases 11 to 17 cover the monthly state amounts that changed for 2026. The
+# Department of Transitional Assistance's Calendar Year 2026 Payment Levels
+# prints each federal amount, state amount and total:
+# https://www.mass.gov/doc/federal-and-state-payment-levels-for-calendar-year-cy-2026/download#page=1
+- name: Case 11, couple both blind, FULL_COST, January 2026.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      spouse1:
+        age: 45
+        is_blind: true
+        is_tax_unit_head: true
+      spouse2:
+        age: 45
+        is_blind: true
+        is_tax_unit_spouse: true
+    households:
+      household:
+        members: [spouse1, spouse2]
+        state_code: MA
+        ma_state_living_arrangement: FULL_COST
+    marital_units:
+      unit:
+        members: [spouse1, spouse2]
+  output:
+    # Each spouse: $1,143.74 total - $745.50 federal = $398.24.
+    ma_maximum_state_supplement: [398.24, 398.24]
+
+- name: Case 12, couple both blind, SHARED_EXPENSES, January 2026.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      spouse1:
+        age: 45
+        is_blind: true
+        is_tax_unit_head: true
+      spouse2:
+        age: 45
+        is_blind: true
+        is_tax_unit_spouse: true
+    households:
+      household:
+        members: [spouse1, spouse2]
+        state_code: MA
+        ma_state_living_arrangement: SHARED_EXPENSES
+    marital_units:
+      unit:
+        members: [spouse1, spouse2]
+  output:
+    # Each spouse: $1,143.74 total - $745.50 federal = $398.24.
+    ma_maximum_state_supplement: [398.24, 398.24]
+
+- name: Case 13, single blind, HOUSEHOLD_OF_ANOTHER, December 2025 and January 2026.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person_blind:
+        age: {2025: 45, 2026: 46}
+        is_blind: {2025: true, 2026: true}
+    households:
+      household:
+        members: [person_blind]
+        state_code: {2025: MA, 2026: MA}
+        ma_state_living_arrangement:
+          2025-12: HOUSEHOLD_OF_ANOTHER
+          2026-01: HOUSEHOLD_OF_ANOTHER
+    marital_units:
+      unit:
+        members: [person_blind]
+  output:
+    ma_maximum_state_supplement:
+      # The Calendar Year 2025 table's amount applies through December:
+      # $1,116.74 total - $644.67 federal = $472.07.
+      # https://www.mass.gov/doc/federal-and-state-payment-levels-for-calendar-year-cy-2025/download#page=1
+      2025-12: 472.07
+      # $1,143.74 total - $662.67 federal = $481.07.
+      2026-01: 481.07
+
+- name: Case 14, couple both blind, HOUSEHOLD_OF_ANOTHER, January 2026.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      spouse1:
+        age: 45
+        is_blind: true
+        is_tax_unit_head: true
+      spouse2:
+        age: 45
+        is_blind: true
+        is_tax_unit_spouse: true
+    households:
+      household:
+        members: [spouse1, spouse2]
+        state_code: MA
+        ma_state_living_arrangement: HOUSEHOLD_OF_ANOTHER
+    marital_units:
+      unit:
+        members: [spouse1, spouse2]
+  output:
+    # Each spouse: $1,143.74 total - $497.00 federal = $646.74.
+    ma_maximum_state_supplement: [646.74, 646.74]
+
+- name: Case 15, couple both aged, REST_HOME, January 2026.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      spouse1:
+        age: 70
+        is_tax_unit_head: true
+      spouse2:
+        age: 70
+        is_tax_unit_spouse: true
+    households:
+      household:
+        members: [spouse1, spouse2]
+        state_code: MA
+        ma_state_living_arrangement: REST_HOME
+    marital_units:
+      unit:
+        members: [spouse1, spouse2]
+  output:
+    # Each spouse: $1,287.00 total - $745.50 federal = $541.50.
+    ma_maximum_state_supplement: [541.50, 541.50]
+
+- name: Case 16, couple both disabled, REST_HOME, January 2026.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      spouse1:
+        age: 45
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        is_tax_unit_head: true
+      spouse2:
+        age: 45
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        is_tax_unit_spouse: true
+    households:
+      household:
+        members: [spouse1, spouse2]
+        state_code: MA
+        ma_state_living_arrangement: REST_HOME
+    marital_units:
+      unit:
+        members: [spouse1, spouse2]
+  output:
+    # Each spouse: $1,287.00 total - $745.50 federal = $541.50.
+    ma_maximum_state_supplement: [541.50, 541.50]
+
+- name: Case 17, one aged one blind, FULL_COST, January 2026.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      spouse_aged:
+        age: 70
+        is_tax_unit_head: true
+      spouse_blind:
+        age: 45
+        is_blind: true
+        is_tax_unit_spouse: true
+    households:
+      household:
+        members: [spouse_aged, spouse_blind]
+        state_code: MA
+        ma_state_living_arrangement: FULL_COST
+    marital_units:
+      unit:
+        members: [spouse_aged, spouse_blind]
+  output:
+    # The table's mixed couple section prints $249.55 for each spouse:
+    # ($100.86 aged + $398.24 blind) / 2.
+    ma_maximum_state_supplement: [249.55, 249.55]
