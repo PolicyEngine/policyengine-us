@@ -11105,6 +11105,61 @@ candidates:
   state: unreviewed
   note: PE-US follows the manual and surrounding report editions; obtain contemporaneous BEM 556 for October 2022-September
     2023.
+- id: us-mi:ui-requalifying-pay-from-any-work
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does pay from work outside Michigan's unemployment insurance count toward the five times the prior weekly benefit rate that a claimant paid in the prior benefit year needs before setting up a new one?
+  sources:
+  - kind: statute
+    citation: MCL 421.46(c)
+    url: https://www.legislature.mi.gov/Laws/MCL?objectName=MCL-421-46
+  - kind: statute
+    citation: MCL 421.44(1) and (2)
+    url: https://www.legislature.mi.gov/Laws/MCL?objectName=MCL-421-44
+  - kind: guidance
+    citation: Michigan Unemployment Insurance Agency, How do I qualify for unemployment benefits? (Internet Archive capture of May 7, 2021; the page is no longer on the agency's site)
+    url: https://web.archive.org/web/20210507194035/https://www.michigan.gov/leo/0,5863,7-336-94422_97241_93360_102650_1535-78907--,00.html
+  readings:
+    statute: 'The claimant must have "worked and received remuneration in an amount equal to at least 5 times" the prior rate. Section 421.44(1) defines remuneration as "all compensation paid for personal services", while the narrower § 421.44(2) term, wages, is "remuneration paid by employers for employment". Pay from any work counts.'
+    other: 'The page asks for a claimant who "Worked after your prior benefit year began" and has "Been paid, by a liable employer, at least five times the last weekly benefit amount that was in effect on your prior benefit year." Only pay from a liable employer counts; the page does not define the term.'
+  example: A claimant paid at $446 a week in the prior benefit year files again in 2026 with no dependents, a high quarter of $10,000 and base-period wages of $16,000 in two quarters. The prior benefit year ended within the last six calendar quarters. Since it began the claimant has worked for, and by the day of filing been paid, $2,230, all for personal services to someone who is not a liable employer. The statute counts it, which meets 5 × $446 = $2,230, and 10 weeks pay 10 × $410 = $4,100. The page's test leaves it out and pays nothing.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mi/uia/unemployment_insurance/mi_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/mi/uia/unemployment_insurance/mi_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12807
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. In Bolles v Employment Security Commission, 361 Mich 378 (1960), the Michigan Supreme Court applied the same definition of remuneration to self-employment earnings, in a case about weekly benefits. The opinion also says the act's qualifying requirements, citing sections 28 and 46, limit benefits to people attached to the covered labor force; it was describing the credit-week and wage requirements, not this test. The 2021 page also applies the test only if the last benefit year ended within six calendar quarters. That limit rarely matters, because after a longer gap the $5,328 high-quarter minimum already requires more pay than 5 × the $530 maximum rate = $2,650. No current agency page found states the test.
+- id: us-mi:ui-later-benefit-year-after-paid-claim
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does a claim that Michigan paid in a benefit year that has ended affect eligibility on a new claim?
+  sources:
+  - kind: statute
+    citation: MCL 421.46(c)
+    url: https://www.legislature.mi.gov/Laws/MCL?objectName=MCL-421-46
+  - kind: guidance
+    citation: Michigan Unemployment Insurance Agency, Frequently Asked Questions for Employees, Qualification and Eligibility (Internet Archive capture of June 9, 2026)
+    url: https://web.archive.org/web/20260609184628/https://www.michigan.gov/leo/bureaus-agencies/uia/frequently-asked-questions/for-employees/qualification-and-eligibility
+  readings:
+    statute: 'Yes. "A benefit year shall not be established unless, after the beginning of the immediately preceding benefit year during which the individual received benefits, the individual worked and received remuneration in an amount equal to at least 5 times the individual''s most recent state weekly benefit rate in effect during the individual''s immediately preceding benefit year."'
+    other: 'Asked "If a previous claim has been paid out, will that affect my eligibility on a new claim?", the page answers "If the weeks claimed are on a previously ended benefit year, No." The page then explains that weeks left over from a previous claim do not carry over, so the answer may concern unused weeks rather than this test.'
+  example: A claimant paid at $446 a week in the prior benefit year files again in 2026 with no dependents, a high quarter of $10,000 and base-period wages of $16,000 in two quarters, and has earned and been paid $2,000 since that year began. The statute asks for 5 × $446 = $2,230, so the claimant gets nothing. Under the page's answer, 10 weeks pay 10 × $410 = $4,100.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mi/uia/unemployment_insurance/mi_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/mi/uia/unemployment_insurance/mi_ui_monetarily_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12807
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. Subsection (c) also bars reusing base-period wages from an earlier claim that paid benefits. The model does not check that, and mi_ui says so.
 - id: us-mn:abd-spouse-income-statute-vs-manual
   program: medicaid
   years:
