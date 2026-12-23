@@ -23,7 +23,6 @@ class ia_ui(Variable):
       makes service subject to the federal unemployment tax employment, and
       rule 871-24.1(19) defines insured work by "a state employment security
       law". The claimant handbook's glossary asks for work under Iowa's law.
-      Source-conflict candidate: us-ia:ui-requalifying-other-state-work.
     - Wages to leave out: vacation pay, severance pay and bonuses (rule
       871-24.23(2)), payments under a separation agreement, self-employment
       and contractor income, and pay for work done before the prior benefit
