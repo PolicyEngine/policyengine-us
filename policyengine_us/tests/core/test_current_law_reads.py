@@ -5,7 +5,8 @@ child_care_subsidies declare ``current_law_read = True``. Core's
 ``export_current_law_values`` saves them from a simulation without a reform,
 and a reform simulation given those values (``current_law_values=``) uses them
 where its formulas read current law, instead of calculating them in its
-current-law copy. The results are the same either way.
+current-law copy. On this series, formulas read the first two. The results are
+the same either way.
 
 These are policyengine-us#12576's tests on the 2.177 release series, without
 the cases for two formulas this series doesn't have: the

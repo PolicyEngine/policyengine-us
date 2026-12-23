@@ -1777,7 +1777,7 @@ wheels = [
 
 [[package]]
 name = "policyengine-core"
-version = "3.49.38"
+version = "3.49.46"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "h5py" },
@@ -1796,9 +1796,9 @@ dependencies = [
     { name = "requests" },
     { name = "sortedcontainers" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/16/1c/8106840d630a4ab66dd6d48bf8330aaf6e2586f83b81fe9e5993c6e50750/policyengine_core-3.49.38.tar.gz", hash = "sha256:af1d289eb89d8adec0b3bda61d73035151832e27f122fa5c3e86c30d093e3e46", size = 411298, upload-time = "2026-12-22T12:10:13.611Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/1a/2d/4b5740cde3149b2e96b60469833253d1e1f0a87ea76821e95caab3b93119/policyengine_core-3.49.46.tar.gz", hash = "sha256:cf2cbf656f417e31a6e27a138aec7e34e60801abb43fdbe354daeecf0113b3a8", size = 463806, upload-time = "2026-12-23T16:46:24.34Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f6/b0/029f21cf9837db75c0adb6786ab67a982ba6ae5266e6613b47bc0730dce6/policyengine_core-3.49.38-py3-none-any.whl", hash = "sha256:e45f3c760ee3ed5e673ca176055fa5479d939f2a1e3b7c0ccb705e189b5e4ead", size = 494166, upload-time = "2026-12-22T12:10:11.686Z" },
+    { url = "https://files.pythonhosted.org/packages/48/05/783f38d2ce6d2e0e312adecd2fc0b60356cc1c73e6d5fc244768df9b4f8f/policyengine_core-3.49.46-py3-none-any.whl", hash = "sha256:c307ea81aba6e158de17b8c2879505f79d8cb37b9ce75e4f188e3d4602e79bd4", size = 556542, upload-time = "2026-12-23T16:46:22.698Z" },
 ]
 
 [[package]]
