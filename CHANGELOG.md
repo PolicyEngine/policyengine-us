@@ -1,3 +1,31 @@
+## [2.250.3] - 2026-12-23
+
+### Fixed
+
+- Make a reform that repeals an above-the-line deduction, other than the one for losses, take effect in the federal and state rules that read it. Count only the amounts that were deducted: IRA contributions in the AGI surtax reform; IRA contributions and alimony in Alabama, and in Iowa net income from 2021; retirement contributions in Minnesota's homestead credit refund and Utah's homeowner's and renter's relief; and student loan interest in Minnesota's Social Security subtraction.
+
+
+## [2.250.2] - 2026-12-23
+
+### Fixed
+
+- Count Medicare Extra Help from any month in a Medicare Savings Program, instead of December alone. Fourteen other yearly rules now count reported SSI in any month, and SNAP, TANF or WIC where they list it. They cover energy, phone and internet discounts, weatherization, clean vehicle rebates, Pell Grants, and Arizona and DC income tax. Hawaii LIHEAP reads SSI in June and New York HEAP in January.
+
+
+## [2.250.1] - 2026-12-23
+
+### Fixed
+
+- Count the children that the American Family Act names, in both parts of its phase-out and in the Utah credit that follows the federal one. Keep each replaced variable's eligibility test in the state dependent exemption repeal, the owners' draw reform and Virginia HB979. Ask for one spouse's Social Security number, and nothing of the other, under the Family Security Act 2024.
+
+
+## [2.250.0] - 2026-12-23
+
+### Added
+
+- Apply New York's work requirement for a later unemployment insurance claim, read as ten times the earlier claim's weekly benefit rate.
+
+
 ## [2.249.0] - 2026-12-23
 
 ### Added
