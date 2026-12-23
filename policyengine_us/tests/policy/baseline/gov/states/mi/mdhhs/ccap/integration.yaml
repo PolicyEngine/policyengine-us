@@ -372,14 +372,14 @@
         members: [person1, person2]
         state_code: MI
   output:
-    # Negative countable income is below the entry limit -> income eligible
+    # Nonfarm self-employment loss is floored at $0 -> countable income is $0
+    mi_ccap_countable_income: 0
     mi_ccap_income_eligible: true
     mi_ccap_eligible: true
     mi_ccap_authorized_hours: 90
     # Authorized 90 -> 61+ block tier 90; 7.15 x 90 = 643.50 per pay period
     mi_ccap_block_payment: [0, 643.50]
-    # Negative income maps to the lowest band -> family contribution 0,
-    # not a negative amount that would inflate the benefit
+    # Zero countable income maps to the lowest band -> family contribution 0
     mi_ccap_family_contribution: 0
     # benefit = 643.50 x 2.16667 = 1,394.25 (block payment only, FC 0)
     mi_ccap: 1_394.25
@@ -475,7 +475,105 @@
     # benefit = 2,535.00 - 65.00 = 2,470.00
     mi_ccap: 2_470.00
 
-- name: Case 12, the size 2 applicant qualifies at the new entry limit.
+- name: Case 12, a nonfarm self-employment loss does not reduce wages.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2026: 30}
+        employment_income: {2026: 50_400}
+        self_employment_income: {2026: -8_400}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      person2:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        mi_ccap_provider_type: CENTER
+        mi_ccap_star_rating: STAR_1
+        pre_subsidy_childcare_expenses: {2026: 30_000}
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        mi_ccap_enrolled: false
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: MI}
+  output:
+    # BEM 502 p. 3: 50,400 / 12 + 0 = 4,200.
+    mi_ccap_countable_income: 4_200
+    # 4,200 exceeds the size-two entry limit (RFT 270 p. 3).
+    mi_ccap_income_eligible: false
+    mi_ccap: 0
+
+- name: Case 13, a rental loss does not reduce wages.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2026: 30}
+        employment_income: {2026: 42_000}
+        rental_income: {2026: -6_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      person2:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        mi_ccap_provider_type: CENTER
+        mi_ccap_star_rating: STAR_1
+        pre_subsidy_childcare_expenses: {2026: 30_000}
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        mi_ccap_enrolled: false
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: MI}
+  output:
+    # BEM 504 p. 4: 42,000 / 12 + 0 = 3,500.
+    mi_ccap_countable_income: 3_500
+
+- name: Case 14, an SSTB loss does not reduce other members' or sources' income.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        employment_income: {2026: 36_000}
+        self_employment_income: {2026: 3_600}
+        sstb_self_employment_income: {2026: -8_400}
+      person2:
+        sstb_self_employment_income: {2026: 2_400}
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: MI}
+  output:
+    # BEM 502 p. 3: (36,000 + 3,600 + 0 + 2,400) / 12 = 3,500.
+    mi_ccap_countable_income: 3_500
+
+- name: Case 15, a nonfarm self-employment loss on its own counts as zero.
+  period: 2026-10
+  input:
+    state_code: {2026: MI}
+    self_employment_income: {2026: -60_000}
+  output:
+    # BEM 502 p. 3: the 60,000 / 12 = 5,000 monthly loss contributes zero.
+    mi_ccap_countable_income: 0
+
+- name: Case 16, the size 2 applicant qualifies at the new entry limit.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -530,7 +628,7 @@
       2026-09: 0
       2026-10: 1_361.75
 
-- name: Case 13, the size 10 applicant qualifies at the new entry limit.
+- name: Case 17, the size 10 applicant qualifies at the new entry limit.
   period: 2026-10
   absolute_error_margin: 0.01
   input:
@@ -589,7 +687,7 @@
     # 40 x 2 + 10 = 90 hours. (7.15 x 90 - 15) x 26 / 12 = 1,361.75.
     mi_ccap: 1_361.75
 
-- name: Case 14, the size 2 applicant pays no contribution at the new band ceiling.
+- name: Case 18, the size 2 applicant pays no contribution at the new band ceiling.
   period: 2026-10
   absolute_error_margin: 0.01
   input:
@@ -623,7 +721,7 @@
     # 40 x 2 + 10 = 90 hours. (7.15 x 90 - 0) x 26 / 12 = 1,394.25.
     mi_ccap: 1_394.25
 
-- name: Case 15, an enrolled size 2 family with permanent income above the new exit limit loses eligibility.
+- name: Case 19, an enrolled size 2 family with permanent income above the new exit limit loses eligibility.
   period: 2026-10
   absolute_error_margin: 0.01
   input:
