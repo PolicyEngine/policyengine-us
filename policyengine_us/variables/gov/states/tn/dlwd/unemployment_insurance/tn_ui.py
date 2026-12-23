@@ -72,8 +72,9 @@ class tn_ui(Variable):
       Sunday. The law asks for paid work, not for a break in work.
     - Work to leave out: self-employment; and work that § 50-7-207(c) excludes,
       on its conditions, such as work for a church, for a son, daughter or
-      spouse, or by a child under 18 for a parent, some farm work, and
-      insurance sales paid only by commission. Insured work is "employment
+      spouse, or by a child under 18 for a parent, some farm work, railroad
+      work under the federal railroad unemployment law, National Guard duty,
+      and insurance sales paid only by commission. Insured work is "employment
       covered by this chapter" (§ 50-7-219), so the model also leaves out work
       covered only by another state's law, unless its wages were transferred to
       Tennessee on a combined-wage claim. The law does not say this outright.
@@ -84,11 +85,13 @@ class tn_ui(Variable):
       them, on account of retirement, sickness or accident disability awarded
       under a workers' compensation law, medical and hospital costs of sickness
       or accident disability, or death. Death payments are left out only if the
-      worker can neither take any part of the payment, the premium or the
-      employer's contributions to the premium instead of the death benefit, nor
-      assign or cash in the benefit on leaving the plan or the job, or when the
-      plan or policy ends. Also not wages: sickness, disability or medical
-      payments made more than six calendar months after the last month worked;
+      worker can't take any part of the payment, the premium or the employer's
+      contributions to the premium instead of the death benefit; has no right to
+      assign the benefit; and has no right to cash in place of it on leaving the
+      plan or the job, or when the plan or policy ends. Also not wages: payments
+      that the employer makes to the worker, or on the worker's behalf, for
+      sickness or accident disability, or for the medical or hospital costs of
+      either, more than six calendar months after the last month worked;
       and the worker's Social Security and Medicare tax, if the employer pays
       it without deducting it. But § 50-7-213(b) always counts pay on which the
       employer owes the federal tax that state unemployment premiums are
