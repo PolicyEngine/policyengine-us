@@ -1,0 +1,559 @@
+# W. Va. Code §21A-6-1b: a claimant with an earlier benefit year needs wages
+# from covered employment since that year began of at least 8 x that year's
+# weekly benefit rate.
+# Reference: https://code.wvlegislature.gov/21A-6-1B/
+#
+# Dates in Cases 1-20, 22 and 26: the earlier benefit year began Sunday, January 5,
+# 2025 (base period October 2023 to September 2024) and the new one Sunday,
+# January 4, 2026, 52 weeks later. The new base period is October 2024 to
+# September 2025. All of October-December 2024 and January 1-4, 2025 come before
+# the earlier year began. The rest of January-March 2025 and all of April-
+# September 2025 come after it. October 2025 to January 3, 2026 is after the base
+# period but counts too. Cases 21, 24 and 25 give their own dates. Case 23 checks
+# only how entered values carry over.
+#
+# Unless a case says otherwise, the prior weekly benefit rate is $317 (base-period
+# wages of $30,000), so the test is 8 x 317 = 2,536. New base-period wages are
+# $15,000 in 2 quarters: class floor((15,000 - 2,200) / 150) + 1 = 86, "14,950.00
+# - 15,099.99", $158. Ten weeks out of work with no earnings pay (10 - 1) x 158 =
+# 1,422, below the 26 x 158 = 4,108 maximum.
+
+- name: Case 1, wages exactly 8 x the prior weekly benefit rate.
+  period: 2026
+  input:
+    state_code: WV
+    wv_ui_base_period_wages: 15_000
+    wv_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 317
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+  output:
+    # $12,464 in October-December 2024 and $2,536 for work from January 5 to
+    # March 2025. 2,536 = 8 x 317.
+    wv_ui_meets_requalifying_test: true
+    wv_ui_monetarily_eligible: true
+    wv_ui_weekly_benefit_amount: 158
+    wv_ui: 1_422
+
+- name: Case 2, one cent below 8 x the prior weekly benefit rate, marked both ways.
+  period: 2026
+  input:
+    state_code: WV
+    wv_ui_base_period_wages: 15_000
+    wv_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 317
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_535.99
+  output:
+    # A claimant who was paid had a benefit year, so both inputs are true in life.
+    # $12,464.01 in October-December 2024 and $2,535.99 since January 5, 2025.
+    # 2,535.99 < 2,536. The rate and the maximum stay, but nothing is paid.
+    wv_ui_meets_requalifying_test: false
+    wv_ui_monetarily_eligible: false
+    wv_ui_weekly_benefit_amount: 158
+    wv_ui_maximum_benefit_amount: 4_108
+    wv_ui_weekly_payable: 0
+    wv_ui: 0
+
+- name: Case 3, an earlier year that paid nothing still counts.
+  period: 2026
+  input:
+    state_code: WV
+    wv_ui_base_period_wages: 15_000
+    wv_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: false
+    unemployment_insurance_prior_weekly_benefit_amount: 317
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+  output:
+    # $13,000 in October-December 2024 and $2,000 since January 5, 2025. 2,000 <
+    # 2,536.
+    wv_ui_meets_requalifying_test: false
+    wv_ui_monetarily_eligible: false
+    wv_ui: 0
+
+- name: Case 4, a claimant whose earlier year paid nothing and who has requalified.
+  period: 2026
+  input:
+    state_code: WV
+    wv_ui_base_period_wages: 15_000
+    wv_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: false
+    unemployment_insurance_prior_weekly_benefit_amount: 317
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+  output:
+    # The wages of Case 1. 2,536 = 8 x 317.
+    wv_ui_meets_requalifying_test: true
+    wv_ui_monetarily_eligible: true
+    wv_ui: 1_422
+
+- name: Case 5, a claimant marked only as paid in the earlier year is tested.
+  period: 2026
+  input:
+    state_code: WV
+    wv_ui_base_period_wages: 15_000
+    wv_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 317
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+  output:
+    # The wages of Case 3. An incomplete entry: a claimant paid in a benefit year
+    # had one. 2,000 < 2,536.
+    wv_ui_meets_requalifying_test: false
+    wv_ui_monetarily_eligible: false
+    wv_ui: 0
+
+- name: Case 6, a first claim, with no history entered.
+  period: 2026
+  input:
+    state_code: WV
+    wv_ui_base_period_wages: 15_000
+    wv_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+  output:
+    # The defaults describe a first claim.
+    wv_ui_meets_requalifying_test: true
+    wv_ui_monetarily_eligible: true
+    wv_ui: 1_422
+
+- name: Case 7, no earlier benefit year, with a prior rate still entered.
+  period: 2026
+  input:
+    state_code: WV
+    wv_ui_base_period_wages: 15_000
+    wv_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: false
+    unemployment_insurance_received_in_prior_benefit_year: false
+    unemployment_insurance_prior_weekly_benefit_amount: 317
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 0
+  output:
+    # A conflicting entry on purpose. 0 < 2,536 would fail, but nothing marks an
+    # earlier year, so there is no test.
+    wv_ui_meets_requalifying_test: true
+    wv_ui_monetarily_eligible: true
+    wv_ui: 1_422
+
+- name: Case 8, an earlier benefit year with no prior rate entered.
+  period: 2026
+  input:
+    state_code: WV
+    wv_ui_base_period_wages: 15_000
+    wv_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 9_000
+  output:
+    # $6,000 in October-December 2024 and $9,000 since January 5, 2025. An
+    # incomplete entry: a benefit year has a weekly benefit rate. 8 x 0 = 0 must
+    # not pass every claimant.
+    wv_ui_meets_requalifying_test: false
+    wv_ui_monetarily_eligible: false
+    wv_ui: 0
+
+- name: Case 9, no wages since the earlier year began.
+  period: 2026
+  input:
+    state_code: WV
+    wv_ui_base_period_wages: 15_000
+    wv_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 317
+  output:
+    # $14,500 in October-December 2024 and $500 for work on January 1-3, 2025,
+    # before the earlier year began. 0 < 2,536.
+    wv_ui_meets_requalifying_test: false
+    wv_ui_monetarily_eligible: false
+    wv_ui: 0
+
+- name: Case 10, a new weekly benefit rate below the prior one does not lower the test.
+  period: 2026
+  input:
+    state_code: WV
+    wv_ui_base_period_wages: 15_000
+    wv_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 662
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 4_000
+  output:
+    # $11,000 in October-December 2024 and $4,000 since January 5, 2025. 8 x the
+    # new 158 = 1,264 would pass; 8 x 662 = 5,296 does not.
+    wv_ui_meets_requalifying_test: false
+    wv_ui_monetarily_eligible: false
+    wv_ui: 0
+
+- name: Case 11, a new weekly benefit rate above the prior one does not raise the test.
+  period: 2026
+  input:
+    state_code: WV
+    wv_ui_base_period_wages: 15_000
+    wv_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 60
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+  output:
+    # $14,000 in October-December 2024 and $1,000 in April-June 2025. 1,000 >= 8 x
+    # 60 = 480. 8 x the new 158 = 1,264 would fail.
+    wv_ui_meets_requalifying_test: true
+    wv_ui_monetarily_eligible: true
+    wv_ui: 1_422
+
+- name: Case 12, all wages since the earlier year began come after the base period.
+  period: 2026
+  input:
+    state_code: WV
+    wv_ui_base_period_wages: 13_000
+    wv_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 317
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+  output:
+    # $12,500 in October-December 2024 and $500 for work on January 1-3, 2025,
+    # then $2,536 in October-December 2025. No base-period wages came after the
+    # earlier year began. Class floor(10,800 / 150) + 1 = 73, "13,000.00 -
+    # 13,149.99", $138. (10 - 1) x 138 = 1,242.
+    wv_ui_meets_requalifying_test: true
+    wv_ui_monetarily_eligible: true
+    wv_ui_weekly_benefit_amount: 138
+    wv_ui: 1_242
+
+- name: Case 13, wages since the earlier year began above all base-period wages.
+  period: 2026
+  input:
+    state_code: WV
+    wv_ui_base_period_wages: 3_000
+    wv_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 662
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 5_296
+  output:
+    # $1,000 in October-December 2024, $2,000 in July-September 2025, then $3,296
+    # in October-December 2025. 2,000 + 3,296 = 5,296 = 8 x 662, the highest rate.
+    # A cap at the base-period 3,000 would fail it. Class floor(800 / 150) + 1 = 6,
+    # "2,950.00 - 3,099.99", $31. (10 - 1) x 31 = 279, below 26 x 31 = 806.
+    wv_ui_meets_requalifying_test: true
+    wv_ui_monetarily_eligible: true
+    wv_ui_weekly_benefit_amount: 31
+    wv_ui: 279
+
+- name: Case 14, pay from work that is not covered does not count.
+  period: 2026
+  input:
+    state_code: WV
+    wv_ui_base_period_wages: 15_000
+    wv_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 317
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+    unemployment_insurance_wages_since_prior_benefit_year: 50_000
+  output:
+    # The wages of Case 3, and other work that West Virginia's law does not cover.
+    # §21A-6-1b asks for wages "in covered employment". 2,000 < 2,536.
+    wv_ui_meets_requalifying_test: false
+    wv_ui_monetarily_eligible: false
+    wv_ui: 0
+
+- name: Case 15, a requalified claimant below only the $2,200 minimum.
+  period: 2026
+  input:
+    state_code: WV
+    wv_ui_base_period_wages: 2_199.99
+    wv_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 60
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_199.99
+  output:
+    # $1,000 in October-December 2024 and $1,199.99 in April-June 2025. 2,199.99 <
+    # 2,200. The alternative base period, January-December 2025, has only the
+    # $1,199.99. 1,199.99 >= 8 x 60 = 480.
+    wv_ui_meets_requalifying_test: true
+    wv_ui_monetarily_eligible: false
+    wv_ui: 0
+
+- name: Case 16, a requalified claimant at the $2,200 minimum.
+  period: 2026
+  input:
+    state_code: WV
+    wv_ui_base_period_wages: 2_200
+    wv_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 60
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+  output:
+    # One cent more than Case 15 in April-June 2025. Class 1, $24. (10 - 1) x 24 =
+    # 216.
+    wv_ui_meets_requalifying_test: true
+    wv_ui_monetarily_eligible: true
+    wv_ui: 216
+
+- name: Case 17, a requalified claimant with wages in only one quarter.
+  period: 2026
+  input:
+    state_code: WV
+    wv_ui_base_period_wages: 10_000
+    wv_ui_quarters_with_wages: 1
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 317
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 10_000
+  output:
+    # Out of work from October 2024, then $10,000 in February and March 2025 and
+    # nothing after. One quarter is not "more than one quarter" in the regular or
+    # the alternative base period. 10,000 >= 2,200, and 10,000 >= 2,536.
+    wv_ui_meets_requalifying_test: true
+    wv_ui_monetarily_eligible: false
+    wv_ui: 0
+
+- name: Case 18, a part-time job that never stopped counts.
+  period: 2026
+  input:
+    state_code: WV
+    wv_ui_base_period_wages: 10_620
+    wv_ui_quarters_with_wages: 4
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 317
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 3_120
+  output:
+    # A job paid $60 every Saturday from 2023 to January 3, 2026, and a full-time
+    # job that paid $7,500 in October-December 2024 ended that December 31. Base
+    # period: 7,500 + 13 x 60 + 39 x 60 = 10,620. Since January 5, 2025: 52 x 60 =
+    # 3,120, above 2,536. Class floor(8,420 / 150) + 1 = 57, "10,600.00 -
+    # 10,749.99", $112. (10 - 1) x 112 = 1,008.
+    wv_ui_meets_requalifying_test: true
+    wv_ui_monetarily_eligible: true
+    wv_ui_weekly_benefit_amount: 112
+    wv_ui: 1_008
+
+- name: Case 19, a returning claimant with weekly earnings while claiming.
+  period: 2026
+  input:
+    state_code: WV
+    wv_ui_base_period_wages: 15_000
+    wv_ui_quarters_with_wages: 2
+    wv_ui_gross_weekly_earnings: 100
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 317
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+  output:
+    # The wages of Case 1. The $100 is odd-job pay in each claimed week, after the
+    # claim was filed, so it is not in the 2,536. 158 - (100 - 60) = 118. (10 - 1)
+    # x 118 = 1,062.
+    wv_ui_meets_requalifying_test: true
+    wv_ui_weekly_payable: 118
+    wv_ui: 1_062
+
+- name: Case 20, two claimants in one household, one short of the test.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 15_000
+        wv_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+      person2:
+        wv_ui_base_period_wages: 15_000
+        wv_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WV
+  output:
+    # Each was paid $13,000 in October-December 2024 and $2,000 for work from
+    # January 5 to March 2025. Person2 was paid $536 more in October-December 2025.
+    # Each needs 2,536 of their own pay. Together they have 4,536.
+    wv_ui_meets_requalifying_test: [false, true]
+    wv_ui_monetarily_eligible: [false, true]
+    wv_ui: [0, 1_422]
+    modeled_state_unemployment_compensation: [0, 1_422]
+
+- name: Case 21, pay above the taxable wage base from one employer counts.
+  period: 2026
+  input:
+    state_code: WV
+    wv_ui_base_period_wages: 15_000
+    wv_ui_quarters_with_wages: 4
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 317
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+  output:
+    # The earlier year began Sunday, June 1, 2025, and this one Sunday, May 31,
+    # 2026, so the base period is January-December 2025. One employer paid $12,000
+    # in January-May 2025, before the earlier year, and $3,000 in September-November
+    # 2025. The $9,500 limit was passed before June, but the model counts the
+    # $3,000, which is above 2,536.
+    wv_ui_meets_requalifying_test: true
+    wv_ui_monetarily_eligible: true
+    wv_ui: 1_422
+
+- name: Case 22, a returning claimant in another state gets nothing from West Virginia.
+  period: 2026
+  input:
+    state_code: PA
+    wv_ui_base_period_wages: 15_000
+    wv_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 317
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+  output:
+    # The wages of Case 1. The model pays only members of West Virginia households.
+    wv_ui_meets_requalifying_test: false
+    wv_ui_monetarily_eligible: false
+    wv_ui: 0
+
+- name: Case 23, carry-over only, 2026 history stays in the same dollars in 2028.
+  period: 2028
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: {2026: 15_000}
+        wv_ui_quarters_with_wages: {2026: 2, 2028: 2}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 317}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_535.99}
+      person2:
+        wv_ui_base_period_wages: {2026: 15_000}
+        wv_ui_quarters_with_wages: {2026: 2, 2028: 2}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 317}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_536}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: WV, 2028: WV}
+  output:
+    # This checks only how the inputs carry over, not one claim's real history. The
+    # prior rate and the wages do not grow with incomes: 8 x 317 = 2,536, as in
+    # Cases 1 and 2.
+    unemployment_insurance_has_prior_benefit_year: [true, true]
+    unemployment_insurance_prior_weekly_benefit_amount: [317, 317]
+    unemployment_insurance_insured_wages_since_prior_benefit_year: [2_535.99, 2_536]
+    wv_ui_meets_requalifying_test: [false, true]
+    wv_ui_monetarily_eligible: [false, true]
+
+- name: Case 24, a claim continued into 2027 with its base-period wages entered again.
+  period: 2027
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: {2026: 15_000, 2027: 15_000}
+        wv_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        weeks_unemployed: {2026: 8, 2027: 5}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 317}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_536}
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: WV, 2027: WV}
+  output:
+    # The earlier year began Sunday, November 2, 2025, and this one Sunday,
+    # November 1, 2026. The base period is July 2025 to June 2026: $12,464 in
+    # July-September 2025 and $2,536 in January-March 2026. The history carries
+    # over. The model charges 2027 its own waiting week: (5 - 1) x 158 = 632.
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+    wv_ui_meets_requalifying_test: true
+    wv_ui_monetarily_eligible: true
+    wv_ui_weekly_benefit_amount: 158
+    wv_ui: 632
+
+- name: Case 25, a later claim in 2027 is tested on the 2026 benefit year.
+  period: 2027
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 15_000
+        wv_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 158
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_263.99
+      person2:
+        wv_ui_base_period_wages: 15_000
+        wv_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 158
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_264
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WV
+  output:
+    # The earlier year began Sunday, January 4, 2026 at $158 a week, and this one
+    # Sunday, January 3, 2027. The base period is October 2025 to September 2026:
+    # $13,736.01 or $13,736 in October-December 2025 and the rest in January-March
+    # 2026. 8 x 158 = 1,264. (5 - 1) x 158 = 632.
+    wv_ui_meets_requalifying_test: [false, true]
+    wv_ui_monetarily_eligible: [false, true]
+    wv_ui: [0, 632]
+
+- name: Case 26, a fraction of a cent is rounded before the comparison.
+  period: 2026
+  input:
+    state_code: WV
+    wv_ui_base_period_wages: 15_000
+    wv_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 317
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_535.996
+  output:
+    # The wages of Case 1, with an impossible amount entered on purpose: no one is
+    # paid part of a cent, but a total worked out from an average can hold one.
+    # 2,535.996 rounds to 2,536.00 = 8 x 317.
+    wv_ui_meets_requalifying_test: true
+    wv_ui_monetarily_eligible: true
+    wv_ui: 1_422

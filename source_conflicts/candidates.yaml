@@ -24185,6 +24185,64 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12126
   state: unreviewed
   note: The "and above" row is the top row of the §21A-6-10 table as SB 246 (2009) enacted it ("40,150.00 - and above 424.00 11,024.00"), which SB 841 extended to class 404. The rate table keeps the $425 row, which fits classes 255 to 404, post-table (a) and both agency tables.
+- id: us-wv:ui-requalifying-returned-to-work
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: Does pay from a covered job that a claimant held without a break since before the earlier benefit year began count toward the eight times the earlier weekly benefit rate that West Virginia requires before it pays benefits in a later benefit year?
+  sources:
+  - kind: statute
+    citation: W. Va. Code §21A-6-1b
+    url: https://code.wvlegislature.gov/21A-6-1B/
+  - kind: statute
+    citation: W. Va. Code §21A-6-1b, Enrolled HB 1904 (1985), PDF page 26
+    url: https://code.wvlegislature.gov/signed_bills/1985/1985-RS-HB1904-ENR_signed.pdf#page=26
+  - kind: guidance
+    citation: WorkForce West Virginia, Notice To Employees, WVUC-B-59 (effective July 1, 2025), page 1
+    url: https://workforcewv.org/wp-content/uploads/2025/09/UC-Benefit-Rate-Poster-for-Website-Updated-7.25.pdf#page=1
+  readings:
+    statute: The claimant "must have returned to work and earned wages in covered employment after the beginning of his previous benefit year equal to or exceeding an amount eight times his weekly benefit rate amount established for the previous benefit year". The words "returned to work and" were added in 1985 to a section that already asked for the wages, which suggests that the claimant must go back to work after a break. The section does not define them or say how a job that never stopped is treated.
+    other: The poster asks only for the earnings. A claimant can "Re-qualify for benefits after a previous benefit year if you have earned at least eight times your previous weekly benefit amount in covered employment after the start of your previous claim."
+  example: 'A claimant has held a covered West Virginia job since 2023 that pays $60 every Saturday, on the day worked, and a covered full-time job that paid $7,500 in October to December 2024 and ended December 31, 2024. The earlier benefit year began Sunday, January 5, 2025, on $30,000 of base-period wages, at a $317 weekly benefit rate. The claimant does no other work. The Saturday job ends January 3, 2026, and a new claim takes effect Sunday, January 4, 2026. Its base period, October 2024 to September 2025, holds $7,500 + 13 × $60 + 39 × $60 = $10,620 in four quarters, for a $112 rate. Pay for work since January 5, 2025 is 52 × $60 = $3,120, above 8 × $317 = $2,536. The claimant is then out of work for 10 weeks with no earnings. If the law requires a return after a break, the claimant gets nothing. On the poster''s wording the claimant gets 9 × $112 = $1,008, below the $2,912 maximum.'
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/wv/workforce/unemployment_insurance/wv_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/wv/workforce/unemployment_insurance/wv_ui.py
+    prs:
+    - [PR_URL]
+  state: unreviewed
+  note: The model counts the pay, as the poster's wording does, because the statute leaves "returned to work" undefined. It has no input that tells a job that never stopped from a new one; wv_ui says that this is the model's choice. The federal act asks a state only for a claimant who "had work since the beginning of such year" (26 U.S.C. 3304(a)(7)). No court or Board of Review decision on the point was found, but Board decisions could not be searched. Case 18 of wv_ui_meets_requalifying_test.yaml tests this example.
+- id: us-wv:ui-requalifying-taxable-wage-limit
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: Does pay above $9,500 from one employer in a calendar year count toward the eight times the earlier weekly benefit rate that West Virginia requires before it pays benefits in a later benefit year?
+  sources:
+  - kind: statute
+    citation: W. Va. Code §21A-6-1b
+    url: https://code.wvlegislature.gov/21A-6-1B/
+  - kind: statute
+    citation: W. Va. Code §21A-1A-28(b)(1)
+    url: https://code.wvlegislature.gov/21A-1A-28/
+  - kind: guidance
+    citation: WorkForce West Virginia, Notice To Employees, WVUC-B-59 (effective July 1, 2025), page 1
+    url: https://workforcewv.org/wp-content/uploads/2025/09/UC-Benefit-Rate-Poster-for-Website-Updated-7.25.pdf#page=1
+  readings:
+    statute: Word for word, no. Section 21A-6-1b asks for "wages in covered employment". Section 21A-1A-28(b)(1) takes pay above $9,500 a year from one employer out of "wages", except that all pay is credited "for the purposes of §21A-6-1, §21A-6-10, §21A-6-11, and §21A-6-13". Section 21A-6-1b is not in that list.
+    other: Yes. The poster asks whether "you have earned at least eight times your previous weekly benefit amount in covered employment after the start of your previous claim" and gives no limit.
+  example: 'All work is covered West Virginia work, paid in the month it is done. One employer pays a claimant $12,000 for January to May 2025 and lays the claimant off on May 30, 2025. A benefit year begins Sunday, June 1, 2025, on $30,000 of wages in 2024, at a $317 weekly benefit rate. The same employer pays the claimant $3,000 for work from September 1 to November 28, 2025. The claimant does no other work. A new claim takes effect Sunday, May 31, 2026. Its base period, January to December 2025, holds $15,000 in four quarters, for a $158 rate. The test asks for 8 × $317 = $2,536. The claimant is then out of work for 10 weeks with no earnings. Word for word, the $9,500 was passed before June, none of the $3,000 is wages, and the claimant gets nothing. With no limit, $3,000 counts and the claimant gets 9 × $158 = $1,422, below the $4,108 maximum.'
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/wv/workforce/unemployment_insurance/wv_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/wv/workforce/unemployment_insurance/wv_ui.py
+    prs:
+    - [PR_URL]
+  state: unreviewed
+  note: 'This needs a ruling. The model counts all of the pay, as the poster''s wording does, and the statute read word for word points the other way. The 1985 act that last amended §21A-6-1b had the same gap in its list. The limit does not apply to pay that is subject to a federal tax against which state unemployment contributions are credited. No authority that applies the limit to this test was found. The test never asks for more than 8 × $662 = $5,296, so the limit matters only when the same employer had already paid much of the $9,500 earlier in the calendar year. The model has no input for pay by employer; to follow the statute word for word, users would leave the excess out of the wages they enter. Case 21 of wv_ui_meets_requalifying_test.yaml tests this example.'
 - id: us-wy:ccap-continuing-eligibility-employment-condition
   program: child-care-assistance
   years:
