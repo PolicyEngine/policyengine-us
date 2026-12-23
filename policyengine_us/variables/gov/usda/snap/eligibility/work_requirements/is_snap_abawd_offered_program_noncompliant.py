@@ -18,6 +18,7 @@ class is_snap_abawd_offered_program_noncompliant(Variable):
         "this defaults to false."
     )
     reference = (
+        # PDF pages 11-12
         "https://www.govinfo.gov/content/pkg/PLAW-116publ127/pdf/PLAW-116publ127.pdf#page=11",
         "https://www.law.cornell.edu/uscode/text/7/2015#o_2",
     )

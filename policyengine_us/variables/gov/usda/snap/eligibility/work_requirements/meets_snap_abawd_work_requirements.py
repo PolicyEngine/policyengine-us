@@ -30,6 +30,7 @@ class meets_snap_abawd_work_requirements(Variable):
     reference = (
         "https://www.law.cornell.edu/cfr/text/7/273.24",
         "https://www.congress.gov/119/plaws/publ21/PLAW-119publ21.pdf#page=11",
+        # PDF pages 11-12
         "https://www.govinfo.gov/content/pkg/PLAW-116publ127/pdf/PLAW-116publ127.pdf#page=11",
     )
 

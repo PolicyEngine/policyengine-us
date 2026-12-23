@@ -6,13 +6,16 @@ values:
   # COVID-19 public health emergency is lifted. The emergency ended on
   # May 11, 2023, so the suspension covers April 2020 through June 2023.
   2020-04-01: true
+  # The model doesn't count months. In law the earliest loss of benefits was
+  # October 2023: no month through June 2023 counts toward the limit (section
+  # 2301; 89 FR 102372), and 7 U.S.C. 2015(o)(2) takes three countable months.
   2023-07-01: false
 metadata:
   unit: bool
   period: month
   label: SNAP ABAWD time limit suspended
   reference:
-    - title: Public Law 116-127, section 2301(a) (Families First Coronavirus Response Act)
+    - title: Public Law 116-127, section 2301(a) (Families First Coronavirus Response Act)#page 11-12
       href: https://www.govinfo.gov/content/pkg/PLAW-116publ127/pdf/PLAW-116publ127.pdf#page=11
     - title: 88 FR 79091 (November 16, 2023), the COVID-19 public health emergency expired at the end of the day on May 11, 2023
       href: https://www.govinfo.gov/content/pkg/FR-2023-11-16/html/2023-24184.htm
