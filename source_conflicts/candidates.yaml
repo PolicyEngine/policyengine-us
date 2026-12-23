@@ -34075,7 +34075,7 @@ candidates:
     - policyengine_us/variables/gov/states/co/cdle/unemployment_insurance/co_ui_meets_requalifying_test.py
     - policyengine_us/variables/gov/states/co/cdle/unemployment_insurance/co_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12917
   state: unreviewed
   note: Subsection (2) does not settle the question in express words. The model tests the insured-wages input, and co_ui tells users to leave out pay for work that the statute excludes from employment and calls that the model's choice. The federal table is from 2021; the 2026 edition was not read. No Colorado agency text on this point was read.
 - id: us-ny:tanf-need-rounding-current-cases
