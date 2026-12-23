@@ -1236,3 +1236,53 @@
         state_code: CO
   output:
     co_sales_tax_refund: [48, 65, 65, 74, 74, 88, 88, 95, 95, 153, 190]
+
+- name: A joint return with one qualified claimant uses that person's bond interest
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 40
+        employment_income: 50_000
+        co_sales_tax_refund_person_eligible: true
+      spouse:
+        age: 17
+        tax_exempt_interest_income: 2_001
+        co_sales_tax_refund_person_eligible: false
+    tax_units:
+      couple:
+        members: [claimant, spouse]
+        filing_status: JOINT
+        co_taxable_state_local_bond_interest: 2_001
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: CO
+  output:
+    # Joint MAGI is 50_000 + 2_001. The qualified claimant's MAGI is
+    # 50_000 + 0, which is in the $19 tier under C.R.S. 39-22-2003(3)(c).
+    co_modified_agi: 52_001
+    co_sales_tax_refund: 19
+
+- name: The qualified spouse can report their own modified AGI for the refund
+  period: 2025
+  input:
+    people:
+      head:
+        co_sales_tax_refund_person_eligible: false
+      spouse:
+        co_sales_tax_refund_person_eligible: true
+    tax_units:
+      couple:
+        members: [head, spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 110_000
+        co_sales_tax_refund_qualifying_agi: 52_001
+    households:
+      home:
+        members: [head, spouse]
+        state_code: CO
+  output:
+    # The qualified spouse reports 50_000 + 2_001 = 52_001. One person
+    # qualifies for $25 on the 2025 table.
+    co_sales_tax_refund: 25
