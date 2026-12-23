@@ -18,8 +18,9 @@ class ky_ui(Variable):
     year, he or she returned to work and earned wages in covered employment
     equal to at least five (5) times his or her weekly benefit rate established
     for the previous benefit year" (KRS 341.355). A claimant who falls short
-    gets no benefits, though ky_ui_weekly_benefit_amount and
-    ky_ui_weekly_payable stay positive. Enter that history in
+    gets no benefits, but failing this test does not change
+    ky_ui_weekly_benefit_amount, ky_ui_weekly_payable or
+    ky_ui_maximum_benefit_amount. Enter that history in
     unemployment_insurance_has_prior_benefit_year,
     unemployment_insurance_prior_weekly_benefit_amount and
     unemployment_insurance_insured_wages_since_prior_benefit_year;
