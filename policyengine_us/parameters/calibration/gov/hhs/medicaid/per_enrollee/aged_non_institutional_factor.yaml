@@ -19,7 +19,8 @@ metadata:
   # premiums) and strips the institutional service share while retaining the
   # full beneficiary denominator (exact under equal per-capita non-LTSS
   # spending). Applied nationally to Exhibit 22 Aged ($26,484.00 x 0.52 =
-  # $13,771.68 in FY 2023 / $16,373.01 in 2026), it aligns closely with
+  # $13,771.68 in FY 2023; $29,193.94 x 0.52 = $15,180.85 in FY 2024 /
+  # $17,005.63 in 2026), it aligns closely with
   # primary-payer senior acute spending benchmarks (CMS NHE Table 17 Medicare
   # per-enrollee cost of $15,919 in 2023 / $18,521 in 2026, reflecting lower
   # Medicaid fee schedules plus community wraparound; cross-checked against

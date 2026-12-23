@@ -1,4 +1,4 @@
-"""CMS NHE Medicaid medical-cost uprating and MACPAC FY2023 group tables.
+"""CMS NHE Medicaid medical-cost uprating and MACPAC group tables.
 
 Tests the Medicaid cost parameter foundation:
 - CMS NHE Projections 2025-2034 Table 17 Row 25 (``medicaid_spending_per_enrollee``)
@@ -9,8 +9,9 @@ Tests the Medicaid cost parameter foundation:
   both single-household and dataset modes grow per-enrollee Medicaid costs at the
   same CMS NHE medical-cost path while preserving all authored 2020-2024 anchors
   and honoring reform overrides.
-- MACPAC MACStats FY2022 and FY2023 (Feb 2026 edition, Exhibits 14 & 21)
-  eligibility-group spending, enrollment, and national per-capita tables across
+- MACPAC MACStats FY2022, FY2023 (Feb 2026 edition) and FY2024 (Dec 2026
+  edition), Exhibits 14 & 21: eligibility-group spending, enrollment, and
+  national per-capita tables across
   all 51 jurisdictions.
 
 Why Python: verifies exhaustive CMS NHE transcription, multi-decade closed-form
@@ -315,7 +316,7 @@ def test_cms_series_hold_2100_value_afterwards():
         assert series("2150-01-01") == val_2100
 
 
-# --- 2. MACPAC FY2022 & FY2023 eligibility-group parameter integrity ---
+# --- 2. MACPAC FY2022-FY2024 eligibility-group parameter integrity ---
 
 
 @pytest.mark.parametrize("group", ELIGIBILITY_GROUPS)
@@ -331,7 +332,7 @@ def test_macpac_group_tables_have_all_51_jurisdictions_and_matched_dates(group):
     assert spend_states == ALL_51_JURISDICTIONS
     assert enroll_states == ALL_51_JURISDICTIONS
 
-    expected_dates = {"2022-01-01", "2023-01-01"}
+    expected_dates = {"2022-01-01", "2023-01-01", "2024-01-01"}
     for state in ALL_51_JURISDICTIONS:
         sp_dates = {str(d) for d in spend_raw[state]}
         en_dates = {str(d) for d in enroll_raw[state]}
@@ -389,6 +390,35 @@ def test_macpac_key_values_and_nevada_vermont_fixes():
     assert pc.NON_EXPANSION_ADULT("2023-01-01") == 5_168
     assert pc.AGED_DISABLED("2023-01-01") == 22_518
     assert pc.NONE("2023-01-01") == 0
+
+
+def test_macpac_fy2024_key_values():
+    exp_sp = MEDICAID.spending.by_eligibility_group.expansion_adults
+    exp_en = MEDICAID.enrollment.expansion_adults
+    # MACStats Dec 2026: Oregon $16,053.1M x 41.5% and 857k enrollees.
+    assert exp_sp.OR("2024-01-01") == 6_664_000_000
+    assert exp_en.OR("2024-01-01") == 857_000
+    # North Carolina expanded on December 1, 2023.
+    assert exp_sp.NC("2023-01-01") == 0
+    assert exp_sp.NC("2024-01-01") == 4_331_000_000
+    assert exp_en.NC("2024-01-01") == 600_000
+    # Texas had not expanded; MACPAC's 43 people and $1.5M are left out.
+    assert exp_sp.TX("2024-01-01") == 0
+    assert exp_en.TX("2024-01-01") == 0
+
+    # Vermont group breakdown sums to the Exhibit 21 total ($2,015.07M).
+    vt_total_2024 = sum(
+        getattr(MEDICAID.spending.by_eligibility_group, g).VT("2024-01-01")
+        for g in ELIGIBILITY_GROUPS
+    )
+    assert vt_total_2024 == 2_015_070_000
+
+    pc = MEDICAID.totals.per_capita
+    assert pc.CHILD("2024-01-01") == 3_952
+    assert pc.EXPANSION_ADULT("2024-01-01") == 7_017
+    assert pc.NON_EXPANSION_ADULT("2024-01-01") == 5_281
+    assert pc.AGED_DISABLED("2024-01-01") == 24_203
+    assert pc.NONE("2024-01-01") == 0
 
 
 # --- 3. Post-2024 Medicaid state totals extension ---
@@ -479,10 +509,9 @@ def test_single_household_medicaid_cost_grows_at_bridged_nhe_rate(year):
     )
     cost = float(sim.calculate("medicaid_cost_if_enrolled", year)[0])
     # Lone 40-year-old childless NJ adult (ADULT_OTHER) is anchored to MACPAC
-    # FY 2023 Exhibit 22 NJ New Adult Full-Benefit ($7,248.30), bridged 2023->2024
-    # via NHE per capita (15,474 / 14,580) and 2024->year via the identical
-    # unwinding-bridged CMS NHE factor.
-    nj_adult_2024 = 7_248.30 * (15_474.0 / 14_580.0)
+    # FY 2024 Exhibit 22 NJ New Adult Full-Benefit, grown from 2024 by the same
+    # bridged CMS NHE path as the state totals.
+    nj_adult_2024 = 7_881.36
     expected = nj_adult_2024 * _independent_bridged_factor(year)
     assert cost == pytest.approx(expected, rel=1e-6)
 
