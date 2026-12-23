@@ -204,3 +204,23 @@
     unemployment_insurance_wages_since_prior_benefit_year: [2_229.99, 2_230]
     mi_ui_meets_requalifying_test: [false, true]
     mi_ui_monetarily_eligible: [false, true]
+
+- name: Case 11, insured wages above the any-work amount entered count in full.
+  period: 2026
+  input:
+    people:
+      person1:
+        mi_ui_high_quarter_wages: 10_000
+        mi_ui_base_period_wages: 16_000
+        mi_ui_quarters_with_wages: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 446
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_230
+        unemployment_insurance_wages_since_prior_benefit_year: 2_000
+    households:
+      household:
+        members: [person1]
+        state_code: MI
+  output:
+    # The larger is 2,230 = 5 x 446.
+    mi_ui_meets_requalifying_test: true

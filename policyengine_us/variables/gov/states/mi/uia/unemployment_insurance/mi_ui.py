@@ -17,29 +17,41 @@ class mi_ui(Variable):
     - Prior rate: enter the full weekly benefit rate set for the prior benefit
       year, dependents included, before any cut for earnings. If it changed
       during that year, enter the last one: the state raised the rate on
-      claims filed January 1 to April 1, 2025. A claimant marked as paid whose
-      prior rate is left at zero gets no benefits.
+      claims filed January 1 to April 1, 2025. If a correction came after that
+      year ended, enter the corrected rate, though the law does not settle
+      that case. A claimant marked as paid whose prior rate is left at zero
+      gets no benefits.
     - Pay to include: pay for any work since the prior benefit year began, in
       any state, whether or not unemployment insurance covers the job. MCL
       421.44(1) defines remuneration as "all compensation paid for personal
-      services", and Bolles v Employment Security Commission, 361 Mich 378
-      (1960), applied those words to self-employment, so include pay for your
-      own services there. The law does not settle whether that is before or
-      after business costs. The state's 2021 web page counted only pay from
+      services". Bolles v Employment Security Commission, 361 Mich 378
+      (1960), applied those words to self-employment in a case about weekly
+      benefits. The model reads this test the same way, so include pay for
+      your own services in self-employment. No decision we found applies this
+      test to it, and the law does not settle whether to count that pay before
+      or after business costs. The state's 2021 web page counted only pay from
       "a liable employer", so it may refuse other pay.
-    - Pay to leave out: National Guard pay and supplemental unemployment
-      benefits from an employer's plan (MCL 421.44(1)(a)-(b)), and pay for work
-      done before the prior benefit year began.
-    - Count pay only up to the day the new claim is filed. Later work does not
-      repair that claim, but a claimant can file again after earning enough.
-      Then describe the later claim.
+    - Pay to leave out: non-cash pay, such as room and board, for farm or
+      household work (MCL 421.44(1)); government pay for National Guard
+      service or similar service for another state or the United States, and
+      supplemental unemployment benefits from an employer's plan (MCL
+      421.44(1)(a)-(b)); and pay for work done before the prior benefit year
+      began. That year began on the Sunday of the week its claim took effect,
+      which can be before the day of filing (Mich. Admin. Code R 421.211(1)).
+    - Count pay received by the day the new claim is filed. Pay still unpaid
+      21 days after its pay period ended counts as received on that 21st day
+      (MCL 421.44(1)); leave out other pay not yet received. The law does not
+      name the cutoff day; these instructions use the filing day. Later work
+      does not repair that claim, but a claimant can file again after earning
+      enough. Then describe the later claim.
     - Only the most recent earlier benefit year is tested. The law does not
       settle whether an older paid year counts when the most recent one had no
       payment.
-    - An earlier claim counts only if Michigan paid it, including a
-      combined-wage claim Michigan paid, because MCL 421.46(b) ties a benefit
-      year to a claim under Michigan's act. Skip a claim another state paid:
-      enter the most recent earlier Michigan benefit year, and leave
+    - Count an earlier claim only if Michigan paid it, including a
+      combined-wage claim Michigan paid. The law does not address another
+      state's benefit year directly, but MCL 421.46(b) ties a benefit year to
+      a claim under Michigan's act. Skip a claim another state paid: enter the
+      most recent earlier Michigan benefit year, and leave
       unemployment_insurance_received_in_prior_benefit_year false if there is
       none.
 

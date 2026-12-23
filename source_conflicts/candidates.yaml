@@ -11088,7 +11088,7 @@ candidates:
     url: https://web.archive.org/web/20210507194035/https://www.michigan.gov/leo/0,5863,7-336-94422_97241_93360_102650_1535-78907--,00.html
   readings:
     statute: 'The claimant must have "worked and received remuneration in an amount equal to at least 5 times" the prior rate. Section 421.44(1) defines remuneration as "all compensation paid for personal services", while the narrower § 421.44(2) term, wages, is "remuneration paid by employers for employment". Pay from any work counts.'
-    other: 'The page asks for a claimant who "Worked after your prior benefit year began" and has "Been paid, by a liable employer, at least five times the last weekly benefit amount that was in effect on your prior benefit year." Only pay from an employer liable for Michigan unemployment tax counts.'
+    other: 'The page asks for a claimant who "Worked after your prior benefit year began" and has "Been paid, by a liable employer, at least five times the last weekly benefit amount that was in effect on your prior benefit year." Only pay from a liable employer counts; the page does not define the term.'
   example: A claimant paid at $446 a week in the prior benefit year files again in 2026 with a high quarter of $10,000 and base-period wages of $16,000. Since that year began the claimant has earned $2,230, all in a job that Michigan's unemployment insurance does not cover. The statute counts it, which meets 5 × $446 = $2,230, and 10 weeks pay 10 × $410 = $4,100. The page's test leaves it out and pays nothing.
   pe_us:
     follows: statute
@@ -11098,7 +11098,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12807
   state: ruled
-  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. In Bolles v Employment Security Commission, 361 Mich 378 (1960), the Michigan Supreme Court applied the same definition of remuneration to self-employment earnings, in a case about weekly benefits. The 2021 page also applies the test only if the last benefit year ended within six calendar quarters. That limit rarely matters, because after a longer gap the $5,328 high-quarter minimum already requires more pay than 5 × the $530 maximum rate = $2,650. No current agency page found states the test.
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. In Bolles v Employment Security Commission, 361 Mich 378 (1960), the Michigan Supreme Court applied the same definition of remuneration to self-employment earnings, in a case about weekly benefits. The opinion also says the act's qualifying requirements, citing sections 28 and 46, limit benefits to people attached to the covered labor force; it was describing the credit-week and wage requirements, not this test. The 2021 page also applies the test only if the last benefit year ended within six calendar quarters. That limit rarely matters, because after a longer gap the $5,328 high-quarter minimum already requires more pay than 5 × the $530 maximum rate = $2,650. No current agency page found states the test.
 - id: us-mi:ui-later-benefit-year-after-paid-claim
   program: unemployment-insurance
   years:
@@ -11114,7 +11114,7 @@ candidates:
     url: https://web.archive.org/web/20260609184628/https://www.michigan.gov/leo/bureaus-agencies/uia/frequently-asked-questions/for-employees/qualification-and-eligibility
   readings:
     statute: 'Yes. "A benefit year shall not be established unless, after the beginning of the immediately preceding benefit year during which the individual received benefits, the individual worked and received remuneration in an amount equal to at least 5 times the individual''s most recent state weekly benefit rate in effect during the individual''s immediately preceding benefit year."'
-    other: 'Asked "If a previous claim has been paid out, will that affect my eligibility on a new claim?", the page answers "If the weeks claimed are on a previously ended benefit year, No."'
+    other: 'Asked "If a previous claim has been paid out, will that affect my eligibility on a new claim?", the page answers "If the weeks claimed are on a previously ended benefit year, No." The page then explains that weeks left over from a previous claim do not carry over, so the answer may concern unused weeks rather than this test.'
   example: A claimant paid at $446 a week in the prior benefit year files again in 2026 with a high quarter of $10,000 and base-period wages of $16,000, and has earned $2,000 since that year began. The statute asks for 5 × $446 = $2,230, so the claimant gets nothing. Under the page's answer, 10 weeks pay 10 × $410 = $4,100.
   pe_us:
     follows: statute

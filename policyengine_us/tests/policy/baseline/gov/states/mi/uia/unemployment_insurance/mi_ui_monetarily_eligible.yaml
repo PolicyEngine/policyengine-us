@@ -178,3 +178,31 @@
     # 2,230.
     mi_ui_meets_requalifying_test: false
     mi_ui_monetarily_eligible: false
+
+- name: The alternate earnings qualifier does not replace the requalifying test
+  period: 2026
+  input:
+    people:
+      person1:
+        mi_ui_high_quarter_wages: 20_000
+        mi_ui_base_period_wages: 27_000
+        mi_ui_quarters_with_wages: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 446
+        unemployment_insurance_wages_since_prior_benefit_year: 2_229.99
+      person2:
+        mi_ui_high_quarter_wages: 20_000
+        mi_ui_base_period_wages: 27_000
+        mi_ui_quarters_with_wages: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 446
+        unemployment_insurance_wages_since_prior_benefit_year: 2_230
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MI
+  output:
+    # 27,000 < 1.5 x 20,000 = 30,000, but 27,000 >= 20 x 1,333.88 = 26,677.60,
+    # so both qualify on the alternate test. Each also needs 5 x 446 = 2,230.
+    mi_ui_meets_requalifying_test: [false, true]
+    mi_ui_monetarily_eligible: [false, true]
