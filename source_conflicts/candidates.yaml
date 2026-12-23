@@ -33866,6 +33866,34 @@ candidates:
   state: open
   note: Scoped strictly to FY2027 (2026-10 through 2027-09); FY2028 onward resumes the 75% FPG formula.
 
+- id: us-il:ui-requalifying-unpaid-year-between
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: When a claimant's most recent Illinois benefit year paid nothing but an older one did, from which year's start does work count toward the three times the weekly benefit amount that Illinois requires before it pays benefits in a later benefit year?
+  sources:
+  - kind: statute
+    citation: 820 ILCS 405/607(B)
+    url: https://ftp.ilga.gov/ILCS/Ch%200820/Act%200405/082004050K607.html
+  - kind: guidance
+    citation: IDES, Guide to the Illinois Unemployment Insurance Act (5/19), PDF page 47
+    url: https://ides.illinois.gov/content/dam/soi/en/web/ides/ides_forms_and_publications/ui-law-handbook/GuidetoUIAct.pdf#page=47
+  - kind: guidance
+    citation: IDES, Unemployment Insurance Benefit Handbook, Eligibility
+    url: https://ides.illinois.gov/unemployment/resources/unemployment-insurance-benefit-handbook/ui-benefit-handbook----eligibility.html
+  readings:
+    statute: The older year, the last one that paid. Section 607(B) counts work "subsequent to the beginning of his immediately preceding benefit year with respect to which benefits were paid to him". The handbook agrees, "Since the beginning of your prior benefit year in which you were paid benefits".
+    other: The most recent year, paid or not, if the guide is read literally. It counts work "subsequent to the beginning of the immediately preceding benefit year" and leaves out the statute's words about payment.
+  example: All the work here was covered by Illinois, and all pay was paid in the quarter in which it was earned. A claimant's first benefit year began on July 7, 2024 and paid benefits. The claimant earned $9,000 from April 7 to June 30, 2025 and $3,000 from July 1 to July 25, 2025. A second benefit year began on August 3, 2025, on wages of $9,000 from April to June 2024 and $500 from July 1 to 5, 2024. It paid nothing, because the claimant was a full-time student and so was not available for work, and did no work during it. The claimant then left school and filed again for a year that began on August 9, 2026, with a base period of April 2025 to March 2026. Base-period wages are $12,000 and the weekly benefit amount is $218, so the claimant needs 3 × $218 = $654. The statute counts $12,000, and after 11 weeks out of work in 2026 the claimant is paid 10 × $218 = $2,180. The guide's words count $0, and the claimant gets nothing.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/il/ides/unemployment_insurance/il_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12837
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The model tests the pay entered, and il_ui tells users to look past a year that paid nothing. The guide's sentence begins with "An individual who was paid benefits in his first benefit year", so it may have only two years in mind. No decision found applies § 607(B) to an unpaid year in between.
 - id: us-mt:tanf-cash-standards-effective-date
   program: tanf
   years:
