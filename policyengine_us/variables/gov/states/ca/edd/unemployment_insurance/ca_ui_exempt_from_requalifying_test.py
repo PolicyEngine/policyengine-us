@@ -25,7 +25,10 @@ class ca_ui_exempt_from_requalifying_test(Variable):
       began. Example: the earlier claim began in January to March 2025, and the
       new one begins in July 2026 or later.
     - If the new claim begins sooner, there usually are some, because the base
-      period leaves out the last completed quarter before a claim.
+      period leaves out the last completed quarter before a claim. Check all
+      the same: left unmarked, the test can refuse a claimant it does not
+      cover, because it measures other weeks than the base period does and
+      counts pay from work that is not covered.
     - This case is not open if the earlier claim used the alternate base
       period. Section 1277.1 then asks for the test without looking for unused
       wages. The award notice (DE 429Z, item 10) shows which base period a

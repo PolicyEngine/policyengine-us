@@ -21,7 +21,8 @@ class ca_ui_high_quarter_wages_in_prior_benefit_year(Variable):
     - If pay was earned in one quarter and paid in another, the law does not
       say which quarter to use. The model counts whatever is entered.
     - Use the same rules on which pay counts as for the total. ca_ui gives
-      them. Enter zero if the claimant did no paid work in those weeks.
+      them. Enter zero if the claimant did no work in those weeks that ca_ui
+      counts.
     - A later year without its own value keeps the last one entered, in the
       same dollars.
 

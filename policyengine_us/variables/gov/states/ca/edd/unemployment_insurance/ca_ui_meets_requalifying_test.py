@@ -14,9 +14,9 @@ class ca_ui_meets_requalifying_test(Variable):
 
     Section 1281(a) asks for $1,300 in the highest quarter, or for $900 in that
     quarter and total pay of at least 1.25 times it. Here both amounts are
-    measured in those 52 weeks, not in the new base period. Amounts are
-    compared in whole cents. The model reads the larger of the two shared pay
-    inputs as the total.
+    measured in those 52 weeks, not in the new base period. Pay is
+    compared in whole cents, and 1.25 times the quarter is never rounded down.
+    The model reads the larger of the two shared pay inputs as the total.
 
     A claimant with no earlier benefit year, the default, meets the test
     whatever the other inputs say. So does one marked in
@@ -51,11 +51,13 @@ class ca_ui_meets_requalifying_test(Variable):
                 "unemployment_insurance_insured_wages_since_prior_benefit_year", period
             ),
         ).astype(np.float64)
-        # Multiply before rounding, so that no rounding error is multiplied.
-        threshold = p.base_period_wages_multiplier * high_quarter_wages
         high_quarter_cents = np.round(high_quarter_wages * 100).astype(int)
         wage_cents = np.round(wages * 100).astype(int)
-        threshold_cents = np.round(threshold * 100).astype(int)
+        # The total must reach the multiple, so a fraction of a cent rounds up. The
+        # inner rounding only removes floating-point noise.
+        threshold_cents = np.ceil(
+            np.round(p.base_period_wages_multiplier * high_quarter_cents, 6)
+        ).astype(int)
         high_quarter_test = high_quarter_cents >= np.round(
             p.high_quarter_minimum * 100
         ).astype(int)

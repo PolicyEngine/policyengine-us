@@ -66,25 +66,29 @@ class ca_ui(Variable):
       in the new base period.
     - A job that never stopped: count it. The law asks for some work in those
       weeks, not for a return to work, so that is how the model reads it.
-    - Some work: the claimant must also have done paid work in those weeks. Any
-      amount is enough, and self-employment is work too (22 CCR § 1277-2(a)).
-      If there was none, enter zero in all three pay inputs, whatever pay
-      arrived. Sick, vacation, severance and in-lieu-of-notice pay is not pay
-      for work here, but standby and call-in pay is (22 CCR § 1277-2(b)).
+    - Some work: the claimant must also have worked in those weeks. Any amount
+      of paid work is enough. Self-employment is work too, and so are services
+      that the claimant was ready, willing and able to do but that the
+      employer prevented (22 CCR § 1277-2(a)). If there was none of these,
+      enter zero in all three pay inputs, whatever pay arrived. The model
+      cannot check this. Sick, vacation, severance and in-lieu-of-notice pay
+      is not pay for work here, but standby and call-in pay is (22 CCR
+      § 1277-2(b)).
     - Self-employment income: leave it out of the pay, unless the claimant had
       elected coverage. It is not pay "as an employee".
     - Disability benefits and workers' compensation: twice the amount the
-      claimant was entitled to in those weeks counts as pay (§ 1277.5), whether
-      or not the earlier claim paid. This covers state disability insurance,
-      workers' compensation, and benefits under an employer's liability law or
-      another state's or the federal government's disability insurance law. Add
-      it to the quarter it covers and to the total, but only if the claimant
-      also did some paid work. Never add it to the base-period inputs. The
-      Appeals Board has counted the benefits in fact paid, not a larger award
-      that the claimant was not eligible for or did not claim (P-B-71). In 2019
-      a court of appeal held that the doubling is open to someone who had been
-      paid unemployment benefits, but refused the claim because nothing showed
-      paid work in those weeks (No. H043742).
+      claimant was entitled to in those weeks counts as pay (§ 1277.5),
+      whether or not the earlier claim paid. This covers state disability
+      insurance, workers' compensation, and benefits under an employer's
+      liability law or another state's or the federal government's disability
+      insurance law. Add it to the quarter it covers and to the total, but
+      only if the claimant also did some work, as described above. Never add
+      it to the base-period inputs. The Appeals Board has counted the benefits
+      in fact paid, not a larger award that the claimant was not eligible for
+      or did not claim (P-B-71). In 2019 a court of appeal held that the
+      doubling is open to someone who had been paid unemployment benefits, but
+      refused the claim because nothing showed paid work in those weeks (No.
+      H043742).
     - Pay to leave out: vacation and sick pay "earned but not paid for services
       performed prior to termination of employment" (§§ 1265.5 and 1265.7);
       holiday pay "earned but not paid prior to an indefinite layoff, or
