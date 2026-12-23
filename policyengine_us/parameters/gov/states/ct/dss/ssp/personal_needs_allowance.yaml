@@ -36,7 +36,8 @@ BOARDING_HOME:
   2024-07-01: 34.75
 
 MEDICAID_FACILITY:
-  # SSA Table 1 combines $30 in federal SSI and $39 in state supplementation.
+  # DSS UP-11-10, pages 1-2, cut this from $69 to $60, and the State Supplement
+  # paid on top of $30 of SSI by $9 to $30. So $69 was $30 of SSI plus $39.
   2011-01-01: 69
   2011-07-01: 60
   2021-07-01: 75
