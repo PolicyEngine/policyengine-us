@@ -16,7 +16,8 @@ SUBSIDIES_AND_WRITE_OFFS = (
 )
 
 # The part of each program's payment that covers after-school care. Colorado's
-# is the only state program that reads after_school_expenses.
+# is the only state program that adds after_school_expenses to the charges it
+# pays. Vermont's reads them only to see which children are in care.
 AFTER_SCHOOL_SUBSIDIES = {"co_child_care_subsidies": "co_ccap_after_school_subsidy"}
 
 

@@ -8,9 +8,10 @@ class co_ccap_after_school_subsidy(Variable):
     definition_period = MONTH
     label = "Colorado Child Care Assistance Program payment for after-school care"
     documentation = (
-        "The part of co_ccap_subsidy that pays for after-school care. The rule "
-        "sets one county rate and one parent fee for all of a family's care, so "
-        "the model applies both to other child care first."
+        "The part of co_ccap_subsidy that pays for after-school care. Each "
+        "child has one county rate and the family has one parent fee, whatever "
+        "the kinds of care. The rule doesn't divide them between kinds of care, "
+        "so the model assumes that both go to other child care first."
     )
     defined_for = "co_ccap_eligible"
     reference = (
