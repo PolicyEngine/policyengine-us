@@ -44,14 +44,22 @@ class va_ui(Variable):
       guide says that the 30 days "must be for a single employer" (PDF page
       51), and it reads the same words in § 60.2-618 as one employer (PDF page
       84). Its page on this test leaves out the 240 hours, which a 1997 act
-      added. The model asks for one employer for both counts. With several
-      jobs, enter one that meets a count and then ended or had its hours cut.
-      It can be an employer from before the earlier year. All of an employer's
-      workplaces in Virginia are one employer (§ 60.2-211(B)). Whether
-      companies under common control are one is not settled.
+      added. The U.S. Department of Labor's 2023 comparison of state laws
+      lists "30 days or 240 hours of work" and notes "Must be with one
+      employer" (Table 3-4, PDF page 9). The model asks for one employer for
+      both counts. With several jobs, enter one that meets a count and then
+      ended or had its hours cut. It can be an employer from before the
+      earlier year: the guide's example is a worker whom the same company
+      recalls and lays off again (PDF pages 51 and 52). Decision UI-74-3166
+      speaks of "a new employer", but the claimant there had not worked at
+      all. All of an employer's workplaces in Virginia are one employer
+      (§ 60.2-211(B)). Whether companies under common control are one is not
+      settled.
     - First day: count work from the Sunday that began the earlier year. It is
       normally the Sunday of the week the claim was filed, or earlier if the
-      state allowed a late filing (16VAC5-60-10(A) and (E)).
+      state allowed a late filing (16VAC5-60-10(A) and (E)). Counting days in
+      that week from before the filing is the model's reading: the guide does
+      so for § 60.2-618 (PDF pages 84 and 85).
     - Work to count: days and hours actually worked for pay, part-time work
       while drawing benefits included. "Any part of a day constitutes a day of
       work" (the guide, PDF page 51). Leave out unpaid work. The model also
@@ -168,6 +176,8 @@ class va_ui(Variable):
         "https://law.lis.virginia.gov/vacode/title60.2/chapter6/section60.2-612/",
         # The test for a later benefit year
         "https://law.lis.virginia.gov/vacode/title60.2/chapter6/section60.2-614/",
+        "https://legacylis.virginia.gov/cgi-bin/legp604.exe?971+ful+CHAP0202",
+        "https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/monetary.pdf#page=9",
         "https://law.lis.virginia.gov/vacode/title60.2/chapter6/section60.2-618/",
         "https://law.lis.virginia.gov/vacode/title60.2/chapter6/section60.2-608/",
         "https://law.lis.virginia.gov/vacode/title60.2/chapter2/section60.2-205/",
@@ -177,10 +187,11 @@ class va_ui(Variable):
         "https://law.lis.virginia.gov/vacode/title60.2/chapter2/section60.2-219/",
         "https://law.lis.virginia.gov/admincode/title16/agency5/chapter60/section10/",
         "https://vec.virginia.gov/your-unemployment-benefit-rights-and-responsibilities",
-        # Guide, PDF pages 40 (paid leave), 51 (one employer, days), 84 (one
+        # Guide, PDF pages 40 (paid leave), 51 and 52 (one employer, days), 84 (one
         # employer, days or hours) and 85 (part-time and exempt work)
         "https://vec.virginia.gov/sites/default/files/documents/effectiveUiAdjudication.pdf#page=40",
         "https://vec.virginia.gov/sites/default/files/documents/effectiveUiAdjudication.pdf#page=51",
+        "https://vec.virginia.gov/sites/default/files/documents/effectiveUiAdjudication.pdf#page=52",
         "https://vec.virginia.gov/sites/default/files/documents/effectiveUiAdjudication.pdf#page=84",
         "https://vec.virginia.gov/sites/default/files/documents/effectiveUiAdjudication.pdf#page=85",
         # Handbook, PDF pages 8 (waiting week, 2025 maximum) and 18 (separation)
