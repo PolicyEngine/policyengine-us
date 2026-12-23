@@ -953,3 +953,187 @@
     # October's enrollment is not reported, so no earlier determination is
     # known. 4,012 < 4,100 <= 4,418 -> 45.
     mi_ccap_family_contribution: {2026-11: 45}
+
+# BEM 703 p.15: "The eligibility category is based upon the child's
+# circumstances." A waiver carries forward only for the children it covered.
+
+- name: Case 27, a foster child's waiver does not stay with the other children.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30, 2027: 31}
+        employment_income: {2026: 36_000, 2027: 36_000}  # 3,000/mo
+        weekly_hours_worked_before_lsr: {2026: 40, 2027: 40}
+      infant:
+        age: {2026: 1, 2027: 2}
+        is_tax_unit_dependent: {2026: true, 2027: true}
+        immigration_status: {2026: CITIZEN, 2027: CITIZEN}
+      foster_child:  # At 14, needs no care.
+        age: {2026: 14, 2027: 14}
+        is_in_foster_care:
+          2026-10: false
+          2026-11: true
+          2026-12: true
+          2027-01: true
+          2027-02: false
+    tax_units:
+      tax_unit:
+        members: [parent, infant, foster_child]
+    spm_units:
+      spm_unit:
+        members: [parent, infant, foster_child]
+        mi_ccap_enrolled: {2026-10: false, 2026-11: true, 2026-12: true, 2027: true}
+    households:
+      household:
+        members: [parent, infant, foster_child]
+        state_code: {2026: MI, 2027: MI}
+  output:
+    # Size 3: 2,277 < 3,000 <= 4,554 -> 15 for the infant.
+    mi_ccap_family_contribution: {2026-10: 15, 2027-02: 15, 2027-10: 15, 2027-11: 15}
+
+- name: Case 28, an adopted foster child stays waived while a sibling pays.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 36_000  # 3,000/mo
+        weekly_hours_worked_before_lsr: 40
+      adopted_child:
+        age: 3
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        is_in_foster_care: {2026-10: true, 2026-11: false}
+      sibling:
+        age: 1
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [parent, adopted_child, sibling]
+    spm_units:
+      spm_unit:
+        members: [parent, adopted_child, sibling]
+        mi_ccap_enrolled: {2026-10: false, 2026-11: true}
+    households:
+      household:
+        members: [parent, adopted_child, sibling]
+        state_code: MI
+  output:
+    # After the adoption there is no negative action until redetermination
+    # (BEM 703 p.16), so the adopted child pays 0. The sibling pays 15.
+    mi_ccap_family_contribution: {2026-11: 15}
+
+- name: Case 29, a sibling's SSI waives only the sibling but a parent's SSI waives every child.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 30
+        employment_income: 36_000
+        weekly_hours_worked_before_lsr: 40
+      infant1: {age: 1, is_tax_unit_dependent: true, immigration_status: CITIZEN}
+      sibling1:
+        age: 14
+        is_tax_unit_dependent: true
+        receives_ssi: {2026-10: true, 2026-11: false}
+      parent2:
+        age: 30
+        employment_income: 36_000
+        weekly_hours_worked_before_lsr: 40
+        receives_ssi: {2026-10: true, 2026-11: false}
+      infant2: {age: 1, is_tax_unit_dependent: true, immigration_status: CITIZEN}
+    tax_units:
+      tax_unit1: {members: [parent1, infant1, sibling1]}
+      tax_unit2: {members: [parent2, infant2]}
+    spm_units:
+      sibling_received_ssi:
+        members: [parent1, infant1, sibling1]
+        mi_ccap_enrolled: {2026-10: false, 2026-11: true}
+      parent_received_ssi:
+        members: [parent2, infant2]
+        mi_ccap_enrolled: {2026-10: false, 2026-11: true}
+    households:
+      household1: {members: [parent1, infant1, sibling1], state_code: MI}
+      household2: {members: [parent2, infant2], state_code: MI}
+  output:
+    # BEM 703 p.16: the child needing care, or that child's parent, gets SSI.
+    mi_ccap_family_contribution: {2026-11: [15, 0]}
+
+- name: Case 30, an earlier month without supplied income does not set the contribution.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: {2025: 29, 2026: 30}
+        employment_income: {2026: 45_600}  # 3,800/mo, and nothing for 2025
+        weekly_hours_worked_before_lsr: {2025: 40, 2026: 40}
+      infant1:
+        age: {2025: 1, 2026: 2}
+        is_tax_unit_dependent: {2025: true, 2026: true}
+        immigration_status: {2025: CITIZEN, 2026: CITIZEN}
+        pre_subsidy_childcare_expenses: {2026: 30_000}
+      parent2:
+        age: {2025: 29, 2026: 30}
+        employment_income: {2026: 45_600}
+        weekly_hours_worked_before_lsr: {2025: 40, 2026: 40}
+      infant2:
+        age: {2025: 1, 2026: 2}
+        is_tax_unit_dependent: {2025: true, 2026: true}
+        immigration_status: {2025: CITIZEN, 2026: CITIZEN}
+        pre_subsidy_childcare_expenses: {2026: 30_000}
+    tax_units:
+      tax_unit1: {members: [parent1, infant1]}
+      tax_unit2: {members: [parent2, infant2]}
+    spm_units:
+      steady_wages:
+        members: [parent1, infant1]
+        mi_ccap_enrolled: {2025-12: true, 2026: true}
+      fip_in_december:
+        members: [parent2, infant2]
+        mi_ccap_enrolled: {2025-12: true, 2026: true}
+        is_tanf_enrolled: {2025-12: true, 2026: false}
+    households:
+      household1: {members: [parent1, infant1], state_code: {2025: MI, 2026: MI}}
+      household2: {members: [parent2, infant2], state_code: {2025: MI, 2026: MI}}
+  output:
+    # 3,526 < 3,800 <= 3,948, and 3,606 < 3,800 <= 4,012 from October -> 30.
+    # FIP waives the second family's contribution whatever its income was.
+    mi_ccap_family_contribution:
+      2026-01: [30, 0]
+      2026-09: [30, 0]
+      2026-12: [30, 0]
+    # (643.50 - 30) x 26 = 15,951 and 643.50 x 26 = 16,731.
+    mi_child_care_subsidies: {2026: [15_951, 16_731]}
+
+- name: Case 31, a supplied zero income sets a zero contribution until redetermination.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2025: 29, 2026: 30}
+        employment_income: {2025: 0, 2026: 45_600}
+        weekly_hours_worked_before_lsr: {2025: 40, 2026: 40}
+      infant:
+        age: {2025: 1, 2026: 2}
+        is_tax_unit_dependent: {2025: true, 2026: true}
+        immigration_status: {2025: CITIZEN, 2026: CITIZEN}
+    tax_units:
+      tax_unit:
+        members: [parent, infant]
+    spm_units:
+      spm_unit:
+        members: [parent, infant]
+        mi_ccap_enrolled: {2025-12: true, 2026: true}
+    households:
+      household:
+        members: [parent, infant]
+        state_code: {2025: MI, 2026: MI}
+  output:
+    mi_ccap_family_contribution: {2026-01: 0, 2026-12: 0}

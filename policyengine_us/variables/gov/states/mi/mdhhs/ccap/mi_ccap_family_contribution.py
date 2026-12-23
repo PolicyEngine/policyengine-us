@@ -43,11 +43,46 @@ def _scheduled_contribution(spm_unit, period, parameters):
         ],
         default=bands.size_10.calc(countable_income),
     )
-    # The family contribution is waived entirely for income-waived groups.
-    income_waived = spm_unit("mi_ccap_income_waived", period)
-    per_child_fc = where(income_waived, 0, fc.per_child[band])
-    family_limit = where(income_waived, 0, fc.family_limit[band])
-    return per_child_fc, family_limit
+    return fc.per_child[band], fc.family_limit[band]
+
+
+def _is_waived_child(spm_unit, period):
+    # BEM 703 pp.15-16: the eligibility category follows the child. Foster care
+    # and a child's own SSI cover that child. A protective services case, FIP,
+    # homelessness and a parent's SSI cover every child.
+    year = period.this_year
+    person = spm_unit.members
+    receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+    is_parent = person("is_tax_unit_head_or_spouse", year)
+    covers_family = (
+        (add(spm_unit, period, ["receives_or_needs_protective_services"]) > 0)
+        | spm_unit("is_tanf_enrolled", period)
+        | spm_unit.household("is_homeless", year)
+    )
+    return (
+        person("is_in_foster_care", period)
+        | receives_ssi
+        | person.tax_unit.any(is_parent & receives_ssi)
+        | spm_unit.project(covers_family)
+    )
+
+
+def _has_supplied_income(spm_unit, period, parameters):
+    # Income left out of the inputs reads as zero. Such a month does not show
+    # what contribution was set in it. A supplied zero does.
+    simulation = spm_unit.simulation
+    system = simulation.tax_benefit_system
+    p = parameters(period).gov.states.mi.mdhhs.ccap.income.countable_income
+    names = ["mi_ccap_countable_income", *p.sources]
+    supplied = False
+    while names and not supplied:
+        name = names.pop()
+        supplied = has_input_for_period(
+            simulation, name, period
+        ) or has_input_for_period(simulation, name, period.this_year)
+        parts = system.get_variable(name).adds
+        names += parts if isinstance(parts, list) else []
+    return supplied | (spm_unit("mi_ccap_countable_income", period) != 0)
 
 
 def _months_since_determination(spm_unit, period):
@@ -86,6 +121,7 @@ class mi_ccap_family_contribution(Variable):
         "https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BAM/220.pdf#page=1",
         # PDF pages 13, 21
         "https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BAM/210.pdf#page=13",
+        "https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/703.pdf#page=15",
         "https://www.law.cornell.edu/cfr/text/45/98.21#a_3",
     )
 
@@ -104,19 +140,30 @@ class mi_ccap_family_contribution(Variable):
         # change (the star waiver below). BAM 210 p.21: temporary excess income
         # approved at redetermination sets the highest level, which is where
         # the schedule puts income above the exit limit.
+        # Candidate: us-mi:cdc-temporary-excess-income-contribution
+        child_fc = spm_unit.project(per_child_fc)
         months = _months_since_determination(spm_unit, period)
         for offset in range(1, MONTHS_IN_YEAR + 1):
             carried = months >= offset
             if not carried.any():
                 break
+            month = period.offset(-offset)
             prior_per_child_fc, prior_family_limit = _scheduled_contribution(
-                spm_unit, period.offset(-offset), parameters
+                spm_unit, month, parameters
             )
-            per_child_fc = where(
-                carried, min_(per_child_fc, prior_per_child_fc), per_child_fc
+            has_income = _has_supplied_income(spm_unit, month, parameters)
+            prior_child_fc = select(
+                [_is_waived_child(spm_unit, month), spm_unit.project(has_income)],
+                [0, spm_unit.project(prior_per_child_fc)],
+                default=np.inf,
+            )
+            child_fc = where(
+                spm_unit.project(carried), min_(child_fc, prior_child_fc), child_fc
             )
             family_limit = where(
-                carried, min_(family_limit, prior_family_limit), family_limit
+                carried & has_income,
+                min_(family_limit, prior_family_limit),
+                family_limit,
             )
 
         # BEM 706 / RFT 270 p.3: the contribution is also waived per child when
@@ -142,5 +189,7 @@ class mi_ccap_family_contribution(Variable):
         )
         star_waived = is_licensed & (star_level >= fc.star_waiver_threshold)
         child_pays = is_eligible_child & ~star_waived
-        num_paying_children = spm_unit.sum(child_pays)
-        return min_(per_child_fc * num_paying_children, family_limit)
+        total_fc = spm_unit.sum(child_fc * child_pays)
+        # The family contribution is waived entirely for income-waived groups.
+        income_waived = spm_unit("mi_ccap_income_waived", period)
+        return where(income_waived, 0, min_(total_fc, family_limit))
