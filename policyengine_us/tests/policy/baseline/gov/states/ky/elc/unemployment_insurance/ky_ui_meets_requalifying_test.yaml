@@ -491,3 +491,20 @@
     ky_ui_meets_requalifying_test: true
     ky_ui_monetarily_eligible: true
     ky_ui: 6_480
+
+- name: Case 23, a first claim, with pay entered that would have met the test.
+  period: 2026
+  input:
+    state_code: KY
+    ky_ui_high_quarter_wages: 7_000
+    ky_ui_base_period_wages: 12_000
+    ky_ui_last_two_quarters_wages: 1_500
+    weeks_unemployed: 10
+    unemployment_insurance_prior_weekly_benefit_amount: 500
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
+  output:
+    # No earlier benefit year is marked, so the pay does not matter. Every amount is as in
+    # Case 1.
+    ky_ui_meets_requalifying_test: true
+    ky_ui_monetarily_eligible: true
+    ky_ui: 1_287
