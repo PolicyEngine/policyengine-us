@@ -17,8 +17,9 @@ class sc_ui(Variable):
     earned wages in the employ of a single employer in an amount equal to not
     less than eight times the weekly benefit amount established for the
     individual in the preceding benefit year" (S.C. Code § 41-35-50). One who
-    falls short gets no benefits, though sc_ui_weekly_benefit_amount and
-    sc_ui_maximum_benefit_amount stay positive. Enter that history in
+    falls short gets no benefits, but failing this test does not change
+    sc_ui_weekly_benefit_amount or sc_ui_maximum_benefit_amount. Enter that
+    history in
     unemployment_insurance_received_in_prior_benefit_year,
     unemployment_insurance_prior_weekly_benefit_amount and
     unemployment_insurance_insured_wages_since_prior_benefit_year. The defaults
