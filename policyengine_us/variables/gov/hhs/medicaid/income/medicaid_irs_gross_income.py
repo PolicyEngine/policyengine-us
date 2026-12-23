@@ -44,7 +44,8 @@ class medicaid_irs_gross_income(Variable):
     def formula(person, period, parameters):
         dependent = magi_dependents(person, period)
         has_dependents = dependent.any()
-        total = 0
+        # Add in 64 bits, as irs_gross_income does.
+        total = np.zeros(person.count, dtype=np.float64)
         for source in parameters(period).gov.irs.gross_income.sources:
             amount = add(person, period, [source])
             if not has_dependents:
