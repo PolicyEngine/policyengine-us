@@ -25,8 +25,15 @@ class medicaid_ltss_special_income_limit(Variable):
         "Comp. R. & Regs. 1200-13-20-.08(5)(c) and (e)), New Mexico "
         "(N.M. Admin. Code § 8.281.500.17; Approved State Plan p. 152), "
         "South Dakota (S.D. Admin. R. 67:46:04:14), Alaska (Alaska Stat. "
-        "§ 47.07.020(b)(6); 7 AAC 100.502(a)(4)), and Mississippi (23 "
-        "Miss. Admin. Code Pt. 105, R. 7.4) "
+        "§ 47.07.020(b)(6); 7 AAC 100.502(a)(4)), Mississippi (23 "
+        "Miss. Admin. Code Pt. 105, R. 7.4), Oklahoma (OAC 317:35-19-21), "
+        "Kentucky (907 KAR 20:005 § 1(3)(c)1), Arkansas (Arkansas Medicaid "
+        "State Plan § D; MS E-502 / H-111), Iowa (441 IAC 75.6(4)(b)), "
+        "Nevada (NV MAM F-110.1), South Carolina (S.C. Code Regs. "
+        "126-365(H); SC MPPM 304.19), Wyoming (WY EOM Table 1A; POL "
+        "M1001A/M1001D), Virginia (DMAS M1460.611; M00 Income Charts p. 17), "
+        "and Pennsylvania (55 Pa. Code § 181.11(b)(2); PA LTC Handbook "
+        "468.21 & 468 Appendix A) "
         "apply 300% of the individual rate; couples in those states and "
         "all other states are unmodeled and receive zero."
     )
@@ -50,6 +57,16 @@ class medicaid_ltss_special_income_limit(Variable):
         "https://sdlegislature.gov/Rules/Administrative/67:46:04:14",
         "https://www.akleg.gov/basis/statutes.asp?media=print&secStart=47.07.020&secEnd=47.07.020",
         "https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=26",
+        "https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/nursing-facility-services/determining-financial-eligibility-for-care-in-nursing-facility.html",
+        "https://www.law.cornell.edu/regulations/kentucky/907-KAR-20-005",
+        "https://humanservices.arkansas.gov/rules/medical-services-policy-manual/",
+        "https://www.legis.iowa.gov/docs/iac/chapter/09-02-2026.441.75.pdf",
+        "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/B-300_MAABD_MEDICAL_CATEGORIES_Mar_17.pdf#page=12",
+        "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/mam/f-100-long-term-care-services-ada-8.2025.pdf",
+        "https://msp.scdhhs.gov/mppm/",
+        "https://sites.google.com/wyo.gov/ecom/tables/table1a",
+        "https://www.dmas.virginia.gov/media/6482/m14-long-term-care.pdf",
+        "https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/055/chapter181/s181.11.html&d=reduce",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -82,6 +99,18 @@ class medicaid_ltss_special_income_limit(Variable):
                 (state == states.SD) & (assistance_unit_size == 1),
                 (state == states.AK) & (assistance_unit_size == 1),
                 (state == states.MS) & (assistance_unit_size == 1),
+                (state == states.OK) & (assistance_unit_size == 1),
+                (state == states.KY) & (assistance_unit_size == 1),
+                (state == states.AR) & (assistance_unit_size == 1),
+                (state == states.IA) & (assistance_unit_size == 1),
+                (state == states.NV) & (assistance_unit_size == 1),
+                (state == states.SC) & (assistance_unit_size == 1),
+                (state == states.WY) & (assistance_unit_size == 1),
+                (state == states.VA) & (assistance_unit_size == 1),
+                (state == states.PA) & (assistance_unit_size == 1),
+                (state == states.MI) & (assistance_unit_size == 1),
+                (state == states.WI) & (assistance_unit_size == 1),
+                (state == states.RI) & (assistance_unit_size == 1),
             ],
             [
                 texas_individual_limit,
@@ -104,6 +133,18 @@ class medicaid_ltss_special_income_limit(Variable):
                 p.sd.special_income_limit.rate * fbr.individual,
                 p.ak.special_income_limit.rate * fbr.individual,
                 p.ms.special_income_limit.rate * fbr.individual,
+                p.ok.special_income_limit.rate * fbr.individual,
+                p.ky.special_income_limit.rate * fbr.individual,
+                p.ar.special_income_limit.rate * fbr.individual,
+                p.ia.special_income_limit.rate * fbr.individual,
+                p.nv.special_income_limit.rate * fbr.individual,
+                p.sc.special_income_limit.rate * fbr.individual,
+                p.wy.special_income_limit.rate * fbr.individual,
+                p.va.special_income_limit.rate * fbr.individual,
+                p.pa.special_income_limit.rate * fbr.individual,
+                p.mi.special_income_limit.rate * fbr.individual,
+                p.wi.special_income_limit.rate * fbr.individual,
+                p.ri.special_income_limit.rate * fbr.individual,
             ],
             default=0,
         )

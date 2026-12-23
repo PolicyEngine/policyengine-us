@@ -2,6 +2,7 @@
 
 from contextvars import ContextVar
 from functools import wraps
+import math
 
 import numpy as np
 
@@ -73,6 +74,13 @@ def ltss_monthly_age_explicit_mask(sim, holder, period):
         if not prior:
             return None
         target_p = max(prior, key=lambda p: (p.start, p.stop))
+    # Replaying a padded monthly_age array temporarily marks every row.
+    # The saved input marker reflects which people actually entered an age.
+    marker = "medicaid_ltss_monthly_age_explicit_marker"
+    if marker in sim.tax_benefit_system.variables:
+        mask = sim._get_recorded_input_array(marker, target_p)
+        if mask is not None:
+            return np.asarray(mask, dtype=bool)
     ma_map = getattr(holder, "_ltss_monthly_age_explicit", None)
     if isinstance(ma_map, dict) and ma_map:
         cur = sim
@@ -289,6 +297,47 @@ def _compute_residual_f32(value):
     ).astype(np.float32)
 
 
+def _monthly_age_inputs(values, default_period):
+    """Allocate totals before Core pads missing rows in a shared month."""
+    if not isinstance(values, dict):
+        if values is None or default_period is None:
+            return values
+        values = {default_period: values}
+    ages = {}
+    totals = {}
+    for key, value in values.items():
+        if value is None:
+            continue
+        period = pe_periods.period(str(key))
+        if period.unit == pe_periods.DAY and period.size == 1 and period.start.day == 1:
+            period = period.first_month
+        if period.unit == pe_periods.YEAR or (
+            period.unit == pe_periods.MONTH and period.size > 1
+        ):
+            totals[period] = value
+        else:
+            ages[str(period)] = value
+
+    # As in Core's set_input_divide_by_period, subtract this person's
+    # shorter inputs first, then divide the balance over their other months.
+    for period in sorted(
+        totals, key=lambda p: (p.stop.date - p.start.date, p.start.date)
+    ):
+        remaining = _eval_numeric_value(totals[period])
+        missing = []
+        for month in period.get_subperiods(pe_periods.MONTH):
+            key = str(month)
+            if key in ages:
+                remaining -= _eval_numeric_value(ages[key])
+            else:
+                missing.append(key)
+        if missing:
+            ages.update(dict.fromkeys(missing, remaining / len(missing)))
+        elif not math.isclose(remaining, 0.0, rel_tol=1e-9, abs_tol=1e-6):
+            raise ValueError(f"Monthly ages do not add up to the total for {period}")
+    return ages
+
+
 def install_ltss_input_sync():
     """Install Core hooks so flat dicts, axes, and plain Core branches stay synced."""
     if getattr(Holder.set_input, "_syncs_ltss_inputs", False):
@@ -451,7 +500,11 @@ def install_ltss_input_sync():
                         np.asarray(array, dtype=prev_arr.dtype), prev_arr.shape
                     ).copy()
         result = orig_holder_set_input(holder, period, orig_arg, branch_name)
-        if init_unchanged or _IN_SYNC.get():
+        if (
+            init_unchanged
+            or _IN_SYNC.get()
+            or getattr(holder.variable, "is_neutralized", False)
+        ):
             return result
         if sim is None or not _ltss_enabled(sim):
             return result
@@ -609,6 +662,13 @@ def install_ltss_input_sync():
                     continue
                 _new_pd = None
                 for _vk_c, _vv_c in _pd_c.items():
+                    if _vk_c == "monthly_age" and getattr(
+                        tax_benefit_system, "_ltss_input_sync", False
+                    ):
+                        if _new_pd is None:
+                            _new_pd = dict(_pd_c)
+                        _new_pd[_vk_c] = _monthly_age_inputs(_vv_c, self.default_period)
+                        continue
                     if "1989" not in str(_vk_c) or not isinstance(_vv_c, dict):
                         continue
                     _needs_norm = False
@@ -737,7 +797,7 @@ def install_ltss_input_sync():
                 and "people" in input_dict
                 and isinstance(input_dict["people"], dict)
             ):
-                people_dict = input_dict["people"]
+                people_dict = _load_dict["people"]
                 n_base = len(people_dict)
                 axes_spec = input_dict.get("axes")
                 has_ma_axis = False
@@ -828,16 +888,20 @@ def install_ltss_input_sync():
                         )
                         if ma_mk_h is not None:
                             raw_set_ma = _ORIG_HOLDER_SET_INPUT or Holder.set_input
+                            # Core carries one month's record of who entered an
+                            # age into later months, so set each month to everyone
+                            # who entered one for it or for a longer period.
+                            entered = {}
+                            for (bn_k, po_k), mask_v in ma_map.items():
+                                if bn_k != bn_built:
+                                    continue
+                                mask = np.asarray(mask_v, dtype=bool)
+                                for month in po_k.get_subperiods(pe_periods.MONTH):
+                                    entered[month] = mask | entered.get(month, False)
                             tok_ma = _IN_SYNC.set(True)
                             try:
-                                for (bn_k, po_k), mask_v in ma_map.items():
-                                    if bn_k == bn_built:
-                                        raw_set_ma(
-                                            ma_mk_h,
-                                            po_k,
-                                            np.asarray(mask_v, dtype=bool),
-                                            bn_built,
-                                        )
+                                for month, mask in entered.items():
+                                    raw_set_ma(ma_mk_h, month, mask, bn_built)
                             finally:
                                 _IN_SYNC.reset(tok_ma)
         except Exception:
@@ -1167,14 +1231,13 @@ def install_ltss_input_sync():
                                             # Core's cross-period derived dependency
                                             # so later prior-period inputs invalidate
                                             # warm cached months.
-                                            if hasattr(self, "_get_store_history"):
-                                                from policyengine_core.data_storage.store_history import (
-                                                    next_sequence_number,
-                                                )
+                                            from policyengine_core.data_storage.store_history import (
+                                                next_sequence_number,
+                                            )
 
-                                                self._get_store_history().record_derived(
-                                                    var_name, next_sequence_number()
-                                                )
+                                            self._get_store_history().record_derived(
+                                                var_name, next_sequence_number()
+                                            )
                                             up_factor = (
                                                 float(v_cur) / float(v_last)
                                                 if v_last
@@ -1219,14 +1282,13 @@ def install_ltss_input_sync():
                                             last_in, branch_name=bn_ns
                                         )
                                         if carried is not None:
-                                            if hasattr(self, "_get_store_history"):
-                                                from policyengine_core.data_storage.store_history import (
-                                                    next_sequence_number,
-                                                )
+                                            from policyengine_core.data_storage.store_history import (
+                                                next_sequence_number,
+                                            )
 
-                                                self._get_store_history().record_derived(
-                                                    var_name, next_sequence_number()
-                                                )
+                                            self._get_store_history().record_derived(
+                                                var_name, next_sequence_number()
+                                            )
                                             carried_f32 = np.broadcast_to(
                                                 np.asarray(carried, dtype=np.float32),
                                                 (population.count,),

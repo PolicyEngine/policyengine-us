@@ -13,7 +13,7 @@ def create_or_rebate_state_tax_exempt() -> Reform:
         def formula(tax_unit, period, parameters):
             p = parameters(period).gov.contrib.ubi_center.basic_income
             if p.taxable:
-                return tax_unit("basic_income", period)
+                return tax_unit("filer_basic_income", period)
             return 0
 
     class or_income_subtractions(Variable):

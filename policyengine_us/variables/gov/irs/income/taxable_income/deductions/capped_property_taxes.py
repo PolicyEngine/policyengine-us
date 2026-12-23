@@ -8,9 +8,13 @@ class capped_property_taxes(Variable):
     unit = USD
     documentation = "Local real estate taxes limited by the federal SALT cap."
     definition_period = YEAR
+    reference = (
+        "https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm",
+        # Section 70120 amends 26 U.S.C. 164(b)(6) and (7).
+        "https://www.irs.gov/pub/irs-prior/i1040sca--2025.pdf#page=7",
+    )
 
     def formula(tax_unit, period, parameters):
         property_taxes = add(tax_unit, period, ["real_estate_taxes"])
-        p = parameters(period).gov.irs.deductions.itemized
-        cap = p.salt_and_real_estate.cap[tax_unit("filing_status", period)]
+        cap = tax_unit("salt_cap", period)
         return min_(property_taxes, cap)

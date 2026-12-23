@@ -5,6 +5,7 @@ class MedicaidLTSSSetting(Enum):
     INSTITUTIONAL = "Institutional"
     HCBS = "Home and community-based services"
     UNKNOWN = "Unknown"
+    NONE = "None"
 
 
 class medicaid_ltss_setting(Variable):

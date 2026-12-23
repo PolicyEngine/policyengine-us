@@ -1,0 +1,34 @@
+# D.C. Code § 51-107(c): $1,300 HQ, $1,950 in 2+ quarters, and 1.5x HQW (within $70).
+- name: Just below high-quarter threshold
+  period: 2026
+  input: {state_code: DC, dc_ui_high_quarter_wages: 1_299, dc_ui_base_period_wages: 2_000, dc_ui_quarters_with_wages: 2}
+  output: {dc_ui_monetarily_eligible: false}
+- name: At all minimum thresholds
+  # $1,300 * 1.5 = $1,950.
+  period: 2026
+  input: {state_code: DC, dc_ui_high_quarter_wages: 1_300, dc_ui_base_period_wages: 1_950, dc_ui_quarters_with_wages: 2}
+  output: {dc_ui_monetarily_eligible: true}
+- name: Just below base-period minimum
+  period: 2026
+  input: {state_code: DC, dc_ui_high_quarter_wages: 1_300, dc_ui_base_period_wages: 1_949, dc_ui_quarters_with_wages: 2}
+  output: {dc_ui_monetarily_eligible: false}
+- name: Just below quarters threshold
+  period: 2026
+  input: {state_code: DC, dc_ui_high_quarter_wages: 1_300, dc_ui_base_period_wages: 1_950, dc_ui_quarters_with_wages: 1}
+  output: {dc_ui_monetarily_eligible: false}
+- name: At 70 dollar multiplier tolerance
+  # $2,000 * 1.5 = $3,000; $2,930 is within $70.
+  period: 2026
+  input: {state_code: DC, dc_ui_high_quarter_wages: 2_000, dc_ui_base_period_wages: 2_930, dc_ui_quarters_with_wages: 2}
+  output: {dc_ui_monetarily_eligible: true}
+- name: One dollar beyond multiplier tolerance
+  # $2,929 is $71 below $3,000.
+  period: 2026
+  input: {state_code: DC, dc_ui_high_quarter_wages: 2_000, dc_ui_base_period_wages: 2_929, dc_ui_quarters_with_wages: 2}
+  output: {dc_ui_monetarily_eligible: false}
+- name: Agency eligibility example
+  # DOES example: $700 + $1,400 = $2,100, and $1,400 * 1.5 = $2,100.
+  # https://unemployment.dc.gov/node/1544711
+  period: 2026
+  input: {state_code: DC, dc_ui_high_quarter_wages: 1_400, dc_ui_second_high_quarter_wages: 700, dc_ui_base_period_wages: 2_100, dc_ui_quarters_with_wages: 2}
+  output: {dc_ui_monetarily_eligible: true}

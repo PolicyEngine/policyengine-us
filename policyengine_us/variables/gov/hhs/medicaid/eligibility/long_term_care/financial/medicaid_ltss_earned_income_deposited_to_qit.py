@@ -26,12 +26,20 @@ class medicaid_ltss_earned_income_deposited_to_qit(Variable):
         "exclude an entire identified source after verification of "
         "subsequent full deposits. An unverified partial opening-month "
         "deposit invalidates the Texas trust for this screen, restoring "
-        "both income streams including their deposits. Other trust "
+        "both income streams including their deposits. Under federal statute "
+        "42 U.S.C. § 1396p(d)(4)(B)(ii) (governing over narrower state manual "
+        "or regulatory payback wording such as AR MS H-111 p. 263 and OAC "
+        "317:35-5-41.6(a)(6)(B)(vii); conflicts "
+        "us-ar:medicaid-ltss-qit-payback-scope and "
+        "us-ok:medicaid-ltss-mipt-payback-scope), callers should report deposits "
+        "only to a QIT whose payback clause repays total Medicaid paid on behalf "
+        "of the individual upon death, up to the remaining balance in the trust. "
+        "Other trust "
         "legality, irrevocability, funding, payback terms, and deposit "
         "validity remain unmodeled."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1396p#d_4_B",
+        "https://uscode.house.gov/us/usc/t42/s1396p/#d-4-B",
         "https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/f-6800-qualified-income-trust",
         "https://regulations.delaware.gov/api/AdminCode/title16/20000/61c317a6-5b56-4745-83ff-60107295dd03#page=54",
     )

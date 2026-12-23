@@ -23,6 +23,11 @@ values:
     - ca_eitc
     - ca_yctc
     - ca_sf_wftc
+  # The San Francisco Human Services Agency confirms the city program ended.
+  2026-01-01:
+    - ca_foster_youth_tax_credit
+    - ca_eitc
+    - ca_yctc
 metadata:
   reference:
     - title: California Earned Income Tax Credit Report, tax year 2018
@@ -36,6 +41,8 @@ metadata:
     # San Francisco working families tax credit
     - title: CHAPTER 12S-SEC. 12S.1. WORKING FAMILIES CREDIT PROGRAM
       href: https://codelibrary.amlegal.com/codes/san_francisco/latest/sf_admin/0-0-0-8675
+    - title: San Francisco Human Services Agency Working Families Credit closure notice
+      href: https://www.sfhsa.org/services/financial-assistance/free-tax-help/working-families-credit-wfc
   unit: currency-USD
   period: year
   label: California refundable income tax credits
