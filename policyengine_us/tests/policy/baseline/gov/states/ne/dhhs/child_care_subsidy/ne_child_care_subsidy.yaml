@@ -1582,3 +1582,102 @@
     # $13.50 x 10 x 52 / 12 = $585, plus 25 percent for each child, below the
     # $2,000 charged.
     ne_child_care_subsidy: 877.50
+
+- name: A child in center care reported at zero days draws nothing
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, is_tax_unit_head: true, ne_child_care_subsidy_eligible_parent: true}
+      child: {age: 4, childcare_attending_days_per_month: 0, pre_subsidy_childcare_expenses: 12_000}
+    spm_units:
+      unit:
+        members: [parent, child]
+        ne_child_care_subsidy_income_eligible: true
+        is_ccdf_asset_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        ne_child_care_subsidy_countable_income: 0
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    ne_child_care_subsidy: 0
+
+- name: A child in center care with days left out draws the bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, is_tax_unit_head: true, ne_child_care_subsidy_eligible_parent: true}
+      child: {age: 4, pre_subsidy_childcare_expenses: 12_000}
+    spm_units:
+      unit:
+        members: [parent, child]
+        ne_child_care_subsidy_income_eligible: true
+        is_ccdf_asset_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        ne_child_care_subsidy_countable_income: 0
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    ne_child_care_subsidy: 1_000
+
+- name: A child reported at zero days draws nothing before the rate matrix
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, is_tax_unit_head: true, ne_child_care_subsidy_eligible_parent: true}
+      child: {age: 4, childcare_attending_days_per_month: 0, pre_subsidy_childcare_expenses: 12_000}
+    spm_units:
+      unit:
+        members: [parent, child]
+        ne_child_care_subsidy_income_eligible: true
+        is_ccdf_asset_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        ne_child_care_subsidy_countable_income: 0
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    ne_child_care_subsidy: 0
+
+- name: A child reported at zero days leaves the family's bill to a sibling in care
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, is_tax_unit_head: true, ne_child_care_subsidy_eligible_parent: true}
+      younger: {age: 4}
+      older: {age: 6, childcare_attending_days_per_month: 0}
+    spm_units:
+      unit:
+        members: [parent, younger, older]
+        ne_child_care_subsidy_income_eligible: true
+        is_ccdf_asset_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        ne_child_care_subsidy_countable_income: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [parent, younger, older], state_code: NE}
+  output:
+    # All of $12,000 / 12, since the older child attends no days.
+    ne_child_care_subsidy: 1_000
+
+- name: Zero days don't stop pay for in-home care, which uses hours
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, is_tax_unit_head: true, ne_child_care_subsidy_eligible_parent: true}
+      child: {age: 8, ne_dhhs_has_special_needs: true, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME, ne_child_care_subsidy_authorized_weekly_hours: 20, childcare_attending_days_per_month: 0, pre_subsidy_childcare_expenses: 12_000}
+    spm_units:
+      unit:
+        members: [parent, child]
+        ne_child_care_subsidy_income_eligible: true
+        is_ccdf_asset_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        ne_child_care_subsidy_countable_income: 0
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # Below $13.50 * 20 * 52 / 12 * 1.25 = $1,462.50.
+    ne_child_care_subsidy: 1_000
