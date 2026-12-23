@@ -274,7 +274,11 @@ def simulate(period, units, variables, months=None):
     )
     for u, unit in enumerate(units):
         parent = f"parent_{u}"
-        people[parent] = {"age": {year: PARENT_AGE}}
+        # College meets the activity requirement in 3.111(G)(4).
+        people[parent] = {
+            "age": {year: PARENT_AGE},
+            "is_full_time_college_student": {year: True},
+        }
         marital_units[f"marital_unit_{parent}"] = {"members": [parent]}
         members = [parent]
         for c, child in enumerate(unit["children"]):

@@ -432,10 +432,12 @@ def subsidy_counted_by_household_measure(simulation, state):
 @example("WA", 30_000, 14_000)
 @example("WV", 30_000, 14_000)
 @example("CO", 30_000, 14_000)
-# Colorado at the earnings cap: the $132 fee leaves the provider $2,497.60
-# above the county rate and the county $11,370.40, and without the program the
-# $14,000 bill and $1,906.10 of work expenses reach the $14,000 cap.
-@example("CO", 14_000, 14_000)
+# Colorado at the earnings cap. The parent works 40 hours a week at $7.25, the
+# least that counts as work (8 CCR 1403-1 3.111(G)(1)(b)). The $144 fee leaves
+# the provider $3,577.60 above the county rate and the county $11,358.40, and
+# without the program the $15,080 bill and $1,906.10 of work expenses reach the
+# $15,080 cap.
+@example("CO", 15_080, 15_080)
 def test_spm_and_household_measures_agree(state, earnings, expenses):
     on, change = with_and_without_subsidies(family(state, earnings, expenses))
     taken_off = taken_off_the_bill(on)

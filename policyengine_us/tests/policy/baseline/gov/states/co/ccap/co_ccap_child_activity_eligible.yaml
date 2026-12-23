@@ -790,6 +790,30 @@
   # $15,080 / (40 × 52) = $7.25 per hour.
   output: {co_ccap_eligible_children: 1}
 
+- name: A working partner's share meets the wage floor
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, partnership_income: 15080, partnership_self_employment_net_earnings: 15080, weekly_hours_worked_before_lsr: 40, weeks_worked: 52}
+      child: *activity_child
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  # 3.111(I)(2). $15,080 / (40 × 52) = $7.25 per hour.
+  output: {co_ccap_eligible_children: 1}
+
+- name: A passive partner's share is not work
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, partnership_income: 40000}
+      child: *activity_child
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  # No self-employment earnings on Schedule K-1.
+  output: {co_ccap_eligible_children: 0}
+
 - name: Net active farm earnings meet the wage floor
   period: 2026-01
   input:
@@ -1252,3 +1276,33 @@
     households: {home: {members: [sibling, child], state_code: CO}}
   # No adult filers, and the only other member is younger than the child.
   output: {co_ccap_eligible_children: 0}
+
+- name: Care already authorized goes on when the parent has no activity
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, pension_income: 30000}
+      child: {age: 3, childcare_hours_per_day: 8, co_ccap_child_has_authorized_care: true}
+    spm_units:
+      family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 12000}
+    tax_units: *activity_single
+    households:
+      home: {members: [parent, child], state_code: CO, county: DENVER_COUNTY_CO}
+  # The activity test comes at application and redetermination. $1,000 less the $128 fee in Case 24.
+  output: {co_ccap_subsidy: 872}
+
+- name: The same parent loses the care at redetermination
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, pension_income: 30000}
+      child: {age: 3, childcare_hours_per_day: 8, co_ccap_child_has_authorized_care: true}
+    spm_units:
+      family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 12000, co_ccap_is_in_re_determination_process: true}
+    tax_units: *activity_single
+    households:
+      home: {members: [parent, child], state_code: CO, county: DENVER_COUNTY_CO}
+  # 3.111(B)(1).
+  output: {co_ccap_subsidy: 0}
