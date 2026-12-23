@@ -32036,7 +32036,7 @@ candidates:
     - policyengine_us/variables/gov/states/va/vec/unemployment_insurance/va_ui_meets_requalifying_test.py
     - policyengine_us/variables/gov/states/va/vec/unemployment_insurance/va_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12911
   state: unreviewed
   note: The model follows the guide, because the statute's words leave the point open. The guide was made in 2010 and its page on § 60.2-614 quotes the section without the 240 hours that a 1997 act added, so its reading of the hours rests on the page about § 60.2-618. That page says that the Circuit Court of Fairfax County adopted the reading for § 60.2-618; the decision itself was not read. The Commission's web page asks for work "for at least one covered employer" and then for "30 additional days or 240 hours of covered employment", which does not settle it. The model asks users for one employer's days and hours, so to follow the other reading they would enter the sums. Case 15 of va_ui_meets_requalifying_test.yaml tests this example.
 - id: us-va:ui-requalifying-exempt-work
@@ -32068,7 +32068,7 @@ candidates:
     - policyengine_us/variables/gov/states/va/vec/unemployment_insurance/va_ui_meets_requalifying_test.py
     - policyengine_us/variables/gov/states/va/vec/unemployment_insurance/va_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12911
   state: unreviewed
   note: The model follows the Commission's page, because the statute's words leave the point open. The guide does not repeat its statement about exempt work in its pages on § 60.2-614. The formula uses the days and hours entered; va_ui tells users to leave exempt work out, and says that this is the model's choice.
 - id: us-nc:special-assistance-interest-and-dividends
