@@ -641,7 +641,7 @@
     snap_earned_income: 2_000
 
 - name: Iowa counts all of an undocumented earner's income from July 2026.
-  period: 2026-07
+  period: 2026
   absolute_error_margin: 0.1
   input:
     people:
@@ -662,12 +662,14 @@
         members: [person1, person2, person3]
         state_code: IA
   output:
-    snap_unit_size: 2
+    snap_unit_size:
+      2026-07: 2
     # $24,000 / 12, with no proration (2 of 3 members would give $1,333.33).
-    snap_earned_income: 2_000
+    snap_earned_income:
+      2026-07: 2_000
 
 - name: Louisiana counts all but a pro rata share of an undocumented earner's income in July 2026.
-  period: 2026-07
+  period: 2026
   absolute_error_margin: 0.1
   input:
     people:
@@ -688,12 +690,14 @@
         members: [person1, person2, person3]
         state_code: LA
   output:
-    snap_unit_size: 2
+    snap_unit_size:
+      2026-07: 2
     # $24,000 / 12, times 2 of 3 members.
-    snap_earned_income: 1_333.33
+    snap_earned_income:
+      2026-07: 1_333.33
 
 - name: Louisiana counts all of an undocumented earner's income from August 2026.
-  period: 2026-08
+  period: 2026
   absolute_error_margin: 0.1
   input:
     people:
@@ -714,6 +718,8 @@
         members: [person1, person2, person3]
         state_code: LA
   output:
-    snap_unit_size: 2
+    snap_unit_size:
+      2026-08: 2
     # $24,000 / 12, with no proration.
-    snap_earned_income: 2_000
+    snap_earned_income:
+      2026-08: 2_000

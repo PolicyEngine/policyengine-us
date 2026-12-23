@@ -104,22 +104,24 @@
       2026-12: false
 
 - name: Iowa still prorates a refugee's income, as its manual says.
-  period: 2026-12
+  period: 2026
   input:
     immigration_status: REFUGEE
     meets_snap_work_requirements_person: true
     state_code: IA
   output:
-    is_snap_prorated_income_member: true
+    is_snap_prorated_income_member:
+      2026-12: true
 
 - name: Massachusetts still counts all of an undocumented member's income after June 2026.
-  period: 2026-12
+  period: 2026
   input:
     immigration_status: UNDOCUMENTED
     meets_snap_work_requirements_person: true
     state_code: MA
   output:
-    is_snap_prorated_income_member: false
+    is_snap_prorated_income_member:
+      2026-12: false
 
 # Louisiana Act 745 of 2026 took effect on August 1, 2026.
 - name: Louisiana stops prorating an undocumented member's income in August 2026.
@@ -135,16 +137,17 @@
       2026-12: false
 
 - name: Louisiana still prorates a refugee's income, as federal rules require.
-  period: 2026-12
+  period: 2026
   input:
     immigration_status: REFUGEE
     meets_snap_work_requirements_person: true
     state_code: LA
   output:
-    is_snap_prorated_income_member: true
+    is_snap_prorated_income_member:
+      2026-12: true
 
 - name: Louisiana still prorates the income of a permanent resident in the five-year wait.
-  period: 2026-12
+  period: 2026
   input:
     age: 40
     immigration_status: LEGAL_PERMANENT_RESIDENT
@@ -152,14 +155,17 @@
     meets_snap_work_requirements_person: true
     state_code: LA
   output:
-    is_snap_immigration_status_eligible: false
-    is_snap_prorated_income_member: true
+    is_snap_immigration_status_eligible:
+      2026-12: false
+    is_snap_prorated_income_member:
+      2026-12: true
 
 - name: Iowa still counts all of an undocumented member's income after August 2026.
-  period: 2026-12
+  period: 2026
   input:
     immigration_status: UNDOCUMENTED
     meets_snap_work_requirements_person: true
     state_code: IA
   output:
-    is_snap_prorated_income_member: false
+    is_snap_prorated_income_member:
+      2026-12: false
