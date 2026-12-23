@@ -7,6 +7,7 @@ from #11160. "Draft checks" gives their authors early feedback on two runners.
 """
 
 import re
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -67,19 +68,28 @@ def test_a_new_run_cancels_the_older_one_on_the_same_pull_request(workflow):
 
 
 def test_no_other_workflow_starts_tests_on_a_pull_request():
-    # A pull_request trigger starts on drafts too. Decide what a new workflow
-    # does on a draft before you add it here. docs.yaml builds documentation
-    # when it changes, and the notice messages Slack; neither runs tests.
-    assert {
-        path.name
-        for path in WORKFLOWS.glob("*.y*ml")
-        if "pull_request" in str(load(path.name)["on"])
-    } == {
-        "pr.yaml",
-        "draft-checks.yaml",
-        "docs.yaml",
-        "partner-api-impact-notice.yaml",
+    # A pull_request trigger starts on drafts too, and a push trigger that isn't
+    # limited to main starts on a pull request's branch. Decide what a new
+    # workflow does on a draft before you add it here. docs.yaml builds
+    # documentation when it changes, and the notice messages Slack; neither
+    # runs tests. A workflow_call starts only through its caller.
+    triggers = {path.name: load(path.name)["on"] for path in WORKFLOWS.glob("*.y*ml")}
+    assert {file: set(on) for file, on in triggers.items()} == {
+        "pr.yaml": {"pull_request"},
+        "draft-checks.yaml": {"pull_request"},
+        "docs.yaml": {"pull_request", "push", "workflow_dispatch"},
+        "partner-api-impact-notice.yaml": {"pull_request_target"},
+        "baseline-tests.yaml": {"workflow_call"},
+        "contrib-tests.yaml": {"workflow_call"},
+        "python-tests.yaml": {"workflow_call"},
+        "push.yaml": {"push"},
+        "publish-latest.yaml": {"schedule", "workflow_dispatch"},
+        "rebuild-model-site.yml": {"release"},
+        "weekly-uv-lock.yaml": {"schedule", "workflow_dispatch"},
     }
+    for file, on in triggers.items():
+        if "push" in on:
+            assert on["push"]["branches"] == ["main"], file
 
 
 def test_the_two_workflows_never_share_a_name():
@@ -150,10 +160,115 @@ def test_the_short_jobs_take_their_steps_from_a_shared_action(job, action, depth
     # selective tests compare with the base branch.
     assert checkout["with"] == {"fetch-depth": depth}
     assert call["uses"] == f"./.github/actions/{action}"
-    # A failed step fails the job, in the action as it did in the workflow.
+    # Step conditions and hidden failures have their own test below.
     assert "if" not in call
-    for step in (call, *action_steps(action)):
-        assert not step.get("continue-on-error"), step["name"]
+
+
+# Every step condition in the full set, the workflows it calls and the shared
+# actions. None can leave tests out of a ready pull request's run: they keep
+# going after a failed step, pick the matrix group a step belongs to, or
+# follow what an earlier step found.
+AFTER_FAILURE = "${{ !cancelled() }}"
+WITH_CA = "${{ !cancelled() && steps.system-ca.outcome == 'success' }}"
+WITH_LINT = "${{ !cancelled() && steps.lint-install.outcome == 'success' }}"
+STEP_CONDITIONS = {
+    "Build and retain final wheel": WITH_CA,
+    "Validate bundle metadata contract": WITH_CA,
+    "Python 3.11": WITH_CA,
+    "Python 3.12": WITH_CA,
+    "Python 3.13": WITH_CA,
+    "Python 3.14": WITH_CA,
+    "Run Contrib Python tests": "${{ matrix.group == 'other-shard-1' }}",
+    "Run remaining Python tests": WITH_CA,
+    "Run tests/variables YAML tests": (
+        "${{ !cancelled() && steps.system-ca.outcome == 'success' && matrix.variables }}"
+    ),
+    "Upload Rest Python timing and memory reports": "always()",
+    "Upload Rest variables timing and memory reports": (
+        "${{ always() && matrix.variables }}"
+    ),
+    "Upload simulation timing and memory reports": "always()",
+    "Upload SPM timing and memory reports": "always()",
+    "Rehearse the release version refresh": AFTER_FAILURE,
+    "Test guard without importing the country model": AFTER_FAILURE,
+    "Install lint dependencies": AFTER_FAILURE,
+    "Test system certificate trust guard": WITH_LINT,
+    "Check formatting": WITH_LINT,
+    "Check changed changelog fragments": AFTER_FAILURE,
+    "Validate changelog.d tree": AFTER_FAILURE,
+    "Generate coverage report": "always()",
+    "Upload coverage to Codecov": (
+        "${{ always() && steps.coverage.outputs.has_coverage == 'true' }}"
+    ),
+    # An older head may predate the release tooling; see the action.
+    **dict.fromkeys(
+        (
+            "Check committed registry lock",
+            "Predict release version with the release helper",
+            "Refresh only the release version in the registry lock",
+            "Install package",
+            "Build package from unchanged policy source",
+            "Record and verify release build",
+            "Retain unpublished wheel and build receipt",
+        ),
+        "steps.tooling.outputs.present == 'true'",
+    ),
+}
+# Commands whose failure a script ignores. Only the coverage report's may.
+IGNORED_FAILURE = re.compile(r"\|\|\s*(true|:|exit 0|echo)|;\s*(true|:)\s*$|\bset \+")
+
+
+def test_no_step_can_skip_tests_or_hide_a_failure():
+    actions = sorted((ROOT / ".github" / "actions").glob("*/action.y*ml"))
+    # GitHub runs action.yml when both exist, and the guards read action.yaml.
+    assert {path.name for path in actions} == {"action.yaml"}
+    parts = [job for part in (FULL_SET, *CALLED) for job in part["jobs"].values()]
+    # `defaults` could set a shell that ignores failures.
+    assert not [part for part in (FULL_SET, *CALLED, *parts) if "defaults" in part]
+    steps = [step for job in parts for step in job.get("steps", [])]
+    for path in actions:
+        steps += action_steps(path.parent.name)
+    conditions = {(step.get("name"), step["if"]) for step in steps if "if" in step}
+    assert conditions == set(STEP_CONDITIONS.items())
+    # A failed step fails its job. bash stops at a script's first failure.
+    assert not [step for step in steps if "continue-on-error" in step]
+    assert {step.get("shell", "bash") for step in steps} == {"bash"}
+    commands = [step.get("run", "") for step in steps]
+    for job in parts:
+        matrix = job.get("strategy", {}).get("matrix", {})
+        if isinstance(matrix, dict):
+            commands += [entry.get("cmd", "") for entry in matrix.get("include", [])]
+    ignored = [
+        line
+        for command in commands
+        for line in command.splitlines()
+        if IGNORED_FAILURE.search(line)
+    ]
+    assert len(ignored) == 3, ignored
+    assert all("--no-sync coverage " in line for line in ignored), ignored
+
+
+def test_the_rest_check_fails_unless_the_plan_and_every_shard_succeeded():
+    # Rest runs even when the shards were skipped, so its script decides.
+    (python_tests,) = [part for part in CALLED if part["name"] == "Python tests"]
+    (step,) = python_tests["jobs"]["Rest"]["steps"]
+    assert step["env"] == {
+        "PLAN_RESULT": "${{ needs.RestPlan.result }}",
+        "PYTHON_RESULT": "${{ needs.RestPython.result }}",
+    }
+    results = ("success", "failure", "cancelled", "skipped")
+    passed = [
+        (plan, shards)
+        for plan in results
+        for shards in results
+        if subprocess.run(
+            ["bash", "-e", "-c", step["run"]],
+            env={"PLAN_RESULT": plan, "PYTHON_RESULT": shards},
+            capture_output=True,
+        ).returncode
+        == 0
+    ]
+    assert passed == [("success", "success")]
 
 
 def test_the_full_set_keeps_its_check_names_and_drafts_use_their_own():
@@ -207,5 +322,7 @@ def test_shared_actions_and_called_workflows_ignore_the_draft_state():
         *(ROOT / job["uses"] for job in FULL_SET["jobs"].values() if "uses" in job),
     ]
     assert not [
-        path.name for path in shared if "pull_request.draft" in path.read_text()
+        path.name
+        for path in shared
+        if re.search(r"\bdraft\b|github\.workflow\b", path.read_text(), re.I)
     ]

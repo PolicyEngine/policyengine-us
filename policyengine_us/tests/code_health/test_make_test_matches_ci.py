@@ -121,10 +121,12 @@ def test_a_draft_runs_none_of_the_suites():
         for job in workflow_jobs(DRAFT_WORKFLOW)
         for step in job_steps(job)
         for line in (step.get("run") or "").splitlines()
-        if "policyengine_us/tests" in line
+        if re.search(r"\bmake\b|pytest|policyengine-core test|policyengine_us", line)
     ]
-    assert len(commands) == 1, commands
-    assert "policyengine_us/tests/run_selective_tests.py" in commands[0]
+    assert commands == [
+        "uv run --no-sync python policyengine_us/tests/run_selective_tests.py "
+        "--base-branch ${{ github.base_ref }} --coverage"
+    ]
 
 
 def test_make_test_never_runs_a_whole_tree_in_one_process():
