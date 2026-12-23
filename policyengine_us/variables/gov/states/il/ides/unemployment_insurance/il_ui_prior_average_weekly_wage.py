@@ -2,14 +2,16 @@ from policyengine_us.model_api import *
 
 
 class il_ui_prior_average_weekly_wage(Variable):
-    """Average weekly insured wages in the two highest quarters, rounded half up."""
+    documentation = """
+    Average weekly insured wages in the two highest quarters, rounded half up.
+    """
 
     value_type = float
     entity = Person
     label = "Illinois UI prior average weekly wage"
     unit = USD
     definition_period = YEAR
-    defined_for = "il_ui_monetarily_eligible"
+    defined_for = "il_ui_meets_base_period_test"
     reference = (
         "https://ftp.ilga.gov/ILCS/Ch%200820/Act%200405/082004050K401.html",
         "https://ides.illinois.gov/content/dam/soi/en/web/ides/ides_forms_and_publications/CLI110L.pdf#page=1",
