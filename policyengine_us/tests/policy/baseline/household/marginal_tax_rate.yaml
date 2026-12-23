@@ -236,7 +236,9 @@
   output:
     tanf: 5_680
     wic: [0, 728.91, 0]
-    household_net_income: 24_326.01
+    # SNAP in whole dollars: 583 earnings + 473 TANF - 117 - 209 = 730, and
+    # 722 from October. 9 * (785 - 219) + 3 * (808 - 217) = 6,867.
+    household_net_income: 24_335.01
 
 - name: Ohio Works First phase-out enters the marginal tax rate, OH-6000-mtr
   absolute_error_margin: 0.0001
@@ -263,8 +265,8 @@
         members: [parent, child1, child2]
         state_code: OH
   output:
-    # 1 - (24_326.31 - 23_445.81) / 1_000
-    marginal_tax_rate: [0.1195, 0, 0]
+    # 1 - (24_335.01 - 23_445.51) / 1_000
+    marginal_tax_rate: [0.1105, 0, 0]
 
 - name: Ohio parent earning $28,000, OH-28000-base
   absolute_error_margin: 0.01
@@ -322,7 +324,9 @@
   output:
     tanf: 0
     wic: [0, 728.91, 0]
-    household_net_income: 41_551.84
+    # SNAP in whole dollars: 2,417 earnings - 483 - 209 = 1,725, and 1,717 from
+    # October. 9 * (785 - 518) + 3 * (808 - 516) = 3,279.
+    household_net_income: 41_548.84
 
 - name: Ohio parent above the Ohio Works First limit, OH-28000-mtr
   absolute_error_margin: 0.0001
@@ -349,5 +353,5 @@
         members: [parent, child1, child2]
         state_code: OH
   output:
-    # 1 - (41_552.14 - 41_079.24) / 1_000
-    marginal_tax_rate: [0.5271, 0, 0]
+    # 1 - (41_548.84 - 41_078.94) / 1_000
+    marginal_tax_rate: [0.5301, 0, 0]

@@ -79,8 +79,10 @@
     # Category A individual rate: 39.92 * 12 = 479.04
     ri_ssp: 479.04
     household_state_benefits: 479.04
-    # SSI plus the supplement: 11_928 + 479.04 = 12_407.04
-    snap_unearned_income: 12_407.04
+    # SNAP counts SSI plus the supplement in whole dollars:
+    # (994 + 40) * 12 = 12_408
+    snap_unearned_income: 12_408
+    # HUD counts the cents: 11_928 + 479.04 = 12_407.04
     hud_unearned_income: 12_407.04
 
 - name: Case 4, couple with Social Security above the federal couple rate.

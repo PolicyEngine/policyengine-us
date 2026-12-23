@@ -1271,12 +1271,16 @@ def test_paired_dc_dataset_adjusts_snap_and_hud_by_the_subsidy_change():
     assert value(simulation, SUBSIDY, year) == pytest.approx([17_076])
     # The baseline uses the reported 20,000. The reform subtracts only the
     # additional subsidy: 20,000 - (17,076 - 15,876) = 18,800.
-    for arm, paid in ((simulation.baseline, 20_000), (simulation, 18_800)):
+    for arm, paid, monthly in (
+        (simulation.baseline, 20_000, 1_667),
+        (simulation, 18_800, 1_567),
+    ):
         assert value(arm, "childcare_expenses", year) == pytest.approx([paid])
         assert value(arm, EXPENSE, year) == pytest.approx([paid])
-        # January SNAP uses paid / 12, or 1,666.67 and 1,566.67.
+        # January SNAP uses paid / 12 in whole dollars: 1,666.67 is 1,667 and
+        # 1,566.67 is 1,567.
         assert value(arm, "snap_dependent_care_deduction", "2024-01") == pytest.approx(
-            [paid / 12], abs=TOLERANCE
+            [monthly], abs=TOLERANCE
         )
         # HUD subtracts the 480 dependent deduction and paid from 24,000.
         # The baseline gives 3,520 and the reform gives 4,720.
@@ -1313,10 +1317,11 @@ def test_paired_reported_care_masks_childless_units_in_a_mixed_population():
     np.testing.assert_allclose(value(simulation, "childcare_expenses"), [0, 3_800])
     np.testing.assert_allclose(value(simulation, EXPENSE), [5_000, 3_800])
     # No adult-dependent care or proration; SNAP spreads $3,800 over 12
-    # months, which gives $316.67 for the second unit and $0 for the first.
+    # months, which gives $316.67, or $317 in whole dollars, for the second
+    # unit and $0 for the first.
     np.testing.assert_allclose(
         value(simulation, "snap_dependent_care_deduction", f"{YEAR}-01"),
-        [0, 3_800 / 12],
+        [0, 317],
         atol=TOLERANCE,
     )
 
@@ -1324,23 +1329,17 @@ def test_paired_reported_care_masks_childless_units_in_a_mixed_population():
 @pytest.mark.parametrize(
     "mode, annual, tn_annual, tn_october, january, october",
     [
-        # With no effective aid, each bill is 20,000 / 12 = 1,666.67.
-        ("neutralize_state", 0, 0, 2_704 / 3, 20_000 / 12, 20_000 / 12),
-        ("neutralize_aggregate", 0, 2_704, 2_704 / 3, 20_000 / 12, 20_000 / 12),
+        # SNAP deducts whole dollars. With no effective aid, each bill is
+        # 20,000 / 12 = 1,666.67, or 1,667.
+        ("neutralize_state", 0, 0, 2_704 / 3, 1_667, 1_667),
+        ("neutralize_aggregate", 0, 2_704, 2_704 / 3, 1_667, 1_667),
         # 1,200 of annual aid paid in three months gives October a 400
-        # reimbursement. Its deduction is 20,000 / 12 - 400 = 1,266.67.
-        (
-            "scale_aggregate",
-            1_200,
-            2_704,
-            2_704 / 3,
-            20_000 / 12,
-            20_000 / 12 - 400,
-        ),
-        ("scale_state", 1_200, 1_200, 2_704 / 3, 20_000 / 12, 20_000 / 12 - 400),
+        # reimbursement. Its deduction is 20,000 / 12 - 400 = 1,266.67, or 1,267.
+        ("scale_aggregate", 1_200, 2_704, 2_704 / 3, 1_667, 1_267),
+        ("scale_state", 1_200, 1_200, 2_704 / 3, 1_667, 1_267),
         # With no payment schedule, use 1,200 / 12 = 100 of aid per
-        # month and deduct 20,000 / 12 - 100 = 1,566.67.
-        ("no_schedule", 1_200, 1_200, 0, 20_000 / 12 - 100, 20_000 / 12 - 100),
+        # month and deduct 20,000 / 12 - 100 = 1,566.67, or 1,567.
+        ("no_schedule", 1_200, 1_200, 0, 1_567, 1_567),
     ],
 )
 def test_tennessee_snap_respects_effective_annual_subsidies(

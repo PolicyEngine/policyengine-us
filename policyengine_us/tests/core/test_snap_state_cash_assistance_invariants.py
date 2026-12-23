@@ -79,7 +79,8 @@ def test_snap_applies_member_income_share_to_person_grants(amount, size):
             )
             paid = amount if state == "IL" or capi_eligible else 0
             counted_share = (size - 1) / size if prorated else 1
-            expected.append(paid * counted_share)
+            # SNAP counts whole dollars, and 50 cents rounds up.
+            expected.append(np.floor(paid * counted_share + 0.5))
 
     sim = Simulation(situation=situation)
     np.testing.assert_allclose(

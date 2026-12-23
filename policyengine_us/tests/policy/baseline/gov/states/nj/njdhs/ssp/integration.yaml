@@ -174,7 +174,8 @@
   output:
     nj_ssp: 375
     household_state_benefits: 375
-    snap_unearned_income: 12_303
+    # SNAP counts whole dollars: (994 + 31) * 12 = 12_300.
+    snap_unearned_income: 12_300
     hud_unearned_income: 12_303
     # SSI 994 * 12 = 11_928. SNAP: 298 - 245 = 53 a month, raised to New
     # Jersey's 95 minimum, so 95 * 12 = 1_140. 11_928 + 375 + 1_140 = 13_443.

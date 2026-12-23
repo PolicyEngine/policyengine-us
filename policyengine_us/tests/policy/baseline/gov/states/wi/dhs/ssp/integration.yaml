@@ -150,7 +150,9 @@
   output:
     wi_ssp: 1_072.4
     household_state_benefits: 1_072.4
-    snap_unearned_income: 13_000.4
+    # SNAP counts whole dollars, 994 + 84 from January to April and 994 + 92
+    # from May: 4 * 1,078 + 8 * 1,086 = 13,000.
+    snap_unearned_income: 13_000
 
 - name: Case 7, Caretaker Supplement is included once in annual state and SNAP income.
   period: 2026
@@ -184,7 +186,10 @@
   output:
     wi_cts: [3_300, 0]
     wi_ssp: [4_372.4, 0]
-    snap_unearned_income: 16_300.4
+    # SNAP counts whole dollars. The supplement is 83.78 + 275 = 358.78, or 359,
+    # from January to April and 92.16 + 275 = 367.16, or 367, from May:
+    # 4 * 1,353 + 8 * 1,361 = 16,300.
+    snap_unearned_income: 16_300
 
 - name: Case 8, Wisconsin excludes SSI-E from FoodShare but counts it for HUD.
   period: 2026
@@ -196,7 +201,9 @@
   output:
     wi_ssp: 2_301.08
     wi_ssi_e: 1_228.68
-    snap_unearned_income: 13_000.4
+    # SNAP counts whole dollars, 994 + 84 from January to April and 994 + 92
+    # from May: 4 * 1,078 + 8 * 1,086 = 13,000.
+    snap_unearned_income: 13_000
     hud_unearned_income: 14_229.08
 
 - name: Case 9, spouse in a Medicaid nursing home past 90 days leaves the other spouse on the individual rate.
@@ -262,9 +269,9 @@
     # 1,072.40 + 1,228.68 = 2,301.08.
     wi_ssp: 2_301.08
     household_state_benefits: 2_301.08
-    # FoodShare counts the regular supplement but not SSI-E:
-    # 11,928 + 1,072.40 = 13,000.40.
-    snap_unearned_income: 13_000.4
+    # FoodShare counts the regular supplement but not SSI-E, in whole dollars:
+    # 4 * (994 + 84) + 8 * (994 + 92) = 13,000.
+    snap_unearned_income: 13_000
     snap: 0
     # 11,928 SSI + 2,301.08 state supplement = 14,229.08.
     spm_unit_benefits: 14_229.08
