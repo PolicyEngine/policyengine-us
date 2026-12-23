@@ -791,3 +791,128 @@
     ks_ui_meets_requalifying_test: [false, true]
     ks_ui_monetarily_eligible: [false, true]
     ks_ui: [0, 1_989]
+
+- name: Case 28, claimants above again, and the earlier year also paid benefits.
+  period: 2026
+  input:
+    people:
+      person1: # Case 13
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 16_900
+        ks_ui_quarters_with_wages: 4
+        ks_ui_gross_weekly_earnings: 100
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_300
+      person2: # Case 24
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 15_500
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_399.996
+      person3: # Case 24
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 15_500
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_399.994
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+        state_code: KS
+  output:
+    # Each person repeats the claimant of the case named beside them, with benefits paid
+    # in the earlier year. The result is the same.
+    ks_ui_meets_requalifying_test:
+      - true # Case 13
+      - true # Case 24
+      - false # Case 24
+    ks_ui_monetarily_eligible:
+      - true # Case 13
+      - true # Case 24
+      - false # Case 24
+
+- name: Case 29, claimants above again, and the earlier year is marked only as paid.
+  period: 2026
+  input:
+    people:
+      person1: # Case 9
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 15_500
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 600
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_400
+      person2: # Case 11
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 15_500
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+        unemployment_insurance_wages_since_prior_benefit_year: 10_000
+      person3: # Case 11
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 13_500
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 10_000
+      person4: # Case 13
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 16_900
+        ks_ui_quarters_with_wages: 4
+        ks_ui_gross_weekly_earnings: 100
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_300
+      person5: # Case 24
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 15_500
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_399.996
+      person6: # Case 24
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 15_500
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_399.994
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+        state_code: KS
+  output:
+    # Each person repeats the claimant of the case named beside them, with the earlier
+    # year marked only as paid. The result is the same.
+    ks_ui_meets_requalifying_test:
+      - true # Case 9
+      - false # Case 11
+      - false # Case 11
+      - true # Case 13
+      - true # Case 24
+      - false # Case 24
+    ks_ui_monetarily_eligible:
+      - true # Case 9
+      - false # Case 11
+      - false # Case 11
+      - true # Case 13
+      - true # Case 24
+      - false # Case 24
