@@ -127,11 +127,13 @@ class co_ui(Variable):
       keeps the last ones entered, in the same dollars. For a claim that
       continues past January 1, keep describing the same earlier benefit year,
       add pay earned since then to the total, and do not mark the claim's own
-      benefit year as an earlier one. For a different claim, enter that claim's
-      own history: if the claim entered before it paid benefits, that claim's
-      benefit year is now the earlier one. Set the history inputs to false and
-      zero only for a first claim, or if the most recent earlier year paid no
-      Colorado benefits.
+      benefit year as an earlier one. For a different claim, enter that
+      claim's own history: if the claim entered before it paid benefits, that
+      claim's benefit year is now the earlier one. Enter every history input
+      again, with false or zero for one that does not apply: each keeps the
+      last value entered. Set the history inputs to false and zero only for a
+      first claim, or if the most recent earlier year paid no Colorado
+      benefits.
     - Each calendar year is still worked out on its own. For a claim that
       continues past January 1, the model charges no waiting week, but it
       gives a new maximum benefit amount, whatever the claim has already used.
