@@ -1,3 +1,10 @@
+## [2.248.0] - 2026-12-23
+
+### Added
+
+- Apply Massachusetts's requalifying wage test for a later unemployment insurance benefit year.
+
+
 ## [2.247.2] - 2026-12-23
 
 ### Fixed
