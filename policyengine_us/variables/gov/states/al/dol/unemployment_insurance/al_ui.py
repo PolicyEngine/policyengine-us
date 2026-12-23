@@ -2,7 +2,8 @@ from policyengine_us.model_api import *
 
 
 class al_ui(Variable):
-    """Annual Alabama regular Unemployment Insurance benefit under the Code of
+    documentation = """
+    Annual Alabama regular Unemployment Insurance benefit under the Code of
     Alabama 1975, Title 25, Chapter 4, Article 4. Implements the § 25-4-72(b)
     weekly benefit amount (one twenty-sixth of the average of the two highest
     base-period quarters, no amount at $44.50 or less before rounding,

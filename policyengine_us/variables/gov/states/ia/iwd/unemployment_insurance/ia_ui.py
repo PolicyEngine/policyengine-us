@@ -2,7 +2,8 @@ from policyengine_us.model_api import *
 
 
 class ia_ui(Variable):
-    """Annual Iowa regular Unemployment Insurance benefit under Iowa Code
+    documentation = """
+    Annual Iowa regular Unemployment Insurance benefit under Iowa Code
     chapter 96: the weekly payment for each week of weeks_unemployed, up to the
     maximum benefit amount. Iowa has no waiting week, so none is deducted.
 
@@ -19,14 +20,18 @@ class ia_ui(Variable):
       marked as paid whose prior amount is left at zero gets no benefits.
     - Wages to include: railroad work, federal civilian work and part-time
       insured work since the prior benefit year began. Include work insured by
-      another state too. No rule says so outright, but § 96.1A(16)(b)(5)
-      makes service subject to the federal unemployment tax employment, and
-      rule 871-24.1(19) defines insured work by "a state employment security
-      law". The claimant handbook's glossary asks for work under Iowa's law.
+      another state too, though current law does not settle it and Iowa may
+      refuse those wages. Rule 871-24.1(19) counts work covered by "a state
+      employment security law", and until February 12, 2025, rule
+      871-24.31(3) said "insured work in any state". But rule 871-24.1(16)
+      now defines that law as Iowa Code chapter 96, § 96.1A(15) reaches only
+      employers that have or had workers in Iowa, and the claimant handbook's
+      glossary asks for work under Iowa's law.
     - Wages to leave out: vacation pay, severance pay and bonuses (rule
       871-24.23(2)), payments under a separation agreement, self-employment
       and contractor income, and pay for work done before the prior benefit
-      year began.
+      year began. Rule 871-24.31(2) also left out back pay awards until
+      February 12, 2025; the current rule does not mention them.
     - Work after the new claim is filed counts, because the statute sets no
       end date and the rule lifts the bar once the wages are verified. The
       model applies the test once, to the whole claim, so for a claimant who
@@ -37,6 +42,10 @@ class ia_ui(Variable):
     - Only the most recent earlier benefit year is tested. The law does not
       settle whether an older paid year counts when the most recent one had no
       payment.
+    - An earlier claim counts only if Iowa paid it, including a combined-wage
+      claim Iowa paid (rule 871-24.30(1)(d)). If another state paid it, leave
+      unemployment_insurance_received_in_prior_benefit_year false: § 96.1A(5)
+      defines benefits as payments under Iowa's chapter.
     - A claimant who fails shows a weekly benefit amount and a maximum of
       zero, as for any other failed wage test here, though Iowa may still set
       them.
@@ -58,9 +67,10 @@ class ia_ui(Variable):
     benefit years beginning July 2, 2023, so periods before 2024 are not
     modeled.
 
-    Microsimulation limitation: quarterly wage, weekly-earnings, and weeks-
-    unemployed inputs default to 0 and are not imputed, so this program is
-    inert in dataset runs unless the household calculator supplies them.
+    Microsimulation limitation: the quarterly wage, weekly-earnings and claim-
+    history inputs default to 0 and are not imputed, so this program is inert
+    in dataset runs unless those inputs are supplied. weeks_unemployed alone
+    pays nothing.
     """
 
     value_type = float
@@ -72,7 +82,10 @@ class ia_ui(Variable):
     reference = (
         "https://www.legis.iowa.gov/docs/code/2026/96.3.pdf",
         "https://www.legis.iowa.gov/docs/code/2026/96.4.pdf",
+        "https://www.legis.iowa.gov/docs/code/2026/96.1A.pdf#page=3",
         "https://www.legis.iowa.gov/docs/iac/rule/01-08-2025.871.24.23.pdf",
+        "https://www.legis.iowa.gov/docs/iac/chapter/11-25-2026.871.24.pdf#page=3",
+        "https://www.legis.iowa.gov/docs/iac/rule/08-02-2017.871.24.31.pdf",
     )
 
     def formula(person, period, parameters):
