@@ -1,3 +1,10 @@
+## [2.250.0] - 2026-12-23
+
+### Added
+
+- Apply New York's work requirement for a later unemployment insurance claim, read as ten times the earlier claim's weekly benefit rate.
+
+
 ## [2.249.0] - 2026-12-23
 
 ### Added
