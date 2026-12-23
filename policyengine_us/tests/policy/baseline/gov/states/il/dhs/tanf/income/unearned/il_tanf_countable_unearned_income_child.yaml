@@ -26,6 +26,47 @@
     # The $631 payment level less $200 in countable income gives a $431 grant.
     il_tanf: 431
 
+- name: A dependent child's Social Security survivors benefits count
+  period: 2026-10
+  input:
+    people:
+      parent: *parent
+      child:
+        age: {2026: 10}
+        is_tax_unit_dependent: {2026: true}
+        social_security_survivors: {2026: 6_000}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # Issue #9704. $6,000 / 12 = $500 a month counts. PM 08-01-07-c limits the
+    # disability disregard to a parent's own disability payment.
+    il_tanf_countable_unearned_income: {2026-01: 500, 2026-10: 500}
+    il_tanf_countable_income_for_initial_eligibility: 500
+    il_tanf_countable_income_for_grant_calculation: 500
+    # $631 - $500 = $131.
+    il_tanf: 131
+
+- name: A participating dependent child's interest counted in October 2023
+  period: 2023-10
+  input:
+    people:
+      parent: {age: {2023: 30}}
+      child:
+        age: {2023: 8}
+        is_tax_unit_dependent: {2023: true}
+        taxable_interest_income: {2023: 1_200}
+    tax_units: *tax
+    spm_units: *spm
+    households:
+      household: {members: [parent, child], state_code: {2023: IL}}
+  output:
+    il_tanf_payment_eligible_child: [false, true]
+    # $1,200 / 12 = $100 in both monthly budgets.
+    il_tanf_countable_unearned_income: 100
+    il_tanf_countable_income_for_initial_eligibility: 100
+    il_tanf_countable_income_for_grant_calculation: 100
+
 - name: Exclude the survivor benefits of a child who receives SSI
   period: 2026-10
   input:
@@ -287,3 +328,5 @@
     il_tanf_countable_unearned_income: 350
     il_tanf_countable_income_for_initial_eligibility: 350
     il_tanf_countable_income_for_grant_calculation: 350
+    # WAG 25-03-05: $797 - $350 = $447.
+    il_tanf: 447
