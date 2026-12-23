@@ -18,7 +18,9 @@ import pytest
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
+# The full set. A draft runs draft-checks.yaml, which has none of the suites.
 WORKFLOW = REPO_ROOT / ".github" / "workflows" / "pr.yaml"
+DRAFT_WORKFLOW = WORKFLOW.with_name("draft-checks.yaml")
 SHARD = re.compile(r"\s+--shard\s+\d+/\d+")
 MAKE_TARGET = re.compile(r"\bmake\s+([\w-]+)")
 # CI's planned Rest Python shards run this target's groups; the planner reads
@@ -58,10 +60,19 @@ def workflow_jobs(path):
             yield job
 
 
-def ci_suites():
-    """Every Make target and batch-runner command the PR workflow runs."""
+def job_steps(job):
+    """A job's own steps and those of the local composite actions it uses."""
+    for step in job.get("steps") or []:
+        yield step
+        if (step.get("uses") or "").startswith("./.github/actions/"):
+            action = REPO_ROOT / step["uses"] / "action.yaml"
+            yield from job_steps(yaml.safe_load(action.read_text())["runs"])
+
+
+def ci_suites(workflow=WORKFLOW):
+    """Every Make target and batch-runner command the workflow runs."""
     targets, commands = set(), set()
-    for job in workflow_jobs(WORKFLOW):
+    for job in workflow_jobs(workflow):
         matrix = (job.get("strategy") or {}).get("matrix") or {}
         # A planned matrix is an expression; its steps name the target.
         entries = [] if isinstance(matrix, str) else matrix.get("include") or []
@@ -73,7 +84,7 @@ def ci_suites():
                 targets.update(MAKE_TARGET.findall(cmd))
                 if "test_batched.py" in cmd:
                     commands.add(cmd.strip())
-        for step in job.get("steps") or []:
+        for step in job_steps(job):
             for target in MAKE_TARGET.findall(step.get("run") or ""):
                 if not target.startswith("$"):
                     targets.add(target)
@@ -98,6 +109,19 @@ def test_make_test_runs_every_ci_suite():
         {cmd: [] for cmd in sorted(commands) if SHARD.sub("", cmd) not in local}
     )
     assert not missing, f"make test skips CI suites: {missing}"
+
+
+def test_a_draft_runs_none_of_the_suites():
+    # They start when the pull request is marked ready. A draft's selective
+    # tests take their files from run_selective_tests.py, not from Make.
+    assert ci_suites(DRAFT_WORKFLOW) == (set(), set())
+    scripts = [
+        step["run"]
+        for job in workflow_jobs(DRAFT_WORKFLOW)
+        for step in job_steps(job)
+        if "run" in step
+    ]
+    assert any("run_selective_tests.py" in script for script in scripts)
 
 
 def test_make_test_never_runs_a_whole_tree_in_one_process():

@@ -57,6 +57,16 @@ everything on a laptop.
 
 Python 3.9–3.14 (`requires-python = ">=3.9,<3.15"`; CI smoke-imports on every minor). Default branch: `main`.
 
+## Drafts and the full tests
+
+Main has no required checks, so GitHub won't stop a merge whose tests never ran. Follow these steps instead:
+
+1. **Open work in progress as a draft.** Each push to a draft runs the `Draft checks` workflow: the release lock, lint and changelog checks, and the tests for the files you changed. It uses two machines, usually for a few minutes. The `Pull request` workflow is listed too, but it skips every job.
+2. **Mark the pull request ready for review to get the full tests.** That starts the `Pull request` workflow, which took about 40 jobs and 950 machine-minutes in December 2026. Each later push starts it again.
+3. **Merge only when the latest `Pull request` run at the head commit succeeded.** A skipped run doesn't count, and neither do green `Draft checks`.
+
+To run the full tests on a draft, mark it ready and then turn it back into a draft. The full run carries on until your next push, which cancels it. All of this is the same for a pull request from a fork.
+
 ## Writing variables and programs
 
 Four types of files usually change together:
