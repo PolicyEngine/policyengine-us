@@ -4415,7 +4415,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/fl/commerce/unemployment_insurance/fl_ui.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12821
   state: ruled
   note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The model tests the amount entered, and fl_ui tells users to count from the Sunday of the filing week.
 - id: us-ga:cash-tips-rla-employees
