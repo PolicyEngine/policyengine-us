@@ -139,12 +139,12 @@ class ut_ui(Variable):
     - Federal work: civilian work counts, whatever the new claim is based on.
       Active duty in a full-time military branch counts if the claimant was
       honorably discharged after completing a first full term of service, or if
-      the separation meets 5 U.S.C. § 8521(a)(1)(B)(ii)(I)-(IV)
-      (R994-201-101(9)). For it, enter the pay and allowances in the federal
-      schedule that § 8521(a)(2) describes, not actual pay or basic pay alone.
-      Use the pay grade at the latest discharge or release, and the schedule
-      that applied when the first claim for the new benefit year was filed.
-      Using the schedule for this test is the model's reading.
+      the separation meets 5 U.S.C. § 8521(a)(1)(B)(ii)(I)-(IV) and 20 C.F.R.
+      part 614 (R994-201-101(9)). For it, enter the pay and allowances in the
+      federal schedule that § 8521(a)(2) describes, not actual pay or basic pay
+      alone. Use the pay grade at the latest discharge or release, and the
+      schedule that applied when the first claim for the new benefit year was
+      filed. Using the schedule for this test is the model's reading.
     - Work after the new claim is filed: count it. The work need not fall in
       the earlier benefit year, and benefits "will not be paid" from the new
       claim's effective date "until the week the claimant provides proof"
