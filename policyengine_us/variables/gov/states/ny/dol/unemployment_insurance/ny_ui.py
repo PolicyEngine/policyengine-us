@@ -62,8 +62,7 @@ class ny_ui(Variable):
     - Prior rate: the law does not say which claim's rate applies. The model
       uses the earlier claim's, as an appellate court did in 2009 (63 AD3d
       1357) without discussing the choice, and as a Department notice to
-      claimants who had filed in 2020 did (source-conflict candidate
-      us-ny:ui-requalifying-weekly-rate). Enter the full rate last in effect,
+      claimants who had filed in 2020 did. Enter the full rate last in effect,
       before any reduction for earnings, a pension or workers' compensation;
       using the full, last rate is the model's choice. The Department
       recalculated the rates of running claims when the maximum rose from $504
@@ -73,8 +72,7 @@ class ny_ui(Variable):
       was paid before the new claim was filed. Count from the earlier claim's
       effective date. Its benefit year can start later: on "the first Monday
       after" filing in § 521, though the Appeal Board's hearing manual starts
-      it on the Monday of the filing week (source-conflict candidate
-      us-ny:ui-benefit-year-start-monday).
+      it on the Monday of the filing week.
     - Wages to leave out: self-employment income; pay for work done before the
       earlier claim began; the sickness, disability and retirement payments
       that § 517(2)(a), (c) and (d) exclude; and dismissal payments
@@ -96,8 +94,7 @@ class ny_ui(Variable):
       purposes". The Appeal Board upheld the policy for ending a
       disqualification and set aside whether such work could support a valid
       original claim (A.B. 462,249). We found no decision on this test. The
-      model counts whatever is entered (source-conflict candidate
-      us-ny:ui-requalifying-out-of-state-work).
+      model counts whatever is entered.
     - Federal civilian service and qualifying active military service assigned
       to New York count as if New York's law covered them (5 U.S.C. §§ 8502(b)
       and 8521). For military service, enter the amount from the federal pay
