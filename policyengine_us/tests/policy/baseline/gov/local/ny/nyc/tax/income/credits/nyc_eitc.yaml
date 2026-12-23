@@ -477,3 +477,49 @@
     ny_eitc: 0
     ny_supplemental_eitc: 0
     nyc_eitc: 0
+
+- name: 2021 NYC credit applies when NYAGI is negative
+  # 2021 IT-215-I, Worksheet C: 5% of the pre-ARPA federal credit, with no
+  # income test. The federal credit is 7.65% x $1,425 = $109.01.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 1_425
+        long_term_capital_gains: -2_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: NY
+        in_nyc: true
+  output:
+    ny_agi: -575
+    nyc_eitc: 5.45
+
+- name: 2025 NYC credit uses the 30% row when NYAGI is negative
+  # 2025 IT-215-I, NYC EIC rate table: NYAGI under $5,000, with no lower
+  # bound, gets .30. The federal credit is 7.65% x $1,425 = $109.01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 1_425
+        long_term_capital_gains: -2_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: NY
+        in_nyc: true
+  output:
+    ny_agi: -575
+    nyc_eitc: 32.70
