@@ -252,7 +252,8 @@
       2023: 7986
       2024: 8754
       2025: 9012
-      2026: 9192
+      # 9 * 766, then 3 * 793 projected from October (766 * 333.952 / 322.561).
+      2026: 9273
 
 - name: Ohio update leaves the existing Texas October 2017 amount unchanged
   period: 2017
