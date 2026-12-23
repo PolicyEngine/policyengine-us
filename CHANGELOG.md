@@ -1,3 +1,14 @@
+## [2.253.0] - 2026-12-23
+
+### Added
+
+- Apply Arizona's requalifying wage test for a later unemployment insurance benefit year.
+
+### Fixed
+
+- The choice between itemized deductions and the standard deduction now treats large equal taxes as equal.
+
+
 ## [2.252.1] - 2026-12-23
 
 ### Fixed
