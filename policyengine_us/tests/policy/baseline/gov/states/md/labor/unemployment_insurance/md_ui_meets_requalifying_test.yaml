@@ -17,7 +17,8 @@
 # Cases 28 to 32 repeat earlier claimants under other ways of marking the earlier
 # year, with the dates and wages of the cases they name. Case 33 fills in every
 # input the test ignores. Case 34 has weekly earnings above the test, and claimants with
-# no base-period wages.
+# no base-period wages. Case 35 has a prior amount but no new one, and election judge
+# pay.
 
 - name: Case 1, wages exactly 10 x the new weekly benefit amount.
   period: 2026
@@ -1644,3 +1645,65 @@
       - 1_300
     md_ui_weekly_payable: [0, 0, 50, 0, 0, 0, 0, 50, 0, 0, 0, 0, 50, 0, 0]
     md_ui: [0, 0, 250, 0, 0, 0, 0, 250, 0, 0, 0, 0, 250, 0, 0]
+
+- name: Case 35, no new weekly amount but a prior one, and election judge pay.
+  period: 2026
+  input:
+    people:
+      person1:
+        md_ui_high_quarter_wages: 1_200
+        md_ui_base_period_wages: 1_799.99
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 150
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_300
+      person2:
+        md_ui_high_quarter_wages: 1_200
+        md_ui_base_period_wages: 1_800
+        md_ui_quarters_with_wages: 2
+        md_ui_gross_weekly_earnings: 501
+        md_ui_election_judge_weekly_earnings: 501
+        weeks_unemployed: 1
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 501
+      person3:
+        md_ui_high_quarter_wages: 1_200
+        md_ui_base_period_wages: 1_799.99
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 150
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_300
+      person4:
+        md_ui_high_quarter_wages: 1_200
+        md_ui_base_period_wages: 1_800
+        md_ui_quarters_with_wages: 2
+        md_ui_gross_weekly_earnings: 501
+        md_ui_election_judge_weekly_earnings: 501
+        weeks_unemployed: 1
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 501
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: MD
+  output:
+    # Two claimants marked in both inputs, then the same two marked only as paid. The
+    # first is the claimant of Case 15 with a prior weekly benefit amount of 150.
+    # 1,799.99 is a cent short of a schedule line, so there is no new weekly benefit
+    # amount, and the prior one does not take its place: 4,300 is more than 10 x 150,
+    # but the test fails. The second was paid 1,200 in January-March 2025 and 600 for
+    # April work, so the weekly benefit amount is 50 and the test asks for 500. The
+    # claimant has had no insured work since the earlier year began, only 501 as a
+    # Maryland election judge in the one week claimed. That is the year's only election
+    # work, under $1,000, so it is not covered employment. It does not count, though it
+    # is more than 500.
+    md_ui_meets_requalifying_test: [false, false, false, false]
+    md_ui_monetarily_eligible: [false, false, false, false]
+    md_ui_weekly_benefit_amount: [0, 50, 0, 50]
+    md_ui_weekly_payable: [0, 0, 0, 0]
+    md_ui_maximum_benefit_amount: [0, 0, 0, 0]
+    md_ui: [0, 0, 0, 0]
