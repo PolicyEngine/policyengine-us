@@ -16,10 +16,11 @@ class co_ui(Variable):
     as defined in section 8-70-113 since the beginning of such year and to
     have earned at least two thousand dollars as remuneration for such
     employment in order to qualify for compensation in the next benefit year"
-    (§ 8-73-107(2)). A claimant who falls short gets no benefits, but
-    co_ui_weekly_benefit_amount and co_ui_maximum_benefit_amount stay
-    positive, because this test is not a condition for setting up the benefit
-    year (§§ 8-70-111(2)(a) and 8-75-101(2)(a)(III)). Enter that history in
+    (§ 8-73-107(2)). A claimant who falls short gets no benefits, but failing
+    this test does not change co_ui_weekly_benefit_amount or
+    co_ui_maximum_benefit_amount, because the test is not a condition for
+    setting up the benefit year (§§ 8-70-111(2)(a) and 8-75-101(2)(a)(III)).
+    Enter that history in
     unemployment_insurance_received_in_prior_benefit_year and
     unemployment_insurance_insured_wages_since_prior_benefit_year. The
     defaults describe a first claim. A claimant marked as paid whose wages are

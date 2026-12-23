@@ -249,6 +249,7 @@
     # As Case 1. The prior 500 is above the new 415. A test of 5 x 500 = 2,500 or
     # more would fail this claimant.
     co_ui_meets_requalifying_test: true
+    co_ui_monetarily_eligible: true
     co_ui: 4_150
 
 - name: Case 11, a prior weekly amount below the new one does not lower the test.
@@ -272,6 +273,7 @@
     # As Case 2. The prior 100 is below the new 415. A test of 8 x 100 = 800 would
     # pass this claimant.
     co_ui_meets_requalifying_test: false
+    co_ui_monetarily_eligible: false
     co_ui: 0
 
 - name: Case 12, a low new weekly benefit amount does not lower the test.
@@ -322,6 +324,7 @@
     # 10 x 767 = 7,670.
     co_ui_weekly_benefit_amount: 767
     co_ui_meets_requalifying_test: true
+    co_ui_monetarily_eligible: true
     co_ui: 7_670
 
 - name: Case 14, pay from work that is not covered does not count.
@@ -345,6 +348,7 @@
     # The 10,000 for any work includes the 1,999.99 of insured wages. Only the
     # insured wages count, and they are one cent short.
     co_ui_meets_requalifying_test: false
+    co_ui_monetarily_eligible: false
     co_ui: 0
 
 - name: Case 15, wages earned after the base period count.
@@ -413,6 +417,7 @@
   output:
     # Quarters (13,000, 5,000, 0, 1,200) and nothing since. 1,200 < 2,000.
     co_ui_meets_requalifying_test: false
+    co_ui_monetarily_eligible: false
     co_ui: 0
 
 - name: Case 18, wages earned after filing meet the test for the weeks that follow.
@@ -435,6 +440,7 @@
     # The claimant in Case 17 earns 800 more by March 14, 2026. co_ui says to enter
     # 2,000 and only the 6 weeks after that. 6 x 415 = 2,490.
     co_ui_meets_requalifying_test: true
+    co_ui_monetarily_eligible: true
     co_ui: 2_490
 
 - name: Case 19, a requalified claimant with part-time earnings.
@@ -457,6 +463,8 @@
   output:
     # The 2,000 was all earned before the six weeks modeled here. Half of 415 is
     # disregarded: 415 - (300 - 207.50) = 322.50, or 322. 6 x 322 = 1,932.
+    co_ui_meets_requalifying_test: true
+    co_ui_monetarily_eligible: true
     co_ui_weekly_payable: 322
     co_ui: 1_932
 
@@ -485,6 +493,7 @@
     # 22,984, so the maximum is (22,984 + 2,000) / 3 = 8,328. 4 x 804 = 3,216.
     co_ui_weekly_benefit_amount: 804
     co_ui_meets_requalifying_test: true
+    co_ui_monetarily_eligible: true
     co_ui: 3_216
 
 - name: Case 21, carry-over only, wages for 2026 keep the same dollars in 2028.
@@ -609,3 +618,435 @@
     co_ui_monetarily_eligible: true
     co_ui_weekly_benefit_amount: 415
     co_ui: 4_150
+
+- name: Case 26, claimants above again, with the earlier year marked in both inputs.
+  period: 2026
+  input:
+    people:
+      person1: # Case 1
+        co_ui_base_period_wages: 20_000
+        co_ui_high_quarter_wages: 13_000
+        co_ui_second_high_quarter_wages: 5_000
+        co_ui_highest_consecutive_two_quarter_wages: 18_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+      person2: # Case 2
+        co_ui_base_period_wages: 19_999.99
+        co_ui_high_quarter_wages: 13_000
+        co_ui_second_high_quarter_wages: 5_000
+        co_ui_highest_consecutive_two_quarter_wages: 18_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_999.99
+      person3: # Case 3
+        co_ui_base_period_wages: 2_499.99
+        co_ui_high_quarter_wages: 1_299.99
+        co_ui_second_high_quarter_wages: 1_200
+        co_ui_highest_consecutive_two_quarter_wages: 2_499.99
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_999.99
+      person4: # Case 4
+        co_ui_base_period_wages: 2_500
+        co_ui_high_quarter_wages: 1_300
+        co_ui_second_high_quarter_wages: 1_200
+        co_ui_highest_consecutive_two_quarter_wages: 2_500
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+      person5: # Case 5
+        co_ui_base_period_wages: 3_999
+        co_ui_high_quarter_wages: 2_000
+        co_ui_second_high_quarter_wages: 1_999
+        co_ui_highest_consecutive_two_quarter_wages: 3_999
+        co_ui_weekly_benefit_amount: 100
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_999
+      person6: # Case 6
+        co_ui_base_period_wages: 17_999.99
+        co_ui_high_quarter_wages: 13_000
+        co_ui_second_high_quarter_wages: 5_000
+        co_ui_highest_consecutive_two_quarter_wages: 18_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+      person7: # Case 9
+        co_ui_base_period_wages: 18_000
+        co_ui_high_quarter_wages: 13_000
+        co_ui_second_high_quarter_wages: 5_000
+        co_ui_highest_consecutive_two_quarter_wages: 18_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+      person8: # Case 10
+        co_ui_base_period_wages: 20_000
+        co_ui_high_quarter_wages: 13_000
+        co_ui_second_high_quarter_wages: 5_000
+        co_ui_highest_consecutive_two_quarter_wages: 18_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+      person9: # Case 11
+        co_ui_base_period_wages: 19_999.99
+        co_ui_high_quarter_wages: 13_000
+        co_ui_second_high_quarter_wages: 5_000
+        co_ui_highest_consecutive_two_quarter_wages: 18_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_999.99
+      person10: # Case 12
+        co_ui_base_period_wages: 2_500
+        co_ui_high_quarter_wages: 1_500
+        co_ui_second_high_quarter_wages: 1_000
+        co_ui_highest_consecutive_two_quarter_wages: 1_500
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_999.99
+      person11: # Case 13
+        co_ui_base_period_wages: 52_000
+        co_ui_high_quarter_wages: 25_000
+        co_ui_second_high_quarter_wages: 25_000
+        co_ui_highest_consecutive_two_quarter_wages: 50_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+      person12: # Case 14
+        co_ui_base_period_wages: 19_999.99
+        co_ui_high_quarter_wages: 13_000
+        co_ui_second_high_quarter_wages: 5_000
+        co_ui_highest_consecutive_two_quarter_wages: 18_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_999.99
+        unemployment_insurance_wages_since_prior_benefit_year: 10_000
+      person13: # Case 15
+        co_ui_base_period_wages: 19_200
+        co_ui_high_quarter_wages: 13_000
+        co_ui_second_high_quarter_wages: 5_000
+        co_ui_highest_consecutive_two_quarter_wages: 18_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+      person14: # Case 16
+        co_ui_base_period_wages: 1_200
+        co_ui_high_quarter_wages: 1_200
+        co_ui_second_high_quarter_wages: 0
+        co_ui_highest_consecutive_two_quarter_wages: 1_200
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+      person15: # Case 19
+        co_ui_base_period_wages: 20_000
+        co_ui_high_quarter_wages: 13_000
+        co_ui_second_high_quarter_wages: 5_000
+        co_ui_highest_consecutive_two_quarter_wages: 18_000
+        co_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 6
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+      person16: # Case 20
+        co_ui_claim_start_month: 10
+        co_ui_base_period_wages: 38_000
+        co_ui_high_quarter_wages: 36_000
+        co_ui_second_high_quarter_wages: 1_500
+        co_ui_highest_consecutive_two_quarter_wages: 37_500
+        weeks_unemployed: 4
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+          - person15
+          - person16
+        state_code: CO
+  output:
+    # Each person repeats the claimant of the case named beside them, with
+    # the earlier year marked in both inputs. The result is the same.
+    co_ui_meets_requalifying_test:
+      - true # Case 1
+      - false # Case 2
+      - true # Case 3
+      - true # Case 4
+      - true # Case 5
+      - true # Case 6
+      - false # Case 9
+      - true # Case 10
+      - false # Case 11
+      - false # Case 12
+      - true # Case 13
+      - false # Case 14
+      - true # Case 15
+      - true # Case 16
+      - true # Case 19
+      - true # Case 20
+    co_ui_monetarily_eligible:
+      - true # Case 1
+      - false # Case 2
+      - false # Case 3
+      - true # Case 4
+      - false # Case 5
+      - false # Case 6
+      - false # Case 9
+      - true # Case 10
+      - false # Case 11
+      - false # Case 12
+      - true # Case 13
+      - false # Case 14
+      - true # Case 15
+      - false # Case 16
+      - true # Case 19
+      - true # Case 20
+    co_ui:
+      - 4_150 # Case 1
+      - 0 # Case 2
+      - 0 # Case 3
+      - 570 # Case 4
+      - 0 # Case 5
+      - 0 # Case 6
+      - 0 # Case 9
+      - 4_150 # Case 10
+      - 0 # Case 11
+      - 0 # Case 12
+      - 7_670 # Case 13
+      - 0 # Case 14
+      - 4_150 # Case 15
+      - 0 # Case 16
+      - 1_932 # Case 19
+      - 3_216 # Case 20
+
+- name: Case 27, inputs the test ignores, and partial benefits up to the maximum.
+  period: 2026
+  input:
+    people:
+      person1:
+        co_ui_base_period_wages: 18_000
+        co_ui_high_quarter_wages: 13_000
+        co_ui_second_high_quarter_wages: 5_000
+        co_ui_highest_consecutive_two_quarter_wages: 18_000
+        co_ui_claim_start_month: 2
+        co_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 20
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+        unemployment_insurance_wages_since_prior_benefit_year: 3_000
+      person2:
+        co_ui_base_period_wages: 18_000
+        co_ui_high_quarter_wages: 13_000
+        co_ui_second_high_quarter_wages: 5_000
+        co_ui_highest_consecutive_two_quarter_wages: 18_000
+        co_ui_claim_start_month: 2
+        co_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 20
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_999.99
+        unemployment_insurance_wages_since_prior_benefit_year: 3_000
+      person3:
+        co_ui_base_period_wages: 18_000
+        co_ui_high_quarter_wages: 13_000
+        co_ui_second_high_quarter_wages: 5_000
+        co_ui_highest_consecutive_two_quarter_wages: 18_000
+        co_ui_claim_start_month: 2
+        co_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 20
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_wages_since_prior_benefit_year: 3_000
+      person4:
+        co_ui_base_period_wages: 18_000
+        co_ui_high_quarter_wages: 13_000
+        co_ui_second_high_quarter_wages: 5_000
+        co_ui_highest_consecutive_two_quarter_wages: 18_000
+        co_ui_claim_start_month: 2
+        co_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+        unemployment_insurance_wages_since_prior_benefit_year: 3_000
+      person5:
+        co_ui_base_period_wages: 18_000
+        co_ui_high_quarter_wages: 13_000
+        co_ui_second_high_quarter_wages: 5_000
+        co_ui_highest_consecutive_two_quarter_wages: 18_000
+        co_ui_claim_start_month: 2
+        co_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_999.99
+        unemployment_insurance_wages_since_prior_benefit_year: 3_000
+      person6:
+        co_ui_base_period_wages: 18_000
+        co_ui_high_quarter_wages: 13_000
+        co_ui_second_high_quarter_wages: 5_000
+        co_ui_highest_consecutive_two_quarter_wages: 18_000
+        co_ui_claim_start_month: 2
+        co_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_wages_since_prior_benefit_year: 3_000
+      person7:
+        co_ui_base_period_wages: 18_000
+        co_ui_high_quarter_wages: 13_000
+        co_ui_second_high_quarter_wages: 5_000
+        co_ui_highest_consecutive_two_quarter_wages: 18_000
+        co_ui_claim_start_month: 2
+        co_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 20
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_999.99
+        unemployment_insurance_wages_since_prior_benefit_year: 3_000
+      person8:
+        co_ui_base_period_wages: 18_000
+        co_ui_high_quarter_wages: 13_000
+        co_ui_second_high_quarter_wages: 5_000
+        co_ui_highest_consecutive_two_quarter_wages: 18_000
+        co_ui_claim_start_month: 2
+        co_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 20
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_999.99
+        unemployment_insurance_wages_since_prior_benefit_year: 3_000
+      person9:
+        co_ui_base_period_wages: 18_000
+        co_ui_high_quarter_wages: 13_000
+        co_ui_second_high_quarter_wages: 5_000
+        co_ui_highest_consecutive_two_quarter_wages: 18_000
+        co_ui_claim_start_month: 2
+        co_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 20
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+        unemployment_insurance_wages_since_prior_benefit_year: 3_000
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+        state_code: CO
+  output:
+    # Each was paid 500 a week on the earlier claim, enters February as the start month
+    # and has a new job at $300 a week. Pay since from any work is 3,000, all after
+    # September 2025, of which 2,000, 1,999.99 or nothing is covered. The first three
+    # are marked both ways, the next three only as paid. The seventh has an earlier year
+    # that paid nothing. The last two have history left behind but no earlier year
+    # marked, an incomplete entry, so there is no test. Quarters (13,000, 5,000, 0, 0):
+    # 322 a week as in Case 19, and 20 x 322 = 6,440 is held to 18,000 / 3 = 6,000. The
+    # maximum is in dollars: 6,000 / 415 is 14.46 weeks, which at 322 would pay about
+    # 4,655.
+    co_ui_meets_requalifying_test:
+      - true
+      - false
+      - false
+      - true
+      - false
+      - false
+      - true
+      - true
+      - true
+    co_ui_monetarily_eligible:
+      - true
+      - false
+      - false
+      - true
+      - false
+      - false
+      - true
+      - true
+      - true
+    co_ui_weekly_benefit_amount: [415, 415, 415, 415, 415, 415, 415, 415, 415]
+    co_ui_weekly_payable: [322, 0, 0, 322, 0, 0, 322, 322, 322]
+    co_ui_maximum_benefit_amount:
+      - 6_000
+      - 6_000
+      - 6_000
+      - 6_000
+      - 6_000
+      - 6_000
+      - 6_000
+      - 6_000
+      - 6_000
+    co_ui: [6_000, 0, 0, 6_000, 0, 0, 6_000, 6_000, 6_000]
+
+- name: Case 28, claimants above again, with the earlier year marked in both inputs.
+  period: 2025
+  input:
+    people:
+      person1: # Case 24, person1
+        co_ui_base_period_wages: 19_999.99
+        co_ui_high_quarter_wages: 13_000
+        co_ui_second_high_quarter_wages: 5_000
+        co_ui_highest_consecutive_two_quarter_wages: 18_000
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_999.99
+      person2: # Case 24, person2
+        co_ui_base_period_wages: 20_000
+        co_ui_high_quarter_wages: 13_000
+        co_ui_second_high_quarter_wages: 5_000
+        co_ui_highest_consecutive_two_quarter_wages: 18_000
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+    households:
+      household:
+        members:
+          - person1
+          - person2
+        state_code: CO
+  output:
+    # Each person repeats the claimant of the case named beside them, with
+    # the earlier year marked in both inputs. The result is the same.
+    co_ui_meets_requalifying_test:
+      - false # Case 24, person1
+      - true # Case 24, person2
+    co_ui_monetarily_eligible:
+      - false # Case 24, person1
+      - true # Case 24, person2
