@@ -34269,7 +34269,7 @@ candidates:
     - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_ui_meets_requalifying_test.py
     - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12904
   state: unreviewed
   note: The model counts covered pay only, as the calculator page says. CONTRIBUTING.md follows the agency where the text and the canons do not settle a reading. N.J.A.C. 12:17-10.1(b), on gross misconduct, also asks for "four weeks in employment" and pay of at least six times the weekly benefit rate without tying the pay to employment, so the missing words may mean nothing. The U.S. Department of Labor's 2016 comparison of state laws lists New Jersey's test and does not mark it as needing insured work; no later edition was read. No court decision on the point was found. The years start with the pages checked in December 2026. Case 21 of nj_ui_meets_requalifying_test.yaml tests this example.
 - id: us-nj:ui-requalifying-unpaid-prior-year
@@ -34298,7 +34298,7 @@ candidates:
     - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_ui_meets_requalifying_test.py
     - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12904
   state: ruled
   note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The booklet may only be summarizing the rule, and the numbered list after that sentence has no such limit. Two appellate decisions describe the test as one for claimants who received benefits (No. A-1154-17T3, unpublished, and 273 N.J. Super. 536), but payment was not at issue in either. The years start with the booklet checked in December 2026. Case 5 of nj_ui_meets_requalifying_test.yaml tests this example.
 - id: us-nc:work-first-workers-compensation-classification
