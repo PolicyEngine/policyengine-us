@@ -4,10 +4,10 @@ metadata:
   label: EITC maximum childless age
   reference:
     - title: 26 U.S. Code § 32(c)(1)(A)(ii)(II) - Earned income credit
-      href: https://www.law.cornell.edu/uscode/text/26/32#c_1_A_ii_II
+      href: https://uscode.house.gov/us/usc/t26/s32/#c-1-A-ii-II
     # ARPA removed the age limit.
     - title: 26 U.S. Code § 32(n)(2) - Earned income credit
-      href: https://www.law.cornell.edu/uscode/text/26/32#n_2
+      href: https://uscode.house.gov/us/usc/t26/s32/#n-2
 values:
   2013-01-01: 64
   2021-01-01: .inf

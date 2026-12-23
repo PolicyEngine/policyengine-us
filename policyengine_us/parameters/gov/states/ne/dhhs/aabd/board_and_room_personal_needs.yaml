@@ -1,0 +1,19 @@
+description: Nebraska includes this monthly personal needs allowance in the board and room standard of need under the Aid to the Aged, Blind, or Disabled program.
+
+values:
+  2021-01-01: 64
+  2023-09-01: 75
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Nebraska AABD board and room personal needs allowance
+  reference:
+    - title: Nebraska DHHS 469-000-211, 2021 AABD or SDP Standard of Need
+      href: https://dhhs.ne.gov/Documents/469-000-211.pdf#page=1
+    - title: Neb. Rev. Stat. 68-1006.01
+      href: https://nebraskalegislature.gov/laws/statutes.php?statute=68-1006.01
+    - title: Nebraska DHHS 477-000-044, personal needs allowance effective September 2023
+      href: https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
+    - title: Nebraska DHHS Title 469 Guidance, 2026 AABD or SDP Standard of Need
+      href: https://dhhs.ne.gov/Guidance%20Docs/Title%20469%20-%20Assistance%20to%20the%20Aged%2C%20Blind%2C%20Disabled%20Program.pdf#page=3

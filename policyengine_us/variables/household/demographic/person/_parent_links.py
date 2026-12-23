@@ -105,8 +105,16 @@ def _parent_indices(person, period, group):
 
 
 def co_resident_parent_indices(person, period):
-    """Rows of the parents each person's ids name within their household."""
-    return _parent_indices(person, period, person.household)
+    """Rows of the parents each person's ids name within their household.
+
+    The rows are person-level variables, so a simulation works each one out
+    once a year however many formulas ask.
+    """
+    year = period.this_year
+    return (
+        person("co_resident_parent_1_index", year),
+        person("co_resident_parent_2_index", year),
+    )
 
 
 def tax_unit_parent_indices(person, period):

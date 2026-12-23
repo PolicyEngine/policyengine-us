@@ -3,8 +3,9 @@
 #   TODDLER: 1 <= age < 3
 #   PRESCHOOL: 3 <= age < 6
 #   SCHOOL_AGE: age >= 6
-# Age group only computed for eligible children (defined_for = ga_caps_eligible_child).
-# Non-eligible persons get default PRESCHOOL.
+# Age group is computed for every child of CAPS age (defined_for =
+# ga_caps_age_eligible_child), including a child who fails only the immigration test.
+# Other persons get the default PRESCHOOL.
 
 - name: Case 1, infant age 0.
   period: 2026-01
@@ -166,3 +167,28 @@
         state_code: GA
   output:
     ga_caps_age_group: [PRESCHOOL, SCHOOL_AGE]
+
+- name: Case 8, toddler age 2 who fails only the immigration test.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 2
+        immigration_status: UNDOCUMENTED
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # CAPS can't cover the child, but the child is of CAPS age, so the age group
+    # is still computed.
+    ga_caps_eligible_child: [false, false]
+    ga_caps_age_group: [PRESCHOOL, TODDLER]

@@ -15,7 +15,7 @@ class aca_fpg(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/36B#d_3",
+        "https://uscode.house.gov/us/usc/t26/s36B/#d-3",
         "https://www.govinfo.gov/content/pkg/USCODE-2014-title26/pdf/USCODE-2014-title26-subtitleA-chap1-subchapA-partIV-subpartC-sec36B.pdf#page=4",
         "https://www.irs.gov/pub/irs-prior/i8962--2014.pdf#page=6",
         "https://www.irs.gov/pub/irs-prior/i8962--2015.pdf#page=7",
@@ -24,7 +24,7 @@ class aca_fpg(Variable):
         # Line 1 (tax family size) and line 4 (poverty line for the state of
         # residence).
         "https://www.irs.gov/pub/irs-prior/i8962--2025.pdf#page=8",
-        "https://www.law.cornell.edu/cfr/text/26/1.36B-1#h",
+        "https://www.ecfr.gov/current/title-26/section-1.36B-1#p-1.36B-1(h)",
         # HHS defines no guideline for Puerto Rico or other outlying
         # jurisdictions (78 FR 5183, 79 FR 3594).
         "https://www.govinfo.gov/content/pkg/FR-2013-01-24/pdf/2013-01422.pdf#page=2",

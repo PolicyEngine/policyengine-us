@@ -1,0 +1,16 @@
+description: Georgia establishes a weekly benefit only when the calculated whole-dollar weekly amount exceeds this threshold under the Unemployment Insurance program.
+
+values:
+  1987-07-01: 26
+
+metadata:
+  label: Georgia UI qualifying weekly benefit threshold
+  unit: currency-USD
+  period: week
+  reference:
+    - title: "O.C.G.A. § 34-8-193(b) #page 67-68"
+      href: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t34-%28v26%29-pdf.pdf#page=67
+    - title: "Georgia Department of Labor Unemployment Insurance Claimant Handbook"
+      href: https://dol.georgia.gov/document/unemployment-benefits/ui-claimant-handbook/download#page=14
+    - title: "Ga. L. 1991, p. 139, § 1 (HB 303)"
+      href: https://dlg.usg.edu/record/dlg_zlgl_515836355
