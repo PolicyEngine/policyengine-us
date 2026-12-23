@@ -9,6 +9,12 @@ class mt_military_survivor_exemption_eligible(Variable):
     entity = Person
     label = "Military survivor benefits meet Montana's residency and five-year tests"
     definition_period = YEAR
+    documentation = (
+        "Without mt_military_survivor_benefits_start_date, this is true from "
+        "2024. That overstates the exemption for a person who lived in "
+        "Montana before July 2023 but received the benefits before moving there, "
+        "and from 2029 for a person whose five years have ended."
+    )
     reference = (
         "https://archive.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html",
         "https://archive.legmt.gov/content/Sessions/69th/Contractor_index/CH0586.pdf#page=6",

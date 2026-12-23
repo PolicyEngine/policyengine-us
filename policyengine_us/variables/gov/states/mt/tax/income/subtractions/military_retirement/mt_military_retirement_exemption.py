@@ -7,7 +7,13 @@ class mt_military_retirement_exemption(Variable):
     label = "Montana working military retirement and survivor benefit exemption"
     unit = USD
     definition_period = YEAR
-    documentation = "The tax unit head carries the return's Form WMRE exemption."
+    documentation = (
+        "The tax unit head carries the return's Form WMRE exemption. The "
+        "federal income inputs do not say where the work was done, so the "
+        "limit on the retirement exemption counts wages, business and farm "
+        "income from every state, although MCA 15-30-2120(8)(b) counts only "
+        "work in Montana."
+    )
     reference = (
         "https://archive.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html",
         "https://rules.mt.gov/api/policy-library-public/collections/aec52c46-128e-4279-9068-8af5d5432d74/policies/3e7310ba-441e-4b10-ac7a-48770622f709/document/87309b9d-15b9-4c4a-b962-91c8ebd32ad3",
@@ -37,8 +43,7 @@ class mt_military_retirement_exemption(Variable):
             "mt_military_survivor_exemption_eligible", period
         )
 
-        # Montana source wage income, MCA 15-30-2120(8)(b). The federal inputs
-        # do not say where the work was done, so this counts every state.
+        # Montana source wage income, MCA 15-30-2120(8)(b).
         # Form WMRE line 2: Form 1040 line 1z, including taxable dependent
         # care benefits.
         wages = person("irs_employment_income", period) + person(

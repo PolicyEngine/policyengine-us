@@ -870,3 +870,26 @@
     # retiree: min(15,000, 8,000). early_payee: paid before a 2021 move.
     # survivor: 0.5 * 10,000. farmer and spouse: min(15,000, 9,000).
     mt_military_retirement_exemption: [8_000, 0, 5_000, 9_000, 0, 0]
+
+- name: First survivor benefits qualify an existing Montana resident
+  period: 2025
+  input:
+    state_name: MT
+    military_retirement_pay_survivors: 10_000
+    mt_military_retirement_exemption_residency_date: "2020-01-01"
+    mt_military_survivor_benefits_start_date: "2025-03-01"
+  output:
+    # No pension or wages are needed: 0.5 * 10,000.
+    mt_military_retirement_exemption: 5_000
+
+- name: A new resident's window opens when the pension starts
+  period: 2031
+  input:
+    state_name: {2027: MT, 2031: MT, 2032: MT}
+    military_retirement_pay: {2027: 30_000, 2031: 30_000, 2032: 30_000}
+    employment_income: {2027: 50_000, 2031: 50_000, 2032: 50_000}
+    mt_military_retirement_exemption_residency_date: "2024-08-01"
+    mt_military_retirement_start_date: "2027-02-01"
+  output:
+    # A resident with no military pay has nothing to subtract before 2027.
+    mt_military_retirement_exemption: {2027: 15_000, 2031: 15_000, 2032: 0}
