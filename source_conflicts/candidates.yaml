@@ -7492,11 +7492,14 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11469
   state: ruled
-  note: 'Follows the regulation under "Regulations are law" in CONTRIBUTING.md. The readings differ only when resources
-    equal the limit to the cent. Two cases in ks_tanf_resources_eligible.yaml pin that point: "September 2024 resources
-    at the limit" and "Case 2, resources at limit." The plan DCF posts still says $2,750, although the limit rose to
-    $3,000 in October 2024. DCF''s policies page lists no other TANF plan, so other years are unchecked. A separate
-    question about the dollar amounts is not settled here. K.A.R. 30-4-107 points to amounts "prescribed by the secretary
+  note: 'Follows the regulation under "Regulations are law" in CONTRIBUTING.md. This entry is about the comparison:
+    may resources equal the limit, or must they be below it? With the same dollar amount, the two comparisons differ
+    only when resources equal the limit to the cent. Two cases in ks_tanf_resources_eligible.yaml pin that point:
+    "September 2024 resources at the limit" and "Case 2, resources at limit." The plan''s printed amount is a separate
+    question. The plan DCF posts still says $2,750, but the limit rose to $3,000 in October 2024, so that amount has been
+    out of date since then. Read literally from that month, the plan''s wording fails resources from $2,750 up to and
+    including $3,000, which the regulation and KEESM pass. PE-US uses the KEESM amount for each month. DCF''s policies page lists no other TANF plan, so other years are unchecked. A third
+    question, about where the dollar amounts come from, is not settled here. K.A.R. 30-4-107 points to amounts "prescribed by the secretary
     of the United States department of health and human services pursuant to 7 U.S.C. 2014(c)", but section 2014(c) sets
     SNAP income standards and section 2014(g) sets SNAP resource limits. PE-US takes its amounts from KEESM 5110, which
     equal the SNAP limit in KEESM 5120 for a household with no elderly or disabled member. The four texts are captured

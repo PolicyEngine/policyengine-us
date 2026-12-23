@@ -41,6 +41,41 @@
   output:
     ks_tanf_resources_eligible: false
 
+# $2,250 is the limit that starts October 1, 2014 (KEESM Revision 69).
+# September 2014 keeps the older $3,000 value, which has no source yet. It is
+# here to catch a start date that is a month early, not to confirm $3,000.
+- name: October 2014 resources a cent above the new limit
+  period: 2014
+  input: {state_code: KS, spm_unit_cash_assets: 2_250.01}
+  output:
+    ks_tanf_resources_eligible: {2014-09: true, 2014-10: false}
+
+- name: October 2014 resources at the new limit
+  period: 2014
+  input: {state_code: KS, spm_unit_cash_assets: 2_250}
+  output:
+    ks_tanf_resources_eligible: {2014-10: true}
+
+# $2,250 < $2,500 <= $2,500, the limit that starts October 1, 2021 (KEESM Revision 104).
+- name: October 2021 increase makes a family with 2500 eligible
+  period: 2021
+  input: {state_code: KS, spm_unit_cash_assets: 2_500}
+  output:
+    ks_tanf_resources_eligible: {2021-09: false, 2021-10: true}
+
+- name: October 2021 resources a cent above the new limit
+  period: 2021
+  input: {state_code: KS, spm_unit_cash_assets: 2_500.01}
+  output:
+    ks_tanf_resources_eligible: {2021-10: false}
+
+# $2,500 < $2,750 <= $2,750, the limit that starts October 1, 2022 (KEESM Revision 107).
+- name: October 2022 increase makes a family with 2750 eligible
+  period: 2022
+  input: {state_code: KS, spm_unit_cash_assets: 2_750}
+  output:
+    ks_tanf_resources_eligible: {2022-09: false, 2022-10: true}
+
 # $2,750.01 is $0.01 above the limit that starts October 1, 2022 (KEESM Revision 107).
 - name: October 2022 resources a cent above the new limit
   period: 2022
@@ -96,6 +131,62 @@
     ks_tanf_resources_eligible: {2024-09: true}
     ks_tanf_eligible: {2024-09: true}
     ks_tanf: {2024-09: 309}
+
+# $548.28 + $2,187.62 + $14.11 = $2,750.01, a cent over the September limit.
+# Leaving out any one account or person brings the total under the limit.
+- name: September 2024 savings, stocks and bonds sum to a cent over the cap
+  period: 2024
+  input:
+    people:
+      adult:
+        age: 30
+        bank_account_assets: 548.28
+        stock_assets: 2_187.62
+      child:
+        age: 8
+        bond_assets: 14.11
+        is_tax_unit_dependent: true
+    spm_units:
+      family: {members: [adult, child]}
+    tax_units:
+      family: {members: [adult, child]}
+    households:
+      home:
+        members: [adult, child]
+        state_code: KS
+        county: ALLEN_COUNTY_KS
+  output:
+    ks_tanf_resources_eligible: {2024-09: false}
+    ks_tanf_eligible: {2024-09: false}
+    ks_tanf: {2024-09: 0}
+
+# $798.28 + $2,187.62 + $14.10 = $3,000.00, over the $2,500 limit that
+# applies from October 2021 through September 2022.
+- name: September 2022 savings, stocks and bonds sum to 3000
+  period: 2022
+  input:
+    people:
+      adult:
+        age: 30
+        bank_account_assets: 798.28
+        stock_assets: 2_187.62
+      child:
+        age: 8
+        bond_assets: 14.10
+        is_tax_unit_dependent: true
+    spm_units:
+      family: {members: [adult, child]}
+    tax_units:
+      family: {members: [adult, child]}
+    households:
+      home:
+        members: [adult, child]
+        state_code: KS
+        county: ALLEN_COUNTY_KS
+  output:
+    ks_tanf_resources_eligible: {2022-09: false}
+    ks_tanf_eligible: {2022-09: false}
+    ks_tanf: {2022-09: 0}
 
 # $0 is below $2,750.
 - name: September 2024 zero resources

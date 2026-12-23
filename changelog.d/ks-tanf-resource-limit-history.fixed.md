@@ -1,1 +1,1 @@
-Use the $2,750 Kansas TANF resource limit from October 2022 through September 2024 and the $3,000 limit beginning October 2024. Round summed resources to cents before comparing them with the monthly limit.
+Date the Kansas TANF resource limit: $2,250 from October 2014, $2,500 from October 2021, $2,750 from October 2022 and $3,000 from October 2024. Round summed resources to cents before comparing them with the monthly limit.

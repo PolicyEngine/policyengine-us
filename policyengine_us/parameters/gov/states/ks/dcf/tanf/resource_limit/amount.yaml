@@ -1,7 +1,10 @@
 description: Kansas limits resources to this amount under the Temporary Assistance for Needy Families program.
 
 values:
+  # Unverified: no source has been found for the limit before October 2014.
   1997-03-01: 3_000
+  2014-10-01: 2_250
+  2021-10-01: 2_500
   2022-10-01: 2_750
   2024-10-01: 3_000
 
@@ -12,6 +15,10 @@ metadata:
   reference:
     - title: KEESM 5110 - TANF resource limit
       href: https://content.dcf.ks.gov/ees/keesm/current/keesm5000.htm#5110
+    - title: KEESM Revision 69 Summary of Changes - TANF resource limit
+      href: https://content.dcf.ks.gov/ees/KEESM/SOC_Rev_69_10-14.html
+    - title: KEESM Revision 104 Summary of Changes - TANF resource limit
+      href: https://content.dcf.ks.gov/EES/KEESM/SOC_Rev_104_10-21.html
     - title: KEESM Revision 107 Summary of Changes - TANF resource limit
       href: https://content.dcf.ks.gov/ees/keesm/SOC_Rev_107_10-22.html
     - title: KEESM Revision 117 Summary of Changes - TANF resource limit
