@@ -923,3 +923,99 @@
     hi_ui_monetarily_eligible: [false, true]
     hi_ui_weekly_benefit_amount: [648, 648]
     hi_ui: [0, 3_888]
+
+- name: Case 37, a first claim, with pay entered that would have met the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 18_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    # No earlier benefit year is marked, so the pay does not matter. Every amount is as in
+    # Case 1.
+    hi_ui_meets_requalifying_test: true
+    hi_ui_monetarily_eligible: true
+    hi_ui_weekly_benefit_amount: 500
+    hi_ui: 5_000
+
+- name: Case 38, pay from any work is not used for a paid year either.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 18_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_499.99
+        unemployment_insurance_wages_since_prior_benefit_year: 50_000
+      person2:
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 18_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+        unemployment_insurance_wages_since_prior_benefit_year: 2_000
+      person3:
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 18_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 2_500
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: HI
+  output:
+    # Case 19 with benefits paid in the earlier year. The insured wages, 2,499.99, 1,000 and
+    # 0, are all below 2,500.
+    hi_ui_meets_requalifying_test: [false, false, false]
+    hi_ui_monetarily_eligible: [false, false, false]
+    hi_ui: [0, 0, 0]
+
+- name: Case 39, a prior weekly benefit amount is not used for a paid year either.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 18_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_499.99
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+      person2:
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 18_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
+        unemployment_insurance_prior_weekly_benefit_amount: 835
+    households:
+      household:
+        members: [person1, person2]
+        state_code: HI
+  output:
+    # Case 20 with benefits paid in the earlier year. Person 1 has 2,499.99, below 5 x 500 =
+    # 2,500, and person 2 has exactly 2,500.
+    hi_ui_meets_requalifying_test: [false, true]
+    hi_ui_monetarily_eligible: [false, true]
+    hi_ui: [0, 5_000]
