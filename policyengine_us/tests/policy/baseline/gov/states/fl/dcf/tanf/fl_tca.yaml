@@ -398,3 +398,70 @@
     # Drop cents from $241 - $141.005 = $99.995 to issue $99.
     fl_tca_countable_income: 141.005
     fl_tca: 99
+
+- name: Exact eleven-dollar grant survives monthly income conversion
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 6_145.20}
+        dividend_income: {2026: 887.40}
+        pre_subsidy_rent: {2026: 12_000}
+      child: {age: {2026: 10}}
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child], state_code: {2026: FL}}
+  output:
+    fl_tca_payment_standard: 241
+    # Countable income: ($512.10 - $200) / 2 + $73.95 = $230.
+    # $241 - $230 = $11. In float32 the deficit is $10.99997.
+    fl_tca_countable_income: 230
+    fl_tca: 11
+
+- name: Exact minimum grant survives monthly income conversion
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 6_145.20}
+        dividend_income: {2026: 899.40}
+        pre_subsidy_rent: {2026: 12_000}
+      child: {age: {2026: 10}}
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child], state_code: {2026: FL}}
+  output:
+    fl_tca_payment_standard: 241
+    # Countable income: ($512.10 - $200) / 2 + $74.95 = $231.
+    # $241 - $231 = $10, which meets the minimum. In float32 the deficit is
+    # $9.99997.
+    fl_tca_countable_income: 231
+    fl_tca: 10
+
+- name: Drop cents under the rule in force in April 2019
+  period: 2019-04
+  input:
+    people:
+      parent:
+        age: {2019: 30}
+        employment_income_before_lsr: {2019: 2_412}
+        dividend_income: {2019: 240}
+        pre_subsidy_rent: {2019: 12_000}
+      child: {age: {2019: 10}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2019: FL}}
+  output:
+    # FAC 65A-4.220(1), as amended effective March 18, 2015, rounds a deficit
+    # "down to the nearest $1.00".
+    # https://flrules.org/gateway/notice_Files.asp?ID=15737685
+    fl_tca_payment_standard: 241
+    # Countable income: ($201 - $200) / 2 + $20 = $20.50.
+    # Drop the cents from $241 - $20.50 = $220.50 to issue $220.
+    fl_tca_countable_income: 20.50
+    fl_tca: 220
