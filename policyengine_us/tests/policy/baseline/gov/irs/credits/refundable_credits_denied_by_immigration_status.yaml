@@ -317,3 +317,73 @@
         refundable_american_opportunity_credit: 0
   output:
     refundable_credits_denied_by_immigration_status: 3_021
+
+- name: A separate return counts only the filer's own self-employment tax
+  # $1,000 of credit less the filer's $100. The spouse and the child owe theirs on their own returns.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        immigration_status: TPS
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        self_employment_tax: 100
+      spouse:
+        age: 40
+        immigration_status: TPS
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        self_employment_tax: 600
+      child:
+        age: 17
+        immigration_status: CITIZEN
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        self_employment_tax: 50
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: SEPARATE
+        income_tax_before_refundable_credits: 0
+        eitc: 0
+        refundable_ctc: 1_000
+        refundable_american_opportunity_credit: 0
+  output:
+    refundable_credits_denied_by_immigration_status: 900
+
+- name: A joint return counts both spouses' self-employment tax
+  # $1,000 of credit less $100 and $600. The child owes theirs on their own return.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        immigration_status: TPS
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        self_employment_tax: 100
+      spouse:
+        age: 40
+        immigration_status: TPS
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        self_employment_tax: 600
+      child:
+        age: 17
+        immigration_status: CITIZEN
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        self_employment_tax: 50
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+        income_tax_before_refundable_credits: 0
+        eitc: 0
+        refundable_ctc: 1_000
+        refundable_american_opportunity_credit: 0
+  output:
+    refundable_credits_denied_by_immigration_status: 300

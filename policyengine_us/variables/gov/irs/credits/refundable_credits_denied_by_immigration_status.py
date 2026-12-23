@@ -47,11 +47,14 @@ class refundable_credits_denied_by_immigration_status(Variable):
         # self-employment tax, but not Social Security and Medicare tax on
         # unreported tips and wages (subtitle C). The Additional Medicare Tax on
         # self-employment income is left out: it starts at $125,000 of earnings
-        # or more, where other tax is usually more than these credits.
+        # or more, where other tax is usually more than these credits. A spouse
+        # who files separately owes their own self-employment tax.
         claimed = add(tax_unit, period, credits)
+        self_employment_tax = person("self_employment_tax", period)
         tax = (
             tax_unit("income_tax_before_refundable_credits", period)
             - tax_unit("unreported_payroll_tax", period)
-            + tax_unit_non_dep_sum("self_employment_tax", tax_unit, period)
+            + tax_unit.sum(head * self_employment_tax)
+            + joint * tax_unit.sum(spouse * self_employment_tax)
         )
         return where(filer_qualifies, 0, max_(0, claimed - tax))

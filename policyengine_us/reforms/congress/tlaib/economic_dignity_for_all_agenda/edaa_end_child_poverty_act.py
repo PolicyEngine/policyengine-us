@@ -120,7 +120,8 @@ def create_ecpa_only() -> Reform:
             # Add ECPA credits
             ecpa_filer = tax_unit("ecpa_filer_credit", period)
             ecpa_adult_dep = add(tax_unit, period, ["ecpa_adult_dependent_credit"])
-            return base_credits + ecpa_filer + ecpa_adult_dep
+            denied = tax_unit("refundable_credits_denied_by_immigration_status", period)
+            return base_credits - denied + ecpa_filer + ecpa_adult_dep
 
     class income_tax_non_refundable_credits(Variable):
         value_type = float

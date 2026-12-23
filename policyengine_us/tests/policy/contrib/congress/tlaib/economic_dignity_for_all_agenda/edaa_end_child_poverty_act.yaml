@@ -309,3 +309,27 @@
     basic_income: 0
   output:
     spm_unit_benefits: 0
+
+- name: A filer without a qualified status keeps the ECPA credit and loses the American Opportunity refund
+  # The reform no longer pays the $2,000 of EITC, so only the $1,000 is denied. $700 is left.
+  period: 2026
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.congress.tlaib.economic_dignity_for_all_agenda.end_child_poverty_act
+  input:
+    people:
+      filer:
+        age: 30
+        immigration_status: TPS
+    tax_units:
+      tax_unit:
+        members: [filer]
+        filing_status: SINGLE
+        adjusted_gross_income: 10_000
+        income_tax_before_refundable_credits: 0
+        eitc: 2_000
+        refundable_american_opportunity_credit: 1_000
+  output:
+    ecpa_filer_credit: 700
+    refundable_credits_denied_by_immigration_status: 1_000
+    income_tax_refundable_credits: 700
+    income_tax: -700
