@@ -780,3 +780,25 @@
     ri_ui_meets_requalifying_test: true
     ri_ui_monetarily_eligible: true
     ri_ui: 1_800
+
+- name: Case 32, an earlier year that paid nothing, and pay that would have met the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # No benefits were paid, so the test does not apply. Every amount is as in Case 1.
+    ri_ui_meets_requalifying_test: true
+    ri_ui_monetarily_eligible: true
+    ri_ui_weekly_benefit_amount: 200
+    ri_ui: 1_800
