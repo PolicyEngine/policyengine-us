@@ -1,0 +1,196 @@
+- name: Waiting week is unpaid
+  period: 2026
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 8_800
+    me_ui_second_high_quarter_wages: 8_800
+    me_ui_base_period_wages: 20_000
+    weeks_unemployed: 1
+  output:
+    # max(1 - 1, 0) * $400 = $0.
+    me_ui: 0
+- name: Partial claimant may claim beyond 26 weeks until dollar cap
+  period: 2026
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 8_800
+    me_ui_second_high_quarter_wages: 8_800
+    me_ui_base_period_wages: 35_200
+    me_ui_gross_weekly_earnings: 323
+    weeks_unemployed: 40
+  output:
+    # Weekly = 400 - (323 - 123) = 200; 39 payable weeks = $7,800,
+    # below MBA min(26 * 400, round(35,200 / 3)) = $10,400.
+    me_ui: 7_800
+- name: Dependents' benefits stop when regular benefits exhaust
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 17_600
+        weeks_unemployed: 26
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: ME
+  output:
+    # WBA $400; MBA = min(26 * $400, round($17,600 / 3)) = $5,867.
+    # 25 payable weeks: regular min(25 * $400, $5,867) = $5,867 over
+    # ceil($5,867 / $400) = 15 payments; dependents 15 * $50 = $750.
+    # Total $5,867 + $750 = $6,617.
+    me_ui: [6_617, 0, 0]
+- name: Dependents' benefits are paid for every week of a long partial claim
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 35_200
+        me_ui_gross_weekly_earnings: 323
+        weeks_unemployed: 52
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: ME
+  output:
+    # Regular weekly = $400 - ($323 - $123) = $200; MBA = min(26 * $400,
+    # round($35,200 / 3)) = $10,400. 51 payable weeks: regular
+    # min(51 * $200, $10,400) = $10,200; ceil($10,400 / $200) = 52 > 51, so
+    # dependents 51 * $50 = $2,550. Total $10,200 + $2,550 = $12,750.
+    me_ui: [12_750, 0, 0]
+- name: Spouse gets the allowance when the eligible head is not unemployed
+  period: 2026
+  input:
+    people:
+      head:
+        age: 42
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 20_000
+        weeks_unemployed: 0
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 20_000
+        weeks_unemployed: 10
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2]
+    households:
+      household:
+        members: [head, spouse, child1, child2]
+        state_code: ME
+  output:
+    # The head claims no week. Spouse WBA $400 + 2 * $25 = $450 a week;
+    # MBA = min(26 * $400, round($20,000 / 3)) = $6,667. 9 payable weeks:
+    # regular min(9 * $400, $6,667) = $3,600; ceil($6,667 / $400) = 17 > 9,
+    # so dependents 9 * $50 = $450. Total $3,600 + $450 = $4,050.
+    me_ui: [0, 4_050, 0, 0]
+- name: Rounding loss on a fractional allowance falls on dependents' part
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 2_486
+        me_ui_second_high_quarter_wages: 2_486
+        me_ui_base_period_wages: 8_814
+        weeks_unemployed: 28
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        age: 6
+        is_tax_unit_dependent: true
+      child3:
+        age: 7
+        is_tax_unit_dependent: true
+      child4:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2, child3, child4]
+    households:
+      household:
+        members: [parent, child1, child2, child3, child4]
+        state_code: ME
+  output:
+    # WBA floor($2,486 / 22) = $113; allowance min(4 * $25, 0.75 * $113)
+    # = $84.75; weekly payable floor($197.75) = $197: regular $113,
+    # dependents $84. MBA = min(26 * $113, round($8,814 / 3)) = $2,938,
+    # used up in ceil($2,938 / $113) = 26 payments. 27 payable weeks:
+    # regular min(27 * $113, $2,938) = $2,938; dependents 26 * $84 = $2,184.
+    # Total $5,122 = 26 * $197.
+    me_ui: [5_122, 0, 0, 0, 0]
+- name: Fractional allowance with base-period wages binding the MBA
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 2_486
+        me_ui_second_high_quarter_wages: 2_486
+        me_ui_base_period_wages: 7_500
+        weeks_unemployed: 28
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        age: 6
+        is_tax_unit_dependent: true
+      child3:
+        age: 7
+        is_tax_unit_dependent: true
+      child4:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2, child3, child4]
+    households:
+      household:
+        members: [parent, child1, child2, child3, child4]
+        state_code: ME
+  output:
+    # Weekly payable $197: regular $113, dependents $84. MBA = min(26 * $113,
+    # round($7,500 / 3)) = $2,500, used up in ceil($2,500 / $113) = 23
+    # payments. Regular min(27 * $113, $2,500) = $2,500; dependents
+    # 23 * $84 = $1,932. Total $4,432 = 22 * $197 + ($14 + $84).
+    me_ui: [4_432, 0, 0, 0, 0]
