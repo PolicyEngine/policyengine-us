@@ -77,6 +77,7 @@
         ny_ui_base_period_wages: 11_900
         ny_ui_quarters_with_wages: 2
         unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_prior_weekly_benefit_amount: 400
         unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
         weeks_unemployed: 21
@@ -99,6 +100,8 @@
         members: [person1, person2]
         state_code: NY
   output:
+    # The first is marked both as having had an earlier claim and as paid on it,
+    # and is still tested.
     # Each needs 10 x 400 = 4,000. The new rate is (7,900 + 4,000) / 2 / 26 =
     # 228.85, down to 228. The second is paid 20 x 228 = 4,560, below the
     # maximum of 26 x 228 = 5,928.
