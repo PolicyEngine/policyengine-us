@@ -13,6 +13,9 @@ def monthly_average(person, source, period):
         annual = person(source, period.this_year).astype(np.float64)
     else:
         annual = person(source, period).astype(np.float64) * MONTHS_IN_YEAR
+    # Exact to the cent while each yearly amount is under $131,072. Above that,
+    # the model's float32 storage has already lost cents. It can also lose them
+    # below that when it adds up a source's parts, as for Social Security.
     # Divide whole annual cents, so float32 noise cannot move an exact half
     # cent down. A loss is rounded like a gain of the same size.
     annual_cents = np.rint(np.abs(annual) * CENTS_PER_DOLLAR)
