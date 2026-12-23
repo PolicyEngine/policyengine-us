@@ -759,3 +759,290 @@
     # An incomplete any-work entry, as in Case 24. The larger, 1,920, is read.
     az_ui_meets_requalifying_test: true
     az_ui_monetarily_eligible: true
+
+- name: Case 38, claimants above again, and the earlier year also paid benefits.
+  period: 2026
+  input:
+    people:
+      person1: # Case 3
+        az_ui_high_quarter_wages: 5908.5
+        az_ui_base_period_wages: 8862.75
+        az_ui_quarters_with_wages: 2
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 1_888
+      person2: # Case 4
+        az_ui_high_quarter_wages: 6012.5
+        az_ui_base_period_wages: 9018.75
+        az_ui_quarters_with_wages: 2
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 1_924
+      person3: # Case 5
+        az_ui_high_quarter_wages: 12000
+        az_ui_base_period_wages: 24000
+        az_ui_quarters_with_wages: 2
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 2_560
+      person4: # Case 6
+        az_ui_high_quarter_wages: 7990
+        az_ui_base_period_wages: 8000
+        az_ui_quarters_with_wages: 2
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 2_559.99
+      person5: # Case 7
+        az_ui_high_quarter_wages: 7990
+        az_ui_base_period_wages: 8000
+        az_ui_quarters_with_wages: 2
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 2_560
+      person6: # Case 17
+        az_ui_high_quarter_wages: 6000
+        az_ui_base_period_wages: 9000
+        az_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+      person7: # Case 20
+        az_ui_high_quarter_wages: 0
+        az_ui_base_period_wages: 0
+        az_ui_quarters_with_wages: 0
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+      person8: # Case 21
+        az_ui_high_quarter_wages: 6000
+        az_ui_base_period_wages: 9000
+        az_ui_quarters_with_wages: 2
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_920
+      person9: # Case 22
+        az_ui_high_quarter_wages: 6000
+        az_ui_base_period_wages: 9000
+        az_ui_quarters_with_wages: 2
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+        unemployment_insurance_wages_since_prior_benefit_year: 1_500
+      person10: # Case 25
+        az_ui_high_quarter_wages: 6000
+        az_ui_base_period_wages: 9000
+        az_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        az_ui_gross_weekly_earnings: 200
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 1_920
+      person11: # Case 26
+        az_ui_high_quarter_wages: 6000
+        az_ui_base_period_wages: 9000
+        az_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        az_ui_gross_weekly_earnings: 200
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 1_600
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+        state_code: AZ
+  output:
+    # Each person repeats the claimant of the case named beside them, with benefits paid
+    # in the earlier year. The result is the same.
+    az_ui_meets_requalifying_test:
+      - true # Case 3
+      - false # Case 4
+      - true # Case 5
+      - false # Case 6
+      - true # Case 7
+      - false # Case 17
+      - false # Case 20
+      - true # Case 21
+      - false # Case 22
+      - true # Case 25
+      - false # Case 26
+    az_ui_monetarily_eligible:
+      - true # Case 3
+      - false # Case 4
+      - true # Case 5
+      - false # Case 6
+      - true # Case 7
+      - false # Case 17
+      - false # Case 20
+      - true # Case 21
+      - false # Case 22
+      - true # Case 25
+      - false # Case 26
+
+- name: Case 39, claimants above again, and the earlier year is marked only as paid.
+  period: 2026
+  input:
+    people:
+      person1: # Case 3
+        az_ui_high_quarter_wages: 5908.5
+        az_ui_base_period_wages: 8862.75
+        az_ui_quarters_with_wages: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 1_888
+      person2: # Case 4
+        az_ui_high_quarter_wages: 6012.5
+        az_ui_base_period_wages: 9018.75
+        az_ui_quarters_with_wages: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 1_924
+      person3: # Case 5
+        az_ui_high_quarter_wages: 12000
+        az_ui_base_period_wages: 24000
+        az_ui_quarters_with_wages: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 2_560
+      person4: # Case 6
+        az_ui_high_quarter_wages: 7990
+        az_ui_base_period_wages: 8000
+        az_ui_quarters_with_wages: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 2_559.99
+      person5: # Case 7
+        az_ui_high_quarter_wages: 7990
+        az_ui_base_period_wages: 8000
+        az_ui_quarters_with_wages: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 2_560
+      person6: # Case 17
+        az_ui_high_quarter_wages: 6000
+        az_ui_base_period_wages: 9000
+        az_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_received_in_prior_benefit_year: true
+      person7: # Case 18
+        az_ui_high_quarter_wages: 6000
+        az_ui_base_period_wages: 9000
+        az_ui_quarters_with_wages: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 320
+        unemployment_insurance_wages_since_prior_benefit_year: 1_920
+      person8: # Case 19
+        az_ui_high_quarter_wages: 6000
+        az_ui_base_period_wages: 9000
+        az_ui_quarters_with_wages: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_wages_since_prior_benefit_year: 800
+      person9: # Case 20
+        az_ui_high_quarter_wages: 0
+        az_ui_base_period_wages: 0
+        az_ui_quarters_with_wages: 0
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+      person10: # Case 21
+        az_ui_high_quarter_wages: 6000
+        az_ui_base_period_wages: 9000
+        az_ui_quarters_with_wages: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_920
+      person11: # Case 22
+        az_ui_high_quarter_wages: 6000
+        az_ui_base_period_wages: 9000
+        az_ui_quarters_with_wages: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+        unemployment_insurance_wages_since_prior_benefit_year: 1_500
+      person12: # Case 23
+        az_ui_high_quarter_wages: 6000
+        az_ui_base_period_wages: 9000
+        az_ui_quarters_with_wages: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+        unemployment_insurance_wages_since_prior_benefit_year: 1_920
+      person13: # Case 24
+        az_ui_high_quarter_wages: 6000
+        az_ui_base_period_wages: 9000
+        az_ui_quarters_with_wages: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_920
+        unemployment_insurance_wages_since_prior_benefit_year: 1_000
+      person14: # Case 25
+        az_ui_high_quarter_wages: 6000
+        az_ui_base_period_wages: 9000
+        az_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        az_ui_gross_weekly_earnings: 200
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 1_920
+      person15: # Case 26
+        az_ui_high_quarter_wages: 6000
+        az_ui_base_period_wages: 9000
+        az_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        az_ui_gross_weekly_earnings: 200
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 1_600
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+          - person15
+        state_code: AZ
+  output:
+    # Each person repeats the claimant of the case named beside them, with the earlier
+    # year marked only as paid. The result is the same.
+    az_ui_meets_requalifying_test:
+      - true # Case 3
+      - false # Case 4
+      - true # Case 5
+      - false # Case 6
+      - true # Case 7
+      - false # Case 17
+      - true # Case 18
+      - false # Case 19
+      - false # Case 20
+      - true # Case 21
+      - false # Case 22
+      - true # Case 23
+      - true # Case 24
+      - true # Case 25
+      - false # Case 26
+    az_ui_monetarily_eligible:
+      - true # Case 3
+      - false # Case 4
+      - true # Case 5
+      - false # Case 6
+      - true # Case 7
+      - false # Case 17
+      - true # Case 18
+      - false # Case 19
+      - false # Case 20
+      - true # Case 21
+      - false # Case 22
+      - true # Case 23
+      - true # Case 24
+      - true # Case 25
+      - false # Case 26
