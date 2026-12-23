@@ -59,8 +59,8 @@ class ut_ui(Variable):
     unemployment_insurance_insured_wages_since_prior_benefit_year. The defaults
     describe a first claim. Where those inputs' own notes differ from these,
     follow these for Utah. A claimant who falls short, or is marked as paid
-    with wages left at zero, gets no benefits, though
-    ut_ui_weekly_benefit_amount stays positive.
+    with wages left at zero, gets no benefits, but failing this test does not
+    change ut_ui_weekly_benefit_amount.
     - Which earlier year: the latest Utah one before this claim, however long
       ago. Mark it as paid if Utah paid any benefits in it, even one partial
       payment, on a combined-wage claim too (R994-106-103(5)). The statute does
@@ -174,6 +174,9 @@ class ut_ui(Variable):
     - Also enter the new year's own weeks_unemployed, which otherwise keeps the
       last number entered, and ut_ui_gross_weekly_earnings, which grows with
       incomes when carried over, so enter it even if it has not changed.
+    - With several people in one simulation, once any of them has a value of an
+      input for the later year, a blank for another counts as zero or false. So
+      enter that input for all of them.
     - For a different claim, enter that claim's own history. The benefit year
       of the claim described before it is now the earlier one: mark it as paid
       if it paid benefits, and set the input to false if it paid nothing. If
