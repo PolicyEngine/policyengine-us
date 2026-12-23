@@ -1,0 +1,691 @@
+# O.C.G.A. § 34-8-193(g): a claimant with an earlier benefit year needs insured
+# wages, earned between the filing of the two claims, of at least 10 x the new
+# claim's weekly benefit amount (WBA).
+#
+# Dates in Cases 1-23 and 26, except as Case 13 says: the earlier claim was filed
+# Wednesday, February 5, 2025, so its benefit year ran from Sunday, February 2,
+# 2025 to Saturday, January 31, 2026. The new claim was filed Monday, February 2,
+# 2026, in a year that began Sunday, February 1. The new base period is October 2024
+# to September 2025. October-December 2024 and January 1 to February 4, 2025 can hold
+# pay from before the earlier filing. The rest of the base period falls after it, and
+# so does October 2025 to February 1, 2026, which is outside the base period but
+# counts too.
+#
+# Wages, unless a case gives others: $8,400 in October-December 2024 and $4,200 in
+# January 2025, all before the earlier filing, then any pay since it in November 2025.
+# 12,600 >= 1.5 x 8,400 = 12,600. WBA = 12,600 / 42 = 300, so the test is 10 x 300 =
+# 3,000. Maximum: a quarter of 12,600 is 3,150, or 10.5 x 300, rounded up to 11 x 300
+# = 3,300, below 14 x 300. Eight weeks out of work pay 8 x 300 = 2,400, with no
+# waiting week.
+
+- name: Case 1, wages exactly 10 x the new weekly amount, with nothing paid in the earlier year.
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 8_400
+    ga_ui_second_high_quarter_wages: 4_200
+    ga_ui_base_period_wages: 12_600
+    ga_ui_quarters_with_wages: 2
+    weeks_unemployed: 8
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+  output:
+    # 3,000 = 10 x 300, all earned after the base period. The defaults leave the
+    # claimant unmarked as paid, with no prior weekly amount.
+    ga_ui_meets_requalifying_test: true
+    ga_ui_monetarily_eligible: true
+    ga_ui: 2_400
+
+- name: Case 2, wages one cent below 10 x the new weekly amount.
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 8_400
+    ga_ui_second_high_quarter_wages: 4_200
+    ga_ui_base_period_wages: 12_600
+    ga_ui_quarters_with_wages: 2
+    weeks_unemployed: 8
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_999.99
+  output:
+    # 2,999.99 < 3,000. An earlier year that paid nothing is still tested. The
+    # base-period tests are met and the WBA stays at 300, but nothing is paid.
+    ga_ui_meets_requalifying_test: false
+    ga_ui_monetarily_eligible: false
+    ga_ui_weekly_benefit_amount: 300
+    ga_ui_weekly_payable: 0
+    ga_ui_maximum_benefit_amount: 0
+    ga_ui: 0
+
+- name: Case 3, a claimant marked both as having an earlier year and as paid in it is tested.
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 8_400
+    ga_ui_second_high_quarter_wages: 4_200
+    ga_ui_base_period_wages: 12_600
+    ga_ui_quarters_with_wages: 2
+    weeks_unemployed: 8
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_999.99
+  output:
+    # A claimant who was paid had a benefit year, so both are true in life.
+    # 2,999.99 < 3,000.
+    ga_ui_meets_requalifying_test: false
+    ga_ui_monetarily_eligible: false
+    ga_ui: 0
+
+- name: Case 4, a claimant marked only as paid in the earlier year is tested.
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 8_400
+    ga_ui_second_high_quarter_wages: 4_200
+    ga_ui_base_period_wages: 12_600
+    ga_ui_quarters_with_wages: 2
+    weeks_unemployed: 8
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_999.99
+  output:
+    # 2,999.99 < 3,000.
+    ga_ui_meets_requalifying_test: false
+    ga_ui_monetarily_eligible: false
+    ga_ui: 0
+
+- name: Case 5, a claimant marked only as paid in the earlier year who has requalified.
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 8_400
+    ga_ui_second_high_quarter_wages: 4_200
+    ga_ui_base_period_wages: 12_600
+    ga_ui_quarters_with_wages: 2
+    weeks_unemployed: 8
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+  output:
+    # 3,000 = 10 x 300.
+    ga_ui_meets_requalifying_test: true
+    ga_ui_monetarily_eligible: true
+    ga_ui: 2_400
+
+- name: Case 6, a first claim, with no history entered.
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 8_400
+    ga_ui_second_high_quarter_wages: 4_200
+    ga_ui_base_period_wages: 12_600
+    ga_ui_quarters_with_wages: 2
+    weeks_unemployed: 8
+  output:
+    # The defaults describe a first claim.
+    ga_ui_meets_requalifying_test: true
+    ga_ui_monetarily_eligible: true
+    ga_ui: 2_400
+
+- name: Case 7, no earlier benefit year, with a prior weekly amount and wages still entered.
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 8_400
+    ga_ui_second_high_quarter_wages: 4_200
+    ga_ui_base_period_wages: 12_600
+    ga_ui_quarters_with_wages: 2
+    weeks_unemployed: 8
+    unemployment_insurance_has_prior_benefit_year: false
+    unemployment_insurance_received_in_prior_benefit_year: false
+    unemployment_insurance_prior_weekly_benefit_amount: 365
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1
+  output:
+    # An inconsistent entry on purpose. 1 < 3,000 would fail, but nothing marks an
+    # earlier year, so there is no test.
+    ga_ui_meets_requalifying_test: true
+    ga_ui_monetarily_eligible: true
+    ga_ui: 2_400
+
+- name: Case 8, an earlier benefit year with no work since its claim was filed.
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 8_400
+    ga_ui_second_high_quarter_wages: 4_200
+    ga_ui_base_period_wages: 12_600
+    ga_ui_quarters_with_wages: 2
+    weeks_unemployed: 8
+    unemployment_insurance_has_prior_benefit_year: true
+  output:
+    # 0 < 3,000. All the base-period wages came before the earlier filing.
+    ga_ui_meets_requalifying_test: false
+    ga_ui_monetarily_eligible: false
+    ga_ui: 0
+
+- name: Case 9, a prior weekly amount above the new one does not raise the test.
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 8_400
+    ga_ui_second_high_quarter_wages: 4_200
+    ga_ui_base_period_wages: 12_600
+    ga_ui_quarters_with_wages: 2
+    weeks_unemployed: 8
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 365
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+  output:
+    # 3,000 = 10 x the new 300. 10 x 365 = 3,650 would fail. The earlier year paid
+    # benefits, and the new amount still applies.
+    ga_ui_meets_requalifying_test: true
+    ga_ui_monetarily_eligible: true
+    ga_ui: 2_400
+
+- name: Case 10, a prior weekly amount below the new one does not lower the test.
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 8_400
+    ga_ui_second_high_quarter_wages: 4_200
+    ga_ui_base_period_wages: 12_600
+    ga_ui_quarters_with_wages: 2
+    weeks_unemployed: 8
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 100
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_999.99
+  output:
+    # 2,999.99 < 10 x the new 300. 10 x 100 = 1,000 would pass.
+    ga_ui_meets_requalifying_test: false
+    ga_ui_monetarily_eligible: false
+    ga_ui: 0
+
+- name: Case 11, pay from work that is not insured does not count.
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 8_400
+    ga_ui_second_high_quarter_wages: 4_200
+    ga_ui_base_period_wages: 12_600
+    ga_ui_quarters_with_wages: 2
+    weeks_unemployed: 8
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_999.99
+    unemployment_insurance_wages_since_prior_benefit_year: 50_000
+  output:
+    # Subsection (g) asks for "wages for insured work". The model reads only the
+    # insured 2,999.99 < 3,000.
+    ga_ui_meets_requalifying_test: false
+    ga_ui_monetarily_eligible: false
+    ga_ui: 0
+
+- name: Case 12, part-time earnings lower the payment but not the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        ga_ui_high_quarter_wages: 8_400
+        ga_ui_second_high_quarter_wages: 4_200
+        ga_ui_base_period_wages: 12_600
+        ga_ui_quarters_with_wages: 2
+        ga_ui_gross_weekly_earnings: 80
+        weeks_unemployed: 8
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_700
+      person2:
+        ga_ui_high_quarter_wages: 8_400
+        ga_ui_second_high_quarter_wages: 4_200
+        ga_ui_base_period_wages: 12_600
+        ga_ui_quarters_with_wages: 2
+        ga_ui_gross_weekly_earnings: 80
+        weeks_unemployed: 8
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # Weekly payment = 300 - (80 - 50) = 270. 2,700 = 10 x 270 is not enough: the test
+    # multiplies the full 300. 8 x 270 = 2,160.
+    ga_ui_meets_requalifying_test: [false, true]
+    ga_ui_weekly_payable: [0, 270]
+    ga_ui: [0, 2_160]
+
+- name: Case 13, work in the days before the earlier claim was filed is left out.
+  period: 2026
+  input:
+    people:
+      person1:
+        ga_ui_high_quarter_wages: 8_400
+        ga_ui_second_high_quarter_wages: 4_200
+        ga_ui_base_period_wages: 12_600
+        ga_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_400
+      person2:
+        ga_ui_high_quarter_wages: 8_400
+        ga_ui_second_high_quarter_wages: 4_200
+        ga_ui_base_period_wages: 12_600
+        ga_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_100
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # The earlier claim was filed Saturday, February 8, 2025, in a benefit year that
+    # began Sunday, February 2. The 4,200 paid in January-March 2025 includes 700 for
+    # work on February 3-7. Person1 enters pay since the filing, as ga_ui says: 2,400,
+    # all in November 2025. 2,400 < 3,000. Person2 is the same claimant with the 700
+    # entered too, which is wrong on purpose: 3,100 >= 3,000.
+    ga_ui_meets_requalifying_test: [false, true]
+    ga_ui_monetarily_eligible: [false, true]
+    ga_ui: [0, 2_400]
+
+- name: Case 14, at the $55 minimum the test uses the raised amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        ga_ui_high_quarter_wages: 600
+        ga_ui_second_high_quarter_wages: 534
+        ga_ui_base_period_wages: 1_134
+        ga_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 550
+      person2:
+        ga_ui_high_quarter_wages: 600
+        ga_ui_second_high_quarter_wages: 534
+        ga_ui_base_period_wages: 1_134
+        ga_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 549.99
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # 600 in October-December 2024 and 534 in January 2025. 1,134 / 42 = 27, above 26
+    # and raised to 55. 10 x 55 = 550; 10 x 27 = 270 would pass both. A quarter of
+    # 1,134 is 283.50, or 5.15 x 55, so the maximum is 5 x 55 = 275, below 8 x 55.
+    ga_ui_weekly_benefit_amount: [55, 55]
+    ga_ui_meets_requalifying_test: [true, false]
+    ga_ui: [275, 0]
+
+- name: Case 15, at the $365 maximum the test uses the capped amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        ga_ui_high_quarter_wages: 10_000
+        ga_ui_second_high_quarter_wages: 8_900
+        ga_ui_base_period_wages: 18_900
+        ga_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_650
+      person2:
+        ga_ui_high_quarter_wages: 10_000
+        ga_ui_second_high_quarter_wages: 8_900
+        ga_ui_base_period_wages: 18_900
+        ga_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_649.99
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # 10,000 in October-December 2024 and 8,900 in January 2025. 18,900 / 42 = 450,
+    # capped at 365. 10 x 365 = 3,650; 10 x 450 = 4,500 would fail both. 8 x 365 =
+    # 2,920, below 13 x 365 = 4,745 (4,725 / 365 = 12.9).
+    ga_ui_weekly_benefit_amount: [365, 365]
+    ga_ui_meets_requalifying_test: [true, false]
+    ga_ui: [2_920, 0]
+
+- name: Case 16, the test uses the amount after the fraction of a dollar is dropped.
+  period: 2026
+  input:
+    people:
+      person1:
+        ga_ui_high_quarter_wages: 2_200
+        ga_ui_second_high_quarter_wages: 2_041
+        ga_ui_base_period_wages: 4_241
+        ga_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+      person2:
+        ga_ui_high_quarter_wages: 2_200
+        ga_ui_second_high_quarter_wages: 2_041
+        ga_ui_base_period_wages: 4_241
+        ga_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 999.99
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # 2,200 in October-December 2024 and 2,041 in January 2025. 4,241 / 42 = 100.98,
+    # cut to 100. 10 x 100 = 1,000; 10 x 100.98 = 1,009.76 would fail both. 8 x 100 =
+    # 800, below 11 x 100 (1,060.25 / 100 = 10.6).
+    ga_ui_weekly_benefit_amount: [100, 100]
+    ga_ui_meets_requalifying_test: [true, false]
+    ga_ui: [800, 0]
+
+- name: Case 17, the alternate calculation sets the amount that is multiplied.
+  period: 2026
+  input:
+    people:
+      person1:
+        ga_ui_high_quarter_wages: 10_000
+        ga_ui_second_high_quarter_wages: 4_600
+        ga_ui_base_period_wages: 14_600
+        ga_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_650
+      person2:
+        ga_ui_high_quarter_wages: 10_000
+        ga_ui_second_high_quarter_wages: 4_600
+        ga_ui_base_period_wages: 14_600
+        ga_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_500
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # 10,000 in October-December 2024 and 4,600 in January 2025. 14,600 < 1.5 x 10,000
+    # = 15,000, so the WBA is 10,000 / 21 = 476, capped at 365, and 14,600 = 40 x 365.
+    # 10 x 365 = 3,650. The standard 14,600 / 42 = 347 would give 3,470 and pass both.
+    # 8 x 365 = 2,920, below 10 x 365 (3,650 / 365 = 10).
+    ga_ui_weekly_benefit_amount: [365, 365]
+    ga_ui_meets_requalifying_test: [true, false]
+    ga_ui: [2_920, 0]
+
+- name: Case 18, wages above the test, all in the base period, count toward both.
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 4_000
+    ga_ui_second_high_quarter_wages: 2_000
+    ga_ui_base_period_wages: 6_000
+    ga_ui_quarters_with_wages: 2
+    weeks_unemployed: 8
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 6_000
+  output:
+    # 4,000 in April-June and 2,000 in July-September 2025, nothing later. 6,000 >=
+    # 1.5 x 4,000. WBA = 142 (6,000 / 42 = 142.86). 6,000 >= 1,420. 8 x 142 = 1,136,
+    # below 11 x 142 (1,500 / 142 = 10.6).
+    ga_ui_weekly_benefit_amount: 142
+    ga_ui_meets_requalifying_test: true
+    ga_ui_monetarily_eligible: true
+    ga_ui: 1_136
+
+- name: Case 19, a part-time job that never stopped counts.
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 8_400
+    ga_ui_second_high_quarter_wages: 4_200
+    ga_ui_base_period_wages: 15_200
+    ga_ui_quarters_with_wages: 4
+    ga_ui_gross_weekly_earnings: 100
+    weeks_unemployed: 8
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 5_100
+  output:
+    # The job has paid 100 a week since before February 2025. Quarters of 8,400,
+    # 4,200, 1,300 and 1,300, oldest first. The 4,200 was paid in January-March 2025
+    # and includes 800 for work since the earlier filing. 800 + 2,600 + 1,700 after
+    # the base period = 5,100, or 51 weeks, and 5,100 >= 3,000. Weekly payment = 300 -
+    # (100 - 50) = 250. 8 x 250 = 2,000, below 13 x 300 (3,800 / 300 = 12.7).
+    ga_ui_meets_requalifying_test: true
+    ga_ui_monetarily_eligible: true
+    ga_ui: 2_000
+
+# Cases 20-22: a claimant below one base-period test has no new WBA, so 10 x 0 must
+# not pass. Person2 has the same wages and no earlier year, which shows that the older
+# test alone refuses the claim. All wages were earned after February 5, 2025.
+- name: Case 20, a returning claimant with wages in only one quarter.
+  period: 2026
+  input:
+    people:
+      person1:
+        ga_ui_high_quarter_wages: 14_600
+        ga_ui_base_period_wages: 14_600
+        ga_ui_quarters_with_wages: 1
+        weeks_unemployed: 8
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 14_600
+      person2:
+        ga_ui_high_quarter_wages: 14_600
+        ga_ui_base_period_wages: 14_600
+        ga_ui_quarters_with_wages: 1
+        weeks_unemployed: 8
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # 14,600 in April-June 2025. One quarter is fewer than two. The other tests are
+    # met: 14,600 / 21 = 695, capped at 365, and 14,600 = 40 x 365. 14,600 is also
+    # above 10 x 365 = 3,650.
+    ga_ui_weekly_benefit_amount: [0, 0]
+    ga_ui_meets_requalifying_test: [false, true]
+    ga_ui_monetarily_eligible: [false, false]
+    ga_ui: [0, 0]
+
+- name: Case 21, a returning claimant whose computed weekly amount is not above $26.
+  period: 2026
+  input:
+    people:
+      person1:
+        ga_ui_high_quarter_wages: 600
+        ga_ui_second_high_quarter_wages: 533.99
+        ga_ui_base_period_wages: 1_133.99
+        ga_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_133.99
+      person2:
+        ga_ui_high_quarter_wages: 600
+        ga_ui_second_high_quarter_wages: 533.99
+        ga_ui_base_period_wages: 1_133.99
+        ga_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # 600 in April-June and 533.99 in July-September 2025. 1,133.99 / 42 = 26.99, cut
+    # to 26. Two quarters, and 1,133.99 >= 1.5 x 600 = 900. 1,133.99 is above 10 x 55
+    # = 550.
+    ga_ui_weekly_benefit_amount: [0, 0]
+    ga_ui_meets_requalifying_test: [false, true]
+    ga_ui_monetarily_eligible: [false, false]
+    ga_ui: [0, 0]
+
+- name: Case 22, a returning claimant below 150 percent of the high quarter.
+  period: 2026
+  input:
+    people:
+      person1:
+        ga_ui_high_quarter_wages: 4_000
+        ga_ui_second_high_quarter_wages: 1_999.99
+        ga_ui_base_period_wages: 5_999.99
+        ga_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_999.99
+      person2:
+        ga_ui_high_quarter_wages: 4_000
+        ga_ui_second_high_quarter_wages: 1_999.99
+        ga_ui_base_period_wages: 5_999.99
+        ga_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # 4,000 in April-June and 1,999.99 in July-September 2025. 5,999.99 < 1.5 x 4,000.
+    # The alternate needs 40 x 190 = 7,600 (4,000 / 21 = 190.5), so it fails too. Two
+    # quarters, and 190 is above 26. 5,999.99 is above 10 x 190 = 1,900.
+    ga_ui_weekly_benefit_amount: [0, 0]
+    ga_ui_meets_requalifying_test: [false, true]
+    ga_ui_monetarily_eligible: [false, false]
+    ga_ui: [0, 0]
+
+- name: Case 23, two claimants in one household, one short of the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        ga_ui_high_quarter_wages: 8_400
+        ga_ui_second_high_quarter_wages: 4_200
+        ga_ui_base_period_wages: 12_600
+        ga_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+      person2:
+        ga_ui_high_quarter_wages: 8_400
+        ga_ui_second_high_quarter_wages: 4_200
+        ga_ui_base_period_wages: 12_600
+        ga_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # Each needs 3,000 of their own pay. Together they have 5,000.
+    ga_ui_meets_requalifying_test: [false, true]
+    ga_ui_monetarily_eligible: [false, true]
+    ga_ui: [0, 2_400]
+    modeled_state_unemployment_compensation: [0, 2_400]
+
+- name: Case 24, claim history entered for 2026 stays in the same dollars in 2028.
+  period: 2028
+  input:
+    people:
+      person1:
+        ga_ui_high_quarter_wages: {2026: 10_000}
+        ga_ui_second_high_quarter_wages: {2026: 8_900}
+        ga_ui_base_period_wages: {2026: 18_900}
+        ga_ui_quarters_with_wages: {2026: 2}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 3_649.99}
+      person2:
+        ga_ui_high_quarter_wages: {2026: 10_000}
+        ga_ui_second_high_quarter_wages: {2026: 8_900}
+        ga_ui_base_period_wages: {2026: 18_900}
+        ga_ui_quarters_with_wages: {2026: 2}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 3_650}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: GA, 2028: GA}
+  output:
+    # This checks only how entered values carry over, not one claim's real history.
+    # The base-period wages grow with incomes, but the WBA stays at the 365 maximum,
+    # so the test stays 3,650, as in Case 15. The pay since the earlier claim does not
+    # grow.
+    unemployment_insurance_has_prior_benefit_year: [true, true]
+    unemployment_insurance_insured_wages_since_prior_benefit_year: [3_649.99, 3_650]
+    ga_ui_weekly_benefit_amount: [365, 365]
+    ga_ui_meets_requalifying_test: [false, true]
+    ga_ui_monetarily_eligible: [false, true]
+
+- name: Case 25, a claim that continues into 2027 needs its base-period wages entered again.
+  period: 2027
+  input:
+    people:
+      person1:
+        ga_ui_high_quarter_wages: {2026: 8_400}
+        ga_ui_second_high_quarter_wages: {2026: 4_200}
+        ga_ui_base_period_wages: {2026: 13_000}
+        ga_ui_quarters_with_wages: {2026: 3}
+        ga_ui_claim_filing_month: {2026: 11}
+        weeks_unemployed: {2026: 3, 2027: 6}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 3_000}
+      person2:
+        ga_ui_high_quarter_wages: {2026: 8_400, 2027: 8_400}
+        ga_ui_second_high_quarter_wages: {2026: 4_200, 2027: 4_200}
+        ga_ui_base_period_wages: {2026: 13_000, 2027: 13_000}
+        ga_ui_quarters_with_wages: {2026: 3}
+        ga_ui_claim_filing_month: {2026: 11}
+        weeks_unemployed: {2026: 3, 2027: 6}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 3_000}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: GA, 2027: GA}
+  output:
+    # The earlier claim was filed Wednesday, November 5, 2025, and this one Monday,
+    # November 2, 2026. Its base period is July 2025 to June 2026: 8,400 in
+    # July-September 2025, 4,200 in October 2025 and 400 in April 2026. Pay since
+    # November 5, 2025 is that 400 and 2,600 in September 2026, or 3,000 = 10 x 300,
+    # so both pass in 2026. Person1's base-period wages grow with incomes in 2027.
+    # Growth of 0.34% or more takes 12,600 / 42 to 301 or more and the test above
+    # 3,000. Person2 enters them again: 12,600 / 42 = 300, and 6 x 300 = 1,800, below
+    # 11 x 300 (3,250 / 300 = 10.8).
+    ga_ui_meets_requalifying_test: [false, true]
+    ga_ui_monetarily_eligible: [false, true]
+    ga_ui: [0, 1_800]
+
+- name: Case 26, wages and the threshold are compared in whole cents.
+  period: 2026
+  input:
+    people:
+      person1:
+        ga_ui_high_quarter_wages: 8_400
+        ga_ui_second_high_quarter_wages: 4_200
+        ga_ui_base_period_wages: 12_600
+        ga_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_999.996
+      person2:
+        ga_ui_high_quarter_wages: 8_400
+        ga_ui_second_high_quarter_wages: 4_200
+        ga_ui_base_period_wages: 12_600
+        ga_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_999.994
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # Pay in fractions of a cent, entered on purpose; no real payroll has it.
+    # 2,999.996 rounds to 3,000.00, which is enough. 2,999.994 rounds to 2,999.99.
+    ga_ui_meets_requalifying_test: [true, false]
+    ga_ui_monetarily_eligible: [true, false]
+    ga_ui: [2_400, 0]
