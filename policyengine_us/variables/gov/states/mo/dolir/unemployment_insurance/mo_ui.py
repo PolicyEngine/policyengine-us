@@ -39,8 +39,8 @@ class mo_ui(Variable):
       long ago, a combined-wage claim that Missouri paid included (20 C.F.R.
       § 616.8(a)). Count it even if it paid nothing, because the law asks about
       filing, not payment. If the claimant just stopped claiming, or later
-      repaid the benefits, still count it. Wages from before an older claim are
-      too old to be in the new base period, so only the latest one matters.
+      repaid the benefits, still count it. Only the latest one matters: pay
+      earned since it was filed was also earned since any older one was.
     - Which not to mark: an application that set up no benefit year. Leaving
       out a year under another state's law is the model's choice. "Allowed" is
       not defined, so it is not settled whether a year counts if the claimant
@@ -65,10 +65,10 @@ class mo_ui(Variable):
     - Insured pay is gross pay, even if not yet received, for "employment in
       the service of an employer" (§ 288.030.1(21)) that Missouri's law covers,
       some of it done in other states (§ 288.034.2). Include commissions and
-      bonuses, tips and severance pay only as far as the federal unemployment
-      tax covers them (§ 288.036.1), part-time work while drawing benefits, and
-      wages that are also in the new base period. Do not stop at the taxable
-      wage base.
+      bonuses; part-time work while drawing benefits; wages that are also in
+      the new base period; and tips and severance pay, but only as far as the
+      federal unemployment tax covers them (§ 288.036.1). Do not stop at the
+      taxable wage base.
     - All pay is the insured pay plus pay from other jobs: those that only the
       law of another state, the District of Columbia, Puerto Rico or the
       Virgin Islands covers, those with an employer too small for Missouri's
