@@ -13,7 +13,7 @@ description: Alaska provides this weekly benefit amount based on adjusted base-p
 #   max_amount's 2027 value. Delete them together, because formula_2027 reads
 #   this file. Take "through 2026" out of the min_amount, wage_increment and
 #   benefit_increment descriptions, since the constant step then continues. If
-#   section 11 or 12 is still pending, move its steps to the ak_ui docstring.
+#   section 11 or 12 is still pending, move its steps to ak_ui's notes.
 # - Section 11, the allowance: remove the 2027 value in dependents/amount and
 #   its 2027 test.
 # - Section 12, the yearly increase: no value changes, since it isn't modeled. If
@@ -23,7 +23,9 @@ description: Alaska provides this weekly benefit amount based on adjusted base-p
 #   without section 10, rewrite it without this file. If the register shared
 #   with Axiom already holds it, update that entry, then refresh the pinned copy
 #   and remove or move its markers here in one PR.
-# - Any of them: update the ak_ui docstring and, if this file stays, this comment.
+# - Any of them: update ak_ui's notes and, if this file stays, this comment.
+# - Section 10: update the $50,000 case in ak_ui_meets_requalifying_test.yaml. Its
+#   weekly benefit and annual benefit become $370 and $3,330.
 # - Section 10 or 11: update the 2027 two-dependent case in integration.yaml. Its
 #   weekly benefit, allowance, maximum and annual benefit become:
 #   - 10 refused, 11 approved: $276, $144, $9,240 and $3,780;

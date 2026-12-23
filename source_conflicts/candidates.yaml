@@ -32124,6 +32124,38 @@ candidates:
   state: ruled
   note: 'Ruled by the project lead, 2026-12-09: https://github.com/PolicyEngine/policyengine-us/pull/11891. PE-US sets Alaska at 21, the age its approved S32 page selects.
     The manual''s narrower definition is recorded here and not modeled.'
+- id: us-ak:ui-requalifying-self-employment-pay
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: Does pay from self-employment count toward the eight times the prior weekly benefit amount that a claimant paid in one Alaska benefit year needs before being paid in the next?
+  sources:
+  - kind: statute
+    citation: AS 23.20.381(g) (FindLaw copy, current as of January 1, 2025)
+    url: https://codes.findlaw.com/ak/title-23-labor-and-workers-compensation/ak-st-sect-23-20-381/
+  - kind: statute
+    citation: AS 23.20.530(a) (FindLaw copy, current as of January 1, 2025)
+    url: https://codes.findlaw.com/ak/title-23-labor-and-workers-compensation/ak-st-sect-23-20-530/
+  - kind: regulation
+    citation: 8 AAC 85.255(b)(1) and (c)(2)
+    url: https://www.law.cornell.edu/regulations/alaska/8-AAC-85.255
+  - kind: manual
+    citation: Alaska DOLWD, Benefit Policy Manual, Miscellaneous 60.05 C (page dated December 3, 2026)
+    url: https://labor.alaska.gov/unemployment/policy/Misc.html
+  readings:
+    statute: 'Yes. Section 23.20.381(g) asks that the claimant "has performed services, whether or not in "employment" as defined in AS 23.20.525, after the beginning of the first benefit year" and "has earned wages for those services". Section 23.20.530(a) says "In this chapter, "wages" means all remuneration for service from whatever source, including insured work, noninsured work, or self-employment".'
+    other: 'No. The regulation says that "the following kinds of service may not be used to requalify", and lists "self employment". The manual says "earnings from self-employment do not serve to meet the requalification amount".'
+  example: A claimant's first claim took effect on Sunday, March 16, 2025 and was paid, with a weekly benefit amount of $248. A new claim takes effect on Sunday, March 15, 2026. Its base period, October 2024 to September 2025, holds $10,000 of covered Alaska wages, $6,000 in October to December 2024 and $4,000 in January to March 2025, all for work done and paid before March 16, 2025. There are no dependents. From October 2025 to February 2026 the claimant did $2,000 of work in the claimant's own business, and was paid for it by the end of February. There was no other work after March 16, 2025. The claimant needs 8 × $248 = $1,984, and claims 10 weeks without earnings. Under the statute the $2,000 counts, and the claim pays (10 - 1) × $116 = $1,044. Under the regulation and the manual nothing counts, and the claim pays nothing.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/ak/dol/unemployment_insurance/ak_ui.py
+    - policyengine_us/variables/gov/states/ak/dol/unemployment_insurance/ak_ui_meets_requalifying_test.py
+    prs:
+    - [PR_URL]
+  state: unreviewed
+  note: 'Awaits a ruling from the project lead, because CONTRIBUTING.md sends a regulation that contradicts its statute there. Until then the model follows the regulation, which is what the department applies. No formula depends on the ruling. The model tests the pay entered, and ak_ui tells users to leave self-employment out. The same question covers bonuses and back pay, which section 23.20.530(a) says "shall be treated as wages" and 8 AAC 85.255(b)(1) leaves out. It may also cover dismissal pay that the employer legally owes, since section 23.20.530(b)(8) takes only "dismissal payments that the employing unit is not legally required to make" out of wages. AS 44.62.030 says that a regulation "is not valid or effective unless consistent with the statute". The manual digests a Tribunal decision, 98 1519 (July 30, 1998), that applied the regulation to concrete labor for a private person. The decision itself was not read, and no court decision was found.'
 - id: us:medicaid-adult-group-child-coverage-dependent-child
   program: medicaid
   years:

@@ -1,0 +1,641 @@
+# AS 23.20.381(g): a claimant paid in the prior benefit year needs wages for work
+# done since that year began of at least 8 x that year's weekly benefit amount.
+#
+# Dates, for Cases 1 to 21, 23 and 24: the prior benefit year began Sunday, March 16,
+# 2025, and the new claim takes effect Sunday, March 15, 2026. Its base period is
+# October 2024 to September 2025. Only October-December 2024 and January 1 to March
+# 15, 2025 can hold pay for work done before the prior year began, apart from late
+# pay. Pay for later work can fall in March-September 2025, inside the base period,
+# and in October 2025 to March 2026, after it. In these cases all base-period wages
+# were for work done and paid before March 16, 2025, except in Case 23's and 24's
+# first claim, and the pay since then was earned from October 2025 on.
+#
+# Wages, unless noted: 6,000 in October-December 2024 and 4,000 in January 1 to March
+# 15, 2025. The high quarter is under 90% of the 10,000 total, so the adjusted wages
+# are 10,000 too. The weekly benefit amount (WBA) is 56 + 30 steps of 2 = 116. 10,000
+# / 6,000 = 1.67 gives 18 weeks, so the maximum is 2,088. Ten weeks out of work pay
+# (10 - 1) x 116 = 1,044. The prior WBA is 248, so the test is 8 x 248 = 1,984.
+#
+# Cases 15, 16, 17 and 19 each fail an older test. Only the adjusted-wage test and
+# the record check can fail alone. Adjusted wages are never above actual wages, so
+# wages below 2,500 fail both minimums, and wages in one quarter make the adjusted
+# wages 0. In Cases 15 to 18 the pay since March 16, 2025 came from work that
+# unemployment insurance does not cover, so the claim cannot qualify on a later base
+# period.
+
+- name: Case 1, pay exactly 8 x the prior weekly benefit amount.
+  period: 2026
+  input:
+    state_code: AK
+    ak_ui_base_period_wages: 10_000
+    ak_ui_high_quarter_wages: 6_000
+    ak_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 248
+    unemployment_insurance_wages_since_prior_benefit_year: 1_984
+  output:
+    # 1,984 >= 8 x 248 = 1,984. No insured wages are entered, so none of the pay
+    # has to come from covered work.
+    ak_ui_meets_requalifying_test: true
+    ak_ui_monetarily_eligible: true
+    ak_ui_weekly_benefit_amount: 116
+    ak_ui_maximum_benefit_amount: 2_088
+    ak_ui: 1_044
+
+- name: Case 2, pay one cent below 8 x the prior weekly benefit amount.
+  period: 2026
+  input:
+    state_code: AK
+    ak_ui_base_period_wages: 10_000
+    ak_ui_high_quarter_wages: 6_000
+    ak_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 248
+    unemployment_insurance_wages_since_prior_benefit_year: 1_983.99
+  output:
+    # 1,983.99 < 1,984. The AS 23.20.350 wage tests are met, but nothing is paid.
+    ak_ui_meets_requalifying_test: false
+    ak_ui_monetarily_eligible: false
+    ak_ui_weekly_benefit_amount: 0
+    ak_ui_maximum_benefit_amount: 0
+    ak_ui: 0
+
+- name: Case 3, a claimant not paid in a prior benefit year is not tested.
+  period: 2026
+  input:
+    state_code: AK
+    ak_ui_base_period_wages: 10_000
+    ak_ui_high_quarter_wages: 6_000
+    ak_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_received_in_prior_benefit_year: false
+    unemployment_insurance_prior_weekly_benefit_amount: 248
+    unemployment_insurance_wages_since_prior_benefit_year: 0
+  output:
+    # A prior amount entered by itself does not set off the test.
+    ak_ui_meets_requalifying_test: true
+    ak_ui_monetarily_eligible: true
+    ak_ui: 1_044
+
+- name: Case 4, a prior benefit year that paid nothing needs no new pay.
+  period: 2026
+  input:
+    state_code: AK
+    ak_ui_base_period_wages: 10_000
+    ak_ui_high_quarter_wages: 6_000
+    ak_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_received_in_prior_benefit_year: false
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 248
+    unemployment_insurance_wages_since_prior_benefit_year: 0
+  output:
+    # The statute bars receiving benefits "in two successive benefit years". Alaska
+    # does not read the input for an unpaid benefit year.
+    ak_ui_meets_requalifying_test: true
+    ak_ui_monetarily_eligible: true
+    ak_ui: 1_044
+
+- name: Case 5, a first claim, with no history entered.
+  period: 2026
+  input:
+    state_code: AK
+    ak_ui_base_period_wages: 10_000
+    ak_ui_high_quarter_wages: 6_000
+    ak_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+  output:
+    # The defaults describe a first claim.
+    ak_ui_meets_requalifying_test: true
+    ak_ui_monetarily_eligible: true
+    ak_ui: 1_044
+
+- name: Case 6, benefits paid in the prior benefit year, with no prior amount entered.
+  period: 2026
+  input:
+    state_code: AK
+    ak_ui_base_period_wages: 10_000
+    ak_ui_high_quarter_wages: 6_000
+    ak_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_wages_since_prior_benefit_year: 5_000
+  output:
+    # An incomplete entry: a paid benefit year has a weekly benefit amount. 8 x 0 =
+    # 0 must not pass every claimant.
+    ak_ui_meets_requalifying_test: false
+    ak_ui_monetarily_eligible: false
+    ak_ui: 0
+
+- name: Case 7, a new weekly benefit amount below the prior one does not lower the test.
+  period: 2026
+  input:
+    state_code: AK
+    ak_ui_base_period_wages: 10_000
+    ak_ui_high_quarter_wages: 6_000
+    ak_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 370
+    unemployment_insurance_wages_since_prior_benefit_year: 1_000
+  output:
+    # 8 x the new 116 = 928 would pass; 8 x 370 = 2,960 does not.
+    ak_ui_meets_requalifying_test: false
+    ak_ui_monetarily_eligible: false
+    ak_ui: 0
+
+- name: Case 8, a new weekly benefit amount above the prior one does not raise the test.
+  period: 2026
+  input:
+    state_code: AK
+    ak_ui_base_period_wages: 10_000
+    ak_ui_high_quarter_wages: 6_000
+    ak_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 56
+    unemployment_insurance_wages_since_prior_benefit_year: 448
+  output:
+    # 448 = 8 x 56, below 8 x the new 116 = 928.
+    ak_ui_meets_requalifying_test: true
+    ak_ui_monetarily_eligible: true
+    ak_ui: 1_044
+
+- name: Case 9, insured wages entered alone count.
+  period: 2026
+  input:
+    state_code: AK
+    ak_ui_base_period_wages: 10_000
+    ak_ui_high_quarter_wages: 6_000
+    ak_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 248
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_984
+  output:
+    # 1,984 = 8 x 248.
+    ak_ui_meets_requalifying_test: true
+    ak_ui_monetarily_eligible: true
+    ak_ui: 1_044
+
+- name: Case 10, pay from any work above the insured wages counts in full.
+  period: 2026
+  input:
+    state_code: AK
+    ak_ui_base_period_wages: 10_000
+    ak_ui_high_quarter_wages: 6_000
+    ak_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 248
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+    unemployment_insurance_wages_since_prior_benefit_year: 1_984
+  output:
+    # 1,000 from covered work and 984 from other work. The insured 1,000 alone
+    # would fail.
+    ak_ui_meets_requalifying_test: true
+    ak_ui_monetarily_eligible: true
+    ak_ui: 1_044
+
+- name: Case 11, insured wages are part of the pay from any work and do not add to it.
+  period: 2026
+  input:
+    state_code: AK
+    ak_ui_base_period_wages: 10_000
+    ak_ui_high_quarter_wages: 6_000
+    ak_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 248
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+    unemployment_insurance_wages_since_prior_benefit_year: 1_500
+  output:
+    # The larger is 1,500 < 1,984. The sum, 2,500, would pass.
+    ak_ui_meets_requalifying_test: false
+    ak_ui_monetarily_eligible: false
+    ak_ui: 0
+
+- name: Case 12, insured wages above the any-work amount entered count in full.
+  period: 2026
+  input:
+    state_code: AK
+    ak_ui_base_period_wages: 10_000
+    ak_ui_high_quarter_wages: 6_000
+    ak_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 248
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_984
+    unemployment_insurance_wages_since_prior_benefit_year: 1_000
+  output:
+    # A conflicting entry on purpose: insured wages are part of the pay from any
+    # work. The larger, 1,984, is read.
+    ak_ui_meets_requalifying_test: true
+    ak_ui_monetarily_eligible: true
+    ak_ui: 1_044
+
+- name: Case 13, pay since the prior year began above all base-period wages.
+  period: 2026
+  input:
+    state_code: AK
+    ak_ui_base_period_wages: 2_500
+    ak_ui_high_quarter_wages: 1_250
+    ak_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 370
+    unemployment_insurance_wages_since_prior_benefit_year: 2_960
+  output:
+    # Quarters of 1,250 (October-December 2024) and 1,250 (January 1 to March 15,
+    # 2025). The 2,960 was earned after the base period, which does not limit it.
+    # 2,960 = 8 x 370. WBA 56; 2,500 / 1,250 = 2 gives 20 weeks, so the maximum is
+    # 1,120. (10 - 1) x 56 = 504.
+    ak_ui_meets_requalifying_test: true
+    ak_ui_monetarily_eligible: true
+    ak_ui_weekly_benefit_amount: 56
+    ak_ui: 504
+
+- name: Case 14, the same claimant one cent short.
+  period: 2026
+  input:
+    state_code: AK
+    ak_ui_base_period_wages: 2_500
+    ak_ui_high_quarter_wages: 1_250
+    ak_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 370
+    unemployment_insurance_wages_since_prior_benefit_year: 2_959.99
+  output:
+    # 2,959.99 < 8 x 370 = 2,960.
+    ak_ui_meets_requalifying_test: false
+    ak_ui_monetarily_eligible: false
+    ak_ui: 0
+
+- name: Case 15, a requalified claimant one cent below the base-period minimum.
+  period: 2026
+  input:
+    state_code: AK
+    ak_ui_base_period_wages: 2_499.99
+    ak_ui_high_quarter_wages: 1_250
+    ak_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 248
+    unemployment_insurance_wages_since_prior_benefit_year: 1_984
+  output:
+    # Quarters of 1,250 and 1,249.99. 2,499.99 < 2,500.
+    ak_ui_meets_requalifying_test: true
+    ak_ui_monetarily_eligible: false
+    ak_ui: 0
+
+- name: Case 16, a requalified claimant with wages in one quarter.
+  period: 2026
+  input:
+    state_code: AK
+    ak_ui_base_period_wages: 3_000
+    ak_ui_high_quarter_wages: 3_000
+    ak_ui_quarters_with_wages: 1
+    weeks_unemployed: 10
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 248
+    unemployment_insurance_wages_since_prior_benefit_year: 1_984
+  output:
+    # All 3,000 was paid in October-December 2024. 1 < 2 quarters, and nothing paid
+    # outside the high quarter makes the adjusted wages 0.
+    ak_ui_meets_requalifying_test: true
+    ak_ui_monetarily_eligible: false
+    ak_ui: 0
+
+- name: Case 17, a requalified claimant who fails only the adjusted-wage minimum.
+  period: 2026
+  input:
+    state_code: AK
+    ak_ui_base_period_wages: 3_000
+    ak_ui_high_quarter_wages: 2_750.01
+    ak_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 248
+    unemployment_insurance_wages_since_prior_benefit_year: 1_984
+  output:
+    # Quarters of 2,750.01 and 249.99. 3,000 >= 2,500 and 2 >= 2. 2,750.01 is at
+    # least 90% of 3,000, so the adjusted wages are 249.99 x 10 = 2,499.90 < 2,500.
+    ak_ui_meets_requalifying_test: true
+    ak_ui_monetarily_eligible: false
+    ak_ui: 0
+
+- name: Case 18, a requalified claimant exactly at the adjusted-wage minimum.
+  period: 2026
+  input:
+    state_code: AK
+    ak_ui_base_period_wages: 3_000
+    ak_ui_high_quarter_wages: 2_750
+    ak_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 248
+    unemployment_insurance_wages_since_prior_benefit_year: 1_984
+  output:
+    # 250 x 10 = 2,500. WBA 56; 3,000 / 2,750 = 1.09 gives 16 weeks, so the maximum
+    # is 896. (10 - 1) x 56 = 504.
+    ak_ui_meets_requalifying_test: true
+    ak_ui_monetarily_eligible: true
+    ak_ui_weekly_benefit_amount: 56
+    ak_ui: 504
+
+- name: Case 19, a requalified claimant whose wage record cannot exist.
+  period: 2026
+  input:
+    state_code: AK
+    ak_ui_base_period_wages: 10_000
+    ak_ui_high_quarter_wages: 0
+    ak_ui_quarters_with_wages: 3
+    weeks_unemployed: 10
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 248
+    unemployment_insurance_wages_since_prior_benefit_year: 1_984
+  output:
+    # Impossible on purpose: wages in three quarters with a high quarter of 0. Only
+    # the record check fails.
+    ak_ui_meets_requalifying_test: true
+    ak_ui_monetarily_eligible: false
+    ak_ui: 0
+
+- name: Case 20, work after filing meets the test at the end of week 4 of 10.
+  period: 2026
+  input:
+    state_code: AK
+    ak_ui_base_period_wages: 10_000
+    ak_ui_high_quarter_wages: 6_000
+    ak_ui_quarters_with_wages: 2
+    weeks_unemployed: 6
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 248
+    unemployment_insurance_wages_since_prior_benefit_year: 1_984
+  output:
+    # 1,500 at filing and 484 for work in the four weeks after it. ak_ui says to
+    # count only the 6 weeks from then on, the waiting week included: (6 - 1) x 116
+    # = 580.
+    ak_ui_meets_requalifying_test: true
+    ak_ui_monetarily_eligible: true
+    ak_ui: 580
+
+- name: Case 21, a part-time job kept during the claim counts.
+  period: 2026
+  input:
+    state_code: AK
+    ak_ui_base_period_wages: 10_000
+    ak_ui_high_quarter_wages: 6_000
+    ak_ui_quarters_with_wages: 2
+    ak_ui_gross_weekly_earnings: 124
+    weeks_unemployed: 10
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 248
+    unemployment_insurance_wages_since_prior_benefit_year: 1_984
+  output:
+    # The job began November 23, 2025, 16 weeks before the new claim: 16 x 124 =
+    # 1,984. Weekly payable is 116 - 0.75 x (124 - 50) = 60.50, rounded up to 61.
+    # (10 - 1) x 61 = 549.
+    ak_ui_meets_requalifying_test: true
+    ak_ui_monetarily_eligible: true
+    ak_ui_weekly_payable: 61
+    ak_ui: 549
+
+- name: Case 22, a prior benefit year that ended long ago still counts.
+  period: 2026
+  input:
+    state_code: AK
+    ak_ui_base_period_wages: 2_500
+    ak_ui_high_quarter_wages: 1_250
+    ak_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 370
+    unemployment_insurance_wages_since_prior_benefit_year: 2_500
+  output:
+    # The prior year began Sunday, March 13, 2022, and this claim is the next one.
+    # Quarters of 1,250 in April-June and July-September 2025 are the claimant's
+    # only pay since then. 2,500 < 8 x 370 = 2,960.
+    ak_ui_meets_requalifying_test: false
+    ak_ui_monetarily_eligible: false
+    ak_ui: 0
+
+- name: Case 23, two spouses who claim, one of them one cent short.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 6_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_983.99
+      person2:
+        age: 38
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 4_000
+        ak_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+      child1:
+        age: 6
+        is_tax_unit_dependent: true
+      child2:
+        age: 12
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, child1, child2]
+    households:
+      household:
+        members: [person1, person2, child1, child2]
+        state_code: AK
+  output:
+    # Person 1 is Case 2's claimant, so the allowance is lost too. Person 2 makes a
+    # first claim: WBA 116, and 10,000 / 4,000 = 2.5 gives 22 weeks. Each spouse
+    # counts both children on their own claim, so person 2's allowance stays 2 x 24
+    # = 48. (10 - 1) x (116 + 48) = 1,476, below 22 x 164 = 3,608.
+    ak_ui_meets_requalifying_test: [false, true, true, true]
+    ak_ui_monetarily_eligible: [false, true, false, false]
+    ak_ui_dependent_allowance: [0, 48, 0, 0]
+    ak_ui_maximum_benefit_amount: [0, 3_608, 0, 0]
+    ak_ui: [0, 1_476, 0, 0]
+
+- name: Case 24, the same spouses, with the first exactly at the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 6_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person2:
+        age: 38
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 4_000
+        ak_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+      child1:
+        age: 6
+        is_tax_unit_dependent: true
+      child2:
+        age: 12
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, child1, child2]
+    households:
+      household:
+        members: [person1, person2, child1, child2]
+        state_code: AK
+  output:
+    # The dependent allowance is no part of the prior amount: 8 x (248 + 48) = 2,368
+    # would fail. Person 1 gets 116 + 48 = 164 for up to 18 weeks, 2,952. Both get
+    # (10 - 1) x 164 = 1,476.
+    ak_ui_meets_requalifying_test: [true, true, true, true]
+    ak_ui_monetarily_eligible: [true, true, false, false]
+    ak_ui_dependent_allowance: [48, 48, 0, 0]
+    ak_ui_maximum_benefit_amount: [2_952, 3_608, 0, 0]
+    ak_ui: [1_476, 1_476, 0, 0]
+
+- name: Case 25, a 2027 claim at the new maximum keeps the test on the prior amount.
+  period: 2027
+  input:
+    people:
+      person1:
+        ak_ui_base_period_wages: 50_000
+        ak_ui_high_quarter_wages: 25_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 370
+        unemployment_insurance_wages_since_prior_benefit_year: 2_960
+      person2:
+        ak_ui_base_period_wages: 50_000
+        ak_ui_high_quarter_wages: 25_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 370
+        unemployment_insurance_wages_since_prior_benefit_year: 2_959.99
+    households:
+      household:
+        members: [person1, person2]
+        state_code: AK
+  output:
+    # The prior year began Sunday, March 29, 2026, and the new claim takes effect
+    # Sunday, March 28, 2027. Its base period is October 2025 to September 2026:
+    # 25,000 in October-December 2025 and 25,000 in January 1 to March 28, 2026. The
+    # pay since was earned in October 2026 to March 2027. 2,960 = 8 x 370; 8 x the
+    # new 470 = 3,760 would fail. 50,000 / 25,000 = 2 gives 20 weeks. (10 - 1) x 470
+    # = 4,230, below 20 x 470 = 9,400.
+    ak_ui_meets_requalifying_test: [true, false]
+    ak_ui_monetarily_eligible: [true, false]
+    ak_ui_weekly_benefit_amount: [470, 0]
+    ak_ui: [4_230, 0]
+
+- name: Case 26, a claim continued into 2027 meets the test with pay earned in January.
+  period: 2027
+  input:
+    people:
+      person1:
+        ak_ui_base_period_wages: {2026: 10_000, 2027: 10_000}
+        ak_ui_high_quarter_wages: {2026: 6_000, 2027: 6_000}
+        ak_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        weeks_unemployed: {2026: 0, 2027: 6}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 248}
+        unemployment_insurance_wages_since_prior_benefit_year:
+          2026: 1_500
+          2027: 1_984
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: AK, 2027: AK}
+  output:
+    # The prior year began Sunday, November 2, 2025, and the new claim takes effect
+    # Sunday, November 1, 2026. Its base period is July 2025 to June 2026: 6,000 in
+    # July-September 2025 and 4,000 in October. Pay since November 2, 2025 is 1,500
+    # in July-October 2026 and 484 in January 2027. The claimant is then out of work
+    # for 6 weeks. The base-period wages are entered again, so the WBA stays 116; at
+    # these wages the 2026 and 2027 amounts agree. (6 - 1) x 116 = 580.
+    ak_ui_weekly_benefit_amount: 116
+    ak_ui_meets_requalifying_test: true
+    ak_ui_monetarily_eligible: true
+    ak_ui: 580
+
+- name: Case 27, claim history entered for 2026 stays in the same dollars in 2027.
+  period: 2027
+  input:
+    people:
+      person1:
+        ak_ui_base_period_wages: {2026: 10_000, 2027: 10_000}
+        ak_ui_high_quarter_wages: {2026: 6_000, 2027: 6_000}
+        ak_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        weeks_unemployed: {2026: 10, 2027: 10}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 248}
+        unemployment_insurance_wages_since_prior_benefit_year: {2026: 1_983.99}
+      person2:
+        ak_ui_base_period_wages: {2026: 10_000, 2027: 10_000}
+        ak_ui_high_quarter_wages: {2026: 6_000, 2027: 6_000}
+        ak_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        weeks_unemployed: {2026: 10, 2027: 10}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 248}
+        unemployment_insurance_wages_since_prior_benefit_year: {2026: 1_984}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: AK, 2027: AK}
+  output:
+    # This checks only how entered values carry over, not one claim's real history.
+    # The prior amount and the pay do not grow with incomes: 8 x 248 = 1,984, as in
+    # Cases 1 and 2. (10 - 1) x 116 = 1,044.
+    unemployment_insurance_received_in_prior_benefit_year: [true, true]
+    unemployment_insurance_prior_weekly_benefit_amount: [248, 248]
+    unemployment_insurance_wages_since_prior_benefit_year: [1_983.99, 1_984]
+    ak_ui_meets_requalifying_test: [false, true]
+    ak_ui_monetarily_eligible: [false, true]
+    ak_ui: [0, 1_044]
+
+- name: Case 28, the test applies in 2008, the first year with Alaska amounts.
+  period: 2008
+  input:
+    people:
+      person1:
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 6_000
+        ak_ui_quarters_with_wages: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person2:
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 6_000
+        ak_ui_quarters_with_wages: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_983.99
+    households:
+      household:
+        members: [person1, person2]
+        state_code: AK
+  output:
+    # Cases 1 and 2 in 2008: the prior year began Sunday, March 18, 2007, and the new
+    # claim takes effect Sunday, March 16, 2008. Its base period is October 2006 to
+    # September 2007: 6,000 in October-December 2006 and 4,000 in January 1 to March
+    # 17, 2007. The pay since was earned in October 2007 to March 2008. The 2008
+    # base-period minimum is 1,000.
+    ak_ui_meets_requalifying_test: [true, false]
+    ak_ui_monetarily_eligible: [true, false]
