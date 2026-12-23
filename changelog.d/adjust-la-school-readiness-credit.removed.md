@@ -1,0 +1,1 @@
+Removed the combined `la_school_readiness_credit`, `la_school_readiness_credit_refundable`, `la_school_readiness_credit_non_refundable`, and `la_school_readiness_credit_refundable_eligible` variables in favor of the separate refundable and non-refundable variables.
