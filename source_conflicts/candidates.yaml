@@ -32336,6 +32336,35 @@ candidates:
     retroactive quarter, so the flag describes the group as covered in every month. The flag
     names a group only; final medically needy eligibility in the model still requires an aged, blind or disabled
     person. Case 27 of is_in_medicaid_medically_needy_category.yaml pins this reading.
+- id: us-ky:ui-requalifying-covered-work
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Must the wages that Kentucky requires before it pays benefits in a later benefit year, five times the earlier weekly benefit rate, come from covered work, or does pay from any work count?
+  sources:
+  - kind: statute
+    citation: KRS 341.355
+    url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=39674#page=1
+  - kind: statute
+    citation: KRS 341.055(10)
+    url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=51337
+  - kind: guidance
+    citation: U.S. Department of Labor, Comparison of State Unemployment Insurance Laws 2021, Table 3-4 (PDF page 8), Kentucky row
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2021/monetary.pdf#page=8
+  readings:
+    statute: Covered work only. KRS 341.355 bars benefits unless the worker "returned to work and earned wages in covered employment equal to at least five (5) times his or her weekly benefit rate established for the previous benefit year". KRS 341.055 lists the work that is not covered employment.
+    other: Any work. The federal table lists 5 for Kentucky and leaves its "Wages Must Be in Insured Work" column blank. The blank is the only sign of this reading; the table does not say that uncovered work counts.
+  example: 'A claimant had a $500 weekly benefit rate in a Kentucky benefit year that began on February 16, 2025 and files again in the week of February 15, 2026. Base-period wages, all from covered Kentucky work and paid as earned, are $7,000 in October to December 2024, $3,500 from January 1 to February 15, 2025, $1,000 in April to June 2025 and $500 in July to September 2025. The new weekly benefit rate is 1.1923% × $12,000 = $143.08, rounded to $143, and every base-period test is met: $7,000 is at least $1,500, $12,000 is at least 1.5 × $7,000 = $10,500, $5,000 outside the high quarter is at least $1,500, and $1,500 in the last two quarters is at least 8 × $143 = $1,144. In October to December 2025 the claimant also earned and was paid $1,000 as an insurance agent paid only by commission, which KRS 341.055(10) leaves out of covered employment; the insurer did not elect coverage. The claimant has done no other work since February 16, 2025. The test asks for 5 × $500 = $2,500. The claimant is out of work for 10 weeks in 2026, the unpaid waiting week included, with no earnings. Under the first reading $1,500 counts and the claimant gets nothing. Under the second, $2,500 counts and the claimant gets 9 × $143 = $1,287, below the $2,288 maximum.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ky/elc/unemployment_insurance/ky_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/ky/elc/unemployment_insurance/ky_ui.py
+    prs:
+    - [PR_URL]
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The model tests the insured-wages input, and ky_ui tells users to leave out work that KRS 341.055 excludes. Work covered only by another state's law is a separate question that the statute does not settle; ky_ui says so. The federal table is from 2021; the 2025 edition could not be opened. The state's claimant and employer guides do not mention the test.
 - id: us-ma:medicaid-medically-needy-family-groups
   program: medicaid
   years:

@@ -1,0 +1,491 @@
+# KRS 341.355: a claimant with an earlier benefit year needs wages from covered
+# work since that year began of at least 5 x that year's weekly benefit rate.
+#
+# Dates in Cases 1-19: the earlier benefit year began Sunday, February 16, 2025
+# (base period October 2023 to September 2024) and the new one Sunday, February
+# 15, 2026, 52 weeks later. The new base period is October 2024 to September 2025.
+# October-December 2024 and January 1 to February 15, 2025 can hold pay from
+# before the earlier year began. April-September 2025 falls wholly after it.
+# October 2025 to February 14, 2026 is after the base period but counts too.
+#
+# Wages, unless a case gives others: $7,000 in October-December 2024, $3,500 in
+# January 1 to February 15, 2025, $1,000 in April-June and $500 in July-September
+# 2025. New weekly benefit rate (WBR) = floor(12,000 x 1.1923% + 0.5) = 143.
+# 7,000 >= 1,500; 12,000 >= 1.5 x 7,000 = 10,500; 5,000 >= 1,500 outside the high
+# quarter; 1,500 >= 8 x 143 = 1,144. Maximum = min(16 x 143, 12,000 / 3) = 2,288.
+# Ten weeks out of work pay (10 - 1) x 143 = 1,287. The prior rate is $500, below
+# the $694 maximum for that year, so the test is 5 x 500 = 2,500.
+
+- name: Case 1, wages exactly 5 x the prior weekly benefit rate, with nothing paid in the earlier year.
+  period: 2026
+  input:
+    state_code: KY
+    ky_ui_high_quarter_wages: 7_000
+    ky_ui_base_period_wages: 12_000
+    ky_ui_last_two_quarters_wages: 1_500
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 500
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
+  output:
+    # $1,500 in April-September 2025 and $1,000 in October-December 2025. 2,500 =
+    # 5 x 500. The defaults leave the claimant unmarked as paid.
+    ky_ui_meets_requalifying_test: true
+    ky_ui_monetarily_eligible: true
+    ky_ui: 1_287
+
+- name: Case 2, wages one cent below 5 x the prior weekly benefit rate.
+  period: 2026
+  input:
+    state_code: KY
+    ky_ui_high_quarter_wages: 7_000
+    ky_ui_base_period_wages: 12_000
+    ky_ui_last_two_quarters_wages: 1_500
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 500
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_499.99
+  output:
+    # 2,499.99 < 2,500. The base-period tests are met and the weekly amounts stay
+    # at 143, but nothing is paid.
+    ky_ui_meets_requalifying_test: false
+    ky_ui_monetarily_eligible: false
+    ky_ui_weekly_benefit_amount: 143
+    ky_ui_weekly_payable: 143
+    ky_ui: 0
+
+- name: Case 3, a new weekly benefit rate below the prior one does not lower the test.
+  period: 2026
+  input:
+    state_code: KY
+    ky_ui_high_quarter_wages: 7_000
+    ky_ui_base_period_wages: 12_000
+    ky_ui_last_two_quarters_wages: 1_500
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 500
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+  output:
+    # No work after September 2025. 5 x the new 143 = 715 would pass; 5 x 500 =
+    # 2,500 does not. Every base-period test is met.
+    ky_ui_meets_requalifying_test: false
+    ky_ui_monetarily_eligible: false
+    ky_ui: 0
+
+- name: Case 4, a new weekly benefit rate above the prior one does not raise the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        ky_ui_high_quarter_wages: 7_000
+        ky_ui_base_period_wages: 12_000
+        ky_ui_last_two_quarters_wages: 1_500
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 500
+      person2:
+        ky_ui_high_quarter_wages: 7_000
+        ky_ui_base_period_wages: 12_000
+        ky_ui_last_two_quarters_wages: 1_500
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 499.99
+    households:
+      household:
+        members: [person1, person2]
+        state_code: KY
+  output:
+    # Of the $1,500 paid in April-September 2025, person1 earned $500 by work in
+    # April. The other $1,000 is commissions on sales made in 2024, paid monthly
+    # as the customers paid. They are base-period wages when paid, but not pay for
+    # work since the earlier year began. 500 = 5 x 100, below 5 x the new 143 =
+    # 715. Person2 has $499.99 and $1,000.01. The 1,500 of last-two-quarter wages
+    # does not stand in for pay since the earlier year: 499.99 < 500.
+    ky_ui_meets_requalifying_test: [true, false]
+    ky_ui_monetarily_eligible: [true, false]
+    ky_ui: [1_287, 0]
+
+- name: Case 5, a claimant marked only as paid in the earlier year is tested.
+  period: 2026
+  input:
+    state_code: KY
+    ky_ui_high_quarter_wages: 7_000
+    ky_ui_base_period_wages: 12_000
+    ky_ui_last_two_quarters_wages: 1_500
+    weeks_unemployed: 10
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 500
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_499.99
+  output:
+    # A claimant paid in a benefit year had one. 2,499.99 < 2,500.
+    ky_ui_meets_requalifying_test: false
+    ky_ui_monetarily_eligible: false
+    ky_ui: 0
+
+- name: Case 6, a claimant marked only as paid in the earlier year who has requalified.
+  period: 2026
+  input:
+    state_code: KY
+    ky_ui_high_quarter_wages: 7_000
+    ky_ui_base_period_wages: 12_000
+    ky_ui_last_two_quarters_wages: 1_500
+    weeks_unemployed: 10
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 500
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
+  output:
+    # 2,500 = 5 x 500.
+    ky_ui_meets_requalifying_test: true
+    ky_ui_monetarily_eligible: true
+    ky_ui: 1_287
+
+- name: Case 7, no earlier benefit year, with a prior rate and wages still entered.
+  period: 2026
+  input:
+    state_code: KY
+    ky_ui_high_quarter_wages: 7_000
+    ky_ui_base_period_wages: 12_000
+    ky_ui_last_two_quarters_wages: 1_500
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: false
+    unemployment_insurance_received_in_prior_benefit_year: false
+    unemployment_insurance_prior_weekly_benefit_amount: 500
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+  output:
+    # An inconsistent entry on purpose. 1,500 < 2,500 would fail, but nothing marks
+    # an earlier year, so there is no test.
+    ky_ui_meets_requalifying_test: true
+    ky_ui_monetarily_eligible: true
+    ky_ui: 1_287
+
+- name: Case 8, a first claim, with no history entered.
+  period: 2026
+  input:
+    state_code: KY
+    ky_ui_high_quarter_wages: 7_000
+    ky_ui_base_period_wages: 12_000
+    ky_ui_last_two_quarters_wages: 1_500
+    weeks_unemployed: 10
+  output:
+    # The defaults describe a first claim.
+    ky_ui_meets_requalifying_test: true
+    ky_ui_monetarily_eligible: true
+    ky_ui: 1_287
+
+- name: Case 9, an earlier benefit year with no prior rate entered.
+  period: 2026
+  input:
+    state_code: KY
+    ky_ui_high_quarter_wages: 7_000
+    ky_ui_base_period_wages: 12_000
+    ky_ui_last_two_quarters_wages: 1_500
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 10_000
+  output:
+    # An incomplete entry: a benefit year has a weekly benefit rate. 5 x 0 = 0 must
+    # not pass every claimant.
+    ky_ui_meets_requalifying_test: false
+    ky_ui_monetarily_eligible: false
+    ky_ui: 0
+
+- name: Case 10, an earlier benefit year with no wages entered since it began.
+  period: 2026
+  input:
+    state_code: KY
+    ky_ui_high_quarter_wages: 7_000
+    ky_ui_base_period_wages: 12_000
+    ky_ui_last_two_quarters_wages: 1_500
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 500
+  output:
+    # An incomplete entry: the April-September 2025 pay belongs here too. 0 <
+    # 2,500.
+    ky_ui_meets_requalifying_test: false
+    ky_ui_monetarily_eligible: false
+    ky_ui: 0
+
+- name: Case 11, pay from work that is not covered does not count.
+  period: 2026
+  input:
+    state_code: KY
+    ky_ui_high_quarter_wages: 7_000
+    ky_ui_base_period_wages: 12_000
+    ky_ui_last_two_quarters_wages: 1_500
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 500
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+    unemployment_insurance_wages_since_prior_benefit_year: 50_000
+  output:
+    # KRS 341.355 asks for wages "in covered employment". The model reads only the
+    # insured 1,500 < 2,500.
+    ky_ui_meets_requalifying_test: false
+    ky_ui_monetarily_eligible: false
+    ky_ui: 0
+
+- name: Case 12, pay since the earlier year began above all base-period wages.
+  period: 2026
+  input:
+    state_code: KY
+    ky_ui_high_quarter_wages: 1_500
+    ky_ui_base_period_wages: 3_000
+    ky_ui_last_two_quarters_wages: 1_000
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 694
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 3_470
+  output:
+    # Quarters of $1,500, $500, $500 and $500, oldest first, then $2,470 in October
+    # 2025 to January 2026. 1,000 + 2,470 = 3,470 = 5 x 694, the highest rate for a
+    # year begun in February 2025. A cap at the base-period 3,000 would fail it.
+    # WBR = floor(35.769 + 0.5) = 36, raised to 39. Maximum = max(min(16 x 39,
+    # 3,000 / 3), 12 x 39) = 624. (10 - 1) x 39 = 351.
+    ky_ui_meets_requalifying_test: true
+    ky_ui_monetarily_eligible: true
+    ky_ui_weekly_benefit_amount: 39
+    ky_ui: 351
+
+- name: Case 13, work after filing meets the test, with only the later weeks entered.
+  period: 2026
+  input:
+    state_code: KY
+    ky_ui_high_quarter_wages: 7_000
+    ky_ui_base_period_wages: 12_000
+    ky_ui_last_two_quarters_wages: 1_500
+    weeks_unemployed: 8
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 500
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
+  output:
+    # $1,500 at filing, then $1,000 for two weeks of full-time covered work. The
+    # claimant is then out of work for 8 weeks, the waiting week included: (8 - 1)
+    # x 143 = 1,001.
+    ky_ui_meets_requalifying_test: true
+    ky_ui_monetarily_eligible: true
+    ky_ui: 1_001
+
+- name: Case 14, a part-time job that never stopped counts.
+  period: 2026
+  input:
+    state_code: KY
+    ky_ui_high_quarter_wages: 7_000
+    ky_ui_base_period_wages: 13_100
+    ky_ui_last_two_quarters_wages: 2_600
+    weeks_unemployed: 10
+    ky_ui_gross_weekly_earnings: 100
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 500
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 5_200
+  output:
+    # The job has paid $100 a week since before February 16, 2025: 52 x 100 = 5,200
+    # since then, above 2,500. Quarters of $7,000, $3,500, $1,300 and $1,300, oldest
+    # first. WBR = floor(156.19 + 0.5) = 156, and 2,600 >= 8 x 156 = 1,248. Payable
+    # 156 - 80% x 100 = 76. (10 - 1) x 76 = 684, below 16 x 156 = 2,496.
+    ky_ui_meets_requalifying_test: true
+    ky_ui_monetarily_eligible: true
+    ky_ui_weekly_benefit_amount: 156
+    ky_ui_weekly_payable: 76
+    ky_ui: 684
+
+- name: Case 15, a requalified claimant below only the high-quarter minimum.
+  period: 2026
+  input:
+    state_code: KY
+    ky_ui_high_quarter_wages: 1_499
+    ky_ui_base_period_wages: 2_999
+    ky_ui_last_two_quarters_wages: 500
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 39
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 500
+  output:
+    # Quarters of $1,499, $1,000, $300 and $200. 1,499 < 1,500. 2,999 >= 1.5 x 1,499
+    # = 2,248.50; 1,500 outside the high quarter; 500 >= 8 x 39 = 312. 500 >= 5 x 39
+    # = 195.
+    ky_ui_meets_requalifying_test: true
+    ky_ui_monetarily_eligible: false
+    ky_ui: 0
+
+- name: Case 16, a requalified claimant below only 1.5 x high-quarter wages.
+  period: 2026
+  input:
+    state_code: KY
+    ky_ui_high_quarter_wages: 8_000
+    ky_ui_base_period_wages: 11_999
+    ky_ui_last_two_quarters_wages: 1_500
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 500
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
+  output:
+    # Quarters of $8,000, $2,499, $1,000 and $500. 11,999 < 1.5 x 8,000 = 12,000.
+    # 8,000 >= 1,500; 3,999 outside the high quarter; 1,500 >= 8 x 143 = 1,144.
+    ky_ui_meets_requalifying_test: true
+    ky_ui_monetarily_eligible: false
+    ky_ui: 0
+
+- name: Case 17, a requalified claimant below only the minimum outside the high quarter.
+  period: 2026
+  input:
+    state_code: KY
+    ky_ui_high_quarter_wages: 2_000
+    ky_ui_base_period_wages: 3_499
+    ky_ui_last_two_quarters_wages: 500
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 39
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 500
+  output:
+    # Quarters of $2,000, $999, $300 and $200. 1,499 < 1,500 outside the high
+    # quarter. 2,000 >= 1,500; 3,499 >= 1.5 x 2,000 = 3,000; WBR = floor(41.72 +
+    # 0.5) = 42, and 500 >= 8 x 42 = 336. 500 >= 195.
+    ky_ui_meets_requalifying_test: true
+    ky_ui_monetarily_eligible: false
+    ky_ui: 0
+
+- name: Case 18, a requalified claimant below only 8 x the new rate in the last two quarters.
+  period: 2026
+  input:
+    state_code: KY
+    ky_ui_high_quarter_wages: 7_000
+    ky_ui_base_period_wages: 12_000
+    ky_ui_last_two_quarters_wages: 1_143
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 500
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
+  output:
+    # Quarters of $7,000, $3,857, $643 and $500, then $1,357 after the base period.
+    # 1,143 < 8 x 143 = 1,144. 7,000 >= 1,500; 12,000 >= 10,500; 5,000 outside the
+    # high quarter. 1,143 + 1,357 = 2,500.
+    ky_ui_meets_requalifying_test: true
+    ky_ui_monetarily_eligible: false
+    ky_ui: 0
+
+- name: Case 19, two claimants in one household, one short of the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        ky_ui_high_quarter_wages: 7_000
+        ky_ui_base_period_wages: 12_000
+        ky_ui_last_two_quarters_wages: 1_500
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+      person2:
+        ky_ui_high_quarter_wages: 7_000
+        ky_ui_base_period_wages: 12_000
+        ky_ui_last_two_quarters_wages: 1_500
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: KY
+  output:
+    # Each needs 2,500 of their own pay. Together they have 4,000.
+    ky_ui_meets_requalifying_test: [false, true]
+    ky_ui_monetarily_eligible: [false, true]
+    ky_ui: [0, 1_287]
+    modeled_state_unemployment_compensation: [0, 1_287]
+
+- name: Case 20, claim history entered for 2026 stays in the same dollars in 2028.
+  period: 2028
+  input:
+    people:
+      person1:
+        ky_ui_high_quarter_wages: {2026: 7_000}
+        ky_ui_base_period_wages: {2026: 12_000}
+        ky_ui_last_two_quarters_wages: {2026: 1_500}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 500}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_499.99}
+      person2:
+        ky_ui_high_quarter_wages: {2026: 7_000}
+        ky_ui_base_period_wages: {2026: 12_000}
+        ky_ui_last_two_quarters_wages: {2026: 1_500}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 500}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_500}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: KY, 2028: KY}
+  output:
+    # This checks only how the inputs carry over, not one claim's real history.
+    # The prior rate and the pay do not grow with incomes: 5 x 500 = 2,500, as in
+    # Cases 1 and 2. The base-period wages do grow, at one rate. The last two
+    # quarters stay 12.5% of the total, above 8 x 1.1923% = 9.54%.
+    unemployment_insurance_has_prior_benefit_year: [true, true]
+    unemployment_insurance_prior_weekly_benefit_amount: [500, 500]
+    unemployment_insurance_insured_wages_since_prior_benefit_year: [2_499.99, 2_500]
+    ky_ui_meets_requalifying_test: [false, true]
+    ky_ui_monetarily_eligible: [false, true]
+
+- name: Case 21, a claim continued into 2027 meets the test with work after filing.
+  period: 2027
+  input:
+    people:
+      person1:
+        ky_ui_high_quarter_wages: {2026: 7_000, 2027: 7_000}
+        ky_ui_base_period_wages: {2026: 12_000, 2027: 12_000}
+        ky_ui_last_two_quarters_wages: {2026: 1_500, 2027: 1_500}
+        weeks_unemployed: {2026: 0, 2027: 9}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 500}
+        unemployment_insurance_insured_wages_since_prior_benefit_year:
+          2026: 1_500
+          2027: 2_500
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: KY, 2027: KY}
+  output:
+    # The earlier year began Sunday, November 2, 2025, and this claim's Sunday,
+    # November 1, 2026. Its base period is July 2025 to June 2026: $7,000 in
+    # July-September 2025, $3,500 in October 2025, $1,000 in January-March 2026 and
+    # $500 in April-June. Pay since November 2, 2025 is that $1,500 and $1,000 for
+    # covered work in January 2027. The claimant is then out of work for 9 weeks.
+    # The base-period wages are entered again, so the WBR stays 143. (9 - 1) x 143
+    # = 1,144.
+    ky_ui_weekly_benefit_amount: 143
+    ky_ui_meets_requalifying_test: true
+    ky_ui_monetarily_eligible: true
+    ky_ui: 1_144
+
+- name: Case 22, a claim at the maximum filed after July 5, 2026 gets the January 1 maximum.
+  period: 2026
+  input:
+    state_code: KY
+    ky_ui_high_quarter_wages: 30_000
+    ky_ui_base_period_wages: 62_800
+    ky_ui_last_two_quarters_wages: 5_800
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 720
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 5_800
+  output:
+    # This records a limit of the model that ky_ui describes. The earlier year began
+    # Sunday, August 3, 2025, and this claim's Sunday, August 2, 2026. Its base
+    # period is April 2025 to March 2026: quarters of $30,000, $27,000 (all in
+    # July 2025), $3,000 and $2,800. 5,800 >= 5 x 720 = 3,600. 1.1923% x 62,800 =
+    # 748.76, so the law's rate is the 746 maximum and 8 x 746 = 5,968 > 5,800
+    # refuses the claim. The model uses 720: 8 x 720 = 5,760 passes, and it pays
+    # (10 - 1) x 720 = 6,480.
+    ky_ui_weekly_benefit_amount: 720
+    ky_ui_meets_requalifying_test: true
+    ky_ui_monetarily_eligible: true
+    ky_ui: 6_480
