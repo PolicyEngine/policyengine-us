@@ -224,3 +224,24 @@
   output:
     # The larger is 2,230 = 5 x 446.
     mi_ui_meets_requalifying_test: true
+
+- name: Case 12, pay from any work above the insured wages counts in full.
+  period: 2026
+  input:
+    people:
+      person1:
+        mi_ui_high_quarter_wages: 10_000
+        mi_ui_base_period_wages: 16_000
+        mi_ui_quarters_with_wages: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 446
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 2_230
+    households:
+      household:
+        members: [person1]
+        state_code: MI
+  output:
+    # The larger is 2,230 = 5 x 446. The insured 1,500 alone would fail.
+    mi_ui_meets_requalifying_test: true
+    mi_ui_monetarily_eligible: true

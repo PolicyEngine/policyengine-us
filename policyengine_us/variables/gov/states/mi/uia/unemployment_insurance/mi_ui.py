@@ -20,9 +20,9 @@ class mi_ui(Variable):
       year, dependents included, before any cut for earnings. If it changed
       during that year, enter the last one: the state raised the rate on
       claims filed January 1 to April 1, 2025. If a correction came after that
-      year ended, enter the corrected rate; the law does not settle that
-      case, so this is the model's choice. A claimant marked as paid whose prior rate is left at zero
-      gets no benefits.
+      year ended, enter the corrected rate; the law does not settle that case,
+      so this is the model's choice. A claimant marked as paid whose prior
+      rate is left at zero gets no benefits.
     - Pay to include: pay for any work since the prior benefit year began, in
       any state, whether or not unemployment insurance covers the job. MCL
       421.44(1) defines remuneration as "all compensation paid for personal
@@ -31,8 +31,9 @@ class mi_ui(Variable):
       benefits. The model reads this test the same way, so include pay for
       your own services in self-employment. No decision we found applies this
       test to it, and the law does not settle whether to count that pay before
-      or after business costs. The state's 2021 web page counted only pay from
-      "a liable employer", so it may refuse other pay.
+      or after business costs; the model counts whatever is entered. The
+      state's 2021 web page counted only pay from "a liable employer", so it
+      may refuse other pay.
     - Pay to leave out: non-cash pay, such as room and board, for farm or
       household work (MCL 421.44(1)); government pay for National Guard
       service or similar service for another state or the United States, and
@@ -43,13 +44,14 @@ class mi_ui(Variable):
     - Count pay received by the day the new claim is filed. Pay still unpaid
       21 days after its pay period ended counts as received on that 21st day.
       Back pay that an employer or legal authority assigns to particular weeks
-      counts as paid in the calendar quarter of those weeks, so include the
-      part for weeks between the start of the prior benefit year and the
-      filing day, even if it arrives later (MCL 421.44(1)). Leave out other
-      pay not yet received. The law does not name the cutoff day; these
-      instructions use the filing day. Later work does not repair that claim,
-      but a claimant can file again after earning enough. Then describe the
-      later claim.
+      counts as paid in the calendar quarter of those weeks, even if it
+      arrives later (MCL 421.44(1)). The law does not say how much of it
+      counts in the quarter the new claim is filed; the model's choice is the
+      part for weeks up to the filing day. Leave out back pay for weeks before
+      the prior benefit year began, and other pay not yet received. The law
+      does not name the cutoff day either; using the filing day is also the
+      model's choice. Later work does not repair that claim, but a claimant
+      can file again after earning enough. Then describe the later claim.
     - Only the most recent earlier benefit year is tested. The law does not
       settle whether an older paid year counts when the most recent one had no
       payment.

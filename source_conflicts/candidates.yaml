@@ -11089,7 +11089,7 @@ candidates:
   readings:
     statute: 'The claimant must have "worked and received remuneration in an amount equal to at least 5 times" the prior rate. Section 421.44(1) defines remuneration as "all compensation paid for personal services", while the narrower § 421.44(2) term, wages, is "remuneration paid by employers for employment". Pay from any work counts.'
     other: 'The page asks for a claimant who "Worked after your prior benefit year began" and has "Been paid, by a liable employer, at least five times the last weekly benefit amount that was in effect on your prior benefit year." Only pay from a liable employer counts; the page does not define the term.'
-  example: A claimant paid at $446 a week in the prior benefit year files again in 2026 with no dependents, a high quarter of $10,000 and base-period wages of $16,000 in two quarters. Since that year began the claimant has earned $2,230, all in a job that Michigan's unemployment insurance does not cover. The statute counts it, which meets 5 × $446 = $2,230, and 10 weeks pay 10 × $410 = $4,100. The page's test leaves it out and pays nothing.
+  example: A claimant paid at $446 a week in the prior benefit year files again in 2026 with no dependents, a high quarter of $10,000 and base-period wages of $16,000 in two quarters. The prior benefit year ended within the last six calendar quarters. Since it began the claimant has worked for, and by the day of filing been paid, $2,230, all for personal services to someone who is not a liable employer. The statute counts it, which meets 5 × $446 = $2,230, and 10 weeks pay 10 × $410 = $4,100. The page's test leaves it out and pays nothing.
   pe_us:
     follows: statute
     code:
@@ -11115,7 +11115,7 @@ candidates:
   readings:
     statute: 'Yes. "A benefit year shall not be established unless, after the beginning of the immediately preceding benefit year during which the individual received benefits, the individual worked and received remuneration in an amount equal to at least 5 times the individual''s most recent state weekly benefit rate in effect during the individual''s immediately preceding benefit year."'
     other: 'Asked "If a previous claim has been paid out, will that affect my eligibility on a new claim?", the page answers "If the weeks claimed are on a previously ended benefit year, No." The page then explains that weeks left over from a previous claim do not carry over, so the answer may concern unused weeks rather than this test.'
-  example: A claimant paid at $446 a week in the prior benefit year files again in 2026 with no dependents, a high quarter of $10,000 and base-period wages of $16,000 in two quarters, and has earned $2,000 since that year began. The statute asks for 5 × $446 = $2,230, so the claimant gets nothing. Under the page's answer, 10 weeks pay 10 × $410 = $4,100.
+  example: A claimant paid at $446 a week in the prior benefit year files again in 2026 with no dependents, a high quarter of $10,000 and base-period wages of $16,000 in two quarters, and has earned and been paid $2,000 since that year began. The statute asks for 5 × $446 = $2,230, so the claimant gets nothing. Under the page's answer, 10 weeks pay 10 × $410 = $4,100.
   pe_us:
     follows: statute
     code:
