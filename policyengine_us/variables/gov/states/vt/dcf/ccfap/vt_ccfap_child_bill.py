@@ -25,11 +25,13 @@ def restore_vt_pooled_bill(spm_unit, year, bill, minors_only):
 
     Once anyone in the simulation enters a charge, Core stops splitting every
     unit's bill among its children, and the charges it adds up come to zero.
-    vt_ccfap_child_bill still splits it, so the bill counts here too.
+    vt_ccfap_child_bill still splits it, so the bill counts here too. That
+    variable can also give a share to an 18-year-old in care whom
+    shares_childcare_bill leaves out.
     """
     person = spm_unit.members
     charge = "pre_subsidy_childcare_expenses"
-    if not has_input_for_period(person.simulation, charge, year):
+    if minors_only and not has_input_for_period(person.simulation, charge, year):
         return bill
     unit_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
     reports_charge = reports_childcare_charge(person, year)

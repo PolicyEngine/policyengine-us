@@ -149,3 +149,98 @@
   output:
     vt_ccfap_child_bill: [0, 0]
     child_care_subsidies: 0
+
+- name: Care hours for a child in free care don't say which sibling runs up the bill.
+  # The five-year-old and the teenager split 10,400 evenly, as when no one enters hours.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      infant:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 0
+      kindergartner:
+        age: 5
+        is_tax_unit_dependent: true
+      teenager:
+        age: 14
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [parent, infant, kindergartner, teenager]
+        spm_unit_pre_subsidy_childcare_expenses: 10_400
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 0
+    households:
+      household:
+        members: [parent, infant, kindergartner, teenager]
+        state_code: VT
+  output:
+    vt_ccfap_child_bill: [0, 0, 5_200, 5_200]
+
+- name: What the state pays for a child in free care pays none of a sibling's bill.
+  # The state pays 439 a week for each child. The four-year-old's center bills 600.
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    people:
+      parent:
+        age: 40
+      three_year_old:
+        age: 3
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 35
+        pre_subsidy_childcare_expenses: 0
+      four_year_old:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 35
+    spm_units:
+      spm_unit:
+        members: [parent, three_year_old, four_year_old]
+        spm_unit_pre_subsidy_childcare_expenses: 31_200
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 0
+    households:
+      household:
+        members: [parent, three_year_old, four_year_old]
+        state_code: VT
+  output:
+    vt_ccfap_child_payment: [0, 22_828, 22_828]
+    child_care_subsidies: 45_656
+    child_care_subsidies_above_provider_bills: 22_828
+    childcare_expenses: 8_372
+    household_child_care_subsidies: 22_828
+
+- name: Household benefits count no more than the bill of an 18-year-old in care.
+  # shares_childcare_bill leaves out a disabled 18-year-old who lives with no one 19 or
+  # older, but their care hours give them the unit's bill.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      young_adult:
+        age: 18
+        is_disabled: true
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 35
+      other_adult:
+        age: 18
+        is_tax_unit_dependent: false
+    spm_units:
+      spm_unit:
+        members: [young_adult, other_adult]
+        spm_unit_pre_subsidy_childcare_expenses: 5_200
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 0
+    households:
+      household:
+        members: [young_adult, other_adult]
+        state_code: VT
+  output:
+    vt_ccfap_child_bill: [5_200, 0]
+    household_child_care_subsidies: 5_200

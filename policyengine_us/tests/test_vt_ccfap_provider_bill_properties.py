@@ -14,7 +14,8 @@ For generated eligible families with up to three children:
 2. That family owes each provider between nothing and its whole bill, and its
    expense plus the counted subsidy equals the bills.
 3. When the household enters one bill for the unit, the family owes the bill
-   less the whole subsidy, floored at zero.
+   less the subsidy, floored at zero. The subsidy leaves out what the state pays
+   for a child in reported free care.
 4. A family gets the same results alone and beside another family, whichever
    way each of them enters its charges.
 5. With no subsidy, the family owes its whole bill.
@@ -44,7 +45,7 @@ children = st.lists(
             "hours": st.sampled_from([0, 10, 35]),
             "provider": st.integers(min_value=0, max_value=1),
             # None leaves the charge out. 0 reports free care.
-            "bill": st.none() | st.integers(min_value=0, max_value=800),
+            "bill": st.none() | st.just(0) | st.integers(min_value=0, max_value=800),
             "after_school": st.sampled_from([0, 0, 0, 60]),
         }
     ),
@@ -66,6 +67,11 @@ def kid(age, hours, provider, bill, after_school=0):
 
 def without_charges(kids):
     return [{**kid, "bill": None} for kid in kids]
+
+
+def without_positive_charges(kids):
+    """Free care or no entry for each child."""
+    return [{**kid, "bill": 0 if kid["bill"] == 0 else None} for kid in kids]
 
 
 def family(kids, weekly_share, unit_bill=0, subsidy=None):
@@ -245,6 +251,40 @@ def test_one_bill_for_the_unit_nets_the_whole_subsidy(
     )
 
 
+@settings(max_examples=15, deadline=None)
+# The three-year-old's center takes $439 a week, and the four-year-old's bills 600.
+@example(
+    kids=[kid(3, 35, 0, 0), kid(4, 35, 0, None)],
+    weekly_share=0,
+    unit_bill=600,
+    year=2026,
+)
+@given(
+    kids=children.map(without_positive_charges).filter(
+        lambda kids: {kid["bill"] for kid in kids} == {0, None}
+    ),
+    weekly_share=SHARES,
+    unit_bill=st.integers(min_value=1, max_value=1_500),
+    year=YEARS,
+)
+def test_free_care_leaves_a_siblings_bill_alone(kids, weekly_share, unit_bill, year):
+    kids = [{**child, "after_school": 0} for child in kids]
+    simulation = simulate([family(kids, weekly_share, unit_bill)], year)
+    got = unit_results(simulation, year)
+    payments = simulation.calculate("vt_ccfap_child_payment", year)[1:]
+    free = np.array([child["bill"] == 0 for child in kids])
+    bill, pays = unit_bill * WEEKS, float(payments[~free].sum())
+    assert got["child_care_subsidies_above_provider_bills"] == pytest.approx(
+        float(payments[free].sum()), abs=TOLERANCE
+    )
+    assert got["childcare_expenses"] == pytest.approx(
+        max(bill - pays, 0), abs=TOLERANCE
+    )
+    assert got["household_child_care_subsidies"] == pytest.approx(
+        min(pays, bill), abs=TOLERANCE
+    )
+
+
 @settings(max_examples=20, deadline=None)
 # One bill for the unit beside a family that enters its child's charge.
 @example(
@@ -260,11 +300,11 @@ def test_one_bill_for_the_unit_nets_the_whole_subsidy(
 @given(
     first=st.builds(
         family,
-        children.map(without_charges),
+        children.map(without_positive_charges),
         SHARES,
         st.integers(min_value=0, max_value=1_500),
     ),
-    second=st.builds(family, itemizing, SHARES),
+    second=st.builds(family, children, SHARES, st.sampled_from([0, 400])),
     year=YEARS,
 )
 def test_another_familys_entries_change_nothing(first, second, year):

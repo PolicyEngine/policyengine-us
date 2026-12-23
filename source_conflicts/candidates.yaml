@@ -22129,8 +22129,8 @@ candidates:
     replaces the January 2026 guidance. Page 2 also directs programs to apply the family share and payment to tuition
     for all enrolled children at the same program when the family includes a preschooler enrolled in UPK. When a
     household enters each child's charge, the model takes each payment off that child's own bill, since no input says
-    which children share a program. When it enters one bill for the unit, the model takes the whole payment off that
-    bill.
+    which children share a program. When it enters one bill for the unit, the model takes the payments off that bill
+    together, apart from a payment for a child in reported free care.
 - id: us-vt:liheap-income-maximum-large-households
   program: liheap
   years:

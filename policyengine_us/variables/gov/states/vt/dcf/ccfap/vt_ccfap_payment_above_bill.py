@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
     itemizes_childcare_charges,
+    reports_childcare_charge,
 )
 
 
@@ -15,11 +16,11 @@ class vt_ccfap_payment_above_bill(Variable):
         "The part of the state's yearly payment to the child's provider that "
         "exceeds the child's bill for child care. An after-school bill is "
         "separate from it. The model has no input for which children share a "
-        "provider, so it treats each child as having a separate one. It is zero "
-        "unless the household enters a positive charge for someone in the SPM "
-        "unit, since one bill for the unit doesn't say what each provider "
-        "charged. Once the household enters one, a child without a charge counts "
-        "as billed nothing."
+        "provider, so it treats each child as having a separate one. When the "
+        "household enters one bill for the SPM unit, only a child in reported "
+        "free care has a payment above the bill, since one bill doesn't say what "
+        "each other provider charged. Once the household enters a positive "
+        "charge for someone, a child without a charge counts as billed nothing."
     )
     reference = (
         # PDF page 1 has each invoice take off that program's CCFAP payment.
@@ -34,5 +35,7 @@ class vt_ccfap_payment_above_bill(Variable):
     def formula(person, period, parameters):
         payment = add(person, period, ["vt_ccfap_child_payment"])
         bill = max_(add(person, period, ["vt_ccfap_child_bill"]), 0)
-        itemizes = itemizes_childcare_charges(person.spm_unit, period)
-        return itemizes * max_(payment - bill, 0)
+        knows_bill = itemizes_childcare_charges(
+            person.spm_unit, period
+        ) | reports_childcare_charge(person, period)
+        return knows_bill * max_(payment - bill, 0)
