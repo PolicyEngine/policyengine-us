@@ -33491,7 +33491,7 @@ candidates:
     - policyengine_us/variables/gov/states/ca/edd/unemployment_insurance/ca_ui_meets_requalifying_test.py
     - policyengine_us/variables/gov/states/ca/edd/unemployment_insurance/ca_ui_exempt_from_requalifying_test.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12852
   state: ruled
   note: EDD's Benefit Determination Guide agrees with the statute. "Whenever these "lag period" wages appear in the base period of a subsequent claim, the 1277 test applies." The user marks ca_ui_exempt_from_requalifying_test when there are no such wages. After an earlier claim on the alternate base period, § 1277.1 has no such condition, so this question does not arise. The statute was read in two unofficial copies, because the official site refuses automated reading. Case 23 of ca_ui_meets_requalifying_test.yaml tests this example.
 - id: us-ca:ui-requalifying-wages-period
@@ -33517,7 +33517,7 @@ candidates:
     - policyengine_us/variables/gov/states/ca/edd/unemployment_insurance/ca_ui_meets_requalifying_test.py
     - policyengine_us/variables/gov/states/ca/edd/unemployment_insurance/ca_ui_high_quarter_wages_in_prior_benefit_year.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12852
   state: ruled
   note: The same part of the guide also says that the wages must come "during the old benefit year", which is the statute's reading, so the guide does not agree with itself. A 2019 court of appeal decision (No. H043742, pages 20 and 21) uses the 52 weeks and rejects the base-period dates of § 1275 for this test. The statute was read in two unofficial copies, because the official site refuses automated reading. Case 16 of ca_ui_meets_requalifying_test.yaml tests this example.
 - id: us-ca:ui-requalifying-reserve-training-pay
@@ -33549,7 +33549,7 @@ candidates:
     - policyengine_us/variables/gov/states/ca/edd/unemployment_insurance/ca_ui_meets_requalifying_test.py
     - policyengine_us/variables/gov/states/ca/edd/unemployment_insurance/ca_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12852
   state: unreviewed
   note: No source says which section controls. Sections 1252(c) and 1279(c) use the same "any and all compensation" words and then leave this pay out in terms of their own, which § 1277 does not do. The model has no input for the kind of pay. ca_ui tells users to count it and says that this is the model's choice. The statutes were read in unofficial copies, because the official site refuses automated reading. Case 33 of ca_ui_meets_requalifying_test.yaml tests this example.
 - id: us-ca:ui-requalifying-disability-after-unpaid-claim
@@ -33578,7 +33578,7 @@ candidates:
     - policyengine_us/variables/gov/states/ca/edd/unemployment_insurance/ca_ui_meets_requalifying_test.py
     - policyengine_us/variables/gov/states/ca/edd/unemployment_insurance/ca_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12852
   state: ruled
   note: The model has no input for the kind of pay. ca_ui tells users to enter twice these benefits, whether or not the earlier claim paid, if the claimant also did some paid work. By its words, § 1277(b) may also let this claimant in with no pay test, because the earlier claim paid nothing. How long the disability must last for that is not settled, and the statute's result here does not depend on it. The $0 does: it follows the guide's words, under which this claimant must still meet the pay test. A 2019 court of appeal decision (No. H043742) quotes this part of the guide on page 17. It says on page 15 that § 1277.5 applies "without limitation" to any decision on whether a claim is valid under § 1277, but its claimant had been paid benefits. The statute was read in two unofficial copies, because the official site refuses automated reading. Case 35 of ca_ui_meets_requalifying_test.yaml tests this example.
 - id: us-ia:snap-bbce-asset-limit
