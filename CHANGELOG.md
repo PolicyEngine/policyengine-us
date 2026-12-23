@@ -1,3 +1,10 @@
+## [2.242.11] - 2026-12-23
+
+### Fixed
+
+- Take each business deduction out of qualified business income only for the businesses whose earnings support it, including a passive general partner's share. The variable `passive_sstb_qualified_business_income` is removed: it would always be zero.
+
+
 ## [2.242.10] - 2026-12-23
 
 ### Changed
