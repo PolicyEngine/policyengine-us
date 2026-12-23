@@ -25,15 +25,26 @@ class meets_tanf_non_cash_asset_test(Variable):
         )
         tx_vehicle_value = max_(vehicle_value - vehicle_exemption, 0)
         assets = assets + where(state == "TX", tx_vehicle_value, 0)
-        # Nebraska's limit covers cash and deposit accounts only.
+        # Nebraska's limit covers cash and deposit accounts only. Adding those up
+        # keeps the cents that subtracting stocks from the total would lose.
         person = spm_unit.members
-        ne_excluded_resources = spm_unit.sum(
+        excluded = person("is_snap_resource_excluded_person", period)
+        deposits = spm_unit.sum(
             where(
-                person("is_snap_resource_excluded_person", period),
+                excluded,
                 0,
-                add(person, period.this_year, limits.ne.excluded_resources),
+                add(person, period.this_year, limits.ne.countable_resources),
             )
         )
-        assets = where(state == "NE", max_(assets - ne_excluded_resources, 0), assets)
+        # A household total entered directly can't be split by type, so any part
+        # of it that the members' own assets don't explain counts in full.
+        sources = parameters(period).gov.usda.snap.asset_test.sources
+        total = spm_unit("snap_assets", period.this_year)
+        members_total = add(spm_unit, period.this_year, sources)
+        unexplained = where(
+            np.isclose(total, members_total, rtol=1e-6), 0, total - members_total
+        )
+        ne_assets = where(spm_unit.all(excluded), 0, max_(deposits + unexplained, 0))
+        assets = where(state == "NE", ne_assets, assets)
         asset_limit = limits.asset_limit[state]
         return assets <= asset_limit

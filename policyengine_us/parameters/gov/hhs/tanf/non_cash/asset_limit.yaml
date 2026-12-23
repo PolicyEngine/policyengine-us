@@ -95,7 +95,7 @@ MS:
 MT:
   2015-10-01: .inf
 NE:
-  2015-10-01: 25_000 # Cash and deposit accounts only (ne/excluded_resources.yaml).
+  2015-10-01: 25_000 # Cash and deposit accounts only (ne/countable_resources.yaml).
 NV:
   2015-10-01: .inf
 NH:
