@@ -1,3 +1,16 @@
+## [2.255.0] - 2026-12-23
+
+### Added
+
+- Add the itemized deduction for educator expenses above the above-the-line cap from 2026, with an input for expenses that qualify only when itemized.
+- Add an input for rental income from rentals in which the owner does not materially participate, which the minimum qualified business income deduction leaves out.
+
+### Fixed
+
+- Count a child's Marketplace coverage in the Medicaid adult group rule only when the model enrolls the child's tax unit in a plan.
+- Left interest from savings and other financial accounts out of Ohio SNAP income, as Ohio Adm. Code 5101:4-4-13(I)(7) provides under the 7 CFR 273.9(c)(19) state option.
+
+
 ## [2.254.0] - 2026-12-23
 
 ### Added
