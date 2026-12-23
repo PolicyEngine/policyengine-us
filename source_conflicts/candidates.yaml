@@ -32430,15 +32430,15 @@ candidates:
   question: Does a claimant whose wages since the earlier benefit year began equal exactly six times that year's weekly benefit rate meet Pennsylvania's test for a new benefit year?
   sources:
   - kind: statute
-    citation: Pennsylvania Unemployment Compensation Law § 4(w)(2), 43 P.S. § 753(w)(2), General Assembly consolidated text, PDF page 18
+    citation: Pennsylvania Unemployment Compensation Law § 4(w)(2), 43 P.S. § 753(w)(2), General Assembly text as amended, PDF page 18
     url: https://www.palegis.us/statutes/unconsolidated/law-information/view-statute?txtType=PDF&SessYr=1936&ActNum=0001.&SessInd=2#page=18
   - kind: guidance
     citation: Pennsylvania Department of Labor & Industry, Benefit Year End (UC benefit guide)
     url: https://www.pa.gov/agencies/dli/resources/for-claimants-workers/benefits-information/benefit-guide/benefit-year-end.html
   readings:
     statute: 'Yes. The claimant must have "worked and earned wages in ''employment'' as defined in this act in an amount equal to or in excess of six (6) times his weekly benefit rate in effect during such preceding benefit year."'
-    other: 'No, read literally. The page says "multiply your weekly benefit amount by six. If you have earned more than that amount (excluding wages from self-employment) in total, since filing your initial claim for benefits, then you must reapply for benefits."'
-  example: A claimant had a $495 weekly benefit rate in the earlier benefit year and applies again in 2026 with highest quarterly wages of $7,500 and base-year wages of $12,000, a $295 rate. Wages since the earlier year began are $2,970, exactly 6 × $495. The statute counts that as enough, and 11 weeks of unemployment pay 10 × $285 = $2,850. The page's words pay nothing.
+    other: 'No, if the page''s "more than" is read as the test. It tells claimants to "multiply your weekly benefit amount by six. If you have earned more than that amount (excluding wages from self-employment) in total, since filing your initial claim for benefits, then you must reapply for benefits." It does not say what happens at exactly six times.'
+  example: A claimant had a $495 weekly benefit rate in the earlier benefit year and applies again in 2026 with highest quarterly wages of $7,500 and base-year wages of $12,000 over 24 credit weeks, a $295 rate. Wages since the earlier year began are $2,970, exactly 6 × $495. The statute counts that as enough, and 11 weeks of unemployment pay 10 × $285 = $2,850. Read as the test, the page's "more than" would pay nothing.
   pe_us:
     follows: statute
     code:

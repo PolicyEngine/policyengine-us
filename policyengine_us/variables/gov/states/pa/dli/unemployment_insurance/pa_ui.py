@@ -63,33 +63,39 @@ class pa_ui(Variable):
     unemployment_insurance_insured_wages_since_prior_benefit_year;
     unemployment_insurance_received_in_prior_benefit_year also marks an
     earlier year. The defaults describe a first claim.
-    - Which earlier year: the most recent one, even if it paid nothing. An
-      application refused as not valid set up no benefit year, and a year
-      cancelled when the claimant withdrew the application (34 Pa. Code
-      § 65.56) should not count either.
+    - Which earlier year: the most recent one set up under Pennsylvania's law,
+      even if it paid nothing, for example because of how the job ended. An
+      application refused as not valid, for example for too little base-year
+      pay, set up no benefit year, and a year cancelled when the claimant
+      withdrew the application (34 Pa. Code § 65.56) should not count either.
     - Another state's benefit year: the test covers years set up under
       Pennsylvania's law, a combined-wage claim that Pennsylvania paid
       included. Leave the history inputs at their defaults if every earlier
       year was under another state's law.
-    - Prior rate: enter the full weekly benefit rate from that year's notice
-      of financial determination, before the 3.2% reduction and any deduction
-      for earnings, and without the dependents' allowance. A claimant with an
-      earlier year whose rate is left at zero gets no benefits.
+    - Prior rate: enter the full weekly benefit rate from the latest notice of
+      financial determination for that year, before the 3.2% reduction and any
+      deduction for earnings, and without the dependents' allowance. The law
+      does not say which rate applies if it was corrected after the year
+      ended. A claimant with an earlier year whose rate is left at zero gets
+      no benefits.
     - Wages to leave out: self-employment income, and pay received since that
       year began for work done before it began.
-    - Work in another state: the law does not settle whether work covered only
-      by another state's law counts. Section 4(l) leaves it out of
-      "employment", while § 312(c) lets the department treat wages under
-      another state's law as wages for employment by agreement. The model
+    - Work in another state or for the federal government: the law does not
+      settle whether work that Pennsylvania's law does not itself cover
+      counts. Section 4(l)(2)(B) leaves work covered by another state's law
+      out of "employment", but § 4(l)(6) deems work subject to the federal
+      unemployment tax to be employment. Section 4(l)(4)(6) leaves out federal
+      service. Section 312(c) lets the department agree to treat wages under
+      another state's or the federal law as wages for employment. The model
       counts whatever is entered.
     - Work after the new application is filed does not count. A claimant can
       apply again after earning enough; then describe the later application.
     - Do not mark this claim's own benefit year as an earlier one when the
       claim crosses January 1.
 
-    Sources. Section 4(w)(2) is cited from the General Assembly's consolidated
-    text. The rest of the statute is cited from L&I's 2022 reprint, which says
-    it is not an official copy, and Act 55 of 2025. The Pennsylvania
+    Sources. Section 4(w)(2) is cited from the General Assembly's text of the
+    law, as amended. The rest of the statute is cited from L&I's 2022 reprint,
+    which says it is not an official copy, and Act 55 of 2025. The Pennsylvania
     General Assembly's lists of 2023-2026 acts show no other act titled as
     amending the law; an amendment inside an act titled for another law is
     not ruled out. Source-conflict candidates:
@@ -108,8 +114,8 @@ class pa_ui(Variable):
     and the trigger percentage, which the model takes from L&I's published
     figures.
 
-    Microsimulation limitation: the wage, credit-week, earnings and claim-
-    history inputs default to zero or false and are not imputed, so this
+    Microsimulation limitation: the wage, credit-week, earnings and
+    claim-history inputs default to zero or false and are not imputed, so this
     program is inert in dataset runs unless users supply them.
     """
 
