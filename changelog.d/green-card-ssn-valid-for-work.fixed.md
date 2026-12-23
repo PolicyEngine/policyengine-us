@@ -1,0 +1,1 @@
+Stop refusing the EITC, child tax credit, education credits, 2020 and 2021 recovery rebates, and tip, overtime and senior deductions to green card holders, refugees and others whose immigration status allows work because their Social Security card type is OTHER_NON_CITIZEN. The new has_ssn_valid_for_work variable says who has a number valid for work.

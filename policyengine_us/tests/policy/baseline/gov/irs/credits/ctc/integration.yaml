@@ -650,3 +650,150 @@
     income_tax_capped_non_refundable_credits: 0
     income_tax_before_refundable_credits: 0
     income_tax: -825
+
+# 26 U.S.C. 24(h)(7)(A)(i), from 2025: the filer needs a Social Security number
+# issued to a citizen or to a noncitizen the law allows to work. Each parent has
+# a citizen child and $60,000 of wages, below the $200,000 phase-out.
+- name: Noncitizen filers claim the child tax credit in 2025 when their status allows work.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      permanent_resident:
+        age: 30
+        employment_income: 60_000
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+      permanent_resident_child:
+        age: 5
+      refugee:
+        age: 30
+        employment_income: 60_000
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: REFUGEE
+      refugee_child:
+        age: 5
+      # A T visa for a trafficking survivor's spouse doesn't allow work by
+      # itself: 8 CFR 274a.12(c)(25).
+      visa_without_work:
+        age: 30
+        employment_income: 60_000
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+      visa_without_work_child:
+        age: 5
+      status_not_given:
+        age: 30
+        employment_income: 60_000
+        ssn_card_type: OTHER_NON_CITIZEN
+      status_not_given_child:
+        age: 5
+    tax_units:
+      permanent_resident_unit:
+        members: [permanent_resident, permanent_resident_child]
+      refugee_unit:
+        members: [refugee, refugee_child]
+      visa_without_work_unit:
+        members: [visa_without_work, visa_without_work_child]
+      status_not_given_unit:
+        members: [status_not_given, status_not_given_child]
+  output:
+    # $2,200 under 24(h)(2). A child who fails paragraph (7) counts as another
+    # dependent instead, $500: 24(h)(4)(A) and (C).
+    ctc: [2_200, 2_200, 500, 500]
+
+- name: The filer's number doesn't matter in 2024, when a TIN was enough.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      permanent_resident:
+        age: 30
+        employment_income: 60_000
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+      permanent_resident_child:
+        age: 5
+      status_not_given:
+        age: 30
+        employment_income: 60_000
+        ssn_card_type: OTHER_NON_CITIZEN
+      status_not_given_child:
+        age: 5
+    tax_units:
+      permanent_resident_unit:
+        members: [permanent_resident, permanent_resident_child]
+      status_not_given_unit:
+        members: [status_not_given, status_not_given_child]
+  output:
+    # $2,000 under 24(h)(2) before Pub. L. 119-21.
+    ctc: [2_000, 2_000]
+
+# 26 U.S.C. 24(h)(7)(A)(ii): so does the child.
+- name: Noncitizen children qualify for the child tax credit in 2026 when their status allows work.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 60_000
+        ssn_card_type: CITIZEN
+      permanent_resident:
+        age: 5
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+      refugee:
+        age: 6
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: REFUGEE
+      visa_without_work:
+        age: 7
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+      status_not_given:
+        age: 8
+        ssn_card_type: OTHER_NON_CITIZEN
+    tax_units:
+      tax_unit:
+        members:
+          [
+            parent,
+            permanent_resident,
+            refugee,
+            visa_without_work,
+            status_not_given,
+          ]
+  output:
+    # The $2,200 of 24(h)(2) rises with inflation from 2026, rounded down to
+    # $100, 24(i)(2)-(3): still $2,200 in 2026 (Rev. Proc. 2025-32, 4.05).
+    ctc_child_individual_maximum: [0, 2_200, 2_200, 0, 0]
+    ctc_adult_individual_maximum: [0, 0, 0, 500, 500]
+    # 2 x $2,200 + 2 x $500.
+    ctc: 5_400
+
+- name: On a joint return in 2025, one spouse with a green card is enough for the child tax credit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      permanent_resident:
+        age: 40
+        employment_income: 60_000
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        is_tax_unit_head: true
+      itin_holder:
+        age: 40
+        ssn_card_type: OTHER_NON_CITIZEN
+        is_tax_unit_spouse: true
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [permanent_resident, itin_holder, child]
+        tax_unit_is_joint: true
+  output:
+    # 24(h)(7)(A)(i): "in the case of a joint return, the social security number
+    # of at least 1 spouse".
+    ctc: 2_200

@@ -1,0 +1,40 @@
+from policyengine_us.model_api import *
+
+
+class has_ssn_valid_for_work(Variable):
+    value_type = bool
+    entity = Person
+    definition_period = YEAR
+    label = "Has a Social Security number valid for work"
+    documentation = (
+        "Whether the person has a Social Security number that is valid for "
+        "work: one issued to a US citizen, or to a noncitizen the law allows to "
+        "work. True for the card types CITIZEN and NON_CITIZEN_VALID_EAD. True "
+        "for OTHER_NON_CITIZEN only when immigration_status is one that allows "
+        "work by itself, such as LEGAL_PERMANENT_RESIDENT, REFUGEE or ASYLEE. "
+        "OTHER_NON_CITIZEN with the default status, CITIZEN, means that no "
+        "status was given, so it is false. This is not the test of whether a "
+        "credit can be refunded to a noncitizen from 2026; see "
+        "refundable_credits_denied_by_immigration_status."
+    )
+    reference = (
+        # Subclause (I): numbers for noncitizens the law allows to work.
+        "https://uscode.house.gov/us/usc/t42/s405/#c-2-B-i",
+        "https://www.ecfr.gov/current/title-20/section-422.104",
+        "https://www.ecfr.gov/current/title-8/section-274a.12",
+    )
+
+    def formula(person, period, parameters):
+        card_type = person("ssn_card_type", period)
+        card_types = card_type.possible_values
+        always_valid = (card_type == card_types.CITIZEN) | (
+            card_type == card_types.NON_CITIZEN_VALID_EAD
+        )
+        # The card type OTHER_NON_CITIZEN covers green card holders, whose
+        # numbers are valid for work, and people with only an individual
+        # taxpayer identification number. Immigration status tells them apart.
+        p = parameters(period).gov.dhs.immigration
+        status = person("immigration_status", period)
+        works_by_status = np.isin(status.decode_to_str(), p.work_authorized_status)
+        other_noncitizen = card_type == card_types.OTHER_NON_CITIZEN
+        return always_valid | (other_noncitizen & works_by_status)

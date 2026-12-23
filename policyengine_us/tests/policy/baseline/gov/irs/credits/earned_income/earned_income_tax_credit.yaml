@@ -194,3 +194,95 @@
   output:
     # min(0.40 * 15,000, 5,572) = 5,572. Phase-out starts at 18,190.
     eitc: 5_572
+
+# 26 U.S.C. 32(c)(1)(E) and 32(m): the parent needs a Social Security number
+# that wasn't issued only for a federally funded benefit. Each parent has a
+# citizen child and $20,000 of wages.
+- name: Case 8, 2025 noncitizen parents get the credit when their status allows work.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      permanent_resident:
+        age: 30
+        employment_income: 20_000
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+      permanent_resident_child:
+        age: 5
+      refugee:
+        age: 30
+        employment_income: 20_000
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: REFUGEE
+      refugee_child:
+        age: 5
+      # A T visa for a trafficking survivor's spouse doesn't allow work by
+      # itself: 8 CFR 274a.12(c)(25).
+      visa_without_work:
+        age: 30
+        employment_income: 20_000
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+      visa_without_work_child:
+        age: 5
+      status_not_given:
+        age: 30
+        employment_income: 20_000
+        ssn_card_type: OTHER_NON_CITIZEN
+      status_not_given_child:
+        age: 5
+    tax_units:
+      permanent_resident_unit:
+        members: [permanent_resident, permanent_resident_child]
+      refugee_unit:
+        members: [refugee, refugee_child]
+      visa_without_work_unit:
+        members: [visa_without_work, visa_without_work_child]
+      status_not_given_unit:
+        members: [status_not_given, status_not_given_child]
+  output:
+    # Rev. Proc. 2024-40, section 2.06: with one child the credit is at its
+    # maximum, $4,328, from $12,730 of earnings to $23,350.
+    eitc: [4_328, 4_328, 0, 0]
+
+- name: Case 9, 2026 noncitizen children count when their status allows work.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 20_000
+        ssn_card_type: CITIZEN
+      # 26 U.S.C. 32(c)(3)(D): a child without a valid number isn't counted.
+      permanent_resident:
+        age: 5
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+      refugee:
+        age: 6
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: REFUGEE
+      visa_without_work:
+        age: 7
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+      status_not_given:
+        age: 8
+        ssn_card_type: OTHER_NON_CITIZEN
+    tax_units:
+      tax_unit:
+        members:
+          [
+            parent,
+            permanent_resident,
+            refugee,
+            visa_without_work,
+            status_not_given,
+          ]
+  output:
+    eitc_child_count: 2
+    # Rev. Proc. 2025-32, section 4.06: with two children the credit is at its
+    # maximum, $7,316, from $18,290 of earnings to $23,890.
+    eitc: 7_316

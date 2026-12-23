@@ -1,0 +1,118 @@
+# 42 U.S.C. 405(c)(2)(B)(i)(I): numbers go to noncitizens admitted "for
+# permanent residence or under other authority of law permitting them to engage
+# in employment". 8 CFR 274a.12(a) lists who may work because of their status
+# alone; 274a.12(c) lists who must apply for permission.
+
+- name: Case 1, each card type with no immigration status given.
+  period: 2026
+  input:
+    people:
+      citizen:
+        ssn_card_type: CITIZEN
+      work_permit:
+        ssn_card_type: NON_CITIZEN_VALID_EAD
+      # The default status, CITIZEN, says nothing about a noncitizen. The model
+      # treats this person as having only an ITIN.
+      other_noncitizen:
+        ssn_card_type: OTHER_NON_CITIZEN
+      no_number:
+        ssn_card_type: NONE
+  output:
+    immigration_status: [CITIZEN, CITIZEN, CITIZEN, CITIZEN]
+    has_ssn_valid_for_work: [true, true, false, false]
+
+- name: Case 2, another noncitizen's number depends on immigration status.
+  period: 2026
+  input:
+    people:
+      citizen_by_default:
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: CITIZEN
+      permanent_resident:  # 274a.12(a)(1)
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+      refugee:  # (a)(3)
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: REFUGEE
+      asylee:  # (a)(5)
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: ASYLEE
+      deportation_withheld:  # (a)(10)
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: DEPORTATION_WITHHELD
+      cuban_haitian_entrant:  # Parole, (c)(11), or an asylum claim, (c)(8).
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: CUBAN_HAITIAN_ENTRANT
+      conditional_entrant:  # Refugees let in before 1980, treated as (a)(3).
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: CONDITIONAL_ENTRANT
+      paroled_one_year:  # (c)(11)
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: PAROLED_ONE_YEAR
+      undocumented:
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: UNDOCUMENTED
+      daca:  # (c)(33)
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: DACA
+      tps:  # (a)(12)
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: TPS
+      cofa_resident:  # (a)(8)
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: COFA_RESIDENT
+      # T visas: family members, (c)(25), and applicants, (c)(40), must apply.
+      t_visa_family:
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+      battered_noncitizen:  # 8 U.S.C. 1154(a)(1)(K)
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+  output:
+    has_ssn_valid_for_work:
+      [
+        false,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+      ]
+
+- name: Case 3, status given as a string, as US datasets do.
+  period: 2024
+  input:
+    people:
+      permanent_resident:
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status_str: LEGAL_PERMANENT_RESIDENT
+      parolee:
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status_str: PAROLED_ONE_YEAR
+  output:
+    has_ssn_valid_for_work: [true, false]
+
+- name: Case 4, a work permit counts whatever the status, and no card never does.
+  period: 2025
+  input:
+    people:
+      daca_with_permit:
+        ssn_card_type: NON_CITIZEN_VALID_EAD
+        immigration_status: DACA
+      parolee_with_permit:
+        ssn_card_type: NON_CITIZEN_VALID_EAD
+        immigration_status: PAROLED_ONE_YEAR
+      # Allowed a number valid for work, but has none.
+      permanent_resident_without_number:
+        ssn_card_type: NONE
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+  output:
+    has_ssn_valid_for_work: [true, true, false]

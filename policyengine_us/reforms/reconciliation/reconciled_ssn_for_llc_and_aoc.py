@@ -91,13 +91,9 @@ def create_reconciled_ssn_for_llc_and_aoc() -> Reform:
         reference = "https://docs.house.gov/meetings/WM/WM00/20250513/118260/BILLS-119CommitteePrintih.pdf#page=4"
 
         def formula(person, period, parameters):
-            ssn_card_type = person("ssn_card_type", period)
-            ssn_card_types = ssn_card_type.possible_values
-            citizen = ssn_card_type == ssn_card_types.CITIZEN
-            non_citizen_valid_ead = (
-                ssn_card_type == ssn_card_types.NON_CITIZEN_VALID_EAD
-            )
-            return citizen | non_citizen_valid_ead
+            # The bill gives "social security number" the meaning it has in
+            # section 24(h)(7).
+            return person("has_ssn_valid_for_work", period)
 
     class reform(Reform):
         def apply(self):
