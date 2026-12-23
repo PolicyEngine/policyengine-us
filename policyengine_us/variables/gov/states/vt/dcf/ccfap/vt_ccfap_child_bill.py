@@ -65,9 +65,10 @@ class vt_ccfap_child_bill(Variable):
         year = period.this_year
         eligible_child = person("vt_ccfap_eligible_child", period)
         child_attends = person("vt_ccfap_has_care_schedule", period)
-        # A schedule for a child in reported free care doesn't say who runs up the
-        # bill either. A schedule for anyone 13 or older whom the program doesn't cover, such
-        # as a parent under 18, says nothing about which covered child attends.
+        # A schedule for anyone 13 or older whom the program doesn't cover, such as
+        # a parent under 18, says nothing about which covered child attends. Nor
+        # does a schedule for a child in reported free care say who runs up the
+        # bill.
         young_enough = (person("age", year) < p.age_threshold.base) | eligible_child
         # Only a positive charge in this unit displaces its pooled bill. A
         # separate after-school bill shows that its child shares the pooled bill.
