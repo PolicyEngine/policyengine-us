@@ -94,3 +94,37 @@
     md_famli_employer_pickup: 225
     payroll_tax_gross_wages: 225
     irs_gross_income: 225
+
+- name: Exempt tips above pay leave the Maryland pickup taxable
+  period: 2027
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.tax_exempt.tax_exempt_reform.tax_exempt_reform
+  input:
+    gov.contrib.tax_exempt.in_effect: true
+    gov.contrib.tax_exempt.overtime.payroll_tax_exempt: true
+    gov.contrib.tax_exempt.overtime.income_tax_exempt: true
+    gov.contrib.tax_exempt.tip_income.payroll_tax_exempt: true
+    gov.contrib.tax_exempt.tip_income.income_tax_exempt: true
+    gov.simulation.employer_payroll_tax_incidence.employee_share: 0
+    # The first worker's employer pays the contribution. The second's deducts it.
+    people:
+      pickup:
+        employment_income: 50_000
+        tip_income: 60_000
+        employer_headcount: 14
+        employer_state_payroll_premium_deduction_share: 0
+      withheld:
+        employment_income: 50_000
+        tip_income: 60_000
+        employer_headcount: 14
+    tax_units:
+      tax_unit_1: {members: [pickup]}
+      tax_unit_2: {members: [withheld]}
+    households:
+      household_1: {members: [pickup], state_code: MD}
+      household_2: {members: [withheld], state_code: MD}
+  output:
+    # The pickup is 50,000 * 0.45% = 225. It isn't a tip, so it stays taxable.
+    md_famli_employer_pickup: [225, 0]
+    payroll_tax_gross_wages: [225, 0]
+    irs_gross_income: [225, 0]

@@ -55,7 +55,10 @@ def create_tax_exempt() -> Reform:
                 exempt_income += tip_income
             if p.overtime.income_tax_exempt:
                 exempt_income += person("fsla_overtime_premium", period)
-            return max_(total - exempt_income, 0)
+            # Exempt pay can't take the employer's Maryland pickup with it, as
+            # in payroll_tax_gross_wages below.
+            pickup = not_dependent * person("md_famli_employer_pickup", period)
+            return max_(total - pickup - exempt_income, 0) + pickup
 
     class payroll_tax_gross_wages(Variable):
         value_type = float
