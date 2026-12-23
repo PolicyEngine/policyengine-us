@@ -1,3 +1,10 @@
+## [2.250.3] - 2026-12-23
+
+### Fixed
+
+- Make a reform that repeals an above-the-line deduction, other than the one for losses, take effect in the federal and state rules that read it. Count only the amounts that were deducted: IRA contributions in the AGI surtax reform; IRA contributions and alimony in Alabama, and in Iowa net income from 2021; retirement contributions in Minnesota's homestead credit refund and Utah's homeowner's and renter's relief; and student loan interest in Minnesota's Social Security subtraction.
+
+
 ## [2.250.2] - 2026-12-23
 
 ### Fixed
