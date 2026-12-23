@@ -45,8 +45,7 @@ class az_ui(Variable):
       employer payments for medical coverage and pensions, tax-free meals and
       lodging, and non-cash pay for farm work. An employee's own salary
       deferrals into a retirement plan still count (§ 23-622(C)).
-      Source-conflict candidate us-az:ui-requalifying-self-employment records
-      that the statute itself does not name self-employment.
+      The statute itself does not name self-employment.
     - Not settled: severance, pay in place of notice, unused leave paid out at
       the end of a job, and awards for time not worked. The definition of wages
       that the rule applies to this test takes in payments made on account of
@@ -55,9 +54,8 @@ class az_ui(Variable):
       for services performed since the earlier year began, and the rule looks
       to services performed in that period (R6-3-1810(C)(2)). Leaving them out
       is the model's suggestion, because a claimant who passes without them
-      passes on either reading (source-conflict candidate
-      us-az:ui-requalifying-separation-pay). Final wages, commissions and
-      bonuses for work done since that year began do count.
+      passes on either reading. Final wages, commissions and bonuses for work
+      done since that year began do count.
     - Last day: only work before the new benefit year takes effect counts,
       normally work through the Saturday before the week the new claim is
       filed. Later work never counts for that claim. The law does not settle
