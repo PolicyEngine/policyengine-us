@@ -111,6 +111,22 @@ def test_make_test_runs_every_ci_suite():
     assert not missing, f"make test skips CI suites: {missing}"
 
 
+def test_ci_runs_every_suite_of_make_test():
+    # A suite dropped from the full set would leave a green run without it.
+    targets, commands = ci_suites()
+    ci = {SHARD.sub("", command) for command in commands}
+    ci = ci.union(*(make_commands(target) for target in targets))
+    missing = sorted(make_commands("test") - ci)
+    assert not missing, f"CI skips suites of make test: {missing}"
+    # ci_suites reads the matrices, so check that a step runs each entry.
+    for file, command in (
+        ("baseline-tests.yaml", "uv run --no-sync ${{ matrix.cmd }}"),
+        ("contrib-tests.yaml", "uv run --no-sync make ${{ matrix.target }}"),
+    ):
+        (job,) = workflow_jobs(WORKFLOW.with_name(file))
+        assert command in [step.get("run") for step in job["steps"]], file
+
+
 def test_a_draft_runs_none_of_the_suites():
     # They start when the pull request is marked ready. Whatever starts it
     # (Make, the batch runner or pytest), the only tests a draft runs under

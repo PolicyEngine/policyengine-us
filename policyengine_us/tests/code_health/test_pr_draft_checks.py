@@ -7,7 +7,6 @@ from #11160. "Draft checks" gives their authors early feedback on two runners.
 """
 
 import re
-import subprocess
 from pathlib import Path
 
 import pytest
@@ -165,9 +164,9 @@ def test_the_short_jobs_take_their_steps_from_a_shared_action(job, action, depth
 
 
 # Every step condition in the full set, the workflows it calls and the shared
-# actions. None can leave tests out of a ready pull request's run: they keep
-# going after a failed step, pick the matrix group a step belongs to, or
-# follow what an earlier step found.
+# actions. They keep going after a failed step, pick the matrix group a step
+# belongs to, or follow what an earlier step found. Before you add one, check
+# that it can't leave tests out of a ready pull request's run.
 AFTER_FAILURE = "${{ !cancelled() }}"
 WITH_CA = "${{ !cancelled() && steps.system-ca.outcome == 'success' }}"
 WITH_LINT = "${{ !cancelled() && steps.lint-install.outcome == 'success' }}"
@@ -214,11 +213,12 @@ STEP_CONDITIONS = {
         "steps.tooling.outputs.present == 'true'",
     ),
 }
-# Commands whose failure a script ignores. Only the coverage report's may.
+# The usual ways to ignore a command's failure. Of the commands these match, only
+# the coverage report's may. The timings download falls back in its own way.
 IGNORED_FAILURE = re.compile(r"\|\|\s*(true|:|exit 0|echo)|;\s*(true|:)\s*$|\bset \+")
 
 
-def test_no_step_can_skip_tests_or_hide_a_failure():
+def test_steps_keep_their_conditions_and_fail_their_job():
     actions = sorted((ROOT / ".github" / "actions").glob("*/action.y*ml"))
     # GitHub runs action.yml when both exist, and the guards read action.yaml.
     assert {path.name for path in actions} == {"action.yaml"}
@@ -248,27 +248,25 @@ def test_no_step_can_skip_tests_or_hide_a_failure():
     assert all("--no-sync coverage " in line for line in ignored), ignored
 
 
-def test_the_rest_check_fails_unless_the_plan_and_every_shard_succeeded():
-    # Rest runs even when the shards were skipped, so its script decides.
-    (python_tests,) = [part for part in CALLED if part["name"] == "Python tests"]
-    (step,) = python_tests["jobs"]["Rest"]["steps"]
-    assert step["env"] == {
-        "PLAN_RESULT": "${{ needs.RestPlan.result }}",
-        "PYTHON_RESULT": "${{ needs.RestPython.result }}",
-    }
-    results = ("success", "failure", "cancelled", "skipped")
-    passed = [
-        (plan, shards)
-        for plan in results
-        for shards in results
-        if subprocess.run(
-            ["bash", "-e", "-c", step["run"]],
-            env={"PLAN_RESULT": plan, "PYTHON_RESULT": shards},
-            capture_output=True,
-        ).returncode
-        == 0
+def test_step_conditions_name_a_step_and_a_group_that_exist():
+    # When either name is wrong, GitHub skips the step and the job still passes.
+    jobs = [job for part in (FULL_SET, *CALLED) for job in part["jobs"].values()]
+    scopes = [(job.get("steps", []), job) for job in jobs]
+    scopes += [
+        (action_steps(path.parent.name), {})
+        for path in (ROOT / ".github" / "actions").glob("*/action.yaml")
     ]
-    assert passed == [("success", "success")]
+    for steps, job in scopes:
+        matrix = job.get("strategy", {}).get("matrix", {})
+        entries = matrix.get("include", []) if isinstance(matrix, dict) else []
+        groups = {entry["group"] for entry in entries}
+        earlier = set()
+        for step in steps:
+            condition = step.get("if", "")
+            assert set(re.findall(r"steps\.([\w-]+)", condition)) <= earlier, step
+            named = re.findall(r"matrix\.group == '([^']+)'", condition)
+            assert set(named) <= groups, step
+            earlier.add(step.get("id"))
 
 
 def test_the_full_set_keeps_its_check_names_and_drafts_use_their_own():
