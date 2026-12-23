@@ -34338,6 +34338,35 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11629
   state: ruled
+- id: us-nc:ui-second-benefit-year-wage-test
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: To draw North Carolina unemployment benefits in a later benefit year, must a claimant meet the state's whole wage test again on wages paid since the earlier year began, or only have ten times the weekly benefit amount?
+  sources:
+  - kind: statute
+    citation: N.C. Gen. Stat. § 96-14.1(b)
+    url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_96/GS_96-14.1.html
+  - kind: statute
+    citation: N.C. S.L. 1999-340, §§ 11 and 12 (replaced ten times the weekly benefit amount with six times the average weekly insured wage, for claims filed on or after July 1, 1999)
+    url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/1999-2000/SL1999-340.html
+  - kind: guidance
+    citation: U.S. Department of Labor, Comparison of State Unemployment Insurance Laws 2023, Table 3-4 (printed page 3-9), North Carolina row
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/monetary.pdf#page=9
+  readings:
+    statute: The whole test again. "A valid claim for a second benefit year is one that meets the employment and wage standards in this subsection since the beginning date of the prior benefit year and before the date the new benefit claim is filed". Those standards are wages in at least two quarters and wages of at least six times the average weekly insured wage. The statute names no multiple of the weekly benefit amount.
+    other: Ten times the weekly benefit amount. The federal table lists 10 for North Carolina under "Subsequent to Beginning of Preceding Benefit Year", as a multiple of the weekly benefit amount, in insured work.
+  example: 'A worker''s earlier North Carolina benefit year began on Sunday, March 2, 2025. The worker files again on Monday, March 2, 2026, so the new year begins on Sunday, March 1, and the base period is October 2024 to September 2025. All wages are from insured North Carolina work, paid in the month the work was done: $9,000 in October to December 2024; $3,000 in January and February 2025; nothing in March to June 2025; $4,000 in July to September 2025; $1,000 in October to December 2025; and nothing in 2026. The base period has $16,000 in three quarters, above 6 × $1,314.71713 = $7,888.3028, and its last two quarters have $4,000, so the new weekly benefit amount is $4,000 / 52 = $76.92, rounded down to $76. Since March 2, 2025 the worker was paid $5,000 in two quarters. The worker is then out of work for 13 weeks with no earnings, one of them the unpaid waiting week. Under the statute, $5,000 is below that and the worker gets nothing. Under the federal table, $5,000 is above 10 × $76 = $760 and the worker gets 12 × $76 = $912. The result is the same if the ten times applies to the earlier year''s weekly benefit amount, which the statute caps at $350.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nc/des/unemployment_insurance/nc_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/nc/des/unemployment_insurance/nc_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12899
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The 2016 edition, read in the Vermont legislature's copy, lists the same 10; editions after 2023 were not opened. The 10 matches North Carolina's rule for claims filed before July 1, 1999. The statute's two standards also speak of "the individual's base period", so how the later-year test fits with the base period is not settled; the model applies the standards to both, and nc_ui says so. Case 21 of nc_ui_meets_requalifying_test.yaml pins the statute reading.
 - id: us-md:separate-filer-filing-requirement
   program: income-tax
   years:
