@@ -34315,6 +34315,35 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12662
   state: open
   note: The model keeps the $20,000 cap for people under 55, as on main, pending the Department's current instructions and the year the amended age range applies.
+- id: us-co:ui-requalifying-covered-work
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: Must the $2,000 that Colorado requires before it pays benefits in a later benefit year be earned in covered work, or does any job for a covered employer count?
+  sources:
+  - kind: statute
+    citation: C.R.S. § 8-73-107(2), Colorado Revised Statutes 2026, title 8, PDF page 1334
+    url: https://olls.info/crs/crs2026-title-08.pdf#page=1334
+  - kind: statute
+    citation: C.R.S. §§ 8-70-103(11) and (16), 8-70-131 and 8-73-107(1)(e), Colorado Revised Statutes 2026, title 8
+    url: https://olls.info/crs/crs2026-title-08.htm
+  - kind: guidance
+    citation: U.S. Department of Labor, Comparison of State Unemployment Insurance Laws 2021, Table 3-4 (printed page 3-8), Colorado row
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2021/monetary.pdf
+  readings:
+    statute: 'Covered work. Section 8-73-107(2) asks a claimant to have "worked for an employer as defined in section 8-70-113" and to have earned $2,000 "as remuneration for such employment". Section 8-70-103(11) defines employment "exclusive of the exceptions set forth in sections 8-70-126 to 8-70-140.7", and § 8-70-103(16) says that "''Insured work'' means employment for employers". The definitions apply "unless the context otherwise requires".'
+    other: 'Any job for a covered employer. Section 8-73-107(2) says neither "insured work" nor "wages", while § 8-73-107(1)(e) says both. The federal table lists $2,000 for Colorado and leaves its "Wages Must Be in Insured Work" column blank. Read literally, a blank column drops the covered employer too, which the statute does require.'
+  example: 'A claimant paid in a benefit year that began on February 9, 2025 files again in February 2026. Base-period wages are $13,000 in the last quarter of 2024 and $5,000 in January and early February 2025, all from covered work done and paid before that year began. The new weekly benefit amount is 60% × $18,000 / 26 = $415, and $18,000 meets both $2,500 and 40 × $415 = $16,600. Since that year began the claimant has earned $2,000, all in July to September 2025 and paid in those months, from a job at the college the claimant attends, which § 8-70-131 leaves out of employment. The college is a covered employer. The claimant has done no other work since. The claimant is then out of work for 10 weeks in 2026, with no earnings. Under the first reading the claimant has $0 toward the $2,000 and gets nothing. Under the second, the 10 weeks pay 10 × $415 = $4,150, below the $18,000 / 3 = $6,000 maximum.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/co/cdle/unemployment_insurance/co_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/co/cdle/unemployment_insurance/co_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12917
+  state: unreviewed
+  note: Subsection (2) does not settle the question in express words. The model tests the insured-wages input, and co_ui tells users to leave out pay for work that the statute excludes from employment and calls that the model's choice. The federal table is from 2021; the 2026 edition was not read. No Colorado agency text on this point was read.
 - id: us-ny:tanf-need-rounding-current-cases
   program: tanf
   years:
