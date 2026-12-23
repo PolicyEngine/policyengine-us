@@ -31774,6 +31774,73 @@ candidates:
     applies to benefits payable for months from July 2004 (P.L. 108-203, section 430(c), enacted March 2, 2004, covers
     months in calendar quarters that begin more than 90 days after enactment). Virginia's approved state plan was not
     read for this entry.
+- id: us-va:ui-requalifying-one-employer
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Must the 30 days or 240 hours of work that Virginia asks of a claimant paid in an earlier unemployment benefit year all be for one employer, or can work for several employers be added up?
+  sources:
+  - kind: statute
+    citation: Va. Code § 60.2-614
+    url: https://law.lis.virginia.gov/vacode/title60.2/chapter6/section60.2-614/
+  - kind: statute
+    citation: Va. Code § 1-227
+    url: https://law.lis.virginia.gov/vacode/title1/chapter2.1/section1-227/
+  - kind: manual
+    citation: Virginia Employment Commission, Guide for Effective Unemployment Insurance Adjudication, 5th edition, PDF page 51 (§ 60.2-614)
+    url: https://vec.virginia.gov/sites/default/files/documents/effectiveUiAdjudication.pdf#page=51
+  - kind: manual
+    citation: Virginia Employment Commission, Guide for Effective Unemployment Insurance Adjudication, 5th edition, PDF page 84 (§ 60.2-618)
+    url: https://vec.virginia.gov/sites/default/files/documents/effectiveUiAdjudication.pdf#page=84
+  - kind: guidance
+    citation: Virginia Employment Commission, Your Unemployment Benefit Rights and Responsibilities, "Double Dip Claim"
+    url: https://vec.virginia.gov/your-unemployment-benefit-rights-and-responsibilities
+  readings:
+    statute: 'The words allow both. Section 60.2-614 asks that the claimant "performed service for an employer as defined in § 60.2-210 for remuneration (i) during thirty days, whether or not such days were consecutive, or (ii) for 240 hours, and subsequently became totally or partially separated from such employment". It does not say one or a single employer, and § 1-227 says that "A word used in the singular includes the plural". Read that way, several jobs add up.'
+    other: 'One employer. The guide says that the 30 days "must be for a single employer". On the same words in § 60.2-618 it says that "The services must be performed for a single employer ("an employer"); so a combination of jobs totaling 30 days does not meet the requirement."'
+  example: 'A claimant''s earlier Virginia benefit year began on Sunday, February 9, 2025 and paid benefits. A new claim takes effect on Sunday, February 8, 2026. Its base period is October 2024 to September 2025, and it holds $12,000 paid in October to December 2024 and $6,000 paid from January 1 to February 7, 2025, all for covered Virginia work done in those months. In October 2025 the claimant works 20 days, 140 hours in all, for one covered Virginia employer and is laid off. In November and December 2025 the claimant works 20 days, 140 hours in all, for another covered Virginia employer and is laid off. Each job pays $15 an hour, $2,100 in all, paid by December 31, 2025, after the base period. The claimant does no other work and is then out of work for 10 weeks with no earnings. The weekly benefit amount is $411. If one employer must give all of the work, 20 days and 140 hours fall short, and the claimant gets nothing. If the jobs add up, 40 days and 280 hours meet the test, and 10 weeks less the waiting week pay 9 × $411 = $3,699, below the $4,932 maximum.'
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/va/vec/unemployment_insurance/va_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/va/vec/unemployment_insurance/va_ui.py
+    prs:
+    - [PR_URL]
+  state: unreviewed
+  note: The model follows the guide, because the statute's words leave the point open. The guide was made in 2010 and its page on § 60.2-614 quotes the section without the 240 hours that a 1997 act added, so its reading of the hours rests on the page about § 60.2-618. That page says that the Circuit Court of Fairfax County adopted the reading for § 60.2-618; the decision itself was not read. The Commission's web page asks for work "for at least one covered employer" and then for "30 additional days or 240 hours of covered employment", which does not settle it. The model asks users for one employer's days and hours, so to follow the other reading they would enter the sums. Case 15 of va_ui_meets_requalifying_test.yaml tests this example.
+- id: us-va:ui-requalifying-exempt-work
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does work that Virginia's unemployment insurance law exempts, done for an employer that the law covers, count toward the 30 days or 240 hours that Virginia asks of a claimant paid in an earlier benefit year?
+  sources:
+  - kind: statute
+    citation: Va. Code § 60.2-614
+    url: https://law.lis.virginia.gov/vacode/title60.2/chapter6/section60.2-614/
+  - kind: statute
+    citation: Va. Code § 60.2-219
+    url: https://law.lis.virginia.gov/vacode/title60.2/chapter2/section60.2-219/
+  - kind: guidance
+    citation: Virginia Employment Commission, Your Unemployment Benefit Rights and Responsibilities, "Double Dip Claim"
+    url: https://vec.virginia.gov/your-unemployment-benefit-rights-and-responsibilities
+  - kind: manual
+    citation: Virginia Employment Commission, Guide for Effective Unemployment Insurance Adjudication, 5th edition, PDF page 85 (§ 60.2-618)
+    url: https://vec.virginia.gov/sites/default/files/documents/effectiveUiAdjudication.pdf#page=85
+  readings:
+    statute: 'The words allow both. Section 60.2-614 asks for "service for an employer as defined in § 60.2-210", which puts the condition on the employer, not on the work. It then asks for a separation "from such employment", and § 60.2-219 takes exempt work out of "employment". On the first words alone, exempt work counts.'
+    other: 'Exempt work does not count. The Commission''s page says "You must have 30 additional days or 240 hours of covered employment". For the matching words in § 60.2-618, the guide says that work within an exception in § 60.2-219 "would not act to purge" a disqualification.'
+  example: 'A claimant''s earlier Virginia benefit year began on Sunday, February 9, 2025 and paid benefits. A new claim takes effect on Sunday, February 8, 2026. Its base period is October 2024 to September 2025, and it holds $12,000 paid in October to December 2024 and $6,000 paid from January 1 to February 7, 2025, all for covered Virginia work done in those months. From October 1 to December 31, 2025 the claimant sells insurance for a Virginia agency that is a covered employer, on 45 days and for 300 hours, paid only by commission by December 31, 2025. Section 60.2-219(12) exempts that work. The agency then ends the job. The claimant does no other work and is then out of work for 10 weeks with no earnings. The weekly benefit amount is $411. If exempt work does not count, the claimant has no days or hours and gets nothing. If it counts, 45 days meet the test, and 10 weeks less the waiting week pay 9 × $411 = $3,699, below the $4,932 maximum.'
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/va/vec/unemployment_insurance/va_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/va/vec/unemployment_insurance/va_ui.py
+    prs:
+    - [PR_URL]
+  state: unreviewed
+  note: The model follows the Commission's page, because the statute's words leave the point open. The guide does not repeat its statement about exempt work in its pages on § 60.2-614. The formula uses the days and hours entered; va_ui tells users to leave exempt work out, and says that this is the model's choice.
 - id: us-nc:special-assistance-interest-and-dividends
   program: ssi-state-supplement
   years:
