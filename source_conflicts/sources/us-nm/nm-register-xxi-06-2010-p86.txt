@@ -1,0 +1,235 @@
+Source: https://www.srca.nm.gov/nmac/nmregister/pdf/xxi06.pdf#page=86
+Pages 86-86, fetched 2026-12-07, text extracted with pdftotext (poppler), reading order.
+
+282
+
+New Mexico Register / Volume XXI, Number 6 / March 31, 2010
+
+NEW MEXICO HUMAN
+SERVICES DEPARTMENT
+
+NEW MEXICO HUMAN
+SERVICES DEPARTMENT
+
+INCOME SUPPORT DIVISION
+
+INCOME SUPPORT DIVISION
+
+This is an amendment to 8.139.510
+NMAC, Section 8, effective 04/01/2010.
+
+This is an amendment to 8.139.520
+NMAC, Section 8, effective 04/01/2010.
+
+8.139.510.8
+R E S O U R C E
+ELIGIBILITY STANDARDS
+A.
+The
+maximum
+allowable resources, including both liquid
+and non-liquid assets, of all members of a
+household cannot exceed:
+(1) $2,000; or
+(2) $3,000 for households
+consisting of or including a member who is
+elderly or disabled as defined at Paragraph
+(23) of Subsection A of 8.139.100.7 NMAC.
+B.
+The
+value
+of
+a
+nonexempt resource is its equity value.
+Equity value is the fair market value less
+encumbrances. The value of stocks and
+bonds, such as U.S. savings bonds, is their
+cash value, not their face value.
+C.
+It is a household’s
+responsibility to report all resources held at
+the time of application and any anticipated to
+be received, or that are later received during
+the certification period, that might place the
+household’s resources above the maximum
+allowed.
+D.
+Categorically eligible
+households: Households [in which all
+members receive Title IV-A, GA, or SSI
+benefits] that are categorically eligible [and]
+do not need to meet the resource limits or
+provisions of this section.
+E.
+Sponsored aliens: For
+households containing sponsored aliens, a
+prorated amount of the countable resources
+of an alien’s sponsor and sponsor’s spouse
+(if living with the sponsor) are deemed
+to be those of the sponsored alien, in
+accordance with sponsored alien provisions
+in 8.139.420.9 NMAC.
+F.
+Non-household
+members: The resources of non-household
+members, defined in 8.139.400.10 NMAC
+shall not be considered available to the
+household.
+G.
+Resources of ineligible
+or disqualified household members:
+The resources of ineligible or disqualified
+household members shall be counted as
+available to the household in their entirety. If
+a resource exclusion applies to a household
+member, the exclusion shall also apply to
+the resources of an ineligible or disqualified
+person whose resources are counted as
+available to the household.
+[02/01/95, 07/01/97, 07/01/98, 06/01/99;
+8.139.510.8 NMAC - Rn, 8 NMAC
+3.FSP.510, 05/15/2001; A, 02/01/2002; A,
+10/01/2002; A, 04/01/2010]
+
+8.139.520.8
+INCOME:
+The
+national income eligibility standards
+are based on the federal income poverty
+levels established in section 673(2) of the
+Community Services Block Grant Act [42
+U.S.C. 9902(2)]. The net income standard
+is the federal income poverty guideline for
+the 48 contiguous states and the District of
+Columbia. The gross income standard is
+130% of that amount. The income standards
+are adjusted annually each October 1st.
+Activities described in this section relate to
+the calculation of a household’s income to
+determine eligibility and food stamp benefit
+amount.
+A.
+Elderly/disabled
+households: Households which contain an
+elderly or disabled member, as defined in
+8.139.100 NMAC, definitions, must meet
+the net income eligibility standards listed in
+Subsection E of 8.139.500.8 NMAC.
+B.
+Other
+households:
+Households which do not contain an elderly
+or disabled member, as defined, must meet
+the gross income eligibility standards for the
+food stamp program (FSP) (Subsection E
+of 8.139.500.8 NMAC). If a household is
+determined eligible based on gross income
+standards, deductions shall be allowed in
+calculating net monthly income to arrive at
+a final eligibility determination based on net
+income standards.
+C.
+Categorically eligible:
+[Title IV-A, GA and/or SSI] Households
+that are entitled to broad-based categorically
+eligibility must meet gross and net income
+eligibility. Households that are categorically
+eligible, [as defined in 8.139.420.8 NMAC,]
+due to receipt of financial assistance do
+not need to meet the gross or net income
+eligibility standard. The food stamp benefit
+amount for all CE households shall be based
+on net income limits. All categorically
+eligible one- and two-person households are
+entitled to the minimum food stamp benefit
+amount, except in an initial month if the
+prorated benefit is less than $10.
+D.
+Income of ineligible or
+disqualified household members:
+(1) The earned or unearned
+income of an individual disqualified for
+intentional program violation (IPV) or for
+noncompliance with the employment and
+training (E&T) work requirements shall be
+attributed in its entirety to the remaining
+members.
+(2) The earned or unearned income
+of an individual disqualified for failing to
+provide or apply for a social security number
+
+or because the individual is an ineligible
+alien shall continue to be counted as income,
+minus a pro rata share for the disqualified or
+ineligible member(s).
+E.
+Income
+of
+nonhousehold members:
+The earned or
+unearned income of an individual listed
+below shall not be considered available to
+the household with which the individual
+lives:
+(1) roomers;
+(2) boarders;
+(3) foster children, if the household
+chooses not to include them;
+(4) live-in attendants; and
+(5) ineligible students.
+[02/01/95, 07/01/97, 07/01/98, 06/01/99;
+8.139.520.8 NMAC - Rn, 8 NMAC
+3.FSP.520, 05/15/2001; A, 02/14/2002; A,
+04/01/2010]
+
+NEW MEXICO HUMAN
+SERVICES DEPARTMENT
+INCOME SUPPORT DIVISION
+This is an amendment to 8.150.500
+NMAC, Section 10, effective 04/01/2010.
+8.150.500.10
+GROSS
+INCOME
+DETERMINATION:
+Gross income
+is defined as all income received prior
+to deductions, including taxes, and
+garnishments, whether voluntary or
+involuntary.
+A.
+Income sources: Gross
+income includes income from both earned
+and unearned sources.
+B.
+Countable
+income:
+The gross unearned income of all household
+members is counted in its entirety, and
+the gross earned income of all household
+members over the age of 18 is counted in its
+entirety, unless:
+(1) the income is specifically
+exempted; or
+(2) the income is self-employment
+(see LIHEAP 8.150.520.9 NMAC); or
+(3) the income is that of an
+ineligible alien, in which case the income is
+prorated (see LIHEAP policy 8.150.520.10
+NMAC);
+(4) the income is a full month’s
+income and is anticipated to be received
+on a weekly or biweekly basis; in these
+circumstances, the income shall be converted
+to a monthly amount as follows:
+(a) income received on a weekly
+basis is averaged and multiplied by [4.3] 4.0;
+(b) income received on a biweekly
+basis is averaged and multiplied by [2.15]
+2.0;
+(c) [using the conversion factors
+accounts for those months in which an extra
+paycheck is received;
+(d)] averaged income shall be
+rounded to the nearest whole dollar prior
+
+

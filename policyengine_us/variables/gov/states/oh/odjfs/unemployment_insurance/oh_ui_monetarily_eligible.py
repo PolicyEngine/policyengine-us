@@ -13,5 +13,6 @@ class oh_ui_monetarily_eligible(Variable):
         p = parameters(period).gov.states.oh.odjfs.unemployment_insurance.eligibility
         weeks = person("oh_ui_qualifying_weeks", period)
         aww = person("oh_ui_average_weekly_wage", period)
+        # ORC 4141.01(R)(1) sets the minimum at this share, with no rounding.
         min_aww = p.statewide_average_weekly_wage * p.min_average_weekly_wage_share
         return (weeks >= p.min_qualifying_weeks) & (aww >= min_aww)

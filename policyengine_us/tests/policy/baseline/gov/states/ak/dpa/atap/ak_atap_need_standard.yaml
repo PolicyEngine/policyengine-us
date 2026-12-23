@@ -86,7 +86,7 @@
     # Size 4: $2,388
     ak_atap_need_standard: 2_388
 
-- name: Family size 8 (max table size)
+- name: Family size 8
   period: 2026-01
   input:
     people:
@@ -114,7 +114,7 @@
     # Size 8: $3,351
     ak_atap_need_standard: 3_351
 
-- name: Family size 9 (first beyond table, uses additional_person)
+- name: Family size 9
   period: 2026-01
   input:
     people:
@@ -141,10 +141,10 @@
         members: [adult, child1, child2, child3, child4, child5, child6, child7, child8]
         state_code: AK
   output:
-    # Size 9: $3,351 (size 8) + 1 * $242 = $3,593
-    ak_atap_need_standard: 3_593
+    # Size 9: $3,592 (TA-Standards.pdf page 2)
+    ak_atap_need_standard: 3_592
 
-- name: Family size 10 (beyond table, uses additional_person)
+- name: Family size 10 (max table size)
   period: 2026-01
   input:
     people:
@@ -173,5 +173,71 @@
         members: [adult, child1, child2, child3, child4, child5, child6, child7, child8, child9]
         state_code: AK
   output:
-    # Size 10: $3,351 (size 8) + 2 * $242 = $3,835
-    ak_atap_need_standard: 3_835
+    # Size 10: $3,833 (TA-Standards.pdf page 2)
+    ak_atap_need_standard: 3_833
+
+- name: Family size 10 in 2025
+  period: 2025-01
+  input:
+    people:
+      adult:
+        age: 40
+      child1:
+        age: 17
+      child2:
+        age: 15
+      child3:
+        age: 13
+      child4:
+        age: 11
+      child5:
+        age: 9
+      child6:
+        age: 7
+      child7:
+        age: 5
+      child8:
+        age: 3
+      child9:
+        age: 1
+    households:
+      household:
+        members: [adult, child1, child2, child3, child4, child5, child6, child7, child8, child9]
+        state_code: AK
+  output:
+    # Size 10: $3,729 (TA-Standards.pdf page 1)
+    ak_atap_need_standard: 3_729
+
+- name: Family size 11 (first beyond table, uses additional_person)
+  period: 2026-01
+  input:
+    people:
+      adult:
+        age: 40
+      child1:
+        age: 17
+      child2:
+        age: 15
+      child3:
+        age: 13
+      child4:
+        age: 11
+      child5:
+        age: 9
+      child6:
+        age: 7
+      child7:
+        age: 5
+      child8:
+        age: 3
+      child9:
+        age: 2
+      child10:
+        age: 1
+    households:
+      household:
+        members: [adult, child1, child2, child3, child4, child5, child6, child7, child8, child9, child10]
+        state_code: AK
+  output:
+    # Size 11: $3,833 (size 10) + $242 = $4,075
+    ak_atap_need_standard: 4_075

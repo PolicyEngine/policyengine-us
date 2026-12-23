@@ -54,16 +54,6 @@ ALLOWED = {
     (
         "ks_dcf_csfp_categorically_eligible",
         "adds",
-        "snap",
-    ): "baseline categorical eligibility from positive SPM-unit SNAP benefits",
-    (
-        "ks_dcf_csfp_categorically_eligible",
-        "adds",
-        "receives_snap",
-    ): "baseline categorical eligibility from reported SPM-unit SNAP receipt",
-    (
-        "ks_dcf_csfp_categorically_eligible",
-        "adds",
         "fdpir",
     ): "baseline categorical eligibility from positive SPM-unit FDPIR benefits",
     (
@@ -218,9 +208,9 @@ def test_allowed_variables_are_booleans_that_still_list_group_variables():
     assert_allowed_variables_live(FOUND, system.variables, ALLOWED)
 
 
-def test_boolean_exception_does_not_allow_snap_subtraction(monkeypatch):
+def test_boolean_exception_does_not_allow_fdpir_subtraction(monkeypatch):
     target = system.variables["ks_dcf_csfp_categorically_eligible"]
-    monkeypatch.setattr(target, "subtracts", ["snap"])
+    monkeypatch.setattr(target, "subtracts", ["fdpir"])
     monkeypatch.setitem(
         globals(),
         "FOUND",
@@ -238,6 +228,7 @@ def test_boolean_exception_does_not_allow_snap_subtraction(monkeypatch):
                     "ssi": {"2025-05": 0},
                     "receives_ssi": {"2025-05": False},
                     "msp": {"2025-05": 0},
+                    "receives_medicare_part_d_low_income_subsidy": {"2025-05": False},
                 }
             },
             "households": {
@@ -249,20 +240,20 @@ def test_boolean_exception_does_not_allow_snap_subtraction(monkeypatch):
             "spm_units": {
                 "spm_unit": {
                     "members": ["recipient"],
-                    "snap": {"2025-05": 100},
+                    "snap": {"2025-05": 0},
                     "receives_snap": {"2025-05": False},
-                    "fdpir": {"2025": 0},
+                    "fdpir": {"2025": 1_200},
                 }
             },
         },
     )
-    # With reported receipt false and only computed SNAP positive, the sum
-    # becomes 0 + False + 100 + False + 0 / 12 + 0 - 100 = 0 (false).
+    # With only FDPIR positive, the monthly sum becomes
+    # 0 + False + False + 1200 / 12 + 0 + False - 1200 / 12 = 0 (false).
     assert simulation.calculate(target.name, "2025-05").tolist() == [False]
-    # The existing positive SNAP edge must not exempt this subtraction.
+    # The existing positive FDPIR edge must not exempt this subtraction.
     with pytest.raises(
         AssertionError,
-        match=r"ks_dcf_csfp_categorically_eligible\.subtracts lists snap",
+        match=r"ks_dcf_csfp_categorically_eligible\.subtracts lists fdpir",
     ):
         test_person_variables_do_not_add_group_variables()
 

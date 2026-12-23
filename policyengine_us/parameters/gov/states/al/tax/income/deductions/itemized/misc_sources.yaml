@@ -3,8 +3,11 @@ values:
   2017-01-01:
     # Section (a)(1): unreimbursed employee business expenses.
     - unreimbursed_business_employee_expenses
-    # Section (a)(14): expenses in connection with the determination, collection, or refund of any tax (26 U.S.C. 212(3)).
+    # Section (a)(14): the 26 U.S.C. 212 deduction for expenses in connection with the determination, collection, or refund of any tax.
     - tax_preparation_fees
+    # Section (a)(14) also allows section 212 expenses to produce or collect income and to manage, conserve, or maintain property held for it.
+    # Schedule A line 21 gives safe deposit box rent, custodial fees, and certain legal and accounting fees as examples.
+    - other_limited_miscellaneous_deductions
 metadata:
   unit: list
   period: year
