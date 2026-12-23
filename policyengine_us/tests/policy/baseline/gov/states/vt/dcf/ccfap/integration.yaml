@@ -103,8 +103,8 @@
 
     # Age groups
     vt_ccfap_age_group: [SCHOOL_AGE, SCHOOL_AGE, PRESCHOOL, SCHOOL_AGE]
-    # person3: age 3 = preschool (36-59 months)
-    # person4: age 7 = school age (60+ months)
+    # person3: age 3 = preschool (36-71 months)
+    # person4: age 7 = school age (72+ months)
 
     # Care schedules
     vt_ccfap_care_schedule: [PART_TIME, PART_TIME, FULL_TIME, PART_TIME]
@@ -199,9 +199,8 @@
     vt_ccfap_eligible: true
 
     # Benefit
-    # Weekly rate = $439/wk
-    # Monthly rate = $439 * 52 / 12 = $1,902.33
-    # Benefit = max(1,902.33 - 1,841.67, 0) = $60.67
+    # Weekly rate = $439/wk, weekly family share = $425/wk
+    # Benefit = ($439 - $425) * 52 / 12 = $60.67
     vt_ccfap: 60.67
 
 - name: Case 4, foster child in registered home with high income parent.
@@ -233,7 +232,7 @@
 
     # Age group
     vt_ccfap_age_group: [SCHOOL_AGE, PRESCHOOL]
-    # person2: age 4 = preschool (36-59 months)
+    # person2: age 4 = preschool (36-71 months)
 
     # Care schedule
     vt_ccfap_care_schedule: [PART_TIME, FULL_TIME]
