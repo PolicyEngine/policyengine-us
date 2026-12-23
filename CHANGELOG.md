@@ -1,3 +1,55 @@
+## [2.256.1] - 2026-12-23
+
+### Fixed
+
+- Count the repayment of excess advance premium tax credit (new input `excess_advance_ptc_repayment`) in the federal income tax before credits, so the child care credit and every other nonrefundable credit can offset it.
+- Make income measures in Missouri, Montana, D.C., Rhode Island, Vermont, Michigan, Ohio, Illinois, Utah and Maryland follow a reform that repeals the federal deduction for business and capital losses, and keep the deduction in Wisconsin and in Oregon's Kids Credit and retirement income credit, which use a federal code fixed at an earlier date.
+- Give surviving spouse filing status to a widowed parent who supports a son or daughter at home whatever the child's income or joint return, and deny it when the only dependent is a relative whose parent IDs show they aren't the filer's child, when the child lives elsewhere or when the filer has remarried.
+- Count a dependent's own 2020 above-the-line deduction for cash charitable gifts when figuring their adjusted gross income and taxable Social Security, and leave it out of New York's dependent exemption and household gross income.
+
+
+## [2.256.0] - 2026-12-23
+
+### Added
+
+- Apply Georgia's requalifying wage test for a later unemployment insurance benefit year.
+- Apply North Carolina's requalifying wage test for a later unemployment insurance benefit year.
+
+
+## [2.255.0] - 2026-12-23
+
+### Added
+
+- Add the itemized deduction for educator expenses above the above-the-line cap from 2026, with an input for expenses that qualify only when itemized.
+- Add an input for rental income from rentals in which the owner does not materially participate, which the minimum qualified business income deduction leaves out.
+
+### Fixed
+
+- Count a child's Marketplace coverage in the Medicaid adult group rule only when the model enrolls the child's tax unit in a plan.
+- Left interest from savings and other financial accounts out of Ohio SNAP income, as Ohio Adm. Code 5101:4-4-13(I)(7) provides under the 7 CFR 273.9(c)(19) state option.
+
+
+## [2.254.0] - 2026-12-23
+
+### Added
+
+- Apply California's requalifying wage test for a later unemployment insurance benefit year.
+
+### Fixed
+
+- New York City's EITC uses the 30% rate, or the 2021 flat 5%, when New York AGI is negative, instead of paying nothing.
+- Apply California's regular Medicaid federal matching rate to federally eligible former foster youth at any income.
+- Document that calendar-year requests for the SNAP asset test return December's result.
+- Correct the SNAP minimum allotment in the 48 states and DC for fiscal year 2023 (October 2022 to September 2023) from $22 to the $23 that USDA published.
+
+
+## [2.253.1] - 2026-12-23
+
+### Fixed
+
+- Required a North Carolina Work First child to live with someone in the unit, so a minor who lives alone no longer gets Work First (10A NCAC 71W .0404(a), 42 U.S.C. 608(a)(1)).
+
+
 ## [2.253.0] - 2026-12-23
 
 ### Added

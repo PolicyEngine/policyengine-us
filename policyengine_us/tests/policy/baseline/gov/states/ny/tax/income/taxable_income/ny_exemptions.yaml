@@ -168,6 +168,295 @@
     tax_unit_child_dependents: 1
     ny_exemptions: 2_000
 
+# Tax Law 607(a): for taxable years before 2022, "any amendments made to the
+# internal revenue code ... after March first, two thousand twenty shall not
+# apply to this article." The 2020 federal charitable deduction for
+# non-itemizers (CARES Act sec. 2204) is one, so New York figures a relative's
+# gross income without it. The federal limit is $4,300.
+- name: 2020, a relative who meets the federal income test only through the CARES Act deduction has no New York exemption
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 50_000
+      mother:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        social_security_retirement: 30_000
+        taxable_interest_income: 4_000
+        tax_exempt_interest_income: 6_700
+        charitable_cash_donations_50_pct_orgs: 300
+    marital_units:
+      filer_unit:
+        members: [filer]
+      mother_unit:
+        members: [mother]
+    tax_units:
+      tax_unit:
+        members: [filer, mother]
+    households:
+      household:
+        members: [filer, mother]
+        state_code: NY
+  output:
+    # Federal: 4,000 + 0.5 x (4,000 - 300 + 6,700 + 15,000 - 25,000) = 4,200.
+    dependent_gross_income: [0, 4_200]
+    is_qualifying_relative_dependent: [false, true]
+    filing_status: HEAD_OF_HOUSEHOLD
+    # New York: 4,000 + 0.5 x (4,000 + 6,700 + 15,000 - 25,000) = 4,350.
+    ny_qualifying_relative_dependent: [false, false]
+    ny_exemptions: 0
+
+- name: 2020, a relative under the limit without the CARES Act deduction keeps the New York exemption
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 50_000
+      mother:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        social_security_retirement: 30_000
+        taxable_interest_income: 4_000
+        tax_exempt_interest_income: 6_500
+        charitable_cash_donations_50_pct_orgs: 300
+    marital_units:
+      filer_unit:
+        members: [filer]
+      mother_unit:
+        members: [mother]
+    tax_units:
+      tax_unit:
+        members: [filer, mother]
+    households:
+      household:
+        members: [filer, mother]
+        state_code: NY
+  output:
+    # New York: 4,000 + 0.5 x (4,000 + 6,500 + 15,000 - 25,000) = 4,250.
+    ny_qualifying_relative_dependent: [false, true]
+    ny_exemptions: 1_000
+
+- name: 2020, a relative at the limit without the CARES Act deduction has no New York exemption
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 50_000
+      mother:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        social_security_retirement: 30_000
+        taxable_interest_income: 4_000
+        tax_exempt_interest_income: 6_600
+        charitable_cash_donations_50_pct_orgs: 2
+    marital_units:
+      filer_unit:
+        members: [filer]
+      mother_unit:
+        members: [mother]
+    tax_units:
+      tax_unit:
+        members: [filer, mother]
+    households:
+      household:
+        members: [filer, mother]
+        state_code: NY
+  output:
+    # Federal: 4,000 + 0.5 x (4,000 - 2 + 6,600 + 15,000 - 25,000) = 4,299.
+    dependent_gross_income: [0, 4_299]
+    is_qualifying_relative_dependent: [false, true]
+    # New York: 4,000 + 0.5 x (4,000 + 6,600 + 15,000 - 25,000) = 4,300,
+    # which is not less than $4,300.
+    ny_qualifying_relative_dependent: [false, false]
+    ny_exemptions: 0
+
+# The older child is over the age limits of 26 U.S.C. 152(c)(3)(A), so only the
+# qualifying relative route, with its income test, is open. The grandchild is a
+# qualifying child, who has no income test.
+- name: 2020, an older child is held to the New York income test and a grandchild under 19 is not
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 88
+        is_tax_unit_head: true
+        taxable_interest_income: 50_000
+      older_child:
+        age: 66
+        is_tax_unit_dependent: true
+        social_security_retirement: 30_000
+        taxable_interest_income: 4_000
+        tax_exempt_interest_income: 6_700
+        charitable_cash_donations_50_pct_orgs: 300
+      grandchild:
+        age: 15
+        is_tax_unit_dependent: true
+        charitable_cash_donations_50_pct_orgs: 300
+    marital_units:
+      filer_unit:
+        members: [filer]
+      older_child_unit:
+        members: [older_child]
+      grandchild_unit:
+        members: [grandchild]
+    tax_units:
+      tax_unit:
+        members: [filer, older_child, grandchild]
+    households:
+      household:
+        members: [filer, older_child, grandchild]
+        state_code: NY
+  output:
+    # Federal: 4,000 + 0.5 x (4,000 - 300 + 6,700 + 15,000 - 25,000) = 4,200,
+    # so the federal return has both.
+    tax_unit_child_dependents: 2
+    # New York: 4,000 + 0.5 x (4,000 + 6,700 + 15,000 - 25,000) = 4,350, so
+    # only the grandchild counts.
+    ny_exemptions: 1_000
+
+- name: 2020, one family's gift leaves another family's New York exemption alone
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first_filer:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 50_000
+      first_mother:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        social_security_retirement: 30_000
+        taxable_interest_income: 4_000
+        tax_exempt_interest_income: 6_700
+        charitable_cash_donations_50_pct_orgs: 300
+      second_filer:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 50_000
+      second_mother:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        social_security_retirement: 30_000
+        taxable_interest_income: 4_000
+        tax_exempt_interest_income: 6_500
+    marital_units:
+      first_filer_unit:
+        members: [first_filer]
+      first_mother_unit:
+        members: [first_mother]
+      second_filer_unit:
+        members: [second_filer]
+      second_mother_unit:
+        members: [second_mother]
+    tax_units:
+      first_tax_unit:
+        members: [first_filer, first_mother]
+      second_tax_unit:
+        members: [second_filer, second_mother]
+    households:
+      first_household:
+        members: [first_filer, first_mother]
+        state_code: NY
+      second_household:
+        members: [second_filer, second_mother]
+        state_code: NY
+  output:
+    # The first mother is at 4,200 for the federal test and 4,350 for New
+    # York's. The second, with no gift, is at 4,000 + 0.5 x (4,000 + 6,500 +
+    # 15,000 - 25,000) = 4,250 for both.
+    is_qualifying_relative_dependent: [false, true, false, true]
+    ny_qualifying_relative_dependent: [false, false, false, true]
+    ny_exemptions: [0, 1_000]
+
+# Tax Law 616(a) asks for a federal dependent, not a New York resident.
+- name: 2024, a New York filer keeps the exemption for a mother who lives in New Jersey
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 50_000
+      mother:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+    marital_units:
+      filer_unit:
+        members: [filer]
+      mother_unit:
+        members: [mother]
+    tax_units:
+      tax_unit:
+        members: [filer, mother]
+    households:
+      filers_home:
+        members: [filer]
+        state_code: NY
+      mothers_home:
+        members: [mother]
+        state_code: NJ
+  output:
+    is_qualifying_relative_dependent: [false, true]
+    ny_qualifying_relative_dependent: [false, true]
+    ny_exemptions: 1_000
+
+- name: 2020, a mother in New Jersey is held to the New York income test
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 50_000
+      mother:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        social_security_retirement: 30_000
+        taxable_interest_income: 4_000
+        tax_exempt_interest_income: 6_700
+        charitable_cash_donations_50_pct_orgs: 300
+    marital_units:
+      filer_unit:
+        members: [filer]
+      mother_unit:
+        members: [mother]
+    tax_units:
+      tax_unit:
+        members: [filer, mother]
+    households:
+      filers_home:
+        members: [filer]
+        state_code: NY
+      mothers_home:
+        members: [mother]
+        state_code: NJ
+  output:
+    # Federal gross income is 4,200 and New York's is 4,350, as in the first case.
+    is_qualifying_relative_dependent: [false, true]
+    ny_qualifying_relative_dependent: [false, false]
+    ny_exemptions: 0
+
 - name: New York gives no exemption for a person who fails the federal residence or support test.
   period: 2024
   input:
