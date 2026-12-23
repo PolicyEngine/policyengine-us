@@ -300,6 +300,9 @@ def create_owners_draw():
             )
 
     class qualified_business_income(baseline_qbi):
+        # Core doesn't pass defined_for on to a replacement variable.
+        defined_for = "business_is_qualified"
+
         def formula(person, period, parameters):
             return _qbi(person, period, parameters)
 
@@ -308,6 +311,8 @@ def create_owners_draw():
             return _qbi(person, period, parameters, sstb=True)
 
     class passive_qualified_business_income(baseline_passive_qbi):
+        defined_for = "business_is_qualified"
+
         def formula(person, period, parameters):
             return _qbi(person, period, parameters, passive_part=True)
 

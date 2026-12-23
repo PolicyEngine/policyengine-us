@@ -63,7 +63,10 @@ class passive_qualified_business_income(Variable):
         "passive under section 469, which most rental income is. The "
         "passive share of a general partner's self-employment earnings, from "
         "eitc_passive_income_also_in_earned_income, bears the same share of "
-        "the partnership's deductions; without that input it bears none. "
+        "the partnership's deductions; without that input it bears none. No "
+        "source states that split. It is inferred: section 199A(i) tests each "
+        "business for material participation, and Reg. 1.199A-3(b)(1)(vi) "
+        "attributes these deductions to a business. "
         "S corporation health insurance is assumed to belong to an active "
         "business."
     )

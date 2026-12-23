@@ -132,12 +132,17 @@ the same draw profits join the split.
 
 The reform also replaces `qualified_business_income`,
 `sstb_qualified_business_income` and `passive_qualified_business_income`. The
-deductible SE tax is shared among the businesses that bear it, and the same
-draw profits join the split. The draw's share reduces
-`partnership_s_corp_income`, the income that paid it, and counts as active.
-With `material_participation_only: false` a passive owner's draw also bears
-SECA, so active qualified business income is then too low by the passive
-owner's share.
+deductible SE tax is shared by positive net profit, as on Form 7206, and the
+same draw profits join the split. The draw's share reduces
+`partnership_s_corp_income` and counts as active. Because the split follows
+profit, a business can bear more or less than its own tax. With HI off, the
+draw pays no Medicare tax but bears a full share. If one Schedule C business's
+loss offsets another's profit, the profitable one still bears a share. A
+general partner's passive SE earnings are read from
+`eitc_passive_income_also_in_earned_income`, not from
+`owners_draw_passive_se_overlap`, so supply both. With
+`material_participation_only: false` a passive owner's draw also bears SECA, so
+active qualified business income is then too low by the passive owner's share.
 
 ## Benefit credit and active NIIT interaction
 

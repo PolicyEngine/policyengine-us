@@ -80,3 +80,24 @@
     self_employment_tax_ald_person: 2_825.91
     qualified_business_income: 60_000
     sstb_qualified_business_income: 37_174.09
+
+- name: A business that is not qualified has no QBI under the reform
+  period: 2027
+  absolute_error_margin: 0.02
+  reforms: policyengine_us.reforms.ssa.owners_draw.owners_draw
+  input:
+    gov.contrib.ssa.owners_draw.current_law_cap: 200_000
+    gov.contrib.ssa.owners_draw.in_effect: true
+    gov.contrib.ssa.owners_draw.phase_in_share: 1
+    gov.irs.payroll.social_security.cap: 200_000
+    gov.simulation.aime_lookback_years: 0
+    employment_income: 50_000
+    s_corp_income: 100_000
+    passive_partnership_s_corp_income: 40_000
+    business_is_qualified: false
+  output:
+    # The draw is still taxed: (100,000 - 40,000) x 0.9235 x 12.4% / 2.
+    self_employment_tax_ald_person: 3_435.42
+    qualified_business_income: 0
+    passive_qualified_business_income: 0
+    qualified_business_income_deduction: 0
