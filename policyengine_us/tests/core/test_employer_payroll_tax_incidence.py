@@ -1640,7 +1640,7 @@ class TestMarylandPickup:
         for unit in (*situation["people"].values(), *situation["households"].values()):
             for values in unit.values():
                 if isinstance(values, dict):
-                    values.update({2028: values[2027], 2029: values[2027]})
+                    values.update({year: values[2027] for year in (2026, 2028, 2029)})
         simulation = Simulation(
             situation=situation,
             reform=Reform.from_dict(MARYLAND_CHANGES, country_id="us"),
@@ -1724,7 +1724,12 @@ class TestMarylandPickup:
         # Without a pickup, a dollar of pay carries the same tax in each state.
         assert change[8] == change[9] and change[10] == 0
 
-    def test_the_pickup_alone_moves_no_wages(self, maryland):
-        """In 2029 both sides have current law's pickup, taxes and exclusions."""
-        assert np.any(maryland.calculate("md_famli_employer_pickup", 2029) > 0)
-        np.testing.assert_array_equal(maryland.calculate(CHANGE, 2029), 0)
+    @pytest.mark.parametrize("year, pays_pickup", [(2026, False), (2029, True)])
+    def test_wages_stay_when_the_reform_changes_nothing(
+        self, maryland, year, pays_pickup
+    ):
+        """In 2026 neither the reform nor Maryland's program has begun. In 2029 the
+        reform has ended, and both sides have current law's pickup."""
+        pickup = maryland.calculate("md_famli_employer_pickup", year)
+        assert np.any(pickup > 0) == pays_pickup
+        np.testing.assert_array_equal(maryland.calculate(CHANGE, year), 0)
