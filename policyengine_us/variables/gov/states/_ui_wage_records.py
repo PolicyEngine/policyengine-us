@@ -166,9 +166,16 @@ def reaches_multiple(wage_cents, multiple, other_wage_cents):
     0.4, which binary floats cannot hold.
 
     The answer is right for whole-cent wages below $131,072. When a total is above
-    that, or wages hold a fraction of a cent, a claimant within a cent or so of the
-    line can land on either side of it. Comparing dollars has the same limit, but
-    does not always give the same answer there.
+    that, a claimant near the line can land on either side of it, because float32 no
+    longer holds the cents. How near depends on the size of the wages: up to the
+    total's reading_error_cents plus the multiple times the other wages'. That is a
+    cent or two just above $131,072 and about 20 cents at $2 million. Wages with a
+    fraction of a cent count as their nearest cent, so a claimant within about a
+    cent of the line can also land on either side. Comparing dollars has the same
+    limits, but does not always give the same answer there.
+
+    An infinite total reaches any finite requirement, so a formula that uses this
+    must refuse infinite wages itself.
     """
     return wage_cents >= np.round(multiple * other_wage_cents, 6)
 

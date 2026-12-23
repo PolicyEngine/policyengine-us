@@ -46,7 +46,9 @@ class ny_ui_monetarily_eligible(Variable):
         # equivalent to requiring other-quarter remuneration of half the cap.
         tested_base = base - max_(high - high_cap, 0)
         return (
-            (quarters >= p.eligibility.min_quarters)
+            np.isfinite(high)
+            & np.isfinite(base)
+            & (quarters >= p.eligibility.min_quarters)
             & (high >= p.eligibility.high_quarter_minimum * 100)
             & (tested_base >= p.eligibility.base_period_multiple * tested_high)
             & person("ny_ui_meets_requalifying_test", period)

@@ -692,10 +692,13 @@ def test_float32_dollars_refuse_an_exact_multiple():
 
 @pytest.mark.parametrize("multiple", (Fraction(5, 4), Fraction(3, 2), Fraction(7, 5)))
 def test_reaches_multiple_is_only_wrong_within_the_reading_error(multiple):
-    """Above $131,072 a wrong answer needs wages about a cent or two from the line.
+    """A wrong answer needs wages within the reading error of the line.
 
-    The stored dollars no longer hold the cents there, so no comparison can be right
-    for every record.
+    High quarters run from $87,400 to $2 million, so most totals are above $131,072,
+    where the stored dollars no longer hold the cents and no comparison can be right
+    for every record. The reading error grows with the wages: for the total and the
+    high quarter together it is a cent or two at the low end and about 20 cents at
+    the high end.
     """
     rng = np.random.default_rng(0)
     high = rng.integers(87_400_00, 2_000_000_00, 200_000)
@@ -721,6 +724,12 @@ def test_reaches_multiple_is_only_wrong_within_the_reading_error(multiple):
         (87_381.40, 131_072.10, False),
         # 1.5 x 87,381.70 = 131,072.55, a cent more than the total, which reads as it.
         (87_381.70, 131_072.54, True),
+        # Larger wages miss by more. 1.5 x 1,128,952.69 = 1,693,429.035, 14.5 cents
+        # less than the total, but they read as 1,128,952.75 and 1,693,429.12.
+        (1_128_952.69, 1_693_429.18, False),
+        # 1.5 x 1,446,542.06 = 2,169,813.09, 21 cents more than the total, but they
+        # read as 1,446,542.00 and 2,169,813.00.
+        (1_446_542.06, 2_169_812.88, True),
     ),
 )
 def test_reaches_multiple_can_miss_either_way_above_the_cent_limit(high, total, result):
