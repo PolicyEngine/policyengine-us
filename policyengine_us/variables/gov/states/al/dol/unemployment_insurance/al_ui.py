@@ -2,7 +2,8 @@ from policyengine_us.model_api import *
 
 
 class al_ui(Variable):
-    """Annual Alabama regular Unemployment Insurance benefit under the Code of
+    documentation = """
+    Annual Alabama regular Unemployment Insurance benefit under the Code of
     Alabama 1975, Title 25, Chapter 4, Article 4. Implements the § 25-4-72(b)
     weekly benefit amount (one twenty-sixth of the average of the two highest
     base-period quarters, no amount at $44.50 or less before rounding,
@@ -83,9 +84,10 @@ class al_ui(Variable):
     sharing; and interstate and combined-wage claims (the model pays only
     members of Alabama households, under Alabama's rules).
 
-    Microsimulation limitation: the wage, weekly-earnings and weeks inputs
-    default to zero and are not imputed, so the program is inert in dataset
-    runs and pays only when those inputs are supplied.
+    Microsimulation limitation: the wage, weekly-earnings and claim-history
+    inputs default to zero and are not imputed, so the program is inert in
+    dataset runs unless those inputs are supplied. weeks_unemployed alone pays
+    nothing.
     """
 
     value_type = float

@@ -1,3 +1,45 @@
+## [2.246.0] - 2026-12-23
+
+### Added
+
+- Apply Michigan's requalifying pay test for a later unemployment insurance benefit year, with a shared input for pay from any work since the prior benefit year began.
+
+
+## [2.245.1] - 2026-12-23
+
+### Fixed
+
+- Simulations of many households no longer repeat the same spouse, parent and student-earnings lookups, or calculate Medicaid for state supplements no one could receive, so SSI and Medicaid deeming run faster with the same results.
+
+
+## [2.245.0] - 2026-12-23
+
+### Added
+
+- Apply Iowa's requalifying wage test for a later unemployment insurance benefit year.
+
+
+## [2.244.1] - 2026-12-23
+
+### Changed
+
+- Test Nebraska's child care subsidy for families with a minor parent, a household head in another SPM unit, or an 18-year-old under court supervision.
+
+
+## [2.244.0] - 2026-12-23
+
+### Added
+
+- Apply Pennsylvania's requalifying wage test for a later unemployment insurance benefit year, with a shared input for having had an earlier benefit year.
+
+
+## [2.243.3] - 2026-12-23
+
+### Fixed
+
+- In Vermont, a child care subsidy payment above one child's bill no longer pays a sibling's bill when the household enters each child's charge or reports free care for a child. A family that enters one bill for all its children now keeps that bill when another family in the simulation enters charges.
+
+
 ## [2.243.2] - 2026-12-23
 
 ### Fixed

@@ -153,6 +153,7 @@
     # 392 NAC 1-001.04(A) counts care past age 12 as child care only for a
     # child with a special need, and the CCDF plan doesn't extend the age limit
     # for court supervision. So the $600 is all for the disabled teen.
+    ne_child_care_subsidy_eligible_child: [false, true, false]
     ne_child_care_subsidy: 600
 
 - name: Colorado pays the part of the bill for the 18-year-old it covers
