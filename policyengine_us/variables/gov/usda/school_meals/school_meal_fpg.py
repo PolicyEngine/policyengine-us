@@ -19,7 +19,7 @@ class school_meal_fpg(Variable):
         "HHS defines no guideline; Alaska and Hawaii keep their own."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1758#b_1_A",
+        "https://uscode.house.gov/us/usc/t42/s1758/#b-1-A",
         "https://www.govinfo.gov/content/pkg/FR-2026-04-09/pdf/2026-06842.pdf#page=3",
     )
 

@@ -25,6 +25,10 @@ values:
     - taxable_retirement_distributions
     - taxable_social_security
     - total_unemployment_compensation
+    # Miss. Code Ann. § 27-7-15(1) includes income derived from any source
+    # whatever unless specifically exempted; reported on Form 80-105, Line 48
+    # (Other income, Form 80-108, Part V).
+    - miscellaneous_income
     - ms_other_additions
 
 metadata:

@@ -204,3 +204,31 @@
     # AU = person2 and person3; 1 of 2 immigration-eligible, fraction = 1/2.
     # benefit = 12,000 * 1/2 = 6,000 (counting the SSI recipient: 2/3 = 8,000).
     ca_tanf: 6_000
+
+- name: Case 9, pregnancy special need is added after the immigration proration.
+  period: 2024
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        immigration_status: CITIZEN
+        is_pregnant: true
+      person2:
+        immigration_status: UNDOCUMENTED
+      person3:
+        immigration_status: CITIZEN
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        ca_tanf_eligible: true
+        ca_tanf_maximum_payment: 12_000
+        ca_tanf_countable_income_recipient: 3_000
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CA
+  output:
+    # 2 of 3 immigration-eligible, fraction = 2/3; special need $100 x 12 = 1200
+    # benefit = 12000 * 2/3 + 1200 - 3000 * 2/3 = 8000 + 1200 - 2000 = 7200
+    # (prorating the special need too would give 2/3 * (13200 - 3000) = 6800)
+    ca_tanf: 7_200

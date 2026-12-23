@@ -368,16 +368,16 @@
       2025-09: true
       2025-10: true
 
-- name: Case 24, AK resident of Bethel Census Area stays waived after the Alaska waiver's actual 2026-10-31 end.
-  period: 2026
+- name: Case 24, AK resident of Bethel Census Area stays waived after the October 2027 good-faith expiration.
+  period: 2027
   input:
     gov.usda.snap.work_requirements.abawd.hr1_waiver_criteria.in_effect: false
     state_code: AK
     county_fips: "02050"
   output:
     is_in_snap_abawd_waived_area:
-      2026-10: true
-      2026-11: true
+      2027-10: true
+      2027-11: true
 
 # No-county fallback with the switch off. A household with no county
 # geography falls back to the first county in its state. Delaware's

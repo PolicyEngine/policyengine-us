@@ -10,7 +10,7 @@ class ri_rimap_high_income_eligible(Variable):
     reference = (
         "https://webserver.rilegislature.gov/statutes/TITLE42/42-157.2/42-157.2-4.htm",
         "https://healthsourceri.com/wp-content/uploads/2027-RIMAP-Final-Parameters.pdf#page=3",
-        "https://www.law.cornell.edu/uscode/text/26/36B#c_1",
+        "https://uscode.house.gov/us/usc/t26/s36B/#c-1",
     )
     documentation = (
         "A tax unit qualifies for the Rhode Island Marketplace Affordability "

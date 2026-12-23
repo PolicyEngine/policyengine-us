@@ -159,7 +159,7 @@
     is_subject_to_snap_abawd: [false, false]
 
 # During Alaska's good-faith-effort exemption window (7 U.S.C. 2015(o)(7),
-# 2025-11-01 through 2026-10-31), the pre-HR1 dependent threshold (18) is
+# 2025-11-01 through 2027-10-31), the pre-HR1 dependent threshold (18) is
 # retained even though HR1 is in effect; the same household in Texas uses
 # the post-HR1 threshold (14).
 - name: Case 10, good-faith window retains the pre-HR1 dependent threshold in Alaska.

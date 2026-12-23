@@ -66,6 +66,8 @@
         members: [person1]
         state_code: OK
   output:  # expected results from patched TAXSIM35 2023-08-05 version
-    ok_agi: 145_010  # social security benefits not in OK AGI
+    # 68 O.S. 2358(E)(9) takes the 12,750 of taxable Social Security after
+    # Oklahoma AGI (TAXSIM, following Form 511 line 7, shows 145,010).
+    ok_agi: 145_010 + 12_750
     ok_exemptions: 1_000
     ok_taxable_income: 145_010 - 1_000 - 6_000  # must use OK itemized deds

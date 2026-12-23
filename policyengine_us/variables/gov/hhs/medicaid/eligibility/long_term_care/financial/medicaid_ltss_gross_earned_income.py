@@ -37,6 +37,10 @@ class medicaid_ltss_gross_earned_income(Variable):
             )
             return np.where(unique_cent, rounded, arr64)
 
+        direct_override = _recover_cents(
+            person("medicaid_ltss_gross_earned_income_override", period)
+        )
+        has_direct_override = direct_override >= 0
         reported = _recover_cents(
             person("medicaid_ltss_reported_gross_earned_income", period)
         )
@@ -82,9 +86,13 @@ class medicaid_ltss_gross_earned_income(Variable):
             )
             if period not in rep_e_in and period.this_year not in rep_e_in:
                 reported = where(batch4_state, -1.0, reported)
-        use_annual = reported == -1
+        use_annual = (~has_direct_override) & (reported == -1)
         if not use_annual.any():
-            return np.maximum(reported, 0.0)
+            return np.where(
+                has_direct_override,
+                np.maximum(direct_override, 0.0),
+                np.maximum(reported, 0.0),
+            )
         year = period.this_year
         batch3_nese_state = (
             (state == states.GA)
@@ -124,6 +132,8 @@ class medicaid_ltss_gross_earned_income(Variable):
             if getattr(v_obj, "is_neutralized", False) or getattr(
                 v_obj, "is_deleted", False
             ):
+                return False
+            if v_obj.definition_period != year.unit:
                 return False
             try:
                 ab = parameters(year).gov.abolitions
@@ -242,7 +252,7 @@ class medicaid_ltss_gross_earned_income(Variable):
                 "ssi_earned_income"
             )
             base_obj = _baseline_system.variables.get("ssi_earned_income")
-            if var_obj is None or base_obj is None:
+            if var_obj is None or base_obj is None or var_obj.definition_period != YEAR:
                 ssi_reformed = True
             else:
                 var_fn = var_obj.get_formula(year)
@@ -448,7 +458,11 @@ class medicaid_ltss_gross_earned_income(Variable):
         )
         annual_default = np.maximum(annual_total / float(MONTHS_IN_YEAR), 0.0)
         res64 = np.asarray(
-            where(use_annual, annual_default, np.maximum(reported, 0.0)),
+            where(
+                has_direct_override,
+                np.maximum(direct_override, 0.0),
+                where(use_annual, annual_default, np.maximum(reported, 0.0)),
+            ),
             dtype=np.float64,
         )
         sim_ge = getattr(person, "simulation", None)

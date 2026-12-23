@@ -11,26 +11,29 @@ class healthcare_benefit_value(Variable):
         "Annual canonical household resource value of health coverage. This "
         "uses annual health-value and government-cost proxy variables directly, "
         "including assigned_aca_ptc for ACA premium tax credits. CHIP is counted "
-        "through `chip`, which is gated on eligibility, take-up, and enrollment."
+        "through `chip`, which is gated on eligibility, take-up, and enrollment. "
+        "The Medicare Part D low-income subsidy counts through `part_d_lis`; "
+        "Medicare's own spending (`medicare_cost`) is not included."
     )
     adds = [
         "medicaid_cost",
         "msp_cost",
+        "part_d_lis",
         "chip",
         "assigned_aca_ptc",
         "assigned_ca_premium_subsidy",
         "basic_health_program",
         "co_omnisalud",
         "assigned_co_premium_assistance",
-        "ct_covered_connecticut",
+        "assigned_ct_covered_connecticut",
         "assigned_ct_temporary_premium_assistance",
-        "ma_connector_care",
-        "md_premium_assistance",
-        "nj_njhps",
+        "assigned_ma_connector_care",
+        "assigned_md_premium_assistance",
+        "assigned_nj_njhps",
         "assigned_nm_premium_assistance",
         "assigned_nm_puente_health_premium_assistance",
         "or_healthier_oregon_cost",
         "assigned_ri_rimap",
-        "vt_premium_assistance",
-        "wa_cascade_care_savings",
+        "assigned_vt_premium_assistance",
+        "assigned_wa_cascade_care_savings",
     ]

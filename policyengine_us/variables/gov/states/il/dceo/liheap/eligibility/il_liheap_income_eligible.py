@@ -23,8 +23,7 @@ class il_liheap_income_eligible(Variable):
         state_median_income = spm_unit("hhs_smi", period)
         smi_limit = state_median_income * p_hhs.liheap.smi_limit
 
-        # Income concept - using IRS gross income as the base
-        income = add(spm_unit, period, ["irs_gross_income"])
+        income = spm_unit("il_liheap_countable_income", period)
 
         if p_il.eligibility.provider_income_limits_in_effect:
             electricity = spm_unit("il_liheap_electricity_provider", period)
