@@ -18,4 +18,6 @@ class il_tanf_countable_income_for_initial_eligibility(Variable):
             "il_tanf_countable_earned_income_for_initial_eligibility", period
         )
         unearned = spm_unit("il_tanf_countable_unearned_income", period)
-        return earned + np.trunc(unearned)
+        # WAG 10-02-02-c drops cents from income. Round to cents first, so float
+        # error cannot turn $300 into $299.
+        return earned + np.trunc(np.round(unearned, 2))

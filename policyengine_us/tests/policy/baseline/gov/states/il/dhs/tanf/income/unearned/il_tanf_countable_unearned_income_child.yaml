@@ -284,6 +284,26 @@
     il_tanf_income_eligible: true
     il_tanf: 1
 
+- name: Dropping cents keeps a whole dollar that three sources add up to
+  period: 2026-10
+  input:
+    people:
+      parent: *parent
+      child:
+        <<: *child
+        social_security_survivors: {2026: 3_200}
+        qualified_dividend_income: {2026: 200}
+        taxable_interest_income: {2026: 200}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # ($3,200 + $200 + $200) / 12 = $300 exactly, so no cents to drop.
+    il_tanf_countable_income_for_initial_eligibility: 300
+    il_tanf_countable_income_for_grant_calculation: 300
+    # $631 - $300 = $331.
+    il_tanf: 331
+
 - name: Combine participating members' interest and disregard the child's wages
   period: 2026-10
   input:
