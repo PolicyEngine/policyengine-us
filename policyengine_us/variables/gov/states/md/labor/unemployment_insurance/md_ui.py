@@ -39,32 +39,37 @@ class md_ui(Variable):
       the schedule of benefits". COMAR 09.32.02.17A repeats the test in a
       chapter whose definition of the weekly benefit amount includes "any
       dependents' allowance" (09.32.02.02B(18)); read with it, the rule would
-      ask for up to $400 more. The model follows the statute's schedule amount.
-      If the state corrects the wages behind it, enter the corrected
-      base-period inputs, and the test moves with them. Maryland does not use
+      ask for up to $400 more. The model follows the statute's schedule
+      amount. If the state corrects the wages behind it, enter the corrected
+      base-period inputs, and the test moves with them. That is the model's
+      choice: § 8-910 does not say which amount applies after a correction.
+      Maryland does not use
       unemployment_insurance_prior_weekly_benefit_amount.
     - Wages to count: wages for work done since that year began, in jobs that
-      Maryland's unemployment insurance law covers, or that another state's law
-      covers in that state. Section 8-910 names only Maryland's covered
+      Maryland's unemployment insurance law covers, or that another state's
+      law covers in that state. Section 8-910 names only Maryland's covered
       employment; COMAR 09.32.02.17C adds other states' insured work, and the
-      model follows it. The statute says "earns", so include wages not yet
-      paid. Include part-time wages earned while drawing benefits, and wages
-      that are also part of the new claim's base period. That year normally
-      began on the Sunday of the week its claim was filed (§ 8-101(d) and COMAR
-      09.32.02.03E(1)), or, for a transitional claim, on the day after the year
-      before it ended (09.32.02.03E(2)). Commissions, and tips reported in
-      writing to the employer, are wages (§ 8-101(z) and (aa)(2)). So is a
+      model follows it. The rule does not name the District of Columbia,
+      Puerto Rico or the Virgin Islands. Counting work insured there is the
+      model's choice. The statute says "earns", so include wages not yet paid.
+      Include part-time wages earned while drawing benefits, and wages that
+      are also part of the new claim's base period. That year normally began
+      on the Sunday of the week its claim was filed (§ 8-101(d) and COMAR
+      09.32.02.03E(1)), or, for a transitional claim, on the day after the
+      year before it ended (09.32.02.03E(2)). Commissions, and tips reported
+      in writing to the employer, are wages (§ 8-101(z) and (aa)(2)). So is a
       bonus (§ 8-101(aa)(2)), but the rule in the next point leaves out one
       paid when a job ends. Including one paid while the job goes on is the
       model's choice.
     - Pay from the end of a job: leave out "Special pay, severance pay,
       vacation pay, holiday pay, or prior earnings paid to a claimant at or
       after separation from employment" (COMAR 09.32.02.17B). Special pay
-      includes a bonus (09.32.02.14A). The statute counts a bonus as wages
-      without that limit (§ 8-101(aa)(2)). Following the rule, which is written
-      for this test, is the model's choice. Holiday, vacation and special pay
-      do count in md_ui_base_period_wages (09.32.02.15A), so the two amounts
-      can differ.
+      includes a bonus (09.32.02.14A), and severance pay includes dismissal
+      pay and pay instead of notice (09.32.02.12A). The statute counts a bonus
+      as wages without that limit (§ 8-101(aa)(2)). Following the rule, which
+      is written for this test, is the model's choice. Holiday, vacation and
+      special pay do count in md_ui_base_period_wages (09.32.02.15A), so the
+      two amounts can differ.
     - Other pay to leave out: pay for work done before that year began;
       self-employment income; pay for jobs that no state's unemployment
       insurance law covers, such as work for a spouse or child, or by a child
@@ -186,6 +191,7 @@ class md_ui(Variable):
         "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gle&section=8-215&enactments=false",
         "https://regs.maryland.gov/us/md/exec/comar/09.32.02.02",
         "https://regs.maryland.gov/us/md/exec/comar/09.32.02.03",
+        "https://regs.maryland.gov/us/md/exec/comar/09.32.02.12",
         "https://regs.maryland.gov/us/md/exec/comar/09.32.02.14",
         "https://regs.maryland.gov/us/md/exec/comar/09.32.02.15",
         "https://regs.maryland.gov/us/md/exec/comar/09.32.02.17",

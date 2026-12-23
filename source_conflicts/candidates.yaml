@@ -34080,6 +34080,18 @@ candidates:
   - kind: regulation
     citation: COMAR 09.32.02.02B(2) and (18)
     url: https://regs.maryland.gov/us/md/exec/comar/09.32.02.02
+  - kind: statute
+    citation: Md. Code, Lab. & Empl. § 8-803(d)(1)
+    url: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-803.pdf#page=19
+  - kind: regulation
+    citation: COMAR 09.32.02.09A(2)
+    url: https://regs.maryland.gov/us/md/exec/comar/09.32.02.09
+  - kind: regulation
+    citation: COMAR 09.32.02.10B(2)
+    url: https://regs.maryland.gov/us/md/exec/comar/09.32.02.10
+  - kind: statute
+    citation: 1991 Laws of Maryland Ch. 8, Revisor's Note to § 8-910, printed page 724
+    url: https://msa.maryland.gov/megafile/msa/speccol/sc2900/sc2908/000001/000806/pdf/am806--724.pdf#page=1
   readings:
     statute: No. Section 8-910 asks for wages "that equal at least 10 times the weekly benefit amount for the subsequent benefit year". Section 8-803(a) assigns a claimant "the weekly benefit amount in column (B) of the schedule", and § 8-804(a)(1) pays the allowance "in addition to the weekly benefit amount in the schedule of benefits". But § 8-910 does not mention the allowance, and § 8-803(d)(1) also uses "weekly benefit amount" for the payment after the allowance is added.
     regulation: Yes, read literally. Rule .17A asks for wages "equal to not less than 10 times the claimant's weekly benefit amount", and rule .02B(18) defines that term for the chapter as "the weekly benefit amount for a week of total unemployment including any dependents' allowance". Rule .02B(2) has a separate term, "Basic weekly benefit amount", for the amount "excluding any allowance for dependents".
