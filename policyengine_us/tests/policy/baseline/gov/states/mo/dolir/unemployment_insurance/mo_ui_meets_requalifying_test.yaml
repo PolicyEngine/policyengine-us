@@ -9,9 +9,10 @@
 # day belongs to it. The new base period is October 2024 to September 2025. October 2024
 # to March 24, 2025 can hold pay from before the earlier filing. The rest of the base
 # period falls after it, and so does October 2025 to March 30, 2026, which is outside
-# the base period but counts too. Cases 31 and 33 give their own dates. Case 32 checks
-# only how entered values carry over. From Case 34 on, the dates of Cases 1-30 apply,
-# except that repeats of Cases 27, 31 and 32 keep those cases' own. Case 1 is a first claim.
+# the base period but counts too. Cases 31, 33 and 49 give their own dates. Case 32
+# checks only how entered values carry over. From Case 34 to Case 48, the dates of Cases
+# 1-30 apply, except that repeats of Cases 27, 31 and 32 keep those cases' own. Case 1 is
+# a first claim.
 #
 # Wages in those cases, unless a case gives others: $3,000 in October-December 2024 and
 # $1,500 in January 2025, all before the earlier filing, then any pay since it in
@@ -950,7 +951,7 @@
     mo_ui_meets_requalifying_test: [false, true, false, true]
     mo_ui_monetarily_eligible: [false, true, false, true]
 
-- name: Case 33, a claim that continues into 2027 needs its base-period wages entered again.
+- name: Case 33, base-period wages left to grow into 2027 raise the test.
   period: 2027
   input:
     people:
@@ -962,29 +963,21 @@
         weeks_unemployed: {2026: 5, 2027: 6}
         unemployment_insurance_has_prior_benefit_year: {2026: true}
         unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 450}
-      person2:
-        mo_ui_high_quarter_wages: {2026: 3_000, 2027: 3_000}
-        mo_ui_second_high_quarter_wages: {2026: 1_500, 2027: 1_500}
-        mo_ui_base_period_wages: {2026: 4_500, 2027: 4_500}
-        mo_ui_quarters_with_wages: {2026: 2}
-        weeks_unemployed: {2026: 5, 2027: 6}
-        unemployment_insurance_has_prior_benefit_year: {2026: true}
-        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 450}
     households:
       household:
-        members: [person1, person2]
+        members: [person1]
         state_code: {2026: MO, 2027: MO}
   output:
     # The earlier claim was filed Monday, November 3, 2025, and this one Monday,
     # November 9, 2026, in benefit years that began the day before. The new base period
     # is July 2025 to June 2026: 3,000 in July-September and 1,500 in October 2025, both
-    # before the earlier filing. The 450 was earned in August 2026. Both pass in 2026.
-    # Person1's base-period wages grow with incomes in 2027. Growth of 1.12% or more
-    # takes 4% x 2,250 = 90 to 91 or more and the test above 450. Person2 enters them
-    # again: 450 = 5 x 90, and 6 x 90 = 540 is below 1,280, so 5 x 90 = 450.
-    mo_ui_meets_requalifying_test: [false, true]
-    mo_ui_monetarily_eligible: [false, true]
-    mo_ui: [0, 450]
+    # before the earlier filing. The 450 was earned in August 2026, so the claimant
+    # passes in 2026. The base-period wages grow with incomes in 2027. Growth of 1.12%
+    # or more takes 4% x 2,250 = 90 to 91 or more and the test above 450, which shows
+    # why to enter them again. Case 49 does.
+    mo_ui_meets_requalifying_test: [false]
+    mo_ui_monetarily_eligible: [false]
+    mo_ui: [0]
 
 - name: Case 34, the 10 x multiple uses the weekly amount after dropping cents.
   period: 2026
@@ -2331,3 +2324,26 @@
     mo_ui_monetarily_eligible: [false, true, false, true, false, true]
     mo_ui_weekly_benefit_amount: [60, 60, 60, 60, 60, 60]
     mo_ui: [0, 540, 0, 540, 0, 540]
+
+- name: Case 49, Case 33's claim with its wages entered again for 2027.
+  period: 2027
+  input:
+    people:
+      person1:
+        mo_ui_high_quarter_wages: {2026: 3_000, 2027: 3_000}
+        mo_ui_second_high_quarter_wages: {2026: 1_500, 2027: 1_500}
+        mo_ui_base_period_wages: {2026: 4_500, 2027: 4_500}
+        mo_ui_quarters_with_wages: {2026: 2}
+        weeks_unemployed: {2026: 5, 2027: 6}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 450}
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: MO, 2027: MO}
+  output:
+    # The same claim as Case 33. With its wages entered again, 450 = 5 x 90 still
+    # passes. 6 x 90 = 540 is below 1,280, so 5 x 90 = 450 is paid.
+    mo_ui_meets_requalifying_test: [true]
+    mo_ui_monetarily_eligible: [true]
+    mo_ui: [450]
