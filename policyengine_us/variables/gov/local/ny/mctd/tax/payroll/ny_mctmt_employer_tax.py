@@ -1,5 +1,7 @@
 from policyengine_us.model_api import *
 
+MONTHS_IN_QUARTER = 3
+
 
 class ny_mctmt_employer_tax(Variable):
     value_type = float
@@ -7,27 +9,49 @@ class ny_mctmt_employer_tax(Variable):
     label = "New York Metropolitan Commuter Transportation Mobility Tax"
     documentation = (
         "Employer-side New York MCTMT liability attributable to this worker, "
-        "using household county as a proxy for work location and employer "
-        "quarterly payroll expense as a proxy for applicable zone brackets."
+        "using household county as a proxy for work location and spreading "
+        "annual wages evenly across quarters. Reported payroll determines "
+        "the district threshold and the applicable district or zone rate. "
+        "If payroll in the worker's zone is missing, the quarterly override "
+        "or an estimate based on wages and headcount supplies that zone's payroll."
     )
     definition_period = YEAR
     unit = USD
     defined_for = StateCode.NY
-    reference = "https://www.tax.ny.gov/bus/mctmt/emp.htm"
+    reference = (
+        "https://www.nysenate.gov/legislation/laws/TAX/801",
+        "https://www.tax.ny.gov/bus/mctmt/emp.htm",
+    )
 
     def formula(person, period, parameters):
-        quarter_payroll = person("ny_mctmt_employer_quarterly_payroll_expense", period)
+        fallback = person("ny_mctmt_employer_quarterly_payroll_expense", period)
         in_zone_1 = person.household("in_nyc", period)
         in_zone_2 = person.household("in_ny_mctd_zone_2", period)
-        p = parameters(period).gov.local.ny.mctd.tax.payroll
+        zone_1 = person("employer_ny_mctmt_zone_1_quarterly_payroll_expense", period)
+        zone_2 = person("employer_ny_mctmt_zone_2_quarterly_payroll_expense", period)
+        reported_zone = where(in_zone_1, zone_1, zone_2)
+        other_zone = where(in_zone_1, zone_2, zone_1)
+        # Missing payroll defaults to zero. Only fill in the worker's own zone.
+        zone_payroll = where(reported_zone > 0, reported_zone, fallback)
+        district_payroll = zone_payroll + other_zone
+        # Tax Law § 801(a)(1) sets rates by calendar quarter, including a
+        # schedule change on July 1, 2025.
+        quarter_starts = period.get_subperiods(MONTH)[::MONTHS_IN_QUARTER]
+        rate_sum = 0
+        for quarter_start in quarter_starts:
+            p = parameters(quarter_start).gov.local.ny.mctd.tax.payroll
+            # Before July 2023, total district payroll set a single rate.
+            base = zone_payroll if p.separate_zones_in_effect else district_payroll
+            rate_sum += select(
+                [district_payroll <= p.threshold, in_zone_1, in_zone_2],
+                [
+                    0,
+                    p.rates.zone_1.calc(base, right=True),
+                    p.rates.zone_2.calc(base, right=True),
+                ],
+                default=0,
+            )
 
-        applicable_rate = select(
-            [in_zone_1, in_zone_2],
-            [
-                p.rates.zone_1.calc(quarter_payroll, right=True),
-                p.rates.zone_2.calc(quarter_payroll, right=True),
-            ],
-            default=0,
+        return (
+            rate_sum / len(quarter_starts) * person("payroll_tax_gross_wages", period)
         )
-
-        return applicable_rate * person("payroll_tax_gross_wages", period)

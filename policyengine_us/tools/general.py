@@ -5,6 +5,8 @@ from policyengine_us.entities import *
 from policyengine_us.tools.period_branch import (
     get_branch_for_period,
     get_override_branch,
+    released,
+    temporary_override_branch,
 )
 import enum
 import sys
@@ -13,6 +15,25 @@ import pandas as pd
 from policyengine_us.typing import Formula
 
 USD = "currency-USD"
+
+
+def any_month(entity, period, programs):
+    """Whether any listed program applies at some time in the period.
+
+    A monthly yes/no flag counts if it is true in any month. A yearly read of
+    such a flag gives December alone. The other programs count if together they
+    add up to more than zero over the period. A group counts its members. A flag
+    with a formula is calculated for every month.
+    """
+    listed = [entity.entity.get_variable(name) for name in programs]
+    flags = [
+        v.name for v in listed if v.definition_period == MONTH and v.value_type is bool
+    ]
+    others = [name for name in programs if name not in flags]
+    applies = add(entity, period, others) > 0
+    for month in period.get_subperiods(MONTH):
+        applies |= add(entity, month, flags) > 0
+    return applies
 
 
 def has_input_for_period(simulation, variable, period):
@@ -37,6 +58,36 @@ def has_input_for_period(simulation, variable, period):
         if (branch_name, period) in stored_keys:
             return (variable, branch_name, period) in input_keys
     return False
+
+
+def has_input_or_carry_over(simulation, variable, period):
+    """Whether Core reads a supplied flag for this period on this branch.
+
+    An exact input wins. For a monthly stock, Core reads the last month of
+    the year. An earlier input carries forward only when no formula applies
+    to the period Core reads. Calculated values never count as inputs.
+    """
+    period = to_period(period)
+    system = simulation.tax_benefit_system
+    definition = system.get_variable(variable)
+    if definition.is_neutralized:
+        return False
+    inputs = simulation.get_holder(variable).get_input_periods(simulation.branch_name)
+    if (
+        definition.definition_period == MONTH
+        and period.unit == YEAR
+        and definition.quantity_type == STOCK
+        and period not in inputs
+    ):
+        period = period.get_subperiods(MONTH)[-1]
+    return period in inputs or (
+        system.auto_carry_over_input_variables
+        and definition.calculate_output is None
+        and definition.get_formula(period) is None
+        and not definition.adds
+        and not definition.subtracts
+        and any(source.start <= period.start for source in inputs)
+    )
 
 
 # The classes of the variables that a CountryTaxBenefitSystem loads from the
@@ -305,6 +356,47 @@ def tax_unit_non_dep_sum(var, tax_unit, period):
         tax_unit.members(var, period)
         * not_(tax_unit.members("is_tax_unit_dependent", period))
     )
+
+
+def above_the_line(parameters, period, deductions):
+    """
+    Those of `deductions` that federal adjusted gross income now subtracts.
+
+    A reform repeals an above-the-line deduction by taking it off
+    gov.irs.ald.deductions. The deduction's own formula is then zero, so every
+    formula that reads it follows. Some amounts are inputs with no formula, so
+    a formula that adds one back to adjusted gross income reads only what is
+    still on the list: an amount nobody deducted is already in that income.
+    """
+    current = parameters(period).gov.irs.ald.deductions
+    return [deduction for deduction in deductions if deduction in current]
+
+
+# The above-the-line deductions that are inputs, with no formula of their own.
+ABOVE_THE_LINE_INPUTS = (
+    "domestic_production_ald",
+    "early_withdrawal_penalty",
+    "health_savings_account_ald",
+    "puerto_rico_income",
+    "qualified_adoption_assistance_expense",
+    "specified_possession_income",
+    "us_bonds_for_higher_ed",
+)
+
+
+def without_repealed_deductions(parameters, period, amounts):
+    """
+    `amounts` without any above-the-line deduction that a reform has repealed.
+
+    For a list of amounts added back to federal adjusted gross income. The
+    income behind a repealed deduction is already in it.
+    """
+    current = parameters(period).gov.irs.ald.deductions
+    return [
+        amount
+        for amount in amounts
+        if amount not in ABOVE_THE_LINE_INPUTS or amount in current
+    ]
 
 
 def tax_unit_non_dep_add(tax_unit, period, variables, include_dependents=()):
