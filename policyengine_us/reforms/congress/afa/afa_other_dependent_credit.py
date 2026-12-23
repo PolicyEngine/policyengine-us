@@ -1,27 +1,78 @@
 from policyengine_us.model_api import *
 from policyengine_core.periods import period as period_
 from policyengine_core.periods import instant
-from policyengine_us.variables.gov.irs.credits.ctc.maximum.ctc_qualifying_child_ignoring_filer_identification import (
-    meets_ctc_child_tests_except_relationship,
-)
 import numpy as np
 
 
 def create_afa_other_dependent_credit() -> Reform:
-    class ctc_qualifying_child_ignoring_filer_identification(Variable):
-        reference = "https://www.bennet.senate.gov/wp-content/uploads/2025/04/American-Family-Act-2025.pdf#page=8"
-        documentation = (
-            "Child who counts toward the $2,000-per-child floor in the "
-            "American Family Act's phase-out. The bill's section 24A(c)(1) "
-            "replaces the qualifying child with a 'specified child', who "
-            "lives with the taxpayer and receives their care. It has no "
-            "relationship test, so an unrelated dependent child counts."
+    class afa_specified_child(Variable):
+        value_type = bool
+        entity = Person
+        label = "Specified child under the American Family Act"
+        definition_period = YEAR
+        reference = (
+            "https://www.bennet.senate.gov/wp-content/uploads/2025/04/American-Family-Act-2025.pdf#page=8",
+            "https://www.bennet.senate.gov/wp-content/uploads/2025/04/American-Family-Act-2025.pdf#page=9",
+            "https://www.bennet.senate.gov/wp-content/uploads/2025/04/American-Family-Act-2025.pdf#page=18",
         )
-        # A reform variable doesn't inherit defined_for.
+        documentation = (
+            "Child who counts under the American Family Act. The bill's "
+            "section 24A(c)(1) replaces the qualifying child with a "
+            "'specified child' under 18, who lives with the taxpayer and "
+            "receives their care. It has no relationship test, so an "
+            "unrelated dependent child counts. Section 24A(e)(1) asks for the "
+            "child's taxpayer identification number, not a Social Security "
+            "number. Section 24A(c)(2) gives no specified children to a filer "
+            "who is another taxpayer's specified child."
+        )
         defined_for = "is_tax_unit_dependent"
 
         def formula(person, period, parameters):
-            return meets_ctc_child_tests_except_relationship(person, period, parameters)
+            p = parameters(period).gov.contrib.congress.afa.ctc.amount
+            under_age_limit = p.multiplier.calc(person("age", period)) > 0
+            # Section 24A(c)(2) bars a filer under 18 whom someone else can
+            # claim. Current law bars one of any age (IRC 152(b)(1)), but the
+            # bill's child doesn't have to be a section 152 dependent. On a
+            # joint return the other spouse can still have specified children.
+            filer = person("is_tax_unit_head_or_spouse", period)
+            specified_child_elsewhere = under_age_limit & person(
+                "is_dependent_elsewhere_without_filing_exception", period
+            )
+            has_eligible_filer = person.tax_unit.any(filer & ~specified_child_elsewhere)
+            return under_age_limit & person("has_tin", period) & has_eligible_filer
+
+    class ctc_individual_maximum(Variable):
+        value_type = float
+        entity = Person
+        label = "CTC individual amount maximum"
+        unit = USD
+        documentation = (
+            "What the American Family Act's two credits allow for this person "
+            "before the income limits. Utah counts the people for whom the "
+            "filer gets a federal credit under the law in force, so it follows "
+            "the bill. Maine reads this too, but keeps the tax code's own rule on "
+            "filers who can be claimed as dependents."
+        )
+        definition_period = YEAR
+        reference = (
+            "https://www.bennet.senate.gov/wp-content/uploads/2025/04/American-Family-Act-2025.pdf#page=2",
+            "https://www.bennet.senate.gov/wp-content/uploads/2025/04/American-Family-Act-2025.pdf#page=28",
+        )
+
+        def formula_2025(person, period, parameters):
+            # Sections 24A(e)(2) and 24B(e) deny both credits to a filer with
+            # no identification number.
+            filer_has_tin = person.tax_unit(
+                "filer_meets_ctc_identification_requirements", period
+            )
+            return filer_has_tin * add(
+                person,
+                period,
+                [
+                    "ctc_child_individual_maximum_arpa",
+                    "other_dependent_credit_maximum",
+                ],
+            )
 
     class refundable_ctc_barred_by_section_911_exclusion(Variable):
         reference = "https://www.bennet.senate.gov/wp-content/uploads/2025/04/American-Family-Act-2025.pdf"
@@ -45,7 +96,9 @@ def create_afa_other_dependent_credit() -> Reform:
         unit = USD
         documentation = "The standalone dependent credit in respect of this person."
         definition_period = YEAR
-        reference = "https://www.bennet.senate.gov/wp-content/uploads/2025/04/American-Family-Act-2025.pdf"
+        # Section 24B(e) takes over section 24A(e)'s identification rules.
+        defined_for = "filer_meets_ctc_identification_requirements"
+        reference = "https://www.bennet.senate.gov/wp-content/uploads/2025/04/American-Family-Act-2025.pdf#page=30"
 
         def formula(tax_unit, period, parameters):
             maximum_amount = add(tax_unit, period, ["other_dependent_credit_maximum"])
@@ -58,7 +111,7 @@ def create_afa_other_dependent_credit() -> Reform:
         label = "Other Dependent Credit Maximum"
         unit = USD
         definition_period = YEAR
-        reference = "https://www.bennet.senate.gov/wp-content/uploads/2025/04/American-Family-Act-2025.pdf"
+        reference = "https://www.bennet.senate.gov/wp-content/uploads/2025/04/American-Family-Act-2025.pdf#page=29"
 
         def formula(person, period, parameters):
             p = parameters(period).gov.contrib.congress.afa
@@ -66,7 +119,19 @@ def create_afa_other_dependent_credit() -> Reform:
             age = person("age", period)
             is_child = p.ctc.amount.multiplier.calc(age) > 0
             is_adult_dependent = ~is_child & is_dependent
-            return is_adult_dependent * p.other_dependent_credit.amount
+            has_tin = person("has_tin", period)
+            # Section 24B(c) takes section 152's dependents, and under IRC
+            # 152(b)(1) a filer whom someone else can claim has none.
+            filer_is_dependent = person.tax_unit(
+                "head_or_spouse_is_dependent_elsewhere_without_filing_exception",
+                period,
+            )
+            return (
+                is_adult_dependent
+                * has_tin
+                * ~filer_is_dependent
+                * p.other_dependent_credit.amount
+            )
 
     class other_dependent_credit_phase_out(Variable):
         value_type = float
@@ -171,7 +236,7 @@ def create_afa_other_dependent_credit() -> Reform:
                 qualifying_children = add(
                     tax_unit,
                     period,
-                    ["ctc_qualifying_child_ignoring_filer_identification"],
+                    ["afa_specified_child"],
                 )
                 lower_floor = p.lower_floor * qualifying_children
                 capped_credit = min_(lower_floor, maximum_amount)
@@ -202,7 +267,10 @@ def create_afa_other_dependent_credit() -> Reform:
         unit = USD
         documentation = "Total value of the non-refundable and refundable portions of the Child Tax Credit."
         definition_period = YEAR
-        reference = "https://www.bennet.senate.gov/wp-content/uploads/2025/04/American-Family-Act-2025.pdf"
+        # Section 24A(e)(2): no credit if the taxpayer's identification number
+        # was issued after the due date for the return.
+        defined_for = "filer_meets_ctc_identification_requirements"
+        reference = "https://www.bennet.senate.gov/wp-content/uploads/2025/04/American-Family-Act-2025.pdf#page=18"
 
         def formula(tax_unit, period, parameters):
             maximum_amount = add(
@@ -210,13 +278,12 @@ def create_afa_other_dependent_credit() -> Reform:
             )
             reduction = tax_unit("ctc_lower_phase_out", period)
             p = parameters(period).gov.contrib.congress.afa.ctc.phase_out
-            # Proposed section 24A has no filer SSN rule (only a timely
-            # taxpayer TIN, 24A(e)(2)), so the floor counts children without
-            # the federal filer test.
+            # Proposed section 24A has no filer SSN rule, so the floor counts
+            # children without the federal filer test.
             qualifying_children = add(
                 tax_unit,
                 period,
-                ["ctc_qualifying_child_ignoring_filer_identification"],
+                ["afa_specified_child"],
             )
             lower_floor = p.lower_floor * qualifying_children
             reduced_max_amount_lower = max_(lower_floor, maximum_amount - reduction)
@@ -230,7 +297,9 @@ def create_afa_other_dependent_credit() -> Reform:
         unit = USD
         documentation = "The CTC entitlement in respect of this person as a child, under the American Rescue Plan Act."
         definition_period = YEAR
-        reference = "https://www.bennet.senate.gov/wp-content/uploads/2025/04/American-Family-Act-2025.pdf"
+        # The amount and the $2,000 floor count the same children.
+        defined_for = "afa_specified_child"
+        reference = "https://www.bennet.senate.gov/wp-content/uploads/2025/04/American-Family-Act-2025.pdf#page=8"
 
         def formula(person, period, parameters):
             p = parameters(period).gov.contrib.congress.afa.ctc.amount
@@ -298,7 +367,8 @@ def create_afa_other_dependent_credit() -> Reform:
 
     class reform(Reform):
         def apply(self):
-            self.update_variable(ctc_qualifying_child_ignoring_filer_identification)
+            self.update_variable(afa_specified_child)
+            self.update_variable(ctc_individual_maximum)
             self.update_variable(other_dependent_credit_maximum)
             self.update_variable(other_dependent_credit_phase_out)
             self.update_variable(other_dependent_credit)
