@@ -1,4 +1,7 @@
 description: The IRS limits the child tax credit to filers with one of these SSN Card types.
+# NON_CITIZEN_VALID_EAD covers every noncitizen whose number is valid for work
+# (has_ssn_valid_for_work), including green card holders and refugees whose own
+# card type is OTHER_NON_CITIZEN. Taking it out of the list refuses them too.
 values:
   2018-01-01:
     - CITIZEN
