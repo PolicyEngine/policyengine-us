@@ -2,7 +2,8 @@ from policyengine_us.model_api import *
 
 
 class me_ui_weekly_regular_payable(Variable):
-    """Regular (non-dependent) part of the Maine UI weekly payable benefit.
+    documentation = """
+    Regular (non-dependent) part of the Maine UI weekly payable benefit.
 
     The model charges the partial benefit in whole dollars, so the loss from
     rounding the weekly total down falls on the dependents' part, and a
