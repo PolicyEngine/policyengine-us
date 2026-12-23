@@ -395,7 +395,7 @@ def test_macpac_key_values_and_nevada_vermont_fixes():
 def test_macpac_fy2024_key_values():
     exp_sp = MEDICAID.spending.by_eligibility_group.expansion_adults
     exp_en = MEDICAID.enrollment.expansion_adults
-    # MACStats Dec 2026: Oregon $16,053.1M x 41.5% and 857k enrollees.
+    # MACStats Dec 2026: Oregon $16,053.1M x 41.51% (printed as 41.5%) and 857k enrollees.
     assert exp_sp.OR("2024-01-01") == 6_664_000_000
     assert exp_en.OR("2024-01-01") == 857_000
     # North Carolina expanded on December 1, 2023.
