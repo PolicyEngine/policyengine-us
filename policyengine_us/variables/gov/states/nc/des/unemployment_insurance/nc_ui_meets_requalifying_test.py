@@ -15,7 +15,8 @@ class nc_ui_meets_requalifying_test(Variable):
     other inputs say. The average weekly insured wage is the one that
     nc_ui_monetarily_eligible uses for the month of the claim. The test reads
     neither a weekly benefit amount nor pay from work that is not insured.
-    Wages are compared in whole cents. nc_ui says what to enter.
+    Wages are compared in whole cents, and the amount needed is never rounded
+    down. nc_ui says what to enter.
     """
 
     value_type = bool
@@ -46,9 +47,10 @@ class nc_ui_meets_requalifying_test(Variable):
         wages = person(
             "unemployment_insurance_insured_wages_since_prior_benefit_year", period
         )
-        # Multiply before rounding, so that no rounding error is multiplied.
+        # Wages must reach the multiple, so a fraction of a cent rounds up. The inner
+        # rounding only removes floating-point noise.
         threshold = p.average_weekly_wage_multiplier * average_weekly_wage
-        threshold_cents = np.round(threshold * 100).astype(int)
+        threshold_cents = np.ceil(np.round(threshold * 100, 6)).astype(int)
         wage_cents = np.round(wages.astype(np.float64) * 100).astype(int)
         has_requalified = (quarters >= p.min_quarters) & (wage_cents >= threshold_cents)
         return ~has_prior_benefit_year | has_requalified

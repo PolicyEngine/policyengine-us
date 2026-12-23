@@ -22,7 +22,7 @@ class nc_ui(Variable):
     year. The defaults describe a first claim. A claimant with an earlier year
     whose wages or quarters are left at zero gets no benefits. Where the shared
     inputs' own notes differ from these, follow these for North Carolina.
-    - Amount: about $7,888.30 for claims filed from January to July 2026 and
+    - Amount: about $7,888.31 for claims filed from January to July 2026 and
       $8,214.35 for claims filed from August 2026 to July 2027, set by
       nc_ui_claim_month. The model has no later wage yet, so it also uses
       $8,214.35 for claims filed from August 2027, though the law's figure
@@ -53,11 +53,13 @@ class nc_ui(Variable):
       (G.S. 96-1(b)(5)). Leaving out a year under another state's law is the
       model's choice. Also not settled: an earlier claim that was withdrawn or
       later found not valid. The model follows what is marked.
-    - Dates to count: from the first day of that year to the day before the new
-      claim was filed. The year normally began on the Sunday of the week its
-      claim was filed or, for a payroll-attached worker, the Sunday before the
-      payroll week ended (G.S. 96-1(b)(5)). If the state backdated the claim
-      (04 NCAC 24B .0105), use the date it set.
+    - Dates to count: from the first day of that year to the day before the
+      new claim was filed. The year normally began on the Sunday of the week
+      its claim was filed or, for a payroll-attached worker, the Sunday before
+      the payroll week ended (G.S. 96-1(b)(5)). If the state backdated that
+      earlier claim (04 NCAC 24B .0105), use the date it set. Where the new
+      claim is the one backdated, whether to stop at the day it was filed or
+      at the date the state set is not settled.
     - Go by when wages were paid, not when the work was done. The statute asks
       whether the claimant "has been paid wages". Count a paycheck for earlier
       work if it was paid between those dates, and leave out pay not yet paid
@@ -65,6 +67,10 @@ class nc_ui(Variable):
       counts as paid once the worker could draw it (04 NCAC 24A .0105(a)(48)).
       This replaces the wages input's own instruction to leave out pay for
       earlier work.
+    - No work since: not settled. Federal law asks a claimant who was paid in
+      the earlier year to have worked since it began (26 U.S.C. § 3304(a)(7)),
+      and the state's text asks only for wages paid. The model does not check
+      for work, so late pay for earlier work can be enough by itself.
     - Quarters: count each calendar quarter in which such wages were paid. A
       quarter only partly between the dates counts if wages were paid in that
       part. The statute does not settle that, so it is the model's choice.
@@ -128,9 +134,9 @@ class nc_ui(Variable):
       that applied when the first claim for the new benefit year was filed.
     - Apart from that back pay, wages paid after the new claim is filed do not
       count toward it, because the statute stops "before the date the new
-      benefit claim is filed". A claimant who falls short can file again after
-      being paid enough; then describe that later claim. We found no rule that
-      sets a wait.
+      benefit claim is filed". The model assumes that a claimant who falls
+      short can file again after being paid enough; then describe that later
+      claim. We found no rule that sets a wait, and none that rules one out.
     - Alternative base period, the last four completed quarters: not modeled. A
       claimant whose regular base-period wages fall short is refused here even
       if those quarters would do. The statute says that this base period "may
@@ -156,14 +162,17 @@ class nc_ui(Variable):
       nc_ui_claim_month. The average weekly insured wage then stays the one
       that applied at filing. The number of weeks reads January's unemployment
       rate, but every rate in the model gives 12 weeks.
-    - If the claim was filed from January to July, no entry gives the wage that
-      applied at filing, and some claimants are wrongly refused, under the
-      base-period test or this one. For claims filed from January to July 2026,
-      that is wages from about $7,888.30 to $8,214.34 in a 2027 run. For claims
-      filed from January to July 2025, it is wages from about $7,530 to
-      $7,888.29 in a 2026 run. The $7,530 is worked back from the 2025 maximum
-      for workers' compensation, which G.S. 97-29(i) sets at 1.1 times the same
-      wage, to the nearest $2 (S.L. 2013-2, § 9(e)).
+    - If the claim was filed from January to July, the new year uses the wage
+      from the August after filing, and no entry brings back the one that
+      applied at filing. Where that wage is higher, some claimants are wrongly
+      refused, under the base-period test or this one. For claims filed from
+      January to July 2026, that is wages from about $7,888.31 to $8,214.34 in
+      a 2027 run. For claims filed from January to July 2025, it is wages from
+      about $7,530 to $7,888.30 in a 2026 run. The $7,530 is worked back from
+      the 2025 maximum for workers' compensation, which G.S. 97-29(i) sets at
+      1.1 times the same wage, to the nearest $2 (S.L. 2013-2, § 9(e)). A
+      claim filed from January to July 2027 is still tested at $8,214.35 in a
+      2028 run, because the model has no later wage yet.
     - For a different claim, enter that claim's own history. If the claim
       described before it set up a benefit year, that year is now the earlier
       one, even if it paid nothing. A claim refused under the base-period
@@ -201,6 +210,7 @@ class nc_ui(Variable):
         "http://reports.oah.state.nc.us/ncac/title%2004%20-%20commerce/chapter%2024%20-%20employment%20security/subchapter%20a/04%20ncac%2024a%20.0105.html",
         "http://reports.oah.state.nc.us/ncac/title%2004%20-%20commerce/chapter%2024%20-%20employment%20security/subchapter%20b/04%20ncac%2024b%20.0105.html",
         # Wages and covered work
+        "https://www.law.cornell.edu/uscode/text/26/3304",
         "https://www.law.cornell.edu/uscode/text/26/3306",
         "https://www.law.cornell.edu/cfr/text/20/616.6",
         "https://www.law.cornell.edu/cfr/text/20/616.8",
