@@ -259,7 +259,8 @@ def test_reforms_that_add_deductions_back_count_them_once(simulations):
     _, simulation = simulations
     places = list(HOUSEHOLDS)
     # The wages of 60,000 already hold the 24,000 that was excluded, so with
-    # the 9,000 of interest the income is 69,000.
+    # the 9,000 of interest the income is 69,000. Adding the exclusions back
+    # would count them twice, for 93,000.
     magi = simulation.calculate("watca_alternative_tax_magi", YEAR)
     assert magi[places.index("TX exclusions")] == pytest.approx(69_000, abs=0.01)
     # 1% of the 50,000 by which wages of 150,000 exceed 100,000.
