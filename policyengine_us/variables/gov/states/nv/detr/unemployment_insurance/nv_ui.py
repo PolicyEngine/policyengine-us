@@ -118,11 +118,13 @@ class nv_ui(Variable):
       benefits. NRS 612.190(3) lists payments that are not "wages". This rule
       says "remuneration" instead, so that list does not by its terms limit
       the test.
-    - Not settled: back pay for time not worked; tips reported too late to be
-      wages under NRS 612.190(1)(b); and how much severance, pay in lieu of
-      notice or vacation pay counts as earned by work since that year began.
-      The model counts whatever is entered. Final pay and back pay for work
-      done since that year began do count.
+    - Tips reported after the deadline in NRS 612.190(1)(b): leave them out of
+      both pay inputs. They "may not be included or used in any claim for
+      benefits".
+    - Not settled: back pay for time not worked, and how much severance, pay in
+      lieu of notice or vacation pay counts as earned by work since that year
+      began. The model counts whatever is entered. Final pay and back pay for
+      work done since that year began do count.
     - Military service: enter the pay and allowances in the federal schedule
       that 5 U.S.C. § 8521(a)(2) describes, not actual pay or basic pay alone.
       Use the pay grade at the latest discharge or release, and the schedule
