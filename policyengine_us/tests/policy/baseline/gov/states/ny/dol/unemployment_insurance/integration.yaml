@@ -67,3 +67,43 @@
         ny_ui: 200
       two:
         ny_ui: 200
+- name: Two claimants with an earlier claim, one short of the work requirement
+  period: 2026
+  input:
+    people:
+      person1:
+        ny_ui_high_quarter_wages: 7_900
+        ny_ui_second_high_quarter_wages: 4_000
+        ny_ui_base_period_wages: 11_900
+        ny_ui_quarters_with_wages: 2
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+        weeks_unemployed: 21
+      person2:
+        ny_ui_high_quarter_wages: 7_900
+        ny_ui_second_high_quarter_wages: 4_000
+        ny_ui_base_period_wages: 11_900
+        ny_ui_quarters_with_wages: 2
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_000
+        weeks_unemployed: 21
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NY
+  output:
+    # Each needs 10 x 400 = 4,000. The new rate is (7,900 + 4,000) / 2 / 26 =
+    # 228.85, down to 228. The second is paid 20 x 228 = 4,560, below the
+    # maximum of 26 x 228 = 5,928.
+    ny_ui_meets_requalifying_test: [false, true]
+    ny_ui_monetarily_eligible: [false, true]
+    ny_ui_weekly_benefit_amount: [0, 228]
+    ny_ui: [0, 4_560]
+    modeled_state_unemployment_compensation: [0, 4_560]
