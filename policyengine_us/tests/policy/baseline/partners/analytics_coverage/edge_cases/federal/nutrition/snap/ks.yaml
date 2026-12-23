@@ -288,11 +288,10 @@
       spm_unit:
         # Same unit as the previous case but the head is 60 (elderly): the
         # higher elderly/disabled asset limit ($4,500; $4,750 from October 2026)
-        # applies, so $4,000
-        # passes and the age-59/60 asset distinction is observable (0 vs
-        # positive). Net = 20,000/12 x 0.8 - 209 = 1,124.33 -> EC ceil(1,124 x
-        # 0.3) = 338 -> 546 - 338 = 208.00/month Jan-Sep; Oct-Dec (FY2027): net
-        # 1,116 -> EC 335 -> 562 - 335 = 227.00. Annual = 9 x 208.00 +
-        # 3 x 227.00 = 2,553.00.
+        # applies, so $4,000 passes and the age-59/60 asset distinction is
+        # observable (0 vs positive). Each step is in whole dollars. Jan-Sep:
+        # 1,667 - 333 - 209 = 1,125. 30% of 1,125 rounds up to 338; 546 - 338 =
+        # 208. Oct-Dec: 1,667 - 333 - 217 = 1,117. 30% of 1,117 rounds up to
+        # 336; 562 - 336 = 226. Annual: 9 x 208 + 3 x 226 = 2,550.
         snap: 2550.0
         is_snap_eligible: true

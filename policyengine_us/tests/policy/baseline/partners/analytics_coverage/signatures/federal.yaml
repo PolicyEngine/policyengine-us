@@ -357,8 +357,8 @@
         is_snap_eligible: true
         # Oct-Dec uses the model-uprated California limited utility allowance
         # ($170 to $176), because FY2027 values are not in the model yet.
-        # FY2026/FY2027 net $2,796/$2,781; contribution $839/$835.
-        # SNAP $155/$188/month; annual 9 x 155 + 3 x 188 = $1,959.
+        # FY2026/FY2027 net $2,795/$2,780; contribution $839/$834. SNAP
+        # $155/$189/month; annual 9 x 155 + 3 x 189 = $1,962.
         snap: 1962.0
     people:
       head:
@@ -521,8 +521,8 @@
     spm_units:
       spm_unit:
         is_snap_eligible: true
-        # FY2026/FY2027 net $2,966/$2,957; contribution $890/$888.
-        # SNAP $104/$135/month; annual 9 x 104 + 3 x 135 = $1,341.
+        # FY2026/FY2027 net $2,965/$2,956; contribution $890/$887. SNAP
+        # $104/$136/month; annual 9 x 104 + 3 x 136 = $1,344.
         snap: 1344.0
     people:
       head:
@@ -626,8 +626,8 @@
     spm_units:
       spm_unit:
         is_snap_eligible: true
-        # FY2026/FY2027 net $2,966/$2,957; contribution $890/$888.
-        # SNAP $104/$135/month; annual 9 x 104 + 3 x 135 = $1,341.
+        # FY2026/FY2027 net $2,965/$2,956; contribution $890/$887. SNAP
+        # $104/$136/month; annual 9 x 104 + 3 x 136 = $1,344.
         snap: 1344.0
     people:
       head:
@@ -1369,8 +1369,8 @@
     spm_units:
       spm_unit:
         is_snap_eligible: true
-        # FY2026/FY2027 net $2,966/$2,957; contribution $890/$888.
-        # SNAP $104/$135/month; annual 9 x 104 + 3 x 135 = $1,341.
+        # FY2026/FY2027 net $2,965/$2,956; contribution $890/$887. SNAP
+        # $104/$136/month; annual 9 x 104 + 3 x 136 = $1,344.
         snap: 1344.0
     people:
       head:
@@ -1676,8 +1676,8 @@
     spm_units:
       spm_unit:
         is_snap_eligible: true
-        # FY2026/FY2027 net $2,966/$2,957; contribution $890/$888.
-        # SNAP $104/$135/month; annual 9 x 104 + 3 x 135 = $1,341.
+        # FY2026/FY2027 net $2,965/$2,956; contribution $890/$887. SNAP
+        # $104/$136/month; annual 9 x 104 + 3 x 136 = $1,344.
         snap: 1344.0
     people:
       head:
@@ -1791,8 +1791,8 @@
         is_snap_eligible: true
         # Oct-Dec uses the model-uprated California limited utility allowance
         # ($170 to $176), because FY2027 values are not in the model yet.
-        # FY2026/FY2027 net $2,796/$2,781; contribution $839/$835.
-        # SNAP $155/$188/month; annual 9 x 155 + 3 x 188 = $1,959.
+        # FY2026/FY2027 net $2,795/$2,780; contribution $839/$834. SNAP
+        # $155/$189/month; annual 9 x 155 + 3 x 189 = $1,962.
         snap: 1962.0
     people:
       head:
