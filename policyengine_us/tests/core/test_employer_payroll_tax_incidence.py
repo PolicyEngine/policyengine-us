@@ -1604,8 +1604,8 @@ MARYLAND_PEOPLE = [
     # With no qualifying expenses, the benefits are taxable: Maryland's base
     # includes them, and payroll wages leave them out.
     {"employment_income": 60_000, DEDUCTED: 0, CARE: 4_000},
-    # Exempt tips equal to pay, and so far above it that the raise leaves
-    # payroll wages as the pickup alone.
+    # Exempt tips equal to pay, then far enough above it that payroll wages are
+    # the pickup alone, even after the raise.
     {"employment_income": 50_000, "tip_income": 50_000, DEDUCTED: 0},
     {"employment_income": 30_000, "tip_income": 45_000, DEDUCTED: 0},
     # No pickup: the employer deducts the whole contribution, or isn't in

@@ -28,10 +28,13 @@ wages, with a larger employer, and in Virginia, which has no such program.
    household_net_income falls short of it by that share. The employer share
    leaves net income unchanged. A second simulation without the income tax,
    benefit and health cost overrides shows the same fall in net income.
-8. Differential: with matched wage bases and headcount, the employer-level
-   total equals the worker-level employer share.
+8. Differential: with matched wage bases, headcount and deduction shares, the
+   employer-level total equals the worker-level employer share.
 9. Parameters: the total rate never exceeds the 1.2% statutory cap, and the
    employee share stays within 0 to 1.
+
+Every drawn employer deducts the whole employee share, the default. The YAML
+cases cover employers that pay some of it.
 
 The batches set income taxes, credits, benefits and health costs to zero, as
 the YAML integration cases do, which keeps them cheap. Only the check in point 7
@@ -84,6 +87,8 @@ PERSON_OUTPUTS = [
     "employer_additional_state_payroll_tax",
     "employer_total_additional_state_payroll_tax",
     "employer_total_md_famli_taxable_wages",
+    "md_famli_employer_pickup",
+    "employer_total_md_famli_employer_pickup",
 ]
 UNIT_OUTPUTS = [
     "employee_state_payroll_tax",
