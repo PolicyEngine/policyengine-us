@@ -27,6 +27,10 @@ def load(file):
 
 FULL_SET = load("pr.yaml")
 DRAFT_CHECKS = load("draft-checks.yaml")
+# The Baseline, Contrib and Python tests workflows, which only pr.yaml calls.
+CALLED = [
+    load(Path(job["uses"]).name) for job in FULL_SET["jobs"].values() if "uses" in job
+]
 BOTH = pytest.mark.parametrize(
     "workflow", (FULL_SET, DRAFT_CHECKS), ids=("full-set", "draft-checks")
 )
@@ -62,6 +66,22 @@ def test_a_new_run_cancels_the_older_one_on_the_same_pull_request(workflow):
     }
 
 
+def test_no_other_workflow_starts_tests_on_a_pull_request():
+    # A pull_request trigger starts on drafts too. Decide what a new workflow
+    # does on a draft before you add it here. docs.yaml builds documentation
+    # when it changes, and the notice messages Slack; neither runs tests.
+    assert {
+        path.name
+        for path in WORKFLOWS.glob("*.y*ml")
+        if "pull_request" in str(load(path.name)["on"])
+    } == {
+        "pr.yaml",
+        "draft-checks.yaml",
+        "docs.yaml",
+        "partner-api-impact-notice.yaml",
+    }
+
+
 def test_the_two_workflows_never_share_a_name():
     # The name keeps their concurrency groups apart, and the merge scripts
     # look for "Pull request".
@@ -80,16 +100,21 @@ def test_every_root_job_of_the_full_set_skips_a_draft():
         assert job.get("if") == READY, name
 
 
-def test_no_other_job_of_the_full_set_escapes_the_draft_condition():
+def test_no_other_job_of_the_full_set_has_a_condition_of_its_own():
     # GitHub skips a job when a job it needs was skipped, so guarded roots skip
-    # the whole workflow, unless a job's own condition calls a status function:
-    # always() or !cancelled() would run it on a draft, and the run could then
-    # end "success". A called workflow's jobs skip with the job that calls it.
-    for name, job in FULL_SET["jobs"].items():
-        condition = str(job.get("if", ""))
-        assert not re.search(
-            r"\b(always|cancelled|failure|success)\s*\(", condition, re.IGNORECASE
-        ), (name, condition)
+    # the whole workflow, unless a job's own condition says otherwise: always()
+    # or !cancelled() would run it on a draft, and the run could then end
+    # "success". Any other condition could skip tests on a ready pull request,
+    # and continue-on-error could hide their failure, with the same result.
+    # Rest and SPM run after a failed job, and skip with the job that calls
+    # their workflow.
+    jobs = [item for part in (FULL_SET, *CALLED) for item in part["jobs"].items()]
+    conditions = [(name, job["if"]) for name, job in jobs if "if" in job]
+    assert [item for item in conditions if item[1] != READY] == [
+        ("Rest", "${{ !cancelled() }}"),
+        ("SPM", "${{ !cancelled() }}"),
+    ]
+    assert not [name for name, job in jobs if "continue-on-error" in job]
 
 
 def test_draft_checks_are_the_two_short_jobs_and_skip_a_ready_pull_request():
@@ -101,14 +126,14 @@ def test_draft_checks_are_the_two_short_jobs_and_skip_a_ready_pull_request():
             "name": "Draft validation (lock, guard tests, lint, changelog)",
             "if": DRAFT,
             "runs-on": "ubuntu-latest",
-            "timeout-minutes": 10,
+            "timeout-minutes": 20,
             "steps": full["ReleaseLock"]["steps"],
         },
         "DraftQuickFeedback": {
             "name": "Draft Quick Feedback (Selective Tests + Coverage)",
             "if": DRAFT,
             "runs-on": "ubuntu-latest",
-            "timeout-minutes": 90,
+            "timeout-minutes": 180,
             "steps": full["Quick-Feedback"]["steps"],
         },
     }
@@ -132,29 +157,37 @@ def test_the_short_jobs_take_their_steps_from_a_shared_action(job, action, depth
 
 
 def test_the_full_set_keeps_its_check_names_and_drafts_use_their_own():
-    names = {job["name"] for job in FULL_SET["jobs"].values()}
+    names = {
+        job["name"] for part in (FULL_SET, *CALLED) for job in part["jobs"].values()
+    }
+    # A called workflow's job shows as "Baseline tests / Full Suite - ...".
     assert names == {
         "PR validation (lock, guard tests, lint, changelog)",
         "Package and compatibility",
         "Quick Feedback (Selective Tests + Coverage)",
         "Baseline tests",
+        "Full Suite - Baseline (${{ matrix.group }})",
         "Household API Partners",
         "Contrib tests",
+        "Full Suite - Contrib (${{ matrix.group }})",
         "Python tests",
+        "Plan Rest Python shards",
+        "Full Suite - Rest (Python shard ${{ matrix.shard }})",
+        "Check Rest Python shards",
+        "Full Suite - Microsimulation",
+        "Full Suite - SPM",
     }
     # A reader of check names must not take a draft's result for a full one.
     assert not names & {job["name"] for job in DRAFT_CHECKS["jobs"].values()}
 
 
 def test_a_fork_needs_only_a_read_only_token():
-    # GitHub gives a fork's pull request a read-only token and no secrets.
-    called = [
-        load(Path(job["uses"]).name)
-        for job in FULL_SET["jobs"].values()
-        if "uses" in job
-    ]
+    # GitHub gives a fork's pull request a read-only token and no secrets. The
+    # same token everywhere shows a job that needs more on its author's own
+    # pull request. The plan of the Rest shards reads earlier runs' reports.
+    assert FULL_SET["permissions"] == {"actions": "read", "contents": "read"}
     assert DRAFT_CHECKS["permissions"] == {"contents": "read"}
-    for workflow in (FULL_SET, DRAFT_CHECKS, *called):
+    for workflow in (FULL_SET, DRAFT_CHECKS, *CALLED):
         for part in (workflow, *workflow["jobs"].values()):
             assert set(part.get("permissions", {}).values()) <= {"read"}, part
         secrets = re.findall(r"\bsecrets\b[^\s}]*", yaml.safe_dump(workflow))
@@ -167,11 +200,12 @@ def test_a_fork_needs_only_a_read_only_token():
     assert upload["with"]["fail_ci_if_error"] is False
 
 
-def test_nothing_else_depends_on_the_draft_state():
-    # Shared actions and called workflows do the same work in both workflows.
-    readers = {
-        path.name
-        for path in (ROOT / ".github").rglob("*.y*ml")
-        if "pull_request.draft" in path.read_text()
-    }
-    assert readers == {"pr.yaml", "draft-checks.yaml"}
+def test_shared_actions_and_called_workflows_ignore_the_draft_state():
+    # They do the same work whichever workflow runs them.
+    shared = [
+        *(ROOT / ".github" / "actions").rglob("*.y*ml"),
+        *(ROOT / job["uses"] for job in FULL_SET["jobs"].values() if "uses" in job),
+    ]
+    assert not [
+        path.name for path in shared if "pull_request.draft" in path.read_text()
+    ]

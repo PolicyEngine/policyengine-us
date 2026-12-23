@@ -63,10 +63,12 @@ mkdir -p /tmp/uv-release && printf '#!/bin/bash\nexec uvx --from "uv==0.13.4" uv
 PATH=/tmp/uv-release:$PATH python .github/release_lock.py --rehearse
 ```
 
-Pull request model jobs depend on `ReleaseLock`. Sentinel push model jobs have
-the same prerequisite, and `Publish` checks its own committed checkout again
-before installation or build. Model environments use locked synchronization;
-subsequent commands use that environment without synchronizing again.
+Model jobs in the `Pull request` workflow depend on `ReleaseLock`. On a draft,
+`DraftQuickFeedback` starts beside `DraftValidation` and doesn't wait for it.
+Sentinel push model jobs depend on `ReleaseLock` too, and `Publish` checks its own
+committed checkout again before installation or build. Model environments use
+locked synchronization; subsequent commands use that environment without
+synchronizing again.
 
 The PR `CandidateWheel` matrix starts from the reviewed head in two separate
 clean checkouts. Both run the actual release version-bump helper; the `rc1`

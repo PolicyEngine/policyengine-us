@@ -12,7 +12,7 @@ on:
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
-# A pull request from a fork gets a read-only token, so allow no more here.
+# No more than a pull request from a fork gets.
 permissions:
   contents: read
 jobs:
@@ -23,8 +23,8 @@ jobs:
     name: Draft validation (lock, guard tests, lint, changelog)
     if: github.event.pull_request.draft == true
     runs-on: ubuntu-latest
-    # December 2026: 447 runs of this job in the full set, max 0.8 min.
-    timeout-minutes: 10
+    # Usually under a minute.
+    timeout-minutes: 20
     steps:
       - name: Checkout repo
         uses: actions/checkout@v6
@@ -36,8 +36,8 @@ jobs:
     name: Draft Quick Feedback (Selective Tests + Coverage)
     if: github.event.pull_request.draft == true
     runs-on: ubuntu-latest
-    # December 2026: 501 runs of this job in the full set, max 51 min.
-    timeout-minutes: 90
+    # Usually a few minutes. The longest to finish in December 2026 took 114.
+    timeout-minutes: 180
     steps:
       - name: Checkout repo
         uses: actions/checkout@v6

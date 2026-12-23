@@ -69,10 +69,13 @@ CI time and memory are part of test design. Full model construction, parameter-t
   contribs), so always branch from `upstream/main` (or `origin/main` when the fork
   is current). Note the upstream remote uses `main` and has no `master` ref.
 - **A draft runs a short set of tests, and a ready pull request runs all of them.**
-  A draft gets only `Draft checks`: the release lock, lint, changelog and the tests
-  for changed files. Mark the pull request ready to get the full tests, and merge
-  only when the latest `Pull request` run at the head commit succeeded. A skipped
-  run and green `Draft checks` don't count. See CONTRIBUTING.md#drafts-and-the-full-tests.
+  A draft gets only `Draft checks`: the dependency lock, formatting, the changelog
+  entry and tests for the changed files. Mark the pull request ready to get the full
+  tests, and merge only when the latest `Pull request` run at the head commit
+  succeeded. A skipped run and green `Draft checks` don't count. After a push, wait
+  until GitHub lists its checks before you mark the pull request ready: seconds
+  apart, the push's skipped run can cancel or replace the full one. See
+  CONTRIBUTING.md#drafts-and-the-full-tests.
 - Checkout a PR: `gh pr checkout [PR-NUMBER]`
 - View PR list: `gh pr list`
 - View PR details: `gh pr view [PR-NUMBER]`

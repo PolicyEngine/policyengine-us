@@ -59,13 +59,18 @@ Python 3.9–3.14 (`requires-python = ">=3.9,<3.15"`; CI smoke-imports on every 
 
 ## Drafts and the full tests
 
-Main has no required checks, so GitHub won't stop a merge whose tests never ran. Follow these steps instead:
+Main has no required checks, so GitHub won't stop a merge whose tests never ran. Follow these steps:
 
-1. **Open work in progress as a draft.** Each push to a draft runs the `Draft checks` workflow: the release lock, lint and changelog checks, and the tests for the files you changed. It uses two machines, usually for a few minutes. The `Pull request` workflow is listed too, but it skips every job.
-2. **Mark the pull request ready for review to get the full tests.** That starts the `Pull request` workflow, which took about 40 jobs and 950 machine-minutes in December 2026. Each later push starts it again.
-3. **Merge only when the latest `Pull request` run at the head commit succeeded.** A skipped run doesn't count, and neither do green `Draft checks`.
+1. **Open work in progress as a draft.** Each push to a draft runs the `Draft checks` workflow. It checks the dependency lock, the formatting and the changelog entry, and runs tests for the files you changed. It uses two machines, usually for a few minutes. The `Pull request` workflow is listed too, but it skips every job.
+2. **Mark the pull request ready for review to get the full tests.** That starts the `Pull request` workflow, which usually takes about an hour (about 40 jobs and 950 machine-minutes in December 2026). Each later push starts it again. If you've just pushed, wait until GitHub lists that push's checks before you mark it ready. When the two are seconds apart, the push's skipped run can cancel or replace the full one.
+3. **Merge only when the latest `Pull request` run at the head commit succeeded.** A skipped run doesn't count, and neither do green `Draft checks`. If the latest run on a ready pull request was skipped, turn it back into a draft and mark it ready again. Re-running an older run isn't enough.
 
-To run the full tests on a draft, mark it ready and then turn it back into a draft. The full run carries on until your next push, which cancels it. All of this is the same for a pull request from a fork.
+Some details:
+
+- **`Draft checks` can leave tests out.** When more than 100 test files match your change, as with any federal tax, SNAP or HHS file, it runs only the test files you edited, or none if you edited more than eight. It also leaves whole slow folders, such as Social Security's, to the full tests. The job still passes, and its log says what ran.
+- **To run the full tests on a draft**, mark it ready and then turn it back into a draft. The full run carries on until you push or mark it ready again. Marking it ready always starts the full tests from the beginning, even on the same commit.
+- **A pull request from a fork works the same way**, except that a first-time contributor's runs wait until a maintainer approves them.
+- **No tests start** while the pull request has a merge conflict or targets a branch other than `main`.
 
 ## Writing variables and programs
 
@@ -149,7 +154,7 @@ A model that departs from the statute with no official source behind it is a bug
 
 ## Repo-specific anti-patterns
 
-- Branching on upstream (`git push upstream <branch>`) is preferred when you have write access, but fork PRs are fine here: PR CI needs no repository secrets (the only one, `CODECOV_TOKEN`, uploads with `fail_ci_if_error: false`, and codecov passes tokenless) and downloads no gated data, so fork PRs run the full suite green.
+- Branching on upstream (`git push upstream <branch>`) is preferred when you have write access, but fork PRs are fine here: PR CI needs no repository secrets (the only one, `CODECOV_TOKEN`, uploads with `fail_ci_if_error: false`, and codecov passes tokenless) and downloads no gated data, so a ready fork PR runs the full suite green.
 - **Don't** hardcode logic just to pass specific test cases. Fix the root cause. No `period.start.year == 2024` conditional returns.
 - **Don't** delete code without grepping for callers (`grep -r 'name' --include='*.py' | grep -v test | grep -v __pycache__`). Tests may bypass the code being removed.
 - **Don't** modify the `Variable` or `Parameter` base-class contracts without coordinating with `policyengine-core`.

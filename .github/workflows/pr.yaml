@@ -9,14 +9,22 @@ on:
     branches: [main]
     # Marking a draft ready starts the full set. Turning a ready pull request
     # back into a draft starts nothing, so its full run carries on until the
-    # next push. That is how to run the full set on a draft.
+    # next push, or until it is marked ready again. That is how to run the full
+    # set on a draft.
     # Leave `labeled` out: adding any label to a ready pull request would
-    # cancel its full run, or put a skipped run on top of a green one.
+    # cancel its full run, or put a skipped run on top of a green one. Marking
+    # a draft ready seconds after a push can do the same, because GitHub may
+    # start the push's run last (CONTRIBUTING.md says how to avoid it).
     types: [opened, synchronize, reopened, ready_for_review]
 # Concurrency: auto-cancels previous runs when new commits are pushed
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
+# No more than a pull request from a fork gets, so a job that needs more fails
+# on every pull request and not only on a fork's. Called workflows get this too.
+permissions:
+  actions: read
+  contents: read
 jobs:
   ReleaseLock:
     name: PR validation (lock, guard tests, lint, changelog)

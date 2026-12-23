@@ -70,7 +70,7 @@ def job_steps(job):
 
 
 def ci_suites(workflow=WORKFLOW):
-    """Every Make target and batch-runner command the workflow runs."""
+    """Every Make target the workflow runs, and its matrices' batch commands."""
     targets, commands = set(), set()
     for job in workflow_jobs(workflow):
         matrix = (job.get("strategy") or {}).get("matrix") or {}
@@ -112,16 +112,19 @@ def test_make_test_runs_every_ci_suite():
 
 
 def test_a_draft_runs_none_of_the_suites():
-    # They start when the pull request is marked ready. A draft's selective
-    # tests take their files from run_selective_tests.py, not from Make.
+    # They start when the pull request is marked ready. Whatever starts it
+    # (Make, the batch runner or pytest), the only tests a draft runs under
+    # policyengine_us/tests are those run_selective_tests.py picks.
     assert ci_suites(DRAFT_WORKFLOW) == (set(), set())
-    scripts = [
-        step["run"]
+    commands = [
+        line.strip()
         for job in workflow_jobs(DRAFT_WORKFLOW)
         for step in job_steps(job)
-        if "run" in step
+        for line in (step.get("run") or "").splitlines()
+        if "policyengine_us/tests" in line
     ]
-    assert any("run_selective_tests.py" in script for script in scripts)
+    assert len(commands) == 1, commands
+    assert "policyengine_us/tests/run_selective_tests.py" in commands[0]
 
 
 def test_make_test_never_runs_a_whole_tree_in_one_process():
