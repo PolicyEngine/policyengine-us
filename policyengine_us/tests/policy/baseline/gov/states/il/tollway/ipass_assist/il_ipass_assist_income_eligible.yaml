@@ -300,3 +300,29 @@
     # 3-person 250% FPL = $26,650 * 2.5 = $66,625
     # Income $66,625 <= $66,625 -> eligible
     il_ipass_assist_income_eligible: true
+
+- name: Case 16, single person whose incomes with cents add to exactly 250% FPL.
+  period: 2025
+  input:
+    state_code: IL
+    age: 40
+    employment_income: 38_016.14
+    taxable_interest_income: 483.85
+    dividend_income: 625.01
+  output:
+    # 38,016.14 + 483.85 + 625.01 = 39,125.00.
+    # 250% FPL for 1 person: $15,650 * 2.5 = $39,125
+    il_ipass_assist_income_eligible: true
+
+- name: Case 17, single person whose incomes with cents add to a cent above 250% FPL.
+  period: 2025
+  input:
+    state_code: IL
+    age: 40
+    employment_income: 38_016.14
+    taxable_interest_income: 483.85
+    dividend_income: 625.02
+  output:
+    # 38,016.14 + 483.85 + 625.02 = 39,125.01.
+    # 250% FPL for 1 person: $15,650 * 2.5 = $39,125
+    il_ipass_assist_income_eligible: false
