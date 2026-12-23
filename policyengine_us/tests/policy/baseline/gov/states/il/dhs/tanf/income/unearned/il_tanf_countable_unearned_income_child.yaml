@@ -103,6 +103,28 @@
     # $631 - $200 = $431.
     il_tanf: 431
 
+- name: A child's losing stock sale cannot offset a profitable one
+  period: 2026-10
+  input:
+    people:
+      parent: *parent
+      child:
+        <<: *child
+        long_term_capital_gains: {2026: 2_400}
+        short_term_capital_gains: {2026: -1_200}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # PM 08-01-07-g budgets the profit on a sale. $2,400 / 12 = $200 of long-term
+    # profit counts. The $1,200 short-term loss contributes $0.
+    il_tanf_investment_sale_profit: [0, 200]
+    il_tanf_countable_unearned_income: 200
+    il_tanf_countable_income_for_initial_eligibility: 200
+    il_tanf_countable_income_for_grant_calculation: 200
+    # $631 - $200 = $431.
+    il_tanf: 431
+
 - name: A grandparent's regular grocery money counts in full
   period: 2026-10
   input:

@@ -11,4 +11,8 @@ class il_tanf_investment_sale_profit(Variable):
     reference = "https://www.dhs.state.il.us/page.aspx?item=15294"
 
     def formula(person, period, parameters):
-        return max_(person("capital_gains", period), 0)
+        # PM 08-01-07-g budgets the profit on each sale. The inputs net sales
+        # within a holding period, so only a loss across a whole period drops out.
+        short_term = person("short_term_capital_gains", period)
+        long_term = person("long_term_capital_gains", period)
+        return max_(short_term, 0) + max_(long_term, 0)
