@@ -488,6 +488,22 @@ Deduction Worksheet for Self-Employed, step 3). Step 2 takes the Schedule C
 business’s share of the deductible SE tax, split by net profit as above, and
 the same draw profits join the split.</p>
 </section>
+<section id="qualified-business-income">
+<h2>Qualified business income<a class="headerlink" href="#qualified-business-income" title="Link to this heading">¶</a></h2>
+<p>The reform also replaces <code class="docutils literal notranslate"><span class="pre">qualified_business_income</span></code>,
+<code class="docutils literal notranslate"><span class="pre">sstb_qualified_business_income</span></code> and <code class="docutils literal notranslate"><span class="pre">passive_qualified_business_income</span></code>. The
+deductible SE tax is shared by positive net profit, as on Form 7206, and the
+same draw profits join the split. The draw’s share reduces
+<code class="docutils literal notranslate"><span class="pre">partnership_s_corp_income</span></code> and counts as active. Because the split follows
+profit, a business can bear more or less than its own tax. With HI off, the
+draw pays no Medicare tax but bears a full share. If one Schedule C business’s
+loss offsets another’s profit, the profitable one still bears a share. A
+general partner’s passive SE earnings are read from
+<code class="docutils literal notranslate"><span class="pre">eitc_passive_income_also_in_earned_income</span></code>, not from
+<code class="docutils literal notranslate"><span class="pre">owners_draw_passive_se_overlap</span></code>, so supply both. With
+<code class="docutils literal notranslate"><span class="pre">material_participation_only:</span> <span class="pre">false</span></code> a passive owner’s draw also bears SECA, so
+active qualified business income is then too low by the passive owner’s share.</p>
+</section>
 <section id="benefit-credit-and-active-niit-interaction">
 <h2>Benefit credit and active NIIT interaction<a class="headerlink" href="#benefit-credit-and-active-niit-interaction" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">owners_draw_credited_earnings</span></code> exposes N_D when benefit credit is enabled,
@@ -624,6 +640,7 @@ are distinct from expanding the owners’ draw base.</p>
 <li><a class="reference internal" href="#input-contract-and-signed-losses">Input contract and signed losses</a></li>
 <li><a class="reference internal" href="#gross-draw-adjusted-earnings-and-cap-priority">Gross draw, adjusted earnings, and cap priority</a></li>
 <li><a class="reference internal" href="#self-employed-health-insurance-limit">Self-employed health insurance limit</a></li>
+<li><a class="reference internal" href="#qualified-business-income">Qualified business income</a></li>
 <li><a class="reference internal" href="#benefit-credit-and-active-niit-interaction">Benefit credit and active NIIT interaction</a></li>
 <li><a class="reference internal" href="#data-limitations">Data limitations</a></li>
 <li><a class="reference internal" href="#comparable-oact-provisions">Comparable OACT provisions</a></li>
