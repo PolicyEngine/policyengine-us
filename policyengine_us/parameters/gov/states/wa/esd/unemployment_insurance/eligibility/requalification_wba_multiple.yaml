@@ -1,0 +1,16 @@
+description: Washington requires wages since the applicable separation to equal or exceed this multiple of the new weekly benefit amount when the base year includes wages from before the prior benefit year under the Unemployment Insurance program.
+
+values:
+  1991-07-01: 6
+
+metadata:
+  unit: /1
+  period: year
+  label: Washington UI requalification weekly benefit multiple
+  reference:
+    - title: "RCW 50.04.030"
+      href: https://app.leg.wa.gov/rcw/default.aspx?cite=50.04.030
+    - title: "Washington ESD, In re Terry Truhlicka, §§ VII–IX"
+      href: https://esd.wa.gov/get-financial-help/unemployment-benefits/appeal-unemployment-benefits-decision/commissioners-review-office/search-cases/re-terry-truhlicka
+    - title: "Laws of 1991, ch. 117, §§ 1 and 7 #page 4,11"
+      href: https://lawfilesext.leg.wa.gov/biennium/1991-92/Pdf/Bills/Session%20Laws/House/1339.SL.pdf?cite=1991+c+117+s+1#page=4

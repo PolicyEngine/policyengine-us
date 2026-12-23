@@ -13,7 +13,7 @@ class net_business_loss(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/461#l_3_A",
+        "https://uscode.house.gov/us/usc/t26/s461/#l-3-A",
         "https://www.irs.gov/pub/irs-prior/f461--2025.pdf",
     )
 

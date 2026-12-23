@@ -7,7 +7,7 @@ class ga_tanf_resources_eligible(Variable):
     label = "Eligible for Georgia TANF due to resources"
     definition_period = MONTH
     reference = (
-        "https://rules.sos.ga.gov/gac/290-2-28-.13",
+        "https://rules.sos.ga.gov/gac/290-2-28",
         "https://pamms.dhs.ga.gov/dfcs/tanf/appendix-a/",
     )
     defined_for = StateCode.GA

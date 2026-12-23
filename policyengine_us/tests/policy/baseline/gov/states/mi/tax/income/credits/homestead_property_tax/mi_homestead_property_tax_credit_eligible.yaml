@@ -153,3 +153,34 @@
     # Line 33: 60,000 + 11,501 = 71,501, above the 71,500 limit.
     mi_household_resources: 71_501
     mi_homestead_property_tax_credit_eligible: false
+
+# MCL 206.520(1), (8), and (16): Using BLS annual CPI-U (321.943 / 313.689),
+# the $165,400 taxable-value limit rounds to $169,800 and the $62,500
+# phase-out start rounds to $64,100. Table B's nine $1,000 bands give
+# a $73,100 resource limit.
+- name: 2026 homeowner at both eligibility limits
+  period: 2026
+  input:
+    state_code: MI
+    assessed_property_value: 169_800
+    mi_household_resources: 73_100
+  output:
+    mi_homestead_property_tax_credit_eligible: true
+
+- name: 2026 homeowner one dollar over the taxable-value limit
+  period: 2026
+  input:
+    state_code: MI
+    assessed_property_value: 169_801
+    mi_household_resources: 30_000
+  output:
+    mi_homestead_property_tax_credit_eligible: false
+
+- name: 2026 homeowner one dollar over the resources limit
+  period: 2026
+  input:
+    state_code: MI
+    assessed_property_value: 150_000
+    mi_household_resources: 73_101
+  output:
+    mi_homestead_property_tax_credit_eligible: false

@@ -148,3 +148,25 @@
     # full-time unit a day gives 21.67 units.
     # twenty_attending_days: reported days too, 20 units.
     co_ccap_child_in_part_time_care: [false, false, false]
+
+- name: Case 3, an attributed bill means the child receives more than after-school care.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40}
+      teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_under_court_supervision: true
+        is_in_k12_school: true
+        after_school_expenses: 3_000
+    spm_units:
+      family:
+        members: [parent, teen]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+        co_ccap_aggregate_childcare_for_eligible_children: true
+    households:
+      home: {members: [parent, teen], state_code: CO}
+  output:
+    # With other care and no reported schedule, 5 * 52 / 12 = 21.67 units.
+    co_ccap_child_in_part_time_care: [false, false]

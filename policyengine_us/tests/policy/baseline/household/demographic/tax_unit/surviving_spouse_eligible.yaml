@@ -25,3 +25,56 @@
         tax_unit_married: false
   output:
     surviving_spouse_eligible: true
+
+- name: A widow supporting an unrelated adult cannot use surviving-spouse or head-of-household status.
+  period: 2020
+  input:
+    people:
+      widow:
+        age: 50
+        is_tax_unit_head: true
+        # Spouse died in 2019.
+        is_surviving_spouse: true
+        employment_income: 50_000
+      adult:
+        age: 30
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        unemployment_compensation: 5_000
+    tax_units:
+      unit:
+        members: [widow, adult]
+    households:
+      home:
+        members: [widow, adult]
+  output:
+    # An unrelated adult cannot qualify the widow under IRC 2(a) or (b).
+    tax_unit_child_dependents: 0
+    surviving_spouse_eligible: false
+    filing_status: SINGLE
+    standard_deduction: 12_400
+
+- name: A widow supporting a disabled adult son keeps surviving spouse status without parent IDs.
+  period: 2020
+  input:
+    people:
+      widow: {age: 50, is_tax_unit_head: true, is_surviving_spouse: true, employment_income: 50_000, own_children_in_household: 1}
+      son: {age: 30, is_tax_unit_dependent: true, is_permanently_and_totally_disabled: true}
+    tax_units:
+      unit: {members: [widow, son]}
+  output:
+    filing_status: SURVIVING_SPOUSE
+    standard_deduction: 24_800
+
+- name: A widow supporting a disabled parent qualifies for head of household only.
+  period: 2023
+  input:
+    people:
+      widow: {age: 50, is_tax_unit_head: true, is_surviving_spouse: true}
+      parent: {age: 70, is_tax_unit_dependent: true, is_parent_of_filer_or_spouse: true, is_permanently_and_totally_disabled: true}
+    tax_units:
+      unit: {members: [widow, parent]}
+  output:
+    # IRC 2(a)(1)(B) requires a son or daughter, including stepchildren.
+    surviving_spouse_eligible: false
+    filing_status: HEAD_OF_HOUSEHOLD

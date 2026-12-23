@@ -420,3 +420,18 @@
     ny_main_income_tax: 5_692.25
   output:
     ny_supplemental_tax: 36.989
+
+- name: 2026 head of household, taxable income below the first table row, main tax calculated
+  # Main tax on 105,393.63, from the brackets: 499.20 + 213.40 + 167.375
+  # + 84,493.63 x 5.4% = 5,442.63. Tax Law 601(d-5)(2)(A)(iv):
+  # (105,393.63 x 5.9% - 5,442.63) x (117,593.63 - 107,650) / 50,000 = 154.24.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    state_code: NY
+    filing_status: HEAD_OF_HOUSEHOLD
+    ny_agi: 117_593.63
+    ny_taxable_income: 105_393.63
+  output:
+    ny_main_income_tax: 5_442.63
+    ny_supplemental_tax: 154.24

@@ -1,14 +1,18 @@
 description: NYC refundable tax credits.
 values:
+  # The first entry also applies to earlier years, where the City pass-through
+  # entity tax credit is zero (its in_effect parameter starts in 2022).
   2022-01-01:
     - nyc_cdcc
     - nyc_eitc
     - nyc_school_tax_credit
+    - nyc_pass_through_entity_tax_credit
   2025-01-01:
     - nyc_cdcc
     - nyc_eitc
     - nyc_school_tax_credit
     - nyc_income_tax_elimination_credit
+    - nyc_pass_through_entity_tax_credit
 metadata:
   unit: list
   label: NYC refundable tax credits
@@ -17,3 +21,7 @@ metadata:
       href: https://www.tax.ny.gov/pdf/current_forms/it/it201i.pdf#page=26
     - title: 2025 Form IT-201-I, line 70a (NYC income tax elimination credit)
       href: https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf#page=21
+    - title: N.Y. Tax Law § 1310(g)(4)
+      href: https://www.nysenate.gov/legislation/laws/TAX/1310
+    - title: 2025 Instructions for Form IT-653, Pass-Through Entity Tax Credit
+      href: https://www.tax.ny.gov/pdf/2025/inc/it653i_2025.pdf

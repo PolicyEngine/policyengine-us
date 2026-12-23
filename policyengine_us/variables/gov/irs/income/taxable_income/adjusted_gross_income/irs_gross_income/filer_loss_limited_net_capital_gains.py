@@ -23,7 +23,7 @@ class filer_loss_limited_net_capital_gains(Variable):
         "dependent's person-level gains and losses are then taken out."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/1211#b",
+        "https://uscode.house.gov/us/usc/t26/s1211/#b",
         "https://www.irs.gov/pub/irs-prior/i8960--2024.pdf#page=7",
         "https://www.irs.gov/pub/irs-prior/i1040sd--2025.pdf#page=2",
     )
