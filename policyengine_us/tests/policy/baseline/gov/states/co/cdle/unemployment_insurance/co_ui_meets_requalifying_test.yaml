@@ -264,15 +264,16 @@
         co_ui_highest_consecutive_two_quarter_wages: 18_000
         weeks_unemployed: 10
         unemployment_insurance_received_in_prior_benefit_year: true
-        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_prior_weekly_benefit_amount: 28
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_999.99
     households:
       household:
         members: [person1]
         state_code: CO
   output:
-    # As Case 2. The prior 100 is below the new 415. A test of 8 x 100 = 800 would
-    # pass this claimant.
+    # As Case 2. The earlier claim rested on quarters (1,250, 0, 1,250, 0): 0.6 x 1,250
+    # / 26 = 28.85, or 28. That is below the new 415. A test of any multiple of 28 up to
+    # 70 x 28 = 1,960 would pass this claimant.
     co_ui_meets_requalifying_test: false
     co_ui_monetarily_eligible: false
     co_ui: 0
@@ -477,7 +478,7 @@
   input:
     people:
       person1:
-        co_ui_claim_start_month: 10
+        co_ui_claim_start_month: 7
         co_ui_base_period_wages: 38_000
         co_ui_high_quarter_wages: 36_000
         co_ui_second_high_quarter_wages: 1_500
@@ -490,11 +491,11 @@
         members: [person1]
         state_code: CO
   output:
-    # The earlier year began on Sunday, October 5, 2025, and the new one began on
-    # Sunday, October 4, 2026. From July 2025 to June 2026 the quarters are (36,000,
-    # 1,500, 500, 0). The 1,500 and 500 were earned after October 4, 2025.
-    # 0.6 x 37,500 / 26 = 865, capped at 804. The high quarter counts for 26 x 884 =
-    # 22,984, so the maximum is (22,984 + 2,000) / 3 = 8,328. 4 x 804 = 3,216.
+    # The earlier year began on Sunday, July 6, 2025, and the new one on Sunday, July 5,
+    # 2026. From April 2025 to March 2026 the quarters are (36,000, 1,500, 500, 0). The
+    # 1,500 and 500 were earned after July 5, 2025. 0.6 x 37,500 / 26 = 865, capped at
+    # 804. The high quarter counts for 26 x 884 = 22,984, so the maximum is (22,984 +
+    # 2,000) / 3 = 8,328. 4 x 804 = 3,216.
     co_ui_weekly_benefit_amount: 804
     co_ui_maximum_benefit_amount: 8_328
     co_ui_meets_requalifying_test: true
@@ -699,7 +700,7 @@
         weeks_unemployed: 10
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
-        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_prior_weekly_benefit_amount: 28
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_999.99
       person9: # Case 12
         co_ui_base_period_wages: 2_500
@@ -758,7 +759,7 @@
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
       person15: # Case 20
-        co_ui_claim_start_month: 10
+        co_ui_claim_start_month: 7
         co_ui_base_period_wages: 38_000
         co_ui_high_quarter_wages: 36_000
         co_ui_second_high_quarter_wages: 1_500
@@ -963,10 +964,10 @@
           - person9
         state_code: CO
   output:
-    # Each was paid 735 a week on the earlier claim and enters February as the start
-    # month. While claiming, each works for the college that they attend at $300 a week.
-    # Section 8-70-131 leaves that work out, so it never counts toward the 2,000. Pay
-    # since from any work is 9,000: 3,000 before the new claim, all after September
+    # The prior weekly amount entered for each is 735, and each enters February as the
+    # start month. While claiming, each works for the college that they attend at $300 a
+    # week. Section 8-70-131 leaves that work out, so it never counts toward the 2,000.
+    # Pay since from any work is 9,000: 3,000 before the new claim, all after September
     # 2025, and 20 x 300 = 6,000 after it. Of the 3,000, covered work paid 2,000,
     # 1,999.99 or nothing. The first three are marked both ways, the next three only as
     # paid. The seventh has an earlier year that paid nothing. The last two have history
@@ -1091,7 +1092,7 @@
         co_ui_high_quarter_wages: 36_000
         co_ui_second_high_quarter_wages: 1_500
         co_ui_highest_consecutive_two_quarter_wages: 37_500
-        co_ui_claim_start_month: 10
+        co_ui_claim_start_month: 7
         weeks_unemployed: 4
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
@@ -1101,7 +1102,7 @@
         co_ui_high_quarter_wages: 25_000
         co_ui_second_high_quarter_wages: 25_000
         co_ui_highest_consecutive_two_quarter_wages: 50_000
-        co_ui_claim_start_month: 10
+        co_ui_claim_start_month: 7
         weeks_unemployed: 10
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
@@ -1111,7 +1112,7 @@
         co_ui_high_quarter_wages: 25_000
         co_ui_second_high_quarter_wages: 25_000
         co_ui_highest_consecutive_two_quarter_wages: 50_000
-        co_ui_claim_start_month: 10
+        co_ui_claim_start_month: 7
         weeks_unemployed: 10
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 75_000
@@ -1122,8 +1123,8 @@
   output:
     # The first two repeat Cases 13 and 20, marked both ways. The last two, marked both
     # ways and only as paid, have the dates of Case 20 and four quarters of 25,000 from
-    # one job that ended in June 2026. The last three quarters, 75,000, were earned
-    # after October 4, 2025. 0.6 x 50,000 / 26 = 1,153 reaches the 804 cap, so the
+    # one job that ended in March 2026. The last three quarters, 75,000, were earned
+    # after July 5, 2025. 0.6 x 50,000 / 26 = 1,153 reaches the 804 cap, so the
     # alternative applies: half of 100,000 / 52 is 961, capped at 884. The maximum is 26
     # x 884 = 22,984, below a third of 4 x 22,984. 10 x 884 = 8,840.
     co_ui_meets_requalifying_test: [true, true, true, true]
@@ -1131,3 +1132,220 @@
     co_ui_weekly_benefit_amount: [767, 804, 884, 884]
     co_ui_maximum_benefit_amount: [15_296, 8_328, 22_984, 22_984]
     co_ui: [7_670, 3_216, 8_840, 8_840]
+
+- name: Case 31, more than 26 partial weeks, high weekly earnings, and a June claim.
+  period: 2026
+  input:
+    people:
+      person1:
+        co_ui_base_period_wages: 52_000
+        co_ui_high_quarter_wages: 25_000
+        co_ui_second_high_quarter_wages: 25_000
+        co_ui_highest_consecutive_two_quarter_wages: 50_000
+        co_ui_gross_weekly_earnings: 700
+        weeks_unemployed: 27
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+        unemployment_insurance_wages_since_prior_benefit_year: 20_900
+      person2:
+        co_ui_base_period_wages: 20_000
+        co_ui_high_quarter_wages: 13_000
+        co_ui_second_high_quarter_wages: 5_000
+        co_ui_highest_consecutive_two_quarter_wages: 18_000
+        co_ui_gross_weekly_earnings: 2_100
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+        unemployment_insurance_wages_since_prior_benefit_year: 12_500
+      person3:
+        co_ui_base_period_wages: 19_999.99
+        co_ui_high_quarter_wages: 13_000
+        co_ui_second_high_quarter_wages: 5_000
+        co_ui_highest_consecutive_two_quarter_wages: 18_000
+        co_ui_gross_weekly_earnings: 2_100
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_999.99
+        unemployment_insurance_wages_since_prior_benefit_year: 12_499.99
+      person4:
+        co_ui_base_period_wages: 18_000
+        co_ui_high_quarter_wages: 13_000
+        co_ui_second_high_quarter_wages: 5_000
+        co_ui_highest_consecutive_two_quarter_wages: 18_000
+        co_ui_gross_weekly_earnings: 2_100
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 28
+        unemployment_insurance_wages_since_prior_benefit_year: 10_500
+      person5:
+        co_ui_gross_weekly_earnings: 2_100
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+        unemployment_insurance_wages_since_prior_benefit_year: 12_500
+      person6:
+        co_ui_gross_weekly_earnings: 2_100
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 735
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_999.99
+        unemployment_insurance_wages_since_prior_benefit_year: 12_499.99
+      person7:
+        co_ui_claim_start_month: 6
+        co_ui_base_period_wages: 38_000
+        co_ui_high_quarter_wages: 36_000
+        co_ui_second_high_quarter_wages: 1_500
+        co_ui_highest_consecutive_two_quarter_wages: 37_500
+        weeks_unemployed: 4
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+      person8:
+        co_ui_base_period_wages: 52_000
+        co_ui_high_quarter_wages: 25_000
+        co_ui_second_high_quarter_wages: 25_000
+        co_ui_highest_consecutive_two_quarter_wages: 50_000
+        co_ui_gross_weekly_earnings: 700
+        weeks_unemployed: 27
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+        unemployment_insurance_wages_since_prior_benefit_year: 20_900
+      person9:
+        co_ui_base_period_wages: 20_000
+        co_ui_high_quarter_wages: 13_000
+        co_ui_second_high_quarter_wages: 5_000
+        co_ui_highest_consecutive_two_quarter_wages: 18_000
+        co_ui_gross_weekly_earnings: 2_100
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+        unemployment_insurance_wages_since_prior_benefit_year: 12_500
+      person10:
+        co_ui_base_period_wages: 19_999.99
+        co_ui_high_quarter_wages: 13_000
+        co_ui_second_high_quarter_wages: 5_000
+        co_ui_highest_consecutive_two_quarter_wages: 18_000
+        co_ui_gross_weekly_earnings: 2_100
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_999.99
+        unemployment_insurance_wages_since_prior_benefit_year: 12_499.99
+      person11:
+        co_ui_base_period_wages: 18_000
+        co_ui_high_quarter_wages: 13_000
+        co_ui_second_high_quarter_wages: 5_000
+        co_ui_highest_consecutive_two_quarter_wages: 18_000
+        co_ui_gross_weekly_earnings: 2_100
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 28
+        unemployment_insurance_wages_since_prior_benefit_year: 10_500
+      person12:
+        co_ui_gross_weekly_earnings: 2_100
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+        unemployment_insurance_wages_since_prior_benefit_year: 12_500
+      person13:
+        co_ui_gross_weekly_earnings: 2_100
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 735
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_999.99
+        unemployment_insurance_wages_since_prior_benefit_year: 12_499.99
+      person14:
+        co_ui_claim_start_month: 6
+        co_ui_base_period_wages: 38_000
+        co_ui_high_quarter_wages: 36_000
+        co_ui_second_high_quarter_wages: 1_500
+        co_ui_highest_consecutive_two_quarter_wages: 37_500
+        weeks_unemployed: 4
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+        state_code: CO
+  output:
+    # Seven claimants marked both ways, then the same seven marked only as paid. All
+    # weekly earnings are from work for the college that the claimant attends, as in
+    # Case 27, so they are in the pay from any work but never count toward the 2,000.
+    # The first has the wages of Case 13 and earns 700 a week for 27 weeks. 700 is
+    # 316.50 over the disregard of 383.50, so a week pays 450.50, rounded down to 450,
+    # and 27 x 450 = 12,150 is below the maximum of 15,296. The next five earn 2,100 a
+    # week for 5 weeks, which is above the weekly benefit amount, so nothing is payable.
+    # The second and third have the wages of Cases 1 and 2. The fourth has quarters
+    # (13,000, 5,000, 0, 0), no covered work since the earlier year began and a prior
+    # amount of 28, as in Case 11. The fifth and sixth have no base-period wages, so
+    # they fail the other tests and the weekly amount is the 25 minimum. The last has
+    # the quarters of Case 20, but from January to December 2025. The earlier year began
+    # on Sunday, June 8, 2025, and the new one on Sunday, June 7, 2026, before the July
+    # caps: 865 is capped at 767, and 4 x 767 = 3,068. The 1,500 and 500 were earned
+    # after June 7, 2025.
+    co_ui_meets_requalifying_test:
+      - true
+      - true
+      - false
+      - false
+      - true
+      - false
+      - true
+      - true
+      - true
+      - false
+      - false
+      - true
+      - false
+      - true
+    co_ui_monetarily_eligible:
+      - true
+      - true
+      - false
+      - false
+      - false
+      - false
+      - true
+      - true
+      - true
+      - false
+      - false
+      - false
+      - false
+      - true
+    co_ui_weekly_benefit_amount:
+      - 767
+      - 415
+      - 415
+      - 415
+      - 25
+      - 25
+      - 767
+      - 767
+      - 415
+      - 415
+      - 415
+      - 25
+      - 25
+      - 767
+    co_ui_weekly_payable: [450, 0, 0, 0, 0, 0, 767, 450, 0, 0, 0, 0, 0, 767]
+    co_ui: [12_150, 0, 0, 0, 0, 0, 3_068, 12_150, 0, 0, 0, 0, 0, 3_068]

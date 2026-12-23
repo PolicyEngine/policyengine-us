@@ -158,9 +158,9 @@ class co_ui(Variable):
       reads the later year's: those of January 1, or those of July 1 if
       co_ui_claim_start_month is 7 or more. If the claim began in July to
       December, set that input to zero for the later year, which gives the
-      right caps. If it began in January to June, the model uses the next
-      July's caps, and no start month corrects that. The $2,000 test does not
-      depend on the caps.
+      right caps. If it began in January to June and the caps changed that
+      July, the model uses the new ones, and no start month corrects that. The
+      $2,000 test does not depend on the caps.
 
     Not modeled: the C.R.S. 8-70-103(1.5) alternative base period (the last
     four completed calendar quarters; Colorado has no longer base period);
