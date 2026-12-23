@@ -123,8 +123,10 @@
         # = 203.62 < recognizable needs 206 (0.25 x 824) -> eligible.
         # Grant uses 9 months at 418 and 3 at 425, less unchanged countable income: 2_593.51.
         # The 418 and 425 grants are confirmed (MEPD and TW Bulletins 25-15 and 26-16).
-        # 2_593.51 is what the model computes, not an amount confirmed from the law:
-        # the model disregards 33% for applicants, and Texas says 1/3 (TWH A-1425.2).
+        # 2_593.51 is what the model computes, not what Texas pays. Texas takes off 1/3
+        # only to test an applicant (Form H1101 Part A; TWH A-1425.2). The grant takes off
+        # income after the 90% deduction (Part B; TWH A-1425.3; 1 TAC 372.409), for four
+        # months in any 12: 388 a month, then 395 from October, or 1_552 to 1_573 for 2026.
         tx_tanf: 2_593.51
         tanf: 2_593.51
 - name: tanf_two_parent_income_just_above_cliff (federal)
@@ -450,7 +452,7 @@
         # The 331 and 336 grants are confirmed (MEPD and TW Bulletins 25-15 and 26-16).
         # 2_547 is what the model computes, not an amount confirmed from the law: the
         # model takes the 90% deduction in all 12 months, and Texas allows it for four
-        # months in any 12 (TWH A-1425.3; 1 TAC 372.409).
+        # months in any 12 (TWH A-1425.3; 1 TAC 372.409), or 844 to 859 for 2026.
         # An APPLICANT with identical earnings would be ineligible
         # (countable 1_200 x 0.67 = 804 > 162.50), pinning the enrolled-path split.
         tx_tanf: 2_547.0
