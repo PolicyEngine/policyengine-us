@@ -18,6 +18,10 @@ class hi_student_loan_interest_deduction(Variable):
         ).gov.states.hi.tax.income.subtractions.student_loan_interest
         if not p_sli.in_effect:
             return 0
+        # Hawaii has no student loan rule of its own. It takes section 221 from
+        # the federal code (HRS § 235-2.3(a)), so a repeal ends this too.
+        if not above_the_line(parameters, period, ["student_loan_interest_ald"]):
+            return 0
         person = tax_unit.members
         eligible = person("student_loan_interest_ald_eligible", period)
         # A negative expense entry cannot produce negative qualified interest.

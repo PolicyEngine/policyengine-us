@@ -41,7 +41,9 @@ class il_scretd_household_income(Variable):
         additions = tax_unit_non_dep_add(
             tax_unit,
             period,
-            p.household_income_additions,
+            without_repealed_deductions(
+                parameters, period, p.household_income_additions
+            ),
             include_dependents=ald.filer_amounts_recorded_on_dependents,
         )
         # 3.07(G) adds "any net operating loss carryover deduction or capital

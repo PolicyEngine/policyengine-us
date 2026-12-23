@@ -83,7 +83,7 @@ OTHER_INPUTS = [
 PERSON_PAYROLL_TAXES = [
     "employee_social_security_tax",
     "employee_medicare_tax",
-    "self_employment_tax_ald_person",
+    "refundable_ctc_self_employment_tax",
 ]
 PERSON_SURTAX_SOURCES = [
     "traditional_ira_contributions",

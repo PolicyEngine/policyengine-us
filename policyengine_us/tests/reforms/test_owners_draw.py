@@ -151,6 +151,7 @@ def _parameters(
                     net_earnings_exemption=400,
                 ),
                 ald=SimpleNamespace(
+                    deductions=["self_employment_tax_ald"],
                     misc=SimpleNamespace(employer_share=employer_share),
                     self_employment_tax=SimpleNamespace(
                         percent_deductible=deductible_share
