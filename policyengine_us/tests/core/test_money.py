@@ -1,0 +1,93 @@
+"""Exercise NumPy storage and precision without constructing the US model."""
+
+import importlib.util
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+spec = importlib.util.spec_from_file_location(
+    "money", Path(__file__).parents[2] / "tools" / "money.py"
+)
+money = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(money)
+
+
+@pytest.mark.parametrize("dtype", [np.float32, np.float64])
+def test_cent_neighbors(dtype):
+    limit = np.array([100, 1_000, 10_000, 50_000], dtype=dtype)
+    for offset in (-0.01, 0, 0.01):
+        amount = (limit.astype(np.float64) + offset).astype(np.float32)
+        assert np.all(money.at_most(amount, limit) == (offset <= 0))
+        assert np.all(money.below(amount, limit) == (offset < 0))
+        assert np.all(money.at_least(amount, limit) == (offset >= 0))
+        assert np.all(money.above(amount, limit) == (offset > 0))
+
+
+def test_monthly_income():
+    assert money.at_most(np.float32(10_000.20) / np.float32(12), 833.35)
+    assert money.at_least(np.float32(15_649.20) / np.float32(12), 1_304.10)
+    parts = np.array([3_200, 200, 200], dtype=np.float32) / 12
+    assert money.drop_cents(parts.sum()) == 300
+    assert money.round_up_to_dollar(300.00003) == 300
+
+
+def test_every_monthly_cent_through_5000():
+    cents = np.arange(1, 500_001)
+    monthly = ((cents * 12) / 100).astype(np.float32) / 12
+    exact = cents / 100
+    np.testing.assert_array_equal(money.to_cents(monthly), exact)
+    for delta in (-1, 0, 1):
+        limit = (cents + delta) / 100
+        assert np.all(money.at_most(monthly, limit) == (delta >= 0))
+        assert np.all(money.at_least(monthly, limit) == (delta <= 0))
+        assert np.all(money.below(monthly, limit) == (delta > 0))
+        assert np.all(money.above(monthly, limit) == (delta < 0))
+
+
+@pytest.mark.parametrize("dtype", [np.float32, np.float64])
+def test_rounding(dtype):
+    values = np.array([-2.495, -1.005, 0, 1.004, 1.005, 2.495], dtype=dtype)
+    original = values.copy()
+    rounded = money.to_cents(values)
+    assert rounded.dtype == np.float64
+    np.testing.assert_array_equal(rounded, [-2.5, -1.01, 0, 1, 1.01, 2.5])
+    np.testing.assert_array_equal(money.drop_cents(values), [-2, -1, 0, 1, 1, 2])
+    np.testing.assert_array_equal(
+        money.round_up_to_dollar(values), [-2, -1, 0, 1, 2, 3]
+    )
+    np.testing.assert_array_equal(
+        money.round_half_up_to_dollar(values), [-3, -1, 0, 1, 1, 3]
+    )
+    np.testing.assert_array_equal(values, original)
+
+
+def test_margin_includes_two_steps_at_larger_magnitude():
+    for limit in (150_000, 1_000_000):
+        step = float(np.spacing(np.float32(limit)))
+        for sign in (1, -1):
+            value = sign * limit
+            assert money.at_most(value + 2 * step, value)
+            assert money.at_least(value - 2 * step, value)
+            assert money.above(value + 3 * step, value)
+            assert money.below(value - 3 * step, value)
+    assert money.at_most(131_072, 131_071.97)
+    assert money.at_least(-0.005, 0)
+    assert not money.above(0.005, 0)
+
+
+def test_distinguishable_cents_at_high_asset_limit():
+    # The two-step margin exceeds one cent here, but a stored cent is visible.
+    assert money.to_cents(np.float32(130_000.01)) == 130_000.01
+    assert money.to_cents(np.float32(130_000.02)) == 130_000.02
+
+
+def test_nonfinite():
+    assert money.below(0, np.inf)
+    assert money.above(0, -np.inf)
+    assert money.at_most(np.inf, np.inf)
+    assert not money.at_least(0, np.inf)
+    for compare in (money.at_most, money.at_least, money.below, money.above):
+        assert not compare(np.nan, 0)
+        assert not compare(0, np.nan)
+    assert np.isnan(money.to_cents(np.nan))

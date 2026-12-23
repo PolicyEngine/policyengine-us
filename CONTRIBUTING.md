@@ -82,6 +82,32 @@ Conventions:
 
 See [CLAUDE.md](./CLAUDE.md) for variable/parameter/period/testing patterns in depth, plus skill references for code style, parameter patterns, and entity structures.
 
+## Comparing amounts of money
+
+Model amounts are stored as float32. Dividing annual income by 12 can turn
+$833.35 into $833.35004. Use the money helpers exported by `model_api`
+when testing a dollar limit. Match the wording of the rule.
+
+- Use `at_most(amount, limit)` for “does not exceed” and `at_least` for “at least”.
+- Use `below` for “less than” and `above` for “more than”. Both exclude equality.
+- These tests treat amounts within half a cent or two float32 steps at the
+  larger magnitude, whichever is greater, as equal. Keep verified integer
+  cents when every cent matters at high incomes. Comparisons with NaN fail.
+- Use `to_cents` for float64 dollars rounded to cents, with ties away from zero.
+- For whole dollars, `drop_cents` truncates toward zero, `round_up_to_dollar`
+  takes the ceiling, and `round_half_up_to_dollar` rounds to the nearest
+  dollar with ties away from zero. Each rounds to cents first.
+- Follow any specific rounding instructions in the source. Test equality
+  and a cent on either side when the stored amounts can distinguish them.
+
+Give optional inputs a distinct “not reported” default such as `-1` when
+valid amounts are nonnegative. Check that value person by person.
+`has_input_for_period` answers for the whole array, so one household's
+entry can change the result for everyone.
+
+A monthly input without a formula carries forward into later months.
+Use a formula or a yearly input for an amount that occurs only once.
+
 ## Program registry
 
 `policyengine_us/programs.yaml` is the single source of truth for program coverage metadata and drives the `/us/metadata` API. When adding a new program, add an entry with `id`, `name`, `full_name`, `category`, `agency`, `status`, `coverage`, `variable`, `parameter_prefix`. When extending year coverage, bump the entry's year field — most entries use `verified_start_year`; a few use a `verified_years` range (e.g. `"2022-2026"`) — after verifying parameters and tests cover the new year. When adding a state implementation of a federal program, add it to `state_implementations` under the parent federal entry.
