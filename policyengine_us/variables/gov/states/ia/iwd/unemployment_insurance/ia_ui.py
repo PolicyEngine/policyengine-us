@@ -32,20 +32,23 @@ class ia_ui(Variable):
       federally taxed service employment wherever it is done, and subsection
       15 reaches only employers with service "within this state". Also leave
       it out if the employer is an employer under Iowa's law solely because of
-      that federal tax and has proved to Iowa that another state insures its
-      workers (§ 96.1A(14)(g)). Iowa may refuse even the wages included here:
+      that federal tax and has proved to Iowa that its workers "have been and
+      will be duly covered and insured" under another state's unemployment law
+      (§ 96.1A(14)(g)). Iowa may refuse even the wages included here:
       paragraph (16)(b) opens with service "performed within or both within
       and without this state", and the claimant handbook's glossary asks for
       work for an employer subject to Iowa's law. For claims before February
       12, 2025, include all of it, because rule 871-24.31(3) then said
       "insured work in any state".
     - Wages to leave out: vacation pay, severance pay and bonuses (rule
-      871-24.23(2)); payments a separation agreement makes because the job
-      ended, which are not "paid wages for insured work" (Iowa Court of
-      Appeals No. 19-0664, October 21, 2020); self-employment and contractor
-      income; and pay for work done before the prior benefit year began.
-      Ordinary wages for insured work done since then count even if a
-      separation agreement is what pays them.
+      871-24.23(2)); self-employment and contractor income; and pay for work
+      done before the prior benefit year began.
+    - Payments under a separation agreement: leave out what is paid because
+      the job ended, as severance pay. Include ordinary wages for insured work
+      done since the prior benefit year began, even if the agreement is what
+      pays them. The Iowa Court of Appeals found that one claimant's
+      separation agreement payments were not "paid wages for insured work"
+      (No. 19-0664, October 21, 2020), without saying what they were for.
     - Back pay awards: the law does not settle whether they count. Until
       February 12, 2025, rule 871-24.31(2) asked that a claimant "have worked
       in (except in back pay awards) and have been paid wages for insured
