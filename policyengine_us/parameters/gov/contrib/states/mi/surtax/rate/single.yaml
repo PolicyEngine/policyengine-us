@@ -3,7 +3,7 @@ metadata:
   type: marginal_rate
   threshold_unit: currency-USD
   rate_unit: /1
-  label: Michigan surtax single rate.
+  label: Michigan surtax single rate
   reference: 
     - title: Invest in Our Kids ballot initiative text
       href: https://www.michigan.gov/sos/-/media/Project/Websites/sos/BSC-Announcements/Invest-in-MI-Kids-Petition.pdf

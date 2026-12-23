@@ -1,0 +1,17 @@
+description: Hawaii limits benefits in a benefit year to this multiple of the weekly benefit amount under the Unemployment Insurance program.
+
+values:
+  # HRS §383-24 has read "twenty-six times" since its last substantive
+  # amendment (L 1965, c 250); dated here from the start of the §383-22(b)
+  # weekly benefit amount it multiplies. The cap limits dollars, not weeks.
+  1992-01-05: 26
+
+metadata:
+  unit: /1
+  period: year
+  label: Hawaii UI maximum benefit amount weekly benefit multiple
+  reference:
+    - title: HRS §383-24
+      href: https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0024.htm
+    - title: Hawaii DLIR Unemployment Insurance Claimant Handbook (Rev. 1.26)
+      href: https://labor.hawaii.gov/ui/files/2026/01/DLIR-UI-Claimant-Handbook-Rev1.26-with-BABEL.pdf#page=24

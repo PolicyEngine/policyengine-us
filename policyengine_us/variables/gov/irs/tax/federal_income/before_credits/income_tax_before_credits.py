@@ -7,10 +7,9 @@ class income_tax_before_credits(Variable):
     definition_period = YEAR
     label = "income tax before credits"
     unit = USD
-    documentation = "Total (regular + AMT) income tax liability before credits"
+    documentation = (
+        "Total (regular + AMT) income tax liability before credits: "
+        "income_tax_before_surtax, to which contributed surtax reforms add."
+    )
 
-    adds = [
-        "income_tax_main_rates",
-        "capital_gains_tax",
-        "alternative_minimum_tax",
-    ]
+    adds = ["income_tax_before_surtax"]

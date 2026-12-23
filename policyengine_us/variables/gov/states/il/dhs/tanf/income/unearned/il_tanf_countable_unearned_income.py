@@ -9,18 +9,16 @@ class il_tanf_countable_unearned_income(Variable):
     definition_period = MONTH
     defined_for = StateCode.IL
     reference = (
-        "https://www.dhs.state.il.us/page.aspx?item=15864",
-        "https://www.dhs.state.il.us/page.aspx?item=13484",
-        "https://www.dhs.state.il.us/page.aspx?item=15315",
+        "https://ftp.ilga.gov/JCAR/AdminCode/089/08900112sections.html",  # 89 Ill. Adm. Code 112.101
+        "https://www.dhs.state.il.us/page.aspx?item=15864",  # PM 10-02-02-c
+        "https://www.dhs.state.il.us/page.aspx?item=13484",  # PM 04-01-02-a
+        "https://www.dhs.state.il.us/page.aspx?item=15315",  # PM 08-01-07-q
     )
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
+        adult = person("il_tanf_adult_in_filing_unit", period)
         eligible_child = person("il_tanf_payment_eligible_child", period)
-        # Keep the existing adult budget treatment, including excluded parents.
-        head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
-        dependent = person("is_tax_unit_dependent", period.this_year)
-        included = (head_or_spouse & ~dependent) | eligible_child
         gross_income = person("il_tanf_gross_unearned_income", period)
 
         # Annual cash assistance from friends or relatives is spread evenly
@@ -32,4 +30,6 @@ class il_tanf_countable_unearned_income(Variable):
             p.quarterly_petty_income_exemption - cash_gifts * prior_months, 0
         )
         exempt_gifts = min_(cash_gifts, remaining_exemption)
-        return spm_unit.sum(where(included, gross_income - exempt_gifts, 0))
+        return spm_unit.sum(
+            where(adult | eligible_child, gross_income - exempt_gifts, 0)
+        )

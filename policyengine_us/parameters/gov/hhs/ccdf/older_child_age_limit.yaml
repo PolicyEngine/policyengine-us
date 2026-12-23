@@ -1,0 +1,19 @@
+description: The federal government lets states extend Child Care and Development Fund eligibility to children younger than this age who cannot care for themselves or are under court supervision.
+
+values:
+  # The option began with the interim final rule of June 6, 1991 (56 FR 26194).
+  # Until the July 1998 rule, the option reached 19 only in states whose title
+  # IV-A plan defined a dependent child up to that age, and 18 elsewhere.
+  1991-06-06: 19
+
+metadata:
+  unit: year
+  period: year
+  label: CCDF age limit for older children who need care
+  reference:
+    - title: 45 CFR 98.20(a)(1)(ii)
+      href: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-98/subpart-C/section-98.20#p-98.20(a)(1)(ii)
+    - title: 45 CFR 98.20(a)(1)(ii) (1998 edition)
+      href: https://www.govinfo.gov/content/pkg/CFR-1998-title45-vol1/pdf/CFR-1998-title45-vol1-sec98-20.pdf#page=1
+    - title: 45 CFR 98.20(a)(1)(ii) (1997 edition)
+      href: https://www.govinfo.gov/content/pkg/CFR-1997-title45-vol1/pdf/CFR-1997-title45-vol1-sec98-20.pdf#page=1

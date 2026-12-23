@@ -14,7 +14,7 @@
     state_code: CA
   output:
     adjusted_gross_income: 52_000
-    ca_agi_subtractions: 2_000
+    ca_subtractions: 2_000
     ca_agi: 50_000
 
 - name: Case 3, Colorado subtractions include state and local tax refund income.
@@ -36,7 +36,7 @@
     state_code: CT
   output:
     adjusted_gross_income: 52_000
-    ct_agi_subtractions: 2_000
+    ct_subtractions: 2_000
     ct_agi: 50_000
 
 - name: Case 5, District of Columbia subtractions include state and local tax refund income.
@@ -102,7 +102,7 @@
     state_code: KS
   output:
     adjusted_gross_income: 52_000
-    ks_agi_subtractions: 2_000
+    ks_subtractions: 2_000
     ks_agi: 50_000
 
 - name: Case 11, Kentucky subtractions include state and local tax refund income.
@@ -144,7 +144,7 @@
     state_code: ME
   output:
     adjusted_gross_income: 52_000
-    me_agi_subtractions: 2_000
+    me_subtractions: 2_000
     me_agi: 50_000
 
 - name: Case 15, Michigan subtractions include state and local tax refund income.
@@ -208,7 +208,7 @@
     state_code: NE
   output:
     adjusted_gross_income: 52_000
-    ne_agi_subtractions: 2_000
+    ne_subtractions: 2_000
     ne_taxable_income: 41_650
 
 - name: Case 21, New Mexico deductions include state and local tax refund income.
@@ -229,7 +229,7 @@
     state_code: NY
   output:
     adjusted_gross_income: 52_000
-    ny_agi_subtractions: 2_000
+    ny_subtractions: 2_000
     ny_agi: 50_000
 
 - name: Case 23, Ohio deductions include state and local tax refund income.
@@ -251,7 +251,7 @@
     state_code: OK
   output:
     adjusted_gross_income: 52_000
-    ok_agi_subtractions: 2_000
+    ok_subtractions: 2_000
     ok_agi: 50_000
 
 - name: Case 25, Oregon subtractions include state and local tax refund income.

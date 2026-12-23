@@ -1,0 +1,39 @@
+description: Delaware limits the weekly benefit amount to this amount under the Unemployment Insurance program.
+
+values:
+  # Each maximum applies to claims establishing a benefit year that begins on
+  # or after its effective date. Variables read parameters on January 1, so a
+  # mid-year change is dated January 1 of the year in which it covers most
+  # days, and a YEAR run applies it to that whole year.
+  # - $330: § 3313(k), benefit years beginning January 1, 2004
+  #   (74 Del. Laws c. 143, § 2).
+  # - $400: § 3313(s), benefit years beginning June 30, 2019 under
+  #   82 Del. Laws c. 80, § 2 as enacted; the codified § 3313(s) reads
+  #   July 1, 2019. Either date covers most of 2019 (185 or 184 of 365 days).
+  # - $450: § 3313(t), benefit years beginning April 2, 2023
+  #   (84 Del. Laws c. 2, §§ 1, 4), which covers 274 of 2023's 365 days.
+  # The one-day gap between the enacted and codified 2019 dates sets one
+  # statutory text against another, not the statute against an agency
+  # source, and the January 1 date makes it moot, so it has no register
+  # entry.
+  2004-01-01: 330
+  2019-01-01: 400
+  2023-01-01: 450
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Delaware UI maximum weekly benefit amount
+  reference:
+    - title: 19 Del. C. § 3313(k), (s), (t) ($330, $400 and $450 maximums)
+      href: https://delcode.delaware.gov/title19/c033/sc02/index.html
+    - title: 74 Del. Laws c. 143, § 2
+      href: https://legis.delaware.gov/SessionLaws/Chapter?id=18713
+    - title: 82 Del. Laws c. 80, § 2
+      href: https://legis.delaware.gov/SessionLaws/Chapter?id=14942
+    - title: 84 Del. Laws c. 2, §§ 1, 4
+      href: https://legis.delaware.gov/SessionLaws/Chapter?id=41604
+    - title: Delaware Division of Unemployment Insurance, Claimant FAQs (current $20 to $450 range)
+      href: https://labor.delaware.gov/divisions/unemployment-insurance/claimant-faqs/
+    - title: Delaware Division of Unemployment Insurance, UI Claimant Handbook (April 2020), historical $400 maximum
+      href: https://laborfiles.delaware.gov/main/dui/handbook/UI%20Claimant%20Handbook.pdf#page=17
