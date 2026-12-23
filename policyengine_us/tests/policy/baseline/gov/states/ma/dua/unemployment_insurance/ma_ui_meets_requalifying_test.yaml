@@ -1,9 +1,10 @@
 # M.G.L. c. 151A, § 31: a claimant paid in an earlier benefit year needs wages,
 # for work done since that year began, of at least 3 x its weekly benefit rate.
 # The base period is the last four completed quarters, so only its first quarter
-# can hold pay from before the earlier year began. Here that quarter's pay is
-# $7,800, and all later pay counts toward the test. With pay in two quarters,
-# $7,800 gives an average weekly wage of $600 and a new rate of $300.
+# can hold pay from before the earlier year began. In Cases 1 to 11 that
+# quarter's pay is $7,800, and all later pay counts toward the test. With pay in
+# two quarters, $7,800 gives an average weekly wage of $600 and a new rate of
+# $300.
 
 - name: Case 1, wages exactly 3 x the prior weekly benefit rate.
   period: 2026
@@ -207,7 +208,7 @@
         state_code: {2026: MA, 2028: MA}
   output:
     # Neither amount grows with incomes as other dollar inputs do. This checks only
-    # how entered values carry over: no claim lasts from 2026 to 2028.
+    # how entered values carry over. It does not describe one continuing claim.
     # 3 x 500 = 1,500, as in Cases 1 and 2.
     unemployment_insurance_received_in_prior_benefit_year: [true, true]
     unemployment_insurance_prior_weekly_benefit_amount: [500, 500]

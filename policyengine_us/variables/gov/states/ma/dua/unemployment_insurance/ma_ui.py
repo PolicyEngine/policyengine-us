@@ -80,16 +80,18 @@ class ma_ui(Variable):
       keeps the last ones entered. For a claim that continues past January 1,
       keep the history it was filed with, and do not mark its own benefit year
       as an earlier one. For a different claim, enter that claim's own
-      history: if the claim entered before it paid benefits, that claim's
-      benefit year is now the earlier one. Set the history inputs to false and
-      zero only if no earlier Massachusetts year paid benefits.
+      history: if the claim you described before this one paid benefits, that
+      claim's benefit year is now the earlier one. Set the history inputs to
+      false and zero only if no earlier Massachusetts year paid benefits.
     - Each calendar year is still worked out on its own. A claim that
       continues past January 1 is charged a new waiting week, given a new
       benefit credit and held to the new year's maximum weekly rate. Enter its
       original ma_ui_base_period_wages, ma_ui_high_quarter_wages and
       ma_ui_second_high_quarter_wages again too: unlike the claim history,
       they grow with incomes when carried over, which can change the weekly
-      rate.
+      rate. Also enter that year's own weeks_unemployed and
+      ma_ui_gross_weekly_earnings, even if the earnings have not changed,
+      because they grow the same way.
 
     Not modeled: alternate and extended base periods, non-monetary
     eligibility, disqualifications, pension, severance and workers'
