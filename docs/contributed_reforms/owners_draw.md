@@ -128,6 +128,17 @@ Deduction Worksheet for Self-Employed, step 3). Step 2 takes the Schedule C
 business's share of the deductible SE tax, split by net profit as above, and
 the same draw profits join the split.
 
+## Qualified business income
+
+The reform also replaces `qualified_business_income`,
+`sstb_qualified_business_income` and `passive_qualified_business_income`. The
+deductible SE tax is shared among the businesses that bear it, and the same
+draw profits join the split. The draw's share reduces
+`partnership_s_corp_income`, the income that paid it, and counts as active.
+With `material_participation_only: false` a passive owner's draw also bears
+SECA, so active qualified business income is then too low by the passive
+owner's share.
+
 ## Benefit credit and active NIIT interaction
 
 `owners_draw_credited_earnings` exposes N_D when benefit credit is enabled,
