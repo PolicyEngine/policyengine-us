@@ -141,8 +141,10 @@ class me_ui(Variable):
       weekly benefit amount.
     - For a different claim, enter that claim's own history: if the claim you
       described before this one paid benefits, that claim's benefit year is
-      now the earlier one. Set the history inputs to false and zero only if no
-      earlier year paid benefits under Maine's law.
+      now the earlier one. Enter every history input again, with false or zero
+      for one that does not apply: each keeps the last value entered. Set the
+      history inputs to false and zero only if no earlier year paid benefits
+      under Maine's law.
 
     Claims filed June 1 to December 31. The law fixes the base-period wage
     minimums and the maximum weekly benefit amount when a claim is filed, and
