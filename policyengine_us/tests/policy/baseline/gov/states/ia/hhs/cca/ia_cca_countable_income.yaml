@@ -1,13 +1,9 @@
 # ia_cca_countable_income: SPMUnit, USD, MONTH.
 # Sums countable earned and unearned income. Each person's net self-employment
 # subtotal is floored at zero — a net self-employment loss cannot offset wages
-# or unearned income (IAC 441-170.2(1)"c"(1)). The earnings of a child age 14
-# or younger and of a full-time student age 18 or younger are excluded (from
-# 2027-01-01, ARC 0773D: the earnings of any minor, age 17 or younger), but
-# only for persons who are not the tax-unit head or spouse, since both
-# exclusions cover a child's earnings — a teen parent's own wages stay counted
-# (IAC 441-170.2(1)"d"(13) and (35)). Definition period is MONTH, so annual
-# income sources are auto-divided to monthly figures.
+# or unearned income (IAC 441-170.2(1)"c"(1)). Heads and spouses always count.
+# From January 2027, parents also count under the minor earnings exception.
+# Annual income sources are divided by 12 for monthly countable income.
 
 - name: Parent earnings count in monthly countable income.
   period: 2025-01
@@ -365,9 +361,8 @@
         age: 17
         employment_income: 12_000
         is_full_time_student: false
-        # No adult heads this tax unit, so the parent test, not the head
-        # test, keeps the teen parent's own earnings counted.
-        is_parent: true
+        own_children_in_household: 1
+        is_tax_unit_head_or_spouse: false
       baby:
         age: 1
     spm_units:
@@ -382,3 +377,177 @@
     # as amended by ARC 0773D) -> earnings counted:
     # 12_000 / 12 = 1_000
     ia_cca_countable_income: 1_000
+
+- name: Earnings of a 17-year-old non-student count in 2026-12.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 40
+      teen:
+        age: 17
+        is_tax_unit_head_or_spouse: false
+        is_full_time_student: false
+        employment_income: 12_000
+    spm_units:
+      unit:
+        members: [adult, teen]
+    households:
+      household:
+        members: [adult, teen]
+        state_code: IA
+  output:
+    # 12_000 / 12 = 1_000 counted per month.
+    ia_cca_countable_income:
+      2026-12: 1_000
+
+- name: Earnings of a 17-year-old non-student are excluded in 2027-01.
+  period: 2027
+  input:
+    people:
+      adult:
+        age: 40
+      teen:
+        age: 17
+        is_tax_unit_head_or_spouse: false
+        is_full_time_student: false
+        employment_income: 12_000
+    spm_units:
+      unit:
+        members: [adult, teen]
+    households:
+      household:
+        members: [adult, teen]
+        state_code: IA
+  output:
+    # 12_000 / 12 = 1_000 excluded, leaving 0 per month.
+    ia_cca_countable_income:
+      2027-01: 0
+
+- name: Earnings of an 18-year-old full-time student are excluded in 2026-12.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 40
+      teen:
+        age: 18
+        is_tax_unit_head_or_spouse: false
+        is_full_time_student: true
+        employment_income: 12_000
+    spm_units:
+      unit:
+        members: [adult, teen]
+    households:
+      household:
+        members: [adult, teen]
+        state_code: IA
+  output:
+    # 12_000 / 12 = 1_000 excluded, leaving 0 per month.
+    ia_cca_countable_income:
+      2026-12: 0
+
+- name: Earnings of an 18-year-old full-time student count in 2027-01.
+  period: 2027
+  input:
+    people:
+      adult:
+        age: 40
+      teen:
+        age: 18
+        is_tax_unit_head_or_spouse: false
+        is_full_time_student: true
+        employment_income: 12_000
+    spm_units:
+      unit:
+        members: [adult, teen]
+    households:
+      household:
+        members: [adult, teen]
+        state_code: IA
+  output:
+    # 12_000 / 12 = 1_000 counted per month.
+    ia_cca_countable_income:
+      2027-01: 1_000
+
+- name: Earnings of a 17-year-old full-time student with a baby are excluded in 2026-12.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 40
+      teen:
+        age: 17
+        is_tax_unit_head_or_spouse: false
+        is_full_time_student: true
+        employment_income: 12_000
+        own_children_in_household: 1
+      baby:
+        age: 1
+    spm_units:
+      unit:
+        members: [adult, teen, baby]
+    households:
+      household:
+        members: [adult, teen, baby]
+        state_code: IA
+  output:
+    # 12_000 / 12 = 1_000 excluded, leaving 0 per month.
+    ia_cca_countable_income:
+      2026-12: 0
+
+- name: Earnings of a 17-year-old full-time student with a baby count in 2027-01.
+  period: 2027
+  input:
+    people:
+      adult:
+        age: 40
+      teen:
+        age: 17
+        is_tax_unit_head_or_spouse: false
+        is_full_time_student: true
+        employment_income: 12_000
+        own_children_in_household: 1
+      baby:
+        age: 1
+    spm_units:
+      unit:
+        members: [adult, teen, baby]
+    households:
+      household:
+        members: [adult, teen, baby]
+        state_code: IA
+  output:
+    # 12_000 / 12 = 1_000 counted per month.
+    ia_cca_countable_income:
+      2027-01: 1_000
+
+- name: A minor's interest counts even when wages and self-employment profit are excluded.
+  period: 2027-01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 40
+        employment_income: 24_000
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 16
+        employment_income: 6_000
+        self_employment_income: 1_200
+        taxable_interest_income: 600
+    families:
+      family:
+        members: [adult, child]
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      household:
+        members: [adult, child]
+        state_code: IA
+  output:
+    # Exclude (6_000 + 1_200) / 12 = 600 of child earnings.
+    # Count 24_000 / 12 + 600 / 12 = 2_000 + 50 = 2_050.
+    ia_cca_countable_income: 2_050
