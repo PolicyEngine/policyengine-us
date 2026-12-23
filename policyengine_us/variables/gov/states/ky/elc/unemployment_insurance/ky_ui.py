@@ -129,8 +129,9 @@ class ky_ui(Variable):
       incomes when carried over, so enter it even if it has not changed.
     - For a different claim, enter that claim's own history. The benefit year
       of the claim described before it is now the earlier one, even if it paid
-      nothing. Set the history inputs to false and zero only if no Kentucky
-      benefit year came before.
+      nothing. Enter every history input again, with false or zero for one
+      that does not apply: each keeps the last value entered. Set the history
+      inputs to false and zero only if no Kentucky benefit year came before.
 
     Maximum weekly benefit amount. The law fixes it when a benefit year begins
     (KRS 341.380(3)). YEAR runs use the maximum weekly benefit amount in force
