@@ -10841,7 +10841,8 @@ candidates:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/utility/single/phone.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12905
   state: open
   note: PolicyEngine keeps the $41 it already had, from January 1, 2026. The arithmetic favors it. A 3.5% rise takes Maryland's fiscal 2026 standard allowance from $572 to $592 and its limited allowance from $350 to $362, the amounts in AT 27-06. The same rise takes $41 to $42, the telephone amount in AT 27-06 and the manual, but takes $40 to $41. So AT 26-05 may have repeated the earlier $40. That is an inference; no source found says so. October to December 2025 is $40 in both readings.
 - id: us-md:unmarried-childless-eitc-filing-status
