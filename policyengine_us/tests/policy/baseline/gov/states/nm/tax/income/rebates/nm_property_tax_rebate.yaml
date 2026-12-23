@@ -147,6 +147,52 @@
     # PIT-RC lines 16a, 16c and 17c: ($4,500 + $1,500) * 0.06 - $180 = $180.
     nm_property_tax_rebate: 180
 
+- name: Rent entered after the subsidy still includes the subsidy
+  period: 2025
+  input:
+    state_code: NM
+    age_head: 65
+    nm_modified_gross_income: 16_000
+    rent: 4_500
+    housing_assistance: 1_500
+    filing_status: SINGLE
+  output:
+    # PIT-RC lines 16a, 16c and 17c: ($4,500 + $1,500) * 0.06 - $180 = $180.
+    nm_property_tax_rebate: 180
+
+- name: Two filers who share a home count its subsidy once
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 65
+        rent: 3_000
+      person2:
+        age: 65
+        rent: 4_500
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        filing_status: SINGLE
+        nm_modified_gross_income: 16_000
+      tax_unit2:
+        members: [person2]
+        filing_status: SINGLE
+        nm_modified_gross_income: 16_000
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        housing_assistance: 2_500
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NM
+  output:
+    # The $2,500 divides 40% and 60%, as the rent does.
+    # ($3,000 + $1,000) * 0.06 - $180 = $60
+    # ($4,500 + $1,500) * 0.06 - $180 = $180
+    nm_property_tax_rebate: [60, 180]
+
 - name: Spouses filing separately split the rebate on their combined property tax
   period: 2025
   input:

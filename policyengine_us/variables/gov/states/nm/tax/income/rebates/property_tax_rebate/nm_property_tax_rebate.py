@@ -20,10 +20,23 @@ class nm_property_tax_rebate(Variable):
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.nm.tax.income.rebates.property_tax
         person = tax_unit.members
-        # PIT-RC line 16a includes subsidies paid to the landlord. Fall back
-        # to rent entered directly when the person has no pre-subsidy amount.
+        # PIT-RC line 16a includes subsidies paid to the landlord. Where only the
+        # tenants' own payments are entered, add the unit's housing assistance
+        # back once, divided among the tenants by what each of them pays.
         gross_rent = person("pre_subsidy_rent", period)
-        rent = tax_unit.sum(where(gross_rent > 0, gross_rent, person("rent", period)))
+        paid_rent = person("rent", period)
+        total_paid_rent = person.spm_unit.sum(paid_rent)
+        paid_share = np.zeros_like(total_paid_rent)
+        mask = total_paid_rent > 0
+        paid_share[mask] = paid_rent[mask] / total_paid_rent[mask]
+        subsidy = where(
+            person.spm_unit.sum(gross_rent) > 0,
+            0,
+            person.spm_unit("housing_assistance", period),
+        )
+        rent = tax_unit.sum(
+            where(gross_rent > 0, gross_rent, paid_rent + paid_share * subsidy)
+        )
         property_tax = add(tax_unit, period, ["real_estate_taxes"])
         qualifying_tax = joint_return_amount(
             tax_unit, period, property_tax + rent * p.rent_rate

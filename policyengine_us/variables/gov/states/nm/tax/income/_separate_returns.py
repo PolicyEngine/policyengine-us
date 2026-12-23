@@ -5,10 +5,11 @@ def joint_return_amount(tax_unit, period, amount):
     """Add the two amounts of spouses who file separate returns.
 
     `amount` holds one value per tax unit. Every other tax unit keeps its own.
-    Each spouse filing separately heads their own tax unit; reach the other
-    spouse's unit through the marital unit only when it holds exactly two
-    people who both head a separate-filing unit: without explicit marital
-    units, everyone shares one default unit.
+    Each spouse filing separately heads their own tax unit. Reach the other
+    spouse's unit through the marital unit, only when it holds exactly two
+    people who both head a separate-filing unit. When a situation omits marital
+    units, `infer_missing_marital_units` pairs the only two separate filers in
+    a household.
     """
     person = tax_unit.members
     filing_status = tax_unit("filing_status", period)
