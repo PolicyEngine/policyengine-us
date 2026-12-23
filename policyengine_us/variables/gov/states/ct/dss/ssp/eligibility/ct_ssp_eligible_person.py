@@ -2,9 +2,6 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_gross_unearned_sources import (
     ssi_gross_unearned_sources,
 )
-from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_spouse._spouse_unearned_income_ssi_excludes import (
-    spouse_unearned_income_ssi_excludes,
-)
 from policyengine_us.variables.gov.states.ct.dss.ssp._whole_cents import (
     whole_cents,
 )
@@ -20,6 +17,7 @@ class ct_ssp_eligible_person(Variable):
         "https://www.cga.ct.gov/current/pub/chap_319mm.htm#sec_17b-600",
         "https://www.cga.ct.gov/current/pub/chap_319s.htm#sec_17b-106",
         "https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/upms/upm3---technical-eligibility-requirements-procedural-eligibility-requirements/3030_05.doc",
+        "https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/upms/upm5---treatment-of-income-income-eligibility/5020_70.doc",
         "https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/ct.html",
         "https://portal.ct.gov/dss/knowledge-base/articles/cash-assistance/state-supplement-cash-assistance",
     )
@@ -45,23 +43,16 @@ class ct_ssp_eligible_person(Variable):
 
         # Test each source by itself, so a loss in one source does not cancel
         # a payment from another. Test the totals too, for income entered
-        # without its source, and the deemed income that ct_ssp_gross_income
-        # and ct_ssp_countable_income include.
+        # without its source. A spouse's income is not deemed to a facility
+        # resident (UPM 5020.70 B.1, B.2.b), so it is not a source here.
         income = [
             *parameters(period).gov.ssa.ssi.income.sources.earned,
             *ssi_gross_unearned_sources(parameters, period),
             "ssi_earned_income",
             "ssi_gross_unearned_income",
-            "ssi_earned_income_deemed_from_ineligible_spouse_monthly",
-            "ssi_unearned_income_deemed_from_ineligible_spouse_monthly",
         ]
         has_other_income = np.any(
             [person(source, period) > 0 for source in income], axis=0
-        ) | (
-            spouse_unearned_income_ssi_excludes(
-                person, period, person("ssi_gross_unearned_income", period)
-            )
-            > 0
         )
         has_income_to_supplement = receives_ssi | (
             over_income_for_ssi & has_other_income

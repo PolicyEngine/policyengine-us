@@ -1363,3 +1363,161 @@
     # $461.61 + $72.85 + $71.60 = $606.06 gives the same.
     ct_ssp_eligible_person: [true, true, true, true]
     ct_ssp_person: [25, 24.58, 24.49, 24.49]
+
+- name: Case 42, income of a spouse at home does not count for a facility resident.
+  period: 2026-01
+  input:
+    people:
+      resident_no_income:
+        <<: *resident
+      spouse_no_income:
+        age: 60
+        immigration_status: CITIZEN
+      resident_pension_20:
+        <<: *resident
+      spouse_pension_20:
+        age: 60
+        immigration_status: CITIZEN
+        taxable_pension_income: 240
+      resident_pension_45:
+        <<: *resident
+      spouse_pension_45:
+        age: 60
+        immigration_status: CITIZEN
+        taxable_pension_income: 540
+      resident_pension_400:
+        <<: *resident
+      spouse_pension_400:
+        age: 60
+        immigration_status: CITIZEN
+        taxable_pension_income: 4800
+      resident_wages_100:
+        <<: *resident
+      spouse_wages_100:
+        age: 60
+        immigration_status: CITIZEN
+        employment_income: 1200
+      resident_interest_400:
+        <<: *resident
+      spouse_interest_400:
+        age: 60
+        immigration_status: CITIZEN
+        taxable_interest_income: 4800
+    marital_units:
+      no_income:
+        members: [resident_no_income, spouse_no_income]
+      pension_20:
+        members: [resident_pension_20, spouse_pension_20]
+      pension_45:
+        members: [resident_pension_45, spouse_pension_45]
+      pension_400:
+        members: [resident_pension_400, spouse_pension_400]
+      wages_100:
+        members: [resident_wages_100, spouse_wages_100]
+      interest_400:
+        members: [resident_interest_400, spouse_interest_400]
+    tax_units:
+      no_income:
+        members: [resident_no_income, spouse_no_income]
+      pension_20:
+        members: [resident_pension_20, spouse_pension_20]
+      pension_45:
+        members: [resident_pension_45, spouse_pension_45]
+      pension_400:
+        members: [resident_pension_400, spouse_pension_400]
+      wages_100:
+        members: [resident_wages_100, spouse_wages_100]
+      interest_400:
+        members: [resident_interest_400, spouse_interest_400]
+    spm_units:
+      no_income:
+        members: [resident_no_income, spouse_no_income]
+      pension_20:
+        members: [resident_pension_20, spouse_pension_20]
+      pension_45:
+        members: [resident_pension_45, spouse_pension_45]
+      pension_400:
+        members: [resident_pension_400, spouse_pension_400]
+      wages_100:
+        members: [resident_wages_100, spouse_wages_100]
+      interest_400:
+        members: [resident_interest_400, spouse_interest_400]
+    households:
+      no_income:
+        members: [resident_no_income, spouse_no_income]
+        state_code: CT
+      pension_20:
+        members: [resident_pension_20, spouse_pension_20]
+        state_code: CT
+      pension_45:
+        members: [resident_pension_45, spouse_pension_45]
+        state_code: CT
+      pension_400:
+        members: [resident_pension_400, spouse_pension_400]
+        state_code: CT
+      wages_100:
+        members: [resident_wages_100, spouse_wages_100]
+        state_code: CT
+      interest_400:
+        members: [resident_interest_400, spouse_interest_400]
+        state_code: CT
+  output:
+    # UPM 5020.70 B.1 and B.2.b: income is not deemed once one spouse has left the
+    # home. Each resident gets $30 of SSI and has no other income. The spouse at
+    # home has $0, a $20, $45 or $400 pension, $100 of wages, or $400 of interest
+    # a month.
+    ssi: [30, 0, 30, 0, 30, 0, 30, 0, 30, 0, 30, 0]
+    ct_ssp_gross_income: [30, 0, 30, 20, 30, 45, 30, 400, 30, 100, 30, 400]
+    ct_ssp_eligible_person: [true, false, true, false, true, false, true, false, true, false, true, false]
+    # $75 - $30 = $45.
+    ct_ssp_person: [45, 0, 45, 0, 45, 0, 45, 0, 45, 0, 45, 0]
+
+- name: Case 43, deemed income alone is not a source for a facility resident.
+  period: 2026-01
+  input:
+    <<: *facility
+    ssi_unearned_income_deemed_from_ineligible_spouse: 720
+    ssi_income_deemed_from_ineligible_spouse: 480
+  output:
+    # The federal formula still counts the $480 / 12 = $40 deemed, over its $30
+    # rate. 20 CFR 416.1163(f)(5) says it should not, and the right amounts are
+    # $30 of SSI and $45 here (PolicyEngine/policyengine-us#10455).
+    ssi: 0
+    # Connecticut counts none of the $720 / 12 = $60 (UPM 5020.70 B.1, B.2.b).
+    ct_ssp_gross_income: 0
+    ct_ssp_countable_income: 0
+    # So this is a resident with no SSI and no income to supplement.
+    ct_ssp_eligible_person: false
+    ct_ssp_person: 0
+
+- name: Case 44, a spouse at home does not put a facility resident over the gross limit.
+  period: 2026-01
+  input:
+    people:
+      resident_pension_4000:
+        <<: *resident
+        ssi: 30
+      spouse_pension_4000:
+        age: 60
+        immigration_status: CITIZEN
+        taxable_pension_income: 48000
+    marital_units:
+      pension_4000:
+        members: [resident_pension_4000, spouse_pension_4000]
+    tax_units:
+      pension_4000:
+        members: [resident_pension_4000, spouse_pension_4000]
+    spm_units:
+      pension_4000:
+        members: [resident_pension_4000, spouse_pension_4000]
+    households:
+      pension_4000:
+        members: [resident_pension_4000, spouse_pension_4000]
+        state_code: CT
+  output:
+    # The spouse's $48,000 / 12 = $4,000 exceeds 3 x $994 = $2,982, but only the
+    # resident's $30 of SSI counts. SSI is supplied, because the federal formula
+    # still deems the $4,000 (#10455). $75 - $30 = $45.
+    ct_ssp_income_eligible: [true, false]
+    ct_ssp_eligible_person: [true, false]
+    ct_ssp_person: [45, 0]
