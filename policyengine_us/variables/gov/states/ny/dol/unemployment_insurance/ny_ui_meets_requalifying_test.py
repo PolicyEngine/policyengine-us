@@ -13,12 +13,13 @@ class ny_ui_meets_requalifying_test(Variable):
     least ten times the claimant's weekly benefit rate in order to be able to
     file a subsequent valid original claim."
 
-    The test applies whether or not the earlier claim paid anything, and uses
-    the earlier claim's weekly benefit rate. A claimant with no earlier claim,
-    the default, meets it whatever the other inputs say. An earlier valid
-    claim had a weekly benefit rate, so a prior rate of zero fails the test.
-    Wages are compared in whole cents. ny_ui says what to enter and why the
-    earlier claim's rate is used.
+    The test applies whether or not the earlier claim paid anything. The law
+    does not say which claim's weekly benefit rate to use. The model uses the
+    earlier claim's, which is the model's choice. A claimant with no earlier
+    claim, the default, meets it whatever the other inputs say. An earlier
+    valid claim had a weekly benefit rate, so a prior rate of zero fails the
+    test. Wages are compared in whole cents. ny_ui says what to enter and why
+    the earlier claim's rate is used.
     """
     definition_period = YEAR
     defined_for = StateCode.NY

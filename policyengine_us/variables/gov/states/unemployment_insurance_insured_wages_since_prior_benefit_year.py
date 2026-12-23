@@ -7,7 +7,9 @@ class unemployment_insurance_insured_wages_since_prior_benefit_year(Variable):
     label = "Insured wages since the prior unemployment insurance benefit year began"
     documentation = (
         "Gross wages for work done after the prior benefit year began, in jobs "
-        "covered by unemployment insurance. The prior benefit year is the "
+        "covered by unemployment insurance. If the state's documentation gives "
+        "another start date, as New York's (ny_ui) does, count from that date. "
+        "The prior benefit year is the "
         "claimant's most recent one before the claim that the state "
         "unemployment insurance inputs describe, under the law of the state "
         "paying that claim. Include part-time wages earned while drawing "

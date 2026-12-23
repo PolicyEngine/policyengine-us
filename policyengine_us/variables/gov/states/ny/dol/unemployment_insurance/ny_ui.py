@@ -31,9 +31,12 @@ class ny_ui(Variable):
     dollars. For a claim that continues past January 1, keep the history it
     was filed with, and enter its high-quarter, second-high-quarter and
     base-period wages again: unlike the history, they grow with incomes when
-    carried over, which can raise the weekly rate. For a different claim,
-    enter that claim's own history, or set the history inputs to false and
-    zero if it is a first claim.
+    carried over, which can raise the weekly rate. Also enter that year's own
+    weeks_unemployed and ny_ui_gross_weekly_earnings, even if the earnings
+    have not changed, because they grow the same way. For a different claim,
+    enter that claim's own history: the claim you described before this one is
+    now the earlier one if it was valid. Set the history inputs to false and
+    zero only if no valid New York claim came before.
 
     Parameters are read on January 1. The October 6, 2025 $869 maximum
     therefore first applies to the 2026 YEAR model. The § 590(5)(a) step to
@@ -66,12 +69,12 @@ class ny_ui(Variable):
     - Prior rate: the law does not say which claim's rate applies. The model
       uses the earlier claim's, as an appellate court did in 2009 (63 AD3d
       1357) without discussing the choice, and as a Department notice to
-      claimants who had filed in 2020 did. Enter the full rate last in effect,
-      before any reduction for earnings, a pension or workers' compensation;
-      using the full, last rate is the model's choice. The Department
-      recalculated the rates of running claims when the maximum rose from $504
-      to $869 on October 6, 2025. A claimant with an earlier claim whose rate
-      is left at zero gets no benefits.
+      claimants who had filed in 2020 appears to. Enter the full rate last in
+      effect, before any reduction for earnings, a pension or workers'
+      compensation; using the full, last rate is the model's choice. The
+      Department recalculated the rates of running claims when the maximum
+      rose from $504 to $869 on October 6, 2025. A claimant with an earlier
+      claim whose rate is left at zero gets no benefits.
     - Wages to count: pay for work done since the earlier claim began, if it
       was paid before the new claim was filed. Count from "the beginning of
       such previous claim", which the model takes to be the date the earlier
@@ -93,17 +96,21 @@ class ny_ui(Variable):
       Appeal Board left out back pay for a period the claimant did not work
       (A.B. 595344, 2017). Each decision rests on its own facts. Whether pay
       for leave earned since the earlier claim counts is not settled.
-    - Work in another state: not settled. Section 511(2)-(5) does not reach
-      work located in another state whose law requires contributions on it,
-      and § 517(2)(i) leaves out pay from an employer liable for neither
-      contributions nor payments in lieu of them under New York's law. But
-      § 536(2)(b) authorizes arrangements under which work and pay that count
-      under another state's law count here, and a 1998 Department policy
-      treats "any employment defined in another state" as employment "for all
-      purposes". The Appeal Board upheld the policy for ending a
-      disqualification and set aside whether such work could support a valid
-      original claim (A.B. 462,249). We found no decision on this test. The
-      model counts whatever is entered.
+    - Work in another state: count it if New York's law covers the job.
+      Section 511(2)-(5) can cover work done elsewhere: for example, all of a
+      worker's service when it is localized in New York, and some service
+      directed from New York on which no other state's law requires
+      contributions.
+    - Work covered only by another state's law: not settled. It is not
+      employment under § 511, and § 517(2)(i) leaves out pay from an employer
+      liable for neither contributions nor payments in lieu of them under New
+      York's law. But § 536(2)(b) authorizes arrangements under which work and
+      pay that count under another state's law count here, and a 1998
+      Department policy treats "any employment defined in another state" as
+      employment "for all purposes". The Appeal Board upheld the policy for
+      ending a disqualification and set aside whether such work could support
+      a valid original claim (A.B. 462,249). We found no decision on this
+      test. The model counts whatever is entered.
     - Federal civilian service and qualifying active military service assigned
       to New York count as if New York's law covered them (5 U.S.C. §§ 8502(b)
       and 8521). For military service, enter the pay and allowances in the
