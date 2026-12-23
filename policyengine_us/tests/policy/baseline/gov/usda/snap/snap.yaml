@@ -131,10 +131,10 @@
     # and not in the list of deductions.
     # This also allows for proper earned income deduction calculation.
     snap_deductions: 0
-    # $5,000 / 12 = $416.67, rounded to $417 a month, so the annual value is
-    # 12 x 417 (7 CFR 273.10(e)(1)(ii)(A)).
-    snap_earned_income: 5_004
-    snap_gross_income: 5_004
+    snap_earned_income: 5_000
+    snap_gross_income: 5_000
+    # Monthly net income of 416.67 rounds to 417 per
+    # 7 CFR 273.10(e)(1)(ii)(A), so the annual value is 12 x 417.
     snap_net_income: 5_004
     snap: 2_010
 
@@ -161,9 +161,8 @@
     snap_self_employment_income_after_expense_deduction: 5_000
     snap_self_employment_expense_deduction: 5_000
     # In the counterfactual, the self-employment income deduction is first applied to earned income.
-    # $5,000 / 12 = $416.67, rounded to $417 a month.
-    snap_gross_income: 5_004
-    snap_earned_income: 5_004
+    snap_gross_income: 5_000
+    snap_earned_income: 5_000
     snap_deductions: 5_000
     # And then again subtracted as a deduction from gross income.
     snap_net_income: 0

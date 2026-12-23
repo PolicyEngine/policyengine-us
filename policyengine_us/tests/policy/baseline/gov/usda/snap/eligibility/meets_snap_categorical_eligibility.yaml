@@ -224,16 +224,15 @@
     # $3,500 a month is above the $2,960 federal gross limit.
     meets_snap_gross_income_test: false
     # $3,500 - $700 (20%) - $217 = $2,583 before shelter costs. Rent of
-    # $2,000 exceeds half of that ($1,291.50) by $708.50, rounded to $709,
-    # under the $769 cap.
-    snap_excess_shelter_expense_deduction: 709
-    # $2,583 - $709 = $1,874, below the net limit.
-    snap_net_income: 1_874
+    # $2,000 exceeds half of that ($1,291.50) by $708.50, under the $769 cap.
+    snap_excess_shelter_expense_deduction: 708.5
+    # $2,583 - $708.50 = $1,874.50, rounded to $1,875, below the net limit.
+    snap_net_income: 1_875
     meets_snap_net_income_test: true
     is_tanf_non_cash_eligible: true
     meets_snap_categorical_eligibility: false
     is_snap_eligible: false
-    # 30% of $1,874 = $562.20, rounded up to $563; $808 - $563 = $245, which
+    # 30% of $1,875 = $562.50, rounded up to $563; $808 - $563 = $245, which
     # the family receives under current law.
     snap_allotment_before_eligibility: 245
     snap: 0

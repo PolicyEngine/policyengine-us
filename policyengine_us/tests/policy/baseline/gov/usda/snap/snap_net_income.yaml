@@ -85,9 +85,8 @@
     # excluding it from gross income.
     snap_child_support_gross_income_deduction: 0
     snap_gross_income: 2_000
-    # $500 / 12 = $41.67, rounded to $42 a month.
-    snap_child_support_deduction: 504
-    snap_deductions: 504
+    snap_child_support_deduction: 500
+    snap_deductions: 500
     snap_net_income: 1_500
 
 - name: SNAP child support exclusion integration test
@@ -116,9 +115,8 @@
   output:
     # New York excludes child support from gross income, so it reduces gross
     # income and is not deducted again from net income.
-    # $500 / 12 = $41.67, rounded to $42 a month.
-    snap_child_support_gross_income_deduction: 504
-    snap_gross_income: 1_496
+    snap_child_support_gross_income_deduction: 500
+    snap_gross_income: 1_500
     snap_child_support_deduction: 0
     snap_deductions: 0
     snap_net_income: 1_500

@@ -20,9 +20,8 @@
         members: [person1, person2, person3]
         state_code: AR
   output:
-    # Net side counts 2/3 of the undocumented member's $2,000: $1,333.33,
-    # rounded to $1,333.
-    snap_gross_income: 1_333
+    # Net side counts 2/3 of the undocumented member's $2,000: $1,333.33.
+    snap_gross_income: 1_333.33
     # Gross test counts the full $2,000.
     snap_gross_test_income: 2_000
 
@@ -48,8 +47,8 @@
         members: [person1, person2, person3]
         state_code: TX
   output:
-    snap_gross_income: 1_333
-    snap_gross_test_income: 1_333
+    snap_gross_income: 1_333.33
+    snap_gross_test_income: 1_333.33
 
 - name: Case 3, hybrid state that excludes child support from gross income counts the full-count alien's payment in full under the gross test.
   period: 2026-01
@@ -78,8 +77,8 @@
         state_code: NC
   output:
     # Net side counts 2/3 of the $2,000 earnings and 2/3 of the $300 child
-    # support: $1,333 - $200 = $1,133.
-    snap_gross_income: 1_133
+    # support: $1,333.33 - $200 = $1,133.33.
+    snap_gross_income: 1_133.33
     # Gross test counts the full earnings and the full child support
     # payment: $2,000 - $300 = $1,700.
     snap_gross_test_income: 1_700
@@ -109,8 +108,8 @@
   output:
     # Arkansas deducts child support when computing net income, so neither
     # gross income measure subtracts it. Net side counts 2/3 of the $2,000
-    # earnings: $1,333.33, rounded to $1,333.
-    snap_gross_income: 1_333
+    # earnings: $1,333.33.
+    snap_gross_income: 1_333.33
     # Gross test counts the full $2,000.
     snap_gross_test_income: 2_000
 
@@ -142,8 +141,8 @@
     # The unit's $2,000 monthly net self-employment income is attributed
     # to the alien, prorated at 2/3 on the net side and counted in full
     # under the gross test.
-    snap_earned_income: 1_333
-    snap_gross_income: 1_333
+    snap_earned_income: 1_333.33
+    snap_gross_income: 1_333.33
     snap_gross_test_income: 2_000
 
 - name: Case 5, another member's self-employment loss neither offsets nor inflates the full-count alien's income.
@@ -175,8 +174,8 @@
     # (7 CFR 273.11(a)(2)(ii) offsets only farm losses), so the whole
     # $2,000 monthly net amount is attributed to the alien: the
     # attribution ratio stays bounded with mixed-sign gross amounts.
-    snap_earned_income: 1_333
-    snap_gross_income: 1_333
+    snap_earned_income: 1_333.33
+    snap_gross_income: 1_333.33
     snap_gross_test_income: 2_000
 
 - name: Farm rent of an undocumented member is prorated under the net test and counted in full under the gross test in a hybrid state.
@@ -204,7 +203,7 @@
         state_code: AR
   output:
     # Net side counts 2/3 of the undocumented member's $2,000 of monthly farm
-    # rent: $1,333.33, rounded to $1,333.
-    snap_gross_income: 1_333
+    # rent: $1,333.33.
+    snap_gross_income: 1_333.33
     # Gross test counts the full $2,000.
     snap_gross_test_income: 2_000

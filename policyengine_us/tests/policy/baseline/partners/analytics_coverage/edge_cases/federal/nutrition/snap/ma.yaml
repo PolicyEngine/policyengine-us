@@ -66,13 +66,13 @@
       spm_unit:
         # $46,000 exceeds the TX/IL 165% BBCE limit (FY2026: $43,972.50) but
         # stays under MA's 200% limit all year (Jan-Sep: 2 x 26,650 = 53,300).
-        # Shelter costs are 1,500 housing + 914 MA SUA. Each step is in whole
-        # dollars. Jan-Sep: 3,833 - 767 - 209 = 2,857. Shelter: 2,414 - 1,428.50
-        # = 985.50, capped at 744. Net 2,113. 30% of 2,113 rounds up to 634; 785
-        # - 634 = 151. Oct-Dec: 3,833 - 767 - 217 = 2,849. Shelter: 2,414 -
-        # 1,424.50 = 989.50, capped at 769. Net 2,080. 30% of 2,080 rounds up to
-        # 624; 808 - 624 = 184. Annual: 9 x 151 + 3 x 184 = 1,911.
-        snap: 1911.0
+        # Jan-Sep: pre-shelter net = 2,857.67; shelter expense = 1,500 housing
+        # + 914 MA SUA = 2,414 - 1,428.83 = 985.17 -> capped at 744 -> net =
+        # 2,113.67 rounds to 2,114 -> EC ceil(634.20) = 635 -> 785 - 635 =
+        # 150.00/month; Oct-Dec (FY2027 cap 769): net 2,849.67 - 769 = 2,080.67
+        # rounds to 2,081 -> EC ceil(624.30) = 625 -> 808 - 625 = 183.00.
+        # Annual = 9 x 150.00 + 3 x 183.00 = 1,899.00.
+        snap: 1899.0
         is_snap_eligible: true
 - name: snap_income_above_200_pct_bbce_limit_54740 (ma)
   period: 2026
@@ -206,5 +206,5 @@
   output:
     spm_units:
       spm_unit:
-        snap: 2550.0
+        snap: 2553.0
         is_snap_eligible: true

@@ -67,15 +67,14 @@
       spm_unit:
         # $46,000 exceeds the TX/IL 165% BBCE limit (FY2026: $43,972.50) but
         # stays under WA's 200% limit all year (Jan-Sep: 2 x 26,650 = 53,300).
-        # Shelter costs are 1,500 + 515 WA SUA. Each step is in whole dollars.
-        # Jan-Sep: 3,833 - 767 - 209 = 2,857. Shelter: 2,015 - 1,428.50 =
-        # 586.50, or 587. Net 2,270. 30% of 2,270 rounds up to 681; 785 - 681 =
-        # 104. Oct-Dec: 3,833 - 767 - 217 = 2,849. Shelter: 2,015 - 1,424.50 =
-        # 590.50, or 591. Net 2,258. 30% of 2,258 rounds up to 678; 808 - 678 =
-        # 130. Annual: 9 x 104 + 3 x 130 = 1,326. Net income is ABOVE the
-        # regular 100%-FPG net limit (2,221), but WA's BBCE has no net test, so
-        # the unit is still eligible.
-        snap: 1326.0
+        # Jan-Sep: pre-shelter net = 2,857.67; shelter expense = 1,500 + 515
+        # WA SUA = 2,015 - 1,428.83 = 586.17 -> net = 2,271.50, which is ABOVE
+        # the regular 100%-FPG net limit (2,220.83) - WA's BBCE has no net
+        # test, so the unit is still eligible. EC ceil(2,271 x 0.3) = 682 ->
+        # 785 - 682 = 103.00/month; Oct-Dec (FY2027): net rounds to 2,259 -> EC
+        # ceil(677.70) = 678 -> 808 - 678 = 130.00.
+        # Annual = 9 x 103.00 + 3 x 130.00 = 1,317.00.
+        snap: 1317.0
         is_snap_eligible: true
 - name: snap_income_above_200_pct_bbce_limit_54740 (wa)
   period: 2026

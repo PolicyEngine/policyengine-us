@@ -16,7 +16,7 @@
         state_code: AK
   output:
     snap_self_employment_expense_deduction: 1_500
-    snap_earned_income_deduction: 504 # $2,500 / 12 x 20% = $41.67, rounded to $42 a month.
+    snap_earned_income_deduction: 500
 
 - name: Integration test, Louisiana only allows for a deduction of actual expenses
   period: 2025
@@ -38,4 +38,4 @@
         state_code: LA
   output:
     snap_self_employment_expense_deduction: 0
-    snap_earned_income_deduction: 804 # $4,000 / 12 x 20% = $66.67, rounded to $67 a month.
+    snap_earned_income_deduction: 800

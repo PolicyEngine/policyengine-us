@@ -300,15 +300,14 @@
     # disabled households at or below 200% of poverty are conferred MCE
     # (CDSS ACL 13-32).
     is_tanf_non_cash_eligible: true
-    # Net $2,000 - $209 - $168 excess medical = $1,623, above the $1,305
-    # net standard.
+    # Net $2,000 - $209 - ($202.90 - $35 excess medical) = $1,623.10,
+    # rounded to $1,623, above the $1,305 net standard.
     snap_net_income: 1_623
     meets_snap_net_income_test: false
-    # Actual medical deduction $202.90 - $35 = $167.90, rounded to $168,
-    # exceeds the $150 standard medical deduction. With no rent, SUA $663 is
-    # below half of pre-shelter income ($811.50), so the shelter deduction is
-    # zero.
-    snap_excess_medical_expense_deduction: 168
+    # Actual medical deduction $202.90 - $35 = $167.90 exceeds the $150
+    # standard medical deduction. With no rent, SUA $663 is below half of
+    # pre-shelter income ($811.55), so the shelter deduction is zero.
+    snap_excess_medical_expense_deduction: 167.90
     snap_excess_shelter_expense_deduction: 0
     # MCE households of one or two get the minimum allotment even above the
     # net standard (CDSS ACL 13-32, note; ACL 12-62, example 4).
@@ -498,13 +497,13 @@
         is_on_tribal_land: false
   output:
     snap_gross_income:
-      2026-06: 3_333
+      2026-06: 3_333.33
     meets_snap_gross_income_test:
       2026-06: false
     is_tanf_non_cash_eligible:
       2026-06: true
     snap_net_income:
-      2026-06: 2_457
+      2026-06: 2_458
     meets_snap_net_income_test:
       2026-06: false
     meets_snap_categorical_eligibility:
@@ -761,7 +760,7 @@
 # ACL 14-56 p. 6 and ACL 14-63 p. 2: deny zero allotments for 3+;
 # retain the minimum for 1-2. FY2026 CDSS maximums: $785 (3), $994 (4).
 # Calculated benefit is below the $24 minimum; net exceeds the regular standard.
-- name: Case 23, California MCE household of 2 with net income 1_925 has a 24 dollar allotment.
+- name: Case 23, California MCE household of 2 with net income 1_924 has a 24 dollar allotment.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -791,9 +790,7 @@
         - person2
         state_code: CA
   output:
-    # $32,000 / 12 = $2,666.67, rounded to $2,667; 20% is $533.40, rounded to
-    # $533; $2,667 - $533 - $209 = $1,925.
-    snap_net_income: 1_925
+    snap_net_income: 1_924
     meets_snap_net_income_test: false
     is_tanf_non_cash_eligible: true
     meets_snap_categorical_eligibility: true

@@ -119,8 +119,4 @@
         state_code: MT
         household_vehicles_value: 1_980.88232421875
   output:
-    # $5,914.72 of wages and $6,059.95 of cash aid give $493 and $505 a month.
-    # January to September: 998 - 99 - 209 = 690; 30% is 207; 785 - 207 = 578.
-    # October to December: 998 - 99 - 217 = 682; 30% is 204.60, rounded up to
-    # 205; 808 - 205 = 603. 9 x 578 + 3 x 603 = 7,011.
-    snap: 7_011
+    snap: 7_002

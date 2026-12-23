@@ -13,7 +13,7 @@
     snap_utility_allowance: 100
     weekly_hours_worked_before_lsr: 40
   output:
-    snap_excess_shelter_expense_deduction: 96 # $100 / 12 = $8.33, rounded to $8 a month.
+    snap_excess_shelter_expense_deduction: 100
 
 - name: If net income pre-shelter equals housing cost, they get half the housing cost.
   period: 2022
@@ -52,7 +52,7 @@
     housing_cost: 1
     weekly_hours_worked_before_lsr: 40
   output:
-    snap_excess_shelter_expense_deduction: 160 # $159.73
+    snap_excess_shelter_expense_deduction: 159.73
 
 - name: Pre-2019 Alaska homeless deduction was already available.
   period: 2016-10
@@ -80,7 +80,7 @@
     weekly_hours_worked_before_lsr:
       2020: 40
   output:
-    snap_excess_shelter_expense_deduction: 157 # $156.74
+    snap_excess_shelter_expense_deduction: 156.74
 
 - name: Caps at $701 per month in GU with housing costs and utility allowance added.
   period: 2022-01
@@ -115,4 +115,4 @@
     housing_cost: 1
     weekly_hours_worked_before_lsr: 40
   output:
-    snap_excess_shelter_expense_deduction: 206 # $205.66
+    snap_excess_shelter_expense_deduction: 205.66

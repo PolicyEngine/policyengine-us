@@ -17,8 +17,7 @@
     nv_oss: 36.4
     household_state_benefits:
       2026: 436.8
-    # SNAP counts whole dollars: 994 + 36.
-    snap_unearned_income: 1_030
+    snap_unearned_income: 1_030.4
     spm_unit_benefits:
       2026: 12_364.8
     # HUD counts SSI and the supplement: $994 * 12 + $436.80 = $12,364.80.
@@ -46,8 +45,7 @@
     nv_oss: 20.4
     household_state_benefits:
       2026: 244.8
-    # SNAP counts whole dollars: 1,030 + 20.
-    snap_unearned_income: 1_050
+    snap_unearned_income: 1_050.4
     spm_unit_benefits:
       2026: 12_604.8
 
@@ -89,8 +87,7 @@
     nv_oss: [17.77, 17.77]
     household_state_benefits:
       2026: 426.48
-    # SNAP counts whole dollars: 1,700 + 18 + 18.
-    snap_unearned_income: 1_736
+    snap_unearned_income: 1_735.54
     spm_unit_benefits:
       2026: 20_826.48
 
@@ -133,8 +130,7 @@
     nv_oss: [35.6, 0]
     household_state_benefits:
       2026: 427.2
-    # SNAP counts whole dollars: 1,850 + 36.
-    snap_unearned_income: 1_886
+    snap_unearned_income: 1_885.6
     spm_unit_benefits:
       2026: 22_627.2
 
@@ -165,8 +161,7 @@
     nv_oss: 213.96
     household_state_benefits:
       2026: 2_567.52
-    # SNAP counts whole dollars: 663 + 214.
-    snap_unearned_income: 877
+    snap_unearned_income: 876.63
     spm_unit_benefits:
       2026: 10_519.52
 

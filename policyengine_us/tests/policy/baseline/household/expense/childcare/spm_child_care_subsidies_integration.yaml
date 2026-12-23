@@ -293,9 +293,9 @@
     child_care_charges_providers_absorb: 0
     childcare_expenses: 14_000
     spm_unit_capped_work_childcare_expenses: 14_000
-    # 14,000 / 12 = 1,166.67, in whole dollars.
+    # 14,000 / 12.
     snap_dependent_care_deduction:
-      2026-01: 1_167
+      2026-01: 1_166.67
 
 - name: Repealing the child care subsidy aggregate also ends Colorado's write-off
   period: 2026
@@ -394,10 +394,10 @@
     # 20,000 - 2,704.
     spm_unit_capped_work_childcare_expenses: 17_296
     # Level bills are 20,000 / 12. January has no subsidy.
-    # October's bill is 20,000 / 12 - 2,704 / 3. SNAP deducts whole dollars.
+    # October's bill is 20,000 / 12 - 2,704 / 3.
     snap_dependent_care_deduction:
-      2024-01: 1_667
-      2024-10: 765
+      2024-01: 1_666.67
+      2024-10: 765.33
 
 - name: Tennessee SNAP respects repeal of the annual state subsidy
   period: 2024
@@ -406,13 +406,12 @@
     <<: *tennessee_october
     gov.abolitions.tn_child_care_subsidies: true
   output:
-    # Repeal leaves the full 20,000 bill. Each month costs 20,000 / 12, which
-    # SNAP deducts in whole dollars.
+    # Repeal leaves the full 20,000 bill. Each month costs 20,000 / 12.
     child_care_subsidies: 0
     childcare_expenses: 20_000
     snap_dependent_care_deduction:
-      2024-01: 1_667
-      2024-10: 1_667
+      2024-01: 1_666.67
+      2024-10: 1_666.67
 
 - name: Texas enters the 2024 list using the model's East Texas copay fallback
   period: 2024
@@ -488,9 +487,9 @@
   output:
     child_care_subsidies: 15_876
     spm_unit_capped_work_childcare_expenses: 20_000
-    # The family paid 20,000 / 12 after its subsidy. SNAP deducts whole dollars.
+    # The family paid 20,000 / 12 after its subsidy.
     snap_dependent_care_deduction:
-      2024-01: 1_667
+      2024-01: 1_666.67
     # 24,000 earnings - 480 dependent deduction - 20,000 paid for care.
     hud_adjusted_income: 3_520
 
@@ -506,9 +505,9 @@
   output:
     child_care_subsidies: 2_704
     spm_unit_capped_work_childcare_expenses: 20_000
-    # Use 20,000 / 12 from annual reported payments, in whole dollars.
+    # Use 20,000 / 12 from annual reported payments.
     snap_dependent_care_deduction:
-      2024-01: 1_667
+      2024-01: 1_666.67
 
 - name: Texas reported payments retain the full SNAP deduction
   period: 2024
@@ -520,11 +519,10 @@
         members: [parent, child]
         state_code: TX
   output:
-    # The reported 20,000 already reflects the subsidy. Divide by 12, and round
-    # to whole dollars.
+    # The reported 20,000 already reflects the subsidy. Divide by 12.
     spm_unit_capped_work_childcare_expenses: 20_000
     snap_dependent_care_deduction:
-      2024-01: 1_667
+      2024-01: 1_666.67
 
 - name: A reported child care amount requires a child for SNAP and HUD
   period: 2026

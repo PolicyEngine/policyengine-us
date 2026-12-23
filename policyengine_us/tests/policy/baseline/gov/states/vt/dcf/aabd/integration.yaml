@@ -165,9 +165,9 @@
     # 55.68 independent rate * 12 = 668.16.
     vt_aabd: 668.16
     household_state_benefits: 668.16
-    # SNAP counts whole dollars: (994 + 56) * 12 = 12,600.
-    snap_unearned_income: 12_600
-    # SSI 11,928 + vt_aabd 668.16 = 12,596.16; SNAP is 0 without take-up.
+    # SSI 994 * 12 = 11,928 + 668.16 = 12,596.16.
+    snap_unearned_income: 12_596.16
+    # SSI 11,928 + vt_aabd 668.16; SNAP is 0 without take-up.
     spm_unit_benefits: 12_596.16
 
 - name: Case 8, Essential-person grant enters the annual Vermont benefit total.
@@ -188,9 +188,8 @@
     vt_aabd_ep: 6_564
     # 668.16 + 6,564 = 7,232.16.
     vt_aabd: 7_232.16
-    # SNAP counts whole dollars. AABD is 55.68 + 547 = 602.68 a month, or 603:
-    # (994 + 603) * 12 = 19,164.
-    snap_unearned_income: 19_164
+    # 11,928 + 7,232.16 = 19,160.16.
+    snap_unearned_income: 19_160.16
     # SSI plus the whole AABD payment, including the Essential Person grant:
     # 11,928 + 7,232.16 = 19,160.16.
     hud_unearned_income: 19_160.16
@@ -262,9 +261,8 @@
     # AABD 55.68 * 12 = 668.16 + Essential Person grant floor(1,596.80 - 1,049.68)
     # = 547 * 12 = 6,564; 668.16 + 6,564 = 7,232.16.
     vt_aabd: 7_232.16
-    # SNAP counts whole dollars. AABD is 55.68 + 547 = 602.68 a month, or 603:
-    # (994 + 603) * 12 = 19,164.
-    snap_unearned_income: 19_164
+    # SSI 994 * 12 = 11,928 + 7,232.16 = 19,160.16.
+    snap_unearned_income: 19_160.16
     # HUD counts the whole AABD payment, including the Essential Person grant:
     # 11,928 + 7,232.16 = 19,160.16.
     hud_unearned_income: 19_160.16

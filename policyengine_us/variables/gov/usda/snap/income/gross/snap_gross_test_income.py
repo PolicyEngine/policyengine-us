@@ -1,8 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
-    add_in_snap_dollars,
-    round_to_snap_dollar,
-)
 
 
 class snap_gross_test_income(Variable):
@@ -13,7 +9,6 @@ class snap_gross_test_income(Variable):
     reference = (
         "https://uscode.house.gov/us/usc/t7/s2014/#c",
         "https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(c)(3)(i)",
-        "https://www.ecfr.gov/current/title-7/section-273.10#p-273.10(e)(1)(ii)(A)",
     )
     unit = USD
 
@@ -47,15 +42,12 @@ class snap_gross_test_income(Variable):
             unit_net * counted_weight / where(unit_gross > 0, unit_gross, 1)
         )
         earned = max_(
-            spm_unit.sum(round_to_snap_dollar(employment * gross_test_share))
-            + round_to_snap_dollar(counted_self_employment),
+            spm_unit.sum(employment * gross_test_share) + counted_self_employment,
             0,
         )
         unearned = person("snap_unearned_income_person", period)
         p = parameters(period).gov.usda.snap.income
-        unit_level_unearned = add_in_snap_dollars(
-            spm_unit, period, p.sources.unearned_spm_unit
-        )
+        unit_level_unearned = add(spm_unit, period, p.sources.unearned_spm_unit)
         # Count these aliens' child support payments in full as well, in
         # states that exclude child support from gross income
         # (7 CFR 273.9(c)(17)).
@@ -64,10 +56,9 @@ class snap_gross_test_income(Variable):
         cs_deductible = p.deductions.child_support[state]
         full_count_income = (
             earned
-            + spm_unit.sum(round_to_snap_dollar(unearned * gross_test_share))
+            + spm_unit.sum(unearned * gross_test_share)
             + unit_level_unearned
-            - cs_deductible
-            * spm_unit.sum(round_to_snap_dollar(child_support * gross_test_share))
+            - cs_deductible * spm_unit.sum(child_support * gross_test_share)
         )
         # Households without full-count aliens use snap_gross_income itself
         # so both tests read an identical income concept.

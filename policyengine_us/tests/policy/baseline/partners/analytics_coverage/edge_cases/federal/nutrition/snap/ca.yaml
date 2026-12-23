@@ -206,12 +206,12 @@
   output:
     spm_units:
       spm_unit:
-        # MCE waives the net test: $38,000 is below the 200% gross limit. No
-        # utility or shelter deduction. Each step is in whole dollars. Jan-Sep:
-        # 3,167 - 633 - 209 = 2,325. 30% of 2,325 rounds up to 698; 785 - 698 =
-        # 87. Oct-Dec: 3,167 - 633 - 217 = 2,317. 30% of 2,317 rounds up to 696;
-        # 808 - 696 = 112. Annual: 9 x 87 + 3 x 112 = 1,119.
-        snap: 1119.0
+        # MCE waives the net test: $38,000 is below the 200% gross limit.
+        # No utility or shelter deduction; net before rounding is
+        # $2,324.33/$2,316.33. Positive allotments permit participation.
+        # FY2026/FY2027 net $2,324/$2,316; contribution $698/$695.
+        # SNAP $87/$113/month; annual 9 x 87 + 3 x 113 = $1,122.
+        snap: 1122.0
         is_snap_eligible: true
 - name: snap_ca_head_immigration_refugee_cfap_transition (ca)
   period: 2026
@@ -279,7 +279,7 @@
         # fully counted; from April the head is excluded (size 2) and their
         # earnings count at the 2/3 prorated share under 7 CFR
         # 273.11(c)(2)-(3), raising the benefit relative to full counting.
-        snap: 2157.0
+        snap: 2160.0
         is_snap_eligible: true
 - name: snap_ca_head_immigration_undocumented_calworks_interaction (ca)
   period: 2026

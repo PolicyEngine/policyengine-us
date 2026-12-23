@@ -57,8 +57,7 @@
   output:
     pa_ssp: 265.2
     household_state_benefits: 265.2
-    # SNAP counts whole dollars: (994 + 22) * 12 = 12,192.
-    snap_unearned_income: 12_192
+    snap_unearned_income: 12_193.2
     hud_unearned_income: 12_193.2
 
 - name: Case 4, domiciliary care couple keeps the couple rate.

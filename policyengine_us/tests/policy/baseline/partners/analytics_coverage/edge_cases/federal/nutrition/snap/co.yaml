@@ -66,13 +66,13 @@
       spm_unit:
         # $46,000 exceeds the TX/IL 165% BBCE limit (FY2026: $43,972.50) but
         # stays under CO's 200% limit all year (Jan-Sep: 2 x 26,650 = 53,300).
-        # Shelter costs are 1,500 housing + 594 CO SUA. Each step is in whole
-        # dollars. Jan-Sep: 3,833 - 767 - 209 = 2,857. Shelter: 2,094 - 1,428.50
-        # = 665.50, or 666. Net 2,191. 30% of 2,191 rounds up to 658; 785 - 658
-        # = 127. Oct-Dec: 3,833 - 767 - 217 = 2,849. Shelter: 2,094 - 1,424.50 =
-        # 669.50, or 670. Net 2,179. 30% of 2,179 rounds up to 654; 808 - 654 =
-        # 154. Annual: 9 x 127 + 3 x 154 = 1,605.
-        snap: 1605.0
+        # Jan-Sep: pre-shelter net = 46,000/12 x 0.8 - 209 = 2,857.67; shelter
+        # expense = 1,500 housing + 594 CO SUA = 2,094 - 1,428.83 = 665.17 ->
+        # net = 2,192.50, which rounds half-up to 2,193 -> EC ceil(657.90) =
+        # 658 -> 785 - 658 = 127.00/month; Oct-Dec (FY2027): std ded 217 ->
+        # net 2,180.50, which rounds half-up to 2,181 -> EC ceil(654.30) = 655
+        # -> 808 - 655 = 153.00. Annual = 9 x 127.00 + 3 x 153.00 = 1,602.00.
+        snap: 1602.0
         is_snap_eligible: true
 - name: snap_income_above_200_pct_bbce_limit_54740 (co)
   period: 2026

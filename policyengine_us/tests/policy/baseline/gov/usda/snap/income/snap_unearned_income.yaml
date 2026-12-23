@@ -16,7 +16,7 @@
     retirement_distributions: 1_000
     weekly_hours_worked_before_lsr: 40
   output:
-    snap_unearned_income: 996 # $1,000 / 12 = $83.33, rounded to $83 a month.
+    snap_unearned_income: 1_000
 
 - name: SNAP unearned income counts farm rent.
   period: 2026-01

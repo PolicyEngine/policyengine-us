@@ -247,7 +247,7 @@
     snap_utility_allowance: [0, 0, 0, 0, 0]
     snap_expense_counted_share: [1, 1, 1, 1, 1]
   output:
-    snap_excess_shelter_expense_deduction: [206, 206, 206, 206, 206] # $205.66
+    snap_excess_shelter_expense_deduction: [205.66, 205.66, 205.66, 205.66, 205.66]
 
 - name: FY2026 resource limits apply through September 2026
   period: 2026-09

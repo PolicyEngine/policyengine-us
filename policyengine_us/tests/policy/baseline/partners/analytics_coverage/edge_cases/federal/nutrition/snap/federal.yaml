@@ -149,15 +149,14 @@
   output:
     spm_units:
       spm_unit:
-        # At the binding FY2026 TX BBCE gross limit: monthly 43,972/12 =
-        # 3,664.33 rounds to 3,664, and the limit 1.65 x 26,650 / 12 = 3,664.38
-        # rounds up to 3,665 -> still eligible. Each step is in whole dollars.
-        # Jan-Sep: 3,664 - 733 - 209 = 2,722. Shelter: 1,945 - 1,361 = 584. Net
-        # 2,138. 30% of 2,138 rounds up to 642; 785 - 642 = 143. Oct-Dec: 3,664
-        # - 733 - 217 = 2,714. Shelter: 1,945 - 1,357 = 588. Net 2,126. 30% of
-        # 2,126 rounds up to 638; 808 - 638 = 170. Annual: 9 x 143 + 3 x 170 =
-        # 1,797.
-        snap: 1797.0
+        # At the binding FY2026 TX BBCE gross limit: monthly 43,972/12 = 3,664.33,
+        # limit 1.65 x 26,650 / 12 = 3,664.38 -> still eligible.
+        # Jan-Sep: pre-shelter net = 3,664.33 x 0.8 - 209 = 2,722.47; shelter =
+        # 1,945 - 1,361.23 = 583.77 -> net = 2,138.70 rounds to 2,139 -> EC
+        # ceil(641.70) = 642 -> 785 - 642 = 143.00/month. Oct-Dec (FY2027): net
+        # 2,126.70 rounds to 2,127 -> EC 639 -> 808 - 639 = 169.00/month.
+        # Annual = 9 x 143.00 + 3 x 169.00 = 1,794.00.
+        snap: 1794.0
         is_snap_eligible: true
 - name: snap_income_above_bbce_gross_limit_all_year_45178 (federal)
   period: 2026
@@ -429,12 +428,12 @@
   output:
     spm_units:
       spm_unit:
-        # 2-person baseline: 20,000/12 = 1,666.67. Each step is in whole
-        # dollars. Jan-Sep: 1,667 - 333 - 209 = 1,125. 30% of 1,125 rounds up to
-        # 338; 546 - 338 = 208. Oct-Dec: 1,667 - 333 - 217 = 1,117. 30% of 1,117
-        # rounds up to 336; 562 - 336 = 226. Annual: 9 x 208 + 3 x 226 = 2,550.
-        # (Also the benchmark for the excluded-immigrant cases below.)
-        snap: 2550.0
+        # 2-person baseline: net = 20,000/12 x 0.8 - 209 = 1,124.33 -> EC
+        # ceil(1,124 x 0.3) = 338 -> 546 - 338 = 208.00/month Jan-Sep; Oct-Dec:
+        # net 1,116.33 rounds to 1,116 -> EC ceil(334.80) = 335 -> 562 - 335 =
+        # 227.00. Annual = 9 x 208.00 + 3 x 227.00 = 2,553.00. (Also the benchmark for
+        # the excluded-immigrant cases below.)
+        snap: 2553.0
         is_snap_eligible: true
 - name: snap_single_parent_1_child_15k_mid_phase_out (federal)
   period: 2026
@@ -564,12 +563,12 @@
   output:
     spm_units:
       spm_unit:
-        # Size 4 uses the higher standard deduction ($223; $229 in FY2027). Each
-        # step is in whole dollars. Jan-Sep: 1,667 - 333 - 223 = 1,111. 30% of
-        # 1,111 rounds up to 334; 994 - 334 = 660. Oct-Dec: 1,667 - 333 - 229 =
-        # 1,105. 30% of 1,105 rounds up to 332; 1,023 - 332 = 691. Annual: 9 x
-        # 660 + 3 x 691 = 8,013.
-        snap: 8013.0
+        # Size 4 uses the higher standard deduction ($223): net = 1,666.67 x 0.8
+        # - 223 = 1,110.33 -> EC = 1,110 x 0.3 = 333 exactly -> 994 - 333 =
+        # 661.00/month Jan-Sep; Oct-Dec (FY2027): standard deduction 229 -> net
+        # 1,104.33 rounds to 1,104 -> EC ceil(331.20) = 332 -> 1,023 - 332 =
+        # 691.00. Annual = 9 x 661.00 + 3 x 691.00 = 8,022.00.
+        snap: 8022.0
         is_snap_eligible: true
 - name: snap_shelter_deduction_capped_non_elderly (federal)
   period: 2026
@@ -752,12 +751,11 @@
   output:
     spm_units:
       spm_unit:
-        # LPR head remains a full unit member post-OBBB (size 3). Each step is
-        # in whole dollars. Jan-Sep: 1,667 - 333 - 209 = 1,125. 30% of 1,125
-        # rounds up to 338; 785 - 338 = 447. Oct-Dec: 1,667 - 333 - 217 = 1,117.
-        # 30% of 1,117 rounds up to 336; 808 - 336 = 472. Annual: 9 x 447 + 3 x
-        # 472 = 5,439.
-        snap: 5439.0
+        # LPR head remains a full unit member post-OBBB (size 3): net =
+        # 1,666.67 x 0.8 - 209 = 1,124.33 -> EC ceil(1,124 x 0.3) = 338 ->
+        # 785 - 338 = 447.00/month Jan-Sep; Oct-Dec (FY2027): net 1,116 -> EC
+        # 335 -> 808 - 335 = 473.00. Annual = 9 x 447.00 + 3 x 473.00 = 5,442.00.
+        snap: 5442.0
         is_snap_eligible: true
 - name: snap_head_immigration_refugee_excluded_post_obbb (federal)
   period: 2026
@@ -1164,14 +1162,14 @@
   output:
     spm_units:
       spm_unit:
-        # Same unit as the previous (asset-test-failing) case but receiving TANF
-        # cash ($2,400/year override): TANF receipt confers categorical
+        # Same unit as the previous (asset-test-failing) case but receiving
+        # TANF cash ($2,400/year override): TANF receipt confers categorical
         # eligibility, overriding the failed asset test. TANF also counts as
-        # unearned income ($200/month). Each step is in whole dollars. Jan-Sep:
-        # 1,667 + 200 - 333 - 209 = 1,325. 30% of 1,325 rounds up to 398; 785 -
-        # 398 = 387. Oct-Dec: 1,667 + 200 - 333 - 217 = 1,317. 30% of 1,317
-        # rounds up to 396; 808 - 396 = 412. Annual: 9 x 387 + 3 x 412 = 4,719.
-        snap: 4719.0
+        # unearned income ($200/month): net = 1,124.33 + 200 = 1,324.33 -> EC
+        # ceil(1,324 x 0.3) = 398 -> 785 - 398 = 387.00/month Jan-Sep; Oct-Dec
+        # (FY2027): net 1,316 -> EC ceil(394.80) = 395 -> 808 - 395 = 413.00.
+        # Annual = 9 x 387.00 + 3 x 413.00 = 4,722.00.
+        snap: 4722.0
         is_snap_eligible: true
 - name: snap_partner_override_snap_earned_and_unearned_income (federal)
   period: 2026
@@ -1442,15 +1440,14 @@
     spm_units:
       spm_unit:
         # Two non-heating utility bills (electricity + water, partner-sent
-        # expense inputs) select TX's Limited Utility Allowance ($400 FY2026,
-        # uprated to 414.13 in FY2027) instead of the SUA. Shelter costs are 600
-        # housing + the LUA. Each step is in whole dollars. Jan-Sep: 1,667 - 333
-        # - 209 = 1,125. Shelter: 1,000 - 562.50 = 437.50, or 438. Net 687. 30%
-        # of 687 rounds up to 207; 785 - 207 = 578. Oct-Dec: 1,667 - 333 - 217 =
-        # 1,117. Shelter: 1,014.13 - 558.50 = 455.63, or 456. Net 661. 30% of
-        # 661 rounds up to 199; 808 - 199 = 609. Annual: 9 x 578 + 3 x 609 =
-        # 7,029.
-        snap: 7029.0
+        # expense inputs) select TX's Limited Utility Allowance ($400 FY2026)
+        # instead of the SUA: shelter expense = 600 housing + 400 LUA = 1,000 -
+        # 0.5 x 1,124.33 = 437.83 (uncapped) -> net = 686.50 exactly, which
+        # rounds half-up to 687 -> EC ceil(206.10) = 207 -> 785 - 207 =
+        # 578.00/month Jan-Sep; Oct-Dec (FY2027 standard deduction 217; LUA
+        # uprated to 414.13): net 660.37 rounds to 660 -> EC 198 -> 808 - 198 =
+        # 610.00. Annual = 9 x 578.00 + 3 x 610.00 = 7,032.00.
+        snap: 7032.0
         is_snap_eligible: true
 
 - name: snap_ineligible_student_income_excluded_mixed_household (federal)

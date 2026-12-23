@@ -94,13 +94,6 @@ INCOME_TAX_CHANGE_2027 = {
     "extraction_rewrite_simulation": -24.5,
     "extraction_rewrite_microsimulation": -24.5,
 }
-# SNAP now counts each source of income in whole dollars a month (7 CFR
-# 273.10(e)(1)(ii)(A)), and the reviewed main kept the cents. Rounding moves a
-# source by at most 50 cents a month, or $6 a year. Each of these two people has
-# up to three sources: Social Security, SSI and interest. The smallest benefit in
-# the inputs is $300 a year, so a lost one still fails. Remove this limit once
-# REVIEWED_MAIN_SHA includes the rounding.
-SNAP_ROUNDING_LIMIT = 2 * 3 * 6
 # Hand-computed per-person growth from calibration.gov.cbo.social_security
 # divided by calibration.gov.census.populations.total in each year. The IRS
 # SOI series follows this CBO growth; Core multiplies float32 benefit arrays.
@@ -1162,22 +1155,6 @@ def test_legacy_public_ingress_matches_unmodified_main(differential, route):
                 atol=0.01,
                 err_msg=f"Legacy public ingress differs on {route}: {request} "
                 "beyond the Rev. Proc. 2026-35 income tax change",
-            )
-            continue
-        if request.startswith("snap_unearned_income@"):
-            counted = np.asarray(current[route][request])
-            np.testing.assert_array_equal(
-                counted % 1,
-                0,
-                err_msg=f"SNAP income isn't in whole dollars on {route}: {request}",
-            )
-            np.testing.assert_allclose(
-                counted,
-                reference[request],
-                rtol=0,
-                atol=SNAP_ROUNDING_LIMIT,
-                err_msg=f"Legacy public ingress differs on {route}: {request} "
-                "beyond SNAP's whole-dollar rounding",
             )
             continue
         np.testing.assert_array_equal(

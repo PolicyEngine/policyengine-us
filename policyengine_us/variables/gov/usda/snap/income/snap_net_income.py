@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
-    round_to_snap_dollar,
-)
 
 
 class snap_net_income(Variable):
@@ -21,6 +18,14 @@ class snap_net_income(Variable):
         gross_income = spm_unit("snap_gross_income", period)
         deductions = spm_unit("snap_deductions", period)
         net_income = max_(0, gross_income - deductions)
-        # Income and deductions are whole dollars already. This catches cents in
-        # an amount that a user enters or a reform sets.
-        return round_to_snap_dollar(net_income)
+        # 7 CFR 273.10(e)(1)(ii)(A): round net income to the nearest dollar
+        # (1-49 cents down, 50-99 cents up), so use half-up rounding rather
+        # than np.round's round-half-to-even. This is the rounding option
+        # PolicyEngine applies for all states; states may instead elect
+        # their TANF rounding procedure under 273.10(e)(1)(ii)(B).
+        # 273.10(e)(1)(ii)(A) states the rule in whole cents, so net income
+        # is rounded to cents first and the effective dollar boundary is
+        # X.495. Rounding to cents also absorbs single-precision error on an
+        # exact 50-cent amount (e.g. 1,305.50 stored as 1,305.4999), matching
+        # snap_expected_contribution.
+        return np.floor(np.round(net_income, 2) + 0.5)

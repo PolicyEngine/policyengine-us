@@ -3,7 +3,7 @@
 gov.usda.snap.income.deductions.child_support[state] picks one of two
 treatments for legally obligated child support paid to nonhousehold members.
 With C = snap_countable_child_support_expense, the payment counted for the
-SNAP unit in whole dollars (7 CFR 273.10(e)(1)(ii)(A)):
+SNAP unit:
 
 * true, the 7 CFR 273.9(c)(17) exclusion: snap_child_support_gross_income_deduction
   G = C, which snap_gross_income subtracts, and snap_child_support_deduction
@@ -79,17 +79,8 @@ NON_STATE_KEYS = {"description", "metadata"}
 # First month for which the model computes SNAP net and gross income.
 FIRST_FULL_SNAP_MONTH = date(2015, 1, 1)
 
-# Monthly child support payments for the exhaustive check, each with the whole
-# dollars it counts as.
-MONTHLY_PAYMENTS = {
-    0: 0,
-    0.01: 0,
-    1: 1,
-    433.33: 433,
-    433.50: 434,
-    1_250: 1_250,
-    99_999.99: 100_000,
-}
+# Monthly child support payments for the exhaustive check.
+MONTHLY_PAYMENTS = (0, 0.01, 1, 433.33, 1_250, 99_999.99)
 MONTHLY_EARNED_INCOME = 1_000
 MONTHLY_UNEARNED_INCOME = 250
 
@@ -238,7 +229,7 @@ def _split_simulation(day: date):
         for payment in MONTHLY_PAYMENTS
     ]
     states = np.array([state for state in STATES for _ in MONTHLY_PAYMENTS])
-    payments = np.array([MONTHLY_PAYMENTS[p] for _ in STATES for p in MONTHLY_PAYMENTS])
+    payments = np.array([payment for _ in STATES for payment in MONTHLY_PAYMENTS])
     return (
         Simulation(situation=_situation(households)),
         months,
@@ -261,7 +252,7 @@ def test_child_support_is_excluded_or_deducted_exactly_once(split_case):
             simulation, "snap_child_support_gross_income_deduction", month
         )
         deducted = _calculate(simulation, "snap_child_support_deduction", month)
-        np.testing.assert_array_equal(paid, payments, err_msg=label)
+        np.testing.assert_allclose(paid, payments, rtol=1e-6, err_msg=label)
 
         # 1. The payment is subtracted exactly once.
         np.testing.assert_array_equal(excluded + deducted, paid, err_msg=label)
