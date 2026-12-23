@@ -62,13 +62,13 @@
     ssi: [135, 135]
     # State OSS: couple provider rate = 2 * $991.40 - $97 = $1,885.80.
     # Per person = $942.90. Total needs = $942.90 + $160 = $1,102.90.
-    # Couple max = $368.80, per person $184.40 (same as individual cap).
-    # OSS per person = min(max($1,102.90 - $590, 0), $184.40) = $184.40.
+    # DCF Appendix A-12 (01/01/2026), January 2025 column: couple max $386.80.
+    # OSS per person = min(max($1,102.90 - $590, 0), $193.40) = $193.40.
     fl_oss_eligible: [true, true]
     fl_oss_couple_rate_applies: [true, true]
     fl_oss_provider_rate: [942.90, 942.90]
-    fl_oss_max_oss: [184.40, 184.40]
-    fl_oss: [184.40, 184.40]
+    fl_oss_max_oss: [193.40, 193.40]
+    fl_oss: [193.40, 193.40]
 
 - name: Case 3, Group 2 non-SSI recipient, $1,000/month Social Security.
   period: 2025-01
@@ -292,9 +292,9 @@
     fl_oss_eligible: [true, true]
     fl_oss_provider_rate: [942.90, 942.90]
     fl_oss_income_standard: [996.90, 996.90]
-    # Couple max = $368.80, per person $184.40 (same as individual cap).
-    fl_oss_max_oss: [184.40, 184.40]
-    # OSS per person = min(max($1,102.90 - $940, 0), $184.40) = min($162.90, $184.40) = $162.90.
+    # Couple max = $386.80, per person $193.40.
+    fl_oss_max_oss: [193.40, 193.40]
+    # OSS per person = min(max($1,102.90 - $940, 0), $193.40) = $162.90.
     fl_oss: [162.90, 162.90]
 
 - name: Case 11, earnings with SSI earned income exclusions.

@@ -120,3 +120,304 @@
     is_older_child_for_medicaid_fc: false
     is_older_child_for_medicaid_nfc: true
     is_older_child_for_medicaid: false
+
+# GIS 17 MA/005 attachments 3-4: the 154% standard is $2,085/month for two.
+- name: Case 11, New York older child at the published monthly income ceiling.
+  period: 2017
+  input:
+    state_code: NY
+    age: 18
+    medicaid_household_size: 2
+    medicaid_household_income: 25_020
+  output:
+    is_older_child_for_medicaid_fc: true
+    is_older_child_for_medicaid: true
+
+- name: Case 12, New York older child one dollar above the 2017 monthly ceiling.
+  period: 2017
+  input:
+    state_code: NY
+    age: 18
+    medicaid_household_size: 2
+    medicaid_household_income: 25_032
+  output:
+    is_older_child_for_medicaid_fc: false
+    is_older_child_for_medicaid: false
+
+# New York annual MAGI tables, 2017–2026:
+# https://healthweb-back.health.ny.gov/health_care/medicaid/publications/docs/gis/17ma005attach3.pdf
+# https://healthweb-back.health.ny.gov/health_care/medicaid/publications/docs/gis/18ma004_attachment_3.pdf
+# https://healthweb-back.health.ny.gov/health_care/medicaid/publications/docs/gis/19ma06_attachment_iii.pdf
+# https://healthweb-back.health.ny.gov/health_care/medicaid/publications/docs/gis/20ma02_att_iii.pdf
+# https://healthweb-back.health.ny.gov/health_care/medicaid/publications/docs/gis/21ma06_att3.pdf
+# https://healthweb-back.health.ny.gov/health_care/medicaid/publications/docs/gis/22ma01_att1.pdf
+# https://healthweb-back.health.ny.gov/health_care/medicaid/publications/docs/gis/23ma02_att1.pdf
+# https://healthweb-back.health.ny.gov/health_care/medicaid/publications/docs/gis/24ma01_att1.pdf
+# https://healthweb-back.health.ny.gov/health_care/medicaid/publications/docs/gis/25ma03_att1.pdf
+# https://healthweb-back.health.ny.gov/health_care/medicaid/publications/docs/gis/26ma05_att1.pdf
+# Published GIS size-two monthly limits; at/one dollar above each ceiling.
+- name: Case 13, New York older child published monthly ceilings hold in every year from 2017
+    through 2026.
+  period: 2017
+  input:
+    people:
+      person1:
+        age:
+          2017: 18
+          2018: 18
+          2019: 18
+          2020: 18
+          2021: 18
+          2022: 18
+          2023: 18
+          2024: 18
+          2025: 18
+          2026: 18
+        medicaid_household_size:
+          2017: 2
+          2018: 2
+          2019: 2
+          2020: 2
+          2021: 2
+          2022: 2
+          2023: 2
+          2024: 2
+          2025: 2
+          2026: 2
+        medicaid_household_income:
+          2017: 25_020
+          2018: 25_356
+          2019: 26_052
+          2020: 26_556
+          2021: 26_832
+          2022: 28_200
+          2023: 30_372
+          2024: 31_488
+          2025: 32_580
+          2026: 33_336
+      person2:
+        age:
+          2017: 18
+          2018: 18
+          2019: 18
+          2020: 18
+          2021: 18
+          2022: 18
+          2023: 18
+          2024: 18
+          2025: 18
+          2026: 18
+        medicaid_household_size:
+          2017: 2
+          2018: 2
+          2019: 2
+          2020: 2
+          2021: 2
+          2022: 2
+          2023: 2
+          2024: 2
+          2025: 2
+          2026: 2
+        medicaid_household_income:
+          2017: 25_032
+          2018: 25_368
+          2019: 26_064
+          2020: 26_568
+          2021: 26_844
+          2022: 28_212
+          2023: 30_384
+          2024: 31_500
+          2025: 32_592
+          2026: 33_348
+    households:
+      household1:
+        members:
+        - person1
+        state_code:
+          2017: NY
+          2018: NY
+          2019: NY
+          2020: NY
+          2021: NY
+          2022: NY
+          2023: NY
+          2024: NY
+          2025: NY
+          2026: NY
+      household2:
+        members:
+        - person2
+        state_code:
+          2017: NY
+          2018: NY
+          2019: NY
+          2020: NY
+          2021: NY
+          2022: NY
+          2023: NY
+          2024: NY
+          2025: NY
+          2026: NY
+  output:
+    is_older_child_for_medicaid:
+      2017:
+      - true
+      - false
+      2018:
+      - true
+      - false
+      2019:
+      - true
+      - false
+      2020:
+      - true
+      - false
+      2021:
+      - true
+      - false
+      2022:
+      - true
+      - false
+      2023:
+      - true
+      - false
+      2024:
+      - true
+      - false
+      2025:
+      - true
+      - false
+      2026:
+      - true
+      - false
+
+# Florida Appendix A-7, p. 1: $4,288 + $162 = $4,450 per month.
+# $53,400 / 12 = $4,450, which meets the size-five cutoff for both children.
+- name: Florida children ages ten and seventeen at the published size-five Medicaid cutoff
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 53_400
+      infant:
+        age: 0
+      preschooler:
+        age: 3
+      older_child:
+        age: 10
+      teenager:
+        age: 17
+    tax_units:
+      family:
+        members: [parent, infant, preschooler, older_child, teenager]
+    households:
+      family:
+        members: [parent, infant, preschooler, older_child, teenager]
+        state_code: FL
+  output:
+    people:
+      older_child:
+        is_older_child_for_medicaid_fc: true
+        is_medicaid_eligible: true
+        is_chip_eligible: false
+      teenager:
+        is_older_child_for_medicaid_fc: true
+        is_medicaid_eligible: true
+        is_chip_eligible: false
+
+# Appendix A-7, p. 1: $2,399 + $91 = $2,490. $29,880.12 / 12 = $2,490.01.
+- name: FL older child one cent above size-two cutoff, head of household
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income: 29880.12}
+      child: {age: 18}
+    tax_units:
+      family: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      family: {members: [parent, child], state_code: FL}
+  output:
+    people:
+      child: {medicaid_household_size: 2, is_medicaid_eligible: false, is_chip_eligible: true}
+
+# Appendix A-7, p. 1: ($2,399 + $91) x 12 = $29,880.
+- name: FL older child at size-two cutoff, surviving spouse
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income: 29880}
+      child: {age: 6}
+    tax_units:
+      family: {members: [parent, child], filing_status: SURVIVING_SPOUSE}
+    households:
+      family: {members: [parent, child], state_code: FL}
+  output:
+    people:
+      child: {medicaid_household_size: 2, is_medicaid_eligible: true, is_chip_eligible: false}
+
+# Appendix A-7 extension: $16,248 + 2 x $630 + $659 = $18,167.
+# Round up $157,960 / 12 to $13,164, then round up 5% to $659.
+# $18,167 x 12 = $218,004.
+- name: FL older child at the size-26 Appendix A-7 extension
+  period: 2026
+  input: {state_code: FL, age: 18, medicaid_household_size: 26, medicaid_household_income: 218004}
+  output:
+    is_older_child_for_medicaid_fc: true
+    is_medicaid_eligible: true
+    is_chip_eligible: false
+
+# Georgia's ratio limit rounds $21,640 x 1.38 / 12 up to $2,489.
+- name: GA older child uses Georgia limit
+  period: 2026
+  input: {state_code: GA, age: 10, medicaid_household_size: 2, medicaid_household_income: 29880}
+  output: {is_older_child_for_medicaid_fc: false}
+
+# Florida's 2025 ratio limit rounds $37,650 x 1.38 / 12 up to $4,330.
+- name: FL older child before the annual table
+  period: 2025
+  input: {state_code: FL, age: 10, medicaid_household_size: 5, medicaid_household_income: 53400}
+  output: {is_older_child_for_medicaid_fc: false}
+
+# The model uprates $38,680 by 331.359 / 321.943 for 2027.
+# The rounded-up 138% limit is $4,579. $53,412 / 12 = $4,451.
+- name: FL older child after the annual table
+  period: 2027
+  input: {state_code: FL, age: 10, medicaid_household_size: 5, medicaid_household_income: 53412}
+  output: {is_older_child_for_medicaid_fc: true}
+
+# Appendix A-7 gives $12,217 + 2 x $473 = $13,163 monthly FPL.
+# $16,248 + 2 x $630 + 5% x $13,163 = $18,166.15 before rounding
+# the disregard up. $217,993.20 / 12 = $18,166.10.
+- name: FL older child at size 26 qualifies before rounding the disregard
+  period: 2026
+  input:
+    state_code: FL
+    age: 18
+    medicaid_household_size: 26
+    medicaid_household_income: 217993.20
+  output: {is_medicaid_eligible: true, is_chip_eligible: false}
+
+# Appendix A-7, p. 1: $12,217 + 11 x $473 = $17,420 monthly FPL.
+# The 5% disregard is $871. The cutoff is $16,248 + 11 x $630 + $871
+# = $24,049. $288,600 / 12 = $24,050.
+- name: FL older child size 35 above the Appendix A-7 cutoff
+  period: 2026
+  input: {state_code: FL, age: 18, medicaid_household_size: 35, medicaid_household_income: 288600}
+  output: {is_medicaid_eligible: false, is_chip_eligible: true}
+
+# $29,880 / 12 = $2,490. Florida's cutoff is $2,399 + $91 = $2,490.
+# Georgia's 138% limit rounds up from $21,640 x 1.38 / 12 to $2,489.
+- name: Florida and Georgia children in the same calculation
+  period: 2026
+  input:
+    people:
+      fl_child: {age: 6, medicaid_household_size: 2, medicaid_household_income: 29880}
+      ga_child: {age: 6, medicaid_household_size: 2, medicaid_household_income: 29880}
+    households:
+      florida: {members: [fl_child], state_code: FL}
+      georgia: {members: [ga_child], state_code: GA}
+  output:
+    people:
+      fl_child: {is_older_child_for_medicaid_fc: true}
+      ga_child: {is_older_child_for_medicaid_fc: false}

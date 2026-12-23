@@ -39,12 +39,15 @@
 - name: Case 5, a special-needs child at age 18 is eligible.
   period: 2026-01
   input:
-    age: 18
-    immigration_status: CITIZEN
-    ne_dhhs_has_special_needs: true
-    state_code: NE
+    people:
+      parent: {age: 40}
+      child: {age: 18, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NE}
   output:
-    ne_child_care_subsidy_eligible_child: true
+    ne_child_care_subsidy_eligible_child: [false, true]
 
 - name: Case 6, special-needs eligibility ends after age 18.
   period: 2026-01
@@ -96,9 +99,160 @@
 - name: Case 11, a special-needs child remains eligible until age 19.
   period: 2026-01
   input:
-    age: 18.5
+    people:
+      parent: {age: 40}
+      child: {age: 18.5, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    ne_child_care_subsidy_eligible_child: [false, true]
+
+- name: Case 12, an 18-year-old with a special need who lives alone is not a covered child.
+  period: 2026-01
+  input:
+    age: 18
+    immigration_status: CITIZEN
+    ne_dhhs_has_special_needs: true
+    state_code: NE
+  output:
+    # 392 NAC 2-006 needs an adult aged 19 or older or a minor parent.
+    ne_child_care_subsidy_eligible_child: false
+
+- name: Case 13, an 18-year-old's spouse doesn't count as the adult.
+  period: 2026-01
+  input:
+    people:
+      person: {age: 18, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      spouse: {age: 25}
+    marital_units:
+      couple: {members: [person, spouse]}
+    spm_units:
+      unit: {members: [person, spouse]}
+    households:
+      home: {members: [person, spouse], state_code: NE}
+  output:
+    ne_child_care_subsidy_eligible_child: [false, false]
+
+- name: Case 14, an 18-year-old with no adult doesn't open in-home care for a younger child.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      teen: {age: 18, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME, ne_child_care_subsidy_eligible_parent: true}
+      child: {age: 12, immigration_status: CITIZEN, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME, ne_child_care_subsidy_eligible_parent: true}
+    spm_units:
+      unit:
+        members: [teen, child]
+        ne_child_care_subsidy_income_eligible: true
+        is_ccdf_asset_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [teen, child], state_code: NE}
+  output:
+    ne_child_care_subsidy_eligible_child: [false, true]
+    # One covered child is below the minimum of three for in-home care.
+    ne_child_care_subsidy_provider_eligible: [false, false]
+    ne_child_care_subsidy: 0
+
+- name: Case 15, a covered child under 18 needs no adult in the unit.
+  period: 2026-01
+  input:
+    age: 17
     immigration_status: CITIZEN
     ne_dhhs_has_special_needs: true
     state_code: NE
   output:
     ne_child_care_subsidy_eligible_child: true
+
+- name: Case 16, a spouse in another SPM unit doesn't displace the parent at home.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40}
+      person: {age: 18, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      spouse: {age: 25}
+    marital_units:
+      parent_alone: {members: [parent]}
+      couple: {members: [person, spouse]}
+    tax_units:
+      parents: {members: [parent]}
+      couple_filing_jointly: {members: [person, spouse]}
+    spm_units:
+      home_unit: {members: [parent, person]}
+      other_unit: {members: [spouse]}
+    households:
+      home: {members: [parent, person], state_code: NE}
+      other: {members: [spouse], state_code: NE}
+  output:
+    ne_child_care_subsidy_eligible_child: [false, true, false]
+
+- name: Case 17, a parent who shares a marital unit with their dependent still counts.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+      person: {age: 18, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true}
+    marital_units:
+      everyone: {members: [parent, person]}
+    spm_units:
+      unit: {members: [parent, person]}
+    households:
+      home: {members: [parent, person], state_code: NE}
+  output:
+    ne_child_care_subsidy_eligible_child: [false, true]
+
+- name: Case 18, a minor parent stands in for an adult, except for themselves and their spouse.
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1}
+      father: {age: 18, own_children_in_household: 1, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      baby: {age: 1, immigration_status: CITIZEN}
+    marital_units:
+      couple: {members: [mother, father]}
+      baby_alone: {members: [baby]}
+    spm_units:
+      unit: {members: [mother, father, baby]}
+    households:
+      home: {members: [mother, father, baby], state_code: NE}
+  output:
+    # The father has no other adult or minor parent beside him.
+    ne_child_care_subsidy_eligible_child: [false, false, true]
+
+- name: A mother aged 18 who lives alone with her baby isn't a covered child.
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 18, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true, own_children_in_household: 1}
+      baby: {age: 1, immigration_status: CITIZEN}
+    marital_units:
+      mother_alone: {members: [mother]}
+      baby_alone: {members: [baby]}
+    spm_units:
+      unit: {members: [mother, baby]}
+    households:
+      home: {members: [mother, baby], state_code: NE}
+  output:
+    ne_child_care_subsidy_eligible_child: [false, true]
+
+- name: A parent in a marital unit of three still counts.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40}
+      person: {age: 18, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      child: {age: 5, immigration_status: CITIZEN}
+    marital_units:
+      everyone: {members: [parent, person, child]}
+    tax_units:
+      parents: {members: [parent, child]}
+      own: {members: [person]}
+    spm_units:
+      unit: {members: [parent, person, child]}
+    households:
+      home: {members: [parent, person, child], state_code: NE}
+  output:
+    ne_child_care_subsidy_eligible_child: [false, true, true]

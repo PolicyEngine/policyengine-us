@@ -1,0 +1,38 @@
+Source: https://data.capitol.hawaii.gov/sessions/session2010/Testimony/HB2169_HD2_TESTIMONY_LBR-WAM_02-26-10.pdf#page=2
+Retrieved: 2026-12-10
+SHA-256 of downloaded source: cdf2ca9111719daa7488a15215b635e6143110cfe512f1f1b380695471c3ac72
+PDF file pages 2, 4–5 (testimony dated February 24, 2010, printed pages 1, 3–4), text extracted with pdftotext in layout mode; selected excerpts with whitespace normalized.
+
+File page 2:
+
+STATE OF HAWAII
+DEPARTMENT OF LABOR AND INDUSTRIAL RELATIONS
+
+February 24, 2010
+
+Date: February 26, 2010
+Time: 10:00 a.m.
+Place: Conference Room 211, State Capitol
+
+From: Darwin L.D. Ching, Director
+Department of Labor and Industrial Relations
+
+H.B. 2169 H.D. 2- Relating to Employment Security
+
+File page 4 (printed page 3):
+
+II. OVERVIEW OF PROPOSED LEGISLATION
+
+H.B. 2169 H.D. 2 proposes to do the following:
+
+• Amend section 383-61, HRS, to set the taxable wage base at 90% of the average
+annual wage for calendar years 2010 and 2011 only.
+
+File page 5 (printed page 4):
+
+III. CURRENT LAW
+
+Section 383-61, HRS, was also last amended by Act 110 to set the taxable wage base at
+$13,000 for calendar years 2008, 2009, and 2010 provided the trust fund did not fall
+below the adequate reserve fund. Effective 1/1/2010, the taxable wage base is $38,800
+based on a lower than adequate reserve fund level.

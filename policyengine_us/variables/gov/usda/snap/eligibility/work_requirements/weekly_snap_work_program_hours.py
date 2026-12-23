@@ -16,10 +16,10 @@ class weekly_snap_work_program_hours(Variable):
         "ABAWD work-activity threshold, alone or combined with hours of "
         "employment (7 CFR 273.24(a)(1)(i)-(iii)). Survey data does not "
         "capture this input, so it defaults to zero; see "
-        "PolicyEngine/populace#249 for the companion data issue."
+        "PolicyEngine/microcosm#249 for the companion data issue."
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/7/2015#o_2",
-        "https://www.law.cornell.edu/cfr/text/7/273.24#a_1",
+        "https://uscode.house.gov/us/usc/t7/s2015/#o-2",
+        "https://www.ecfr.gov/current/title-7/section-273.24#p-273.24(a)(1)",
     )

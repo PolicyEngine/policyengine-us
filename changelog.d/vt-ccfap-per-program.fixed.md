@@ -1,1 +1,0 @@
-Calculate Vermont child care balances by provider and assign them to the care recipients' tax returns. Recognize itemized charges as evidence of care, preserve pooled bills for eligible 18-year-olds, and enforce historical charge caps and nonnegative payments.

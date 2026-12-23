@@ -5,6 +5,8 @@ metadata:
   label: EITC maximum investment income
   uprating: gov.irs.uprating
   reference:
+    - title: 2027 IRS data release
+      href: https://www.irs.gov/pub/irs-drop/rp-26-35.pdf#page=10
     - title: 2026 IRS data release
       href: https://www.irs.gov/pub/irs-drop/rp-25-32.pdf#page=15
     - title: 2025 IRS data release
@@ -18,7 +20,7 @@ metadata:
     - title: 2021 IRS data release
       href: https://www.irs.gov/pub/irs-drop/rp-20-45.pdf#page=10
     - title: 26 U.S. Code § 32 - Earned income (i)(1)
-      href: https://www.law.cornell.edu/uscode/text/26/32#i_1
+      href: https://uscode.house.gov/us/usc/t26/s32/#i-1
     - title: 2020 IRS data release
       href: https://www.irs.gov/pub/irs-drop/rp-19-44.pdf#page=10
 values:
@@ -36,3 +38,4 @@ values:
   2024-01-01: 11_600
   2025-01-01: 11_950
   2026-01-01: 12_200
+  2027-01-01: 12_600

@@ -5,6 +5,8 @@ brackets:
       0000-01-01: 0
     amount:
       values:
+        2015-01-01: 503
+        2016-01-01: 506
         2017-01-01: 510
         2018-01-01: 519
         2019-01-01: 529
@@ -15,6 +17,7 @@ brackets:
         2024-01-01: 632
         2025-01-01: 649
         2026-01-01: 664
+        2027-01-01: 685
       metadata:
         uprating:
           parameter: gov.irs.uprating
@@ -25,6 +28,8 @@ brackets:
       0000-01-01: 1
     amount:
       values:
+        2015-01-01: 3_359
+        2016-01-01: 3_373
         2017-01-01: 3_400
         2018-01-01: 3_461
         2019-01-01: 3_526
@@ -35,6 +40,7 @@ brackets:
         2024-01-01: 4_213
         2025-01-01: 4_328
         2026-01-01: 4_427
+        2027-01-01: 4_573
       metadata:
         uprating:
           parameter: gov.irs.uprating
@@ -45,6 +51,8 @@ brackets:
       0000-01-01: 2
     amount:
       values:
+        2015-01-01: 5_548
+        2016-01-01: 5_572
         2017-01-01: 5_616
         2018-01-01: 5_716
         2019-01-01: 5_828
@@ -55,6 +63,7 @@ brackets:
         2024-01-01: 6_960
         2025-01-01: 7_152
         2026-01-01: 7_316
+        2027-01-01: 7_552
       metadata:
         uprating:
           parameter: gov.irs.uprating
@@ -65,6 +74,8 @@ brackets:
       0000-01-01: 3
     amount:
       values:
+        2015-01-01: 6_242
+        2016-01-01: 6_269
         2017-01-01: 6_318
         2018-01-01: 6_431
         2019-01-01: 6_557
@@ -75,6 +86,7 @@ brackets:
         2024-01-01: 7_830
         2025-01-01: 8_046
         2026-01-01: 8_231
+        2027-01-01: 8_496
       metadata:
         uprating:
           parameter: gov.irs.uprating
@@ -88,8 +100,10 @@ metadata:
   label: EITC maximum amount by number of children
   reference:
     - title: 26 U.S.C. § 32(b) - Earned Income Credit
-      href: https://www.law.cornell.edu/uscode/text/26/32#b
+      href: https://uscode.house.gov/us/usc/t26/s32/#b
       # Defines EITC percentages and maximum amounts by number of children
+    - title: 2027 IRS data release
+      href: https://www.irs.gov/pub/irs-drop/rp-26-35.pdf#page=10
     - title: 2026 IRS data release
       href: https://www.irs.gov/pub/irs-drop/rp-25-32.pdf#page=14
     - title: 2025 IRS data release
@@ -106,10 +120,14 @@ metadata:
       href: https://www.irs.gov/pub/irs-drop/rp-19-44.pdf#page=10
     - title: 2019 IRS data release
       href: https://www.irs.gov/pub/irs-drop/rp-18-57.pdf#page=12
-    - title: 2018 IRS data release
-      href: https://www.irs.gov/pub/irs-drop/rp-17-58.pdf#page=10
+    - title: IRS Rev. Proc. 2018-18, section 3.05(1)
+      href: https://www.irs.gov/irb/2018-10_IRB#RP-2018-18
     - title: 2017 IRS data release
       href: https://www.irs.gov/pub/irs-drop/rp-16-55.pdf#page=11
+    - title: IRS Rev. Proc. 2015-53, section 3.06(1)
+      href: https://www.irs.gov/pub/irs-drop/rp-15-53.pdf#page=10
+    - title: IRS Rev. Proc. 2014-61, section 3.06(1)
+      href: https://www.irs.gov/pub/irs-drop/rp-14-61.pdf#page=10
     - title: CBO Tax Parameters and Effective Marginal Tax Rates | Feb 2024
       # 1. Tax Parameters.
       href: https://www.cbo.gov/system/files/2024-02/53724-2024-02-Tax-Parameters.xlsx

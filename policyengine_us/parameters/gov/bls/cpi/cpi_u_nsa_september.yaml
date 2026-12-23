@@ -1,6 +1,36 @@
-description: The Bureau of Labor Statistics publishes this September value of the Consumer Price Index for All Urban Consumers, not seasonally adjusted, from which CMS takes the September-to-September percentage change it applies to the Medicaid long-term care home equity limits.
+description: The Bureau of Labor Statistics provides this September value of the not seasonally adjusted Consumer Price Index for All Urban Consumers.
 values:
   # BLS series CUUR0000SA0 (U.S. city average, all items, 1982-84=100).
+  1988-09-01: 119.8
+  1989-09-01: 125
+  1990-09-01: 132.7
+  1991-09-01: 137.2
+  1992-09-01: 141.3
+  1993-09-01: 145.1
+  1994-09-01: 149.4
+  1995-09-01: 153.2
+  1996-09-01: 157.8
+  1997-09-01: 161.2
+  1998-09-01: 163.6
+  1999-09-01: 167.9
+  2000-09-01: 173.7
+  2001-09-01: 178.3
+  2002-09-01: 181
+  2003-09-01: 185.2
+  2004-09-01: 189.9
+  2005-09-01: 198.8
+  2006-09-01: 202.9
+  2007-09-01: 208.49
+  2008-09-01: 218.783
+  2009-09-01: 215.969
+  2010-09-01: 218.439
+  2011-09-01: 226.889
+  2012-09-01: 231.407
+  2013-09-01: 234.149
+  2014-09-01: 238.031
+  2015-09-01: 237.945
+  2016-09-01: 241.428
+  2017-09-01: 246.819
   2018-09-01: 252.439
   2019-09-01: 256.759
   2020-09-01: 260.28
@@ -9,6 +39,7 @@ values:
   2023-09-01: 307.789
   2024-09-01: 315.301
   2025-09-01: 324.8
+  2026-09-01: 336.94
 metadata:
   unit: currency-USD
   label: CPI-U, not seasonally adjusted, September
@@ -16,3 +47,7 @@ metadata:
   reference:
     - title: BLS | CPI-U, U.S. city average, all items, not seasonally adjusted (CUUR0000SA0)
       href: https://data.bls.gov/timeseries/CUUR0000SA0
+    - title: BLS | Historical Consumer Price Index for All Urban Consumers, September 2018 release
+      href: https://www.bls.gov/cpi/tables/supplemental-files/historical-cpi-u-201809.pdf#page=2
+    - title: BLS | Consumer Price Index News Release, September 2026
+      href: https://www.bls.gov/news.release/archives/cpi_10142026.htm

@@ -1,6 +1,6 @@
 """Small storage backend for the Social Security input state machine.
 
-The country is intentionally never imported. Core's installed source bodies
+The country is intentionally never imported. Core's selected source bodies
 implement every write, builder, copy, replay, extraction and dump route below;
 the US module's complete function bodies implement the hooks. Entity and
 variable descriptors, dataset construction, and disk dump bytes are synthetic.
@@ -37,6 +37,8 @@ from __future__ import annotations
 
 import ast
 import copy
+import importlib.util
+import inspect
 import json
 import logging
 import operator
@@ -48,8 +50,7 @@ from contextlib import ExitStack, nullcontext
 from contextvars import ContextVar
 from dataclasses import dataclass
 from enum import Enum
-from functools import lru_cache, wraps
-from importlib.metadata import distribution
+from functools import cache, lru_cache, wraps
 from pathlib import Path
 from unittest.mock import patch
 from weakref import WeakKeyDictionary, ref
@@ -63,11 +64,37 @@ from policyengine_core.data_storage.store_history import (
     advance_sequence_past,
     next_sequence_number,
 )
+from policyengine_core.errors import ParameterNotFoundError
+from policyengine_core.holders import helpers as core_helpers_module
+from policyengine_core.holders import holder as core_holder
 from policyengine_core.periods import Period
 from policyengine_core.simulations import simulation as core_simulation
+from policyengine_core.simulations import simulation_builder as core_builder
+from policyengine_core.tools import simulation_dumper as core_dumper_module
 
 
 as_period = periods.period
+
+CORE_PACKAGE = "policyengine_core"
+# Core's modules as this helper loads them. An open Backend replaces some of
+# them in sys.modules with fixture modules that have no source file, so a
+# Backend set up while another is open reads Core's own modules from here.
+CORE_MODULES_AT_IMPORT = {
+    module_name: module
+    for module_name, module in sys.modules.items()
+    if module_name.startswith(CORE_PACKAGE)
+}
+# The planned split of Core's simulation.py, the third pull request that
+# policyengine-core issue 793 lists, moves dependency recording into this
+# module; no Core release has it yet. This module name and the three
+# stand-ins in Backend._setup are the names that split is planned to use:
+# update them if its pull request uses others. Looked up once, when this
+# helper loads, because an open Backend replaces Core's modules in
+# sys.modules, where find_spec then fails.
+CORE_HAS_FRAMES_MODULE = (
+    importlib.util.find_spec("policyengine_core.simulations._frames") is not None
+)
+NO_DEFAULT = object()
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -100,6 +127,11 @@ def compiled_nodes(source, names, class_name=None):
         )
         for name in names
     ]
+    return compile_nodes(source, nodes)
+
+
+def compile_nodes(source, nodes):
+    """Compile definitions taken from ``source``, under its file name."""
     future = ast.ImportFrom(
         module="__future__", names=[ast.alias(name="annotations")], level=0
     )
@@ -113,26 +145,163 @@ def execute(source, names, namespace, class_name=None):
     return {name: namespace[name] for name in names}
 
 
+def walked_classes(core_class, module_prefix=CORE_PACKAGE):
+    """``core_class`` and each class it inherits from that the package named
+    by ``module_prefix`` defines, in method resolution order."""
+    return tuple(
+        cls for cls in core_class.__mro__ if cls.__module__.startswith(module_prefix)
+    )
+
+
+def loaded_module(module_name):
+    """The module ``module_name``: one of Core's as loaded with this helper,
+    any other as loaded now."""
+    if module_name in CORE_MODULES_AT_IMPORT:
+        return CORE_MODULES_AT_IMPORT[module_name]
+    return sys.modules[module_name]
+
+
+def class_source(cls):
+    """The file of the module that defines ``cls``."""
+    return Path(loaded_module(cls.__module__).__file__)
+
+
+def defined_method(cls, name):
+    """The node of method ``name`` in the first top-level class of ``cls``'s
+    module file that is named like ``cls`` and defines it, else None."""
+    for statement in source_tree(class_source(cls)).body:
+        if isinstance(statement, ast.ClassDef) and statement.name == cls.__name__:
+            for node in statement.body:
+                if isinstance(node, ast.FunctionDef) and node.name == name:
+                    return node
+    return None
+
+
+def core_function_nodes(core_class, names, module_prefix=CORE_PACKAGE):
+    """Each Core method in ``names``, from the file of the first class in
+    ``core_class``'s inheritance that defines it.
+
+    A split Core class may inherit a method from a base class in another
+    module. Returns each file's method nodes, in the order of ``names``.
+    Reading files rather than live functions compiles Core's own code even
+    where policyengine-us replaces a method on the class.
+    """
+    classes = walked_classes(core_class, module_prefix)
+    nodes_by_file = {}
+    for name in names:
+        for cls in classes:
+            node = defined_method(cls, name)
+            if node is not None:
+                nodes_by_file.setdefault(class_source(cls), []).append(node)
+                break
+        else:
+            raise LookupError(
+                f"No class that {core_class.__module__}.{core_class.__qualname__}"
+                f" is or inherits from in {module_prefix} defines the method"
+                f" {name!r}"
+            )
+    return nodes_by_file
+
+
 @lru_cache(maxsize=None)
-def compiled_hooks(source):
+def compiled_core_members(core_class, names, module_prefix=CORE_PACKAGE):
+    """Code for each file's methods from ``core_function_nodes``."""
+    return tuple(
+        compile_nodes(source, nodes)
+        for source, nodes in core_function_nodes(
+            core_class, names, module_prefix
+        ).items()
+    )
+
+
+def execute_core_members(core_class, names, namespace, module_prefix=CORE_PACKAGE):
+    """Execute Core's methods ``names`` of ``core_class``, each from the file
+    that defines it, in ``namespace``."""
+    names = tuple(names)
+    for code in compiled_core_members(core_class, names, module_prefix):
+        exec(code, namespace)
+    return {name: namespace[name] for name in names}
+
+
+def core_modules(core_classes, module_prefix=CORE_PACKAGE):
+    """The module of every class in the inheritance of ``core_classes``, in
+    method resolution order, each once."""
+    return tuple(
+        dict.fromkeys(
+            loaded_module(cls.__module__)
+            for core_class in core_classes
+            for cls in walked_classes(core_class, module_prefix)
+        )
+    )
+
+
+def bound_names(target):
+    """Names an assignment target binds."""
+    if isinstance(target, ast.Name):
+        return [target.id]
+    if isinstance(target, (ast.Tuple, ast.List)):
+        return [name for element in target.elts for name in bound_names(element)]
+    if isinstance(target, ast.Starred):
+        return bound_names(target.value)
+    return []
+
+
+@lru_cache(maxsize=None)
+def module_level_names(source):
+    """Names that the module-level functions, classes and assignments of
+    ``source`` define; imported names are not among them."""
+    names = set()
+    for statement in source_tree(source).body:
+        if isinstance(statement, (ast.FunctionDef, ast.ClassDef)):
+            names.add(statement.name)
+        elif isinstance(statement, ast.Assign):
+            for target in statement.targets:
+                names.update(bound_names(target))
+        elif isinstance(statement, ast.AnnAssign):
+            names.update(bound_names(statement.target))
+    return frozenset(names)
+
+
+def core_attribute(name, modules, fallback, default=NO_DEFAULT):
+    """``name`` from the first of ``modules`` that defines it, else from the
+    first that imports it, else from ``fallback``.
+
+    A module-level name a split Core method reads may move with the method,
+    and the module it left may stop importing it. With ``default``, a name
+    no module has gives ``default``; without it, ``AttributeError``.
+    """
+    for module in modules:
+        if name in module_level_names(Path(module.__file__)) and name in vars(module):
+            return vars(module)[name]
+    for module in modules:
+        if name in vars(module):
+            return vars(module)[name]
+    if default is NO_DEFAULT:
+        return getattr(fallback, name)
+    return getattr(fallback, name, default)
+
+
+def core_function_source(module, name):
+    """The file that defines the module-level function ``module.name``."""
+    return Path(inspect.getsourcefile(inspect.unwrap(getattr(module, name))))
+
+
+def own_parameters(system):
+    """spm's ``parameters_without_detaching`` for a system without its
+    copy-on-write barrier."""
+    return getattr(system, "parameters", None)
+
+
+@lru_cache(maxsize=None)
+def compiled_definitions(source):
+    """Every assignment, class and function of a module, without its imports."""
     tree = source_tree(source)
     body = [
         n
         for n in tree.body
         if isinstance(n, (ast.Assign, ast.AnnAssign, ast.ClassDef, ast.FunctionDef))
     ]
-    code = ast.fix_missing_locations(
-        ast.Module(
-            body=[
-                ast.ImportFrom(
-                    module="__future__", names=[ast.alias(name="annotations")], level=0
-                ),
-                *body,
-            ],
-            type_ignores=[],
-        )
-    )
-    return compile(code, str(source), "exec")
+    return compile_nodes(source, body)
 
 
 class Disk:
@@ -179,11 +348,47 @@ class Backend:
     def _setup(self):
         cache_blacklist = self.cache_blacklist
         variables_to_drop = self.variables_to_drop
-        core = Path(distribution("policyengine-core").locate_file("policyengine_core"))
-        calculation_frames = core_simulation._calculation_frames
-        formula_simulation = core_simulation._formula_simulation
-        branch_clone = core_simulation._branch_clone
-        BranchClone = core_simulation._BranchClone
+        # Module-level functions the selected bodies call, each compiled from
+        # the file that defines it.
+        core_functions = ("_end_order", "_latest_input_key", "_uprating_index_value")
+        function_sources = {
+            name: core_function_source(core_simulation, name) for name in core_functions
+        }
+        # Later Core releases split these classes over base classes in other
+        # modules, and move module-level names with the methods that use them.
+        # Read names from every module the classes' inheritance reaches.
+        walked_modules = tuple(
+            dict.fromkeys(
+                (
+                    *core_modules(
+                        (
+                            core_holder.Holder,
+                            core_simulation.Simulation,
+                            core_builder.SimulationBuilder,
+                        )
+                    ),
+                    *(
+                        loaded_module(
+                            inspect.unwrap(getattr(core_simulation, name)).__module__
+                        )
+                        for name in core_functions
+                    ),
+                    core_holder,
+                    core_simulation,
+                    core_builder,
+                )
+            )
+        )
+
+        def core_value(name, *default):
+            """``name`` from the Core module that defines it, else as
+            simulation.py has it."""
+            return core_attribute(name, walked_modules, core_simulation, *default)
+
+        calculation_frames = core_value("_calculation_frames")
+        formula_simulation = core_value("_formula_simulation")
+        branch_clone = core_value("_branch_clone")
+        BranchClone = core_value("_BranchClone")
 
         person = types.SimpleNamespace(key="person", plural="people", is_person=True)
         member = types.SimpleNamespace(
@@ -198,6 +403,8 @@ class Backend:
         )
 
         class Holder:
+            _conversion_inputs = frozenset()
+
             def __init__(self, population, name):
                 self.population = population
                 self.simulation = population.simulation
@@ -252,6 +459,10 @@ class Backend:
                     self._holders[name] = Holder(self, name)
                 return self._holders[name]
 
+            def stored_definition(self, variable):
+                # The fixture never replaces a variable's definition.
+                return variable
+
             def clone(self, simulation, *args, **kwargs):
                 clone = Population(self.entity, simulation)
                 clone._holders = {
@@ -266,6 +477,12 @@ class Backend:
             group_entities = [household]
             data_modified = False
             auto_carry_over_input_variables = True
+
+            def preprocess_situation(self, situation, default_period=None):
+                # Core's build_from_entities calls this country hook before
+                # building a situation (policyengine-core PR 600); the
+                # fixture's one-person situation needs no groups filled in.
+                return situation
 
             def __init__(self):
                 self.cache_blacklist = list(cache_blacklist)
@@ -326,12 +543,22 @@ class Backend:
                 return types.SimpleNamespace(gov=types.SimpleNamespace(abolitions={}))
 
         system = System()
+        # From Core 3.49.22 build_from_entities checks each buffered input
+        # against the definition its population's entity gives, before it
+        # installs the population (policyengine-core PR 829).
+        person.get_variable = household.get_variable = system.get_variable
 
         class Simulation:
             _open_frames = None
             default_role = "member"
             default_input_period = "2024"
             default_calculation_period = "2024"
+            # From Core 3.39.0 the selected bodies read Simulation.read_only.
+            # This fixture never makes a simulation read-only.
+            read_only = False
+            # From Core 3.41.0 clone and get_branch pass on the current-law
+            # values supplied for a simulation; this fixture supplies none.
+            _supplied_current_law = None
 
             def __init__(self, tax_benefit_system=None, populations=None, **kwargs):
                 self.tax_benefit_system = tax_benefit_system or system
@@ -389,7 +616,7 @@ class Backend:
             def calculate(self, name, period):
                 # The country-free fixture has no tracer or concurrent
                 # formulas. Retain Core's public reader cache behavior while
-                # its installed _calculate body supplies the actual value.
+                # its selected _calculate body supplies the actual value.
                 period = as_period(period)
                 key = (name, period)
                 if key not in self._fast_cache:
@@ -397,7 +624,7 @@ class Backend:
                 return self._fast_cache[key]
 
             def _calculate(self, name, period):
-                raise AssertionError("Installed Core calculation body was not loaded")
+                raise AssertionError("Selected Core calculation body was not loaded")
 
             def check_macro_cache(self, *args):
                 return False
@@ -441,6 +668,10 @@ class Backend:
 
             def explicit_singular_entities(self, system, values):
                 return values
+
+            def get_count(self, plural):
+                # Every fixture population has one member.
+                return 1
 
             def register_variable(self, *args):
                 pass
@@ -505,15 +736,15 @@ class Backend:
             _formula_simulation=formula_simulation,
             _branch_clone=branch_clone,
             _BranchClone=BranchClone,
-            _note_unobserved_activity=core_simulation._note_unobserved_activity,
-            _taint_waiting_frames=core_simulation._taint_waiting_frames,
-            _frame_for=core_simulation._frame_for,
-            _RERUNS_AFTER_INPUT_CHANGE=core_simulation._RERUNS_AFTER_INPUT_CHANGE,
+            _note_unobserved_activity=core_value("_note_unobserved_activity"),
+            _taint_waiting_frames=core_value("_taint_waiting_frames"),
+            _frame_for=core_value("_frame_for"),
+            _RERUNS_AFTER_INPUT_CHANGE=core_value("_RERUNS_AFTER_INPUT_CHANGE"),
             nullcontext=nullcontext,
             directory_containing=lambda path: None,
-            PreservedUserInput=core_simulation.PreservedUserInput,
+            PreservedUserInput=core_value("PreservedUserInput"),
             StoreHistory=StoreHistory,
-            NpEncoder=core_simulation.NpEncoder,
+            NpEncoder=core_value("NpEncoder"),
             ETERNITY="eternity",
             YEAR="year",
             MONTH="month",
@@ -533,7 +764,46 @@ class Backend:
             # Core 3.33.13's build_default_simulation checks its count with
             # operator.index.
             operator=operator,
+            # Core 3.39.0 adds read-only simulations: its write routes first
+            # call refuse_on_read_only, and its calculation routes call
+            # make_non_writable for a read-only simulation. Earlier releases
+            # have neither name and never look them up.
+            refuse_on_read_only=core_value("refuse_on_read_only", None),
+            make_non_writable=core_value("make_non_writable", None),
+            # Core 3.41.0 builds the current-law copy on demand: clone and
+            # get_branch read each simulation's record of where its current-law
+            # values come from, which _current_law_source makes on first use.
+            _CurrentLawSource=core_value("_CurrentLawSource", None),
+            # Core 3.46.0 counts cache reads in a simulation that keeps
+            # calculation counts. The fixture keeps none, so _calculate never
+            # reads these labels.
+            STORED_VALUES=core_value("STORED_VALUES", None),
+            RETRY_RESULTS=core_value("RETRY_RESULTS", None),
+            # Core 3.48.0 records formula dependencies: _opens_recording_frame
+            # decorates _calculate and calculate_add, and clone reads how many
+            # recordings are open. The fixture opens none.
+            _opens_recording_frame=core_value("_opens_recording_frame", None),
+            _open_dependency_recordings=0,
+            _note_unrecorded_simulation=core_value("_note_unrecorded_simulation", None),
         )
+        if CORE_HAS_FRAMES_MODULE:
+            # From the split of Core's simulation.py, the selected bodies ask
+            # _frames whether a dependency recording is open, and read whether
+            # macro-cache writes have stopped from _CachedCalculation. The
+            # fixture opens no recording, and its own Simulation stands in for
+            # _CachedCalculation, as it stands in for Simulation before the
+            # split. Only an open recording counts changes, which no selected
+            # body does today; its stand-in counts nothing in case one does.
+            namespace.update(
+                _dependency_recordings_open=lambda: False,
+                _count_dependency_recording=lambda *args, **kwargs: None,
+                _CachedCalculation=Simulation,
+            )
+        # Later Core releases move parts of these routes into new functions.
+        # Take any the fixture doesn't replace from the installed Core.
+        for core_module in walked_modules:
+            for name, value in vars(core_module).items():
+                namespace.setdefault(name, value)
         holder_methods = (
             "clone",
             "_get_array_from_storage",
@@ -566,11 +836,23 @@ class Backend:
             "_stored_keys",
             "_forget_deleted_inputs",
         )
-        for name, method in execute(
-            core / "holders/holder.py", holder_methods, namespace, "Holder"
+        # From Core 3.39.0 delete_arrays refuses a read-only simulation and
+        # then calls _delete_arrays, which holds the deletion itself.
+        # From Core 3.49.28 Holder tracks formula-supplied conversion inputs.
+        holder_methods = holder_methods + tuple(
+            name
+            for name in (
+                "_delete_arrays",
+                "_conversion_input_wins",
+                "_purge_invalidated",
+            )
+            if hasattr(core_holder.Holder, name)
+        )
+        for name, method in execute_core_members(
+            core_holder.Holder, holder_methods, namespace
         ).items():
             setattr(Holder, name, method)
-        helper_source = core / "holders/helpers.py"
+        helper_source = Path(core_helpers_module.__file__)
         # Later compatible Core releases add helper calls to these routes.
         # Execute the installed helper bodies together so their internal
         # dependencies remain the real implementation across Core versions.
@@ -583,22 +865,23 @@ class Backend:
         helpers.__dict__.update(namespace)
         helpers.__dict__["__name__"] = helpers.__name__
         helpers.__dict__["__package__"] = "policyengine_core.holders"
-        core_helpers = execute(helper_source, helper_names, helpers.__dict__)
+        exec(compiled_definitions(helper_source), helpers.__dict__)
+        core_helpers = {name: helpers.__dict__[name] for name in helper_names}
         namespace.update(core_helpers)
         # Variable supplies this default handler for yearly FLOW variables.
         for variable in system.variables.values():
             variable.set_input = core_helpers["set_input_divide_by_period"]
         # Core 3.33.12 cleans overlapping raw seeds after a direct set_input;
         # 3.33.2 does this only in dispatch/divide helpers. Keep the reference
-        # model tied to the installed behavior rather than a version string.
+        # model tied to the selected behavior rather than a version string.
         self.cleans_raw_overlaps = "_drop_calculated_over_own_period" in core_helpers
-        simulation_source = core / "simulations/simulation.py"
         # _latest_input_key calls _end_order, which uses Core's calendar
-        # table even for yearly sources. Load that literal from the same
-        # installed module rather than maintaining a second calendar table.
+        # table even for yearly sources. Load that literal from the module
+        # that defines _end_order rather than maintaining a second calendar
+        # table.
         day_offsets = next(
             node.value
-            for node in source_tree(simulation_source).body
+            for node in source_tree(function_sources["_end_order"]).body
             if isinstance(node, ast.Assign)
             and any(
                 isinstance(target, ast.Name) and target.id == "_DAYS_BEFORE_MONTH"
@@ -606,11 +889,16 @@ class Backend:
             )
         )
         namespace["_DAYS_BEFORE_MONTH"] = ast.literal_eval(day_offsets)
-        execute(
-            simulation_source,
-            ("_end_order", "_latest_input_key", "_uprating_index_value"),
-            namespace,
-        )
+        for function_source in dict.fromkeys(function_sources.values()):
+            execute(
+                function_source,
+                tuple(
+                    name
+                    for name, defined_in in function_sources.items()
+                    if defined_in == function_source
+                ),
+                namespace,
+            )
         sim_methods = (
             "set_input",
             "delete_arrays",
@@ -621,6 +909,10 @@ class Backend:
             "clone",
             "get_branch",
             "apply_reform",
+            # From Core 3.34.8 apply_reform rebinds holders to the reformed
+            # system, and each existing branch to its own, before replaying
+            # inputs.
+            "_bind_to_tax_benefit_system",
             "_invalidate_all_caches",
             "drop_computed_arrays",
             "extract_person",
@@ -629,6 +921,7 @@ class Backend:
             "_get_recorded_input_array",
             "_calculate",
             "calculate_add",
+            "calculate_divide",
             "_cache_option_result",
             "_calculation_start",
             "_cache_result",
@@ -636,8 +929,19 @@ class Backend:
             "_input_set_meanwhile",
             "_drop_computed",
         )
-        for name, method in execute(
-            core / "simulations/simulation.py", sim_methods, namespace, "Simulation"
+        sim_methods = sim_methods + tuple(
+            name
+            for name in (
+                "_set_fallback_cache_status",
+                "_fallback_is_uncached",
+                "_uncached_fallback",
+                # From Core 3.41.0 clone and get_branch call it.
+                "_current_law_source",
+            )
+            if hasattr(core_simulation.Simulation, name)
+        )
+        for name, method in execute_core_members(
+            core_simulation.Simulation, sim_methods, namespace
         ).items():
             setattr(Simulation, name, method)
         builder_methods = (
@@ -647,11 +951,8 @@ class Backend:
             "build_from_entities",
             "finalize_variables_init",
         )
-        for name, method in execute(
-            core / "simulations/simulation_builder.py",
-            builder_methods,
-            namespace,
-            "SimulationBuilder",
+        for name, method in execute_core_members(
+            core_builder.SimulationBuilder, builder_methods, namespace
         ).items():
             setattr(Builder, name, method)
 
@@ -679,7 +980,7 @@ class Backend:
             _restore_count=lambda *args: None,
         )
         execute(
-            core / "tools/simulation_dumper.py",
+            Path(core_dumper_module.__file__),
             (
                 "dump_simulation",
                 "restore_simulation",
@@ -722,10 +1023,10 @@ class Backend:
             ),
             "policyengine_core.simulations.simulation": module(
                 "policyengine_core.simulations.simulation",
-                _note_input_change=core_simulation._note_input_change,
+                _note_input_change=core_value("_note_input_change"),
                 _calculation_frames=calculation_frames,
                 _taint_waiting_frames=namespace["_taint_waiting_frames"],
-                NpEncoder=core_simulation.NpEncoder,
+                NpEncoder=core_value("NpEncoder"),
             ),
             "policyengine_core.simulations.simulation_builder": module(
                 "policyengine_core.simulations.simulation_builder",
@@ -747,6 +1048,20 @@ class Backend:
                 "SOCIAL_SECURITY_INPUT_SOURCE", ROOT / "tools/social_security_inputs.py"
             )
         )
+        # The hook module imports the data-year projection's switch reader;
+        # run that module's unmodified source too, so the country stays
+        # unimported. This tree has no switch, which reads as off. The
+        # gate's own imports are supplied here, since only its definitions
+        # run. Its reader of a system's tree comes from policyengine_us.spm,
+        # which imports the country; for a system without spm's
+        # copy-on-write barrier, as here, that reader gives ``parameters``.
+        gate = {
+            "ParameterNotFoundError": ParameterNotFoundError,
+            "to_period": as_period,
+            "cache": cache,
+        }
+        exec(compiled_definitions(ROOT / "tools/social_security/stage1_gate.py"), gate)
+        gate["_tree_reader"] = lambda: own_parameters
         hook_module = module(
             "_social_security_state_hooks",
             json=json,
@@ -760,19 +1075,21 @@ class Backend:
             next_sequence_number=next_sequence_number,
             get_stored_input=namespace["get_stored_input"],
             to_period=as_period,
-            NpEncoder=core_simulation.NpEncoder,
-            ETERNITY="eternity",
+            NpEncoder=core_value("NpEncoder"),
+            MONTH=periods.MONTH,
+            _untraced=core_value("_untraced"),
+            WATCHED=gate["WATCHED"],
+            projection_on=gate["projection_on"],
+            switch_ever_on=gate["switch_ever_on"],
+            read_tree=gate["read_tree"],
         )
         self.stack.enter_context(
             patch.dict(sys.modules, {hook_module.__name__: hook_module})
         )
         hook_namespace = hook_module.__dict__
-        execute(
-            ROOT / "tools/period_branch.py", ("delete_input_values",), hook_namespace
-        )
         # Keep every assignment, class and function from the real hook module;
         # execute anew for each example so all mutable state stays private.
-        exec(compiled_hooks(hook_source), hook_namespace)
+        exec(compiled_definitions(hook_source), hook_namespace)
         hook_namespace["install_social_security_input_compatibility"]()
         self.Simulation = Simulation
         self.DelegatingSimulation = DelegatingSimulation

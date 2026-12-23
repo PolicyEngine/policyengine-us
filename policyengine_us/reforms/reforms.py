@@ -12,6 +12,12 @@ from .congress.romney.family_security_act import (
 from .cbo.payroll import (
     create_increase_taxable_earnings_for_social_security_reform,
 )
+from .cbo.head_of_household_child_limit import (
+    create_head_of_household_child_limit_reform,
+)
+from .cbo.itemized_deduction_value_cap import (
+    create_itemized_deduction_value_cap_reform,
+)
 from .ssa.owners_draw import create_owners_draw_reform
 from .congress.wyden_smith import create_ctc_expansion_reform
 from .biden.budget_2025 import (
@@ -253,6 +259,7 @@ from .aca import (
     create_aca_ptc_additional_bracket_reform,
     create_aca_ptc_simplified_bracket_reform,
     create_aca_ptc_700_fpl_cliff_reform,
+    create_aca_ptc_minimum_premium_reform,
 )
 from .cdcc import (
     create_cdcc_single_parent_work_requirement_reform,
@@ -292,9 +299,6 @@ from .refundable_credit_conversion import (
 
 from .states.ca.ab2591 import (
     create_ca_ab2591_reform,
-)
-from .states.ca.prop3 import (
-    create_ca_prop3_reform,
 )
 from .states.ga.sb520 import (
     create_ga_sb520_reform,
@@ -377,11 +381,17 @@ def create_structural_reforms_from_parameters(parameters, period):
     dc_tax_threshold_joint_ratio_reform = create_dc_tax_threshold_joint_ratio_reform(
         parameters, period
     )
+    head_of_household_child_limit = create_head_of_household_child_limit_reform(
+        parameters, period
+    )
     remove_head_of_household = create_remove_head_of_household_reform(
         parameters, period
     )
     increase_taxable_earnings_for_social_security_reform = (
         create_increase_taxable_earnings_for_social_security_reform(parameters, period)
+    )
+    itemized_deduction_value_cap = create_itemized_deduction_value_cap_reform(
+        parameters, period
     )
     medicare_and_investment_tax_increase = (
         create_medicare_and_investment_tax_increase_reform(parameters, period)
@@ -549,6 +559,7 @@ def create_structural_reforms_from_parameters(parameters, period):
         parameters, period
     )
     aca_ptc_700_fpl_cliff = create_aca_ptc_700_fpl_cliff_reform(parameters, period)
+    aca_ptc_minimum_premium = create_aca_ptc_minimum_premium_reform(parameters, period)
     cdcc_single_parent_work_requirement = (
         create_cdcc_single_parent_work_requirement_reform(parameters, period)
     )
@@ -566,7 +577,6 @@ def create_structural_reforms_from_parameters(parameters, period):
         parameters, period
     )
     ca_ab2591 = create_ca_ab2591_reform(parameters, period)
-    ca_prop3 = create_ca_prop3_reform(parameters, period)
     ga_sb520 = create_ga_sb520_reform(parameters, period)
     hi_hb2306_cdcc = create_hi_hb2306_cdcc_reform(parameters, period)
     nc_eitc = create_nc_eitc_reform(parameters, period)
@@ -611,8 +621,12 @@ def create_structural_reforms_from_parameters(parameters, period):
         winship_reform,
         dc_kccatc_reform,
         dc_tax_threshold_joint_ratio_reform,
+        # Listed before remove_head_of_household so the repeal wins when
+        # both are in effect.
+        head_of_household_child_limit,
         remove_head_of_household,
         increase_taxable_earnings_for_social_security_reform,
+        itemized_deduction_value_cap,
         ctc_expansion,
         medicare_and_investment_tax_increase,
         capital_gains_tax_increase,
@@ -707,6 +721,7 @@ def create_structural_reforms_from_parameters(parameters, period):
         aca_ptc_additional_bracket,
         aca_ptc_simplified_bracket,
         aca_ptc_700_fpl_cliff,
+        aca_ptc_minimum_premium,
         cdcc_single_parent_work_requirement,
         streamlined_eitc,
         ctc_linear_phase_out,
@@ -720,7 +735,6 @@ def create_structural_reforms_from_parameters(parameters, period):
         tx_rebate,
         al_hb527_overtime_deduction,
         ca_ab2591,
-        ca_prop3,
         ga_sb520,
         hi_hb2306_cdcc,
         nc_eitc,

@@ -22,8 +22,8 @@ the one list of state programs.
    the state rate less the family share, and the family owes tuition less that
    payment. The family owes less than its share when tuition falls below the
    state rate, and its share plus the excess when tuition reaches the state rate.
-   test_vt_ccfap_per_provider_properties covers families with more than one
-   child in care, where each program's invoice nets only its own payment.
+   With more than one child in care, one program's payment above its tuition
+   offsets another child's bill, and this test doesn't cover that case.
 
 The YAML cases pin single families. These read every dated block of the list and
 generate programs, years and amounts, which YAML can't express.
@@ -69,9 +69,16 @@ def test_latest_blocks_list_every_state_program():
         )
     }
     assert len(defined) == 51
-    for start, programs in blocks(PROGRAMS).items():
-        if start >= "2025":
-            assert set(programs) == defined, start
+    # Every block from 2024 on lists all 51 programs. With no such block the
+    # loop would check nothing and pass.
+    latest = {
+        start: programs
+        for start, programs in blocks(PROGRAMS).items()
+        if start >= "2024"
+    }
+    assert latest
+    for start, programs in latest.items():
+        assert set(programs) == defined, start
 
 
 def net_income_and_benefits(state, year, program, amount):

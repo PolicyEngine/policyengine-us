@@ -90,6 +90,344 @@
   output:
     is_medicaid_immigration_status_eligible: false
 
+# New York limits undocumented residents to emergency care, except during
+# pregnancy and the postpartum period and, from January 1, 2024, at age 65 or
+# older. Massachusetts gives them MassHealth Standard only during pregnancy
+# and the postpartum period. The all-ages flag in undocumented_immigrant reads
+# false for both states, so each case below turns on the pregnancy term or
+# the aged term alone.
+
+- name: Undocumented 35-year-old in New York fails the Medicaid immigration test in 2025
+  period: 2025
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 35
+    is_pregnant: false
+    state_code: NY
+  output:
+    # Not pregnant or postpartum, and under 65: false OR false = false.
+    is_medicaid_immigration_status_eligible: false
+
+- name: Undocumented 35-year-old in New York fails the Medicaid immigration test in 2017
+  period: 2017
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 35
+    is_pregnant: false
+    state_code: NY
+  output:
+    # Backdating carries the flag's false value to 2015: false OR false = false.
+    is_medicaid_immigration_status_eligible: false
+
+- name: Pregnant undocumented 30-year-old in New York passes the Medicaid immigration test in 2025
+  period: 2025
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 30
+    is_pregnant: true
+    state_code: NY
+  output:
+    # New York's pregnancy term is true and the person is pregnant: true.
+    is_medicaid_immigration_status_eligible: true
+
+- name: Pregnant undocumented 30-year-old in New York passes the Medicaid immigration test in 2017
+  period: 2017
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 30
+    is_pregnant: true
+    state_code: NY
+  output:
+    # Backdating carries the pregnancy term's true value to 2015: true.
+    is_medicaid_immigration_status_eligible: true
+
+- name: Undocumented New Yorker between 60 days and 12 months postpartum passes the Medicaid immigration test in 2025
+  period: 2025
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 30
+    is_pregnant: false
+    under_12_months_postpartum: true
+    state_code: NY
+  output:
+    # count_days_postpartum = 60, and New York's postpartum period reads 365
+    # days at 2025-01-01: 60 < 365 = true.
+    is_medicaid_immigration_status_eligible: true
+
+- name: Undocumented New Yorker between 60 days and 12 months postpartum fails the Medicaid immigration test in 2023
+  period: 2023
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 30
+    is_pregnant: false
+    under_12_months_postpartum: true
+    state_code: NY
+  output:
+    # New York's 365-day period starts 2023-03-01, so the model reads 60 days
+    # at 2023-01-01: 60 < 60 = false.
+    is_medicaid_immigration_status_eligible: false
+
+- name: Undocumented 70-year-old in New York fails the Medicaid immigration test in 2023
+  period: 2023
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 70
+    state_code: NY
+  output:
+    # New York's aged term is false at 2023-01-01 and true from 2024-01-01.
+    is_medicaid_immigration_status_eligible: false
+
+- name: Undocumented 70-year-old in New York passes the Medicaid immigration test in 2024
+  period: 2024
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 70
+    state_code: NY
+  output:
+    # New York's aged term is true at 2024-01-01, and 70 >= 65: true.
+    is_medicaid_immigration_status_eligible: true
+
+- name: Undocumented 70-year-old in New York passes the Medicaid immigration test in 2025
+  period: 2025
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 70
+    state_code: NY
+  output:
+    # New York's aged term is true at 2025-01-01, and 70 >= 65: true.
+    is_medicaid_immigration_status_eligible: true
+
+- name: Undocumented 64-year-old in New York fails the Medicaid immigration test in 2025
+  period: 2025
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 64
+    is_pregnant: false
+    state_code: NY
+  output:
+    # 64 >= 65 is false, and the person is not pregnant: false.
+    is_medicaid_immigration_status_eligible: false
+
+- name: Undocumented 65-year-old in New York passes the Medicaid immigration test in 2025
+  period: 2025
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 65
+    state_code: NY
+  output:
+    # 65 >= 65: true.
+    is_medicaid_immigration_status_eligible: true
+
+- name: Undocumented 8-year-old in New York fails the Medicaid immigration test in 2025
+  period: 2025
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 8
+    state_code: NY
+  output:
+    # Child Health Plus covers the child (is_chip_immigration_status_eligible).
+    # No Medicaid term applies: false.
+    is_medicaid_immigration_status_eligible: false
+
+- name: Undocumented 35-year-old in Massachusetts fails the Medicaid immigration test in 2025
+  period: 2025
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 35
+    is_pregnant: false
+    state_code: MA
+  output:
+    # Massachusetts reads false in the flag, and the person is not pregnant: false.
+    is_medicaid_immigration_status_eligible: false
+
+- name: Undocumented 70-year-old in Massachusetts fails the Medicaid immigration test in 2025
+  period: 2025
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 70
+    state_code: MA
+  output:
+    # Massachusetts's aged term is false: false.
+    is_medicaid_immigration_status_eligible: false
+
+- name: Pregnant undocumented 30-year-old in Massachusetts passes the Medicaid immigration test in 2025
+  period: 2025
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 30
+    is_pregnant: true
+    state_code: MA
+  output:
+    # Massachusetts's pregnancy term is true and the person is pregnant: true.
+    is_medicaid_immigration_status_eligible: true
+
+- name: Undocumented Massachusetts resident under 60 days postpartum passes the Medicaid immigration test in 2017
+  period: 2017
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 30
+    is_pregnant: false
+    under_60_days_postpartum: true
+    state_code: MA
+  output:
+    # count_days_postpartum = 0, and Massachusetts's postpartum period reads 60
+    # days at 2017-01-01: 0 < 60 = true.
+    is_medicaid_immigration_status_eligible: true
+
+# Between 60 days and 12 months after delivery, the result follows each
+# state's postpartum period, read on January 1.
+
+- name: Undocumented Massachusetts resident between 60 days and 12 months postpartum fails the Medicaid immigration test in 2022
+  period: 2022
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 30
+    is_pregnant: false
+    under_12_months_postpartum: true
+    state_code: MA
+  output:
+    # Massachusetts's 365-day period starts 2022-04-01, so the model reads 60
+    # days at 2022-01-01: 60 < 60 = false.
+    is_medicaid_immigration_status_eligible: false
+
+- name: Undocumented Massachusetts resident between 60 days and 12 months postpartum passes the Medicaid immigration test in 2023
+  period: 2023
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 30
+    is_pregnant: false
+    under_12_months_postpartum: true
+    state_code: MA
+  output:
+    # count_days_postpartum = 60, and Massachusetts's postpartum period reads
+    # 365 days at 2023-01-01: 60 < 365 = true.
+    is_medicaid_immigration_status_eligible: true
+
+- name: Undocumented New Yorker between 60 days and 12 months postpartum passes the Medicaid immigration test in 2024
+  period: 2024
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 30
+    is_pregnant: false
+    under_12_months_postpartum: true
+    state_code: NY
+  output:
+    # count_days_postpartum = 60, and New York's postpartum period reads 365
+    # days at 2024-01-01 (from 2023-03-01): 60 < 365 = true.
+    is_medicaid_immigration_status_eligible: true
+
+- name: Pregnant undocumented 17-year-old in New York passes both immigration tests in 2025
+  period: 2025
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 17
+    is_pregnant: true
+    state_code: NY
+  output:
+    # New York's pregnancy term is true and the person is pregnant: true.
+    is_medicaid_immigration_status_eligible: true
+    # New York's child term is true and 17 < 19: true.
+    is_chip_immigration_status_eligible: true
+
+# The pregnancy term compares days since delivery with the state's
+# postpartum period: fewer days than the period passes.
+
+- name: Undocumented New York resident 59 days postpartum passes the Medicaid immigration test in 2023
+  period: 2023
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 30
+    is_pregnant: false
+    count_days_postpartum: 59
+    state_code: NY
+  output:
+    # New York's period reads 60 days at 2023-01-01: 59 < 60 = true.
+    is_medicaid_immigration_status_eligible: true
+
+- name: Undocumented New York resident 60 days postpartum fails the Medicaid immigration test in 2023
+  period: 2023
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 30
+    is_pregnant: false
+    count_days_postpartum: 60
+    state_code: NY
+  output:
+    # New York's period reads 60 days at 2023-01-01: 60 < 60 = false.
+    is_medicaid_immigration_status_eligible: false
+
+- name: Undocumented New York resident 364 days postpartum passes the Medicaid immigration test in 2025
+  period: 2025
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 30
+    is_pregnant: false
+    count_days_postpartum: 364
+    state_code: NY
+  output:
+    # New York's period reads 365 days at 2025-01-01: 364 < 365 = true.
+    is_medicaid_immigration_status_eligible: true
+
+- name: Undocumented New York resident 365 days postpartum fails the Medicaid immigration test in 2025
+  period: 2025
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 30
+    is_pregnant: false
+    count_days_postpartum: 365
+    state_code: NY
+  output:
+    # New York's period reads 365 days at 2025-01-01: 365 < 365 = false.
+    is_medicaid_immigration_status_eligible: false
+
+- name: Undocumented Massachusetts resident 59 days postpartum passes the Medicaid immigration test in 2022
+  period: 2022
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 30
+    is_pregnant: false
+    count_days_postpartum: 59
+    state_code: MA
+  output:
+    # Massachusetts's period reads 60 days at 2022-01-01: 59 < 60 = true.
+    is_medicaid_immigration_status_eligible: true
+
+- name: Undocumented Massachusetts resident 60 days postpartum fails the Medicaid immigration test in 2022
+  period: 2022
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 30
+    is_pregnant: false
+    count_days_postpartum: 60
+    state_code: MA
+  output:
+    # Massachusetts's period reads 60 days at 2022-01-01: 60 < 60 = false.
+    is_medicaid_immigration_status_eligible: false
+
+- name: Undocumented Massachusetts resident 364 days postpartum passes the Medicaid immigration test in 2023
+  period: 2023
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 30
+    is_pregnant: false
+    count_days_postpartum: 364
+    state_code: MA
+  output:
+    # Massachusetts's period reads 365 days at 2023-01-01: 364 < 365 = true.
+    is_medicaid_immigration_status_eligible: true
+
+- name: Undocumented Massachusetts resident 365 days postpartum fails the Medicaid immigration test in 2023
+  period: 2023
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 30
+    is_pregnant: false
+    count_days_postpartum: 365
+    state_code: MA
+  output:
+    # Massachusetts's period reads 365 days at 2023-01-01: 365 < 365 = false.
+    is_medicaid_immigration_status_eligible: false
+
 - name: Eligible for federal Medicaid CA 
   period: 2024
   input:
@@ -107,6 +445,33 @@
     is_ca_medicaid_immigration_status_eligible: false
   output:
     is_medicaid_immigration_status_eligible: false
+
+# California began full-scope Medi-Cal for undocumented residents aged 19 to
+# 25 on January 1, 2020. Before that, no route in the formula covers a
+# nonpregnant one: the federal test fails, California reads false in
+# undocumented_immigrant and 0 in child_age_limit, and
+# is_ca_medicaid_immigration_status_eligible is false.
+- name: Undocumented 22-year-old in California is ineligible in 2018, before the 2020 expansion
+  period: 2018
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 22
+    is_pregnant: false
+    state_code: CA
+  output:
+    # false OR false OR (22 < 0 = false) OR false = false
+    is_medicaid_immigration_status_eligible: false
+
+- name: Undocumented 22-year-old in California is eligible in 2020
+  period: 2020
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 22
+    is_pregnant: false
+    state_code: CA
+  output:
+    # false OR false OR (22 < 0 = false) OR true = true
+    is_medicaid_immigration_status_eligible: true
 
 # 42 USC 1396b(v)(4): states that elected the lawfully residing option cover
 # children and pregnant individuals inside the five-year bar.
@@ -147,3 +512,581 @@
     state_code: TX
   output:
     is_medicaid_immigration_status_eligible: false
+
+# New Jersey has covered children under 19 regardless of immigration status
+# since January 1, 2023 (Cover All Kids), under its appropriations acts.
+- name: Case 19, undocumented 8-year-old in New Jersey is eligible in 2024.
+  period: 2024
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 8
+    state_code: NJ
+  output:
+    is_medicaid_immigration_status_eligible: true
+
+- name: Case 20, undocumented 19-year-old in New Jersey is past the under-19 age limit.
+  period: 2024
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 19
+    state_code: NJ
+  output:
+    is_medicaid_immigration_status_eligible: false
+
+- name: Case 21, DACA 17-year-old in New Jersey is eligible in 2024.
+  period: 2024
+  input:
+    immigration_status: DACA
+    age: 17
+    state_code: NJ
+  output:
+    is_medicaid_immigration_status_eligible: true
+
+- name: Case 22, undocumented 8-year-old in New Jersey is eligible from January 1, 2023.
+  period: 2023
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 8
+    state_code: NJ
+  output:
+    is_medicaid_immigration_status_eligible: true
+
+- name: Case 23, recent permanent resident on active duty in Texas is exempt from the five-year bar.
+  period: 2025
+  input:
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    years_since_us_entry: 2
+    is_military: true
+    age: 30
+    state_code: TX
+  output:
+    # 8 U.S.C. 1613(b)(2)(B) and 1612(b)(2)(C)
+    is_federal_medicaid_immigration_status_eligible: true
+    is_medicaid_immigration_status_eligible: true
+
+- name: Case 24, recent permanent resident veteran in Texas is exempt from the five-year bar.
+  period: 2025
+  input:
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    years_since_us_entry: 2
+    is_veteran: true
+    age: 30
+    state_code: TX
+  output:
+    # 8 U.S.C. 1613(b)(2)(A)
+    is_federal_medicaid_immigration_status_eligible: true
+    is_medicaid_immigration_status_eligible: true
+
+- name: Case 25, temporary protected status adult on active duty in Texas is not eligible, since the military exemption applies only to qualified noncitizens.
+  period: 2025
+  input:
+    immigration_status: TPS
+    is_military: true
+    age: 30
+    state_code: TX
+  output:
+    is_federal_medicaid_immigration_status_eligible: false
+    is_medicaid_immigration_status_eligible: false
+
+- name: Case 26, recent permanent resident on active duty in Texas stays exempt from the five-year bar after the October 2026 narrowing.
+  period: 2027
+  input:
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    years_since_us_entry: 2
+    is_military: true
+    age: 30
+    state_code: TX
+  output:
+    # 42 U.S.C. 1396b(v)(5)(B)(ii) keeps permanent residents; 8 U.S.C.
+    # 1613(b)(2)(B) still lifts their five-year bar.
+    is_federal_medicaid_immigration_status_eligible: true
+
+- name: Case 27, refugee on active duty in Texas fails the federal test after the October 2026 narrowing.
+  period: 2027
+  input:
+    immigration_status: REFUGEE
+    years_since_us_entry: 0
+    is_military: true
+    age: 30
+    state_code: TX
+  output:
+    # 42 U.S.C. 1396b(v)(5) drops refugees; the military exemption only lifts
+    # the five-year bar and cannot restore the status.
+    is_federal_medicaid_immigration_status_eligible: false
+
+- name: Case 28, dependent child of an active duty parent in Alabama is exempt from the five-year bar until the dependent-child ages run out.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+        is_military: true
+        is_tax_unit_head: true
+      person2:
+        age: 10
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+        is_tax_unit_dependent: true
+        is_tax_unit_spouse: false
+      person3:
+        age: 19
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+        is_tax_unit_dependent: true
+        is_tax_unit_spouse: false
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+      marital_unit3:
+        members: [person3]
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: AL
+  output:
+    # 8 U.S.C. 1613(b)(2)(C). Alabama does not elect the lawfully residing
+    # option, so the 10-year-old passes only through the military exemption.
+    # The 19-year-old is not a full-time student or disabled, so is past the
+    # dependent-child ages the model borrows from 7 CFR 273.4(a)(6)(ii)(G)(3).
+    is_snap_alien_military_connected: [true, true, false]
+    is_federal_medicaid_immigration_status_eligible: [true, true, false]
+
+# Rhode Island covers noncitizen children under 19 from July 1, 2022 (R.I.
+# Gen. Laws 42-12.3-4). The formula reads the age limit on January 1.
+- name: Case 29, undocumented 8-year-old in Rhode Island fails the Medicaid immigration test in 2022.
+  period: 2022
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 8
+    state_code: RI
+  output:
+    # The age limit reads 0 at 2022-01-01: 8 < 0 is false.
+    is_medicaid_immigration_status_eligible: false
+
+- name: Case 30, undocumented 8-year-old in Rhode Island passes the Medicaid immigration test in 2023.
+  period: 2023
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 8
+    state_code: RI
+  output:
+    # The age limit reads 19 at 2023-01-01: 8 < 19.
+    is_medicaid_immigration_status_eligible: true
+
+- name: Case 31, undocumented 18-year-old in Rhode Island passes the Medicaid immigration test in 2023.
+  period: 2023
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 18
+    state_code: RI
+  output:
+    # 18 < 19.
+    is_medicaid_immigration_status_eligible: true
+
+- name: Case 32, undocumented 19-year-old in Rhode Island is past the under-19 age limit.
+  period: 2023
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 19
+    state_code: RI
+  output:
+    # 19 < 19 is false.
+    is_medicaid_immigration_status_eligible: false
+
+# Maine covers children under 21 from July 1, 2022 (22 M.R.S. 3174-FFF).
+- name: Case 33, undocumented 8-year-old in Maine fails the Medicaid immigration test in 2022.
+  period: 2022
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 8
+    state_code: ME
+  output:
+    # The age limit reads 0 at 2022-01-01.
+    is_medicaid_immigration_status_eligible: false
+
+- name: Case 34, undocumented 20-year-old in Maine passes the Medicaid immigration test in 2023.
+  period: 2023
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 20
+    state_code: ME
+  output:
+    # The age limit reads 21 at 2023-01-01: 20 < 21.
+    is_medicaid_immigration_status_eligible: true
+
+- name: Case 35, undocumented 21-year-old in Maine is past the under-21 age limit.
+  period: 2023
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 21
+    state_code: ME
+  output:
+    # 21 < 21 is false.
+    is_medicaid_immigration_status_eligible: false
+
+# Vermont covers children under 19 and pregnant individuals from July 1,
+# 2022 (33 V.S.A. 2092; 2021 Acts and Resolves No. 48, section 4).
+- name: Case 36, undocumented 8-year-old in Vermont fails the Medicaid immigration test in 2022.
+  period: 2022
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 8
+    state_code: VT
+  output:
+    # The age limit reads 0 at 2022-01-01.
+    is_medicaid_immigration_status_eligible: false
+
+- name: Case 37, undocumented 18-year-old in Vermont passes the Medicaid immigration test in 2023.
+  period: 2023
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 18
+    state_code: VT
+  output:
+    # The age limit reads 19 at 2023-01-01: 18 < 19.
+    is_medicaid_immigration_status_eligible: true
+
+- name: Case 38, undocumented 19-year-old in Vermont is past the under-19 age limit.
+  period: 2023
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 19
+    state_code: VT
+  output:
+    # 19 < 19 is false, and the person is not pregnant.
+    is_medicaid_immigration_status_eligible: false
+
+- name: Case 39, pregnant undocumented 30-year-old in Vermont fails the Medicaid immigration test in 2022.
+  period: 2022
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 30
+    is_pregnant: true
+    state_code: VT
+  output:
+    # Vermont's pregnancy term reads false at 2022-01-01.
+    is_medicaid_immigration_status_eligible: false
+
+- name: Case 40, pregnant undocumented 30-year-old in Vermont passes the Medicaid immigration test in 2023.
+  period: 2023
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 30
+    is_pregnant: true
+    state_code: VT
+  output:
+    # Vermont's pregnancy term reads true at 2023-01-01.
+    is_medicaid_immigration_status_eligible: true
+
+- name: Case 41, undocumented Vermont resident between 60 days and 12 months postpartum fails the Medicaid immigration test in 2023.
+  period: 2023
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 30
+    is_pregnant: false
+    under_12_months_postpartum: true
+    state_code: VT
+  output:
+    # Vermont's 365-day postpartum period starts 2023-04-01, so the model reads
+    # 60 days at 2023-01-01. count_days_postpartum = 60: 60 < 60 is false.
+    is_medicaid_immigration_status_eligible: false
+
+- name: Case 42, undocumented Vermont resident between 60 days and 12 months postpartum passes the Medicaid immigration test in 2024.
+  period: 2024
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 30
+    is_pregnant: false
+    under_12_months_postpartum: true
+    state_code: VT
+  output:
+    # The postpartum period reads 365 days at 2024-01-01: 60 < 365.
+    is_medicaid_immigration_status_eligible: true
+
+- name: Case 43, undocumented 30-year-old in Vermont who is not pregnant fails the Medicaid immigration test in 2023.
+  period: 2023
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 30
+    state_code: VT
+  output:
+    # Vermont covers no other undocumented adults.
+    is_medicaid_immigration_status_eligible: false
+
+# Connecticut covers children aged 12 or younger from January 1, 2023 and
+# aged 15 or younger from July 1, 2024 (C.G.S. 17b-261(l)).
+- name: Case 44, undocumented 8-year-old in Connecticut fails the Medicaid immigration test in 2022.
+  period: 2022
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 8
+    state_code: CT
+  output:
+    # The age limit reads 0 at 2022-01-01.
+    is_medicaid_immigration_status_eligible: false
+
+- name: Case 45, undocumented 12-year-old in Connecticut passes the Medicaid immigration test in 2023.
+  period: 2023
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 12
+    state_code: CT
+  output:
+    # The age limit reads 13 at 2023-01-01: 12 < 13.
+    is_medicaid_immigration_status_eligible: true
+
+- name: Case 46, undocumented 13-year-old in Connecticut is past the age limit in 2023.
+  period: 2023
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 13
+    state_code: CT
+  output:
+    # 13 < 13 is false.
+    is_medicaid_immigration_status_eligible: false
+
+- name: Case 47, undocumented 15-year-old in Connecticut fails the Medicaid immigration test in 2024.
+  period: 2024
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 15
+    state_code: CT
+  output:
+    # The age limit rises to 16 on 2024-07-01, so it reads 13 at 2024-01-01.
+    is_medicaid_immigration_status_eligible: false
+
+- name: Case 48, undocumented 15-year-old in Connecticut passes the Medicaid immigration test in 2025.
+  period: 2025
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 15
+    state_code: CT
+  output:
+    # The age limit reads 16 at 2025-01-01: 15 < 16.
+    is_medicaid_immigration_status_eligible: true
+
+- name: Case 49, undocumented 16-year-old in Connecticut is past the age limit in 2025.
+  period: 2025
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 16
+    state_code: CT
+  output:
+    # 16 < 16 is false.
+    is_medicaid_immigration_status_eligible: false
+
+# Colorado covers children under 19 from January 1, 2025 (C.R.S.
+# 25.5-2-104, House Bill 22-1289).
+- name: Case 50, undocumented 8-year-old in Colorado fails the Medicaid immigration test in 2024.
+  period: 2024
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 8
+    state_code: CO
+  output:
+    # The age limit reads 0 at 2024-01-01.
+    is_medicaid_immigration_status_eligible: false
+
+- name: Case 51, undocumented 18-year-old in Colorado passes the Medicaid immigration test in 2025.
+  period: 2025
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 18
+    state_code: CO
+  output:
+    # The age limit reads 19 at 2025-01-01: 18 < 19.
+    is_medicaid_immigration_status_eligible: true
+
+- name: Case 52, undocumented 19-year-old in Colorado is past the under-19 age limit.
+  period: 2025
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 19
+    state_code: CO
+  output:
+    # 19 < 19 is false.
+    is_medicaid_immigration_status_eligible: false
+
+# Oregon covered children under 19 from January 1, 2018 (Senate Bill 558 of
+# 2017, Cover All Kids). From July 1, 2023 it covers undocumented residents
+# of every age through the all-ages flag, so the age limit returns to 0.
+- name: Case 53, undocumented 8-year-old in Oregon fails the Medicaid immigration test in 2017.
+  period: 2017
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 8
+    state_code: OR
+  output:
+    # The age limit reads 0 at 2017-01-01.
+    is_medicaid_immigration_status_eligible: false
+
+- name: Case 54, undocumented 8-year-old in Oregon passes the Medicaid immigration test in 2018.
+  period: 2018
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 8
+    state_code: OR
+  output:
+    # The age limit reads 19 at 2018-01-01: 8 < 19.
+    is_medicaid_immigration_status_eligible: true
+
+- name: Case 55, undocumented 18-year-old in Oregon passes the Medicaid immigration test in 2023.
+  period: 2023
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 18
+    state_code: OR
+  output:
+    # The age limit still reads 19 at 2023-01-01: 18 < 19.
+    is_medicaid_immigration_status_eligible: true
+
+- name: Case 56, undocumented 19-year-old in Oregon fails the Medicaid immigration test in 2023.
+  period: 2023
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 19
+    state_code: OR
+  output:
+    # 19 < 19 is false, the all-ages flag reads false at 2023-01-01 and the
+    # person is not 65 or older.
+    is_medicaid_immigration_status_eligible: false
+
+- name: Case 57, DACA 17-year-old in Oregon passes the Medicaid immigration test in 2023.
+  period: 2023
+  input:
+    immigration_status: DACA
+    age: 17
+    state_code: OR
+  output:
+    # The age limit applies whatever the status: 17 < 19.
+    is_medicaid_immigration_status_eligible: true
+
+- name: Case 58, DACA 17-year-old in Oregon fails the Medicaid immigration test in 2024.
+  period: 2024
+  input:
+    immigration_status: DACA
+    age: 17
+    state_code: OR
+  output:
+    # The age limit reads 0 at 2024-01-01, and the all-ages flag applies to
+    # undocumented status only. The Healthier Oregon variables cover DACA.
+    is_medicaid_immigration_status_eligible: false
+
+- name: Case 59, undocumented 8-year-old in Oregon passes the Medicaid immigration test in 2024 through the all-ages flag.
+  period: 2024
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 8
+    state_code: OR
+  output:
+    # The age limit reads 0 and the all-ages flag reads true at 2024-01-01.
+    is_medicaid_immigration_status_eligible: true
+
+# Oregon covered undocumented adults aged 55 or older from July 1, 2022
+# (House Bill 3352 of 2021), a year before it covered every age.
+- name: Case 60, undocumented 70-year-old in Oregon fails the Medicaid immigration test in 2022.
+  period: 2022
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 70
+    state_code: OR
+  output:
+    # Oregon's aged term reads false at 2022-01-01.
+    is_medicaid_immigration_status_eligible: false
+
+- name: Case 61, undocumented 70-year-old in Oregon passes the Medicaid immigration test in 2023.
+  period: 2023
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 70
+    state_code: OR
+  output:
+    # Oregon's aged term reads true at 2023-01-01, and 70 >= 65.
+    is_medicaid_immigration_status_eligible: true
+
+- name: Case 62, undocumented 65-year-old in Oregon passes the Medicaid immigration test in 2023.
+  period: 2023
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 65
+    state_code: OR
+  output:
+    # 65 >= 65.
+    is_medicaid_immigration_status_eligible: true
+
+- name: Case 63, undocumented 64-year-old in Oregon fails the Medicaid immigration test in 2023.
+  period: 2023
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 64
+    state_code: OR
+  output:
+    # 64 >= 65 is false. Oregon's coverage at ages 55 through 64 in that year
+    # is not modeled.
+    is_medicaid_immigration_status_eligible: false
+
+- name: Case 64, undocumented 70-year-old in Oregon passes the Medicaid immigration test in 2024 through the all-ages flag.
+  period: 2024
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 70
+    state_code: OR
+  output:
+    # Oregon's aged term reads false and the all-ages flag reads true at
+    # 2024-01-01.
+    is_medicaid_immigration_status_eligible: true
+
+# Vermont's Immigrant Health Insurance Plan covers only residents "who are
+# otherwise uninsured" (33 V.S.A. 2092(b)), so other health coverage closes the
+# state-funded route. Cases 36 through 43 have no other coverage.
+- name: Case 65, undocumented 8-year-old in Vermont with employer-sponsored insurance fails the Medicaid immigration test in 2023.
+  period: 2023
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 8
+    has_esi: true
+    state_code: VT
+  output:
+    # 8 < 19, but the child is insured.
+    is_medicaid_immigration_status_eligible: false
+
+- name: Case 66, pregnant undocumented 30-year-old in Vermont with employer-sponsored insurance fails the Medicaid immigration test in 2023.
+  period: 2023
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 30
+    is_pregnant: true
+    has_esi: true
+    state_code: VT
+  output:
+    # Vermont's pregnancy term reads true at 2023-01-01, but the person is
+    # insured.
+    is_medicaid_immigration_status_eligible: false
+
+- name: Case 67, citizen 8-year-old in Vermont with employer-sponsored insurance passes the Medicaid immigration test.
+  period: 2023
+  input:
+    immigration_status: CITIZEN
+    age: 8
+    has_esi: true
+    state_code: VT
+  output:
+    # The federal test has no insurance condition.
+    is_medicaid_immigration_status_eligible: true
+
+- name: Case 68, undocumented 8-year-old in Rhode Island with employer-sponsored insurance passes the Medicaid immigration test in 2023.
+  period: 2023
+  input:
+    immigration_status: UNDOCUMENTED
+    age: 8
+    has_esi: true
+    state_code: RI
+  output:
+    # The insurance condition is Vermont's alone: 8 < 19.
+    is_medicaid_immigration_status_eligible: true
