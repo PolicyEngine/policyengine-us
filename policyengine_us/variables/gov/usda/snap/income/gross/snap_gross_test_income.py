@@ -67,8 +67,11 @@ class snap_gross_test_income(Variable):
         )
         # 7 USC 2014(c) bars a household whose income exceeds the limit. One
         # whose actual income is at the limit doesn't, though rounding two of
-        # its amounts up can add a dollar.
-        actual = np.round(full_count_income(keep_cents(rounding)), 2)
+        # its amounts up can add a dollar. A limit of 200 percent of the
+        # guideline can end in part of a cent, so income isn't rounded up to a
+        # cent either.
+        with_cents = full_count_income(keep_cents(rounding))
+        actual = min_(with_cents, np.round(with_cents, 2))
         rounds = rounding.amount != KEEP_CENTS
         tested = gross_income - rounds * max_(rounded - actual, 0)
         # A state can keep cents and still ignore an excess of under a dollar.

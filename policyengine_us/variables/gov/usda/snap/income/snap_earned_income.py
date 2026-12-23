@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
+    KEEP_CENTS,
     round_snap_amount,
     snap_rounding,
 )
@@ -25,9 +26,23 @@ def counted_earned_income(spm_unit, period, share, rounding):
         unit_net * counted_weight / where(unit_gross > 0, unit_gross, 1)
     )
     each_income = rounding.each_income
-    total = spm_unit.sum(
-        round_snap_amount(employment * share, spm_unit.project(each_income))
-    ) + round_snap_amount(counted_self_employment, each_income)
+    person_each_income = spm_unit.project(each_income)
+    # Where each amount rounds, each member's part of self-employment income does.
+    counted_by_person = (
+        spm_unit.project(unit_net / where(unit_gross > 0, unit_gross, 1))
+        * gross_self_employment
+        * countable
+        * share
+    )
+    counted_self_employment = where(
+        each_income == KEEP_CENTS,
+        counted_self_employment,
+        spm_unit.sum(round_snap_amount(counted_by_person, person_each_income)),
+    )
+    total = (
+        spm_unit.sum(round_snap_amount(employment * share, person_each_income))
+        + counted_self_employment
+    )
     return max_(round_snap_amount(total, rounding.amount), 0)
 
 

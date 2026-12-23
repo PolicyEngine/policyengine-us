@@ -392,3 +392,34 @@
       2016: NY
   output:
     meets_tanf_non_cash_gross_income_test: true
+
+- name: A Massachusetts family exactly at 200% of the guideline passes, though rounding lifts its income
+  # 200% of $26,650 is $53,300 a year. A month is $4,441 and two-thirds of a dollar,
+  # which Massachusetts rounds to $4,442 for the benefit. The limit is
+  # tested with actual income.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: {2026: 53_300}, weekly_hours_worked_before_lsr: 40}
+      older: {age: 8, is_tax_unit_dependent: true}
+      younger: {age: 6, is_tax_unit_dependent: true}
+    spm_units:
+      spm_unit:
+        members: [parent, older, younger]
+        housing_cost: {2026: 18_000}
+        childcare_expenses: {2026: 12_000}
+        tanf: 0
+    tax_units:
+      tax_unit:
+        members: [parent, older, younger]
+    households:
+      household:
+        members: [parent, older, younger]
+        state_code: MA
+  output:
+    snap_gross_income: 4_442
+    # 53,300 / 12
+    snap_gross_test_income: 4_441.6667
+    meets_tanf_non_cash_gross_income_test: true
+    is_snap_eligible: true
