@@ -1322,6 +1322,34 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12120
   state: ruled
   note: The readings give the same amount for a totally unemployed claimant, whose 12 full payments reach the 12 × weekly benefit cap. They differ only when partial earnings reduce the weekly payment below the weekly benefit. The same handbook's glossary, page 17, defines the maximum benefit amount as "The total amount of benefits you may receive during the benefit year."
+- id: us-az:adoption-subtraction-separate-limit
+  program: income-tax
+  years:
+    from: 2023
+    to: 2025
+    type: tax
+  question: When spouses file separate Arizona returns for 2023 through 2025, does the $40,000 limit on the adoption expense subtraction apply to each spouse or to the couple?
+  sources:
+  - kind: statute
+    citation: Laws 2023, chapter 147 (S.B. 1734), section 2(A) (PDF page 3)
+    url: https://www.azleg.gov/legtext/56leg/1R/laws/0147.pdf#page=3
+  - kind: statute
+    citation: A.R.S. 43-1022(12)
+    url: https://www.azleg.gov/ars/43/01022.htm
+  - kind: instructions
+    citation: 2025 Form 140 instructions, other subtractions, item D (PDF page 17)
+    url: https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf#page=17
+  readings:
+    statute: Section 2(A) applies "notwithstanding any other law". For a couple filing separate returns, it says "the total subtractions allowed to each spouse may not exceed $40,000", so each return has its own limit. Section 43-1022(12) words its $3,000 and $10,000 limits differently, as "the total subtractions allowed both husband and wife".
+    other: Item D says "the total subtraction taken by both you and your spouse cannot exceed $ 40,000", so the two returns share one limit.
+  example: A couple adopts two children in 2025 and pays $30,000 for each. Each spouse files separately and subtracts $30,000 for one child. The act allows both subtractions, $60,000 in all. The instructions stop the couple at $40,000, which adds $20,000 x 2.5% = $500 of tax.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/az/tax/income/subtractions/adoption/max_amount.yaml
+    prs: []
+  state: unreviewed
+  note: The 2023 and 2024 instructions, page 17, print the same limit for the couple. Section 2(A) also caps "the subtraction amount" at $40,000 and lets a couple divide "the subtraction" between them, so a reader could reach the instructions' result from the act itself. PE-US follows the words "to each spouse", because section 43-1022(12) says "both husband and wife" where it means one limit for the couple. The conflict ends with 2025, because section 43-1022(12)(c) sets one $10,000 limit for both returns from 2026.
 - id: us-az:claim-of-right-addback-condition
   program: income-tax
   years:
