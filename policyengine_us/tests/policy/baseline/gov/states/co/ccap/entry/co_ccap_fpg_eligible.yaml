@@ -50,3 +50,32 @@
   output:
     # 144 / 12 x 2.35 = 28.20.
     co_ccap_fpg_eligible: [true, false]
+
+- name: A neighbor that names its county by string leaves a Douglas County family on Douglas County's limit
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      neighbor: {age: 30}
+    spm_units:
+      spm_unit:
+        members: [parent]
+        co_ccap_countable_income: 2.5
+        spm_unit_fpg: 12
+      other_spm_unit:
+        members: [neighbor]
+        co_ccap_countable_income: 2.5
+        spm_unit_fpg: 12
+    households:
+      # Core gives this household a blank county_str. Douglas County's limit is
+      # 270% of poverty and Denver's, the fallback, is 235%.
+      household:
+        members: [parent]
+        state_code: CO
+        county: DOUGLAS_COUNTY_CO
+      other_household:
+        members: [neighbor]
+        state_code: CO
+        county_str: DENVER_COUNTY_CO
+  output:
+    co_ccap_fpg_eligible: [true, false]
