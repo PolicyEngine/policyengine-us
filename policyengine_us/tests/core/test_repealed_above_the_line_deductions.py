@@ -52,7 +52,11 @@ HOUSEHOLDS = {
     },
     "AZ": {
         "employment_income": 60_000,
-        "qualified_adoption_assistance_expense": 2_500,
+        "child": {
+            "age": 8,
+            "unreimbursed_adoption_expenses": 2_500,
+            "adopted_this_year": True,
+        },
     },
     "CA": {"employment_income": 60_000, "health_savings_account_ald": 2_000},
     # Interest keeps AGI above the WATCA exemption ($64,400) without raising
@@ -99,7 +103,7 @@ HOUSEHOLDS = {
         "alimony_expense": 3_600,
         "divorce_year": 2010,
     },
-    "OK": {"self_employment_income": 6_000, "child": True},
+    "OK": {"self_employment_income": 6_000, "child": {"age": 8}},
     "VT": {"employment_income": 60_000, "student_loan_interest": 2_000},
     # Income that phases out part of the deduction, more so in Wisconsin.
     "WI": {
@@ -153,9 +157,9 @@ def situation():
     for place, amounts in HOUSEHOLDS.items():
         amounts = {"age": 40, **amounts}
         members = [place]
-        if amounts.pop("child", False):
+        if child := amounts.pop("child", None):
             members.append(f"{place} child")
-            result["people"][members[1]] = {"age": {YEAR: 8}}
+            result["people"][members[1]] = {k: {YEAR: v} for k, v in child.items()}
         unit = {
             name: {YEAR: amounts.pop(name)}
             for name in list(amounts)
