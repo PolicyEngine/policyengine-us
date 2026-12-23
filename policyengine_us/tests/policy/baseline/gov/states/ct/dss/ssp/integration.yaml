@@ -1041,3 +1041,113 @@
     ct_ssp_countable_income: [40, 50]
     ct_ssp_person: [35, 25]
     ct_ssp: 60
+
+- name: Case 32, unearned income entered as a total is an income source.
+  period: 2026-01
+  input: {<<: *facility, ssi_unearned_income: 720}
+  output:
+    # $720 / 12 = $60. SSI counts $60 - $20 = $40, over its $30 rate.
+    ssi: 0
+    ct_ssp_countable_income: 60
+    ct_ssp_eligible_person: true
+    # $75 - $60 = $15.
+    ct_ssp_person: 15
+
+- name: Case 33, a business loss does not cancel unearned income entered as a total.
+  period: 2026-01
+  input:
+    <<: *facility
+    ssi_unearned_income: 720
+    self_employment_income: -720
+  output:
+    ssi: 0
+    ct_ssp_countable_income: 60
+    ct_ssp_eligible_person: true
+    # $75 - $60 = $15.
+    ct_ssp_person: 15
+
+- name: Case 34, the SSI limit is judged in whole cents.
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      tie_one:
+        <<: *resident
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 455.55
+        social_security_retirement: 72.85
+        veterans_benefits: 71.60
+      tie_two:
+        <<: *resident
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 28.51
+        social_security_retirement: 533.03
+        veterans_benefits: 38.46
+      under_a_cent_payable:
+        <<: *resident
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 599.99
+      one_cent_payable:
+        <<: *resident
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 599.88
+      one_cent_over:
+        <<: *resident
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 600.12
+    marital_units:
+      a: {members: [tie_one]}
+      b: {members: [tie_two]}
+      c: {members: [under_a_cent_payable]}
+      d: {members: [one_cent_payable]}
+      e: {members: [one_cent_over]}
+    tax_units:
+      a: {members: [tie_one]}
+      b: {members: [tie_two]}
+      c: {members: [under_a_cent_payable]}
+      d: {members: [one_cent_payable]}
+      e: {members: [one_cent_over]}
+    spm_units:
+      a: {members: [tie_one]}
+      b: {members: [tie_two]}
+      c: {members: [under_a_cent_payable]}
+      d: {members: [one_cent_payable]}
+      e: {members: [one_cent_over]}
+    households:
+      a: {members: [tie_one], state_code: CT}
+      b: {members: [tie_two], state_code: CT}
+      c: {members: [under_a_cent_payable], state_code: CT}
+      d: {members: [one_cent_payable], state_code: CT}
+      e: {members: [one_cent_over], state_code: CT}
+  output:
+    # The first two residents have exactly $600 / 12 = $50.00 a month, and the
+    # third has $49.999. SSI would pay $30 - ($50 - $20) = $0.00 to each.
+    # $599.88 / 12 = $49.99 leaves $0.01 of SSI payable. $600.12 / 12 = $50.01
+    # leaves none.
+    ct_ssp_eligible_person: [true, true, true, false, true]
+    # $75 - $50.00 = $25.00 and $75 - $50.01 = $24.99.
+    ct_ssp_person: [25, 25, 25, 0, 24.99]
+
+- name: Case 35, a fraction of a cent of SSI is not SSI receipt.
+  period: 2026-01
+  input:
+    people:
+      pensioner:
+        <<: *resident
+        taxable_pension_income: 959.99
+      spouse:
+        <<: *resident
+    marital_units:
+      couple: {members: [pensioner, spouse]}
+    tax_units:
+      couple: {members: [pensioner, spouse]}
+    spm_units:
+      couple: {members: [pensioner, spouse]}
+    households:
+      facility: {members: [pensioner, spouse], state_code: CT}
+  output:
+    # $959.99 / 12 = $79.999. SSI counts ($79.999 - $20) / 2 = $29.9996 for each,
+    # which leaves $0.0004 of the $30 rate. The spouse has no other income.
+    # The pensioner's $79.999 exceeds the $75 allowance.
+    ct_ssp_eligible_person: [false, false]
+    ct_ssp_person: [0, 0]

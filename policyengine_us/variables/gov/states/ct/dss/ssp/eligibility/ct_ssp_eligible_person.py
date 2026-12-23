@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_gross_unearned_sources import (
     ssi_gross_unearned_sources,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_spouse._spouse_unearned_income_ssi_excludes import (
+    spouse_unearned_income_ssi_excludes,
+)
 
 
 class ct_ssp_eligible_person(Variable):
@@ -26,21 +29,40 @@ class ct_ssp_eligible_person(Variable):
         # § 17b-600 covers people who receive SSI and people who, "except for
         # income, would be eligible" for it. UPM 3030.05 B.1 asks the second
         # group for "some other source of countable income in excess of the SSI
-        # amount for which the individual would qualify". Someone who could
-        # receive SSI but does not is in neither group.
+        # amount for which the individual would qualify", or for that much
+        # income deemed to them. Someone who could receive SSI but does not is
+        # in neither group.
         # § 17b-106(b) requires payment to facility residents who receive
         # Medicaid and SSI. The manual's budget for facility residents (UPM
         # 5030.15 C.1) also counts other income, so both groups apply to them.
-        receives_ssi = person("ssi", period) > 0
-        over_income_for_ssi = person("uncapped_ssi", period) <= 0
+        # Compare whole cents in double precision, so a fraction of a cent does
+        # not decide whether SSI is payable.
+        ssi_cents = np.round(np.asarray(person("ssi", period), dtype=np.float64) * 100)
+        payable_ssi_cents = np.round(
+            np.asarray(person("uncapped_ssi", period), dtype=np.float64) * 100
+        )
+        receives_ssi = ssi_cents > 0
+        over_income_for_ssi = payable_ssi_cents <= 0
+
         # Test each source by itself, so a loss in one source does not cancel
-        # a payment from another.
-        sources = [
+        # a payment from another. Test the totals too, for income entered
+        # without its source, and the deemed income that ct_ssp_gross_income
+        # and ct_ssp_countable_income include.
+        income = [
             *parameters(period).gov.ssa.ssi.income.sources.earned,
             *ssi_gross_unearned_sources(parameters, period),
+            "ssi_earned_income",
+            "ssi_gross_unearned_income",
+            "ssi_earned_income_deemed_from_ineligible_spouse_monthly",
+            "ssi_unearned_income_deemed_from_ineligible_spouse_monthly",
         ]
         has_other_income = np.any(
-            [person(source, period) > 0 for source in sources], axis=0
+            [person(source, period) > 0 for source in income], axis=0
+        ) | (
+            spouse_unearned_income_ssi_excludes(
+                person, period, person("ssi_gross_unearned_income", period)
+            )
+            > 0
         )
         has_income_to_supplement = receives_ssi | (
             over_income_for_ssi & has_other_income
