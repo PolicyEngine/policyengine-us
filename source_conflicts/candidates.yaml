@@ -32428,6 +32428,57 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12191
   state: ruled
   note: When both spouses are monetarily eligible the model credits every allowance to the tax-unit head and pays the other spouse none; the statute does not say which spouse receives them. The $5 child amount is payable "if such eligible employe has no spouse"; read literally, a claimant whose spouse also qualifies has a spouse and would get no $5 child amount. The model instead follows the guide's wording ("If you have no dependent spouse, you can receive $5 weekly for one dependent child, plus $3 weekly for a second dependent child"), so the head receives $5 + $3. Because the model treats every spouse who does not qualify as a dependent spouse, the two wordings differ only for couples in which both spouses qualify. The guide also defines a dependent child as an "unmarried child, stepchild or adopted child who is under 18 years of age", while section 404(e)(3) says "any child or stepchild"; the model does not test the child's marital status. PolicyEngine follows the statute's 'only one of them' and credits the allowances to the tax-unit head. For the first child, it reads 'has no spouse' with the guide as having no dependent spouse, so that a couple in which both spouses qualify still receives the $5 amount; read literally, the household would lose the $5 amount that neither spouse could then receive.
+- id: us-ma:ui-requalifying-uncovered-service
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does pay for work that chapter 151A excludes from covered employment count toward Massachusetts's requalifying wage test when the employer is subject to the chapter?
+  sources:
+  - kind: statute
+    citation: M.G.L. c. 151A, § 31
+    url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151A/Section31
+  - kind: statute
+    citation: M.G.L. c. 151A, § 1(h) and (s)
+    url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151A/Section1
+  - kind: manual
+    citation: DUA Adjudication Handbook, chapter 3, section 5 (Rev. March 1, 2020), printed pages 30-32, copy on a legal-aid site
+    url: https://www.masslegalservices.org/system/files/library/Chapter%203%20-%20Monetary%20determinations-%20Final%203-1-2020.pdf
+  readings:
+    statute: No. The claimant must have been "paid wages for such service", and § 1(s) defines wages as "every form of remuneration of an employee subject to this chapter for employment by an employer".
+    other: 'Yes. The handbook says that "the services performed during the previous benefit year need not be covered, but the employer must have been subject to Chapter 151A and an employer-employee relationship must have existed."'
+  example: A claimant was paid at a $300 weekly rate in an earlier benefit year. Since it began, the only pay is $900 from a student job at the college the claimant attends, which § 6(k) excludes from employment, and the college is subject to the chapter. The test needs 3 × $300 = $900. The statute counts none of it, so the claimant can't be paid in the later year; the handbook counts all of it.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ma/dua/unemployment_insurance/ma_ui.py
+    prs: []
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The model tests the amount entered, and ma_ui tells users to leave out pay for work that the chapter excludes.
+- id: us-ma:ui-requalifying-wage-end-date
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Until what date do wages count toward Massachusetts's requalifying wage test?
+  sources:
+  - kind: statute
+    citation: M.G.L. c. 151A, § 31
+    url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151A/Section31
+  - kind: manual
+    citation: DUA Adjudication Handbook, chapter 3, section 5 (Rev. March 1, 2020), printed pages 30-32, copy on a legal-aid site
+    url: https://www.masslegalservices.org/system/files/library/Chapter%203%20-%20Monetary%20determinations-%20Final%203-1-2020.pdf
+  readings:
+    statute: Silent. No one "may receive benefits in a subsequent benefit year unless, since the beginning of the previous benefit year", the wages have been paid. The section gives a start and no end, so it can be read to let wages paid after the new claim is filed lift the bar.
+    other: The effective date of the new claim. The handbook says that the wages "must have been paid to the claimant prior to the effective date of the new claim."
+  example: A claimant was paid at a $300 weekly rate in an earlier benefit year and needs 3 × $300 = $900. By the effective date of the new claim $700 has been paid, and $200 more is paid two weeks later. The handbook counts $700, so the claimant can't be paid. Read without an end date, the statute would let the claimant be paid once the $200 arrives.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ma/dua/unemployment_insurance/ma_ui.py
+    prs: []
+  state: ruled
+  note: The statute names no end date, so ma_ui tells users to follow the handbook's.
 - id: us-pa:ui-requalifying-exact-amount
   program: unemployment-insurance
   years:

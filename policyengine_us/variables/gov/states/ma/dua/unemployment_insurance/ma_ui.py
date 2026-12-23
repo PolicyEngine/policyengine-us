@@ -45,10 +45,10 @@ class ma_ui(Variable):
     - Another state's wages, and federal wages: § 31 does not name them.
       Section 66(c) authorizes arrangements under which work or pay that
       counts under another state's or the federal law is treated as wages for
-      employment; we found none that names § 31. On a federal civilian
-      employee's claim, federal service assigned to Massachusetts counts as if
-      Massachusetts law covered it (5 U.S.C. § 8502(b)). The model counts
-      whatever is entered.
+      employment; we found none that names § 31. On a claim based on federal
+      civilian or qualifying military service, the federal service assigned to
+      Massachusetts counts as if Massachusetts law covered it (5 U.S.C.
+      §§ 8502(b) and 8521). The model counts whatever is entered.
     - Whether a claimant who falls short can file again at once after earning
       enough is not settled, so the model does not assume it.
     - The claim-history inputs carry over: a later year without its own values
@@ -94,6 +94,7 @@ class ma_ui(Variable):
         # 36 Mass. App. Ct. 215 (1994)
         "https://static.case.law/mass-app-ct/36/cases/0215-01.json",
         "https://www.law.cornell.edu/uscode/text/5/8502",
+        "https://www.law.cornell.edu/uscode/text/5/8521",
         # PDF page 35
         "https://www.mass.gov/doc/the-employers-guide-to-unemployment-insurance/download#page=35",
     )
