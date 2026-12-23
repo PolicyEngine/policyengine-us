@@ -685,3 +685,96 @@
     tn_ui_meets_requalifying_test: false
     tn_ui_monetarily_eligible: false
     tn_ui: 0
+
+- name: Case 30, claimants above again, and the earlier year paid nothing.
+  period: 2026
+  input:
+    people:
+      person1: # Case 10
+        tn_ui_high_quarter_wages: 6_000
+        tn_ui_second_high_quarter_wages: 2_500
+        tn_ui_base_period_wages: 10_500
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+      person2: # Case 16
+        tn_ui_high_quarter_wages: 6_000
+        tn_ui_second_high_quarter_wages: 2_500
+        tn_ui_base_period_wages: 9_750
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 250
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_249.996
+    households:
+      household:
+        members:
+          - person1
+          - person2
+        state_code: TN
+  output:
+    # Each person repeats the claimant of the case named beside them, with an earlier
+    # year that paid nothing. The result is the same.
+    tn_ui_meets_requalifying_test:
+      - false # Case 10
+      - true # Case 16
+    tn_ui_monetarily_eligible:
+      - false # Case 10
+      - true # Case 16
+
+- name: Case 31, claimants above again, and the earlier year is marked only as paid.
+  period: 2026
+  input:
+    people:
+      person1: # Case 10
+        tn_ui_high_quarter_wages: 6_000
+        tn_ui_second_high_quarter_wages: 2_500
+        tn_ui_base_period_wages: 10_500
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+      person2: # Case 13
+        tn_ui_high_quarter_wages: 6_000
+        tn_ui_second_high_quarter_wages: 2_500
+        tn_ui_base_period_wages: 9_300
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 150
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 800
+      person3: # Case 15
+        tn_ui_high_quarter_wages: 6_000
+        tn_ui_second_high_quarter_wages: 2_500
+        tn_ui_base_period_wages: 9_749.99
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 250
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_249.99
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+      person4: # Case 16
+        tn_ui_high_quarter_wages: 6_000
+        tn_ui_second_high_quarter_wages: 2_500
+        tn_ui_base_period_wages: 9_750
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 250
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_249.996
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+        state_code: TN
+  output:
+    # Each person repeats the claimant of the case named beside them, with the earlier
+    # year marked only as paid. The result is the same.
+    tn_ui_meets_requalifying_test:
+      - false # Case 10
+      - true # Case 13
+      - false # Case 15
+      - true # Case 16
+    tn_ui_monetarily_eligible:
+      - false # Case 10
+      - true # Case 13
+      - false # Case 15
+      - true # Case 16
