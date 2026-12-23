@@ -1,0 +1,407 @@
+# Fla. Stat. § 443.091(2): a claimant paid in an earlier benefit year needs pay
+# earned since that year began of at least 3 x the new weekly benefit amount. In
+# most cases the base period is $7,150 in one quarter and $6,850 in the next,
+# earned before the claimant filed for the earlier benefit year partway through
+# that second quarter. The new weekly benefit amount is 7,150 / 26 = 275.
+
+- name: Case 1, pay exactly 3 x the new weekly benefit amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        fl_ui_high_quarter_wages: 7_150
+        fl_ui_base_period_wages: 14_000
+        fl_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 825
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    # 7,150 / 26 = 275. 3 x 275 = 825. 12 paid weeks x 275 = 3,300.
+    fl_ui_meets_requalifying_test: true
+    fl_ui_monetarily_eligible: true
+    fl_ui: 3_300
+
+- name: Case 2, pay one cent below 3 x the new weekly benefit amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        fl_ui_high_quarter_wages: 7_150
+        fl_ui_base_period_wages: 14_000
+        fl_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 824.99
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    # 824.99 < 825. The base-period tests are met, so the weekly benefit amount stays
+    # 275 and the maximum min(14,000 / 4, 6,325, 12 x 275) = 3,300, but nothing is
+    # paid.
+    fl_ui_meets_base_period_test: true
+    fl_ui_meets_requalifying_test: false
+    fl_ui_monetarily_eligible: false
+    fl_ui_weekly_benefit_amount: 275
+    fl_ui_maximum_benefit_amount: 3_300
+    fl_ui_weekly_payable: 0
+    fl_ui: 0
+
+- name: Case 3, a lower weekly benefit amount lowers the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        fl_ui_high_quarter_wages: 2_600
+        fl_ui_base_period_wages: 5_200
+        fl_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 300
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    # 2,600 / 26 = 100. 3 x 100 = 300. 12 x 100 = 1,200.
+    fl_ui_meets_requalifying_test: true
+    fl_ui: 1_200
+
+- name: Case 4, one cent below the lower test.
+  period: 2026
+  input:
+    people:
+      person1:
+        fl_ui_high_quarter_wages: 2_600
+        fl_ui_base_period_wages: 5_200
+        fl_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 299.99
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    # 299.99 < 300.
+    fl_ui_meets_requalifying_test: false
+    fl_ui: 0
+
+- name: Case 5, the test multiplies the weekly benefit amount after rounding down.
+  period: 2026
+  input:
+    people:
+      person1:
+        fl_ui_high_quarter_wages: 6_317.03
+        fl_ui_base_period_wages: 11_794.83
+        fl_ui_quarters_with_wages: 3
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 726
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    # 6,317.03 / 26 = 242.96, rounded down to 242. 3 x 242 = 726; 3 x 242.96 = 728.89
+    # would fail. 12 x 242 = 2,904, below 11,794.83 / 4 = 2,948.71.
+    fl_ui_meets_requalifying_test: true
+    fl_ui: 2_904
+
+- name: Case 6, a prior weekly benefit amount above the new one does not raise the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        fl_ui_high_quarter_wages: 2_600
+        fl_ui_base_period_wages: 5_200
+        fl_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 275
+        unemployment_insurance_wages_since_prior_benefit_year: 300
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    # 3 x the new 100 = 300. 3 x the prior 275 = 825 would fail.
+    fl_ui_meets_requalifying_test: true
+
+- name: Case 7, a prior weekly benefit amount below the new one does not lower the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        fl_ui_high_quarter_wages: 7_150
+        fl_ui_base_period_wages: 14_000
+        fl_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_wages_since_prior_benefit_year: 300
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    # 3 x the new 275 = 825. 3 x the prior 100 = 300 would pass.
+    fl_ui_meets_requalifying_test: false
+
+- name: Case 8, an earlier benefit year that paid nothing does not trigger the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        fl_ui_high_quarter_wages: 7_150
+        fl_ui_base_period_wages: 14_000
+        fl_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 275
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    # Only a year that paid benefits counts.
+    fl_ui_meets_requalifying_test: true
+    fl_ui: 3_300
+
+- name: Case 9, a first claim, with no history entered.
+  period: 2026
+  input:
+    people:
+      person1:
+        fl_ui_high_quarter_wages: 7_150
+        fl_ui_base_period_wages: 14_000
+        fl_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    # 12 x 275 = 3,300.
+    fl_ui_meets_requalifying_test: true
+    fl_ui: 3_300
+
+- name: Case 10, no pay since the earlier year began.
+  period: 2026
+  input:
+    people:
+      person1:
+        fl_ui_high_quarter_wages: 7_150
+        fl_ui_base_period_wages: 14_000
+        fl_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    # 0 < 825.
+    fl_ui_meets_requalifying_test: false
+    fl_ui: 0
+
+- name: Case 11, insured wages entered alone count.
+  period: 2026
+  input:
+    people:
+      person1:
+        fl_ui_high_quarter_wages: 7_150
+        fl_ui_base_period_wages: 14_000
+        fl_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 825
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    # The larger of 825 and 0 is 825.
+    fl_ui_meets_requalifying_test: true
+
+- name: Case 12, insured wages are not added to pay from any work.
+  period: 2026
+  input:
+    people:
+      person1:
+        fl_ui_high_quarter_wages: 7_150
+        fl_ui_base_period_wages: 14_000
+        fl_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 400
+        unemployment_insurance_wages_since_prior_benefit_year: 500
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    # The any-work amount already includes insured wages. The larger is 500; the sum,
+    # 900, would pass.
+    fl_ui_meets_requalifying_test: false
+
+- name: Case 13, pay from any work above the insured wages counts in full.
+  period: 2026
+  input:
+    people:
+      person1:
+        fl_ui_high_quarter_wages: 7_150
+        fl_ui_base_period_wages: 14_000
+        fl_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 400
+        unemployment_insurance_wages_since_prior_benefit_year: 825
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    # The larger is 825. The insured 400 alone would fail.
+    fl_ui_meets_requalifying_test: true
+
+- name: Case 14, insured wages above the any-work amount entered count in full.
+  period: 2026
+  input:
+    people:
+      person1:
+        fl_ui_high_quarter_wages: 7_150
+        fl_ui_base_period_wages: 14_000
+        fl_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 825
+        unemployment_insurance_wages_since_prior_benefit_year: 400
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    # These inputs conflict, because pay from any work includes insured wages. The
+    # larger is 825.
+    fl_ui_meets_requalifying_test: true
+
+- name: Case 15, fails only the $3,400 base-period minimum.
+  period: 2026
+  input:
+    people:
+      person1:
+        fl_ui_high_quarter_wages: 2_000
+        fl_ui_base_period_wages: 3_399.99
+        fl_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 10_000
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    # 3,399.99 meets 1.5 x 2,000 = 3,000 but not 3,400.
+    fl_ui_meets_base_period_test: false
+    fl_ui_monetarily_eligible: false
+    fl_ui_weekly_benefit_amount: 0
+    fl_ui: 0
+
+- name: Case 16, fails only the 1.5 x high-quarter test.
+  period: 2026
+  input:
+    people:
+      person1:
+        fl_ui_high_quarter_wages: 4_000
+        fl_ui_base_period_wages: 5_999.99
+        fl_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 10_000
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    # 5,999.99 < 1.5 x 4,000 = 6,000.
+    fl_ui_meets_base_period_test: false
+    fl_ui_monetarily_eligible: false
+    fl_ui_weekly_benefit_amount: 0
+    fl_ui: 0
+
+- name: Case 17, wages in only one quarter.
+  period: 2026
+  input:
+    people:
+      person1:
+        fl_ui_high_quarter_wages: 4_000
+        fl_ui_base_period_wages: 4_000
+        fl_ui_quarters_with_wages: 1
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 10_000
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    # One quarter is below the two required. It fails the 1.5 test as well, as wages
+    # in one quarter always do.
+    fl_ui_meets_base_period_test: false
+    fl_ui_monetarily_eligible: false
+    fl_ui_weekly_benefit_amount: 0
+    fl_ui: 0
+
+- name: Case 18, pay earned after filing meets the test before week 6 of 13.
+  period: 2026
+  input:
+    people:
+      person1:
+        fl_ui_high_quarter_wages: 7_150
+        fl_ui_base_period_wages: 14_000
+        fl_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 825
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    # fl_ui says to count only the 8 weeks from then on. (8 - 1 waiting week) x 275 =
+    # 1,925.
+    fl_ui: 1_925
+
+- name: Case 19, pay entered for 2026 stays in the same dollars in 2028.
+  period: 2028
+  input:
+    people:
+      person1:
+        fl_ui_high_quarter_wages: {2026: 7_150}
+        fl_ui_base_period_wages: {2026: 14_000}
+        fl_ui_quarters_with_wages: {2026: 2}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_wages_since_prior_benefit_year: {2026: 824.99}
+      person2:
+        fl_ui_high_quarter_wages: {2026: 7_150}
+        fl_ui_base_period_wages: {2026: 14_000}
+        fl_ui_quarters_with_wages: {2026: 2}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_wages_since_prior_benefit_year: {2026: 825}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: FL, 2028: FL}
+  output:
+    # The pay does not grow with incomes as other dollar inputs do. The new weekly
+    # benefit amount stays at its 275 maximum, so the test is still 825.
+    unemployment_insurance_wages_since_prior_benefit_year: [824.99, 825]
+    fl_ui_weekly_benefit_amount: [275, 275]
+    fl_ui_meets_requalifying_test: [false, true]
+    fl_ui_monetarily_eligible: [false, true]

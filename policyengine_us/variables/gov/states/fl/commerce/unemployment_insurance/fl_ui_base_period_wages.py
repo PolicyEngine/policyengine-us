@@ -2,7 +2,8 @@ from policyengine_us.model_api import *
 
 
 class fl_ui_base_period_wages(Variable):
-    """Total wages paid for insured work in the first four of the last five
+    documentation = """
+    Total wages paid for insured work in the first four of the last five
     completed calendar quarters preceding the benefit year. PolicyEngine
     cannot derive base period wages from annual data, so this is a direct
     input rather than a computed value.
