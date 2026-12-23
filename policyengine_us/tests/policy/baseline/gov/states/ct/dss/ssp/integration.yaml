@@ -1151,3 +1151,15 @@
     # The pensioner's $79.999 exceeds the $75 allowance.
     ct_ssp_eligible_person: [false, false]
     ct_ssp_person: [0, 0]
+
+- name: Case 36, no more than $90 of a VA pension is protected.
+  period: 2026-01
+  input:
+    <<: *facility
+    veterans_benefits: 1_440
+    ct_ssp_protected_va_pension: 120
+  output:
+    # $1,440 / 12 = $120 of VA benefits. 38 U.S.C. § 5503(d)(2) caps the reduced
+    # pension at $90, so $120 - $90 = $30 counts. $75 - $30 = $45.
+    ct_ssp_countable_income: 30
+    ct_ssp_person: 45

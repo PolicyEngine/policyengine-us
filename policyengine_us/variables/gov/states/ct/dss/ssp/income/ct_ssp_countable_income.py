@@ -37,9 +37,13 @@ class ct_ssp_countable_income(Variable):
         )
         arrangement = person("ct_ssp_living_arrangement", period)
         in_facility = arrangement == arrangement.possible_values.MEDICAID_FACILITY
+        # NOTE: DSS documents this protection for the Medicaid patient share
+        # (UP-11-10, page 2). Applying it to the State Supplement budget is the
+        # model's reading.
+        p = parameters(period).gov.states.ct.dss.ssp
         protected_pension = min_(
             max_(person("ct_ssp_protected_va_pension", period), 0),
-            max_(person("veterans_benefits", period), 0),
+            min_(max_(person("veterans_benefits", period), 0), p.reduced_va_pension),
         )
         unearned_disregard = person("ct_ssp_unearned_income_disregard", period)
         countable_unearned = max_(
