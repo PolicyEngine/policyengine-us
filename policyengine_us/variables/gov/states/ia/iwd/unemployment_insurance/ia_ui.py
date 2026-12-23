@@ -14,7 +14,9 @@ class ia_ui(Variable):
     unemployment_insurance_received_in_prior_benefit_year,
     unemployment_insurance_prior_weekly_benefit_amount and
     unemployment_insurance_insured_wages_since_prior_benefit_year.
-    The defaults describe a first claim.
+    The defaults describe a first claim. A later year without its own values
+    keeps the last history entered, so when the claim changes, enter the new
+    claim's history or set these inputs to false and zero.
     - Prior amount: enter the full weekly benefit amount set for the prior
       benefit year. It already reflects that year's dependents. If Iowa later
       corrected it, enter the corrected amount: § 96.1A(42) sets one amount
