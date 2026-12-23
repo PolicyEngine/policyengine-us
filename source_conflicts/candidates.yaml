@@ -8223,6 +8223,41 @@ candidates:
   note: 'Ruled 2026-12-09: no deprivation. The DSS coverage groups guide (June 2021) lists ''No deprivation requirement''
     for the spend-down group. PE-US does not require deprivation. The procedure page predates the policy page and was not
     reissued.'
+- id: us-ct:ui-requalifying-other-state-wages
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Do wages from a job covered only by another state's unemployment insurance law count toward the wages that Connecticut requires for a later benefit year?
+  sources:
+  - kind: statute
+    citation: Conn. Gen. Stat. § 31-236(a)(8)
+    url: https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-236
+  - kind: regulation
+    citation: Regs., Conn. State Agencies § 31-236-55, Second benefit year (effective June 24, 1986)
+    url: https://eregulations.ct.gov/eRegsPortal/Browse/RCSA/Title_31Subtitle_31-236Section_31-236-55
+  - kind: guidance
+    citation: CT DOL, Employer's Guide to Unemployment Compensation (April 2026), Requalification Requirement for a Subsequent Benefit Year, PDF page 29
+    url: https://portal.ct.gov/dol/-/media/dol/2022-new-design-system/about/divisions/unemployment-insurance-tax/updated-employer-guide-april-23-2026.pdf#page=29
+  - kind: guidance
+    citation: CT DOL knowledge base page on qualifying for a second benefit year (November 23, 2021)
+    url: https://portal.ct.gov/dol/knowledge-base/articles/ui-claims-and-eligibility/do-i-qualify-for-a-second-benefit-year
+  - kind: guidance
+    citation: CT DOL, A Guide to Collecting Benefits in Connecticut, Qualifying for a Second Benefit Year (undated, read December 23, 2026)
+    url: https://portal.ct.gov/dolui/benefits-booklet/benefits-booklet---a-guide-to-collecting-benefits-in-connecticut
+  readings:
+    statute: 'Yes. The wages may be paid "by an employer subject to the provisions of this chapter or by an employer subject to the provisions of any other state or federal unemployment compensation law". The regulation and the April 2026 employer guide say the same.'
+    other: 'No, as the words of the claimant guide and the 2021 web page read: "You earned those wages from an employer covered by federal or Connecticut Unemployment Insurance law". Neither mentions other states.'
+  example: 'A single claimant with no dependents was paid Connecticut benefits in a benefit year that began on Sunday, March 23, 2025. The claimant files again, effective Sunday, March 22, 2026, and is then out of work for 20 weeks with no earnings. Covered Connecticut jobs paid $9,000 in October to December 2024 and $8,160 from January 1 to March 22, 2025, for work done in those months, and then ended. Two new jobs followed, each worked and paid in the same months: a covered Connecticut job paid $1,000 in July to September 2025, and a job covered only by Massachusetts law paid $1,000 in October to December 2025. The new base period is October 2024 to September 2025. It holds $18,160, which gives a weekly rate of ($9,000 + $8,160) / 2 / 26 = $330 and meets 40 x $330 = $13,200. The test for a later benefit year is 5 x $330 = $1,650. Under the statute $2,000 counts, and the claimant gets 20 x $330 = $6,600. Under the guide''s words only $1,000 counts, and the claimant gets nothing.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ct/dol/unemployment_insurance/ct_ui.py
+    - policyengine_us/variables/gov/states/ct/dol/unemployment_insurance/ct_ui_meets_requalifying_test.py
+    prs:
+    - [PR_URL]
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The claimant guide and the web page may only be summarizing the rule. The model takes the wages as an input, so ct_ui applies this reading by telling users what to enter. The years start with the guidance checked in December 2026.
 - id: us-ga:medicaid-medically-needy-child-age
   program: medicaid
   years:

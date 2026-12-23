@@ -1,0 +1,1123 @@
+# Conn. Gen. Stat. § 31-236(a)(8): a claimant paid in an earlier benefit year needs
+# covered wages, paid since that year began, of at least $300 or five times the new
+# weekly benefit amount, whichever is larger. The dependency allowance does not count in
+# that amount.
+#
+# Unless a case says otherwise, the earlier benefit year began on Sunday, March 23,
+# 2025, on the base period October 2023 to September 2024, and the new one began 52
+# weeks later, on Sunday, March 22, 2026. The new base period is the fourth quarter of
+# 2024 and the first three quarters of 2025, written here as quarters (Q4, Q1, Q2, Q3),
+# so no quarter is used twice. All pay shown in Q4 and Q1 was paid before March 23,
+# 2025, for work done before then. All pay in Q2 and Q3 came after. "Then" gives the pay
+# from October 1, 2025 on, which counts toward the test but is outside the base period.
+#
+# Most cases use quarters (9,000, 8,160, 0, 1,000) or (9,000, 8,160, 0, 0). The weekly
+# benefit amount is (9,000 + 8,160) / 2 / 26 = 330, and 40 x 330 = 13,200 of base-period
+# wages are needed. The test is 5 x 330 = 1,650. The maximum benefit is 26 x 330 =
+# 8,580. Connecticut has no waiting week, so 20 weeks out of work pay 20 x 330 = 6,600.
+#
+# Cases 39 and 40 are three years earlier. The earlier year began on Sunday, March 20,
+# 2022, and the new one on Sunday, March 19, 2023. The base period is the fourth quarter
+# of 2021 and the first three quarters of 2022. Pay in its Q4 and Q1 was paid before
+# March 20, 2022, for work done before then, and "then" starts on October 1, 2022.
+
+- name: Case 1, wages exactly at 5 x the new weekly benefit amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 9_000
+        ct_ui_second_high_quarter_wages: 8_160
+        ct_ui_base_period_wages: 18_160
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_650
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # Quarters (9,000, 8,160, 0, 1,000), then 650. 1,650 meets 5 x 330 = 1,650. No prior
+    # weekly benefit amount is entered, and none is needed. 20 x 330 = 6,600.
+    ct_ui_meets_requalifying_test: true
+    ct_ui_monetarily_eligible: true
+    ct_ui_weekly_benefit_amount: 330
+    ct_ui: 6_600
+
+- name: Case 2, wages one cent below 5 x the new weekly benefit amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 9_000
+        ct_ui_second_high_quarter_wages: 8_160
+        ct_ui_base_period_wages: 18_160
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_649.99
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # Quarters (9,000, 8,160, 0, 1,000), then 649.99. 1,649.99 < 1,650. The base period
+    # still meets 13,200. The weekly benefit amount stays 330, but nothing is paid.
+    ct_ui_meets_requalifying_test: false
+    ct_ui_monetarily_eligible: false
+    ct_ui_weekly_benefit_amount: 330
+    ct_ui_maximum_benefit_amount: 0
+    ct_ui: 0
+
+- name: Case 3, a first claim, with no history entered.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 9_000
+        ct_ui_second_high_quarter_wages: 8_160
+        ct_ui_base_period_wages: 18_160
+        weeks_unemployed: 20
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # The defaults describe a first claim. 20 x 330 = 6,600.
+    ct_ui_meets_requalifying_test: true
+    ct_ui_monetarily_eligible: true
+    ct_ui_weekly_benefit_amount: 330
+    ct_ui: 6_600
+
+- name: Case 4, an earlier benefit year that paid nothing does not trigger the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 9_000
+        ct_ui_second_high_quarter_wages: 8_160
+        ct_ui_base_period_wages: 17_160
+        weeks_unemployed: 20
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 330
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 0
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # Quarters (9,000, 8,160, 0, 0), then 0. The claimant was never paid in the earlier
+    # year and has not worked since it began. The test asks about a year that paid
+    # benefits.
+    ct_ui_meets_requalifying_test: true
+    ct_ui_monetarily_eligible: true
+    ct_ui_weekly_benefit_amount: 330
+    ct_ui: 6_600
+
+- name: Case 5, an earlier year that paid nothing, with wages below the test since.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 9_000
+        ct_ui_second_high_quarter_wages: 8_160
+        ct_ui_base_period_wages: 18_160
+        weeks_unemployed: 20
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # Quarters (9,000, 8,160, 0, 1,000), then 0. 1,000 < 1,650 does not matter, because
+    # no earlier year paid benefits.
+    ct_ui_meets_requalifying_test: true
+    ct_ui_monetarily_eligible: true
+    ct_ui_weekly_benefit_amount: 330
+    ct_ui: 6_600
+
+- name: Case 6, an unpaid benefit year between the new claim and an older paid one.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 9_000
+        ct_ui_second_high_quarter_wages: 8_160
+        ct_ui_base_period_wages: 17_160
+        weeks_unemployed: 20
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 17_160
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # The older year began on Sunday, March 24, 2024 and paid benefits. The one that
+    # began on March 23, 2025 paid nothing. ct_ui says to look past it, so wages since
+    # the older year began take in the whole base period: 17,160 meets 1,650.
+    ct_ui_meets_requalifying_test: true
+    ct_ui_monetarily_eligible: true
+    ct_ui_weekly_benefit_amount: 330
+    ct_ui: 6_600
+
+- name: Case 7, paid in an earlier year with no wages entered since.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 9_000
+        ct_ui_second_high_quarter_wages: 8_160
+        ct_ui_base_period_wages: 17_160
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # Quarters (9,000, 8,160, 0, 0), then 0. 0 < 1,650.
+    ct_ui_meets_requalifying_test: false
+    ct_ui_monetarily_eligible: false
+    ct_ui_weekly_benefit_amount: 330
+    ct_ui: 0
+
+- name: Case 8, a low weekly benefit amount leaves the test at $300.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 1_200
+        ct_ui_second_high_quarter_wages: 600
+        ct_ui_base_period_wages: 2_000
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 300
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # Quarters (1,200, 600, 0, 200), then 100. 1,800 / 2 / 26 = 34.62, or 34, raised to
+    # the 44 minimum. 5 x 44 = 220 is below 300. 2,000 meets 40 x 44 = 1,760. 20 x 44 =
+    # 880.
+    ct_ui_meets_requalifying_test: true
+    ct_ui_monetarily_eligible: true
+    ct_ui_weekly_benefit_amount: 44
+    ct_ui: 880
+
+- name: Case 9, one cent below $300.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 1_200
+        ct_ui_second_high_quarter_wages: 600
+        ct_ui_base_period_wages: 2_000
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 299.99
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # Quarters (1,200, 600, 0, 200), then 99.99. 299.99 < 300, though it is above 5 x 44
+    # = 220.
+    ct_ui_meets_requalifying_test: false
+    ct_ui_monetarily_eligible: false
+    ct_ui_weekly_benefit_amount: 44
+    ct_ui: 0
+
+- name: Case 10, a weekly benefit amount of $60, where the two amounts meet.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 1_600
+        ct_ui_second_high_quarter_wages: 1_520
+        ct_ui_base_period_wages: 3_220
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 300
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # Quarters (1,600, 1,520, 0, 100), then 200. 3,120 / 2 / 26 = 60, and 5 x 60 = 300.
+    # 3,220 meets 40 x 60 = 2,400. 20 x 60 = 1,200.
+    ct_ui_meets_requalifying_test: true
+    ct_ui_monetarily_eligible: true
+    ct_ui_weekly_benefit_amount: 60
+    ct_ui: 1_200
+
+- name: Case 11, a weekly benefit amount of $61, one cent below 5 x that amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 1_600
+        ct_ui_second_high_quarter_wages: 1_572
+        ct_ui_base_period_wages: 3_272
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 304.99
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # Quarters (1,600, 1,572, 0, 100), then 204.99. 3,172 / 2 / 26 = 61. 304.99 is above
+    # 300 but below 5 x 61 = 305.
+    ct_ui_meets_requalifying_test: false
+    ct_ui_monetarily_eligible: false
+    ct_ui_weekly_benefit_amount: 61
+    ct_ui: 0
+
+- name: Case 12, a weekly benefit amount of $61, exactly at 5 x that amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 1_600
+        ct_ui_second_high_quarter_wages: 1_572
+        ct_ui_base_period_wages: 3_272
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 305
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # Quarters (1,600, 1,572, 0, 100), then 205. 3,272 meets 40 x 61 = 2,440. 20 x 61 =
+    # 1,220.
+    ct_ui_meets_requalifying_test: true
+    ct_ui_monetarily_eligible: true
+    ct_ui_weekly_benefit_amount: 61
+    ct_ui: 1_220
+
+- name: Case 13, a prior weekly amount above the new one does not raise the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 9_000
+        ct_ui_second_high_quarter_wages: 8_160
+        ct_ui_base_period_wages: 18_160
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 721
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_650
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # As Case 1. 5 x 721 = 3,605 would fail this claimant.
+    ct_ui_meets_requalifying_test: true
+    ct_ui_monetarily_eligible: true
+    ct_ui_weekly_benefit_amount: 330
+    ct_ui: 6_600
+
+- name: Case 14, a prior weekly amount below the new one does not lower the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 9_000
+        ct_ui_second_high_quarter_wages: 8_160
+        ct_ui_base_period_wages: 18_160
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 44
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_649.99
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # As Case 2. With the prior 44 the test would be 300, and this claimant would pass.
+    ct_ui_meets_requalifying_test: false
+    ct_ui_monetarily_eligible: false
+    ct_ui_weekly_benefit_amount: 330
+    ct_ui: 0
+
+- name: Case 15, pay from work that is not covered does not count.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 9_000
+        ct_ui_second_high_quarter_wages: 8_160
+        ct_ui_base_period_wages: 18_160
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # Quarters (9,000, 8,160, 0, 1,000), then 0. The 5,000 for any work is 1,000 of
+    # covered wages and 4,000 of self-employment income from October 2025 on. 1,000 <
+    # 1,650.
+    ct_ui_meets_requalifying_test: false
+    ct_ui_monetarily_eligible: false
+    ct_ui_weekly_benefit_amount: 330
+    ct_ui: 0
+
+- name: Case 16, a returning claimant one cent below only 40 x the weekly amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 900
+        ct_ui_second_high_quarter_wages: 800
+        ct_ui_base_period_wages: 1_759.99
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # Quarters (900, 800, 0, 59.99), then 940.01. 1,700 / 2 / 26 = 32.69, or 32, raised
+    # to 44. 1,759.99 < 40 x 44 = 1,760. 1,000 meets 300.
+    ct_ui_meets_requalifying_test: true
+    ct_ui_monetarily_eligible: false
+    ct_ui_weekly_benefit_amount: 44
+    ct_ui: 0
+
+- name: Case 17, a returning claimant exactly at 40 x the weekly amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 900
+        ct_ui_second_high_quarter_wages: 800
+        ct_ui_base_period_wages: 1_760
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # Quarters (900, 800, 0, 60), then 940. 1,760 meets 1,760. 20 x 44 = 880.
+    ct_ui_meets_requalifying_test: true
+    ct_ui_monetarily_eligible: true
+    ct_ui_weekly_benefit_amount: 44
+    ct_ui: 880
+
+- name: Case 18, a returning construction worker below only 40 x the weekly amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 10_000
+        ct_ui_second_high_quarter_wages: 4_000
+        ct_ui_base_period_wages: 15_000
+        weeks_unemployed: 20
+        ct_ui_construction_worker: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_920
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # Quarters (10,000, 4,000, 0, 1,000), then 920. The high quarter alone gives 10,000
+    # / 26 = 384.62, or 384. 15,000 < 40 x 384 = 15,360. 1,920 meets 5 x 384 = 1,920.
+    ct_ui_meets_requalifying_test: true
+    ct_ui_monetarily_eligible: false
+    ct_ui_weekly_benefit_amount: 384
+    ct_ui: 0
+
+- name: Case 19, a construction worker one cent below 5 x the high-quarter amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 10_000
+        ct_ui_second_high_quarter_wages: 4_400
+        ct_ui_base_period_wages: 15_400
+        weeks_unemployed: 20
+        ct_ui_construction_worker: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_919.99
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # Quarters (10,000, 4,400, 0, 1,000), then 919.99. 15,400 meets 15,360. 1,919.99 <
+    # 1,920. The average of the two quarters would give 14,400 / 2 / 26 = 276, and 5 x
+    # 276 = 1,380 would pass.
+    ct_ui_meets_requalifying_test: false
+    ct_ui_monetarily_eligible: false
+    ct_ui_weekly_benefit_amount: 384
+    ct_ui: 0
+
+- name: Case 20, base-period wages below the two highest quarters.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 9_000
+        ct_ui_second_high_quarter_wages: 8_160
+        ct_ui_base_period_wages: 17_159.99
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # Impossible on purpose: 9,000 + 8,160 = 17,160 is more than 17,159.99. This record
+    # fails only that check. 17,159.99 meets 13,200, and 5,000 meets 1,650.
+    ct_ui_meets_requalifying_test: true
+    ct_ui_monetarily_eligible: false
+    ct_ui_weekly_benefit_amount: 330
+    ct_ui: 0
+
+- name: Case 21, base-period wages above what four quarters can hold.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 9_000
+        ct_ui_second_high_quarter_wages: 1_000
+        ct_ui_base_period_wages: 12_000.01
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # Impossible on purpose: 9,000 + 3 x 1,000 = 12,000 is less than 12,000.01. This
+    # record fails only that check. 10,000 / 2 / 26 = 192.31, or 192. 12,000.01 meets 40
+    # x 192 = 7,680, and 5,000 meets 960.
+    ct_ui_meets_requalifying_test: true
+    ct_ui_monetarily_eligible: false
+    ct_ui_weekly_benefit_amount: 192
+    ct_ui: 0
+
+- name: Case 22, a second quarter above the high quarter.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 8_160
+        ct_ui_second_high_quarter_wages: 9_000
+        ct_ui_base_period_wages: 18_160
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # Impossible on purpose: 9,000 is more than 8,160. This record fails only that
+    # check. 18,160 meets 13,200, and 5,000 meets 1,650.
+    ct_ui_meets_requalifying_test: true
+    ct_ui_monetarily_eligible: false
+    ct_ui_weekly_benefit_amount: 330
+    ct_ui: 0
+
+- name: Case 23, wages that are all outside the base period count.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 9_000
+        ct_ui_second_high_quarter_wages: 0
+        ct_ui_base_period_wages: 9_000
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 865
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # Quarters (9,000, 0, 0, 0), then 865. 9,000 / 2 / 26 = 173.08, or 173. 9,000 meets
+    # 40 x 173 = 6,920, and 865 meets 5 x 173 = 865. The base period holds no wages
+    # outside the high quarter, so a cap at that amount would fail this claimant. 20 x
+    # 173 = 3,460.
+    ct_ui_meets_requalifying_test: true
+    ct_ui_monetarily_eligible: true
+    ct_ui_weekly_benefit_amount: 173
+    ct_ui: 3_460
+
+- name: Case 24, short of the test when the new claim is filed.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 9_000
+        ct_ui_second_high_quarter_wages: 8_160
+        ct_ui_base_period_wages: 18_160
+        weeks_unemployed: 6
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # Quarters (9,000, 8,160, 0, 1,000), then 0. 1,000 < 1,650.
+    ct_ui_meets_requalifying_test: false
+    ct_ui_monetarily_eligible: false
+    ct_ui_weekly_benefit_amount: 330
+    ct_ui: 0
+
+- name: Case 25, wages paid after filing meet the test for the weeks that follow.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 9_000
+        ct_ui_second_high_quarter_wages: 8_160
+        ct_ui_base_period_wages: 18_160
+        weeks_unemployed: 6
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_650
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # The claimant in Case 24 is paid 650 more for work done by Saturday, April 18,
+    # 2026. ct_ui says to enter 1,650 and only the 6 weeks after that. 6 x 330 = 1,980.
+    ct_ui_meets_requalifying_test: true
+    ct_ui_monetarily_eligible: true
+    ct_ui_weekly_benefit_amount: 330
+    ct_ui: 1_980
+
+- name: Case 26, a requalified claimant with part-time earnings.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 9_000
+        ct_ui_second_high_quarter_wages: 8_160
+        ct_ui_base_period_wages: 18_160
+        weeks_unemployed: 20
+        ct_ui_gross_weekly_earnings: 150
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_650
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # Quarters (9,000, 8,160, 0, 1,000), then 3,650: 650 before the new claim, as in
+    # Case 1, and 20 x 150 = 3,000 from a new part-time job in the weeks claimed. 2/3 x
+    # 150 = 100, so each week pays 330 - 100 = 230. 20 x 230 = 4,600.
+    ct_ui_meets_requalifying_test: true
+    ct_ui_monetarily_eligible: true
+    ct_ui_weekly_benefit_amount: 330
+    ct_ui_weekly_payable: 230
+    ct_ui: 4_600
+
+- name: Case 27, the test uses the full weekly benefit amount, not the reduced one.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 9_000
+        ct_ui_second_high_quarter_wages: 8_160
+        ct_ui_base_period_wages: 18_160
+        weeks_unemployed: 1
+        ct_ui_gross_weekly_earnings: 150
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_400
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # Quarters (9,000, 8,160, 0, 1,000), then 400, of which 150 is pay for the one week
+    # claimed. 1,400 < 1,650. 5 x 230 = 1,150 would pass this claimant.
+    ct_ui_meets_requalifying_test: false
+    ct_ui_monetarily_eligible: false
+    ct_ui_weekly_benefit_amount: 330
+    ct_ui: 0
+
+- name: Case 28, the dependency allowance is not part of the test.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        is_tax_unit_dependent: false
+        employment_income: 0
+        ct_ui_high_quarter_wages: 9_000
+        ct_ui_second_high_quarter_wages: 8_160
+        ct_ui_base_period_wages: 18_160
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_650
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        age: 8
+        is_tax_unit_dependent: true
+      child3:
+        age: 11
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2, child3]
+    households:
+      household:
+        members: [parent, child1, child2, child3]
+        state_code: CT
+  output:
+    # As Case 1, with an allowance of 3 x 15 = 45. 5 x (330 + 45) = 1,875 would fail
+    # this claimant. 20 x 330 + 20 x 45 = 7,500. The children made no claim, so the test
+    # does not apply to them.
+    ct_ui_meets_requalifying_test: [true, true, true, true]
+    ct_ui_monetarily_eligible: [true, false, false, false]
+    ct_ui_dependent_allowance: [45, 0, 0, 0]
+    ct_ui: [7_500, 0, 0, 0]
+
+- name: Case 29, the maximum weekly benefit amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 25_000
+        ct_ui_second_high_quarter_wages: 24_000
+        ct_ui_base_period_wages: 52_605
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_605
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # Quarters (25,000, 24,000, 0, 3,605), then 0. 49,000 / 2 / 26 = 942.31, limited to
+    # 721. 3,605 meets 5 x 721 = 3,605, and 52,605 meets 40 x 721 = 28,840. 20 x 721 =
+    # 14,420.
+    ct_ui_meets_requalifying_test: true
+    ct_ui_monetarily_eligible: true
+    ct_ui_weekly_benefit_amount: 721
+    ct_ui: 14_420
+
+- name: Case 30, one cent below 5 x the maximum weekly benefit amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 25_000
+        ct_ui_second_high_quarter_wages: 24_000
+        ct_ui_base_period_wages: 52_604.99
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_604.99
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # Quarters (25,000, 24,000, 0, 3,604.99), then 0. 3,604.99 < 3,605.
+    ct_ui_meets_requalifying_test: false
+    ct_ui_monetarily_eligible: false
+    ct_ui_weekly_benefit_amount: 721
+    ct_ui: 0
+
+- name: Case 31, a head who fails leaves the allowance to a spouse who is paid.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 45
+        is_tax_unit_dependent: false
+        employment_income: 0
+        ct_ui_high_quarter_wages: 9_000
+        ct_ui_second_high_quarter_wages: 8_160
+        ct_ui_base_period_wages: 17_160
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 0
+      spouse:
+        age: 40
+        is_tax_unit_dependent: false
+        employment_income: 0
+        ct_ui_high_quarter_wages: 9_000
+        ct_ui_second_high_quarter_wages: 8_160
+        ct_ui_base_period_wages: 18_160
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_650
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        age: 10
+        is_tax_unit_dependent: true
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2]
+    households:
+      household:
+        members: [head, spouse, child1, child2]
+        state_code: CT
+  output:
+    # The head has quarters (9,000, 8,160, 0, 0) and no pay since. The spouse has the
+    # wages in Case 1. The head is paid nothing and has no job in 2026, so the spouse
+    # counts both children and the head: 3 x 15 = 45. 20 x 330 + 20 x 45 = 7,500.
+    ct_ui_meets_requalifying_test: [false, true, true, true]
+    ct_ui_monetarily_eligible: [false, true, false, false]
+    ct_ui_dependent_allowance: [0, 45, 0, 0]
+    ct_ui: [0, 7_500, 0, 0]
+
+- name: Case 32, a spouse who fails is a nonworking spouse of a head who is paid.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 45
+        is_tax_unit_dependent: false
+        employment_income: 0
+        ct_ui_high_quarter_wages: 9_000
+        ct_ui_second_high_quarter_wages: 8_160
+        ct_ui_base_period_wages: 18_160
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_650
+      spouse:
+        age: 40
+        is_tax_unit_dependent: false
+        employment_income: 0
+        ct_ui_high_quarter_wages: 9_000
+        ct_ui_second_high_quarter_wages: 8_160
+        ct_ui_base_period_wages: 17_160
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 0
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        age: 10
+        is_tax_unit_dependent: true
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2]
+    households:
+      household:
+        members: [head, spouse, child1, child2]
+        state_code: CT
+  output:
+    # As Case 31, with the two histories exchanged.
+    ct_ui_meets_requalifying_test: [true, false, true, true]
+    ct_ui_monetarily_eligible: [true, false, false, false]
+    ct_ui_dependent_allowance: [45, 0, 0, 0]
+    ct_ui: [7_500, 0, 0, 0]
+
+- name: Case 33, both pass, and the head alone counts the children.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 45
+        is_tax_unit_dependent: false
+        employment_income: 0
+        ct_ui_high_quarter_wages: 9_000
+        ct_ui_second_high_quarter_wages: 8_160
+        ct_ui_base_period_wages: 18_160
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_650
+      spouse:
+        age: 40
+        is_tax_unit_dependent: false
+        employment_income: 0
+        ct_ui_high_quarter_wages: 9_000
+        ct_ui_second_high_quarter_wages: 8_160
+        ct_ui_base_period_wages: 18_160
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_650
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        age: 10
+        is_tax_unit_dependent: true
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2]
+    households:
+      household:
+        members: [head, spouse, child1, child2]
+        state_code: CT
+  output:
+    # The head counts 2 x 15 = 30: 20 x 330 + 20 x 30 = 7,200. The spouse gets 20 x 330
+    # = 6,600.
+    ct_ui_meets_requalifying_test: [true, true, true, true]
+    ct_ui_monetarily_eligible: [true, true, false, false]
+    ct_ui_dependent_allowance: [30, 0, 0, 0]
+    ct_ui: [7_200, 6_600, 0, 0]
+
+- name: Case 34, a child assigned to a head who fails is counted by no one.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 45
+        is_tax_unit_dependent: false
+        employment_income: 0
+        person_id: 1
+        ct_ui_high_quarter_wages: 9_000
+        ct_ui_second_high_quarter_wages: 8_160
+        ct_ui_base_period_wages: 17_160
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 0
+      spouse:
+        age: 40
+        is_tax_unit_dependent: false
+        employment_income: 0
+        person_id: 2
+        ct_ui_high_quarter_wages: 9_000
+        ct_ui_second_high_quarter_wages: 8_160
+        ct_ui_base_period_wages: 18_160
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_650
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+        person_id: 3
+        ct_ui_in_loco_parentis_claimant_id: 1
+      child2:
+        age: 10
+        is_tax_unit_dependent: true
+        person_id: 4
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2]
+    households:
+      household:
+        members: [head, spouse, child1, child2]
+        state_code: CT
+  output:
+    # As Case 31, but the first child's ct_ui_in_loco_parentis_claimant_id names the
+    # head. The spouse counts only the second child and the head: 2 x 15 = 30. 20 x 330
+    # + 20 x 30 = 7,200.
+    ct_ui_meets_requalifying_test: [false, true, true, true]
+    ct_ui_dependent_allowance: [0, 30, 0, 0]
+    ct_ui: [0, 7_200, 0, 0]
+
+- name: Case 35, carry-over only, wages for 2026 keep the same dollars in 2027.
+  period: 2027
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: {2026: 25_000}
+        ct_ui_second_high_quarter_wages: {2026: 24_000}
+        ct_ui_base_period_wages: {2026: 52_604.99}
+        weeks_unemployed: {2026: 10, 2027: 8}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 3_604.99}
+      person2:
+        ct_ui_high_quarter_wages: {2026: 25_000}
+        ct_ui_second_high_quarter_wages: {2026: 24_000}
+        ct_ui_base_period_wages: {2026: 52_605}
+        weeks_unemployed: {2026: 10, 2027: 8}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 3_605}
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: CT, 2027: CT}
+  output:
+    # This checks only how entered values carry over; ct_ui says to enter the
+    # base-period wages again. The wages since the earlier year began do not grow with
+    # incomes as other dollar inputs do, or the first claimant would pass. The
+    # base-period wages do grow, but the weekly benefit amount is still limited to 721.
+    # 8 x 721 = 5,768.
+    unemployment_insurance_insured_wages_since_prior_benefit_year: [3_604.99, 3_605]
+    ct_ui_meets_requalifying_test: [false, true]
+    ct_ui_monetarily_eligible: [false, true]
+    ct_ui_weekly_benefit_amount: [721, 721]
+    ct_ui: [0, 5_768]
+
+- name: Case 36, a claim continued into 2027 with its base-period wages entered again.
+  period: 2027
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: {2026: 9_000, 2027: 9_000}
+        ct_ui_second_high_quarter_wages: {2026: 8_160, 2027: 8_160}
+        ct_ui_base_period_wages: {2026: 18_160, 2027: 18_160}
+        weeks_unemployed: {2026: 10, 2027: 8}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_650}
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: CT, 2027: CT}
+  output:
+    # The claimant in Case 1, whose benefit year runs to Saturday, March 20, 2027, is
+    # out of work for 8 weeks from January 2027. The weekly benefit amount stays 330. No
+    # waiting week is charged: 8 x 330 = 2,640.
+    ct_ui_meets_requalifying_test: true
+    ct_ui_monetarily_eligible: true
+    ct_ui_weekly_benefit_amount: 330
+    ct_ui: 2_640
+
+- name: Case 37, carry-over only, base-period wages not entered again.
+  period: 2027
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: {2026: 9_000}
+        ct_ui_second_high_quarter_wages: {2026: 8_160}
+        ct_ui_base_period_wages: {2026: 18_160}
+        weeks_unemployed: {2026: 10, 2027: 8}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_650}
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: CT, 2027: CT}
+  output:
+    # This shows why ct_ui says to enter those wages again. They grow with incomes, so
+    # the weekly benefit amount passes 330 and 5 x that amount passes 1,650. This holds
+    # for any growth above 0.4%.
+    ct_ui_meets_requalifying_test: false
+    ct_ui: 0
+
+- name: Case 38, a different claim in 2027, with its own history.
+  period: 2027
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: {2026: 9_000, 2027: 8_000}
+        ct_ui_second_high_quarter_wages: {2026: 8_160, 2027: 650}
+        ct_ui_base_period_wages: {2026: 18_160, 2027: 8_650}
+        weeks_unemployed: {2026: 10, 2027: 10}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year:
+          2026: 1_650
+          2027: 8_000
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: CT, 2027: CT}
+  output:
+    # The claimant in Case 1 is paid for 10 weeks, works from July to September 2026 for
+    # 8,000, and files again, effective Sunday, March 21, 2027. The earlier year is now
+    # the one that began on March 22, 2026, and the base period is October 2025 to
+    # September 2026: quarters (650, 0, 0, 8,000), then 0. 8,650 / 2 / 26 = 166.35, or
+    # 166. 8,650 meets 40 x 166 = 6,640, and 8,000 meets 5 x 166 = 830. 10 x 166 =
+    # 1,660.
+    ct_ui_meets_requalifying_test: true
+    ct_ui_monetarily_eligible: true
+    ct_ui_weekly_benefit_amount: 166
+    ct_ui: 1_660
+
+- name: Case 39, at and one cent below 5 x the maximum amount in 2023.
+  period: 2023
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 25_000
+        ct_ui_second_high_quarter_wages: 24_000
+        ct_ui_base_period_wages: 52_515
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_515
+      person2:
+        ct_ui_high_quarter_wages: 25_000
+        ct_ui_second_high_quarter_wages: 24_000
+        ct_ui_base_period_wages: 52_514.99
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_514.99
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CT
+  output:
+    # Quarters (25,000, 24,000, 0, 3,515), then 0. The second claimant has one cent less
+    # in the last quarter. 49,000 / 2 / 26 = 942.31, limited to 703 on January 1, 2023.
+    # 3,515 meets 5 x 703 = 3,515, and 3,514.99 does not. 52,514.99 meets 40 x 703 =
+    # 28,120. 20 x 703 = 14,060.
+    ct_ui_meets_requalifying_test: [true, false]
+    ct_ui_monetarily_eligible: [true, false]
+    ct_ui_weekly_benefit_amount: [703, 703]
+    ct_ui: [14_060, 0]
+
+- name: Case 40, at and one cent below $300 in 2023.
+  period: 2023
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 1_200
+        ct_ui_second_high_quarter_wages: 600
+        ct_ui_base_period_wages: 2_000
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 300
+      person2:
+        ct_ui_high_quarter_wages: 1_200
+        ct_ui_second_high_quarter_wages: 600
+        ct_ui_base_period_wages: 2_000
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 299.99
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CT
+  output:
+    # Quarters (1,200, 600, 0, 200), then 100. The second claimant was then paid 99.99.
+    # 1,800 / 2 / 26 = 34.62, or 34, above the 15 minimum of 2023. 5 x 34 = 170 is below
+    # 300. 2,000 meets 40 x 34 = 1,360. 20 x 34 = 680.
+    ct_ui_meets_requalifying_test: [true, false]
+    ct_ui_monetarily_eligible: [true, false]
+    ct_ui_weekly_benefit_amount: [34, 34]
+    ct_ui: [680, 0]
