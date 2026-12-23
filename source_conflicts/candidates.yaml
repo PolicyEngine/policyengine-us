@@ -33787,7 +33787,7 @@ candidates:
     code:
     - policyengine_us/variables/gov/states/il/ides/unemployment_insurance/il_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12837
   state: ruled
   note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The model tests the pay entered, and il_ui tells users to look past a year that paid nothing. The guide's sentence begins with "An individual who was paid benefits in his first benefit year", so it may have only two years in mind. No decision found applies § 607(B) to an unpaid year in between.
 - id: us-mt:tanf-cash-standards-effective-date
