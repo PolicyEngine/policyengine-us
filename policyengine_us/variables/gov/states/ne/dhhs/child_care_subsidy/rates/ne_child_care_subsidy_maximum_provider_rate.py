@@ -95,17 +95,13 @@ class ne_child_care_subsidy_maximum_provider_rate(Variable):
         # One in-home provider serves the family, so the base uses the
         # maximum concurrent authorization rather than a wage per child.
         in_home_hours = person.spm_unit.max(member_hours * member_in_home)
-        # A child with no reported hours has no maximum here and takes no share
-        # of a sibling's, so ne_child_care_subsidy pays that child's charge.
-        has_hours = member_hours > 0
         in_home_monthly = (
             p.rates.license_exempt_in_home
             * in_home_hours
-            * has_hours
             * WEEKS_IN_YEAR
             / MONTHS_IN_YEAR
         )
-        in_home_child_count = person.spm_unit.sum(member_in_home & has_hours)
+        in_home_child_count = person.spm_unit.sum(member_in_home)
         in_home_base_per_child = where(
             in_home_child_count > 0,
             in_home_monthly / max_(in_home_child_count, 1),
