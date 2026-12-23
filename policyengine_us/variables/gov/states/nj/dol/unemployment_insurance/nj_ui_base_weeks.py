@@ -15,13 +15,16 @@ class nj_ui_base_weeks(Variable):
       (unemployment_insurance_insured_weeks_since_prior_benefit_year) are a
       different count, with other dates and no minimum pay.
     - Count weeks in the same four quarters as nj_ui_base_period_wages, and
-      only the work whose pay it says to include. That includes federal service
-      assigned to New Jersey on a claim based on it, and base-year work
-      transferred from other states on a combined-wage claim that New Jersey
-      pays (20 C.F.R. § 616.8(a)). It leaves out weeks that an earlier valid
-      claim required (N.J.A.C. 12:17-5.4(a)). Whether weeks beyond what that
-      claim required can be used again is not settled; the model counts
-      whatever is entered.
+      only the work whose pay it says to include. That includes federal
+      service assigned to New Jersey on a claim based on it, and base-year
+      work transferred from other states on a combined-wage claim that New
+      Jersey pays (20 C.F.R. § 616.8(a)). First take out the wages that an
+      earlier valid claim required, which cannot be used again (N.J.A.C.
+      12:17-5.4(a)). Then count, for each employer, the weeks in which the
+      wages that are left reach the amount. The rule speaks of wages, not
+      weeks, so counting this way is the model's reading. Whether wages beyond
+      what that claim required can be used again is not settled; the model
+      counts whatever is entered.
     - For a claim that continues past January 1, keep the claim's own count,
       made with the amount for the year the claim began. A later year without
       its own value keeps the last one entered.

@@ -36,7 +36,7 @@ class nj_ui(Variable):
     benefit amount and has had four weeks of employment since the beginning of
     the immediately preceding benefit year" (§ 43:21-4(e)(6)). A claimant needs
     both parts, on top of the base-year test. One who falls short gets no
-    benefits, though nj_ui_weekly_benefit_amount stays positive. Enter that
+    benefits, though nj_ui_weekly_benefit_amount does not change. Enter that
     history in unemployment_insurance_has_prior_benefit_year,
     unemployment_insurance_prior_weekly_benefit_amount,
     unemployment_insurance_insured_wages_since_prior_benefit_year and

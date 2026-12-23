@@ -646,20 +646,53 @@
         unemployment_insurance_prior_weekly_benefit_amount: 905
         unemployment_insurance_insured_wages_since_prior_benefit_year: 5_430
         unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+      person3:
+        nj_ui_base_weeks: 13
+        nj_ui_base_period_wages: 19_500
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 905
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_429.99
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+      person4:
+        nj_ui_base_weeks: 13
+        nj_ui_base_period_wages: 19_500
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 905
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_430
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+      person5:
+        nj_ui_base_weeks: 13
+        nj_ui_base_period_wages: 19_500
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 905
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_429.99
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+      person6:
+        nj_ui_base_weeks: 13
+        nj_ui_base_period_wages: 19_500
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 905
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_430
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
     households:
       household:
-        members: [person1, person2]
+        members: [person1, person2, person3, person4, person5, person6]
         state_code: NJ
   output:
     # The earlier year began Sunday, January 4, 2026 at the $905 maximum, and this
     # one Sunday, January 3, 2027. The base year is October 2025 to September 2026:
     # 13 weeks at $1,500 = 19,500 in October-December 2025, before the earlier year
     # began. 19,500 >= 16,000. The work since then was in October 2026. 6 x 905 =
-    # 5,430. 0.6 x 1,500 = 900. 5 x 900 = 4,500, below 13 x 900 = 11,700.
-    nj_ui_meets_requalifying_test: [false, true]
-    nj_ui_monetarily_eligible: [false, true]
-    nj_ui_weekly_benefit_amount: [900, 900]
-    nj_ui: [0, 4_500]
+    # 5,430. 0.6 x 1,500 = 900. 5 x 900 = 4,500, below 13 x 900 = 11,700. The last four
+    # repeat the first two with the earlier year marked unpaid, then only as paid.
+    nj_ui_meets_requalifying_test: [false, true, false, true, false, true]
+    nj_ui_monetarily_eligible: [false, true, false, true, false, true]
+    nj_ui_weekly_benefit_amount: [900, 900, 900, 900, 900, 900]
+    nj_ui: [0, 4_500, 0, 4_500, 0, 4_500]
 
 - name: Case 31, a fraction of a cent is rounded before the comparison.
   period: 2026
