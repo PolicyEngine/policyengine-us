@@ -1,3 +1,6 @@
+# These cases set taxable income directly, so they also set md_must_file: a filer
+# below the Maryland filing level owes no county tax.
+
 # Frederick County Income Tax Tests
 # Uses fixed-rate-by-bracket system (not marginal rates)
 # The entire income is taxed at the rate for the bracket it falls into
@@ -22,6 +25,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 50_000
+    md_must_file: true
   output:
     # Flat rate in 2021: 50,000 * 0.0296 = 1,480
     md_local_income_tax_before_credits: 1_480
@@ -34,6 +38,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 100_000
+    md_must_file: true
   output:
     # Flat rate in 2021: 100,000 * 0.0296 = 2,960
     md_local_income_tax_before_credits: 2_960
@@ -46,6 +51,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 500_000
+    md_must_file: true
   output:
     # Flat rate in 2021: 500,000 * 0.0296 = 14,800
     md_local_income_tax_before_credits: 14_800
@@ -62,6 +68,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 50_000
+    md_must_file: true
   output:
     # Flat rate in 2022 (before progressive started in 2023): 50,000 * 0.0296 = 1,480
     md_local_income_tax_before_credits: 1_480
@@ -74,6 +81,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 100_000
+    md_must_file: true
   output:
     # Flat rate in 2022 (before progressive started in 2023): 100,000 * 0.0296 = 2,960
     md_local_income_tax_before_credits: 2_960
@@ -92,6 +100,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 50_000
+    md_must_file: true
   output:
     # Fixed-rate-by-bracket: $50,000 at boundary -> 2.75% rate
     # 50,000 * 0.0275 = 1,375
@@ -105,6 +114,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: JOINT
     md_taxable_income: 50_000
+    md_must_file: true
   output:
     # Fixed-rate-by-bracket: $50,000 in first bracket (< $100k) -> 2.75% rate
     # 50,000 * 0.0275 = 1,375
@@ -118,6 +128,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 100_000
+    md_must_file: true
   output:
     # Fixed-rate-by-bracket: $100,000 in second bracket (>= $50k) -> 2.96% rate
     # 100,000 * 0.0296 = 2,960
@@ -131,6 +142,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: JOINT
     md_taxable_income: 100_000
+    md_must_file: true
   output:
     # Fixed-rate-by-bracket: $100,000 at boundary -> 2.75% rate
     # 100,000 * 0.0275 = 2,750
@@ -150,6 +162,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 15_000
+    md_must_file: true
   output:
     # Fixed-rate-by-bracket: $15,000 in first bracket (< $25k) -> 2.25% rate
     # 15,000 * 0.0225 = 337.50
@@ -163,6 +176,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: JOINT
     md_taxable_income: 15_000
+    md_must_file: true
   output:
     # Fixed-rate-by-bracket: $15,000 in first bracket (< $25k) -> 2.25% rate
     # 15,000 * 0.0225 = 337.50
@@ -178,6 +192,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 25_000
+    md_must_file: true
   output:
     # Exactly at first bracket boundary ($0-$25k) -> 2.25% rate
     # With right=True, boundary falls in the lower bracket
@@ -192,6 +207,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 24_999
+    md_must_file: true
   output:
     # Just below first bracket boundary -> 2.25% rate
     # 24,999 * 0.0225 = 562.48
@@ -205,6 +221,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 35_000
+    md_must_file: true
   output:
     # Fixed-rate-by-bracket: $35,000 in second bracket ($25k-$50k) -> 2.75% rate
     # 35,000 * 0.0275 = 962.50
@@ -218,6 +235,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: JOINT
     md_taxable_income: 35_000
+    md_must_file: true
   output:
     # Fixed-rate-by-bracket: $35,000 in second bracket ($25k-$100k) -> 2.75% rate
     # 35,000 * 0.0275 = 962.50
@@ -233,6 +251,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 50_000
+    md_must_file: true
   output:
     # Exactly at second bracket boundary ($25k-$50k) -> 2.75% rate
     # With right=True, boundary falls in the lower bracket
@@ -247,6 +266,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 49_999
+    md_must_file: true
   output:
     # Just below second bracket boundary -> 2.75% rate
     # 49,999 * 0.0275 = 1,375.0
@@ -260,6 +280,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 75_000
+    md_must_file: true
   output:
     # Fixed-rate-by-bracket: $75,000 in third bracket ($50k-$150k) -> 2.96% rate
     # 75,000 * 0.0296 = 2,220
@@ -273,6 +294,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: JOINT
     md_taxable_income: 75_000
+    md_must_file: true
   output:
     # Fixed-rate-by-bracket: $75,000 in second bracket ($25k-$100k) -> 2.75% rate
     # 75,000 * 0.0275 = 2,062.50
@@ -288,6 +310,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: JOINT
     md_taxable_income: 100_000
+    md_must_file: true
   output:
     # Exactly at second bracket boundary ($25k-$100k) -> 2.75% rate
     # With right=True, boundary falls in the lower bracket
@@ -302,6 +325,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: JOINT
     md_taxable_income: 99_999
+    md_must_file: true
   output:
     # Just below second bracket boundary -> 2.75% rate
     # 99,999 * 0.0275 = 2,749.97
@@ -317,6 +341,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 150_000
+    md_must_file: true
   output:
     # Exactly at third bracket boundary ($50k-$150k) -> 2.96% rate
     # With right=True, boundary falls in the lower bracket
@@ -331,6 +356,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 149_999
+    md_must_file: true
   output:
     # Just below third bracket boundary -> 2.96% rate
     # 149,999 * 0.0296 = 4,439.97
@@ -344,6 +370,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 200_000
+    md_must_file: true
   output:
     # Fixed-rate-by-bracket: $200,000 in fourth bracket (>= $150k) -> 3.2% rate
     # 200,000 * 0.032 = 6,400
@@ -357,6 +384,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: JOINT
     md_taxable_income: 200_000
+    md_must_file: true
   output:
     # Fixed-rate-by-bracket: $200,000 in third bracket ($100k-$250k) -> 2.96% rate
     # 200,000 * 0.0296 = 5,920
@@ -370,6 +398,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: JOINT
     md_taxable_income: 150_000
+    md_must_file: true
   output:
     # Fixed-rate-by-bracket: $150,000 in third bracket ($100k-$250k) -> 2.96% rate
     # 150,000 * 0.0296 = 4,440
@@ -385,6 +414,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: SEPARATE
     md_taxable_income: 75_000
+    md_must_file: true
   output:
     # Fixed-rate-by-bracket: $75,000 in third bracket ($50k-$150k) -> 2.96% rate
     # 75,000 * 0.0296 = 2,220
@@ -398,6 +428,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: SEPARATE
     md_taxable_income: 150_000
+    md_must_file: true
   output:
     # Exactly at third bracket boundary ($50k-$150k) -> 2.96% rate
     # With right=True, boundary falls in the lower bracket
@@ -412,6 +443,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: SEPARATE
     md_taxable_income: 200_000
+    md_must_file: true
   output:
     # Fixed-rate-by-bracket: $200,000 in fourth bracket (>= $150k) -> 3.2% rate
     # 200,000 * 0.032 = 6,400
@@ -427,6 +459,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: HEAD_OF_HOUSEHOLD
     md_taxable_income: 75_000
+    md_must_file: true
   output:
     # Fixed-rate-by-bracket: $75,000 in second bracket ($25k-$100k) -> 2.75% rate
     # 75,000 * 0.0275 = 2,062.50
@@ -440,6 +473,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: HEAD_OF_HOUSEHOLD
     md_taxable_income: 100_000
+    md_must_file: true
   output:
     # Exactly at second bracket boundary ($25k-$100k) -> 2.75% rate
     # With right=True, boundary falls in the lower bracket
@@ -454,6 +488,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: HEAD_OF_HOUSEHOLD
     md_taxable_income: 200_000
+    md_must_file: true
   output:
     # Fixed-rate-by-bracket: $200,000 in third bracket ($100k-$250k) -> 2.96% rate
     # 200,000 * 0.0296 = 5,920
@@ -469,6 +504,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: SURVIVING_SPOUSE
     md_taxable_income: 75_000
+    md_must_file: true
   output:
     # Fixed-rate-by-bracket: $75,000 in second bracket ($25k-$100k) -> 2.75% rate
     # 75,000 * 0.0275 = 2,062.50
@@ -482,6 +518,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: SURVIVING_SPOUSE
     md_taxable_income: 100_000
+    md_must_file: true
   output:
     # Exactly at second bracket boundary ($25k-$100k) -> 2.75% rate
     # With right=True, boundary falls in the lower bracket
@@ -496,6 +533,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: SURVIVING_SPOUSE
     md_taxable_income: 200_000
+    md_must_file: true
   output:
     # Fixed-rate-by-bracket: $200,000 in third bracket ($100k-$250k) -> 2.96% rate
     # 200,000 * 0.0296 = 5,920
@@ -513,6 +551,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 50_000
+    md_must_file: true
   output:
     # Fixed-rate-by-bracket: $50,000 at boundary ($25k-$50k) -> 2.75% rate
     # 50,000 * 0.0275 = 1,375
@@ -526,6 +565,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: JOINT
     md_taxable_income: 50_000
+    md_must_file: true
   output:
     # Fixed-rate-by-bracket: $50,000 in second bracket ($25k-$100k) -> 2.75% rate
     # 50,000 * 0.0275 = 1,375
@@ -539,6 +579,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 100_000
+    md_must_file: true
   output:
     # Fixed-rate-by-bracket: $100,000 in third bracket ($50k-$150k) -> 2.96% rate
     # 100,000 * 0.0296 = 2,960
@@ -552,6 +593,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: JOINT
     md_taxable_income: 100_000
+    md_must_file: true
   output:
     # Fixed-rate-by-bracket: $100,000 at boundary -> 2.75% rate
     # 100,000 * 0.0275 = 2,750
@@ -565,6 +607,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: SINGLE
     md_taxable_income: 200_000
+    md_must_file: true
   output:
     # Fixed-rate-by-bracket: $200,000 in fourth bracket (>= $150k) -> 3.2% rate
     # 200,000 * 0.032 = 6,400
@@ -578,6 +621,7 @@
     county_str: FREDERICK_COUNTY_MD
     filing_status: JOINT
     md_taxable_income: 200_000
+    md_must_file: true
   output:
     # Fixed-rate-by-bracket: $200,000 in third bracket ($100k-$250k) -> 2.96% rate
     # 200,000 * 0.0296 = 5,920

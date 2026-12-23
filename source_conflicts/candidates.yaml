@@ -33618,3 +33618,63 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11629
   state: ruled
+- id: us-md:separate-filer-filing-requirement
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Must a married person filing separately file a Maryland return, and so owe Maryland and county income tax, from the first dollar of gross income, as Tax-General 10-805(a)(1) and 26 USC 6012 require, or only from the single filing level, as the resident booklet's tables show?
+  sources:
+  - kind: statute
+    citation: Md. Code, Tax-General 10-805(a)(1)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-805&enactments=false
+  - kind: statute
+    citation: Md. Code, Tax-General 10-809(1)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-809&enactments=false
+  - kind: statute
+    citation: 26 USC 6012(a)(1)(A) and (f)
+    url: https://www.law.cornell.edu/uscode/text/26/6012
+  - kind: instructions
+    citation: Maryland 2025 resident booklet, Instruction 1, Minimum Filing Levels Tables 1 and 2 (PDF page 9; captured at source_conflicts/sources/us-md/resident-booklet-2025-p9-10.txt)
+    url: https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=9
+  readings:
+    statute: Section 10-805(a)(1) requires a return from a resident who, leaving out Social Security, "would be required to file a federal income tax return under § 6012(a) of the Internal Revenue Code". Section 6012 excuses unmarried people and couples who can file jointly below their standard deduction, but not a married person whose spouse makes a separate return. Section 10-809(1) frees from tax only someone "not required to file".
+    other: Table 1 lists "Married persons filing separately" at $15,750 for 2025 and Table 2 lists the same amount at 65 or over. Instruction 1 requires a return when Maryland gross income "equals or exceeds" those amounts. It also says that, in general, a resident must file if "required to file a federal return".
+  example: A 40-year-old Baltimore City resident filing separately in 2025 with $15,749 of wages owes $384.45 of State tax and $294.37 of city tax before credits under the statute, and nothing under the tables.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/md/tax/income/filing_requirement/md_minimum_filing_level.py
+    - policyengine_us/variables/gov/states/md/tax/income/filing_requirement/md_must_file.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12783
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The 2021 to 2024 booklets print the single amount for separate filers too. The federal test also covers a head of household or joint filer who can be claimed as a dependent.
+- id: us-md:minimum-filing-level-equality
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Is a Maryland return due when Maryland gross income equals the minimum filing level, as the resident booklet says, or only when it exceeds the level, as Tax-General 10-805(a)(2) and (b)(1) say?
+  sources:
+  - kind: statute
+    citation: Md. Code, Tax-General 10-805(a) and (b)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-805&enactments=false
+  - kind: statute
+    citation: 26 USC 6012(a)(1)(A) and (f)
+    url: https://www.law.cornell.edu/uscode/text/26/6012
+  - kind: instructions
+    citation: Maryland 2025 resident booklet, Instruction 1, step e (PDF page 10; captured at source_conflicts/sources/us-md/resident-booklet-2025-p9-10.txt)
+    url: https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=10
+  readings:
+    statute: Subsections (a)(2) and (b)(1) require a return when federal gross income with Maryland modifications "exceeds the amount specified in § 6012(a)" or "§ 6012(a)(1)(A)(i)". Subsection (a)(1) adds anyone who must file a federal return. For 2018 to 2025, section 6012(f) requires none when gross income "does not exceed" the standard deduction. From 2026, section 6012(a)(1)(A) excuses only gross income "of less than" its amount, so federal gross income equal to the level requires both returns.
+    other: Instruction 1, step e requires a return when Maryland gross income "equals or exceeds the income levels" in the tables.
+  example: A single Baltimore City resident with exactly $15,750 of wages in 2025 owes nothing under the statute, and $384.50 of State tax and $294.40 of city tax before credits under the booklet.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/md/tax/income/filing_requirement/md_must_file.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12783
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The two readings differ only at exactly the level.
