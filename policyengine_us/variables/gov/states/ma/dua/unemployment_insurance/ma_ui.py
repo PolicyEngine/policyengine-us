@@ -19,9 +19,10 @@ class ma_ui(Variable):
       year that paid nothing does not trigger the test. Section 31 does not
       say whether a year under another state's law counts; leaving it out is
       the model's choice. If the most recent year paid nothing but an older
-      one did, the law does not say which one counts; using the older one is
-      the model's choice. The agency's 2020 Adjudication Handbook says there
-      is no § 31 issue unless the claimant "received UI benefits in the
+      one did, the model uses the older one, because § 31 looks to "the
+      previous benefit year during which he received benefits"; we found no
+      decision that settles it. The agency's 2020 Adjudication Handbook says
+      there is no § 31 issue unless the claimant "received UI benefits in the
       previous benefit year", which can be read to look only at the most
       recent year.
     - Prior rate: that year's full weekly benefit rate, before any reduction
@@ -46,6 +47,11 @@ class ma_ui(Variable):
       from employment, because § 1(s) defines wages as pay for covered
       employment. The handbook would count work that is not covered if the
       employer is subject to the chapter; the model follows the statute.
+    - Other limits in ma_ui_base_period_wages: § 1(a) bars using wages twice
+      to establish a benefit year, and does not mention § 31. Neither do
+      §§ 24A(a), on off-season seasonal pay, and 25(h), on immigration status.
+      Whether they limit these wages is not settled. The model counts whatever
+      is entered.
     - Severance, salary continuation and back pay for weeks after that year
       began: not settled. A 1994 decision (36 Mass. App. Ct. 215) rejected the
       agency's use of § 31 against a claimant whose lump sum of six months'
@@ -63,20 +69,27 @@ class ma_ui(Variable):
       that names § 31. On a claim based on federal civilian or qualifying
       military service, the federal service assigned to Massachusetts counts
       as if Massachusetts law covered it (5 U.S.C. §§ 8502(b) and 8521). For
-      military service, enter the amount from the federal pay schedule, not
-      actual pay. Use the pay grade at the latest discharge or release, and
-      the schedule that applied when the first claim for the benefit year was
-      filed (§ 8521(a)(2)). The model counts whatever is entered.
+      military service, enter the pay and allowances in the federal schedule
+      that § 8521(a)(2) describes, not actual pay or basic pay alone. Use the
+      pay grade at the latest discharge or release, and the schedule that
+      applied when the first claim for the new benefit year was filed. The
+      model counts whatever is entered.
     - Whether a claimant who falls short can file again at once after earning
       enough is not settled, so the model does not assume it.
     - The claim-history inputs carry over: a later year without its own values
       keeps the last ones entered. For a claim that continues past January 1,
       keep the history it was filed with, and do not mark its own benefit year
       as an earlier one. For a different claim, enter that claim's own
-      history, or set the history inputs to false and zero if it is a first
-      claim. Each calendar year is still worked out on its own: a claim that
-      continues past January 1 is charged a new waiting week and given a new
-      benefit credit.
+      history: if the claim entered before it paid benefits, that claim's
+      benefit year is now the earlier one. Set the history inputs to false and
+      zero only if no earlier Massachusetts year paid benefits.
+    - Each calendar year is still worked out on its own. A claim that
+      continues past January 1 is charged a new waiting week, given a new
+      benefit credit and held to the new year's maximum weekly rate. Enter its
+      original ma_ui_base_period_wages, ma_ui_high_quarter_wages and
+      ma_ui_second_high_quarter_wages again too: unlike the claim history,
+      they grow with incomes when carried over, which can change the weekly
+      rate.
 
     Not modeled: alternate and extended base periods, non-monetary
     eligibility, disqualifications, pension, severance and workers'

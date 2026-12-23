@@ -32447,7 +32447,7 @@ candidates:
   readings:
     statute: Read with the definitions in § 1, no. The claimant must have been "paid wages for such service", and § 1(s) defines wages as "every form of remuneration of an employee subject to this chapter for employment by an employer". But the definitions apply "unless the context clearly requires otherwise", and § 31 speaks of "service" for a subject employer, not "employment", which is the textual case for the handbook's reading.
     other: 'Yes. The handbook says that "the services performed during the previous benefit year need not be covered, but the employer must have been subject to Chapter 151A and an employer-employee relationship must have existed."'
-  example: A claimant was paid at a $500 weekly rate in an earlier benefit year and needs 3 × $500 = $1,500. Base-period wages are $7,800 in the first quarter, before that year began, and $1,200 from a covered job in the next, which meets 30 × the new $300 rate. The claimant was also paid $300 from a student job at the college the claimant attends, which § 6(k) excludes from employment, and the college is subject to the chapter. The statute counts $1,200, so the claimant can't be paid; the handbook counts $1,500, so the claimant can.
+  example: A claimant was paid at a $500 weekly rate in an earlier benefit year and needs 3 × $500 = $1,500. Base-period wages are $7,800 in the first quarter, before that year began, and $1,200 from a covered job in the next, which meets 30 × the new $300 rate. After that year began and before the new claim took effect, the claimant also worked in a student job at the college the claimant attends and was paid $300 for it. Section 6(k) excludes that work from employment, but the college is subject to the chapter. The statute counts $1,200, so the claimant can't be paid; the handbook counts $1,500, so the claimant can.
   pe_us:
     follows: statute
     code:
@@ -32472,7 +32472,7 @@ candidates:
   readings:
     statute: Silent. No one "may receive benefits in a subsequent benefit year unless, since the beginning of the previous benefit year", the wages have been paid. The section gives a start and no end, so it can be read to let wages paid after the new claim is filed lift the bar.
     other: The effective date of the new claim. The handbook says that the wages "must have been paid to the claimant prior to the effective date of the new claim."
-  example: A claimant was paid at a $500 weekly rate in an earlier benefit year and needs 3 × $500 = $1,500. Base-period wages are $7,800 in the first quarter, before that year began, and $1,300 in the next, which meets 30 × the new $300 rate. Nothing else has been paid by the effective date of the new claim, and $200 more is paid two weeks later. The handbook counts $1,300, so the claimant can't be paid. Read without an end date, the statute would let the claimant be paid once the $200 arrives.
+  example: A claimant was paid at a $500 weekly rate in an earlier benefit year and needs 3 × $500 = $1,500. Base-period wages are $7,800 in the first quarter, before that year began, and $1,300 in the next, which meets 30 × the new $300 rate. Nothing else has been paid by the effective date of the new claim, and $200 more, for covered work done since that year began, is paid two weeks later. The handbook counts $1,300, so the claimant can't be paid. Read without an end date, the statute would let the claimant be paid once the $200 arrives.
   pe_us:
     follows: gap-fill
     code:

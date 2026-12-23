@@ -206,14 +206,15 @@
         members: [person1, person2]
         state_code: {2026: MA, 2028: MA}
   output:
-    # Neither amount grows with incomes as other dollar inputs do.
+    # Neither amount grows with incomes as other dollar inputs do. This checks only
+    # how entered values carry over: no claim lasts from 2026 to 2028.
     # 3 x 500 = 1,500, as in Cases 1 and 2.
     unemployment_insurance_received_in_prior_benefit_year: [true, true]
     unemployment_insurance_prior_weekly_benefit_amount: [500, 500]
     unemployment_insurance_insured_wages_since_prior_benefit_year: [1_499.99, 1_500]
     ma_ui_meets_requalifying_test: [false, true]
 
-- name: Case 11, history cleared for a first claim in a later year.
+- name: Case 11, history replaced with the defaults in a later year.
   period: 2027
   input:
     people:
@@ -230,7 +231,9 @@
         members: [person1]
         state_code: {2026: MA, 2027: MA}
   output:
-    # The 2027 values replace the 2026 ones, which fail the test.
+    # The 2027 values replace the 2026 ones, which fail the test. This checks only
+    # how entered values carry over: someone paid in an earlier year has no later
+    # first claim.
     ma_ui_meets_requalifying_test: true
 
 - name: Case 12, wages since the prior year began above all base-period wages.
