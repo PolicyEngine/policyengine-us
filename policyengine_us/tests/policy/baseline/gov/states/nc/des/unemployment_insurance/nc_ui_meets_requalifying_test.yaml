@@ -5,8 +5,8 @@
 # Amounts: 6 x 1,314.71713 = 7,888.3028 for claims filed January-July 2026, so 7,888.31
 # is the least that is enough, and 6 x 1,369.05784 = 8,214.3470 from August 2026, so
 # 8,214.35. Weekly benefit = wages in the last two base-period quarters / 52, rounded
-# down. 7,000 / 52 = 134.62, so 134. Thirteen weeks
-# out of work less the waiting week pay 12 x 134 = 1,608.
+# down. 7,000 / 52 = 134.62, so 134. Thirteen weeks out of work less the waiting week
+# pay 12 x 134 = 1,608.
 #
 # Dates in Cases 2-7, 10, 11 and 14-22: the earlier year began on Sunday, March 2,
 # 2025, and the new claim was filed on Monday, March 2, 2026. The base period is
@@ -736,11 +736,11 @@
         members: [person1, person2, person3, person4, person5, person6]
         state_code: {2026: NC, 2027: NC}
   output:
-    # The histories of Case 8, marked unpaid, then in both inputs, then only as paid. This
-    # checks only how entered values carry over. The wages
-    # since the earlier year began and the quarters do not grow. Month 1 of 2027 uses
-    # the wage in force since August 1, 2026, so the amount stays 8,214.35. Base-period
-    # wages grow with incomes and stay above it.
+    # The histories of Case 8, marked unpaid, then in both inputs, then only as paid.
+    # This checks only how entered values carry over. The wages since the earlier year
+    # began and the quarters do not grow. Month 1 of 2027 uses the wage in force since
+    # August 1, 2026, so the amount stays 8,214.35. Base-period wages grow with incomes
+    # and stay above it.
     unemployment_insurance_has_prior_benefit_year: [true, true, true, true, false, false]
     unemployment_insurance_insured_wages_since_prior_benefit_year:
       - 8_214.35
@@ -786,10 +786,10 @@
     # Monday, November 2, 2026. Base period July 2025 to June 2026: 6,000 in
     # July-September 2025, 3,000 in January-March 2026 and 4,000 in April-June 2026.
     # Person1 was then paid 1,214.35 in July-September 2026, and person2 1,214.34, so
-    # person2's claim set up no benefit year and is carried over only to check the inputs. Since
-    # the earlier year began: 8,214.35 and 8,214.34.
-    # The 2027 values are entered again as nc_ui says, with month 1. The model charges a
-    # new waiting week: (5 - 1) x 134 = 536.
+    # person2's claim set up no benefit year and is carried over only to check the
+    # inputs. Since the earlier year began: 8,214.35 and 8,214.34. The 2027 values are
+    # entered again as nc_ui says, with month 1. The model charges a new waiting week:
+    # (5 - 1) x 134 = 536.
     nc_ui_meets_requalifying_test: [true, false]
     nc_ui_monetarily_eligible: [true, false]
     nc_ui: [536, 0]
