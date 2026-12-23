@@ -2,7 +2,8 @@ from policyengine_us.model_api import *
 
 
 class az_ui_base_period_wages(Variable):
-    """Total insured wages paid in the four quarters of the regular base period.
+    documentation = """
+    Total insured wages paid in the four quarters of the regular base period.
 
     This is a direct input because PolicyEngine cannot derive base-period wages
     from annual data.

@@ -2,7 +2,8 @@ from policyengine_us.model_api import *
 
 
 class az_ui_high_quarter_wages(Variable):
-    """Insured wages paid in the highest-paid quarter of the regular base period.
+    documentation = """
+    Insured wages paid in the highest-paid quarter of the regular base period.
 
     This is a direct input because PolicyEngine cannot derive quarterly wages
     from annual data.

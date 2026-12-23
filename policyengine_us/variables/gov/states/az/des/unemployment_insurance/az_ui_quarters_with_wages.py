@@ -2,7 +2,8 @@ from policyengine_us.model_api import *
 
 
 class az_ui_quarters_with_wages(Variable):
-    """Number of regular base-period quarters with insured wages paid.
+    documentation = """
+    Number of regular base-period quarters with insured wages paid.
 
     This is a direct input because PolicyEngine cannot derive the number of
     quarters with wages from annual data.
