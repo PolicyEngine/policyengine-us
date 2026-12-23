@@ -11,9 +11,12 @@ class ia_cca_countable_income(Variable):
     documentation = """
     From January 2027, Iowa counts a minor's earnings if the minor is the
     parent on the application. The model cannot identify the applicant, so
-    it assumes anyone with their own child in the household applies. This
-    works when a teen applies for their baby. If the teen's parents apply
-    for a younger sibling, the model incorrectly counts the teen's wages.
+    it assumes anyone with their own child in the household applies. For the
+    teen's own wages, this works when a teen applies for their baby. If the
+    teen's parents apply for a younger sibling, the model incorrectly counts
+    the teen's wages. It incorrectly leaves out the wages of a minor who
+    applies for a child who isn't entered as theirs, and of a married minor
+    who isn't entered as a tax unit head or spouse.
     """
     reference = "https://www.legis.iowa.gov/docs/iac/chapter/441.170.pdf#page=4"
 
