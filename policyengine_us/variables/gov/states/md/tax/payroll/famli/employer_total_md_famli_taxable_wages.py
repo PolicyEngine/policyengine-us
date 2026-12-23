@@ -10,8 +10,9 @@ class employer_total_md_famli_taxable_wages(Variable):
         "Security wage base for each employee of the employer. Defaults to "
         "the employer's total Social Security taxable earnings as a proxy. "
         "Supply this input directly when the bases differ, for example when "
-        "the Social Security total omits taxable dependent care or includes "
-        "401(k) deferrals to a qualifying trust. When deduction shares vary, "
+        "the Social Security total omits taxable dependent care, or includes "
+        "401(k) deferrals to a qualifying trust or employee contributions the "
+        "employer pays. When deduction shares vary, "
         "supply the Maryland covered-wage-weighted share to the employer-level "
         "calculation."
     )

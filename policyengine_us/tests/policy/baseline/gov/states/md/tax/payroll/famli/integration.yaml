@@ -234,6 +234,65 @@
     # 50,000 cash + 225 pickup + 50,225 * 7.65% + 42 FUTA + 208.25 SUTA.
     employer_cost_of_employment: 54_317.4625
 
+- name: Aggregate and worker costs each count Maryland pickup once.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    employment_income: 50_000
+    employer_headcount: 14
+    employer_state_payroll_premium_deduction_share: 0
+    # Federal wages include the 225 pickup (Rev. Rul. 2025-4, holding 5).
+    employer_total_payroll_tax_gross_wages: 50_225
+    employer_total_taxable_earnings_for_social_security: 50_225
+    employer_total_taxable_earnings_for_federal_unemployment_tax: 7_000
+    employer_total_taxable_earnings_for_state_unemployment_tax: 8_500
+    employer_total_md_famli_taxable_wages: 50_000
+    # This employer's assigned rate, so the case doesn't depend on the default.
+    employer_state_unemployment_tax_rate_override: 0.026
+  output:
+    employer_total_md_famli_employer_pickup: 225
+    # 50,225 * 1.45% = 728.2625.
+    employer_total_medicare_tax: 728.2625
+    # 50,000 cash + 225 pickup + 50,225 * 7.65% + 42 FUTA + 8,500 * 2.6% SUTA.
+    employer_cost_of_employment: 54_330.2125
+    employer_total_cost_of_employment: 54_330.2125
+
+- name: Aggregate cost keeps the employer's own Maryland share.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    employment_income: 50_000
+    employer_headcount: 15
+    employer_state_payroll_premium_deduction_share: 0.5
+    # 50,000 cash + 112.50 pickup.
+    employer_total_payroll_tax_gross_wages: 50_112.50
+    employer_total_taxable_earnings_for_social_security: 50_112.50
+    employer_total_taxable_earnings_for_federal_unemployment_tax: 7_000
+    employer_total_taxable_earnings_for_state_unemployment_tax: 8_500
+    employer_total_md_famli_taxable_wages: 50_000
+    employer_state_unemployment_tax_rate_override: 0.026
+  output:
+    # Half of the 225 employee share, on top of the employer's own 225.
+    employer_total_md_famli_employer_pickup: 112.50
+    employer_total_additional_state_payroll_tax: 337.50
+    # 50,000 cash + 112.50 pickup + 50,112.50 * 7.65% + 42 FUTA + 221 SUTA
+    # + 225 own share = 54,434.10625.
+    employer_cost_of_employment: 54_434.10625
+    employer_total_cost_of_employment: 54_434.10625
+
+- name: A Virginia employer that deducts nothing has no Maryland pickup.
+  period: 2027
+  input:
+    state_code: VA
+    employment_income: 50_000
+    employer_state_payroll_premium_deduction_share: 0
+  output:
+    md_famli_employer_pickup: 0
+    payroll_tax_gross_wages: 50_000
+    irs_employment_income: 50_000
+
 - name: Maryland pickup uses wages after excludable dependent care.
   period: 2027
   absolute_error_margin: 0.01
@@ -258,6 +317,29 @@
     irs_employment_income: 56_252
     taxable_dependent_care_benefits: 0
     state_and_local_sales_or_income_tax: 252
+
+- name: Maryland measures earned-income-limited dependent care before pickup.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    employment_income: 6_000
+    dependent_care_employer_benefits: 4_000
+    count_cdcc_eligible: 1
+    dependent_care_assistance_qualified_expenses: 4_000
+    employer_headcount: 14
+    employer_state_payroll_premium_deduction_share: 0
+  output:
+    # The exclusion can't exceed earned income (IRC 129(b)). Before pickup that
+    # is 6,000 - 4,000 = 2,000, so Maryland wages are 6,000 - 2,000 = 4,000.
+    md_famli_taxable_wages: 4_000
+    # 4,000 * 0.45% = 18.
+    md_famli_employer_pickup: 18
+    # Federal earned income includes the pickup: 2,000 + 18 = 2,018.
+    irs_employment_income: 2_018
+    dependent_care_assistance_exclusion: 2_018
+    # 4,000 - 2,018 = 1,982.
+    taxable_dependent_care_benefits: 1_982
 
 - name: A negative explicit Maryland employer wage base produces no tax.
   period: 2027
