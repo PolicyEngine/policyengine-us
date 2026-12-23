@@ -2,9 +2,9 @@
 
 392 NAC 1-001.04 and 2-004(E) limit the Child Care Subsidy program to the care
 of children age 12 or younger and of children age 18 or younger with a special
-need. 392 NAC 2-004(H) and 3-001.02(C) require an approved, enrolled provider,
-and 3-004.01 pays the lesser of the provider's charge and the Department's
-maximum rate.
+need. 392 NAC 2-004(H) and 3-001.02(C) require an approved, enrolled provider.
+3-004.01 pays the lesser of the provider's charge and the Department's maximum
+rate, and 3-004.01(A) pays by attendance.
 
 Every property fixes the family fee and treats the family as otherwise
 eligible. Every person is a citizen and lives in one SPM unit. Each property
@@ -14,12 +14,13 @@ child's own home, which 392 NAC 2-014.01 limits.
 
 1. Adding a person the program doesn't cover, or a covered 18-year-old, leaves
    the payment unchanged for the same bill when a covered child under 18 has a
-   provider.
+   provider and isn't reported at zero attendance days.
 2. A charge entered for a person the program doesn't cover adds nothing to the
    payment.
 3. The payment is never negative and never exceeds the bill less the fee. It is
-   zero when no covered child has a provider. From October 1, 2025, covered
-   children with no attendance days draw their whole shares.
+   zero when every covered child lacks a provider or is reported at zero
+   attendance days. The other covered children share the bill, and from
+   October 1, 2025, those whose days are left out draw their whole shares.
 4. An only child with a special need who lives with a parent aged 30 gets the
    same payment at 18 as at 17, with or without a spouse the program doesn't
    cover, with school attendance and the other rate inputs held fixed.
@@ -123,15 +124,28 @@ def covered(child):
     return age_eligible and child["provider"] != "NONE"
 
 
-attendance_days = st.none() | st.integers(min_value=0, max_value=23)
-covered_children = st.fixed_dictionaries(
-    dict(
-        age=st.integers(min_value=0, max_value=BASE_AGE_LIMIT),
-        special_needs=st.booleans(),
-        days=attendance_days,
-        provider=st.sampled_from(PROVIDERS),
+def paid_for(child):
+    """Whether the state pays for the child: covered, and not at zero days."""
+    return covered(child) and child["days"] != 0
+
+
+days_in_care = st.none() | st.integers(min_value=1, max_value=23)
+attendance_days = st.just(0) | days_in_care
+
+
+def covered_children_with(days):
+    return st.fixed_dictionaries(
+        dict(
+            age=st.integers(min_value=0, max_value=BASE_AGE_LIMIT),
+            special_needs=st.booleans(),
+            days=days,
+            provider=st.sampled_from(PROVIDERS),
+        )
     )
-)
+
+
+covered_children = covered_children_with(attendance_days)
+children_in_care = covered_children_with(days_in_care)
 teenagers = st.fixed_dictionaries(
     dict(
         age=st.integers(min_value=BASE_AGE_LIMIT + 1, max_value=17),
@@ -217,14 +231,14 @@ fees = st.integers(min_value=0, max_value=500)
 )
 @example(
     year=2026,
-    child=dict(age=0, special_needs=False, days=0, provider="CENTER"),
+    child=dict(age=0, special_needs=False, days=None, provider="CENTER"),
     other=dict(age=19, special_needs=True, days=0, provider="CENTER"),
     bill=1_000,
     fee=0,
 )
 @given(
     year=years,
-    child=covered_children,
+    child=children_in_care,
     other=st.one_of(teenagers, children_without_provider, adults, covered_at_18),
     bill=amounts,
     fee=fees,
@@ -292,6 +306,22 @@ def test_an_uncovered_persons_charge_adds_nothing(year, child, other, charges, f
     share=100,
     fee=0,
 )
+# An only child reported at zero days, and one beside a sibling in care.
+@example(
+    year=2026,
+    children=[dict(age=4, special_needs=False, days=0, provider="CENTER")],
+    share=1_000,
+    fee=0,
+)
+@example(
+    year=2026,
+    children=[
+        dict(age=4, special_needs=False, days=0, provider="CENTER"),
+        dict(age=6, special_needs=False, days=None, provider="HOME_I_II"),
+    ],
+    share=1_000,
+    fee=100,
+)
 @given(
     year=years,
     children=st.lists(any_children, min_size=1, max_size=3),
@@ -302,15 +332,15 @@ def test_the_payment_stays_within_the_covered_childrens_bills(
     year, children, share, fee
 ):
     named = {f"child_{i}": child for i, child in enumerate(children)}
-    n_covered = sum(covered(child) for child in children)
+    n_paid = sum(paid_for(child) for child in children)
     # Before the rate matrix the fee comes from income, which is zero here.
     fee = fee if year == 2026 else 0
-    paid = nebraska(named, share * max(n_covered, 1), fee, year)
-    unpriced = sum(covered(child) and not child["days"] for child in children)
+    paid = nebraska(named, share * max(n_paid, 1), fee, year)
+    unpriced = sum(paid_for(child) and child["days"] is None for child in children)
     if year == 2025:
-        unpriced = n_covered
+        unpriced = n_paid
     assert paid >= max(share * unpriced - fee, 0) - TOLERANCE
-    assert paid <= max(share * n_covered - fee, 0) + TOLERANCE
+    assert paid <= max(share * n_paid - fee, 0) + TOLERANCE
 
 
 @settings(max_examples=15, deadline=None)
