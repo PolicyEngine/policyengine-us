@@ -376,8 +376,8 @@ REMAINDER = (
 )
 SHARE = "takes the labor supply response in proportion to employment income"
 TOP_UP = (
-    "pays the maximum allotment minus the normal allotment, or a minimum where "
-    "that is more"
+    "pays the maximum allotment minus the federal part of the normal allotment, "
+    "or a minimum where that is more"
 )
 CAPITAL_GAINS = (
     "scales capital gains before the response by the change in their tax rate, "
@@ -519,7 +519,12 @@ RULED_READS = {
     "sc_ssi_state_supplement": {"ssi"},
     "sd_ssp_care": {"ssi"},
     "sd_ssp_independent": {"ssi"},
-    "snap_emergency_allotment": {"snap_normal_allotment"},
+    # The allotment before eligibility, less its federal part, is the state
+    # supplement, which the formula takes out of the normal allotment.
+    "snap_emergency_allotment": {
+        "snap_allotment_before_eligibility",
+        "snap_normal_allotment",
+    },
     "self_employment_income_behavioral_response": {
         "employment_income_behavioral_response",
         "self_employment_income_before_lsr",
