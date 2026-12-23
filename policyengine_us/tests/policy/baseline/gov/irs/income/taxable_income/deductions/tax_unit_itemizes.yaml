@@ -31,6 +31,29 @@
   output:
     tax_unit_itemizes: True
 
+- name: Large taxes one rounding step apart are equal, so the larger deduction decides
+  # Stored in 32 bits, amounts near 278_978 are 0.03125 apart.
+  period: 2024
+  input:
+    gov.simulation.branch_to_determine_itemization: true
+    itemized_taxable_income_deductions: 1_500
+    standard_deduction: 14_600
+    tax_liability_if_itemizing: 278_977.96875
+    tax_liability_if_not_itemizing: 278_978
+  output:
+    tax_unit_itemizes: False
+
+- name: One dollar of a large tax still decides
+  period: 2024
+  input:
+    gov.simulation.branch_to_determine_itemization: true
+    itemized_taxable_income_deductions: 1_500
+    standard_deduction: 14_600
+    tax_liability_if_itemizing: 278_977
+    tax_liability_if_not_itemizing: 278_978
+  output:
+    tax_unit_itemizes: True
+
 - name: When tax liability is equal and itemized below standard, unit does not itemize
   period: 2024
   input:
