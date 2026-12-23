@@ -1,0 +1,115 @@
+- name: Just below high-quarter threshold
+  period: 2026
+  input:
+    ia_ui_high_quarter_wages: 2_139
+    ia_ui_second_high_quarter_wages: 1_070
+    ia_ui_base_period_wages: 3_300
+    state_code: IA
+  output:
+    ia_ui_monetarily_eligible: false
+- name: At high-quarter and other-quarter thresholds
+  period: 2026
+  input:
+    ia_ui_high_quarter_wages: 2_140
+    ia_ui_second_high_quarter_wages: 1_070
+    # $3,300 exceeds $2,140 * 1.25 = $2,675.
+    ia_ui_base_period_wages: 3_300
+    state_code: IA
+  output:
+    ia_ui_monetarily_eligible: true
+- name: Just below other-quarter threshold
+  period: 2026
+  input:
+    ia_ui_high_quarter_wages: 2_140
+    ia_ui_second_high_quarter_wages: 1_069
+    ia_ui_base_period_wages: 3_300
+    state_code: IA
+  output:
+    ia_ui_monetarily_eligible: false
+- name: At 1.25 times high-quarter wages
+  period: 2026
+  input:
+    ia_ui_high_quarter_wages: 10_000
+    ia_ui_second_high_quarter_wages: 1_070
+    # $10,000 * 1.25 = $12,500. Four quarters with none of the other three
+    # above $1,070 can total $11,070 to $13,210, so the 1.25 rule can bind.
+    ia_ui_base_period_wages: 12_500
+    state_code: IA
+  output:
+    ia_ui_monetarily_eligible: true
+- name: Just below 1.25 times high-quarter wages
+  period: 2026
+  input:
+    ia_ui_high_quarter_wages: 10_000
+    ia_ui_second_high_quarter_wages: 1_070
+    ia_ui_base_period_wages: 12_499
+    state_code: IA
+  output:
+    ia_ui_monetarily_eligible: false
+- name: At FY2025 monetary thresholds
+  period: 2025
+  input:
+    ia_ui_high_quarter_wages: 2_070
+    ia_ui_second_high_quarter_wages: 1_030
+    # $3,100 exceeds $2,070 * 1.25 = $2,587.50.
+    ia_ui_base_period_wages: 3_100
+    state_code: IA
+  output:
+    ia_ui_monetarily_eligible: true
+- name: At FY2024 monetary thresholds
+  period: 2024
+  input:
+    ia_ui_high_quarter_wages: 2_000
+    ia_ui_second_high_quarter_wages: 1_000
+    # $3,000 exceeds $2,000 * 1.25 = $2,500.
+    ia_ui_base_period_wages: 3_000
+    state_code: IA
+  output:
+    ia_ui_monetarily_eligible: true
+- name: Just below FY2024 high-quarter threshold
+  period: 2024
+  input:
+    ia_ui_high_quarter_wages: 1_999
+    ia_ui_second_high_quarter_wages: 1_000
+    ia_ui_base_period_wages: 3_000
+    state_code: IA
+  output:
+    ia_ui_monetarily_eligible: false
+- name: Requalifying wages do not replace the base-period test
+  period: 2026
+  input:
+    people:
+      person1:
+        ia_ui_high_quarter_wages: 10_000
+        ia_ui_second_high_quarter_wages: 1_070
+        ia_ui_base_period_wages: 12_499
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 450
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+    households:
+      household:
+        members: [person1]
+        state_code: IA
+  output:
+    # 5,000 >= 8 x 450 = 3,600, but 12,499 < 1.25 x 10,000 = 12,500.
+    ia_ui_meets_requalifying_test: true
+    ia_ui_monetarily_eligible: false
+- name: Base-period wages do not replace the requalifying test
+  period: 2026
+  input:
+    people:
+      person1:
+        ia_ui_high_quarter_wages: 4_600
+        ia_ui_second_high_quarter_wages: 1_200
+        ia_ui_base_period_wages: 5_800
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 450
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_599.99
+    households:
+      household:
+        members: [person1]
+        state_code: IA
+  output:
+    # 5,800 >= 1.25 x 4,600 = 5,750, but 3,599.99 < 8 x 450 = 3,600.
+    ia_ui_meets_requalifying_test: false
+    ia_ui_monetarily_eligible: false

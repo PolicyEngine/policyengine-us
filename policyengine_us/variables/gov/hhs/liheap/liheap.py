@@ -13,5 +13,5 @@ class liheap(Variable):
         "yet counted in household benefits or net income."
     )
     unit = USD
-    reference = "https://www.law.cornell.edu/uscode/text/42/8624#b_1_A"
+    reference = "https://uscode.house.gov/us/usc/t42/s8624/#b-1-A"
     adds = "gov.hhs.liheap.regular_payments"

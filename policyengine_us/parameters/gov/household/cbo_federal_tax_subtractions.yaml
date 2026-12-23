@@ -1,0 +1,19 @@
+description: Refundable credits that CBO household federal taxes subtract beyond those in income_tax.
+values:
+  0000-01-01:
+    # CBO's individual income taxes include the premium tax credit, which
+    # income_tax leaves out. used_aca_ptc is the credit the tax unit receives:
+    # the available credit capped at the selected plan's premiums for the
+    # coverage family (26 CFR 1.36B-3(d)(1)), so a credit larger than the
+    # premium is not subtracted in full.
+    - used_aca_ptc
+
+metadata:
+  unit: list
+  period: year
+  label: CBO federal tax subtractions
+  reference:
+    - title: Congressional Budget Office, The Distribution of Household Income in 2021, Appendix D (individual income taxes include premium tax credits)
+      href: https://www.cbo.gov/system/files/2024-09/60341-income.pdf#page=42
+    - title: 26 CFR 1.36B-3(d)(1) - Premium assistance amount
+      href: https://www.law.cornell.edu/cfr/text/26/1.36B-3#d_1

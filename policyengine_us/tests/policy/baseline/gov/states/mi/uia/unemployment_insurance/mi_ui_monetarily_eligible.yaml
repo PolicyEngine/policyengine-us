@@ -1,0 +1,246 @@
+# The $5,328 high-quarter floor is not met even though base wages exceed
+# 1.5 * $5,327.99 = $7,991.985.
+- name: High quarter wages just below the minimum
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        mi_ui_high_quarter_wages: 5_327.99
+        mi_ui_base_period_wages: 7_992
+        mi_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: MI
+  output:
+    people:
+      person1:
+        mi_ui_monetarily_eligible: false
+
+# UIA Eligibility Requirements worked example:
+# https://www.michigan.gov/en/leo/bureaus-agencies/uia/tools/publications/eligibility-requirements
+# $5,328 * 1.5 = $7,992. Both wage requirements and two quarters are met.
+- name: Regular test at both wage thresholds
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        mi_ui_high_quarter_wages: 5_328
+        mi_ui_base_period_wages: 7_992
+        mi_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: MI
+  output:
+    people:
+      person1:
+        mi_ui_monetarily_eligible: true
+
+# $7,991.99 falls just short of 1.5 * $5,328 = $7,992 and is
+# below the alternate earnings qualifier of $26,677.60.
+- name: Base period wages just below the regular ratio threshold
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        mi_ui_high_quarter_wages: 5_328
+        mi_ui_base_period_wages: 7_991.99
+        mi_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: MI
+  output:
+    people:
+      person1:
+        mi_ui_monetarily_eligible: false
+
+# $26,677.59 is just below 20 * $1,333.88 = $26,677.60 and also
+# below 1.5 * $20,000 = $30,000.
+- name: Base period wages just below the alternate earnings qualifier
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        mi_ui_high_quarter_wages: 20_000
+        mi_ui_base_period_wages: 26_677.59
+        mi_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: MI
+  output:
+    people:
+      person1:
+        mi_ui_monetarily_eligible: false
+
+# UIA Eligibility Requirements alternate earnings qualifier worked example:
+# https://www.michigan.gov/en/leo/bureaus-agencies/uia/tools/publications/eligibility-requirements
+# 20 * $1,333.88 = $26,677.60. Even though 1.5 * $20,000 = $30,000,
+# the alternate test is met with wages in two quarters.
+- name: Base period wages at the alternate earnings qualifier
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        mi_ui_high_quarter_wages: 20_000
+        mi_ui_base_period_wages: 26_677.60
+        mi_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: MI
+  output:
+    people:
+      person1:
+        mi_ui_monetarily_eligible: true
+
+# $30,000 exceeds $26,677.60 but one quarter is less than two;
+# $30,000 also fails the regular ratio ($30,000 * 1.5 = $45,000).
+- name: Alternate wages test with only one quarter of wages
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        mi_ui_high_quarter_wages: 30_000
+        mi_ui_base_period_wages: 30_000
+        mi_ui_quarters_with_wages: 1
+    households:
+      household:
+        members: [person1]
+        state_code: MI
+  output:
+    people:
+      person1:
+        mi_ui_monetarily_eligible: false
+
+# $0 is below the $5,328 high-quarter minimum and $26,677.60 alternate
+# qualifier, and zero quarters are below the two-quarter minimum.
+- name: No wages supplied
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+    households:
+      household:
+        members: [person1]
+        state_code: MI
+  output:
+    people:
+      person1:
+        mi_ui_monetarily_eligible: false
+
+- name: Requalifying pay does not replace the high-quarter minimum
+  period: 2026
+  input:
+    people:
+      person1:
+        mi_ui_high_quarter_wages: 5_327.99
+        mi_ui_base_period_wages: 7_992
+        mi_ui_quarters_with_wages: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 446
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+    households:
+      household:
+        members: [person1]
+        state_code: MI
+  output:
+    # 5,000 >= 5 x 446 = 2,230, but 5,327.99 < 5,328.
+    mi_ui_meets_requalifying_test: true
+    mi_ui_monetarily_eligible: false
+
+- name: Base-period wages do not replace the requalifying test
+  period: 2026
+  input:
+    people:
+      person1:
+        mi_ui_high_quarter_wages: 10_000
+        mi_ui_base_period_wages: 16_000
+        mi_ui_quarters_with_wages: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 446
+        unemployment_insurance_wages_since_prior_benefit_year: 2_229.99
+    households:
+      household:
+        members: [person1]
+        state_code: MI
+  output:
+    # 10,000 >= 5,328 and 16,000 >= 1.5 x 10,000, but 2,229.99 < 5 x 446 =
+    # 2,230.
+    mi_ui_meets_requalifying_test: false
+    mi_ui_monetarily_eligible: false
+
+- name: The alternate earnings qualifier does not replace the requalifying test
+  period: 2026
+  input:
+    people:
+      person1:
+        mi_ui_high_quarter_wages: 20_000
+        mi_ui_base_period_wages: 27_000
+        mi_ui_quarters_with_wages: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 446
+        unemployment_insurance_wages_since_prior_benefit_year: 2_229.99
+      person2:
+        mi_ui_high_quarter_wages: 20_000
+        mi_ui_base_period_wages: 27_000
+        mi_ui_quarters_with_wages: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 446
+        unemployment_insurance_wages_since_prior_benefit_year: 2_230
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MI
+  output:
+    # 27,000 < 1.5 x 20,000 = 30,000, but 27,000 >= 20 x 1,333.88 = 26,677.60,
+    # so both qualify on the alternate test. Each also needs 5 x 446 = 2,230.
+    mi_ui_meets_requalifying_test: [false, true]
+    mi_ui_monetarily_eligible: [false, true]
+
+- name: Requalifying pay does not replace the base-period or two-quarter tests
+  period: 2026
+  input:
+    people:
+      person1:
+        mi_ui_high_quarter_wages: 10_000
+        mi_ui_base_period_wages: 14_999.99
+        mi_ui_quarters_with_wages: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 446
+        unemployment_insurance_wages_since_prior_benefit_year: 2_230
+        weeks_unemployed: 10
+      person2:
+        mi_ui_high_quarter_wages: 30_000
+        mi_ui_base_period_wages: 30_000
+        mi_ui_quarters_with_wages: 1
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 446
+        unemployment_insurance_wages_since_prior_benefit_year: 2_230
+        weeks_unemployed: 10
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MI
+  output:
+    # Both have 2,230 = 5 x 446. The first has 14,999.99 < 1.5 x 10,000 =
+    # 15,000, also below the alternate 26,677.60. The second has 30,000 in one
+    # quarter: above the alternate 26,677.60, but that route needs two
+    # quarters, and the regular one needs 1.5 x 30,000 = 45,000.
+    mi_ui_meets_requalifying_test: [true, true]
+    mi_ui_monetarily_eligible: [false, false]
+    mi_ui: [0, 0]

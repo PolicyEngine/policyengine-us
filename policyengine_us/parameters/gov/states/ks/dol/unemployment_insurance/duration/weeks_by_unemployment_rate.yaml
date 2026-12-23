@@ -1,0 +1,25 @@
+description: Kansas provides this maximum number of weeks of benefits based on its three-month seasonally adjusted average unemployment rate.
+
+brackets:
+  - threshold:
+      2021-09-05: 0
+    amount:
+      2021-09-05: 16
+  - threshold:
+      2021-09-05: 0.05
+    amount:
+      2021-09-05: 20
+  - threshold:
+      2021-09-05: 0.06
+    amount:
+      2021-09-05: 26
+
+metadata:
+  type: single_amount
+  threshold_unit: /1
+  amount_unit: week
+  period: year
+  label: Kansas UI maximum weeks by unemployment rate
+  reference:
+    - title: Kansas Statutes Annotated 44-704
+      href: https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0004.html
