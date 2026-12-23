@@ -1195,3 +1195,171 @@
     ct_ssp_countable_income: 452
     # $400 shelter + $197.35 personal needs - $452 = $145.35.
     ct_ssp_person: 145.35
+
+- name: Case 38, the same income gives the same result at a half cent of SSI.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      one_source:
+        <<: *resident
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 599.94
+      three_sources:
+        <<: *resident
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 455.49
+        social_security_retirement: 72.85
+        veterans_benefits: 71.60
+      other_three_sources:
+        <<: *resident
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 28.45
+        social_security_retirement: 533.03
+        veterans_benefits: 38.46
+    marital_units:
+      a: {members: [one_source]}
+      b: {members: [three_sources]}
+      c: {members: [other_three_sources]}
+    tax_units:
+      a: {members: [one_source]}
+      b: {members: [three_sources]}
+      c: {members: [other_three_sources]}
+    spm_units:
+      a: {members: [one_source]}
+      b: {members: [three_sources]}
+      c: {members: [other_three_sources]}
+    households:
+      a: {members: [one_source], state_code: CT}
+      b: {members: [three_sources], state_code: CT}
+      c: {members: [other_three_sources], state_code: CT}
+  output:
+    # Each has $599.94 / 12 = $49.995 a month. SSI would pay
+    # $30 - ($49.995 - $20) = $0.005, and half a cent goes up to $0.01. They
+    # decline SSI that is still payable, so none of them qualifies.
+    ct_ssp_eligible_person: [false, false, false]
+    ct_ssp_person: [0, 0, 0]
+
+- name: Case 39, the same income gives the same result half a cent under the need.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      one_source:
+        <<: *resident
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 899.94
+      three_sources:
+        <<: *resident
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 755.49
+        social_security_retirement: 72.85
+        veterans_benefits: 71.60
+    marital_units:
+      a: {members: [one_source]}
+      b: {members: [three_sources]}
+    tax_units:
+      a: {members: [one_source]}
+      b: {members: [three_sources]}
+    spm_units:
+      a: {members: [one_source]}
+      b: {members: [three_sources]}
+    households:
+      a: {members: [one_source], state_code: CT}
+      b: {members: [three_sources], state_code: CT}
+  output:
+    # Each has $899.94 / 12 = $74.995 a month, and half a cent goes up to $75.00.
+    # That equals the $75 need, so there is no eligibility (UPM 5520.10 B.3).
+    ct_ssp_income_eligible: [false, false]
+    ct_ssp_eligible_person: [false, false]
+    ct_ssp_person: [0, 0]
+
+- name: Case 40, storage error does not make income equal to the need eligible.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      stored_below:
+        <<: *resident
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 531.73
+        social_security_retirement: 328.11
+        veterans_benefits: 40.16
+      stored_above:
+        <<: *resident
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 372.89
+        social_security_retirement: 510.78
+        veterans_benefits: 16.33
+    marital_units:
+      a: {members: [stored_below]}
+      b: {members: [stored_above]}
+    tax_units:
+      a: {members: [stored_below]}
+      b: {members: [stored_above]}
+    spm_units:
+      a: {members: [stored_below]}
+      b: {members: [stored_above]}
+    households:
+      a: {members: [stored_below], state_code: CT}
+      b: {members: [stored_above], state_code: CT}
+  output:
+    # $531.73 + $328.11 + $40.16 = $900 and $372.89 + $510.78 + $16.33 = $900.
+    # $900 / 12 = $75.00 equals the $75 need. The model stores the first as
+    # $74.999992 and the second as $75.000008.
+    ct_ssp_income_eligible: [false, false]
+    ct_ssp_eligible_person: [false, false]
+    ct_ssp_person: [0, 0]
+    ct_ssp: [0, 0]
+
+- name: Case 41, the payment uses the same whole cents as the tests.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      rounds_up:
+        <<: *resident
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 599.95
+      rounds_down:
+        <<: *resident
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 605.06
+      half_cent:
+        <<: *resident
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 606.06
+      half_cent_split:
+        <<: *resident
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 461.61
+        social_security_retirement: 72.85
+        veterans_benefits: 71.60
+    marital_units:
+      a: {members: [rounds_up]}
+      b: {members: [rounds_down]}
+      c: {members: [half_cent]}
+      d: {members: [half_cent_split]}
+    tax_units:
+      a: {members: [rounds_up]}
+      b: {members: [rounds_down]}
+      c: {members: [half_cent]}
+      d: {members: [half_cent_split]}
+    spm_units:
+      a: {members: [rounds_up]}
+      b: {members: [rounds_down]}
+      c: {members: [half_cent]}
+      d: {members: [half_cent_split]}
+    households:
+      a: {members: [rounds_up], state_code: CT}
+      b: {members: [rounds_down], state_code: CT}
+      c: {members: [half_cent], state_code: CT}
+      d: {members: [half_cent_split], state_code: CT}
+  output:
+    # $599.95 / 12 = $49.9958, which is $50.00. SSI would pay
+    # $30 - $29.9958 = $0.0042, which is $0.00. $75 - $50.00 = $25.00.
+    # $605.06 / 12 = $50.4217, which is $50.42. $75 - $50.42 = $24.58.
+    # $606.06 / 12 = $50.505, which goes up to $50.51. $75 - $50.51 = $24.49.
+    # $461.61 + $72.85 + $71.60 = $606.06 gives the same.
+    ct_ssp_eligible_person: [true, true, true, true]
+    ct_ssp_person: [25, 24.58, 24.49, 24.49]

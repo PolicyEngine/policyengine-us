@@ -159,3 +159,62 @@
     # Gross = $0 <= $2,982 cap
     # Countable = $0 <= Need $598.55
     ct_ssp_income_eligible: true
+
+- name: Case 7, gross income is compared with the 300% limit in whole cents.
+  period: 2026-01
+  input:
+    people:
+      at_limit:
+        age: 80
+        ssi: 0
+        # Supplied above the income, so only the gross limit decides.
+        ct_ssp_need_standard: 3_000
+        taxable_pension_income: 35_784
+      at_limit_split:
+        age: 80
+        ssi: 0
+        # Supplied above the income, so only the gross limit decides.
+        ct_ssp_need_standard: 3_000
+        taxable_pension_income: 35_639.55
+        social_security_retirement: 72.85
+        veterans_benefits: 71.60
+      under_half_cent_over:
+        age: 80
+        ssi: 0
+        # Supplied above the income, so only the gross limit decides.
+        ct_ssp_need_standard: 3_000
+        taxable_pension_income: 35_784.05
+      half_cent_over:
+        age: 80
+        ssi: 0
+        # Supplied above the income, so only the gross limit decides.
+        ct_ssp_need_standard: 3_000
+        taxable_pension_income: 35_784.06
+    marital_units:
+      a: {members: [at_limit]}
+      b: {members: [at_limit_split]}
+      c: {members: [under_half_cent_over]}
+      d: {members: [half_cent_over]}
+    tax_units:
+      a: {members: [at_limit]}
+      b: {members: [at_limit_split]}
+      c: {members: [under_half_cent_over]}
+      d: {members: [half_cent_over]}
+    spm_units:
+      a: {members: [at_limit]}
+      b: {members: [at_limit_split]}
+      c: {members: [under_half_cent_over]}
+      d: {members: [half_cent_over]}
+    households:
+      a: {members: [at_limit], state_code: CT}
+      b: {members: [at_limit_split], state_code: CT}
+      c: {members: [under_half_cent_over], state_code: CT}
+      d: {members: [half_cent_over], state_code: CT}
+  output:
+    # The limit is 3 x $994 = $2,982. $35,784 / 12 = $2,982.00 equals it, and
+    # income may equal it (UPM 5520.10 A.4). So does the same total from three
+    # sources: $35,639.55 + $72.85 + $71.60 = $35,784.
+    # $35,784.05 / 12 = $2,982.0042, which is $2,982.00.
+    # $35,784.06 / 12 = $2,982.005, which goes up to $2,982.01, over the limit.
+    # The need is above every income, at $3,000.
+    ct_ssp_income_eligible: [true, true, true, false]

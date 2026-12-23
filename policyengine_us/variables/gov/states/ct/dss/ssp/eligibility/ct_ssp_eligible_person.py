@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_gross_unearne
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_spouse._spouse_unearned_income_ssi_excludes import (
     spouse_unearned_income_ssi_excludes,
 )
+from policyengine_us.variables.gov.states.ct.dss.ssp._whole_cents import (
+    whole_cents,
+)
 
 
 class ct_ssp_eligible_person(Variable):
@@ -35,14 +38,10 @@ class ct_ssp_eligible_person(Variable):
         # § 17b-106(b) requires payment to facility residents who receive
         # Medicaid and SSI. The manual's budget for facility residents (UPM
         # 5030.15 C.1) also counts other income, so both groups apply to them.
-        # Compare whole cents in double precision, so a fraction of a cent does
-        # not decide whether SSI is payable.
-        ssi_cents = np.round(np.asarray(person("ssi", period), dtype=np.float64) * 100)
-        payable_ssi_cents = np.round(
-            np.asarray(person("uncapped_ssi", period), dtype=np.float64) * 100
-        )
-        receives_ssi = ssi_cents > 0
-        over_income_for_ssi = payable_ssi_cents <= 0
+        # Compare whole cents, so storage error does not decide whether SSI is
+        # payable. Half a cent of SSI goes up to a payable cent.
+        receives_ssi = whole_cents(person("ssi", period)) > 0
+        over_income_for_ssi = whole_cents(person("uncapped_ssi", period)) <= 0
 
         # Test each source by itself, so a loss in one source does not cancel
         # a payment from another. Test the totals too, for income entered
