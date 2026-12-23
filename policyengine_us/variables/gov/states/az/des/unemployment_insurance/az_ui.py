@@ -79,19 +79,21 @@ class az_ui(Variable):
       the wages since the earlier year, they grow with incomes when carried
       over, and higher high-quarter wages can raise the weekly benefit amount
       and so the test. Also enter the new year's own weeks_unemployed, which
-      otherwise keeps the last number entered, and az_ui_gross_weekly_earnings,
-      which grows with incomes when carried over, so enter it even if it has
-      not changed. The model compares the base-period wages with the minimum
-      wage of the simulated year, although the law uses the one in effect when
-      the claim was filed (§ 23-771(A)(6)(a)), so a claim filed in 2026 with
-      high-quarter wages from $5,908.50 to $6,103.49 wrongly shows no benefit
-      in 2027. The model also charges a new waiting week and gives a new
-      maximum benefit in each calendar year, whatever the claim has already
-      used. For a different claim, enter that claim's own history. If the claim
-      you described before this one set up a benefit year, that year is now the
-      earlier one, even if it paid nothing. Set the history inputs to false and
-      zero only if no benefit year, in Arizona or any other state, came before
-      the claim.
+      otherwise keeps the last number entered, and
+      az_ui_gross_weekly_earnings, which grows with incomes when carried over,
+      so enter it even if it has not changed. The model compares the
+      base-period wages with the minimum wage of the simulated year, although
+      the law uses the one in effect when the claim was filed
+      (§ 23-771(A)(6)(a)), so a claim filed in 2026 with high-quarter wages
+      from $5,908.50 to $6,103.49 wrongly shows no benefit in 2027. The model
+      also charges a new waiting week and gives a new maximum benefit in each
+      calendar year, whatever the claim has already used. For a different
+      claim, enter that claim's own history. If the claim you described before
+      this one set up a benefit year, that year is now the earlier one, even
+      if it paid nothing. Enter every history input again, with false or zero
+      for one that does not apply: each keeps the last value entered. Set the
+      history inputs to false and zero only if no benefit year, in Arizona or
+      any other state, came before the claim.
 
     Not modeled: alternate and extended base periods, non-monetary eligibility,
     disqualifications, offsets (including pensions, severance and workers'
