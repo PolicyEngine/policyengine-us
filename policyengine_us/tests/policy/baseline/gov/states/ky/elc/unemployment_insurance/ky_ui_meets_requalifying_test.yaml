@@ -527,3 +527,135 @@
     ky_ui_meets_requalifying_test: false
     ky_ui_monetarily_eligible: false
     ky_ui: 0
+
+- name: Case 25, claimants above again, and the earlier year also paid benefits.
+  period: 2026
+  input:
+    people:
+      person1: # Case 4
+        ky_ui_high_quarter_wages: 7_000
+        ky_ui_base_period_wages: 12_000
+        ky_ui_last_two_quarters_wages: 1_500
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 500
+      person2: # Case 4
+        ky_ui_high_quarter_wages: 7_000
+        ky_ui_base_period_wages: 12_000
+        ky_ui_last_two_quarters_wages: 1_500
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 499.99
+      person3: # Case 9
+        ky_ui_high_quarter_wages: 7_000
+        ky_ui_base_period_wages: 12_000
+        ky_ui_last_two_quarters_wages: 1_500
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 10_000
+      person4: # Case 14
+        ky_ui_high_quarter_wages: 7_000
+        ky_ui_base_period_wages: 13_100
+        ky_ui_last_two_quarters_wages: 2_600
+        weeks_unemployed: 10
+        ky_ui_gross_weekly_earnings: 100
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_200
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+        state_code: KY
+  output:
+    # Each person repeats the claimant of the case named beside them, with benefits paid
+    # in the earlier year. The result is the same.
+    ky_ui_meets_requalifying_test:
+      - true # Case 4
+      - false # Case 4
+      - false # Case 9
+      - true # Case 14
+    ky_ui_monetarily_eligible:
+      - true # Case 4
+      - false # Case 4
+      - false # Case 9
+      - true # Case 14
+
+- name: Case 26, claimants above again, and the earlier year is marked only as paid.
+  period: 2026
+  input:
+    people:
+      person1: # Case 4
+        ky_ui_high_quarter_wages: 7_000
+        ky_ui_base_period_wages: 12_000
+        ky_ui_last_two_quarters_wages: 1_500
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 500
+      person2: # Case 4
+        ky_ui_high_quarter_wages: 7_000
+        ky_ui_base_period_wages: 12_000
+        ky_ui_last_two_quarters_wages: 1_500
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 499.99
+      person3: # Case 9
+        ky_ui_high_quarter_wages: 7_000
+        ky_ui_base_period_wages: 12_000
+        ky_ui_last_two_quarters_wages: 1_500
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 10_000
+      person4: # Case 11
+        ky_ui_high_quarter_wages: 7_000
+        ky_ui_base_period_wages: 12_000
+        ky_ui_last_two_quarters_wages: 1_500
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 50_000
+      person5: # Case 14
+        ky_ui_high_quarter_wages: 7_000
+        ky_ui_base_period_wages: 13_100
+        ky_ui_last_two_quarters_wages: 2_600
+        weeks_unemployed: 10
+        ky_ui_gross_weekly_earnings: 100
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_200
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+        state_code: KY
+  output:
+    # Each person repeats the claimant of the case named beside them, with the earlier
+    # year marked only as paid. The result is the same.
+    ky_ui_meets_requalifying_test:
+      - true # Case 4
+      - false # Case 4
+      - false # Case 9
+      - false # Case 11
+      - true # Case 14
+    ky_ui_monetarily_eligible:
+      - true # Case 4
+      - false # Case 4
+      - false # Case 9
+      - false # Case 11
+      - true # Case 14
