@@ -1,3 +1,10 @@
+## [2.257.0] - 2026-12-23
+
+### Added
+
+- Apply Ohio's requalifying work and wage test for a later unemployment insurance benefit year.
+
+
 ## [2.256.3] - 2026-12-23
 
 ### Fixed
