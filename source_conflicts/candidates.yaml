@@ -4365,7 +4365,7 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/states/fl/commerce/unemployment_insurance/fl_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/fl/commerce/unemployment_insurance/fl_ui_meets_base_period_test.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12096
   state: ruled
@@ -4423,6 +4423,37 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12096
   state: ruled
   note: The text does not settle whether paragraph (c) limits the number of paid weeks or only sets the weeks that size the total in paragraph (b), which pays that total at a weekly rate no greater than the weekly benefit. Under the repository's rule that the administering agency breaks such ties, the model follows FloridaCommerce and caps dollars, not weeks. A totally unemployed claimant gets the same result under either reading, because the maximum benefit amount never exceeds the weekly benefit times the maximum weeks.
+- id: us-fl:ui-requalifying-start-date
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: From what date does pay count toward the three times the weekly benefit amount that Florida requires before it pays benefits in a later benefit year?
+  sources:
+  - kind: statute
+    citation: Fla. Stat. § 443.091(2)
+    url: https://www.flsenate.gov/Laws/Statutes/2026/443.091
+  - kind: statute
+    citation: Fla. Stat. § 443.036(9)
+    url: https://www.flsenate.gov/Laws/Statutes/2026/443.036
+  - kind: regulation
+    citation: Fla. Admin. Code r. 73B-11.011(16)
+    url: https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-73B-11-011
+  - kind: guidance
+    citation: Florida Department of Revenue, Employer Guide to Reemployment Assistance Benefits, RT-800001 (R. 08/23), page 2
+    url: https://floridarevenue.com/Forms_library/current/brochure/rt800001.pdf#page=2
+  readings:
+    statute: The beginning of the earlier benefit year. Section 443.091(2) counts service performed "after the beginning of the next preceding benefit year during which she or he received benefits", and § 443.036(9) starts that year on "the first day of the first week for which the individual first files a valid claim for benefits". Rule 73B-11.011(16) runs a week from Sunday through Saturday.
+    other: The day the earlier claim was filed. The guide says the claimant must "Have worked and earned three times the current weekly benefit amount since the filing date of the prior claim, provided the individual received benefits on the prior claim."
+  example: An earlier claim was filed on Friday, June 13, 2025, so its benefit year began on Sunday, June 8. The claimant earned $200 for part-time work on June 9 to 12, below that year's $275 weekly benefit amount, was later paid benefits in that year, earned $625 in early 2026, and claims again later in June 2026, after that year ends, with $7,150 in the high quarter and $14,000 across two base-period quarters. The new weekly benefit amount is $275, so the claimant needs 3 × $275 = $825. The statute counts $825, and 12 paid weeks give $3,300; the guide counts $625, and the claimant gets nothing.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/fl/commerce/unemployment_insurance/fl_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12821
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The model tests the amount entered, and fl_ui tells users to count from the Sunday of the filing week.
 - id: us-ga:cash-tips-rla-employees
   program: income-tax
   years:
