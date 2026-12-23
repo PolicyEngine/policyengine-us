@@ -17,7 +17,18 @@ class medicaid_person_is_required_to_file(Variable):
         "Medicaid waiver payments from earned income and from the earned "
         "part of gross income. Under section 6012(a)(1), reaching the "
         "limited basic deduction plus the age addition requires filing. "
-        "A spouse's separate return removes the joint-return exception."
+        "For 2018 to 2025, a married dependent whose spouse files a separate "
+        "return must file with any gross income (section 6012(f)(2)(C)). "
+        "Before 2018 and from 2026, a married dependent must file, even with "
+        "no gross income, if their spouse files a separate return or another "
+        "taxpayer can claim their spouse (section 6012(a)(1)(A)). "
+        "A spouse files a separate return here when they are a filer in "
+        "another tax unit whose filing status is separate. A spouse listed as "
+        "a dependent in a tax unit counts as claimed, not as filing. If that "
+        "spouse also files, give them their own separate tax unit and set "
+        "claimed_as_dependent_on_another_return. These spouse rules cover only "
+        "dependents listed in a tax unit. A claimed person with their own tax "
+        "unit gets the income tests alone."
     )
     definition_period = YEAR
     reference = (
@@ -95,15 +106,18 @@ class medicaid_person_is_required_to_file(Variable):
             | (earned_income > (regular_standard_deduction + additional_deduction))
         )
 
-        # A default marital unit can pair a parent with a child. Only the
-        # other member's separate return in a different tax unit counts.
+        # A default marital unit can pair a parent with a child, so a filer in
+        # this person's own tax unit is not treated as their spouse.
+        # is_aca_filer finds a filer under 18 when no roles are entered.
         tax_unit = person.tax_unit.reference_entity.members_entity_id
         spouse_tax_unit = person.marital_unit.sum(tax_unit) - tax_unit
-        separate = person.tax_unit("filing_status", period) == FilingStatus.SEPARATE
-        spouse_files_separately = (
-            married
-            & (spouse_tax_unit != tax_unit)
-            & (person.marital_unit.sum(separate) > separate)
+        in_other_tax_unit = married & (spouse_tax_unit != tax_unit)
+        filer = person("is_aca_filer", period)
+        separate = filer & (
+            person.tax_unit("filing_status", period) == FilingStatus.SEPARATE
+        )
+        spouse_files_separately = in_other_tax_unit & (
+            person.marital_unit.sum(separate) > separate
         )
         if filing_requirement.standard_deduction_rule.applies:
             # Section 6012(f)(2)(C) requires positive gross income.
@@ -111,12 +125,24 @@ class medicaid_person_is_required_to_file(Variable):
                 dependent & spouse_files_separately, gross_income > 0, required
             )
 
+        # Section 6012(a)(1)(A) also ends the exception if "any other taxpayer
+        # is entitled to an exemption for such spouse": the taxpayer whose
+        # tax unit lists the spouse as a dependent, or one outside it.
+        claimed = (person("is_tax_unit_dependent", period) & ~filer) | (
+            in_other_tax_unit
+            & person("claimable_as_dependent_on_another_return", period)
+        )
+        spouse_is_claimed = married & (person.marital_unit.sum(claimed) > claimed)
+
         # Under (a)(1)(A), (B) and (D)(ii) the exemption is zero and only
-        # age raises the basic threshold. A separate return ends the
-        # exception even at zero gross income.
+        # age raises the basic threshold. Without the joint-return exception,
+        # a return is required even at zero gross income.
         basic_threshold = limited_basic + aged * addition
         return where(
             dependent,
-            spouse_files_separately | (gross_income >= basic_threshold) | over_limit,
+            spouse_files_separately
+            | spouse_is_claimed
+            | (gross_income >= basic_threshold)
+            | over_limit,
             required,
         )

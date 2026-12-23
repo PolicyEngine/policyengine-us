@@ -391,6 +391,63 @@ candidates:
     and that no authority for a statewide delay before Alaska''s November 1, 2025 good-faith exemption was found
     (hr1_in_effect.yaml, is_snap_abawd_hr1_in_effect.py). The good-faith window is modeled separately, through the
     waived areas and the retained pre-HR1 exceptions.'
+- id: us-ak:ui-maximum-first-annual-adjustment
+  program: unemployment-insurance
+  years:
+    from: 2027
+    type: calendar
+  question: Does the yearly increase that HB 302 adds as AS 23.20.350(h) first apply on January 1, 2027, the first day
+    the act's new benefit table can take effect, raising the printed $470 maximum to $490, or on January 1, 2028?
+  sources:
+  - kind: statute
+    citation: Enrolled HB 302 (34th Alaska Legislature), ch. 52, SLA 2026, sections 10, 12, 17 and 18, amending AS 23.20.350
+    url: https://www.akleg.gov/basis/Bill/Text/34?Hsid=HB0302Z
+  - kind: statute
+    citation: AS 23.20.175(c), taxable wage base
+    url: https://www.akleg.gov/basis/statutes.asp#23.20.175
+  - kind: guidance
+    citation: Alaska DOLWD, Unemployment Insurance Weekly Benefits Increasing January 3, 2027, updated December 3, 2026
+    url: https://labor.alaska.gov/unemployment/
+  - kind: calculator
+    citation: Alaska DOLWD, 2026-2027 UI Benefits Calculator, updated October 29, 2026
+    url: https://labor.alaska.gov/unemployment/calculator/index-2026-2027.html
+  - kind: guidance
+    citation: Alaska DOLWD, Employment Security Tax FAQ, taxable wage base by year ($54,200 for 2026, $56,900 for 2027)
+    url: https://labor.alaska.gov/estax/faq/w1.htm
+  readings:
+    statute: 'Section 12 says "On January 1 of each year, the department shall increase the maximum base period wages
+      in (d) of this section" by the percentage rise in the taxable wage base, "rounded to the nearest $250", and raise
+      "the corresponding weekly benefit amount in (d) of this section by $2 for each $250 increase in base period wages".
+      It names no first year and makes no exception for 2027. Under section 18, sections 10 to 12 "take effect on January
+      1, 2027, or the day after the United States Secretary of Labor approves the changes", "whichever is later". If
+      approval comes by December 31, 2026, the subsection is in force on January 1, 2027, and read literally it raises
+      the new table that day: $49,000 x 56,900 / 54,200 is $51,441, which rounds to $51,500, ten $250 steps up, for a
+      $490 maximum. If approval comes later, the subsection first meets a January 1 in 2028, and this reading also gives
+      $470 for 2027.'
+    other: 'The first increase comes on January 1, 2028. Section 10 prints the amounts for the same effective date and
+      ends the table at "49,000 470 [370]", and section 12 increases amounts already "in (d) of this section". On the
+      literal reading the printed $470 ceiling would never apply if approval came in 2026, yet would last through 2027
+      if approval came later. The department announces the printed amount: "Beginning January 3, 2027, the maximum weekly
+      benefit amount (WBA) will increase from $370 to $470 per week." Its calculator pays $470 at $48,750 or more for
+      claims started in 2027. Neither page mentions the yearly increase.'
+  example: If federal approval came by December 31, 2026, a claimant who files on January 4, 2027 with $52,000 in base
+    period wages gets $470 a week before dependents on the department's reading and $490 on the literal reading.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/ak/dol/unemployment_insurance/wba/max_amount.yaml
+    - policyengine_us/parameters/gov/states/ak/dol/unemployment_insurance/wba/benefit_table.yaml
+    - policyengine_us/variables/gov/states/ak/dol/unemployment_insurance/ak_ui_weekly_benefit_amount.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12751
+  state: ruled
+  note: 'The act doesn''t say whether amounts that first take effect on a January 1 are also increased that day, and
+    the canons point both ways: the operative words "each year" favor $490, and the specific printed amounts favor $470.
+    Under the repository''s rule that the administering agency breaks such ties, the model follows the department and
+    pays $470 in 2027. The department has published no explanation of its reading. As of December 22, 2026, we found
+    no published federal approval, refusal or finding on HB 302, so the condition for $490 isn''t shown to be met. A
+    department notice of a higher 2027 maximum would reopen this. The model doesn''t yet apply the yearly increase in
+    any year, so its amounts after 2027 follow neither reading.'
 - id: us-al:federal-tax-deduction-credit-list
   program: income-tax
   years:
@@ -7395,6 +7452,45 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12117
   state: ruled
+- id: us-ks:ui-wage-base-new-employers
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does the indexed Kansas taxable wage base ($15,100 in 2026, $15,700 in 2027) limit the contributions of a new contributing employer that has no rate group, or does that employer pay on all wages?
+  sources:
+  - kind: statute
+    citation: K.S.A. 44-703(o)(1) and (2), wages, and (y), contributing employer
+    url: https://ksrevisor.gov/statutes/chapters/ch44/044_007_0003.html
+  - kind: statute
+    citation: K.S.A. 44-710a(a)(1)(B)(i)(a), (a)(3)(B) and (a)(4)(C)(ii), new-employer rate, reduced rate for growing employers and classification by rate group
+    url: https://ksrevisor.gov/statutes/chapters/ch44/044_007_0010a.html
+  - kind: statute
+    citation: K.S.A. 44-710d(d), rated governmental employers' payments on total wages
+    url: https://ksrevisor.gov/statutes/chapters/ch44/044_007_0010d.html
+  - kind: guidance
+    citation: Kansas Department of Labor, Employer Services, Employer Tax Rates, Rated Contributing Employers (2024 to 2027)
+    url: https://www.dol.ks.gov/employers/employer-services
+  - kind: guidance
+    citation: 'Kansas Department of Labor, Action Required: 2026 Kansas UI Wage Base Increase (April 6, 2026)'
+    url: https://content.govdelivery.com/accounts/KSDOL/bulletins/40b913a
+  - kind: guidance
+    citation: Kansas Legislative Research Department, Conference Committee Report Brief, Substitute for House Bill 2570, as agreed to April 3, 2024, pages 1 (footnote) and 2
+    url: https://kslegislature.gov/b2023_24/bills/download/?apn=b2023_24/ds_docs_li/ccrb_hb2570_01_20240403am.pdf#page=2
+  readings:
+    statute: 'Subsection (o) makes "all compensation for services" wages unless a paragraph excludes it. Paragraph (1) excludes pay above $14,000 paid by "an employer", but only "For calendar years 2016 through 2025". Paragraph (2)(A), which replaces it from 2026, excludes pay above the indexed base "for contributing rated employers assigned rate groups 0-N11". A new employer pays a flat 1.75% (5.55% in construction) "of wages paid", and only "Eligible employers shall be classified by rate group". On these words a new employer has no rate group, so nothing limits its taxable wages.'
+    other: 'The department lists one taxable wage base for each year and puts the new-employer rate in the same table, under the heading "Rated Contributing Employers". Its bulletin says "Employers will now pay unemployment taxes on the first $15,100 of wages paid to each employee", with no exception for new employers. Nothing in the act says that the base covers new employers, but three texts fit one base for all contributing employers. Paragraph (2)(B) applies only if the federal limit comes to exceed the paragraph (2)(A) amount, and would then raise the limit for any "employer subject to this act". Section 44-710a(a)(3)(B) gives a three-year "reduced rate" to an eligible employer with a positive balance if growth in employment, not a change in the base, raises its taxable payroll by at least 100% and significantly affects its reserve ratio as of the computation date. That rate is either the new-employer rate or one based on the employer''s own reserve history, and the employer must keep a positive balance that grows each year. The Legislative Research Department''s brief on the 2024 bill describes one "taxable wage base for employer contributions to the Employment Security Fund" and says the bill would "decrease rates for new employers". Without the base, the tax of a new employer outside construction on a $100,000 wage would rise from $245 in 2025 to $1,750 in 2026.'
+  example: In 2027 a new employer outside construction owes $274.75 on a worker paid $100,000 if the $15,700 base applies, or $1,750 if all wages are taxed. In 2026 the amounts are $264.25 and $1,750.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/ks/tax/payroll/unemployment/taxable_wage_base.yaml
+    - policyengine_us/parameters/gov/states/ks/tax/payroll/unemployment/default_rate.yaml
+    - policyengine_us/variables/gov/states/tax/payroll/unemployment/taxable_earnings_for_state_unemployment_tax.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12749
+  state: ruled
+  note: 'The words of paragraph (2)(A) point to no limit for a new employer. The inferences from the rest of the act and the bill''s history point to one base. PolicyEngine treats this as a true tie. Under the repository''s rule the administering agency breaks it, and the department applies the base without an exception for new employers, so a new contributing employer gets the indexed base. The ruling covers contributing employers only, which 44-703(y) defines as every employer that is neither a reimbursing employer nor a rated governmental employer. Rated governmental employers pay on total wages (44-710d(d)), and the model has no input for them. The brief is a staff summary that says such briefs "do not express legislative intent", so it is support, not law. The default Kansas rate is the new-employer rate, so the reading decides the default Kansas result from 2026. Employers in rate groups 0 to N11 get the indexed base on either reading, and through 2025 the $14,000 limit covered every contributing employer. We found no department statement that says outright whether the base covers new employers, and no court decision on paragraph (2)(A). Either one would reopen this.'
 - id: us-ga:medicaid-parent-dependent-child-age
   program: medicaid
   years:
@@ -11440,6 +11536,43 @@ candidates:
     prs: []
   state: unreviewed
   note: Establish the guidance's statutory basis and reconcile M1SA with M1REF.
+- id: us-mn:ui-new-employer-rate-floor
+  program: unemployment-insurance
+  years:
+    from: 2018
+    type: calendar
+  question: Does Minnesota's 1% minimum for a new employer apply to the whole assigned rate, or to the industry's average experience rating before the base tax rate and additional assessment are added?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 268.051, subd. 5(a) and (b), tax rate for new employers, and subd. 2(c), additional assessments
+    url: https://www.revisor.mn.gov/statutes/cite/268.051#stat.268.051.5
+  - kind: statute
+    citation: Minn. Stat. 268.051, subd. 5(a) (2014), the rule for new employers before 2018
+    url: https://www.revisor.mn.gov/statutes/2014/cite/268.051#stat.268.051.5
+  - kind: agency-practice
+    citation: Minnesota Department of Employment and Economic Development, Tax rate for new employers, 2021 to 2026
+    url: https://ui.mn.gov/employers/wages-taxes/tax-rates/new-employer-rates.jsp
+  - kind: agency-practice
+    citation: Minnesota Department of Employment and Economic Development, 2025 UI Update (February 12, 2025), average experience rates by industry, 2018 to 2024
+    url: https://www.lrl.mn.gov/archive/minutes/senate/2025/jobs/20250212/Jobs_20250212_2025-UI-Update-Presentation.pdf#page=21
+  - kind: agency-practice
+    citation: Minnesota Department of Employment and Economic Development, Overview of 2027 UI tax rates
+    url: https://ui.mn.gov/employers/employer-account/news-updates/overview-tax-rates.jsp
+  - kind: agency-practice
+    citation: Minnesota Department of Employment and Economic Development, Update on 2026 UI Rate Factors (March 10, 2026), pages 3 and 11
+    url: https://www.house.mn.gov/comm/docs/X0arZ1Jv30W-UOvI-pIaow.pdf#page=3
+  readings:
+    statute: 'The rate is "equal to the average experience rating for the employer''s industry, plus the applicable base tax rate and any additional assessments", and "The tax rate assigned may not be less than one percent." On these words the minimum applies to the total, so an industry with an average below 1% can have a total below 1.00% plus the base tax rate. The commissioner computes the averages, and we found no published average below 1.00%.'
+    other: 'The department lists no industry below 1.00% in any year from 2018 to 2027, and 11 to 18 of its 23 rows outside construction sit at exactly 1.00%. It adds the base tax rate to the listed rate and applies the additional assessment to the result, so its lowest rate is 1.10% for 2018 to 2024, 1.47% for 2025 and 1.596% for 2026 and 2027. In 2021 a 4% special assessment for federal loan interest came on top, which PolicyEngine leaves out. The law before 2018 set the higher of one percent or a computed rate, "plus the applicable base tax rate and any additional assessments", which can be read as putting the minimum under the base tax rate.'
+  example: In 2026, if an industry's average were 0.50%, a new employer in it would owe $451.44 on a worker paid $44,000 or more with the minimum on the total, (0.50% + 0.40%) x 1.14 = 1.026%, or $702.24 if the department listed the industry at 1.00%, (1.00% + 0.40%) x 1.14 = 1.596%.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/mn/tax/payroll/unemployment/default_rate.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12789
+  state: ruled
+  note: 'On the statute''s words the 1% minimum covers the total rate. PolicyEngine uses the department''s published industry rates because the statute has the commissioner compute the industry average, and the published rate is the only figure we have for it. That fills a gap in the inputs and does not override the statute. If a published 1.00% is the industry''s true average, both readings give the same rate, 1.596% in 2026 and 2027, because that total is already above 1%. They differ only for an industry whose true average is below 1.00%, so a published average below 1.00% would reopen this. Rates before 2018 come from the single general new-employer rate then in force, which was above the minimum on either reading.'
 - id: us-mn:wagering-losses-itemized-limitation-exclusion
   program: income-tax
   years:
@@ -33485,3 +33618,63 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11629
   state: ruled
+- id: us-md:separate-filer-filing-requirement
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Must a married person filing separately file a Maryland return, and so owe Maryland and county income tax, from the first dollar of gross income, as Tax-General 10-805(a)(1) and 26 USC 6012 require, or only from the single filing level, as the resident booklet's tables show?
+  sources:
+  - kind: statute
+    citation: Md. Code, Tax-General 10-805(a)(1)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-805&enactments=false
+  - kind: statute
+    citation: Md. Code, Tax-General 10-809(1)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-809&enactments=false
+  - kind: statute
+    citation: 26 USC 6012(a)(1)(A) and (f)
+    url: https://www.law.cornell.edu/uscode/text/26/6012
+  - kind: instructions
+    citation: Maryland 2025 resident booklet, Instruction 1, Minimum Filing Levels Tables 1 and 2 (PDF page 9; captured at source_conflicts/sources/us-md/resident-booklet-2025-p9-10.txt)
+    url: https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=9
+  readings:
+    statute: Section 10-805(a)(1) requires a return from a resident who, leaving out Social Security, "would be required to file a federal income tax return under § 6012(a) of the Internal Revenue Code". Section 6012 excuses unmarried people and couples who can file jointly below their standard deduction, but not a married person whose spouse makes a separate return. Section 10-809(1) frees from tax only someone "not required to file".
+    other: Table 1 lists "Married persons filing separately" at $15,750 for 2025 and Table 2 lists the same amount at 65 or over. Instruction 1 requires a return when Maryland gross income "equals or exceeds" those amounts. It also says that, in general, a resident must file if "required to file a federal return".
+  example: A 40-year-old Baltimore City resident filing separately in 2025 with $15,749 of wages owes $384.45 of State tax and $294.37 of city tax before credits under the statute, and nothing under the tables.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/md/tax/income/filing_requirement/md_minimum_filing_level.py
+    - policyengine_us/variables/gov/states/md/tax/income/filing_requirement/md_must_file.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12783
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The 2021 to 2024 booklets print the single amount for separate filers too. The federal test also covers a head of household or joint filer who can be claimed as a dependent.
+- id: us-md:minimum-filing-level-equality
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Is a Maryland return due when Maryland gross income equals the minimum filing level, as the resident booklet says, or only when it exceeds the level, as Tax-General 10-805(a)(2) and (b)(1) say?
+  sources:
+  - kind: statute
+    citation: Md. Code, Tax-General 10-805(a) and (b)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-805&enactments=false
+  - kind: statute
+    citation: 26 USC 6012(a)(1)(A) and (f)
+    url: https://www.law.cornell.edu/uscode/text/26/6012
+  - kind: instructions
+    citation: Maryland 2025 resident booklet, Instruction 1, step e (PDF page 10; captured at source_conflicts/sources/us-md/resident-booklet-2025-p9-10.txt)
+    url: https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=10
+  readings:
+    statute: Subsections (a)(2) and (b)(1) require a return when federal gross income with Maryland modifications "exceeds the amount specified in § 6012(a)" or "§ 6012(a)(1)(A)(i)". Subsection (a)(1) adds anyone who must file a federal return. For 2018 to 2025, section 6012(f) requires none when gross income "does not exceed" the standard deduction. From 2026, section 6012(a)(1)(A) excuses only gross income "of less than" its amount, so federal gross income equal to the level requires both returns.
+    other: Instruction 1, step e requires a return when Maryland gross income "equals or exceeds the income levels" in the tables.
+  example: A single Baltimore City resident with exactly $15,750 of wages in 2025 owes nothing under the statute, and $384.50 of State tax and $294.40 of city tax before credits under the booklet.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/md/tax/income/filing_requirement/md_must_file.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12783
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The two readings differ only at exactly the level.
