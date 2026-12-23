@@ -26794,6 +26794,49 @@ candidates:
     statute-first rule after resolving the two statutory clauses. Code not yet on main: surviving_spouse_eligible,
     is_child_dependent.'
 
+- id: us:qbi-minimum-deduction-rental-material-participation
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: Does rent count toward the $1,000 of active qualified business income behind the section 199A(i) minimum deduction when the owner materially participates in the rental and is not a real estate professional?
+  sources:
+  - kind: statute
+    citation: 26 U.S.C. 199A(i)(2)(B)
+    url: https://www.law.cornell.edu/uscode/text/26/199A#i_2_B
+  - kind: statute
+    citation: 26 U.S.C. 469(c)(2), (c)(4), (c)(7) and (h)
+    url: https://www.law.cornell.edu/uscode/text/26/469#h
+  - kind: statute
+    citation: 26 U.S.C. 761(f)(2)(B)
+    url: https://www.law.cornell.edu/uscode/text/26/761#f_2_B
+  - kind: regulation
+    citation: 26 CFR 1.469-1T(d)(1) and (e)(1)(ii)
+    url: https://www.law.cornell.edu/cfr/text/26/1.469-1T
+  - kind: regulation
+    citation: 26 CFR 1.469-9(e)(1)
+    url: https://www.law.cornell.edu/cfr/text/26/1.469-9
+  - kind: instructions
+    citation: 2025 Instructions for Schedule E (Form 1040), Qualified Joint Venture (PDF page 2)
+    url: https://www.irs.gov/pub/irs-prior/i1040se--2025.pdf#page=2
+  - kind: instructions
+    citation: Draft 2026 Instructions for Form 8995, line 16 (PDF page 6)
+    url: https://www.irs.gov/pub/irs-dft/i8995--dft.pdf#page=6
+  - kind: instructions
+    citation: Draft 2026 Instructions for Form 8995-A, line 40 (PDF page 8)
+    url: https://www.irs.gov/pub/irs-dft/i8995a--dft.pdf#page=8
+  readings:
+    statute: Section 199A(i)(2)(B) counts any qualified trade or business "in which the taxpayer materially participates (within the meaning of section 469(h))". It does not cite section 469(c)(2), which makes a rental passive, and section 469(c)(4) applies that rule "without regard to whether or not the taxpayer materially participates in the activity". So rent counts when the owner meets the section 469(h) test.
+    other: The draft instructions add that "Passive activity income, as determined under section 469, does not qualify for the minimum deduction", so rent counts only when the owner materially participates in the rental and section 469(c)(2) does not reach it, because the owner is a real estate professional with rental real estate (section 469(c)(7) and 26 CFR 1.469-9(e)(1)) or the rental is outside the section 469 definition of a rental activity.
+  example: In 2026 a single filer with $50,000 of taxable income before the deduction and $1,000 of rent from a rental in which the filer materially participates gets $400 under the statute and 20% of $1,000, or $200, under the draft instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/irs/income/taxable_income/deductions/qualified_business_income_deduction/qualified_business_income.py
+    - policyengine_us/variables/household/income/person/misc/rental_income_without_material_participation.py
+    prs: []
+  state: unreviewed
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The instructions are drafts dated November 23, 2026, so check the final ones. The input rental_income_without_material_participation holds the rent that fails the section 469(h) test and defaults to zero.
 - id: us:school-meal-state-ssi-supplements
   program: school-meals
   years:
