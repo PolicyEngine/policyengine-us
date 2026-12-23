@@ -575,3 +575,160 @@
     id_iccp_eligible_child: [false, true, true]
     # Exclude the parent's $5,000. Count the own child's $12,000 / 12 = $1,000.
     id_iccp_countable_income: 1_000
+
+- name: Read the foster license month by month while foster status stays the same
+  period: 2026-10
+  input:
+    people:
+      ending_parent:
+        age: {2026: 35}
+        is_licensed_foster_parent: {"2026-10": true, "2026-11": false}
+        employment_income: {2026: 60_000}
+      ending_foster_child:
+        age: {2026: 3}
+        is_in_foster_care: {"2026-10": true, "2026-11": true}
+        childcare_hours_per_day: {2026: 8}
+        childcare_days_per_week: {2026: 5}
+        id_iccp_maximum_monthly_benefit: {"2026-10": 500, "2026-11": 500}
+      starting_parent:
+        age: {2026: 35}
+        is_licensed_foster_parent: {"2026-10": false, "2026-11": true}
+        employment_income: {2026: 60_000}
+      starting_foster_child:
+        age: {2026: 3}
+        is_in_foster_care: {"2026-10": true, "2026-11": true}
+        childcare_hours_per_day: {2026: 8}
+        childcare_days_per_week: {2026: 5}
+        id_iccp_maximum_monthly_benefit: {"2026-10": 500, "2026-11": 500}
+    spm_units:
+      ending_family:
+        members: [ending_parent, ending_foster_child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 1_200}
+      starting_family:
+        members: [starting_parent, starting_foster_child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 1_200}
+    households:
+      ending_home: {members: [ending_parent, ending_foster_child], state_code: {2026: ID}}
+      starting_home: {members: [starting_parent, starting_foster_child], state_code: {2026: ID}}
+  output:
+    # Section 072.13 leaves out the parent's $60,000 / 12 = $5,000 only in a
+    # licensed month. The two-person applicant limit in section 070.01 is
+    # $21,640 x 175% / 12 = $3,155.83.
+    id_iccp_countable_income: {"2026-10": [0, 5_000], "2026-11": [5_000, 0]}
+    # Pay min($1,200 / 12, $500) - $0 in a licensed month, and $0 otherwise.
+    id_iccp: {"2026-10": [100, 0], "2026-11": [0, 100]}
+
+- name: Count the parent's income when only the own child in a mixed household needs care
+  period: 2026-10
+  input:
+    people:
+      licensed_parent:
+        age: {2026: 35}
+        is_licensed_foster_parent: true
+        employment_income: {2026: 60_000}
+      foster_child:
+        age: {2026: 3}
+        is_in_foster_care: true
+        childcare_hours_per_day: {2026: 0}
+        childcare_days_per_week: {2026: 0}
+      own_child:
+        age: {2026: 5}
+        childcare_hours_per_day: {2026: 8}
+        childcare_days_per_week: {2026: 5}
+        id_iccp_maximum_monthly_benefit: 500
+    spm_units:
+      family:
+        members: [licensed_parent, foster_child, own_child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 1_200}
+    households:
+      home:
+        members: [licensed_parent, foster_child, own_child]
+        state_code: {2026: ID}
+  output:
+    id_iccp_eligible_child: [false, true, true]
+    # Section 072.13 counts a foster parent's income for their own child. Count
+    # $60,000 / 12 = $5,000, above the three-person applicant limit in section
+    # 070.01 of $27,320 x 175% / 12 = $3,984.17.
+    id_iccp_countable_income: 5_000
+    id_iccp_income_eligible: false
+    id_iccp_eligible: false
+    id_iccp: 0
+
+- name: Keep the self-employment deduction of an adult who isn't licensed
+  period: 2026-10
+  input:
+    people:
+      licensed_parent:
+        age: {2026: 40}
+        is_licensed_foster_parent: true
+        employment_income: {2026: 60_000}
+      other_adult:
+        age: {2026: 40}
+        self_employment_income: {2026: 60_000}
+      foster_child:
+        age: {2026: 3}
+        is_in_foster_care: true
+        childcare_hours_per_day: {2026: 8}
+        childcare_days_per_week: {2026: 5}
+        id_iccp_maximum_monthly_benefit: 500
+    tax_units:
+      parent_return: {members: [licensed_parent, foster_child]}
+      other_return: {members: [other_adult]}
+    spm_units:
+      family:
+        members: [licensed_parent, other_adult, foster_child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 1_200}
+    households:
+      home:
+        members: [licensed_parent, other_adult, foster_child]
+        state_code: {2026: ID}
+  output:
+    # Section 072.13 leaves out the licensed parent's $5,000. Count the other
+    # adult's $60,000 / 12 = $5,000 less the standard 50% in section 075.03.a:
+    # $2,500, below the three-person applicant limit of $3,984.17.
+    id_iccp_countable_income: 2_500
+    id_iccp_income_eligible: true
+    id_iccp_eligible: true
+    # Pay min($1,200 / 12, $500) - $0.
+    id_iccp: 100
+
+- name: Deduct a licensed parent's child support though their income is left out
+  period: 2026-10
+  input:
+    people:
+      licensed_parent:
+        age: {2026: 40}
+        is_licensed_foster_parent: true
+        employment_income: {2026: 60_000}
+        child_support_expense: {2026: 14_400}
+      other_adult:
+        age: {2026: 40}
+        employment_income: {2026: 48_000}
+      foster_child:
+        age: {2026: 3}
+        is_in_foster_care: true
+        childcare_hours_per_day: {2026: 8}
+        childcare_days_per_week: {2026: 5}
+        id_iccp_maximum_monthly_benefit: 500
+    tax_units:
+      parent_return: {members: [licensed_parent, foster_child]}
+      other_return: {members: [other_adult]}
+    spm_units:
+      family:
+        members: [licensed_parent, other_adult, foster_child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 1_200}
+    households:
+      home:
+        members: [licensed_parent, other_adult, foster_child]
+        state_code: {2026: ID}
+  output:
+    # Section 072.13 leaves out the licensed parent's $5,000. Count the other
+    # adult's $48,000 / 12 = $4,000. Section 073 deducts support paid by a
+    # parent who receives benefits, and doesn't require the payer's income to
+    # count: $4,000 - $14,400 / 12 = $2,800. Without the deduction, $4,000
+    # exceeds the three-person applicant limit of $3,984.17.
+    id_iccp_countable_income: 2_800
+    id_iccp_income_eligible: true
+    id_iccp_eligible: true
+    # Pay min($1,200 / 12, $500) - $0.
+    id_iccp: 100
