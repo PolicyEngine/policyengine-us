@@ -157,7 +157,9 @@
         members: [person1, person2]
         state_code: {2026: AL}
   output:
-    # A later year without its own inputs repeats the last ones entered. The
-    # claim history carries over with the wages, so person 1 still fails.
+    # A later year without its own inputs takes the last ones entered, with
+    # every dollar amount raised at the same rate. The weekly amount and the
+    # wages grow together, so person 1 still fails and person 2, exactly at
+    # the threshold in 2026, still passes.
     al_ui_meets_requalifying_test: [false, true]
     al_ui_monetarily_eligible: [false, true]

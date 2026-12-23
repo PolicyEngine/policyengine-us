@@ -33,9 +33,10 @@ class al_ui_meets_requalifying_test(Variable):
         wages = person(
             "unemployment_insurance_insured_wages_since_prior_benefit_year", period
         )
-        prior_wba_cents = np.round(prior_wba.astype(np.float64) * 100)
+        # Round the threshold, not the weekly amount: rounding before
+        # multiplying would multiply the rounding error by eight.
+        threshold = p.requalifying_wba_multiple * prior_wba.astype(np.float64)
+        threshold_cents = np.round(threshold * 100)
         wage_cents = np.round(wages.astype(np.float64) * 100)
-        has_requalified = (prior_wba_cents > 0) & (
-            wage_cents >= p.requalifying_wba_multiple * prior_wba_cents
-        )
+        has_requalified = (threshold_cents > 0) & (wage_cents >= threshold_cents)
         return ~paid_in_prior_benefit_year | has_requalified
