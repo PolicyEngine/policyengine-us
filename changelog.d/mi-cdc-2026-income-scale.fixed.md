@@ -1,1 +1,1 @@
-Applied Michigan's October 2026 CDC income scale, preserved eligibility during verified temporary excess income, and kept income increases from raising a continuing family's contribution before redetermination.
+Applied Michigan's October 2026 CDC income scale.
