@@ -8,8 +8,9 @@ metadata:
   # page 31) and Exhibit 28 (CY 2022, file page 63 / printed page 55), sha256
   # a76b1cdc5a92462d0965dc98613530e0c6ae0b4410a037a1d42f93c6f0161388.
   # Neither MACPAC Exhibit 22 nor the MedPAC-MACPAC Data Book publishes state
-  # per-enrollee spending separately for the small (~3%) age-65+ Medicaid
-  # cohort without Medicare coverage. As a state-varying proxy, community
+  # per-enrollee spending separately for the small age-65+ Medicaid cohort
+  # without Medicare coverage (3% in FY 2023 and 5% in FY 2024, MACStats
+  # Exhibit 14). As a state-varying proxy, community
   # non-LTSS aged enrollees without Medicare use each state's Exhibit 22 Aged
   # (full-benefit) FYE spending multiplied by the non-institutional spending
   # share from Exhibit 17 (full-benefit FFS beneficiaries ages 65 and older:

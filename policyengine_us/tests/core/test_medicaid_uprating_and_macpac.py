@@ -413,6 +413,27 @@ def test_macpac_fy2024_key_values():
     )
     assert vt_total_2024 == 2_015_070_000
 
+    # Sums over states of Exhibit 14 (thousands of people) and of Exhibit 21's
+    # total times each group's share ($ millions), each cell rounded as stored.
+    # Vermont's withheld groups are left out of spending.
+    for group, (thousands, millions) in {
+        "child": (35_532, 134_532),
+        "expansion_adults": (27_405, 186_520),
+        "non_expansion_adults": (19_057, 97_419),
+        "disabled": (9_461, 264_711),
+        "aged": (10_349, 203_417),
+    }.items():
+        people = MEDICAID.enrollment.children[group].children
+        dollars = MEDICAID.spending.by_eligibility_group.children[group].children
+        assert (
+            sum(people[st]("2024-01-01") for st in ALL_51_JURISDICTIONS)
+            == thousands * 1_000
+        ), group
+        assert (
+            sum(dollars[st]("2024-01-01") for st in ALL_51_JURISDICTIONS - {"VT"})
+            == millions * 1_000_000
+        ), group
+
     pc = MEDICAID.totals.per_capita
     assert pc.CHILD("2024-01-01") == 3_952
     assert pc.EXPANSION_ADULT("2024-01-01") == 7_017

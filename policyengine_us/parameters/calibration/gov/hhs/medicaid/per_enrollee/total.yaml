@@ -6,7 +6,7 @@ metadata:
   label: Medicaid benefit spending per full-benefit FYE enrollee (all groups)
   breakdown:
     - state_code
-  # Full-benefit enrollees column. Vermont (Footnote 10 suppression) is scaled from MACPAC's published VT all-enrollee FYE ($9,404.45) using the national full-benefit-to-all ratio: $9,859.23 * (9404.45 / 9254.59) = $10,018.88 in FY 2023 and $11,452.09 * (11538.03 / 10746.50) = $12,295.60 in FY 2024.
+  # Full-benefit enrollees column. Vermont (Footnote 10 suppression) is scaled from MACPAC's published VT all-enrollee FYE ($9,404.45) using the national full-benefit-to-all ratio: $9,859.23 * (9404.45 / 9254.59) = $10,018.88 in FY 2023 and, with the workbook's unrounded figures, $11,452.0936 * (11538.0278 / 10746.4968) = $12,295.60 in FY 2024.
   reference:
   # MACPAC MACStats (Feb 2026), Exhibit 22: Medicaid Benefit Spending Per
   # Full-Year Equivalent (FYE) Enrollee by State and Eligibility Group, FY 2023

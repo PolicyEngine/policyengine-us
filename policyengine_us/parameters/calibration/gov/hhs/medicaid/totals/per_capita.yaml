@@ -19,12 +19,10 @@ metadata:
   # it is $4,683, $8,685, $6,646, $30,917, and $22,447.
   - title: EXHIBIT 14. Medicaid Enrollment by State, Eligibility Group, and Dually Eligible Status | MACPAC
     href: https://www.macpac.gov/publication/medicaid-enrollment-by-state-eligibility-group-and-dually-eligible-status/
-  - title: "EXHIBIT 14. Medicaid Enrollment by State, Eligibility Group, and Dually Eligible Status, FY 2024 | MACPAC #page 51-53"
-    href: https://www.macpac.gov/wp-content/uploads/2026/12/MACSTATS_Dec2026_WEB-508.pdf#page=51
   - title: EXHIBIT 21. Medicaid Spending by State, Eligibility Group, and Dually Eligible Status | MACPAC
     href: https://www.macpac.gov/publication/medicaid-benefit-spending-by-state-eligibility-group-and-dually-eligible-status/
-  - title: "EXHIBIT 21. Medicaid Spending by State, Eligibility Group, and Dually Eligible Status, FY 2024 | MACPAC #page 66-68"
-    href: https://www.macpac.gov/wp-content/uploads/2026/12/MACSTATS_Dec2026_WEB-508.pdf#page=66
+  - title: "EXHIBITS 14 and 21. Medicaid Enrollment and Spending by State, Eligibility Group, and Dually Eligible Status, FY 2024 | MACPAC #page 51-53,66-68"
+    href: https://www.macpac.gov/wp-content/uploads/2026/12/MACSTATS_Dec2026_WEB-508.pdf#page=51
 NON_EXPANSION_ADULT:
   2022-01-01: 5_006
   2023-01-01: 5_168

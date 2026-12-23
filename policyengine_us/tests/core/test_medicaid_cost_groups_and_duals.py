@@ -4,11 +4,11 @@ Tests the PR M2 Medicaid cost architecture (advancing #10778 and resolving #8497
 while preserving #8669 stored-denominator Populace linearity and #10835 household
 isolation):
 
-- Exact transcription and completeness of MACPAC MACStats FY 2023 and FY 2024
-  Exhibit 22
-  full-benefit FYE per-enrollee tables across all 51 jurisdictions plus national
-  benchmarks (child, other_adult, new_adult, disabled, aged, total), and
-  MedPAC-MACPAC non-institutional / non-LTSS dual / institutional LTSS parameters.
+- Completeness of the MACPAC MACStats FY 2023 and FY 2024 Exhibit 22 full-benefit
+  FYE per-enrollee tables across all 51 jurisdictions, with each FY 2024 column
+  adding up to MACPAC's, plus exact national benchmarks (child, other_adult,
+  new_adult, disabled, aged, total) and MedPAC-MACPAC non-institutional /
+  non-LTSS dual / institutional LTSS parameters.
 - Backward (2013-2022) and forward (2025-2100) projection of
   ``calibration.gov.hhs.medicaid.per_enrollee`` in ``extend_medicaid_per_enrollee``,
   preserving authored/mid-year overrides, custom projection horizons without
@@ -177,13 +177,15 @@ def test_per_enrollee_state_tables_cover_all_51_jurisdictions():
         raw = yaml.safe_load((PER_ENROLLEE_DIR / f"{table}.yaml").read_text())
         states = {k for k in raw if len(k) == 2 and k.isupper()}
         assert states == ALL_51_JURISDICTIONS, table
+        for st in states:
+            dates = {str(date) for date in raw[st]}
+            assert dates == {"2023-01-01", "2024-01-01"}, (table, st)
 
     # Non-expansion states and VT (Footnote 10) hold 0 in raw new_adult YAML;
     # every other expansion state and DC holds a strictly positive value.
     raw_new_adult = yaml.safe_load((PER_ENROLLEE_DIR / "new_adult.yaml").read_text())
     for st in ALL_51_JURISDICTIONS:
         values = {str(date): value for date, value in raw_new_adult[st].items()}
-        assert set(values) == {"2023-01-01", "2024-01-01"}, st
         for date, non_expansion in (
             ("2023-01-01", FY2023_NON_EXPANSION_STATES),
             ("2024-01-01", FY2024_NON_EXPANSION_STATES),
@@ -192,6 +194,28 @@ def test_per_enrollee_state_tables_cover_all_51_jurisdictions():
                 assert values[date] == 0, (st, date)
             else:
                 assert values[date] > 0, (st, date)
+
+
+def test_fy2024_state_tables_add_up_to_macpac_columns():
+    # Sums of the full-benefit columns in MACPAC's Exhibit 22 spreadsheet (Dec
+    # 2026), each cell to the cent. Vermont, which MACPAC withholds, and Texas's
+    # new adults (43 people; stored as 0) are left out.
+    for table, column_total in {
+        "child": 237_937.17,
+        "other_adult": 397_262.61,
+        "new_adult": 352_562.03,
+        "disabled": 1_767_792.28,
+        "aged": 1_684_558.22,
+        "total": 567_989.85,
+    }.items():
+        raw = yaml.safe_load((PER_ENROLLEE_DIR / f"{table}.yaml").read_text())
+        fy2024 = [
+            value
+            for st in ALL_51_JURISDICTIONS - {"VT"}
+            for date, value in raw[st].items()
+            if str(date) == "2024-01-01"
+        ]
+        assert sum(fy2024) == pytest.approx(column_total, abs=0.005), table
 
 
 def test_primary_source_fy2023_benchmarks_match_macpac_and_medpac():
@@ -252,7 +276,7 @@ def test_primary_source_fy2024_benchmarks_match_macpac():
 
     assert PER_ENROLLEE.child.NJ("2024-01-01") == pytest.approx(4_140.46)
     assert PER_ENROLLEE.new_adult.NC("2024-01-01") == pytest.approx(9_776.94)
-    # Vermont total: $11,452.09 x (11,538.03 / 10,746.50).
+    # Vermont total, unrounded: $11,452.0936 x (11,538.0278 / 10,746.4968).
     assert PER_ENROLLEE.total.VT("2024-01-01") == pytest.approx(12_295.60)
 
     # Exhibit 19 Medicare premiums; Exhibits 14, 20 and 21 for LTSS users.
@@ -535,7 +559,7 @@ def test_group_and_non_ltss_dual_differentiation_in_nj():
 def test_hcbs_ltss_requires_service_receipt_and_setting_alone_never_overrides():
     """medicaid_ltss_setting alone selects an LTSS financial screen and does NOT
     establish service receipt. Actual HCBS LTSS (receives_medicaid_long_term_care_services
-    + medicaid_ltss_setting == HCBS) classifies as HCBS_LTSS ($53,526 * state_ratio),
+    + medicaid_ltss_setting == HCBS) classifies as HCBS_LTSS ($54,043 * state_ratio),
     an institutional facility stay takes precedence as LTSS, and explicit non-receipt
     (or omitted receipt without facility stay) stays non-LTSS even when HCBS or
     INSTITUTIONAL setting is supplied."""
