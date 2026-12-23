@@ -9,8 +9,10 @@ two reforms applied together agree on what a filer is paid.
 """
 
 import ast
+import gc
 import importlib
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -22,14 +24,25 @@ from policyengine_us.reforms.congress.hawley.awra.american_worker_rebate_act imp
 from policyengine_us.reforms.congress.tlaib.economic_dignity_for_all_agenda.edaa_end_child_poverty_act import (
     end_child_poverty_act as economic_dignity,
 )
-from policyengine_us.reforms.congress.tlaib.end_child_poverty_act import (
-    end_child_poverty_act,
-)
 from policyengine_us.system import system
 
 REFORMS = Path(__file__).parent.parent / "reforms"
 TOTAL = "income_tax_refundable_credits"
 DENIED = "refundable_credits_denied_by_immigration_status"
+# The switch for the Economic Dignity agenda's End Child Poverty Act.
+ECONOMIC_DIGNITY = (
+    "gov.contrib.congress.tlaib.economic_dignity_for_all_agenda"
+    ".end_child_poverty_act.in_effect"
+)
+YEARS = "2026-01-01.2035-12-31"
+
+
+@pytest.fixture(autouse=True)
+def free_rule_systems():
+    """Each reform builds a rule system of several hundred megabytes, which only
+    the garbage collector frees."""
+    yield
+    gc.collect()
 
 
 def replacements(path):
@@ -113,6 +126,38 @@ def test_reform_subtracts_the_denied_part_once(path):
     assert citizen - not_qualified == pytest.approx(denied[1], abs=0.01)
 
 
+class Lists:
+    """Copies of the lists these reforms change, after the reforms given, in
+    order. Copying every parameter instead takes 25 seconds a reform."""
+
+    def __init__(self, *reforms):
+        gov = system.parameters.gov
+        self.parameters = SimpleNamespace(
+            gov=SimpleNamespace(
+                irs=SimpleNamespace(
+                    credits=SimpleNamespace(
+                        refundable=gov.irs.credits.refundable.clone()
+                    )
+                ),
+                household=SimpleNamespace(
+                    household_benefits=gov.household.household_benefits.clone(),
+                    spm_unit_benefits=gov.household.spm_unit_benefits.clone(),
+                ),
+            )
+        )
+        for reform in reforms:
+            reform.apply(self)
+
+    def modify_parameters(self, change):
+        self.parameters = change(self.parameters)
+
+    def update_variable(self, variable):
+        """The lists don't depend on it."""
+
+    def neutralize_variable(self, name):
+        """The lists don't depend on it."""
+
+
 @pytest.mark.parametrize(
     "reform, credit, replaced, years",
     [
@@ -136,20 +181,21 @@ def test_reform_adds_its_credit_to_the_list_in_force(reform, credit, replaced, y
     its credit, that goes on the list and any credit it replaces comes off. That
     holds before and after another reform's change."""
 
-    def refundable(tax_benefit_system, year):
-        return tax_benefit_system.parameters.gov.irs.credits.refundable(f"{year}-01-01")
+    def refundable(lists, year):
+        return lists.parameters.gov.irs.credits.refundable(f"{year}-01-01")
 
     def changed_by_reform(credits, year):
         if year not in years:
             return credits
         return [*(name for name in credits if name not in replaced), credit]
 
-    alone = reform(system)
-    changed = economic_dignity(system)
-    after = reform(changed)
-    before = economic_dignity(alone)
+    current_law = Lists()
+    alone = Lists(reform)
+    changed = Lists(economic_dignity)
+    after = Lists(economic_dignity, reform)
+    before = Lists(reform, economic_dignity)
     for year in range(2013, 2046):
-        expected = changed_by_reform(refundable(system, year), year)
+        expected = changed_by_reform(refundable(current_law, year), year)
         assert refundable(alone, year) == expected, year
         expected = sorted(changed_by_reform(refundable(changed, year), year))
         assert sorted(refundable(after, year)) == expected, year
@@ -162,7 +208,7 @@ def test_a_replacement_credit_is_still_a_reason_to_file():
     situation = {"people": {"filer": filer("TPS", 2026)}}
     assert not Simulation(situation=situation).calculate("tax_unit_is_filer", 2026)[0]
     simulation = Simulation(
-        situation=situation, tax_benefit_system=economic_dignity(system)
+        situation=situation, reform={ECONOMIC_DIGNITY: {YEARS: True}}
     )
     assert simulation.calculate(TOTAL, 2026)[0] == 700
     assert simulation.calculate("tax_unit_is_filer", 2026)[0]
@@ -171,7 +217,10 @@ def test_a_replacement_credit_is_still_a_reason_to_file():
 def test_both_versions_of_the_end_child_poverty_act_count_its_credit_once():
     simulation = Simulation(
         situation={"people": {"filer": filer("CITIZEN", 2026)}},
-        tax_benefit_system=economic_dignity(end_child_poverty_act(system)),
+        reform={
+            ECONOMIC_DIGNITY: {YEARS: True},
+            "gov.contrib.congress.tlaib.end_child_poverty_act.in_effect": {YEARS: True},
+        },
     )
     paid = simulation.calculate("ecpa_filer_credit", 2026)[0]
     assert paid > 0
@@ -181,9 +230,7 @@ def test_both_versions_of_the_end_child_poverty_act_count_its_credit_once():
 def test_reforms_applied_together_agree_on_the_credits_paid():
     """The Economic Dignity reform ends the EITC. The conversion reform, applied
     later, replaces the total, and two others add to the list in between."""
-    tlaib = "gov.contrib.congress.tlaib.economic_dignity_for_all_agenda"
     conversion = "gov.contrib.refundable_credit_conversion"
-    years = "2026-01-01.2035-12-31"
     simulation = Simulation(
         situation={
             "people": {"filer": filer("TPS", 2026)},
@@ -196,12 +243,12 @@ def test_reforms_applied_together_agree_on_the_credits_paid():
             },
         },
         reform={
-            f"{tlaib}.end_child_poverty_act.in_effect": {years: True},
-            "gov.contrib.congress.golden.fisc_act.in_effect": {years: True},
-            "gov.contrib.congress.hawley.awra.in_effect": {years: True},
-            f"{conversion}.in_effect": {years: True},
-            f"{conversion}.credit.use_taxpayer_credit": {years: True},
-            f"{conversion}.credit.per_taxpayer": {years: 300},
+            ECONOMIC_DIGNITY: {YEARS: True},
+            "gov.contrib.congress.golden.fisc_act.in_effect": {YEARS: True},
+            "gov.contrib.congress.hawley.awra.in_effect": {YEARS: True},
+            f"{conversion}.in_effect": {YEARS: True},
+            f"{conversion}.credit.use_taxpayer_credit": {YEARS: True},
+            f"{conversion}.credit.per_taxpayer": {YEARS: 300},
         },
     )
     paid = simulation.tax_benefit_system.parameters("2026-01-01").gov.irs.credits
