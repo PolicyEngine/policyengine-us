@@ -1,3 +1,54 @@
+## [2.252.1] - 2026-12-23
+
+### Fixed
+
+- Add federal and New Jersey gross income in 64-bit numbers and compare it with filing and eligibility levels to the cent, so filers at or a cent from a level get the right answer.
+
+
+## [2.252.0] - 2026-12-23
+
+### Added
+
+- Apply Illinois's requalifying pay test for a later unemployment insurance benefit year.
+
+### Changed
+
+- List policyengine-core's new private Holder, Simulation and SimulationBuilder methods in the Social Security state-machine test helper, so the test keeps working once core splits the methods it compiles.
+- Moved `mi_surtax` to baseline Michigan income tax variables and returned `None` from `create_structural_reforms_from_parameters` when no structural reform is active, avoiding unnecessary `apply_reform` calls during baseline `Simulation` initialization.
+
+### Fixed
+
+- Count the adoption costs a family paid itself, not what an employer paid, in Arizona's adoption subtraction, only in the year the adoption is final, and cap it at $3,000 for 2021 and 2022.
+- Georgia's withheld income tax estimate uses the flat rate from 2024, so it no longer pushes some higher earners into itemizing.
+- Kansas's earned income tax credit requires a Social Security number for each filer and dependent.
+- New Mexico's working families tax credit is barred for filers who claim the foreign earned income exclusion, as the federal credit is.
+- Base Ohio's 2021 and 2022 adoption credit on the costs the family paid itself, not what an employer paid, and set the credit to zero from 2023.
+
+
+## [2.251.3] - 2026-12-23
+
+### Fixed
+
+- Keep Kentucky's family size tax credit from dropping early at exact income cutoffs.
+
+
+## [2.251.2] - 2026-12-23
+
+### Fixed
+
+- Apply the Vermont minimum tax only when federal AGI exceeds $150,000, as 32 V.S.A. 5822(a)(6) says.
+
+
+## [2.251.1] - 2026-12-23
+
+### Fixed
+
+- Compare a dependent's earnings with an estimate of their support (the poverty guideline for one person plus tuition) when nobody reports support, so the kiddie tax leaves out dependents aged 18 to 23 who earn more than half of it.
+- Phase out Hawaii's student loan interest deduction from $50,000 to $65,000 for a surviving spouse from 2025, as for a single filer.
+- Subtract the IRA deduction from each spouse's earned income in South Carolina's two wage earner credit.
+- Count Connecticut's, Maryland's, Massachusetts's, New Jersey's, Vermont's and Washington's marketplace premium assistance as a household health benefit only for tax units that take up marketplace coverage.
+
+
 ## [2.251.0] - 2026-12-23
 
 ### Added

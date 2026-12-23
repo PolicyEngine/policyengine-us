@@ -112,9 +112,14 @@ class tax_unit_itemizes(Variable):
 
                 itemizing_tax = itemizing_tax + where(maryland, maryland_tax(True), 0)
                 standard_tax = standard_tax + where(maryland, maryland_tax(False), 0)
-            # Use a small tolerance for floating-point comparison due to floating point imprecision
-            TOLERANCE = 0.01
-            tax_is_tied = np.abs(itemizing_tax - standard_tax) <= TOLERANCE
+            # Two taxes that should be equal can differ by a few rounding steps.
+            # Taxes are stored in 32 bits, where one step is more than a cent
+            # from $131,072 up, so the tolerance grows with the tax. Four steps
+            # pass a cent from $32,768.
+            CENT = 0.01
+            larger_tax = max_(np.abs(itemizing_tax), np.abs(standard_tax))
+            rounding = 4 * np.spacing(larger_tax.astype(np.float32))
+            tax_is_tied = np.abs(itemizing_tax - standard_tax) <= max_(CENT, rounding)
             # When tax liabilities tie (typical at low/moderate income where
             # refundable credits absorb the tax), fall back to the federal-level
             # deduction comparison. This matches the non-branching path below and

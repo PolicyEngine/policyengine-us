@@ -14,9 +14,10 @@ class estimated_care_and_support_costs(Variable):
         "adds no scholarships, which IRC 152(f)(5) leaves out of a student's "
         "support. If a full-time student's tuition is entered before "
         "subtracting scholarships, the education part is too high by the "
-        "scholarship amount. The IRC 1(g) support test for filers uses the "
-        "estimate only when care_and_support_costs is not entered; entering "
-        "that replaces it."
+        "scholarship amount. If a student pays tuition and nobody enters it, "
+        "the estimate is too low by the tuition. The IRC 1(g) support tests "
+        "for filers and for dependents use the estimate only when "
+        "care_and_support_costs is not entered; entering that replaces it."
     )
     definition_period = YEAR
     reference = (
