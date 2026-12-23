@@ -103,20 +103,22 @@
       2026-07: false
       2026-12: false
 
-- name: Iowa still prorates a refugee's income, as its manual says.
-  period: 2026-12
+- name: Iowa still prorates a refugee's income, as federal rules and its manual do.
+  period: 2026
   input:
     immigration_status: REFUGEE
     meets_snap_work_requirements_person: true
     state_code: IA
   output:
-    is_snap_prorated_income_member: true
+    is_snap_prorated_income_member:
+      2026-12: true
 
 - name: Massachusetts still counts all of an undocumented member's income after June 2026.
-  period: 2026-12
+  period: 2026
   input:
     immigration_status: UNDOCUMENTED
     meets_snap_work_requirements_person: true
     state_code: MA
   output:
-    is_snap_prorated_income_member: false
+    is_snap_prorated_income_member:
+      2026-12: false
