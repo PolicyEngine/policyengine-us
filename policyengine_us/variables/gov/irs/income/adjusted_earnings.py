@@ -1,6 +1,19 @@
 from policyengine_us.model_api import *
 
 
+def earnings_before_se_tax_deduction(person, period):
+    """Gross wages and other earned income, net of business expenses."""
+    # "Earned income also includes strike benefits and any disability pay you
+    # report as wages", and "Generally, only taxable compensation is
+    # included" (Pub. 503 (2025), file page 4). FTB 3506 line 4 lists both
+    # for California.
+    return add(
+        person,
+        period,
+        ["earned_income", "earned_disability_benefits", "taxable_strike_benefits"],
+    )
+
+
 def earnings_before_zero_floor(person, period, parameters, taxable_wages):
     """
     IRC 32(c)(2) earned income before the zero floor: wages measured as
@@ -17,15 +30,7 @@ def earnings_before_zero_floor(person, period, parameters, taxable_wages):
         * person("self_employment_tax", period)
     )
     excluded_wages = person("employment_income", period) - taxable_wages
-    # "Earned income also includes strike benefits and any disability pay you
-    # report as wages", and "Generally, only taxable compensation is
-    # included" (Pub. 503 (2025), file page 4). FTB 3506 line 4 lists both
-    # for California.
-    earnings = add(
-        person,
-        period,
-        ["earned_income", "earned_disability_benefits", "taxable_strike_benefits"],
-    )
+    earnings = earnings_before_se_tax_deduction(person, period)
     return earnings - excluded_wages - adjustment
 
 

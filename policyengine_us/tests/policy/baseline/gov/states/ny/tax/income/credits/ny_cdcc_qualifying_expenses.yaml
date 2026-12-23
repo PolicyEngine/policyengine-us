@@ -232,3 +232,69 @@
     # New York: 4,000 gross wages - 3,500 loss = 500.
     # min(9,000 expenses, 6,000 two-person cap, 500 earned) = 500
     ny_cdcc_qualifying_expenses: 500
+
+- name: Case 13, single parent with business profit.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        self_employment_income: 2_000
+      child:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        tax_unit_childcare_expenses: 4_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: NY
+  output:
+    # min(4,000 care, 3,000 cap, 2,000 profit) = 2,000.
+    ny_cdcc_qualifying_expenses: 2_000
+
+- name: Case 14, single parent with wages only.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 2_000
+      child:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        tax_unit_childcare_expenses: 4_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: NY
+  output:
+    # min(4,000 care, 3,000 cap, 2,000 wages) = 2,000.
+    ny_cdcc_qualifying_expenses: 2_000
+
+- name: Case 15, joint return limited by the self-employed spouse.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 50_000
+      spouse:
+        age: 34
+        self_employment_income: 2_000
+      child:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [parent, spouse, child]
+        tax_unit_childcare_expenses: 4_000
+    households:
+      household:
+        members: [parent, spouse, child]
+        state_code: NY
+  output:
+    # min(4,000 care, 3,000 cap, 50,000 wages, 2,000 profit) = 2,000.
+    ny_cdcc_qualifying_expenses: 2_000
