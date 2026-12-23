@@ -621,7 +621,7 @@
     ct_ssp_person: 165.35
     ct_ssp: 165.35
 
-- name: Case 12, Medicaid facility resident with qualifying therapeutic diet costs.
+- name: Case 12, Medicaid facility resident gets no therapeutic diet add-on.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -634,9 +634,7 @@
         ssi_countable_resources: 200
         ssi_lives_in_medical_treatment_facility: true
         ssi_medicaid_pays_majority_of_care: true
-        # A physician confirms a medically necessary diet that increases food costs.
         ct_ssp_has_therapeutic_diet: true
-        ct_ssp_therapeutic_diet_increases_food_costs: true
         employment_income: 0
         rent: 0
     marital_units:
@@ -661,9 +659,10 @@
     # --- Need Standard ---
     ct_ssp_shelter_allowance: 0
     ct_ssp_personal_needs_allowance: 75
-    ct_ssp_special_needs: 36.20
-    ct_ssp_need_standard: 111.20
-    # Need = $0 + $75 + $36.20 = $111.20
+    ct_ssp_special_needs: 0
+    # UPM 4525: special needs are not available in a long-term care facility.
+    ct_ssp_need_standard: 75
+    # Need = $0 + $75 + $0 = $75
 
     # --- Income ---
     ct_ssp_unearned_income_disregard: 0
@@ -677,10 +676,9 @@
     ct_ssp_eligible_person: true
 
     # --- Benefit ---
-    # Conn. Gen. Stat. § 17b-106(b) and DSS January 2026 standards, p. 1:
-    # $75 allowance + $36.20 diet - $30 federal SSI = $81.20 state supplement.
-    ct_ssp_person: 81.20
-    ct_ssp: 81.20
+    # Conn. Gen. Stat. § 17b-106(b): $75 allowance - $30 federal SSI = $45 state supplement.
+    ct_ssp_person: 45
+    ct_ssp: 45
 
 - name: Case 13, income at gross cap boundary eligible but countable exceeds need.
   period: 2026-01
@@ -916,16 +914,6 @@
     ct_ssp_countable_income: 50
     ct_ssp_person: 25
 
-- name: Case 25, facility provides a therapeutic diet at no cost to the resident.
-  period: 2026-01
-  input: {<<: *facility, ct_ssp_has_therapeutic_diet: true}
-  output:
-    # Food costs do not rise. $75 allowance + $0 add-on - $30 SSI = $45.
-    ct_ssp_special_needs: 0
-    ct_ssp_need_standard: 75
-    ssi: 30
-    ct_ssp_person: 45
-
 - name: Case 26, ordinary VA benefits count toward the facility allowance.
   period: 2026-01
   input: {<<: *facility, ssi: 30, veterans_benefits: 1_080}
@@ -1053,13 +1041,3 @@
     ct_ssp_countable_income: [40, 50]
     ct_ssp_person: [35, 25]
     ct_ssp: 60
-
-- name: Case 32, higher food costs without a therapeutic diet add nothing.
-  period: 2026-01
-  input:
-    <<: *facility
-    ct_ssp_therapeutic_diet_increases_food_costs: true
-  output:
-    ct_ssp_special_needs: 0
-    # $75 allowance - $30 SSI = $45.
-    ct_ssp_person: 45
