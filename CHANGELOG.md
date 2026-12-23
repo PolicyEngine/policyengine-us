@@ -1,3 +1,37 @@
+## [2.255.0] - 2026-12-23
+
+### Added
+
+- Add the itemized deduction for educator expenses above the above-the-line cap from 2026, with an input for expenses that qualify only when itemized.
+- Add an input for rental income from rentals in which the owner does not materially participate, which the minimum qualified business income deduction leaves out.
+
+### Fixed
+
+- Count a child's Marketplace coverage in the Medicaid adult group rule only when the model enrolls the child's tax unit in a plan.
+- Left interest from savings and other financial accounts out of Ohio SNAP income, as Ohio Adm. Code 5101:4-4-13(I)(7) provides under the 7 CFR 273.9(c)(19) state option.
+
+
+## [2.254.0] - 2026-12-23
+
+### Added
+
+- Apply California's requalifying wage test for a later unemployment insurance benefit year.
+
+### Fixed
+
+- New York City's EITC uses the 30% rate, or the 2021 flat 5%, when New York AGI is negative, instead of paying nothing.
+- Apply California's regular Medicaid federal matching rate to federally eligible former foster youth at any income.
+- Document that calendar-year requests for the SNAP asset test return December's result.
+- Correct the SNAP minimum allotment in the 48 states and DC for fiscal year 2023 (October 2022 to September 2023) from $22 to the $23 that USDA published.
+
+
+## [2.253.1] - 2026-12-23
+
+### Fixed
+
+- Required a North Carolina Work First child to live with someone in the unit, so a minor who lives alone no longer gets Work First (10A NCAC 71W .0404(a), 42 U.S.C. 608(a)(1)).
+
+
 ## [2.253.0] - 2026-12-23
 
 ### Added
