@@ -16890,6 +16890,38 @@ candidates:
     federal exemptions (exemptions_count), and NYC separate filers get half the married credit on the couple''s AGI
     and exemptions. The instructions direct filers who mark item C Yes not to claim the credit, so a return filed as
     instructed differs from the model for these households.'
+- id: us-ny:dependent-exemption-cares-act-gross-income
+  program: income-tax
+  years:
+    from: 2020
+    to: 2020
+    type: tax
+  question: Does New York allow its 2020 dependent exemption for a relative who meets the federal gross income test
+    only because of the CARES Act charitable deduction for non-itemizers, which New York does not follow?
+  sources:
+  - kind: statute
+    citation: N.Y. Tax Law 607(a), 616(a)
+    url: https://www.nysenate.gov/legislation/laws/TAX/607
+  - kind: instructions
+    citation: 2020 Form IT-201 instructions, item H (page 16) and line 36 (page 21)
+    url: https://www.tax.ny.gov/pdf/2020/inc/it201i_2020.pdf#page=16
+  readings:
+    statute: No exemption. 616(a) allows one for each IRC 151(c) deduction, and 607(a) says amendments made to the
+      Internal Revenue Code after March 1, 2020 do not apply before 2022, so the relative's gross income is figured
+      without the deduction.
+    other: One exemption. Item H and line 36 count each dependent claimed on federal Form 1040.
+  example: A single filer supports a mother with $30,000 of Social Security, $4,000 of taxable interest, $6,700 of
+    tax-exempt interest and a $300 cash gift. Her federal gross income is $4,200, under the $4,300 limit; without the
+    deduction it is $4,350. The exemption is $0 under the statute and $1,000 under the instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ny/tax/income/taxable_income/ny_qualifying_relative_dependent.py
+    - policyengine_us/variables/gov/states/ny/tax/income/taxable_income/ny_exemptions.py
+    prs: []
+  state: open
+  note: PE-US follows the statute. The IT-201 instructions do not address a dependent whose federal status depends
+    on a provision New York does not follow, so they may be silent on the case and not in conflict with the statute.
 - id: us-ny:household-credit-separate-return-halving
   program: income-tax
   years:
@@ -24959,6 +24991,7 @@ candidates:
     code:
     - policyengine_us/parameters/gov/irs/ald/charitable_contributions/cap.yaml
     - policyengine_us/variables/gov/irs/income/taxable_income/adjusted_gross_income/above_the_line_deductions/charitable_contributions/charitable_contributions_ald.py
+    - policyengine_us/variables/gov/irs/income/taxable_income/adjusted_gross_income/above_the_line_deductions/charitable_contributions/dependent_charitable_contributions_ald.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10186
   state: ruled
