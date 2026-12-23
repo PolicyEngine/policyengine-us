@@ -101,6 +101,24 @@
     refundable_credits_denied_by_immigration_status: 0
     income_tax: 451
 
+- name: Other subtitle A taxes count, here an early withdrawal penalty
+  # $1,000 of additional tax under 26 USC 72(t) and $300 of net investment
+  # income tax under 26 USC 1411. $2,272 of credit less $1,300.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    immigration_status: TPS
+    filing_status: SINGLE
+    qualified_retirement_penalty: 1_000
+    net_investment_income_tax: 300
+    eitc: 2_272
+    refundable_ctc: 0
+    refundable_american_opportunity_credit: 0
+  output:
+    income_tax_before_refundable_credits: 1_300
+    refundable_credits_denied_by_immigration_status: 972
+    income_tax: 0
+
 - name: A citizen is paid in full
   period: 2026
   absolute_error_margin: 0.01

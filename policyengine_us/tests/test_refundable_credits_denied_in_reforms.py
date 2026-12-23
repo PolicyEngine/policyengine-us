@@ -114,28 +114,44 @@ def test_reform_subtracts_the_denied_part_once(path):
 
 
 @pytest.mark.parametrize(
-    "reform, credit, years",
+    "reform, credit, replaced, years",
     [
-        (fisc_act, "family_income_supplement_credit", range(2026, 2036)),
-        (american_worker_rebate_act, "american_worker_tax_rebate", range(2024, 2036)),
+        (
+            fisc_act,
+            "family_income_supplement_credit",
+            ["refundable_ctc"],
+            range(2026, 2036),
+        ),
+        (
+            american_worker_rebate_act,
+            "american_worker_tax_rebate",
+            [],
+            range(2024, 2036),
+        ),
     ],
     ids=["fisc_act", "american_worker_rebate_act"],
 )
-def test_reform_adds_its_credit_to_the_list_in_force(reform, credit, years):
-    """In every year the list is the one in force, plus the reform's credit in
-    the years it's paid. That holds before and after another reform's change."""
+def test_reform_adds_its_credit_to_the_list_in_force(reform, credit, replaced, years):
+    """In every year the list is the one in force. In the years the reform pays
+    its credit, that goes on the list and any credit it replaces comes off. That
+    holds before and after another reform's change."""
 
     def refundable(tax_benefit_system, year):
         return tax_benefit_system.parameters.gov.irs.credits.refundable(f"{year}-01-01")
+
+    def changed_by_reform(credits, year):
+        if year not in years:
+            return credits
+        return [*(name for name in credits if name not in replaced), credit]
 
     alone = reform(system)
     changed = economic_dignity(system)
     after = reform(changed)
     before = economic_dignity(alone)
     for year in range(2013, 2046):
-        own = [credit] if year in years else []
-        assert refundable(alone, year) == [*refundable(system, year), *own], year
-        expected = sorted([*refundable(changed, year), *own])
+        expected = changed_by_reform(refundable(system, year), year)
+        assert refundable(alone, year) == expected, year
+        expected = sorted(changed_by_reform(refundable(changed, year), year))
         assert sorted(refundable(after, year)) == expected, year
         assert sorted(refundable(before, year)) == expected, year
 
