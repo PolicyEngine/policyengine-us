@@ -43,9 +43,11 @@
 - name: Single person in CA above 200% of FPL is ineligible.
   period: 2022-01
   input:
-    # The monthly limit is 200% of $12,880 / 12, or $2,146.67.
+    # The monthly limit is 200% of $12,880 / 12, or $2,146.67, rounded up to
+    # $2,147. Doubling the rounded monthly guideline of $1,074 gives $2,148,
+    # so $2,149 is over either way.
     employment_income:
-      2022: 2_147 * 12
+      2022: 2_149 * 12
     state_code_str: CA
   output:
     meets_tanf_non_cash_gross_income_test: false
