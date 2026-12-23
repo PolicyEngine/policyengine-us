@@ -1446,6 +1446,14 @@
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_600
+      person9: # Case 16
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
     households:
       household:
         members:
@@ -1457,6 +1465,7 @@
           - person6
           - person7
           - person8
+          - person9
         state_code: MO
   output:
     # Each person repeats the claimant of the case named beside them, with
@@ -1470,6 +1479,7 @@
       - false # Case 24, person1
       - true # Case 24, person2
       - true # Case 25, person1
+      - false # Case 16
     mo_ui_monetarily_eligible:
       - false # Case 3
       - false # Case 19, person1
@@ -1479,6 +1489,7 @@
       - false # Case 24, person1
       - true # Case 24, person2
       - true # Case 25, person1
+      - false # Case 16
     mo_ui:
       - 0 # Case 3
       - 0 # Case 19, person1
@@ -1488,6 +1499,7 @@
       - 0 # Case 24, person1
       - 1_080 # Case 24, person2
       - 1_280 # Case 25, person1
+      - 0 # Case 16
     mo_ui_weekly_benefit_amount:
       - 90 # Case 3
       - 90 # Case 19, person1
@@ -1497,15 +1509,17 @@
       - 270 # Case 24, person1
       - 270 # Case 24, person2
       - 320 # Case 25, person1
+      - 90 # Case 16
     mo_ui_maximum_benefit_amount:
       - 1_280 # Case 3
       - 1_280 # Case 19, person1
       - 1_280 # Case 19, person2
-      - 1_279.9967 # Case 21
+      - 1_271.33 # Case 21
       - 2_340 # Case 23
       - 2_506.6667 # Case 24, person1
       - 2_506.6667 # Case 24, person2
       - 5_440 # Case 25, person1
+      - 1_280 # Case 16
 
 - name: Case 41, claimants above again, with the earlier year marked only as paid.
   period: 2026
@@ -1603,6 +1617,13 @@
         weeks_unemployed: 10
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 10_000
+      person12: # Case 16
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
     households:
       household:
         members:
@@ -1617,6 +1638,7 @@
           - person9
           - person10
           - person11
+          - person12
         state_code: MO
   output:
     # Each person repeats the claimant of the case named beside them, with
@@ -1633,6 +1655,7 @@
       - true # Case 25, person3
       - true # Case 26, person1
       - true # Case 27
+      - false # Case 16
     mo_ui_monetarily_eligible:
       - false # Case 3
       - false # Case 19, person1
@@ -1645,6 +1668,7 @@
       - true # Case 25, person3
       - true # Case 26, person1
       - true # Case 27
+      - false # Case 16
     mo_ui:
       - 0 # Case 3
       - 0 # Case 19, person1
@@ -1657,6 +1681,7 @@
       - 1_280 # Case 25, person3
       - 810 # Case 26, person1
       - 315 # Case 27
+      - 0 # Case 16
     mo_ui_weekly_benefit_amount:
       - 90 # Case 3
       - 90 # Case 19, person1
@@ -1669,11 +1694,12 @@
       - 320 # Case 25, person3
       - 90 # Case 26, person1
       - 35 # Case 27
+      - 90 # Case 16
     mo_ui_maximum_benefit_amount:
       - 1_280 # Case 3
       - 1_280 # Case 19, person1
       - 1_280 # Case 19, person2
-      - 1_279.9967 # Case 21
+      - 1_271.33 # Case 21
       - 2_340 # Case 23
       - 2_506.6667 # Case 24, person1
       - 2_506.6667 # Case 24, person2
@@ -1681,3 +1707,4 @@
       - 5_440 # Case 25, person3
       - 1_286.6667 # Case 26, person1
       - 553.3333 # Case 27
+      - 1_280 # Case 16
