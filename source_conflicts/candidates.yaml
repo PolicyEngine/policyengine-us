@@ -1485,7 +1485,8 @@ candidates:
     follows: gap-fill
     code:
     - policyengine_us/variables/gov/states/az/des/unemployment_insurance/az_ui.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12826
   state: ruled
   note: The statute says wages must have been payable and does not say whether income from one's own business is wages. The regulation answers that question, and CONTRIBUTING.md treats regulations as law. The model tests the amount entered, and az_ui tells users to leave self-employment income out.
 - id: us-az:ui-requalifying-separation-pay
@@ -1512,7 +1513,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/az/des/unemployment_insurance/az_ui.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12826
   state: unreviewed
   note: The law does not settle this. The model tests the amount entered, and az_ui suggests leaving this pay out, because a claimant who passes without it passes on either reading.
 - id: us-ca:capi-payment-standard-offset
