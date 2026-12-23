@@ -142,6 +142,10 @@ class mo_ui(Variable):
       they grow with incomes when carried over. That can raise the weekly
       benefit amount and with it this test, so a claimant who passed can fail.
       mo_ui_quarters_with_wages keeps the last number entered.
+    - With several people in one simulation, once any of them has a value of an
+      input for the later year, a blank for another counts as zero or false,
+      and the earlier value is lost. That includes the claim history and
+      mo_ui_quarters_with_wages. So enter that input for all of them.
     - Also enter the new year's own weeks_unemployed, which otherwise keeps the
       last number entered, and mo_ui_gross_weekly_earnings, which grows with
       incomes when carried over, so enter it even if it has not changed.

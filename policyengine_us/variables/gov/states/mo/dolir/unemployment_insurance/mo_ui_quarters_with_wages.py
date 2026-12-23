@@ -8,7 +8,8 @@ class mo_ui_quarters_with_wages(Variable):
     which wages to enter or leave out: wages from before an earlier claim,
     assigned federal service, other states' wages, wages already used and
     severance pay. A later year without its own value keeps the last number
-    entered.
+    entered, unless another person in the simulation has a value for that year:
+    then a blank counts as zero, so enter the number again for everyone.
 
     This is a direct input that PolicyEngine cannot derive from annual data.
     """
