@@ -12,8 +12,8 @@ class ga_ui(Variable):
     services. These wages for insured work must equal or exceed ten times the
     weekly benefit amount of the new claim in order to establish entitlement"
     (O.C.G.A. § 34-8-193(g)). A claimant who falls short gets no benefits,
-    though ga_ui_weekly_benefit_amount stays positive. Enter that history in
-    unemployment_insurance_has_prior_benefit_year and
+    though failing this test does not change ga_ui_weekly_benefit_amount. Enter
+    that history in unemployment_insurance_has_prior_benefit_year and
     unemployment_insurance_insured_wages_since_prior_benefit_year;
     unemployment_insurance_received_in_prior_benefit_year also marks an earlier
     year. The defaults describe a first claim. A claimant with an earlier year
