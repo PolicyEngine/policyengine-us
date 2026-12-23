@@ -131,6 +131,7 @@ NO_DEFAULT_UPRATING_VARIABLES = {
     # for the prior benefit year and the wages earned since it began are facts,
     # e.g. Ala. Code § 25-4-77(a)(6), "the weekly benefit amount established for
     # the individual in the preceding benefit year". No index may move them.
+    "ca_ui_high_quarter_wages_in_prior_benefit_year",
     "unemployment_insurance_insured_wages_since_prior_benefit_year",
     "unemployment_insurance_prior_weekly_benefit_amount",
     "unemployment_insurance_wages_since_prior_benefit_year",

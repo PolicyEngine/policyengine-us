@@ -2,7 +2,11 @@ from policyengine_us.model_api import *
 
 
 class az_ui_monetarily_eligible(Variable):
-    """Whether the claimant passes either regular base-period wage test."""
+    documentation = """
+    Whether the claimant passes either regular base-period wage test
+    (A.R.S. § 23-771(A)(6)) and, with an earlier benefit year, the test of
+    wages earned since that year began (az_ui_meets_requalifying_test).
+    """
 
     value_type = bool
     entity = Person
@@ -35,4 +39,6 @@ class az_ui_monetarily_eligible(Variable):
             & (weekly_benefit == p.wba.max_amount)
             & (base_period_wages >= p.eligibility.taxable_wage_limit)
         )
-        return meets_high_quarter_test | meets_alternate_test
+        meets_base_period_test = meets_high_quarter_test | meets_alternate_test
+        meets_requalifying_test = person("az_ui_meets_requalifying_test", period)
+        return meets_base_period_test & meets_requalifying_test
