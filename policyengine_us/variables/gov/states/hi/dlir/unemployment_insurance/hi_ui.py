@@ -141,8 +141,10 @@ class hi_ui(Variable):
       incomes when carried over, so enter it even if it has not changed.
     - For a different claim, enter that claim's own history. If the claim
       described before it set up a benefit year, that year is now the earlier
-      one, even if it paid nothing. Set the history inputs to false and zero
-      only if no benefit year, in Hawaii or any other state, came before.
+      one, even if it paid nothing. Enter every history input again, with
+      false or zero for one that does not apply: each keeps the last value
+      entered. Set the history inputs to false and zero only if no benefit
+      year, in Hawaii or any other state, came before.
 
     Maximum weekly benefit amount. The law uses the maximum for the year in
     which the benefit year began (§ 383-22(b)); the model uses the simulated
