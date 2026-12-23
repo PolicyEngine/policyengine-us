@@ -10,13 +10,29 @@
 # 2025. All pay from April 2025 on came after it. Pay from October 1, 2025 on counts
 # toward the test but is outside the base period.
 #
-# Cases 1 to 11, 16 to 18 and 20 to 27 use $7,930 paid in October to December 2024
-# and $4,070 paid from January 1 to February 15, 2025, all for work in those months, so
-# all pay since then is from October 1, 2025 on. High-quarter wages (HQW) are 7,930
-# and base-period wages (BPW) 12,000, which meets 5,500, 1.5 x 7,930 = 11,895 and two
+# A claimant with high-quarter wages (HQW) of 7,930 and base-period wages (BPW) of
+# 12,000 was paid 7,930 in October to December 2024 and 4,070 from January 1 to
+# February 15, 2025, all for work in those months. So all pay since the earlier claim
+# is from October 1, 2025 on. 12,000 meets 5,500, 1.5 x 7,930 = 11,895 and two
 # quarters. The new WBA is floor(7,930 / 26) - 5 = 300. The maximum benefit is 300 x
 # floor(floor(27% x 12,000) / 300) = 300 x 10 = 3,000. One week is the unpaid waiting
 # week, so 5 weeks out of work pay 4 x 300 = 1,200.
+#
+# Pay since the earlier claim runs through the last week claimed. Pay from any work,
+# which the test ignores, is left blank unless a claimant has uncovered pay or the case
+# checks that it is ignored. Unless a case says otherwise, weekly earnings while
+# claiming are from part-time work for a church, in a job that § 35A-4-205 leaves out
+# of covered work. They are in pay from any work and never in covered pay. Any other
+# uncovered pay is from the same kind of work before the new claim.
+#
+# A week with earnings at or above the WBA pays nothing (§ 35A-4-207(1)(a)), so there is
+# no reason to claim it. The claimants in Cases 28, 30 and 33 to 35 who earn that much
+# enter such weeks on purpose, to check that they pay nothing or do not change the
+# test.
+#
+# Cases 1 to 30 check the test and what it bars. Cases 31 to 34 check the rest of the
+# payment for claimants marked as paid, once in both inputs and once only as paid.
+# Case 35 does so for an earlier year that paid nothing.
 
 - name: Case 1, the new amount is lower, earnings exactly six times it.
   period: 2026
@@ -192,7 +208,7 @@
         state_code: UT
   output:
     # The earlier claim was set up at 400 and paid nothing, and only its amount is
-    # entered. The amount alone does not start the test.
+    # entered, an incomplete entry. The amount alone does not start the test.
     ut_ui_meets_requalifying_test: true
     ut_ui_monetarily_eligible: true
     ut_ui_weekly_benefit_amount: 300
@@ -264,8 +280,9 @@
         members: [person1]
         state_code: UT
   output:
-    # 5,000 is pay from all work since the earlier claim, of which 1,799.99 is
-    # covered. Only covered work counts: 1,799.99 < 1,800.
+    # 5,000 is pay from all work since the earlier claim. 1,799.99 of it is covered, and
+    # the rest is from work for a church that § 35A-4-205 leaves out, which ended before
+    # the new claim. Only covered work counts: 1,799.99 < 1,800.
     ut_ui_meets_requalifying_test: false
     ut_ui_monetarily_eligible: false
     ut_ui_weekly_benefit_amount: 300
@@ -376,10 +393,11 @@
         members: [person1, person2, person3]
         state_code: UT
   output:
-    # Deliberately conflicting inputs. The first has wages in 1 quarter, but BPW of at
-    # least 1.5 x HQW needs a second one, so the two-quarter test cannot fail alone in
-    # a real record. The second has 16,000 in 2 quarters of at most 7,930 = 15,860.
-    # The third has 5 quarters in a four-quarter base period.
+    # The entries of each claimant can't happen together. They are here to check that
+    # the model refuses such records. The first has wages in 1 quarter, but BPW of at
+    # least 1.5 x HQW needs a second one, so the two-quarter test cannot fail alone in a
+    # real record. The second has 16,000 in 2 quarters of at most 7,930 = 15,860. The
+    # third has 5 quarters in a four-quarter base period.
     ut_ui_meets_requalifying_test: [true, true, true]
     ut_ui_monetarily_eligible: [false, false, false]
     ut_ui: [0, 0, 0]
@@ -401,9 +419,9 @@
         members: [person1]
         state_code: UT
   output:
-    # Paid 100 in October to December 2024 and 50 in January 2025. WBA = max(floor(100
-    # / 26) - 5, 0) = 0, so the lower amount is 0 and 6 x 0 does not pass. 150 is also
-    # below 5,500.
+    # Paid 100 in October to December 2024 and 50 in January 2025, before the earlier
+    # claim, and 5,000 in October to December 2025. WBA = max(floor(100 / 26) - 5, 0) =
+    # 0, so the lower amount is 0 and 6 x 0 does not pass. 150 is also below 5,500.
     ut_ui_meets_requalifying_test: false
     ut_ui_monetarily_eligible: false
     ut_ui_weekly_benefit_amount: 0
@@ -480,8 +498,9 @@
         members: [person1]
         state_code: UT
   output:
-    # 6 x 300 = 1,800. Earnings of 150 a week are 60 over the 30% disregard of 90, so
-    # each week pays 240: 4 x 240 = 960.
+    # 6 x 300 = 1,800. The weekly 150 is uncovered, so it is not in the 1,800. Pay from
+    # any work, which the test ignores, is left blank. Earnings of 150 a week are 60
+    # over the 30% disregard of 90, so each week pays 240: 4 x 240 = 960.
     ut_ui_meets_requalifying_test: true
     ut_ui_monetarily_eligible: true
     ut_ui_weekly_benefit_amount: 300
@@ -622,18 +641,37 @@
         unemployment_insurance_received_in_prior_benefit_year: {2026: true}
         unemployment_insurance_prior_weekly_benefit_amount: {2026: 400}
         unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_799.99}
+      person3:
+        ut_ui_high_quarter_wages: {2026: 7_930, 2027: 7_930}
+        ut_ui_base_period_wages: {2026: 12_000, 2027: 12_000}
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: {2026: 5, 2027: 3}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 400}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_800}
+      person4:
+        ut_ui_high_quarter_wages: {2026: 7_930, 2027: 7_930}
+        ut_ui_base_period_wages: {2026: 12_000, 2027: 12_000}
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: {2026: 5, 2027: 3}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 400}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_799.99}
     households:
       household:
-        members: [person1, person2]
+        members: [person1, person2, person3, person4]
         state_code: {2026: UT, 2027: UT}
   output:
     # The claimant in Case 1, whose benefit year runs to February 13, 2027, claims 3
     # weeks in January 2027. The WBA stays 300 and the test 1,800. The model charges a
-    # new waiting week: 2 x 300 = 600. The second claimant is a cent short.
-    ut_ui_meets_requalifying_test: [true, false]
-    ut_ui_monetarily_eligible: [true, false]
-    ut_ui_weekly_benefit_amount: [300, 300]
-    ut_ui: [600, 0]
+    # new waiting week: 2 x 300 = 600. The second claimant is a cent short. The last two
+    # repeat the first two, marked both ways.
+    ut_ui_meets_requalifying_test: [true, false, true, false]
+    ut_ui_monetarily_eligible: [true, false, true, false]
+    ut_ui_weekly_benefit_amount: [300, 300, 300, 300]
+    ut_ui: [600, 0, 600, 0]
 
 - name: Case 23, a claimant short in 2026 passes in 2027 on later work.
   period: 2027
@@ -659,20 +697,43 @@
         unemployment_insurance_insured_wages_since_prior_benefit_year:
           2026: 1_500
           2027: 1_799.99
+      person3:
+        ut_ui_high_quarter_wages: {2026: 7_930, 2027: 7_930}
+        ut_ui_base_period_wages: {2026: 12_000, 2027: 12_000}
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: {2026: 5, 2027: 3}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 400}
+        unemployment_insurance_insured_wages_since_prior_benefit_year:
+          2026: 1_500
+          2027: 1_800
+      person4:
+        ut_ui_high_quarter_wages: {2026: 7_930, 2027: 7_930}
+        ut_ui_base_period_wages: {2026: 12_000, 2027: 12_000}
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: {2026: 5, 2027: 3}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 400}
+        unemployment_insurance_insured_wages_since_prior_benefit_year:
+          2026: 1_500
+          2027: 1_799.99
     households:
       household:
-        members: [person1, person2]
+        members: [person1, person2, person3, person4]
         state_code: {2026: UT, 2027: UT}
   output:
-    # The claimant had earned 1,500 by the end of 2026, short of 1,800, so the claim
-    # paid nothing that year. The claimant earns 300 more in early January 2027 and
-    # proves it the week after, with no earnings from then on. The 3 weeks from the
-    # week of proof on, before the benefit year ends on February 13, 2027, pay 2 x 300
-    # = 600. The second claimant earns only 299.99 more.
-    ut_ui_meets_requalifying_test: [true, false]
-    ut_ui_monetarily_eligible: [true, false]
-    ut_ui_weekly_benefit_amount: [300, 300]
-    ut_ui: [600, 0]
+    # The claimant had earned 1,500 by the end of 2026, short of 1,800, so the 5 weeks
+    # claimed that year paid nothing. The claimant earns 300 more in early January 2027
+    # and proves it the week after, with no earnings from then on. The 3 weeks from the
+    # week of proof on, before the benefit year ends on February 13, 2027, pay 2 x 300 =
+    # 600. The second claimant earns only 299.99 more. The last two repeat the first
+    # two, marked both ways.
+    ut_ui_meets_requalifying_test: [true, false, true, false]
+    ut_ui_monetarily_eligible: [true, false, true, false]
+    ut_ui_weekly_benefit_amount: [300, 300, 300, 300]
+    ut_ui: [600, 0, 600, 0]
 
 - name: Case 24, a paid claimant with no wages entered gets nothing.
   period: 2026
@@ -721,7 +782,7 @@
         members: [person1, person2]
         state_code: UT
   output:
-    # Deliberately impossible prior amounts, since the statute's formula disregards any
+    # These prior amounts can't happen, because the statute's formula disregards any
     # fraction of $1. They check only the rounding. 6 x 200.10 = 1,200.60, met exactly.
     # 6 x 200.40 = 1,202.40, missed by one cent. 4 x 300 = 1,200.
     ut_ui_meets_requalifying_test: [true, false]
@@ -906,15 +967,15 @@
         state_code: UT
   output:
     # Pay from all work since the earlier claim took effect is 5,000. While claiming,
-    # each earns 100 a week from real estate sales paid only by commission, which §
-    # 35A-4-205 leaves out of covered work, so that pay is in the 5,000 but never counts
-    # toward the test. The first five are marked both ways and the next five only as
-    # paid. The threshold is 6 x 300 = 1,800 for the first three of each five and 6 x
-    # 250 = 1,500 for the last two. The third of each five had no covered work. The
-    # eleventh has an earlier year that paid nothing. The last two have history left
-    # behind but no earlier year marked, an incomplete entry, so there is no test.
-    # Earnings of 100 are 10 over the disregard of 90, so each week pays 290, and 11 x
-    # 290 = 3,190 is held to the 3,000 maximum.
+    # each earns 100 a week from uncovered work, so 12 x 100 = 1,200 is in the 5,000 but
+    # never counts toward the test. The rest of the 5,000 that is not covered is from
+    # the same church job before the new claim. The first five are marked both ways and
+    # the next five only as paid. The threshold is 6 x 300 = 1,800 for the first three
+    # of each five and 6 x 250 = 1,500 for the last two. The third of each five had no
+    # covered work. The eleventh has an earlier year that paid nothing. The last two
+    # have history left behind but no earlier year marked, an incomplete entry, so there
+    # is no test. Earnings of 100 are 10 over the disregard of 90, so each week pays
+    # 290, and 11 x 290 = 3,190 is held to the 3,000 maximum.
     ut_ui_meets_requalifying_test:
       - true
       - false
@@ -1140,16 +1201,16 @@
   output:
     # Seven claimants marked both ways, then the same seven marked only as paid. All pay
     # in the base period came before February 16, 2025. Weekly earnings are from
-    # uncovered work, as in Case 27. The first did only covered work, and 1,500 < 1,800.
-    # The second and third were paid 3,000 in October to December 2024 and 2,500 from
-    # January 1 to February 15, 2025: the WBA is floor(3,000 / 26) - 5 = 110 and the
-    # threshold 660, below both the 777 of the earlier claim and the 700 earned each
-    # week, which is over the WBA, so no week pays. The fourth leaves out the prior
-    # amount, an incomplete entry, so the threshold is 6 x 300 = 1,800, not 6 x 100. The
-    # fifth and sixth have one cent less in the high quarter than Case 1: floor(7,929.99
-    # / 26) - 5 = 299 and 6 x 299 = 1,794. Earnings of 80 are within the disregard of
-    # 30% x 299 = 89.70: 4 x 299 = 1,196. The seventh is the second without any covered
-    # work.
+    # uncovered work. The first did only covered work, and 1,500 < 1,800. The second and
+    # third were paid 3,000 in October to December 2024 and 2,500 from January 1 to
+    # February 15, 2025: the WBA is floor(3,000 / 26) - 5 = 110 and the threshold 660,
+    # below both the 777 of the earlier claim and the 700 earned each week, which is
+    # over the WBA and entered on purpose, so no week pays. The fourth leaves out the
+    # prior amount, an incomplete entry, so the threshold is 6 x 300 = 1,800, not 6 x
+    # 100. The fifth and sixth have one cent less in the high quarter than Case 1:
+    # floor(7,929.99 / 26) - 5 = 299 and 6 x 299 = 1,794. Earnings of 80 are within the
+    # disregard of 30% x 299 = 89.70: 4 x 299 = 1,196. The seventh is the second without
+    # any covered work.
     ut_ui_meets_requalifying_test:
       - false
       - true
@@ -1403,8 +1464,9 @@
           - person20
         state_code: UT
   output:
-    # Each person repeats the claimant of the case named beside them, with
-    # the earlier year marked in both inputs. The result is the same.
+    # Each person repeats the claimant of the case named beside them, with the earlier
+    # year marked in both inputs. The result is the same. Cases 5, 6 and 19 are
+    # incomplete entries, and those of Cases 14 and 25 can't happen, as those cases say.
     ut_ui_meets_requalifying_test:
       - true # Case 1
       - false # Case 2
@@ -1645,14 +1707,14 @@
     # Eight claimants marked both ways, then the same eight marked only as paid. The
     # first four have the wages of Case 19 and an earlier amount of 100, set when they
     # earned much less, so they need 6 x 100 = 600, which is below their new WBA of 806.
-    # The third and fourth also earn 700 a week from uncovered work while claiming, as
-    # in Case 27. The fifth is the second claimant in Case 12, whose maximum is 13
-    # weeks. The sixth and seventh are the claimant in Case 1 with uncovered work at 300
-    # and 150.01 a week. 300 is not below the WBA of 300, so no week pays. 150.01 is
+    # The third and fourth also earn 700 a week from uncovered work while claiming. The
+    # fifth is the second claimant in Case 12, whose maximum is 13 weeks. The sixth and
+    # seventh are the claimant in Case 1 with uncovered work at 300 and 150.01 a week.
+    # 300, entered on purpose, is not below the WBA of 300, so no week pays. 150.01 is
     # 60.01 over the disregard of 90, so a week pays 239.99, rounded down to 239, and 4
-    # x 239 = 956. The eighth earned 2,000 in covered work and has the 700 a week too,
-    # but has no base-period wages, so the WBA is 0 and nothing is payable. The model
-    # counts a paid claimant with no WBA as failing this test.
+    # x 239 = 956. The eighth earned 2,000 in covered work from October 1, 2025 on and
+    # has the 700 a week too, but has no base-period wages, so the WBA is 0 and nothing
+    # is payable. The model counts a paid claimant with no WBA as failing this test.
     ut_ui_meets_requalifying_test:
       - true
       - false
@@ -1723,3 +1785,916 @@
       - 3_000
       - 0
     ut_ui: [3_224, 0, 0, 0, 440, 0, 956, 0, 3_224, 0, 0, 0, 440, 0, 956, 0]
+
+- name: Case 31, wages in four quarters, the 26-week limit and long partial claims.
+  period: 2026
+  input:
+    people:
+      person1:
+        ut_ui_high_quarter_wages: 7_929.99
+        ut_ui_base_period_wages: 31_719.96
+        ut_ui_quarters_with_wages: 4
+        ut_ui_gross_weekly_earnings: 100
+        weeks_unemployed: 28
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 15_859.98
+        unemployment_insurance_wages_since_prior_benefit_year: 18_659.98
+      person2:
+        ut_ui_high_quarter_wages: 22_000
+        ut_ui_base_period_wages: 80_600
+        ut_ui_quarters_with_wages: 4
+        ut_ui_gross_weekly_earnings: 250.5
+        weeks_unemployed: 28
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 777
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 44_000
+        unemployment_insurance_wages_since_prior_benefit_year: 51_014
+      person3:
+        ut_ui_high_quarter_wages: 1_377.99
+        ut_ui_base_period_wages: 5_500
+        ut_ui_quarters_with_wages: 4
+        ut_ui_gross_weekly_earnings: 30.01
+        weeks_unemployed: 40
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 60
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_748
+        unemployment_insurance_wages_since_prior_benefit_year: 3_948.4
+      person4:
+        ut_ui_high_quarter_wages: 1_377.99
+        ut_ui_base_period_wages: 5_500
+        ut_ui_quarters_with_wages: 4
+        weeks_unemployed: 28
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 60
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_748
+        unemployment_insurance_wages_since_prior_benefit_year: 2_748
+      person5:
+        ut_ui_high_quarter_wages: 7_929.99
+        ut_ui_base_period_wages: 31_719.96
+        ut_ui_quarters_with_wages: 4
+        ut_ui_gross_weekly_earnings: 100
+        weeks_unemployed: 28
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 15_859.98
+        unemployment_insurance_wages_since_prior_benefit_year: 18_659.98
+      person6:
+        ut_ui_high_quarter_wages: 22_000
+        ut_ui_base_period_wages: 80_600
+        ut_ui_quarters_with_wages: 4
+        ut_ui_gross_weekly_earnings: 250.5
+        weeks_unemployed: 28
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 777
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 44_000
+        unemployment_insurance_wages_since_prior_benefit_year: 51_014
+      person7:
+        ut_ui_high_quarter_wages: 1_377.99
+        ut_ui_base_period_wages: 5_500
+        ut_ui_quarters_with_wages: 4
+        ut_ui_gross_weekly_earnings: 30.01
+        weeks_unemployed: 40
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 60
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_748
+        unemployment_insurance_wages_since_prior_benefit_year: 3_948.4
+      person8:
+        ut_ui_high_quarter_wages: 1_377.99
+        ut_ui_base_period_wages: 5_500
+        ut_ui_quarters_with_wages: 4
+        weeks_unemployed: 28
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 60
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_748
+        unemployment_insurance_wages_since_prior_benefit_year: 2_748
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+        state_code: UT
+  output:
+    # Four claimants marked both ways, then the same four marked only as paid. All
+    # worked again from April 2025. Any base-period pay before that was for work done by
+    # February 15, 2025. The first was paid 7,929.99 in each quarter. WBA =
+    # floor(7,929.99 / 26) - 5 = 299, and 6 x 299 = 1,794 < 2 x 7,929.99 = 15,859.98.
+    # floor(27% x 31,719.96) = 8,564 and 8,564 / 299 = 28.6, held to 26 weeks: 26 x 299
+    # = 7,774. The disregard is 30% x 299 = 89.70, so a week pays floor(299 - 10.30) =
+    # 288, and 27 x 288 = 7,776 is held to 7,774. The second was paid 22,000, 14,600,
+    # 22,000 and 22,000. The WBA is the 806 maximum, and 6 x 777 = 4,662 < 44,000.
+    # 21,762 / 806 = 27, held to 26: 26 x 806 = 20,956. The disregard is 241.80, so a
+    # week pays floor(806 - 8.70) = 797, and 27 x 797 = 21,519 is held to 20,956. The
+    # last two were paid 1,377.99, 1,374.01, 1,374 and 1,374. The WBA is 52 - 5 = 47,
+    # and 6 x 47 = 282 < 2,748. 1,485 / 47 = 31.6, held to 26: 26 x 47 = 1,222. The
+    # third earns 30.01 a week, 15.91 over the disregard of 14.10, so a week pays
+    # floor(31.09) = 31. Partial payments last longer than 26 weeks: 39 x 31 = 1,209.
+    # The fourth has no earnings: 27 x 47 = 1,269 is held to 1,222.
+    ut_ui_meets_requalifying_test: [true, true, true, true, true, true, true, true]
+    ut_ui_monetarily_eligible: [true, true, true, true, true, true, true, true]
+    ut_ui_weekly_benefit_amount: [299, 806, 47, 47, 299, 806, 47, 47]
+    ut_ui_max_weeks: [26, 26, 26, 26, 26, 26, 26, 26]
+    ut_ui_weekly_payable: [288, 797, 31, 47, 288, 797, 31, 47]
+    ut_ui_maximum_benefit_amount:
+      - 7_774
+      - 20_956
+      - 1_222
+      - 1_222
+      - 7_774
+      - 20_956
+      - 1_222
+      - 1_222
+    ut_ui: [7_774, 20_956, 1_209, 1_222, 7_774, 20_956, 1_209, 1_222]
+
+- name: Case 32, base-period wages a cent apart that change the result.
+  period: 2026
+  input:
+    people:
+      person1:
+        ut_ui_high_quarter_wages: 8_000.03
+        ut_ui_base_period_wages: 12_000.04
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 350
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_812
+      person2:
+        ut_ui_high_quarter_wages: 8_000.03
+        ut_ui_base_period_wages: 12_000.05
+        ut_ui_quarters_with_wages: 2
+        ut_ui_gross_weekly_earnings: 1
+        weeks_unemployed: 1
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 350
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_812
+        unemployment_insurance_wages_since_prior_benefit_year: 1_813
+      person3:
+        ut_ui_high_quarter_wages: 7_955.99
+        ut_ui_base_period_wages: 12_222.22
+        ut_ui_quarters_with_wages: 2
+        ut_ui_gross_weekly_earnings: 100.01
+        weeks_unemployed: 12
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 15_000
+        unemployment_insurance_wages_since_prior_benefit_year: 16_200.12
+      person4:
+        ut_ui_high_quarter_wages: 7_955.99
+        ut_ui_base_period_wages: 12_222.23
+        ut_ui_quarters_with_wages: 2
+        ut_ui_gross_weekly_earnings: 100.01
+        weeks_unemployed: 12
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_800
+        unemployment_insurance_wages_since_prior_benefit_year: 3_000.12
+      person5:
+        ut_ui_high_quarter_wages: 8_000.03
+        ut_ui_base_period_wages: 12_000.04
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 350
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_812
+      person6:
+        ut_ui_high_quarter_wages: 8_000.03
+        ut_ui_base_period_wages: 12_000.05
+        ut_ui_quarters_with_wages: 2
+        ut_ui_gross_weekly_earnings: 1
+        weeks_unemployed: 1
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 350
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_812
+        unemployment_insurance_wages_since_prior_benefit_year: 1_813
+      person7:
+        ut_ui_high_quarter_wages: 7_955.99
+        ut_ui_base_period_wages: 12_222.22
+        ut_ui_quarters_with_wages: 2
+        ut_ui_gross_weekly_earnings: 100.01
+        weeks_unemployed: 12
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 15_000
+        unemployment_insurance_wages_since_prior_benefit_year: 16_200.12
+      person8:
+        ut_ui_high_quarter_wages: 7_955.99
+        ut_ui_base_period_wages: 12_222.23
+        ut_ui_quarters_with_wages: 2
+        ut_ui_gross_weekly_earnings: 100.01
+        weeks_unemployed: 12
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_800
+        unemployment_insurance_wages_since_prior_benefit_year: 3_000.12
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+        state_code: UT
+  output:
+    # Four claimants marked both ways, then the same four marked only as paid. Each was
+    # paid the high quarter in October to December 2024 and the rest from January 1 to
+    # February 15, 2025, for work in those months. All pay since then is from October 1,
+    # 2025 on. The first two need 1.5 x 8,000.03 = 12,000.045. 12,000.04 is below it and
+    # 12,000.05 is not. WBA = floor(307.69) - 5 = 302, and 6 x 302 = 1,812. The second
+    # claims only the unpaid waiting week, with earnings of 1, so gets nothing yet. The
+    # last two have a WBA of floor(305.9996) - 5 = 300 and need 1,800. 27% x 12,222.22 =
+    # 3,299.9994, or 3,299, gives 10 weeks and a maximum of 3,000. 27% x 12,222.23 =
+    # 3,300.0021, or 3,300, gives 11 weeks and 3,300. Earnings of 100.01 are 10.01 over
+    # the disregard of 90, so a week pays floor(289.99) = 289, and 11 x 289 = 3,179,
+    # which the third's 3,000 maximum cuts.
+    ut_ui_meets_requalifying_test: [true, true, true, true, true, true, true, true]
+    ut_ui_monetarily_eligible: [false, true, true, true, false, true, true, true]
+    ut_ui_weekly_benefit_amount: [302, 302, 300, 300, 302, 302, 300, 300]
+    ut_ui_max_weeks: [0, 10, 10, 11, 0, 10, 10, 11]
+    ut_ui_weekly_payable: [0, 302, 289, 289, 0, 302, 289, 289]
+    ut_ui_maximum_benefit_amount: [0, 3_020, 3_000, 3_300, 0, 3_020, 3_000, 3_300]
+    ut_ui: [0, 0, 3_000, 3_179, 0, 0, 3_000, 3_179]
+
+- name: Case 33, weekly earnings a cent below the weekly amount and above it.
+  period: 2026
+  input:
+    people:
+      person1:
+        ut_ui_high_quarter_wages: 22_000
+        ut_ui_base_period_wages: 33_000
+        ut_ui_quarters_with_wages: 2
+        ut_ui_gross_weekly_earnings: 805.99
+        weeks_unemployed: 28
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 20
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 120
+        unemployment_insurance_wages_since_prior_benefit_year: 22_687.72
+      person2:
+        ut_ui_high_quarter_wages: 22_000
+        ut_ui_base_period_wages: 33_000
+        ut_ui_quarters_with_wages: 2
+        ut_ui_gross_weekly_earnings: 805.99
+        weeks_unemployed: 28
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 20
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 119.99
+        unemployment_insurance_wages_since_prior_benefit_year: 22_687.71
+      person3:
+        ut_ui_high_quarter_wages: 22_000
+        ut_ui_base_period_wages: 33_000
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 1
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 6
+        unemployment_insurance_wages_since_prior_benefit_year: 6
+      person4:
+        ut_ui_high_quarter_wages: 22_000
+        ut_ui_base_period_wages: 33_000
+        ut_ui_quarters_with_wages: 2
+        ut_ui_gross_weekly_earnings: 400
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 2
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 12
+        unemployment_insurance_wages_since_prior_benefit_year: 12
+      person5:
+        ut_ui_high_quarter_wages: 7_955.99
+        ut_ui_base_period_wages: 12_222.23
+        ut_ui_quarters_with_wages: 2
+        ut_ui_gross_weekly_earnings: 300.5
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_800
+        unemployment_insurance_wages_since_prior_benefit_year: 3_302.5
+      person6:
+        ut_ui_high_quarter_wages: 22_000
+        ut_ui_base_period_wages: 33_000
+        ut_ui_quarters_with_wages: 2
+        ut_ui_gross_weekly_earnings: 806
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 777
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_662
+        unemployment_insurance_wages_since_prior_benefit_year: 8_692
+      person7:
+        ut_ui_high_quarter_wages: 22_000
+        ut_ui_base_period_wages: 33_000
+        ut_ui_quarters_with_wages: 2
+        ut_ui_gross_weekly_earnings: 805.99
+        weeks_unemployed: 28
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 20
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 120
+        unemployment_insurance_wages_since_prior_benefit_year: 22_687.72
+      person8:
+        ut_ui_high_quarter_wages: 22_000
+        ut_ui_base_period_wages: 33_000
+        ut_ui_quarters_with_wages: 2
+        ut_ui_gross_weekly_earnings: 805.99
+        weeks_unemployed: 28
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 20
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 119.99
+        unemployment_insurance_wages_since_prior_benefit_year: 22_687.71
+      person9:
+        ut_ui_high_quarter_wages: 22_000
+        ut_ui_base_period_wages: 33_000
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 1
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 6
+        unemployment_insurance_wages_since_prior_benefit_year: 6
+      person10:
+        ut_ui_high_quarter_wages: 22_000
+        ut_ui_base_period_wages: 33_000
+        ut_ui_quarters_with_wages: 2
+        ut_ui_gross_weekly_earnings: 400
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 2
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 12
+        unemployment_insurance_wages_since_prior_benefit_year: 12
+      person11:
+        ut_ui_high_quarter_wages: 7_955.99
+        ut_ui_base_period_wages: 12_222.23
+        ut_ui_quarters_with_wages: 2
+        ut_ui_gross_weekly_earnings: 300.5
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_800
+        unemployment_insurance_wages_since_prior_benefit_year: 3_302.5
+      person12:
+        ut_ui_high_quarter_wages: 22_000
+        ut_ui_base_period_wages: 33_000
+        ut_ui_quarters_with_wages: 2
+        ut_ui_gross_weekly_earnings: 806
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 777
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_662
+        unemployment_insurance_wages_since_prior_benefit_year: 8_692
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+        state_code: UT
+  output:
+    # Six claimants marked both ways, then the same six marked only as paid. All but the
+    # fifth have the wages of Case 19, so the WBA is 806 and the maximum 11 x 806 =
+    # 8,866. The first four had a low earlier amount, because a pension from an employer
+    # in that claim's base period cut it (§ 35A-4-401(2)(c)). That employer paid nothing
+    # in the new base period, so the pension does not cut the new amount. The first two
+    # had 20 and need 6 x 20 = 120. The second is a cent short. Earnings of 805.99 are
+    # below 806 and 564.19 over the disregard of 241.80, so a week pays floor(241.81) =
+    # 241. Partial payments last longer than 11 weeks: 27 x 241 = 6,507. The third had
+    # 1, needs 6, and has earned 6 in all since: 9 x 806 = 7,254. The fourth had 2,
+    # needs 12, and has earned 12 in all. The entries expect earnings of 400 a week, but
+    # no weeks out of work are entered yet, so nothing is paid. A week would pay
+    # floor(806 - 158.20) = 647. The last two enter weeks that pay nothing on purpose.
+    # The fifth has the wages of the fourth claimant in Case 32. Earnings of 300.50 are
+    # not below the WBA of 300, although they are below 7,955.99 / 26 - 5 = 300.9996 and
+    # the earlier 400. The sixth had last year's maximum of 777, so needs 6 x 777 =
+    # 4,662. Earnings of 806 are not below the WBA.
+    ut_ui_meets_requalifying_test:
+      - true
+      - false
+      - true
+      - true
+      - true
+      - true
+      - true
+      - false
+      - true
+      - true
+      - true
+      - true
+    ut_ui_monetarily_eligible:
+      - true
+      - false
+      - true
+      - true
+      - true
+      - true
+      - true
+      - false
+      - true
+      - true
+      - true
+      - true
+    ut_ui_weekly_benefit_amount:
+      - 806
+      - 806
+      - 806
+      - 806
+      - 300
+      - 806
+      - 806
+      - 806
+      - 806
+      - 806
+      - 300
+      - 806
+    ut_ui_max_weeks: [11, 0, 11, 11, 11, 11, 11, 0, 11, 11, 11, 11]
+    ut_ui_weekly_payable: [241, 0, 806, 647, 0, 0, 241, 0, 806, 647, 0, 0]
+    ut_ui_maximum_benefit_amount:
+      - 8_866
+      - 0
+      - 8_866
+      - 8_866
+      - 3_300
+      - 8_866
+      - 8_866
+      - 0
+      - 8_866
+      - 8_866
+      - 3_300
+      - 8_866
+    ut_ui: [6_507, 0, 7_254, 0, 0, 0, 6_507, 0, 7_254, 0, 0, 0]
+
+- name: Case 34, very low wages, where the weekly amount has no minimum.
+  period: 2026
+  input:
+    people:
+      person1:
+        ut_ui_high_quarter_wages: 156
+        ut_ui_base_period_wages: 234
+        ut_ui_quarters_with_wages: 2
+        ut_ui_gross_weekly_earnings: 20
+        weeks_unemployed: 14
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 6
+        unemployment_insurance_wages_since_prior_benefit_year: 286
+      person2:
+        ut_ui_high_quarter_wages: 156
+        ut_ui_base_period_wages: 234
+        ut_ui_quarters_with_wages: 2
+        ut_ui_gross_weekly_earnings: 20
+        weeks_unemployed: 14
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5.99
+        unemployment_insurance_wages_since_prior_benefit_year: 285.99
+      person3:
+        ut_ui_high_quarter_wages: 200
+        ut_ui_base_period_wages: 300
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: 14
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 250
+      person4:
+        ut_ui_high_quarter_wages: 100
+        ut_ui_base_period_wages: 150
+        ut_ui_quarters_with_wages: 2
+        ut_ui_gross_weekly_earnings: 20
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 250
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+      person5:
+        ut_ui_high_quarter_wages: 156
+        ut_ui_base_period_wages: 234
+        ut_ui_quarters_with_wages: 2
+        ut_ui_gross_weekly_earnings: 20
+        weeks_unemployed: 14
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 6
+        unemployment_insurance_wages_since_prior_benefit_year: 286
+      person6:
+        ut_ui_high_quarter_wages: 156
+        ut_ui_base_period_wages: 234
+        ut_ui_quarters_with_wages: 2
+        ut_ui_gross_weekly_earnings: 20
+        weeks_unemployed: 14
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5.99
+        unemployment_insurance_wages_since_prior_benefit_year: 285.99
+      person7:
+        ut_ui_high_quarter_wages: 200
+        ut_ui_base_period_wages: 300
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: 14
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 250
+      person8:
+        ut_ui_high_quarter_wages: 100
+        ut_ui_base_period_wages: 150
+        ut_ui_quarters_with_wages: 2
+        ut_ui_gross_weekly_earnings: 20
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 250
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+        state_code: UT
+  output:
+    # Four claimants marked both ways, then the same four marked only as paid. All fail
+    # the 5,500 minimum, so nothing is payable. The wages are tiny to check that the WBA
+    # has no minimum and that no other entry stands in for a small, missing or zero
+    # amount. Each was paid the high quarter in October to December 2024 and the rest in
+    # January 2025. All pay since the earlier claim is from October 1, 2025 on. The
+    # first two have a WBA of floor(156 / 26) - 5 = 1 and leave out the prior amount, an
+    # incomplete entry, so they need 6 x 1 = 6. The second is a cent short. The third
+    # has a WBA of floor(200 / 26) - 5 = 2, needs 12 and has done no work since. The
+    # fourth has a WBA of floor(100 / 26) - 5 = -2, or 0. All 5,000 is from covered
+    # work, the 20 a week while claiming included, but a threshold of 0 does not pass.
+    # The weekly 20 of the first, second and fourth is over the WBA and entered on
+    # purpose.
+    ut_ui_meets_requalifying_test:
+      - true
+      - false
+      - false
+      - false
+      - true
+      - false
+      - false
+      - false
+    ut_ui_monetarily_eligible: [false, false, false, false, false, false, false, false]
+    ut_ui_weekly_benefit_amount: [1, 1, 2, 0, 1, 1, 2, 0]
+    ut_ui_max_weeks: [0, 0, 0, 0, 0, 0, 0, 0]
+    ut_ui_weekly_payable: [0, 0, 0, 0, 0, 0, 0, 0]
+    ut_ui_maximum_benefit_amount: [0, 0, 0, 0, 0, 0, 0, 0]
+    ut_ui: [0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: Case 35, the whole payment after an earlier year that paid nothing.
+  period: 2026
+  input:
+    people:
+      person1: # as Case 18
+        ut_ui_high_quarter_wages: 7_930
+        ut_ui_base_period_wages: 12_000
+        ut_ui_quarters_with_wages: 2
+        ut_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_800
+      person2: # as Case 12, person1
+        ut_ui_high_quarter_wages: 3_000
+        ut_ui_base_period_wages: 5_499.99
+        ut_ui_quarters_with_wages: 3
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 999.99
+      person3: # as Case 12, person2
+        ut_ui_high_quarter_wages: 3_000
+        ut_ui_base_period_wages: 5_500
+        ut_ui_quarters_with_wages: 3
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+      person4: # as Case 30, person8
+        ut_ui_gross_weekly_earnings: 700
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+        unemployment_insurance_wages_since_prior_benefit_year: 6_000
+      person5: # as Case 31, person1
+        ut_ui_high_quarter_wages: 7_929.99
+        ut_ui_base_period_wages: 31_719.96
+        ut_ui_quarters_with_wages: 4
+        ut_ui_gross_weekly_earnings: 100
+        weeks_unemployed: 28
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 15_859.98
+        unemployment_insurance_wages_since_prior_benefit_year: 18_659.98
+      person6: # as Case 31, person2
+        ut_ui_high_quarter_wages: 22_000
+        ut_ui_base_period_wages: 80_600
+        ut_ui_quarters_with_wages: 4
+        ut_ui_gross_weekly_earnings: 250.5
+        weeks_unemployed: 28
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 777
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 44_000
+        unemployment_insurance_wages_since_prior_benefit_year: 51_014
+      person7: # as Case 31, person3
+        ut_ui_high_quarter_wages: 1_377.99
+        ut_ui_base_period_wages: 5_500
+        ut_ui_quarters_with_wages: 4
+        ut_ui_gross_weekly_earnings: 30.01
+        weeks_unemployed: 40
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 60
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_748
+        unemployment_insurance_wages_since_prior_benefit_year: 3_948.4
+      person8: # as Case 31, person4
+        ut_ui_high_quarter_wages: 1_377.99
+        ut_ui_base_period_wages: 5_500
+        ut_ui_quarters_with_wages: 4
+        weeks_unemployed: 28
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 60
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_748
+        unemployment_insurance_wages_since_prior_benefit_year: 2_748
+      person9: # as Case 32, person1
+        ut_ui_high_quarter_wages: 8_000.03
+        ut_ui_base_period_wages: 12_000.04
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 350
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_812
+      person10: # as Case 32, person2
+        ut_ui_high_quarter_wages: 8_000.03
+        ut_ui_base_period_wages: 12_000.05
+        ut_ui_quarters_with_wages: 2
+        ut_ui_gross_weekly_earnings: 1
+        weeks_unemployed: 1
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 350
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_812
+        unemployment_insurance_wages_since_prior_benefit_year: 1_813
+      person11: # as Case 32, person3
+        ut_ui_high_quarter_wages: 7_955.99
+        ut_ui_base_period_wages: 12_222.22
+        ut_ui_quarters_with_wages: 2
+        ut_ui_gross_weekly_earnings: 100.01
+        weeks_unemployed: 12
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 15_000
+        unemployment_insurance_wages_since_prior_benefit_year: 16_200.12
+      person12: # as Case 32, person4
+        ut_ui_high_quarter_wages: 7_955.99
+        ut_ui_base_period_wages: 12_222.23
+        ut_ui_quarters_with_wages: 2
+        ut_ui_gross_weekly_earnings: 100.01
+        weeks_unemployed: 12
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_800
+        unemployment_insurance_wages_since_prior_benefit_year: 3_000.12
+      person13: # as Case 33, person1
+        ut_ui_high_quarter_wages: 22_000
+        ut_ui_base_period_wages: 33_000
+        ut_ui_quarters_with_wages: 2
+        ut_ui_gross_weekly_earnings: 805.99
+        weeks_unemployed: 28
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 20
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 120
+        unemployment_insurance_wages_since_prior_benefit_year: 22_687.72
+      person14: # as Case 33, person3, but with 1 of pay
+        ut_ui_high_quarter_wages: 22_000
+        ut_ui_base_period_wages: 33_000
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 1
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1
+        unemployment_insurance_wages_since_prior_benefit_year: 1
+      person15: # as Case 33, person4
+        ut_ui_high_quarter_wages: 22_000
+        ut_ui_base_period_wages: 33_000
+        ut_ui_quarters_with_wages: 2
+        ut_ui_gross_weekly_earnings: 400
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 2
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 12
+        unemployment_insurance_wages_since_prior_benefit_year: 12
+      person16: # as Case 33, person5
+        ut_ui_high_quarter_wages: 7_955.99
+        ut_ui_base_period_wages: 12_222.23
+        ut_ui_quarters_with_wages: 2
+        ut_ui_gross_weekly_earnings: 300.5
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_800
+        unemployment_insurance_wages_since_prior_benefit_year: 3_302.5
+      person17: # as Case 33, person6
+        ut_ui_high_quarter_wages: 22_000
+        ut_ui_base_period_wages: 33_000
+        ut_ui_quarters_with_wages: 2
+        ut_ui_gross_weekly_earnings: 806
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 777
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_662
+        unemployment_insurance_wages_since_prior_benefit_year: 8_692
+      person18: # as Case 34, person1
+        ut_ui_high_quarter_wages: 156
+        ut_ui_base_period_wages: 234
+        ut_ui_quarters_with_wages: 2
+        ut_ui_gross_weekly_earnings: 20
+        weeks_unemployed: 14
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 6
+        unemployment_insurance_wages_since_prior_benefit_year: 286
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+          - person15
+          - person16
+          - person17
+          - person18
+        state_code: UT
+  output:
+    # Each claimant repeats the one named beside them, but the earlier year paid
+    # nothing, so there is no test and the history entered changes nothing. The
+    # arithmetic is in the cases named. The fourth has no base-period wages and the last
+    # has too few, so neither is eligible. The second is a cent below the 5,500 minimum,
+    # and the ninth is below 1.5 x 8,000.03 = 12,000.045. The fourteenth has worked for
+    # only 1 since the earlier claim, which would not meet a test of 6 x 1 = 6.
+    ut_ui_meets_requalifying_test:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+    ut_ui_monetarily_eligible:
+      - true
+      - false
+      - true
+      - false
+      - true
+      - true
+      - true
+      - true
+      - false
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - false
+    ut_ui_weekly_benefit_amount:
+      - 300
+      - 110
+      - 110
+      - 0
+      - 299
+      - 806
+      - 47
+      - 47
+      - 302
+      - 302
+      - 300
+      - 300
+      - 806
+      - 806
+      - 806
+      - 300
+      - 806
+      - 1
+    ut_ui_max_weeks:
+      - 10
+      - 0
+      - 13
+      - 0
+      - 26
+      - 26
+      - 26
+      - 26
+      - 0
+      - 10
+      - 10
+      - 11
+      - 11
+      - 11
+      - 11
+      - 11
+      - 11
+      - 0
+    ut_ui_weekly_payable:
+      - 240
+      - 0
+      - 110
+      - 0
+      - 288
+      - 797
+      - 31
+      - 47
+      - 0
+      - 302
+      - 289
+      - 289
+      - 241
+      - 806
+      - 647
+      - 0
+      - 0
+      - 0
+    ut_ui_maximum_benefit_amount:
+      - 3_000
+      - 0
+      - 1_430
+      - 0
+      - 7_774
+      - 20_956
+      - 1_222
+      - 1_222
+      - 0
+      - 3_020
+      - 3_000
+      - 3_300
+      - 8_866
+      - 8_866
+      - 8_866
+      - 3_300
+      - 8_866
+      - 0
+    ut_ui:
+      - 960
+      - 0
+      - 440
+      - 0
+      - 7_774
+      - 20_956
+      - 1_209
+      - 1_222
+      - 0
+      - 0
+      - 3_000
+      - 3_179
+      - 6_507
+      - 7_254
+      - 0
+      - 0
+      - 0
+      - 0
