@@ -58,11 +58,14 @@ class or_federal_tax_liability_subtraction(Variable):
         # (claim_of_right_credit). Relief under section 1341(a)(4), an
         # itemized deduction, already lowers
         # income_tax_before_refundable_credits. Either way, section 1341
-        # relief reduces the liability.
+        # relief reduces the liability. The total leaves out credits denied by
+        # immigration status. Only the part beyond the federal tax is denied, so
+        # add it back: the other credits still reduce the liability.
         refundable = parameters(period).gov.irs.credits.refundable
         eitc = tax_unit("eitc", period) if "eitc" in refundable else 0
         refundable_credits = (
             tax_unit("income_tax_refundable_credits", period)
+            + tax_unit("refundable_credits_denied_by_immigration_status", period)
             - eitc
             + tax_unit("assigned_aca_ptc", period)
         )

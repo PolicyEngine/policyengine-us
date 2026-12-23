@@ -17,6 +17,6 @@ class is_snap_abawd_discretionary_exempt(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/7/2015#o_6",
-        "https://www.law.cornell.edu/cfr/text/7/273.24#g",
+        "https://uscode.house.gov/us/usc/t7/s2015/#o-6",
+        "https://www.ecfr.gov/current/title-7/section-273.24#p-273.24(g)",
     )

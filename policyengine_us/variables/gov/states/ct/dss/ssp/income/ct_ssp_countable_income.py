@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_spouse._spouse_unearned_income_ssi_excludes import (
+    spouse_unearned_income_ssi_excludes,
+)
 
 
 class ct_ssp_countable_income(Variable):
@@ -16,15 +19,21 @@ class ct_ssp_countable_income(Variable):
 
     def formula(person, period, parameters):
         # Per UPM 5030.10/5030.15: Countable = (unearned - disregard) + (earned - disregard).
-        # SSI payments are included in unearned income.
+        # SSI payments are included in unearned income, as are interest and
+        # dividends (UPM 5050.21 A), which SSI excludes.
+        # UPM 5020.70 deems "the deemor's gross unearned income", so the
+        # spouse's interest and dividends, which SSI's deemed amount leaves
+        # out (20 CFR 416.1161(a)(26)), stay in.
         total_unearned = add(
             person,
             period,
             [
-                "ssi_unearned_income",
+                "ssi_gross_unearned_income",
                 "ssi",
                 "ssi_unearned_income_deemed_from_ineligible_spouse_monthly",
             ],
+        ) + spouse_unearned_income_ssi_excludes(
+            person, period, person("ssi_gross_unearned_income", period)
         )
         arrangement = person("ct_ssp_living_arrangement", period)
         in_facility = arrangement == arrangement.possible_values.MEDICAID_FACILITY

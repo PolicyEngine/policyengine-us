@@ -1,0 +1,168 @@
+Source: https://nebraskalegislature.gov/FloorDocs/108/PDF/Agencies/Health_and_Human_Services__Department_of/803_20230127-093102.pdf#page=4
+Pages 4-5, fetched 2026-12-07, text extracted with pdftotext (poppler), reading order.
+
+Federal Fiscal Year (FFY) 2023 SNAP Updates
+SNAP benefit maximum allotments, resource limits, income guidelines, and deductions are
+adjusted annually based on Cost-of-Living Adjustments (COLA) and the rate of inflation. Food
+and Nutrition Services (FNS) provides the annual COLA updates to states each year. For
+FFY2023, the minimum allotment for a one-person or two-person household increased from
+$20 to $23, and the maximum allotment for a one-person household increased from $250 to
+$281. The maximum allotment for all household sizes increased by 12.5% for FFY 2023.
+The resource limits increased with FFY2023. The resource limit for a Regular SNAP household
+increased by 10% from $2,500 to $2,750. The resource limit for households with an elderly or
+disabled member increased by 13.3% from $3,750 to $4,250. The resource limit for ERP
+households ($25,000) did not change.
+The net and gross income standards also saw an increase for FFY 2023. The net income limit
+for a one-person household increased by 5.5% from $1,074 to $1,133 and the gross income
+standards for a one-person household increased by 5.5% from $1,396 to $1,473 (130% of the
+FPL) and $1,771 to $1,869 (165% of the FPL).
+Evaluation of SNAP Application Approvals and Participation
+Month
+
+June 2021
+July 2021
+August 2021
+September 2021
+October 2021
+November 2021
+December 2021
+January 2022
+February 2022
+March 2022
+April 2022
+May 2022
+June 2022
+July 2022
+August 2022
+September 2022
+Total
+
+SNAP
+Application
+Approvals Gross Income
+between 130%
+and 165% FPL
+1,965
+1,857
+1,378
+1,403
+1,253
+1,038
+1,285
+1,000
+959
+888
+942
+926
+1,091
+1,265
+1,006
+18,256
+
+Total SNAP
+Application
+Approvals
+
+11,457
+13,150
+12,779
+10,818
+10,651
+10,564
+10,718
+10,953
+10,563
+9,423
+10,094
+9,862
+10,941
+12,435
+12,742
+167,150
+
+Percentage of SNAP
+Applications
+Approved with Gross
+Income between
+130% and 165% FPL
+
+17.15%
+14.12%
+10.78%
+12.97%
+11.76%
+9.83%
+11.99%
+9.13%
+9.08%
+9.42%
+9.33%
+9.39%
+9.97%
+10.17%
+7.90%
+10.92%
+
+Total Active
+SNAP
+Households
+
+73,590
+74,306
+74,810
+73,524
+74,402
+74,507
+74,711
+74,638
+74,228
+75,142
+74,970
+74,860
+75,001
+75,331
+76,189
+76,267
+3.64%
+
+An analysis of the chart above shows that total SNAP application approvals increased by
+10.92% since the implementation of LB108 (2021). In June 2021, the month before the
+
+implementation of LB108, there were 73,590 active SNAP households in Nebraska. By
+September 2022, there were 76,267 active SNAP households, indicating a 3.64% increase in
+overall SNAP participation. These percentages differ because the SNAP application approvals
+include duplicate households. For example, a SNAP application may be approved in July 2021
+for a 6-month certification period. If the household recertified for January 2022, their household
+would be counted twice in the application approvals, but only once in the active SNAP
+households count.
+Administrative Costs
+An increase in SNAP applications and participation increases administrative costs. To continue
+to accommodate the increased workload, DHHS will need to hire additional staff. With the
+implementation of LB108, DHHS was able to utilize American Rescue Plan Act (ARPA) funds
+to hire 8 additional staff in preparation for the increased workload, including 6 new Eligibility
+Operations Workers (EOW, previously known as Social Service Workers), 1 supervisor, and 1
+case aide. Nebraska ended FFY 2022 with 76,267 active SNAP households or approximately
+156,065 participants. Nebraska processed approximately 12,000 new SNAP applications for
+FFY 2022. DHHS estimates it takes 46,318 total EOW hours to complete the work associated
+with new SNAP applications. This includes initial application processing and ongoing
+casework. Assuming this increase will continue, to accommodate the increased workload in
+FFY24, an additional 23 ongoing staff (17 EOW, 2 EOW Leads, 2 supervisors, and 2 office
+specialists above current hired staff) would be needed to meet the workload in the future.
+DHHS authorized overtime to handle the current workload which was funded in part by ARPA
+funds. In addition, as of September 2022, 50% of supervisors’ time has been spent processing
+applications and completing casework. ARPA funds will no longer be available after Federal
+Fiscal Year (FFY) 2023. A continuation of LB108 would require approximately $1,071,895 in
+state general funds and $1,071,895 in federal funds per year for administrative costs to pay the
+salaries of all 23 staff needed. SNAP administrative funds are 50% federal funds and 50%
+state general funds.
+Funding Availability
+SNAP benefit amounts are 100% federally funded by Food Nutrition Services (FNS), however,
+this federal agency and the State share administrative expenses equally. FNS can approve a
+50% match for administrative costs of the program and the State of Nebraska is responsible
+for paying the other 50%. At this time, the Department has no appropriation past September
+30, 2023, to cover the required 50% match for additional administrative costs incurred through
+the implementation of LB108. Additional federal SNAP administrative funds may be requested
+but DHHS would need additional appropriations to sustain the increased volume of
+applications and participation past September 30, 2023.
+
+
