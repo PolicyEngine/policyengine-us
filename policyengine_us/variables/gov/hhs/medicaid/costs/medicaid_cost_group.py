@@ -49,8 +49,9 @@ def _receives_disability_benefits(person, period):
 
     Reads inputs only, so a reform that cuts or ends the benefit moves
     social_security_disability and not this. The exception is a reform passed
-    to the constructor that neutralizes social_security_disability: core then
-    never stores an amount supplied under that name. An amount supplied under that
+    to the constructor that has neutralized social_security_disability by the
+    time core loads the inputs: core then never stores an amount supplied under
+    that name. An amount supplied under that
     public name reaches social_security_disability_reported, unless the
     simulation also holds the reported name for the same or an earlier period:
     the reported array then stands for everyone, with 0 for people it was not
