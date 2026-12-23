@@ -87,8 +87,8 @@ class tax_unit_is_required_to_file_under_section_6012(Variable):
             exemption_amount,
             tax_unit("standard_deduction", period) + exemption_amount,
         )
-        # Compared to the cent: a 32-bit sum of several incomes can come out a
-        # fraction of a cent off.
+        # Compared to the cent: incomes are stored in 32 bits, so their total
+        # can come out a fraction of a cent off.
         income_over_standard_deduction = np.round(gross_income - threshold, 2) > 0
 
         # Section 6012(a)(1)(A) and (B), from 2026 (and before 2018): no return
@@ -160,7 +160,7 @@ class tax_unit_is_required_to_file_under_section_6012(Variable):
         )
         own_gross_income_at_least_exemption = tax_unit.any(
             loses_joint_exception
-            & (person("irs_gross_income", period) >= exemption_amount)
+            & (np.round(person("irs_gross_income", period) - exemption_amount, 2) >= 0)
         )
 
         # Under (a)(1), (C) withdraws the (A) exception from a filer who can
