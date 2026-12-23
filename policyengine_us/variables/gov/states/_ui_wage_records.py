@@ -80,6 +80,12 @@ and above it no real whole-cent record is rejected. The bound holds for
 amounts under $2 trillion, which reach float32 through float64; far above
 that, float64's own rounding can add a cent. The arithmetic uses Python integers,
 so it cannot overflow.
+
+The paragraphs above describe ui_wage_record_fits. The module also has two
+helpers for a state's own wage tests, whole_cents and reaches_multiple. They use
+float64 and allow for no reading error: each amount counts as its nearest whole
+cent, and the comparison is exact on those cents. Their docstrings say what that
+means above $131,072 and for amounts with a fraction of a cent.
 """
 
 import numpy as np
@@ -141,8 +147,11 @@ def _read(amount):
 def whole_cents(amount):
     """Read stored float32 dollar amounts as float64 whole cents, for comparing wages.
 
-    Exact for every whole-cent amount below $131,072. Above that, float32 itself
-    can be off by a cent or more; the module docstring gives the bound.
+    Exact for every whole-cent amount below $131,072. Above that, float32 has
+    already lost the cents, so the reading can be off by up to the number that
+    reading_error_cents gives: $131,072.10 reads as $131,072.09. An amount with a
+    fraction of a cent, which the model makes when it carries wages to a later year
+    with income growth, counts as its nearest cent.
     """
     return np.round(np.asarray(amount, dtype=np.float64) * 100)
 
@@ -155,6 +164,11 @@ def reaches_multiple(wage_cents, multiple, other_wage_cents):
     above. A required amount with a fraction of a cent is not rounded down. The
     rounding to a millionth of a cent only removes float64 noise, as from 1.4 or
     0.4, which binary floats cannot hold.
+
+    The answer is right for whole-cent wages below $131,072. When a total is above
+    that, or wages hold a fraction of a cent, a claimant within a cent or so of the
+    line can land on either side of it. Comparing dollars has the same limit, but
+    does not always give the same answer there.
     """
     return wage_cents >= np.round(multiple * other_wage_cents, 6)
 

@@ -152,11 +152,11 @@
       person1:
         in_ui_high_quarter_wages: 3_000.02
         in_ui_base_period_wages: 4_500.03
-        in_ui_last_two_quarters_wages: 2_500
+        in_ui_last_two_quarters_wages: 3_000.02
       person2:
         in_ui_high_quarter_wages: 3_000.02
         in_ui_base_period_wages: 4_500.02
-        in_ui_last_two_quarters_wages: 2_500
+        in_ui_last_two_quarters_wages: 3_000.02
     tax_units:
       tax_unit1:
         members: [person1]
@@ -168,4 +168,31 @@
         state_code: IN
   output:
     # 1.5 x 3,000.02 = 4,500.03, above the 4,200 minimum.
+    in_ui_monetarily_eligible: [true, false]
+
+- name: Wages with cents left after an earlier claim, at the multiple and below
+  period: 2026
+  input:
+    people:
+      person1:
+        in_ui_high_quarter_wages: 3_000.02
+        in_ui_base_period_wages: 5_500.36
+        in_ui_prior_base_period_overlap_wages: 1_000.33
+        in_ui_last_two_quarters_wages: 3_000.02
+      person2:
+        in_ui_high_quarter_wages: 3_000.02
+        in_ui_base_period_wages: 5_500.35
+        in_ui_prior_base_period_overlap_wages: 1_000.33
+        in_ui_last_two_quarters_wages: 3_000.02
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: IN
+  output:
+    # 5,500.36 - 1,000.33 = 4,500.03 = 1.5 x 3,000.02. The second has 4,500.02.
     in_ui_monetarily_eligible: [true, false]

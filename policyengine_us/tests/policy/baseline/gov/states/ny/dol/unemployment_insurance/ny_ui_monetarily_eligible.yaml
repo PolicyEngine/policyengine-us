@@ -183,3 +183,25 @@
   output:
     ny_ui_meets_requalifying_test: true
     ny_ui_monetarily_eligible: false
+- name: High quarter above the cap, with cents, at the capped multiple and below
+  # The cap is 22 x $869 = $19,118, so $9,559 is needed outside the high quarter.
+  # $83,886.09 - $74,327.09 = $9,559.00, and $75,095.04 - $65,536.05 = $9,558.99.
+  # Multiplying the stored single-precision dollars by 100 moved each high quarter by
+  # a cent, which refused the first and accepted the second.
+  period: 2026
+  input:
+    people:
+      person1:
+        ny_ui_high_quarter_wages: 74_327.09
+        ny_ui_base_period_wages: 83_886.09
+        ny_ui_quarters_with_wages: 2
+      person2:
+        ny_ui_high_quarter_wages: 65_536.05
+        ny_ui_base_period_wages: 75_095.04
+        ny_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NY
+  output:
+    ny_ui_monetarily_eligible: [true, false]

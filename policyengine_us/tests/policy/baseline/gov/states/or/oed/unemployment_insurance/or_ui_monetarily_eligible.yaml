@@ -3,11 +3,15 @@
   period: 2026
   input: {or_ui_base_period_wages: 999, or_ui_high_quarter_wages: 600, or_ui_base_period_hours: 499, state_code: OR}
   output: {or_ui_monetarily_eligible: false}
-# 1.5 x 666.66 = 999.99, one cent below 1,000. 1.5 x 666.67 = 1,000.005 would fail.
+# 1.5 x 666.66 = 999.99, one cent below 1,000. 1.5 x 666.67 = 1,000.005 is over it.
 - name: Wage route at the dollar floor and the highest quarter that passes
   period: 2026
   input: {or_ui_base_period_wages: 1_000, or_ui_high_quarter_wages: 666.66, state_code: OR}
   output: {or_ui_monetarily_eligible: true}
+- name: Wage route at the dollar floor and a high quarter one cent too high
+  period: 2026
+  input: {or_ui_base_period_wages: 1_000, or_ui_high_quarter_wages: 666.67, state_code: OR}
+  output: {or_ui_monetarily_eligible: false}
 - name: Fails 1.5 times high-quarter test
   period: 2026
   input: {or_ui_base_period_wages: 1_000, or_ui_high_quarter_wages: 667, state_code: OR}

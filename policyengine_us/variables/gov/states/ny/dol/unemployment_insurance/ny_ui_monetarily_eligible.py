@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
 
 
 class ny_ui_monetarily_eligible(Variable):
@@ -32,8 +33,8 @@ class ny_ui_monetarily_eligible(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ny.dol.unemployment_insurance
         # Whole cents, so the one-and-one-half-times test is exact at the line.
-        high = np.round(person("ny_ui_high_quarter_wages", period) * 100).astype(int)
-        base = np.round(person("ny_ui_base_period_wages", period) * 100).astype(int)
+        high = whole_cents(person("ny_ui_high_quarter_wages", period))
+        base = whole_cents(person("ny_ui_base_period_wages", period))
         quarters = person("ny_ui_quarters_with_wages", period)
         # Section 527 caps the high quarter used for the 1.5-times test at
         # 22 times the maximum benefit rate.
