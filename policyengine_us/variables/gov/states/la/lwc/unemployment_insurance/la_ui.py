@@ -126,8 +126,10 @@ class la_ui(Variable):
       when carried over, so enter it even if it has not changed.
     - For a different claim, enter that claim's own history. If the claim
       described before it paid benefits, that claim's benefit year is now the
-      earlier one. Set the history inputs to false and zero only if no earlier
-      year paid benefits under Louisiana's law.
+      earlier one. Enter every history input again, with false or zero for one
+      that does not apply: each keeps the last value entered. Set the history
+      inputs to false and zero only if no earlier year paid benefits under
+      Louisiana's law.
 
     Claims that run past January 1. Each calendar year is worked out on its
     own. The model charges a new waiting week and gives a new maximum benefit,
