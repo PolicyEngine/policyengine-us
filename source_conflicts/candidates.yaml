@@ -12783,7 +12783,7 @@ candidates:
   years:
     from: 2023
     type: calendar
-  question: For a later Missouri unemployment benefit year, does pay from work that Missouri's law does not cover count toward the ten times multiple, and is insured pay of exactly five times the weekly benefit amount enough?
+  question: For a later Missouri unemployment benefit year, does pay from work that no unemployment insurance law covers count toward the ten times multiple, and is insured pay of exactly five times the weekly benefit amount enough?
   sources:
   - kind: statute
     citation: RSMo § 288.060.4 (2011 text)
@@ -12796,8 +12796,8 @@ candidates:
     url: https://labor.mo.gov/faqs/knowledge-base/how-eligibility-determined-0
   readings:
     statute: Yes to both. The claimant must have "subsequently earned either wages for insured work in an amount equal to at least five times his or her current weekly benefit amount or wages in an amount equal to at least ten times his or her current weekly benefit amount." The second amount is of "wages", without "for insured work".
-    other: No to both. The FAQ says "you cannot requalify to be paid on the new claim unless you have worked and earned wages in insured work", and that the wages must be "More than 5 times your current weekly benefit amount for wages earned in Missouri or 10 times your current weekly benefit amount for wages earned out of the State of Missouri."
-  example: 'A worker files a claim that sets up a benefit year on Monday, March 24, 2025 and files again on Monday, March 30, 2026. The base period of the new claim is October 2024 to September 2025. In it the worker was paid $3,000 in October to December 2024 and $1,500 in January 2025, all for insured Missouri work done in those months. The new weekly benefit amount is 4% × $2,250 = $90. The worker''s only pay after March 24, 2025 is $900, earned and paid in November 2025 for work in Missouri for a church. RSMo § 288.034.9(1) leaves that job out of covered employment, and the church did not elect coverage. The worker is then out of work for 10 weeks with no earnings. Under the statute $900 is 10 × $90, so the claim pays 9 × $90 = $810 after the unpaid waiting week. Under the FAQ the worker has earned nothing in insured work since the earlier claim and gets $0. If the $900 were instead $450 of insured Missouri pay, the statute''s "at least" would pay $810 and the FAQ''s "More than" $0.'
+    other: No to both. The FAQ says "you cannot requalify to be paid on the new claim unless you have worked and earned wages in insured work", and that the wages must be "More than 5 times your current weekly benefit amount for wages earned in Missouri or 10 times your current weekly benefit amount for wages earned out of the State of Missouri." So work that only another state's law covers can count toward the ten times under the FAQ too.
+  example: 'A worker files a claim that sets up a benefit year on Monday, March 24, 2025 and files again on Monday, March 30, 2026. The base period of the new claim is October 2024 to September 2025. In it the worker was paid $3,000 in October to December 2024 and $1,500 in January 2025, all for insured Missouri work done in those months. The new weekly benefit amount is 4% × $2,250 = $90. The worker''s only pay after March 24, 2025 is $900, earned and paid in November 2025 for work in Missouri for a church. RSMo § 288.034.9(1) leaves that job out of covered employment, the church did not elect coverage, and no other state''s unemployment insurance law covers the job. The worker is then out of work for 10 weeks with no earnings. Under the statute $900 is 10 × $90, so the claim pays 9 × $90 = $810 after the unpaid waiting week. Under the FAQ the worker has earned nothing in insured work since the earlier claim and gets $0. If the $900 were instead $450 of insured Missouri pay, the statute''s "at least" would pay $810 and the FAQ''s "More than" $0.'
   pe_us:
     follows: statute
     code:

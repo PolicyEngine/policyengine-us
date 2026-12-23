@@ -123,11 +123,12 @@ class mo_ui(Variable):
     - Other states' wages on a new combined-wage claim: count them as insured.
       This is the model's reading of 20 C.F.R. § 616.8(a).
     - Work after the new claim is filed does not count toward it. The model
-      assumes that a claimant who falls short can file again after earning
-      enough; then describe that later claim, with the pay earned since. We
-      found no rule that sets a wait. Whether the failed claim starts a benefit
-      year is not settled. The model reads § 288.030.1(3) to say no, because a
-      later year needs someone who "is then an insured worker".
+      assumes that a claim refused under this test starts no benefit year and
+      that the claimant can file again after earning enough. Neither is
+      settled, and we found no rule that says when a new claim could be filed.
+      On the first, the model reads § 288.030.1(3) to say no, because a later
+      year needs someone who "is then an insured worker". To model a later
+      claim, describe that claim, with the pay earned since.
 
     Claims that continue past January 1, and later claims. Each calendar year
     is worked out on its own. The model charges a new waiting week and gives a

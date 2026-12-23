@@ -10,7 +10,7 @@ class mo_ui_second_high_quarter_wages(Variable):
     and severance pay.
 
     If you leave it at zero when there were such wages, the weekly benefit
-    amount is too low, and so is the test for a later benefit year.
+    amount can be too low, and so can the test for a later benefit year.
 
     For a claim that continues past January 1, enter the same amount again for
     the new year. Left out, it grows with incomes.
