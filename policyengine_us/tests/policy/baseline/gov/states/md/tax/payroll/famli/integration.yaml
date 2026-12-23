@@ -200,6 +200,39 @@
     # max(2,000 + 100 + 50,000 * 0.45%, 500) = 2,325.
     state_and_local_sales_or_income_tax: 2_325
 
+- name: A dependent's Maryland contribution stays out of the parents' SALT.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    # Three parents who each earn 150,000, with a 16-year-old who has no job,
+    # a job whose employer deducts the contribution, or one whose employer pays it.
+    people:
+      parent_1: {age: 45, employment_income: 150_000}
+      teen_1: {age: 16}
+      parent_2: {age: 45, employment_income: 150_000}
+      teen_2: {age: 16, employment_income: 20_000}
+      parent_3: {age: 45, employment_income: 150_000}
+      teen_3:
+        age: 16
+        employment_income: 20_000
+        employer_state_payroll_premium_deduction_share: 0
+    tax_units:
+      tax_unit_1: {members: [parent_1, teen_1], state_withheld_income_tax: 10_000, local_income_tax: 0}
+      tax_unit_2: {members: [parent_2, teen_2], state_withheld_income_tax: 10_000, local_income_tax: 0}
+      tax_unit_3: {members: [parent_3, teen_3], state_withheld_income_tax: 10_000, local_income_tax: 0}
+    households:
+      household_1: {members: [parent_1, teen_1], state_code: MD}
+      household_2: {members: [parent_2, teen_2], state_code: MD}
+      household_3: {members: [parent_3, teen_3], state_code: MD}
+  output:
+    is_tax_unit_dependent: [false, true, false, true, false, true]
+    # 150,000 * 0.45% = 675 for each parent, and 20,000 * 0.45% = 90 for a teen.
+    md_employee_famli_contribution: [675, 0, 675, 90, 675, 0]
+    md_famli_employer_pickup: [0, 0, 0, 0, 0, 90]
+    # Only the person a tax is imposed on may deduct it (Treas. Reg. 1.164-1(a)),
+    # so the teen's 90 never reaches the parent: 10,000 + 675 = 10,675.
+    state_and_local_sales_or_income_tax: [10_675, 10_675, 10_675]
+
 - name: TAXSIM employee FICA excludes Maryland withholding.
   period: 2027
   absolute_error_margin: 0.01

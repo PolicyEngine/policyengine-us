@@ -7,11 +7,16 @@ class state_and_local_sales_or_income_tax(Variable):
     definition_period = YEAR
     label = "State and local sales or income tax"
     unit = USD
-    reference = "https://www.irs.gov/pub/irs-drop/rr-25-04.pdf#page=26"
+    reference = (
+        "https://www.irs.gov/pub/irs-drop/rr-25-04.pdf#page=26",
+        "https://www.ecfr.gov/current/title-26/section-1.164-1#p-1.164-1(a)",
+    )
 
     def formula(tax_unit, period, parameters):
-        # Only sales or income tax can be itemized, but not both.
-        income_tax = add(
+        # Only sales or income tax can be itemized, but not both. "Taxes are
+        # deductible only by the person upon whom they are imposed", so a
+        # dependent's contribution belongs on the dependent's own return.
+        income_tax = tax_unit_non_dep_add(
             tax_unit,
             period,
             [
