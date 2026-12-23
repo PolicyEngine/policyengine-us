@@ -124,8 +124,7 @@ class oh_ui(Variable):
     - A bonus or commission for work both before and after that Sunday: we
       found no rule on how to divide it. The model counts whatever is entered.
     - Very large amounts: PolicyEngine stores dollars to about seven digits,
-      so above roughly $131,000 of pay a shortfall of a cent or two can be
-      missed.
+      so above roughly $262,000 of pay a shortfall of a cent can be missed.
     - Also not settled: railroad work, work in Canada, and military drill and
       reserve pay. The model counts whatever is entered.
     - Work after the new application is filed does not count toward it. The law
@@ -172,14 +171,18 @@ class oh_ui(Variable):
     - Claims filed December 28, 2025 to December 26, 2026, for weeks in 2027:
       the model wrongly refuses average weekly wages of $352 to $365. It also
       uses maximums of $648, $786 and $874 instead of $624, $757 and $842 for
-      no, one or two, and three or more dependents. That pays up to $24, $29 or
-      $32 a week too much from average weekly wages of $1,250, $1,516 or
-      $1,686.
+      no, one or two, and three or more dependents. So the weekly benefit
+      amount can be up to $24, $29 or $32 too high, from average weekly wages
+      of $1,250, $1,516 or $1,686.
     - Claims filed December 29, 2024 to December 27, 2025, for weeks in 2026:
       the model wrongly refuses average weekly wages of $339 to $351. It uses
-      the $624, $757 and $842 maximums instead of $600, $728 and $810. That
-      pays up to the same amounts too much from average weekly wages of $1,202,
-      $1,458 or $1,622.
+      the $624, $757 and $842 maximums instead of $600, $728 and $810. So the
+      weekly benefit amount can be too high by up to the same amounts, from
+      average weekly wages of $1,202, $1,458 or $1,622.
+    - In a week with earnings the payment can be too high by more than that. A
+      higher weekly benefit amount also raises the earnings that are
+      disregarded, and it allows a payment for earnings that would otherwise
+      be too high for any.
     - Describe a claim filed December 28 to 31, 2025 as a 2026 claim, and one
       filed December 27 to 31, 2026 as a 2027 claim.
 

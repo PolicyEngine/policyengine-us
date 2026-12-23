@@ -17,8 +17,10 @@ class oh_ui_prior_average_weekly_wage(Variable):
     use the corrected one. Do not enter the statewide average weekly wage, the
     new claim's average weekly wage (oh_ui_average_weekly_wage) or the weekly
     benefit amount. The weekly benefit amount is about half this wage, and less
-    than half if a maximum applied. If you have only the wages and weeks behind
-    the determination, divide and round down.
+    than half if a maximum applied. It is not enough to work this wage out,
+    since two wages can give the same amount, so get the determination. If you
+    have only the wages and weeks behind the determination, divide and round
+    down.
 
     Leave it at zero for a first claim. A claimant with an earlier year and
     zero here gets no benefits. A later year without its own value keeps the
