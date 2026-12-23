@@ -13,6 +13,13 @@ def reports_childcare_charge(person, year):
     )
 
 
+def itemizes_childcare_charges(spm_unit, year):
+    """Whether the SPM unit reports a positive charge for any one member."""
+    person = spm_unit.members
+    charge = person("pre_subsidy_childcare_expenses", year)
+    return spm_unit.any(reports_childcare_charge(person, year) & (charge > 0))
+
+
 class vt_ccfap_child_bill(Variable):
     value_type = float
     entity = Person
@@ -44,7 +51,7 @@ class vt_ccfap_child_bill(Variable):
         # separate after-school bill shows that its child shares the pooled bill.
         charges = person("pre_subsidy_childcare_expenses", year)
         reports_charge = reports_childcare_charge(person, year)
-        itemizes = spm_unit.any(reports_charge & (charges > 0))
+        itemizes = itemizes_childcare_charges(spm_unit, year)
         unit_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
         split_bill = (unit_bill > 0) & ~itemizes
         after_school = person("after_school_expenses", year) > 0

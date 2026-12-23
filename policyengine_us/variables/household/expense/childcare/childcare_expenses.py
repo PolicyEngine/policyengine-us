@@ -52,7 +52,9 @@ class childcare_expenses(Variable):
         # Division takes the state's payment off tuition.
         bill = get_childcare_bill(spm_unit, period, minors_only=True)
         subsidies = spm_unit("child_care_subsidies", period)
-        return max_(bill - subsidies, 0)
+        # What one provider collects above its bill pays none of another's.
+        above_bills = spm_unit("child_care_subsidies_above_provider_bills", period)
+        return max_(bill - (subsidies - above_bills), 0)
 
     def formula_2024(spm_unit, period, parameters):
         if holds_dataset_inputs(spm_unit.simulation):
