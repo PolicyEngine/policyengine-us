@@ -122,6 +122,8 @@ class hi_ui(Variable):
       alternative base period, whose weekly benefit amount, and so the test,
       can be lower. The model does not choose between the two periods. It uses
       whichever one's wages are entered.
+    - Failing this test does not change hi_ui_weekly_benefit_amount or
+      hi_ui_maximum_benefit_amount, but the claimant is paid nothing.
 
     Claims that continue past January 1, and later claims. Each calendar year
     is worked out on its own: a remaining balance, benefits already paid or a
@@ -139,6 +141,10 @@ class hi_ui(Variable):
     - Also enter the new year's own weeks_unemployed, which otherwise keeps the
       last number entered, and hi_ui_gross_weekly_earnings, which grows with
       incomes when carried over, so enter it even if it has not changed.
+    - With several people in one simulation, once any of them has a value of an
+      input for the later year, a blank for another counts as zero or false,
+      and the earlier value is lost. That includes the claim history. So enter
+      that input for all of them.
     - For a different claim, enter that claim's own history. If the claim
       described before it set up a benefit year, that year is now the earlier
       one, even if it paid nothing. Enter every history input again, with
