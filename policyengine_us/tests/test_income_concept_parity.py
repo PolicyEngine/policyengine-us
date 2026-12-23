@@ -189,6 +189,8 @@ CENSUS_EXCLUDED = {
     "cbo_excise_tax": FEDERAL_TAX,
     "dependent_income_tax": FEDERAL_TAX,
     "used_aca_ptc": "a tax credit paid to the insurer",
+    "repaid_advance_ptc_in_force": "advance payments of a tax credit, paid "
+    "to the insurer",
     "assigned_ca_premium_subsidy": HEALTH,
     "assigned_co_premium_assistance": HEALTH,
     "assigned_ct_temporary_premium_assistance": HEALTH,
