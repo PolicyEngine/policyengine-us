@@ -14,4 +14,8 @@ class ri_ui_maximum_benefit_amount(Variable):
         p = parameters(period).gov.states.ri.dlt.unemployment_insurance.mba
         wages = person("ri_ui_base_period_wages", period)
         wba = person("ri_ui_weekly_benefit_amount", period)
-        return np.floor(min_(p.base_period_wages_share * wages, p.maximum_weeks * wba))
+        # Wages are held in single precision, so go back to whole cents before
+        # taking a percentage and rounding down.
+        wages_cents = np.round(wages.astype(np.float64) * 100)
+        wage_limit = np.round(wages_cents * p.base_period_wages_share, 6) / 100
+        return np.floor(min_(wage_limit, p.maximum_weeks * wba))

@@ -17,7 +17,11 @@ class nm_ui_weekly_benefit_amount(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.nm.dws.unemployment_insurance.wba
         high_quarter_wages = person("nm_ui_high_quarter_wages", period)
-        calculated = high_quarter_wages / p.weeks_per_quarter * p.high_quarter_rate
+        # Wages are held in single precision, so go back to whole cents before
+        # taking a percentage and rounding down.
+        wages_cents = np.round(high_quarter_wages.astype(np.float64) * 100)
+        replaced_cents = np.round(wages_cents * p.high_quarter_rate, 6)
+        calculated = replaced_cents / (p.weeks_per_quarter * 100)
         # The minimum WBA bars eligibility (nm_ui_monetarily_eligible), so
         # only the maximum applies here. NMSA § 51-1-4(F) rounds benefits down
         # to the next whole dollar.

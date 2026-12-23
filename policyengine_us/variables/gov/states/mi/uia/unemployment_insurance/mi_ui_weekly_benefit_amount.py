@@ -21,5 +21,10 @@ class mi_ui_weekly_benefit_amount(Variable):
         p = parameters(period).gov.states.mi.uia.unemployment_insurance.wba
         high_quarter_wages = max_(person("mi_ui_high_quarter_wages", period), 0)
         allowance = person("mi_ui_dependent_allowance", period)
-        raw_wba = high_quarter_wages * p.high_quarter_wages_rate + allowance
+        # Both inputs are held in single precision, so go back to whole cents
+        # before taking a percentage and rounding down.
+        wages_cents = np.round(high_quarter_wages.astype(np.float64) * 100)
+        allowance_cents = np.round(allowance.astype(np.float64) * 100)
+        raw_cents = wages_cents * p.high_quarter_wages_rate + allowance_cents
+        raw_wba = np.round(raw_cents, 6) / 100
         return np.floor(min_(raw_wba, p.max_amount))

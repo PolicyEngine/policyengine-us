@@ -19,10 +19,14 @@ class nm_ui_weekly_payable(Variable):
         p = parameters(period).gov.states.nm.dws.unemployment_insurance.partial
         wba = person("nm_ui_weekly_benefit_amount", period)
         earnings = max_(person("nm_ui_gross_weekly_earnings", period), 0)
-        reduction = max_(earnings - p.disregard_rate * wba, 0)
+        # Earnings are held in single precision, so go back to whole cents before
+        # rounding down.
+        earnings_cents = np.round(earnings.astype(np.float64) * 100)
+        disregard_cents = np.round(p.disregard_rate * wba.astype(np.float64) * 100, 6)
+        reduction_cents = max_(earnings_cents - disregard_cents, 0)
         # NMSA § 51-1-4(F) rounds the Subsection (B)(2) benefit down to the
         # next whole dollar.
-        partial_base_benefit = np.floor(max_(wba - reduction, 0))
+        partial_base_benefit = np.floor(max_(wba - reduction_cents / 100, 0))
         allowance = person("nm_ui_dependent_allowance", period)
         # 11.3.300.309 A and 11.3.300.313 B NMAC count a week as a week of
         # unemployment only when earnings fall below the WBA, and § 51-1-4(C)

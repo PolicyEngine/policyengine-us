@@ -46,3 +46,21 @@
     in_ui_base_period_wages: 52_000
   output:
     in_ui_weekly_benefit_amount: 390
+
+# 47% x $33,080.85 / 52 = $298.999990..., a cent of wages short of $299.
+- name: Weekly benefit just below a whole dollar rounds down
+  period: 2026
+  input:
+    state_code: IN
+    in_ui_base_period_wages: 33_080.85
+  output:
+    in_ui_weekly_benefit_amount: 298
+
+# 47% x $33,191.49 / 52 = $300.000005..., the least that reaches $300.
+- name: Weekly benefit just above a whole dollar keeps it
+  period: 2026
+  input:
+    state_code: IN
+    in_ui_base_period_wages: 33_191.49
+  output:
+    in_ui_weekly_benefit_amount: 300
