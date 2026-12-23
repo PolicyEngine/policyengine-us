@@ -1,9 +1,11 @@
 description: Iowa subtracts these sources from gross income.
 values:
   2021-01-01:
-    - traditional_ira_contributions
+    # Line 16, "the amount claimed on your federal tax return".
+    - traditional_ira_deduction
     - self_employment_tax_ald_person
-    - alimony_expense
+    # Line 20, payments "deductible on your federal tax return".
+    - alimony_expense_ald_person
     - ia_pension_exclusion
     - ia_other_subtractions
 
