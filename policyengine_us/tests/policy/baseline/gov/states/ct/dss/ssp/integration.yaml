@@ -914,6 +914,18 @@
     ct_ssp_countable_income: 50
     ct_ssp_person: 25
 
+- name: Case 25, a blind facility worker gets no earned income disregard.
+  period: 2026-01
+  input: {<<: *facility, is_blind: true, employment_income: 528}
+  output:
+    # UPM 5030.10 A counts facility earnings in full, including a blind worker's,
+    # who would keep the first $85 in the community.
+    ct_ssp_earned_income_disregard: 0
+    # $528 / 12 + $30 SSI = $74. $75 - $74 = $1.
+    ssi: 30
+    ct_ssp_countable_income: 74
+    ct_ssp_person: 1
+
 - name: Case 26, ordinary VA benefits count toward the facility allowance.
   period: 2026-01
   input: {<<: *facility, ssi: 30, veterans_benefits: 1_080}
@@ -1163,3 +1175,21 @@
     # pension at $90, so $120 - $90 = $30 counts. $75 - $30 = $45.
     ct_ssp_countable_income: 30
     ct_ssp_person: 45
+
+- name: Case 37, a community resident's VA pension is not protected.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: CT
+    age: 80
+    immigration_status: CITIZEN
+    rent: 12_000
+    veterans_benefits: 12_000
+    ct_ssp_protected_va_pension: 90
+  output:
+    # $12,000 / 12 = $1,000 of VA benefits. SSI pays $994 - ($1,000 - $20) = $14.
+    ssi: 14
+    # $1,000 + $14 - $562 disregard = $452, with no $90 deduction.
+    ct_ssp_countable_income: 452
+    # $400 shelter + $197.35 personal needs - $452 = $145.35.
+    ct_ssp_person: 145.35
