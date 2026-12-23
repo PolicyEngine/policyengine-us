@@ -26793,37 +26793,48 @@ candidates:
 - id: us:surviving-spouse-child-gross-income-test
   program: income-tax
   years:
-    from: 2018
+    from: 2005
     type: tax
-  question: Does section 2(a)(1)(B)(ii) restore the dependent gross-income test that the surviving-spouse instructions
-    disregard?
+  question: Does section 2(a)(1)(B)(ii) restore the gross-income and joint-return tests that section 2(a)(1)(B)(i) sets
+    aside for a surviving spouse's child?
   sources:
   - kind: statute
-    citation: 26 U.S.C. 2(a)(1)(B)
+    citation: 26 U.S.C. 2(a)(1)(B), as amended by Pub. L. 108-311, section 207(1)
     url: https://www.law.cornell.edu/uscode/text/26/2#a_1_B
+  - kind: regulation
+    citation: 26 CFR 1.2-2(a)(1)(iii) (T.D. 7117, 1971)
+    url: https://www.law.cornell.edu/cfr/text/26/1.2-2#a_1_iii
+  - kind: guidance
+    citation: 2025 Publication 501, pages 10-11, Qualifying Surviving Spouse, test 3
+    url: https://www.irs.gov/pub/irs-prior/p501--2025.pdf#page=11
   - kind: instructions
     citation: 2025 Form 1040 instructions, page 15, Qualifying Surviving Spouse item 2
-    url: https://www.irs.gov/pub/irs-pdf/i1040gi.pdf#page=15
-  - kind: guidance
-    citation: REG-137604-07 preamble (I.R.B. 2017-7), proposed regulations
+    url: https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=15
+  - kind: rulemaking
+    citation: REG-137604-07 (I.R.B. 2017-7), preamble 2.a and proposed 26 CFR 1.2-2(a)(2)
     url: https://www.irs.gov/irb/2017-07_IRB
   readings:
-    statute: Read literally, clause (ii) requires a dependent for whom a section 151 deduction is allowable, bringing
-      back the gross-income test.
-    other: The instructions and proposed regulation disregard the gross-income test, so a high-income adult child
-      can still qualify the parent.
-  example: A widowed filer with a 29-year-old child earning $6,238 is SINGLE on main; the draft PR gives SURVIVING_SPOUSE
-    and a $31,500 basic standard deduction.
+    statute: Clause (i) finds the child under section 152 "determined without regard to subsections (b)(1), (b)(2), and
+      (d)(1)(B)", words added from 2005. Clause (ii) asks for a section 151 deduction for the same child. The added
+      words have an effect only if clause (ii) sets aside the same three rules, so the child's gross income and joint
+      return don't matter. Publication 501, the instructions and the proposed regulation read it this way.
+    other: Read alone, clause (ii) applies all of section 152, because section 151(c) allows the deduction only for a
+      dependent "as defined in section 152". That restores both tests and leaves the added words without effect. The
+      1971 regulation repeats clause (ii) and predates the added words.
+  example: In 2024 a widow with $50,000 of wages supports a 30-year-old son at home who earns $2,000 and files a joint
+    return. She is a surviving spouse with a $29,200 standard deduction under the statute reading, and single with
+    $14,600 under the other. In 2025 a widow who supports a 29-year-old son at home who earns $6,238 gets $31,500 or
+    $15,750.
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/household/demographic/tax_unit/tax_unit_child_dependents.py
+    - policyengine_us/variables/household/demographic/tax_unit/surviving_spouse_eligible.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10273
   state: unreviewed
-  note: 'Main applies the gross-income test; the draft PR would adopt instructions and needs revision under the
-    statute-first rule after resolving the two statutory clauses. Code not yet on main: surviving_spouse_eligible,
-    is_child_dependent.'
+  note: The support test in section 152(d)(1)(C) still applies. The model sets the two tests aside only for a child whose
+    parent ID names the filer and for whom parent_provides_over_half_of_support is true. It applies the ordinary
+    dependent rules to anyone else in the tax unit. The 2017 proposal to conform the regulation isn't final.
 
 - id: us:school-meal-state-ssi-supplements
   program: school-meals
