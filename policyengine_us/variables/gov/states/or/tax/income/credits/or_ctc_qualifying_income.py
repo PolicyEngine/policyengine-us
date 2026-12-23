@@ -10,7 +10,8 @@ class or_ctc_qualifying_income(Variable):
     documentation = (
         "The qualifying income limit of ORS 315.273(1)(c)(A) for a full-year "
         "resident: adjusted gross income as modified by Oregon additions and "
-        "subtractions, plus the filer's losses to the extent they exceed "
+        "subtractions, plus Oregon subtractions for federal Schedule 1-A "
+        "deductions, the filer's losses to the extent they exceed "
         "$20,000 and, from 2025, foreign earned income excluded from adjusted "
         "gross income."
     )
@@ -30,12 +31,23 @@ class or_ctc_qualifying_income(Variable):
     defined_for = StateCode.OR
 
     def formula(tax_unit, period, parameters):
-        p = parameters(period).gov.states["or"].tax.income.credits.ctc.qualifying_income
+        income = parameters(period).gov.states["or"].tax.income
+        p = income.credits.ctc.qualifying_income
         # ORS 315.273(1)(c)(A): "adjusted gross income ... as modified using
         # Oregon subtractions and additions" (worksheet line 1, Form OR-40
-        # line 15). or_agi does not take the tip, overtime or vehicle interest
-        # subtractions that worksheet line 2 adds back.
+        # line 15).
         or_agi = tax_unit("or_agi", period)
+        # The federal Schedule 1-A part of worksheet line 2: Schedule OR-ASC
+        # codes 390, 391 and 392, where Oregon subtracts them this tax year.
+        schedule_1a = (
+            "tip_income_deduction",
+            "overtime_income_deduction",
+            "auto_loan_interest_deduction",
+        )
+        add_backs = [
+            name for name in schedule_1a if name in income.subtractions.subtractions
+        ]
+        schedule_1a_amount = add(tax_unit, period, add_backs)
         # (1)(c)(A)(i): "Losses of the taxpayer, to the extent that those
         # losses exceed $20,000". Worksheet Part B, lines 11a to 11h: each
         # loss on these lines of the head's and spouse's federal return, as a
@@ -70,4 +82,4 @@ class or_ctc_qualifying_income(Variable):
         # (1)(c)(A)(ii), from 2025: excluded foreign earned income (worksheet
         # line 12, Schedule 1 line 8d).
         excluded_income = tax_unit_non_dep_add(tax_unit, period, p.additions)
-        return or_agi + excess_losses + excluded_income
+        return or_agi + schedule_1a_amount + excess_losses + excluded_income

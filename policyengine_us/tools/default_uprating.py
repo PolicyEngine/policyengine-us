@@ -124,6 +124,13 @@ NO_DEFAULT_UPRATING_VARIABLES = {
     "nm_medicaid_ltss_prior_csra_award_precision_residual",
     # Keep each Oklahoma CCS certification at its reported nominal amount.
     "ok_ccs_certified_assets",
+    # A claimant's unemployment insurance history: the weekly benefit amount set
+    # for the prior benefit year and the wages earned since it began are facts,
+    # e.g. Ala. Code § 25-4-77(a)(6), "the weekly benefit amount established for
+    # the individual in the preceding benefit year". No index may move them.
+    "unemployment_insurance_insured_wages_since_prior_benefit_year",
+    "unemployment_insurance_prior_weekly_benefit_amount",
+    "unemployment_insurance_wages_since_prior_benefit_year",
 }
 
 

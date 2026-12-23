@@ -1,7 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     _parent_indices,
-    co_resident_parent_indices,
     group_member_indices,
     tax_unit_parent_indices,
 )
@@ -68,9 +67,12 @@ def _ssi_established_spouse_indices(person, period, first, second):
 
 
 def _ssi_spouse_index(person, period):
-    """The row of each person's co-resident spouse, or -1."""
-    first, second = co_resident_parent_indices(person, period)
-    return _ssi_established_spouse_indices(person, period, first, second)
+    """The row of each person's co-resident spouse, or -1.
+
+    The row is a person-level variable, so a simulation runs the test in
+    _ssi_established_spouse_indices once a year however many formulas ask.
+    """
+    return person("ssi_co_resident_spouse_index", period.this_year)
 
 
 def _ssi_eligible_apart_from_means(person, period):
@@ -160,13 +162,22 @@ def _ssi_couple_budget_total(person, period, values):
 def _ssi_is_married(person, period, *, co_resident=False):
     """Marriage classification, optionally limited to co-resident spouses.
 
+    The flags are person-level variables, so a simulation runs the test in
+    _ssi_established_marriage once a year however many formulas ask.
+    """
+    name = "is_ssi_married_and_co_resident" if co_resident else "is_ssi_married"
+    return person(name, period.this_year)
+
+
+def _ssi_established_marriage(person, period, *, co_resident=False):
+    """Test each person's marriage, optionally limited to co-resident spouses.
+
     Legal spouses can live apart (416.1806(a)(1)). A two-person marital
     unit establishes marriage, as does a tax unit's head/spouse pair, even
     when they have separate marital units. Apply the spouse lookup's
     parent-link and default-marital-unit safeguards to both sources;
     ambiguous candidates do not establish marriage.
     """
-    period = period.this_year
     head_or_spouse = person("is_tax_unit_head_or_spouse", period)
     dependent = person("is_tax_unit_dependent", period)
     joint = head_or_spouse & person.tax_unit("tax_unit_married", period)

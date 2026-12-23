@@ -391,6 +391,63 @@ candidates:
     and that no authority for a statewide delay before Alaska''s November 1, 2025 good-faith exemption was found
     (hr1_in_effect.yaml, is_snap_abawd_hr1_in_effect.py). The good-faith window is modeled separately, through the
     waived areas and the retained pre-HR1 exceptions.'
+- id: us-ak:ui-maximum-first-annual-adjustment
+  program: unemployment-insurance
+  years:
+    from: 2027
+    type: calendar
+  question: Does the yearly increase that HB 302 adds as AS 23.20.350(h) first apply on January 1, 2027, the first day
+    the act's new benefit table can take effect, raising the printed $470 maximum to $490, or on January 1, 2028?
+  sources:
+  - kind: statute
+    citation: Enrolled HB 302 (34th Alaska Legislature), ch. 52, SLA 2026, sections 10, 12, 17 and 18, amending AS 23.20.350
+    url: https://www.akleg.gov/basis/Bill/Text/34?Hsid=HB0302Z
+  - kind: statute
+    citation: AS 23.20.175(c), taxable wage base
+    url: https://www.akleg.gov/basis/statutes.asp#23.20.175
+  - kind: guidance
+    citation: Alaska DOLWD, Unemployment Insurance Weekly Benefits Increasing January 3, 2027, updated December 3, 2026
+    url: https://labor.alaska.gov/unemployment/
+  - kind: calculator
+    citation: Alaska DOLWD, 2026-2027 UI Benefits Calculator, updated October 29, 2026
+    url: https://labor.alaska.gov/unemployment/calculator/index-2026-2027.html
+  - kind: guidance
+    citation: Alaska DOLWD, Employment Security Tax FAQ, taxable wage base by year ($54,200 for 2026, $56,900 for 2027)
+    url: https://labor.alaska.gov/estax/faq/w1.htm
+  readings:
+    statute: 'Section 12 says "On January 1 of each year, the department shall increase the maximum base period wages
+      in (d) of this section" by the percentage rise in the taxable wage base, "rounded to the nearest $250", and raise
+      "the corresponding weekly benefit amount in (d) of this section by $2 for each $250 increase in base period wages".
+      It names no first year and makes no exception for 2027. Under section 18, sections 10 to 12 "take effect on January
+      1, 2027, or the day after the United States Secretary of Labor approves the changes", "whichever is later". If
+      approval comes by December 31, 2026, the subsection is in force on January 1, 2027, and read literally it raises
+      the new table that day: $49,000 x 56,900 / 54,200 is $51,441, which rounds to $51,500, ten $250 steps up, for a
+      $490 maximum. If approval comes later, the subsection first meets a January 1 in 2028, and this reading also gives
+      $470 for 2027.'
+    other: 'The first increase comes on January 1, 2028. Section 10 prints the amounts for the same effective date and
+      ends the table at "49,000 470 [370]", and section 12 increases amounts already "in (d) of this section". On the
+      literal reading the printed $470 ceiling would never apply if approval came in 2026, yet would last through 2027
+      if approval came later. The department announces the printed amount: "Beginning January 3, 2027, the maximum weekly
+      benefit amount (WBA) will increase from $370 to $470 per week." Its calculator pays $470 at $48,750 or more for
+      claims started in 2027. Neither page mentions the yearly increase.'
+  example: If federal approval came by December 31, 2026, a claimant who files on January 4, 2027 with $52,000 in base
+    period wages gets $470 a week before dependents on the department's reading and $490 on the literal reading.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/ak/dol/unemployment_insurance/wba/max_amount.yaml
+    - policyengine_us/parameters/gov/states/ak/dol/unemployment_insurance/wba/benefit_table.yaml
+    - policyengine_us/variables/gov/states/ak/dol/unemployment_insurance/ak_ui_weekly_benefit_amount.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12751
+  state: ruled
+  note: 'The act doesn''t say whether amounts that first take effect on a January 1 are also increased that day, and
+    the canons point both ways: the operative words "each year" favor $490, and the specific printed amounts favor $470.
+    Under the repository''s rule that the administering agency breaks such ties, the model follows the department and
+    pays $470 in 2027. The department has published no explanation of its reading. As of December 22, 2026, we found
+    no published federal approval, refusal or finding on HB 302, so the condition for $490 isn''t shown to be met. A
+    department notice of a higher 2027 maximum would reopen this. The model doesn''t yet apply the yearly increase in
+    any year, so its amounts after 2027 follow neither reading.'
 - id: us-al:federal-tax-deduction-credit-list
   program: income-tax
   years:
@@ -426,6 +483,41 @@ candidates:
     (refundable AOC only, net premium tax credit, section 1341 credit and a residual input), from 2015, the first year
     the parameter covers, because the regulation's current text dates from a 2010 amendment. The item starts in 2018,
     the first year whose worksheet PolicyEngine compared; worksheets before 2018 were not checked.
+- id: us-al:ira-deduction-income-limit
+  program: income-tax
+  years:
+    from: 2025
+    type: tax
+  question: Which income decides how much of an IRA contribution Alabama allows a filer with a workplace plan,
+    federal or Alabama adjusted gross income?
+  sources:
+  - kind: statute
+    citation: Ala. Code §40-18-15(a)(11)
+    url: https://alison.legislature.state.al.us/code-of-alabama?section=40-18-15
+  - kind: regulation
+    citation: Ala. Admin. Code r. 810-3-15-.14(1)
+    url: https://admincode.legislature.state.al.us/api/chapter/810-3-15#page=13
+  - kind: instructions
+    citation: 2025 Alabama Form 40 booklet, Part II, line 1a
+    url: https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf#page=16
+  readings:
+    statute: Alabama allows the deduction allowed to the individual for federal income tax purposes by 26 U.S.C.
+      219, so federal income decides. The regulation says the same.
+    other: The booklet uses the federal limits but tells the filer to use the adjusted gross income on line 10 of
+      the Alabama return, without the IRA deduction, when figuring them.
+  example: In 2025 a single filer aged 60 with a workplace plan has $60,000 of wages and a $40,000 pension that
+    Alabama exempts, and pays $8,000 into an IRA. Federal income of $100,000 is above the $89,000 where the deduction
+    ends, so the statute allows nothing and Alabama income is $60,000. On the booklet's test, income is $60,000, all
+    $8,000 counts and Alabama income is $52,000.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/al/tax/income/agi/deductions.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12819
+  state: ruled
+  note: PolicyEngine reads traditional_ira_deduction, the federal deduction. The item starts in 2025, the only
+    booklet compared; earlier booklets were not checked.
 - id: us-al:irrevocable-trust-loss-deduction
   program: income-tax
   years:
@@ -4273,7 +4365,7 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/states/fl/commerce/unemployment_insurance/fl_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/fl/commerce/unemployment_insurance/fl_ui_meets_base_period_test.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12096
   state: ruled
@@ -4331,6 +4423,37 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12096
   state: ruled
   note: The text does not settle whether paragraph (c) limits the number of paid weeks or only sets the weeks that size the total in paragraph (b), which pays that total at a weekly rate no greater than the weekly benefit. Under the repository's rule that the administering agency breaks such ties, the model follows FloridaCommerce and caps dollars, not weeks. A totally unemployed claimant gets the same result under either reading, because the maximum benefit amount never exceeds the weekly benefit times the maximum weeks.
+- id: us-fl:ui-requalifying-start-date
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: From what date does pay count toward the three times the weekly benefit amount that Florida requires before it pays benefits in a later benefit year?
+  sources:
+  - kind: statute
+    citation: Fla. Stat. § 443.091(2)
+    url: https://www.flsenate.gov/Laws/Statutes/2026/443.091
+  - kind: statute
+    citation: Fla. Stat. § 443.036(9)
+    url: https://www.flsenate.gov/Laws/Statutes/2026/443.036
+  - kind: regulation
+    citation: Fla. Admin. Code r. 73B-11.011(16)
+    url: https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-73B-11-011
+  - kind: guidance
+    citation: Florida Department of Revenue, Employer Guide to Reemployment Assistance Benefits, RT-800001 (R. 08/23), page 2
+    url: https://floridarevenue.com/Forms_library/current/brochure/rt800001.pdf#page=2
+  readings:
+    statute: The beginning of the earlier benefit year. Section 443.091(2) counts service performed "after the beginning of the next preceding benefit year during which she or he received benefits", and § 443.036(9) starts that year on "the first day of the first week for which the individual first files a valid claim for benefits". Rule 73B-11.011(16) runs a week from Sunday through Saturday.
+    other: The day the earlier claim was filed. The guide says the claimant must "Have worked and earned three times the current weekly benefit amount since the filing date of the prior claim, provided the individual received benefits on the prior claim."
+  example: An earlier claim was filed on Friday, June 13, 2025, so its benefit year began on Sunday, June 8. The claimant earned $200 for part-time work on June 9 to 12, below that year's $275 weekly benefit amount, was later paid benefits in that year, earned $625 in early 2026, and claims again later in June 2026, after that year ends, with $7,150 in the high quarter and $14,000 across two base-period quarters. The new weekly benefit amount is $275, so the claimant needs 3 × $275 = $825. The statute counts $825, and 12 paid weeks give $3,300; the guide counts $625, and the claimant gets nothing.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/fl/commerce/unemployment_insurance/fl_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12821
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The model tests the amount entered, and fl_ui tells users to count from the Sunday of the filing week.
 - id: us-ga:cash-tips-rla-employees
   program: income-tax
   years:
@@ -4730,14 +4853,9 @@ candidates:
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11908
-  state: open
-  note: PolicyEngine applies no net income test to Georgia TCOS assistance units, the 3210 TCOS passage, 3400 and 7 CFR
-    273.9(a) reading. The 3210 and 3610 passages on benefits deny or close TCOS units of three or more over the net
-    income limit; they key on the net limit rather than a zero benefit, which 3810 handles separately (archived MT-66
-    text, file page 5), and MT-79 (October 1, 2024) reworded the 3210 sentence to say the Gateway system closes these
-    cases. One- and two-member units get at least the minimum allotment under both readings. The question stays open
-    until the department or FNS confirms the reading and the cross-state question of net tests applied to households
-    already categorically eligible is ruled.
+    - https://github.com/PolicyEngine/policyengine-us/pull/12661
+  state: ruled
+  note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. TCOS units are categorically eligible with no net condition (3210), and the 3210 and 3610 closures of units of three or more over the net limit bind units already categorically eligible, so PolicyEngine applies no net test. Those units get the formula benefit, which can be zero."
 - id: us-ga:ui-duration-at-ten-percent
   program: unemployment-insurance
   years:
@@ -5433,6 +5551,9 @@ candidates:
   - kind: regulation
     citation: HAR 17-680-26, net income eligibility standard
     url: https://humanservices.hawaii.gov/wp-content/uploads/2018/09/680.pdf#page=22
+  - kind: guidance
+    citation: "Hawaii Department of Human Services Annual Report 2010, SNAP categorical eligibility"
+    url: https://files.hawaii.gov/dhs/main/reports/AnnualReports/DHSAnnualReport2010.pdf#page=37
   - kind: statute
     citation: 7 U.S.C. 2014(a)-(c), eligible households
     url: https://www.law.cornell.edu/uscode/text/7/2014
@@ -5452,17 +5573,15 @@ candidates:
     17-663-166(a), names gross income only, and 7 CFR 273.9(a) frees categorically eligible households from the net
     standard.'
   pe_us:
-    follows: unknown
+    follows: statute
     code:
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/non_hheod.yaml
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11904
-  state: open
-  note: 'Before February 1, 2025, PolicyEngine keeps the values it had before PolicyEngine/policyengine-us#11904: no
-    net test until June 2022 and the test from July 1, 2022, a date no source found supports. Neither reading supports
-    that split. From February 1, 2025 it applies no net test, which both readings support. Whether a net test that a
-    state applies to households already categorically eligible survives 7 CFR 273.9(a) is open for several states.'
+    - https://github.com/PolicyEngine/policyengine-us/pull/12661
+  state: ruled
+  note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. HAR 17-663-166(a) confers categorical eligibility on TANF service households by gross income alone. Until February 1, 2025, 17-663-169(c)(2) had the department verify the net income of those households, a check on households already categorically eligible, and HAR 17-680-26(a) exempts them from the net standard. The department's 2010 annual report likewise says these households \"are subject to a 100% net income limit\", a description of the same check. PolicyEngine applies no net test at any date. It had applied one from July 2022 to January 2025; the sources show the verification step from October 2010, not that start date."
 - id: us-hi:snap-child-support-deduction
   program: snap
   years:
@@ -6064,6 +6183,41 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12136
   state: ruled
   note: The statute names no tax year, so the model counts the tax unit's dependents in the year it computes. It therefore also counts a child born in the claim year before the claim, whom no preceding-year return could have claimed. The readings agree for a claimant who claimed the same dependents on the preceding year's return.
+- id: us-ia:ui-requalifying-other-state-work
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: Which work in another state counts toward the eight times the prior weekly benefit amount that Iowa requires before it pays benefits in a later benefit year?
+  sources:
+  - kind: statute
+    citation: Iowa Code § 96.4(4)(c)
+    url: https://www.legis.iowa.gov/docs/code/2026/96.4.pdf
+  - kind: statute
+    citation: Iowa Code § 96.1A(14)(a), (g) and (j), (15), (16)(b), (d) and (g)(1), and (26), PDF pages 1 to 3, 5, 6 and 9
+    url: https://www.legis.iowa.gov/docs/code/2026/96.1A.pdf
+  - kind: regulation
+    citation: Iowa Admin. Code r. 871—24.1 (opening paragraph), (16) and (19), PDF pages 1 and 3
+    url: https://www.legis.iowa.gov/docs/iac/chapter/11-25-2026.871.24.pdf
+  - kind: regulation
+    citation: Iowa Admin. Code r. 871—24.31(3), in force until February 12, 2025
+    url: https://www.legis.iowa.gov/docs/iac/rule/08-02-2017.871.24.31.pdf
+  - kind: manual
+    citation: Iowa Workforce Development, Unemployment Insurance Claimant Handbook, Glossary, "Covered Employment" and "Second Benefit Year"
+    url: https://workforce.iowa.gov/unemployment/resources/unemployment-insurance-claimant-handbook/glossary
+  readings:
+    statute: 'Section 96.1A(26) defines the "insured work" that § 96.4(4)(c) asks for as "employment for employers". Section 96.1A(16)(b)(5) makes service subject to the federal unemployment tax employment, but § 96.1A(15) reaches only an employing unit with "one or more individuals performing services for it within this state", and § 96.1A(16)(g)(1) leaves out service "in the employ of any other state or its political subdivisions". Read with "Notwithstanding any other provisions of this subsection", its opening words, paragraph (b)(5) reaches service wherever it is performed, so work insured only by another state counts when it is federally taxed work for an employer that also has or had workers in Iowa. Section 96.1A(14)(g) takes out an employer covered "solely because of" that federal tax once it proves that its employees "have been and will be duly covered and insured under the unemployment compensation law of another jurisdiction".'
+    regulation: 'Rule 24.1(19) defines insured work as "Employment, as defined in a state employment security law, performed for a subject employer, or federal employment as defined in the Social Security Act." Read with the earlier rule 24.31(3), "Insured work means insured work in any state", the words "a state" mean any state, and all work insured by another state counts.'
+    other: 'The handbook says a second claim year needs "wages in covered employment", which it defines as "Work performed for an employer who is subject to the Iowa Employment Security Law and who pays unemployment insurance taxes." Read as a test of the work, that leaves out work insured only by another state. The statute can be read the same way: § 96.1A(16)(b) opens with service "performed within or both within and without this state", and paragraph (d) makes service "performed entirely without this state" employment only by election and only when no other state or federal contributions are required.'
+  example: A claimant paid at $450 a week in the prior benefit year files again in 2026 with no dependents, a high quarter of $4,600, a second quarter of $1,200 and base-period wages of $5,800, all from Iowa work before that year began. Since it began the claimant has earned and been paid $3,600, all in another state for an employer that has never had workers in Iowa. The statute and the handbook leave those wages out, and the claimant gets nothing. The regulation reading counts them, which meets 8 × $450 = $3,600, and 8 weeks pay 8 × $200 = $1,600.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/iwd/unemployment_insurance/ia_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12806
+  state: ruled
+  note: Follows one reading of an unsettled statute. The handbook's words support it, since they test whether the employer is subject to Iowa's law, not where the work is done. Rule 24.1's opening paragraph, which construes terms defined in chapter 96 "as they are defined in Iowa Code chapter 96", and rule 24.1(16) point to the statute's definition over the wider reading of rule 24.1(19). The user enters the wages, so the reading sits in ia_ui's documentation and no formula turns on it. Before February 12, 2025, rule 24.31(3) settled the question by counting insured work in any state, so ia_ui tells users to follow it for those claims and the years here start in 2025. ARC 8789C then replaced the chapter and dropped the sentence, and its preamble does not mention the change.
 - id: us-id:grocery-credit-claimability-before-2023
   program: income-tax
   years:
@@ -7399,6 +7553,45 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12117
   state: ruled
+- id: us-ks:ui-wage-base-new-employers
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does the indexed Kansas taxable wage base ($15,100 in 2026, $15,700 in 2027) limit the contributions of a new contributing employer that has no rate group, or does that employer pay on all wages?
+  sources:
+  - kind: statute
+    citation: K.S.A. 44-703(o)(1) and (2), wages, and (y), contributing employer
+    url: https://ksrevisor.gov/statutes/chapters/ch44/044_007_0003.html
+  - kind: statute
+    citation: K.S.A. 44-710a(a)(1)(B)(i)(a), (a)(3)(B) and (a)(4)(C)(ii), new-employer rate, reduced rate for growing employers and classification by rate group
+    url: https://ksrevisor.gov/statutes/chapters/ch44/044_007_0010a.html
+  - kind: statute
+    citation: K.S.A. 44-710d(d), rated governmental employers' payments on total wages
+    url: https://ksrevisor.gov/statutes/chapters/ch44/044_007_0010d.html
+  - kind: guidance
+    citation: Kansas Department of Labor, Employer Services, Employer Tax Rates, Rated Contributing Employers (2024 to 2027)
+    url: https://www.dol.ks.gov/employers/employer-services
+  - kind: guidance
+    citation: 'Kansas Department of Labor, Action Required: 2026 Kansas UI Wage Base Increase (April 6, 2026)'
+    url: https://content.govdelivery.com/accounts/KSDOL/bulletins/40b913a
+  - kind: guidance
+    citation: Kansas Legislative Research Department, Conference Committee Report Brief, Substitute for House Bill 2570, as agreed to April 3, 2024, pages 1 (footnote) and 2
+    url: https://kslegislature.gov/b2023_24/bills/download/?apn=b2023_24/ds_docs_li/ccrb_hb2570_01_20240403am.pdf#page=2
+  readings:
+    statute: 'Subsection (o) makes "all compensation for services" wages unless a paragraph excludes it. Paragraph (1) excludes pay above $14,000 paid by "an employer", but only "For calendar years 2016 through 2025". Paragraph (2)(A), which replaces it from 2026, excludes pay above the indexed base "for contributing rated employers assigned rate groups 0-N11". A new employer pays a flat 1.75% (5.55% in construction) "of wages paid", and only "Eligible employers shall be classified by rate group". On these words a new employer has no rate group, so nothing limits its taxable wages.'
+    other: 'The department lists one taxable wage base for each year and puts the new-employer rate in the same table, under the heading "Rated Contributing Employers". Its bulletin says "Employers will now pay unemployment taxes on the first $15,100 of wages paid to each employee", with no exception for new employers. Nothing in the act says that the base covers new employers, but three texts fit one base for all contributing employers. Paragraph (2)(B) applies only if the federal limit comes to exceed the paragraph (2)(A) amount, and would then raise the limit for any "employer subject to this act". Section 44-710a(a)(3)(B) gives a three-year "reduced rate" to an eligible employer with a positive balance if growth in employment, not a change in the base, raises its taxable payroll by at least 100% and significantly affects its reserve ratio as of the computation date. That rate is either the new-employer rate or one based on the employer''s own reserve history, and the employer must keep a positive balance that grows each year. The Legislative Research Department''s brief on the 2024 bill describes one "taxable wage base for employer contributions to the Employment Security Fund" and says the bill would "decrease rates for new employers". Without the base, the tax of a new employer outside construction on a $100,000 wage would rise from $245 in 2025 to $1,750 in 2026.'
+  example: In 2027 a new employer outside construction owes $274.75 on a worker paid $100,000 if the $15,700 base applies, or $1,750 if all wages are taxed. In 2026 the amounts are $264.25 and $1,750.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/ks/tax/payroll/unemployment/taxable_wage_base.yaml
+    - policyengine_us/parameters/gov/states/ks/tax/payroll/unemployment/default_rate.yaml
+    - policyengine_us/variables/gov/states/tax/payroll/unemployment/taxable_earnings_for_state_unemployment_tax.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12749
+  state: ruled
+  note: 'The words of paragraph (2)(A) point to no limit for a new employer. The inferences from the rest of the act and the bill''s history point to one base. PolicyEngine treats this as a true tie. Under the repository''s rule the administering agency breaks it, and the department applies the base without an exception for new employers, so a new contributing employer gets the indexed base. The ruling covers contributing employers only, which 44-703(y) defines as every employer that is neither a reimbursing employer nor a rated governmental employer. Rated governmental employers pay on total wages (44-710d(d)), and the model has no input for them. The brief is a staff summary that says such briefs "do not express legislative intent", so it is support, not law. The default Kansas rate is the new-employer rate, so the reading decides the default Kansas result from 2026. Employers in rate groups 0 to N11 get the indexed base on either reading, and through 2025 the $14,000 limit covered every contributing employer. We found no department statement that says outright whether the base covers new employers, and no court decision on paragraph (2)(A). Either one would reopen this.'
 - id: us-ga:medicaid-parent-dependent-child-age
   program: medicaid
   years:
@@ -9010,27 +9203,15 @@ candidates:
     of dependent care), above the $2,277 net standard. It is denied under MS 3160 and MS 3175, and receives $808 - $720
     = $88 a month under MS 5200(C)(4) and MS 5800(K)-(L).
   pe_us:
-    follows: unknown
+    follows: statute
     code:
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/non_hheod.yaml
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11904
-  state: open
-  note: PolicyEngine applies no net income test to Kentucky ECE households at any date. 921 KAR 3:030 Section 6(6)
-    confers ECE through the information sheet with no income condition of its own, the 2023 TANF State Plan limits
-    the sheet by gross income only, and 7 CFR 273.9(a) frees categorically eligible households from the net
-    standard. MS 3160(A)(3) puts its net sentence in the same paragraph that makes a household ECE "unless the
-    household income is over" listed limits, so reading it as a test of households already ECE is an interpretation
-    that awaits the ruling. MS 3160 required ECE households to be under the net standard by June 1, 2018 (no earlier
-    edition was found), dropped that on December 1, 2021 (Transmittal 587), and has required it again since June 5,
-    2023. MS 3175 has required it since November 1, 2024, and from November 1, 2024 to September 30, 2025 MS 5200 and
-    MS 5800 did too. Transmittal 681
-    describes its MS 5200 and MS 5800 changes as cost-of-living updates, and Transmittal 715 describes FY 2027
-    cost-of-living changes and does not mention ECE or net income. The 2026-2029 TANF State Plan no longer mentions
-    the information sheet, so the TANF basis for ECE from October 2026 is unverified. DCBS has not said which rule
-    Worker Portal applies. Whether a net test that a state applies to households already categorically eligible
-    survives 7 CFR 273.9(a) is open for several states.
+    - https://github.com/PolicyEngine/policyengine-us/pull/12661
+  state: ruled
+  note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. 921 KAR 3:030 Section 6(6) confers ECE through the information sheet with no income condition of its own, and the TANF State Plan limits the sheet by gross income only. The Volume II net sentences (MS 3160, MS 3175, MS 5200 and MS 5800) are manual text on households the regulation has already made ECE, so PolicyEngine applies no net test at any date."
 - id: us-la:blind-deaf-disabled-additional-exemption
   program: income-tax
   years:
@@ -9301,10 +9482,10 @@ candidates:
     at or below the net income standard, or is it denied only when its allotment would be zero?
   sources:
   - kind: regulation
-    citation: LAC 67:III.1987.E.5-6, as amended effective July 1, 2022 (Louisiana Register, Vol. 48, No. 6, page 1459)
+    citation: LAC 67:III.1987.E.4-6, as amended effective July 1, 2022 (Louisiana Register, Vol. 48, No. 6, page 1459)
     url: https://www.doa.la.gov/media/iunn2jhl/2206.pdf#page=18
   - kind: regulation
-    citation: "LAC 67:III.1987.A.10 and 1987.E.4-5, as amended September 2020 (Louisiana Register, Vol. 46, No. 9)
+    citation: "LAC 67:III.1987.A.10 and 1987.E.3-5, as amended September 2020 (Louisiana Register, Vol. 46, No. 9)
       #page 27-28"
     url: https://www.doa.la.gov/media/dzyfxgqd/2009.pdf#page=27
   - kind: regulation
@@ -9341,26 +9522,17 @@ candidates:
     limit, with net income of $2,500 against the $2,221 net standard, is denied under the net-test reading and receives
     $785 - 30% of $2,500 = $35 under the zero-benefit reading.
   pe_us:
-    follows: unknown
+    follows: statute
     code:
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/non_hheod.yaml
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
-    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/minimum_allotment_size_exempt.yaml
+    - policyengine_us/parameters/gov/usda/snap/eligibility/zero_benefit_denial_states.yaml
+    - policyengine_us/variables/gov/usda/snap/eligibility/snap_meets_state_allotment_requirement.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11908
-  state: open
-  note: PolicyEngine compares net income with the net limit for Louisiana BBCE households of three or more from
-    April 2020, as B-640-SNAP does (it defines net income as "gross income minus allowable deductions").
-    E-281-SNAP-PR also ends SNAP for larger households over the net limit, but its words compare gross income with
-    that limit, a stricter test that the model does not apply. The 1987.E.6 note names a ground for denial, not the
-    only one, so it can stand beside a net test. Nor is it surplus under one. At FY 2026 amounts a three-person
-    household at the $2,221 net standard gets $785 - $667 = $118, but at FY 2020 amounts one at the $1,778 standard
-    had a $534 contribution against a $509 maximum. The model is left unchanged for larger households until the
-    department's reading is confirmed. One- and two-person households are exempt from April 2020, when the model's
-    test starts. The first explicit exemption found is the July 2022 note, but DCFS told the Legislature that it was
-    "needed to comply with federal regulations" and "does not change the intent nor substance of the rule", and no
-    earlier Louisiana text was found that denies them. The general 1987.E.5 clause is no such denial, since
-    it stands beside the exemption in the current rule.
+    - https://github.com/PolicyEngine/policyengine-us/pull/12661
+  state: ruled
+  note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. B-640-SNAP denies BBCE households of three or more over the net limit and gives one- and two-person households over it the minimum allotment. E-281-SNAP-PR, for a BBCE household that reports gross income above 130% but below 200% of the guideline, compares its gross monthly income with the net limit and ends eligibility for a household of three or more above it. Both bind households already BBCE. LAC 67:III.1957.C (effective November 1, 2019) denies eligible households of three or more entitled to no benefits outside the initial month, and the 1987.E.6 note (July 2022) says the same for BBCE households: they are denied only when income exceeds the level at which benefits are issued, that is, when the calculated allotment is zero. PolicyEngine applies that denial to BBCE households through its list of states that deny zero-allotment households of three or more. PolicyEngine applies no net test from April 2020."
 - id: us-la:snap-child-support-exclusion
   program: snap
   years:
@@ -10999,6 +11171,61 @@ candidates:
   state: unreviewed
   note: PE-US follows the manual and surrounding report editions; obtain contemporaneous BEM 556 for October 2022-September
     2023.
+- id: us-mi:ui-requalifying-pay-from-any-work
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does pay from work outside Michigan's unemployment insurance count toward the five times the prior weekly benefit rate that a claimant paid in the prior benefit year needs before setting up a new one?
+  sources:
+  - kind: statute
+    citation: MCL 421.46(c)
+    url: https://www.legislature.mi.gov/Laws/MCL?objectName=MCL-421-46
+  - kind: statute
+    citation: MCL 421.44(1) and (2)
+    url: https://www.legislature.mi.gov/Laws/MCL?objectName=MCL-421-44
+  - kind: guidance
+    citation: Michigan Unemployment Insurance Agency, How do I qualify for unemployment benefits? (Internet Archive capture of May 7, 2021; the page is no longer on the agency's site)
+    url: https://web.archive.org/web/20210507194035/https://www.michigan.gov/leo/0,5863,7-336-94422_97241_93360_102650_1535-78907--,00.html
+  readings:
+    statute: 'The claimant must have "worked and received remuneration in an amount equal to at least 5 times" the prior rate. Section 421.44(1) defines remuneration as "all compensation paid for personal services", while the narrower § 421.44(2) term, wages, is "remuneration paid by employers for employment". Pay from any work counts.'
+    other: 'The page asks for a claimant who "Worked after your prior benefit year began" and has "Been paid, by a liable employer, at least five times the last weekly benefit amount that was in effect on your prior benefit year." Only pay from a liable employer counts; the page does not define the term.'
+  example: A claimant paid at $446 a week in the prior benefit year files again in 2026 with no dependents, a high quarter of $10,000 and base-period wages of $16,000 in two quarters. The prior benefit year ended within the last six calendar quarters. Since it began the claimant has worked for, and by the day of filing been paid, $2,230, all for personal services to someone who is not a liable employer. The statute counts it, which meets 5 × $446 = $2,230, and 10 weeks pay 10 × $410 = $4,100. The page's test leaves it out and pays nothing.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mi/uia/unemployment_insurance/mi_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/mi/uia/unemployment_insurance/mi_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12807
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. In Bolles v Employment Security Commission, 361 Mich 378 (1960), the Michigan Supreme Court applied the same definition of remuneration to self-employment earnings, in a case about weekly benefits. The opinion also says the act's qualifying requirements, citing sections 28 and 46, limit benefits to people attached to the covered labor force; it was describing the credit-week and wage requirements, not this test. The 2021 page also applies the test only if the last benefit year ended within six calendar quarters. That limit rarely matters, because after a longer gap the $5,328 high-quarter minimum already requires more pay than 5 × the $530 maximum rate = $2,650. No current agency page found states the test.
+- id: us-mi:ui-later-benefit-year-after-paid-claim
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does a claim that Michigan paid in a benefit year that has ended affect eligibility on a new claim?
+  sources:
+  - kind: statute
+    citation: MCL 421.46(c)
+    url: https://www.legislature.mi.gov/Laws/MCL?objectName=MCL-421-46
+  - kind: guidance
+    citation: Michigan Unemployment Insurance Agency, Frequently Asked Questions for Employees, Qualification and Eligibility (Internet Archive capture of June 9, 2026)
+    url: https://web.archive.org/web/20260609184628/https://www.michigan.gov/leo/bureaus-agencies/uia/frequently-asked-questions/for-employees/qualification-and-eligibility
+  readings:
+    statute: 'Yes. "A benefit year shall not be established unless, after the beginning of the immediately preceding benefit year during which the individual received benefits, the individual worked and received remuneration in an amount equal to at least 5 times the individual''s most recent state weekly benefit rate in effect during the individual''s immediately preceding benefit year."'
+    other: 'Asked "If a previous claim has been paid out, will that affect my eligibility on a new claim?", the page answers "If the weeks claimed are on a previously ended benefit year, No." The page then explains that weeks left over from a previous claim do not carry over, so the answer may concern unused weeks rather than this test.'
+  example: A claimant paid at $446 a week in the prior benefit year files again in 2026 with no dependents, a high quarter of $10,000 and base-period wages of $16,000 in two quarters, and has earned and been paid $2,000 since that year began. The statute asks for 5 × $446 = $2,230, so the claimant gets nothing. Under the page's answer, 10 weeks pay 10 × $410 = $4,100.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mi/uia/unemployment_insurance/mi_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/mi/uia/unemployment_insurance/mi_ui_monetarily_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12807
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. Subsection (c) also bars reusing base-period wages from an earlier claim that paid benefits. The model does not check that, and mi_ui says so.
 - id: us-mn:abd-spouse-income-statute-vs-manual
   program: medicaid
   years:
@@ -11465,6 +11692,43 @@ candidates:
     prs: []
   state: unreviewed
   note: Establish the guidance's statutory basis and reconcile M1SA with M1REF.
+- id: us-mn:ui-new-employer-rate-floor
+  program: unemployment-insurance
+  years:
+    from: 2018
+    type: calendar
+  question: Does Minnesota's 1% minimum for a new employer apply to the whole assigned rate, or to the industry's average experience rating before the base tax rate and additional assessment are added?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 268.051, subd. 5(a) and (b), tax rate for new employers, and subd. 2(c), additional assessments
+    url: https://www.revisor.mn.gov/statutes/cite/268.051#stat.268.051.5
+  - kind: statute
+    citation: Minn. Stat. 268.051, subd. 5(a) (2014), the rule for new employers before 2018
+    url: https://www.revisor.mn.gov/statutes/2014/cite/268.051#stat.268.051.5
+  - kind: agency-practice
+    citation: Minnesota Department of Employment and Economic Development, Tax rate for new employers, 2021 to 2026
+    url: https://ui.mn.gov/employers/wages-taxes/tax-rates/new-employer-rates.jsp
+  - kind: agency-practice
+    citation: Minnesota Department of Employment and Economic Development, 2025 UI Update (February 12, 2025), average experience rates by industry, 2018 to 2024
+    url: https://www.lrl.mn.gov/archive/minutes/senate/2025/jobs/20250212/Jobs_20250212_2025-UI-Update-Presentation.pdf#page=21
+  - kind: agency-practice
+    citation: Minnesota Department of Employment and Economic Development, Overview of 2027 UI tax rates
+    url: https://ui.mn.gov/employers/employer-account/news-updates/overview-tax-rates.jsp
+  - kind: agency-practice
+    citation: Minnesota Department of Employment and Economic Development, Update on 2026 UI Rate Factors (March 10, 2026), pages 3 and 11
+    url: https://www.house.mn.gov/comm/docs/X0arZ1Jv30W-UOvI-pIaow.pdf#page=3
+  readings:
+    statute: 'The rate is "equal to the average experience rating for the employer''s industry, plus the applicable base tax rate and any additional assessments", and "The tax rate assigned may not be less than one percent." On these words the minimum applies to the total, so an industry with an average below 1% can have a total below 1.00% plus the base tax rate. The commissioner computes the averages, and we found no published average below 1.00%.'
+    other: 'The department lists no industry below 1.00% in any year from 2018 to 2027, and 11 to 18 of its 23 rows outside construction sit at exactly 1.00%. It adds the base tax rate to the listed rate and applies the additional assessment to the result, so its lowest rate is 1.10% for 2018 to 2024, 1.47% for 2025 and 1.596% for 2026 and 2027. In 2021 a 4% special assessment for federal loan interest came on top, which PolicyEngine leaves out. The law before 2018 set the higher of one percent or a computed rate, "plus the applicable base tax rate and any additional assessments", which can be read as putting the minimum under the base tax rate.'
+  example: In 2026, if an industry's average were 0.50%, a new employer in it would owe $451.44 on a worker paid $44,000 or more with the minimum on the total, (0.50% + 0.40%) x 1.14 = 1.026%, or $702.24 if the department listed the industry at 1.00%, (1.00% + 0.40%) x 1.14 = 1.596%.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/mn/tax/payroll/unemployment/default_rate.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12789
+  state: ruled
+  note: 'On the statute''s words the 1% minimum covers the total rate. PolicyEngine uses the department''s published industry rates because the statute has the commissioner compute the industry average, and the published rate is the only figure we have for it. That fills a gap in the inputs and does not override the statute. If a published 1.00% is the industry''s true average, both readings give the same rate, 1.596% in 2026 and 2027, because that total is already above 1%. They differ only for an industry whose true average is below 1.00%, so a published average below 1.00% would reopen this. Rates before 2018 come from the single general new-employer rate then in force, which was above the minimum on either reading.'
 - id: us-mn:wagering-losses-itemized-limitation-exclusion
   program: income-tax
   years:
@@ -14717,8 +14981,8 @@ candidates:
     citation: "Nebraska LB108 (2021), passed over the Governor's veto May 26, 2021, with an emergency clause #page 1-3"
     url: https://nebraskalegislature.gov/FloorDocs/107/PDF/Slip/LB108.pdf#page=1
   - kind: agency-practice
-    citation: Nebraska DHHS, Supplemental Nutrition Assistance Program Report, December 31, 2022
-    url: https://nebraskalegislature.gov/FloorDocs/108/PDF/Agencies/Health_and_Human_Services__Department_of/803_20230127-093102.pdf#page=2
+    citation: "Nebraska DHHS, Supplemental Nutrition Assistance Program Report, December 31, 2022 #page 1-2,4-5"
+    url: https://nebraskalegislature.gov/FloorDocs/108/PDF/Agencies/Health_and_Human_Services__Department_of/803_20230127-093102.pdf#page=1
   - kind: statute
     citation: 7 U.S.C. 2014(a)-(c), eligible households
     url: https://www.law.cornell.edu/uscode/text/7/2014
@@ -14741,25 +15005,17 @@ candidates:
     TANF-funded program rather than the ERP definition. 7 CFR 273.9(a) frees categorically eligible households from
     the net standard.'
   pe_us:
-    follows: unknown
+    follows: statute
     code:
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/non_hheod.yaml
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/gross_hheod.yaml
+    - policyengine_us/parameters/gov/usda/snap/eligibility/zero_benefit_denial_states.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11904
-  state: open
-  note: PolicyEngine applies the net test to ERP households without an elderly or disabled member from May 26, 2021,
-    when LB108 first referred to the net income eligibility limit in the statute on the TANF-funded program, barring an
-    increase, and none before then on the regulation alone. That value holds under the 7 CFR 273.9(a) reading only if a
-    statute governing the program that confers categorical eligibility counts as a condition of that eligibility. It
-    keeps the test for households with an elderly or disabled member at every date, as before
-    PolicyEngine/policyengine-us#11904. The 2013 regulation has one rule for both household types, so the ruling also
-    decides that earlier split. The 2016 edition (Manual Letter 20-2016) also said "There is no minimum allotment for a
-    one or two person household that is eligible for ERP only"; the 07-28-2026 edition does not repeat it. That edition
-    gives the minimum over the net limit to one- and two-person "categorically eligible" households (3-003.02(3) and
-    (B)), which 2-004.08 defines by cash assistance and a few services, and lists ERP households separately under the
-    ERP income standards (3-003.02(4)). Whether a net test that a state applies to households already categorically
-    eligible survives 7 CFR 273.9(a) is open for several states.
+    - https://github.com/PolicyEngine/policyengine-us/pull/12661
+  state: ruled
+  note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. From May 26, 2021, LB108 made Neb. Rev. Stat. 68-1017.02(3)(b)(ii) bar the TANF-funded program that establishes categorical eligibility from raising the net income limit. That statute sets the BBCE policy's own limits, so PolicyEngine applies the net test to both household types from that date. Before then the ERP definition set no income condition, and 3-003.02 item 4 bound households already ERP eligible, so PolicyEngine applies no net test to either household type. In that period households with an elderly or disabled member take the ERP gross limit, which item 4 sets for all ERP households; above it they are not ERP eligible and face the regular net test. Dates: LB108 took effect when passed and approved, May 26, 2021 (Sec. 3, emergency clause). The amended section keeps, renumbered from (3)(a)(iii) to 68-1017.02(3)(b)(v), the earlier condition that the subsection \"becomes effective only if the department receives funds pursuant to federal participation that may be used to implement this subsection\"; it is not a new trigger. DHHS reports that the increase was \"fully implemented as of July 2021\" and calls June 2021 \"the month before the implementation of LB108\". Under statute first, PolicyEngine takes the enactment date: monthly formulas read parameters on the first day of the month, so the net test and the 165% gross limit apply from June 2021, a month before the agency's implementation. Item 4 (effective 7/17/2013) also gave \"no minimum allotment for a one or two person household that is eligible for ERP only\" and had the automated system deny ERP households entitled to no benefits. 7 CFR 273.10(e)(2)(ii)(C) gives every eligible one- or two-person household the minimum allotment outside an initial month, and a state agency's rules must follow federal regulations, so PolicyEngine gives these households the federal minimum. It applies the denial to ERP households of three or more with a zero allotment until the September 17, 2024 edition of 475 NAC 3, the earliest found without it."
 - id: us-ne:ui-new-employer-rate-2022
   program: unemployment-insurance
   years:
@@ -16171,26 +16427,9 @@ candidates:
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11908
-  state: open
-  note: PolicyEngine applies no net income test to New Mexico BBCE households, the 8.139.420.8(A)(2) and 7 CFR 273.9(a)
-    reading. 8.139.520.8(C), since the April 1, 2010 amendment, makes broad-based households meet the net standard and
-    gives categorically eligible one- and two-person households the minimum allotment. The state's SNAP quality control
-    applied the net test to July 2020 income of a one-person household under the BBCE gross limit (ISD-GI 21-10, case
-    10061) and, without naming BBCE, to households of three or more under that limit in FFY 2022 and 2023 reviews
-    (ISD-GI 22-19, case 10678; ISD-GI 23-13, case 10261). The minimum-allotment rule covers one- and two-person
-    households (8.139.420.8 and 8.139.520.8(C)), and the reviews found apply it over the net limit to both sizes. FFY
-    2022 reviews found two two-person BBCE households entitled to the minimum with income over the net limit (ISD-GI
-    22-14, case 344; ISD-GI 22-26, case 747), and found a one-person BBCE household entitled to it with income over the
-    gross and net limits (ISD-GI 22-26, case 10927). Case 10927 reviewed an unreported income change under simplified
-    reporting, not an initial certification. In ISD-GI 23-04 (September 2022 reviews), case 899 faulted a notice that
-    denied a two-person household on net income, though its prorated first-month benefit was $0, and case 900 found
-    another two-person household subject to the $20 minimum without stating its income. An FFY 2023 review found a
-    net-income closure of a two-person BBCE household invalid and the household subject to the $23 minimum (ISD-GI
-    23-13, case 174). The reports state what quality control found, not whether the household was then paid. ISD-GI 22-14 also upheld a
-    net-income denial of a two-person household with an elderly or disabled member (case 357) without stating whether it
-    was BBCE, so that case does not support either reading. No dated directive shows when the minimum-allotment
-    practice began. A state regulation's net test for households already categorically eligible awaits the
-    cross-state ruling under 7 CFR 273.9(a).
+    - https://github.com/PolicyEngine/policyengine-us/pull/12661
+  state: ruled
+  note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. 8.139.420.8(A)(2) NMAC confers BBCE by gross income and receipt of a TANF-funded service. 8.139.520.8(C) NMAC's net standard binds households already BBCE, so PolicyEngine applies no net test; the quality-control decisions that applied it are agency practice under that rule."
 - id: us-nm:salt-add-back-elected-sales-tax
   program: income-tax
   years:
@@ -17398,6 +17637,51 @@ candidates:
   note: The model follows the rules and does not require SSI take-up (NOTE in oh_rss.py); integration.yaml Cases
     3 and 13 pin it. Because 5119.41(B) makes eligibility depend on the rules, (A) may describe the program rather
     than add a condition.
+- id: us-oh:ui-minimum-average-weekly-wage-rounding
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: Is Ohio's minimum average weekly wage exactly 27.5% of the statewide average weekly wage, as ORC 4141.01(R)(1)
+    states it, or that amount rounded down to a whole dollar, as ODJFS publishes it?
+  sources:
+  - kind: statute
+    citation: Ohio Revised Code 4141.01(O)(2), (R)(1) and (R)(3)
+    url: https://codes.ohio.gov/ohio-revised-code/section-4141.01
+  - kind: guidance
+    citation: ODJFS, How UI Benefits are Calculated, "Minimum wages earned?" (2027)
+    url: https://jfs.ohio.gov/unemployment-services/for-workers/resources/how-ui-benefits-are-calculated
+  - kind: policy
+    citation: ODJFS, Qualifying Week, Average Weekly Wage, and Weekly Benefit Amount, effective June 16, 2025, PDF
+      page 1
+    url: https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/OUIO/Qualifying_Week_AWW_and_WBA_FINAL.pdf#page=1
+  - kind: guidance
+    citation: Ohio Legislative Service Commission, FY 2026-27 ODJFS Greenbook, as enacted, PDF page 26 (2025 minimum)
+    url: https://www.lsc.ohio.gov/assets/legislation/136/hb96/en0/files/hb96-jfs-greenbook-as-enacted-136th-general-assembly.pdf#page=26
+  readings:
+    statute: The claimant needs "an average weekly wage of not less than twenty-seven and one-half per cent of the
+      statewide average weekly wage". (R)(3) rounds the statewide wage down to the nearest dollar and states no rounding
+      for the 27.5% product. ODJFS's staff policy says the claimant's wage "must equal or exceed 27½ percent of the
+      statewide average weekly wage" and states no rounding of that product.
+    other: ODJFS says "If you file your application during 2027, you must have an average weekly wage of at least $365",
+      which is the product rounded down. The Greenbook gives "$338 on average per week for 2025", also rounded down.
+  example: For 2027 the statewide wage is $1,330 and 27.5% of it is $365.75. An average weekly wage of $365 qualifies
+    under the ODJFS page and not under the statute. For 2025 the wage was $1,230 and the product $338.25, against the
+    printed $338.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/oh/odjfs/unemployment_insurance/oh_ui_monetarily_eligible.py
+    - policyengine_us/parameters/gov/states/oh/odjfs/unemployment_insurance/eligibility/min_average_weekly_wage_share.yaml
+    - policyengine_us/parameters/gov/states/oh/odjfs/unemployment_insurance/eligibility/statewide_average_weekly_wage.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12750
+  state: ruled
+  note: PE-US compares the average weekly wage, which ORC 4141.01(O)(2) rounds down to a whole dollar, with the unrounded
+    product. In 2027 the readings differ only for a rounded average of $365. In 2026 the product was exactly $352, so
+    they agreed. PE-US encodes the statewide wage only from December 28, 2025, so 2025 is not modeled. The $1,330 is
+    derived from the published 2027 maximums, because ODJFS does not print it, and matches the $1,331 that BWC prints
+    for the same wage raised to the next dollar (ORC 4123.62(C)).
 - id: us-ok:eitc-2020-rules-claimant-filing-exception
   program: income-tax
   years:
@@ -17936,15 +18220,27 @@ candidates:
     from: 2016
     to: 2024
     type: federal-fiscal
-  question: Before October 2, 2023, must an Oklahoma SNAP household that is categorically eligible through the
-    Oklahoma Marriage Initiative or 2-1-1 Oklahoma have net income under the net income standard?
+  question: From September 15, 2017 to October 1, 2023, must an Oklahoma SNAP household without an elderly or disabled
+    member that is categorically eligible through 2-1-1 Oklahoma have net income at or below the net income standard?
   sources:
   - kind: regulation
     citation: Oklahoma Register, Vol. 28, No. 17 (May 16, 2011), OAC 340:50-11-112 and 340:50-11-113, permanent final adoption
     url: https://digitalprairie.ok.gov/digital/api/collection/stgovpub/id/415915/download#page=1
   - kind: regulation
+    citation: OKDHS policy, OAC 340:50-11-111, Categorically eligible household, and its instructions to staff (revised 6-1-11), archived October 2015
+    url: https://web.archive.org/web/20151029222141/http://www.okdhs.org/library/policy/oac340/050/11/0111000.htm
+  - kind: regulation
     citation: OKDHS policy, OAC 340:50-11-113, Financial eligibility factors (revised 9-15-17), archived December 2023
     url: https://web.archive.org/web/20231204034000/https://oklahoma.gov/okdhs/library/policy/current/oac-340/chapter-50/subchapter-11/financial-eligibility-factors.html
+  - kind: regulation
+    citation: OKDHS policy, OAC 340:50-11-111, Categorically eligible household (revised 5-22-20), and its instructions to staff (revised 9-15-17), archived June 2022
+    url: https://web.archive.org/web/20220630004018/https://oklahoma.gov/okdhs/library/policy/current/oac-340/chapter-50/subchapter-11/parts-12/categorically-eligible-household.html
+  - kind: regulation
+    citation: OKDHS policy, OAC 340:50-9-1, Determining the food benefit allotment (revised 7-1-12), archived October 2015
+    url: https://web.archive.org/web/20151029222023/http://www.okdhs.org/library/policy/oac340/050/09/0001000.htm
+  - kind: regulation
+    citation: OKDHS policy, OAC 340:50-9-1, Determining the food benefit allotment (revised 9-16-19), archived December 2020
+    url: https://web.archive.org/web/20201231134701/https://oklahoma.gov/okdhs/library/policy/current/oac-340/chapter-50/subchapter-9/determining-the-food-benefit-allotment.html
   - kind: rulemaking
     citation: "OKDHS WF 24-50, SNAP permanent rulemaking circulation (December 15, 2023), rule impact statement, FNS quality control findings, OAC 340:50-11-111 as revised, and 340:50-11-112 and 113 as revoked #page 8-9,71-73"
     url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/policy/proposed-policy/2024-perms/24-50%20snap%20circulation.pdf#page=8
@@ -17958,32 +18254,29 @@ candidates:
     citation: 7 CFR 273.9(a), income eligibility standards
     url: https://www.ecfr.gov/current/title-7/section-273.9
   readings:
-    net-test: '340:50-11-113(b), revised 6-1-11: households authorized to receive Oklahoma Marriage Initiative
-    services are subject to the income limits of Appendix C-3, "Maximum net income standards for households with
-    elderly/disabled members". From 9-15-17, 2-1-1 Oklahoma households are "subject to the income limits per OAC
-    340:50-9-1(b)", which compares gross income and then net income.'
+    net-test: 'Instructions to staff for 340:50-11-111, revised 9-15-17: households that include members who do not
+    receive SSI or TANF "are required to meet the income guidelines per Oklahoma Department of Human Services Appendix
+    C-3, Maximum Food Benefit Allotments and Standards for Income and Deductions, Table 1 through Table 3" (item 1),
+    and "When approved for food benefits, the certification notice advises households they are authorized to receive
+    services through 2-1-1 Oklahoma" (item 2). 340:50-11-113(b), revised 9-15-17: 2-1-1 Oklahoma households are
+    "subject to the income limits per OAC 340:50-9-1(b)", which compares gross income and then net income for
+    households without an elderly or disabled member.'
     no-net-test: '340:50-11-112 (revised 6-1-11, revoked 10-2-23): "Food benefit households are immediately classified
     as categorically eligible households unless the households meet the criteria defined at OAC 340:50-11-111(d) for
     ineligible households." FNS quality control letters of December 2022 to January 2023, quoted in WF 24-50: "It is
     possible to be categorically eligible for SNAP but still have a net income that is too high to receive a benefit."
     7 CFR 273.9(a) frees categorically eligible households from the net standard.'
   pe_us:
-    follows: unknown
+    follows: statute
     code:
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/non_hheod.yaml
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/gross_hheod.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11904
-  state: open
-  note: Before October 2, 2023, PolicyEngine applies no net test to Oklahoma BBCE households without an elderly or
-    disabled member and keeps it for households with one, as before PolicyEngine/policyengine-us#11904. October 1,
-    2023 falls in FY 2024 and before the rule, so the question covers that day. From October 2, 2023 a household is
-    categorically eligible only "upon certification" (OAC 340:50-11-111(c)), so an applicant without an elderly or
-    disabled member first meets both standards and one with such a member meets the net standard, and PolicyEngine
-    applies the test to both household types. Households "remain categorically eligible until the next
-    certification"; PolicyEngine has no certification state and applies the test as at certification. Whether a net
-    test that a state applies to households already categorically eligible survives 7 CFR 273.9(a) is open for
-    several states.
+    - https://github.com/PolicyEngine/policyengine-us/pull/12661
+  state: ruled
+  note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. Until 10-1-23 households were immediately classified as categorically eligible once authorized under OAC 340:50-11-111(b)(1)(C). 113(b) (effective 6-1-11) made households authorized for Oklahoma Marriage Initiative services subject to \"Maximum gross income standards without elderly/disabled members or Maximum net income standards for households with elderly/disabled members\". The instructions to staff for 340:50-11-111, revised 6-1-11, set the order: households \"are required to meet the income guidelines\" of Appendix C-3, \"Maximum gross income standards without elderly/disabled members or Maximum net income standards for households with elderly/disabled members that are not pure SSI and/or TANF households\" (item 1), and \"When approved for food benefits, the certification notice advises households they are authorized to receive services through the Oklahoma Marriage Initiative\" (item 2). For households without an elderly or disabled member the BBCE income limit was gross income only, so PolicyEngine applies no net test to them from 2015 to 9-14-17. From 9-15-17 the instructions to staff for 340:50-11-111 require households not all on SSI or TANF to meet the income guidelines of Appendix C-3, Tables 1 through 3, and the certification notice then authorizes 2-1-1 Oklahoma services; 113(b) sends 2-1-1 households to 9-1(b), which compares gross income and then net income for them. Net income is then a condition of conferral, so PolicyEngine applies the net test to these households from 9-15-17 (from October 2017 in the model, which reads parameters on the first day of each month). Two points are inferred: no C-3 edition from 2017 to 2019 is on file, so the table numbering rests on 9-1(b) as revised 9-16-19, which names Table I as the gross standard and Table II as the net standard; and no text of 111(b)(1)(C) in force from 9-15-17 to 5-21-20 is on file: the 6-1-11 text names the Oklahoma Marriage Initiative, and the earliest on file that names 2-1-1 Oklahoma is revised 5-22-20. For households with an elderly or disabled member, 113(b) (effective 6-1-11) gives the net standard in place of the gross standard: the sentence that sets the other households' BBCE gross limit sets these households' limit at \"Maximum net income standards\", and it applies before the authorization. So net income is their BBCE income limit, and PolicyEngine applies the net test to them, with no gross limit, from 2015; from 9-15-17, 113(b) sends them to 9-1(b), whose paragraph for them compares net income only. From October 2, 2023 a household is categorically eligible only upon certification (OAC 340:50-11-111(c)), after it meets 340:50-9-1(b), so PolicyEngine keeps the net test for both household types. From that date households with an elderly or disabled member also take the 130% gross standard of 2-1-1 Oklahoma, added in the 10-2-23 revision of the instructions to staff: the 9-15-17 instructions lack it, and WF 24-50 prints the instructions as \"Revised 9-15-17 10-2-23\" with it; above it they are not BBCE and face the regular net test. PolicyEngine has no certification state and applies the test as at certification."
 - id: us-ok:medicaid-abd-income-at-schedule-vi-standard
   program: medicaid
   years:
@@ -19239,9 +19532,9 @@ candidates:
       and (e)(2), Gross and Net Income Eligibility Standards #page 63,66,204,208,209"
     url: https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_13456_20260316083651496.pdf#page=63
   - kind: regulation
-    citation: Rhode Island SNAP Rules and Regulations, sections 1000 through 1083 (effective October 1, 2015), section
-      1038.25
-    url: https://risos-apa-production-public.s3.amazonaws.com/DHS/8210.pdf#page=285
+    citation: "Rhode Island SNAP Rules and Regulations, sections 1000 through 1083 (effective October 1, 2015), sections
+      1008.05, 1010.30.15, 1016.40.05 and 1038.25 #page 108,149,204,285"
+    url: https://risos-apa-production-public.s3.amazonaws.com/DHS/8210.pdf#page=108
   - kind: agency-practice
     citation: Rhode Island EOHHS hearing decision, docket 24-0806 (hearing of July 31, 2024)
     url: https://eohhsdocs.ri.gov/eohhs/docs/2024/24-806_Redacted.pdf#page=3
@@ -19266,17 +19559,17 @@ candidates:
     limit, with net income of $2,500 against the $2,221 net standard, is denied under the net-test reading and receives
     $785 - 30% of $2,500 = $35 under the zero-benefit reading.
   pe_us:
-    follows: unknown
+    follows: statute
     code:
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/non_hheod.yaml
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
-    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/minimum_allotment_size_exempt.yaml
+    - policyengine_us/parameters/gov/usda/snap/eligibility/zero_benefit_denial_states.yaml
+    - policyengine_us/variables/gov/usda/snap/eligibility/snap_meets_state_allotment_requirement.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11908
-  state: open
-  note: PolicyEngine applies the net test to Rhode Island BBCE households of three or more (the reading of 1.15(E)) and
-    exempts one- and two-person households, which 1.15(A)(6)(a) expressly exempts. The model is left unchanged for
-    larger households until the department's reading is confirmed.
+    - https://github.com/PolicyEngine/policyengine-us/pull/12661
+  state: ruled
+  note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. 1.15(E)(1)(b)(1) and (e)(1) make a household categorically eligible on gross income, and the net comparison in (b)(2) and (e)(2) tests households already categorically eligible. 1.15(A)(6) uses the net standards to determine the benefit amount, which the benefit formula gives: households of three or more get the formula benefit and are denied when it is zero (1.5.1 and 1.15.1; 1010.30.15 in the October 2015 rules), and one- and two-person households get at least the minimum allotment (1.15(A)(6)(a)). PolicyEngine applies no net test, and denies BBCE households of three or more with a zero allotment through its list of states that deny them."
 - id: us-ri:property-tax-relief-september-cpi
   program: property-tax-relief
   years:
@@ -21947,6 +22240,9 @@ candidates:
   - kind: guidance
     citation: Child Development Division memo of January 13, 2026, separate tuition example 1
     url: https://outside.vermont.gov/dept/DCF/Policies%20Procedures%20Guidance/CDD-Memo-UPK-and-CCFAP-family-tuition%20(1).pdf#page=6
+  - kind: guidance
+    citation: Child Development Division memo of August 14, 2026, separate tuition example 1
+    url: https://outside.vermont.gov/dept/DCF/Policies%20Procedures%20Guidance/CDD-Memo-UPK-and-CCFAP-family-tuition-Summer-2026-Update.pdf#page=10
   - kind: agency-practice
     citation: Child Development Division, Act 76 update to the House Human Services Committee, January 3, 2024, slide 6
     url: https://legislature.vermont.gov/Documents/2024/WorkGroups/House%20Human%20Services/Act%2076%20of%202023/W~Janet%20McLaughlin~Act%2076%20Update~1-3-2024.pdf#page=6
@@ -21961,8 +22257,8 @@ candidates:
       Human Services Committee, the department gave the example of a toddler whose center charges $400 a week under a
       $443 state rate. The state pays $393, the family pays its whole $50 share, and the center receives $43 more than
       its tuition. On these sources the family would owe its whole share. Under section IV A, the family owes the fees
-      above the state's payment. In its January 2026 sample invoices, the department takes that payment off tuition, so
-      the family would owe the remainder.
+      above the state's payment. In both its January and August 2026 sample invoices, the department takes that
+      payment off tuition, so the family would owe the remainder.
   example: A program charges a CCFAP family $350 a week under a $439 state rate, with a $300 family share. The state pays
     $139, and the memo's sample invoice shows $211 due. Under the share reading, the family owes $300.
   pe_us:
@@ -21970,19 +22266,27 @@ candidates:
     code:
     - policyengine_us/variables/household/expense/childcare/childcare_expenses.py
     - policyengine_us/variables/gov/hhs/ccdf/household_child_care_subsidies.py
-    - policyengine_us/variables/gov/states/vt/dcf/ccfap/vt_ccfap.py
+    - policyengine_us/variables/gov/hhs/ccdf/child_care_subsidies_above_provider_bills.py
+    - policyengine_us/variables/gov/states/vt/dcf/ccfap/vt_ccfap_child_payment.py
+    - policyengine_us/variables/gov/states/vt/dcf/ccfap/vt_ccfap_payment_above_bill.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10668
     - https://github.com/PolicyEngine/policyengine-us/pull/10678
+    - https://github.com/PolicyEngine/policyengine-us/pull/10720
   state: ruled
   note: Ruled 2026-11-06 for the remainder and kept 2026-11-07 after weighing the January 2024 testimony. Under section
-    IV A and under the January 2026 memo the family owes the remainder, so the reading stands whether or not state
+    IV A and under the August 2026 memo the family owes the remainder, so the reading stands whether or not state
     regulations rank as law. In the testimony, the department had the family pay its whole share when tuition fell below
-    the state rate. The memo outweighs the testimony. The department issued it two years later, to programs in both
-    CCFAP and prekindergarten. In it, the department sets the invoice rule and works a case with tuition below the state
-    rate. Following the memo, the bill stands for what the program charges a CCFAP family, so a program that charges such
-    a family the full state rate collects the whole share. No department example states what the family owes when the
-    state's payment exceeds tuition, and the test of that case follows section IV A.
+    the state rate. The memo outweighs the testimony. The department issued it more than two years later, to programs in
+    both CCFAP and prekindergarten. In it, the department sets the invoice rule and works a case with tuition below the
+    state rate. Following the memo, the bill stands for what the program charges a CCFAP family, so a program that
+    charges such a family the full state rate collects the whole share. No department example states what the family
+    owes when the state's payment exceeds tuition, and the test of that case follows section IV A. The August memo
+    replaces the January 2026 guidance. Page 2 also directs programs to apply the family share and payment to tuition
+    for all enrolled children at the same program when the family includes a preschooler enrolled in UPK. When a
+    household enters each child's charge, the model takes each payment off that child's own bill, since no input says
+    which children share a program. When it enters one bill for the unit, the model takes the payments off that bill
+    together, apart from a payment for a child in reported free care.
 - id: us-vt:liheap-income-maximum-large-households
   program: liheap
   years:
@@ -22851,6 +23155,37 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12092
   state: ruled
   note: The code applies the test only when wa_ui_base_period_includes_pre_claim_wages is true. ESD's Commissioner's Review Office reads the statute the same way in a precedential decision that requalification_wba_multiple.yaml cites.
+- id: us-wa:cascade-care-savings-plan-level
+  program: health-insurance-premium-assistance
+  years:
+    from: 2026
+    type: calendar
+  question: Does Washington's Cascade Care Savings pay only for silver and gold standard plans, as RCW 43.71.110(4)(a)(iii) says, or also for the other plans the exchange's policy lists?
+  sources:
+  - kind: statute
+    citation: RCW 43.71.110(4)(a)(iii) and (4)(b)
+    url: https://app.leg.wa.gov/rcw/default.aspx?cite=43.71.110
+  - kind: statute
+    citation: Laws of 2026, chapter 268, section 213(3) (PDF page 227)
+    url: https://lawfilesext.leg.wa.gov/biennium/2025-26/Pdf/Bills/Session%20Laws/Senate/5998-S.SL.pdf#page=227
+  - kind: policy
+    citation: Washington Health Benefit Exchange, State Premium Assistance Policy for plan year 2026, section 3(15) (PDF page 10)
+    url: https://www.wahbexchange.org/content/dam/wahbe-assets/materials/collateral/cc/FinalPY2026CascadeCareSavingsPolicy_Combined.pdf#page=10
+  - kind: policy
+    citation: Washington Health Benefit Exchange, State Premium Assistance Policy for plan year 2027, section 4(2) (PDF page 3)
+    url: https://www.wahbexchange.org/content/dam/materials/communications/policy/2026/Final_PY_2027_Cascade_Care_Savings_Policy.pdf#page=3
+  readings:
+    statute: Subsection (4)(a)(iii) covers a person who "Is enrolled in a silver or gold standard plan offered in the enrollee's county of residence". Subsection (4)(b) allows "alternate eligibility criteria as established in the omnibus appropriations act", but the 2026 act sends the question back to "RCW 43.71.110(4)(a)".
+    other: The policy also covers "any QHP in which an American Indian or Alaska Native eligible for a zero-dollar cost-sharing plan" is enrolled and, from plan year 2027, a bronze Cascade Care plan for an enrollee who is not eligible for federal subsidies.
+  example: In 2027 a person without federal subsidies at 200% of the federal poverty line, enrolled in a bronze Cascade Care plan, receives up to $2,220 (12 × $185) under the policy and nothing under the statute.
+  pe_us:
+    follows: not-modelled
+    code:
+    - policyengine_us/variables/gov/states/wa/wahbe/cascade_care_savings/wa_cascade_care_savings_eligible.py
+    - policyengine_us/variables/gov/states/wa/wahbe/cascade_care_savings/wa_cascade_care_savings.py
+    prs: []
+  state: unreviewed
+  note: The model doesn't test the plan level, so it counts the help for every otherwise eligible tax unit that takes up coverage. Both readings require enrollment. The 2026 act runs through June 2027.
 - id: us-wi:additional-child-dependent-care-credit-federal-rate
   program: income-tax
   years:
@@ -25550,6 +25885,53 @@ candidates:
   note: The same instructions say on page 1 that income excepted under sections 1402(a)(1) through (17) "is subject to
     NIIT", and the self-employment bullet in line 4b's list removes income taken into account in self-employment
     income.
+- id: us:additional-medicare-tax-se-threshold-wage-cross-reference
+  program: income-tax
+  years:
+    from: 2013
+    type: tax
+    note: Section 1401(b)(2) applies to taxable years beginning after December 31, 2012. The regulation applies to quarters
+      beginning on or after November 29, 2013.
+  question: Do wages reduce the Additional Medicare Tax threshold for self-employment income, given that section 1401(b)(2)(B)
+    points to "the tax imposed under section 3121(b)(2)", a paragraph that imposes no tax?
+  sources:
+  - kind: statute
+    citation: 26 U.S.C. 1401(b)(2)(B)
+    url: https://www.law.cornell.edu/uscode/text/26/1401#b_2_B
+  - kind: statute
+    citation: 26 U.S.C. 3101(b)(2)
+    url: https://www.law.cornell.edu/uscode/text/26/3101#b_2
+  - kind: statute
+    citation: 26 U.S.C. 3121(b)(2)
+    url: https://www.law.cornell.edu/uscode/text/26/3121#b_2
+  - kind: regulation
+    citation: 26 CFR 1.1401-1(d)(2)
+    url: https://www.law.cornell.edu/cfr/text/26/1.1401-1#d_2
+  - kind: form
+    citation: 2025 Form 8959, Part II, lines 8 to 13
+    url: https://www.irs.gov/pub/irs-prior/f8959--2025.pdf
+  readings:
+    statute: Section 1401(b)(2)(B) reduces the threshold by "wages taken into account in determining the tax imposed under
+      section 3121(b)(2)". Section 3121(b)(2) excludes certain domestic service by students from the definition of employment
+      and imposes no tax, so the words as printed identify no wages that reduce the threshold.
+    regulation: 26 CFR 1.1401-1(d)(2)(i) reduces the threshold by wages taken into account in determining Additional Medicare
+      Tax "under section 3101(b)(2)", the paragraph that imposes the 0.9 percent tax on wages. Lines 9 to 11 of the 2025
+      Form 8959 subtract Medicare wages from the threshold.
+  example: In the regulation's Example 3, a single filer has $145,000 of self-employment income and $130,000 of wages. The
+    wages reduce the $200,000 threshold to $70,000, so the filer owes 0.9 percent of $75,000, or $675. With no reduction
+    the filer would owe $0.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/irs/tax/federal_income/additional_medicare_tax.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/9825
+    - https://github.com/PolicyEngine/policyengine-us/pull/11335
+  state: unreviewed
+  note: The formula adds wages to self-employment income and subtracts one threshold, which gives the regulation's result.
+    The printed cross-reference looks like a drafting error for section 3101(b)(2). Under "Regulations are law" in
+    CONTRIBUTING.md a regulation binds unless it flatly contradicts its statute. Nobody has yet ruled whether this one
+    corrects a drafting error or contradicts the text.
 - id: us:part-d-lis-2015-contiguous-poverty-increment
   program: medicare-part-d-low-income-subsidy
   years:
@@ -27385,18 +27767,17 @@ candidates:
     receipt of TANF non-cash services" names a net limit only for households in which all members are elderly or
     disabled. 7 CFR 273.9(a) frees households categorically eligible under 273.2(j)(2) from both income standards.'
   pe_us:
-    follows: unknown
+    follows: statute
     code:
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/non_hheod.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/al/net_test_only_above_gross_limit.yaml
+    - policyengine_us/variables/gov/hhs/tanf/non_cash/meets_tanf_non_cash_net_income_test.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11904
-  state: open
-  note: PolicyEngine applies no net income test to Alabama BBCE households unless every member is elderly or
-    disabled, as before PolicyEngine/policyengine-us#11904. Alabama counts a household as elderly or disabled for BBCE
-    only when all its members are (requires_all_for_hheod), so a household with one elderly or disabled member and
-    others who are not takes no net test. A household in which all members are elderly or disabled keeps the test,
-    which the section 210 B income test names for it. Whether a net test that a state applies to households already
-    categorically eligible survives 7 CFR 273.9(a) is open for several states.
+    - https://github.com/PolicyEngine/policyengine-us/pull/12661
+  state: ruled
+  note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. Section 210 B confers BBCE at or below 130% of the poverty level with no net condition, so those households take no net test, whatever their composition. On the 200% route for households whose members are all elderly or disabled, net income at or below 100% of the poverty level is a condition of becoming BBCE, so those households above the 130% limit take the net test. The later section 210 denial of categorically eligible households over the net limit binds households already BBCE and yields."
 - id: us-or:medicaid-ltss-home-equity-dependent-relative
   program: medicaid-ltss
   years:
@@ -32238,6 +32619,84 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12191
   state: ruled
   note: When both spouses are monetarily eligible the model credits every allowance to the tax-unit head and pays the other spouse none; the statute does not say which spouse receives them. The $5 child amount is payable "if such eligible employe has no spouse"; read literally, a claimant whose spouse also qualifies has a spouse and would get no $5 child amount. The model instead follows the guide's wording ("If you have no dependent spouse, you can receive $5 weekly for one dependent child, plus $3 weekly for a second dependent child"), so the head receives $5 + $3. Because the model treats every spouse who does not qualify as a dependent spouse, the two wordings differ only for couples in which both spouses qualify. The guide also defines a dependent child as an "unmarried child, stepchild or adopted child who is under 18 years of age", while section 404(e)(3) says "any child or stepchild"; the model does not test the child's marital status. PolicyEngine follows the statute's 'only one of them' and credits the allowances to the tax-unit head. For the first child, it reads 'has no spouse' with the guide as having no dependent spouse, so that a couple in which both spouses qualify still receives the $5 amount; read literally, the household would lose the $5 amount that neither spouse could then receive.
+- id: us-ma:ui-requalifying-uncovered-service
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does pay for work that chapter 151A excludes from covered employment count toward Massachusetts's requalifying wage test when the employer is subject to the chapter?
+  sources:
+  - kind: statute
+    citation: M.G.L. c. 151A, § 31
+    url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151A/Section31
+  - kind: statute
+    citation: M.G.L. c. 151A, § 1(h) and (s)
+    url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151A/Section1
+  - kind: manual
+    citation: DUA Adjudication Handbook, chapter 3, section 5 (Rev. March 1, 2020), printed pages 30-32, copy on a legal-aid site
+    url: https://www.masslegalservices.org/system/files/library/Chapter%203%20-%20Monetary%20determinations-%20Final%203-1-2020.pdf
+  readings:
+    statute: Read with the definitions in § 1, no. The claimant must have been "paid wages for such service", and § 1(s) defines wages as "every form of remuneration of an employee subject to this chapter for employment by an employer". But the definitions apply "unless the context clearly requires otherwise", and § 31 speaks of "service" for a subject employer, not "employment", which is the textual case for the handbook's reading.
+    other: 'Yes. The handbook says that "the services performed during the previous benefit year need not be covered, but the employer must have been subject to Chapter 151A and an employer-employee relationship must have existed."'
+  example: A claimant was paid at a $500 weekly rate in an earlier benefit year and needs 3 × $500 = $1,500. Base-period wages are $7,800 in the first quarter, before that year began, and $1,200 from a covered job in the next, which meets 30 × the new $300 rate. After that year began and before the new claim took effect, the claimant also worked in a student job at the college the claimant attends and was paid $300 for it. Section 6(k) excludes that work from employment, but the college is subject to the chapter. The statute counts $1,200, so the claimant can't be paid; the handbook counts $1,500, so the claimant can.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ma/dua/unemployment_insurance/ma_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12818
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The model tests the amount entered, and ma_ui tells users to leave out pay for work that the chapter excludes.
+- id: us-ma:ui-requalifying-wage-end-date
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Until what date do wages count toward Massachusetts's requalifying wage test?
+  sources:
+  - kind: statute
+    citation: M.G.L. c. 151A, § 31
+    url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151A/Section31
+  - kind: manual
+    citation: DUA Adjudication Handbook, chapter 3, section 5 (Rev. March 1, 2020), printed pages 30-32, copy on a legal-aid site
+    url: https://www.masslegalservices.org/system/files/library/Chapter%203%20-%20Monetary%20determinations-%20Final%203-1-2020.pdf
+  readings:
+    statute: Silent. No one "may receive benefits in a subsequent benefit year unless, since the beginning of the previous benefit year", the wages have been paid. The section gives a start and no end, so it can be read to let wages paid after the new claim is filed lift the bar.
+    other: The effective date of the new claim. The handbook says that the wages "must have been paid to the claimant prior to the effective date of the new claim."
+  example: A claimant was paid at a $500 weekly rate in an earlier benefit year and needs 3 × $500 = $1,500. Base-period wages are $7,800 in the first quarter, before that year began, and $1,300 in the next, which meets 30 × the new $300 rate. Nothing else has been paid by the effective date of the new claim, and $200 more, for covered work done since that year began, is paid two weeks later. The handbook counts $1,300, so the claimant can't be paid. Read without an end date, the statute would let the claimant be paid once the $200 arrives.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ma/dua/unemployment_insurance/ma_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12818
+  state: ruled
+  note: The statute names no end date, so ma_ui tells users to follow the handbook's.
+- id: us-pa:ui-requalifying-exact-amount
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does a claimant whose wages since the earlier benefit year began equal exactly six times that year's weekly benefit rate meet Pennsylvania's test for a new benefit year?
+  sources:
+  - kind: statute
+    citation: Pennsylvania Unemployment Compensation Law § 4(w)(2), 43 P.S. § 753(w)(2), General Assembly text as amended, PDF page 18
+    url: https://www.palegis.us/statutes/unconsolidated/law-information/view-statute?txtType=PDF&SessYr=1936&ActNum=0001.&SessInd=2#page=18
+  - kind: guidance
+    citation: Pennsylvania Department of Labor & Industry, Benefit Year End (UC benefit guide)
+    url: https://www.pa.gov/agencies/dli/resources/for-claimants-workers/benefits-information/benefit-guide/benefit-year-end.html
+  readings:
+    statute: 'Yes. The claimant must have "worked and earned wages in ''employment'' as defined in this act in an amount equal to or in excess of six (6) times his weekly benefit rate in effect during such preceding benefit year."'
+    other: 'No, if the page''s "more than" is read as the test. It tells claimants to "multiply your weekly benefit amount by six. If you have earned more than that amount (excluding wages from self-employment) in total, since filing your initial claim for benefits, then you must reapply for benefits." It does not say what happens at exactly six times.'
+  example: A claimant had a $495 weekly benefit rate in the earlier benefit year and applies again in 2026 with highest quarterly wages of $7,500 and base-year wages of $12,000 over 24 credit weeks, a $295 rate. Wages since the earlier year began are $2,970, exactly 6 × $495. The statute counts that as enough, and 11 weeks of unemployment pay 10 × $285 = $2,850. Read as the test, the page's "more than" would pay nothing.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/pa/dli/unemployment_insurance/pa_ui_meets_requalifying_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12808
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The same page also says "earned 6 times your weekly benefit rate", so the agency's wording is loose and does not dispute the multiple.
 - id: us-pa:ui-benefit-table-repeated-588-rate
   program: unemployment-insurance
   years:
@@ -32271,6 +32730,99 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12191
   state: open
   note: The model reproduces the published table, which repeats a rate on one line in every 50. The statutory table enacted by Act 144 of 2016 already repeats $98, $147, $196, $245, $294, $343, $392, $441, $490 and $539 on two lines each, and the published extension above $561 continues that spacing with $588. Section 404(e)(2)(i) has the table "extended or contracted annually, automatically by regulations promulgated by the secretary"; the 2025 notice (54 Pa.B. 8560) printed the same table and said it was "being adopted by this notice and will be codified in 34 Pa. Code Chapter 65, Appendix A". Under the source-conflict principles a regulation binds and a flat contradiction of its statute goes to the project lead for a ruling. PolicyEngine follows the adopted table, which section 404(e)(2)(i) has the secretary promulgate by regulation. Whether a state agency's legislative rule governs where it departs from its statute is an open methodology question for PolicyEngine; this entry stays open until that is settled.
+- id: us-ny:ui-requalifying-weekly-rate
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does New York's work requirement for a later claim multiply the earlier claim's weekly benefit rate or the new claim's?
+  sources:
+  - kind: statute
+    citation: N.Y. Labor Law § 527(6)
+    url: https://www.nysenate.gov/legislation/laws/LAB/527
+  - kind: agency-practice
+    citation: Unemployment Insurance Appeal Board decision affirmed in 63 AD3d 1357 (3d Dept 2009), FindLaw copy
+    url: https://caselaw.findlaw.com/court/ny-supreme-court/1445893.html
+  - kind: guidance
+    citation: NYSDOL notice to claimants near the end of a benefit year (undated; its text concerns 2020 claims and does not cite § 527(6))
+    url: https://content.govdelivery.com/landing_pages/22022/4b7f0305de7d08df75f9e24970b96d8c
+  - kind: agency-practice
+    citation: Unemployment Insurance Appeal Board, A.B. 586703 (November 6, 2015)
+    url: https://uiappeals.ny.gov/system/files/documents/586703-appeal-decision.pdf
+  readings:
+    statute: Silent. The claimant must have been paid "at least ten times the claimant's weekly benefit rate in order to be able to file a subsequent valid original claim", without saying which claim's rate.
+    other: The earlier claim's rate, in the 2009 decision and the notice. The decision multiplied the earlier claim's $375 without discussing the choice. The notice tells claimants that since filing their "initial unemployment claim in 2020" they "have not earned ten times your benefit rate", which reads most naturally as the rate they already have. In A.B. 586703 the judge below had relied on § 527(6) to use the new claim's $263 rate. The Appeal Board held that § 527(6) did not apply to that claimant and did not say which rate it uses. For the similar ten-times test in § 593(1)(a) it used the earlier $405, because otherwise "a claimant could not know how much she must earn, or whether she has broken her disqualification, until she filed a new claim and established a new benefit rate".
+  example: A claimant had a $400 weekly benefit rate on an earlier claim and files again in 2026 with $7,900 and $4,000 in two base-period quarters, a $228 rate. Pay for work done since the earlier claim began is $2,500. The earlier rate requires 10 × $400 = $4,000, so the claim is not valid and pays nothing. The new rate would require 10 × $228 = $2,280, and 21 weeks of unemployment would pay 20 × $228 = $4,560.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ny/dol/unemployment_insurance/ny_ui_meets_requalifying_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12817
+  state: ruled
+  note: Uses the earlier claim's rate. The claimant must meet the test in order to file the later claim, and no new rate exists until then.
+- id: us-ny:ui-requalifying-out-of-state-work
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does work covered only by another state's unemployment law count toward New York's work requirement for a later claim?
+  sources:
+  - kind: statute
+    citation: N.Y. Labor Law § 527(6)
+    url: https://www.nysenate.gov/legislation/laws/LAB/527
+  - kind: statute
+    citation: N.Y. Labor Law § 511(2)-(5)
+    url: https://www.nysenate.gov/legislation/laws/LAB/511
+  - kind: statute
+    citation: N.Y. Labor Law § 517(2)(i)
+    url: https://www.nysenate.gov/legislation/laws/LAB/517
+  - kind: statute
+    citation: N.Y. Labor Law § 536(2)(b)
+    url: https://www.nysenate.gov/legislation/laws/LAB/536
+  - kind: guidance
+    citation: NYSDOL Adjudication Services Office, releases A-750-2100 and A-750-2101 (February 1998), comments, PDF pages 2 and 3, and A-750-2102 (A.B. 462,249), PDF page 4
+    url: https://dol.ny.gov/system/files/documents/2025/10/a-750-2100-series.pdf#page=2
+  readings:
+    statute: Not without an arrangement. The claimant must have "worked in employment and been paid remuneration for such work". Work covered only by another state's law is not employment under § 511. Section 511(2)-(5) does cover some work done elsewhere, for example all of a worker's service when it is localized in New York, but that is work New York's law covers. And § 517(2)(i) leaves out pay "by an employer who is not liable for contributions under this article or for payments in lieu of contributions". Section 536(2)(b) authorizes arrangements under which pay or services that count under another state's law are deemed remuneration and weeks of employment under New York's.
+    other: 'Yes, if the policy reaches this test. The comments say "As a matter of Department policy, any employment defined in another state is to be considered "employment" for all purposes", and call that consistent with § 536 and with interstate agreements. They were written about a claimant''s last employment and about ending a disqualification, not about § 527(6). The Appeal Board upheld the policy for ending a disqualification, and said the case "does not involve the question of whether the claimant''s South Carolina employment could have been the basis of a valid original claim filed in New York".'
+  example: A claimant had a $400 weekly benefit rate on an earlier New York claim and files again in 2026 with $7,900 and $4,000 of New York pay in two base-period quarters, both paid before the earlier claim and not used for it. The only pay since is $4,000 from a job covered only by New Jersey's law. If it counts, 21 weeks of unemployment pay 20 × $228 = $4,560; if not, nothing.
+  pe_us:
+    follows: not-modelled
+    code:
+    - policyengine_us/variables/gov/states/ny/dol/unemployment_insurance/ny_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12817
+  state: unreviewed
+  note: The model counts whatever pay is entered, and ny_ui tells users that the point is not settled. No decision was found that applies the policy or a § 536 arrangement to § 527(6).
+- id: us-ny:ui-benefit-year-start-monday
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does a New York benefit year start on the Monday after the claim is filed or on the Monday of the week in which it is filed?
+  sources:
+  - kind: statute
+    citation: N.Y. Labor Law § 521
+    url: https://www.nysenate.gov/legislation/laws/LAB/521
+  - kind: manual
+    citation: Unemployment Insurance Appeal Board hearing manual, Part 2, chapter 17 (December 2019), page 1
+    url: https://uiappeals.ny.gov/system/files/documents/2025/05/part-2-chapter-17-valid-original-claim.pdf
+  - kind: guidance
+    citation: NYSDOL Adjudication Services Office, release A-750-2167 (September 2022)
+    url: https://dol.ny.gov/system/files/documents/2025/10/a-750-2167.pdf
+  readings:
+    statute: The Monday after. The benefit year is "the period of fifty-two consecutive weeks beginning with the first Monday after he files a valid original claim".
+    other: The Monday of the filing week. The manual and the release say that it "begins on the Monday in the week in which the claimant filed".
+  example: A claimant files on Wednesday, June 10, 2026. The benefit year starts on June 15 under the statute and on June 8 under the manual.
+  pe_us:
+    follows: not-modelled
+    code:
+    - policyengine_us/variables/gov/states/ny/dol/unemployment_insurance/ny_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12817
+  state: unreviewed
+  note: The model does not compute benefit-year dates. For the § 527(6) work requirement, which runs from "the beginning of such previous claim", ny_ui tells users to count from the earlier claim's effective date.
 - id: us-ny:ui-partial-benefit-hours-tiers
   program: unemployment-insurance
   years:
@@ -32981,6 +33533,187 @@ candidates:
   state: ruled
   note: PolicyEngine follows the Iowa statute and rule over USDA's chart, which is guidance. Captures of the texts are in
     source_conflicts/sources/us-ia/ and source_conflicts/sources/us/fns-snap-bbce-states-chart-2026-11-p2.txt.
+- id: us-co:snap-bbce-net-income-test
+  program: snap
+  years:
+    from: 2018
+    to: 2020
+    type: federal-fiscal
+  question: "From June 2018, when 10 CCR 2506-1 4.206 was rewritten, until 4.401(A)(1) was conformed to it, must a Colorado household with Expanded Categorical Eligibility have net income at or below 100 percent of the federal poverty level?"
+  sources:
+  - kind: regulation
+    citation: "10 CCR 2506-1, sections 4.206(C)(1)(a) and 4.401(A)(1), version effective 12/1/2014 #page 63,121"
+    url: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=6003&fileName=10+CCR+2506-1#page=63
+  - kind: regulation
+    citation: "10 CCR 2506-1, sections 4.206(C)(2) and 4.401(A)(1), emergency rules effective 06/01/2018 #page 65,120"
+    url: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=7592&fileName=10%20CCR%202506-1#page=65
+  - kind: regulation
+    citation: "10 CCR 2506-1, section 4.401(A)(1), version effective 02/07/2020"
+    url: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=8581&fileName=10%20CCR%202506-1#page=110
+  - kind: regulation
+    citation: "7 CFR 273.9(a), income eligibility standards"
+    url: https://www.ecfr.gov/current/title-7/section-273.9
+  readings:
+    net-test: "4.401(A)(1) in the version effective 06/01/2018 still says that expanded categorically eligible households, \"as defined in Section 4.206\", shall \"have a net income at or below one hundred percent (100%) of the federal poverty level\", as the 2014 version of 4.206(C)(1)(a) had required."
+    no-net-test: "4.206(C)(2), rewritten the same day, defines Expanded Categorical Eligibility households by gross income at or below 200 percent of the poverty level and the TANF/MOE service, and says they \"have been deemed to have met the income and resource requirements of the program that confers eligibility\". By the version effective 02/07/2020, 4.401(A)(1) reads \"Expanded categorically eligible households must have gross income below two hundred percent (200%) of the federal poverty level.\""
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/non_hheod.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12661
+  state: ruled
+  note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. Colorado's definition of Expanded Categorical Eligibility, 4.206, set a net condition until June 1, 2018 and none from then; PolicyEngine follows it and applies the net test only before that date. The June 2018 text of 4.401(A)(1) also kept a 130 percent gross limit for ECE households without an elderly or disabled member, which 4.206 had raised to 200 percent."
+- id: us-ar:snap-bbce-net-income-test
+  program: snap
+  years:
+    from: 2025
+    type: federal-fiscal
+  question: "Must an Arkansas SNAP household that is broad-based categorically eligible have net income at or below the net income standard?"
+  sources:
+  - kind: manual
+    citation: "Arkansas SNAP Certification Manual, Appendix AA, Broad Based Categorical Eligibility"
+    url: https://humanservices.arkansas.gov/wp-content/uploads/SNAP-Appendices-10.01.2026.pdf#page=80
+  - kind: regulation
+    citation: "7 CFR 273.2(j)(2), categorical eligibility"
+    url: https://www.ecfr.gov/current/title-7/section-273.2
+  - kind: regulation
+    citation: "7 CFR 273.9(a), income eligibility standards"
+    url: https://www.ecfr.gov/current/title-7/section-273.9
+  readings:
+    net-test: "Appendix AA: \"While households may meet the BBCE resource limit, they will still need to meet all other financial and non-financial eligibility rules to receive SNAP benefits.\""
+    no-net-test: "Appendix AA confers BBCE with the TANF-funded service and sets no net condition for becoming BBCE. Its sentence binds households already BBCE, and 7 CFR 273.9(a) frees categorically eligible households from the net standard."
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/non_hheod.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12661
+  state: ruled
+  note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. Arkansas began BBCE by emergency rule 016.28.25-002E, effective April 5, 2025 (the manual exhibit says April 4); PolicyEngine's BBCE parameters take effect from May 2025, the first full month, with no net test."
+- id: us-id:snap-bbce-net-income-test
+  program: snap
+  years:
+    from: 2016
+    to: 2026
+    type: federal-fiscal
+  question: "Must an Idaho SNAP household that is broad-based categorically eligible have net income at or below the net income standard?"
+  sources:
+  - kind: regulation
+    citation: "IDAPA 16.03.04.010.09 and .549, Idaho Food Stamp Program BBCE definition and net income test #page 10,51"
+    url: https://adminrules.idaho.gov/rules/current/16/160304.pdf#page=10
+  - kind: regulation
+    citation: "7 CFR 273.2(j)(2), categorical eligibility"
+    url: https://www.ecfr.gov/current/title-7/section-273.2
+  - kind: regulation
+    citation: "7 CFR 273.9(a), income eligibility standards"
+    url: https://www.ecfr.gov/current/title-7/section-273.9
+  readings:
+    net-test: "IDAPA 16.03.04.010.09: \"Participants who are eligible under this definition are also subject to resource, gross, and net income eligibility standards.\""
+    no-net-test: "The sentence binds participants already BBCE under the definition, and 7 CFR 273.9(a) frees categorically eligible households from the net standard."
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/non_hheod.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/gross_hheod.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12661
+  state: ruled
+  note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. PolicyEngine applies no net test until BBCE ends on July 1, 2026. Households with an elderly or disabled member take the 130% BBCE gross limit; above it they are not BBCE and face the regular net test (IDAPA 16.03.04.532 and .549)."
+- id: us-in:snap-bbce-net-income-test
+  program: snap
+  years:
+    from: 2018
+    to: 2026
+    type: federal-fiscal
+  question: "Before July 2026, must an Indiana SNAP assistance group that is categorically eligible through a TANF-funded service have net income at or below the net income standard?"
+  sources:
+  - kind: manual
+    citation: "Indiana FSSA SNAP/TANF Program Policy Manual, chapter 3400, section 3445.40.00"
+    url: https://www.in.gov/fssa/dfr/files/3400.pdf#page=34
+  - kind: regulation
+    citation: "7 CFR 273.2(j)(2), categorical eligibility"
+    url: https://www.ecfr.gov/current/title-7/section-273.2
+  - kind: regulation
+    citation: "7 CFR 273.9(a), income eligibility standards"
+    url: https://www.ecfr.gov/current/title-7/section-273.9
+  readings:
+    net-test: "3445.40.00: \"If the net income exceeds the limit the AG is denied benefits except for categorically eligible assistance groups (which will be suspended).\""
+    no-net-test: "The sentence binds groups already categorically eligible, and 7 CFR 273.9(a) frees them from the net standard."
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/non_hheod.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/gross_hheod.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12661
+  state: ruled
+  note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. PolicyEngine applies no net test from January 2018. Households with an elderly or disabled member take the 130% BBCE gross limit; above it they are not BBCE and face the regular net test. Senate Enrolled Act 1 ends Indiana's BBCE on July 1, 2026, and PolicyEngine's Indiana BBCE gross limits end then."
+- id: us-ms:snap-bbce-net-income-test
+  program: snap
+  years:
+    from: 2016
+    to: 2019
+    type: federal-fiscal
+  question: "Before July 2019, must a Mississippi SNAP household that is broad-based categorically eligible have net income at or below the net income standard?"
+  sources:
+  - kind: manual
+    citation: "MDHS SNAP Manual, Volume V, Chapter 5 page 5000 and Chapter 6 page 6101 #page 253,288"
+    url: https://www.mdhs.ms.gov/wp-content/uploads/2018/02/RevisedSNAPManual-16.pdf#page=253
+  - kind: regulation
+    citation: "7 CFR 273.2(j)(2), categorical eligibility"
+    url: https://www.ecfr.gov/current/title-7/section-273.2
+  - kind: regulation
+    citation: "7 CFR 273.9(a), income eligibility standards"
+    url: https://www.ecfr.gov/current/title-7/section-273.9
+  readings:
+    net-test: "The manual applies \"all other eligibility criteria\" to BBCE households, including the net standard that every household except \"regular\" categorically eligible ones must meet."
+    no-net-test: "Those passages bind households already BBCE, and 7 CFR 273.9(a) frees categorically eligible households from the net standard."
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/non_hheod.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12661
+  state: ruled
+  note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. PolicyEngine applies no net test while Mississippi had BBCE."
+- id: us-nd:snap-bbce-net-income-test
+  program: snap
+  years:
+    from: 2016
+    to: 2025
+    type: federal-fiscal
+  question: "Before November 1, 2024, must a North Dakota SNAP household that is categorically eligible through TANF Information and Referral Services have net income at or below the net income standard?"
+  sources:
+  - kind: manual
+    citation: "North Dakota SNAP Manual Letter 3858, TANF Information and Referral Services 430-05-20-85 #page 4,9"
+    url: https://www.nd.gov/dhs/policymanuals/43005/Content/MLs/2024/SNAP%20ML%203858%20Effective%20October.1.2024.pdf#page=4
+  - kind: manual
+    citation: "North Dakota SNAP Manual Letter 3878, Broad Based Categorically Eligible Households #page 1,3"
+    url: https://www.nd.gov/dhs/policymanuals/43005/Content/MLs/2024/SNAP%20ML%203878%20Effective%20November.1.2024.pdf#page=1
+  - kind: regulation
+    citation: "7 CFR 273.2(j)(2), categorical eligibility"
+    url: https://www.ecfr.gov/current/title-7/section-273.2
+  - kind: regulation
+    citation: "7 CFR 273.9(a), income eligibility standards"
+    url: https://www.ecfr.gov/current/title-7/section-273.9
+  readings:
+    net-test: "430-05-20-85 (Manual Letter 3858): \"TANF I & R households must pass the 200% gross income and 100% net income test based on household size.\""
+    no-net-test: "The sentence binds households already TANF I & R, and 7 CFR 273.9(a) frees categorically eligible households from the net standard. From November 1, 2024, BBCE households \"are not required to pass\" the 100% net income limit (Manual Letter 3878)."
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/non_hheod.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12661
+  state: ruled
+  note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. PolicyEngine applies no net test at any date."
 - id: us-co:pension-subtraction-under-55-cap
   program: income-tax
   years:
@@ -33300,3 +34033,63 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11629
   state: ruled
+- id: us-md:separate-filer-filing-requirement
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Must a married person filing separately file a Maryland return, and so owe Maryland and county income tax, from the first dollar of gross income, as Tax-General 10-805(a)(1) and 26 USC 6012 require, or only from the single filing level, as the resident booklet's tables show?
+  sources:
+  - kind: statute
+    citation: Md. Code, Tax-General 10-805(a)(1)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-805&enactments=false
+  - kind: statute
+    citation: Md. Code, Tax-General 10-809(1)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-809&enactments=false
+  - kind: statute
+    citation: 26 USC 6012(a)(1)(A) and (f)
+    url: https://www.law.cornell.edu/uscode/text/26/6012
+  - kind: instructions
+    citation: Maryland 2025 resident booklet, Instruction 1, Minimum Filing Levels Tables 1 and 2 (PDF page 9; captured at source_conflicts/sources/us-md/resident-booklet-2025-p9-10.txt)
+    url: https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=9
+  readings:
+    statute: Section 10-805(a)(1) requires a return from a resident who, leaving out Social Security, "would be required to file a federal income tax return under § 6012(a) of the Internal Revenue Code". Section 6012 excuses unmarried people and couples who can file jointly below their standard deduction, but not a married person whose spouse makes a separate return. Section 10-809(1) frees from tax only someone "not required to file".
+    other: Table 1 lists "Married persons filing separately" at $15,750 for 2025 and Table 2 lists the same amount at 65 or over. Instruction 1 requires a return when Maryland gross income "equals or exceeds" those amounts. It also says that, in general, a resident must file if "required to file a federal return".
+  example: A 40-year-old Baltimore City resident filing separately in 2025 with $15,749 of wages owes $384.45 of State tax and $294.37 of city tax before credits under the statute, and nothing under the tables.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/md/tax/income/filing_requirement/md_minimum_filing_level.py
+    - policyengine_us/variables/gov/states/md/tax/income/filing_requirement/md_must_file.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12783
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The 2021 to 2024 booklets print the single amount for separate filers too. The federal test also covers a head of household or joint filer who can be claimed as a dependent.
+- id: us-md:minimum-filing-level-equality
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Is a Maryland return due when Maryland gross income equals the minimum filing level, as the resident booklet says, or only when it exceeds the level, as Tax-General 10-805(a)(2) and (b)(1) say?
+  sources:
+  - kind: statute
+    citation: Md. Code, Tax-General 10-805(a) and (b)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-805&enactments=false
+  - kind: statute
+    citation: 26 USC 6012(a)(1)(A) and (f)
+    url: https://www.law.cornell.edu/uscode/text/26/6012
+  - kind: instructions
+    citation: Maryland 2025 resident booklet, Instruction 1, step e (PDF page 10; captured at source_conflicts/sources/us-md/resident-booklet-2025-p9-10.txt)
+    url: https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=10
+  readings:
+    statute: Subsections (a)(2) and (b)(1) require a return when federal gross income with Maryland modifications "exceeds the amount specified in § 6012(a)" or "§ 6012(a)(1)(A)(i)". Subsection (a)(1) adds anyone who must file a federal return. For 2018 to 2025, section 6012(f) requires none when gross income "does not exceed" the standard deduction. From 2026, section 6012(a)(1)(A) excuses only gross income "of less than" its amount, so federal gross income equal to the level requires both returns.
+    other: Instruction 1, step e requires a return when Maryland gross income "equals or exceeds the income levels" in the tables.
+  example: A single Baltimore City resident with exactly $15,750 of wages in 2025 owes nothing under the statute, and $384.50 of State tax and $294.40 of city tax before credits under the booklet.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/md/tax/income/filing_requirement/md_must_file.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12783
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The two readings differ only at exactly the level.
