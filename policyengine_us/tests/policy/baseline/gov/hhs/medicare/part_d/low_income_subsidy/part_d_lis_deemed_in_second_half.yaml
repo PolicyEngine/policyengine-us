@@ -52,6 +52,7 @@
     bank_account_assets: 50_000
     takes_up_part_d_lis_if_eligible: false
   output:
+    # The supplied June amount turns the eligibility proxy off for 2025.
     # June is month 6 and current resources exceed $16,590 + $1,500 = $18,090.
     # The 2026 payment is 0 x $1,254 = $0.
     part_d_lis_deemed_in_second_half:
@@ -82,7 +83,8 @@
     takes_up_part_d_lis_if_eligible: false
   output:
     # $185 / 12 is about $15.42 per allocated month, with no known payment
-    # date. 42 CFR 423.773(c)(2)(ii) requires deeming between July and
+    # date. MSP eligibility doesn't date it: the person is under 65 with no
+    # income. 42 CFR 423.773(c)(2)(ii) requires deeming between July and
     # December for carryover. $50,000 > $16,590 + $1,500 = $18,090, so the
     # 2026 award is 0 x $1,254 = $0 (Trustees Table IV.B9).
     part_d_lis_deemed_in_second_half:
@@ -184,3 +186,164 @@
     part_d_lis_automatic_enrollment: true
     part_d_lis_deemed_in_second_half: false
     part_d_lis: 1_254
+
+- name: July MSP eligibility carries into the next year when msp is not supplied.
+  period: 2026
+  input:
+    state_code: TX
+    medicare_enrolled: {2025: true, 2026: true}
+    medicare_part_d_enrolled: true
+    medicaid_enrolled: {2025: false, 2026: false}
+    ssi: {2025: 0, 2026: 0}
+    # A yearly flag repeats a supplied month's value in the months after it,
+    # so August is set too. Only July is true.
+    msp_eligible: {2025: false, 2025-07: true, 2025-08: false, 2026: false}
+    bank_account_assets: 50_000
+    takes_up_part_d_lis_if_eligible: {2025: true, 2026: false}
+  output:
+    # July is month 7, so 42 CFR 423.773(c)(2)(ii) carries deeming to the
+    # next December. A deemed person needs no application, so the false 2026
+    # take-up flag changes nothing. $50,000 > $16,590 + $1,500 = $18,090
+    # rules out the ordinary 2026 tests. 1 x $1,254 (Trustees Table IV.B9).
+    part_d_lis_deemed_in_second_half: {2025: true}
+    part_d_lis_eligible: true
+    part_d_lis: 1_254
+
+- name: MSP eligibility counts from July through December only.
+  period: 2025
+  input:
+    # Each person is eligible in one month. The month after it is set to false,
+    # because a yearly flag repeats a supplied month's value in later months.
+    people:
+      june:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-06: true, 2025-07: false}
+      july:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: true, 2025-08: false}
+      december:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-12: true}
+    households:
+      june: {members: [june], state_code: TX}
+      july: {members: [july], state_code: TX}
+      december: {members: [december], state_code: TX}
+  output:
+    # Under 42 CFR 423.773(c)(2), month 6 falls in (i), January 1 to June 30,
+    # which ends with the year. Months 7 and 12 fall in (ii), which carries.
+    part_d_lis_deemed_in_second_half: [false, true, true]
+
+- name: MSP eligibility needs take-up and Medicare enrollment to carry over.
+  period: 2025
+  input:
+    people:
+      takes_up:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: true
+        takes_up_part_d_lis_if_eligible: true
+      does_not_take_up:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: true
+        takes_up_part_d_lis_if_eligible: false
+      not_in_medicare:
+        medicare_enrolled: false
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: true
+        takes_up_part_d_lis_if_eligible: true
+    households:
+      takes_up: {members: [takes_up], state_code: TX}
+      does_not_take_up: {members: [does_not_take_up], state_code: TX}
+      not_in_medicare: {members: [not_in_medicare], state_code: TX}
+  output:
+    # The proxy deems 1 of the 3. The second person gets no 2025 subsidy
+    # through the proxy, so there is no deeming to carry. The third is not a
+    # Part D eligible individual (42 CFR 423.773(a)).
+    part_d_lis_deemed_in_second_half: [true, false, false]
+
+- name: A supplied zero msp overrides eligibility, and eligibility dates a yearly msp total.
+  period: 2025
+  input:
+    people:
+      no_payment:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: true, 2025-07: true}
+        msp: 0
+        takes_up_part_d_lis_if_eligible: true
+      eligible_all_year:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: true, 2025-07: true}
+        msp: 2_220
+        takes_up_part_d_lis_if_eligible: false
+      eligible_through_june:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: true, 2025-07: false}
+        msp: 2_220
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      no_payment: {members: [no_payment], state_code: TX}
+      eligible_all_year: {members: [eligible_all_year], state_code: TX}
+      eligible_through_june: {members: [eligible_through_june], state_code: TX}
+  output:
+    # $0 reports no participation in any month. $2,220 / 12 = $185 a month
+    # confirms participation in 2025 without its dates. The second person is
+    # also eligible in months 7 to 12, which 42 CFR 423.773(c)(2)(ii) carries.
+    # The third is eligible in months 1 to 6 only, which (c)(2)(i) ends with the
+    # year. Participants need no application, so the take-up flag isn't used.
+    part_d_lis_deemed_in_second_half: [false, true, false]
+
+- name: A yearly MSP total carries Extra Help into the next year for a person eligible all year.
+  period: 2026
+  input:
+    state_code: TX
+    medicare_enrolled: {2025: true, 2026: true}
+    medicare_part_d_enrolled: true
+    medicaid_enrolled: {2025: false, 2026: false}
+    ssi: {2025: 0, 2026: 0}
+    msp_eligible: {2025: true, 2026: false}
+    msp: {2025: 2_220, 2026: 0}
+    bank_account_assets: 50_000
+    takes_up_part_d_lis_if_eligible: {2025: false, 2026: false}
+  output:
+    # $2,220 confirms participation in 2025, and eligibility in months 7 to 12
+    # dates it, so 42 CFR 423.773(c)(2)(ii) carries deeming through December
+    # 2026. $50,000 > $16,590 + $1,500 = $18,090 rules out the ordinary 2026
+    # tests. 1 x $1,254 (Trustees Table IV.B9).
+    part_d_lis_deemed_in_second_half: {2025: true}
+    part_d_lis: 1_254
+
+- name: Supplied July 2012 MSP eligibility carries into 2013.
+  period: 2013
+  input:
+    state_code: {2012: TX, 2013: TX}
+    medicare_enrolled: {2012: true, 2013: true}
+    medicare_part_d_enrolled: true
+    medicaid_enrolled: {2012: false, 2013: false}
+    ssi: {2012: 0, 2013: 0}
+    msp_eligible: {2012-07: true, 2013: false}
+    part_d_lis_income_eligible: false
+    part_d_lis_resource_eligible: false
+    takes_up_part_d_lis_if_eligible: {2012: true, 2013: false}
+  output:
+    # The savings program tests aren't modeled this early, so eligibility comes
+    # from the input. July 2012 deeming lasts through December 2013 (42 CFR
+    # 423.773(c)(2)(ii)). $2,023 x 12/12 = $2,023 (2023 Medicare Trustees,
+    # Table IV.B9, PDF p. 158).
+    part_d_lis_deemed_in_second_half: {2012: true}
+    part_d_lis: 2_023

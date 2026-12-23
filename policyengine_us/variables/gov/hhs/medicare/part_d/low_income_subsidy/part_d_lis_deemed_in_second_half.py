@@ -4,6 +4,8 @@ from policyengine_us.variables.gov.hhs.medicare.part_d.low_income_subsidy._part_
     dated_ssi_receipt,
     full_benefit_medicaid_enrolled,
     lis_residence_eligible,
+    msp_amount_supplied,
+    msp_eligibility_proxy,
     reported_msp_participation,
 )
 
@@ -17,7 +19,13 @@ class part_d_lis_deemed_in_second_half(Variable):
         "Supply the determination if it is known. The default uses annual "
         "Medicare and full-benefit Medicaid enrollment and July through "
         "December SSI or reported Medicare Savings Program payments. "
-        "Annual SSI and MSP totals leave payment dates unknown."
+        "Annual SSI and MSP totals leave payment dates unknown. An annual "
+        "msp total counts if the person is also eligible for the program in "
+        "a month from July through December. If the simulation holds no msp "
+        "amount for the year, that eligibility stands in for participation "
+        "for people whose Extra Help take-up input is true that year. An "
+        "msp amount supplied for anyone, including zero, turns this proxy "
+        "off for everyone in the simulation."
     )
     definition_period = YEAR
     reference = (
@@ -38,7 +46,14 @@ class part_d_lis_deemed_in_second_half(Variable):
         second_half = period.start.offset(6, MONTH).period(MONTH, 6)
         medicaid = full_benefit_medicaid_enrolled(person, period)
         ssi = dated_ssi_receipt(person, second_half)
-        msp = reported_msp_participation(
-            person, second_half, require_monthly_report=True
+        msp = reported_msp_participation(person, second_half, require_dates=True)
+        known = medicare & (medicaid | ssi | msp)
+        if msp_amount_supplied(person, period) or not (medicare & ~known).any():
+            return known
+
+        # As in part_d_lis_enrolled, the proxy deems only people who take up
+        # the subsidy.
+        takes_up = person("takes_up_part_d_lis_if_eligible", period)
+        return known | (
+            medicare & takes_up & msp_eligibility_proxy(person, second_half)
         )
-        return medicare & (medicaid | ssi | msp)

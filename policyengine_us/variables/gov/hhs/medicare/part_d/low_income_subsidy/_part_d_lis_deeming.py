@@ -71,16 +71,53 @@ def dated_ssi_receipt(person, period):
     return receives_ssi
 
 
-def reported_msp_participation(person, period, *, require_monthly_report=False):
-    """Find reported MSP payments, using dated evidence where timing matters."""
+def msp_eligible_in_month(person, month):
+    """MSP eligibility in a month: modeled from 2015, supplied before then."""
+    if month.start.year >= FIRST_MODELED_YEAR:
+        return person("msp_eligible", month)
+    # Modeled MSP eligibility needs federal Medicaid screening parameters.
+    supplied = monthly_input(person, month, "msp_eligible")
+    return person.filled_array(False) if supplied is None else supplied
+
+
+def msp_eligibility_proxy(person, period):
+    """Find MSP eligibility in any month, to stand in for participation."""
+    eligible = person.filled_array(False)
+    for month in period.get_subperiods(MONTH):
+        eligible |= msp_eligible_in_month(person, month)
+    return eligible
+
+
+def reported_msp_participation(person, period, *, require_dates=False):
+    """Find reported MSP payments, using dated evidence where timing matters.
+
+    An annual total confirms participation without its months. Where timing
+    matters, a month's share of the total counts only if the person is also
+    eligible for the program in that month.
+    """
     participates = person.filled_array(False)
     for month in period.get_subperiods(MONTH):
         payment = monthly_input(person, month, "msp")
         if payment is not None:
             received_payment = payment > 0
-            if require_monthly_report and received_payment.any():
+            if require_dates and received_payment.any():
                 allocated = payment_allocation(person, month, "msp")
                 if allocated is not None:
-                    received_payment &= ~allocated
+                    eligible = msp_eligible_in_month(person, month)
+                    received_payment &= ~allocated | eligible
             participates |= received_payment
     return participates
+
+
+def msp_amount_supplied(person, year):
+    """Whether the simulation holds an msp input for any month of the year.
+
+    A zero counts. Core stores one array for everyone, so an amount given for
+    one person reads as zero for the rest, in this household and in others.
+    """
+    # Check every month, so Core records each one the caller depends on.
+    supplied = [
+        monthly_input(person, month, "msp") is not None
+        for month in year.get_subperiods(MONTH)
+    ]
+    return any(supplied)
