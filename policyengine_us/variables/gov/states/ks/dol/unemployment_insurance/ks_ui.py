@@ -21,6 +21,8 @@ class ks_ui(Variable):
     own notes differ from these, follow these for Kansas. Kansas uses neither
     unemployment_insurance_prior_weekly_benefit_amount nor
     unemployment_insurance_wages_since_prior_benefit_year.
+    - Failing this test does not change ks_ui_weekly_benefit_amount or
+      ks_ui_maximum_benefit_amount, only what is paid.
     - A claimant who falls short: the law takes away the wages earned from the
       end of the earlier base period to the day the earlier claim was filed.
       The model refuses the whole claim. That is stricter than the law where
@@ -143,6 +145,9 @@ class ks_ui(Variable):
     - Also enter the new year's own weeks_unemployed, which otherwise keeps the
       last number entered, and ks_ui_gross_weekly_earnings, which grows with
       incomes when carried over, so enter it even if it has not changed.
+    - With several people in one simulation, once any of them has a value of an
+      input for the later year, a blank for another counts as zero or false. So
+      enter that input for all of them.
     - For a different claim, enter that claim's own history. If the claim
       described before it set up a benefit year, that year is now the earlier
       one, even if it paid nothing. If it was refused for falling short, with
