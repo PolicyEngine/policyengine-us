@@ -1482,12 +1482,39 @@ candidates:
     other: It does not count. For this test the rule says the Department "shall use both insured and non-insured wages, but shall not use income from self-employment."
   example: A claimant with an earlier benefit year has $6,000 in the high quarter and $9,000 across two base-period quarters, so the new weekly benefit amount is $240 and the test needs 8 × $240 = $1,920. Since the earlier year began, the claimant has earned $1,500 in wages and $420 from self-employment. Counting both meets the test, and 11 weeks out of work pay 10 × $240 = $2,400. Counting the $1,500 alone fails it, and the claimant gets nothing.
   pe_us:
-    follows: conflicting-source
+    follows: gap-fill
     code:
     - policyengine_us/variables/gov/states/az/des/unemployment_insurance/az_ui.py
     prs: []
   state: ruled
   note: The statute says wages must have been payable and does not say whether income from one's own business is wages. The regulation answers that question, and CONTRIBUTING.md treats regulations as law. The model tests the amount entered, and az_ui tells users to leave self-employment income out.
+- id: us-az:ui-requalifying-separation-pay
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Do severance pay, pay in place of notice and awards for time not worked count toward the eight times the weekly benefit amount that Arizona requires before it pays benefits in a later benefit year?
+  sources:
+  - kind: statute
+    citation: A.R.S. § 23-771(A)(7)
+    url: https://www.azleg.gov/ars/23/00771.htm
+  - kind: regulation
+    citation: Ariz. Admin. Code R6-3-1810(A) and (C)(2)
+    url: https://www.law.cornell.edu/regulations/arizona/Ariz-Admin-Code-SS-R6-3-1810
+  - kind: regulation
+    citation: Ariz. Admin. Code R6-3-1705(E)
+    url: https://www.law.cornell.edu/regulations/arizona/Ariz-Admin-Code-SS-R6-3-1705
+  readings:
+    statute: They do not count, because they pay for the end of the job or for time not worked. The claimant must have "performed services" after the earlier benefit year began "for which wages were payable" in the required amount, and R6-3-1810(C)(2) considers "services performed during the period".
+    other: They count. R6-3-1810(A) says the Department "shall apply the definitions of wages in R6-3-1705 for requalification under this Section", and R6-3-1705(E)(6) includes "Any other payments made on account of the employment relationship, except those listed in subsection (F) of this rule".
+  example: A claimant with an earlier benefit year has $6,000 in the high quarter and $9,000 across two base-period quarters, so the new weekly benefit amount is $240 and the test needs 8 × $240 = $1,920. Since the earlier year began, the claimant has earned $1,500 in wages and received $600 in severance. Counting both meets the test, and 11 weeks out of work pay 10 × $240 = $2,400. Counting the $1,500 alone fails it, and the claimant gets nothing.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/az/des/unemployment_insurance/az_ui.py
+    prs: []
+  state: unreviewed
+  note: The law does not settle this. The model tests the amount entered, and az_ui suggests leaving this pay out, because a claimant who passes without it passes on either reading.
 - id: us-ca:capi-payment-standard-offset
   program: capi
   years:

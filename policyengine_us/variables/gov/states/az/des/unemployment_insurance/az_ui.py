@@ -26,40 +26,58 @@ class az_ui(Variable):
       application that set up no benefit year does not count.
     - Weekly benefit amount: the new claim's (Ariz. Admin. Code
       R6-3-1810(I)(2)), which the model computes. If the state later raises it,
-      enter the corrected high-quarter wages, and the test rises with it.
-      Arizona does not use unemployment_insurance_prior_weekly_benefit_amount.
+      enter the corrected high-quarter and base-period wages, and the test
+      rises with it. Arizona does not use
+      unemployment_insurance_prior_weekly_benefit_amount.
     - Wages to count: gross wages for work done since that year began, paid or
       still owed, whether or not unemployment insurance covers the job
       (R6-3-1810(B)(1)) and whichever state the work was in. Include part-time
-      wages earned while drawing benefits. That year normally began on the
-      Sunday of the week its claim was filed (§ 23-609 and R6-3-5475(D)).
+      wages earned while drawing benefits. An Arizona benefit year normally
+      began on the Sunday of the week its claim was filed (§ 23-609,
+      R6-3-5475(D) and R6-3-1301(38)); another state's began on the date that
+      state's law sets.
     - Wages to leave out: self-employment income (R6-3-1810(B)); pay for work
       done before that year began; tips not reported to the employer in writing
-      by the tenth day of the next month (§ 23-622(B)(9)(b)); and pay for
-      weekend military drills on no more than one weekend a month
-      (§ 23-622(B)(10)). Source-conflict candidate
-      us-az:ui-requalifying-self-employment records that the statute itself
-      does not name self-employment.
+      by the tenth day of the next month (§ 23-622(B)(9)(b)); pay for National
+      Guard or reserve drill or training on no more than one weekend a month,
+      or in place of a weekend drill (§ 23-622(B)(10)); and the other pay that
+      § 23-622(B) and (D) exclude from wages, such as workers' compensation,
+      employer payments for medical coverage and pensions, tax-free meals and
+      lodging, and non-cash pay for farm work. An employee's own salary
+      deferrals into a retirement plan still count (§ 23-622(C)).
+      Source-conflict candidate us-az:ui-requalifying-self-employment records
+      that the statute itself does not name self-employment.
     - Not settled: severance, pay in place of notice, unused leave paid out at
-      the end of a job, and awards for time not worked. The rule on wages
-      includes payments made on account of the employment relationship and back
-      pay awards (R6-3-1705(E)), but the test asks for wages for services
-      performed since the earlier year began. Leaving them out is the model's
-      suggestion. Final wages, commissions and bonuses for work done since that
-      year began do count.
+      the end of a job, and awards for time not worked. The definition of wages
+      that the rule applies to this test takes in payments made on account of
+      the employment relationship and back pay awards (R6-3-1810(A) and
+      R6-3-1705(E)), which favors counting them. But the statute asks for wages
+      for services performed since the earlier year began, and the rule looks
+      to services performed in that period (R6-3-1810(C)(2)). Leaving them out
+      is the model's suggestion, because a claimant who passes without them
+      passes on either reading (source-conflict candidate
+      us-az:ui-requalifying-separation-pay). Final wages, commissions and
+      bonuses for work done since that year began do count.
     - Last day: only work before the new benefit year takes effect counts,
       normally work through the Saturday before the week the new claim is
-      filed. Later work never counts for that claim. If a later claim is
-      allowed, describe that claim; the law does not settle whether the
-      claimant can file it before the year just started ends.
+      filed. Later work never counts for that claim. The law does not settle
+      whether a claim that fails this test starts a benefit year. If it does,
+      the next year can start only with a claim filed after that one ends
+      (§ 23-609). For a later claim, describe that claim.
     - The claim-history inputs carry over: a later year without its own values
       keeps the last ones entered, in the same dollars. For a claim that
       continues past January 1, keep the history it was filed with, and do not
-      mark its own benefit year as an earlier one. Enter its base-period wages
-      again too: unlike the wages since the earlier year, they grow with
-      incomes when carried over, which can raise the weekly benefit amount and
-      so the test. For a different claim, enter that claim's own history, or
-      set the history inputs to false and zero if it is a first claim.
+      mark its own benefit year as an earlier one. Enter
+      az_ui_high_quarter_wages and az_ui_base_period_wages again too: unlike
+      the wages since the earlier year, they grow with incomes when carried
+      over, and higher high-quarter wages can raise the weekly benefit amount
+      and so the test. The model compares them with the minimum wage of the
+      simulated year, although the law uses the one in effect when the claim
+      was filed (§ 23-771(A)(6)(a)), so a claim filed in 2026 with high-quarter
+      wages from $5,908.50 to $6,103.49 that does not meet the alternate test
+      wrongly shows no benefit in 2027. For a different claim, enter that
+      claim's own history, or set the history inputs to false and zero if it is
+      a first claim.
 
     Not modeled: alternate and extended base periods, non-monetary eligibility,
     disqualifications, offsets (including pensions, severance and workers'
@@ -91,6 +109,7 @@ class az_ui(Variable):
         "https://www.law.cornell.edu/regulations/arizona/Ariz-Admin-Code-SS-R6-3-1810",
         "https://www.law.cornell.edu/regulations/arizona/Ariz-Admin-Code-SS-R6-3-1705",
         "https://www.law.cornell.edu/regulations/arizona/Ariz-Admin-Code-SS-R6-3-5475",
+        "https://www.law.cornell.edu/regulations/arizona/Ariz-Admin-Code-SS-R6-3-1301",
     )
 
     def formula_2026(person, period, parameters):

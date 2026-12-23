@@ -573,3 +573,41 @@
     az_ui_weekly_benefit_amount: 250
     az_ui_meets_requalifying_test: true
     az_ui_monetarily_eligible: true
+
+- name: Case 30, a paid earlier year and insured wages carried into 2028, one cent short.
+  period: 2028
+  input:
+    people:
+      person1:
+        az_ui_high_quarter_wages: {2026: 12_000}
+        az_ui_base_period_wages: {2026: 24_000}
+        az_ui_quarters_with_wages: {2026: 2}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_559.99}
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: AZ, 2028: AZ}
+  output:
+    # The insured wages keep the dollars entered for 2026. 8 x 320 = 2,560.
+    az_ui_weekly_benefit_amount: 320
+    az_ui_meets_requalifying_test: false
+
+- name: Case 31, a paid earlier year and insured wages carried into 2028, with enough wages.
+  period: 2028
+  input:
+    people:
+      person1:
+        az_ui_high_quarter_wages: {2026: 12_000}
+        az_ui_base_period_wages: {2026: 24_000}
+        az_ui_quarters_with_wages: {2026: 2}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_560}
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: AZ, 2028: AZ}
+  output:
+    # The insured wages keep the dollars entered for 2026. 8 x 320 = 2,560.
+    az_ui_weekly_benefit_amount: 320
+    az_ui_meets_requalifying_test: true
