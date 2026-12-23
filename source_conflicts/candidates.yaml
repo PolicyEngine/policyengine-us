@@ -11167,6 +11167,50 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12129
   state: ruled
   note: The readings give the same amount for a totally unemployed claimant, whose full payments reach the cap within 26 weeks. They differ only when partial earnings reduce the weekly payment below the weekly benefit. MDOL's 2018 guide says "You may be eligible for up to 26 full benefit payments during your Benefit Year", which counts full payments as the statute's dollar cap does, and DOL's Significant Provisions, July 2026, lists 15 to 26 benefit weeks payable for Maine. Under the statute reading the dependents' allowance also continues past 26 paid weeks, since § 1191(6) pays it "for each week of that unemployment".
+- id: us-mi:cdc-2026-income-scale-effective-date
+  program: child-care-assistance
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: When did Michigan begin applying the 2026 Child Development and Care income scale to eligibility and family contributions?
+  sources:
+  - kind: manual
+    citation: MDHHS RFT 270, CDC Income Eligibility Scale and Provider Rates, p. 3
+    url: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/RF/Public/RFT/270.pdf#page=3
+  - kind: instructions
+    citation: MDHHS RFB 2026-009, CDC Income Eligibility Scale Update, p. 1
+    url: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/RF/Public/RFB/2026-009.pdf#page=1
+  - kind: instructions
+    citation: MDHHS RFB 2026-005, CDC Income Eligibility Scale and Provider Rates, p. 1
+    url: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/RF/Public/RFB/2026-005.pdf#page=1
+  - kind: instructions
+    citation: MiLEAP CDC Income Eligibility Scale and Family Contribution chart, August 2026, p. 1
+    url: https://www.michigan.gov/mileap/-/media/Project/Websites/mileap/Documents/Early-Childhood-Education/Child-Development-and-Care/2024-docs/parent-files/CDC-Income-Eligibility-Scale-and-Family-Contribution-FCADA.pdf?hash=219BCCED3F0B90BF9722BCE4C72382D0&rev=1b4f6408d63b4272872f054c653cd711#page=1
+  readings:
+    bulletin: Apply the new scale on October 1, 2026, the effective date of the bulletin announcing the update.
+    table: Apply the new scale from January 13, 2026, the date printed above the table.
+    bridges: Apply the new scale when Bridges adopted the amounts in August 2026. The bulletin supplies no day and the August parent chart already lists the new amounts.
+  example: A size-two September applicant with $3,606 in monthly countable income is over the model's $3,526 entry limit. Under the earlier scale transition, $3,606 is the entry limit and the same household qualifies at that limit.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/entry_limit.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/exit_limit.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_1.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_2.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_3.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_4.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_5.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_6.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_7.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_8.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_9.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_10.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11465
+  state: open
+  note: The model follows the bulletin's effective date, October 1, 2026. The bulletin also says "Bridges was updated in August 2026 with the new amounts" and gives no day. The date the new limits governed eligibility determinations is unresolved. An earlier bulletin, RFB 2026-005, issued March 31, 2026, reads "Effective eligibility date updated to 10/21/2025 for current income levels."
 - id: us-mi:claim-of-right-credit-amount-and-threshold
   program: income-tax
   years:
