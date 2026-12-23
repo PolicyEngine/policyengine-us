@@ -1,0 +1,29 @@
+# Tests Florida TCA monthly unearned income.
+# Source: Florida DCF ESS Program Policy Manual 2420.0503 and 2420.0600. Unearned
+# income is averaged like earned income, and an averaged amount is rounded to the
+# nearest cent.
+
+- name: Each source's monthly average is rounded before the sources are added
+  period: 2026-04
+  input:
+    people:
+      person:
+        dividend_income: {2026: 927.10}
+        child_support_received: {2026: 926.98}
+    households:
+      home: {members: [person], state_code: {2026: FL}}
+  output:
+    # $77.25833 rounds to $77.26 and $77.24833 rounds to $77.25.
+    fl_tca_monthly_unearned_income: 154.51
+
+- name: A supplied monthly total takes the place of its sources
+  period: 2026-04
+  input:
+    people:
+      person:
+        dividend_income: {2026: 1_200}
+        tanf_gross_unearned_income: {2026-04: 40.50}
+    households:
+      home: {members: [person], state_code: {2026: FL}}
+  output:
+    fl_tca_monthly_unearned_income: 40.50

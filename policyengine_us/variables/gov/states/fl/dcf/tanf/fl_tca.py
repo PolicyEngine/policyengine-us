@@ -18,8 +18,10 @@ class fl_tca(Variable):
     documentation = """
     The grant for a full month of assistance. Florida prorates the first
     month's grant from the date of eligibility and issues it even when it is
-    below the $10 minimum (DCF 2620.0300-.0310). This variable has no
-    eligibility date, so it does not model that first partial month.
+    below the $10 minimum. It also prorates the first month's increase when a
+    person is added to the assistance group during a month (DCF
+    2620.0300-.0310). This variable has no eligibility or add date, so it
+    models neither.
     """
 
     def formula(spm_unit, period, parameters):
@@ -32,12 +34,12 @@ class fl_tca(Variable):
         # standard when countable income is negative).
         benefit = min_(max_(payment_standard - countable_income, 0), payment_standard)
 
-        # Drop cents from the deficit (FAC 65A-4.220(1); DCF 2420.0602). Round to
-        # $0.001 first, because float32 noise in the income can leave an exact
-        # $11 deficit at $10.99997. Rounding to whole cents would be too coarse:
-        # it would lift a $9.995 deficit, which the one-half disregard can leave,
-        # to $10.
-        benefit = np.floor(np.round(benefit, 3))
+        # Income is in whole cents (DCF 2420.0600) and the disregard halves
+        # earnings, so every deficit is a whole number of half cents. Snap to the
+        # nearest one to clear float32 noise, then drop the cents (FAC
+        # 65A-4.220(1); DCF 2420.0602).
+        half_cents = np.rint(benefit.astype(np.float64) * 200)
+        benefit = np.floor(half_cents / 200)
 
         # Issue only grants that meet the minimum (DCF 2620.0111.01, Step 6).
         return where(benefit >= p.minimum_benefit, benefit, 0)

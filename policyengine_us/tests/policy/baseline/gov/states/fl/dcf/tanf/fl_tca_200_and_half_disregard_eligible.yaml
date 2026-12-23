@@ -228,3 +228,25 @@
   output:
     # ($2,048.90 + $927.22) / 12 - $90 = $158.01.
     fl_tca_200_and_half_disregard_eligible: false
+
+- name: A monthly average that rounds up to the payment standard fails the applicant test
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        self_employment_income_before_lsr: {2026: 3_971.99}
+        pre_subsidy_rent: {2026: 12_000}
+      child: {age: {2026: 10}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: FL}}
+  output:
+    fl_tca_payment_standard: 241
+    # The monthly average, $330.99917, rounds to $331.00 (DCF 2420.0600).
+    # $331 - $90 = $241, which is not below the $241 payment standard, so only
+    # the $90 is disregarded. $241 - $241 = $0.
+    fl_tca_200_and_half_disregard_eligible: false
+    fl_tca_countable_income: 241
+    fl_tca: 0
