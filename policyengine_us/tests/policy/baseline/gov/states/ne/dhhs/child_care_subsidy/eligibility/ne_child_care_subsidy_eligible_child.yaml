@@ -681,8 +681,8 @@
       couple: {members: [teen, minor_father, baby], state_code: NE}
       with_mother: {members: [other_teen, other_father, other_baby, mother], state_code: NE}
   output:
-    # In the first home, only the teen's partner could stand in for an adult. The
-    # fathers are over the age limit.
+    # In the first home, only the teen's partner could stand in for an adult. In the
+    # second, the teen's own mother does. The fathers are over the age limit.
     ne_child_care_subsidy_eligible_child: [false, false, true, true, false, true, false]
 
 - name: A mother entered as the spouse of a head in another SPM unit still counts for her son

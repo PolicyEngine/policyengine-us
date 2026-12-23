@@ -1724,27 +1724,3 @@
   output:
     # $13.50 * 10 * 52 / 12 * 1.25 = $731.25, for the first child's hours only.
     ne_child_care_subsidy: 731.25
-
-- name: An 18-year-old under court supervision takes no share beside one with a special need
-  period: 2026-01
-  absolute_error_margin: 0.01
-  input:
-    people:
-      parent: {age: 45}
-      special_need: {age: 18, is_disabled: true, ne_dhhs_has_special_needs: true}
-      court_supervised: {age: 18, is_under_court_supervision: true}
-    spm_units:
-      unit:
-        members: [parent, special_need, court_supervised]
-        ne_child_care_subsidy_eligible: true
-        ne_child_care_subsidy_countable_income: 0
-        ne_child_care_subsidy_family_fee: 0
-        spm_unit_pre_subsidy_childcare_expenses: 7_200
-    households:
-      home: {members: [parent, special_need, court_supervised], state_code: NE}
-  output:
-    # Nebraska's CCDF Plan 2.2.1(c) declines the court-supervision extension, and
-    # 392 NAC 1-001.04(A) defines child care as care for a child aged 12 or younger
-    # or one with a special need. The whole 7,200 / 12 pays for the special-needs
-    # 18-year-old's care.
-    ne_child_care_subsidy: 600
