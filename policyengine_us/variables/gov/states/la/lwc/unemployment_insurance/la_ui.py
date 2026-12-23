@@ -22,9 +22,13 @@ class la_ui(Variable):
     follow these for Louisiana. A claimant marked as paid whose wages are left
     at zero gets no benefits. One who falls short gets none either, but failing
     this test does not change la_ui_weekly_benefit_amount, la_ui_weekly_payable
-    or la_ui_maximum_benefit_amount. That claim still starts a benefit year
-    (R.S. 23:1472(6)), and the state's handbook says a claimant cannot file a
-    new claim until it ends.
+    or la_ui_maximum_benefit_amount. As the model reads R.S. 23:1472(6), a claim
+    that meets the base-period tests and fails only this one still starts a
+    benefit year, and the state's handbook says a claimant cannot file a new
+    claim until it ends. A claim without the insured wages that R.S. 23:1600(5)
+    requires (base-period wages of at least 1.5 times high-quarter wages) does
+    not start a later benefit year. Whether one that falls short only of the
+    $1,200 minimum does is not settled.
     - Which earlier year: the last one that paid benefits under Louisiana's
       law, a combined-wage claim that Louisiana paid included
       (20 C.F.R. § 616.8(a)). One partial payment is enough. A year that paid
