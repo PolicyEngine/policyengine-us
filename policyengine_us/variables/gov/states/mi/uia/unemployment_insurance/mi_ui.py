@@ -39,11 +39,15 @@ class mi_ui(Variable):
       began. That year began on the Sunday of the week its claim took effect,
       which can be before the day of filing (Mich. Admin. Code R 421.211(1)).
     - Count pay received by the day the new claim is filed. Pay still unpaid
-      21 days after its pay period ended counts as received on that 21st day
-      (MCL 421.44(1)); leave out other pay not yet received. The law does not
-      name the cutoff day; these instructions use the filing day. Later work
-      does not repair that claim, but a claimant can file again after earning
-      enough. Then describe the later claim.
+      21 days after its pay period ended counts as received on that 21st day.
+      Back pay that an employer or legal authority assigns to particular weeks
+      counts as paid in the calendar quarter of those weeks, so include the
+      part for weeks between the start of the prior benefit year and the
+      filing day, even if it arrives later (MCL 421.44(1)). Leave out other
+      pay not yet received. The law does not name the cutoff day; these
+      instructions use the filing day. Later work does not repair that claim,
+      but a claimant can file again after earning enough. Then describe the
+      later claim.
     - Only the most recent earlier benefit year is tested. The law does not
       settle whether an older paid year counts when the most recent one had no
       payment.
