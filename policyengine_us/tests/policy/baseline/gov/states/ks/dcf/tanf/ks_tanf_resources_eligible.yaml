@@ -41,6 +41,13 @@
   output:
     ks_tanf_resources_eligible: false
 
+# $2,750.01 is $0.01 above the limit that starts October 1, 2022 (KEESM Revision 107).
+- name: October 2022 resources a cent above the new limit
+  period: 2022
+  input: {state_code: KS, spm_unit_cash_assets: 2_750.01}
+  output:
+    ks_tanf_resources_eligible: {2022-10: false}
+
 # $2,750 equals the September 2024 limit.
 - name: September 2024 resources at the limit
   period: 2024

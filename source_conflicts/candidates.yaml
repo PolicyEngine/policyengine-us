@@ -7456,6 +7456,52 @@ candidates:
   note: 'PE-US follows the manual: Kansas''s age limit is 19 from 2014 and its student option is off, and the age-limit
     comment records the S25 student-option election (age_limit.yaml, student_option.yaml). Verify applicable versions
     of the state-plan/manual conflict, for which no statute is supplied.'
+- id: us-ks:tanf-resource-limit-equality
+  program: tanf
+  years:
+    from: 2024
+    to: 2026
+    type: federal-fiscal
+  question: Does a Kansas TANF family whose nonexempt resources equal the resource limit ($2,750 through September 2024,
+    $3,000 from October 2024) pass the resource test?
+  sources:
+  - kind: regulation
+    citation: K.A.R. 30-4-107, as amended May 3, 2019
+    url: https://www.sos.ks.gov/publications/KAR/2022/2022_KAR_Volumes_Book_3.pdf#page=32
+  - kind: manual
+    citation: KEESM 5110, July 2024 edition ($2,750)
+    url: https://content.dcf.ks.gov/ees/KEESM/Robo07-24/Robo_07_01_24/keesm5000.htm#5110
+  - kind: manual
+    citation: KEESM 5110, October 2025 edition ($3,000)
+    url: https://content.dcf.ks.gov/ees/KEESM/Robo10-25/Robo_10_01_25/keesm5000.htm#5110
+  - kind: plan
+    citation: Kansas TANF State Plan FFY 2024-2026, page 28
+    url: https://www.dcf.ks.gov/services/ees/Documents/Reports/TANF%20State%20Plan%20FFY%202024%20-%202026.pdf#page=28
+  readings:
+    statute: K.S.A. 39-709 gives no dollar limit or comparison for TANF. K.A.R. 30-4-107 lets a family own nonexempt
+      property whose value "shall not exceed" the limit and makes the family ineligible for a value "in excess of this
+      amount", so resources equal to the limit pass. KEESM 5110 also says resources "shall not exceed" the limit.
+    other: The state plan lists "Household assets of less than $2,750" among the resources it exempts. Read as the
+      resource test, that wording fails resources equal to the limit.
+  example: In September 2024 an Allen County parent and child with no income and exactly $2,750 of resources receive $309
+    under the regulation and nothing if the state plan's wording is the test.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ks/dcf/tanf/eligibility/ks_tanf_resources_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11469
+  state: ruled
+  note: 'Follows the regulation under "Regulations are law" in CONTRIBUTING.md. The readings differ only when resources
+    equal the limit to the cent. Two cases in ks_tanf_resources_eligible.yaml pin that point: "September 2024 resources
+    at the limit" and "Case 2, resources at limit." The plan DCF posts still says $2,750, although the limit rose to
+    $3,000 in October 2024. DCF''s policies page lists no other TANF plan, so other years are unchecked. A separate
+    question about the dollar amounts is not settled here. K.A.R. 30-4-107 points to amounts "prescribed by the secretary
+    of the United States department of health and human services pursuant to 7 U.S.C. 2014(c)", but section 2014(c) sets
+    SNAP income standards and section 2014(g) sets SNAP resource limits. PE-US takes its amounts from KEESM 5110, which
+    equal the SNAP limit in KEESM 5120 for a household with no elderly or disabled member. The four texts are captured
+    in source_conflicts/sources/us-ks/ (kar-30-4-107.txt, keesm-5110-2024-07.txt, keesm-5110-2025-10.txt and
+    tanf-state-plan-2024-2026-p28.txt).'
 - id: us-ks:ui-waiting-week-payment
   program: unemployment-insurance
   years:

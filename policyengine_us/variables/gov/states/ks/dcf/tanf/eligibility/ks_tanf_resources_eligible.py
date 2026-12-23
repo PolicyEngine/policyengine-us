@@ -7,8 +7,9 @@ class ks_tanf_resources_eligible(Variable):
     label = "Kansas TANF resource eligibility"
     definition_period = MONTH
     reference = (
+        # K.A.R. 30-4-107
+        "https://www.sos.ks.gov/publications/KAR/2022/2022_KAR_Volumes_Book_3.pdf#page=32",
         "https://content.dcf.ks.gov/ees/keesm/current/keesm5000.htm#5110",
-        "https://content.dcf.ks.gov/ees/keesm/current/keesm5000.htm",
     )
     defined_for = StateCode.KS
 
