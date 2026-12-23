@@ -648,3 +648,62 @@
   output:
     # The mother's spouse, the head, is away. The other household enters its head.
     ne_child_care_subsidy_eligible_child: [true, false, false, false]
+
+- name: A minor parent may be the head when an 18-year-old is entered as the head's partner
+  period: 2026-01
+  input:
+    people:
+      teen: {age: 18, is_unmarried_partner_of_household_head: true, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      minor_father: {age: 17, own_children_in_household: 1, immigration_status: CITIZEN}
+      baby: {age: 1, immigration_status: CITIZEN}
+      other_teen: {age: 18, is_unmarried_partner_of_household_head: true, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      other_father: {age: 17, own_children_in_household: 1, immigration_status: CITIZEN}
+      other_baby: {age: 1, immigration_status: CITIZEN}
+      mother: {age: 45}
+    marital_units:
+      teen: {members: [teen]}
+      minor_father: {members: [minor_father]}
+      baby: {members: [baby]}
+      other_teen: {members: [other_teen]}
+      other_father: {members: [other_father]}
+      other_baby: {members: [other_baby]}
+      mother: {members: [mother]}
+    tax_units:
+      teen: {members: [teen]}
+      minor_father: {members: [minor_father, baby]}
+      other_teen: {members: [other_teen]}
+      other_father: {members: [other_father, other_baby]}
+      mother: {members: [mother]}
+    spm_units:
+      couple: {members: [teen, minor_father, baby]}
+      with_mother: {members: [other_teen, other_father, other_baby, mother]}
+    households:
+      couple: {members: [teen, minor_father, baby], state_code: NE}
+      with_mother: {members: [other_teen, other_father, other_baby, mother], state_code: NE}
+  output:
+    # In the first home, only the teen's partner could stand in for an adult. The
+    # fathers are over the age limit.
+    ne_child_care_subsidy_eligible_child: [false, false, true, true, false, true, false]
+
+- name: A mother entered as the spouse of a head in another SPM unit still counts for her son
+  period: 2026-01
+  input:
+    people:
+      head: {age: 50, is_household_head: true}
+      mother: {age: 45, is_household_spouse: true}
+      son: {age: 18, is_tax_unit_dependent: false, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+    marital_units:
+      head: {members: [head]}
+      mother: {members: [mother]}
+      son: {members: [son]}
+    tax_units:
+      head: {members: [head]}
+      mother: {members: [mother]}
+      son: {members: [son]}
+    spm_units:
+      head: {members: [head]}
+      family: {members: [mother, son]}
+    households:
+      home: {members: [head, mother, son], state_code: NE}
+  output:
+    ne_child_care_subsidy_eligible_child: [false, false, true]
