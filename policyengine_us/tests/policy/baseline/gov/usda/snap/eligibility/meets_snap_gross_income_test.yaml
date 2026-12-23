@@ -373,3 +373,126 @@
         state_code: {2017: TX}
   output: {snap_unit_size: 3, snap_gross_test_income: 2185, has_snap_elderly_disabled_member: false,
     meets_snap_gross_income_test: false}
+
+# How the state rounds income decides these cases. The FY 2026 limits are $2,292
+# for two people and $3,483 for four.
+
+- name: An Ohio family 49 cents over the limit passes, because Ohio drops the cents of income
+  # OAC 5101:4-4-31(T). PolicyEngine/policyengine-us#10866.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: &family
+      earner: {age: 35, employment_income: {2026: 41_801.88}, weekly_hours_worked_before_lsr: 40} # 3,483.49 a month
+      spouse: {age: 35, weekly_hours_worked_before_lsr: 40}
+      older: {age: 8, is_tax_unit_dependent: true}
+      younger: {age: 6, is_tax_unit_dependent: true}
+    spm_units: &family_unit
+      spm_unit:
+        members: [earner, spouse, older, younger]
+        housing_cost: 0
+        snap_utility_allowance: 0
+        tanf: 0
+    tax_units: &family_tax_unit
+      tax_unit:
+        members: [earner, spouse, older, younger]
+    households:
+      household:
+        members: [earner, spouse, older, younger]
+        state_code: OH
+  output:
+    snap_gross_test_income: 3_483
+    meets_snap_gross_income_test: true
+    # 3,483 - 696 (696.60 without its cents) - 223
+    snap_net_income: 2_564
+    # 994 - 770 (769.20 rounded up)
+    snap_normal_allotment: 224
+
+- name: An Oregon family 49 cents over the limit passes, because Oregon rounds income to the nearest dollar
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: *family
+    spm_units: *family_unit
+    tax_units: *family_tax_unit
+    households:
+      household:
+        members: [earner, spouse, older, younger]
+        state_code: OR
+  output:
+    snap_gross_test_income: 3_483
+    meets_snap_gross_income_test: true
+
+- name: A Texas family 49 cents over the limit fails, because Texas tests income with its cents
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: *family
+    spm_units: *family_unit
+    tax_units: *family_tax_unit
+    households:
+      household:
+        members: [earner, spouse, older, younger]
+        state_code: TX
+  output:
+    snap_gross_test_income: 3_483.49
+    meets_snap_gross_income_test: false
+
+- name: An Oregon couple 50 cents over the limit fails
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      earner: {age: 40, employment_income: {2026: 27_510}, weekly_hours_worked_before_lsr: 40} # 2,292.50 a month
+      spouse: {age: 40, weekly_hours_worked_before_lsr: 40}
+    spm_units:
+      spm_unit:
+        members: [earner, spouse]
+    households:
+      household:
+        members: [earner, spouse]
+        state_code: OR
+  output:
+    snap_gross_income: 2_293
+    meets_snap_gross_income_test: false
+
+- name: A New Jersey couple at the limit passes, though rounding each wage up adds a dollar
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 40, employment_income: {2026: 13_746}, weekly_hours_worked_before_lsr: 40} # 1,145.50 a month
+      second: {age: 40, employment_income: {2026: 13_758}, weekly_hours_worked_before_lsr: 40} # 1,146.50 a month
+    spm_units:
+      spm_unit:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+        state_code: NJ
+  output:
+    # 1,146 + 1,147
+    snap_gross_income: 2_293
+    # 1,145.50 + 1,146.50
+    snap_gross_test_income: 2_292
+    meets_snap_gross_income_test: true
+
+- name: An Oregon couple at the limit passes, though rounding earned and unearned income up adds a dollar
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      earner: {age: 40, employment_income: {2026: 24_006}, weekly_hours_worked_before_lsr: 40} # 2,000.50 a month
+      spouse: {age: 40, alimony_income: {2026: 3_498}, weekly_hours_worked_before_lsr: 40} # 291.50 a month
+    spm_units:
+      spm_unit:
+        members: [earner, spouse]
+    households:
+      household:
+        members: [earner, spouse]
+        state_code: OR
+  output:
+    # 2,001 + 292
+    snap_gross_income: 2_293
+    snap_gross_test_income: 2_292
+    meets_snap_gross_income_test: true

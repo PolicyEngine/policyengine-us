@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
+    DROP_CENTS,
+    ROUND_HALF_UP,
+    round_snap_amount,
+    snap_rounding,
+)
 
 
 class snap_net_income(Variable):
@@ -10,22 +16,18 @@ class snap_net_income(Variable):
     unit = USD
     reference = (
         "https://uscode.house.gov/us/usc/t7/s2014/",
-        # 7 CFR 273.10(e)(1)(ii)(A).
-        "https://www.ecfr.gov/current/title-7/section-273.10#p-273.10(e)(1)(ii)(A)",
+        # 7 CFR 273.10(e)(1)(ii).
+        "https://www.ecfr.gov/current/title-7/section-273.10#p-273.10(e)(1)(ii)",
     )
 
-    def formula(spm_unit, period):
+    def formula(spm_unit, period, parameters):
         gross_income = spm_unit("snap_gross_income", period)
         deductions = spm_unit("snap_deductions", period)
         net_income = max_(0, gross_income - deductions)
-        # 7 CFR 273.10(e)(1)(ii)(A): round net income to the nearest dollar
-        # (1-49 cents down, 50-99 cents up), so use half-up rounding rather
-        # than np.round's round-half-to-even. This is the rounding option
-        # PolicyEngine applies for all states; states may instead elect
-        # their TANF rounding procedure under 273.10(e)(1)(ii)(B).
-        # 273.10(e)(1)(ii)(A) states the rule in whole cents, so net income
-        # is rounded to cents first and the effective dollar boundary is
-        # X.495. Rounding to cents also absorbs single-precision error on an
-        # exact 50-cent amount (e.g. 1,305.50 stored as 1,305.4999), matching
-        # snap_expected_contribution.
-        return np.floor(np.round(net_income, 2) + 0.5)
+        # A state that keeps cents rounds net income to the nearest dollar, 50
+        # cents up. In the other states, income and deductions are whole dollars
+        # already, unless entered with cents.
+        method = snap_rounding(spm_unit, period, parameters).amount
+        return round_snap_amount(
+            net_income, where(method == DROP_CENTS, DROP_CENTS, ROUND_HALF_UP)
+        )

@@ -1,0 +1,13 @@
+description: These states round the share of earned income left after the earned income deduction, rather than the deduction, under the Supplemental Nutrition Assistance Program.
+values:
+  2005-01-01:
+    # Line 8: "Enter 80 percent of the amount on line 3. Drop cents." So the
+    # deduction rounds up.
+    - MI
+metadata:
+  unit: list
+  period: month
+  label: States rounding SNAP earned income after the deduction
+  reference:
+    - title: "Michigan Bridges Eligibility Manual 556, Computing the SNAP Budget #page 2-6"
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/556.pdf#page=2

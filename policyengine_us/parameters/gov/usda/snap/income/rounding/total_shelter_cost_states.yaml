@@ -1,0 +1,43 @@
+description: These states round total shelter costs before subtracting half of income under the Supplemental Nutrition Assistance Program.
+# Oregon rounds only the balance (OAR 461-160-0430(1)(e)(B)(iii)). Alabama's rule
+# keeps the cents of shelter costs, and Massachusetts's doesn't mention them. There,
+# only the deduction rounds, as 7 CFR 273.10(e)(1)(ii) allows.
+values:
+  2005-01-01:
+    # "Drop cents from the total"
+    - IL
+    # "Drop the cents from the total shelter and medical costs before
+    # determining the shelter and/or medical deduction."
+    - MD
+    # Line 34: "Round down if cents are 01 - 49, round up if cents are 50 -
+    # 99."
+    - MI
+    # (c)1 lists "Total shelter costs".
+    - NJ
+    # "The cents will be dropped from the total cost prior to determining the
+    # AG's net monthly income."
+    - OH
+    # "applied to all calculations including shelter and medical computations"
+    - PA
+    # "individual shelter and medical costs will not be rounded until the
+    # monthly amount is determined"
+    - TN
+metadata:
+  unit: list
+  period: month
+  label: States rounding total SNAP shelter costs
+  reference:
+    - title: Illinois IDHS WAG 13-02-00, Computing Gross and Net Monthly Income
+      href: https://www.dhs.state.il.us/page.aspx?item=16176
+    - title: Maryland SNAP Manual 213.6, Rounding, July 2023 (section page 10)
+      href: https://dhs.maryland.gov/documents/FIA/Manuals/Supplemental%20Nutrition%20Assistance%20Program%20(SNAP)/213%20Determining%20Income%20Deductions/213-Determining-Income-Deductions-JULY%202023.MW.docx
+    - title: "Michigan Bridges Eligibility Manual 556, Computing the SNAP Budget #page 2-6"
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/556.pdf#page=2
+    - title: New Jersey N.J.A.C. 10:87-6.16(b) and (c)
+      href: https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-87-6-16
+    - title: "Ohio Administrative Code 5101:4-4-31(T) and (U), effective April 1, 2026 #page 9-10"
+      href: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/4/4/5101$4-4-31_20260401.pdf#page=9
+    - title: Pennsylvania 55 Pa. Code 501.9(c) and (d)
+      href: https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/055/chapter501/s501.9.html
+    - title: Tennessee Rule 1240-01-04-.17(3)
+      href: https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1240-01-04-.17

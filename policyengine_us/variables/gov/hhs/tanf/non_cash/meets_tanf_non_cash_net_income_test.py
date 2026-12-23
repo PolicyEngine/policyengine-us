@@ -38,7 +38,7 @@ class meets_tanf_non_cash_net_income_test(Variable):
         net_limit_applies = where(
             hheod, hheod_applies, applies.non_hheod[state].astype(bool)
         )
-        net_income = spm_unit("snap_net_income", period)
+        net_income = spm_unit("snap_net_test_income", period)
         net_limit = parameters(period).gov.usda.snap.income.limit.net
         # The state's BBCE net test uses the federal SNAP net standard: the
         # FNS table built per 7 CFR 273.9(a)(3)(ii), including the separately

@@ -1,0 +1,387 @@
+# One household budgeted under each state's rounding rule. Expected values are
+# worked by hand from the rule cited in
+# parameters/gov/usda/snap/income/rounding/method.yaml.
+#
+# A couple with a child, in January 2026:
+#   wages            1,000.55 and 500.60 a month
+#   alimony          300.50 and 200.50
+#   child care       120.45
+#   rent             900.65, no utility costs
+#   standard deduction 209, maximum allotment 785
+
+- name: Texas keeps the cents of every amount and rounds net income
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: &people
+      first: {age: 40, employment_income: {2026: 12_006.60}, alimony_income: {2026: 3_606}, weekly_hours_worked_before_lsr: 40}
+      second: {age: 38, employment_income: {2026: 6_007.20}, alimony_income: {2026: 2_406}, weekly_hours_worked_before_lsr: 40}
+      child: {age: 8, is_tax_unit_dependent: true}
+    spm_units: &spm_units
+      spm_unit:
+        members: [first, second, child]
+        childcare_expenses: {2026: 1_445.40}
+        housing_cost: {2026: 10_807.80}
+        snap_utility_allowance: 0
+        tanf: 0
+    tax_units: &tax_units
+      tax_unit:
+        members: [first, second, child]
+    households:
+      household:
+        members: [first, second, child]
+        state_code: TX
+  output:
+    snap_earned_income: 1_501.15
+    snap_unearned_income: 501
+    snap_gross_income: 2_002.15
+    snap_gross_test_income: 2_002.15
+    snap_earned_income_deduction: 300.23
+    snap_dependent_care_deduction: 120.45
+    # 2,002.15 - 300.23 - 209 - 120.45
+    snap_net_income_pre_shelter: 1_372.47
+    # 900.65 - 686.235
+    snap_excess_shelter_expense_deduction: 214.415
+    # 1,158.055
+    snap_net_income: 1_158
+    # 30% is 347.40.
+    snap_expected_contribution: 348
+    snap_normal_allotment: 437
+
+- name: Oregon rounds the income totals, each deduction and the shelter balance
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: *people
+    spm_units: *spm_units
+    tax_units: *tax_units
+    households:
+      household:
+        members: [first, second, child]
+        state_code: OR
+  output:
+    # The rule doesn't say to round each wage first: 1,501.15 rounds once.
+    snap_earned_income: 1_501
+    snap_unearned_income: 501
+    snap_gross_income: 2_002
+    # 300.20
+    snap_earned_income_deduction: 300
+    snap_dependent_care_deduction: 120
+    # 2,002 - 300 - 209 - 120
+    snap_net_income_pre_shelter: 1_373
+    # 900.65 - 686.50 = 214.15. "The rounded balance is the deduction"
+    # (OAR 461-160-0430(1)(e)(B)(iii)).
+    snap_excess_shelter_expense_deduction: 214
+    snap_net_income: 1_159
+    # 30% is 347.70.
+    snap_expected_contribution: 348
+    snap_normal_allotment: 437
+
+- name: Pennsylvania rounds total shelter costs before subtracting half of income
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: *people
+    spm_units: *spm_units
+    tax_units: *tax_units
+    households:
+      household:
+        members: [first, second, child]
+        state_code: PA
+  output:
+    snap_earned_income: 1_501
+    snap_unearned_income: 501
+    snap_net_income_pre_shelter: 1_373
+    # 901 - 686.50 = 214.50
+    snap_excess_shelter_expense_deduction: 215
+    snap_net_income: 1_158
+    snap_normal_allotment: 437
+
+- name: New Jersey rounds each person's income before adding it
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: *people
+    spm_units: *spm_units
+    tax_units: *tax_units
+    households:
+      household:
+        members: [first, second, child]
+        state_code: NJ
+  output:
+    # 1,001 + 501
+    snap_earned_income: 1_502
+    # 301 + 201
+    snap_unearned_income: 502
+    snap_gross_income: 2_004
+    # The limit is compared with actual income, which is lower.
+    snap_gross_test_income: 2_002.15
+    # 300.40
+    snap_earned_income_deduction: 300
+    snap_dependent_care_deduction: 120
+    # 2,004 - 300 - 209 - 120
+    snap_net_income_pre_shelter: 1_375
+    # 901 - 687.50 = 213.50
+    snap_excess_shelter_expense_deduction: 214
+    snap_net_income: 1_161
+    # 30% is 348.30.
+    snap_expected_contribution: 349
+    snap_normal_allotment: 436
+
+- name: Alabama rounds each income amount and keeps the cents of shelter costs until the deduction
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: *people
+    spm_units: *spm_units
+    tax_units: *tax_units
+    households:
+      household:
+        members: [first, second, child]
+        state_code: AL
+  output:
+    snap_earned_income: 1_502
+    snap_unearned_income: 502
+    snap_net_income_pre_shelter: 1_375
+    # 900.65 - 687.50 = 213.15
+    snap_excess_shelter_expense_deduction: 213
+    snap_net_income: 1_162
+    # 30% is 348.60.
+    snap_normal_allotment: 436
+
+- name: Tennessee rounds at every step
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: *people
+    spm_units: *spm_units
+    tax_units: *tax_units
+    households:
+      household:
+        members: [first, second, child]
+        state_code: TN
+  output:
+    snap_earned_income: 1_502
+    snap_unearned_income: 502
+    snap_net_income_pre_shelter: 1_375
+    # 901 - 687.50 = 213.50
+    snap_excess_shelter_expense_deduction: 214
+    snap_net_income: 1_161
+    snap_normal_allotment: 436
+
+- name: Ohio drops the cents of each amount
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: *people
+    spm_units: *spm_units
+    tax_units: *tax_units
+    households:
+      household:
+        members: [first, second, child]
+        state_code: OH
+  output:
+    # 1,000 + 500
+    snap_earned_income: 1_500
+    # 300 + 200
+    snap_unearned_income: 500
+    snap_gross_income: 2_000
+    snap_gross_test_income: 2_000
+    snap_earned_income_deduction: 300
+    snap_dependent_care_deduction: 120
+    # 2,000 - 300 - 209 - 120
+    snap_net_income_pre_shelter: 1_371
+    # 900 - 685, half of 1,371 without its 50 cents
+    snap_excess_shelter_expense_deduction: 215
+    snap_net_income: 1_156
+    # 30% is 346.80.
+    snap_expected_contribution: 347
+    snap_normal_allotment: 438
+
+- name: Michigan drops the cents of income but rounds total shelter costs to the nearest dollar
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: *people
+    spm_units: *spm_units
+    tax_units: *tax_units
+    households:
+      household:
+        members: [first, second, child]
+        state_code: MI
+  output:
+    snap_earned_income: 1_500
+    snap_unearned_income: 500
+    snap_net_income_pre_shelter: 1_371
+    # BEM 556 lines 34-36: 901 - 685
+    snap_excess_shelter_expense_deduction: 216
+    snap_net_income: 1_155
+    # 30% is 346.50.
+    snap_normal_allotment: 438
+
+# Budgets that a state agency printed or decided.
+
+- name: Illinois's printed budget for Mr. X
+  # IDHS WAG 13-02-00, "Expenses Deducted in the Net Income Calculation":
+  # wages of $1,500, rent of $846.24 and the $67 telephone standard. The page
+  # uses a $205 standard deduction.
+  period: 2025-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person: {age: {2025: 40}, employment_income: {2025: 18_000}, weekly_hours_worked_before_lsr: {2025: 40}}
+    spm_units:
+      spm_unit:
+        members: [person]
+        housing_cost: {2025: 10_154.88}
+        snap_utility_allowance: 67
+        snap_standard_deduction: 205
+    households:
+      household:
+        members: [person]
+        state_code: {2025: IL}
+  output:
+    # $1,500 x .80 = $1,200
+    snap_earned_income_deduction: 300
+    snap_net_income_pre_shelter: 995
+    # $913 ($846 + $67) - $497 (half of $995)
+    snap_excess_shelter_expense_deduction: 416
+    snap_net_income: 579
+    snap_normal_allotment: 124
+
+- name: Illinois's printed budget for Mr. T
+  # WAG 13-02-00, Example 1: wages of $2,169, rent of $500 and the $546 utility
+  # standard.
+  period: 2025-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person: {age: {2025: 40}, employment_income: {2025: 26_028}, weekly_hours_worked_before_lsr: {2025: 40}}
+    spm_units:
+      spm_unit:
+        members: [person]
+        housing_cost: {2025: 6_000}
+        snap_utility_allowance: 546
+        snap_standard_deduction: 205
+    households:
+      household:
+        members: [person]
+        state_code: {2025: IL}
+  output:
+    # $2,169 x .80 = $1,735.20, "(round up)" to $1,736
+    snap_earned_income_deduction: 433
+    snap_net_income_pre_shelter: 1_531
+    # $1,046 - $765, half of $1,531 without its 50 cents
+    snap_excess_shelter_expense_deduction: 281
+    snap_net_income: 1_250
+
+- name: Missouri's printed budget for a family of five
+  # DSS, Manually Calculating a SNAP Budget (10/2026), Example 2: wages of $731,
+  # disability benefits of $864, child care of $216.65, and $627 of rent and
+  # utility standard. Its last line prints 820.02 where 964.15 - 144.93 is
+  # 819.22. The allotment is $971 either way.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 40}, employment_income: {2026: 8_772}, disability_benefits: {2026: 10_368}, weekly_hours_worked_before_lsr: {2026: 40}}
+      other: {age: {2026: 40}, weekly_hours_worked_before_lsr: {2026: 40}}
+      child1: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      child2: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}}
+      child3: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      spm_unit:
+        members: [parent, other, child1, child2, child3]
+        childcare_expenses: {2026: 2_599.80}
+        housing_cost: {2026: 1_200}
+        snap_utility_allowance: 527
+        tanf: {2026: 0}
+    tax_units:
+      tax_unit:
+        members: [parent, other, child1, child2, child3]
+    households:
+      household:
+        members: [parent, other, child1, child2, child3]
+        state_code: {2026: MO}
+  output:
+    snap_earned_income_deduction: 146.20
+    # 1,448.80 - 268 - 216.65
+    snap_net_income_pre_shelter: 964.15
+    # 627 - 482.075
+    snap_excess_shelter_expense_deduction: 144.925
+    snap_net_income: 819
+    snap_normal_allotment: 971
+
+- name: Massachusetts's sample household under the rule's rounding
+  # DTA, How to Calculate SNAP Benefits: wages of $2,500, child support of $500,
+  # $250 of child care, $600 of rent and the $945 utility standard. DTA's page
+  # keeps the cents of the shelter deduction ($528.50) and net income
+  # ($1,504.50). 106 CMR 364.500 rounds them. Both give $356.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 35}, employment_income: {2026: 30_000}, child_support_received: {2026: 6_000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      older: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      younger: {age: {2026: 7}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      spm_unit:
+        members: [parent, older, younger]
+        childcare_expenses: {2026: 3_000}
+        housing_cost: {2026: 7_200}
+        snap_utility_allowance: 945
+        tanf: {2026: 0}
+    tax_units:
+      tax_unit:
+        members: [parent, older, younger]
+    households:
+      household:
+        members: [parent, older, younger]
+        state_code: {2026: MA}
+  output:
+    snap_gross_income: 3_000
+    snap_earned_income_deduction: 500
+    # 3,000 - 500 - 217 - 250
+    snap_net_income_pre_shelter: 2_033
+    # 1,545 - 1,016.50 = 528.50
+    snap_excess_shelter_expense_deduction: 529
+    snap_net_income: 1_504
+    # 30% is 451.20.
+    snap_expected_contribution: 452
+    snap_normal_allotment: 356
+
+- name: The New Jersey household in R.J. v. Essex under the rule's rounding
+  # OAL Dkt. No. HPW 01366-24, final decision May 9, 2024: benefits of $2,468 and
+  # $1,233, $175 of medical expenses, a mortgage "rounded up to the nearest
+  # dollar" of $2,288 and the $850 utility standard. The decision keeps the 50
+  # cents of the shelter deduction ($1,456.50) and of net income ($1,906.50).
+  # N.J.A.C. 10:87-6.16(c) rounds "shelter cost deductions".
+  period: 2023-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2023: 45}, is_usda_disabled: {2023: true}, social_security_disability: {2023: 29_616}, other_medical_expenses: {2023: 2_100}}
+      child: {age: {2023: 12}, is_tax_unit_dependent: {2023: true}, social_security_dependents: {2023: 14_796}}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        housing_cost: {2023: 27_455.88} # 2,287.99 a month
+        snap_utility_allowance: 850
+        tanf: {2023: 0}
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2023: NJ}
+  output:
+    snap_unearned_income: 3_701
+    snap_excess_medical_expense_deduction: 140
+    # 3,701 - 198 - 140
+    snap_net_income_pre_shelter: 3_363
+    # 3,138 - 1,681.50 = 1,456.50
+    snap_excess_shelter_expense_deduction: 1_457
+    snap_net_income: 1_906
+    # The limit for two people is $1,644.
+    meets_snap_net_income_test: false
