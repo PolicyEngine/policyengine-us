@@ -1,1 +1,1 @@
-Excluded licensed foster parents' income from Idaho Child Care Program income eligibility for foster-only applications, including when their own children do not need care.
+Excluded the income of people entered as licensed foster parents from Idaho Child Care Program countable income when only foster children need care.
