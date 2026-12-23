@@ -529,3 +529,50 @@
     # The three mothers count. The first shares her child's return, the second's
     # child is a dependent, and the third's marital unit names her spouse.
     ne_child_care_subsidy_eligible_child: [true, false, true, false, false, true, false, false, false, false, true]
+
+- name: A mother who is the household head's partner still counts for her own child
+  period: 2026-01
+  input:
+    people:
+      teen: {age: 18, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      mother: {age: 45, is_unmarried_partner_of_household_head: true}
+      her_partner: {age: 47}
+      other_teen: {age: 18, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      other_mother: {age: 45, is_unmarried_partner_of_household_head: true}
+      other_partner: {age: 47}
+    marital_units:
+      teen: {members: [teen]}
+      mother: {members: [mother]}
+      her_partner: {members: [her_partner]}
+      other_teen: {members: [other_teen]}
+      other_mother: {members: [other_mother]}
+      other_partner: {members: [other_partner]}
+    spm_units:
+      together: {members: [teen, mother, her_partner]}
+      apart: {members: [other_teen, other_mother]}
+      other_partner: {members: [other_partner]}
+    households:
+      together: {members: [teen, mother, her_partner], state_code: NE}
+      apart: {members: [other_teen, other_mother, other_partner], state_code: NE}
+  output:
+    # No one is entered as the head, and the mother's partner may be the head.
+    ne_child_care_subsidy_eligible_child: [true, false, false, true, false, false]
+
+- name: The household head entered is the partner even when a friend lives there too
+  period: 2026-01
+  input:
+    people:
+      teen: {age: 18, is_unmarried_partner_of_household_head: true, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      boyfriend: {age: 22, is_household_head: true}
+      friend: {age: 18}
+    marital_units:
+      teen: {members: [teen]}
+      boyfriend: {members: [boyfriend]}
+      friend: {members: [friend]}
+    spm_units:
+      home: {members: [teen, boyfriend, friend]}
+    households:
+      home: {members: [teen, boyfriend, friend], state_code: NE}
+  output:
+    # The boyfriend is the only adult aged 19 or older.
+    ne_child_care_subsidy_eligible_child: [false, false, false]
