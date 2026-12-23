@@ -1077,8 +1077,9 @@
   output:
     meets_snap_abawd_work_requirements: true
 
-# In law nobody could lose benefits under the time limit before October 2023:
-# no month through June 2023 counts toward it (section 2301; 89 FR 102372), and
+# In law this person could not lose benefits under the time limit before October
+# 2023: with no offered program they failed to comply with, their months through
+# June 2023 don't count toward it (section 2301; see also 89 FR 102372), and
 # 7 U.S.C. 2015(o)(2) takes three countable months. The model doesn't count
 # months, so it applies the limit from July.
 - name: Case 66, July 2023, the model applies the time limit again without counting months.
