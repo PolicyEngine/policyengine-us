@@ -1,3 +1,10 @@
+## [2.249.0] - 2026-12-23
+
+### Added
+
+- Deny refunds of the earned income, child and American Opportunity tax credits from 2026 when neither the filer nor a spouse on a joint return is a citizen or qualified alien.
+
+
 ## [2.248.0] - 2026-12-23
 
 ### Added
