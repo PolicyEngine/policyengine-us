@@ -175,10 +175,11 @@ class ut_ui(Variable):
       last number entered, and ut_ui_gross_weekly_earnings, which grows with
       incomes when carried over, so enter it even if it has not changed.
     - For a different claim, enter that claim's own history. The benefit year
-      of the claim described before it is now the earlier one: mark it as
-      paid if it paid benefits, and leave the input false if it paid nothing.
-      If that claim was canceled, describe the benefit year before it instead,
-      if any.
+      of the claim described before it is now the earlier one: mark it as paid
+      if it paid benefits, and leave the input false if it paid nothing. If
+      that claim was canceled, describe the benefit year before it instead, if
+      any. Enter every history input again, with false or zero for one that
+      does not apply: each keeps the last value entered.
     - A claim filed in January before the year's first Sunday normally takes
       effect in December. Describe one filed on January 1 or 2, 2027 as a 2026
       claim, with a base period that ends June 30, 2026.
