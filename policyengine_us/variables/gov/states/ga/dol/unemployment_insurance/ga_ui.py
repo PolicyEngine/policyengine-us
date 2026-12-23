@@ -111,8 +111,8 @@ class ga_ui(Variable):
     - Work after the new claim is filed does not count toward it, because the
       law looks between the two filings. The model assumes that a claimant who
       falls short can file again after earning enough; then describe that
-      later claim, with the insured wages earned since. We found no rule that
-      sets a wait.
+      later claim, and add the insured wages earned since to those already
+      entered. We found no rule that sets a wait.
     - Whether a claim that fails this test still starts a benefit year is not
       settled. The model reads the law to say no: a benefit year needs a "valid
       claim" (§ 34-8-23), whose wages "establish a monetary entitlement as
