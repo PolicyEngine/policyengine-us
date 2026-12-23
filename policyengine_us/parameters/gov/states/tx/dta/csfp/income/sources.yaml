@@ -11,6 +11,8 @@ values:
     - interest_income
     - gi_cash_assistance
     - child_support_received
+    # Gross household income includes cash alimony (7 CFR 247.9(d)(1)).
+    - alimony_income
     - social_security
     - ssi
     - tanf
@@ -28,5 +30,7 @@ values:
 
 metadata:
   reference:
-    - title: Texas CSFP Handbook, Section 3, pages 14-15
-      href: https://squaremeals.org/Portals/8/FND%20Forms/Program%20Handbooks/CSFP_Section_3_Managing_Program_V700_260410.pdf#page=14
+    - title: "Texas CSFP Handbook, Section 3 #page 14-15"
+      href: https://squaremeals.org/Portals/8/FND%20Forms/Program%20Handbooks/CSFP_Section_3_Managing_Program_V700_260410.pdf?ver=hmAK7EiGlUy3lzXNdvcXMQ%3D%3D#page=14
+    - title: 7 CFR 247.9(d)(1)
+      href: https://www.ecfr.gov/current/title-7/subtitle-B/chapter-II/subchapter-A/part-247/section-247.9#p-247.9(d)(1)

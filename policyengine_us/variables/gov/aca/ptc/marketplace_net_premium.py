@@ -13,7 +13,7 @@ class marketplace_net_premium(Variable):
         "the plan premium proxy minus the PTC actually used. Zero for "
         "households not taking up Marketplace coverage."
     )
-    reference = "https://www.law.cornell.edu/uscode/text/26/36B"
+    reference = "https://uscode.house.gov/us/usc/t26/s36B/"
 
     def formula(tax_unit, period, parameters):
         plan_cost = tax_unit("selected_marketplace_plan_premium_proxy", period)

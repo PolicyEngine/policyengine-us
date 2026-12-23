@@ -1,10 +1,11 @@
 """Check parameter dates, bracket thresholds and NaN values.
 
 To build a scale at an instant, policyengine-core's
-`ParameterScale._get_at_instant` passes brackets to `add_bracket`, which adds
-a bracket's amount (or rate) to an existing row with an equal threshold
-instead of keeping a second row. Two brackets keyed to the same threshold
-therefore collapse into one row that carries their sum, with no error. The
+`ParameterScale._get_at_instant` used to pass every bracket to `add_bracket`,
+which adds a bracket's amount (or rate) to an existing row with an equal
+threshold instead of keeping a second row. Two brackets keyed to the same
+threshold therefore collapsed into one row that carried their sum, with no
+error. Core now raises an error, but only when a simulation reads that date. The
 2024 Arkansas low-income tax tables for head of household and surviving
 spouse filers with two or more dependents shipped this way: the $92 row was
 keyed at $24,200, the $104 row's threshold, so AGI of $24,201-$24,300 got
@@ -33,14 +34,12 @@ import math
 import re
 from collections import defaultdict
 from datetime import date
+from types import SimpleNamespace
 
 import pytest
 from hypothesis import example, given
 from hypothesis import strategies as st
 from policyengine_core.parameters import Parameter, ParameterNode, ParameterScale
-from policyengine_core.parameters.operations.uprate_parameters import (
-    uprate_parameters,
-)
 from policyengine_core.taxscales.amount_tax_scale_like import AmountTaxScaleLike
 from policyengine_core.taxscales.rate_tax_scale_like import RateTaxScaleLike
 
@@ -54,7 +53,7 @@ def system():
 
 def _add_bracket_thresholds(scale, instant_str):
     """(bracket index, threshold) for each bracket that
-    `ParameterScale._get_at_instant` passes to `add_bracket` at the instant.
+    `ParameterScale._get_at_instant` builds the scale from at the instant.
 
     Mirrors core: a bracket joins only when its threshold and its value child
     (chosen by scale type, as core chooses it) are both non-None at the
@@ -184,54 +183,31 @@ def test_duplicate_threshold_guard_skips_brackets_core_skips():
     ]
 
 
-def _uprated_scale(other_threshold):
-    # Uprating from start_instant writes a second 2022-01-01 entry after the
-    # explicit one; core's lookup takes the explicit 300.
-    root = ParameterNode(
-        "root",
-        data={
-            "index": {"values": {"2021-01-01": 1, "2022-01-01": 2}},
-            "table": {
-                "metadata": {"type": "single_amount"},
-                "brackets": [
-                    {
-                        "threshold": {
-                            "values": {"2021-01-01": 100, "2022-01-01": 300},
-                            "metadata": {
-                                "uprating": {
-                                    "parameter": "index",
-                                    "start_instant": "2021-01-01",
-                                }
-                            },
-                        },
-                        "amount": {"2021-01-01": 10},
-                    },
-                    {
-                        "threshold": {"2021-01-01": other_threshold},
-                        "amount": {"2021-01-01": 20},
-                    },
-                ],
-            },
-        },
-    )
-    uprate_parameters(root)
-    return root.table
-
-
 def test_duplicate_threshold_guard_reads_tied_dates_like_core():
-    colliding = _uprated_scale(300)
-    distinct = _uprated_scale(200)
-    tied = [
-        entry.instant_str
-        for entry in colliding.brackets[0].children["threshold"].values_list
-    ]
+    scale = _scale(
+        [
+            {
+                "threshold": {"2021-01-01": 100, "2022-01-01": 300},
+                "amount": {"2021-01-01": 10},
+            },
+            {"threshold": {"2021-01-01": 300}, "amount": {"2021-01-01": 20}},
+            {"threshold": {"2021-01-01": 200}, "amount": {"2021-01-01": 30}},
+        ]
+    )
+    # Core 3.49.8 skips occupied dates during uprating, so create the tie directly.
+    entries = scale.brackets[0].threshold.values_list
+    second = entries[0].clone()
+    second.value = 200
+    entries.insert(1, second)
 
-    if tied.count("2022-01-01") != 2:
-        pytest.skip("core's uprating no longer writes a tied 2022-01-01 entry")
-    assert _duplicate_threshold_errors(colliding) == [
-        "root.table: brackets [0, 1] share threshold 300 at 2022-01-01"
+    assert [entry.value for entry in entries if entry.instant_str == "2022-01-01"] == [
+        300,
+        200,
     ]
-    assert _duplicate_threshold_errors(distinct) == []
+    # Core takes the first entry. Taking the second would flag bracket 2.
+    assert _duplicate_threshold_errors(scale) == [
+        "test_scale: brackets [0, 1] share threshold 300 at 2022-01-01"
+    ]
 
 
 # Several parameter files key a value at 0000-01-01 to mean "since the
@@ -241,9 +217,8 @@ YEAR_ZERO_SENTINEL = "0000-01-01"
 
 
 def _is_calendar_date(instant_str):
-    # Core compares instants as strings and its INSTANT_PATTERN checks only the
-    # digit ranges, so an impossible day such as 2021-06-31 loads and sorts
-    # without error while naming no date.
+    # Core compares instants as strings. Versions that check only the digit
+    # ranges load an impossible day such as 2021-06-31 without error.
     if re.fullmatch(r"\d{4}-\d{2}-\d{2}", instant_str) is None:
         return False
     try:
@@ -262,19 +237,22 @@ def _non_calendar_instants(parameter):
     ]
 
 
+def _loaded_with(*instants):
+    # Stands in for a loaded parameter, because core can refuse to load an
+    # impossible date.
+    return SimpleNamespace(
+        values_list=[SimpleNamespace(instant_str=instant) for instant in instants]
+    )
+
+
 def test_calendar_date_guard_flags_impossible_dates_only():
-    parameter = Parameter(
-        "test_parameter",
-        {
-            "values": {
-                YEAR_ZERO_SENTINEL: 0,
-                "2021-06-30": 1,
-                "2021-06-31": 2,
-                "2024-02-29": 3,
-                "2025-02-29": 4,
-                "2025-04-31": 5,
-            }
-        },
+    parameter = _loaded_with(
+        YEAR_ZERO_SENTINEL,
+        "2021-06-30",
+        "2021-06-31",
+        "2024-02-29",
+        "2025-02-29",
+        "2025-04-31",
     )
 
     assert sorted(_non_calendar_instants(parameter)) == [
@@ -282,6 +260,9 @@ def test_calendar_date_guard_flags_impossible_dates_only():
         "2025-02-29",
         "2025-04-31",
     ]
+    # Each bad entry is reported, even when a date appears twice.
+    repeated = _loaded_with("2021-06-31", "2021-06-31")
+    assert _non_calendar_instants(repeated) == ["2021-06-31", "2021-06-31"]
     # Forms core's INSTANT_PATTERN or date.fromisoformat accept that are not
     # full YYYY-MM-DD days.
     for instant_str in ["2021", "2021-06", "20210630", "2021-W26-3"]:
@@ -336,10 +317,7 @@ def test_calendar_date_guard_requires_full_calendar_form(calendar_date):
 @example(month=2, day=29)
 def test_calendar_date_guard_exempts_only_beginning_of_time(month, day):
     instant_str = f"0000-{month:02d}-{day:02d}"
-    parameter = Parameter(
-        "test_parameter",
-        {"values": {YEAR_ZERO_SENTINEL: 0, instant_str: 1}},
-    )
+    parameter = _loaded_with(YEAR_ZERO_SENTINEL, instant_str)
     # Year zero is not a calendar year; only the exact documented sentinel is
     # exempt when validating the parameter's loaded instants.
     expected = [] if instant_str == YEAR_ZERO_SENTINEL else [instant_str]
@@ -360,18 +338,23 @@ def test_parameter_instants_are_calendar_dates(system):
 def test_add_bracket_thresholds_match_core_for_every_scale_and_instant(
     monkeypatch, system
 ):
-    # Record every threshold core passes to add_bracket, repeats included, and
+    # Record every threshold core builds a scale from, repeats included, and
     # compare that multiset with the guard's; comparing the built scale's
     # thresholds would hide exactly the repeats the guard exists to find.
     passed = []
     for scale_class in (AmountTaxScaleLike, RateTaxScaleLike):
-        original = scale_class.add_bracket
+        # Core places a finite threshold with insert_bracket from
+        # PolicyEngine/policyengine-core#864 on, and earlier with add_bracket.
+        for method in ("add_bracket", "insert_bracket"):
+            original = getattr(scale_class, method, None)
+            if original is None:
+                continue
 
-        def recording_add_bracket(self, threshold, value, original=original):
-            passed.append(float(threshold))
-            return original(self, threshold, value)
+            def recording(self, threshold, value, original=original):
+                passed.append(float(threshold))
+                return original(self, threshold, value)
 
-        monkeypatch.setattr(scale_class, "add_bracket", recording_add_bracket)
+            monkeypatch.setattr(scale_class, method, recording)
 
     mismatches = []
     for scale in _all_scales(system):

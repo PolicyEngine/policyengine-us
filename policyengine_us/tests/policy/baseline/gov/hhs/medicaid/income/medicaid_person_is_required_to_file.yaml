@@ -364,3 +364,184 @@
     standard_deduction_worksheet_earned_income_person: 15_000
     medicaid_irs_gross_income: 15_000
     medicaid_person_is_required_to_file: false
+
+# Pat and Sam, below, are married to each other. Pat is a dependent.
+# 2018 to 2025, 26 U.S.C. 6012(f)(2): a separate return by Sam makes Pat file
+# on any gross income. A claim to Sam by another taxpayer does not.
+# Before 2018 and from 2026, the sentence after 6012(a)(1)(A)(iv): Pat must
+# file, even with no income, if Sam makes a separate return or if another
+# taxpayer can claim Sam. The same test applies to Sam when Pat is claimed.
+# Otherwise Pat files only above the dependent limit, or on reaching it before
+# 2018 and from 2026. For $1,000 of wages in 2025 and 2026 the limit is the
+# larger of $1,350 and $1,000 + $450 = $1,450.
+- name: Sam's parent's separate return does not require Pat to file in 2025.
+  period: 2025
+  input: &two_dependents
+    people:
+      pats_parent: {age: 45, employment_income: 25_000, tax_unit_role_input: HEAD}
+      pat: {age: 18, employment_income: 1_000, tax_unit_role_input: DEPENDENT}
+      sams_parent: {age: 45, employment_income: 25_000, tax_unit_role_input: HEAD}
+      sam: {age: 18, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      pats_unit: &pats_unit {members: [pats_parent, pat], filing_status: HEAD_OF_HOUSEHOLD}
+      sams_unit: {members: [sams_parent, sam], filing_status: SEPARATE}
+    marital_units:
+      first_parent: {members: [pats_parent]}
+      couple: {members: [pat, sam]}
+      second_parent: {members: [sams_parent]}
+    households:
+      household: {members: [pats_parent, pat, sams_parent, sam]}
+  output: &parents_only
+    medicaid_person_is_required_to_file: [true, false, true, false]
+    medicaid_magi: [25_000, 25_000]
+    aca_magi: [25_000, 25_000]
+
+- name: Pat and Sam must each file in 2026 because a parent claims the other.
+  # Pat's $1,000 joins Pat's parent's $25,000. Sam files on $0.
+  period: 2026
+  input: *two_dependents
+  output: &both_file
+    medicaid_person_is_required_to_file: [true, true, true, true]
+    medicaid_magi: [26_000, 25_000]
+    aca_magi: [26_000, 25_000]
+
+- name: Pat and Sam must each file in 2017 because a parent claims the other.
+  # Without the claims, Pat's 2017 limit is the larger of $1,050 and
+  # $1,000 + $350 = $1,350, and neither would file.
+  period: 2017
+  input: *two_dependents
+  output: *both_file
+
+- name: Pat gets the same result when Sam's parent files as head of household in 2025.
+  period: 2025
+  input: &two_heads
+    <<: *two_dependents
+    tax_units:
+      pats_unit: *pats_unit
+      sams_unit: {members: [sams_parent, sam], filing_status: HEAD_OF_HOUSEHOLD}
+  output: *parents_only
+
+- name: Pat gets the same result when Sam's parent files as head of household in 2026.
+  period: 2026
+  input: *two_heads
+  output: *both_file
+
+- name: Sam's own separate return requires Pat to file on $1 in 2025.
+  period: 2025
+  input: &separate_spouse
+    people:
+      parent: {age: 45, employment_income: 25_000, tax_unit_role_input: HEAD}
+      pat: &pat_with_one_dollar {age: 18, employment_income: 1, tax_unit_role_input: DEPENDENT}
+      sam: {age: 18, tax_unit_role_input: HEAD}
+    tax_units:
+      parent_unit: {members: [parent, pat], filing_status: HEAD_OF_HOUSEHOLD}
+      sam_unit: {members: [sam], filing_status: SEPARATE}
+    marital_units:
+      parent_unit: {members: [parent]}
+      couple: {members: [pat, sam]}
+    households:
+      household: {members: [parent, pat, sam]}
+  output: &pat_files
+    people:
+      pat: {medicaid_person_is_required_to_file: true}
+    medicaid_magi: [25_001, 0]
+
+- name: Sam's own separate return requires Pat to file on $1 in 2026.
+  period: 2026
+  input: *separate_spouse
+  output: *pat_files
+
+- name: Sam's own separate return counts in 2025 when Sam is 17 and no roles are entered.
+  period: 2025
+  input:
+    <<: *separate_spouse
+    people:
+      parent: {age: 45, employment_income: 25_000}
+      pat: {age: 18, employment_income: 1}
+      sam: {age: 17}
+  output: *pat_files
+
+- name: Sam's own separate return counts in 2025 when someone else claims Sam.
+  period: 2025
+  input: &claimed_spouse_files
+    <<: *separate_spouse
+    people: &claimed_spouse
+      parent: {age: 45, employment_income: 25_000, tax_unit_role_input: HEAD}
+      pat: *pat_with_one_dollar
+      sam: {age: 18, tax_unit_role_input: HEAD, claimed_as_dependent_on_another_return: true}
+  output: *pat_files
+
+- name: Sam's own separate return counts in 2026 when someone else claims Sam.
+  period: 2026
+  input: *claimed_spouse_files
+  output: *pat_files
+
+- name: Someone outside the household claiming Sam does not require Pat to file in 2025.
+  # Sam's own tax unit has no separate filing status.
+  period: 2025
+  input: &spouse_claimed_elsewhere
+    <<: *separate_spouse
+    people: *claimed_spouse
+    tax_units:
+      parent_unit: {members: [parent, pat], filing_status: HEAD_OF_HOUSEHOLD}
+      sam_unit: {members: [sam]}
+  output:
+    people:
+      pat: {medicaid_person_is_required_to_file: false}
+    medicaid_magi: [25_000, 0]
+
+- name: Someone outside the household claiming Sam requires Pat to file on $1 in 2026.
+  period: 2026
+  input: *spouse_claimed_elsewhere
+  output: *pat_files
+
+- name: One parent claiming both Pat and Sam does not require either to file in 2025.
+  period: 2025
+  input: &one_parent
+    people:
+      parent: {age: 45, employment_income: 25_000, tax_unit_role_input: HEAD}
+      pat: *pat_with_one_dollar
+      sam: {age: 18, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      unit: {members: [parent, pat, sam], filing_status: SEPARATE}
+    marital_units:
+      parent_unit: {members: [parent]}
+      couple: {members: [pat, sam]}
+    households:
+      household: {members: [parent, pat, sam]}
+  output:
+    medicaid_person_is_required_to_file: [true, false, false]
+    medicaid_magi: 25_000
+
+- name: One parent claiming both Pat and Sam requires each to file in 2026.
+  period: 2026
+  input: *one_parent
+  output:
+    medicaid_person_is_required_to_file: [true, true, true]
+    medicaid_magi: 25_001
+
+- name: A parent in the child's marital and tax units files separately in 2025.
+  # The child is not married, so the joint-return exception is not in play.
+  period: 2025
+  input: &parent_child
+    people:
+      parent: {age: 45, employment_income: 25_000, tax_unit_role_input: HEAD}
+      child: {age: 18, employment_income: 1, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      unit: {members: [parent, child], filing_status: SEPARATE}
+    marital_units:
+      unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child]}
+  output: &child_excluded
+    medicaid_person_is_required_to_file: [true, false]
+    medicaid_magi: 25_000
+
+- name: The same parent, whom someone else can claim, does not make the child file in 2026.
+  period: 2026
+  input:
+    <<: *parent_child
+    people:
+      parent: {age: 45, employment_income: 25_000, tax_unit_role_input: HEAD, claimed_as_dependent_on_another_return: true}
+      child: {age: 18, employment_income: 1, tax_unit_role_input: DEPENDENT}
+  output: *child_excluded

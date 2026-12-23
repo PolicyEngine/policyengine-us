@@ -1,0 +1,36 @@
+# The waivers ran from May 6, 2020 through June 30, 2022, and the model reads
+# the parameter on January 1 of each year.
+- name: Case 1, the waivers had not started on January 1, 2020.
+  period: 2020
+  input:
+    state_code: TX
+  output:
+    federal_universal_free_school_meals: false
+
+- name: Case 2, the school year 2020-21 waivers are in effect on January 1, 2021.
+  period: 2021
+  input:
+    state_code: TX
+  output:
+    federal_universal_free_school_meals: true
+
+- name: Case 3, the school year 2021-22 waiver is in effect on January 1, 2022.
+  period: 2022
+  input:
+    state_code: TX
+  output:
+    federal_universal_free_school_meals: true
+
+- name: Case 4, the waivers ended on June 30, 2022.
+  period: 2023
+  input:
+    state_code: TX
+  output:
+    federal_universal_free_school_meals: false
+
+- name: Case 5, no federal universal free meals in the default year.
+  period: 2024
+  input:
+    state_code: TX
+  output:
+    federal_universal_free_school_meals: false
