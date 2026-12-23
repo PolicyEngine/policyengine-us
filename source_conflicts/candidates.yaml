@@ -2893,6 +2893,31 @@ candidates:
   note: Both readings rest on statutory text. PE-US applies the "less than" test in (3)(b), which the Department of
     Revenue's booklets repeat, so income equal to the limit is ineligible (co_ptc_rebate_eligible.yaml Cases 2 and 7,
     co_ptc_rebate.yaml Case 4). The definition in (5)(c) points the other way. PolicyEngine has not ruled.
+- id: us-co:denver-property-tax-relief-homeowner-income-limit
+  program: property-tax-relief
+  years:
+    from: 2025
+    type: tax
+  question: Is Denver's 2025 income limit for homeowner property tax relief 80% of area median income, as the ordinance says, or 60%, as the guidelines spell out in words?
+  sources:
+  - kind: statute
+    citation: Denver Council Bill 26-0096 (signed), D.R.M.C. 53-495(d)(5) (PDF pages 4-5)
+    url: https://denver.legistar1.com/denver/attachments/01a4c7e6-4957-4920-a318-d27e056e5f31.pdf#page=4
+  - kind: guidance
+    citation: Denver Property Tax Relief Program Guidelines, May 2026, eligibility requirements for homeowners (PDF page 2)
+    url: https://denvergov.org/files/assets/public/v/1/housing-stability/documents/property-tax-relief-program-guidelines-2026.pdf#page=2
+  readings:
+    statute: The ordinance sets the limit at "eighty (80) percent of the Denver area median income".
+    other: The guidelines say "equal to or less than sixty percent (80%) of the Denver Area Median Income (AMI)", so the words give 60% and the figure gives 80%.
+  example: A 62-year-old homeowner living alone with $72,950 of income in 2025 is at the 80% limit and gets the $372 base amount. At 60% the limit would be $54,712.50 and the homeowner would get nothing.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/local/co/denver/dhs/property_tax_relief/ami_rate/homeowner.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12314
+  state: ruled
+  note: Follows the ordinance under the statute-first rule in CONTRIBUTING.md. Denver's published 2025 homeowner income table uses 80% too.
 - id: us-co:quarterly-wage-credit-cap
   program: unemployment-insurance
   years:

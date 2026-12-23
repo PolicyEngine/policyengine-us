@@ -6,7 +6,7 @@
     co_denver_property_tax_relief_income: 52_000
     real_estate_taxes: 1_000
     rent: 0
-    has_co_denver_dhs_elderly_disabled: true
+    age: 70
     tax_unit_dependents: 0 
     in_denver: true
     county_fips: "08031"
@@ -29,7 +29,7 @@
     co_denver_property_tax_relief_income: 25_000
     real_estate_taxes: 0
     rent: 2_000
-    has_co_denver_dhs_elderly_disabled: true
+    age: 70
     tax_unit_dependents: 0 
     in_denver: true
     county_fips: "08031"
@@ -59,7 +59,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        has_co_denver_dhs_elderly_disabled: true
     tax_units:
       tax_unit:
         members: [person1, person2]
@@ -323,3 +322,125 @@
   output:
     # The housemate counts as an adult at 18 and pays no tax or rent.
     co_denver_property_tax_relief: [0, 0]
+
+- name: Case 13, an older renter does not qualify a younger owner.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner:
+        age: 50
+        real_estate_taxes: 2_000
+      renter:
+        age: 70
+        rent: 6_000
+    tax_units:
+      owner_return:
+        members: [owner]
+      renter_return:
+        members: [renter]
+    spm_units:
+      spm_unit:
+        members: [owner, renter]
+        co_denver_property_tax_relief_income: 40_000
+    households:
+      household:
+        members: [owner, renter]
+        state_code: CO
+        in_denver: true
+  output:
+    # The owner is under 62. The renter is over the two-person $33,650 limit.
+    co_denver_property_tax_relief_homeowner_eligible: false
+    co_denver_property_tax_relief_renter_eligible: false
+    co_denver_property_tax_relief: 0
+
+- name: Case 14, an older renter who lives with a younger owner gets only the renter rebate.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner:
+        age: 50
+        real_estate_taxes: 2_000
+      renter:
+        age: 70
+        rent: 6_000
+    tax_units:
+      owner_return:
+        members: [owner]
+      renter_return:
+        members: [renter]
+    spm_units:
+      spm_unit:
+        members: [owner, renter]
+        co_denver_property_tax_relief_income: 20_000
+    households:
+      household:
+        members: [owner, renter]
+        state_code: CO
+        in_denver: true
+  output:
+    co_denver_property_tax_relief_homeowner_eligible: false
+    co_denver_property_tax_relief_renter_eligible: true
+    # 372 + 628 x (33,650 - 20,000) / 33,650 = 626.75
+    co_denver_property_tax_relief: 626.75
+
+- name: Case 15, an older owner who lives with a younger renter gets only the homeowner rebate.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner:
+        age: 70
+        real_estate_taxes: 2_000
+      renter:
+        age: 50
+        rent: 6_000
+    tax_units:
+      owner_return:
+        members: [owner]
+      renter_return:
+        members: [renter]
+    spm_units:
+      spm_unit:
+        members: [owner, renter]
+        co_denver_property_tax_relief_income: 20_000
+    households:
+      household:
+        members: [owner, renter]
+        state_code: CO
+        in_denver: true
+  output:
+    co_denver_property_tax_relief_homeowner_eligible: true
+    co_denver_property_tax_relief_renter_eligible: false
+    # 372 + 1,428 x (83,400 - 20,000) / 83,400 = 1,457.55
+    co_denver_property_tax_relief: 1_457.55
+
+- name: Case 16, an older renter does not qualify a younger owner once renter relief ends.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner:
+        age: 50
+        real_estate_taxes: 2_000
+      renter:
+        age: 70
+        rent: 6_000
+    tax_units:
+      owner_return:
+        members: [owner]
+      renter_return:
+        members: [renter]
+    spm_units:
+      spm_unit:
+        members: [owner, renter]
+        co_denver_property_tax_relief_income: 40_000
+    households:
+      household:
+        members: [owner, renter]
+        state_code: CO
+        in_denver: true
+  output:
+    co_denver_property_tax_relief_homeowner_eligible: false
+    co_denver_property_tax_relief: 0
