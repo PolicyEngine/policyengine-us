@@ -51,7 +51,7 @@
     oh_owf_fpg: 1_703.33
     state_code: OH
   output:
-    # 851.665 equals the supplied component FPG times 50%; equality is allowed.
+    # $851.665 counts as $851, and 851 <= 1703.33 * 0.5 = 851.665. Case 16 tests equality.
     oh_owf_initial_income_eligible: true
 
 - name: Case 5, income one cent above threshold is not eligible.
@@ -85,7 +85,7 @@
     state_code: OH
   output:
     # Threshold = 1255 * 0.5 = 627.5
-    # 627.5 equals the supplied component FPG times 50%; equality is allowed.
+    # $627.50 counts as $627, and 627 <= 627.5. Case 16 tests equality.
     oh_owf_initial_income_eligible: true
 
 - name: Case 8, single person just below threshold is eligible.

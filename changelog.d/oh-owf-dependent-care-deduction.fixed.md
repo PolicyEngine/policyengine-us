@@ -1,1 +1,1 @@
-Deducted verified monthly private dependent care from Ohio Works First countable earned income and corrected the program's minimum payment calculation.
+Deducted verified, privately paid dependent care from Ohio Works First countable earned income, counted each person's monthly gross income in whole dollars, and withheld calculated grants of at least $1 but less than $10 from October 2016.
