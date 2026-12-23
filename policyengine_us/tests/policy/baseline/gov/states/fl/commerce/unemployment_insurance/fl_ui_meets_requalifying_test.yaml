@@ -456,3 +456,24 @@
     # Weekly payable: 76 - (70 - 8 x 7.25) = 64. (6 - 1) x 64 = 320, below 3,400 / 4.
     fl_ui_meets_requalifying_test: true
     fl_ui: 320
+
+- name: Case 22, an earlier year that paid nothing, and pay that would have met the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        fl_ui_high_quarter_wages: 7_150
+        fl_ui_base_period_wages: 14_000
+        fl_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 825
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    # No benefits were paid, so the test does not apply. Every amount is as in Case 1.
+    fl_ui_meets_requalifying_test: true
+    fl_ui_monetarily_eligible: true
+    fl_ui: 3_300
