@@ -56,13 +56,13 @@ class la_ui(Variable):
       unemployment_insurance_prior_weekly_benefit_amount.
     - Wages to count: gross pay for work done since that year began, in jobs
       that Louisiana's unemployment insurance law covers. That year normally
-      began on the Sunday of the week its claim was filed, or of the week the
-      claimant lost work if the state accepted a late filing (R.S. 23:1472(6)
-      and La. Admin. Code tit. 40, pt. IV, § 325). The statute says "earned",
-      so include pay not yet received. Include part-time pay earned while
-      drawing benefits and, for work done since that year began, commissions,
-      bonuses, holiday pay and the cash value of noncash pay
-      (R.S. 23:1472(20)(A)). The model reads "all remuneration for services" in
+      began on the Sunday of the week its claim was filed. If the state
+      backdated the claim, it began with the week the state made the claim
+      effective (R.S. 23:1472(6) and La. Admin. Code tit. 40, pt. IV, § 325).
+      The statute says "earned", so include pay not yet received. Include
+      part-time pay earned while drawing benefits and, for work done since that
+      year began, commissions, bonuses, holiday pay and the cash value of
+      noncash pay (R.S. 23:1472(20)(A)). The model reads "all remuneration for services" in
       that definition to include tips. Count a job done partly in another state
       if R.S. 23:1472(12) places it under Louisiana's law.
     - Wages to leave out: pay for work done before that year began, even if it
@@ -126,10 +126,14 @@ class la_ui(Variable):
       when carried over, so enter it even if it has not changed.
     - For a different claim, enter that claim's own history. If the claim
       described before it paid benefits, that claim's benefit year is now the
-      earlier one. Enter every history input again, with false or zero for one
-      that does not apply: each keeps the last value entered. Set the history
-      inputs to false and zero only if no earlier year paid benefits under
-      Louisiana's law.
+      earlier one. Enter again both history inputs that Louisiana reads: each
+      keeps the last value entered. Set
+      unemployment_insurance_received_in_prior_benefit_year to false and
+      unemployment_insurance_insured_wages_since_prior_benefit_year to zero
+      only if no earlier year paid benefits under Louisiana's law.
+    - With several people in one simulation, once any of them has a value of an
+      input for the later year, a blank for another counts as zero or false. So
+      enter that input for all of them.
 
     Claims that run past January 1. Each calendar year is worked out on its
     own. The model charges a new waiting week and gives a new maximum benefit,
@@ -154,7 +158,7 @@ class la_ui(Variable):
     benefit amount, or between 2026's pre- and post-August partial benefit
     rules and January/July duration determinations. Annual values use the
     partial benefit rule in force in August and the duration for claims filed
-    in July. Parameters start in 2025; earlier years are not modeled.
+    in July. The program is modeled from 2025.
 
     Microsimulation limitation: the wage, quarter and claim-history inputs
     default to zero or false and are not imputed, so this program is inert in
