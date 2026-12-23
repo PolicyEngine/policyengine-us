@@ -3,10 +3,11 @@
 RSMo § 288.060.4 does not deny a claim outright. Until the claimant earns enough,
 it bars the use of wages earned from the end of an earlier claim's base period to
 the day that claim was filed. mo_ui_monetarily_eligible denies the whole claim
-instead. The two give the same result while a claimant who fails the test cannot
-qualify on the insured wages earned since, which are below the insured multiple of
-the weekly benefit amount. That amount is never above its maximum, so it is enough
-that, in every modeled year:
+instead. Leaving aside pay earned before the earlier base period ended but paid after
+it (see mo_ui), the two give the same result while a claimant who fails the test
+cannot qualify on the insured wages earned since, which are below the insured
+multiple of the weekly benefit amount. That amount is never above its maximum, so it
+is enough that, in every modeled year:
 
 1. the insured multiple of the maximum weekly benefit amount is below the least
    total wages the high-quarter test accepts, and

@@ -10,6 +10,8 @@ class mo_ui_base_period_wages(Variable):
     period, not the earlier one's.
     - Covered wages are pay for work that Missouri's unemployment insurance law
       covers. mo_ui lists what the law leaves out.
+    - Leave out wages from an employer that first became subject to Missouri's
+      law on or after the day this claim's benefit year began (§ 288.060.4).
     - A claimant with an earlier benefit year: include wages in these quarters
       from before that claim was filed. The model applies the law's limit on
       using them in mo_ui_meets_requalifying_test.

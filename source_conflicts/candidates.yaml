@@ -12788,6 +12788,9 @@ candidates:
   - kind: statute
     citation: RSMo § 288.060.4 (2011 text)
     url: https://revisor.mo.gov/main/OneSection.aspx?bid=33834&section=288.060
+  - kind: statute
+    citation: RSMo § 288.034.9(1)
+    url: https://revisor.mo.gov/main/OneSection.aspx?section=288.034
   - kind: guidance
     citation: Missouri Division of Employment Security FAQ, "How is eligibility determined?" (undated, read December 23, 2026)
     url: https://labor.mo.gov/faqs/knowledge-base/how-eligibility-determined-0

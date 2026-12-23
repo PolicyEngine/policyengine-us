@@ -69,13 +69,14 @@ class mo_ui(Variable):
       tax covers them (§ 288.036.1), part-time work while drawing benefits, and
       wages that are also in the new base period. Do not stop at the taxable
       wage base.
-    - All pay is the insured pay plus pay from other jobs: those that only
-      another state's law covers, those with an employer too small for
-      Missouri's law to cover (§ 288.032.1), and those that § 288.034 leaves
-      out of employment, such as work for a church, for one's child or spouse,
-      and some farm and household work. If an employer of either of the last
-      two kinds elected coverage under Missouri's law, and the state approved
-      it, the pay is insured (§ 288.080.3).
+    - All pay is the insured pay plus pay from other jobs: those that only the
+      law of another state, the District of Columbia, Puerto Rico or the
+      Virgin Islands covers, those with an employer too small for Missouri's
+      law to cover (§ 288.032.1), and those that § 288.034 leaves out of
+      employment, such as work for a church, for one's child or spouse, and
+      some farm and household work. If an employer of either of the last two
+      kinds elected coverage under Missouri's law, and the state approved it,
+      the pay is insured (§ 288.080.3).
     - The state agency's FAQ asks for more than 5 times, not at least 5, for
       wages earned in Missouri and 10 times for wages earned elsewhere, and
       counts only insured work. The model follows the statute.
@@ -110,13 +111,14 @@ class mo_ui(Variable):
       with at least $2,250 of insured wages left might still qualify. The
       model's choice is to apply the test to that claimant too.
     - Federal civilian and military work: on a claim based on it, count the
-      service assigned to Missouri as insured. That is how the model reads
-      5 U.S.C. §§ 8502(b) and 8521(b). For military service, enter the pay and
+      service assigned to Missouri as insured. That is how the model reads 5
+      U.S.C. §§ 8502(b) and 8521(b). For military service, enter the pay and
       allowances in the federal schedule that § 8521(a)(2) describes, not
-      actual pay or basic pay alone. Use the pay grade at the latest discharge
-      or release, and the schedule that applied when the first claim for the
-      new benefit year was filed. On other claims, count federal work only in
-      all pay, because § 288.034.12(7) leaves it out of employment; this too is
+      actual pay or basic pay alone; using that schedule for this test is also
+      the model's reading. Use the pay grade at the latest discharge or
+      release, and the schedule that applied when the first claim for the new
+      benefit year was filed. On other claims, count federal work only in all
+      pay, because § 288.034.12(7) leaves it out of employment; this too is
       the model's reading.
     - Other states' wages on a new combined-wage claim: count them as insured.
       This is the model's reading of 20 C.F.R. § 616.8(a).

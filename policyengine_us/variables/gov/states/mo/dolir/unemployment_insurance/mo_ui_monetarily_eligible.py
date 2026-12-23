@@ -8,7 +8,7 @@ class mo_ui_monetarily_eligible(Variable):
     year, whether wages earned since that claim was filed meet the § 288.060.4
     test (mo_ui_meets_requalifying_test). That law bars the use of some
     base-period wages, not the claim itself; mo_ui says why the result is the
-    same.
+    same, and when it may not be.
     """
 
     value_type = bool
