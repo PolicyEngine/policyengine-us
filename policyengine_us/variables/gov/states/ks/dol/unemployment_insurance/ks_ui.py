@@ -28,22 +28,32 @@ class ks_ui(Variable):
       The model refuses the whole claim. That is stricter than the law where
       the wages left over still meet both base-period tests. If all of those
       were earned after the earlier claim was filed, this takes $4,770.00 to
-      $5,095.99 of them in 2026, in at least two quarters, and a weekly benefit
-      amount of at least $597 with the earlier wages in. In 2027 it takes
-      $4,950.00 to $5,303.99 and at least $619. The model then pays nothing
-      where the law would still pay up to $1,698 for the claim in 2026, or
-      $1,767 in 2027.
+      $5,095.99 of them, in at least two quarters, and a weekly benefit amount
+      of at least $597 with the earlier wages in. The model then pays nothing
+      where the law would still pay up to $1,698 for the claim. Those figures
+      use the limits on the weekly benefit amount that the model reads for
+      2026. With those it reads for 2027 they are $4,950.00 to $5,303.99, at
+      least $619 and up to $1,767.
     - Late pay: the law's words leave in place pay for work done before the
       earlier base period ended, even if it was paid in the new one, such as
       September pay received in October. The model reads them that way. A
       claimant with such pay can lose benefits outside those ranges, and more
       than those amounts.
-    - To get what the law pays a claimant who falls short, as the model reads
-      it, run the claim again. Leave the wages the law takes away out of
+    - To take away only the wages the law takes away, run the claim again for a
+      claimant who falls short. Leave those wages out of
       ks_ui_high_quarter_wages, ks_ui_base_period_wages and
       ks_ui_quarters_with_wages, and set the history inputs to false and zero,
       because the law does not put the wages left over to this test. Do not do
       this for a claimant who passes, who keeps all the wages.
+    - The second run gives what the law pays, as the model reads it, only if
+      the rest of the model fits the claim. Check three things. First, the
+      limits: a claim filed from July 1, 2026 has a $165 minimum, but the model
+      uses $159 for 2026. So $4,800 left over passes at 30 x $159 = $4,770 and
+      is paid, where the law asks for 30 x $165 = $4,950 and pays nothing.
+      Second, what the claim has already used: a claim that began before
+      January 1 has only its remaining dollars and weeks left, but the model
+      gives a full new maximum. Third, the waiting week: the model charges one
+      in every calendar year.
     - Which earlier year: the latest one set up under Kansas law before this
       claim, a combined-wage claim that Kansas paid included
       (20 C.F.R. § 616.8(a)). Count it even if it paid nothing or its benefits
@@ -82,19 +92,25 @@ class ks_ui(Variable):
       because the test asks what was earned. Include part-time work while
       drawing benefits, wages that are also in the new base period,
       commissions, bonuses, noncash pay and tips reported in writing to the
-      employer (44-703(o)). Back pay belongs to the weeks its award names or,
-      if it names none, to the weeks when it would have been paid.
-    - Pay above the yearly taxable wage limit: count it. The law says "total
-      wages" for the base period, which include that pay (44-703(a)(3)), but
-      only "wages" for this test, so this is the model's choice.
+      employer (44-703(o)).
+    - Back pay from an award or a settlement: it belongs to the weeks that the
+      award or agreement names. If that names none, it belongs to the weeks
+      when, "in the judgment of the secretary," it would have been paid
+      (44-703(o)). Count it if those weeks are after the earlier filing.
+    - Pay above the yearly taxable wage limit: count it. This is the model's
+      choice. 44-703(o)(1) and (2) leave that pay out of "wages", the word in
+      this test. 44-703(a)(3) puts it back into "total wages", the words in the
+      30-times test and the weekly benefit amount.
     - A job that never stopped: count its pay for those days. The law does not
       settle whether keeping a job is having "returned to work", so that is the
       model's choice. The law takes away only wages earned up to the earlier
       filing, so later pay from that job stays available either way.
     - Severance: leave out severance from a job lost before the earlier claim,
       which the model reads as not earned after a return to work. For a later
-      job it is not settled: 44-704(f) says which severance is not wages, but
-      only for weekly payments. The model counts whatever is entered.
+      job it is not settled. 44-704(f)(2) says that most severance is not
+      wages, but only "[f]or the purposes of this section", and this test is in
+      another one, 44-705. The model counts whatever is entered.
+      ks_ui_base_period_wages covers severance paid in the base period.
     - Wages to leave out: pay for work up to the day the earlier claim was
       filed, even if it was paid later; self-employment income; and work that
       44-703(i)(4) leaves out of employment, such as work for a church, for
@@ -158,21 +174,26 @@ class ks_ui(Variable):
       before, or where a note above says to: to run a claim again after it
       falls short, or for the separation-pay exception.
 
-    Minimum and maximum weekly benefit amounts. The law changes both each
-    July 1 and fixes them for a claim when its benefit year begins (44-704(c)
-    and (d)). The model uses the January 1 amounts all year, and Kansas does
-    not read unemployment_insurance_benefit_year_start_day. So claims filed
-    from July 1, 2026 are run for 2026 on $159 and $637, not $165 and $663, and
+    Minimum and maximum weekly benefit amounts. Each July 1 the law changes
+    both. It fixes them for a claim when its benefit year begins (44-704(c) and
+    (d)). The model uses the January 1 amounts all year, and Kansas does not
+    read unemployment_insurance_benefit_year_start_day. So claims filed from
+    July 1, 2026 are run for 2026 on $159 and $637, not $165 and $663, and
     claims filed earlier in 2026 are run for 2027 on $165 and $663, not $159
-    and $637. Weekly benefit amounts between the two limits in both years are
-    right. With a weekly benefit amount at a limit in both years, the first
-    group wrongly passes, and the second wrongly fails, in these ranges:
+    and $637. A weekly benefit amount between the two limits in both years does
+    not depend on them. With a weekly benefit amount at a limit in both years,
+    the first group wrongly passes, and the second wrongly fails, in these
+    ranges:
     - This test: $5,096.00 to $5,303.99 of wages since the earlier claim at the
       maximum, or $1,272.00 to $1,319.99 at the minimum.
     - The 30-times test: $19,110.00 to $19,889.99 of base-period wages at the
       maximum, or $4,770.00 to $4,949.99 at the minimum.
     - A weekly benefit amount that is at the limit in only one of the two years
       has narrower ranges. The same happens around every other July 1.
+    - A claim filed July 1 to 4, 2026 has a benefit year that began on Sunday,
+      June 28. Its minimum is the one in effect that day, $159 (44-704(d)). The
+      law does not settle which maximum it gets: 44-704(c) goes by the period
+      in which a claim is filed and by when its benefit year was established.
     The unemployment rate that sets the maximum weeks is also fixed when the
     benefit year begins, but every rate in the model gives 16 weeks.
 

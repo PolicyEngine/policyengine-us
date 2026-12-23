@@ -13,6 +13,15 @@ class ks_ui_base_period_wages(Variable):
       taxable wage limit: total wages include pay above it (44-703(a)(3)).
     - Put pay in the quarter in which it was paid. The law treats pay still
       owed 21 days after its pay period as paid on the 21st day (44-703(o)).
+      Back pay from an award or a settlement goes instead to the weeks that the
+      award or agreement names. If that names none, it goes to the weeks when,
+      in the secretary's judgment, it would have been paid (44-703(o)).
+    - Severance, separation pay and pay in lieu of notice after a job ends:
+      leave them out, as the model reads the law. 44-704(f)(2) says that most
+      such pay is not wages "[f]or the purposes of this section", and 44-704
+      also sets the weekly benefit amount and the maximum benefit. Severance
+      paid as scheduled, with all other benefits kept up as if the job had not
+      ended, is wages (44-704(f)(1)(B)): include it.
     - Wages earned between the end of an earlier claim's base period and the
       day that claim was filed: include them. Take them out of this input,
       ks_ui_high_quarter_wages and ks_ui_quarters_with_wages only to run a
@@ -42,6 +51,7 @@ class ks_ui_base_period_wages(Variable):
     defined_for = StateCode.KS
     reference = (
         "https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0003.html",
+        "https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0004.html",
         "https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0005.html",
         "https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0006.html",
         "https://www.law.cornell.edu/cfr/text/20/616.8",
