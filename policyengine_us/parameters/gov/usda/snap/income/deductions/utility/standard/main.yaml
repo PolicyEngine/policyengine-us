@@ -743,6 +743,10 @@ metadata:
   unit: currency-USD
   period: month
   reference:
+  - title: 7 CFR 273.9(d)(6)(iii)(B), annual review of utility standards, rounded to the nearest dollar
+    href: https://www.ecfr.gov/current/title-7/part-273/section-273.9#p-273.9(d)(6)(iii)(B)
+  - title: USDA | Simplified Process for Fiscal Year 2027 Standard Utility Allowance Values
+    href: https://www.usda.gov/sites/default/files/guidance-documents/fna.snap-sua2027.pdf#page=1
   - title: USDA | Food and Nutrition Service | SNAP | Standard Utility Allowances
     href: https://www.fns.usda.gov/snap/eligibility/deduction/standard-utility-allowances
   - title: SNAP Screener | SNAP Eligibility Parameters
@@ -770,4 +774,13 @@ metadata:
   breakdown:
   - snap_utility_region
   label: SNAP standard utility allowance
+  # State agencies review these amounts each year and round them to the
+  # nearest dollar (7 CFR 273.9(d)(6)(iii)(B)). Years a state hasn't published
+  # follow the June-to-June change in the CPI-U, the measure in USDA's
+  # simplified method. A state may use its own method instead.
+  uprating:
+    parameter: gov.usda.snap.uprating
+    rounding:
+      type: nearest
+      interval: 1
   propagate_metadata_to_children: true

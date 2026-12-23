@@ -1,0 +1,82 @@
+"""SNAP standard utility allowances after each state's last published amount."""
+
+import math
+from pathlib import Path
+
+import pytest
+import yaml
+
+from policyengine_us.system import system
+
+FOLDER = Path(__file__).parents[4] / (
+    "parameters/gov/usda/snap/income/deductions/utility/standard"
+)
+SNAP = system.parameters.gov.usda.snap
+STANDARD = SNAP.income.deductions.utility.standard
+
+
+def leaves(content, node, path=()):
+    """Each allowance's path, encoded values and loaded parameter."""
+    for key, value in content.items():
+        if key in ("description", "metadata"):
+            continue
+        child = node.children[str(key)]
+        if hasattr(child, "children"):
+            yield from leaves(value, child, (*path, str(key)))
+        else:
+            encoded = {
+                str(date): entry["value"] if isinstance(entry, dict) else entry
+                for date, entry in value.items()
+            }
+            yield "/".join((*path, str(key))), encoded, child
+
+
+def allowances():
+    for file, node in (
+        ("main.yaml", STANDARD.main),
+        ("by_household_size/amount.yaml", STANDARD.by_household_size.amount),
+    ):
+        content = yaml.safe_load((FOLDER / file).read_text())
+        for path, encoded, parameter in leaves(content, node):
+            yield pytest.param(encoded, parameter, id=f"{file}:{path}")
+
+
+@pytest.mark.parametrize("encoded, parameter", allowances())
+def test_published_amounts_stay_and_later_years_grow(encoded, parameter):
+    for date, amount in encoded.items():
+        assert parameter(date) == amount
+    last = max(encoded)
+    # Every allowance has an amount for fiscal year 2026, so growth never fills
+    # in a year that a state has published.
+    assert last >= "2025-10-01"
+    assert parameter("2026-09-30") == encoded[max(d for d in encoded if d < "2026-10")]
+    for year in range(2026, 2036):
+        date = f"{year}-10-01"
+        if date <= last:
+            continue
+        grown = encoded[last] * SNAP.uprating(date) / SNAP.uprating(last)
+        assert parameter(date) == math.floor(grown + 0.5)
+
+
+@pytest.mark.parametrize(
+    "region, amount",
+    [
+        # Oregon Transmittal OEP-PT-26-033, page 3.
+        ("OR", 533),
+        # Maryland SNAP Manual section 600, page 1.
+        ("MD", 592),
+        # Pennsylvania SNAP Handbook, chapter 560, Appendix A.
+        ("PA", 887),
+    ],
+)
+def test_growth_matches_amounts_states_published_for_fy2027(region, amount):
+    assert STANDARD.main.children[region]("2026-10-01") == amount
+
+
+def test_household_size_states_agree_across_both_files():
+    """main.yaml repeats the one-person amount of the by-size states."""
+    for region in STANDARD.by_household_size.states("2028-10-01"):
+        one = STANDARD.by_household_size.amount.children[region].children["1"]
+        for year in range(2025, 2036):
+            date = f"{year}-10-01"
+            assert STANDARD.main.children[region](date) == one(date)

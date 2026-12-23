@@ -807,3 +807,16 @@
     snap_utility_region_str: CA
   output:
     snap_standard_utility_allowance: 686  # ACIN I-40-26, PDF page 3
+
+- name: Allowances grow with the June CPI-U after the last published amount
+  # Oregon: 515 * 342.578 / 322.561 = 546.96. California: 686 * 342.578 /
+  # 333.952 = 703.72. North Carolina, three people: 768 * 342.578 / 322.561 =
+  # 815.66.
+  period: 2028-01
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [SUA, SUA, SUA]
+    snap_utility_region_str: [OR, CA, NC]
+    spm_unit_size: [1, 1, 3]
+  output:
+    snap_standard_utility_allowance: [547, 704, 816]
