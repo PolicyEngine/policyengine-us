@@ -28888,6 +28888,32 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11754
   state: ruled
   note: Federal statutory NESE factor (0.9235 under 42 U.S.C. sections 1382a(a)(1)(B) and 411(a)(11)) governs unconditionally over TennCare ABD Earned Income Manual (p. 6) line-3 fallback and SSA POMS SI 00820.210(A)(3)'s tax-payment condition.
+- id: us-tn:ui-requalifying-base-period-condition
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Must a Tennessee claimant with an earlier benefit year have been paid five times that year's weekly benefit amount since it began when none of the new claim's base-period wages were paid before it began?
+  sources:
+  - kind: statute
+    citation: Tenn. Code Ann. § 50-7-302(b)(1) (2026 code bill, volume 2, page 36)
+    url: https://www.capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume2_2026.pdf#page=36
+  - kind: guidance
+    citation: Tennessee Department of Labor and Workforce Development, Guide for Receiving Unemployment Insurance Benefits, "RE-EARNINGS REQUIREMENT", PDF page 6 (older copy on another site; its poster page is marked REV. 3/17)
+    url: https://assets-global.website-files.com/5e397b924bc97216345bb768/6373ef42294b99c72aeb3b30_Tennessee%20State%20Unemployment%20Notices.pdf#page=6
+  readings:
+    statute: No. The rule starts with a condition, "If the qualifying base period wages of the claimant's current benefit year include wages paid prior to the establishment of a previous benefit year". Only then is the claimant ineligible "unless the claimant has been paid wages for insured work performed after the establishment of the previous benefit year equal to at least five (5) times the claimant's weekly benefit amount in the claimant's preceding benefit year".
+    other: 'Yes. The guide applies the test whenever an earlier benefit year has ended or its benefits ran out, and leaves the condition out: "This means you must have worked and earned five times your weekly benefit amount in covered employment since you filed your last initial claim to be monetarily eligible for a new claim."'
+  example: 'An earlier benefit year began Sunday, January 5, 2025, at the $325 maximum weekly benefit, on $30,000 of wages paid in October 2023 to September 2024. All work named here is covered Tennessee work, and there is no other pay after December 31, 2024. On January 10, 2025 an employer pays the claimant $1,200 for work done in December 2024. The claimant is then paid $400 for work done in each of April to June, July to September and October to December 2025, in the quarter it is done. A new benefit year begins Sunday, April 5, 2026. Its base period, January to December 2025, holds $2,400, all paid after January 5. The two highest quarters average ($1,200 + $400) / 2 = $800, for a $55 weekly benefit; $2,400 is at least 40 × $55 = $2,200, and $1,200 outside the high quarter is at least 6 × $55 = $330. The claimant is out of work for 10 weeks with no earnings. Pay for work since January 5, 2025 is $1,200, below 5 × $325 = $1,625. The statute sets no test, so the claimant gets 10 × $55 = $550, below the $660 maximum. On the guide''s wording the claimant gets nothing.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/tn/dlwd/unemployment_insurance/tn_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/tn/dlwd/unemployment_insurance/tn_ui.py
+    prs:
+    - [PR_URL]
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The model has no input for wages paid before the earlier year began. It follows the statute when users leave both prior-year inputs false in this case, as tn_ui tells them to; a claimant marked with the earlier year anyway is tested. The two readings differ only if at least $575.01 of the base-period wages were paid after the earlier year began for work that does not count toward the test, such as work done before it; base-period wages must reach at least $2,200, and the test never asks for more than $1,625. The agency's current pages could not be opened. Cases 8 and 9 of tn_ui_meets_requalifying_test.yaml are this example, entered as tn_ui says and marked by mistake.
 - id: us:medicaid-ltss-historical-csra-cpi-u-vs-cms-cib
   program: medicaid-ltss
   years:

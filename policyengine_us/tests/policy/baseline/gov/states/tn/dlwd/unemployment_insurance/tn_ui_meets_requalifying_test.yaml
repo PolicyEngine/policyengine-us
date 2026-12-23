@@ -1,0 +1,687 @@
+# Tenn. Code Ann. § 50-7-302(b)(1): when base-period wages include wages paid
+# before an earlier benefit year began, the claimant needs wages paid for
+# insured work done since then of at least 5 x that year's weekly benefit amount.
+# https://www.capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume2_2026.pdf#page=36
+#
+# Dates in Cases 1-6, 10-20, 23 and 27-29: the earlier benefit year began
+# Sunday, February 2, 2025 (base period October 2023 to September 2024) and the
+# new one Sunday, February 1, 2026, 52 weeks later. The new base period is
+# October 2024 to September 2025. All of October-December 2024 and January 2025
+# come before the earlier year began. Later work was paid as it was done, none of
+# it in February or March 2025. October 2025 to January 2026 is after the base
+# period but counts too. Case 6 has no earlier year. Cases 7-9, 21, 22, 25 and 26
+# give their own dates. Case 24 checks only how entered values carry over.
+#
+# Unless a case says otherwise, the prior weekly benefit amount is $250, so the
+# test is 5 x 250 = 1,250. The claimant was paid $6,000 in October-December 2024
+# and $2,500 in January 2025. Average (6,000 + 2,500) / 2 = 4,250, in the 164th
+# $26 band; the first paid band is the 31st, so 55 + (164 - 31) = $188. The base
+# period must hold 40 x 188 = 7,520, and min(6 x 188, 900) = 900 outside the high
+# quarter. Ten weeks out of work with no earnings pay 10 x 188 = 1,880, below the
+# 12 x 188 = 2,256 maximum.
+
+- name: Case 1, wages exactly 5 x the prior weekly benefit amount.
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 6_000
+    tn_ui_second_high_quarter_wages: 2_500
+    tn_ui_base_period_wages: 9_750
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 250
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_250
+  output:
+    # The $1,250 came in July-September 2025. 1,250 = 5 x 250.
+    tn_ui_meets_requalifying_test: true
+    tn_ui_monetarily_eligible: true
+    tn_ui_weekly_benefit_amount: 188
+    tn_ui: 1_880
+
+- name: Case 2, one cent below 5 x the prior amount, marked both ways.
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 6_000
+    tn_ui_second_high_quarter_wages: 2_500
+    tn_ui_base_period_wages: 9_749.99
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 250
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_249.99
+  output:
+    # A claimant who was paid had a benefit year, so both inputs are true in life.
+    # $1,249.99 in July-September 2025, below 1,250. The weekly amount stays, but
+    # nothing is paid.
+    tn_ui_meets_requalifying_test: false
+    tn_ui_monetarily_eligible: false
+    tn_ui_weekly_benefit_amount: 188
+    tn_ui_weekly_payable: 0
+    tn_ui_maximum_benefit_amount: 0
+    tn_ui: 0
+
+- name: Case 3, wages above 5 x the prior amount, after a year that paid nothing.
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 6_000
+    tn_ui_second_high_quarter_wages: 2_500
+    tn_ui_base_period_wages: 10_500
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: false
+    unemployment_insurance_prior_weekly_benefit_amount: 250
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+  output:
+    # $2,000 in July-September 2025. 2,000 >= 1,250.
+    tn_ui_meets_requalifying_test: true
+    tn_ui_monetarily_eligible: true
+    tn_ui: 1_880
+
+- name: Case 4, an earlier year that paid nothing still counts.
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 6_000
+    tn_ui_second_high_quarter_wages: 2_500
+    tn_ui_base_period_wages: 9_749.99
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: false
+    unemployment_insurance_prior_weekly_benefit_amount: 250
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_249.99
+  output:
+    # The wages of Case 2. The law asks for "the establishment of a previous
+    # benefit year", not for payment.
+    tn_ui_meets_requalifying_test: false
+    tn_ui_monetarily_eligible: false
+    tn_ui: 0
+
+- name: Case 5, a claimant marked only as paid in the earlier year is tested.
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 6_000
+    tn_ui_second_high_quarter_wages: 2_500
+    tn_ui_base_period_wages: 9_749.99
+    weeks_unemployed: 10
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 250
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_249.99
+  output:
+    # The wages of Case 2. An incomplete entry: a claimant paid in a benefit year
+    # had one.
+    tn_ui_meets_requalifying_test: false
+    tn_ui_monetarily_eligible: false
+    tn_ui: 0
+
+- name: Case 6, a first claim, with no history entered.
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 6_000
+    tn_ui_second_high_quarter_wages: 2_500
+    tn_ui_base_period_wages: 9_750
+    weeks_unemployed: 10
+  output:
+    # The defaults describe a first claim.
+    tn_ui_meets_requalifying_test: true
+    tn_ui_monetarily_eligible: true
+    tn_ui: 1_880
+
+- name: Case 7, no base-period wage from before the earlier year, so no test applies.
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 1_500
+    tn_ui_second_high_quarter_wages: 1_500
+    tn_ui_base_period_wages: 5_700
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: false
+    unemployment_insurance_received_in_prior_benefit_year: false
+    unemployment_insurance_prior_weekly_benefit_amount: 325
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 4_500
+  output:
+    # The earlier year began Sunday, January 5, 2025 at $325 a week, and this one
+    # Sunday, April 5, 2026, so the base period is January-December 2025. An
+    # employer paid $1,200 on January 10 for December 2024 work, and nothing
+    # earlier in January. New covered work paid $1,500 in each later quarter.
+    # Every base-period wage was paid after the earlier year began, so tn_ui says
+    # to leave both prior-year inputs false. 4,500 would pass 5 x 325 = 1,625.
+    # Average 1,500 is in the 58th band: 55 + 58 - 31 = 82. 5,700 >= 3,280 and
+    # 4,200 >= 492. 10 x 82 = 820.
+    tn_ui_meets_requalifying_test: true
+    tn_ui_monetarily_eligible: true
+    tn_ui_weekly_benefit_amount: 82
+    tn_ui: 820
+
+- name: Case 8, no test applies to a claimant whose later pay would fail it.
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 1_200
+    tn_ui_second_high_quarter_wages: 400
+    tn_ui_base_period_wages: 2_400
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: false
+    unemployment_insurance_received_in_prior_benefit_year: false
+    unemployment_insurance_prior_weekly_benefit_amount: 325
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+  output:
+    # The dates and the $1,200 for December work of Case 7, then $400 in each
+    # later quarter of 2025. 3 x 400 = 1,200 is below 1,625, but the law sets no
+    # test. Average (1,200 + 400) / 2 = 800 is in the 31st band: $55. 2,400 >=
+    # 2,200 and 1,200 >= 330. 10 x 55 = 550.
+    tn_ui_meets_requalifying_test: true
+    tn_ui_monetarily_eligible: true
+    tn_ui_weekly_benefit_amount: 55
+    tn_ui: 550
+
+- name: Case 9, the claimant of Case 8 marked with an earlier year by mistake.
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 1_200
+    tn_ui_second_high_quarter_wages: 400
+    tn_ui_base_period_wages: 2_400
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 325
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+  output:
+    # An entry that tn_ui tells users not to make. The model can't see when
+    # base-period wages were paid, so it applies the test: 1,200 < 1,625.
+    tn_ui_meets_requalifying_test: false
+    tn_ui_monetarily_eligible: false
+    tn_ui: 0
+
+- name: Case 10, an earlier benefit year with no prior amount entered.
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 6_000
+    tn_ui_second_high_quarter_wages: 2_500
+    tn_ui_base_period_wages: 10_500
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+  output:
+    # $2,000 in July-September and $3,000 in October-December 2025. An incomplete
+    # entry: a benefit year has a weekly benefit amount. 5 x 0 = 0 must not pass
+    # every claimant.
+    tn_ui_meets_requalifying_test: false
+    tn_ui_monetarily_eligible: false
+    tn_ui: 0
+
+- name: Case 11, no wages since the earlier year began.
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 6_000
+    tn_ui_second_high_quarter_wages: 2_500
+    tn_ui_base_period_wages: 8_500
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 250
+  output:
+    # 8,500 >= 7,520 meets the base-period tests. 0 < 1,250.
+    tn_ui_meets_requalifying_test: false
+    tn_ui_monetarily_eligible: false
+    tn_ui: 0
+
+- name: Case 12, a new weekly amount below the prior one does not lower the test.
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 6_000
+    tn_ui_second_high_quarter_wages: 2_500
+    tn_ui_base_period_wages: 9_500
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 250
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+  output:
+    # $1,000 in July-September 2025. 5 x the new 188 = 940 would pass; 5 x 250 =
+    # 1,250 does not.
+    tn_ui_meets_requalifying_test: false
+    tn_ui_monetarily_eligible: false
+    tn_ui: 0
+
+- name: Case 13, a new weekly amount above the prior one does not raise the test.
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 6_000
+    tn_ui_second_high_quarter_wages: 2_500
+    tn_ui_base_period_wages: 9_300
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 150
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 800
+  output:
+    # $800 in July-September 2025. 800 >= 5 x 150 = 750. 5 x the new 188 = 940
+    # would fail.
+    tn_ui_meets_requalifying_test: true
+    tn_ui_monetarily_eligible: true
+    tn_ui: 1_880
+
+- name: Case 14, all wages since the earlier year began come after the base period.
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 6_000
+    tn_ui_second_high_quarter_wages: 2_500
+    tn_ui_base_period_wages: 8_500
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 250
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_250
+  output:
+    # $1,250 in October-December 2025. No base-period wage came after the earlier
+    # year began, so a cap at that pay would fail it.
+    tn_ui_meets_requalifying_test: true
+    tn_ui_monetarily_eligible: true
+    tn_ui: 1_880
+
+- name: Case 15, pay from work that is not covered does not count.
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 6_000
+    tn_ui_second_high_quarter_wages: 2_500
+    tn_ui_base_period_wages: 9_749.99
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 250
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_249.99
+    unemployment_insurance_wages_since_prior_benefit_year: 5_000
+  output:
+    # The wages of Case 2, and $3,750.01 from a job that Tennessee's law does not
+    # cover. The law asks for "insured work". 1,249.99 < 1,250.
+    tn_ui_meets_requalifying_test: false
+    tn_ui_monetarily_eligible: false
+    tn_ui: 0
+
+- name: Case 16, a fraction of a cent is rounded before the comparison.
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 6_000
+    tn_ui_second_high_quarter_wages: 2_500
+    tn_ui_base_period_wages: 9_750
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 250
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_249.996
+  output:
+    # The wages of Case 1, with an impossible amount entered on purpose: no one is
+    # paid part of a cent, but a total worked out from an average can hold one.
+    # 1,249.996 rounds to 1,250.00.
+    tn_ui_meets_requalifying_test: true
+    tn_ui_monetarily_eligible: true
+    tn_ui: 1_880
+
+- name: Case 17, a requalified claimant below only the $780.01 average.
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 800
+    tn_ui_second_high_quarter_wages: 760
+    tn_ui_base_period_wages: 2_200
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 60
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 640
+  output:
+    # $800 in October-December 2024, $760 in January 2025 and $640 in July-
+    # September 2025. Average 780.00 < 780.01, so no weekly amount. 640 >= 5 x 60
+    # = 300.
+    tn_ui_meets_requalifying_test: true
+    tn_ui_weekly_benefit_amount: 0
+    tn_ui_monetarily_eligible: false
+    tn_ui: 0
+
+- name: Case 18, a requalified claimant below only 40 x the new weekly amount.
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 800
+    tn_ui_second_high_quarter_wages: 780
+    tn_ui_base_period_wages: 2_199
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 60
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 619
+  output:
+    # $800 in October-December 2024, $780 in January 2025 and $619 in July-
+    # September 2025. Average 790: $55. 2,199 < 40 x 55 = 2,200. Outside the high
+    # quarter 1,399 >= 330. 619 >= 300.
+    tn_ui_meets_requalifying_test: true
+    tn_ui_weekly_benefit_amount: 55
+    tn_ui_monetarily_eligible: false
+    tn_ui: 0
+
+- name: Case 19, a requalified claimant short only outside the high quarter.
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 3_762
+    tn_ui_second_high_quarter_wages: 659
+    tn_ui_base_period_wages: 4_421
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 110
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 659
+  output:
+    # $3,762 in October-December 2024, nothing in January-June 2025 and $659 in
+    # July-September. Average 2,210.50 is in the 86th band: $110. 4,421 >= 4,400,
+    # but 659 < 6 x 110 = 660. 659 >= 5 x 110 = 550.
+    tn_ui_meets_requalifying_test: true
+    tn_ui_weekly_benefit_amount: 110
+    tn_ui_monetarily_eligible: false
+    tn_ui: 0
+
+- name: Case 20, two claimants in one household, one short of the test.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        tn_ui_high_quarter_wages: 6_000
+        tn_ui_second_high_quarter_wages: 2_500
+        tn_ui_base_period_wages: 9_500
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 250
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+      person2:
+        tn_ui_high_quarter_wages: 6_000
+        tn_ui_second_high_quarter_wages: 2_500
+        tn_ui_base_period_wages: 9_500
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 250
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_250
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TN
+  output:
+    # Each was paid $1,000 in July-September 2025. Person2 was paid $250 more in
+    # October-December 2025. Each needs 1,250 of their own pay. Together they have
+    # 2,250.
+    tn_ui_meets_requalifying_test: [false, true]
+    tn_ui_monetarily_eligible: [false, true]
+    tn_ui: [0, 1_880]
+    modeled_state_unemployment_compensation: [0, 1_880]
+
+- name: Case 21, the least qualifying base-period pay passes at the top prior amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        tn_ui_high_quarter_wages: 800
+        tn_ui_second_high_quarter_wages: 760.02
+        tn_ui_base_period_wages: 2_200
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 325
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_200
+      person2:
+        tn_ui_high_quarter_wages: 800
+        tn_ui_second_high_quarter_wages: 760.02
+        tn_ui_base_period_wages: 2_199.99
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 325
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_199.99
+      person3:
+        tn_ui_high_quarter_wages: 30_000
+        tn_ui_second_high_quarter_wages: 30_000
+        tn_ui_base_period_wages: 120_000
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TN
+  output:
+    # The dates of Case 7, with nothing paid on January 1-4, 2025 and every wage
+    # for work after that. Person3 is on a first claim. The law sets no test for
+    # person1, and marking the earlier year does no harm: base-period wages must
+    # reach 40 x the lowest amount, 40 x 55 = 2,200, and the test never asks for
+    # more than 5 x the highest, 5 x 325 = 1,625. If a new benefit table changes
+    # the 55 or the 325 here, check that this still holds. If it doesn't, the model
+    # needs an input for wages paid before the earlier year.
+    tn_ui_weekly_benefit_amount: [55, 55, 325]
+    tn_ui_meets_requalifying_test: [true, true, true]
+    tn_ui_monetarily_eligible: [true, false, true]
+
+- name: Case 22, Case 21 in 2035, to catch a benefit table that starts later.
+  period: 2035
+  input:
+    people:
+      person1:
+        tn_ui_high_quarter_wages: 800
+        tn_ui_second_high_quarter_wages: 760.02
+        tn_ui_base_period_wages: 2_200
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 325
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_200
+      person2:
+        tn_ui_high_quarter_wages: 800
+        tn_ui_second_high_quarter_wages: 760.02
+        tn_ui_base_period_wages: 2_199.99
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 325
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_199.99
+      person3:
+        tn_ui_high_quarter_wages: 30_000
+        tn_ui_second_high_quarter_wages: 30_000
+        tn_ui_base_period_wages: 120_000
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TN
+  output:
+    # The earlier year began Sunday, January 1, 2034, and this one Sunday, April 1,
+    # 2035, so the base period is January-December 2034. No change to the table or
+    # to the multiples is enacted.
+    tn_ui_weekly_benefit_amount: [55, 55, 325]
+    tn_ui_meets_requalifying_test: [true, true, true]
+    tn_ui_monetarily_eligible: [true, false, true]
+
+- name: Case 23, a returning claimant in another state gets nothing from Tennessee.
+  period: 2026
+  input:
+    state_code: KY
+    tn_ui_high_quarter_wages: 6_000
+    tn_ui_second_high_quarter_wages: 2_500
+    tn_ui_base_period_wages: 9_750
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 250
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_250
+  output:
+    # The wages of Case 1. The model pays only members of Tennessee households.
+    tn_ui_meets_requalifying_test: false
+    tn_ui_monetarily_eligible: false
+    tn_ui: 0
+
+- name: Case 24, carry-over only, 2026 history stays in the same dollars in 2028.
+  period: 2028
+  input:
+    people:
+      person1:
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 250}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_249.99}
+      person2:
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 250}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_250}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: TN, 2028: TN}
+  output:
+    # This checks only how the inputs carry over, not one claim's real history. The
+    # prior amount and the wages do not grow with incomes: 5 x 250 = 1,250, as in
+    # Cases 1 and 2.
+    unemployment_insurance_has_prior_benefit_year: [true, true]
+    unemployment_insurance_received_in_prior_benefit_year: [true, true]
+    unemployment_insurance_prior_weekly_benefit_amount: [250, 250]
+    unemployment_insurance_insured_wages_since_prior_benefit_year: [1_249.99, 1_250]
+    tn_ui_meets_requalifying_test: [false, true]
+
+- name: Case 25, claims continued into 2027 with base-period wages entered again.
+  period: 2027
+  input:
+    people:
+      person1:
+        tn_ui_high_quarter_wages: {2026: 6_000, 2027: 6_000}
+        tn_ui_second_high_quarter_wages: {2026: 2_500, 2027: 2_500}
+        tn_ui_base_period_wages: {2026: 9_750, 2027: 9_750}
+        weeks_unemployed: {2026: 8, 2027: 4}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 250}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_250}
+      person2:
+        tn_ui_high_quarter_wages: {2026: 6_000, 2027: 6_000}
+        tn_ui_second_high_quarter_wages: {2026: 2_500, 2027: 2_500}
+        tn_ui_base_period_wages: {2026: 9_750, 2027: 9_750}
+        weeks_unemployed: {2026: 8, 2027: 2}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 250}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_250}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: TN, 2027: TN}
+  output:
+    # For each, the earlier year began Sunday, November 2, 2025, and this one
+    # Sunday, November 1, 2026. The base period is July 2025 to June 2026: $6,000
+    # in July-September 2025, $2,500 in October 2025 and $1,250 in January-March
+    # 2026. The history carries over. Four weeks in 2027 pay 4 x 188 = 752. Two
+    # weeks pay (2 - 1) x 188 = 188, because the model treats each calendar year's
+    # weeks as a new spell.
+    unemployment_insurance_insured_wages_since_prior_benefit_year: [1_250, 1_250]
+    tn_ui_meets_requalifying_test: [true, true]
+    tn_ui_monetarily_eligible: [true, true]
+    tn_ui_weekly_benefit_amount: [188, 188]
+    tn_ui: [752, 188]
+
+- name: Case 26, a later claim in 2027 is tested on the 2026 benefit year.
+  period: 2027
+  input:
+    people:
+      person1:
+        tn_ui_high_quarter_wages: 6_000
+        tn_ui_second_high_quarter_wages: 2_500
+        tn_ui_base_period_wages: 9_439.99
+        weeks_unemployed: 6
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 188
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 939.99
+      person2:
+        tn_ui_high_quarter_wages: 6_000
+        tn_ui_second_high_quarter_wages: 2_500
+        tn_ui_base_period_wages: 9_440
+        weeks_unemployed: 6
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 188
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 940
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TN
+  output:
+    # The earlier year began Sunday, February 1, 2026 at $188 a week, and this one
+    # Sunday, January 31, 2027. The base period is October 2025 to September 2026:
+    # $6,000 in October-December 2025, $2,500 in January 2026 and the rest in
+    # July-September 2026. 5 x 188 = 940. 6 x 188 = 1,128.
+    tn_ui_meets_requalifying_test: [false, true]
+    tn_ui_monetarily_eligible: [false, true]
+    tn_ui: [0, 1_128]
+
+- name: Case 27, Case 12 after an earlier year that paid nothing.
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 6_000
+    tn_ui_second_high_quarter_wages: 2_500
+    tn_ui_base_period_wages: 9_500
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: false
+    unemployment_insurance_prior_weekly_benefit_amount: 250
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+  output:
+    # 5 x the new 188 = 940 would pass; 5 x 250 = 1,250 does not.
+    tn_ui_meets_requalifying_test: false
+    tn_ui_monetarily_eligible: false
+    tn_ui: 0
+
+- name: Case 28, Case 13 after an earlier year that paid nothing.
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 6_000
+    tn_ui_second_high_quarter_wages: 2_500
+    tn_ui_base_period_wages: 9_300
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: false
+    unemployment_insurance_prior_weekly_benefit_amount: 150
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 800
+  output:
+    # 800 >= 5 x 150 = 750. 5 x the new 188 = 940 would fail.
+    tn_ui_meets_requalifying_test: true
+    tn_ui_monetarily_eligible: true
+    tn_ui: 1_880
+
+- name: Case 29, Case 15 after an earlier year that paid nothing.
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 6_000
+    tn_ui_second_high_quarter_wages: 2_500
+    tn_ui_base_period_wages: 9_749.99
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: false
+    unemployment_insurance_prior_weekly_benefit_amount: 250
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_249.99
+    unemployment_insurance_wages_since_prior_benefit_year: 5_000
+  output:
+    # The $3,750.01 from work that is not covered does not count. 1,249.99 < 1,250.
+    tn_ui_meets_requalifying_test: false
+    tn_ui_monetarily_eligible: false
+    tn_ui: 0
