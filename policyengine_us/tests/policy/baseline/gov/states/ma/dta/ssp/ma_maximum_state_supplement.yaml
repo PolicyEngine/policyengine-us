@@ -259,58 +259,71 @@
 # Department of Transitional Assistance's Calendar Year 2026 Payment Levels
 # prints each federal amount, state amount and total:
 # https://www.mass.gov/doc/federal-and-state-payment-levels-for-calendar-year-cy-2026/download#page=1
-# The rest home amount for blind couples ($398.24) has no case. The table's
-# footnote pays blind rest home residents the higher disabled amount, but the
-# model pays that only to people also marked disabled.
-- name: Case 11, couple both blind, FULL_COST, January 2026.
+# The December 2025 amounts come from its Calendar Year 2025 table:
+# https://www.mass.gov/doc/federal-and-state-payment-levels-for-calendar-year-cy-2025/download#page=1
+# The rest home amounts for blind people ($149.74 for an individual, $398.24
+# for each spouse) have no case. The 2026 table's footnote pays blind rest home
+# residents the higher disabled amount, but the model gives the lower blind
+# rate to those under 65 who don't also meet its disability test.
+- name: Case 11, couple both blind, FULL_COST, December 2025 and January 2026.
   period: 2026-01
   absolute_error_margin: 0.001
   input:
     people:
       spouse1:
-        age: 45
-        is_blind: true
-        is_tax_unit_head: true
+        age: {2025: 45, 2026: 46}
+        is_blind: {2025: true, 2026: true}
+        is_tax_unit_head: {2025: true, 2026: true}
       spouse2:
-        age: 45
-        is_blind: true
-        is_tax_unit_spouse: true
+        age: {2025: 45, 2026: 46}
+        is_blind: {2025: true, 2026: true}
+        is_tax_unit_spouse: {2025: true, 2026: true}
     households:
       household:
         members: [spouse1, spouse2]
-        state_code: MA
-        ma_state_living_arrangement: FULL_COST
+        state_code: {2025: MA, 2026: MA}
+        ma_state_living_arrangement:
+          2025-12: FULL_COST
+          2026-01: FULL_COST
     marital_units:
       unit:
         members: [spouse1, spouse2]
   output:
-    # Each spouse: $1,143.74 total - $745.50 federal = $398.24.
-    ma_maximum_state_supplement: [398.24, 398.24]
+    ma_maximum_state_supplement:
+      # Each spouse: $1,116.74 total - $725.00 federal = $391.74.
+      2025-12: [391.74, 391.74]
+      # Each spouse: $1,143.74 total - $745.50 federal = $398.24.
+      2026-01: [398.24, 398.24]
 
-- name: Case 12, couple both blind, SHARED_EXPENSES, January 2026.
+- name: Case 12, couple both blind, SHARED_EXPENSES, December 2025 and January 2026.
   period: 2026-01
   absolute_error_margin: 0.001
   input:
     people:
       spouse1:
-        age: 45
-        is_blind: true
-        is_tax_unit_head: true
+        age: {2025: 45, 2026: 46}
+        is_blind: {2025: true, 2026: true}
+        is_tax_unit_head: {2025: true, 2026: true}
       spouse2:
-        age: 45
-        is_blind: true
-        is_tax_unit_spouse: true
+        age: {2025: 45, 2026: 46}
+        is_blind: {2025: true, 2026: true}
+        is_tax_unit_spouse: {2025: true, 2026: true}
     households:
       household:
         members: [spouse1, spouse2]
-        state_code: MA
-        ma_state_living_arrangement: SHARED_EXPENSES
+        state_code: {2025: MA, 2026: MA}
+        ma_state_living_arrangement:
+          2025-12: SHARED_EXPENSES
+          2026-01: SHARED_EXPENSES
     marital_units:
       unit:
         members: [spouse1, spouse2]
   output:
-    # Each spouse: $1,143.74 total - $745.50 federal = $398.24.
-    ma_maximum_state_supplement: [398.24, 398.24]
+    ma_maximum_state_supplement:
+      # Each spouse: $1,116.74 total - $725.00 federal = $391.74.
+      2025-12: [391.74, 391.74]
+      # Each spouse: $1,143.74 total - $745.50 federal = $398.24.
+      2026-01: [398.24, 398.24]
 
 - name: Case 13, single blind, HOUSEHOLD_OF_ANOTHER, December 2025 and January 2026.
   period: 2026-01
@@ -332,87 +345,100 @@
         members: [person_blind]
   output:
     ma_maximum_state_supplement:
-      # The Calendar Year 2025 table's amount applies through December:
       # $1,116.74 total - $644.67 federal = $472.07.
-      # https://www.mass.gov/doc/federal-and-state-payment-levels-for-calendar-year-cy-2025/download#page=1
       2025-12: 472.07
       # $1,143.74 total - $662.67 federal = $481.07.
       2026-01: 481.07
 
-- name: Case 14, couple both blind, HOUSEHOLD_OF_ANOTHER, January 2026.
+- name: Case 14, couple both blind, HOUSEHOLD_OF_ANOTHER, December 2025 and January 2026.
   period: 2026-01
   absolute_error_margin: 0.001
   input:
     people:
       spouse1:
-        age: 45
-        is_blind: true
-        is_tax_unit_head: true
+        age: {2025: 45, 2026: 46}
+        is_blind: {2025: true, 2026: true}
+        is_tax_unit_head: {2025: true, 2026: true}
       spouse2:
-        age: 45
-        is_blind: true
-        is_tax_unit_spouse: true
+        age: {2025: 45, 2026: 46}
+        is_blind: {2025: true, 2026: true}
+        is_tax_unit_spouse: {2025: true, 2026: true}
     households:
       household:
         members: [spouse1, spouse2]
-        state_code: MA
-        ma_state_living_arrangement: HOUSEHOLD_OF_ANOTHER
+        state_code: {2025: MA, 2026: MA}
+        ma_state_living_arrangement:
+          2025-12: HOUSEHOLD_OF_ANOTHER
+          2026-01: HOUSEHOLD_OF_ANOTHER
     marital_units:
       unit:
         members: [spouse1, spouse2]
   output:
-    # Each spouse: $1,143.74 total - $497.00 federal = $646.74.
-    ma_maximum_state_supplement: [646.74, 646.74]
+    ma_maximum_state_supplement:
+      # Each spouse: $1,116.74 total - $483.34 federal = $633.40.
+      2025-12: [633.40, 633.40]
+      # Each spouse: $1,143.74 total - $497.00 federal = $646.74.
+      2026-01: [646.74, 646.74]
 
-- name: Case 15, couple both aged, REST_HOME, January 2026.
+- name: Case 15, couple both aged, REST_HOME, December 2025 and January 2026.
   period: 2026-01
   absolute_error_margin: 0.001
   input:
     people:
       spouse1:
-        age: 70
-        is_tax_unit_head: true
+        age: {2025: 70, 2026: 71}
+        is_tax_unit_head: {2025: true, 2026: true}
       spouse2:
-        age: 70
-        is_tax_unit_spouse: true
+        age: {2025: 70, 2026: 71}
+        is_tax_unit_spouse: {2025: true, 2026: true}
     households:
       household:
         members: [spouse1, spouse2]
-        state_code: MA
-        ma_state_living_arrangement: REST_HOME
+        state_code: {2025: MA, 2026: MA}
+        ma_state_living_arrangement:
+          2025-12: REST_HOME
+          2026-01: REST_HOME
     marital_units:
       unit:
         members: [spouse1, spouse2]
   output:
-    # Each spouse: $1,287.00 total - $745.50 federal = $541.50.
-    ma_maximum_state_supplement: [541.50, 541.50]
+    ma_maximum_state_supplement:
+      # Each spouse: $1,260.00 total - $725.00 federal = $535.00.
+      2025-12: [535.00, 535.00]
+      # Each spouse: $1,287.00 total - $745.50 federal = $541.50.
+      2026-01: [541.50, 541.50]
 
-- name: Case 16, couple both disabled, REST_HOME, January 2026.
+- name: Case 16, couple both disabled, REST_HOME, December 2025 and January 2026.
   period: 2026-01
   absolute_error_margin: 0.001
   input:
     people:
       spouse1:
-        age: 45
-        is_disabled: true
-        meets_ssi_disability_criteria: true
-        is_tax_unit_head: true
+        age: {2025: 45, 2026: 46}
+        is_disabled: {2025: true, 2026: true}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        is_tax_unit_head: {2025: true, 2026: true}
       spouse2:
-        age: 45
-        is_disabled: true
-        meets_ssi_disability_criteria: true
-        is_tax_unit_spouse: true
+        age: {2025: 45, 2026: 46}
+        is_disabled: {2025: true, 2026: true}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        is_tax_unit_spouse: {2025: true, 2026: true}
     households:
       household:
         members: [spouse1, spouse2]
-        state_code: MA
-        ma_state_living_arrangement: REST_HOME
+        state_code: {2025: MA, 2026: MA}
+        ma_state_living_arrangement:
+          2025-12: REST_HOME
+          2026-01: REST_HOME
     marital_units:
       unit:
         members: [spouse1, spouse2]
   output:
-    # Each spouse: $1,287.00 total - $745.50 federal = $541.50.
-    ma_maximum_state_supplement: [541.50, 541.50]
+    ma_maximum_state_supplement:
+      # Each spouse: $1,260.00 total - $725.00 federal = $535.00.
+      2025-12: [535.00, 535.00]
+      # Each spouse: $1,287.00 total - $745.50 federal = $541.50.
+      2026-01: [541.50, 541.50]
 
 - name: Case 17, one aged one blind, FULL_COST, January 2026.
   period: 2026-01
@@ -438,3 +464,124 @@
     # The table's mixed couple section prints $249.55 for each spouse:
     # ($100.86 aged + $398.24 blind) / 2.
     ma_maximum_state_supplement: [249.55, 249.55]
+
+# Cases 18 to 23 cover the 2026 table's amounts that did not change. Each case
+# reads down one living arrangement's "State" column: individual, then each
+# spouse, for aged, blind and disabled people.
+- name: Case 18, every category, FULL_COST, January 2026.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people: &people
+      aged: {age: 70}
+      aged_spouse1: {age: 70}
+      aged_spouse2: {age: 70}
+      blind: {age: 45, is_blind: true}
+      blind_spouse1: {age: 45, is_blind: true}
+      blind_spouse2: {age: 45, is_blind: true}
+      disabled: {age: 45, meets_ssi_disability_criteria: true}
+      disabled_spouse1: {age: 45, meets_ssi_disability_criteria: true}
+      disabled_spouse2: {age: 45, meets_ssi_disability_criteria: true}
+    marital_units: &units
+      aged: {members: [aged]}
+      aged_couple: {members: [aged_spouse1, aged_spouse2]}
+      blind: {members: [blind]}
+      blind_couple: {members: [blind_spouse1, blind_spouse2]}
+      disabled: {members: [disabled]}
+      disabled_couple: {members: [disabled_spouse1, disabled_spouse2]}
+    tax_units: *units
+    households:
+      aged: {members: [aged], <<: &full_cost {state_code: MA, ma_state_living_arrangement: FULL_COST}}
+      aged_couple: {members: [aged_spouse1, aged_spouse2], <<: *full_cost}
+      blind: {members: [blind], <<: *full_cost}
+      blind_couple: {members: [blind_spouse1, blind_spouse2], <<: *full_cost}
+      disabled: {members: [disabled], <<: *full_cost}
+      disabled_couple: {members: [disabled_spouse1, disabled_spouse2], <<: *full_cost}
+  output:
+    ma_maximum_state_supplement: [128.82, 100.86, 100.86, 149.74, 398.24, 398.24, 114.39, 90.03, 90.03]
+
+- name: Case 19, every category, SHARED_EXPENSES, January 2026.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people: *people
+    marital_units: *units
+    tax_units: *units
+    households:
+      aged: {members: [aged], <<: &shared_expenses {state_code: MA, ma_state_living_arrangement: SHARED_EXPENSES}}
+      aged_couple: {members: [aged_spouse1, aged_spouse2], <<: *shared_expenses}
+      blind: {members: [blind], <<: *shared_expenses}
+      blind_couple: {members: [blind_spouse1, blind_spouse2], <<: *shared_expenses}
+      disabled: {members: [disabled], <<: *shared_expenses}
+      disabled_couple: {members: [disabled_spouse1, disabled_spouse2], <<: *shared_expenses}
+  output:
+    ma_maximum_state_supplement: [39.26, 100.86, 100.86, 149.74, 398.24, 398.24, 30.40, 90.03, 90.03]
+
+- name: Case 20, every category, HOUSEHOLD_OF_ANOTHER, January 2026.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people: *people
+    marital_units: *units
+    tax_units: *units
+    households:
+      aged: {members: [aged], <<: &household_of_another {state_code: MA, ma_state_living_arrangement: HOUSEHOLD_OF_ANOTHER}}
+      aged_couple: {members: [aged_spouse1, aged_spouse2], <<: *household_of_another}
+      blind: {members: [blind], <<: *household_of_another}
+      blind_couple: {members: [blind_spouse1, blind_spouse2], <<: *household_of_another}
+      disabled: {members: [disabled], <<: *household_of_another}
+      disabled_couple: {members: [disabled_spouse1, disabled_spouse2], <<: *household_of_another}
+  output:
+    ma_maximum_state_supplement: [104.36, 107.90, 107.90, 481.07, 646.74, 646.74, 87.58, 97.09, 97.09]
+
+# Cases 15 and 16 cover rest home couples.
+- name: Case 21, aged and disabled individuals, REST_HOME, January 2026.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      aged: {age: 70}
+      disabled: {age: 45, meets_ssi_disability_criteria: true}
+    marital_units: &individuals
+      aged: {members: [aged]}
+      disabled: {members: [disabled]}
+    tax_units: *individuals
+    households:
+      aged: {members: [aged], <<: &rest_home {state_code: MA, ma_state_living_arrangement: REST_HOME}}
+      disabled: {members: [disabled], <<: *rest_home}
+  output:
+    ma_maximum_state_supplement: [293.00, 293.00]
+
+- name: Case 22, every category, MEDICAID_FACILITY, January 2026.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people: *people
+    marital_units: *units
+    tax_units: *units
+    households:
+      aged: {members: [aged], <<: &medicaid_facility {state_code: MA, ma_state_living_arrangement: MEDICAID_FACILITY}}
+      aged_couple: {members: [aged_spouse1, aged_spouse2], <<: *medicaid_facility}
+      blind: {members: [blind], <<: *medicaid_facility}
+      blind_couple: {members: [blind_spouse1, blind_spouse2], <<: *medicaid_facility}
+      disabled: {members: [disabled], <<: *medicaid_facility}
+      disabled_couple: {members: [disabled_spouse1, disabled_spouse2], <<: *medicaid_facility}
+  output:
+    ma_maximum_state_supplement: [42.80, 42.80, 42.80, 42.80, 42.80, 42.80, 42.80, 42.80, 42.80]
+
+- name: Case 23, every category, ASSISTED_LIVING, January 2026.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people: *people
+    marital_units: *units
+    tax_units: *units
+    households:
+      aged: {members: [aged], <<: &assisted_living {state_code: MA, ma_state_living_arrangement: ASSISTED_LIVING}}
+      aged_couple: {members: [aged_spouse1, aged_spouse2], <<: *assisted_living}
+      blind: {members: [blind], <<: *assisted_living}
+      blind_couple: {members: [blind_spouse1, blind_spouse2], <<: *assisted_living}
+      disabled: {members: [disabled], <<: *assisted_living}
+      disabled_couple: {members: [disabled_spouse1, disabled_spouse2], <<: *assisted_living}
+  output:
+    ma_maximum_state_supplement: [454.00, 340.50, 340.50, 454.00, 340.50, 340.50, 454.00, 340.50, 340.50]
