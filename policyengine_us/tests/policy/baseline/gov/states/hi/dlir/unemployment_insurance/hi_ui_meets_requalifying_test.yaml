@@ -1,0 +1,925 @@
+# HRS § 383-29(a)(5): a claimant with an earlier benefit year needs wages, paid for
+# covered work done since that year began, of at least five times the new weekly benefit
+# amount.
+#
+# Unless a case says otherwise, the earlier benefit year began on Sunday, March 16,
+# 2025, on the base period October 2023 to September 2024, and the new claim was filed
+# 52 weeks later, on Sunday, March 15, 2026. The new base period is the fourth quarter
+# of 2024 and the first three quarters of 2025, written here as quarters (Q4, Q1, Q2,
+# Q3), so no quarter is used twice. Pay from before the earlier year can be only in its
+# Q4 and Q1. All pay shown in Q4 and Q1 was paid before March 16, 2025, for work done
+# before then, and all pay in Q2 and Q3 came after, unless a case says otherwise. "Then"
+# gives the pay from October 1, 2025 on, which counts toward the test but is outside the
+# base period.
+#
+# Most cases use quarters (10,500, 7,500, 0, 0). The weekly benefit amount is 10,500 /
+# 21 = 500, and 26 x 500 = 13,000 of base-period wages are needed. The test is 5 x 500 =
+# 2,500. The maximum benefit is 26 x 500 = 13,000. One week is the unpaid waiting week,
+# so 11 weeks out of work pay 10 x 500 = 5,000.
+#
+# Cases 33 to 35 are for a claim filed on Sunday, March 16, 2025, after an earlier year
+# that began on Sunday, March 17, 2024. That base period is the fourth quarter of 2023
+# and the first three quarters of 2024, and "then" starts on October 1, 2024. Case 36 is
+# for a claim filed on Sunday, January 12, 2020, after an earlier year that began on
+# Sunday, January 13, 2019. Its base period is the fourth quarter of 2018 and the first
+# three quarters of 2019, and "then" starts on October 1, 2019. In Cases 33 to 36, pay
+# shown in Q4 and Q1 came before the earlier year began. Cases 28 to 32 use 2027 and
+# check only how entered values carry over.
+
+- name: Case 1, wages exactly 5 x the new weekly benefit amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 18_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    # Quarters (10,500, 7,500, 0, 0), then 2,500. 2,500 meets 5 x 500 = 2,500, and
+    # 18,000 meets 13,000. The earlier year is marked only as one the claimant had.
+    hi_ui_meets_requalifying_test: true
+    hi_ui_monetarily_eligible: true
+    hi_ui_weekly_benefit_amount: 500
+    hi_ui: 5_000
+
+- name: Case 2, wages one cent below 5 x the new weekly benefit amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 18_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_499.99
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    # Quarters (10,500, 7,500, 0, 0), then 2,499.99, which is below 2,500. The weekly
+    # benefit amount stays 500, but nothing is paid.
+    hi_ui_meets_requalifying_test: false
+    hi_ui_monetarily_eligible: false
+    hi_ui_weekly_benefit_amount: 500
+    hi_ui: 0
+
+- name: Case 3, wages above 5 x the new weekly benefit amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 18_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_200
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    # Quarters (10,500, 7,500, 0, 0), then 3,200.
+    hi_ui_meets_requalifying_test: true
+    hi_ui_monetarily_eligible: true
+    hi_ui_weekly_benefit_amount: 500
+    hi_ui: 5_000
+
+- name: Case 4, a first claim, with no history entered.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 18_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    # Quarters (10,500, 7,500, 0, 0), then 0. The defaults describe a first claim.
+    hi_ui_meets_requalifying_test: true
+    hi_ui_monetarily_eligible: true
+    hi_ui_weekly_benefit_amount: 500
+    hi_ui: 5_000
+
+- name: Case 5, no earlier benefit year, with other history entered.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 18_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: false
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    # Conflicting input: wages and a prior weekly amount describe an earlier year, but
+    # none is marked. The claimant is not tested, though 100 is below 2,500.
+    hi_ui_meets_requalifying_test: true
+    hi_ui_monetarily_eligible: true
+    hi_ui_weekly_benefit_amount: 500
+    hi_ui: 5_000
+
+- name: Case 6, an earlier year marked only as paid, one cent short.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 18_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_499.99
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    # Quarters (10,500, 7,500, 0, 0), then 2,499.99. A claimant who was paid in a
+    # benefit year had one.
+    hi_ui_meets_requalifying_test: false
+    hi_ui_monetarily_eligible: false
+    hi_ui_weekly_benefit_amount: 500
+    hi_ui: 0
+
+- name: Case 7, an earlier year marked only as paid, with enough wages.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 18_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    # Quarters (10,500, 7,500, 0, 0), then 2,500.
+    hi_ui_meets_requalifying_test: true
+    hi_ui_monetarily_eligible: true
+    hi_ui_weekly_benefit_amount: 500
+    hi_ui: 5_000
+
+- name: Case 8, an earlier year marked both ways, one cent short.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 18_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_499.99
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    # Quarters (10,500, 7,500, 0, 0), then 2,499.99. A claimant who was paid had a
+    # benefit year, so both are true for anyone paid.
+    hi_ui_meets_requalifying_test: false
+    hi_ui_monetarily_eligible: false
+    hi_ui_weekly_benefit_amount: 500
+    hi_ui: 0
+
+- name: Case 9, an earlier year that paid nothing and no work since.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 18_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: false
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    # Quarters (10,500, 7,500, 0, 0), then 0. An earlier year counts even if it paid
+    # nothing. The wages left out read as 0.
+    hi_ui_meets_requalifying_test: false
+    hi_ui_monetarily_eligible: false
+    hi_ui_weekly_benefit_amount: 500
+    hi_ui: 0
+
+- name: Case 10, requalified but one cent short of 26 x the weekly benefit amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 12_999.99
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    # Quarters (10,500, 2,499.99, 0, 0), then 2,500. 12,999.99 is below 13,000. Only the
+    # 26-times test fails.
+    hi_ui_meets_requalifying_test: true
+    hi_ui_monetarily_eligible: false
+    hi_ui_weekly_benefit_amount: 500
+    hi_ui: 0
+
+- name: Case 11, requalified but with wages in one quarter.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 22_568
+        hi_ui_base_period_wages: 22_568
+        hi_ui_quarters_with_wages: 1
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_340
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    # Quarters (22,568, 0, 0, 0), then 4,340. 22,568 / 21 = 1,074.67, held to the 868
+    # maximum. 26 x 868 = 22,568 is met and 5 x 868 = 4,340 is met. Only the two-quarter
+    # test fails.
+    hi_ui_meets_requalifying_test: true
+    hi_ui_monetarily_eligible: false
+    hi_ui_weekly_benefit_amount: 868
+    hi_ui: 0
+
+- name: Case 12, requalified but with a wage record that could not happen.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 21_000.01
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    # An impossible input: two quarters of at most 10,500 cannot hold 21,000.01. The
+    # 26-times, two-quarter and requalifying tests are met, and only the wage-record
+    # check fails.
+    hi_ui_meets_requalifying_test: true
+    hi_ui_monetarily_eligible: false
+    hi_ui_weekly_benefit_amount: 500
+    hi_ui: 0
+
+- name: Case 13, the weekly benefit amount rounds up before it is multiplied, one cent short.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 10_000
+        hi_ui_base_period_wages: 14_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_384.99
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    # Quarters (10,000, 4,000, 0, 0), then 2,384.99. 10,000 / 21 = 476.19, raised to
+    # 477. 26 x 477 = 12,402 is met. 5 x 477 = 2,385.
+    hi_ui_meets_requalifying_test: false
+    hi_ui_monetarily_eligible: false
+    hi_ui_weekly_benefit_amount: 477
+    hi_ui: 0
+
+- name: Case 14, the weekly benefit amount rounds up before it is multiplied, with enough wages.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 10_000
+        hi_ui_base_period_wages: 14_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_385
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    # Quarters (10,000, 4,000, 0, 0), then 2,385. 10 x 477 = 4,770.
+    hi_ui_meets_requalifying_test: true
+    hi_ui_monetarily_eligible: true
+    hi_ui_weekly_benefit_amount: 477
+    hi_ui: 4_770
+
+- name: Case 15, wages that would pass only before rounding.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 10_000
+        hi_ui_base_period_wages: 14_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_381
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    # Quarters (10,000, 4,000, 0, 0), then 2,381. 5 x 476.19 = 2,380.95 would pass, but
+    # 5 x 477 = 2,385 does not.
+    hi_ui_meets_requalifying_test: false
+    hi_ui_monetarily_eligible: false
+    hi_ui_weekly_benefit_amount: 477
+    hi_ui: 0
+
+- name: Case 16, the maximum weekly benefit amount is multiplied, one cent short.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 20_000
+        hi_ui_base_period_wages: 30_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_339.99
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    # Quarters (20,000, 10,000, 0, 0), then 4,339.99. 20,000 / 21 = 952.38, held to 868.
+    # 5 x 868 = 4,340.
+    hi_ui_meets_requalifying_test: false
+    hi_ui_monetarily_eligible: false
+    hi_ui_weekly_benefit_amount: 868
+    hi_ui: 0
+
+- name: Case 17, the maximum weekly benefit amount is multiplied, with enough wages.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 20_000
+        hi_ui_base_period_wages: 30_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_340
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    # Quarters (20,000, 10,000, 0, 0), then 4,340. 5 x 952.38 = 4,761.90 would fail. 10
+    # x 868 = 8,680.
+    hi_ui_meets_requalifying_test: true
+    hi_ui_monetarily_eligible: true
+    hi_ui_weekly_benefit_amount: 868
+    hi_ui: 8_680
+
+- name: Case 18, the $5 minimum weekly benefit amount is multiplied.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 84
+        hi_ui_base_period_wages: 130
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 24.99
+      person2:
+        hi_ui_high_quarter_wages: 84
+        hi_ui_base_period_wages: 130
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 25
+    households:
+      household:
+        members: [person1, person2]
+        state_code: HI
+  output:
+    # Person 1: quarters (84, 46, 0, 0), then 24.99. Person 2: the same, then 25. 84 /
+    # 21 = 4, raised to 5. 26 x 5 = 130 is met and 5 x 5 = 25. 10 x 5 = 50.
+    hi_ui_meets_requalifying_test: [false, true]
+    hi_ui_monetarily_eligible: [false, true]
+    hi_ui_weekly_benefit_amount: [5, 5]
+    hi_ui: [0, 50]
+
+- name: Case 19, pay from any work is not used, alone or added to insured wages.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 18_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_499.99
+        unemployment_insurance_wages_since_prior_benefit_year: 50_000
+      person2:
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 18_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+        unemployment_insurance_wages_since_prior_benefit_year: 2_000
+      person3:
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 18_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 2_500
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: HI
+  output:
+    # Person 1: quarters (10,500, 7,500, 0, 0), then 2,499.99 of insured wages, with
+    # 50,000 from all work. Person 2: 1,000 insured of 2,000 from all work. The larger
+    # is below 2,500 and the sum would pass. Person 3: 2,500 from work that is not
+    # covered.
+    hi_ui_meets_requalifying_test: [false, false, false]
+    hi_ui_monetarily_eligible: [false, false, false]
+    hi_ui: [0, 0, 0]
+
+- name: Case 20, a prior weekly benefit amount below or above the new one is not used.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 18_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_499.99
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+      person2:
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 18_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
+        unemployment_insurance_prior_weekly_benefit_amount: 835
+    households:
+      household:
+        members: [person1, person2]
+        state_code: HI
+  output:
+    # Quarters (10,500, 7,500, 0, 0). Person 1: 5 x 100 = 500 would pass, but 2,499.99
+    # is below 2,500. Person 2: 5 x 835 = 4,175 would fail, but 2,500 is enough. 835 was
+    # the maximum when the earlier year began.
+    hi_ui_meets_requalifying_test: [false, true]
+    hi_ui_monetarily_eligible: [false, true]
+    hi_ui: [0, 5_000]
+
+- name: Case 21, part-time earnings lower the payment and not the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 8_400
+        hi_ui_base_period_wages: 14_000
+        hi_ui_quarters_with_wages: 2
+        hi_ui_gross_weekly_earnings: 250
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+      person2:
+        hi_ui_high_quarter_wages: 8_400
+        hi_ui_base_period_wages: 14_000
+        hi_ui_quarters_with_wages: 2
+        hi_ui_gross_weekly_earnings: 250
+        weeks_unemployed: 2
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+    households:
+      household:
+        members: [person1, person2]
+        state_code: HI
+  output:
+    # Quarters (8,400, 5,600, 0, 0). 8,400 / 21 = 400 and 5 x 400 = 2,000. Person 1 had
+    # 2,000 when the claim was filed: 400 - (250 - 150) = 300 a week, and 10 x 300 =
+    # 3,000. Person 2 has 1,500, which is 5 x 300 and not enough: 1,000 when the claim
+    # was filed and 2 x 250 = 500 for work in the two weeks claimed.
+    hi_ui_meets_requalifying_test: [true, false]
+    hi_ui_monetarily_eligible: [true, false]
+    hi_ui_weekly_benefit_amount: [400, 400]
+    hi_ui_weekly_payable: [300, 0]
+    hi_ui: [3_000, 0]
+
+- name: Case 22, a part-time job that never stopped counts.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 19_400
+        hi_ui_quarters_with_wages: 4
+        hi_ui_gross_weekly_earnings: 50
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_600
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    # A part-time job held since October 2024 pays 50 each Friday, and another job ended
+    # before March 16, 2025. Quarters (10,500, 7,600, 650, 650), then 1,200. Q1 has 100
+    # paid after March 16, 2025. 100 + 650 + 650 + 1,200 = 2,600. The 50 a week is below
+    # the 150 disregard, so 10 x 500 = 5,000.
+    hi_ui_meets_requalifying_test: true
+    hi_ui_monetarily_eligible: true
+    hi_ui_weekly_benefit_amount: 500
+    hi_ui: 5_000
+
+- name: Case 23, work done after the new claim was filed meets the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 18_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    # Quarters (10,500, 7,500, 0, 0), then 2,000 in October to December 2025 and 500 for
+    # two weeks of work in early April 2026. The 11 weeks are all after that.
+    hi_ui_meets_requalifying_test: true
+    hi_ui_monetarily_eligible: true
+    hi_ui_weekly_benefit_amount: 500
+    hi_ui: 5_000
+
+- name: Case 24, wages since the earlier year began that are all outside the base period.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 22_000
+        hi_ui_base_period_wages: 22_568
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_500
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    # Quarters (22,000, 568, 0, 0), then 4,500. 22,568 meets 26 x 868 = 22,568, and
+    # 4,500 meets 4,340. Base-period wages outside the high quarter are only 568. 10 x
+    # 868 = 8,680.
+    hi_ui_meets_requalifying_test: true
+    hi_ui_monetarily_eligible: true
+    hi_ui_weekly_benefit_amount: 868
+    hi_ui: 8_680
+
+- name: Case 25, the same claimant on the regular and the alternative base period.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 18_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+      person2:
+        hi_ui_high_quarter_wages: 7_500
+        hi_ui_base_period_wages: 9_500
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: HI
+  output:
+    # The claimant was paid 10,500 in October to December 2024, 7,500 from January 1 to
+    # March 15, 2025 and 2,000 in October to December 2025. Person 1 enters the regular
+    # base period: 2,000 is below 5 x 500 = 2,500. Person 2 enters the alternative one,
+    # all of 2025: 7,500 / 21 = 357.14, raised to 358. 26 x 358 = 9,308 and 5 x 358 =
+    # 1,790 are met. 10 x 358 = 3,580.
+    hi_ui_meets_requalifying_test: [false, true]
+    hi_ui_monetarily_eligible: [false, true]
+    hi_ui_weekly_benefit_amount: [500, 358]
+    hi_ui: [0, 3_580]
+
+- name: Case 26, two claimants in one household are each tested on their own wages.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 18_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
+      person2:
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 18_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_499.99
+    households:
+      household:
+        members: [person1, person2]
+        state_code: HI
+  output:
+    # Quarters (10,500, 7,500, 0, 0) for both, then 2,500 for person 1 and 2,499.99 for
+    # person 2.
+    hi_ui_meets_requalifying_test: [true, false]
+    hi_ui_monetarily_eligible: [true, false]
+    hi_ui: [5_000, 0]
+
+- name: Case 27, a household outside Hawaii.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 18_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    # The same claimant as Case 1. The model computes Hawaii UI only for households in
+    # Hawaii.
+    hi_ui_meets_requalifying_test: false
+    hi_ui_monetarily_eligible: false
+    hi_ui: 0
+
+- name: Case 28, carried into 2027 with base-period wages entered again, with enough wages.
+  period: 2027
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: {2026: 10_500, 2027: 10_500}
+        hi_ui_base_period_wages: {2026: 18_000, 2027: 18_000}
+        hi_ui_quarters_with_wages: {2026: 2}
+        weeks_unemployed: {2026: 11, 2027: 11}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_500}
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: HI, 2027: HI}
+  output:
+    # This checks only how entered values carry over. The earlier year, the 2,500 and
+    # the two quarters carry over unchanged. 5 x 500 = 2,500, and 10 x 500 = 5,000.
+    hi_ui_meets_requalifying_test: true
+    hi_ui_monetarily_eligible: true
+    hi_ui_weekly_benefit_amount: 500
+    hi_ui: 5_000
+
+- name: Case 29, carried into 2027 with base-period wages entered again, one cent short.
+  period: 2027
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: {2026: 10_500, 2027: 10_500}
+        hi_ui_base_period_wages: {2026: 18_000, 2027: 18_000}
+        hi_ui_quarters_with_wages: {2026: 2}
+        weeks_unemployed: {2026: 11, 2027: 11}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_499.99}
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: HI, 2027: HI}
+  output:
+    # This checks only how entered values carry over. The 2,499.99 stays in the dollars
+    # entered for 2026.
+    hi_ui_meets_requalifying_test: false
+    hi_ui_monetarily_eligible: false
+    hi_ui_weekly_benefit_amount: 500
+    hi_ui: 0
+
+- name: Case 30, wages paid later are added for 2027.
+  period: 2027
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: {2026: 10_500, 2027: 10_500}
+        hi_ui_base_period_wages: {2026: 18_000, 2027: 18_000}
+        hi_ui_quarters_with_wages: {2026: 2}
+        weeks_unemployed: {2026: 11, 2027: 11}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_499.99, 2027: 2_500}
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: HI, 2027: HI}
+  output:
+    # This checks only how entered values carry over. The 2,499.99 entered for 2026
+    # fails. A new total of 2,500 is entered for 2027.
+    hi_ui_meets_requalifying_test: true
+    hi_ui_monetarily_eligible: true
+    hi_ui_weekly_benefit_amount: 500
+    hi_ui: 5_000
+
+- name: Case 31, base-period wages left to grow into 2027 raise the test.
+  period: 2027
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: {2026: 10_500}
+        hi_ui_base_period_wages: {2026: 18_000}
+        hi_ui_quarters_with_wages: {2026: 2}
+        weeks_unemployed: {2026: 11, 2027: 11}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_500}
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: HI, 2027: HI}
+  output:
+    # This checks only how entered values carry over. The high quarter was not entered
+    # again, so it grows with incomes above 10,500. The weekly benefit amount is then at
+    # least 501, and 5 x 501 = 2,505 is above the 2,500 carried over.
+    hi_ui_meets_requalifying_test: false
+    hi_ui_monetarily_eligible: false
+    hi_ui: 0
+
+- name: Case 32, the history cleared for a later year.
+  period: 2027
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: {2026: 10_500, 2027: 10_500}
+        hi_ui_base_period_wages: {2026: 18_000, 2027: 18_000}
+        hi_ui_quarters_with_wages: {2026: 2}
+        weeks_unemployed: {2026: 11, 2027: 11}
+        unemployment_insurance_has_prior_benefit_year: {2026: true, 2027: false}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_000, 2027: 0}
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: HI, 2027: HI}
+  output:
+    # This checks only how entered values carry over. The claimant fails in 2026. False
+    # and 0 entered for 2027 replace the history.
+    hi_ui_meets_requalifying_test: true
+    hi_ui_monetarily_eligible: true
+    hi_ui_weekly_benefit_amount: 500
+    hi_ui: 5_000
+
+- name: Case 33, a claim filed in 2025, one cent short.
+  period: 2025
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 20_000
+        hi_ui_base_period_wages: 30_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_174.99
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    # Quarters (20,000, 10,000, 0, 0), then 4,174.99. The 2025 maximum is 835, and 5 x
+    # 835 = 4,175.
+    hi_ui_meets_requalifying_test: false
+    hi_ui_monetarily_eligible: false
+    hi_ui_weekly_benefit_amount: 835
+    hi_ui: 0
+
+- name: Case 34, a claim filed in 2025, with enough wages.
+  period: 2025
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 20_000
+        hi_ui_base_period_wages: 30_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_175
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    # Quarters (20,000, 10,000, 0, 0), then 4,175. 10 x 835 = 8,350.
+    hi_ui_meets_requalifying_test: true
+    hi_ui_monetarily_eligible: true
+    hi_ui_weekly_benefit_amount: 835
+    hi_ui: 8_350
+
+- name: Case 35, a claim filed in 2025 is tested in 2026 on the 2026 maximum.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 20_000
+        hi_ui_base_period_wages: 30_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_175
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    # The claim in Case 34, run for its weeks in 2026. The law keeps the 835 maximum of
+    # the year the benefit year began, so 4,175 is enough. The model uses 868 and needs
+    # 4,340, a limit that hi_ui describes.
+    hi_ui_meets_requalifying_test: false
+    hi_ui_monetarily_eligible: false
+    hi_ui_weekly_benefit_amount: 868
+    hi_ui: 0
+
+- name: Case 36, a claim filed in 2020, one cent short and with enough wages.
+  period: 2020
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 17_000
+        hi_ui_base_period_wages: 18_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 7
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_239.99
+      person2:
+        hi_ui_high_quarter_wages: 17_000
+        hi_ui_base_period_wages: 18_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 7
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_240
+    households:
+      household:
+        members: [person1, person2]
+        state_code: HI
+  output:
+    # Quarters (17,000, 1,000, 0, 0) for both, then 3,239.99 for person 1 and 3,240 for
+    # person 2. 17,000 / 21 = 809.52, held to the 648 maximum of 2020. 26 x 648 = 16,848
+    # is met, and 5 x 648 = 3,240. 6 x 648 = 3,888.
+    hi_ui_meets_requalifying_test: [false, true]
+    hi_ui_monetarily_eligible: [false, true]
+    hi_ui_weekly_benefit_amount: [648, 648]
+    hi_ui: [0, 3_888]
