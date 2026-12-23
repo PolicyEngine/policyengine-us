@@ -176,7 +176,7 @@ class ut_ui(Variable):
       incomes when carried over, so enter it even if it has not changed.
     - For a different claim, enter that claim's own history. The benefit year
       of the claim described before it is now the earlier one: mark it as paid
-      if it paid benefits, and leave the input false if it paid nothing. If
+      if it paid benefits, and set the input to false if it paid nothing. If
       that claim was canceled, describe the benefit year before it instead, if
       any. Enter every history input again, with false or zero for one that
       does not apply: each keeps the last value entered.
