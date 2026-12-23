@@ -25,7 +25,8 @@ class shares_childcare_bill(Variable):
         "name someone else. A shared marital unit shows a spouse, and "
         "is_household_spouse or is_unmarried_partner_of_household_head links "
         "that person to the household head. When no one is entered as the "
-        "head, one adult counts as it. A spouse also shows in "
+        "head, the model assumes that the person and one adult are that "
+        "couple. A spouse also shows in "
         "cohabitating_spouses on two tax units, when only those two adults "
         "report it and neither is in a marital unit with someone else. When "
         "marital units are left out, the model pairs a married couple on one "
@@ -94,14 +95,14 @@ class shares_childcare_bill(Variable):
             & (spm_unit.sum(reports_spouse & (tax_unit_id == highest_tax_unit_id)) == 1)
         )
         # The inputs also link a spouse or unmarried partner to the household
-        # head. When no one is entered as the head, a lone caretaker counts as it.
+        # head. When no one is entered as the head, anyone could be it.
         is_head = person("is_household_head", period)
         may_be_head = is_head | ~person.household.any(is_head)
         is_partner = person("is_household_spouse", period) | person(
             "is_unmarried_partner_of_household_head", period
         )
         has_caretaker_partner = select(
-            [is_couple_in_unit, is_couple_filing_apart, is_partner, is_head],
+            [is_couple_in_unit, is_couple_filing_apart, is_partner, may_be_head],
             [
                 marital_unit.any(is_caretaker),
                 spm_unit.any(is_caretaker & reports_spouse),

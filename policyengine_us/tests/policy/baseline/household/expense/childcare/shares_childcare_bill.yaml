@@ -310,6 +310,11 @@
       fourth_parent: {age: 45}
       brother: {age: 18, is_disabled: true, is_household_head: true}
       sister: {age: 22}
+      fifth_teen: {age: 18, is_disabled: true}
+      fifth_partner: {age: 22, is_unmarried_partner_of_household_head: true}
+      sixth_teen: {age: 18, is_disabled: true}
+      sixth_partner: {age: 22, is_unmarried_partner_of_household_head: true}
+      sixth_parent: {age: 45}
     marital_units:
       partner: {members: [partner]}
       head: {members: [head]}
@@ -328,6 +333,11 @@
       fourth_parent: {members: [fourth_parent]}
       brother: {members: [brother]}
       sister: {members: [sister]}
+      fifth_teen: {members: [fifth_teen]}
+      fifth_partner: {members: [fifth_partner]}
+      sixth_teen: {members: [sixth_teen]}
+      sixth_partner: {members: [sixth_partner]}
+      sixth_parent: {members: [sixth_parent]}
     spm_units:
       with_head: {members: [partner, head], spm_unit_pre_subsidy_childcare_expenses: 6_000}
       as_head: {members: [teen_head, older_partner], spm_unit_pre_subsidy_childcare_expenses: 6_000}
@@ -336,6 +346,8 @@
       no_head_with_parent: {members: [third_partner, third_adult, third_parent], spm_unit_pre_subsidy_childcare_expenses: 6_000}
       young_head_with_parent: {members: [fourth_partner, young_head, fourth_parent], spm_unit_pre_subsidy_childcare_expenses: 6_000}
       head_and_sibling: {members: [brother, sister], spm_unit_pre_subsidy_childcare_expenses: 6_000}
+      no_head_older_partner: {members: [fifth_teen, fifth_partner], spm_unit_pre_subsidy_childcare_expenses: 6_000}
+      no_head_older_partner_and_parent: {members: [sixth_teen, sixth_partner, sixth_parent], spm_unit_pre_subsidy_childcare_expenses: 6_000}
     households:
       with_head: {members: [partner, head]}
       as_head: {members: [teen_head, older_partner]}
@@ -344,10 +356,12 @@
       no_head_with_parent: {members: [third_partner, third_adult, third_parent]}
       young_head_with_parent: {members: [fourth_partner, young_head, fourth_parent]}
       head_and_sibling: {members: [brother, sister]}
+      no_head_older_partner: {members: [fifth_teen, fifth_partner]}
+      no_head_older_partner_and_parent: {members: [sixth_teen, sixth_partner, sixth_parent]}
   output:
-    # The daughter and the last two partners live with a parent too, and the
-    # model assumes the sister acts as one.
-    shares_childcare_bill: [false, false, false, false, true, false, false, false, false, true, false, false, true, false, false, true, false]
+    # The daughter, the third and fourth partners and the sixth teen live with
+    # a parent too, and the model assumes the sister acts as one.
+    shares_childcare_bill: [false, false, false, false, true, false, false, false, false, true, false, false, true, false, false, true, false, false, false, true, false, false]
 
 - name: The household head's spouse doesn't count as a parent
   period: 2026
@@ -357,19 +371,25 @@
       husband: {age: 22, is_household_head: true}
       young_husband: {age: 18, is_disabled: true, is_household_head: true}
       older_wife: {age: 22, is_household_spouse: true}
+      other_husband: {age: 18, is_disabled: true}
+      other_wife: {age: 22, is_household_spouse: true}
     marital_units:
       wife: {members: [wife]}
       husband: {members: [husband]}
       young_husband: {members: [young_husband]}
       older_wife: {members: [older_wife]}
+      other_husband: {members: [other_husband]}
+      other_wife: {members: [other_wife]}
     spm_units:
       as_spouse: {members: [wife, husband], spm_unit_pre_subsidy_childcare_expenses: 6_000}
       as_head: {members: [young_husband, older_wife], spm_unit_pre_subsidy_childcare_expenses: 6_000}
+      no_head_entered: {members: [other_husband, other_wife], spm_unit_pre_subsidy_childcare_expenses: 6_000}
     households:
       as_spouse: {members: [wife, husband]}
       as_head: {members: [young_husband, older_wife]}
+      no_head_entered: {members: [other_husband, other_wife]}
   output:
-    shares_childcare_bill: [false, false, false, false]
+    shares_childcare_bill: [false, false, false, false, false, false]
 
 - name: An adult who cannot care for themselves counts only if they may be the parent
   period: 2026
