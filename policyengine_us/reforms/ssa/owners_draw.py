@@ -317,6 +317,8 @@ def create_owners_draw():
             return _qbi(person, period, parameters, passive_part=True)
 
     class ss_aime(baseline_aime):
+        defined_for = "ss_aime_eligible"
+
         def formula(person, period, parameters):
             supplied = person("ss_aime_input", period)
             computed = _compute_aime(
