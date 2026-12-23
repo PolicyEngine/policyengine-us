@@ -12,32 +12,14 @@ class taxable_dependent_care_benefits(Variable):
         "Employer dependent care benefits above the IRC 129 exclusion (Form "
         "2441 line 26, reported on Form 1040 line 1e from 2022). Box 1 wages "
         "leave out all of dependent_care_employer_benefits, so this adds "
-        "back the part the filer received and cannot exclude: Form 2441 line "
-        "15 (line 12 benefits less amounts forfeited or carried forward) "
-        "less the exclusion. Part III covers benefits the filer, or a spouse "
-        "filing jointly, received (Form 2441 instructions, page 1), so the "
-        "members whose is_tax_unit_dependent is False split the return's "
-        "amount by their own line 15. With roles computed, those are the "
-        "head and spouse; a member left unflagged when is_tax_unit_dependent "
-        "is entered for only some members also counts, as does a spouse on "
-        "a unit that an explicit filing_status or tax_unit_married input "
-        "makes non-joint. A tax unit "
-        "dependent's amount is line 26 of their own Form "
-        "2441 and stays off this return. The model holds no qualifying "
-        "person for a dependent's own return (IRC 152(b)(1) rules out the "
-        "ordinary under-13 branch of 21(b)(1)(A)), so their exclusion is "
-        "zero and their line 26 is their own line 15; a dependent whose "
-        "return has a qualifying person, such as one under IRC 21(b)(1)(B) "
-        "or (C), supplies their line 26. A person's supplied taxable_dependent_care_benefits_reported of "
-        "zero or more replaces their computed amount; the exclusion and the "
-        "child and dependent care credit stay computed, though the credit's "
-        "rate and its tax-liability limit follow adjusted gross income and "
-        "tax before credits, which include this amount for anyone who is "
-        "not a tax unit dependent; the Part II earned-income limit does not "
-        "(#11226). "
-        "Supply taxable_dependent_care_benefits_reported rather than setting "
-        "this variable: an input here replaces the formula for every person "
-        "in the simulation that year, and people without a value get zero."
+        "back the part received (line 15) that cannot be excluded. Members "
+        "who are not tax unit dependents split the return's amount by their "
+        "own line 15. A tax unit dependent's amount is for their own return: "
+        "the model holds no qualifying person for it, so it is all of their "
+        "line 15. A supplied taxable_dependent_care_benefits_reported of "
+        "zero or more replaces the person's computed amount. Supply that "
+        "rather than this variable, because an input here replaces the "
+        "formula for every person in the simulation that year."
     )
     unit = USD
     definition_period = YEAR
@@ -75,10 +57,9 @@ class taxable_dependent_care_benefits(Variable):
             out=np.zeros_like(line_15),
             where=unit_line_15 > 0,
         )
-        # A tax unit dependent's own Form 2441: with no qualifying person on
-        # their return (IRC 152(b)(1) rules out the under-13 branch of
-        # 21(b)(1)(A)), lines 16 and 25 are zero and line 26 is their own
-        # line 15.
+        # A tax unit dependent's own Form 2441: a dependent has no dependents
+        # (IRC 152(b)(1)), so with no qualifying person lines 16 and 25 are
+        # zero and line 26 is their own line 15.
         computed = where(filer, unit_taxable * share, line_15)
         # A supplied line 26 amount of zero or more replaces this person's
         # computed amount; a negative amount, such as the default -1, means

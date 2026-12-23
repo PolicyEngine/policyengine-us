@@ -26,14 +26,9 @@ class ca_dependent_care_assistance_exclusion(Variable):
     defined_for = StateCode.CA
 
     def formula(tax_unit, period, parameters):
-        # FTB 3506 line 16: employer benefits (line 13, as Form 2441 line
-        # 12) less the part of those benefits forfeited or carried forward
-        # (line 15). The Form 2441 line 14 input holds only that part, the
-        # part of line 12, on every form, including the 2021 to 2024 federal
-        # forms, whose line 14 also takes amounts from line 13. FTB line 14,
-        # grace-period carryovers used, is not modeled, as on the federal
-        # form. Benefits paid "to you (or your spouse/RDP)" count, so a tax
-        # unit dependent's benefits go on their own return.
+        # FTB 3506 line 16: benefits paid "to you (or your spouse/RDP)" (line
+        # 13) less the part forfeited or carried forward (line 15), as on
+        # Form 2441 line 15.
         benefits = tax_unit.sum(form_2441_part_iii_line_15(tax_unit.members, period))
         if not np.any(benefits > 0):
             return np.zeros_like(benefits)

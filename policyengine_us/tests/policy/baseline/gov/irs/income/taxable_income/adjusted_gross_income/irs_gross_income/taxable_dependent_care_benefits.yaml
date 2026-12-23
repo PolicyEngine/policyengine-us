@@ -378,8 +378,8 @@
     # The filer's line 15 is $5,000, line 16 $4,000, line 18 $23,000 and
     # line 25 $4,000, so line 26 is $1,000, all the head's. The dependent's
     # own line 15 is $300 - $100 = $200, and so is their line 26. Pooling
-    # every member's line 15 gave the head $1,153.85 and the dependent
-    # $46.15; main, without line 14, gave $1,226.42 and $73.58.
+    # every member's line 15 would give the head $1,153.85 and the dependent
+    # $46.15.
     dependent_care_assistance_exclusion: 4_000
     taxable_dependent_care_benefits: [1_000, 0, 200]
     irs_gross_income: [24_000, 0, 0]
@@ -416,8 +416,8 @@
         state_code: TX
   output:
     # The filer's line 26 is $1,000, as above; the dependent's own line 26 is
-    # their $300. Main split a pooled $5,300 - $4,000 = $1,300 as $1,226.42
-    # and $73.58, putting AGI at $24,226.41.
+    # their $300. Splitting a pooled $5,300 - $4,000 = $1,300 would give the
+    # head $1,226.42.
     dependent_care_assistance_exclusion: 4_000
     taxable_dependent_care_benefits: [1_000, 0, 300]
     adjusted_gross_income: 24_000
@@ -458,7 +458,8 @@
   output:
     # The spouses' line 15 is $4,000 + $5,000 = $9,000, line 25 the $5,000
     # cap and line 26 $4,000, split 4:5. The dependent's own line 26 is $200.
-    # Pooling every member's line 15 gave [1,826.09, 2,282.61, 0, 91.30].
+    # Pooling every member's line 15 would give
+    # [1,826.09, 2,282.61, 0, 91.30].
     dependent_care_assistance_exclusion: 5_000
     taxable_dependent_care_benefits: [1_777.78, 2_222.22, 0, 200]
     adjusted_gross_income: 114_000
@@ -490,9 +491,7 @@
         state_code: TX
   output:
     # Line 15 parts: $5,000 and $0. Line 25: $3,000 of qualified expenses.
-    # Line 26: $2,000, all the head's. Before line 14 was modeled, the -$1,000
-    # netted against the head's $5,000: line 26 was $1,000, split $1,250 and
-    # -$250.
+    # Line 26: $2,000, all the head's.
     dependent_care_assistance_exclusion: 3_000
     taxable_dependent_care_benefits: [2_000, 0, 0]
 
@@ -907,7 +906,7 @@
   output:
     # Gross income and Part III both count the teen, who is not a tax unit
     # dependent: line 15 $300, line 25 min($300, $3,000, $5,000, $44,000) =
-    # $300, line 26 $0. AGI $44,000 + $500 = $44,500, as on main.
+    # $300, line 26 $0. AGI $44,000 + $500 = $44,500.
     dependent_care_assistance_exclusion: 300
     taxable_dependent_care_benefits: [0, 0, 0]
     adjusted_gross_income: 44_500

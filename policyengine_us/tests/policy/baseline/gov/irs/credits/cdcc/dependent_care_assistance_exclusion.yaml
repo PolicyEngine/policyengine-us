@@ -1116,8 +1116,9 @@
     # of $300. This household supplies no qualifying person for that return;
     # for the child, IRC 152(b)(1) bars the ordinary qualifying-child rule of
     # 21(b)(1)(A). So that return's lines 16 and 25 are $0 and its line 26 is
-    # $300, which stays off the filer's gross income. Main counted the dependent's $300: exclusion $300, cdcc_limit
-    # $2,700, cdcc $540 and no taxable benefits.
+    # $300, which stays off the filer's gross income. Counting the
+    # dependent's $300 on the filer's return would give an exclusion of $300,
+    # a cdcc_limit of $2,700 and a cdcc of $540.
     dependent_care_assistance_exclusion: 0
     cdcc_limit: 3_000
     cdcc_relevant_expenses: 3_000

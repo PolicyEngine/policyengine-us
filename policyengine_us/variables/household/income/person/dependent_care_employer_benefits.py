@@ -4,17 +4,10 @@ from policyengine_us.model_api import *
 def form_2441_line_15(person, period):
     """Each person's part of Form 2441 line 15 (FTB 3506 line 16).
 
-    Line 12 is dependent_care_employer_benefits: W-2 box 10 benefits, not
-    counting any box 10 amount above the plan's exclusion, which the employer
-    already reports as box 1 wages. Line 15 subtracts the amounts forfeited
-    or carried forward to the next year (line 14). Line 13, prior-year
-    benefits used this year (in the grace period; in 2021 and 2022, also
-    carryovers under the relief rules), is not modeled and counts as zero;
-    taxable_dependent_care_benefits_reported takes a line 26 amount for
-    returns that have one. Each person's line 14 comes from their own line
-    12, so the result is floored at zero for each person: a line 14 entry
-    above the person's own line 12 reduces nothing else, and a negative line
-    12 or line 14 entry counts as zero.
+    Line 12 benefits less the part forfeited or carried forward (line 14).
+    Line 13, prior-year benefits used this year, is not modeled. A person's
+    line 14 comes out of their own line 12, so the result is floored at zero
+    for each person, and a negative entry on either line counts as zero.
     """
     line_12 = person("dependent_care_employer_benefits", period)
     line_14 = max_(
@@ -28,20 +21,12 @@ def form_2441_line_15(person, period):
 
 
 def form_2441_part_iii_line_15(person, period):
-    """Each person's part of this return's Form 2441 line 15 (FTB 3506 line
-    16).
+    """Each person's part of line 15 on the filer's return.
 
     Part III is for benefits "you (or your spouse if filing jointly)"
-    received (Form 2441 instructions, page 1). A tax unit dependent's own
-    benefits go on the dependent's own Form 2441, so their part of this
-    return's line 15 is zero. Every member whose is_tax_unit_dependent is
-    False counts, the test irs_gross_income uses to put a member's wages on
-    this return. With roles computed, those members are the head and spouse.
-    A member left unflagged when is_tax_unit_dependent is entered for only
-    some members also counts, and so does a spouse on a non-joint unit,
-    which arises only from an explicit filing_status or tax_unit_married
-    input (filing_status reads tax_unit_married). A tax unit holds one
-    return, and the same test puts these members' wages on it.
+    received (Form 2441 instructions, page 1), so a tax unit dependent's
+    benefits go on their own Form 2441. irs_gross_income uses the same test
+    to put a member's wages on the filer's return.
     """
     return form_2441_line_15(person, period) * ~person("is_tax_unit_dependent", period)
 
