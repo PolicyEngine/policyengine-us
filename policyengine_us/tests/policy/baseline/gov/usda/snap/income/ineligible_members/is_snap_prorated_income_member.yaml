@@ -103,7 +103,7 @@
       2026-07: false
       2026-12: false
 
-- name: Iowa still prorates a refugee's income, as its manual says.
+- name: Iowa still prorates a refugee's income, as federal rules and its manual do.
   period: 2026
   input:
     immigration_status: REFUGEE

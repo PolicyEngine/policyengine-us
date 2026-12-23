@@ -16,8 +16,9 @@ values:
   # counts ineligible members' income without proration from enactment on
   # June 2, 2026. Iowa's February 2026 manual still prorated it; the October
   # 2026 manual counts all of it for "Non-Specified Ineligible Aliens", the
-  # statuses in pre_prwora_statuses.yaml, and prorates it for permanent
-  # residents, asylees, refugees, parolees and people with withheld removal.
+  # statuses in pre_prwora_statuses.yaml. It still prorates it for permanent
+  # residents, asylees, refugees, parolees and people with withheld removal,
+  # whom 7 CFR 273.11(c)(3)(i)(A)-(G) excludes from the full-count option.
   2026-06-02:
     - AZ
     - GU
@@ -30,9 +31,8 @@ values:
     - TN
     - UT
   # Louisiana Act 745 of 2026 (R.S. 46:233.4(F)) counts the entire income of
-  # members ineligible under 7 U.S.C. 2015(f) from August 1, 2026. Federal
-  # rules allow a full count only outside the statuses listed in 7 CFR
-  # 273.11(c)(3)(i)(A)-(G), so Iowa and Louisiana both still prorate those.
+  # members ineligible under 7 U.S.C. 2015(f) from August 1, 2026. As in Iowa,
+  # the federal rule still prorates the statuses it excludes from that option.
   2026-08-01:
     - AZ
     - GU
