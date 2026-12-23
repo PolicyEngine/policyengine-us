@@ -10,12 +10,14 @@ class ky_ui_base_period_wages(Variable):
     that Kentucky's unemployment insurance law covers. The base period is the
     first four of the last five completed calendar quarters before the benefit
     year (KRS 341.090).
-    - Vacation and sick leave pay: include it. The state Supreme Court has said
-      in passing that leave payments "do count as wages, in the quarter paid"
-      (No. 2010-SC-000252-DG, note 1). It did not discuss the rule on lump
-      sums below, so using the quarter paid is the model's choice.
-    - Other lump sums that are wages: spread them over the periods they cover
-      (KRS 341.090(4)).
+    - Lump sums that are wages, leave pay included: spread them over the
+      periods they cover (KRS 341.090(4)).
+    - Vacation and sick leave pay: include it. If a payment covers no
+      particular period, as when unused leave is cashed out, use the quarter
+      in which it was paid. That is the model's choice. The state Supreme
+      Court has said in passing that accumulated leave payments "do count as
+      wages, in the quarter paid" (No. 2010-SC-000252-DG, note 1), but it did
+      not discuss the rule on lump sums.
     - Federal civilian or military service: on a claim based on it, include the
       service assigned to Kentucky. ky_ui says which military amount to enter.
     - Other states' wages: on a combined-wage claim that Kentucky pays, include
