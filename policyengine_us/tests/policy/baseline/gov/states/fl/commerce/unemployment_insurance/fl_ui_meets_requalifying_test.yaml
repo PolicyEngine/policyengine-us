@@ -221,13 +221,13 @@
         fl_ui_quarters_with_wages: 2
         weeks_unemployed: 13
         unemployment_insurance_received_in_prior_benefit_year: true
-        unemployment_insurance_insured_wages_since_prior_benefit_year: 825
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 900
     households:
       household:
         members: [person1]
         state_code: FL
   output:
-    # The larger of 825 and 0 is 825.
+    # The larger of 900 and 0 is 900, above 3 x 275 = 825.
     fl_ui_meets_requalifying_test: true
 
 - name: Case 12, insured wages are not added to pay from any work.
