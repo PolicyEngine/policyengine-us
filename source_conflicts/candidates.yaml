@@ -14124,12 +14124,12 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/mt/tax/income/subtractions/military_retirement/mt_military_retirement_exemption.py
-    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/military_retirement/mt_military_retirement_exemption_first_year.py
+    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/military_retirement/mt_military_retirement_exemption_eligible.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10713
   state: ruled
   note: The case "A first pension in 2025 starts the five-year eligibility window" in mt_military_retirement_exemption.yaml
-    pins the statute's reading with a first eligible year of 2025. The booklet excerpt is in
+    pins the statute's reading with a residency date in 2020 and a pension start date in 2025. The booklet excerpt is in
     source_conflicts/sources/us-mt/form-wmre-2025.txt.
 - id: us-mt:military-retirement-exemption-schedule-e-income
   program: income-tax
@@ -14165,19 +14165,15 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/parameters/gov/states/mt/tax/income/subtractions/military_retirement/earned_income_sources.yaml
-    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/military_retirement/mt_military_retirement_nonpassive_partnership_s_corp_income.py
     - policyengine_us/variables/gov/states/mt/tax/income/subtractions/military_retirement/mt_military_retirement_exemption.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10713
   state: ruled
-  note: The estimate excludes reported passive partnership and S corporation income and uses a separate entry for
-    nonpassive Montana rental business income. Unclassified rents, royalties, Form 4835 rent and estate income remain
-    outside the estimate. Enter the statutory cap in mt_military_retirement_montana_source_wage_income_override if the
-    estimate omits qualifying income or includes income that does not qualify. The cases "Only active Montana partnership
-    income counts from Schedule 1 line 5", "Rents, royalties, farm rent and estate income are not earned income", "Passive
-    partnership and S corporation income does not count" and "Nonpassive Montana rental business income raises the wage cap"
-    in mt_military_retirement_exemption.yaml pin the reading.
+  note: PE-US counts partnership and S corporation income less its reported passive part. Rents, royalties, Form 4835
+    rent and estate income stay out, so a rental business that is nonpassive under 26 USC 469 is missed. The cases "Only
+    active Montana partnership income counts from Schedule 1 line 5", "Rents, royalties, farm rent and estate income are not
+    earned income" and "Passive partnership and S corporation income does not count" in mt_military_retirement_exemption.yaml
+    pin the reading.
 - id: us-mt:military-retirement-exemption-wage-location
   program: income-tax
   years:
@@ -14215,26 +14211,15 @@ candidates:
   pe_us:
     follows: conflicting-source
     code:
-    - policyengine_us/parameters/gov/states/mt/tax/income/subtractions/military_retirement/earned_income_sources.yaml
-    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/military_retirement/mt_military_retirement_montana_source_wage_income_override.py
     - policyengine_us/variables/gov/states/mt/tax/income/subtractions/military_retirement/mt_military_retirement_exemption.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10713
   state: ruled
-  note: Ruled for MCA 15-30-2120(8)(b). A tax-year entry in mt_military_retirement_montana_source_wage_income_override
-    sets the return's cap. The estimate uses Montana wages when supplied, otherwise federal wages including taxable
-    employer dependent care benefits. It deducts reported
-    passive Schedule C and partnership or S corporation income and includes reported nonpassive Montana rental business
-    income. It floors each combined source at zero. Without sourcing and participation entries, the estimate can count
-    out-of-state wages and passive income or miss qualifying income. Use the return-level entry for other adjustments,
-    such as multistate business income or passive farming. PE-US uses Schedule F income, which goes on federal Schedule 1
-    line 6. The printed WMRE line 5 instruction points to Schedule 1 line 11, which reports educator expenses. In the
-    example, an entry of $1,000 for Montana wages gives a $1,000 exemption. If all employee wages are from outside
-    Montana, enter $0 for Montana wages. If no wages, business income or farm income qualifies, the statutory amount
-    on the return is $0. With neither a person-level nor a return-level entry, the estimate yields $15,000 in both
-    commuter examples because it lacks work location.
-    "Out-of-state wages do not count when Montana wages are zero" and "Passive Schedule C income does not count toward
-    the wage cap" in mt_military_retirement_exemption.yaml cover the inputs.
+  note: Ruled for MCA 15-30-2120(8)(b), but PE-US cannot apply it because its federal income inputs do not say where the
+    work was done. It counts the head's and spouse's wages, Schedule C, nonpassive partnership and S corporation, and Schedule
+    F income from every state, which is what the line 2 to 5 instructions ask of a full-year resident. In the example it gives
+    $15,000. PE-US uses Schedule F income, which goes on federal Schedule 1 line 6; the printed line 5 instruction points to
+    Schedule 1 line 11, which reports educator expenses.
 - id: us-mt:tanf-student-earnings-at-age-18
   program: tanf
   years:
