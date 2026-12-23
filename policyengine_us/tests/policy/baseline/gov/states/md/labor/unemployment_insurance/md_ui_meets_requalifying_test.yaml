@@ -512,3 +512,26 @@
     # 10 x 150 = 1,500, as in Case 1.
     md_ui_weekly_benefit_amount: 150
     md_ui_meets_requalifying_test: true
+
+- name: Case 23, an earlier year that paid nothing, and pay that would have met the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        md_ui_high_quarter_wages: 3_600
+        md_ui_base_period_wages: 5_400
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code: MD
+  output:
+    # No benefits were paid, so the test does not apply. Every amount is as in Case 1.
+    md_ui_meets_requalifying_test: true
+    md_ui_monetarily_eligible: true
+    md_ui_weekly_benefit_amount: 150
+    md_ui: 1_500
+    modeled_state_unemployment_compensation: 1_500
