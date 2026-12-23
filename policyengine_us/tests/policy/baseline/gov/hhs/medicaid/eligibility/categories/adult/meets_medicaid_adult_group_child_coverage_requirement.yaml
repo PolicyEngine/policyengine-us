@@ -6,7 +6,8 @@
 # select under 21, on each side of the age. Cases 10 and 11 do the same for
 # New York and Alaska. Cases 12 and 13 cover Hawaii's change from under 21
 # to under 19. Cases 14 to 18 cover a child who files their own return and
-# names a parent through the parent ids.
+# names a parent through the parent ids. Cases 19 to 21 cover a child in a
+# Basic Health Program.
 
 # Issue 10776: a Household API partner reported this household (a parent
 # with $24,000 of employment income and a 10-year-old) in New Jersey for
@@ -979,3 +980,104 @@
   output:
     meets_medicaid_adult_group_child_coverage_requirement: [true, true]
     is_adult_for_medicaid: [true, true]
+
+# Minnesota's S32 page (MN-13-0027-MM1) selects "Under age 21". The
+# 20-year-old's $27,000 is 169% of the 2026 poverty guideline for one person
+# ($15,960), above Medicaid's limit and in the 133% to 200% range of
+# MinnesotaCare, the state's Basic Health Program. 42 CFR 600.5 recognizes
+# that coverage as minimum essential coverage, so the parent qualifies.
+- name: Case 19, Minnesota parent whose 20-year-old is enrolled in MinnesotaCare meets the requirement.
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 48
+        is_tax_unit_head: true
+        employment_income: 18_000
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 20
+        is_tax_unit_head: true
+        employment_income: 27_000
+    tax_units:
+      parent_tax_unit:
+        members: [parent]
+      child_tax_unit:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: MN
+  output:
+    basic_health_program_enrolled: [false, true]
+    has_child_coverage_for_medicaid_adult_group: [true, true]
+    meets_medicaid_adult_group_child_coverage_requirement: [true, true]
+    is_adult_for_medicaid: [true, false]
+
+# The same household, with the child not enrolled in MinnesotaCare.
+- name: Case 20, Minnesota parent whose 20-year-old does not take up MinnesotaCare fails the requirement.
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 48
+        is_tax_unit_head: true
+        employment_income: 18_000
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 20
+        is_tax_unit_head: true
+        employment_income: 27_000
+        takes_up_basic_health_program_if_eligible: false
+    tax_units:
+      parent_tax_unit:
+        members: [parent]
+      child_tax_unit:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: MN
+  output:
+    basic_health_program_enrolled: [false, false]
+    has_child_coverage_for_medicaid_adult_group: [true, false]
+    meets_medicaid_adult_group_child_coverage_requirement: [false, true]
+    is_adult_for_medicaid: [false, false]
+
+# New York's Essential Plan covered people up to 250% of the guideline under a
+# section 1332 waiver until July 2026. $36,000 is 226%. The federal letter
+# that ended the waiver (March 2026, page 3) calls the coverage minimum
+# essential coverage.
+- name: Case 21, New York parent whose 20-year-old is enrolled in the Essential Plan meets the requirement.
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 48
+        is_tax_unit_head: true
+        employment_income: 18_000
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 20
+        is_tax_unit_head: true
+        employment_income: 36_000
+    tax_units:
+      parent_tax_unit:
+        members: [parent]
+      child_tax_unit:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NY
+  output:
+    basic_health_program_enrolled: [false, true]
+    has_child_coverage_for_medicaid_adult_group: [true, true]
+    meets_medicaid_adult_group_child_coverage_requirement: [true, true]
+    is_adult_for_medicaid: [true, false]
