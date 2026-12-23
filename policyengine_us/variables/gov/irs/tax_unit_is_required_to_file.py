@@ -247,7 +247,8 @@ class tax_unit_is_required_to_file(Variable):
             additional_standard_deduction,
         )
         unearned_income_over_threshold = tax_unit.any(
-            can_be_claimed & (unearned_income > unearned_income_threshold)
+            can_be_claimed
+            & (np.round(unearned_income - unearned_income_threshold, 2) > 0)
         )
 
         return income_over_threshold | unearned_income_over_threshold

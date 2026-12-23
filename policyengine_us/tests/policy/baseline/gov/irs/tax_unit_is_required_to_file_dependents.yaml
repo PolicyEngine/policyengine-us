@@ -968,7 +968,7 @@
 
 - name: Cents in a dependent's own standard deduction (2025)
   # The deduction is wages plus $450. The first dependent's income equals it; the
-  # second's is a cent over. In 32-bit arithmetic $8,250.03 is $8,250.0293.
+  # second's is a cent over. In 32-bit arithmetic 7,800.03 + 450 is 8,250.0293.
   period: 2025
   absolute_error_margin: 0.001
   input:
@@ -997,4 +997,72 @@
         members: [person2]
   output:
     standard_deduction: [8_250.03, 8_250.03]
+    tax_unit_is_required_to_file: [false, true]
+
+- name: Cents in a dependent's own standard deduction (2026)
+  # From 2026, income equal to the deduction requires a return. The first
+  # dependent's income is a cent under it, and the second's equals it.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 20
+        claimed_as_dependent_on_another_return: true
+        employment_income: 7_800.04
+        taxable_interest_income: 449.99
+      person2:
+        age: 20
+        claimed_as_dependent_on_another_return: true
+        employment_income: 7_800.04
+        taxable_interest_income: 450
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        filing_status: SINGLE
+      tax_unit2:
+        members: [person2]
+        filing_status: SINGLE
+    households:
+      household1:
+        members: [person1]
+      household2:
+        members: [person2]
+  output:
+    standard_deduction: [8_250.04, 8_250.04]
+    tax_unit_is_required_to_file: [false, true]
+
+- name: Cents in a dependent's unearned income (2025)
+  # Three amounts that add up to exactly $1,350, then one cent more. In 32-bit
+  # arithmetic the first three add up to $1,350.0001.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 20
+        claimed_as_dependent_on_another_return: true
+        taxable_interest_income: 1_060.55
+        rental_income: 85.30
+        non_qualified_dividend_income: 204.15
+      person2:
+        age: 20
+        claimed_as_dependent_on_another_return: true
+        taxable_interest_income: 1_060.55
+        rental_income: 85.30
+        non_qualified_dividend_income: 204.16
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        filing_status: SINGLE
+      tax_unit2:
+        members: [person2]
+        filing_status: SINGLE
+    households:
+      household1:
+        members: [person1]
+      household2:
+        members: [person2]
+  output:
+    standard_deduction: [1_350, 1_350]
     tax_unit_is_required_to_file: [false, true]
