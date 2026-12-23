@@ -165,7 +165,8 @@ class ct_ui(Variable):
       the model's choice.
     - A claim that fails this test still starts a benefit year by the terms of
       § 31-230(a), which does not list this test. Whether the state treats it
-      that way is not settled. ct_ui_weekly_benefit_amount stays positive.
+      that way is not settled. Failing this test does not change
+      ct_ui_weekly_benefit_amount.
     - The claim-history inputs carry over: a later year without its own values
       keeps the last ones entered, in the same dollars. For a claim that
       continues past January 1, keep describing the same earlier benefit year,
