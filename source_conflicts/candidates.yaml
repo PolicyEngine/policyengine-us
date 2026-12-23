@@ -33581,6 +33581,41 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12661
   state: ruled
   note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. PolicyEngine applies no net test while Mississippi had BBCE."
+- id: us-ms:tanf-resource-test-before-july-2019
+  program: tanf
+  years:
+    from: 2017
+    to: 2019
+    type: calendar
+    note: January 2017 through June 2019
+  question: Did Mississippi TANF's $2,000 resource test apply between January 2017 and June 2019?
+  sources:
+  - kind: plan
+    citation: Mississippi TANF State Plan, Evaluation of Resources (Miss. Admin. Code tit. 18, pt. 19), PDF page 4
+    url: https://www.sos.ms.gov/adminsearch/ACCode/00000566c.pdf#page=4
+  - kind: guidance
+    citation: MDHS TANF eligibility flyer, Eligibility Criteria, Resources (file created January 5, 2017)
+    url: https://www.mdhs.ms.gov/wp-content/uploads/2018/02/MDHS_TANF-Eligibility-Flyer.pdf
+  readings:
+    statute: No statute is supplied. The State Plan says broad-based categorical eligibility exempted TANF families
+      from being tested for resources from June 2010, with certain exceptions, and that every family's resources are
+      evaluated from July 1, 2019.
+    other: The flyer says the family must not own property other than the home, or have cash or other resources,
+      exceeding $2,000.
+  example: In June 2019, a parent and child with no income and $3,000 in the bank receive $146 under the State Plan
+    unless an exception applies, and $0 under the flyer. PE-US pays $0. With $3,000 of land instead of cash, PE-US
+    pays $146.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/ms/dhs/tanf/resources/limit.yaml
+    - policyengine_us/variables/gov/states/ms/dhs/tanf/eligibility/ms_tanf_resources_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11543
+  state: open
+  note: The limit starts in January 2017 (limit.yaml), so PE-US applies the test to cash in these months, as the flyer
+    does. PR 11543 adds real estate other than the home only from July 1, 2019, when both sources agree, and leaves
+    the earlier cash test unchanged. The State Plan doesn't list the exceptions.
 - id: us-nd:snap-bbce-net-income-test
   program: snap
   years:
