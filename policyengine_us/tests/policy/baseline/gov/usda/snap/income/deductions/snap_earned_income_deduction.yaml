@@ -9,3 +9,46 @@
     snap_earned_income: 10_000
   output:
     snap_earned_income_deduction: 2_000
+
+# How the state rounds the deduction, from parameters/gov/usda/snap/income/rounding.
+
+- name: Texas keeps the cents of the deduction.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    snap_earned_income: 1_503
+    state_code: TX
+  output:
+    # 20% of 1,503
+    snap_earned_income_deduction: 300.60
+
+- name: Pennsylvania rounds the deduction to the nearest dollar.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    snap_earned_income: 1_503
+    state_code: PA
+  output:
+    # 300.60
+    snap_earned_income_deduction: 301
+
+- name: Ohio drops the cents of the deduction.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    snap_earned_income: 1_503
+    state_code: OH
+  output:
+    # 300.60
+    snap_earned_income_deduction: 300
+
+- name: Michigan drops the cents of the remaining 80 percent, which rounds the deduction up.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    snap_earned_income: 1_502
+    state_code: MI
+  output:
+    # BEM 556 line 8: 80% of 1,502 is 1,201.60, entered as 1,201.
+    # 1,502 - 1,201, where 20% is 300.40.
+    snap_earned_income_deduction: 301

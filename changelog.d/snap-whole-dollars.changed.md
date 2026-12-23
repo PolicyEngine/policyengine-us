@@ -1,0 +1,1 @@
+Round each step of the SNAP budget the way the household's state does. Alabama, Massachusetts, New Jersey, Oregon, Pennsylvania and Tennessee round to the nearest dollar, and Illinois, Maryland, Michigan and Ohio drop cents. Other states keep cents until net income, as before.

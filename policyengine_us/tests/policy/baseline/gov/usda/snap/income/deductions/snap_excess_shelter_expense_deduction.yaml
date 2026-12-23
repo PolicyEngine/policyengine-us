@@ -80,7 +80,8 @@
     weekly_hours_worked_before_lsr:
       2020: 40
   output:
-    snap_excess_shelter_expense_deduction: 156.74
+    # Alabama rounds the $156.74 deduction to the nearest dollar.
+    snap_excess_shelter_expense_deduction: 157
 
 - name: Caps at $701 per month in GU with housing costs and utility allowance added.
   period: 2022-01
@@ -116,3 +117,32 @@
     weekly_hours_worked_before_lsr: 40
   output:
     snap_excess_shelter_expense_deduction: 205.66
+
+# The FY 2027 homeless shelter deduction of $205.66 in states that round. The
+# method is in parameters/gov/usda/snap/income/rounding.
+
+- name: Illinois drops the cents of the homeless shelter deduction.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+    is_homeless: true
+    housing_cost: 1
+    snap_utility_allowance: 0
+    weekly_hours_worked_before_lsr: 40
+  output:
+    # 205.66
+    snap_excess_shelter_expense_deduction: 205
+
+- name: Michigan rounds the homeless shelter deduction to the nearest dollar.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: MI
+    is_homeless: true
+    housing_cost: 1
+    snap_utility_allowance: 0
+    weekly_hours_worked_before_lsr: 40
+  output:
+    # RFT 255 lists $206.
+    snap_excess_shelter_expense_deduction: 206

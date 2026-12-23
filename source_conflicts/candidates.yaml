@@ -34058,3 +34058,123 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12783
   state: ruled
   note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The two readings differ only at exactly the level.
+- id: us-nj:snap-budget-rounding
+  program: snap
+  years:
+    from: 2024
+    type: calendar
+  question: Does New Jersey round each step of the SNAP budget to whole dollars, as N.J.A.C. 10:87-6.16(c) says, or keep the cents of net earned income, the shelter deduction and net income, as its final agency decisions do?
+  sources:
+  - kind: regulation
+    citation: N.J.A.C. 10:87-6.16(b) and (c)
+    url: https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-87-6-16
+  - kind: regulation
+    citation: 7 CFR 273.10(e)(1)(ii)
+    url: https://www.ecfr.gov/current/title-7/section-273.10#p-273.10(e)(1)(ii)
+  - kind: agency-practice
+    citation: R.J. v. Essex County Division of Welfare, OAL Dkt. No. HPW 01366-24, final agency decision, May 9, 2024 (PDF page 2)
+    url: https://www.nj.gov/humanservices/dfd/news/reports/2024_fads/rj-v-essex-cdw.pdf#page=2
+  - kind: agency-practice
+    citation: J.C. v. Hudson County Department of Family Services, OAL Dkt. No. HPW 08451-25, final agency decision, October 14, 2025 (PDF page 2)
+    url: https://nj.gov/humanservices/dfd/news/reports/pdf/FADs/2025/jc-v-hudson-cdfs.pdf#page=2
+  readings:
+    statute: Subsection (c) has the agency round "those income and deduction amounts" to the nearest dollar "when calculating NJ SNAP gross income and benefit levels", and use the procedure "for both the work allowance and shelter cost deductions". Subsection (c)1 lists each kind of income, dependent care, child support, medical expenses and total shelter costs.
+    other: Both decisions round income, medical expenses and total shelter costs, and cite subsection (c)1 for the last two. They then keep the cents of 80 percent of earnings, the shelter deduction and net income.
+  example: "In J.C., earnings of $1,099 and other income of $1,864 leave net income of $1,480.80 and a benefit of $91 for two people. Rounded at each step, net income is $1,480 and the benefit is $92. In R.J. the shelter deduction is $1,456.50, or $1,457 rounded, and the household is over the net income limit either way."
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/method.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/each_income_states.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/total_shelter_cost_states.yaml
+    - policyengine_us/variables/gov/usda/snap/income/snap_rounding_helpers.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: ruled
+  note: Follows the written rule over the decisions. Each decision says it "is not to be interpreted as establishing any new mandatory policy or procedure", neither discusses rounding the deductions, and the outcome is the same either way in both (New Jersey's $95 minimum benefit applied in J.C.). Half of income keeps its 50 cents, as in R.J., because subsection (c)1 doesn't list it.
+- id: us-ma:snap-budget-rounding
+  program: snap
+  years:
+    from: 2017
+    type: calendar
+  question: Does Massachusetts round each step of the SNAP net income calculation to whole dollars, as 106 CMR 364.500 says, or keep cents through net income, as 106 CMR 364.600 and the department's published example suggest?
+  sources:
+  - kind: regulation
+    citation: 106 CMR 364.500 (PDF page 12)
+    url: https://www.mass.gov/doc/106-cmr-364-supplemental-nutrition-assistance-program-determining-household-eligibility-and-benefit-level/download#page=12
+  - kind: regulation
+    citation: 106 CMR 364.600(A) and (B)(3) (PDF page 13)
+    url: https://www.mass.gov/doc/106-cmr-364-supplemental-nutrition-assistance-program-determining-household-eligibility-and-benefit-level/download#page=13
+  - kind: guidance
+    citation: Massachusetts Department of Transitional Assistance, How to Calculate SNAP Benefits, sample client scenario
+    url: https://www.mass.gov/info-details/how-to-calculate-snap-benefits
+  readings:
+    statute: Section 364.500 sets out the steps to net monthly income and says to "Round down each income and allotment calculation that ends in .01 through .49 cents and round up each calculation that ends in .50 through .99 cents."
+    other: Section 364.600 finds the benefit from "monthly net income (using dollars and cents)". The department's example keeps a shelter deduction of $528.50 and net income of $1,504.50.
+  example: "In the department's example, a household of three has $2,033 after its other deductions and $1,545 of shelter costs. Rounded, the shelter deduction is $529 and net income is $1,504. Both readings pay $356. A household with net income of $1,500.40 receives $358 when that rounds to $1,500, and $357 with its cents."
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/method.yaml
+    - policyengine_us/variables/gov/usda/snap/income/snap_rounding_helpers.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: ruled
+  note: Section 364.500 is the specific rule for computing net income, so it controls. Once it applies, net income has no cents for section 364.600 to use. Half of income keeps its 50 cents, as in the department's example, and the shelter deduction rounds.
+- id: us-tn:snap-budget-rounding
+  program: snap
+  years:
+    from: 2017
+    type: calendar
+  question: Does Tennessee round each step of the SNAP budget to the nearest dollar, as Rule 1240-01-04-.17(3) says, or drop the cents of income and of the final step, as its SNAP Policy Manual says?
+  sources:
+  - kind: regulation
+    citation: Tenn. Comp. R. & Regs. 1240-01-04-.17(3)
+    url: https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1240-01-04-.17
+  - kind: manual
+    citation: Tennessee SNAP Policy Manual, effective July 13, 2017, Rounding Truncating Procedures (PDF page 131) and the budget example (PDF page 164)
+    url: https://www.tn.gov/content/dam/tn/human-services/documents/SNAP%20Manual.pdf#page=131
+  readings:
+    statute: The rule says "figures will be rounded to the nearest dollar. Such rounding shall occur at all steps in calculating income and budgeting except for the computation of individual shelter and medical costs".
+    other: The manual says "Cents for all types of income will be truncated in the budget calculations" and cents of expenses are "included in the budget calculations and then dropped in the final budget step".
+  example: "Wages of $1,000.60 count as $1,001 under the rule and $1,000 under the manual. The manual's example has $201 of income and $180 of shelter costs and prints net income of $121. The rule gives $121 too: $180 - $100.50 = $79.50, which rounds to an $80 deduction."
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/method.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/each_income_states.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/total_shelter_cost_states.yaml
+    - policyengine_us/variables/gov/usda/snap/income/snap_rounding_helpers.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: ruled
+  note: Follows the promulgated rule over the manual. Half of income keeps its 50 cents, as in the manual's example.
+- id: us:snap-income-limit-after-rounding
+  program: snap
+  years:
+    from: 2005
+    type: calendar
+  question: When rounding lifts a household's income above a SNAP income limit that its actual income only meets, is the household over the limit?
+  sources:
+  - kind: statute
+    citation: 7 USC 2014(c)
+    url: https://uscode.house.gov/us/usc/t7/s2014/#c
+  - kind: regulation
+    citation: 7 CFR 273.10(e)(1)(ii)
+    url: https://www.ecfr.gov/current/title-7/section-273.10#p-273.10(e)(1)(ii)
+  - kind: regulation
+    citation: N.J.A.C. 10:87-6.16(b) and (d)
+    url: https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-87-6-16
+  readings:
+    statute: Section 2014(c) makes a household ineligible only if its income "exceeds" the limit, so one whose actual income is at the limit passes.
+    other: The state rounding rules compare rounded amounts. New Jersey's subsection (b) adds each person's income "after rounding" and uses that total "to determine the household's eligibility".
+  example: "A New Jersey couple with wages of $1,145.50 and $1,146.50 a month in January 2026 has $2,292, exactly the federal gross income limit for two people. Rounded first, the wages add to $2,293, a dollar over."
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/usda/snap/income/gross/snap_gross_test_income.py
+    - policyengine_us/variables/gov/usda/snap/income/snap_net_test_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: ruled
+  note: In states that round, the gross and net income tests use the lower of rounded and actual income. Rounding down still helps a household whose income is a few cents over, as the state rules intend. The benefit is computed from rounded net income.

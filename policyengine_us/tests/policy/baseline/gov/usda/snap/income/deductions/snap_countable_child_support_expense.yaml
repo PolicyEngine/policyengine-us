@@ -77,3 +77,39 @@
     # 7 CFR 273.11(c)(1): the sanctioned member's $300 monthly payment
     # counts in full alongside the eligible member's $100.
     snap_countable_child_support_expense: 400
+
+# Child support of $60.85 a month. The method is in
+# parameters/gov/usda/snap/income/rounding.
+
+- name: Texas keeps the cents of child support paid.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: TX
+    child_support_expense: 730.20
+  output:
+    # 730.20 / 12
+    snap_countable_child_support_expense: 60.85
+
+- name: Pennsylvania rounds child support paid to the nearest dollar.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: PA
+    child_support_expense: 730.20
+  output:
+    # 60.85
+    snap_countable_child_support_expense: 61
+
+- name: Ohio drops the cents of child support paid.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: OH
+    child_support_expense: 730.20
+  output:
+    # 60.85
+    snap_countable_child_support_expense: 60

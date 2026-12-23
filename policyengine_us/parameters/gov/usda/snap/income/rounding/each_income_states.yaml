@@ -10,9 +10,8 @@ values:
     - IL
     # "Round down before and after each calculation"
     - MD
-    # "Cents are included in the computation for each person's earned income
-    # then dropped before totaling the group's gross earned income. The same
-    # computation is completed for each person's unearned income."
+    # Lines 2 and 5: "determine the countable monthly amount for each source.
+    # Round the monthly amount down by dropping all cents".
     - MI
     # "the CWA shall add, after rounding ..., each individual's monthly earned
     # and unearned income(s)."
