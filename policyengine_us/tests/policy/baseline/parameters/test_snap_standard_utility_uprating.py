@@ -1,6 +1,5 @@
 """SNAP standard utility allowances after each state's last published amount."""
 
-import math
 from pathlib import Path
 
 import pytest
@@ -55,7 +54,26 @@ def test_published_amounts_stay_and_later_years_grow(encoded, parameter):
         if date <= last:
             continue
         grown = encoded[last] * SNAP.uprating(date) / SNAP.uprating(last)
-        assert parameter(date) == math.floor(grown + 0.5)
+        assert parameter(date) == int(parameter(date))
+        assert abs(parameter(date) - grown) <= 0.5
+
+
+@pytest.mark.parametrize(
+    "region, date, amount",
+    [
+        # California: CDSS ACIN I-40-26, page 3. The 2028 amount grows from
+        # $686; growing from the earlier $663 would give $721.
+        ("CA", "2026-09-30", 663),
+        ("CA", "2026-10-01", 686),
+        ("CA", "2028-10-01", 720),
+        # Wisconsin: DHS Operations Memos 25-13 and 26-30.
+        ("WI", "2026-04-30", 553),
+        ("WI", "2026-05-01", 870),
+        ("WI", "2026-09-30", 870),
+    ],
+)
+def test_amounts_that_change_off_the_usual_date(region, date, amount):
+    assert STANDARD.main.children[region](date) == amount
 
 
 @pytest.mark.parametrize(

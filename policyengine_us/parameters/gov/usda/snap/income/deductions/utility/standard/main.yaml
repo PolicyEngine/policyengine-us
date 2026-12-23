@@ -317,6 +317,8 @@ MD:
   # Maryland SUA is effective January 1, not the federal fiscal year.
   # The FNS FY2026 table footnotes Maryland as still effective January 1,
   # so its FY2026 values take effect on 2026-01-01.
+  # The projection starts on 2026-10-01: Maryland's SNAP Manual section 600
+  # (September 2026) lists $592 with its October 2026 standards.
   2010-01-01: 0
   2017-10-01: 416
   2018-01-01: 420
@@ -775,9 +777,10 @@ metadata:
   - snap_utility_region
   label: SNAP standard utility allowance
   # State agencies review these amounts each year and round them to the
-  # nearest dollar (7 CFR 273.9(d)(6)(iii)(B)). Years a state hasn't published
-  # follow the June-to-June change in the CPI-U, the measure in USDA's
-  # simplified method. A state may use its own method instead.
+  # nearest dollar (7 CFR 273.9(d)(6)(iii)(B)). Years after the last amount
+  # in this file are projections: they follow the June-to-June change in the
+  # CPI-U, the measure in USDA's simplified method. A state may use its own
+  # method, so add its published amount here once it's out.
   uprating:
     parameter: gov.usda.snap.uprating
     rounding:

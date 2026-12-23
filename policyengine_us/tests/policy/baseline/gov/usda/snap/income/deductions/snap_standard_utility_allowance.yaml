@@ -214,8 +214,8 @@
       2017-01: 338
 
 # Annual sums use nine months of the previous October amount and three
-# months of the new amount. Existing FY2018–2026 values remain controls;
-# 2026 keeps $766/month because no later change is currently encoded.
+# months of the new amount. Existing FY2018–2026 values remain controls.
+# October to December 2026 use $793/month, projected from $766.
 - name: Ohio utility amounts preserve consecutive model years through 2026
   period: 2017
   input:
