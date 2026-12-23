@@ -434,6 +434,14 @@
       third_teen: {members: [third_teen]}
       third_brother: {members: [third_brother]}
       third_friend: {members: [third_friend]}
+    tax_units:
+      mother: {members: [teen, mother]}
+      boyfriend: {members: [boyfriend]}
+      other_teen: {members: [other_teen]}
+      older_partner: {members: [older_partner]}
+      third_teen: {members: [third_teen]}
+      third_brother: {members: [third_brother]}
+      third_friend: {members: [third_friend]}
     spm_units:
       parent_and_boyfriend: {members: [teen, boyfriend, mother]}
       older_partner_entered: {members: [other_teen, older_partner]}
