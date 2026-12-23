@@ -10,7 +10,9 @@ class mi_ccap_enrolled(Variable):
         "Whether the family was already receiving CDC when the month began. "
         "To carry the family contribution forward from an earlier "
         "determination, report each month since then, with the application "
-        "month as false."
+        "month as false. In a simulation with several families, report the "
+        "same months for all of them, because a month that only some report "
+        "reads as false for the others."
     )
     defined_for = StateCode.MI
     reference = (

@@ -80,7 +80,7 @@ class mi_ccap_family_contribution(Variable):
     reference = (
         "https://mdhhs-pres-prod.michigan.gov/olmweb/EX/RF/Public/RFT/270.pdf#page=3",
         "https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/706.pdf#page=2",
-        # PDF pages 1-2, 10-11
+        # PDF pages 1-2, 10-11, 16-19
         "https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BAM/220.pdf#page=1",
         "https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BAM/210.pdf#page=21",
         "https://www.law.cornell.edu/cfr/text/45/98.21#a_3",
