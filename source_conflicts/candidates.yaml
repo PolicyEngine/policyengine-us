@@ -12747,6 +12747,69 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12109
   state: ruled
+- id: us-mo:ui-later-benefit-year-wage-test
+  program: unemployment-insurance
+  years:
+    from: 2023
+    type: calendar
+  question: For a later Missouri unemployment benefit year, does pay from work that Missouri's law does not cover count toward the ten times multiple, and is insured pay of exactly five times the weekly benefit amount enough?
+  sources:
+  - kind: statute
+    citation: RSMo § 288.060.4 (2011 text)
+    url: https://revisor.mo.gov/main/OneSection.aspx?bid=33834&section=288.060
+  - kind: guidance
+    citation: Missouri Division of Employment Security FAQ, "How is eligibility determined?" (undated, read December 23, 2026)
+    url: https://labor.mo.gov/faqs/knowledge-base/how-eligibility-determined-0
+  readings:
+    statute: Yes to both. The claimant must have "subsequently earned either wages for insured work in an amount equal to at least five times his or her current weekly benefit amount or wages in an amount equal to at least ten times his or her current weekly benefit amount." The second amount is of "wages", without "for insured work".
+    other: No to both. The FAQ says "you cannot requalify to be paid on the new claim unless you have worked and earned wages in insured work", and that the wages must be "More than 5 times your current weekly benefit amount for wages earned in Missouri or 10 times your current weekly benefit amount for wages earned out of the State of Missouri."
+  example: 'A worker files a claim that sets up a benefit year on Monday, March 24, 2025 and files again on Monday, March 30, 2026. The base period of the new claim is October 2024 to September 2025. In it the worker was paid $3,000 in October to December 2024 and $1,500 in January 2025, all for insured Missouri work done in those months. The new weekly benefit amount is 4% × $2,250 = $90. The worker''s only pay after March 24, 2025 is $900, earned and paid in November 2025 for work in Missouri for a church. RSMo § 288.034.9(1) leaves that job out of covered employment, and the church did not elect coverage. The worker is then out of work for 10 weeks with no earnings. Under the statute $900 is 10 × $90, so the claim pays 9 × $90 = $810 after the unpaid waiting week. Under the FAQ the worker has earned nothing in insured work since the earlier claim and gets $0. If the $900 were instead $450 of insured Missouri pay, the statute''s "at least" would pay $810 and the FAQ''s "More than" $0.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mo/dolir/unemployment_insurance/mo_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/mo/dolir/unemployment_insurance/mo_ui.py
+    - policyengine_us/parameters/gov/states/mo/dolir/unemployment_insurance/eligibility/requalifying_insured_wba_multiple.yaml
+    - policyengine_us/parameters/gov/states/mo/dolir/unemployment_insurance/eligibility/requalifying_any_work_wba_multiple.yaml
+    prs:
+    - [PR_URL]
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. Table 3-4 of the U.S. Department of Labor's 2021 comparison of state laws (https://oui.doleta.gov/unemploy/pdf/uilawcompar/2021/monetary.pdf#page=8) agrees with it, listing "5 x WBA; 10 x WBA in non-covered work". Cases 2 and 8 of mo_ui_meets_requalifying_test.yaml pin the statute reading.
+- id: us-mo:ui-insured-work-other-states
+  program: unemployment-insurance
+  years:
+    from: 2023
+    type: calendar
+  question: Is work that only another state's unemployment insurance law covers "insured work" in Missouri's wage test for a later benefit year, so that five times the weekly benefit amount is enough instead of ten?
+  sources:
+  - kind: statute
+    citation: RSMo § 288.060.4 (2011 text)
+    url: https://revisor.mo.gov/main/OneSection.aspx?bid=33834&section=288.060
+  - kind: statute
+    citation: RSMo § 288.030.1(21)
+    url: https://revisor.mo.gov/main/OneSection.aspx?section=288.030
+  - kind: statute
+    citation: RSMo § 288.034.2
+    url: https://revisor.mo.gov/main/OneSection.aspx?section=288.034
+  - kind: statute
+    citation: RSMo § 288.050.1 and .2
+    url: https://revisor.mo.gov/main/OneSection.aspx?section=288.050
+  - kind: guidance
+    citation: Missouri Division of Employment Security, Unemployment Terminology, Insured Work (undated, read December 23, 2026)
+    url: https://labor.mo.gov/des/unemployed-workers/terminology
+  readings:
+    statute: No. Five times is for "wages for insured work", which § 288.030.1(21) defines as "employment in the service of an employer". Section 288.034.2 says which work done partly or wholly outside Missouri is employment. The rules on quitting and misconduct (§ 288.050.1 and .2) say "work insured pursuant to the unemployment compensation laws of any state" when they mean other states' work, and § 288.060.4 does not. The pay still counts as "wages" toward ten times.
+    other: Yes. The glossary defines insured work as "Services performed in the employ of an employer liable under any state unemployment compensation law."
+  example: 'A worker files a claim that sets up a benefit year on Monday, March 24, 2025 and files again on Monday, March 30, 2026. The new claim is based on Missouri wages alone. Its base period is October 2024 to September 2025, in which the worker was paid $3,000 in October to December 2024 and $1,500 in January 2025, all for insured Missouri work done in those months. The new weekly benefit amount is 4% × $2,250 = $90. The worker''s only pay after March 24, 2025 is $450, earned and paid in November 2025 for work done wholly in Kansas for a Kansas employer and covered only by Kansas''s unemployment insurance law. The worker is then out of work for 10 weeks with no earnings. Under the statute the worker needs 10 × $90 = $900 and gets $0. Under the glossary $450 is 5 × $90 of insured pay, and the claim pays 9 × $90 = $810 after the unpaid waiting week.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mo/dolir/unemployment_insurance/mo_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/mo/dolir/unemployment_insurance/mo_ui.py
+    prs:
+    - [PR_URL]
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The Division's own FAQ (https://labor.mo.gov/faqs/knowledge-base/how-eligibility-determined-0) also asks for ten times for "wages earned out of the State of Missouri". The model tests the pay entered, and mo_ui tells users to put this pay in the any-work input. On a combined-wage claim, mo_ui tells users to count the other states' wages as insured, which is the model's reading of 20 C.F.R. § 616.8(a). RSMo § 288.340.6(1)(a) lets the Division agree with another state's agency to treat its wages as insured work; no agreement that covers this test was found. Case 11 of mo_ui_meets_requalifying_test.yaml pins the statute reading.
 - id: us-ms:salt-cap-state-income-tax
   program: income-tax
   years:
