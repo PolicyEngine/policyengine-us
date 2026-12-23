@@ -1,0 +1,19 @@
+description: Virginia Medicaid Aged, Blind, and Disabled (ABD) Medically Needy monthly income limit for a 1-person institutional assistance unit by locality group (Group I, II, and III).
+GROUP_I:
+  2026-01-01: 410.05
+  2026-07-01: 421.94
+GROUP_II:
+  2026-01-01: 473.14
+  2026-07-01: 485.58
+GROUP_III:
+  2026-01-01: 615.08
+  2026-07-01: 631.26
+metadata:
+  unit: currency-USD
+  period: month
+  label: Virginia Medicaid LTSS medically needy monthly income limit (1 person)
+  reference:
+    - title: Virginia DMAS Medical Assistance Eligibility Manual, M00 Income Charts p. 18 (Aged, Blind, Disabled Medically Needy, 7/1/25-6/30/26 and eff. 7/1/26)
+      href: https://www.dmas.virginia.gov/media/6468/m00-income-charts.pdf#page=18
+    - title: Virginia DMAS Medical Assistance Eligibility Manual, M1460.710 (Spenddown for Facility Patients)
+      href: https://www.dmas.virginia.gov/media/6482/m14-long-term-care.pdf

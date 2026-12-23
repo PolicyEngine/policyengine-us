@@ -168,12 +168,12 @@
 # above it: 1 - (alt - base) / 1_000. Ohio Works First counts
 # employment_income_before_lsr as earned income, so the rate's branch must
 # raise that input, not only the employment_income aggregate.
-# BLS CUUR0000SA0 observations through October 2026 give a 4,002.716
-# twelve-month index sum (November and December carry October forward).
+# BLS CUUR0000SA0 observations through November 2026 give a 3,999.774
+# twelve-month index sum (December carries November forward).
 # The child's cash-value benefit (gov.usda.wic.cvb.current) is $26 a month
 # through September 2026 and $27 from October 2026. The child's WIC value is
-# (33.65 - 8) * 4_002.716 / 247.867 + 26 * 9 + 27 * 3
-# = 414.212725 + 315 = 729.212725.
+# (33.65 - 8) * 3_999.774 / 247.867 + 26 * 9 + 27 * 3
+# = 413.908278 + 315 = 728.908278.
 # Household net income counts WIC, so the October increase raises each
 # net-income fixture by (27 - 26) * 3 = 3.00.
 # ACT 297 sets the 2026 three-person OWF payment standard at $640/month.
@@ -206,8 +206,8 @@
         state_code: OH
   output:
     tanf: 6_180
-    wic: [0, 729.21, 0]
-    household_net_income: 23_445.81
+    wic: [0, 728.91, 0]
+    household_net_income: 23_445.51
 
 - name: Ohio parent earning $7,000 while on Ohio Works First, OH-6000-alt
   absolute_error_margin: 0.01
@@ -235,8 +235,8 @@
         state_code: OH
   output:
     tanf: 5_680
-    wic: [0, 729.21, 0]
-    household_net_income: 24_326.31
+    wic: [0, 728.91, 0]
+    household_net_income: 24_326.01
 
 - name: Ohio Works First phase-out enters the marginal tax rate, OH-6000-mtr
   absolute_error_margin: 0.0001
@@ -292,8 +292,8 @@
         state_code: OH
   output:
     tanf: 0
-    wic: [0, 729.21, 0]
-    household_net_income: 41_079.24
+    wic: [0, 728.91, 0]
+    household_net_income: 41_078.94
 
 - name: Ohio parent earning $29,000, OH-28000-alt
   absolute_error_margin: 0.01
@@ -321,8 +321,8 @@
         state_code: OH
   output:
     tanf: 0
-    wic: [0, 729.21, 0]
-    household_net_income: 41_552.14
+    wic: [0, 728.91, 0]
+    household_net_income: 41_551.84
 
 - name: Ohio parent above the Ohio Works First limit, OH-28000-mtr
   absolute_error_margin: 0.0001
