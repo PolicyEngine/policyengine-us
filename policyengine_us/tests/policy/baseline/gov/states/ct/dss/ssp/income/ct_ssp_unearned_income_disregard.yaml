@@ -76,3 +76,13 @@
   output:
     # DSS P-5030.15, item 9: $30 SSI - $0 disregard = $30 toward the allowance.
     ct_ssp_unearned_income_disregard: 0
+
+- name: Case 6, Medicaid facility had no unearned income disregard before 2011.
+  period: 2010-12
+  input:
+    state_code: {"2010": CT}
+    ct_ssp_living_arrangement: MEDICAID_FACILITY
+  output:
+    # UPM 5030.15 C.1, dated October 1, 2000, counts a long-term care resident's
+    # "total gross monthly unearned income" in full.
+    ct_ssp_unearned_income_disregard: 0

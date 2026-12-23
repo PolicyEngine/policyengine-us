@@ -892,6 +892,7 @@
     # $552 / 12 + $30 SSI = $76. The $75 - $76 payment is floored at $0.
     ssi: 30
     ct_ssp_countable_income: 76
+    ct_ssp_eligible_person: false
     ct_ssp_person: 0
 
 - name: Case 23, a protected VA pension does not reduce the facility supplement.
@@ -932,3 +933,133 @@
     # $30 SSI + $1,080 / 12 ordinary VA benefits = $120. $75 - $120 floors at $0.
     ct_ssp_countable_income: 120
     ct_ssp_person: 0
+
+- name: Case 27, Social Security is an income source despite an equal business loss.
+  period: 2026-01
+  input:
+    <<: *facility
+    social_security_retirement: 720
+    self_employment_income: -720
+  output:
+    # $720 / 12 = $60 of Social Security. SSI counts $60 - $20 = $40, over its $30 rate.
+    ssi: 0
+    # The $60 monthly business loss does not cancel the Social Security.
+    ct_ssp_countable_income: 60
+    ct_ssp_eligible_person: true
+    # $75 - $60 = $15.
+    ct_ssp_person: 15
+
+- name: Case 28, a resident who declines payable SSI does not qualify.
+  period: 2026-01
+  input:
+    <<: *facility
+    taxable_pension_income: 240
+    takes_up_ssi_if_eligible: false
+  output:
+    # $240 / 12 = $20 of pension, all excluded, so SSI would pay the full $30.
+    # UPM 3030.05 B.1 requires SSI or other income above the SSI amount.
+    ssi: 0
+    ct_ssp_eligible_person: false
+    ct_ssp_person: 0
+
+- name: Case 29, a resident may go without SSI once income leaves none to pay.
+  period: 2026-01
+  input:
+    people:
+      one_dollar_payable:
+        <<: &resident
+          age: 80
+          immigration_status: CITIZEN
+          ssi_lives_in_medical_treatment_facility: true
+          ssi_medicaid_pays_majority_of_care: true
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 588
+      nothing_payable:
+        <<: *resident
+        takes_up_ssi_if_eligible: false
+        taxable_pension_income: 600
+    marital_units:
+      first: {members: [one_dollar_payable]}
+      second: {members: [nothing_payable]}
+    tax_units:
+      first: {members: [one_dollar_payable]}
+      second: {members: [nothing_payable]}
+    spm_units:
+      first: {members: [one_dollar_payable]}
+      second: {members: [nothing_payable]}
+    households:
+      first: {members: [one_dollar_payable], state_code: CT}
+      second: {members: [nothing_payable], state_code: CT}
+  output:
+    # $588 / 12 = $49 leaves $30 - ($49 - $20) = $1 of SSI. $600 / 12 = $50 leaves $0.
+    ct_ssp_eligible_person: [false, true]
+    # $75 - $50 = $25.
+    ct_ssp_person: [0, 25]
+
+- name: Case 30, a spouse's pension gives the other resident no income source.
+  period: 2026-01
+  input:
+    people:
+      pensioner:
+        <<: *resident
+        taxable_pension_income: 2_400
+      spouse:
+        <<: *resident
+    marital_units:
+      couple: {members: [pensioner, spouse]}
+    tax_units:
+      couple: {members: [pensioner, spouse]}
+    spm_units:
+      couple: {members: [pensioner, spouse]}
+    households:
+      facility: {members: [pensioner, spouse], state_code: CT}
+  output:
+    # $2,400 / 12 = $200. SSI counts ($200 - $20) / 2 = $90 for each, over the $30 rate.
+    ssi: [0, 0]
+    # $200 exceeds the pensioner's $75 allowance. The spouse has nothing to supplement.
+    ct_ssp_countable_income: [200, 0]
+    ct_ssp_eligible_person: [false, false]
+    ct_ssp_person: [0, 0]
+
+- name: Case 31, protected VA amounts are bounded separately for each resident.
+  period: 2026-01
+  input:
+    people:
+      first:
+        <<: *resident
+        ssi: 30
+        veterans_benefits: 240
+        taxable_pension_income: 120
+        ct_ssp_protected_va_pension: 90
+      second:
+        <<: *resident
+        ssi: 30
+        veterans_benefits: 240
+        ct_ssp_protected_va_pension: -10
+    marital_units:
+      first: {members: [first]}
+      second: {members: [second]}
+    tax_units:
+      first: {members: [first]}
+      second: {members: [second]}
+    spm_units:
+      unit: {members: [first, second]}
+    households:
+      household: {members: [first, second], state_code: CT}
+  output:
+    # First: the $90 is capped at $240 / 12 = $20 of VA benefits.
+    # $30 SSI + $20 VA + $120 / 12 pension - $20 = $40. $75 - $40 = $35.
+    # Second: a negative amount protects nothing. $30 + $20 = $50. $75 - $50 = $25.
+    ct_ssp_countable_income: [40, 50]
+    ct_ssp_person: [35, 25]
+    ct_ssp: 60
+
+- name: Case 32, higher food costs without a therapeutic diet add nothing.
+  period: 2026-01
+  input:
+    <<: *facility
+    ct_ssp_therapeutic_diet_increases_food_costs: true
+  output:
+    ct_ssp_special_needs: 0
+    # $75 allowance - $30 SSI = $45.
+    ct_ssp_person: 45
