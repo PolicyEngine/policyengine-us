@@ -1,6 +1,9 @@
 description: Ohio Works First does not authorize calculated monthly payments at or above this amount and below the nonpayment upper bound.
 
 values:
+  # With both bounds at zero, no grant is withheld. October 2016 is the earliest
+  # version of the rule confirmed.
+  0000-01-01: 0
   2016-10-01: 1
 
 metadata:

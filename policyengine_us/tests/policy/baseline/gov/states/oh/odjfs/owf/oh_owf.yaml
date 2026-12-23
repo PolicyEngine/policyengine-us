@@ -46,3 +46,83 @@
   output:
     # ($1,392 - $250) x 50% - $60 = $511. $521 - $511 = $10.
     oh_owf: 10
+
+- name: The model withholds no grant in September 2016, before the earliest confirmed rule.
+  period: 2016-09
+  input: &supplied_standard
+    state_code: OH
+    oh_owf_eligible: true
+    # The model reuses its January 2017 standards for 2016, so supply one.
+    oh_owf_payment_standard: 400
+    oh_owf_countable_income: 395
+  output:
+    # $400 - $395 = $5. Whether an earlier rule withheld it is unconfirmed.
+    oh_owf: 5
+
+- name: The October 2016 rule withholds a five-dollar grant.
+  period: 2016-10
+  input: *supplied_standard
+  output:
+    # $400 - $395 = $5, which is at least $1 and less than $10.
+    oh_owf: 0
+
+- name: The rule does not withhold a grant below one dollar.
+  period: 2026-01
+  input:
+    <<: *supplied_standard
+    oh_owf_countable_income: 399.50
+  output:
+    # $400 - $399.50 = $0.50.
+    oh_owf: 0.5
+
+- name: A family with no care costs gets no five-dollar grant.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        tanf_gross_earned_income: 1_282
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: OH
+  output:
+    # ($1,282 - $250) x 50% = $516. $521 - $516 = $5.
+    oh_owf_dependent_care_deduction: 0
+    oh_owf_countable_income: 516
+    oh_owf_income_eligible: true
+    oh_owf: 0
+
+- name: Amounts in cents that leave exactly ten dollars still generate a grant.
+  period: 2026-01
+  input:
+    state_code: OH
+    oh_owf_eligible: true
+    oh_owf_payment_standard: 521
+    tanf_gross_earned_income: 1_352.30
+    oh_owf_verified_private_child_care: 40.15
+  output:
+    # ($1,352.30 - $250) x 50% - $40.15 = $511. $521 - $511 = $10.
+    oh_owf_countable_income: 511
+    oh_owf: 10
+
+- name: Amounts in cents that leave exactly one dollar generate no grant.
+  period: 2026-01
+  input:
+    state_code: OH
+    oh_owf_eligible: true
+    oh_owf_payment_standard: 640
+    tanf_gross_earned_income: 1_024.30
+    tanf_gross_unearned_income: 272.20
+    oh_owf_verified_private_child_care: 20.35
+  output:
+    # ($1,024.30 - $250) x 50% - $20.35 + $272.20 = $639. $640 - $639 = $1.
+    oh_owf_countable_income: 639
+    oh_owf: 0

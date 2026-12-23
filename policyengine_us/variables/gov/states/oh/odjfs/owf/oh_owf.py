@@ -18,12 +18,11 @@ class oh_owf(Variable):
         countable_income = spm_unit("oh_owf_countable_income", period)
 
         benefit = min_(max_(payment_standard - countable_income, 0), payment_standard)
+        # OAC 5101:1-23-40(E) prohibits payments in this interval. Compare whole
+        # cents, because float error can move an exact grant across a bound.
         p = parameters(period).gov.states.oh.odjfs.owf.payment
-        if "nonpayment_lower_bound" not in p:
-            return benefit
-
-        # OAC 5101:1-23-40(E) prohibits payments in this interval.
-        prohibited = (benefit >= p.nonpayment_lower_bound) & (
-            benefit < p.nonpayment_upper_bound
+        grant = round_(benefit, 2)
+        prohibited = (grant >= p.nonpayment_lower_bound) & (
+            grant < p.nonpayment_upper_bound
         )
         return where(prohibited, 0, benefit)
