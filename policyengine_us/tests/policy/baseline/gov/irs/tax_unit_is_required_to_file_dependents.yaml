@@ -626,9 +626,11 @@
     tax_unit_is_required_to_file: true
 
 - name: 2025, a claimable single filer with $1,000 of self-employment income must file
-  # Section 6012 asks for no return: gross income of $1,000 is under the
-  # limited $1,350 standard deduction, and none of it is unearned. Net
-  # earnings are $1,000 x 0.9235 = $923.50, over $400, so section 6017 does.
+  # Section 6012 asks for no return: none of the income is unearned, and gross
+  # income of $1,000 is under the limited standard deduction, $1,379.35. That
+  # is earned income plus $450, and earned income is the profit less half of
+  # the $141.30 self-employment tax: $929.35. Net earnings are $1,000 x 0.9235
+  # = $923.50, over $400, so section 6017 does.
   period: 2025
   input:
     filing_status: SINGLE

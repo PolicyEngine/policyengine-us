@@ -1002,6 +1002,19 @@
     # $15,750.
     tax_unit_is_required_to_file: false
 
+- name: 6017, 2025, a consultant whose only profit is from a specified service business
+  # Section 199A treats this profit apart. Section 6017 doesn't.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    filing_status: SINGLE
+    age: 40
+    sstb_self_employment_income: 5_000
+  output:
+    # $5,000 x 0.9235
+    taxable_self_employment_income: 4_617.50
+    tax_unit_is_required_to_file: true
+
 - name: 6017, 2025, a partner's self-employment earnings
   period: 2025
   input:
