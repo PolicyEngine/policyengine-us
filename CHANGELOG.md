@@ -1,3 +1,117 @@
+## [2.256.1] - 2026-12-23
+
+### Fixed
+
+- Count the repayment of excess advance premium tax credit (new input `excess_advance_ptc_repayment`) in the federal income tax before credits, so the child care credit and every other nonrefundable credit can offset it.
+- Make income measures in Missouri, Montana, D.C., Rhode Island, Vermont, Michigan, Ohio, Illinois, Utah and Maryland follow a reform that repeals the federal deduction for business and capital losses, and keep the deduction in Wisconsin and in Oregon's Kids Credit and retirement income credit, which use a federal code fixed at an earlier date.
+- Give surviving spouse filing status to a widowed parent who supports a son or daughter at home whatever the child's income or joint return, and deny it when the only dependent is a relative whose parent IDs show they aren't the filer's child, when the child lives elsewhere or when the filer has remarried.
+- Count a dependent's own 2020 above-the-line deduction for cash charitable gifts when figuring their adjusted gross income and taxable Social Security, and leave it out of New York's dependent exemption and household gross income.
+
+
+## [2.256.0] - 2026-12-23
+
+### Added
+
+- Apply Georgia's requalifying wage test for a later unemployment insurance benefit year.
+- Apply North Carolina's requalifying wage test for a later unemployment insurance benefit year.
+
+
+## [2.255.0] - 2026-12-23
+
+### Added
+
+- Add the itemized deduction for educator expenses above the above-the-line cap from 2026, with an input for expenses that qualify only when itemized.
+- Add an input for rental income from rentals in which the owner does not materially participate, which the minimum qualified business income deduction leaves out.
+
+### Fixed
+
+- Count a child's Marketplace coverage in the Medicaid adult group rule only when the model enrolls the child's tax unit in a plan.
+- Left interest from savings and other financial accounts out of Ohio SNAP income, as Ohio Adm. Code 5101:4-4-13(I)(7) provides under the 7 CFR 273.9(c)(19) state option.
+
+
+## [2.254.0] - 2026-12-23
+
+### Added
+
+- Apply California's requalifying wage test for a later unemployment insurance benefit year.
+
+### Fixed
+
+- New York City's EITC uses the 30% rate, or the 2021 flat 5%, when New York AGI is negative, instead of paying nothing.
+- Apply California's regular Medicaid federal matching rate to federally eligible former foster youth at any income.
+- Document that calendar-year requests for the SNAP asset test return December's result.
+- Correct the SNAP minimum allotment in the 48 states and DC for fiscal year 2023 (October 2022 to September 2023) from $22 to the $23 that USDA published.
+
+
+## [2.253.1] - 2026-12-23
+
+### Fixed
+
+- Required a North Carolina Work First child to live with someone in the unit, so a minor who lives alone no longer gets Work First (10A NCAC 71W .0404(a), 42 U.S.C. 608(a)(1)).
+
+
+## [2.253.0] - 2026-12-23
+
+### Added
+
+- Apply Arizona's requalifying wage test for a later unemployment insurance benefit year.
+
+### Fixed
+
+- The choice between itemized deductions and the standard deduction now treats large equal taxes as equal.
+
+
+## [2.252.1] - 2026-12-23
+
+### Fixed
+
+- Add federal and New Jersey gross income in 64-bit numbers and compare it with filing and eligibility levels to the cent, so filers at or a cent from a level get the right answer.
+
+
+## [2.252.0] - 2026-12-23
+
+### Added
+
+- Apply Illinois's requalifying pay test for a later unemployment insurance benefit year.
+
+### Changed
+
+- List policyengine-core's new private Holder, Simulation and SimulationBuilder methods in the Social Security state-machine test helper, so the test keeps working once core splits the methods it compiles.
+- Moved `mi_surtax` to baseline Michigan income tax variables and returned `None` from `create_structural_reforms_from_parameters` when no structural reform is active, avoiding unnecessary `apply_reform` calls during baseline `Simulation` initialization.
+
+### Fixed
+
+- Count the adoption costs a family paid itself, not what an employer paid, in Arizona's adoption subtraction, only in the year the adoption is final, and cap it at $3,000 for 2021 and 2022.
+- Georgia's withheld income tax estimate uses the flat rate from 2024, so it no longer pushes some higher earners into itemizing.
+- Kansas's earned income tax credit requires a Social Security number for each filer and dependent.
+- New Mexico's working families tax credit is barred for filers who claim the foreign earned income exclusion, as the federal credit is.
+- Base Ohio's 2021 and 2022 adoption credit on the costs the family paid itself, not what an employer paid, and set the credit to zero from 2023.
+
+
+## [2.251.3] - 2026-12-23
+
+### Fixed
+
+- Keep Kentucky's family size tax credit from dropping early at exact income cutoffs.
+
+
+## [2.251.2] - 2026-12-23
+
+### Fixed
+
+- Apply the Vermont minimum tax only when federal AGI exceeds $150,000, as 32 V.S.A. 5822(a)(6) says.
+
+
+## [2.251.1] - 2026-12-23
+
+### Fixed
+
+- Compare a dependent's earnings with an estimate of their support (the poverty guideline for one person plus tuition) when nobody reports support, so the kiddie tax leaves out dependents aged 18 to 23 who earn more than half of it.
+- Phase out Hawaii's student loan interest deduction from $50,000 to $65,000 for a surviving spouse from 2025, as for a single filer.
+- Subtract the IRA deduction from each spouse's earned income in South Carolina's two wage earner credit.
+- Count Connecticut's, Maryland's, Massachusetts's, New Jersey's, Vermont's and Washington's marketplace premium assistance as a household health benefit only for tax units that take up marketplace coverage.
+
+
 ## [2.251.0] - 2026-12-23
 
 ### Added
