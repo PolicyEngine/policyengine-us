@@ -117,7 +117,8 @@ class dependent_taxable_ss_magi(Variable):
     The modified adjusted gross income of IRC 86(b)(2), figured on a
     dependent's own return: adjusted gross income without taxable Social
     Security, without the exclusions and deductions of IRC 85(c), 135, 137,
-    221, 911, 931 and 933, plus tax-exempt interest. Unlike the qualifying
+    221, 911, 931 and 933, plus tax-exempt interest. Qualified Medicaid waiver payments are
+    excluded from gross income, so they are left out. Unlike the qualifying
     relative gross income test, losses and above-the-line deductions reduce
     it. Above-the-line deductions the model records only for the tax unit
     (health savings account contributions) are not attributed to
@@ -137,5 +138,10 @@ class dependent_taxable_ss_magi(Variable):
     def formula(person, period, parameters):
         income, deductions = dependent_income_and_deductions(person, period, parameters)
         adjusted_gross_income = income - add(person, period, deductions)
+        # Qualified Medicaid waiver payments are excluded from gross income,
+        # so from AGI too (IRS Notice 2014-7).
+        sources = parameters(period).gov.irs.gross_income.sources
+        if "irs_employment_income" in sources:
+            adjusted_gross_income -= person("excluded_medicaid_waiver_payments", period)
         # IRC 86(b)(2)(B): tax-exempt interest is added back.
         return adjusted_gross_income + person("tax_exempt_interest_income", period)
