@@ -1,0 +1,144 @@
+Source: https://hhs.iowa.gov/media/19831/download#page=2
+Pages 2-4, fetched 2026-12-23, text extracted with pdftotext -layout (poppler).
+
+Title 7: SNAP                                                                      Page 57
+Chapter I: Specific Households and Participants             Ineligible Household Members
+Revised November 20, 2026                   Income and Deductions of Ineligible Household…
+
+         Income
+
+         The reason a person is ineligible determines how much of the person’s income you
+         count as income to the eligible household members.
+
+         Do not count the income of ineligible students towards the eligible household. If
+         ineligible students give money to the eligible household, count it as unearned
+         income.
+
+         Count all of the income of the following ineligible members towards the eligible
+         household:
+            Non-Specified Ineligible Aliens (NSIA)
+            People disqualified for intentional program violation
+            Fleeing felons and parole and probation violators
+            People disqualified for failing to comply with a mandatory work registrant
+             requirement
+
+         The countable income of Non-Specified Ineligible Aliens must be manually
+         calculated because it is placed on the BCW2 of an active household member. To
+         manually determine this amount, follow the applicable procedures below.
+         1. Earned income: subtract the earned income deduction from the ineligible
+            member’s earned income; count the remainder as unearned income to the rest of
+            the household.
+         2. Unearned income: count the total amount of the ineligible member’s unearned
+            income as unearned income to the rest of the household.
+
+         Count a prorated share of the following ineligible members’ income towards the
+         eligible household:
+            Specified Ineligible Aliens (SIA)
+            People who fail to provide an SSN
+            NAC matched individuals who fail to respond to the NAC match at application,
+             recertification, or the addition of a new household member
+            Ineligible ABAWDs
+
+         To determine the amount of prorated income to count towards the eligible members
+         of the household:
+         1. Subtract the earned income deduction from the ineligible member’s earned
+            income.
+         2. Divide the ineligible member’s income evenly among the household members,
+            including the ineligible members.
+
+
+
+             Iowa Department of Health and Human Services Employees’ Manual
+Title 7: SNAP                                                                      Page 58
+Chapter I: Specific Households and Participants             Ineligible Household Members
+Revised November 20, 2026                   Income and Deductions of Ineligible Household…
+         3. Count the income attributed to the eligible members as unearned income.
+
+          1. Marco and Giana have three children. Giana is a Non-Specified Ineligible Alien.
+             Marco and the children receive SNAP. Giana works and makes $500/month.
+             Giana’s aunt also sends her $150 each month and will continue to do so until
+             all of the children have graduated from high school. To calculate how much of
+             Giana’s income to count towards the eligible household:
+                    Subtract the earned income deduction from her total gross monthly income
+                     and count the remainder as unearned income to the rest of the household.
+                     $500 x .20 = $100, $500 - $100 = $400
+                    Count $150 as unearned income to the rest of the household.
+                    $550/mo total counted as unearned income to the rest of the household
+                     ($400 + $150 = $550).
+          2. The household consists of Leo and Olivia and their child. Leo
+             is an LPR, who hasn’t met the 5-year bar and doesn’t have 40 qualifying work
+             quarters. Olivia and the child are U.S. citizens. Leo is eligible to be included in
+             the FIP grant, but is not eligible for SNAP. Leo earns $500 per month (gross
+             income). The household’s FIP grant is $226.
+                 Earned Income:
+                     Subtract the earned income deduction from Leo’s gross monthly income.
+                      ($500 X .80 = $400)
+                     Divide $400 by the number of people in the household, including Leo.
+                      ($400 divided by 3 people = $133.33 per person)
+                     Take the $133.33 per person and multiply it by the number of eligible
+                      household members. ($133.33 X 2 = 266.66, entered as unearned
+                      income)
+                 FIP Grant:
+                     Divide the FIP grant by the number of people in the household, including
+                      Leo. Then multiply the result by the number of SNAP-eligible persons.
+                      ($226 divided by 3 = $75.33; $75.33 X 2 = $150.66 unearned income,
+                      Olivia and the child’s FIP)
+                     Divide Leo’s 1/3 of the FIP grant by the number of people in the
+                      household, including Leo. Then multiply the result by the number of
+                      SNAP-eligible members. ($75.33 divided by 3 = $25.11; $25.11 X 2 =
+                      $50.22, the countable share of Leo’s FIP)
+                 Countable Unearned Income:
+                 Add the three amounts: $266.66 (2/3 of earned income) + $150.66 (2/3 of
+                 FIP grant) + $50.22 (2/3 of Leo’s share of the FIP grant) = $467.54
+                 countable unearned income
+
+
+            Iowa Department of Health and Human Services Employees’ Manual
+Title 7: SNAP                                                                          Page 60
+Chapter I: Specific Households and Participants                  Ineligible Household Members
+Revised November 20, 2026                                  Income and Deductions of Ineligible…
+
+               Non-Specified Ineligible Aliens, IPVs, Work Registration, Fleeing Felons,
+               and Parole and Probation Violators
+
+              Non-Specified Ineligible Aliens, people who are disqualified for intentional
+              program violation or failure to meet mandatory work registration requirements,
+              fleeing felons, and parole and probation violators are treated like eligible
+              members when determining deductions the eligible household is entitled to.
+
+              The eligible household is entitled to the entire household’s allowable earned
+              income, standard, medical, dependent care, child support, and excess shelter
+              deductions. This applies if the expenses are billed to the ineligible person or
+              paid (partially or fully) by the ineligible person.
+
+                   Brooks is elderly and has allowable medical expenses. He cannot get
+                   SNAP benefits because he is disqualified for an intentional program
+                   violation. His medical expenses are allowed when calculating SNAP
+                   benefits for the eligible household.
+
+               Specified Ineligible Aliens, Ineligible ABAWDs, SSN Disqualifications, and
+               NAC Match Disqualifications
+               Legal reference:      7 CFR 273.11(c)(3), IC 239.2, 87 FR 59633
+
+              Policy: Households that include Specified Ineligible Aliens, ineligible ABAWDs,
+              or persons disqualified for failure to provide an SSN or failure to respond to a
+              NAC match at application, recertification, or the addition of a household
+              member are allowed either the full or a prorated share of deductions depending
+              on the type of deduction and who is responsible for the expense.
+
+              Procedure: Determine whether a full or prorated share is allowed as follows:
+                  Do not prorate deductions for:
+                   •   Utility costs, whether an eligible or ineligible member pays or is
+                       responsible for paying them;
+                   •   Medical expenses of an eligible elderly or disabled member, whether an
+                       eligible or ineligible member pays or is responsible for paying them;
+                   •   Shelter care costs when an eligible member pays or is responsible for
+                       paying them;
+                   •   Dependent care costs when an eligible member pays or is responsible
+                       for paying them; or
+                   •   Child support paid by an eligible member.
+                   Allow the full amount of these deductions.
+
+
+            Iowa Department of Health and Human Services Employees’ Manual
+
