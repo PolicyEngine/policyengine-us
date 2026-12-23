@@ -11140,6 +11140,61 @@ candidates:
   state: unreviewed
   note: PE-US follows the manual and surrounding report editions; obtain contemporaneous BEM 556 for October 2022-September
     2023.
+- id: us-mi:ui-requalifying-pay-from-any-work
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does pay from work outside Michigan's unemployment insurance count toward the five times the prior weekly benefit rate that a claimant paid in the prior benefit year needs before setting up a new one?
+  sources:
+  - kind: statute
+    citation: MCL 421.46(c)
+    url: https://www.legislature.mi.gov/Laws/MCL?objectName=MCL-421-46
+  - kind: statute
+    citation: MCL 421.44(1) and (2)
+    url: https://www.legislature.mi.gov/Laws/MCL?objectName=MCL-421-44
+  - kind: guidance
+    citation: Michigan Unemployment Insurance Agency, How do I qualify for unemployment benefits? (Internet Archive capture of May 7, 2021; the page is no longer on the agency's site)
+    url: https://web.archive.org/web/20210507194035/https://www.michigan.gov/leo/0,5863,7-336-94422_97241_93360_102650_1535-78907--,00.html
+  readings:
+    statute: 'The claimant must have "worked and received remuneration in an amount equal to at least 5 times" the prior rate. Section 421.44(1) defines remuneration as "all compensation paid for personal services", while the narrower § 421.44(2) term, wages, is "remuneration paid by employers for employment". Pay from any work counts.'
+    other: 'The page asks for a claimant who "Worked after your prior benefit year began" and has "Been paid, by a liable employer, at least five times the last weekly benefit amount that was in effect on your prior benefit year." Only pay from a liable employer counts; the page does not define the term.'
+  example: A claimant paid at $446 a week in the prior benefit year files again in 2026 with no dependents, a high quarter of $10,000 and base-period wages of $16,000 in two quarters. The prior benefit year ended within the last six calendar quarters. Since it began the claimant has worked for, and by the day of filing been paid, $2,230, all for personal services to someone who is not a liable employer. The statute counts it, which meets 5 × $446 = $2,230, and 10 weeks pay 10 × $410 = $4,100. The page's test leaves it out and pays nothing.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mi/uia/unemployment_insurance/mi_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/mi/uia/unemployment_insurance/mi_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12807
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. In Bolles v Employment Security Commission, 361 Mich 378 (1960), the Michigan Supreme Court applied the same definition of remuneration to self-employment earnings, in a case about weekly benefits. The opinion also says the act's qualifying requirements, citing sections 28 and 46, limit benefits to people attached to the covered labor force; it was describing the credit-week and wage requirements, not this test. The 2021 page also applies the test only if the last benefit year ended within six calendar quarters. That limit rarely matters, because after a longer gap the $5,328 high-quarter minimum already requires more pay than 5 × the $530 maximum rate = $2,650. No current agency page found states the test.
+- id: us-mi:ui-later-benefit-year-after-paid-claim
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does a claim that Michigan paid in a benefit year that has ended affect eligibility on a new claim?
+  sources:
+  - kind: statute
+    citation: MCL 421.46(c)
+    url: https://www.legislature.mi.gov/Laws/MCL?objectName=MCL-421-46
+  - kind: guidance
+    citation: Michigan Unemployment Insurance Agency, Frequently Asked Questions for Employees, Qualification and Eligibility (Internet Archive capture of June 9, 2026)
+    url: https://web.archive.org/web/20260609184628/https://www.michigan.gov/leo/bureaus-agencies/uia/frequently-asked-questions/for-employees/qualification-and-eligibility
+  readings:
+    statute: 'Yes. "A benefit year shall not be established unless, after the beginning of the immediately preceding benefit year during which the individual received benefits, the individual worked and received remuneration in an amount equal to at least 5 times the individual''s most recent state weekly benefit rate in effect during the individual''s immediately preceding benefit year."'
+    other: 'Asked "If a previous claim has been paid out, will that affect my eligibility on a new claim?", the page answers "If the weeks claimed are on a previously ended benefit year, No." The page then explains that weeks left over from a previous claim do not carry over, so the answer may concern unused weeks rather than this test.'
+  example: A claimant paid at $446 a week in the prior benefit year files again in 2026 with no dependents, a high quarter of $10,000 and base-period wages of $16,000 in two quarters, and has earned and been paid $2,000 since that year began. The statute asks for 5 × $446 = $2,230, so the claimant gets nothing. Under the page's answer, 10 weeks pay 10 × $410 = $4,100.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mi/uia/unemployment_insurance/mi_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/mi/uia/unemployment_insurance/mi_ui_monetarily_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12807
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. Subsection (c) also bars reusing base-period wages from an earlier claim that paid benefits. The model does not check that, and mi_ui says so.
 - id: us-mn:abd-spouse-income-statute-vs-manual
   program: medicaid
   years:
@@ -32498,6 +32553,59 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12191
   state: ruled
   note: When both spouses are monetarily eligible the model credits every allowance to the tax-unit head and pays the other spouse none; the statute does not say which spouse receives them. The $5 child amount is payable "if such eligible employe has no spouse"; read literally, a claimant whose spouse also qualifies has a spouse and would get no $5 child amount. The model instead follows the guide's wording ("If you have no dependent spouse, you can receive $5 weekly for one dependent child, plus $3 weekly for a second dependent child"), so the head receives $5 + $3. Because the model treats every spouse who does not qualify as a dependent spouse, the two wordings differ only for couples in which both spouses qualify. The guide also defines a dependent child as an "unmarried child, stepchild or adopted child who is under 18 years of age", while section 404(e)(3) says "any child or stepchild"; the model does not test the child's marital status. PolicyEngine follows the statute's 'only one of them' and credits the allowances to the tax-unit head. For the first child, it reads 'has no spouse' with the guide as having no dependent spouse, so that a couple in which both spouses qualify still receives the $5 amount; read literally, the household would lose the $5 amount that neither spouse could then receive.
+- id: us-ma:ui-requalifying-uncovered-service
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does pay for work that chapter 151A excludes from covered employment count toward Massachusetts's requalifying wage test when the employer is subject to the chapter?
+  sources:
+  - kind: statute
+    citation: M.G.L. c. 151A, § 31
+    url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151A/Section31
+  - kind: statute
+    citation: M.G.L. c. 151A, § 1(h) and (s)
+    url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151A/Section1
+  - kind: manual
+    citation: DUA Adjudication Handbook, chapter 3, section 5 (Rev. March 1, 2020), printed pages 30-32, copy on a legal-aid site
+    url: https://www.masslegalservices.org/system/files/library/Chapter%203%20-%20Monetary%20determinations-%20Final%203-1-2020.pdf
+  readings:
+    statute: Read with the definitions in § 1, no. The claimant must have been "paid wages for such service", and § 1(s) defines wages as "every form of remuneration of an employee subject to this chapter for employment by an employer". But the definitions apply "unless the context clearly requires otherwise", and § 31 speaks of "service" for a subject employer, not "employment", which is the textual case for the handbook's reading.
+    other: 'Yes. The handbook says that "the services performed during the previous benefit year need not be covered, but the employer must have been subject to Chapter 151A and an employer-employee relationship must have existed."'
+  example: A claimant was paid at a $500 weekly rate in an earlier benefit year and needs 3 × $500 = $1,500. Base-period wages are $7,800 in the first quarter, before that year began, and $1,200 from a covered job in the next, which meets 30 × the new $300 rate. After that year began and before the new claim took effect, the claimant also worked in a student job at the college the claimant attends and was paid $300 for it. Section 6(k) excludes that work from employment, but the college is subject to the chapter. The statute counts $1,200, so the claimant can't be paid; the handbook counts $1,500, so the claimant can.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ma/dua/unemployment_insurance/ma_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12818
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The model tests the amount entered, and ma_ui tells users to leave out pay for work that the chapter excludes.
+- id: us-ma:ui-requalifying-wage-end-date
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Until what date do wages count toward Massachusetts's requalifying wage test?
+  sources:
+  - kind: statute
+    citation: M.G.L. c. 151A, § 31
+    url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151A/Section31
+  - kind: manual
+    citation: DUA Adjudication Handbook, chapter 3, section 5 (Rev. March 1, 2020), printed pages 30-32, copy on a legal-aid site
+    url: https://www.masslegalservices.org/system/files/library/Chapter%203%20-%20Monetary%20determinations-%20Final%203-1-2020.pdf
+  readings:
+    statute: Silent. No one "may receive benefits in a subsequent benefit year unless, since the beginning of the previous benefit year", the wages have been paid. The section gives a start and no end, so it can be read to let wages paid after the new claim is filed lift the bar.
+    other: The effective date of the new claim. The handbook says that the wages "must have been paid to the claimant prior to the effective date of the new claim."
+  example: A claimant was paid at a $500 weekly rate in an earlier benefit year and needs 3 × $500 = $1,500. Base-period wages are $7,800 in the first quarter, before that year began, and $1,300 in the next, which meets 30 × the new $300 rate. Nothing else has been paid by the effective date of the new claim, and $200 more, for covered work done since that year began, is paid two weeks later. The handbook counts $1,300, so the claimant can't be paid. Read without an end date, the statute would let the claimant be paid once the $200 arrives.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ma/dua/unemployment_insurance/ma_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12818
+  state: ruled
+  note: The statute names no end date, so ma_ui tells users to follow the handbook's.
 - id: us-pa:ui-requalifying-exact-amount
   program: unemployment-insurance
   years:
