@@ -322,3 +322,17 @@
     # AGI is 150,000 less what the filer can deduct, and the base adds that
     # back: (150,000 - 100,000) * 1%.
     agi_surtax: 500
+
+- name: The surtax and the repayment of excess advance premium tax credit both add to income tax.
+  period: 2026
+  reforms: policyengine_us.reforms.crfb.agi_surtax.agi_surtax_reform_object
+  input:
+    gov.contrib.crfb.surtax.in_effect: true
+    adjusted_gross_income: 150_000
+    filing_status: SINGLE
+    income_tax_before_surtax: 20_000
+    excess_advance_ptc_repayment: 100
+  output:
+    agi_surtax: 500
+    # 20,000 + 500 + 100
+    income_tax_before_credits: 20_600
