@@ -26,10 +26,11 @@ def supplement_medicaid_enrolled(person, period, candidate, state):
     who meet its other conditions. Once the Medicaid community engagement
     requirement applies, medicaid_enrolled_for_ssi_state_supplement calculates
     Medicaid again in a private branch for everyone in the simulation, so read
-    it only when a candidate lives in the state.
+    it only when a candidate lives in the state. `state` names the variable that
+    the supplement's defined_for reads, so both pick the same people.
     """
     year = period.this_year
-    candidate = candidate & (person.household("state_code_str", year) == state)
+    candidate = candidate & person.household(state, year)
     if not np.any(candidate):
         return candidate
     return candidate & person("medicaid_enrolled_for_ssi_state_supplement", year)

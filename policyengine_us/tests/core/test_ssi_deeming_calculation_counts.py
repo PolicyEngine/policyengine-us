@@ -4,9 +4,9 @@ YAML tests check values. These count calculations, so a slowdown shows without
 timing anything.
 """
 
+import ast
 import cProfile
 import pstats
-import re
 from collections import Counter
 from pathlib import Path
 
@@ -154,6 +154,25 @@ def test_supplements_calculate_medicaid_only_for_a_candidate(monkeypatch, state)
     assert opened({"resident": resident})
 
 
+def test_a_supplement_covers_the_people_its_formula_does():
+    """Medicaid is read for the household that defined_for picks, even where the
+    household's own UT input disagrees with its state code."""
+    people = situation(("CA", {"resident": {"age": 70}}))
+    people["households"]["unit_0"]["UT"] = {YEAR: True}
+    inputs = {
+        "receives_ssi": True,
+        "ssi_federal_living_arrangement": "MEDICAL_TREATMENT_FACILITY",
+    }
+    for name, value in inputs.items():
+        people["people"]["resident_0"][name] = {f"{YEAR}-01": value}
+    enrolled = "medicaid_enrolled_for_ssi_state_supplement"
+    for value in (True, False):
+        people["people"]["resident_0"][enrolled] = {YEAR: value}
+        simulation = Simulation(situation=people)
+        eligible = simulation.calculate("ut_dhhs_ssp_eligible", f"{YEAR}-01")
+        assert eligible.tolist() == [value]
+
+
 def test_each_simulation_resolves_relationships_and_student_earnings_once(monkeypatch):
     households = [("VA", family()), ("MO", family()), ("TX", student_couple())]
     runs = count_formulas(monkeypatch, households)
@@ -194,30 +213,34 @@ def test_only_the_shared_variables_call_the_helpers():
     """The counts above can't see a state they don't calculate. This can."""
     callers = {
         "_parent_indices": {
-            "co_resident_parent_1_index.py",
-            "co_resident_parent_2_index.py",
+            "co_resident_parent_1_index.py": 1,
+            "co_resident_parent_2_index.py": 1,
             # Rows in the tax unit or the marital unit, not in the household.
-            "_parent_links.py",
-            "_spouses.py",
-            "_ssi_spouses.py",
+            "_parent_links.py": 1,
+            "_spouses.py": 1,
+            "_ssi_spouses.py": 1,
         },
-        "_ssi_established_spouse_indices": {"ssi_co_resident_spouse_index.py"},
+        "_ssi_established_spouse_indices": {"ssi_co_resident_spouse_index.py": 1},
         "_ssi_established_marriage": {
-            "is_ssi_married.py",
-            "is_ssi_married_and_co_resident.py",
+            "is_ssi_married.py": 1,
+            "is_ssi_married_and_co_resident.py": 1,
         },
         "ssi_student_earnings": {
-            "ssi_student_earned_income.py",
+            "ssi_student_earned_income.py": 1,
             # A parent's earnings under a state's own rule.
-            "_ssi_parental_deemed_income.py",
+            "_ssi_parental_deemed_income.py": 1,
         },
     }
-    found = {name: set() for name in callers}
-    calls = re.compile(rf"(?<!def )\b({'|'.join(callers)})\(")
+    found = {name: Counter() for name in callers}
     for path in Path(policyengine_us.__file__).parent.rglob("*.py"):
-        if "tests" not in path.parts:
-            for name in calls.findall(path.read_text("utf-8")):
-                found[name].add(path.name)
+        source = "" if "tests" in path.parts else path.read_text("utf-8")
+        if not any(name in source for name in callers):
+            continue
+        for node in ast.walk(ast.parse(source)):
+            if isinstance(node, ast.Call):
+                name = getattr(node.func, "id", getattr(node.func, "attr", None))
+                if name in callers:
+                    found[name][path.name] += 1
     assert found == callers
 
 
