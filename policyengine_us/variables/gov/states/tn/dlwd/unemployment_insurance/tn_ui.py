@@ -43,7 +43,8 @@ class tn_ui(Variable):
       (20 C.F.R. § 616.8(a)). Count it even if it paid nothing, or if its
       benefits were repaid: the law asks whether a year was established, not
       whether it paid.
-    - Which not to mark: a year under another state's law, as the model reads
+    - Which not to mark: a year under the law of another state, the District
+      of Columbia, Puerto Rico or the Virgin Islands, as the model reads
       § 50-7-217(a). Leaving out an application refused for too little
       base-period pay is the model's choice; whether one sets up a benefit year
       is not settled. If an earlier claim was later found invalid, which is not
@@ -78,15 +79,20 @@ class tn_ui(Variable):
       Tennessee on a combined-wage claim. The law does not say this outright.
     - Pay to leave out: pay for work done before that Sunday, even if paid
       later. The law does not say how to split a bonus for work on both sides.
-    - Payments that § 50-7-213(d) says are not wages: employer-plan payments
-      for retirement, under a workers' compensation law, for medical or
-      hospital costs of sickness or accident disability, or for death, the last
-      only if the worker cannot take cash instead, assign the benefit or cash
-      it in; sickness, disability or medical payments made more than six
-      calendar months after the last month worked; and the worker's Social
-      Security and Medicare tax, if the employer pays it without deducting it.
-      But § 50-7-213(b) always counts pay on which the employer owes the
-      federal tax that state unemployment premiums are credited against.
+    - Payments that § 50-7-213(d) says are not wages: payments under an
+      employer's plan or system for employees generally, or for a class of
+      them, on account of retirement, sickness or accident disability awarded
+      under a workers' compensation law, medical and hospital costs of sickness
+      or accident disability, or death. Death payments are left out only if the
+      worker can neither take any part of the payment, the premium or the
+      employer's contributions to the premium instead of the death benefit, nor
+      assign or cash in the benefit on leaving the plan or the job, or when the
+      plan or policy ends. Also not wages: sickness, disability or medical
+      payments made more than six calendar months after the last month worked;
+      and the worker's Social Security and Medicare tax, if the employer pays
+      it without deducting it. But § 50-7-213(b) always counts pay on which the
+      employer owes the federal tax that state unemployment premiums are
+      credited against.
     - Back pay: the law treats it as paid in the period it was awarded for
       (§ 50-7-303(e)(1)), so leave out what was awarded for time before that
       Sunday, and treat it as paid before that year when you check the base

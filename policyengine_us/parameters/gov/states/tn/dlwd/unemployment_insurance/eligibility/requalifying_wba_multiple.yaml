@@ -1,4 +1,4 @@
-description: Tennessee requires a claimant with an earlier benefit year to be paid at least this multiple of that year's weekly benefit amount, for insured work done since that year began, before receiving benefits in a later one under the Unemployment Insurance program.
+description: Tennessee requires a claimant whose base-period wages include wages paid before an earlier benefit year began to be paid at least this multiple of that year's weekly benefit amount, for insured work done since that year began, before receiving benefits in a later one under the Unemployment Insurance program.
 
 values:
   # Section 50-7-302(b)(1): "at least five (5) times". December 1, 2023 is where

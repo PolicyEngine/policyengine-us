@@ -4,10 +4,11 @@ from policyengine_us.model_api import *
 class tn_ui_monetarily_eligible(Variable):
     documentation = """
     Whether a claimant's base-period wages earn a weekly benefit amount and
-    meet the tests of Tenn. Code Ann. § 50-7-301(d)(3)(B) and (C) and, with an
-    earlier benefit year, whether wages since that year began meet the
-    § 50-7-302(b)(1) test (tn_ui_meets_requalifying_test). A claimant who fails
-    any of them gets no benefits.
+    meet the tests of Tenn. Code Ann. § 50-7-301(d)(3)(B) and (C) and, when
+    those wages include wages paid before an earlier benefit year began,
+    whether wages since that year began meet the § 50-7-302(b)(1) test. tn_ui
+    says when to mark an earlier year for that test. A claimant who fails any
+    of them gets no benefits.
     """
 
     value_type = bool
