@@ -30,8 +30,8 @@ class ri_ui(Variable):
     describe a first claim. Where those inputs' own notes differ from these,
     follow these for Rhode Island. A claimant marked as paid whose wages are
     left at zero gets no benefits. A claimant who falls short gets no benefits
-    and no dependents' allowance, though ri_ui_weekly_benefit_amount stays
-    positive.
+    and no dependents' allowance. Failing this test does not change
+    ri_ui_weekly_benefit_amount.
     - Which earlier year: the last one that paid benefits under Rhode Island's
       law, a combined-wage claim that Rhode Island paid included (20 C.F.R.
       § 616.8(a)). One partial payment is enough. The state's FAQ applies the
@@ -130,6 +130,10 @@ class ri_ui(Variable):
       amount and the § 28-44-11(b)(1) tests. Enter that year's own
       weeks_unemployed and ri_ui_gross_weekly_earnings too. The earnings also
       grow when carried over, which can lower the payments.
+    - With several people in one simulation, once any of them has a value of an
+      input for the later year, a blank for another counts as zero or false,
+      and the earlier value is lost. That includes the claim history. So enter
+      that input for all of them.
     - For a different claim, enter that claim's own history. If the claim
       described before it paid benefits, that claim's benefit year is now the
       earlier one. Enter every history input again, with false or zero for one
