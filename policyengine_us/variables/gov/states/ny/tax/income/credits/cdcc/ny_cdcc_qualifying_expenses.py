@@ -11,7 +11,8 @@ class ny_cdcc_qualifying_expenses(Variable):
     documentation = (
         "Care expenses limited by the per-family cap and each spouse's "
         "gross wages and net business income before the federal deduction "
-        "for self-employment tax."
+        "for self-employment tax. Business income here is Schedule C income. "
+        "Farm and partnership self-employment income is left out."
     )
     unit = USD
     definition_period = YEAR
@@ -39,6 +40,8 @@ class ny_cdcc_qualifying_expenses(Variable):
         # earnings from self-employment.
         # Count gross wages and net business profit without the IRC 164(f)
         # deduction. Business losses offset wages before the zero floor.
+        # The words "items of gross income" could also mean receipts before
+        # business expenses. The model has no input for receipts.
         person = tax_unit.members
         earned = max_(0, earnings_before_se_tax_deduction(person, period))
         head_earned = tax_unit.sum(earned * person("is_tax_unit_head", period))

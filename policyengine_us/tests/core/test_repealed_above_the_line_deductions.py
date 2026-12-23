@@ -372,7 +372,7 @@ def test_oklahoma_keeps_the_2020_measure_of_earned_income(change):
 
 def test_child_care_earnings_follow_the_allowed_deduction(change):
     # 2,000 - 2,000 * 0.9235 * 0.153 / 2 = 1,858.70 before repeal.
-    # filer_adjusted_earnings is the earned income credit's measure (32(c)(2)).
+    # filer_adjusted_earnings adds up adjusted_earnings over the filers.
     names = ("adjusted_earnings", "filer_adjusted_earnings", "ca_adjusted_earnings")
     for name in names:
         assert change(name, "CA care") == pytest.approx((1_858.70, 2_000), abs=0.01)

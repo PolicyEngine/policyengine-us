@@ -16710,6 +16710,31 @@ candidates:
   state: unreviewed
   note: 'PE-US pays the $360 minimum in SFY2026, matching Section 803 V, both plans and the SFY2027 manual. Code not
     yet on main: gov.states.nv.dwss.liheap.payment.minimum, nv_liheap.'
+- id: us-ny:child-care-credit-self-employment-earned-income
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: Does New York's expense-based child and dependent care credit count a self-employed parent's gross receipts, net profit, or net earnings from self-employment as earned income?
+  sources:
+  - kind: statute
+    citation: N.Y. Tax Law 606(c-2)(2)(C)
+    url: https://www.nysenate.gov/legislation/laws/TAX/606
+  - kind: statute
+    citation: 26 USC 32(c)(2)(A)(ii)
+    url: https://www.law.cornell.edu/uscode/text/26/32#c_2_A
+  readings:
+    statute: New York counts "those items of gross income which are includible in the computation of net earnings from self-employment" and, unlike the federal definition, names no deduction under IRC 164(f). Read as a net amount, this is business profit after expenses and before that deduction.
+    other: Read literally, "items of gross income" could be receipts before business expenses. Read as net earnings under IRC 1402(a), the amount would be 92.35% of profit.
+  example: A parent of one child with $4,000 of care, $10,000 of receipts and $8,000 of expenses has $2,000 of qualifying expenses on net profit, $3,000 (the cap) on gross receipts and $1,847 on net earnings. At 55% the credits are $1,100, $1,650 and $1,015.85.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/variables/gov/states/ny/tax/income/credits/cdcc/ny_cdcc_qualifying_expenses.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12908
+  state: unreviewed
+  note: PolicyEngine uses net profit, so a business loss also offsets wages. No New York guidance on this definition has been checked.
 - id: us-ny:college-tuition-credit-claimed-spouse
   program: income-tax
   years:
