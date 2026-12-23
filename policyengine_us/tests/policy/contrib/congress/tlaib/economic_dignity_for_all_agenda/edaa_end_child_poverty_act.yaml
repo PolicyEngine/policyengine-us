@@ -264,6 +264,102 @@
     household_benefits: 0
     spm_unit_benefits: 0
 
+- name: Before 2024 the Colorado subsidy stays a resource under this reform's list.
+  period: 2023
+  reforms: policyengine_us.reforms.congress.tlaib.economic_dignity_for_all_agenda.end_child_poverty_act
+  input:
+    co_ccap_subsidy: 1
+    ecpa_child_benefit: 0
+    spm_unit_capped_housing_subsidy: 0
+    social_security: 0
+    ssi: 0
+    ca_cvrp: 0
+    snap: 0
+    wic: 0
+    free_school_meals: 0
+    reduced_price_school_meals: 0
+    spm_unit_energy_subsidy: 0
+    tanf: 0
+    high_efficiency_electric_home_rebate: 0
+    residential_efficiency_electrification_rebate: 0
+    unemployment_compensation: 0
+    basic_income: 0
+  output:
+    spm_unit_benefits: 1
+
+- name: From 2024 the Colorado subsidy leaves this reform's list and lowers the SPM expense instead.
+  period: 2024
+  reforms: policyengine_us.reforms.congress.tlaib.economic_dignity_for_all_agenda.end_child_poverty_act
+  input:
+    co_ccap_subsidy: 1
+    ecpa_child_benefit: 0
+    spm_unit_capped_housing_subsidy: 0
+    social_security: 0
+    ssi: 0
+    ca_cvrp: 0
+    snap: 0
+    wic: 0
+    free_school_meals: 0
+    reduced_price_school_meals: 0
+    spm_unit_energy_subsidy: 0
+    tanf: 0
+    high_efficiency_electric_home_rebate: 0
+    residential_efficiency_electrification_rebate: 0
+    unemployment_compensation: 0
+    basic_income: 0
+  output:
+    spm_unit_benefits: 0
+
+- name: A filer without a qualified status keeps the ECPA credit and loses the American Opportunity refund
+  # The reform no longer pays the $2,000 of EITC, so only the $1,000 is denied. $700 is left.
+  period: 2026
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.congress.tlaib.economic_dignity_for_all_agenda.end_child_poverty_act
+  input:
+    people:
+      filer:
+        age: 30
+        immigration_status: TPS
+    tax_units:
+      tax_unit:
+        members: [filer]
+        filing_status: SINGLE
+        adjusted_gross_income: 10_000
+        income_tax_before_refundable_credits: 0
+        eitc: 2_000
+        refundable_american_opportunity_credit: 1_000
+  output:
+    ecpa_filer_credit: 700
+    refundable_credits_denied_by_immigration_status: 1_000
+    income_tax_refundable_credits: 700
+    income_tax: -700
+
+- name: Oregon's federal tax subtraction leaves out an EITC the reform doesn't pay
+  # Only credits the filer is paid lower the $1,451 of tax. This filer is too old for the ECPA credit.
+  period: 2026
+  reforms: policyengine_us.reforms.congress.tlaib.economic_dignity_for_all_agenda.end_child_poverty_act
+  input:
+    people:
+      filer:
+        age: 70
+    tax_units:
+      tax_unit:
+        members: [filer]
+        filing_status: SINGLE
+        adjusted_gross_income: 20_000
+        income_tax_before_refundable_credits: 1_451
+        eitc: 2_272
+        refundable_american_opportunity_credit: 0
+        assigned_aca_ptc: 0
+    households:
+      household:
+        members: [filer]
+        state_code: OR
+  output:
+    ecpa_filer_credit: 0
+    income_tax_refundable_credits: 0
+    or_federal_tax_liability_subtraction: 1_451
+
 - name: The Economic Dignity for All Agenda preserves DC POWER in annual benefits.
   # The January and December POWER payments total $100 + $200 = $300.
   period: 2026

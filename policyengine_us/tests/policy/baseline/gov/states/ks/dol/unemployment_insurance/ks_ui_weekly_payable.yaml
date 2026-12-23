@@ -1,0 +1,55 @@
+# WBA $400 (HQW $9,412 -> floor($400.01)); disregard is $100.
+- name: at disregard
+  period: 2026
+  input:
+    people:
+      person:
+        age: 35
+        ks_ui_high_quarter_wages: 9412
+        ks_ui_base_period_wages: 20000
+        ks_ui_quarters_with_wages: 3
+        ks_ui_gross_weekly_earnings: 100
+    households:
+      household:
+        members: [person]
+        state_code: KS
+  output:
+    people:
+      person:
+        ks_ui_weekly_payable: 400
+- name: above disregard
+  period: 2026
+  input:
+    people:
+      person:
+        age: 35
+        ks_ui_high_quarter_wages: 9412
+        ks_ui_base_period_wages: 20000
+        ks_ui_quarters_with_wages: 3
+        ks_ui_gross_weekly_earnings: 150
+    households:
+      household:
+        members: [person]
+        state_code: KS
+  output:
+    people:
+      person:
+        ks_ui_weekly_payable: 350
+- name: earnings at WBA is not unemployed
+  period: 2026
+  input:
+    people:
+      person:
+        age: 35
+        ks_ui_high_quarter_wages: 9412
+        ks_ui_base_period_wages: 20000
+        ks_ui_quarters_with_wages: 3
+        ks_ui_gross_weekly_earnings: 400
+    households:
+      household:
+        members: [person]
+        state_code: KS
+  output:
+    people:
+      person:
+        ks_ui_weekly_payable: 0

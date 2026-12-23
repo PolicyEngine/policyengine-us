@@ -1,0 +1,405 @@
+- name: Single-household default (takes_up_unsubsidized defaults to true) enrolls above 400% FPL.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_basic_health_program_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_magi_fraction: 5
+        tax_unit_is_filer: true
+        slcsp: 10_000
+        selected_marketplace_plan_benchmark_ratio: 0.8
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    enrolls_in_aca_marketplace: true
+    selected_marketplace_plan_premium_proxy: 8_000
+    marketplace_net_premium: 8_000
+    selected_marketplace_plan_actuarial_value: 0.7
+    person_receives_aca: false
+    person_receives_aca_ptc: false
+
+- name: Subsidized-only unit (takes_up_unsubsidized false) does not enroll above 400% FPL in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_basic_health_program_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_magi_fraction: 5
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: true
+        takes_up_unsubsidized_aca_marketplace: false
+        slcsp: 10_000
+        selected_marketplace_plan_benchmark_ratio: 0.8
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    enrolls_in_aca_marketplace: false
+    selected_marketplace_plan_premium_proxy: 0
+    marketplace_net_premium: 0
+    selected_marketplace_plan_actuarial_value: 0
+    person_receives_aca: false
+    person_receives_aca_ptc: false
+
+- name: Subsidized-only unit with zero PTC under 2024 ARPA (8.5% cap exceeds SLCSP) does not enroll.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_basic_health_program_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_magi: 150_000
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: true
+        takes_up_unsubsidized_aca_marketplace: false
+        slcsp: 6_000
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    is_aca_ptc_eligible: true
+    assigned_aca_ptc: 0
+    enrolls_in_aca_marketplace: false
+    selected_marketplace_plan_premium_proxy: 0
+    marketplace_net_premium: 0
+    selected_marketplace_plan_actuarial_value: 0
+    person_receives_aca: false
+    person_receives_aca_ptc: false
+
+- name: Subsidized-only unit with positive federal PTC enrolls and uses the credit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_basic_health_program_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_magi: 30_000
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: true
+        takes_up_unsubsidized_aca_marketplace: false
+        slcsp: 10_000
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    enrolls_in_aca_marketplace: true
+    selected_marketplace_plan_premium_proxy: 10_000
+    selected_marketplace_plan_actuarial_value: 0.7
+    person_receives_aca: true
+    person_receives_aca_ptc: true
+
+- name: Non-filer with positive federal PTC files to claim the credit and enrolls.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_basic_health_program_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_magi: 25_000
+        tax_unit_is_filer: false
+        takes_up_aca_if_eligible: true
+        takes_up_unsubsidized_aca_marketplace: false
+        slcsp: 10_000
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    files_return_for_aca_ptc: true
+    enrolls_in_aca_marketplace: true
+    selected_marketplace_plan_premium_proxy: 10_000
+    person_receives_aca: true
+    person_receives_aca_ptc: true
+
+- name: Turning off takes_up_aca_if_eligible prevents enrollment even when takes_up_unsubsidized defaults to true.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_basic_health_program_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_magi: 30_000
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: false
+        slcsp: 10_000
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    enrolls_in_aca_marketplace: false
+    selected_marketplace_plan_premium_proxy: 0
+    used_aca_ptc: 0
+    marketplace_net_premium: 0
+    selected_marketplace_plan_actuarial_value: 0
+    person_receives_aca: false
+    person_receives_aca_ptc: false
+
+- name: Subsidized-only unit does not enroll when federal PTC is abolished.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    gov.abolitions.aca_ptc: true
+    people:
+      person1:
+        age: 40
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_basic_health_program_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_magi: 30_000
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: true
+        takes_up_unsubsidized_aca_marketplace: false
+        slcsp: 10_000
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    assigned_aca_ptc: 0
+    enrolls_in_aca_marketplace: false
+    selected_marketplace_plan_premium_proxy: 0
+    marketplace_net_premium: 0
+    selected_marketplace_plan_actuarial_value: 0
+    person_receives_aca: false
+    person_receives_aca_ptc: false
+
+- name: Subsidized-only unit enrolls when receiving state-only CT temporary premium assistance above 400% FPL.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 50
+        employment_income: 65_000
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_basic_health_program_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: true
+        takes_up_unsubsidized_aca_marketplace: false
+        slcsp: 12_000
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    assigned_aca_ptc: 0
+    assigned_ct_temporary_premium_assistance: 3_237.50
+    enrolls_in_aca_marketplace: true
+    selected_marketplace_plan_premium_proxy: 12_000
+    selected_marketplace_plan_actuarial_value: 0.7
+
+- name: Subsidized-only unit enrolls when receiving state-only NJ Health Plan Savings above 400% FPL.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 70_000
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_basic_health_program_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: true
+        takes_up_unsubsidized_aca_marketplace: false
+        slcsp: 10_000
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    assigned_aca_ptc: 0
+    nj_njhps: 600
+    enrolls_in_aca_marketplace: true
+    selected_marketplace_plan_premium_proxy: 10_000
+    selected_marketplace_plan_actuarial_value: 0.7
+
+- name: 2014 supplied pays_aca_premium preserves monthly selected plan proxy without missing-parameter error.
+  period: 2014-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        pays_aca_premium:
+          2014: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        slcsp:
+          2014-01: 100
+        lcbp:
+          2014-01: 80
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    monthly_selected_marketplace_plan_premium_proxy: 100
+
+- name: 2014 mixed pays_aca_premium across two tax units prices only the paying unit without parameter error.
+  period: 2014-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        pays_aca_premium:
+          2014: true
+      person2:
+        pays_aca_premium:
+          2014: false
+    tax_units:
+      tax_unit_1:
+        members: [person1]
+        slcsp:
+          2014-01: 100
+      tax_unit_2:
+        members: [person2]
+        slcsp:
+          2014-01: 100
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    monthly_selected_marketplace_plan_premium_proxy: [100, 0]
+    is_aca_marketplace_enrollee:
+      2014: [true, false]
+
+- name: State-only NM Puente Health TPS enrollee enrolls in Marketplace with unsubsidized take-up disabled.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 39_900
+        immigration_status: TPS
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        takes_up_aca_if_eligible: true
+        takes_up_unsubsidized_aca_marketplace: false
+    households:
+      household:
+        members: [person1]
+        state_code: NM
+        county_str: BERNALILLO_COUNTY_NM
+  output:
+    is_aca_marketplace_enrollee: false
+    assigned_nm_puente_health_premium_assistance: 6_900.1248
+    enrolls_in_aca_marketplace: true
+    selected_marketplace_plan_premium_proxy: 0
+
+- name: State-only NM Puente Health below-100%-FPL enrollee enrolls in Marketplace with unsubsidized take-up disabled.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 10_000
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        takes_up_aca_if_eligible: true
+        takes_up_unsubsidized_aca_marketplace: false
+    households:
+      household:
+        members: [person1]
+        state_code: NM
+        county_str: BERNALILLO_COUNTY_NM
+  output:
+    is_aca_marketplace_enrollee: false
+    assigned_nm_puente_health_premium_assistance: 6_294.8208
+    enrolls_in_aca_marketplace: true
+    selected_marketplace_plan_premium_proxy: 0
+
+- name: Pre-2014 Marketplace enrollment is false without parameter error.
+  period: 2013
+  input:
+    people:
+      person1:
+        age: 40
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    enrolls_in_aca_marketplace: false
+    person_receives_aca_ptc: false

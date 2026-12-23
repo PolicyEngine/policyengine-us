@@ -1,46 +1,47 @@
-description: Minnesota assigns each new employer the average rate of its industry, at least 1%, so this parameter uses the greater of 1% and the statewide average employer contribution rate on taxable wages.
+description: Minnesota assigns this unemployment tax rate to new employers outside high-experience industries through 2017, and from 2018 to those in the industries with the lowest average rate, as that average plus the base tax rate and any additional assessment.
 values:
-  # PE-US uses the U.S. Department of Labor's average employer contribution
-  # rates on taxable wages; the Department of Employment and Economic
-  # Development publishes no comparable series. PE-US leaves out the 0.1%
-  # workforce development fee.
-  # Legacy model default for 2014.
-  2014-01-01: 0.009
-  2015-01-01: 0.0116
-  2019-01-01: 0.0111
-  2020-01-01: 0.0107
-  2021-01-01: 0.0109
-  # The averages for 2022 to 2025, 0.90% to 0.97%, fall below the 1% minimum.
-  2022-01-01: 0.01
-  # Minnesota assesses 5% of the unemployment tax due in 2025.
-  2025-01-01: 0.0105
-  # The 2026 federal contribution estimate has no separate assessment figure.
-  2026-01-01: 0.0153
+  # Through 2017, Minnesota assigned one rate to new employers outside
+  # high-experience industries. The U.S. Department of Labor publishes 2016's
+  # to one decimal place, and does not say whether these rates include the
+  # base tax rate or the 0.1% workforce development fee.
+  2014-01-01: 0.0223
+  2015-01-01: 0.0186
+  2016-01-01: 0.014
+  2017-01-01: 0.0164
+  # From 2018, a new employer pays its industry's average experience rating
+  # plus the base tax rate, times one plus the additional assessment. The
+  # agency publishes no industry average below 1.00%, the most common rate
+  # outside construction in every year. PE-US leaves out the workforce
+  # development fee and the 4% federal loan interest assessment on 2021 taxes.
+  # (1.00% + 0.10%) x 1.00
+  2018-01-01: 0.011
+  # (1.00% + 0.40%) x 1.05
+  2025-01-01: 0.0147
+  # (1.00% + 0.40%) x 1.14, for 2026 and 2027
+  2026-01-01: 0.01596
 
 metadata:
   period: year
   unit: /1
   label: Minnesota default unemployment tax rate
   reference:
-    - title: Minnesota DEED, History of Assessments
-      href: https://www.uimn.org/employers/wages-taxes/tax-rates/index.jsp#toggle-5
     - title: Minnesota Statutes Section 268.051, subdivision 5, tax rate for new employers
       href: https://www.revisor.mn.gov/statutes/cite/268.051#stat.268.051.5
-    - title: U.S. Department of Labor, Employment and Training Administration, Employer Contribution Rates, Calendar Year 2018 (percent of taxable wages)
-      href: https://oui.doleta.gov/unemploy/docs/aetr-2018.pdf#page=1
-    - title: U.S. Department of Labor, Employment and Training Administration, Employer Contribution Rates, Calendar Year 2019 (percent of taxable wages)
-      href: https://oui.doleta.gov/unemploy/docs/aetr-2019.pdf#page=1
-    - title: U.S. Department of Labor, Employment and Training Administration, Employer Contribution Rates, Calendar Year 2020 (percent of taxable wages)
-      href: https://oui.doleta.gov/unemploy/docs/aetr-2020.pdf#page=1
-    - title: U.S. Department of Labor, Employment and Training Administration, Employer Contribution Rates, Calendar Year 2021 (percent of taxable wages)
-      href: https://oui.doleta.gov/unemploy/docs/aetr-2021.pdf#page=1
-    - title: U.S. Department of Labor, Employment and Training Administration, Employer Contribution Rates, Calendar Year 2022 (percent of taxable wages)
-      href: https://oui.doleta.gov/unemploy/docs/aetr-2022.pdf#page=1
-    - title: U.S. Department of Labor, Employment and Training Administration, Employer Contribution Rates, Calendar Year 2023 (percent of taxable wages)
-      href: https://oui.doleta.gov/unemploy/docs/aetr-2023.pdf#page=1
-    - title: U.S. Department of Labor, Employment and Training Administration, Employer Contribution Rates, Calendar Year 2024 (percent of taxable wages)
-      href: https://oui.doleta.gov/unemploy/docs/aetr-2024.pdf#page=1
-    - title: U.S. Department of Labor, Employment and Training Administration, Employer Contribution Rates, Calendar Year 2025 (percent of taxable wages)
-      href: https://oui.doleta.gov/unemploy/docs/aetr-2025.pdf#page=1
-    - title: U.S. Department of Labor, Employment and Training Administration, Estimated Employer Contribution Rates, Calendar Year 2026 (percent of taxable wages)
-      href: https://oui.doleta.gov/unemploy/docs/aetr-2026est.pdf#page=1
+    - title: Minnesota Statutes Section 268.051, subdivision 2, base tax rate and additional assessments
+      href: https://www.revisor.mn.gov/statutes/cite/268.051#stat.268.051.2
+    - title: Minnesota DEED, Tax rate for new employers (industry rates, 2021 to 2026)
+      href: https://ui.mn.gov/employers/wages-taxes/tax-rates/new-employer-rates.jsp
+    - title: Minnesota DEED, 2025 UI Update, average experience rates by industry, 2018 to 2024
+      href: https://www.lrl.mn.gov/archive/minutes/senate/2025/jobs/20250212/Jobs_20250212_2025-UI-Update-Presentation.pdf#page=21
+    - title: Minnesota DEED, Unemployment Insurance Tax Rates, histories of tax rate factors and assessments (2014 to 2026)
+      href: https://ui.mn.gov/employers/wages-taxes/tax-rates/index.jsp
+    - title: Minnesota DEED, Overview of 2027 UI tax rates (industry rates, base tax rate and assessments)
+      href: https://ui.mn.gov/employers/employer-account/news-updates/overview-tax-rates.jsp
+    - title: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, July 2014 (new employer rate)
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2010-2019/July2014.pdf#page=2
+    - title: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, July 2015 (new employer rate)
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2010-2019/July2015.pdf#page=3
+    - title: U.S. Department of Labor, Significant Measures of State Unemployment Insurance Tax Systems, 2016 (new employer rate)
+      href: https://oui.doleta.gov/unemploy/pdf/sigmeasures/sigmeasuitaxsys16.pdf#page=66
+    - title: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, July 2017 (new employer rate)
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2010-2019/July2017.pdf#page=2

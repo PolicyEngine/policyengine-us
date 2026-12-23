@@ -1,0 +1,69 @@
+description: Georgia sets the maximum number of full weekly benefit amounts by statewide unemployment rate under the Unemployment Insurance program.
+
+# Each nonzero threshold must be exceeded to enter its bracket.
+# Candidate: us-ga:ui-duration-at-ten-percent
+brackets:
+  - threshold:
+      2020-06-14: 0
+    amount:
+      2020-06-14: 14
+  - threshold:
+      2020-06-14: 0.045
+    amount:
+      2020-06-14: 15
+  - threshold:
+      2020-06-14: 0.05
+    amount:
+      2020-06-14: 16
+  - threshold:
+      2020-06-14: 0.055
+    amount:
+      2020-06-14: 17
+  - threshold:
+      2020-06-14: 0.06
+    amount:
+      2020-06-14: 18
+  - threshold:
+      2020-06-14: 0.065
+    amount:
+      2020-06-14: 19
+  - threshold:
+      2020-06-14: 0.07
+    amount:
+      2020-06-14: 20
+  - threshold:
+      2020-06-14: 0.075
+    amount:
+      2020-06-14: 21
+  - threshold:
+      2020-06-14: 0.08
+    amount:
+      2020-06-14: 22
+  - threshold:
+      2020-06-14: 0.085
+    amount:
+      2020-06-14: 23
+  - threshold:
+      2020-06-14: 0.09
+    amount:
+      2020-06-14: 24
+  - threshold:
+      2020-06-14: 0.095
+    amount:
+      2020-06-14: 25
+  - threshold:
+      2020-06-14: 0.10
+    amount:
+      2020-06-14: 26
+
+metadata:
+  type: single_amount
+  threshold_unit: /1
+  amount_unit: week
+  period: year
+  label: Georgia UI maximum benefit weeks by unemployment rate
+  reference:
+    - title: "O.C.G.A. § 34-8-193(d)(1)"
+      href: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t34-%28v26%29-pdf.pdf#page=68
+    - title: "Georgia Department of Labor Unemployment Insurance Claimant Handbook"
+      href: https://dol.georgia.gov/document/unemployment-benefits/ui-claimant-handbook/download#page=32
