@@ -18,17 +18,21 @@ class ia_ui(Variable):
     - Prior amount: enter the full weekly benefit amount set for the prior
       benefit year. It already reflects that year's dependents. A claimant
       marked as paid whose prior amount is left at zero gets no benefits.
-    - Wages to include: railroad work, federal civilian work and part-time
-      insured work since the prior benefit year began.
+    - Wages to include: railroad work, federal civilian work (rule
+      871-24.1(19)) and part-time insured work since the prior benefit year
+      began.
     - Work in another state: include it if it is subject to the federal
       unemployment tax and the employer also has or had workers in Iowa, and
       leave out other work insured only by another state. Section 96.1A(26)
       defines insured work as "employment for employers", paragraph
-      (16)(b)(5) makes federally taxed service employment, and subsection 15
-      reaches only employers with service "within this state". Iowa may
-      refuse even these wages: the claimant handbook's glossary asks for
-      work under Iowa's law. For claims before February 12, 2025, include all
-      of it, because rule 871-24.31(3) then said "insured work in any state".
+      (16)(b)(5) can be read to make federally taxed service employment
+      wherever it is done, and subsection 15 reaches only employers with
+      service "within this state". Iowa may refuse even these wages:
+      paragraph (16)(b) opens with service "performed within or both within
+      and without this state", and the claimant handbook's glossary asks for
+      work for an employer subject to Iowa's law. For claims before February
+      12, 2025, include all of it, because rule 871-24.31(3) then said
+      "insured work in any state".
     - Wages to leave out: vacation pay, severance pay and bonuses (rule
       871-24.23(2)), payments under a separation agreement, self-employment
       and contractor income, and pay for work done before the prior benefit
@@ -88,6 +92,7 @@ class ia_ui(Variable):
         "https://www.legis.iowa.gov/docs/code/2026/96.4.pdf",
         "https://www.legis.iowa.gov/docs/code/2026/96.1A.pdf#page=3",
         "https://www.legis.iowa.gov/docs/iac/rule/01-08-2025.871.24.23.pdf",
+        "https://www.legis.iowa.gov/docs/iac/chapter/11-25-2026.871.24.pdf#page=34",
         "https://www.legis.iowa.gov/docs/iac/rule/08-02-2017.871.24.31.pdf",
     )
 
