@@ -105,10 +105,8 @@ UPRATING_READERS = (
     "gov.states.ok.dhs.ssp.ineligible_spouse_standard",
     "gov.states.sd.dss.ssp.assisted_living_daily_rate",
 )
-NAWI_READERS = (
-    "gov.irs.income.exemption.overtime.hce_salary_threshold",
-    "gov.irs.income.exemption.overtime.salary_basis_threshold",
-)
+# No parameter outside the wage-indexed tables is uprated by the index itself.
+NAWI_READERS = ()
 TOUCHED = (
     NAWI,
     UPRATING,
