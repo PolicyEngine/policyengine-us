@@ -1,3 +1,41 @@
+## [2.251.3] - 2026-12-23
+
+### Fixed
+
+- Keep Kentucky's family size tax credit from dropping early at exact income cutoffs.
+
+
+## [2.251.2] - 2026-12-23
+
+### Fixed
+
+- Apply the Vermont minimum tax only when federal AGI exceeds $150,000, as 32 V.S.A. 5822(a)(6) says.
+
+
+## [2.251.1] - 2026-12-23
+
+### Fixed
+
+- Compare a dependent's earnings with an estimate of their support (the poverty guideline for one person plus tuition) when nobody reports support, so the kiddie tax leaves out dependents aged 18 to 23 who earn more than half of it.
+- Phase out Hawaii's student loan interest deduction from $50,000 to $65,000 for a surviving spouse from 2025, as for a single filer.
+- Subtract the IRA deduction from each spouse's earned income in South Carolina's two wage earner credit.
+- Count Connecticut's, Maryland's, Massachusetts's, New Jersey's, Vermont's and Washington's marketplace premium assistance as a household health benefit only for tax units that take up marketplace coverage.
+
+
+## [2.251.0] - 2026-12-23
+
+### Added
+
+- Apply Florida's requalifying pay test for a later unemployment insurance benefit year.
+
+
+## [2.250.3] - 2026-12-23
+
+### Fixed
+
+- Make a reform that repeals an above-the-line deduction, other than the one for losses, take effect in the federal and state rules that read it. Count only the amounts that were deducted: IRA contributions in the AGI surtax reform; IRA contributions and alimony in Alabama, and in Iowa net income from 2021; retirement contributions in Minnesota's homestead credit refund and Utah's homeowner's and renter's relief; and student loan interest in Minnesota's Social Security subtraction.
+
+
 ## [2.250.2] - 2026-12-23
 
 ### Fixed
