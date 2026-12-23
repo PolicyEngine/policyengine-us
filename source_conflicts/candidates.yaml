@@ -33058,7 +33058,7 @@ candidates:
     - policyengine_us/variables/gov/states/ga/dol/unemployment_insurance/ga_ui_meets_requalifying_test.py
     - policyengine_us/variables/gov/states/ga/dol/unemployment_insurance/ga_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12892
   state: ruled
   note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The model tests the wages entered, and ga_ui tells users to count from the day the earlier claim was filed. The Georgia row of the 2021 federal table reads the same. The two readings give the same day when the earlier claim was filed on a Sunday. For a claim that an employer files, the statute does not settle which day is "the filing"; ga_ui says so. Case 13 of ga_ui_meets_requalifying_test.yaml pins the statute reading.
 - id: us-ks:medicaid-pregnant-member-family-size
