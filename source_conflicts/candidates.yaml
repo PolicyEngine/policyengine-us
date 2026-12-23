@@ -34629,7 +34629,7 @@ candidates:
     code:
     - policyengine_us/variables/gov/states/md/labor/unemployment_insurance/md_ui_meets_requalifying_test.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12916
   state: unreviewed
   note: The two thresholds differ by at most 10 × 5 children × $8 = $400, and not at all at the $430 maximum, where no allowance can be added. The rule's chapter does not hold to its definition. Rule .09A(2) says "weekly benefit amount plus any allowance for a dependent", and rule .10B(2) says "weekly benefit amount without the allowance". The Revisor's Note to § 8-910 in chapter 8 of the 1991 Laws of Maryland (printed page 724) points to § 8-803(b) for the schedule of benefits. No decision found applies the test to a claimant with dependents. CONTRIBUTING.md sends a regulation that flatly contradicts its statute to the project lead.
 - id: us-md:ui-requalifying-bonus-at-separation
@@ -34660,7 +34660,7 @@ candidates:
     code:
     - policyengine_us/variables/gov/states/md/labor/unemployment_insurance/md_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12916
   state: unreviewed
   note: The model tests the amount entered, and md_ui tells users to follow the rule because it is written for this test. CONTRIBUTING.md sends a regulation that flatly contradicts its statute to the project lead. The rule can also be read with the statute, as saying which payments are not earned by performing services. Whether its words "at or after separation" limit every kind of pay it lists is not settled.
 - id: us-md:ui-requalifying-other-state-work
@@ -34685,7 +34685,7 @@ candidates:
     code:
     - policyengine_us/variables/gov/states/md/labor/unemployment_insurance/md_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12916
   state: unreviewed
   note: The model tests the amount entered, and md_ui tells users to include these wages because the rule speaks to this exact test. CONTRIBUTING.md sends a regulation that flatly contradicts its statute to the project lead.
 - id: us-ne:federal-tax-limit-ptc-repayment
