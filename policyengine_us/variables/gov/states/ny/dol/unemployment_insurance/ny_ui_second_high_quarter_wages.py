@@ -10,9 +10,11 @@ class ny_ui_second_high_quarter_wages(Variable):
     remuneration in two or three quarters and a high quarter above $4,000,
     whose rate is one twenty-sixth of the two highest quarters' average. Leave
     out remuneration already used to establish an earlier valid original
-    claim, which cannot be used again (§ 527(5)). This is a direct input
-    PolicyEngine cannot derive from annual data. It defaults to zero, so UI is
-    inert in dataset runs unless supplied.
+    claim, which cannot be used again (§ 527(5)), and pay from an employer the
+    claimant lost work with through misconduct, as the Department determined
+    (§ 527(1)(d)). This is a direct input PolicyEngine cannot derive from
+    annual data. It defaults to zero, so UI is inert in dataset runs unless
+    supplied.
     """
 
     value_type = float

@@ -54,14 +54,15 @@ class ny_ui(Variable):
     earlier claim. The defaults describe a first claim.
     - Which earlier claim: the latest valid original claim under New York's
       law, even if it paid nothing. A claim refused for too little pay, or
-      filed while a disqualification was in force, was not valid and does not
-      count here. A disqualification has its own test of ten times the weekly
+      filed on a date within a disqualification or suspension, even one
+      decided after filing, was not valid and does not count here (§ 527(1)(b)
+      and (d)). A disqualification has its own test of ten times the weekly
       benefit rate (§ 593(1)-(3)), which the model leaves out. A claim under
       another state's law does not count.
     - Prior rate: the law does not say which claim's rate applies. The model
       uses the earlier claim's, as an appellate court did in 2009 (63 AD3d
-      1357) without discussing the choice, and as the Department's notice to
-      claimants near the end of a benefit year does (source-conflict candidate
+      1357) without discussing the choice, and as a Department notice to
+      claimants who had filed in 2020 did (source-conflict candidate
       us-ny:ui-requalifying-weekly-rate). Enter the full rate last in effect,
       before any reduction for earnings, a pension or workers' compensation;
       using the full, last rate is the model's choice. The Department
@@ -69,30 +70,37 @@ class ny_ui(Variable):
       to $869 on October 6, 2025. A claimant with an earlier claim whose rate
       is left at zero gets no benefits.
     - Wages to count: pay for work done since the earlier claim began, if it
-      was paid before the new claim was filed. The earlier claim can begin a
-      few days before its benefit year, which starts on "the first Monday
-      after" filing (§ 521).
+      was paid before the new claim was filed. Count from the earlier claim's
+      effective date. Its benefit year can start later: on "the first Monday
+      after" filing in § 521, though the Appeal Board's hearing manual starts
+      it on the Monday of the filing week (source-conflict candidate
+      us-ny:ui-benefit-year-start-monday).
     - Wages to leave out: self-employment income; pay for work done before the
-      earlier claim began; and dismissal payments (§ 517(2)(h)). For the rule
-      that reduces weekly benefits, § 591(6)(b) defines dismissal pay as
-      payments "due to his or her separation from service" and excludes
-      accrued leave from it.
+      earlier claim began; the sickness, disability and retirement payments
+      that § 517(2)(a), (c) and (d) exclude; and dismissal payments
+      (§ 517(2)(h)). For the rule that bars benefits in some weeks of
+      dismissal pay, § 591(6)(b) defines dismissal pay as payments "due to his
+      or her separation from service" and excludes accrued leave from it.
     - Pay without work: an appellate court upheld leaving out pay during a
       suspension in which the claimant did no work (No. 531746, 2021), and the
       Appeal Board left out back pay for a period the claimant did not work
       (A.B. 595344, 2017). Each decision rests on its own facts. Whether pay
       for leave earned since the earlier claim counts is not settled.
     - Work in another state: not settled. Section 511(2)-(5) does not reach
-      work located in another state whose law requires contributions on it, and
-      § 517(2)(i) leaves out pay from an employer not liable under New York's
-      law. But § 536(2)(b) authorizes arrangements under which work and pay
-      that count under another state's law count here, and a 1998 Department
-      policy treats "any employment defined in another state" as employment
-      "for all purposes". We found no decision applying either to this test.
-      The model counts whatever is entered (source-conflict candidate
+      work located in another state whose law requires contributions on it,
+      and § 517(2)(i) leaves out pay from an employer liable for neither
+      contributions nor payments in lieu of them under New York's law. But
+      § 536(2)(b) authorizes arrangements under which work and pay that count
+      under another state's law count here, and a 1998 Department policy
+      treats "any employment defined in another state" as employment "for all
+      purposes". The Appeal Board upheld the policy for ending a
+      disqualification and set aside whether such work could support a valid
+      original claim (A.B. 462,249). We found no decision on this test. The
+      model counts whatever is entered (source-conflict candidate
       us-ny:ui-requalifying-out-of-state-work).
-    - Federal civilian service assigned to New York counts as if New York's
-      law covered it (5 U.S.C. § 8502(b)).
+    - Federal civilian service and qualifying active military service assigned
+      to New York count as if New York's law covered them (5 U.S.C. §§ 8502(b)
+      and 8521).
     - Pay for work after the new claim is filed does not count. A claimant can
       file again after earning and being paid enough; then describe the later
       claim.
@@ -106,22 +114,24 @@ class ny_ui(Variable):
     hours-based rules on October 19, 2026; its page for the Unemployment
     Services system, launched November 12, 2026, says hours do not matter. For
     most of 2026 the model's partial payments therefore differ from what
-    NYSDOL paid (source-conflict candidate us-ny:ui-partial-benefit-hours-tiers).
+    NYSDOL paid (source-conflict candidate
+    us-ny:ui-partial-benefit-hours-tiers).
 
     Not modeled: alternate and extended base periods; the rules that the
     earlier benefit year must have expired (§ 527(1)(c)) and that pay used to
-    establish an earlier claim cannot be used again (§ 527(5)), so leave such
-    pay out of the base-period inputs; § 590(12) rate reconsideration;
-    benefit-year dates within a calendar year; non-monetary eligibility;
-    disqualifications; pension, severance and workers' compensation offsets;
-    Extended Benefits and training extensions (the § 590(4) exceptions for
-    §§ 601 and 599(2)); work sharing; combined-wage and interstate claims; and
-    earnings that vary by week. The § 590(5)(a) $100 weekly floor is not
-    encoded; it never binds, because the $3,500 high-quarter minimum gives at
-    least $3,500 / 25 = $140. No dependents' allowance was found in the
-    sourced Article 18 provisions. The wage and claim-history inputs default
-    to zero or false and are not imputed, so this program is inert in dataset
-    runs.
+    establish an earlier claim cannot be used again (§ 527(5)), and the
+    exclusion of pay from an employer the claimant lost work with through
+    misconduct (§ 527(1)(d)), so leave both kinds of pay out of the
+    base-period inputs; § 590(12) rate reconsideration; benefit-year dates
+    within a calendar year; non-monetary eligibility; disqualifications;
+    pension, severance and workers' compensation offsets; Extended Benefits
+    and training extensions (the § 590(4) exceptions for §§ 601 and 599(2));
+    work sharing; combined-wage and interstate claims; and earnings that vary
+    by week. The § 590(5)(a) $100 weekly floor is not encoded; it never binds,
+    because the $3,500 high-quarter minimum gives at least $3,500 / 25 = $140.
+    No dependents' allowance was found in the sourced Article 18 provisions.
+    The wage and claim-history inputs default to zero or false and are not
+    imputed, so this program is inert in dataset runs.
     """
 
     value_type = float
@@ -139,11 +149,18 @@ class ny_ui(Variable):
         "https://www.nysenate.gov/legislation/laws/LAB/511",
         "https://www.nysenate.gov/legislation/laws/LAB/517",
         "https://www.nysenate.gov/legislation/laws/LAB/536",
+        "https://www.nysenate.gov/legislation/laws/LAB/591",
+        "https://www.nysenate.gov/legislation/laws/LAB/593",
         "https://www.law.cornell.edu/uscode/text/5/8502",
+        "https://www.law.cornell.edu/uscode/text/5/8521",
+        # The 1998 policy, and A.B. 462,249
+        "https://dol.ny.gov/system/files/documents/2025/10/a-750-2100-series.pdf#page=2",
         # No. 531746 (3d Dept 2021)
         "https://decisions.courts.state.ny.us/ad3/Decisions/2021/531746.pdf",
         # A.B. 595344
         "https://uiappeals.ny.gov/system/files/documents/595344-appeal-decision.pdf",
+        # Appeal Board hearing manual, Part 2, chapter 17
+        "https://uiappeals.ny.gov/system/files/documents/2025/05/part-2-chapter-17-valid-original-claim.pdf",
         # The October 2025 increase in the maximum rate
         "https://dol.ny.gov/MBR",
         # Ch. 56 of 2024, Part Z (PDF page 80)

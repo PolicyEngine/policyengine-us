@@ -8,9 +8,11 @@ class ny_ui_base_period_wages(Variable):
     example, if quarterly remuneration is $5,000, $4,000, $1,000, and $0,
     enter $10,000 here and $5,000 as high-quarter wages. Leave out
     remuneration already used to establish an earlier valid original claim,
-    which cannot be used again (§ 527(5)). This is a direct input PolicyEngine
-    cannot derive from annual data. It defaults to zero, so UI is inert in
-    dataset runs unless supplied.
+    which cannot be used again (§ 527(5)), and pay from an employer the
+    claimant lost work with through misconduct, as the Department determined
+    (§ 527(1)(d)). This is a direct input PolicyEngine cannot derive from
+    annual data. It defaults to zero, so UI is inert in dataset runs unless
+    supplied.
     """
 
     value_type = float
