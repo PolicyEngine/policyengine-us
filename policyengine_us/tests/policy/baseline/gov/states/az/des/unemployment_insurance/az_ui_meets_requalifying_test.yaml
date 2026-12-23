@@ -653,3 +653,67 @@
     az_ui_meets_requalifying_test: [true, false]
     az_ui_monetarily_eligible: [true, false]
     az_ui: [2_400, 0]
+
+- name: Case 33, a first claim, with pay entered that would have met the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        az_ui_high_quarter_wages: 6000
+        az_ui_base_period_wages: 9000
+        az_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_wages_since_prior_benefit_year: 1_920
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    # No earlier benefit year is marked, so the pay does not matter. Every amount is as in
+    # Case 1.
+    az_ui_weekly_benefit_amount: 240
+    az_ui_meets_requalifying_test: true
+    az_ui_monetarily_eligible: true
+    az_ui: 2_400
+
+- name: Case 34, a higher prior weekly benefit amount is not used for a paid year either.
+  period: 2026
+  input:
+    people:
+      person1:
+        az_ui_high_quarter_wages: 6000
+        az_ui_base_period_wages: 9000
+        az_ui_quarters_with_wages: 2
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 320
+        unemployment_insurance_wages_since_prior_benefit_year: 1_920
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    # 8 x 320 = 2,560 would fail.
+    az_ui_meets_requalifying_test: true
+    az_ui_monetarily_eligible: true
+
+- name: Case 35, a lower prior weekly benefit amount is not used for a paid year either.
+  period: 2026
+  input:
+    people:
+      person1:
+        az_ui_high_quarter_wages: 6000
+        az_ui_base_period_wages: 9000
+        az_ui_quarters_with_wages: 2
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_wages_since_prior_benefit_year: 800
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    # 8 x 100 = 800 would pass.
+    az_ui_meets_requalifying_test: false
+    az_ui_monetarily_eligible: false
