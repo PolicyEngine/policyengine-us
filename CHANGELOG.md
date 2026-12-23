@@ -1,3 +1,42 @@
+## [2.254.0] - 2026-12-23
+
+### Added
+
+- Apply California's requalifying wage test for a later unemployment insurance benefit year.
+
+### Fixed
+
+- New York City's EITC uses the 30% rate, or the 2021 flat 5%, when New York AGI is negative, instead of paying nothing.
+- Apply California's regular Medicaid federal matching rate to federally eligible former foster youth at any income.
+- Document that calendar-year requests for the SNAP asset test return December's result.
+- Correct the SNAP minimum allotment in the 48 states and DC for fiscal year 2023 (October 2022 to September 2023) from $22 to the $23 that USDA published.
+
+
+## [2.253.1] - 2026-12-23
+
+### Fixed
+
+- Required a North Carolina Work First child to live with someone in the unit, so a minor who lives alone no longer gets Work First (10A NCAC 71W .0404(a), 42 U.S.C. 608(a)(1)).
+
+
+## [2.253.0] - 2026-12-23
+
+### Added
+
+- Apply Arizona's requalifying wage test for a later unemployment insurance benefit year.
+
+### Fixed
+
+- The choice between itemized deductions and the standard deduction now treats large equal taxes as equal.
+
+
+## [2.252.1] - 2026-12-23
+
+### Fixed
+
+- Add federal and New Jersey gross income in 64-bit numbers and compare it with filing and eligibility levels to the cent, so filers at or a cent from a level get the right answer.
+
+
 ## [2.252.0] - 2026-12-23
 
 ### Added
