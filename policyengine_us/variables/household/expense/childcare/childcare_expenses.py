@@ -38,13 +38,19 @@ class childcare_expenses(Variable):
     entity = SPMUnit
     label = "Child care expenses"
     definition_period = YEAR
+    documentation = (
+        "What the family pays for child care after subsidies, as deductions in "
+        "other programs read it. It leaves out an SPM unit's bill that goes to "
+        "18-year-olds because no one in the unit is under 18, except in Texas, "
+        "where it includes the whole bill."
+    )
     unit = USD
 
     def formula(spm_unit, period, parameters):
         # On its sample invoices in a January 13, 2026 memo on prekindergarten
         # and CCFAP tuition (PDF pages 1 and 6), Vermont's Child Development
         # Division takes the state's payment off tuition.
-        bill = get_childcare_bill(spm_unit, period)
+        bill = get_childcare_bill(spm_unit, period, minors_only=True)
         subsidies = spm_unit("child_care_subsidies", period)
         return max_(bill - subsidies, 0)
 

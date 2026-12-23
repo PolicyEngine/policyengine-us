@@ -1,3 +1,32 @@
+## [2.243.2] - 2026-12-23
+
+### Fixed
+
+- Nebraska's child care subsidy no longer covers an 18-year-old with a special need whose only adult at home is a spouse on a separate tax return or an unmarried partner.
+- Nebraska's child care subsidy pays nothing for a child reported at zero attendance days, and no longer counts that child toward the three children in care that open in-home care. The model still pays the bill when the household leaves the days out. `childcare_attending_days_per_month` now keeps fractional days.
+
+
+## [2.243.1] - 2026-12-23
+
+### Fixed
+
+- Give a family's child care bill to an 18-year-old who cannot care for themselves or is under court supervision when no one in the family is under 18, so state child care programs that cap their payment at the charge no longer pay nothing.
+
+
+## [2.243.0] - 2026-12-23
+
+### Added
+
+- Add shared inputs for an unemployment insurance claimant's prior benefit year, and apply Alabama's requalifying wage test for a later benefit year.
+
+
+## [2.242.11] - 2026-12-23
+
+### Fixed
+
+- Take each business deduction out of qualified business income only for the businesses whose earnings support it, including a passive general partner's share. The variable `passive_sstb_qualified_business_income` is removed: it would always be zero.
+
+
 ## [2.242.10] - 2026-12-23
 
 ### Changed

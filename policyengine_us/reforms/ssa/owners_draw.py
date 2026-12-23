@@ -27,6 +27,14 @@ from policyengine_us.variables.household.expense.retirement.self_employed_pensio
     self_employed_pension_earned_income as baseline_pension_earned_income,
     pension_plan_earned_income,
 )
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.qualified_business_income_deduction.qualified_business_income import (
+    passive_qualified_business_income as baseline_passive_qbi,
+    qualified_business_income as baseline_qbi,
+    net_qbi,
+)
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.qualified_business_income_deduction.sstb_qualified_business_income import (
+    sstb_qualified_business_income as baseline_sstb_qbi,
+)
 from policyengine_us.variables.gov.ssa.social_security.ss_aime import (
     ss_aime as baseline_aime,
     _compute_aime,
@@ -61,6 +69,19 @@ def _draw(person, period, parameters, output):
         output=output,
         overrides=lambda name: person(f"owners_draw_{name}", period),
     )
+
+
+def _qbi(person, period, parameters, **part):
+    """Net QBI, with the draw's tax taken from the profits that bore it."""
+    draw_profits = 0
+    if _enabled(period, parameters):
+        # Only a deductible draw tax is in self_employment_tax_ald_person.
+        draw_profits = where(
+            parameters(period).gov.contrib.ssa.owners_draw.half_seca_deduction,
+            person("owners_draw_niit_exclusion", period),
+            0,
+        )
+    return net_qbi(person, period, parameters, draw_profits=draw_profits, **part)
 
 
 def create_owners_draw():
@@ -278,6 +299,23 @@ def create_owners_draw():
                 person, period, other_line_5_profits=draw_profits_in_line_15
             )
 
+    class qualified_business_income(baseline_qbi):
+        # Core doesn't pass defined_for on to a replacement variable.
+        defined_for = "business_is_qualified"
+
+        def formula(person, period, parameters):
+            return _qbi(person, period, parameters)
+
+    class sstb_qualified_business_income(baseline_sstb_qbi):
+        def formula(person, period, parameters):
+            return _qbi(person, period, parameters, sstb=True)
+
+    class passive_qualified_business_income(baseline_passive_qbi):
+        defined_for = "business_is_qualified"
+
+        def formula(person, period, parameters):
+            return _qbi(person, period, parameters, passive_part=True)
+
     class ss_aime(baseline_aime):
         def formula(person, period, parameters):
             supplied = person("ss_aime_input", period)
@@ -312,6 +350,9 @@ def create_owners_draw():
             self.update_variable(self_employment_tax_ald_person)
             self.update_variable(self_employed_health_insurance_earned_income_limit)
             self.update_variable(self_employed_pension_earned_income)
+            self.update_variable(qualified_business_income)
+            self.update_variable(sstb_qualified_business_income)
+            self.update_variable(passive_qualified_business_income)
             self.update_variable(ss_aime)
 
     return reform

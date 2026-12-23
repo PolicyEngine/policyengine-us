@@ -511,11 +511,10 @@
     passive_partnership_s_corp_income: 1100
   output:
     # (239,250 - 201,750) / 75,000 = 50%. Active (2,200 - 240) / 2 = 980.
-    # Full deductions split 80 and 160. Removing passive income shifts 80.
-    # (1,020 + 2,040 / 2) x 20% x 50% after the wage limit.
-    passive_qualified_business_income: 1_020
-    passive_sstb_qualified_business_income: 80
-    qualified_business_income_deduction: 204
+    # The SSTB bears all 240. (1,100 + 980) x 20% x 50% after the wage limit.
+    passive_qualified_business_income: 1_100
+    sstb_qualified_business_income: 1_960
+    qualified_business_income_deduction: 208
 
 - name: Direct QBI at the active threshold
   period: 2026
@@ -742,3 +741,19 @@
     # The 1,000 of specified service income is active and the other 500 is not.
     # The minimum exceeds 20% of 1,500 = 300.
     qualified_business_income_deduction: 400
+
+- name: Fully phased out SSTB bears all SE tax beside S corporation income
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    sstb_self_employment_income: 253_900
+    s_corp_income: 4_000
+    rental_income: 73_100
+    rental_income_would_be_qualified: false
+    taxable_interest_income: 9_800
+    w2_wages_from_qualified_business: 1_000_000_000
+  output:
+    # Only 20% of 4,000 survives. The extra 42.97 saves 35% x 42.97.
+    qualified_business_income_deduction: 800
+    income_tax: 82_566.36
