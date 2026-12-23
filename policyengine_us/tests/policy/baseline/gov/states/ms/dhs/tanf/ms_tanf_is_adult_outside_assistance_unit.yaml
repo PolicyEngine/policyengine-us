@@ -1,0 +1,155 @@
+# Adults the Mississippi TANF manual leaves out of the assistance unit.
+# Miss. Admin. Code tit. 18, pt. 13 (PDF pp. 112, 163, 402-403, 421).
+
+- name: A grandparent is outside the case, shown by age or by the grandparent input.
+  period: 2026-01
+  input:
+    people:
+      older: {age: 62}
+      child_of_older: {age: 5, is_tax_unit_dependent: true}
+      flagged: {age: 45, is_grandparent_raising_grandchild: true}
+      child_of_flagged: {age: 5, is_tax_unit_dependent: true}
+    spm_units:
+      older: {members: [older, child_of_older]}
+      flagged: {members: [flagged, child_of_flagged]}
+    tax_units:
+      older: {members: [older, child_of_older]}
+      flagged: {members: [flagged, child_of_flagged]}
+    households:
+      older: {members: [older, child_of_older], state_code: MS}
+      flagged: {members: [flagged, child_of_flagged], state_code: MS}
+  output:
+    # A legal parent in the home is the needy caretaker (PDF p. 112). A
+    # grandparent is a related adult (PDF p. 163) who can be left out.
+    ms_tanf_is_adult_outside_assistance_unit: [true, false, true, false]
+
+- name: A parent on SSI is outside the case, and a child on SSI isn't an adult.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      ssi_parent: {age: 32, receives_ssi: true}
+      ssi_child: {age: 5, is_tax_unit_dependent: true, receives_ssi: true}
+      parent_with_ssi_amount: {age: 30, ssi: 994}
+      child: {age: 5, is_tax_unit_dependent: true}
+    spm_units:
+      reported: {members: [parent, ssi_parent, ssi_child]}
+      amount: {members: [parent_with_ssi_amount, child]}
+    tax_units:
+      reported: {members: [parent, ssi_parent, ssi_child]}
+      amount: {members: [parent_with_ssi_amount, child]}
+    marital_units:
+      parents: {members: [parent, ssi_parent]}
+      ssi_child: {members: [ssi_child]}
+      parent_with_ssi_amount: {members: [parent_with_ssi_amount]}
+      child: {members: [child]}
+    households:
+      reported: {members: [parent, ssi_parent, ssi_child], state_code: MS}
+      amount: {members: [parent_with_ssi_amount, child], state_code: MS}
+  output:
+    # Property titled to the SSI parent doesn't count (PDF p. 421, item 5).
+    ms_tanf_is_adult_outside_assistance_unit: [false, true, false, true, false]
+
+- name: An unrelated partner is outside the case, and an unmarried second parent isn't.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 5, is_tax_unit_dependent: true}
+      partner: {age: 33}
+      first_parent: {age: 30, person_id: 11}
+      common_child: {age: 5, is_tax_unit_dependent: true, person_id: 12, parent_1_id: 11, parent_2_id: 13}
+      second_parent: {age: 32, person_id: 13}
+    spm_units:
+      partner: {members: [parent, child, partner]}
+      parents: {members: [first_parent, common_child, second_parent]}
+    tax_units:
+      parent: {members: [parent, child]}
+      partner: {members: [partner]}
+      first_parent: {members: [first_parent, common_child]}
+      second_parent: {members: [second_parent]}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      partner: {members: [partner]}
+      first_parent: {members: [first_parent]}
+      common_child: {members: [common_child]}
+      second_parent: {members: [second_parent]}
+    households:
+      partner: {members: [parent, child, partner], state_code: MS}
+      parents: {members: [first_parent, common_child, second_parent], state_code: MS}
+  output:
+    # Unrelated adults: PDF p. 403, item 8. Legal parents: PDF p. 112.
+    ms_tanf_is_adult_outside_assistance_unit: [false, false, true, false, false, false]
+
+- name: A stepparent is outside the case when the inputs name only the parent.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, own_children_in_household: 1}
+      stepparent: {age: 34}
+      child: {age: 5, is_tax_unit_dependent: true}
+      linked_parent: {age: 30, person_id: 21}
+      linked_stepparent: {age: 34, person_id: 22}
+      linked_child: {age: 5, is_tax_unit_dependent: true, person_id: 23, parent_1_id: 21}
+    spm_units:
+      count: {members: [parent, stepparent, child]}
+      links: {members: [linked_parent, linked_stepparent, linked_child]}
+    tax_units:
+      count: {members: [parent, stepparent, child]}
+      links: {members: [linked_parent, linked_stepparent, linked_child]}
+    marital_units:
+      count: {members: [parent, stepparent]}
+      child: {members: [child]}
+      links: {members: [linked_parent, linked_stepparent]}
+      linked_child: {members: [linked_child]}
+    households:
+      count: {members: [parent, stepparent, child], state_code: MS}
+      links: {members: [linked_parent, linked_stepparent, linked_child], state_code: MS}
+  output:
+    # At most half of a stepparent's resources count (PDF pp. 402-403, item 5).
+    ms_tanf_is_adult_outside_assistance_unit: [false, true, false, false, true, false]
+
+- name: Married parents and a minor parent are in the case, and an adult child isn't.
+  period: 2026-01
+  input:
+    people:
+      parent_1: {age: 40}
+      parent_2: {age: 45}
+      minor_mother: {age: 17, is_tax_unit_dependent: true}
+      baby: {age: 0, is_tax_unit_dependent: true}
+      adult_child: {age: 22, is_tax_unit_dependent: true}
+    spm_units:
+      family: {members: [parent_1, parent_2, minor_mother, baby, adult_child]}
+    tax_units:
+      family: {members: [parent_1, parent_2, minor_mother, baby, adult_child]}
+    marital_units:
+      parents: {members: [parent_1, parent_2]}
+      minor_mother: {members: [minor_mother]}
+      baby: {members: [baby]}
+      adult_child: {members: [adult_child]}
+    households:
+      home:
+        members: [parent_1, parent_2, minor_mother, baby, adult_child]
+        state_code: MS
+  output:
+    ms_tanf_is_adult_outside_assistance_unit: [false, false, false, false, true]
+
+- name: There is no case to be outside without a child or outside Mississippi.
+  period: 2026-01
+  input:
+    people:
+      single_adult: {age: 40, receives_ssi: true}
+      new_york_grandmother: {age: 62}
+      new_york_grandchild: {age: 5, is_tax_unit_dependent: true}
+    spm_units:
+      single: {members: [single_adult]}
+      new_york: {members: [new_york_grandmother, new_york_grandchild]}
+    tax_units:
+      single: {members: [single_adult]}
+      new_york: {members: [new_york_grandmother, new_york_grandchild]}
+    households:
+      single: {members: [single_adult], state_code: MS}
+      new_york: {members: [new_york_grandmother, new_york_grandchild], state_code: NY}
+  output:
+    ms_tanf_is_adult_outside_assistance_unit: [false, false, false]
