@@ -64,7 +64,7 @@ HOUSEHOLDS = {
     "CA care": {
         "self_employment_income": 2_000,
         "taxable_interest_income": 70_000,
-        "child": True,
+        "child": {"age": 8},
         "tax_unit_childcare_expenses": 3_000,
     },
     "HI": {"employment_income": 40_000, "student_loan_interest": 2_000},
@@ -372,7 +372,9 @@ def test_oklahoma_keeps_the_2020_measure_of_earned_income(change):
 
 def test_child_care_earnings_follow_the_allowed_deduction(change):
     # 2,000 - 2,000 * 0.9235 * 0.153 / 2 = 1,858.70 before repeal.
-    for name in ("adjusted_earnings", "ca_adjusted_earnings"):
+    # filer_adjusted_earnings is the earned income credit's measure (32(c)(2)).
+    names = ("adjusted_earnings", "filer_adjusted_earnings", "ca_adjusted_earnings")
+    for name in names:
         assert change(name, "CA care") == pytest.approx((1_858.70, 2_000), abs=0.01)
     # Earnings bind below the $3,000 expense cap. Both AGIs give a 35% rate.
     assert change("cdcc", "CA care") == pytest.approx((650.55, 700), abs=0.01)
