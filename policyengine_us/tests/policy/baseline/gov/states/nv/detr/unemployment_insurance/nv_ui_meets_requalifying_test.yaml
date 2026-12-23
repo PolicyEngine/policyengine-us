@@ -674,7 +674,6 @@
         unemployment_insurance_prior_weekly_benefit_amount: 500
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
         unemployment_insurance_wages_since_prior_benefit_year: 1_000
-        unemployment_insurance_wages_since_prior_benefit_year: 0
     households:
       household:
         members: [person1]
