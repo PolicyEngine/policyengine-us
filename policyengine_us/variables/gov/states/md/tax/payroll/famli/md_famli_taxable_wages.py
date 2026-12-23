@@ -1,5 +1,50 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.period_branch import get_override_branch
+from policyengine_us.tools.period_branch import (
+    get_override_branch,
+    open_temporarily,
+)
+from policyengine_us.variables.gov.states.md.tax.payroll.famli.md_famli_employer_pickup import (
+    md_famli_undeducted_share,
+)
+
+
+def md_famli_wages_added_to_pay(person, period, pay):
+    """Taxable dependent care benefits less 401(k) deferrals, for each worker.
+
+    Maryland FAMLI wages before their floor and cap are ``pay`` less FICA
+    pre-tax contributions plus this amount. ``pay`` is employment_income, or,
+    from employer_payroll_tax_fixed_employer_cost_change, the pay before that
+    change, which employment_income includes.
+    """
+    benefits = person("dependent_care_employer_benefits", period)
+    employer_pays = md_famli_undeducted_share(person, period) > 0
+    if np.any(employer_pays) and np.any(benefits > 0):
+        # Calculate the section 129 exclusion on pay before the pickup.
+        # The pickup itself depends on the Maryland wage base.
+        name = "md_famli_before_employer_pickup"
+        overrides = {
+            "md_famli_employer_pickup": np.zeros_like(benefits),
+            # Set, not recalculated: the wage change it includes reads this.
+            "employment_income": pay,
+        }
+        with open_temporarily(
+            person.simulation,
+            name,
+            lambda: get_override_branch(
+                person.simulation, name, period, overrides, inherit_calculated=False
+            ),
+        ) as branch:
+            taxable_childcare = branch.calculate(
+                "taxable_dependent_care_benefits", period
+            )
+    else:
+        taxable_childcare = person("taxable_dependent_care_benefits", period)
+    deferrals = add(
+        person,
+        period,
+        ["traditional_401k_contributions", "roth_401k_contributions"],
+    )
+    return taxable_childcare - deferrals
 
 
 class md_famli_taxable_wages(Variable):
@@ -12,7 +57,9 @@ class md_famli_taxable_wages(Variable):
         "Social Security wage base. The model excludes 401(k) deferrals paid "
         "to qualified trusts and qualifying pre-tax deductions, and includes "
         "taxable dependent care benefits. It measures the dependent care "
-        "exclusion for Maryland payroll before employer pickup. Household state "
+        "exclusion for Maryland payroll before employer pickup. It also "
+        "leaves out the pickup itself (md_famli_employer_pickup), which "
+        "Maryland's FAMLI sources don't address. Household state "
         "proxies work state, and the model applies a single wage cap to each "
         "worker's combined wages."
     )
@@ -37,35 +84,8 @@ class md_famli_taxable_wages(Variable):
     def formula_2027_01_01(person, period, parameters):
         wages = person("employment_income", period)
         fica_deductions = person("fica_pre_tax_contributions", period)
-        is_md = person.household("state_code", period) == StateCode.MD
-        deducted = person("state_payroll_premium_deduction_share", period)
-        benefits = person("dependent_care_employer_benefits", period)
-        if np.any(is_md & (deducted < 1)) and np.any(benefits > 0):
-            # Calculate the section 129 exclusion on pay before the pickup.
-            # The pickup itself depends on the Maryland wage base.
-            simulation = person.simulation
-            branch_name = "md_famli_before_employer_pickup"
-            branch = get_override_branch(
-                simulation,
-                branch_name,
-                period,
-                {"md_famli_employer_pickup": np.zeros_like(wages)},
-                inherit_calculated=False,
-            )
-            try:
-                taxable_childcare = branch.calculate(
-                    "taxable_dependent_care_benefits", period
-                )
-            finally:
-                del simulation.branches[branch_name]
-        else:
-            taxable_childcare = person("taxable_dependent_care_benefits", period)
-        deferrals = add(
-            person,
-            period,
-            ["traditional_401k_contributions", "roth_401k_contributions"],
-        )
-        covered_wages = max_(wages - fica_deductions + taxable_childcare - deferrals, 0)
+        added = md_famli_wages_added_to_pay(person, period, wages)
+        covered_wages = max_(wages - fica_deductions + added, 0)
         return min_(
             covered_wages, parameters(period).gov.irs.payroll.social_security.cap
         )

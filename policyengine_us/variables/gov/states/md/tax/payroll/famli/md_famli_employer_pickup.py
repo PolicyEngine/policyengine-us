@@ -1,6 +1,16 @@
 from policyengine_us.model_api import *
 
 
+def md_famli_undeducted_share(person, period):
+    """Share of the employee contribution that each worker's employer pays.
+
+    Zero outside Maryland. employer_payroll_tax_fixed_employer_cost_change
+    reads this too.
+    """
+    is_md = person.household("state_code", period) == StateCode.MD
+    return is_md * (1 - person("state_payroll_premium_deduction_share", period))
+
+
 class md_famli_employer_pickup(Variable):
     value_type = float
     entity = Person
@@ -20,9 +30,8 @@ class md_famli_employer_pickup(Variable):
     )
 
     def formula_2027_01_01(person, period, parameters):
-        share = 1 - person("state_payroll_premium_deduction_share", period)
-        is_md = person.household("state_code", period) == StateCode.MD
-        if not np.any(is_md & (share > 0)):
+        share = md_famli_undeducted_share(person, period)
+        if not np.any(share > 0):
             return 0
         p = parameters(period).gov.states.md.tax.payroll.famli
         return (
