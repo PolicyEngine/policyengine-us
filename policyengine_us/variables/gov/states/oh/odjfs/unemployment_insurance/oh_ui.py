@@ -65,7 +65,8 @@ class oh_ui(Variable):
       Saturday, in which the claimant did covered work. They need not be in a
       row, and the law sets no minimum hours or pay for a week.
     - Covered work: a job under the unemployment insurance law of Ohio, any
-      other state or the federal government. Federal civilian work counts,
+      other state (including the District of Columbia, Puerto Rico and the
+      Virgin Islands) or the federal government. Federal civilian work counts,
       whatever the new claim is based on. So does military service that
       qualifies under 5 U.S.C. 8521(a)(1), as the model reads the law.
     - Pay to count: gross pay for that work, even if not yet received. Include

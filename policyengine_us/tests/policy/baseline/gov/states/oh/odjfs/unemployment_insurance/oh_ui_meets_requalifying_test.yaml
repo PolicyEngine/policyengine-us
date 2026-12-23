@@ -3,7 +3,7 @@
 # weekly wage determined for that year.
 # Reference: https://codes.ohio.gov/ohio-revised-code/section-4141.01
 #
-# Dates in Cases 1-26 and 32-36: the earlier benefit year began Sunday, March 23, 2025
+# Dates in Cases 1-26 and 32-38: the earlier benefit year began Sunday, March 23, 2025
 # (base period October 2023 to September 2024) and the new one Sunday, March 22, 2026,
 # 52 weeks later. The new base period is October 2024 to September 2025. October 2024 to
 # March 22, 2025 can hold pay from before the earlier year began: 24 full weeks from
@@ -11,7 +11,8 @@
 # 2025 to March 21, 2026 is after the base period but counts too. Cases 8-10 are the
 # same claim with no earlier year. Cases 28-31 give their own dates. Case 27 checks only
 # how entered values carry over. Cases 32-36 repeat Cases 3 and 12-15 for an earlier
-# year that paid nothing.
+# year that paid nothing. Case 37 repeats more claimants for such a year, and Case 38
+# for a year marked only as paid.
 #
 # Unless a case says otherwise, the prior average weekly wage is $800, so the test is
 # 6 weeks and 3 x 800 = 2,400. The base period holds only the 24 weeks before the
@@ -838,12 +839,30 @@
         oh_ui_prior_average_weekly_wage: 800
         unemployment_insurance_insured_weeks_since_prior_benefit_year: 6
         unemployment_insurance_insured_wages_since_prior_benefit_year: 2_399.996
+      person4: # Case 16
+        oh_ui_base_period_wages: 7_040
+        oh_ui_qualifying_weeks: 20
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        oh_ui_prior_average_weekly_wage: 3_100
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 10
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 9_300
+      person5: # Case 17
+        oh_ui_base_period_wages: 15_200
+        oh_ui_qualifying_weeks: 19
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        oh_ui_prior_average_weekly_wage: 800
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 6
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_800
     households:
       household:
         members:
           - person1
           - person2
           - person3
+          - person4
+          - person5
         state_code: OH
   output:
     # Each person repeats the claimant of the case named beside them, with an earlier
@@ -852,10 +871,14 @@
       - false # Case 11
       - true # Case 18
       - true # Case 23
+      - true # Case 16
+      - true # Case 17
     oh_ui_monetarily_eligible:
       - false # Case 11
       - false # Case 18
       - true # Case 23
+      - true # Case 16
+      - false # Case 17
 
 - name: Case 38, claimants above again, and the earlier year is marked only as paid.
   period: 2026
@@ -911,6 +934,22 @@
         oh_ui_prior_average_weekly_wage: 800
         unemployment_insurance_insured_weeks_since_prior_benefit_year: 6
         unemployment_insurance_insured_wages_since_prior_benefit_year: 2_399.996
+      person7: # Case 16
+        oh_ui_base_period_wages: 7_040
+        oh_ui_qualifying_weeks: 20
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        oh_ui_prior_average_weekly_wage: 3_100
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 10
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 9_300
+      person8: # Case 17
+        oh_ui_base_period_wages: 15_200
+        oh_ui_qualifying_weeks: 19
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        oh_ui_prior_average_weekly_wage: 800
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 6
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_800
     households:
       household:
         members:
@@ -920,10 +959,12 @@
           - person4
           - person5
           - person6
+          - person7
+          - person8
         state_code: OH
   output:
     # Each person repeats the claimant of the case named beside them, with the earlier
-    # year marked only as paid. The result is the same.
+    # year marked only as paid, an incomplete entry as in Case 7. The result is the same.
     oh_ui_meets_requalifying_test:
       - false # Case 3
       - false # Case 11
@@ -931,6 +972,8 @@
       - false # Case 13
       - true # Case 18
       - true # Case 23
+      - true # Case 16
+      - true # Case 17
     oh_ui_monetarily_eligible:
       - false # Case 3
       - false # Case 11
@@ -938,3 +981,5 @@
       - false # Case 13
       - false # Case 18
       - true # Case 23
+      - true # Case 16
+      - false # Case 17
