@@ -821,12 +821,39 @@
         unemployment_insurance_prior_weekly_benefit_amount: 400
         unemployment_insurance_insured_wages_since_prior_benefit_year: 2_399.996
         unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+      person4: # Case 18
+        nj_ui_base_weeks: 19
+        nj_ui_base_period_wages: 9_500
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_400
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+      person5: # Case 19
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 6_199.99
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_400
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+      person6: # Case 23
+        nj_ui_base_weeks: 3
+        nj_ui_base_period_wages: 18_000
+        weeks_unemployed: 3
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 800
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 19_000
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
     households:
       household:
         members:
           - person1
           - person2
           - person3
+          - person4
+          - person5
+          - person6
         state_code: NJ
   output:
     # Each person repeats the claimant of the case named beside them, with an earlier
@@ -835,10 +862,16 @@
       - false # Case 12
       - true # Case 24
       - true # Case 31
+      - true # Case 18
+      - true # Case 19
+      - true # Case 23
     nj_ui_monetarily_eligible:
       - false # Case 12
       - true # Case 24
       - true # Case 31
+      - false # Case 18
+      - false # Case 19
+      - true # Case 23
 
 - name: Case 39, claimants above again, and the earlier year is marked only as paid.
   period: 2026
@@ -883,6 +916,46 @@
         unemployment_insurance_prior_weekly_benefit_amount: 400
         unemployment_insurance_insured_wages_since_prior_benefit_year: 2_399.996
         unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+      person6: # Case 3
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 10_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 3
+      person7: # Case 13
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 10_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+      person8: # Case 18
+        nj_ui_base_weeks: 19
+        nj_ui_base_period_wages: 9_500
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_400
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+      person9: # Case 19
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 6_199.99
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_400
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+      person10: # Case 23
+        nj_ui_base_weeks: 3
+        nj_ui_base_period_wages: 18_000
+        weeks_unemployed: 3
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 800
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 19_000
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
     households:
       household:
         members:
@@ -891,6 +964,11 @@
           - person3
           - person4
           - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
         state_code: NJ
   output:
     # Each person repeats the claimant of the case named beside them, with the earlier
@@ -901,9 +979,19 @@
       - false # Case 21
       - true # Case 24
       - true # Case 31
+      - false # Case 3
+      - true # Case 13
+      - true # Case 18
+      - true # Case 19
+      - true # Case 23
     nj_ui_monetarily_eligible:
       - false # Case 11
       - false # Case 12
       - false # Case 21
       - true # Case 24
       - true # Case 31
+      - false # Case 3
+      - true # Case 13
+      - false # Case 18
+      - false # Case 19
+      - true # Case 23
