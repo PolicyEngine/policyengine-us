@@ -1,0 +1,51 @@
+Source: https://hhs.iowa.gov/media/19570/download#page=2
+Pages 2-2, fetched 2026-12-23, text extracted with pdftotext -layout (poppler).
+
+Title 7: SNAP                                                                          Page 5
+Chapter I: Specific Households and Participants                 Households with Alien Members
+Revised October 9, 2026                                                Who Is an Eligible Alien
+
+         Eligible Aliens
+
+         The following four alien categories are eligible aliens for SNAP:
+         1. U.S. non-citizen nationals. Most non-citizen nationals are persons born in
+            American Samoa or Swains Island.
+         2. A Cuban or Haitian entrant under 501(e) of Refugee Education Assistance Act
+            (REAA).
+         3. Citizens of nations under Compact of Free Association Agreements (COFA)
+            (Palau, Micronesia, and the Marshall Islands), effective March 9, 2024,
+            regardless of their date of entry.
+         4. Legal Permanent Residents (LPRs) who have held that status for five years, or
+            LPRs who are not subject to the five-year bar. See The Five-Year Bar and
+            Exemptions.
+
+         An alien who isn’t in one of the four eligible alien categories listed above is an
+         ineligible alien for SNAP.
+
+         Ineligible Aliens
+         Legal reference:     7 CFR 273.4, 273.2, 273.11(c)
+
+         Aliens not specifically listed under Eligible Aliens are “ineligible aliens” for SNAP.
+         Ineligible aliens cannot receive SNAP.
+
+         The income and resources of ineligible aliens are counted differently when
+         determining eligibility and benefits for eligible household members. The immigration
+         status of an ineligible alien will determine how the individual’s income and the
+         household’s deductible expenses are handled. Ineligible aliens are divided into two
+         categories: Specified Ineligible Aliens (SIA) and Non-Specified Ineligible Aliens
+         (NSIA).
+         1. Specified Ineligible Aliens (SIA) are SNAP ineligible aliens who:
+             a. Are Legal Permanent Residents (LPRs)
+             b. Are Asylees (granted asylum under section 208 of the INA)
+             c. Are Refugees (admitted as a refugee under 207 of the INA)
+             d. Are Parolees (granted parole in accordance with section 212(d)(5) of the INA)
+             e. Have had their deportation or removal withheld in accordance with section
+                243 of the INA
+         2. Non-Specified Ineligible Aliens (NSIA) are SNAP ineligible aliens who:
+             a. Have no immigration status, or
+             b. Have an immigration status not listed in A-E above, or
+             c. Have failed to verify having a status listed in A-E above
+
+
+            Iowa Department of Health and Human Services Employees’ Manual
+
