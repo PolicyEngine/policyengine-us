@@ -48,8 +48,10 @@ def create_afa_other_dependent_credit() -> Reform:
         unit = USD
         documentation = (
             "What the American Family Act's two credits allow for this person "
-            "before the income limits. Utah and Maine count the people for whom "
-            "the filer gets a federal credit, and read it here."
+            "before the income limits. Utah counts the people for whom the "
+            "filer gets a federal credit under the law in force, so it follows "
+            "the bill. Maine reads this too, but keeps the tax code's own rule on "
+            "filers who can be claimed as dependents."
         )
         definition_period = YEAR
         reference = (

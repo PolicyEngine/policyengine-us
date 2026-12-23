@@ -666,7 +666,9 @@
     other_dependent_credit: 0
 
 # Utah Code 59-10-1047 and 59-10-1018, and 36 MRSA 5219-SS in Maine, count a
-# person for whom the filer can claim a federal credit under section 24.
+# person for whom the filer can claim a federal credit under section 24. Utah
+# reads the federal law in force for the year (59-10-103(2)), and Maine reads the
+# federal code as of December 31, 2025 (36 MRSA 111(1-A)).
 - name: Utah counts an unrelated child for whom the bill pays
   period: 2025
   reforms: policyengine_us.reforms.congress.afa.afa_other_dependent_credit.afa_other_dependent_credit
@@ -724,3 +726,20 @@
   output:
     me_dependent_exemption_credit_amount_person: [0, 305, 305]
     me_fairness_credit_qualifying_children: 2
+
+- name: Maine counts no child of a 20-year-old whom someone else can claim
+  period: 2025
+  reforms: policyengine_us.reforms.congress.afa.afa_other_dependent_credit.afa_other_dependent_credit
+  input:
+    gov.contrib.congress.afa.in_effect: true
+    people:
+      head: {age: 20, is_tax_unit_head: true, employment_income: 8_000, claimed_as_dependent_on_another_return: true}
+      baby: {age: 1, is_tax_unit_dependent: true}
+    tax_units: {tax_unit: {members: [head, baby]}}
+    households: {household: {members: [head, baby], state_code: ME}}
+  output:
+    # The bill pays for the baby. Maine's code date keeps IRC 152(b)(1), under
+    # which a filer who can be claimed has no dependents.
+    ctc_individual_maximum: [0, 4_320]
+    me_dependent_exemption_credit_amount_person: [0, 0]
+    me_fairness_credit_qualifying_children: 0
