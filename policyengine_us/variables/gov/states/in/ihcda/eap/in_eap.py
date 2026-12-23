@@ -74,9 +74,10 @@ class in_eap(Variable):
         # Reuse available benefit-receipt evidence. Doctor certification with a pending
         # SSA claim, vocational rehabilitation and black-lung receipt lack exact inputs.
         # Disability with Medicaid receipt approximates the specified Medicaid pathways.
+        # Section 3.4 asks which benefits the member receives. The application month is
+        # not an input, so SSI in any month counts.
         disability = (
-            (person("ssi", period) > 0)
-            | (add(person, period, ["receives_ssi"]) > 0)
+            any_month(person, period, ["ssi", "receives_ssi"])
             | (person("social_security_disability", period) > 0)
             | (person("is_disabled", period) & person("receives_medicaid", period))
         )

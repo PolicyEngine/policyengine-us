@@ -12,14 +12,14 @@ brackets:
       metadata:
         reference:
           - title: 26 U.S. Code § 24(i)(3)
-            href: https://www.law.cornell.edu/uscode/text/26/24#i_3
+            href: https://uscode.house.gov/us/usc/t26/s24/
   - threshold:
       values:
         2013-01-01: 6
       metadata:
         reference:
         - title: 26 U.S. Code § 24(i)(3)
-          href: https://www.law.cornell.edu/uscode/text/26/24#i_3
+          href: https://uscode.house.gov/us/usc/t26/s24/
     amount:
       values:
         2013-01-01: 0
