@@ -22,11 +22,11 @@
     ca_state_supplement: 239.94
     # Without the supplement the household's SNAP unearned income would be the
     # $994 federal SSI benefit alone, and SNAP would be $143.
-    snap_unearned_income: 1_233.94 # 994 + 239.94
-    # 1,233.94 - 209 standard deduction = 1,024.94; excess shelter deduction
-    # 663 utility allowance - 50% x 1,024.94 = 150.53; net income
-    # 1,024.94 - 150.53 = 874.41, rounded to 874; 30% x 874 = 262.20, rounded
-    # up to 263; 298 maximum allotment - 263 = 35.
+    snap_unearned_income: 1_234 # 994 + 240
+    # 1,234 - 209 standard deduction = 1,025; excess shelter deduction 663
+    # utility allowance - 50% x 1,025 = 150.50, rounded to 151; net income
+    # 1,025 - 151 = 874; 30% x 874 = 262.20, rounded up to 263; 298 maximum
+    # allotment - 263 = 35.
     snap: 35
 
 - name: Massachusetts state supplement counts as SNAP unearned income.
@@ -47,7 +47,7 @@
     ssi: 994
     ma_state_supplement: 128.82
     # Without the supplement SNAP unearned income would be $994 and SNAP $218.
-    snap_unearned_income: 1_122.82
+    snap_unearned_income: 1_123 # 994 + 129
     snap: 160
 
 # SNAP counts the person-level California supplement, so the unit total is
@@ -71,7 +71,7 @@
   output:
     # $1,233.94 - $994, with no restaurant meals allowance (WIC 12200(e)).
     ca_state_supplement: 239.94
-    snap_unearned_income: 1_233.94 # 994 + 239.94
+    snap_unearned_income: 1_234 # 994 + 240
 
 # Indiana pays its Residential Care Assistance Program supplement to the
 # facility as a per diem. 273.9(b)(2)(i) counts assistance "even if provided in
@@ -99,5 +99,5 @@
     in_ssp_rcap: 507.06
     in_ssp: 507.06
     # Without the supplement SNAP unearned income would be $994 and SNAP $62.
-    snap_unearned_income: 1_501.06
+    snap_unearned_income: 1_501 # 994 + 507
     snap: 24

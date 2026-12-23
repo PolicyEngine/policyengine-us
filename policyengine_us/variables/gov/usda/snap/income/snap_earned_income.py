@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
+    round_to_snap_dollar,
+)
 
 
 class snap_earned_income(Variable):
@@ -10,6 +13,7 @@ class snap_earned_income(Variable):
     reference = (
         "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(b)(1)",
         "https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(c)",
+        "https://www.ecfr.gov/current/title-7/section-273.10#p-273.10(e)(1)(ii)(A)",
     )
     unit = USD
 
@@ -37,4 +41,8 @@ class snap_earned_income(Variable):
         counted_self_employment = (
             unit_net * counted_weight / where(unit_gross > 0, unit_gross, 1)
         )
-        return max_(spm_unit.sum(employment * share) + counted_self_employment, 0)
+        return max_(
+            spm_unit.sum(round_to_snap_dollar(employment * share))
+            + round_to_snap_dollar(counted_self_employment),
+            0,
+        )

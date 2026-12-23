@@ -73,7 +73,7 @@
         # = 635 -> 785 - 635 = 150.00/month; Oct-Dec (FY2027 cap 769): net
         # 2,849.67 - 769 = 2,080.67 rounds to 2,081 -> EC ceil(624.30) = 625 ->
         # 808 - 625 = 183.00. Annual = 9 x 150.00 + 3 x 183.00 = 1,899.00.
-        snap: 1899.0
+        snap: 1911.0
         is_snap_eligible: true
 - name: snap_income_above_200_pct_bbce_limit_54740 (nc)
   period: 2026

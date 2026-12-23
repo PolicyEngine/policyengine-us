@@ -42,15 +42,15 @@
     # Counted share: 2 eligible / 3 household members.
     snap_prorated_income_fraction: 0.6667
     snap_income_counted_share: [0.6667, 1, 1]
-    # $2,000 x 2/3 = $1,333.33; same as the refugee earner in
+    # $2,000 x 2/3 = $1,333.33, rounded to $1,333; same as the refugee earner in
     # income/ineligible_members/integration.yaml Case 2.
-    snap_earned_income: 1_333.33
-    # 20% earned income deduction: $1,333.33 x 0.2 = $266.67.
-    snap_earned_income_deduction: 266.67
+    snap_earned_income: 1_333
+    # 20% earned income deduction: $1,333 x 0.2 = $266.60, rounded to $267.
+    snap_earned_income_deduction: 267
     snap_standard_deduction: 209
-    # $1,333.33 - $266.67 - $209 = $857.67, rounded to $858.
-    snap_net_income: 858
-    # 30% of $858 = $257.40, rounded up to $258.
+    # $1,333 - $267 - $209 = $857.
+    snap_net_income: 857
+    # 30% of $857 = $257.10, rounded up to $258.
     snap_expected_contribution: 258
     # Two-person maximum allotment $546 - $258 = $288.
     snap_max_allotment: 546
@@ -126,9 +126,10 @@
     is_snap_state_discretion_ineligible_alien: [false, false, false]
     is_snap_prorated_income_member: [true, false, false]
     snap_unit_size: 2
-    # $2,000 x 2/3 = $1,333.33.
-    snap_earned_income: 1_333.33
-    snap_earned_income_deduction: 266.67
+    # $2,000 x 2/3 = $1,333.33, rounded to $1,333; 20% is $266.60, rounded
+    # to $267.
+    snap_earned_income: 1_333
+    snap_earned_income_deduction: 267
     snap_standard_deduction: 209
     # No utility costs or elderly/disabled member: no actual-cost SUA or
     # Massachusetts H-EAT SUA under P.L. 119-21 section 10103(a).
@@ -137,9 +138,9 @@
     snap_utility_allowance: 0
     # No housing costs or SUA, so there is no excess shelter deduction.
     snap_excess_shelter_expense_deduction: 0
-    # $1,333.33 - $266.67 - $209 = $857.67, rounded to $858.
-    snap_net_income: 858
-    # 30% of $858 = $257.40, rounded up to $258; $546 - $258 = $288.
+    # $1,333 - $267 - $209 = $857.
+    snap_net_income: 857
+    # 30% of $857 = $257.10, rounded up to $258; $546 - $258 = $288.
     snap_expected_contribution: 258
     snap: 288
 
@@ -175,12 +176,12 @@
     is_snap_gross_test_full_income_count_alien: [false, false, false]
     is_snap_prorated_income_member: [true, false, false]
     snap_unit_size: 2
-    snap_earned_income: 1_333.33
-    snap_gross_income: 1_333.33
-    snap_gross_test_income: 1_333.33
-    # $1,333.33 - $266.67 - $209 = $857.67, rounded to $858.
-    snap_net_income: 858
-    # $546 - $258 (30% of $858, rounded up) = $288.
+    snap_earned_income: 1_333
+    snap_gross_income: 1_333
+    snap_gross_test_income: 1_333
+    # $1,333 - $267 - $209 = $857.
+    snap_net_income: 857
+    # $546 - $258 (30% of $857, rounded up) = $288.
     snap: 288
 
 - name: Case 5, California LPR earner inside the waiting period is excluded despite the delayed implementation.
@@ -217,18 +218,17 @@
     is_snap_excluded_member: [true, false, false]
     is_snap_prorated_income_member: [true, false, false]
     snap_unit_size: 2
-    snap_earned_income: 1_333.33
+    snap_earned_income: 1_333
     # The $475 monthly CalWORKs grant is paid to the unit as a whole and
     # counts in full.
     snap_unearned_income: 475
-    # $1,333.33 + $475 = $1,808.33.
-    snap_gross_income: 1_808.33
-    # $1,808.33 - $266.67 - $209 = $1,332.67; the $663 utility allowance
-    # is below 50% of that ($666.33), so there is no shelter deduction.
+    # $1,333 + $475 = $1,808.
+    snap_gross_income: 1_808
+    # $1,808 - $267 - $209 = $1,332; the $663 utility allowance is below 50%
+    # of that ($666), so there is no shelter deduction.
     snap_excess_shelter_expense_deduction: 0
-    # $1,332.67 rounded to $1,333.
-    snap_net_income: 1_333
-    # 30% of $1,333 = $399.90, rounded up to $400; $546 - $400 = $146.
+    snap_net_income: 1_332
+    # 30% of $1,332 = $399.60, rounded up to $400; $546 - $400 = $146.
     snap_expected_contribution: 400
     snap: 146
 
@@ -264,12 +264,12 @@
     is_snap_state_discretion_ineligible_alien: [false, false, false]
     is_snap_prorated_income_member: [true, false, false]
     snap_unit_size: 2
-    snap_earned_income: 1_333.33
+    snap_earned_income: 1_333
     # Fiscal year 2025 two-person standard deduction.
     snap_standard_deduction: 204
-    # $1,333.33 - $266.67 - $204 = $862.67, rounded to $863.
-    snap_net_income: 863
-    # 30% of $863 = $258.90, rounded up to $259.
+    # $1,333 - $267 - $204 = $862.
+    snap_net_income: 862
+    # 30% of $862 = $258.60, rounded up to $259.
     snap_expected_contribution: 259
     # Fiscal year 2025 two-person maximum allotment $536 - $259 = $277.
     snap_max_allotment: 536
@@ -707,14 +707,14 @@
     snap_unit_size: 1
     # Counted share: 1 eligible / 3 household members.
     snap_prorated_income_fraction: 0.3333
-    # $2,000 x 1/3 = $666.67.
-    snap_earned_income: 666.67
-    # 20% earned income deduction: $666.67 x 0.2 = $133.33.
-    snap_earned_income_deduction: 133.33
+    # $2,000 x 1/3 = $666.67, rounded to $667.
+    snap_earned_income: 667
+    # 20% earned income deduction: $667 x 0.2 = $133.40, rounded to $133.
+    snap_earned_income_deduction: 133
     snap_standard_deduction: 209
-    # $666.67 - $133.33 - $209 = $324.33, rounded to $324.
-    snap_net_income: 324
-    # 30% of $324 = $97.20, rounded up to $98.
+    # $667 - $133 - $209 = $325.
+    snap_net_income: 325
+    # 30% of $325 = $97.50, rounded up to $98.
     snap_expected_contribution: 98
     # One-person maximum allotment $298 - $98 = $200.
     snap_max_allotment: 298

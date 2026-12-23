@@ -77,7 +77,7 @@
         housing_cost: 3_600
   output:
     ca_riv_general_relief: 438.5
-    snap_unearned_income: 438.5
+    snap_unearned_income: 439
 
 - name: CalFresh counts San Bernardino County General Relief.
   period: 2025-01

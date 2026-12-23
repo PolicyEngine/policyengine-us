@@ -359,7 +359,7 @@
         # ($170 to $176), because FY2027 values are not in the model yet.
         # FY2026/FY2027 net $2,796/$2,781; contribution $839/$835.
         # SNAP $155/$188/month; annual 9 x 155 + 3 x 188 = $1,959.
-        snap: 1959.0
+        snap: 1962.0
     people:
       head:
         is_wic_eligible: false
@@ -523,7 +523,7 @@
         is_snap_eligible: true
         # FY2026/FY2027 net $2,966/$2,957; contribution $890/$888.
         # SNAP $104/$135/month; annual 9 x 104 + 3 x 135 = $1,341.
-        snap: 1341.0
+        snap: 1344.0
     people:
       head:
         is_wic_eligible: false
@@ -628,7 +628,7 @@
         is_snap_eligible: true
         # FY2026/FY2027 net $2,966/$2,957; contribution $890/$888.
         # SNAP $104/$135/month; annual 9 x 104 + 3 x 135 = $1,341.
-        snap: 1341.0
+        snap: 1344.0
     people:
       head:
         is_wic_eligible: false
@@ -857,7 +857,7 @@
     spm_units:
       spm_unit:
         is_snap_eligible: true
-        snap: 4659.0
+        snap: 4662.0
     people:
       head:
         is_wic_eligible: false
@@ -965,7 +965,7 @@
     spm_units:
       spm_unit:
         is_snap_eligible: true
-        snap: 4659.0
+        snap: 4662.0
     people:
       head:
         is_wic_eligible: false
@@ -1371,7 +1371,7 @@
         is_snap_eligible: true
         # FY2026/FY2027 net $2,966/$2,957; contribution $890/$888.
         # SNAP $104/$135/month; annual 9 x 104 + 3 x 135 = $1,341.
-        snap: 1341.0
+        snap: 1344.0
     people:
       head:
         is_wic_eligible: false
@@ -1678,7 +1678,7 @@
         is_snap_eligible: true
         # FY2026/FY2027 net $2,966/$2,957; contribution $890/$888.
         # SNAP $104/$135/month; annual 9 x 104 + 3 x 135 = $1,341.
-        snap: 1341.0
+        snap: 1344.0
     people:
       head:
         is_wic_eligible: false
@@ -1793,7 +1793,7 @@
         # ($170 to $176), because FY2027 values are not in the model yet.
         # FY2026/FY2027 net $2,796/$2,781; contribution $839/$835.
         # SNAP $155/$188/month; annual 9 x 155 + 3 x 188 = $1,959.
-        snap: 1959.0
+        snap: 1962.0
     people:
       head:
         is_wic_eligible: false

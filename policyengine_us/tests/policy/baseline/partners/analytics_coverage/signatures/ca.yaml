@@ -168,7 +168,7 @@
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 3750.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
+        snap: 3753.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -370,7 +370,7 @@
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 3750.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
+        snap: 3753.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -1325,7 +1325,7 @@
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 3750.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
+        snap: 3753.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -1519,7 +1519,7 @@
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 3750.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
+        snap: 3753.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -3079,7 +3079,7 @@
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 7977.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
+        snap: 7986.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -3853,7 +3853,7 @@
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 3750.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
+        snap: 3753.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -4047,7 +4047,7 @@
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 3750.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
+        snap: 3753.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -5584,7 +5584,7 @@
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 7977.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
+        snap: 7986.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false

@@ -5,7 +5,7 @@
     child_support_expense: 100
     weekly_hours_worked_before_lsr: 40
   output:
-    snap_child_support_gross_income_deduction: 100
+    snap_child_support_gross_income_deduction: 96 # $100 / 12 = $8.33, rounded to $8 a month.
 
 - name: Alaska deducts child support payments from net income instead of excluding them from gross income.
   period: 2022
@@ -34,8 +34,8 @@
     child_support_expense: 5_200
     weekly_hours_worked_before_lsr: 40
   output:
-    # $5,200 / 12 = $433.33 per month.
-    snap_child_support_gross_income_deduction: 433.33
+    # $5,200 / 12 = $433.33 per month, rounded to $433.
+    snap_child_support_gross_income_deduction: 433
 
 - name: Oregon deducts child support payments before its exclusion rule takes effect on 2023-01-19.
   period: 2022
@@ -129,8 +129,8 @@
     child_support_expense: 5_200
     weekly_hours_worked_before_lsr: 40
   output:
-    # LAC 67:III.1980(A)(3). $5,200 / 12.
-    snap_child_support_gross_income_deduction: 433.33
+    # LAC 67:III.1980(A)(3). $5,200 / 12 = $433.33.
+    snap_child_support_gross_income_deduction: 433
 
 - name: Massachusetts excludes child support payments from gross income in 2016, although the 13th edition lists a deduction.
   period: 2016
@@ -151,8 +151,9 @@
     child_support_expense: 5_200
     weekly_hours_worked_before_lsr: 40
   output:
-    # NCDHHS FNS 340.19(A): allowed before the gross income screen. $5,200 / 12.
-    snap_child_support_gross_income_deduction: 433.33
+    # NCDHHS FNS 340.19(A): allowed before the gross income screen. $5,200 / 12
+    # = $433.33.
+    snap_child_support_gross_income_deduction: 433
 
 - name: Missouri excludes child support payments from gross income in 2020, before the 15th edition lists it.
   period: 2020

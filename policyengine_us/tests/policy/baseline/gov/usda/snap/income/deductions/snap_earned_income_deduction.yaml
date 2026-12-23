@@ -8,4 +8,4 @@
   input:
     snap_earned_income: 10_000
   output:
-    snap_earned_income_deduction: 2_000
+    snap_earned_income_deduction: 2_004 # $10,000 / 12 x 20% = $166.67, rounded to $167 a month.

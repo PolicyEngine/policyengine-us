@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
+    round_to_snap_dollar,
+)
 from policyengine_us.tools.social_security_inputs import holds_dataset_inputs
 from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
     get_minors_childcare_charge,
@@ -30,6 +33,7 @@ class snap_dependent_care_deduction(Variable):
         # PDF pages 4-5: disallowed, billed and averaged expenses.
         "https://www.govinfo.gov/content/pkg/CFR-2025-title7-vol4/pdf/CFR-2025-title7-vol4-sec273-10.pdf#page=4",
         "https://www.govinfo.gov/content/pkg/CFR-2025-title7-vol4/xml/CFR-2025-title7-vol4-sec273-11.xml",
+        "https://www.ecfr.gov/current/title-7/section-273.10#p-273.10(e)(1)(ii)(A)",
     )
 
     def formula(spm_unit, period, parameters):
@@ -80,4 +84,4 @@ class snap_dependent_care_deduction(Variable):
                 childcare = where(in_tennessee, paid, childcare)
         expenses = childcare + spm_unit("care_expenses", period)
         share = spm_unit("snap_expense_counted_share", period)
-        return expenses * share
+        return round_to_snap_dollar(expenses * share)

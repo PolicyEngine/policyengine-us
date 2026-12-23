@@ -908,7 +908,8 @@
     is_snap_excluded_member: [true, false, false]
     snap_unit_size: 2
     snap_income_counted_share: [0.6667, 1, 1]
-    snap_earned_income: 314.1667
+    # $5,655 / 12 x 2/3 = $314.17.
+    snap_earned_income: 314
     snap: 533
 
 # Case 51's household in Missouri. Both parents are full-time students and
@@ -917,9 +918,10 @@
 # excluded member outside the household, so Missouri's one-adult cap does
 # not reach them and the citizen keeps the claim.
 # Wages: federal minimum wage of $7.25 an hour: 10 x 52 x 7.25 = 3,770.
-# Earned income = 3,770 / 12 = 314.17; earned deduction 20% = 62.83;
+# Earned income = 3,770 / 12 = 314.17, rounded to 314; earned deduction 20%
+# = 62.80, rounded to 63;
 # standard deduction (one to three people) 204; no shelter costs.
-# Net = 314.17 - 62.83 - 204 = 47.33, rounded to 47;
+# Net = 314 - 63 - 204 = 47;
 # contribution = 0.3 x 47 = 14.10, rounded up to 15.
 # SNAP = 536 two-person maximum - 15 = 521.
 - name: Case 54, An immigration-ineligible student parent sits outside the Missouri cap while the citizen student keeps the sole claim.

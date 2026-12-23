@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
+    round_to_snap_dollar,
+)
 
 
 class snap_excess_medical_expense_deduction(Variable):
@@ -11,6 +14,7 @@ class snap_excess_medical_expense_deduction(Variable):
     reference = [
         "https://www.law.cornell.edu/uscode/text/7/2014#e_5",
         "https://www.law.cornell.edu/cfr/text/7/273.9#d_3",
+        "https://www.ecfr.gov/current/title-7/section-273.10#p-273.10(e)(1)(ii)(A)",
     ]
 
     def formula(spm_unit, period, parameters):
@@ -31,5 +35,7 @@ class snap_excess_medical_expense_deduction(Variable):
         state = spm_unit.household("state_code_str", period)
         standard = p.standard[state]
         standard_claimable = where(excess > 0, standard, 0)
-        # Return the greater of SMD and normal deduction.
-        return max_(excess, standard_claimable)
+        # Return the greater of SMD and normal deduction. A state may keep the
+        # cents of each medical cost and round the final deduction (7 CFR
+        # 273.10(e)(1)(ii)(B)), as here.
+        return round_to_snap_dollar(max_(excess, standard_claimable))

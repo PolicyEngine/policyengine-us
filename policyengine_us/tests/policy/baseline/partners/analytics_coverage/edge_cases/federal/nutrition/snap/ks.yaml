@@ -294,5 +294,5 @@
         # 0.3) = 338 -> 546 - 338 = 208.00/month Jan-Sep; Oct-Dec (FY2027): net
         # 1,116 -> EC 335 -> 562 - 335 = 227.00. Annual = 9 x 208.00 +
         # 3 x 227.00 = 2,553.00.
-        snap: 2553.0
+        snap: 2550.0
         is_snap_eligible: true

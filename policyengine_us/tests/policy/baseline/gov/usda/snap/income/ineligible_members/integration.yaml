@@ -53,8 +53,8 @@
   output:
     snap_unit_size: 2
     # Counted share: 2 eligible / 3 household members.
-    # $2,000 x 2/3 = $1,333.33
-    snap_earned_income: 1_333.33
+    # $2,000 x 2/3 = $1,333.33, rounded to $1,333
+    snap_earned_income: 1_333
     snap: 288
 
 - name: Case 3, undocumented earner in a prorating state.
@@ -80,7 +80,7 @@
         state_code: TX
   output:
     snap_unit_size: 2
-    snap_earned_income: 1_333.33
+    snap_earned_income: 1_333
     snap: 288
 
 - name: Case 4, undocumented earner in a count-all state.
@@ -140,7 +140,7 @@
   output:
     snap_unit_size: 2
     # Net side prorated, gross test counts the full income.
-    snap_earned_income: 1_333.33
+    snap_earned_income: 1_333
     snap_gross_test_income: 2_000
     snap: 288
 
@@ -173,8 +173,9 @@
     snap_expense_counted_share: 0.75
     # $200/month childcare x 0.75 = $150
     snap_dependent_care_deduction: 150
-    # ($1,000/month housing x 0.75) - 0.5 x net income pre-shelter = $529.50
-    snap_excess_shelter_expense_deduction: 529.5
+    # ($1,000/month housing x 0.75) - 0.5 x net income pre-shelter = $529.50,
+    # rounded to $530
+    snap_excess_shelter_expense_deduction: 530
     snap_earned_income: 1_000
     # Net income is fully offset by deductions, so the unit receives the
     # one-person maximum allotment.
@@ -310,7 +311,7 @@
   output:
     snap_unit_size: 2
     # $2,000 monthly self-employment income x 2/3, mirroring Case 3.
-    snap_earned_income: 1_333.33
+    snap_earned_income: 1_333
     snap: 288
 
 - name: Case 12, prorated member's self-employment loss does not offset other members' income.
@@ -433,9 +434,10 @@
     # Only the $500 monthly housing cost is prorated; the $300 standard
     # utility allowance is not an expense paid by or billed to the
     # prorated member, so it counts in full (7 CFR 273.11(c)(2)(iii)):
-    # (0.75 x $500 + $300) - 0.5 x $591 net income pre-shelter = $379.50.
-    # Prorating the allowance as well would yield $304.50.
-    snap_excess_shelter_expense_deduction: 379.5
+    # (0.75 x $500 + $300) - 0.5 x $591 net income pre-shelter = $379.50,
+    # rounded to $380.
+    # Prorating the allowance as well would yield $305.
+    snap_excess_shelter_expense_deduction: 380
 
 - name: Case 16, prorated member's unearned income is prorated like earned income.
   period: 2026-01
@@ -459,8 +461,8 @@
         state_code: TX
   output:
     snap_unit_size: 2
-    # $1,000 monthly Social Security x 2/3.
-    snap_unearned_income: 666.67
+    # $1,000 monthly Social Security x 2/3 = $666.67.
+    snap_unearned_income: 667
 
 - name: Case 17, unit-level assistance counts in full despite a prorated member.
   period: 2026-01
@@ -543,7 +545,7 @@
     # treatment in non-delaying states.
     snap_unit_size: 2
     snap_income_counted_share: [0.6667, 1, 1]
-    snap_earned_income: 1_333.33
+    snap_earned_income: 1_333
 
 - name: Case 20, student, prorated alien, and sanctioned member in one household.
   period: 2026-01

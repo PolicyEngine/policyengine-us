@@ -18,7 +18,7 @@
   output:
     ssi: 967
     il_aabd_person: 6.33
-    snap_unearned_income: 973.33
+    snap_unearned_income: 973 # 967 + 6
 
 - name: District of Columbia General Assistance for Children counts as unearned income.
   period: 2024-01
@@ -108,7 +108,7 @@
   output:
     ca_capi_person: 733.94
     ca_capi_countable_for_snap: 733.94
-    snap_unearned_income: 1_253.94
+    snap_unearned_income: 1_254 # 520 + 734
 
 - name: CAPI that fails the resource test adds no SNAP income.
   period: 2026-01
@@ -145,7 +145,7 @@
   output:
     ca_capi_person: [1_233.94, 0]
     snap_income_counted_share: [0.5, 1]
-    snap_unearned_income: 616.97
+    snap_unearned_income: 617 # 1,234 x 0.5
 
 - name: An annual reported CAPI grant replaces the calculated person grant.
   period: 2026-01

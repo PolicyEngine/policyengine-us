@@ -39,6 +39,18 @@ def snap_monthly_fpg_amounts(spm_unit, period, parameters):
     return first_person, additional_person
 
 
+def round_up_to_snap_dollar(amount):
+    """Round a monthly income limit up to the next whole dollar, as 7 CFR
+    273.9(a)(3) rounds the federal limits.
+
+    SNAP income is in whole dollars. Against a limit with cents, a household
+    whose income rounds up would fail at an income that is under the limit.
+    Rounding to cents first keeps single-precision error from pushing an exact
+    whole-dollar amount up an extra dollar.
+    """
+    return np.ceil(np.round(amount, 2))
+
+
 def snap_monthly_income_standard(spm_unit, period, parameters, rate):
     """Monthly SNAP income standard at `rate` times the poverty guideline.
 
@@ -63,6 +75,6 @@ def snap_monthly_income_standard(spm_unit, period, parameters, rate):
     # fraction in (0, 0.005) that cent rounding would drop. A rate with three
     # or more decimals, or a snap_fpg override with a sub-half-cent remainder,
     # could round the standard $1 low.
-    standard = np.ceil(np.round(rate * threshold_size_fpg, 2))
-    rounded_increment = np.ceil(np.round(rate * increment, 2))
+    standard = round_up_to_snap_dollar(rate * threshold_size_fpg)
+    rounded_increment = round_up_to_snap_dollar(rate * increment)
     return standard + additional_people * rounded_increment

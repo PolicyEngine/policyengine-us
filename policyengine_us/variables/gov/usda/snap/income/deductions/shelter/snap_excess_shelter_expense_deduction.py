@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
+    round_to_snap_dollar,
+)
 
 
 class snap_excess_shelter_expense_deduction(Variable):
@@ -9,7 +12,10 @@ class snap_excess_shelter_expense_deduction(Variable):
         "Excess shelter expense deduction for calculating SNAP benefit amount"
     )
     label = "SNAP shelter deduction"
-    reference = ("United States Code, Title 7, Section 2014(e)(6)",)
+    reference = (
+        "https://uscode.house.gov/us/usc/t7/s2014/#e-6",
+        "https://www.ecfr.gov/current/title-7/section-273.10#p-273.10(e)(1)(ii)(A)",
+    )
     unit = USD
 
     def formula(spm_unit, period, parameters):
@@ -33,12 +39,16 @@ class snap_excess_shelter_expense_deduction(Variable):
         capped_ded = min_(uncapped_ded, ded_cap)
         has_elderly_disabled = spm_unit("has_snap_elderly_disabled_member", period)
         # Cap for all but elderly/disabled people and add utility allowance.
-        non_homeless_shelter_deduction = where(
-            has_elderly_disabled, uncapped_ded, capped_ded
+        # A state may keep the cents of each shelter cost and round the final
+        # deduction (7 CFR 273.10(e)(1)(ii)(B)), as here.
+        non_homeless_shelter_deduction = round_to_snap_dollar(
+            where(has_elderly_disabled, uncapped_ded, capped_ded)
         )
         # Homeless shelter deduction is flat and has no utility component.
         state = spm_unit.household("state_code_str", period)
-        homeless_deduction = p.homeless.deduction * p.homeless.available[state]
+        homeless_deduction = round_to_snap_dollar(
+            p.homeless.deduction * p.homeless.available[state]
+        )
         return where(
             spm_unit.household("is_homeless", period)
             & (housing_cost > 0)

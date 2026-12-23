@@ -74,7 +74,7 @@
         # 785 - 682 = 103.00/month; Oct-Dec (FY2027): net rounds to 2,259 -> EC
         # ceil(677.70) = 678 -> 808 - 678 = 130.00.
         # Annual = 9 x 103.00 + 3 x 130.00 = 1,317.00.
-        snap: 1317.0
+        snap: 1326.0
         is_snap_eligible: true
 - name: snap_income_above_200_pct_bbce_limit_54740 (wa)
   period: 2026

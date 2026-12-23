@@ -148,10 +148,9 @@
 # Policy Manual, Chapter 2, section 210, B). Only the 200% route makes net
 # income a condition of becoming BBCE. FY 2026 uses the 2025 guidelines:
 # 130% of the monthly guideline is $1,695.42 for one person, $2,291.25 for
-# two and $2,887.08 for three. The model compares income with these
-# unrounded products, as the gross test does; published standards round
-# up to $1,696, $2,292 and $2,888, and which to use is an open question,
-# so the cases above the line sit above both.
+# two and $2,887.08 for three. 7 CFR 273.9(a)(3)(i) rounds the monthly
+# standards up, to $1,696, $2,292 and $2,888, and the model compares income
+# with those, as the gross test does.
 - name: Alabama BBCE household without an elderly or disabled member above the FY 2026 net standard meets the net income test.
   period: 2026-01
   input:
@@ -343,7 +342,7 @@
   output:
     meets_tanf_non_cash_net_income_test: true
 
-- name: Alabama all elderly or disabled two-person household exactly at 130% gross income meets the net income test above the net standard.
+- name: Alabama all elderly or disabled two-person household exactly at the 130% gross standard meets the net income test above the net standard.
   period: 2026-01
   input:
     people:
@@ -353,8 +352,8 @@
         members: [person1]
         snap_unit_size: 2
         is_tanf_non_cash_hheod: true
-        # Exactly at the two-person 130% limit of $2,291.25.
-        snap_gross_test_income: 2291.25
+        # Exactly at the two-person 130% standard of $2,292.
+        snap_gross_test_income: 2_292
         # Above the two-person FY 2026 net standard of $1,763.
         snap_net_income: 2_000
     households:
@@ -365,7 +364,7 @@
   output:
     meets_tanf_non_cash_net_income_test: true
 
-- name: Alabama all elderly or disabled two-person household a cent above 130% gross income fails the net income test above the net standard.
+- name: Alabama all elderly or disabled two-person household a dollar above the 130% gross standard fails the net income test above the net standard.
   period: 2026-01
   input:
     people:
@@ -375,8 +374,8 @@
         members: [person1]
         snap_unit_size: 2
         is_tanf_non_cash_hheod: true
-        # A cent above the two-person 130% limit of $2,291.25.
-        snap_gross_test_income: 2291.26
+        # A dollar above the two-person 130% standard of $2,292.
+        snap_gross_test_income: 2_293
         # Above the two-person FY 2026 net standard of $1,763.
         snap_net_income: 2_000
     households:

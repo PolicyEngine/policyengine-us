@@ -14,11 +14,11 @@
         members: [person1]
         state_code: TX
   output:
-    # ($5,923 + $13,000 + $1,920) / 12 = $1,736.92. Without farm rent the
-    # result would be $1,576.92.
-    snap_earned_income: 493.58
-    snap_unearned_income: 1_243.33
-    snap_gross_income: 1_736.92
+    # $5,923 / 12 = $493.58, $13,000 / 12 = $1,083.33 and $1,920 / 12 = $160:
+    # 494 + 1,083 + 160 = 1,737. Without farm rent the result would be 1,577.
+    snap_earned_income: 494
+    snap_unearned_income: 1_243
+    snap_gross_income: 1_737
 
 - name: A rental loss does not offset wages in SNAP gross income.
   period: 2026-01
