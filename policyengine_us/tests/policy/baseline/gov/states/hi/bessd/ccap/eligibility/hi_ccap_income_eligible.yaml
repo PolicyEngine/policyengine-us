@@ -289,3 +289,14 @@
         state_code: HI
   output:
     hi_ccap_income_eligible: false
+
+- name: A family of four at exactly 85% of Hawaii SMI passes.
+  period: 2025-01
+  input:
+    state_code: HI
+    spm_unit_size: 4
+    hi_ccap_countable_income: 9_145.15
+  output:
+    # HAR 17-798.2-9(b)(1) says "must not exceed" 85% of SMI.
+    # $129,108 x 0.85 / 12 = $9,145.15.
+    hi_ccap_income_eligible: true

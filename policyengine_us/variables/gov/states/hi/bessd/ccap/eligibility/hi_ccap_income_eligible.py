@@ -19,7 +19,7 @@ class hi_ccap_income_eligible(Variable):
         # Income for a family of the same size (HAR 17-798.2-9(b)(1)).
         annual_smi = smi(size, state, period.this_year, parameters)
         monthly_limit = annual_smi * p.smi_rate / MONTHS_IN_YEAR
-        income_eligible = countable_income <= monthly_limit
+        income_eligible = at_most(countable_income, monthly_limit)
         # The income test is waived for family units receiving child
         # protective services (HAR 17-798.2-9(b)(1)(B)). The foster-parent
         # waiver under (b)(1)(A) is not modeled because no licensed
