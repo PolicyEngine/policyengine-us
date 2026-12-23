@@ -41,12 +41,14 @@
         az_ui_quarters_with_wages: 2
         weeks_unemployed: 11
         unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_wages_since_prior_benefit_year: 1_919.99
     households:
       household:
         members: [person1]
         state_code: AZ
   output:
+    # The earlier year is marked both as set up and as paid, and is still tested.
     az_ui_weekly_benefit_amount: 240
     az_ui_meets_requalifying_test: false
     az_ui_monetarily_eligible: false
