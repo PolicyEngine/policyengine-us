@@ -85,6 +85,24 @@
     ma_ui_meets_requalifying_test: true
     ma_ui_monetarily_eligible: true
 
+# $1,200 in the base period after the earlier year began, and $400 in the
+# current quarter before the new claim, make $1,600, above 3 × $500 = $1,500.
+# $9,000 equals 30 × $300 and exceeds $6,300.
+- name: Returning claimant whose wages since the prior year reach past the base period
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_high_quarter_wages: 7_800
+    ma_ui_second_high_quarter_wages: 1_200
+    ma_ui_quarters_with_wages: 2
+    ma_ui_base_period_wages: 9_000
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 500
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_600
+  output:
+    ma_ui_meets_requalifying_test: true
+    ma_ui_monetarily_eligible: true
+
 # $1,499.99 is below 3 × $500 = $1,500. $9,299.99 exceeds $9,000 and $6,300.
 - name: Returning claimant one cent short of only the requalifying wages
   period: 2026

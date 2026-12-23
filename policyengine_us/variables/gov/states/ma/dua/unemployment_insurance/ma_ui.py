@@ -15,13 +15,15 @@ class ma_ui(Variable):
     unemployment_insurance_prior_weekly_benefit_amount and
     unemployment_insurance_insured_wages_since_prior_benefit_year. The
     defaults describe a first claim.
-    - Which earlier year: the last one that paid benefits. A year that paid
-      nothing does not trigger the test, and neither does one under another
-      state's law. If the most recent year paid nothing but an older one did,
-      the law does not say which one counts; using the older one is the
-      model's choice. The agency's 2020 Adjudication Handbook says there is no
-      § 31 issue unless the claimant "received UI benefits in the previous
-      benefit year", which can be read to look only at the most recent year.
+    - Which earlier year: the last Massachusetts one that paid benefits. A
+      year that paid nothing does not trigger the test. Section 31 does not
+      say whether a year under another state's law counts; leaving it out is
+      the model's choice. If the most recent year paid nothing but an older
+      one did, the law does not say which one counts; using the older one is
+      the model's choice. The agency's 2020 Adjudication Handbook says there
+      is no § 31 issue unless the claimant "received UI benefits in the
+      previous benefit year", which can be read to look only at the most
+      recent year.
     - Prior rate: that year's full weekly benefit rate, before any reduction
       for earnings and without the dependents' allowance, which § 29(c) pays
       "in addition" and the handbook leaves out of this test. Enter it before
@@ -39,12 +41,13 @@ class ma_ui(Variable):
     - Wages to leave out: self-employment income; pay for work done before
       that year began; payments that § 1(s)(A) excludes from wages, such as
       workers' compensation, sick pay more than six calendar months after the
-      last month worked, noncash tips, cash tips under $20 a month or not
-      reported to the employer, and employer retirement-plan payments; and pay
-      for work that chapter 151A excludes from employment, because § 1(s)
-      defines wages as pay for covered employment. The handbook would count
-      work that is not covered if the employer is subject to the chapter
-      (source-conflict candidate us-ma:ui-requalifying-uncovered-service).
+      last month worked, noncash tips, cash tips under $20 in a calendar month
+      from one employer or not reported to that employer, and employer
+      retirement-plan payments; and pay for work that chapter 151A excludes
+      from employment, because § 1(s) defines wages as pay for covered
+      employment. The handbook would count work that is not covered if the
+      employer is subject to the chapter (source-conflict candidate
+      us-ma:ui-requalifying-uncovered-service).
     - Severance, salary continuation and back pay for weeks after that year
       began: not settled. A 1994 decision (36 Mass. App. Ct. 215) rejected the
       agency's use of § 31 against a claimant whose lump sum of six months'
@@ -62,9 +65,10 @@ class ma_ui(Variable):
       that names § 31. On a claim based on federal civilian or qualifying
       military service, the federal service assigned to Massachusetts counts
       as if Massachusetts law covered it (5 U.S.C. §§ 8502(b) and 8521). For
-      military service, enter the amount from the federal schedule for the pay
-      grade at discharge, not actual pay (§ 8521(a)(2)). The model counts
-      whatever is entered.
+      military service, enter the amount from the federal pay schedule, not
+      actual pay. Use the pay grade at the latest discharge or release, and
+      the schedule that applied when the first claim for the benefit year was
+      filed (§ 8521(a)(2)). The model counts whatever is entered.
     - Whether a claimant who falls short can file again at once after earning
       enough is not settled, so the model does not assume it.
     - The claim-history inputs carry over: a later year without its own values
@@ -72,7 +76,9 @@ class ma_ui(Variable):
       keep the history it was filed with, and do not mark its own benefit year
       as an earlier one. For a different claim, enter that claim's own
       history, or set the history inputs to false and zero if it is a first
-      claim.
+      claim. Each calendar year is still worked out on its own: a claim that
+      continues past January 1 is charged a new waiting week and given a new
+      benefit credit.
 
     Not modeled: alternate and extended base periods, non-monetary
     eligibility, disqualifications, pension, severance and workers'

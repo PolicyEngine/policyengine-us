@@ -232,3 +232,25 @@
   output:
     # The 2027 values replace the 2026 ones, which fail the test.
     ma_ui_meets_requalifying_test: true
+
+- name: Case 12, wages since the prior year began above all base-period wages.
+  period: 2026
+  input:
+    people:
+      person1:
+        ma_ui_high_quarter_wages: 1_200
+        ma_ui_quarters_with_wages: 1
+        ma_ui_base_period_wages: 1_200
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_600
+    households:
+      household:
+        members: [person1]
+        state_code: MA
+  output:
+    # 1,200 in the last completed quarter and 400 in the current one, before the
+    # new claim. The base period does not limit the wages: 1,600 >= 3 x 500 =
+    # 1,500. The 1,200 is below the $6,300 base-period floor.
+    ma_ui_meets_requalifying_test: true
+    ma_ui_monetarily_eligible: false
