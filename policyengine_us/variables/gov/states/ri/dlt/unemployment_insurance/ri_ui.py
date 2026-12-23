@@ -44,6 +44,10 @@ class ri_ui(Variable):
       case, so this is the model's choice. It rarely matters, because the new
       base period then falls wholly after the older year began and already
       needs more wages than this test.
+    - When the later year can begin: a benefit year lasts 52 weeks, or 53 if a
+      new claim would otherwise overlap a quarter of the earlier claim's base
+      period, and a new one cannot begin before the Sunday after it ends
+      (§ 28-42-3(7)). Until then there is no later benefit year to enter.
     - Other earlier payments: § 28-42-3(4) defines benefits as money payable
       "as provided in these chapters". The model reads that to take in
       work-sharing and extended benefits, and to leave out Temporary Disability
@@ -114,11 +118,15 @@ class ri_ui(Variable):
       they were earned since that year began. Whether other wages from those
       states count is not settled.
     - Work after the new claim is filed: the statute gives a start and no end,
-      so count it. That is the model's choice. If later work is what meets the
-      test, count in weeks_unemployed only the weeks from then on, the unpaid
-      waiting week included. Whether the earlier weeks become payable is not
-      settled, nor is whether a claim that fails this test starts a benefit
-      year. If the claimant files again, enter the base period of that filing.
+      so count it. That is the model's choice. Another reading would stop at
+      filing: the state decides "promptly" on the claim whether the claimant
+      meets § 28-44-11 (§ 28-44-39(a)(1)(i)), and a valid claim needs
+      base-period wages that meet that section (260-RICR-40-05-1 § 1.18(B)).
+      If later work is what meets the test, count in weeks_unemployed only the
+      weeks from then on, the unpaid waiting week included. Whether the earlier
+      weeks become payable is not settled, nor is whether a claim that fails
+      this test starts a benefit year. If the claimant files again, enter the
+      base period of that filing.
     - The claim-history inputs carry over: a later year without its own values
       keeps the last ones entered, in the same dollars. For a claim that
       continues past January 1, keep describing the same earlier benefit year,
@@ -163,7 +171,9 @@ class ri_ui(Variable):
       the whole calendar year. A benefit year that began in January to June
       2026 has a $745 maximum, but its 2027 weeks are modeled at $777. One that
       began in July to December 2026 has a $777 maximum, but its 2026 weeks are
-      modeled at $745. Other years work the same way.
+      modeled at $745. Other years work the same way. The date that matters is
+      the Sunday the benefit year began, not the day the claim was filed: for a
+      claim filed July 1 to 4, 2026, that is June 28, so the maximum is $745.
     - For weeks after June 30, 2029, benefits fall once weekly earnings pass
       20% of the weekly benefit rate, instead of 50% (§ 28-42-3(26)). The model
       uses the January 1 rule for the whole calendar year, so it applies the
@@ -200,6 +210,7 @@ class ri_ui(Variable):
         # The test for a later benefit year, and the minimum wage it uses
         "https://webserver.rilegislature.gov/Statutes/TITLE28/28-44/28-44-11.htm",
         "https://webserver.rilegislature.gov/Statutes/TITLE28/28-12/28-12-3.htm",
+        "https://webserver.rilegislature.gov/Statutes/TITLE28/28-44/28-44-39.htm",
         # Benefits, benefit years and wages; covered and exempt work
         "https://webserver.rilegislature.gov/Statutes/TITLE28/28-42/28-42-3.htm",
         "https://webserver.rilegislature.gov/Statutes/TITLE28/28-42/28-42-4.htm",
