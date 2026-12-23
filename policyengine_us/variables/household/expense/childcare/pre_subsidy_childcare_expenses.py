@@ -3,6 +3,9 @@ from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.states.tx.twc.ccs.tx_ccs import (
     get_tx_ccs_gross_expenses,
 )
+from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
+    restore_vt_pooled_bill,
+)
 
 
 class pre_subsidy_childcare_expenses(Variable):
@@ -50,14 +53,23 @@ def get_minors_childcare_charge(person, period):
 
 
 def get_childcare_bill(spm_unit, period, minors_only=False):
-    """Annual cost before subsidies, including Texas CCS provider charges."""
+    """Annual cost before subsidies.
+
+    Texas adds its CCS provider charges. Vermont keeps a unit's pooled bill when
+    someone else's entered charge would drop it.
+    """
     person = spm_unit.members
     if minors_only:
         charge = get_minors_childcare_charge(person, period)
     else:
         charge = person("pre_subsidy_childcare_expenses", period)
     bill = spm_unit.sum(charge)
-    in_texas = spm_unit.household("state_code", period) == StateCode.TX
+    state = spm_unit.household("state_code", period)
+    in_texas = state == StateCode.TX
     if in_texas.any():
-        return where(in_texas, get_tx_ccs_gross_expenses(spm_unit, period), bill)
+        bill = where(in_texas, get_tx_ccs_gross_expenses(spm_unit, period), bill)
+    in_vermont = state == StateCode.VT
+    if in_vermont.any():
+        restored = restore_vt_pooled_bill(spm_unit, period, bill, minors_only)
+        bill = where(in_vermont, restored, bill)
     return bill

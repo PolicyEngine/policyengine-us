@@ -375,3 +375,61 @@
     co_ccap_after_school_subsidy: 5_337.80
     # $14,000 - ($15,016.20 - $5,337.80) - ($14,000 - $44.24 x 260).
     childcare_expenses: 1_824
+
+- name: Case 13, a Colorado family beside a Vermont family with a payment above one provider's bill.
+  # Case 1 in vt_ccfap_payment_above_bill.yaml works out Vermont's amounts.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      co_parent:
+        age: 30
+      co_preschooler:
+        age: 3
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 14_000
+      co_schoolchild:
+        age: 8
+        is_tax_unit_dependent: true
+        after_school_expenses: 6_000
+      vt_parent:
+        age: 30
+      vt_infant:
+        age: 0
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 7
+        pre_subsidy_childcare_expenses: 18_720
+      vt_preschooler:
+        age: 3
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 7
+        pre_subsidy_childcare_expenses: 16_900
+    spm_units:
+      co_spm_unit:
+        members: [co_parent, co_preschooler, co_schoolchild]
+        co_ccap_parent_fee: 1_824
+        co_ccap_eligible: true
+      vt_spm_unit:
+        members: [vt_parent, vt_infant, vt_preschooler]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 10_400
+    households:
+      co_household:
+        members: [co_parent, co_preschooler, co_schoolchild]
+        state_code: CO
+      vt_household:
+        members: [vt_parent, vt_infant, vt_preschooler]
+        state_code: VT
+  output:
+    # Colorado pays 44.24 x 260 = $11,502.40 of the $14,000 and 20.53 x 260 =
+    # $5,337.80 of the $6,000, less the $1,824 fee.
+    child_care_subsidies: [15_016.20, 38_168]
+    child_care_subsidies_above_provider_bills: [0, 5_928]
+    regular_child_care_charges_providers_absorb: [2_497.60, 0]
+    # The Colorado family owes the fee: $14,000 - ($15,016.20 - $5,337.80) -
+    # $2,497.60. The Vermont family owes $35,620 - ($38,168 - $5,928).
+    childcare_expenses: [1_824, 3_380]

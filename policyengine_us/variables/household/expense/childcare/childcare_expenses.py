@@ -17,7 +17,7 @@ SUBSIDIES_AND_WRITE_OFFS = (
 
 # The part of each program's payment that covers after-school care. Colorado's
 # is the only state program that adds after_school_expenses to the charges it
-# pays. Vermont's reads them only to see which children are in care.
+# pays. Vermont's reads them only to see which children share a bill.
 AFTER_SCHOOL_SUBSIDIES = {"co_child_care_subsidies": "co_ccap_after_school_subsidy"}
 
 
@@ -74,12 +74,15 @@ class childcare_expenses(Variable):
         # Division takes the state's payment off tuition.
         bill = get_childcare_bill(spm_unit, period, minors_only=True)
         subsidies = spm_unit("child_care_subsidies", period)
+        # What one provider collects above its bill pays none of another's.
+        above_bills = spm_unit("child_care_subsidies_above_provider_bills", period)
+        paid = subsidies - above_bills
         # The bill leaves out after-school care, so neither a payment for that
         # care nor the after-school charges a provider absorbs come off it.
         after_school = listed_amounts(
             spm_unit, period, parameters, AFTER_SCHOOL_SUBSIDIES
         )
-        paid = subsidies - min_(after_school, max_(subsidies, 0))
+        paid = paid - min_(after_school, max_(paid, 0))
         absorbed = spm_unit("regular_child_care_charges_providers_absorb", period)
         return max_(bill - paid - absorbed, 0)
 
