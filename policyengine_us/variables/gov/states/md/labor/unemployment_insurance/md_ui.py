@@ -17,8 +17,8 @@ class md_ui(Variable):
     this title that equal at least 10 times the weekly benefit amount for the
     subsequent benefit year" (§ 8-910). Subtitle 11 governs Extended Benefits,
     which are not modeled. A claimant who falls short gets no benefits, though
-    md_ui_weekly_benefit_amount stays positive. Enter that history in
-    unemployment_insurance_received_in_prior_benefit_year and
+    failing this test does not change md_ui_weekly_benefit_amount. Enter that
+    history in unemployment_insurance_received_in_prior_benefit_year and
     unemployment_insurance_insured_wages_since_prior_benefit_year. The defaults
     describe a first claim.
     - Which earlier year: the last one that paid benefits under Maryland's law,
