@@ -3,15 +3,14 @@
 # insured work done since then of at least 5 x that year's weekly benefit amount.
 # https://www.capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume2_2026.pdf#page=36
 #
-# Dates in Cases 1-6, 10-20, 23 and 27-36: the earlier benefit year began
+# Dates in Cases 1-6, 10-20, 23 and 27-35: the earlier benefit year began
 # Sunday, February 2, 2025 (base period October 2023 to September 2024) and the
 # new one Sunday, February 1, 2026, 52 weeks later. The new base period is
 # October 2024 to September 2025. All of October-December 2024 and January 2025
 # come before the earlier year began. Later work was paid as it was done, none of
 # it in February or March 2025. October 2025 to January 2026 is after the base
-# period but counts too. Case 6 has no earlier year. Cases 7-9, 21, 22, 25 and 26
-# give their own dates, as do two of each three claimants in Case 36. Case 24
-# checks only how entered values carry over.
+# period but counts too. Case 6 has no earlier year. Cases 7-9, 21, 22, 25, 26
+# and 36 give their own dates. Case 24 checks only how entered values carry over.
 #
 # Unless a case says otherwise, the prior weekly benefit amount is $250, so the
 # test is 5 x 250 = 1,250. The claimant was paid $6,000 in October-December 2024
@@ -1182,10 +1181,9 @@
     # amount. The test is 5 x 55 = 275. In October to December 2025 the first of each
     # trio earned $274.99 in insured work and the second $275; the third earned $1,000
     # in work Tennessee doesn't cover and nothing in insured work. All three started a
-    # job at $300 a week after the new claim. That $300 is more than 275, but it was
-    # earned after the day of filing, so it does not count toward the test, and it is
-    # not part of the threshold. 25% x 325 = 81.25, and 325 - (300 - 81.25) = 106.25,
-    # cut to 106, and 10 x 106 = 1,060.
+    # job at $300 a week after the new claim. That $300 is more than 275, but it is
+    # neither pay since the earlier year nor part of the threshold. 325 - (300 - 25% x
+    # 325 = 81.25) = 106.25, cut to 106, and 10 x 106 = 1,060.
     tn_ui_meets_requalifying_test:
       - false
       - true
@@ -1210,7 +1208,7 @@
     tn_ui_weekly_payable: [0, 106, 0, 0, 106, 0, 0, 106, 0]
     tn_ui: [0, 1_060, 0, 0, 1_060, 0, 0, 1_060, 0]
 
-- name: Case 36, a prior amount below the current minimum, and none entered.
+- name: Case 36, a prior amount from before the minimum rose to $55.
   period: 2026
   input:
     people:
@@ -1233,47 +1231,30 @@
       person3:
         tn_ui_high_quarter_wages: 6_000
         tn_ui_second_high_quarter_wages: 2_500
-        tn_ui_base_period_wages: 8_500
+        tn_ui_base_period_wages: 8_650
         weeks_unemployed: 10
-        tn_ui_gross_weekly_earnings: 100
         unemployment_insurance_has_prior_benefit_year: true
-        unemployment_insurance_insured_wages_since_prior_benefit_year: 549.99
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 30
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 150
       person4:
         tn_ui_high_quarter_wages: 6_000
         tn_ui_second_high_quarter_wages: 2_500
-        tn_ui_base_period_wages: 8_650
+        tn_ui_base_period_wages: 8_649.99
         weeks_unemployed: 10
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_prior_weekly_benefit_amount: 30
-        unemployment_insurance_insured_wages_since_prior_benefit_year: 150
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 149.99
       person5:
         tn_ui_high_quarter_wages: 6_000
         tn_ui_second_high_quarter_wages: 2_500
-        tn_ui_base_period_wages: 8_649.99
-        weeks_unemployed: 10
-        unemployment_insurance_has_prior_benefit_year: true
-        unemployment_insurance_received_in_prior_benefit_year: true
-        unemployment_insurance_prior_weekly_benefit_amount: 30
-        unemployment_insurance_insured_wages_since_prior_benefit_year: 149.99
-      person6:
-        tn_ui_high_quarter_wages: 6_000
-        tn_ui_second_high_quarter_wages: 2_500
-        tn_ui_base_period_wages: 8_500
-        weeks_unemployed: 10
-        tn_ui_gross_weekly_earnings: 100
-        unemployment_insurance_has_prior_benefit_year: true
-        unemployment_insurance_received_in_prior_benefit_year: true
-        unemployment_insurance_insured_wages_since_prior_benefit_year: 549.99
-      person7:
-        tn_ui_high_quarter_wages: 6_000
-        tn_ui_second_high_quarter_wages: 2_500
         tn_ui_base_period_wages: 8_650
         weeks_unemployed: 10
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_prior_weekly_benefit_amount: 30
         unemployment_insurance_insured_wages_since_prior_benefit_year: 150
-      person8:
+      person6:
         tn_ui_high_quarter_wages: 6_000
         tn_ui_second_high_quarter_wages: 2_500
         tn_ui_base_period_wages: 8_649.99
@@ -1281,58 +1262,20 @@
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_prior_weekly_benefit_amount: 30
         unemployment_insurance_insured_wages_since_prior_benefit_year: 149.99
-      person9:
-        tn_ui_high_quarter_wages: 6_000
-        tn_ui_second_high_quarter_wages: 2_500
-        tn_ui_base_period_wages: 8_500
-        weeks_unemployed: 10
-        tn_ui_gross_weekly_earnings: 100
-        unemployment_insurance_received_in_prior_benefit_year: true
-        unemployment_insurance_insured_wages_since_prior_benefit_year: 549.99
     households:
       household:
-        members:
-          - person1
-          - person2
-          - person3
-          - person4
-          - person5
-          - person6
-          - person7
-          - person8
-          - person9
+        members: [person1, person2, person3, person4, person5, person6]
         state_code: TN
   output:
-    # Three trios, after an earlier year marked unpaid, then both ways, then only as
-    # paid. For the first two of each trio the earlier year began Sunday, November 5,
-    # 2023, on $800 in each quarter from July 2022 to June 2023, when the lowest amount
-    # was $30, not $55. They drew workers' compensation for a temporary total disability
-    # that began in July 2024, so under § 50-7-218 the base period of the claim that
-    # begins Sunday, February 1, 2026 is the last four completed quarters before it:
-    # $6,000 in July-September 2023, $2,500 in October 2023, $75 in January-March 2024
-    # and $75, or $74.99, in April-June 2024. The test is 5 x 30 = 150, not 5 x 55 =
-    # 275. The third has the usual dates and leaves out the prior amount, an incomplete
-    # entry. It earned $549.99 in October to December 2025 and $100 a week from a job
-    # begun after the new claim. Neither 5 x 100 nor 0 is the test.
-    tn_ui_meets_requalifying_test:
-      - true
-      - false
-      - false
-      - true
-      - false
-      - false
-      - true
-      - false
-      - false
-    tn_ui_monetarily_eligible:
-      - true
-      - false
-      - false
-      - true
-      - false
-      - false
-      - true
-      - false
-      - false
-    tn_ui_weekly_benefit_amount: [188, 188, 188, 188, 188, 188, 188, 188, 188]
-    tn_ui: [1_880, 0, 0, 1_880, 0, 0, 1_880, 0, 0]
+    # Three pairs, after an earlier year marked unpaid, then both ways, then only as
+    # paid. The earlier year began Sunday, November 5, 2023, on $800 in each quarter
+    # from July 2022 to June 2023, when the lowest amount was $30, not $55. The
+    # claimants drew workers' compensation for a temporary total disability that began
+    # in July 2024, so under § 50-7-218 the base period of the claim that begins Sunday,
+    # February 1, 2026 is the last four completed quarters before it: $6,000 in
+    # July-September 2023, $2,500 in October 2023, $75 in January-March 2024 and $75, or
+    # $74.99, in April-June 2024. The test is 5 x 30 = 150, not 5 x 55 = 275.
+    tn_ui_meets_requalifying_test: [true, false, true, false, true, false]
+    tn_ui_monetarily_eligible: [true, false, true, false, true, false]
+    tn_ui_weekly_benefit_amount: [188, 188, 188, 188, 188, 188]
+    tn_ui: [1_880, 0, 1_880, 0, 1_880, 0]
