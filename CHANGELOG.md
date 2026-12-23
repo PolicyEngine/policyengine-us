@@ -1,3 +1,10 @@
+## [2.242.8] - 2026-12-23
+
+### Fixed
+
+- Charge no Maryland or county income tax to filers whose Maryland gross income is below the minimum filing level.
+
+
 ## [2.242.7] - 2026-12-23
 
 ### Fixed
