@@ -793,3 +793,117 @@
     nj_ui_meets_requalifying_test: false
     nj_ui_monetarily_eligible: false
     nj_ui: 0
+
+- name: Case 38, claimants above again, and the earlier year paid nothing.
+  period: 2026
+  input:
+    people:
+      person1: # Case 12
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 10_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+      person2: # Case 24
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 13_120
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_120
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 52
+      person3: # Case 31
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 10_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_399.996
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+        state_code: NJ
+  output:
+    # Each person repeats the claimant of the case named beside them, with an earlier
+    # year that paid nothing. The result is the same.
+    nj_ui_meets_requalifying_test:
+      - false # Case 12
+      - true # Case 24
+      - true # Case 31
+    nj_ui_monetarily_eligible:
+      - false # Case 12
+      - true # Case 24
+      - true # Case 31
+
+- name: Case 39, claimants above again, and the earlier year is marked only as paid.
+  period: 2026
+  input:
+    people:
+      person1: # Case 11
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 10_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 10
+      person2: # Case 12
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 10_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+      person3: # Case 21
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 10_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+        unemployment_insurance_wages_since_prior_benefit_year: 2_700
+      person4: # Case 24
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 13_120
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_120
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 52
+      person5: # Case 31
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 10_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_399.996
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+        state_code: NJ
+  output:
+    # Each person repeats the claimant of the case named beside them, with the earlier
+    # year marked only as paid. The result is the same.
+    nj_ui_meets_requalifying_test:
+      - false # Case 11
+      - false # Case 12
+      - false # Case 21
+      - true # Case 24
+      - true # Case 31
+    nj_ui_monetarily_eligible:
+      - false # Case 11
+      - false # Case 12
+      - false # Case 21
+      - true # Case 24
+      - true # Case 31
