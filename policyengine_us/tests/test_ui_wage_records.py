@@ -10,14 +10,17 @@ value recovers every cent.
 
 import itertools
 import warnings
+from fractions import Fraction
 
 import numpy as np
 import pytest
 
 from policyengine_us.variables.gov.states._ui_wage_records import (
     nearest_cents,
+    reaches_multiple,
     reading_error_cents,
     ui_wage_record_fits,
+    whole_cents,
 )
 
 # Whole-cent quarter amounts: zero, small, either side of the float32 cent
@@ -659,3 +662,29 @@ def test_each_person_is_checked_on_their_own_inputs():
         [1, 4, 4],
     )
     assert result.tolist() == [True, False, True]
+
+
+@pytest.mark.parametrize(
+    "multiple", [Fraction(5, 4), Fraction(3, 2), Fraction(7, 5), Fraction(2, 5)]
+)
+def test_reaches_multiple_is_exact_to_the_cent(multiple):
+    """Every fourth high quarter from $500 to $87,000, stored as float32.
+
+    The least whole-cent amount that reaches the multiple passes and one cent
+    less fails, whether or not the requirement has a fraction of a cent.
+    """
+    high = np.arange(500_01, 87_000_00, 4)
+    required = -(-high * multiple.numerator // multiple.denominator)
+    stored_high = whole_cents((high / 100).astype(np.float32))
+    for amount, expected in ((required, True), (required - 1, False)):
+        stored = whole_cents((amount / 100).astype(np.float32))
+        assert (stored == amount).all()
+        result = reaches_multiple(stored, float(multiple), stored_high)
+        assert (result == expected).all()
+
+
+def test_float32_dollars_refuse_an_exact_multiple():
+    """The fault that reaches_multiple avoids, at 1.25 x $1,024.68 = $1,280.85."""
+    base, high = np.float32([1_280.85]), np.float32([1_024.68])
+    assert not (base >= 1.25 * high).any()
+    assert reaches_multiple(whole_cents(base), 1.25, whole_cents(high)).all()

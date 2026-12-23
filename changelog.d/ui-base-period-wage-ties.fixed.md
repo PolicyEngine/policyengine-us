@@ -1,0 +1,1 @@
+Compare unemployment insurance base-period wages with a multiple of the high quarter in whole cents, so that a claimant exactly at the line in Florida, Iowa, Indiana, Michigan, North Dakota, Oregon, Vermont, Wyoming or the District of Columbia is not refused.

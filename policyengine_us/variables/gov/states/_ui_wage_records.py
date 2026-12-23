@@ -138,6 +138,27 @@ def _read(amount):
         return nearest_cents(stored), reading_error_cents(stored), valid
 
 
+def whole_cents(amount):
+    """Read stored float32 dollar amounts as float64 whole cents, for comparing wages.
+
+    Exact for every whole-cent amount below $131,072. Above that, float32 itself
+    can be off by a cent or more; the module docstring gives the bound.
+    """
+    return np.round(np.asarray(amount, dtype=np.float64) * 100)
+
+
+def reaches_multiple(wage_cents, multiple, other_wage_cents):
+    """Whether wages are at least a multiple of other wages, both in whole cents.
+
+    Comparing float32 dollars instead can refuse wages exactly at the line: at
+    1.25 times $1,024.68, $1,280.85 is stored just below it and the product just
+    above. A required amount with a fraction of a cent is not rounded down. The
+    rounding to a millionth of a cent only removes float64 noise, as from 1.4 or
+    0.4, which binary floats cannot hold.
+    """
+    return wage_cents >= np.round(multiple * other_wage_cents, 6)
+
+
 def ui_wage_record_fits(
     base_period_wages,
     high_quarter_wages,
