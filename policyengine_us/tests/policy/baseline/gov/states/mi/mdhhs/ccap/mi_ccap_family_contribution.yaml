@@ -636,7 +636,9 @@
     mi_ccap_family_contribution: 15
 
 # Between determinations the contribution can fall but not rise, except through
-# a provider change (BAM 220 pp.1-2 and 10-11; 45 CFR 98.21(a)(3)).
+# a provider change (BAM 220 pp.1-2 and 10-11; 45 CFR 98.21(a)(3)). An approval
+# in October 2026 runs through October 2027, the redetermination month (BAM 220
+# p.18, BAM 210 p.13), so a new contribution starts in November 2027.
 
 - name: Case 19, verified temporary excess income keeps the contribution set at application.
   period: 2026
@@ -721,10 +723,10 @@
       2027-12: true
     mi_ccap_family_contribution:
       2026-10: 15  # Application at 3,000.
-      2027-08: 15  # Month 11: the temporary increase does not raise it.
-      2027-09: 15  # Month 12, the last before redetermination.
-      2027-10: 78  # Redetermination: the highest level (BAM 210 p.21).
-      2027-11: 78
+      2027-08: 15  # The temporary increase does not raise it.
+      2027-09: 15
+      2027-10: 15  # Redetermination month, the last under the approval.
+      2027-11: 78  # The highest level (BAM 210 p.21).
       2027-12: 15  # Back to 3,000: a decrease applies (BAM 220 p.10).
 
 - name: Case 21, a contribution that falls does not rise again until redetermination.
@@ -746,7 +748,7 @@
     spm_units:
       spm_unit:
         members: [parent, infant]
-        mi_ccap_countable_income: {2026-12: 1_500}
+        mi_ccap_countable_income: {2026-12: 1_500, 2027-11: 4_100}
         mi_ccap_enrolled: {2026-10: false, 2026-11: true, 2026-12: true, 2027: true}
     households:
       household:
@@ -758,8 +760,10 @@
       2026-11: 15
       2026-12: 0  # 1,500 <= 1,803.
       2027-01: 0  # 3,000 again.
-      2027-09: 0  # Month 12.
-      2027-10: 15  # Redetermination at 3,000.
+      2027-10: 0  # Redetermination month, the last under the approval.
+      # October's 3,000 sets 15. November's increase to 4,100 comes after the
+      # redetermination, so it does not raise the contribution to 45.
+      2027-11: 15
 
 - name: Case 22, a move to a lower-rated provider ends the waiver at the contribution set at application.
   period: 2026
@@ -823,8 +827,8 @@
     mi_ccap_family_contribution:
       2026-10: 0
       2026-11: 0
-      2027-09: 0  # Month 12.
-      2027-10: 15  # Redetermination at 3,000.
+      2027-10: 0  # Redetermination month, the last under the approval.
+      2027-11: 15  # 3,000 at redetermination.
 
 - name: Case 24, added children pay the amount set at application, up to the family limit set then.
   period: 2026

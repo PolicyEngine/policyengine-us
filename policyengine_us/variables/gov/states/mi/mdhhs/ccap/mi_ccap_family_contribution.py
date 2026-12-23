@@ -54,8 +54,6 @@ def _months_since_determination(spm_unit, period):
     # Consecutive enrolled months form one stretch of eligibility. It starts in
     # the application month when that month is reported as not yet enrolled and
     # the family was eligible in it, and otherwise in the first enrolled month.
-    # Each redetermination starts a new 12-month period. We don't track the
-    # later redetermination that adding a child allows (BAM 220 pp.17-19).
     months = np.zeros(spm_unit.count, dtype=int)
     continuing = spm_unit("mi_ccap_enrolled", period)
     month = period.last_month
@@ -67,7 +65,11 @@ def _months_since_determination(spm_unit, period):
         months += continuing & determined
         continuing = continuing & enrolled
         month = month.last_month
-    return months % MONTHS_IN_YEAR
+    # An approval runs through the same month of the next year, when the agency
+    # redetermines the family (BAM 220 p.18, BAM 210 p.13). The next month is
+    # the first under the new determination. We don't track the later
+    # redetermination that adding a child allows (BAM 220 pp.17-19).
+    return where(months > 0, (months - 1) % MONTHS_IN_YEAR + 1, 0)
 
 
 class mi_ccap_family_contribution(Variable):
@@ -82,7 +84,8 @@ class mi_ccap_family_contribution(Variable):
         "https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/706.pdf#page=2",
         # PDF pages 1-2, 10-11, 16-19
         "https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BAM/220.pdf#page=1",
-        "https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BAM/210.pdf#page=21",
+        # PDF pages 13, 21
+        "https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BAM/210.pdf#page=13",
         "https://www.law.cornell.edu/cfr/text/45/98.21#a_3",
     )
 
@@ -102,7 +105,7 @@ class mi_ccap_family_contribution(Variable):
         # approved at redetermination sets the highest level, which is where
         # the schedule puts income above the exit limit.
         months = _months_since_determination(spm_unit, period)
-        for offset in range(1, MONTHS_IN_YEAR):
+        for offset in range(1, MONTHS_IN_YEAR + 1):
             carried = months >= offset
             if not carried.any():
                 break
