@@ -32422,6 +32422,31 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12191
   state: ruled
   note: When both spouses are monetarily eligible the model credits every allowance to the tax-unit head and pays the other spouse none; the statute does not say which spouse receives them. The $5 child amount is payable "if such eligible employe has no spouse"; read literally, a claimant whose spouse also qualifies has a spouse and would get no $5 child amount. The model instead follows the guide's wording ("If you have no dependent spouse, you can receive $5 weekly for one dependent child, plus $3 weekly for a second dependent child"), so the head receives $5 + $3. Because the model treats every spouse who does not qualify as a dependent spouse, the two wordings differ only for couples in which both spouses qualify. The guide also defines a dependent child as an "unmarried child, stepchild or adopted child who is under 18 years of age", while section 404(e)(3) says "any child or stepchild"; the model does not test the child's marital status. PolicyEngine follows the statute's 'only one of them' and credits the allowances to the tax-unit head. For the first child, it reads 'has no spouse' with the guide as having no dependent spouse, so that a couple in which both spouses qualify still receives the $5 amount; read literally, the household would lose the $5 amount that neither spouse could then receive.
+- id: us-pa:ui-requalifying-exact-amount
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does a claimant whose wages since the earlier benefit year began equal exactly six times that year's weekly benefit rate meet Pennsylvania's test for a new benefit year?
+  sources:
+  - kind: statute
+    citation: Pennsylvania Unemployment Compensation Law § 4(w)(2), 43 P.S. § 753(w)(2), General Assembly consolidated text, PDF page 18
+    url: https://www.palegis.us/statutes/unconsolidated/law-information/view-statute?txtType=PDF&SessYr=1936&ActNum=0001.&SessInd=2#page=18
+  - kind: guidance
+    citation: Pennsylvania Department of Labor & Industry, Benefit Year End (UC benefit guide)
+    url: https://www.pa.gov/agencies/dli/resources/for-claimants-workers/benefits-information/benefit-guide/benefit-year-end.html
+  readings:
+    statute: 'Yes. The claimant must have "worked and earned wages in ''employment'' as defined in this act in an amount equal to or in excess of six (6) times his weekly benefit rate in effect during such preceding benefit year."'
+    other: 'No, read literally. The page says "multiply your weekly benefit amount by six. If you have earned more than that amount (excluding wages from self-employment) in total, since filing your initial claim for benefits, then you must reapply for benefits."'
+  example: A claimant had a $495 weekly benefit rate in the earlier benefit year and applies again in 2026 with highest quarterly wages of $7,500 and base-year wages of $12,000, a $295 rate. Wages since the earlier year began are $2,970, exactly 6 × $495. The statute counts that as enough, and 11 weeks of unemployment pay 10 × $285 = $2,850. The page's words pay nothing.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/pa/dli/unemployment_insurance/pa_ui_meets_requalifying_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12808
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The same page also says "earned 6 times your weekly benefit rate", so the agency's wording is loose and does not dispute the multiple.
 - id: us-pa:ui-benefit-table-repeated-588-rate
   program: unemployment-insurance
   years:
