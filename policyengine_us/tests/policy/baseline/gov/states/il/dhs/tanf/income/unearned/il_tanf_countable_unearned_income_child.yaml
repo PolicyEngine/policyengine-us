@@ -56,6 +56,35 @@
     # The parent and participating child receive $631 - $0 = $631.
     il_tanf: 631
 
+- name: Exclude the interest of a foster child
+  period: 2026-10
+  input:
+    people:
+      parent: *parent
+      child: *child
+      foster_child:
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+        is_in_foster_care: true
+        taxable_interest_income: {2026: 8_400}
+    tax_units:
+      tax_unit: {members: [parent, child, foster_child]}
+    spm_units:
+      spm_unit: {members: [parent, child, foster_child]}
+    households:
+      household: {members: [parent, child, foster_child], state_code: {2026: IL}}
+  output:
+    # PM 04-01-02-a leaves DCFS wards on foster care assistance out of the unit.
+    il_tanf_payment_eligible_child: [false, true, false]
+    il_tanf_assistance_unit_size: 2
+    # The foster child's $8,400 / 12 = $700 is excluded from both budgets.
+    il_tanf_gross_unearned_income: [0, 0, 700]
+    il_tanf_countable_unearned_income: 0
+    il_tanf_countable_income_for_initial_eligibility: 0
+    il_tanf_countable_income_for_grant_calculation: 0
+    # The parent and their own child receive $631.
+    il_tanf: 631
+
 - name: A child's capital loss cannot offset a parent's interest
   period: 2026-10
   input:

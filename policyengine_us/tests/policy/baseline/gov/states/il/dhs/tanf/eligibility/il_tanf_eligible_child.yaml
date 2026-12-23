@@ -34,3 +34,14 @@
     state_code: IL
   output:
     il_tanf_eligible_child: true
+
+- name: A child on foster care assistance is not eligible for TANF
+  period: 2026-10
+  input:
+    age: {2026: 8}
+    is_tax_unit_dependent: {2026: true}
+    is_in_foster_care: true
+    state_code: {2026: IL}
+  output:
+    # 89 Ill. Adm. Code 112.300(h).
+    il_tanf_eligible_child: false

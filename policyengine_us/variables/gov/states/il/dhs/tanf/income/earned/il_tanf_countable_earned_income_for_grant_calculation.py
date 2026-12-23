@@ -16,6 +16,7 @@ class il_tanf_countable_earned_income_for_grant_calculation(Variable):
     reference = (
         "https://www.dhs.state.il.us/page.aspx?item=15864",
         "https://www.dhs.state.il.us/page.aspx?item=15882",
+        "https://www.dhs.state.il.us/page.aspx?item=15884",  # PM 10-04-02
         "https://www.dhs.state.il.us/page.aspx?item=15885",
     )
     defined_for = StateCode.IL
@@ -53,12 +54,14 @@ class il_tanf_countable_earned_income_for_grant_calculation(Variable):
         disregard = p.income.disregard.rate * included_earnings
 
         # WAG 10-04-02 counts excluded dependents under 18 for diversion
-        # without adding them to the payable assistance unit.
+        # without adding them to the payable assistance unit. PM 10-04-02 limits
+        # them to children the parent is responsible for, not foster children.
         excluded_child = (
             person("is_tax_unit_dependent", period)
             & (person("age_in_month", period) < p.age_threshold.minor_child)
             & ~person("il_tanf_payment_eligible_child", period)
             & ~receives_ssi
+            & ~person("is_in_foster_care", period)
         )
         excluded_count = spm_unit.sum(excluded_parent | excluded_child)
         unit_size = spm_unit("il_tanf_assistance_unit_size", period)
