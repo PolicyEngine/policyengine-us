@@ -81,7 +81,9 @@ class vt_ccfap(Variable):
         split_bill = (unit_bill > 0) & ~itemizes
         shares_bill = (
             where(
-                unit_has_schedule, child_attends | (after_school & is_child), is_child
+                unit_has_schedule,
+                child_attends | (after_school & is_child),
+                person("shares_childcare_bill", year),
             )
             & ~reports_charge
         )
