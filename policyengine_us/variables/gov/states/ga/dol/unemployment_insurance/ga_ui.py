@@ -136,10 +136,12 @@ class ga_ui(Variable):
       incomes when carried over, so enter it even if it has not changed.
     - For a different claim, enter that claim's own history. If the claim
       described before it set up a benefit year, that year is now the earlier
-      one, even if it paid nothing. As the model reads the law, a claim refused
-      under this test set up none, so keep the history from before it and add
-      insured wages earned since. Set the history inputs to false and zero only
-      if no Georgia benefit year came before.
+      one, even if it paid nothing. As the model reads the law, a claim
+      refused under this test set up none, so keep the history from before it
+      and add insured wages earned since. Enter every history input again,
+      with false or zero for one that does not apply: each keeps the last
+      value entered. Set the history inputs to false and zero only if no
+      Georgia benefit year came before.
     - The law fixes the minimum and maximum weekly benefit amounts, and the
       unemployment rate that sets the number of weeks, by when a claim was
       filed or its benefit year began. The model uses the simulated year's.
