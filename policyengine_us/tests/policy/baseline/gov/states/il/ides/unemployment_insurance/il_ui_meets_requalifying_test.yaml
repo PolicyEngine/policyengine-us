@@ -628,9 +628,10 @@
         state_code: {2026: IL, 2027: IL}
   output:
     # This checks only how the inputs carry over. The 705 was earned in the third
-    # quarter of 2025. The base-period wages grow with incomes and the pay does not. Any
-    # growth of 0.1% or more lifts 500 to 501, the weekly benefit amount to 236 and the
-    # test to 708.
+    # quarter of 2025. The base-period wages grow with incomes and the pay does not.
+    # Growth of just 0.1% is enough: it lifts 500 to 501, the weekly benefit amount to
+    # 236 and the test to 708. The model's growth, which changes with its income
+    # projections, is larger, so all three are higher still.
     unemployment_insurance_wages_since_prior_benefit_year: 705
     il_ui_meets_base_period_test: true
     il_ui_meets_requalifying_test: false
@@ -711,3 +712,61 @@
     il_ui_meets_requalifying_test: true
     il_ui_monetarily_eligible: true
     il_ui: 2_350
+
+- name: Case 36, a payment reduced for part-time earnings does not lower the test.
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 8_000
+    il_ui_second_high_quarter_wages: 5_000
+    il_ui_base_period_wages: 13_000
+    weeks_unemployed: 2
+    il_ui_gross_weekly_earnings: 150
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_wages_since_prior_benefit_year: 700
+  output:
+    # The claimant earned 400 before the claim and 150 in each of the two weeks claimed,
+    # then went back to full-time work: 700. The test is 3 x 235 = 705. Three times the
+    # reduced payment, 203 as in Case 26, would be 609.
+    il_ui_weekly_benefit_amount: 235
+    il_ui_meets_requalifying_test: false
+    il_ui_monetarily_eligible: false
+    il_ui_weekly_payable: 0
+    il_ui: 0
+
+- name: Case 37, an average weekly wage just above a whole dollar rounds down.
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 8_001
+    il_ui_second_high_quarter_wages: 5_000
+    il_ui_base_period_wages: 13_001
+    weeks_unemployed: 11
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_wages_since_prior_benefit_year: 705
+  output:
+    # Section 401(I)(B)(2) rounds the average "to the nearest dollar": 13,001 / 26 =
+    # 500.04, so 500. 47% of 500 is 235, and 3 x 235 = 705. Rounding up to 501 would
+    # give 236 and a test of 708.
+    il_ui_prior_average_weekly_wage: 500
+    il_ui_weekly_benefit_amount: 235
+    il_ui_meets_requalifying_test: true
+    il_ui: 2_350
+
+- name: Case 38, an average weekly wage halfway between two dollars rounds up.
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 8_013
+    il_ui_second_high_quarter_wages: 5_000
+    il_ui_base_period_wages: 13_013
+    weeks_unemployed: 11
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_wages_since_prior_benefit_year: 705
+  output:
+    # 13,013 / 26 = 500.50, "equally near 2 multiples of one dollar", so 501. 47% of 501
+    # is 235.47, rounded up to 236, and 3 x 236 = 708 > 705.
+    il_ui_prior_average_weekly_wage: 501
+    il_ui_weekly_benefit_amount: 236
+    il_ui_meets_requalifying_test: false
+    il_ui: 0

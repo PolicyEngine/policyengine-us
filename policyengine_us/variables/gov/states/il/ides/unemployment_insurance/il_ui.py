@@ -127,9 +127,10 @@ class il_ui(Variable):
       a continuing claim: in each calendar year the model charges a new waiting
       week and gives a new maximum benefit, whatever the claim has already
       used.
-    - Claims that run into 2029 or 2030: the 47% weekly benefit rate falls to
-      40.8% for benefit years that begin in 2029 only, but the model uses the
-      simulated year's rate. So the test is too low in 2029 for a claim that
+    - Claims that run into 2029 or 2030: the 47% rate, which sets the weekly
+      benefit amount and its maximum, falls to 40.8% for benefit years that
+      begin in 2029 only (§ 401(I)(B)), but the model uses the simulated
+      year's rate for both. So the test is too low in 2029 for a claim that
       began in 2028, and too high in 2030 for one that began in 2029, unless
       both rates give the $51 minimum. By law the maximum weekly benefit
       amount can change each January 1, even within a benefit year

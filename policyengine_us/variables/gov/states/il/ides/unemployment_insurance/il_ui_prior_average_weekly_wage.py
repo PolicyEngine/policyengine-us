@@ -3,7 +3,8 @@ from policyengine_us.model_api import *
 
 class il_ui_prior_average_weekly_wage(Variable):
     documentation = """
-    Average weekly insured wages in the two highest quarters, rounded half up.
+    Insured wages in the two highest quarters divided by 26, rounded to the
+    nearest dollar, with an exact half rounded up (820 ILCS 405/401(I)(B)(2)).
     """
 
     value_type = float
