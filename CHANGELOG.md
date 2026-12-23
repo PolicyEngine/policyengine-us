@@ -1,3 +1,11 @@
+## [2.242.10] - 2026-12-23
+
+### Changed
+
+- Price Medicaid enrollees under 65 at MACPAC's disabled average only when they have a program disability: they meet the SSI disability criteria, are blind, or report SSI or Social Security disability benefits. `is_disabled`, which the microdata sets from six survey difficulty questions or reported SSI, no longer counts; `is_blind` still does. For members of that group without Medicare, the price now starts from the state's disabled anchor, with no age adjustment from Marketplace premiums. Employer coverage still lowers it. Recompute any stored `medicaid_slcsp_relative_cost_index`.
+- Let the bracket threshold test follow how newer policyengine-core versions build scales.
+
+
 ## [2.242.9] - 2026-12-23
 
 ### Changed
