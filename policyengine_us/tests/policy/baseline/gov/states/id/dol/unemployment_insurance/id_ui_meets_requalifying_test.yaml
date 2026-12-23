@@ -1,0 +1,483 @@
+# Idaho Code § 72-1366(16): a claimant paid in the prior benefit year needs pay
+# for work done since that year began of at least 6 x that year's weekly benefit
+# amount.
+#
+# Dates, unless noted: the prior benefit year began Sunday, February 2, 2025 and
+# ended Saturday, January 31, 2026. The new claim is filed in the week of Sunday,
+# February 1, 2026, so its base period is October 2024 to September 2025. Only
+# October-December 2024 and January 1 to February 1, 2025 can hold pay from
+# before the prior year began. Pay for later work can fall in February-September
+# 2025, inside the base period, and in October 2025 to January 2026, after it.
+#
+# Wages, unless noted: $5,200 in October-December 2024 and $2,600 in January
+# 2025, all before the prior year began. Weekly benefit amount (WBA) = floor(5,200
+# / 26) = 200. Base-period wages 7,800 >= 1.25 x 5,200 = 6,500, and 5,200 >=
+# 1,872. The ratio 1.5 gives 10 weeks, so the maximum is 2,000. Six weeks out of
+# work pay (6 - 1) x 200 = 1,000. The prior WBA is $300, so the test is 6 x 300 =
+# 1,800. Pay since February 2, 2025 was all earned in October 2025 to January 2026.
+
+- name: Case 1, pay exactly 6 x the prior weekly benefit amount.
+  period: 2026
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 5_200
+    id_ui_base_period_wages: 7_800
+    weeks_unemployed: 6
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 300
+    unemployment_insurance_wages_since_prior_benefit_year: 1_800
+  output:
+    # 1,800 >= 6 x 300 = 1,800. No insured wages are entered, so none of the pay
+    # has to come from covered work.
+    id_ui_meets_requalifying_test: true
+    id_ui_monetarily_eligible: true
+    id_ui: 1_000
+
+- name: Case 2, pay one cent below 6 x the prior weekly benefit amount.
+  period: 2026
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 5_200
+    id_ui_base_period_wages: 7_800
+    weeks_unemployed: 6
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 300
+    unemployment_insurance_wages_since_prior_benefit_year: 1_799.99
+  output:
+    # 1,799.99 < 1,800. The § 72-1367(1) wage tests are met and the WBA stays 200,
+    # but nothing is paid.
+    id_ui_meets_requalifying_test: false
+    id_ui_monetarily_eligible: false
+    id_ui_weekly_benefit_amount: 200
+    id_ui_weekly_payable: 0
+    id_ui: 0
+
+- name: Case 3, a new weekly benefit amount above the prior one does not raise the test.
+  period: 2026
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 5_200
+    id_ui_base_period_wages: 7_800
+    weeks_unemployed: 6
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 150
+    unemployment_insurance_wages_since_prior_benefit_year: 900
+  output:
+    # 900 = 6 x 150, below 6 x the new 200 = 1,200.
+    id_ui_meets_requalifying_test: true
+    id_ui_monetarily_eligible: true
+    id_ui: 1_000
+
+- name: Case 4, a new weekly benefit amount below the prior one does not lower the test.
+  period: 2026
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 5_200
+    id_ui_base_period_wages: 7_800
+    weeks_unemployed: 6
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 300
+    unemployment_insurance_wages_since_prior_benefit_year: 1_200
+  output:
+    # 6 x the new 200 = 1,200 would pass; 6 x 300 = 1,800 does not.
+    id_ui_meets_requalifying_test: false
+    id_ui_monetarily_eligible: false
+    id_ui: 0
+
+- name: Case 5, a requalified claimant one cent below the high-quarter minimum.
+  period: 2026
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 1_871.99
+    id_ui_base_period_wages: 4_000
+    weeks_unemployed: 6
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 72
+    unemployment_insurance_wages_since_prior_benefit_year: 1_128.01
+  output:
+    # Quarters of $1,871.99 (October-December 2024), $1,000 (January 2025) and
+    # $1,128.01 (April-June 2025). The last is also the pay since the prior year
+    # began: 1,128.01 >= 6 x 72 = 432. 4,000 >= 1.25 x 1,871.99 = 2,339.99. Only
+    # 1,871.99 < 1,872 fails.
+    id_ui_meets_requalifying_test: true
+    id_ui_monetarily_eligible: false
+    id_ui: 0
+
+- name: Case 6, a requalified claimant one cent below 1.25 x high-quarter wages.
+  period: 2026
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 5_200
+    id_ui_base_period_wages: 6_499.99
+    weeks_unemployed: 6
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 300
+    unemployment_insurance_wages_since_prior_benefit_year: 1_800
+  output:
+    # Quarters of $5,200 and $1,299.99. 5,200 >= 1,872, but 6,499.99 < 1.25 x 5,200
+    # = 6,500.
+    id_ui_meets_requalifying_test: true
+    id_ui_monetarily_eligible: false
+    id_ui: 0
+
+- name: Case 7, a prior benefit year that paid nothing needs no new pay.
+  period: 2026
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 5_200
+    id_ui_base_period_wages: 7_800
+    weeks_unemployed: 6
+    unemployment_insurance_received_in_prior_benefit_year: false
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 300
+    unemployment_insurance_wages_since_prior_benefit_year: 0
+  output:
+    # The statute asks for new pay only after a year "during which he received
+    # benefits".
+    id_ui_meets_requalifying_test: true
+    id_ui_monetarily_eligible: true
+    id_ui: 1_000
+
+- name: Case 8, a first claim, with no history entered.
+  period: 2026
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 5_200
+    id_ui_base_period_wages: 7_800
+    weeks_unemployed: 6
+  output:
+    # The defaults describe a first claim.
+    id_ui_meets_requalifying_test: true
+    id_ui_monetarily_eligible: true
+    id_ui: 1_000
+
+- name: Case 9, benefits paid in the prior benefit year, with no prior amount entered.
+  period: 2026
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 5_200
+    id_ui_base_period_wages: 7_800
+    weeks_unemployed: 6
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_wages_since_prior_benefit_year: 5_000
+  output:
+    # An incomplete entry: a paid benefit year has a WBA. 6 x 0 = 0 must not pass
+    # every claimant.
+    id_ui_meets_requalifying_test: false
+    id_ui_monetarily_eligible: false
+    id_ui: 0
+
+- name: Case 10, insured wages entered alone count.
+  period: 2026
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 5_200
+    id_ui_base_period_wages: 7_800
+    weeks_unemployed: 6
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 300
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_800
+  output:
+    # 1,800 = 6 x 300.
+    id_ui_meets_requalifying_test: true
+    id_ui_monetarily_eligible: true
+    id_ui: 1_000
+
+- name: Case 11, insured wages are part of the pay from any work and do not add to it.
+  period: 2026
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 5_200
+    id_ui_base_period_wages: 7_800
+    weeks_unemployed: 6
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 300
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+    unemployment_insurance_wages_since_prior_benefit_year: 1_500
+  output:
+    # The larger is 1,500 < 1,800. The sum, 2,500, would pass.
+    id_ui_meets_requalifying_test: false
+    id_ui_monetarily_eligible: false
+    id_ui: 0
+
+- name: Case 12, pay from any work above the insured wages counts in full.
+  period: 2026
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 5_200
+    id_ui_base_period_wages: 7_800
+    weeks_unemployed: 6
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 300
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+    unemployment_insurance_wages_since_prior_benefit_year: 1_800
+  output:
+    # $1,000 from covered work and $800 from other work. The insured 1,000 alone
+    # would fail.
+    id_ui_meets_requalifying_test: true
+    id_ui_monetarily_eligible: true
+    id_ui: 1_000
+
+- name: Case 13, insured wages above the any-work amount entered count in full.
+  period: 2026
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 5_200
+    id_ui_base_period_wages: 7_800
+    weeks_unemployed: 6
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 300
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_800
+    unemployment_insurance_wages_since_prior_benefit_year: 1_000
+  output:
+    # A conflicting entry on purpose: insured wages are part of the pay from any
+    # work. The larger, 1,800, is read.
+    id_ui_meets_requalifying_test: true
+    id_ui_monetarily_eligible: true
+    id_ui: 1_000
+
+- name: Case 14, pay since the prior year began above all base-period wages.
+  period: 2026
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 2_000
+    id_ui_base_period_wages: 2_500
+    weeks_unemployed: 6
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 590
+    unemployment_insurance_wages_since_prior_benefit_year: 3_540
+  output:
+    # Quarters of $2,000 (October-December 2024) and $500 (January 2025); 2,500 =
+    # 1.25 x 2,000. The $3,540 was earned after the base period, which does not
+    # limit it: 3,540 = 6 x 590. WBA = floor(2,000 / 26) = 76; (6 - 1) x 76 = 380,
+    # below 10 x 76 = 760.
+    id_ui_meets_requalifying_test: true
+    id_ui_monetarily_eligible: true
+    id_ui_weekly_benefit_amount: 76
+    id_ui: 380
+
+- name: Case 15, a new claim at the maximum keeps the test on the prior amount.
+  period: 2026
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 16_224
+    id_ui_base_period_wages: 21_224
+    weeks_unemployed: 6
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 590
+    unemployment_insurance_wages_since_prior_benefit_year: 3_540
+  output:
+    # Quarters of $16,224 and $5,000; 21,224 >= 1.25 x 16,224 = 20,280. WBA 16,224 /
+    # 26 = 624, the 2026 maximum. 3,540 = 6 x 590, the 2025 maximum; 6 x 624 =
+    # 3,744 would fail. (6 - 1) x 624 = 3,120, below 10 x 624 = 6,240.
+    id_ui_meets_requalifying_test: true
+    id_ui_monetarily_eligible: true
+    id_ui_weekly_benefit_amount: 624
+    id_ui: 3_120
+
+- name: Case 16, two claimants in one household, at the test and one cent below.
+  period: 2026
+  input:
+    people:
+      person1:
+        id_ui_high_quarter_wages: 5_200
+        id_ui_base_period_wages: 7_800
+        weeks_unemployed: 6
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 72
+        unemployment_insurance_wages_since_prior_benefit_year: 432
+      person2:
+        id_ui_high_quarter_wages: 5_200
+        id_ui_base_period_wages: 7_800
+        weeks_unemployed: 6
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 72
+        unemployment_insurance_wages_since_prior_benefit_year: 431.99
+    households:
+      household:
+        members: [person1, person2]
+        state_code: ID
+  output:
+    # $72 is the smallest WBA. 6 x 72 = 432 for each person's own pay.
+    id_ui_meets_requalifying_test: [true, false]
+    id_ui_monetarily_eligible: [true, false]
+    id_ui: [1_000, 0]
+
+- name: Case 17, work after filing meets the test at the end of week 4 of 10.
+  period: 2026
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 5_200
+    id_ui_base_period_wages: 7_800
+    weeks_unemployed: 6
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 300
+    unemployment_insurance_wages_since_prior_benefit_year: 1_800
+  output:
+    # $1,500 at filing and $300 for work in the four weeks after it. id_ui says to
+    # count only the 6 weeks after that, the waiting week included: (6 - 1) x 200 =
+    # 1,000.
+    id_ui_meets_requalifying_test: true
+    id_ui_monetarily_eligible: true
+    id_ui: 1_000
+
+- name: Case 18, a part-time job kept during the claim counts.
+  period: 2026
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 5_200
+    id_ui_base_period_wages: 7_800
+    id_ui_gross_weekly_earnings: 150
+    weeks_unemployed: 6
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 300
+    unemployment_insurance_wages_since_prior_benefit_year: 1_800
+  output:
+    # The job began November 9, 2025, 12 weeks before the new claim: 12 x 150 =
+    # 1,800. Weekly payable 200 - (150 - 200 / 2) = 150. (6 - 1) x 150 = 750.
+    id_ui_meets_requalifying_test: true
+    id_ui_monetarily_eligible: true
+    id_ui_weekly_payable: 150
+    id_ui: 750
+
+- name: Case 19, pay counts from the Sunday of the week the prior claim was filed.
+  period: 2026
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 5_200
+    id_ui_base_period_wages: 6_600
+    weeks_unemployed: 6
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 200
+    unemployment_insurance_wages_since_prior_benefit_year: 1_200
+  output:
+    # The prior claim was filed Wednesday, January 8, 2025, so its year began
+    # Sunday, January 5. The new claim is filed January 14, 2026, with the usual
+    # base period. Wages: $5,200 in October-December 2024, $200 on January 2-3,
+    # 2025, $200 on January 6-7 and $1,000 in June 2025. Pay since January 5 is 200
+    # + 1,000 = 1,200 = 6 x 200. Counting from Sunday, January 12 would leave 1,000
+    # and fail. 6,600 >= 1.25 x 5,200 = 6,500.
+    id_ui_meets_requalifying_test: true
+    id_ui_monetarily_eligible: true
+    id_ui: 1_000
+
+- name: Case 20, claim history entered for 2026 stays in the same dollars in 2027.
+  period: 2027
+  input:
+    people:
+      person1:
+        id_ui_high_quarter_wages: {2026: 5_200}
+        id_ui_base_period_wages: {2026: 7_800}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 300}
+        unemployment_insurance_wages_since_prior_benefit_year: {2026: 1_799.99}
+      person2:
+        id_ui_high_quarter_wages: {2026: 5_200}
+        id_ui_base_period_wages: {2026: 7_800}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 300}
+        unemployment_insurance_wages_since_prior_benefit_year: {2026: 1_800}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: ID, 2027: ID}
+  output:
+    # This checks only how the inputs carry over, not one claim's real history. The
+    # prior amount and the pay do not grow with incomes: 6 x 300 = 1,800, as in
+    # Cases 1 and 2. The base-period wages do grow, at one rate, so they stay 1.5 x
+    # the high quarter.
+    unemployment_insurance_received_in_prior_benefit_year: [true, true]
+    unemployment_insurance_prior_weekly_benefit_amount: [300, 300]
+    unemployment_insurance_wages_since_prior_benefit_year: [1_799.99, 1_800]
+    id_ui_meets_requalifying_test: [false, true]
+    id_ui_monetarily_eligible: [false, true]
+
+- name: Case 21, a claim continued into 2027 meets the test with pay earned in January.
+  period: 2027
+  input:
+    people:
+      person1:
+        id_ui_high_quarter_wages: {2026: 5_200, 2027: 5_200}
+        id_ui_base_period_wages: {2026: 7_800, 2027: 7_800}
+        weeks_unemployed: {2026: 0, 2027: 6}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 300}
+        unemployment_insurance_wages_since_prior_benefit_year:
+          2026: 1_500
+          2027: 1_800
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: ID, 2027: ID}
+  output:
+    # The prior year began Sunday, November 2, 2025, and the new claim begins
+    # Sunday, November 1, 2026. Its base period is July 2025 to June 2026: $5,200 in
+    # July-September 2025 and $2,600 in October. Pay since November 2, 2025 is
+    # $1,500 in July-October 2026 and $300 in January 2027. The claimant is then
+    # out of work for 6 weeks. The base-period wages are entered again, so the WBA
+    # stays 200. (6 - 1) x 200 = 1,000.
+    id_ui_weekly_benefit_amount: 200
+    id_ui_meets_requalifying_test: true
+    id_ui_monetarily_eligible: true
+    id_ui: 1_000
+
+- name: Case 22, a 2025 claim at the maximum gets the 2026 maximum in 2026.
+  period: 2026
+  input:
+    people:
+      person1:
+        id_ui_high_quarter_wages: {2025: 16_224, 2026: 16_224}
+        id_ui_base_period_wages: {2025: 21_224, 2026: 21_224}
+        weeks_unemployed: {2025: 5, 2026: 5}
+        unemployment_insurance_received_in_prior_benefit_year: {2025: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2025: 300}
+        unemployment_insurance_wages_since_prior_benefit_year: {2025: 1_800}
+    households:
+      household:
+        members: [person1]
+        state_code: {2025: ID, 2026: ID}
+  output:
+    # This records a limit of the model that id_ui describes. The prior year began
+    # Sunday, December 1, 2024, and this claim Sunday, November 30, 2025, with 5 weeks
+    # in 2025 and 5 in 2026. Its base period is July 2024 to June 2025: $16,224 in
+    # July-September 2024 and $5,000 in October. The $1,800 was earned in July-October
+    # 2025. The law keeps the 2025 maximum of 590 and charges one waiting week, in
+    # 2025, so the 2026 weeks pay 5 x 590 = 2,950, within 10 weeks in all. The model
+    # uses 624 and charges a second one: (5 - 1) x 624 = 2,496. The test itself is
+    # unaffected.
+    id_ui_weekly_benefit_amount: 624
+    id_ui_meets_requalifying_test: true
+    id_ui_monetarily_eligible: true
+    id_ui: 2_496
+
+- name: Case 23, the test applies in 2025, the first year the model covers.
+  period: 2025
+  input:
+    people:
+      person1:
+        id_ui_high_quarter_wages: 5_200
+        id_ui_base_period_wages: 7_800
+        weeks_unemployed: 6
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_wages_since_prior_benefit_year: 1_800
+      person2:
+        id_ui_high_quarter_wages: 5_200
+        id_ui_base_period_wages: 7_800
+        weeks_unemployed: 6
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_wages_since_prior_benefit_year: 1_799.99
+    households:
+      household:
+        members: [person1, person2]
+        state_code: ID
+  output:
+    # Cases 1 and 2 a year earlier. The prior year began Sunday, February 4, 2024,
+    # and the new claim Sunday, February 2, 2025. Its base period is October 2023 to
+    # September 2024: $5,200 in October-December 2023 and $2,600 in January 2024. The
+    # pay since was earned in October 2024 to January 2025. 6 x 300 = 1,800. The 2025
+    # high-quarter minimum is also 1,872, and (6 - 1) x 200 = 1,000.
+    id_ui_meets_requalifying_test: [true, false]
+    id_ui_monetarily_eligible: [true, false]
+    id_ui: [1_000, 0]
