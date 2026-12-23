@@ -12,10 +12,8 @@ metadata:
   breakdown:
   - filing_status
   reference:
-  - title: Minnesota Statutes 290.0123 STANDARD DEDUCTION. Subd. 2.Additional amount for seniors or blind taxpayers.
+  - title: Minnesota Statutes 290.0123, Subds. 2 and 6, Additional Standard Deduction and Inflation Adjustment
     href: https://www.revisor.mn.gov/statutes/cite/290.0123#stat.290.0123.2
-  - title: Minnesota Statutes, 290.0123 Subd. 6.Inflation adjustment.
-    href: https://www.revisor.mn.gov/statutes/cite/290.0123#stat.290.0123.6
   - title: 2021 Minnesota M1 form instructions
     href: https://www.revenue.state.mn.us/sites/default/files/2023-12/m1_inst_21.pdf#page=12
   - title: 2022 Minnesota M1 form instructions
@@ -30,6 +28,8 @@ metadata:
     href: https://www.revenue.state.mn.us/sites/default/files/2025-12/inflation-adjusted-amounts-2026.pdf#page=1
   - title: 2026 Minnesota M1 form instructions, Standard Deduction Table for Line 4
     href: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1-inst-26_1.pdf#page=13
+  - title: Minnesota Department of Revenue, Tax Year 2027 Inflation-Adjusted Amounts, Additional Standard Deduction
+    href: https://www.revenue.state.mn.us/sites/default/files/2026-12/inflation-adjusted-amounts-2027.pdf#page=1
 
 JOINT:
   values:
@@ -39,6 +39,7 @@ JOINT:
     2024-01-01: 1_550
     2025-01-01: 1_550
     2026-01-01: 1_600
+    2027-01-01: 1_650
 HEAD_OF_HOUSEHOLD:
   values:
     2021-01-01: 1_650
@@ -47,6 +48,7 @@ HEAD_OF_HOUSEHOLD:
     2024-01-01: 1_950
     2025-01-01: 2_000
     2026-01-01: 2_000
+    2027-01-01: 2_100
 SURVIVING_SPOUSE:
   values:
     2021-01-01: 1_300
@@ -55,6 +57,7 @@ SURVIVING_SPOUSE:
     2024-01-01: 1_550
     2025-01-01: 1_550
     2026-01-01: 1_600
+    2027-01-01: 1_650
 SINGLE:
   values:
     2021-01-01: 1_650
@@ -63,6 +66,7 @@ SINGLE:
     2024-01-01: 1_950
     2025-01-01: 2_000
     2026-01-01: 2_000
+    2027-01-01: 2_100
 SEPARATE:
   values:
     2021-01-01: 1_300
@@ -71,3 +75,4 @@ SEPARATE:
     2024-01-01: 1_550
     2025-01-01: 1_550
     2026-01-01: 1_600
+    2027-01-01: 1_650

@@ -16,6 +16,12 @@
 # FPL exceeds TX's ~133% FPL age-6-18 Medicaid limit (CA's is ~266%); child2 keeps
 # Medicaid at the TX child per-enrollee anchor $5,110.69; aca_ptc and Head Start move to
 # TX benchmarks. All previously pinned under the incorrect California default.
+# aca_ptc (every signature) = $13,183.74/yr: the parents' Dallas County benchmark
+# less their contribution. The second-lowest silver plan's essential health
+# benefit premium is $667.44 a month at age 40 (CMS 2026 plan files), so
+# 12 x $667.44 x (1.5974 + 1.5660) / 1.6706 = $15,166.14 at ages 35 and 33.
+# $48,000 is 149% of the $32,150 poverty line for four; 4.13% (Rev. Proc.
+# 2025-25) of it is $1,982.40. The children have CHIP or Medicaid.
 - name: signature_30 (8 reqs)
   period: 2026
   absolute_error_margin: 0.1
@@ -184,7 +190,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 13734.22
+        aca_ptc: 13_183.74
         ctc_value: 3400.0
         eitc: 3769.5
     people:
@@ -437,7 +443,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 13734.22
+        aca_ptc: 13_183.74
         ctc_value: 3400.0
         eitc: 3769.5
     people:
@@ -698,7 +704,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 13734.22
+        aca_ptc: 13_183.74
         ctc_value: 3400.0
         eitc: 3769.5
     people:
@@ -938,7 +944,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 13734.22
+        aca_ptc: 13_183.74
         ctc_value: 3400.0
         eitc: 3769.5
     people:
@@ -1190,7 +1196,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 13734.22
+        aca_ptc: 13_183.74
         ctc_value: 3400.0
         eitc: 3769.5
     people:
@@ -1447,7 +1453,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 13734.22
+        aca_ptc: 13_183.74
         ctc_value: 3400.0
         eitc: 3769.5
     people:
@@ -1703,7 +1709,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 13734.22
+        aca_ptc: 13_183.74
         ctc_value: 3400.0
         eitc: 3769.5
     people:

@@ -25,29 +25,30 @@
     snap_excess_shelter_expense_deduction: 0 # No shelter costs reported.
     snap_max_allotment: 835 # (parameter for family of 4 in contiguous US).
 
-- name: Single person in CA at 200% of FPL passes BBCE and receives the minimum allotment plus the emergency allotment.
+- name: Single person in CA at 200% of FPL is eligible and gets the maximum with the emergency allotment.
   period: 2022-01
   input:
-    # FY 2022 uses the 2021 FPL of $12,880 for one person.
-    employment_income: 12_880 * 2
+    # SNAP uses the 2021 guideline, $12,880, until October 2022.
+    employment_income:
+      2022: 12_880 * 2
     state_code_str: CA
   output:
-    # Gross income of $2,146.67 a month is within California's 200% BBCE
-    # limit, so the person is eligible. The normal allotment is the $20
-    # minimum, and California's emergency allotment raises it to the $250
-    # maximum. The time limit was suspended in January 2022 (Public Law
-    # 116-127, section 2301).
+    # California's broad-based eligibility has no net income test.
+    meets_snap_net_income_test: false
     is_snap_eligible: true
+    snap_normal_allotment: 20 # The minimum for one or two people.
+    snap_emergency_allotment: 230 # $250 - $20
     snap: 250
 
-- name: Single person in CA at 200% of FPL + $1 a month is ineligible.
+- name: Single person in CA above 200% of FPL is ineligible.
   period: 2022-01
   input:
-    employment_income: 12_880 * 2 + 12
+    # The monthly limit is 200% of $12,880 / 12, or $2,146.67.
+    employment_income:
+      2022: 2_147 * 12
     state_code_str: CA
   output:
-    # Gross income of $2,147.67 a month is above California's 200% BBCE
-    # limit and the 130% federal limit.
+    meets_tanf_non_cash_gross_income_test: false
     is_snap_eligible: false
     snap: 0
 
@@ -157,10 +158,13 @@
         members: [person_1]
         state_code: ID
   output:
-    # Idaho exempts a household with an elderly or disabled member from the
-    # gross income limit but not from the net income limit (IDAPA
-    # 16.03.04.532 and 16.03.04.549), so this household is not conferred
-    # categorical eligibility and does not receive the minimum allotment.
+    # Gross income of $2,000 a month is above Idaho's 130% BBCE limit of
+    # $1,579.50 (2023 guideline), so the household is not BBCE. Under the
+    # regular rules Idaho exempts a household with an elderly or disabled
+    # member from the gross income limit but not from the net income limit
+    # (IDAPA 16.03.04.532 and 16.03.04.549), and net income above the net
+    # standard leaves it ineligible.
+    is_tanf_non_cash_eligible: false
     is_snap_eligible: false
     snap: 0
 
@@ -210,7 +214,7 @@
     is_snap_eligible: true
     snap: 23
 
-- name: Idaho parent and child with unemployment compensation above the net income limit are ineligible.
+- name: Idaho parent and child with unemployment compensation above the net income limit get the minimum allotment.
   period: 2026-01
   input:
     people:
@@ -228,13 +232,17 @@
         members: [parent, child]
         state_code: ID
   output:
-    # Gross income of $2,200 a month is within Idaho's 130% BBCE limit, but
-    # net income of $1,991 is above the two-person FY 2026 net standard of
-    # $1,763. Broad-based categorically eligible households stay subject to
-    # the net income standard (IDAPA 16.03.04.010.09 and 16.03.04.549), so
-    # this household does not receive the minimum allotment.
-    is_snap_eligible: false
-    snap: 0
+    # Gross income of $2,200 a month is within Idaho's 130% BBCE limit of
+    # $2,291.25, so the household is BBCE. Net income of $1,991 is above the
+    # two-person FY 2026 net standard of $1,763, but IDAPA 16.03.04.010.09's
+    # statement that BBCE participants stay subject to the net standard
+    # binds households already BBCE, which 7 CFR 273.9(a) frees from it.
+    # The $546 two-person maximum less 30% of $1,991 ($598) is below zero,
+    # so the household gets the FY 2026 minimum allotment of $24.
+    is_tanf_non_cash_eligible: true
+    meets_snap_categorical_eligibility: true
+    is_snap_eligible: true
+    snap: 24
 
 - name: Minnesota person aged 70 under 200% of the poverty level with net income above the limit is eligible in January 2026.
   period: 2026-01
@@ -305,7 +313,7 @@
     is_snap_eligible: false
     snap: 0
 
-- name: Mississippi parent and child with unemployment compensation above the net income limit are ineligible in January 2018.
+- name: Mississippi parent and child with unemployment compensation above the net income limit get the minimum allotment in January 2018.
   period: 2018-01
   input:
     people:
@@ -324,12 +332,18 @@
         state_code:
           2018: MS
   output:
-    # Gross income of $1,700 a month is within the 130% BBCE limit, but net
-    # income of $1,540 is above the two-person FY 2018 net standard of
-    # $1,354, which BBCE households still had to meet (MDHS SNAP Manual,
-    # Volume V, pages 5000 and 6101).
-    is_snap_eligible: false
-    snap: 0
+    # Gross income of $1,700 a month is within the 130% BBCE limit of
+    # $1,759.33, so the household is BBCE. Net income of $1,540 ($1,700 less
+    # the $160 deduction) is above the two-person FY 2018 net standard of
+    # $1,354, but the manual's net standard (MDHS SNAP Manual, Volume V,
+    # pages 5000 and 6101) binds households already BBCE, which 7 CFR
+    # 273.9(a) frees from it. The $352 two-person maximum less 30% of $1,540
+    # ($462) is below zero, so the household gets the FY 2018 minimum
+    # allotment of $15.
+    is_tanf_non_cash_eligible: true
+    meets_snap_categorical_eligibility: true
+    is_snap_eligible: true
+    snap: 15
 
 - name: Single adult without dependents in Texas with no income or hours is ineligible in March 2020 under the time limit.
   period: 2020-03

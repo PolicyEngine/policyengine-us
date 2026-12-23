@@ -171,3 +171,28 @@
   output:
     # max(1,100, min(2,000 + 350, 12,525)) = 2,350
     mn_standard_deduction: 2_350
+
+- name: Case 12, a dependent filer with $500 of wages gets the 2027 minimum deduction.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 19
+    filing_status: SINGLE
+    claimable_as_dependent_on_another_return: true
+    employment_income: 500
+    state_code: MN
+  output:
+    # The $1,350 minimum exceeds $500 + $400.
+    mn_standard_deduction: 1_350
+
+- name: Case 13, a dependent filer adds $400 to earned income in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 19
+    filing_status: SINGLE
+    claimable_as_dependent_on_another_return: true
+    employment_income: 5_000
+    state_code: MN
+  output:
+    mn_standard_deduction: 5_400

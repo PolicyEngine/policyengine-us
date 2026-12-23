@@ -12,10 +12,8 @@ metadata:
   breakdown:
   - filing_status
   reference:
-  - title: Minnesota Statutes 290.0123 STANDARD DEDUCTION. Subd. 5.Deduction limited. (a)(1)
+  - title: Minnesota Statutes 290.0123, Subds. 5(a)(1) and 6, Standard Deduction Limitation and Inflation Adjustment
     href: https://www.revisor.mn.gov/statutes/cite/290.0123#stat.290.0123.5
-  - title: Minnesota Statutes, 290.0123 Subd. 6.Inflation adjustment.
-    href: https://www.revisor.mn.gov/statutes/cite/290.0123#stat.290.0123.6
   - title: 2021 Minnesota Schedule M1SA form, Worksheet for Line 26
     href: https://taxsim.nber.org/historical_state_tax_forms/MN/2021/m1sa_21.pdf#page=7
   - title: 2022 Minnesota Schedule M1SA form, Worksheet for Line 26
@@ -30,6 +28,8 @@ metadata:
     href: https://www.revenue.state.mn.us/sites/default/files/2025-12/inflation-adjusted-amounts-2026.pdf#page=2
   - title: "2026 Minnesota M1 form instructions, What's new for 2026 (Standard Deduction) and Worksheets A and B for Line 4 - Standard Deduction Limitation #page 3,14"
     href: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1-inst-26_1.pdf#page=3
+  - title: Minnesota Department of Revenue, Tax Year 2027 Inflation-Adjusted Amounts, Standard Deduction Limitation
+    href: https://www.revenue.state.mn.us/sites/default/files/2026-12/inflation-adjusted-amounts-2027.pdf#page=2
 
 JOINT:
   values:
@@ -39,6 +39,7 @@ JOINT:
     2024-01-01: 232_500
     2025-01-01: 238_950
     2026-01-01: 244_400
+    2027-01-01: 252_350
 HEAD_OF_HOUSEHOLD:
   values:
     2021-01-01: 199_850
@@ -47,6 +48,7 @@ HEAD_OF_HOUSEHOLD:
     2024-01-01: 232_500
     2025-01-01: 238_950
     2026-01-01: 244_400
+    2027-01-01: 252_350
 SURVIVING_SPOUSE:
   values:
     2021-01-01: 199_850
@@ -55,6 +57,7 @@ SURVIVING_SPOUSE:
     2024-01-01: 232_500
     2025-01-01: 238_950
     2026-01-01: 244_400
+    2027-01-01: 252_350
 SINGLE:
   values:
     2021-01-01: 199_850
@@ -63,6 +66,7 @@ SINGLE:
     2024-01-01: 232_500
     2025-01-01: 238_950
     2026-01-01: 244_400
+    2027-01-01: 252_350
 SEPARATE:
   values:
     2021-01-01: 99_925
@@ -71,3 +75,4 @@ SEPARATE:
     2024-01-01: 116_250
     2025-01-01: 119_475
     2026-01-01: 122_200
+    2027-01-01: 126_175

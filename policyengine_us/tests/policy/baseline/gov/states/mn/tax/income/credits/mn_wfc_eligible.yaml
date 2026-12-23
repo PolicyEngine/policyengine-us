@@ -1,3 +1,44 @@
+- name: Minnesota filer age 65 qualifies with a 20-year-old full-time student
+  # 2025 Schedule M1CWFC applies the filer age limit only if there are
+  # no qualifying children on either row 10 or row 11 of Schedule M1DQC.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 65
+        employment_income: 10_000
+      student:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+    households:
+      household:
+        members: [filer, student]
+        state_code: MN
+  output:
+    mn_wfc_eligible: true
+    # Schedule M1CWFC: 4% of $9,480 plus $1,000 for one older child.
+    mn_child_and_working_families_credits: 1_379.20
+
+- name: Minnesota filer age 65 is ineligible with a 20-year-old nonstudent dependent
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 65
+        employment_income: 10_000
+      dependent:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: false
+    households:
+      household:
+        members: [filer, dependent]
+        state_code: MN
+  output:
+    mn_wfc_eligible: false
+
 - name: MN WFC eligible unit test 1
   period: 2021
   input:

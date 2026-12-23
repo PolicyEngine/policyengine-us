@@ -109,7 +109,9 @@ def create_refundable_credit_conversion() -> Reform:
         def formula(tax_unit, period, parameters):
             base = list(parameters(period).gov.irs.credits.refundable)
             credits = base + ["flat_refundable_credit"]
-            return add(tax_unit, period, credits)
+            return add(tax_unit, period, credits) - tax_unit(
+                "refundable_credits_denied_by_immigration_status", period
+            )
 
     class reform(Reform):
         def apply(self):

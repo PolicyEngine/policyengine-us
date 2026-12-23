@@ -376,8 +376,8 @@ REMAINDER = (
 )
 SHARE = "takes the labor supply response in proportion to employment income"
 TOP_UP = (
-    "pays the maximum allotment minus the normal allotment, or a minimum where "
-    "that is more"
+    "pays the maximum allotment minus the federal part of the normal allotment, "
+    "or a minimum where that is more"
 )
 CAPITAL_GAINS = (
     "scales capital gains before the response by the change in their tax rate, "
@@ -387,6 +387,11 @@ CAPITAL_GAINS = (
 SCHOOL_MEAL_SHARE = (
     "allocates the net school meal subsidy by the value of breakfast and "
     "lunch at a single price tier, using separate free and reduced-price tiers"
+)
+REDUCED_PRICE_SCHOOL_MEAL_SHARE = (
+    f"{SCHOOL_MEAL_SHARE}; it reads free school meals only to calculate them "
+    "first and to test whether a caller supplied them, which keeps the "
+    "full-year tiers, and adds none of their value"
 )
 SOCIAL_SECURITY_LEVERS = (
     "applies the benefit levers to its own benefit type's base, reading that "
@@ -438,7 +443,7 @@ FORMULA_READS = {
     "or_ssp": RECEIPT,
     "pa_ssp": RECEIPT,
     "pa_tanf": INCOME_TEST,
-    "reduced_price_school_meals": SCHOOL_MEAL_SHARE,
+    "reduced_price_school_meals": REDUCED_PRICE_SCHOOL_MEAL_SHARE,
     "ri_ssp": RECEIPT,
     "sc_ssi_state_supplement": OFFSET,
     "sd_ssp_care": OFFSET,
@@ -507,11 +512,19 @@ RULED_READS = {
     "ny_ssp": {"ssi"},
     "or_ssp": {"ssi", "veterans_benefits"},
     "pa_ssp": {"ssi"},
+    # Reduced-price meals calculate free meals first, so that a branch that
+    # supplies them drops the value, and test whether a caller supplied them.
+    "reduced_price_school_meals": {"free_school_meals"},
     "ri_ssp": {"ssi"},
     "sc_ssi_state_supplement": {"ssi"},
     "sd_ssp_care": {"ssi"},
     "sd_ssp_independent": {"ssi"},
-    "snap_emergency_allotment": {"snap_normal_allotment"},
+    # The allotment before eligibility, less its federal part, is the state
+    # supplement, which the formula takes out of the normal allotment.
+    "snap_emergency_allotment": {
+        "snap_allotment_before_eligibility",
+        "snap_normal_allotment",
+    },
     "self_employment_income_behavioral_response": {
         "employment_income_behavioral_response",
         "self_employment_income_before_lsr",
