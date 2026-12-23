@@ -72,10 +72,13 @@ class id_iccp_countable_income(Variable):
             for source in p.income.unearned_sources
         ]
         unearned_income = sum(unearned_by_source)
-        deductions = add(spm_unit, period, p.income.deductions)
         # IDAPA 16.06.12.073 child support deduction: we don't track the
         # legal-obligation-vs-actual-paid distinction (lesser of obligation or
         # actual) nor the gating to child support recipients at the moment.
+        # A licensed foster parent's payments stay deducted when their income
+        # is left out. Section 073 doesn't tie the deduction to the payer's
+        # income. This is our reading; we know of no published ruling on it.
+        deductions = add(spm_unit, period, p.income.deductions)
         return max_(
             earned_income - self_employment_deduction + unearned_income - deductions,
             0,
