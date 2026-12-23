@@ -1476,3 +1476,146 @@
       - 0 # Case 11
       - 0 # Case 12
       - 0 # Case 13
+
+- name: Case 27, weekly earnings above the test, and no base-period wages.
+  period: 2026
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 2_600
+        ms_ui_base_period_wages: 4_000
+        ms_ui_quarters_with_wages: 2
+        ms_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 30
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 240
+        unemployment_insurance_wages_since_prior_benefit_year: 1_740
+      person2:
+        ms_ui_high_quarter_wages: 2_600
+        ms_ui_base_period_wages: 4_000
+        ms_ui_quarters_with_wages: 2
+        ms_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 30
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 239.99
+        unemployment_insurance_wages_since_prior_benefit_year: 1_739.99
+      person3:
+        ms_ui_high_quarter_wages: 2_600
+        ms_ui_base_period_wages: 4_000
+        ms_ui_quarters_with_wages: 2
+        ms_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 30
+        unemployment_insurance_wages_since_prior_benefit_year: 1_500
+      person4:
+        ms_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 30
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 240
+        unemployment_insurance_wages_since_prior_benefit_year: 1_740
+      person5:
+        ms_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 30
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 239.99
+        unemployment_insurance_wages_since_prior_benefit_year: 1_739.99
+      person6:
+        ms_ui_high_quarter_wages: 2_600
+        ms_ui_base_period_wages: 4_000
+        ms_ui_quarters_with_wages: 2
+        ms_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 30
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 240
+        unemployment_insurance_wages_since_prior_benefit_year: 1_740
+      person7:
+        ms_ui_high_quarter_wages: 2_600
+        ms_ui_base_period_wages: 4_000
+        ms_ui_quarters_with_wages: 2
+        ms_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 30
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 239.99
+        unemployment_insurance_wages_since_prior_benefit_year: 1_739.99
+      person8:
+        ms_ui_high_quarter_wages: 2_600
+        ms_ui_base_period_wages: 4_000
+        ms_ui_quarters_with_wages: 2
+        ms_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 30
+        unemployment_insurance_wages_since_prior_benefit_year: 1_500
+      person9:
+        ms_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 30
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 240
+        unemployment_insurance_wages_since_prior_benefit_year: 1_740
+      person10:
+        ms_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 30
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 239.99
+        unemployment_insurance_wages_since_prior_benefit_year: 1_739.99
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+        state_code: MS
+  output:
+    # Five claimants marked only as paid, then the same five marked in both inputs. Each
+    # earns 300 a week while claiming, from church work as in Case 21, so 5 x 300 =
+    # 1,500 is in the pay from any work. 300 - 40 is more than the WBA, so no week pays.
+    # The prior amount is 30, so the test is 240. The first three have the usual
+    # base-period wages and earned 240, 239.99 or nothing in covered work in January-May
+    # 2026. The last two have no base-period wages, so they fail the base-period tests,
+    # and earned 240 or 239.99.
+    ms_ui_meets_requalifying_test:
+      - true
+      - false
+      - false
+      - true
+      - false
+      - true
+      - false
+      - false
+      - true
+      - false
+    ms_ui_monetarily_eligible:
+      - true
+      - false
+      - false
+      - false
+      - false
+      - true
+      - false
+      - false
+      - false
+      - false
+    ms_ui_weekly_benefit_amount: [100, 100, 100, 0, 0, 100, 100, 100, 0, 0]
+    ms_ui_weekly_payable: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    ms_ui: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
