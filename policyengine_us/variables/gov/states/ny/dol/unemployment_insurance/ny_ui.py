@@ -31,12 +31,13 @@ class ny_ui(Variable):
     dollars. For a claim that continues past January 1, keep the history it
     was filed with, and enter its high-quarter, second-high-quarter and
     base-period wages again: unlike the history, they grow with incomes when
-    carried over, which can raise the weekly rate. Also enter that year's own
-    weeks_unemployed and ny_ui_gross_weekly_earnings, even if the earnings
-    have not changed, because they grow the same way. For a different claim,
-    enter that claim's own history: the claim you described before this one is
-    now the earlier one if it was valid. Set the history inputs to false and
-    zero only if no valid New York claim came before.
+    carried over, which can raise the weekly rate. Also enter the new year's
+    own weeks_unemployed, which otherwise keeps the last number entered, and
+    ny_ui_gross_weekly_earnings, which grows with incomes when carried over, so
+    enter it even if it has not changed. For a different claim, enter that
+    claim's own history: the claim you described before this one is now the
+    earlier one if it was valid. Set the history inputs to false and zero only
+    if no valid New York claim came before.
 
     Parameters are read on January 1. The October 6, 2025 $869 maximum
     therefore first applies to the 2026 YEAR model. The § 590(5)(a) step to
