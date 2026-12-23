@@ -192,13 +192,14 @@ class ct_ui(Variable):
     already used, and applies the minimum and maximum rates of the new
     January 1. A claim keeps the rate of its own benefit year (§ 31-228), so
     the model gets some claims wrong.
-    - Minimum: a claim that began in 2026 with base-period wages of $1,760.00
-      to $1,799.99 is wrongly refused in 2027, and one with a $44 rate is paid
-      at $45. The model also wrongly refuses a 2025 claim with $1,680.00 to
-      $1,759.99 in 2026, a 2024 claim with $1,600.00 to $1,679.99 in 2025, and
-      a 2023 claim with less than $1,600.00 in 2024. This cannot change the
-      test for a later benefit year, because five times any of these minimums
-      is below $300.
+    - Minimum: take claims that meet every other rule. One that began in 2026
+      with base-period wages of $1,760.00 to $1,799.99 is wrongly refused in
+      2027, and one at the $44 rate that still qualifies is paid at $45. The
+      model also wrongly refuses a 2025 claim with $1,680.00 to $1,759.99 in
+      2026, a 2024 claim with $1,600.00 to $1,679.99 in 2025, and a 2023
+      claim with $600.00 to $1,599.99 in 2024. This cannot change the test for
+      a later benefit year, because five times any of these minimums is below
+      $300.
     - Maximum: an October increase moves five times the maximum rate as well.
       Take a claimant whose uncapped rate is $721 or more. A claim that began
       in October to December 2023 is tested in 2023 against 5 x $703 = $3,515,
