@@ -143,8 +143,10 @@ class md_ui(Variable):
       year, whatever the claim has already used.
     - For a different claim, enter that claim's own history. If the claim you
       described before this one paid benefits, that claim's benefit year is
-      now the earlier one. Set the history inputs to false and zero only if no
-      earlier year paid benefits under Maryland's law.
+      now the earlier one. Enter every history input again, with false or zero
+      for one that does not apply: each keeps the last value entered. Set the
+      history inputs to false and zero only if no earlier year paid benefits
+      under Maryland's law.
 
     Not modeled:
     Alternate and extended base periods, non-monetary eligibility (including
