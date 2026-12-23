@@ -5370,6 +5370,33 @@ candidates:
   state: ruled
   note: Use the applicable standard deduction in the default comparison. An explicit election controls where the
     standard deduction is available. The instruction excerpt is in source_conflicts/sources/us-hi/n11-instructions-2025-p15.txt.
+- id: us-hi:itemized-limitation-other-deductions
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: Which of the other itemized deductions on Worksheet A-6 stay outside the 80 percent ceiling of Hawaii's overall limitation on itemized deductions, only gambling and casualty and theft losses or all of them?
+  sources:
+  - kind: statute
+    citation: HRS 235-2.4(b), as amended by Act 35, SLH 2026 (HB2329 CD1)
+    url: https://data.capitol.hawaii.gov/sessions/session2026/bills/HB2329_CD1_.pdf#page=18
+  - kind: statute
+    citation: 26 U.S.C. 68(a) and (c) (2024 edition)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap1-subchapB-partI-sec68.htm
+  - kind: worksheet
+    citation: 2026 Form N-11 instructions, page 34, Total Itemized Deductions Worksheet, line 2d, and Worksheet A-6, lines 26 to 36
+    url: https://files.hawaii.gov/tax/forms/2026/n11ins.pdf#page=34
+  readings:
+    statute: Act 35 keeps section 68 "in the form that it existed as of December 31, 2024". Section 68(c) then left out only medical expenses, investment interest, and casualty, theft and wagering losses. Every other deduction on Worksheet A-6, such as educator expenses, is in the amount that the 80 percent ceiling applies to.
+    worksheet: 'Line 2d takes out "Other Itemized Deductions (Worksheet A-6, line 36)", the total of the worksheet. Educator expenses (line 35) and repaid income (line 32) are then outside the ceiling too.'
+  example: In 2026 a single filer with Hawaii adjusted gross income of $2,000,000 has $50,000 of mortgage interest and $650 of educator expenses. The 3 percent amount is $54,996. Under the statute the ceiling is 80% x $50,650 = $40,520, so $10,130 is deductible. Under the worksheet it is 80% x $50,000 = $40,000, so $10,650 is. Both are above the $8,000 standard deduction.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/hi/tax/income/deductions/itemized/limitation/excluded_deductions.yaml
+    prs: []
+  state: unreviewed
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The worksheet's line 2d named only gambling and casualty losses through 2025.
 - id: us-hi:joint-return-claimable-spouse-exemption
   program: income-tax
   years:
