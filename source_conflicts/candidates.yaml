@@ -28103,7 +28103,7 @@ candidates:
     - policyengine_us/variables/gov/states/oh/odjfs/unemployment_insurance/oh_ui.py
     - policyengine_us/variables/gov/states/oh/odjfs/unemployment_insurance/oh_ui_meets_requalifying_test.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12910
   state: unreviewed
   note: 'Two sentences of the statute and an appeals court pull apart, so this needs a review. The model follows the definition in (R)(1), which was written for this test. The two sentences can be read together: 4141.31(A) makes the money remuneration, and does not say that a week without services is employment. That is PolicyEngine''s reading, and 4141.31(A) does name division (R). The reasoning in 2007-Ohio-4986 is about base-period weeks, though its result also let the worker past the later-year test. In No. 79424 (2001) the Eighth District read the statute to require both service and remuneration, for a worker who had been kept on the payroll after his dismissal and then given severance pay. The abstract itself says, on PDF page 14, that notice, separation and vacation pay are remuneration for establishing a benefit year. If the text is a true tie, the agency''s reading gives the same answer as the model. The model takes the weeks and pay as inputs, so oh_ui applies this reading by telling users what to enter. Case 20 of oh_ui_meets_requalifying_test.yaml is this example.'
 - id: us-oh:ui-requalifying-work-window
@@ -28138,7 +28138,7 @@ candidates:
     - policyengine_us/variables/gov/states/oh/odjfs/unemployment_insurance/oh_ui.py
     - policyengine_us/variables/gov/states/oh/odjfs/unemployment_insurance/oh_ui_meets_requalifying_test.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12910
   state: ruled
   note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The guide is a December 2019 edition; no newer print was found. The model takes the weeks and pay as inputs, so oh_ui applies this reading by telling users to count from the Sunday that began the earlier year. Case 19 of oh_ui_meets_requalifying_test.yaml is this example.
 - id: us-ga:medicaid-ltss-interest-dividend-above-federal-cap
