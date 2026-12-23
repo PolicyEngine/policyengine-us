@@ -32629,6 +32629,99 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12191
   state: open
   note: The model reproduces the published table, which repeats a rate on one line in every 50. The statutory table enacted by Act 144 of 2016 already repeats $98, $147, $196, $245, $294, $343, $392, $441, $490 and $539 on two lines each, and the published extension above $561 continues that spacing with $588. Section 404(e)(2)(i) has the table "extended or contracted annually, automatically by regulations promulgated by the secretary"; the 2025 notice (54 Pa.B. 8560) printed the same table and said it was "being adopted by this notice and will be codified in 34 Pa. Code Chapter 65, Appendix A". Under the source-conflict principles a regulation binds and a flat contradiction of its statute goes to the project lead for a ruling. PolicyEngine follows the adopted table, which section 404(e)(2)(i) has the secretary promulgate by regulation. Whether a state agency's legislative rule governs where it departs from its statute is an open methodology question for PolicyEngine; this entry stays open until that is settled.
+- id: us-ny:ui-requalifying-weekly-rate
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does New York's work requirement for a later claim multiply the earlier claim's weekly benefit rate or the new claim's?
+  sources:
+  - kind: statute
+    citation: N.Y. Labor Law § 527(6)
+    url: https://www.nysenate.gov/legislation/laws/LAB/527
+  - kind: agency-practice
+    citation: Unemployment Insurance Appeal Board decision affirmed in 63 AD3d 1357 (3d Dept 2009), FindLaw copy
+    url: https://caselaw.findlaw.com/court/ny-supreme-court/1445893.html
+  - kind: guidance
+    citation: NYSDOL notice to claimants near the end of a benefit year (undated; its text concerns 2020 claims and does not cite § 527(6))
+    url: https://content.govdelivery.com/landing_pages/22022/4b7f0305de7d08df75f9e24970b96d8c
+  - kind: agency-practice
+    citation: Unemployment Insurance Appeal Board, A.B. 586703 (November 6, 2015)
+    url: https://uiappeals.ny.gov/system/files/documents/586703-appeal-decision.pdf
+  readings:
+    statute: Silent. The claimant must have been paid "at least ten times the claimant's weekly benefit rate in order to be able to file a subsequent valid original claim", without saying which claim's rate.
+    other: The earlier claim's rate, in the 2009 decision and the notice. The decision multiplied the earlier claim's $375 without discussing the choice. The notice tells claimants that since filing their "initial unemployment claim in 2020" they "have not earned ten times your benefit rate", which reads most naturally as the rate they already have. In A.B. 586703 the judge below had relied on § 527(6) to use the new claim's $263 rate. The Appeal Board held that § 527(6) did not apply to that claimant and did not say which rate it uses. For the similar ten-times test in § 593(1)(a) it used the earlier $405, because otherwise "a claimant could not know how much she must earn, or whether she has broken her disqualification, until she filed a new claim and established a new benefit rate".
+  example: A claimant had a $400 weekly benefit rate on an earlier claim and files again in 2026 with $7,900 and $4,000 in two base-period quarters, a $228 rate. Pay for work done since the earlier claim began is $2,500. The earlier rate requires 10 × $400 = $4,000, so the claim is not valid and pays nothing. The new rate would require 10 × $228 = $2,280, and 21 weeks of unemployment would pay 20 × $228 = $4,560.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ny/dol/unemployment_insurance/ny_ui_meets_requalifying_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12817
+  state: ruled
+  note: Uses the earlier claim's rate. The claimant must meet the test in order to file the later claim, and no new rate exists until then.
+- id: us-ny:ui-requalifying-out-of-state-work
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does work covered only by another state's unemployment law count toward New York's work requirement for a later claim?
+  sources:
+  - kind: statute
+    citation: N.Y. Labor Law § 527(6)
+    url: https://www.nysenate.gov/legislation/laws/LAB/527
+  - kind: statute
+    citation: N.Y. Labor Law § 511(2)-(5)
+    url: https://www.nysenate.gov/legislation/laws/LAB/511
+  - kind: statute
+    citation: N.Y. Labor Law § 517(2)(i)
+    url: https://www.nysenate.gov/legislation/laws/LAB/517
+  - kind: statute
+    citation: N.Y. Labor Law § 536(2)(b)
+    url: https://www.nysenate.gov/legislation/laws/LAB/536
+  - kind: guidance
+    citation: NYSDOL Adjudication Services Office, releases A-750-2100 and A-750-2101 (February 1998), comments, PDF pages 2 and 3, and A-750-2102 (A.B. 462,249), PDF page 4
+    url: https://dol.ny.gov/system/files/documents/2025/10/a-750-2100-series.pdf#page=2
+  readings:
+    statute: Not without an arrangement. The claimant must have "worked in employment and been paid remuneration for such work". Work covered only by another state's law is not employment under § 511. Section 511(2)-(5) does cover some work done elsewhere, for example all of a worker's service when it is localized in New York, but that is work New York's law covers. And § 517(2)(i) leaves out pay "by an employer who is not liable for contributions under this article or for payments in lieu of contributions". Section 536(2)(b) authorizes arrangements under which pay or services that count under another state's law are deemed remuneration and weeks of employment under New York's.
+    other: 'Yes, if the policy reaches this test. The comments say "As a matter of Department policy, any employment defined in another state is to be considered "employment" for all purposes", and call that consistent with § 536 and with interstate agreements. They were written about a claimant''s last employment and about ending a disqualification, not about § 527(6). The Appeal Board upheld the policy for ending a disqualification, and said the case "does not involve the question of whether the claimant''s South Carolina employment could have been the basis of a valid original claim filed in New York".'
+  example: A claimant had a $400 weekly benefit rate on an earlier New York claim and files again in 2026 with $7,900 and $4,000 of New York pay in two base-period quarters, both paid before the earlier claim and not used for it. The only pay since is $4,000 from a job covered only by New Jersey's law. If it counts, 21 weeks of unemployment pay 20 × $228 = $4,560; if not, nothing.
+  pe_us:
+    follows: not-modelled
+    code:
+    - policyengine_us/variables/gov/states/ny/dol/unemployment_insurance/ny_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12817
+  state: unreviewed
+  note: The model counts whatever pay is entered, and ny_ui tells users that the point is not settled. No decision was found that applies the policy or a § 536 arrangement to § 527(6).
+- id: us-ny:ui-benefit-year-start-monday
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does a New York benefit year start on the Monday after the claim is filed or on the Monday of the week in which it is filed?
+  sources:
+  - kind: statute
+    citation: N.Y. Labor Law § 521
+    url: https://www.nysenate.gov/legislation/laws/LAB/521
+  - kind: manual
+    citation: Unemployment Insurance Appeal Board hearing manual, Part 2, chapter 17 (December 2019), page 1
+    url: https://uiappeals.ny.gov/system/files/documents/2025/05/part-2-chapter-17-valid-original-claim.pdf
+  - kind: guidance
+    citation: NYSDOL Adjudication Services Office, release A-750-2167 (September 2022)
+    url: https://dol.ny.gov/system/files/documents/2025/10/a-750-2167.pdf
+  readings:
+    statute: The Monday after. The benefit year is "the period of fifty-two consecutive weeks beginning with the first Monday after he files a valid original claim".
+    other: The Monday of the filing week. The manual and the release say that it "begins on the Monday in the week in which the claimant filed".
+  example: A claimant files on Wednesday, June 10, 2026. The benefit year starts on June 15 under the statute and on June 8 under the manual.
+  pe_us:
+    follows: not-modelled
+    code:
+    - policyengine_us/variables/gov/states/ny/dol/unemployment_insurance/ny_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12817
+  state: unreviewed
+  note: The model does not compute benefit-year dates. For the § 527(6) work requirement, which runs from "the beginning of such previous claim", ny_ui tells users to count from the earlier claim's effective date.
 - id: us-ny:ui-partial-benefit-hours-tiers
   program: unemployment-insurance
   years:
