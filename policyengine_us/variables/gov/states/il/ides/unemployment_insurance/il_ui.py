@@ -137,8 +137,10 @@ class il_ui(Variable):
       test too; whether the law does is not settled.
     - For a different claim, enter that claim's own history: if the claim
       entered before it paid benefits, that claim's benefit year is now the
-      earlier one. Set the history inputs to false and zero only if no earlier
-      year paid benefits under Illinois's law.
+      earlier one. Enter every history input again, with false or zero for one
+      that does not apply: each keeps the last value entered. Set the history
+      inputs to false and zero only if no earlier year paid benefits under
+      Illinois's law.
 
     Not modeled:
         Alternate or extended base periods, interstate or combined-wage
