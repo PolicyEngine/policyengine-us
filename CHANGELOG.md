@@ -1,3 +1,10 @@
+## [2.247.2] - 2026-12-23
+
+### Fixed
+
+- Require a federal return from a tax unit whose head or spouse has net earnings from self-employment of $400 or more (26 U.S.C. 6017).
+
+
 ## [2.247.1] - 2026-12-23
 
 ### Fixed
