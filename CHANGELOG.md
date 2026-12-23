@@ -1,3 +1,10 @@
+## [2.244.1] - 2026-12-23
+
+### Changed
+
+- Test Nebraska's child care subsidy for families with a minor parent, a household head in another SPM unit, or an 18-year-old under court supervision.
+
+
 ## [2.244.0] - 2026-12-23
 
 ### Added
