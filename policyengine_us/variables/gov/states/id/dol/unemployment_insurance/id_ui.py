@@ -10,8 +10,8 @@ class id_ui(Variable):
     benefit year during which he received benefits, he performed service and
     earned an amount equal to no less than six (6) times the weekly benefit
     amount established during the first benefit year" (Idaho Code
-    § 72-1366(16)). A claimant who falls short gets no benefits, though
-    id_ui_weekly_benefit_amount stays positive. Enter that history in
+    § 72-1366(16)). A claimant who falls short gets no benefits. Failing this
+    test does not change id_ui_weekly_benefit_amount. Enter that history in
     unemployment_insurance_received_in_prior_benefit_year,
     unemployment_insurance_prior_weekly_benefit_amount and
     unemployment_insurance_wages_since_prior_benefit_year; insured wages
@@ -126,6 +126,9 @@ class id_ui(Variable):
       claim, keep describing the same earlier year, add pay earned since the
       entry was made, and do not mark the claim's own benefit year as an
       earlier one.
+    - With several people in one simulation, once any of them has a value of an
+      input for the later year, a blank for another counts as zero or false. So
+      enter that input for all of them.
     - Enter id_ui_high_quarter_wages, id_ui_base_period_wages and
       id_ui_gross_weekly_earnings again for the new year, and that year's own
       weeks in weeks_unemployed. Left out, the three dollar amounts grow with
