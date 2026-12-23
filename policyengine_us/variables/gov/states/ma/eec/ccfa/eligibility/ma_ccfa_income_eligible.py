@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
+from policyengine_us.variables.gov.states.md.msde.ccs.md_ccs_countable_income import (
+    reported_amount,
+)
 
 
 class ma_ccfa_income_eligible(Variable):
@@ -31,40 +34,32 @@ class ma_ccfa_income_eligible(Variable):
         countable_income, smi_rate, homeless_exempt = _income_test_inputs(
             spm_unit, period, parameters
         )
-        # Track the annual variable so branch input changes invalidate this result.
-        monthly_smi_from_annual = spm_unit("hhs_smi", period)
-        if has_input_for_period(spm_unit.simulation, "hhs_smi", period.this_year):
-            income_limit = monthly_smi_from_annual * smi_rate
-            return (countable_income <= income_limit) | homeless_exempt
+        year = period.this_year
+        size = spm_unit("spm_unit_size", year)
+        state = spm_unit.household("state_code_str", year)
+        # Only the family that enters hhs_smi uses it, including an entered
+        # zero. Every other family uses the table or the HHS estimate.
+        entered_smi, is_entered = reported_amount(spm_unit, "hhs_smi", year)
+        estimated_smi = smi(size, state, period, parameters)
+        annual_smi = where(is_entered, entered_smi, estimated_smi)
+        calculated_limit = annual_smi * smi_rate / MONTHS_IN_YEAR
 
-        size = spm_unit("spm_unit_size", period.this_year)
         table_size = where((size >= 1) & (size <= 12), size, 0)
         p = parameters(period).gov.states.ma.eec.ccfa.income.monthly_limit
         published_limit = np.select(
             [smi_rate == 0.50, smi_rate == 0.85],
             [p.half_smi[table_size], p.eighty_five_percent_smi[table_size]],
         )
+        use_table = ~is_entered & (published_limit > 0)
+        income_limit = where(use_table, published_limit, calculated_limit)
 
-        state = spm_unit.household("state_code_str", period.this_year)
-        monthly_smi = smi(size, state, period, parameters) / MONTHS_IN_YEAR
-        estimated_limit = monthly_smi * smi_rate
-        meets_limit = where(
-            published_limit > 0,
-            countable_income <= published_limit,
-            _meets_estimated_limit(countable_income, estimated_limit),
-        )
-        return meets_limit | homeless_exempt
-
-
-def _meets_estimated_limit(countable_income, income_limit):
-    income_cents = np.rint(countable_income.astype(np.float64) * 100)
-    limit_cents = np.rint(income_limit * 100)
-    # Converting annual income to a monthly float can move an equal amount
-    # one representable value above the estimated limit.
-    limit_at_income_precision = income_limit.astype(countable_income.dtype)
-    return (income_cents <= limit_cents) | (
-        countable_income <= np.nextafter(limit_at_income_precision, np.inf)
-    )
+        # Round income to the nearest cent, because a sum of stored amounts can
+        # land a fraction of a cent high. Income must be at or below the limit,
+        # so drop any part of a cent from it. The tiny allowance only covers
+        # binary noise in a limit that is a whole number of cents.
+        income_cents = np.rint(countable_income.astype(np.float64) * 100)
+        limit_cents = np.floor(income_limit * 100 + 1e-6)
+        return (income_cents <= limit_cents) | homeless_exempt
 
 
 def _income_test_inputs(spm_unit, period, parameters):

@@ -468,14 +468,14 @@
 
 - name: A one-person family uses the HHS estimate in October 2023.
   # The FFY 2022-2024 plan lists no one-person amount. The entry estimate
-  # is $145,491 * 52% * 50% / 12 = $3,152.31.
+  # is $145,491 * 52% * 50% / 12 = $3,152.305, so $3,152.31 is above it.
   period: 2023
   input:
     state_code: MA
     spm_unit_size: 1
     ma_ccfa_countable_income:
-      2023-10: 3_152
-      2023-11: 3_300
+      2023-10: 3_152.30
+      2023-11: 3_152.31
   output:
     ma_ccfa_income_eligible:
       2023-10: true
@@ -541,21 +541,22 @@
 
 - name: A family of thirteen uses the HHS estimate in October 2026.
   # EEC's table stops at twelve people. 45 CFR 96.85(b) gives 132% plus 3%
-  # for each of seven more people: $171,749 * 153% * 85% / 12 = $18,613.30.
+  # for each of seven more people. The estimate is
+  # $171,749 * 153% * 85% / 12 = $18,613.298, so $18,613.30 is above it.
   period: 2026
   input:
     state_code: MA
     spm_unit_size: 13
     ma_ccfa_countable_income:
-      2026-10: 18_613.30
-      2026-11: 18_613.31
+      2026-10: 18_613.29
+      2026-11: 18_613.30
   output:
     ma_ccfa_income_eligible:
       2026-10: true
       2026-11: false
 
 - name: A new family of thirteen uses the HHS estimate at the 50 percent rate.
-  # $165,955 * 153% * 50% / 12 = $10,579.63.
+  # $165,955 * 153% * 50% / 12 = $10,579.631.
   period: 2025
   input:
     state_code: MA
@@ -570,14 +571,14 @@
 
 - name: The HHS estimate applies after the FY2027 table ends.
   # EEC has not published an FY2028 table. The estimate still uses the
-  # FFY 2027 median: $171,749 * 68% * 85% / 12 = $8,272.58.
+  # FFY 2027 median: $171,749 * 68% * 85% / 12 = $8,272.577.
   period: 2027
   input:
     state_code: MA
     spm_unit_size: 2
     ma_ccfa_countable_income:
-      2027-10: 8_272.58
-      2027-11: 8_272.59
+      2027-10: 8_272.57
+      2027-11: 8_272.58
   output:
     ma_ccfa_income_eligible:
       2027-10: true
@@ -644,3 +645,96 @@
           2025: MA
   output:
     ma_ccfa_income_eligible: [true, false]
+
+- name: Families of fifteen and seventeen fail half a cent above the HHS estimate.
+  # In October 2021 the entry estimates are $131,252 * 159% * 50% / 12 =
+  # $8,695.445 and $131,252 * 165% * 50% / 12 = $9,023.575.
+  period: 2021
+  input:
+    people: {person1: {}, person2: {}}
+    spm_units:
+      fifteen:
+        members: [person1]
+        spm_unit_size: 15
+        ma_ccfa_countable_income: {2021-10: 8_695.45, 2021-11: 8_695.44}
+      seventeen:
+        members: [person2]
+        spm_unit_size: 17
+        ma_ccfa_countable_income: {2021-10: 9_023.58, 2021-11: 9_023.57}
+    households:
+      home: {members: [person1, person2], state_code: MA}
+  output:
+    ma_ccfa_income_eligible: {2021-10: [false, false], 2021-11: [true, true]}
+
+- name: One family's median income input leaves other families' limits alone.
+  # Each family has two people. The enrolled family enters $120,000, for a
+  # limit of $120,000 / 12 * 85% = $8,500. The new applicant enters nothing and
+  # keeps EEC's $4,702 entry limit. The last two enter zero, for a $0 limit.
+  period: 2025
+  input:
+    people: {enrolled: {}, applicant: {}, zero_median: {}, zero_median_no_income: {}}
+    spm_units:
+      enrolled:
+        members: [enrolled]
+        spm_unit_size: 2
+        hhs_smi: 120_000
+        ma_ccfa_enrolled: true
+        ma_ccfa_countable_income: {2025-10: 4_000, 2025-11: 8_500, 2025-12: 8_500.01}
+      applicant:
+        members: [applicant]
+        spm_unit_size: 2
+        ma_ccfa_countable_income: {2025-10: 4_000, 2025-11: 4_702, 2025-12: 4_702.01}
+      zero_median:
+        members: [zero_median]
+        spm_unit_size: 2
+        hhs_smi: 0
+        ma_ccfa_countable_income: {2025-10: 4_000, 2025-11: 0.01, 2025-12: 0.01}
+      zero_median_no_income:
+        members: [zero_median_no_income]
+        spm_unit_size: 2
+        hhs_smi: 0
+        ma_ccfa_countable_income: {2025-10: 0, 2025-11: 0, 2025-12: 0}
+    households:
+      home: {members: [enrolled, applicant, zero_median, zero_median_no_income], state_code: MA}
+  output:
+    ma_ccfa_income_eligible:
+      2025-10: [true, true, false, true]
+      2025-11: [true, true, false, true]
+      2025-12: [false, false, false, true]
+
+- name: Three incomes that total the published limit qualify.
+  # The first family has ($90,805 + $15,000 + $12,683) / 12 = $9,874, the
+  # January 2026 limit for three people. The second has ($98,306 + $10,001 +
+  # $14,321) / 12 = $10,219, the October 2026 limit. The third has 12 cents a
+  # year more than the first, which is $9,874.01 a month.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent1: {age: 35, employment_income_before_lsr: 90_805, self_employment_income_before_lsr: 15_000}
+      parent2: {age: 35, employment_income_before_lsr: 12_683}
+      child1: {age: 3}
+      parent3: {age: 35, employment_income_before_lsr: 98_306, self_employment_income_before_lsr: 10_001}
+      parent4: {age: 35, employment_income_before_lsr: 14_321}
+      child2: {age: 3}
+      parent5: {age: 35, employment_income_before_lsr: 90_805.12, self_employment_income_before_lsr: 15_000}
+      parent6: {age: 35, employment_income_before_lsr: 12_683}
+      child3: {age: 3}
+    tax_units:
+      first: {members: [parent1, parent2, child1]}
+      second: {members: [parent3, parent4, child2]}
+      third: {members: [parent5, parent6, child3]}
+    spm_units:
+      first: {members: [parent1, parent2, child1]}
+      second: {members: [parent3, parent4, child2]}
+      third: {members: [parent5, parent6, child3]}
+    households:
+      first: {members: [parent1, parent2, child1], state_code: MA}
+      second: {members: [parent3, parent4, child2], state_code: MA}
+      third: {members: [parent5, parent6, child3], state_code: MA}
+  output:
+    ma_ccfa_countable_income: {2026-01: [9_874, 10_219, 9_874.01]}
+    ma_ccfa_income_eligible:
+      2026-01: [true, false, false]
+      2026-09: [true, false, false]
+      2026-10: [true, true, true]
