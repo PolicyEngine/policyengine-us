@@ -43,3 +43,24 @@
     # Max table size is 21, so use main[21] + additional * (22 - 21)
     # 2_983 + 136 * 1 = 3_119
     md_tca_maximum_benefit: 3_119
+
+- name: Case 6, every published January 2026 grant standard, sizes 1 to 21.
+  period: 2026-01
+  input:
+    spm_unit_size: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]
+    state_code: [MD, MD, MD, MD, MD, MD, MD, MD, MD, MD, MD, MD, MD, MD, MD, MD, MD, MD, MD, MD, MD]
+  output:
+    # FIA Information Memo 26-13, FIP Schedule effective January 1, 2026,
+    # "Allowable TCA Monthly Payment" column, PDF pages 3-4:
+    # https://dhs.maryland.gov/documents/FIA/Action%20Transmittals-AT%20-%20Information%20Memo-IM/AT-IM2026/26-13-IM-2026-TCA-TDAP-Benefit-Increase.pdf#page=3
+    md_tca_maximum_benefit: [348, 612, 773, 926, 1_074, 1_180, 1_327, 1_459, 1_574, 1_701, 1_855, 1_940, 2_059, 2_179, 2_304, 2_450, 2_675, 2_823, 2_971, 3_119, 3_269]
+
+- name: Case 7, the January 2025 grant standard still applies in December 2025.
+  period: 2025-12
+  input:
+    spm_unit_size: {2025: 3}
+    state_code: {2025: MD}
+  output:
+    # FIA Information Memo 25-12, PDF page 3: $753 for three people. Memo 26-13
+    # raises it to $773 from January 1, 2026.
+    md_tca_maximum_benefit: 753
