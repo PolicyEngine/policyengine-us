@@ -32452,7 +32452,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/ma/dua/unemployment_insurance/ma_ui.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12818
   state: ruled
   note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The model tests the amount entered, and ma_ui tells users to leave out pay for work that the chapter excludes.
 - id: us-ma:ui-requalifying-wage-end-date
@@ -32476,7 +32477,8 @@ candidates:
     follows: gap-fill
     code:
     - policyengine_us/variables/gov/states/ma/dua/unemployment_insurance/ma_ui.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12818
   state: ruled
   note: The statute names no end date, so ma_ui tells users to follow the handbook's.
 - id: us-pa:ui-requalifying-exact-amount
