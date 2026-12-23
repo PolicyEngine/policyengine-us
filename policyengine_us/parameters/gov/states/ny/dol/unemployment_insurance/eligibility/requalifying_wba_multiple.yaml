@@ -5,7 +5,7 @@ values:
   # rate". L 2013, ch 57, Part O, § 2 raised the multiple from five to ten, and
   # § 29(b) applies that to "all claims filed after January 1, 2014".
   # The law does not say which claim's rate; the model uses the earlier claim's
-  # (source-conflict candidate us-ny:ui-requalifying-weekly-rate).
+  # (candidate us-ny:ui-requalifying-weekly-rate).
   # January 1, 2026 starts the model's coverage.
   2026-01-01: 10
 
