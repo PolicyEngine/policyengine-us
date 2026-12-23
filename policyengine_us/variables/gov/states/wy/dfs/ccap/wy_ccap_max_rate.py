@@ -17,7 +17,6 @@ class wy_ccap_max_rate(Variable):
     )
 
     def formula(person, period, parameters):
-        # Temporary, for a trial of the draft checks on a changed variable.
         # Table I: the DFS maximum daily rate is keyed by facility type, the
         # child's age band, and part- or full-day care; the legally exempt
         # rate is flat across age bands.
