@@ -1,0 +1,1125 @@
+# MCA 39-51-2107: a claimant paid in an earlier benefit year needs pay, earned in
+# covered work since the job loss behind that year's claim, of at least the lesser of
+# 3/13 of the new claim's high quarter wages and 6 x its weekly benefit amount.
+#
+# Unless a case says otherwise, the claimant lost a job on Friday, February 28, 2025,
+# and claimed for the week of Sunday, March 2, 2025, which began the earlier benefit
+# year. The new claim is for the week of Sunday, March 1, 2026, 52 weeks later. The new
+# base period is the last quarter of 2024 and the first three quarters of 2025, written
+# here as quarters (Q4, Q1, Q2, Q3). Pay from before the job loss can be only in its Q4
+# and Q1. All pay shown in Q4 and Q1 came before the job loss, and all pay in Q2 and Q3
+# came after. "Then" gives the pay from October 1, 2025 on, which counts toward the test
+# but is outside the base period. The earlier claim's own base period, October 2023 to
+# September 2024, shares no quarter with this one.
+#
+# Case 27 is one year earlier: a job lost on Thursday, February 29, 2024, an earlier
+# year that began on Sunday, March 3, 2024, and a new claim for the week of Sunday,
+# March 2, 2025. Case 29 is one year later: a job lost on Friday, February 27, 2026, an
+# earlier year that began on Sunday, March 1, 2026, and a new claim for the week of
+# Sunday, February 28, 2027. Cases 30 to 33 use 2027 and check only how entered values
+# carry over. Case 34 is two years earlier: a job lost on Friday, March 3, 2023, an
+# earlier year that began on Sunday, March 5, 2023, and a new claim for the week of
+# Sunday, March 3, 2024.
+#
+# The weekly benefit amount is the greater of 1% of base period wages and 1.9% of the
+# two highest quarters, rounded down and held between $228 and $767 in a 2026 run ($207
+# and $698 in 2024, $217 and $732 in 2025, $239 and $804 in 2027). One week is the
+# unpaid waiting week, so 10 weeks out of work pay 9 weeks.
+
+- name: Case 1, pay exactly 6 x the new weekly benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 9_000
+        mt_ui_second_high_quarter_wages: 6_000
+        mt_ui_base_period_wages: 15_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_710
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    # Quarters (9,000, 6,000, 0, 0), then 1,710. 1.9% x 15,000 = 285, above 1% x 15,000.
+    # 6 x 285 = 1,710, less than 3/13 x 9,000 = 2,076.93, which would fail this
+    # claimant. 9 x 285 = 2,565, below the maximum of 12 x 285 = 3,420.
+    mt_ui_meets_base_period_test: true
+    mt_ui_meets_requalifying_test: true
+    mt_ui_monetarily_eligible: true
+    mt_ui_weekly_benefit_amount: 285
+    mt_ui: 2_565
+
+- name: Case 2, pay one cent below 6 x the new weekly benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 9_000
+        mt_ui_second_high_quarter_wages: 6_000
+        mt_ui_base_period_wages: 15_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_709.99
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    # Quarters (9,000, 6,000, 0, 0), then 1,709.99, which is below 1,710. The weekly
+    # benefit amount stays 285, but nothing is paid.
+    mt_ui_meets_base_period_test: true
+    mt_ui_meets_requalifying_test: false
+    mt_ui_monetarily_eligible: false
+    mt_ui_weekly_benefit_amount: 285
+    mt_ui_weekly_payable: 0
+    mt_ui_maximum_benefit_amount: 0
+    mt_ui: 0
+
+- name: Case 3, pay above both amounts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 9_000
+        mt_ui_second_high_quarter_wages: 6_000
+        mt_ui_base_period_wages: 15_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    # Quarters (9,000, 6,000, 0, 0), then 5,000, above 1,710 and 2,076.93.
+    mt_ui_meets_requalifying_test: true
+    mt_ui_monetarily_eligible: true
+    mt_ui: 2_565
+
+- name: Case 4, pay exactly 3/13 of high quarter wages, and one cent below.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 2_600
+        mt_ui_second_high_quarter_wages: 2_000
+        mt_ui_base_period_wages: 4_700
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 600
+      person2:
+        mt_ui_high_quarter_wages: 2_600
+        mt_ui_second_high_quarter_wages: 2_000
+        mt_ui_base_period_wages: 4_700
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 599.99
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MT
+  output:
+    # Quarters (2,600, 2,000, 100, 0), then 500 and 499.99. 1.9% x 4,600 = 87.40, raised
+    # to 228. 3/13 x 2,600 = 600, less than 6 x 228 = 1,368. 9 x 228 = 2,052.
+    mt_ui_meets_base_period_test: [true, true]
+    mt_ui_meets_requalifying_test: [true, false]
+    mt_ui_monetarily_eligible: [true, false]
+    mt_ui_weekly_benefit_amount: [228, 228]
+    mt_ui: [2_052, 0]
+
+- name: Case 5, 3/13 of high quarter wages with a fraction of a cent is rounded up.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 2_601
+        mt_ui_second_high_quarter_wages: 2_000
+        mt_ui_base_period_wages: 4_701
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 600.24
+      person2:
+        mt_ui_high_quarter_wages: 2_601
+        mt_ui_second_high_quarter_wages: 2_000
+        mt_ui_base_period_wages: 4_701
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 600.23
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MT
+  output:
+    # Quarters (2,601, 2,000, 100, 0), then 500.24 and 500.23. 3/13 x 2,601 = 600.2308,
+    # so 600.23 falls short of it. 9 x 228 = 2,052.
+    mt_ui_meets_requalifying_test: [true, false]
+    mt_ui_weekly_benefit_amount: [228, 228]
+    mt_ui: [2_052, 0]
+
+- name: Case 6, the maximum weekly benefit amount is multiplied.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 22_000
+        mt_ui_second_high_quarter_wages: 20_000
+        mt_ui_base_period_wages: 44_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_602
+      person2:
+        mt_ui_high_quarter_wages: 22_000
+        mt_ui_second_high_quarter_wages: 20_000
+        mt_ui_base_period_wages: 44_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_601.99
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MT
+  output:
+    # Quarters (22,000, 20,000, 1,000, 1,000), then 2,602 and 2,601.99. 1.9% x 42,000 =
+    # 798, held to 767. 6 x 767 = 4,602, less than 3/13 x 22,000 = 5,076.93. 6 x 798 =
+    # 4,788 would fail the first claimant. 9 x 767 = 6,903.
+    mt_ui_meets_requalifying_test: [true, false]
+    mt_ui_weekly_benefit_amount: [767, 767]
+    mt_ui: [6_903, 0]
+
+- name: Case 7, the minimum weekly benefit amount is multiplied.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 6_500
+        mt_ui_second_high_quarter_wages: 4_000
+        mt_ui_base_period_wages: 11_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_368
+      person2:
+        mt_ui_high_quarter_wages: 6_500
+        mt_ui_second_high_quarter_wages: 4_000
+        mt_ui_base_period_wages: 11_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_367.99
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MT
+  output:
+    # Quarters (6,500, 4,000, 500, 0), then 868 and 867.99. 1.9% x 10,500 = 199.50,
+    # raised to 228. 6 x 228 = 1,368, less than 3/13 x 6,500 = 1,500. 6 x 199 = 1,194
+    # would pass the second claimant. 9 x 228 = 2,052.
+    mt_ui_meets_requalifying_test: [true, false]
+    mt_ui_weekly_benefit_amount: [228, 228]
+    mt_ui: [2_052, 0]
+
+- name: Case 8, the weekly benefit amount is rounded down before it is multiplied.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 9_000
+        mt_ui_second_high_quarter_wages: 6_040
+        mt_ui_base_period_wages: 15_040
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_710
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    # Quarters (9,000, 6,040, 0, 0), then 1,710. 1.9% x 15,040 = 285.76, rounded down to
+    # 285. 6 x 285.76 = 1,714.56 would fail this claimant. 9 x 285 = 2,565.
+    mt_ui_meets_requalifying_test: true
+    mt_ui_weekly_benefit_amount: 285
+    mt_ui: 2_565
+
+- name: Case 9, a returning claimant who qualifies by the 50 percent test.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 25_000
+        mt_ui_second_high_quarter_wages: 3_000
+        mt_ui_base_period_wages: 30_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_192
+      person2:
+        mt_ui_high_quarter_wages: 25_000
+        mt_ui_second_high_quarter_wages: 3_000
+        mt_ui_base_period_wages: 30_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_191.99
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MT
+  output:
+    # Quarters (25,000, 3,000, 1,000, 1,000), then 1,192 and 1,191.99. 30,000 is below
+    # 1.5 x 25,000 but above 29,553.32. 1.9% x 28,000 = 532. 6 x 532 = 3,192, less than
+    # 3/13 x 25,000 = 5,769.24. The ratio of 1.2 gives 8 weeks, so 9 x 532 = 4,788 is
+    # held to 8 x 532 = 4,256.
+    mt_ui_meets_base_period_test: [true, true]
+    mt_ui_meets_requalifying_test: [true, false]
+    mt_ui_weekly_benefit_amount: [532, 532]
+    mt_ui: [4_256, 0]
+
+- name: Case 10, a first claim, with no history entered.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 9_000
+        mt_ui_second_high_quarter_wages: 6_000
+        mt_ui_base_period_wages: 15_000
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    # Quarters (9,000, 6,000, 0, 0). The defaults describe a first claim.
+    mt_ui_meets_requalifying_test: true
+    mt_ui_monetarily_eligible: true
+    mt_ui_weekly_benefit_amount: 285
+    mt_ui: 2_565
+
+- name: Case 11, an earlier year that paid nothing, with too little pay and enough.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 9_000
+        mt_ui_second_high_quarter_wages: 6_000
+        mt_ui_base_period_wages: 15_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: false
+        unemployment_insurance_prior_weekly_benefit_amount: 285
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+      person2:
+        mt_ui_high_quarter_wages: 9_000
+        mt_ui_second_high_quarter_wages: 6_000
+        mt_ui_base_period_wages: 15_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: false
+        unemployment_insurance_prior_weekly_benefit_amount: 285
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MT
+  output:
+    # Quarters (9,000, 6,000, 0, 0), then 1,200 and 5,000. Montana tests only a claimant
+    # who received benefits, so neither is tested.
+    mt_ui_meets_requalifying_test: [true, true]
+    mt_ui_monetarily_eligible: [true, true]
+    mt_ui: [2_565, 2_565]
+
+- name: Case 12, an earlier year marked both ways, one cent short.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 9_000
+        mt_ui_second_high_quarter_wages: 6_000
+        mt_ui_base_period_wages: 15_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_709.99
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    # Quarters (9,000, 6,000, 0, 0), then 1,709.99. A claimant who was paid had a
+    # benefit year, so both are true for anyone paid.
+    mt_ui_meets_requalifying_test: false
+    mt_ui_monetarily_eligible: false
+    mt_ui: 0
+
+- name: Case 13, a claimant marked as paid with no pay since.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 9_000
+        mt_ui_second_high_quarter_wages: 6_000
+        mt_ui_base_period_wages: 15_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    # Quarters (9,000, 6,000, 0, 0), then 0. The pay left out reads as 0.
+    mt_ui_meets_requalifying_test: false
+    mt_ui_weekly_benefit_amount: 285
+    mt_ui: 0
+
+- name: Case 14, pay from work that is not covered is not used, alone or added.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 9_000
+        mt_ui_second_high_quarter_wages: 6_000
+        mt_ui_base_period_wages: 15_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 10_000
+      person2:
+        mt_ui_high_quarter_wages: 9_000
+        mt_ui_second_high_quarter_wages: 6_000
+        mt_ui_base_period_wages: 15_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 1_600
+      person3:
+        mt_ui_high_quarter_wages: 9_000
+        mt_ui_second_high_quarter_wages: 6_000
+        mt_ui_base_period_wages: 15_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 10_000
+      person4:
+        mt_ui_high_quarter_wages: 9_000
+        mt_ui_second_high_quarter_wages: 6_000
+        mt_ui_base_period_wages: 15_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 1_600
+      person5:
+        mt_ui_high_quarter_wages: 9_000
+        mt_ui_second_high_quarter_wages: 6_000
+        mt_ui_base_period_wages: 15_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 0
+        unemployment_insurance_wages_since_prior_benefit_year: 10_000
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5]
+        state_code: MT
+  output:
+    # Quarters (9,000, 6,000, 0, 0), then 1,500 of covered pay, except for the fifth.
+    # Pay from all work is 10,000 for the first, who was self-employed too, and 1,600
+    # for the second. The larger input would pass the first and the sum would pass both.
+    # The third and fourth are the same, marked both ways. The fifth did only work that
+    # is not covered.
+    mt_ui_meets_requalifying_test: [false, false, false, false, false]
+    mt_ui: [0, 0, 0, 0, 0]
+
+- name: Case 15, a prior weekly benefit amount below or above the new one is not used.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 9_000
+        mt_ui_second_high_quarter_wages: 6_000
+        mt_ui_base_period_wages: 15_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_709.99
+        unemployment_insurance_prior_weekly_benefit_amount: 217
+      person2:
+        mt_ui_high_quarter_wages: 9_000
+        mt_ui_second_high_quarter_wages: 6_000
+        mt_ui_base_period_wages: 15_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_710
+        unemployment_insurance_prior_weekly_benefit_amount: 700
+      person3:
+        mt_ui_high_quarter_wages: 9_000
+        mt_ui_second_high_quarter_wages: 6_000
+        mt_ui_base_period_wages: 15_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_709.99
+        unemployment_insurance_prior_weekly_benefit_amount: 217
+      person4:
+        mt_ui_high_quarter_wages: 9_000
+        mt_ui_second_high_quarter_wages: 6_000
+        mt_ui_base_period_wages: 15_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_710
+        unemployment_insurance_prior_weekly_benefit_amount: 700
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: MT
+  output:
+    # Quarters (9,000, 6,000, 0, 0), then 1,709.99 and 1,710. For the first, 6 x 217 =
+    # 1,302 would pass. For the second, 6 x 700 = 4,200 would fail, and so would the
+    # lesser of that and 2,076.93. The third and fourth are the same, marked both ways.
+    mt_ui_meets_requalifying_test: [false, true, false, true]
+    mt_ui: [0, 2_565, 0, 2_565]
+
+- name: Case 16, pay since the separation that is all outside the base period.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 29_000
+        mt_ui_second_high_quarter_wages: 600
+        mt_ui_base_period_wages: 29_600
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_372
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    # Quarters (29,000, 600, 0, 0), then 3,372. 29,600 is above 29,553.32. 1.9% x 29,600
+    # = 562.40, rounded down to 562. 6 x 562 = 3,372. Base-period wages outside the high
+    # quarter are only 600. The ratio of 1.02 gives 8 weeks, and 8 x 562 = 4,496 is
+    # below 9 x 562 = 5,058.
+    mt_ui_meets_requalifying_test: true
+    mt_ui_weekly_benefit_amount: 562
+    mt_ui: 4_496
+
+- name: Case 17, requalified, below 1.5 times high quarter wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_second_high_quarter_wages: 2_000
+        mt_ui_base_period_wages: 14_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+      person2:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_second_high_quarter_wages: 2_000
+        mt_ui_base_period_wages: 14_000
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MT
+  output:
+    # Quarters (10,000, 2,000, 1,000, 1,000), then 3,000. 14,000 is below 1.5 x 10,000 =
+    # 15,000 and below 29,553.32, but above 4,137.4648. There is no weekly benefit
+    # amount to multiply, so the new test reads false too, though 5,000 is above 3/13 x
+    # 10,000 = 2,307.70. The second claimant has the same wages on a first claim, which
+    # is not tested.
+    mt_ui_meets_base_period_test: [false, false]
+    mt_ui_meets_requalifying_test: [false, true]
+    mt_ui_monetarily_eligible: [false, false]
+    mt_ui_weekly_benefit_amount: [0, 0]
+    mt_ui: [0, 0]
+
+- name: Case 18, requalified, one cent below 7 percent of the average annual wage.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 2_000
+        mt_ui_second_high_quarter_wages: 1_000
+        mt_ui_base_period_wages: 4_137.46
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+      person2:
+        mt_ui_high_quarter_wages: 2_000
+        mt_ui_second_high_quarter_wages: 1_000
+        mt_ui_base_period_wages: 4_137.47
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MT
+  output:
+    # Quarters (2,000, 1,000, 600, 537.46), then 1,862.54, and the same with 537.47 and
+    # 1,862.53. Both meet 1.5 x 2,000 = 3,000. 7% x 59,106.64 = 4,137.4648. 1.9% x 3,000
+    # = 57, raised to 228. 3,000 is above 3/13 x 2,000 = 461.54. 9 x 228 = 2,052.
+    mt_ui_meets_base_period_test: [false, true]
+    mt_ui_meets_requalifying_test: [false, true]
+    mt_ui_monetarily_eligible: [false, true]
+    mt_ui_weekly_benefit_amount: [0, 228]
+    mt_ui: [0, 2_052]
+
+- name: Case 19, requalified, one cent below 50 percent of the average annual wage.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 25_000
+        mt_ui_second_high_quarter_wages: 3_000
+        mt_ui_base_period_wages: 29_553.31
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 6_000
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    # Quarters (25,000, 3,000, 1,000, 553.31), then 4,446.69. 50% x 59,106.64 =
+    # 29,553.32, and 29,553.31 is also below 1.5 x 25,000. 6,000 is above 3/13 x 25,000
+    # = 5,769.24.
+    mt_ui_meets_base_period_test: false
+    mt_ui_meets_requalifying_test: false
+    mt_ui_monetarily_eligible: false
+    mt_ui: 0
+
+- name: Case 20, requalified, with a wage record that could not happen.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 5_000
+        mt_ui_second_high_quarter_wages: 1_000
+        mt_ui_base_period_wages: 9_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    # An impossible input: a high quarter of 5,000 and three others of at most 1,000
+    # cannot hold 9,000. The wage tests alone are met, since 9,000 is above 1.5 x 5,000
+    # and 4,137.4648.
+    mt_ui_meets_base_period_test: false
+    mt_ui_meets_requalifying_test: false
+    mt_ui_monetarily_eligible: false
+    mt_ui: 0
+
+- name: Case 21, the second high quarter left out.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 9_000
+        mt_ui_second_high_quarter_wages: 0
+        mt_ui_base_period_wages: 15_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+      person2:
+        mt_ui_high_quarter_wages: 9_000
+        mt_ui_second_high_quarter_wages: 0
+        mt_ui_base_period_wages: 15_000
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MT
+  output:
+    # An incomplete input: Case 1 without its second quarter, then as a first claim. The
+    # model has no weekly benefit amount without it. A claimant paid before then fails
+    # the new test. A first claim is not tested, and still pays nothing.
+    mt_ui_meets_base_period_test: [true, true]
+    mt_ui_meets_requalifying_test: [false, true]
+    mt_ui_monetarily_eligible: [false, true]
+    mt_ui_weekly_benefit_amount: [0, 0]
+    mt_ui: [0, 0]
+
+- name: Case 22, part-time earnings lower the payment and not the test.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 9_000
+        mt_ui_second_high_quarter_wages: 7_500
+        mt_ui_base_period_wages: 16_500
+        weeks_unemployed: 6
+        mt_ui_gross_weekly_earnings: 150
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_778
+      person2:
+        mt_ui_high_quarter_wages: 9_000
+        mt_ui_second_high_quarter_wages: 7_500
+        mt_ui_base_period_wages: 16_500
+        weeks_unemployed: 6
+        mt_ui_gross_weekly_earnings: 150
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_700
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MT
+  output:
+    # Quarters (9,000, 7,500, 0, 0). 1.9% x 16,500 = 313.50, rounded down to 313. Both
+    # earn 6 x 150 = 900 in the weeks claimed. Before them the first earned 1,878 and
+    # the second 800. 6 x 313 = 1,878. A week pays 313 - (150 - 78) / 2 = 277, and 6 x
+    # 277 = 1,662 would pass the second. 5 x 277 = 1,385.
+    mt_ui_meets_requalifying_test: [true, false]
+    mt_ui_weekly_benefit_amount: [313, 313]
+    mt_ui_weekly_payable: [277, 0]
+    mt_ui: [1_385, 0]
+
+- name: Case 23, a job that never stopped counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 11_700
+        mt_ui_second_high_quarter_wages: 8_700
+        mt_ui_base_period_wages: 25_800
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 10_800
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    # A second job pays 900 a month from October 2024 to February 2026. The main job,
+    # which ended on February 28, 2025, paid 9,000 and then 6,000. Quarters (11,700,
+    # 8,700, 2,700, 2,700). 1.9% x 20,400 = 387.60, rounded down to 387. 6 x 387 =
+    # 2,322, less than 3/13 x 11,700 = 2,700. The second job paid 12 x 900 = 10,800
+    # after February 2025. 9 x 387 = 3,483.
+    mt_ui_meets_requalifying_test: true
+    mt_ui_weekly_benefit_amount: 387
+    mt_ui: 3_483
+
+- name: Case 24, pay between the separation and the earlier claim counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 9_000
+        mt_ui_second_high_quarter_wages: 4_500
+        mt_ui_base_period_wages: 13_500
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_500
+      person2:
+        mt_ui_high_quarter_wages: 9_000
+        mt_ui_second_high_quarter_wages: 4_500
+        mt_ui_base_period_wages: 13_500
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MT
+  output:
+    # The main job ended on December 31, 2024. A second job paid 1,500 a month from
+    # October 2024 to March 2025. Quarters (9,000, 4,500, 0, 0). 1.9% x 13,500 = 256.50,
+    # rounded down to 256. 6 x 256 = 1,536, less than 3/13 x 9,000 = 2,076.93. The first
+    # claimant enters pay from January 1, 2025, as mt_ui says: 3 x 1,500 = 4,500. The
+    # second enters only March, the pay since the earlier year began. 9 x 256 = 2,304.
+    mt_ui_meets_requalifying_test: [true, false]
+    mt_ui_weekly_benefit_amount: [256, 256]
+    mt_ui: [2_304, 0]
+
+- name: Case 25, work done after the new claim was filed meets the test.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 9_000
+        mt_ui_second_high_quarter_wages: 6_000
+        mt_ui_base_period_wages: 15_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_710
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    # Quarters (9,000, 6,000, 0, 0), then 1,500 in October to December 2025 and 210 for
+    # a week of work in March 2026. The 10 weeks are all after that.
+    mt_ui_meets_requalifying_test: true
+    mt_ui: 2_565
+
+- name: Case 26, a household outside Montana.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 9_000
+        mt_ui_second_high_quarter_wages: 6_000
+        mt_ui_base_period_wages: 15_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_710
+    households:
+      household:
+        members: [person1]
+        state_code: WY
+  output:
+    # The same claimant as Case 1. The model computes Montana UI only for households in
+    # Montana.
+    mt_ui: 0
+
+- name: Case 27, a claim filed in 2025, at the 2025 maximum.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 22_000
+        mt_ui_second_high_quarter_wages: 20_000
+        mt_ui_base_period_wages: 44_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_392
+      person2:
+        mt_ui_high_quarter_wages: 22_000
+        mt_ui_second_high_quarter_wages: 20_000
+        mt_ui_base_period_wages: 44_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_391.99
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MT
+  output:
+    # Quarters (22,000, 20,000, 1,000, 1,000), then 2,392 and 2,391.99. 798 is held to
+    # the 732 maximum of July 2024. 6 x 732 = 4,392. 9 x 732 = 6,588.
+    mt_ui_meets_requalifying_test: [true, false]
+    mt_ui_weekly_benefit_amount: [732, 732]
+    mt_ui: [6_588, 0]
+
+- name: Case 28, the first claim in Case 27 is tested in 2026 on the July 2025 maximum.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 22_000
+        mt_ui_second_high_quarter_wages: 20_000
+        mt_ui_base_period_wages: 44_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_392
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    # The claim's own maximum is 732, so 4,392 is enough by law. The model uses 767 and
+    # needs 4,602, a limit that mt_ui describes.
+    mt_ui_meets_requalifying_test: false
+    mt_ui_weekly_benefit_amount: 767
+    mt_ui: 0
+
+- name: Case 29, a claim filed in 2027, one cent short and with enough pay.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 6_500
+        mt_ui_second_high_quarter_wages: 4_000
+        mt_ui_base_period_wages: 11_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_433.99
+      person2:
+        mt_ui_high_quarter_wages: 6_500
+        mt_ui_second_high_quarter_wages: 4_000
+        mt_ui_base_period_wages: 11_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_434
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MT
+  output:
+    # Quarters (6,500, 4,000, 500, 0), then 933.99 and 934. 1.9% x 10,500 = 199.50,
+    # raised to 239. 6 x 239 = 1,434, less than 3/13 x 6,500 = 1,500. 9 x 239 = 2,151.
+    mt_ui_meets_requalifying_test: [false, true]
+    mt_ui_weekly_benefit_amount: [239, 239]
+    mt_ui: [0, 2_151]
+
+- name: Case 30, carried into 2027 with base period wages entered again.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: {2026: 9_000, 2027: 9_000}
+        mt_ui_second_high_quarter_wages: {2026: 6_000, 2027: 6_000}
+        mt_ui_base_period_wages: {2026: 15_000, 2027: 15_000}
+        weeks_unemployed: {2026: 10, 2027: 10}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_710}
+      person2:
+        mt_ui_high_quarter_wages: {2026: 9_000, 2027: 9_000}
+        mt_ui_second_high_quarter_wages: {2026: 6_000, 2027: 6_000}
+        mt_ui_base_period_wages: {2026: 15_000, 2027: 15_000}
+        weeks_unemployed: {2026: 10, 2027: 10}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_709.99}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: MT, 2027: MT}
+  output:
+    # This checks only how entered values carry over. The history keeps the dollars
+    # entered for 2026, so the test is as in Cases 1 and 2.
+    unemployment_insurance_insured_wages_since_prior_benefit_year: [1_710, 1_709.99]
+    mt_ui_weekly_benefit_amount: [285, 285]
+    mt_ui_meets_requalifying_test: [true, false]
+    mt_ui: [2_565, 0]
+
+- name: Case 31, carried into 2027 at the minimum weekly benefit amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: {2026: 6_500, 2027: 6_500}
+        mt_ui_second_high_quarter_wages: {2026: 4_000, 2027: 4_000}
+        mt_ui_base_period_wages: {2026: 11_000, 2027: 11_000}
+        weeks_unemployed: {2026: 10, 2027: 10}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_368}
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: MT, 2027: MT}
+  output:
+    # This checks only how entered values carry over. The 1,368 is enough in 2026 (Case
+    # 7). In 2027 the minimum is 239 and the model needs 1,434, a limit that mt_ui
+    # describes.
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_368
+    mt_ui_weekly_benefit_amount: 239
+    mt_ui_meets_requalifying_test: false
+    mt_ui: 0
+
+- name: Case 32, base period wages left to grow into 2027 raise the 3/13 amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: {2026: 2_600}
+        mt_ui_second_high_quarter_wages: {2026: 2_000}
+        mt_ui_base_period_wages: {2026: 4_700}
+        weeks_unemployed: {2026: 10, 2027: 10}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 600}
+      person2:
+        mt_ui_high_quarter_wages: {2026: 2_600, 2027: 2_600}
+        mt_ui_second_high_quarter_wages: {2026: 2_000, 2027: 2_000}
+        mt_ui_base_period_wages: {2026: 4_700, 2027: 4_700}
+        weeks_unemployed: {2026: 10, 2027: 10}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 600}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: MT, 2027: MT}
+  output:
+    # This checks only how entered values carry over. Both pass in 2026 (Case 4). The
+    # first does not enter base period wages again, so the high quarter grows with
+    # incomes above 2,600 and 3/13 of it is above 600. The second enters them again, and
+    # 3/13 x 2,600 is still 600. 9 x 239 = 2,151.
+    unemployment_insurance_insured_wages_since_prior_benefit_year: [600, 600]
+    mt_ui_weekly_benefit_amount: [239, 239]
+    mt_ui_meets_requalifying_test: [false, true]
+    mt_ui: [0, 2_151]
+
+- name: Case 33, pay earned later is added for 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: {2026: 9_000, 2027: 9_000}
+        mt_ui_second_high_quarter_wages: {2026: 6_000, 2027: 6_000}
+        mt_ui_base_period_wages: {2026: 15_000, 2027: 15_000}
+        weeks_unemployed: {2026: 10, 2027: 10}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year:
+          2026: 1_709.99
+          2027: 1_710
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: MT, 2027: MT}
+  output:
+    # This checks only how entered values carry over. The 1,709.99 entered for 2026
+    # fails. A new total of 1,710 is entered for 2027.
+    mt_ui_meets_requalifying_test: true
+    mt_ui: 2_565
+
+- name: Case 34, a claim filed in 2024, at the 2024 maximum.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 22_000
+        mt_ui_second_high_quarter_wages: 20_000
+        mt_ui_base_period_wages: 44_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_188
+      person2:
+        mt_ui_high_quarter_wages: 22_000
+        mt_ui_second_high_quarter_wages: 20_000
+        mt_ui_base_period_wages: 44_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_187.99
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MT
+  output:
+    # Quarters (22,000, 20,000, 1,000, 1,000), then 2,188 and 2,187.99. 798 is held to
+    # the 698 maximum of July 2023. 6 x 698 = 4,188. 9 x 698 = 6,282.
+    mt_ui_meets_requalifying_test: [true, false]
+    mt_ui_weekly_benefit_amount: [698, 698]
+    mt_ui: [6_282, 0]
+
+- name: Case 35, the inputs in Cases 14 and 15 after an earlier year that paid nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 9_000
+        mt_ui_second_high_quarter_wages: 6_000
+        mt_ui_base_period_wages: 15_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: false
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 10_000
+      person2:
+        mt_ui_high_quarter_wages: 9_000
+        mt_ui_second_high_quarter_wages: 6_000
+        mt_ui_base_period_wages: 15_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: false
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 1_600
+      person3:
+        mt_ui_high_quarter_wages: 9_000
+        mt_ui_second_high_quarter_wages: 6_000
+        mt_ui_base_period_wages: 15_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: false
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_709.99
+        unemployment_insurance_prior_weekly_benefit_amount: 217
+      person4:
+        mt_ui_high_quarter_wages: 9_000
+        mt_ui_second_high_quarter_wages: 6_000
+        mt_ui_base_period_wages: 15_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: false
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_710
+        unemployment_insurance_prior_weekly_benefit_amount: 700
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: MT
+  output:
+    # Quarters (9,000, 6,000, 0, 0), then 1,500, 1,500, 1,709.99 and 1,710. Montana does
+    # not test a claimant whose earlier year paid nothing, whatever these inputs say.
+    mt_ui_meets_requalifying_test: [true, true, true, true]
+    mt_ui: [2_565, 2_565, 2_565, 2_565]
+
+- name: Case 36, both amounts follow the parameters.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.states.mt.dli.unemployment_insurance.eligibility.requalifying_wba_multiple: 7
+    gov.states.mt.dli.unemployment_insurance.eligibility.requalifying_high_quarter_share: 0.25
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 9_000
+        mt_ui_second_high_quarter_wages: 6_000
+        mt_ui_base_period_wages: 15_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_995
+      person2:
+        mt_ui_high_quarter_wages: 9_000
+        mt_ui_second_high_quarter_wages: 6_000
+        mt_ui_base_period_wages: 15_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_994.99
+      person3:
+        mt_ui_high_quarter_wages: 2_600
+        mt_ui_second_high_quarter_wages: 2_000
+        mt_ui_base_period_wages: 4_700
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 650
+      person4:
+        mt_ui_high_quarter_wages: 2_600
+        mt_ui_second_high_quarter_wages: 2_000
+        mt_ui_base_period_wages: 4_700
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 649.99
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: MT
+  output:
+    # Made-up parameter values: 7 in place of 6, and 1/4 in place of 3/13. The first two
+    # are as in Case 1: 7 x 285 = 1,995, less than 1/4 x 9,000 = 2,250. The others are
+    # as in Case 4: 1/4 x 2,600 = 650, less than 7 x 228 = 1,596. 9 x 228 = 2,052.
+    mt_ui_meets_requalifying_test: [true, false, true, false]
+    mt_ui: [2_565, 0, 2_052, 0]
