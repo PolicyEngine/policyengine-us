@@ -551,3 +551,52 @@
     # Exclude (6_000 + 1_200) / 12 = 600 of child earnings.
     # Count 24_000 / 12 + 600 / 12 = 2_000 + 50 = 2_050.
     ia_cca_countable_income: 2_050
+
+- name: Three Iowa families in one run each follow their own teen in 2027-01.
+  period: 2027
+  input:
+    people:
+      adult_1:
+        age: 40
+      minor:
+        age: 17
+        is_tax_unit_head_or_spouse: false
+        employment_income: 12_000
+      adult_2:
+        age: 40
+      minor_parent:
+        age: 17
+        is_tax_unit_head_or_spouse: false
+        own_children_in_household: 1
+        employment_income: 12_000
+      baby:
+        age: 1
+      adult_3:
+        age: 40
+      student:
+        age: 18
+        is_tax_unit_head_or_spouse: false
+        is_full_time_student: true
+        employment_income: 12_000
+    spm_units:
+      unit_1:
+        members: [adult_1, minor]
+      unit_2:
+        members: [adult_2, minor_parent, baby]
+      unit_3:
+        members: [adult_3, student]
+    households:
+      household_1:
+        members: [adult_1, minor]
+        state_code: IA
+      household_2:
+        members: [adult_2, minor_parent, baby]
+        state_code: IA
+      household_3:
+        members: [adult_3, student]
+        state_code: IA
+  output:
+    # A minor who is not a parent is excluded. A minor parent and an
+    # 18-year-old each count 12_000 / 12 = 1_000.
+    ia_cca_countable_income:
+      2027-01: [0, 1_000, 1_000]
