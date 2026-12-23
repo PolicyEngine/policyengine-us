@@ -19,8 +19,9 @@ class me_ui(Variable):
     unemployment_insurance_insured_wages_since_prior_benefit_year. The
     defaults describe a first claim. A claimant marked as paid whose pay is
     left at zero gets no benefits. A claimant who falls short gets no benefits
-    either, but me_ui_weekly_benefit_amount stays positive: as the model reads
-    § 1043(5) and (24), the test is not part of what sets up a benefit year.
+    either, though failing this test does not change
+    me_ui_weekly_benefit_amount: as the model reads § 1043(5) and (24), the
+    test is not part of what sets up a benefit year.
     - Which earlier year: the last one that paid benefits under Maine's law, a
       combined-wage claim that Maine paid included (20 C.F.R. § 616.8(a)). If
       the most recent year paid nothing but an older one did, look past it:
@@ -139,6 +140,9 @@ class me_ui(Variable):
       week and gives a new maximum benefit, whatever the claim has already
       used, and it applies the new year's base-period minimums and maximum
       weekly benefit amount.
+    - With several people in one simulation, once any of them has a value of an
+      input for the later year, a blank for another counts as zero or false. So
+      enter that input for all of them.
     - For a different claim, enter that claim's own history: if the claim you
       described before this one paid benefits, that claim's benefit year is
       now the earlier one. Enter every history input again, with false or zero
