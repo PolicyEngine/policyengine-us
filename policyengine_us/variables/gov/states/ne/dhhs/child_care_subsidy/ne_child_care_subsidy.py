@@ -27,20 +27,14 @@ class ne_child_care_subsidy(Variable):
         is_child = person("is_child", period.this_year)
         eligible_child = person("ne_child_care_subsidy_eligible_child", period)
         # 392 NAC 2-004(H) and 3-001.02(C) require an approved, enrolled
-        # provider for each child the state pays for. NONE marks a child
-        # without one. 2-014.01 allows in-home care only under its conditions.
+        # provider for each child the state pays for, and 3-004.01(A) pays by
+        # attendance. 2-014.01 allows in-home care only under its conditions.
         provider = person("ne_child_care_subsidy_provider_type", period)
-        has_provider = provider != NEChildCareSubsidyProviderType.NONE
+        in_care = person("ne_child_care_subsidy_in_care", period)
         in_home = provider == NEChildCareSubsidyProviderType.LICENSE_EXEMPT_IN_HOME
-        # 392 NAC 3-004.01(A) pays "by attendance, not enrollment", so a child
-        # reported at zero days outside the home has no care to pay for. Days
-        # left out are -0.0 and may mean any schedule. In-home care uses hours.
-        days = person("childcare_attending_days_per_month", period.this_year)
-        attends = in_home | (days > 0) | np.signbit(days)
         covered = (
             eligible_child
-            & has_provider
-            & attends
+            & in_care
             & (~in_home | person("ne_child_care_subsidy_in_home_care_allowed", period))
         )
         # An omitted charge is -0.0 and reported free care is 0. With no charges
@@ -60,9 +54,7 @@ class ne_child_care_subsidy(Variable):
             | person("ne_dhhs_has_special_needs", period.this_year)
             | eligible_child
         )
-        shares_bill = (
-            is_child & in_care_ages & has_provider & attends & ~charge_reported
-        )
+        shares_bill = is_child & in_care_ages & in_care & ~charge_reported
         # The bill goes to a covered 18-year-old only when no covered child
         # under 18 can take it, since an 18-year-old may be the parent.
         minor_takes_bill = spm_unit.project(spm_unit.any(shares_bill & covered))

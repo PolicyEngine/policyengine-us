@@ -1662,7 +1662,7 @@
     # All of $12,000 / 12, since the older child attends no days.
     ne_child_care_subsidy: 1_000
 
-- name: Zero days don't stop pay for in-home care, which uses hours
+- name: A child in in-home care reported at zero days draws nothing
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -1679,5 +1679,48 @@
     households:
       home: {members: [parent, child], state_code: NE}
   output:
-    # Below $13.50 * 20 * 52 / 12 * 1.25 = $1,462.50.
-    ne_child_care_subsidy: 1_000
+    ne_child_care_subsidy: 0
+
+- name: A child reported at zero days doesn't open in-home care for two siblings
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, is_tax_unit_head: true, ne_child_care_subsidy_eligible_parent: true}
+      toddler: {age: 2, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME, ne_child_care_subsidy_authorized_weekly_hours: 20, pre_subsidy_childcare_expenses: 6_000}
+      preschooler: {age: 3, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME, ne_child_care_subsidy_authorized_weekly_hours: 20, pre_subsidy_childcare_expenses: 6_000}
+      older: {age: 6, childcare_attending_days_per_month: 0}
+    spm_units:
+      unit:
+        members: [parent, toddler, preschooler, older]
+        ne_child_care_subsidy_income_eligible: true
+        is_ccdf_asset_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        ne_child_care_subsidy_countable_income: 0
+    households:
+      home: {members: [parent, toddler, preschooler, older], state_code: NE}
+  output:
+    # Two children are in care, and 392 NAC 2-014.01(C) needs three.
+    ne_child_care_subsidy_in_home_care_allowed: [false, false, false, false]
+    ne_child_care_subsidy: 0
+
+- name: An in-home child reported at zero days leaves a sibling's maximum alone
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, is_tax_unit_head: true, ne_child_care_subsidy_eligible_parent: true}
+      child: {age: 8, ne_dhhs_has_special_needs: true, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME, ne_child_care_subsidy_authorized_weekly_hours: 10, pre_subsidy_childcare_expenses: 24_000}
+      absent: {age: 6, ne_dhhs_has_special_needs: true, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME, ne_child_care_subsidy_authorized_weekly_hours: 40, childcare_attending_days_per_month: 0}
+    spm_units:
+      unit:
+        members: [parent, child, absent]
+        ne_child_care_subsidy_income_eligible: true
+        is_ccdf_asset_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        ne_child_care_subsidy_countable_income: 0
+    households:
+      home: {members: [parent, child, absent], state_code: NE}
+  output:
+    # $13.50 * 10 * 52 / 12 * 1.25 = $731.25, for the first child's hours only.
+    ne_child_care_subsidy: 731.25

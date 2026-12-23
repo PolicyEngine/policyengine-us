@@ -36,7 +36,7 @@ class ne_child_care_subsidy_provider_eligible(Variable):
             daily_unit,
         )
         return (
-            (provider != NEChildCareSubsidyProviderType.NONE)
+            person("ne_child_care_subsidy_in_care", period)
             & (rate_unit != NEChildCareSubsidyRateUnit.NONE)
             & unit_compatible
             & in_home_condition
