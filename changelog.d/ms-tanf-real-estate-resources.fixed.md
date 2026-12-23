@@ -1,1 +1,1 @@
-Counted available non-home real estate equity, including rental property, toward each Mississippi TANF assistance unit's resource limit.
+Count non-home real estate equity toward Mississippi TANF's resource limit, and compare the total in whole cents. A unit that covers its whole household counts the household's other real estate equity unless it reports its own countable amount. Rental equity, and equity in a shared household, count only when reported.

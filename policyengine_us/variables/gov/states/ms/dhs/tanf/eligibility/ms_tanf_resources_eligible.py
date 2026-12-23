@@ -9,8 +9,8 @@ class ms_tanf_resources_eligible(Variable):
     defined_for = StateCode.MS
     reference = (
         "https://www.mdhs.ms.gov/wp-content/uploads/2018/02/MDHS_TANF-Eligibility-Flyer.pdf",
-        # PDF pages 420-421
-        "https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=420",
+        # PDF pages 407, 411, 420-421, 428-429
+        "https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=407",
         "https://www.mdhs.ms.gov/help/tanf/",
     )
 
@@ -21,14 +21,14 @@ class ms_tanf_resources_eligible(Variable):
         other_equity = spm_unit.household(
             "household_other_real_estate_equity", period.this_year
         )
-        rental_equity = spm_unit.household(
-            "household_rental_property_equity", period.this_year
-        )
-        # A household total cannot establish ownership across SPM units.
+        # Property other than the home counts unless the family shows that it is
+        # exempt or inaccessible (PDF pp. 407, 428-429), which it does by
+        # reporting. A household total cannot establish ownership across SPM
+        # units, so it stands in only for a unit that covers the household.
         whole_household = spm_unit.nb_persons() == spm_unit.household.nb_persons()
-        household_equity = where(
-            whole_household, max_(other_equity, 0) + max_(rental_equity, 0), 0
-        )
+        # The household rental input is left out because it can include a rented
+        # second house on the home tract, which is exempt (PDF p. 411).
+        household_equity = where(whole_household, max_(other_equity, 0), 0)
         real_estate_equity = where(
             reported_equity >= 0, reported_equity, household_equity
         )

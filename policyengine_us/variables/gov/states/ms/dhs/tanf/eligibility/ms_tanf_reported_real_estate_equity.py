@@ -12,20 +12,18 @@ class ms_tanf_reported_real_estate_equity(Variable):
     default_value = -1
     documentation = (
         "Report the assistance unit's available non-exempt equity for the month, "
-        "including non-home rental property. Sum each parcel's nonnegative net "
-        "equity at the unit's ownership share, after verified legal debt. Exclude "
-        "the occupied home, property titled solely to an excluded SSI parent, "
-        "inaccessible property such as probate, and property exempt during a "
-        "qualifying good-faith effort to sell. An explicit zero excludes all "
-        "reported household equity. The default of -1 means unreported. For a "
-        "single-unit household, the fallback adds annual other real estate and "
-        "rental equity as separate available assets. In a shared household, "
-        "the fallback is zero. Supply the countable share for each SPM unit."
+        "including rental property away from the home tract. Sum each parcel's "
+        "nonnegative net equity at the unit's ownership share, after verified "
+        "legal debt. Exclude the occupied home, an occupied rental on the home "
+        "tract, property titled solely to an excluded SSI parent, inaccessible "
+        "property such as probate, and property exempt during a qualifying "
+        "good-faith effort to sell. Report zero when none of the unit's property "
+        "counts. The default of -1 means unreported. Without a report, a unit "
+        "that covers its whole household counts the annual "
+        "household_other_real_estate_equity, floored at zero, and a unit in a "
+        "shared household counts zero. Rental equity never counts without a "
+        "report. A report carries forward until the next month in which any unit "
+        "reports, so supply every reporting unit's amount in each such month."
     )
-    reference = (
-        # Miss. Admin. Code tit. 18, pt. 13, ch. 5
-        "https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=403",
-        "https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=407",
-        "https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=420",
-        "https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=428",
-    )
+    # PDF pages 403, 407, 411, 420-421, 428-429
+    reference = "https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=403"
