@@ -1,0 +1,27 @@
+- name: A reform that repeals the loss deduction leaves nothing to adjust.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.deductions: []
+    people:
+      head:
+        age: 45
+        employment_income: 60_000
+        long_term_capital_gains: -5_000
+      spouse:
+        age: 45
+        employment_income: 40_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: DC
+  output:
+    # Federal AGI deducts no capital loss on a joint or a separate return, so
+    # the amount added and the amount taken off are both zero. The formula
+    # would otherwise add 3,000 - 1,500 = 1,500 to the head.
+    adjusted_gross_income_person: [60_000, 40_000]
+    dc_separate_capital_loss_adjustment: [0, 0]
+    dc_agi: [60_000, 40_000]

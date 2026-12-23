@@ -27,6 +27,7 @@ class is_qualifying_relative_dependent(Variable):
         # IRC 152(d)(1)(B), which references IRC 151(d).
         gross_income = person("dependent_gross_income", period)
         income_limit = parameters(period).gov.irs.income.exemption.amount
-        meets_income_test = gross_income < income_limit
+        # Compared to the cent: a stored total can be a fraction of a cent off.
+        meets_income_test = np.round(gross_income - income_limit, 2) < 0
 
         return is_dependent & not_qualifying_child & meets_income_test

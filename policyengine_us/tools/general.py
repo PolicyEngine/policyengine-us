@@ -17,6 +17,25 @@ from policyengine_us.typing import Formula
 USD = "currency-USD"
 
 
+def any_month(entity, period, programs):
+    """Whether any listed program applies at some time in the period.
+
+    A monthly yes/no flag counts if it is true in any month. A yearly read of
+    such a flag gives December alone. The other programs count if together they
+    add up to more than zero over the period. A group counts its members. A flag
+    with a formula is calculated for every month.
+    """
+    listed = [entity.entity.get_variable(name) for name in programs]
+    flags = [
+        v.name for v in listed if v.definition_period == MONTH and v.value_type is bool
+    ]
+    others = [name for name in programs if name not in flags]
+    applies = add(entity, period, others) > 0
+    for month in period.get_subperiods(MONTH):
+        applies |= add(entity, month, flags) > 0
+    return applies
+
+
 def has_input_for_period(simulation, variable, period):
     """Whether the visible array for this exact period was set as an input.
 
@@ -337,6 +356,55 @@ def tax_unit_non_dep_sum(var, tax_unit, period):
         tax_unit.members(var, period)
         * not_(tax_unit.members("is_tax_unit_dependent", period))
     )
+
+
+def above_the_line(parameters, period, deductions):
+    """
+    Those of `deductions` that federal adjusted gross income now subtracts.
+
+    A reform repeals an above-the-line deduction by taking it off
+    gov.irs.ald.deductions. The deduction's own formula is then zero, so every
+    formula that reads it follows. Some amounts are inputs with no formula, so
+    a formula that adds one back to adjusted gross income reads only what is
+    still on the list: an amount nobody deducted is already in that income.
+    """
+    current = parameters(period).gov.irs.ald.deductions
+    return [deduction for deduction in deductions if deduction in current]
+
+
+# The above-the-line deductions that are inputs, with no formula of their own.
+ABOVE_THE_LINE_INPUTS = (
+    "domestic_production_ald",
+    "early_withdrawal_penalty",
+    "health_savings_account_ald",
+    "puerto_rico_income",
+    "qualified_adoption_assistance_expense",
+    "specified_possession_income",
+    "us_bonds_for_higher_ed",
+)
+
+# The parts of loss_ald, the deduction for business and capital losses. They
+# still measure the losses after a reform repeals the deduction.
+LOSS_ALD_PARTS = (
+    "limited_business_loss",
+    "capital_losses_allowed_against_gains",
+    "limited_capital_loss",
+)
+
+
+def without_repealed_deductions(parameters, period, amounts):
+    """
+    `amounts` without any above-the-line deduction that a reform has repealed.
+
+    For a list of amounts added back to federal adjusted gross income. The
+    income behind a repealed deduction is already in it. The parts of loss_ald
+    go when loss_ald is off the list.
+    """
+    current = parameters(period).gov.irs.ald.deductions
+    repealed = [name for name in ABOVE_THE_LINE_INPUTS if name not in current]
+    if "loss_ald" not in current:
+        repealed.extend(LOSS_ALD_PARTS)
+    return [amount for amount in amounts if amount not in repealed]
 
 
 def tax_unit_non_dep_add(tax_unit, period, variables, include_dependents=()):
