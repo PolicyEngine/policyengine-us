@@ -700,3 +700,24 @@
     la_ui_monetarily_eligible: true
     la_ui_weekly_benefit_amount: 200
     la_ui: 1_800
+
+- name: Case 32, high-quarter wages with cents whose 3/13 is an exact number of cents.
+  period: 2026
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 650.13
+        la_ui_base_period_wages: 1_300.13
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 150.03
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    # Quarters (650.13, 499.97, 150.03, 0). 3/13 x 650.13 = 150.03 exactly, which must
+    # not round up to 150.04. 1,300.13 / 100 = 13, raised to 35. 9 x 35 = 315.
+    la_ui_meets_requalifying_test: true
+    la_ui_weekly_benefit_amount: 35
+    la_ui: 315
