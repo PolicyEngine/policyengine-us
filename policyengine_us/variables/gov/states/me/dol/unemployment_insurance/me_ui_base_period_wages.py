@@ -15,6 +15,12 @@ class me_ui_base_period_wages(Variable):
     period: they "are not available for reuse in qualifying for any subsequent
     benefit years" (§ 1043(3-A)).
 
+    Enter wages in the quarter they were paid: the base-period minimums ask
+    what the claimant "has been paid" in the base period (§ 1192-A(2)(F)). The
+    test for a claimant who received benefits in an earlier benefit year goes
+    instead by pay earned for work done since that year began, paid yet or not
+    (see me_ui).
+
     Insured work is work that Maine's law covers. On a claim based on federal
     civilian or qualifying military service, include the service assigned to
     Maine, which counts as if that law covered it (5 U.S.C. §§ 8502(b) and

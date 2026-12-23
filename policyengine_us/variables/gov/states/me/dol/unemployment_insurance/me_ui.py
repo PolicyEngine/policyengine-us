@@ -105,12 +105,14 @@ class me_ui(Variable):
       that was set up on an alternate base period (§ 1043(3-A)). The model
       counts whatever is entered.
     - Federal civilian and military work: § 1043(11)(F) keeps it out of
-      employment, but a claim based on federal service assigned to Maine is
-      paid on the terms that would apply if Maine's law had covered that
-      service (5 U.S.C. §§ 8502(b) and 8521(b)). The model reads that to count
-      it here; we found no Maine source that says so. For qualifying military
-      service (§ 8521(a)(1)), enter the pay and allowances in the federal
-      schedule that § 8521(a)(2) describes, not actual pay or basic pay alone.
+      employment, except work for federal instrumentalities that Congress lets
+      states tax. Count that work when it is otherwise covered. A claim based
+      on federal service assigned to Maine is paid on the terms that would
+      apply if Maine's law had covered that service (5 U.S.C. §§ 8502(b) and
+      8521(b)). The model reads that to count assigned service here; we found
+      no Maine source that says so. For qualifying military service
+      (§ 8521(a)(1)), enter the pay and allowances in the federal schedule
+      that § 8521(a)(2) describes, not actual pay or basic pay alone.
       Use the pay grade at the latest discharge or release, and the schedule
       that applied when the first claim for the new benefit year was filed.
     - Work after the new claim is filed: the rule sets no end date and bars
