@@ -84,9 +84,10 @@ class al_ui(Variable):
     sharing; and interstate and combined-wage claims (the model pays only
     members of Alabama households, under Alabama's rules).
 
-    Microsimulation limitation: the wage, weekly-earnings and weeks inputs
-    default to zero and are not imputed, so the program is inert in dataset
-    runs and pays only when those inputs are supplied.
+    Microsimulation limitation: the wage, weekly-earnings and claim-history
+    inputs default to zero and are not imputed, so the program is inert in
+    dataset runs unless those inputs are supplied. weeks_unemployed alone pays
+    nothing.
     """
 
     value_type = float

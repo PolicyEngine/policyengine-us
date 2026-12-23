@@ -6122,7 +6122,7 @@ candidates:
   years:
     from: 2025
     type: calendar
-  question: Do wages for work insured only by another state count toward the eight times the prior weekly benefit amount that Iowa requires before it pays benefits in a later benefit year?
+  question: Which work in another state counts toward the eight times the prior weekly benefit amount that Iowa requires before it pays benefits in a later benefit year?
   sources:
   - kind: statute
     citation: Iowa Code § 96.4(4)(c)
@@ -6131,8 +6131,8 @@ candidates:
     citation: Iowa Code § 96.1A(14)(a) and (g), (15), (16)(b)(5) and (g)(1), and (26), PDF pages 1 to 3, 6 and 9
     url: https://www.legis.iowa.gov/docs/code/2026/96.1A.pdf
   - kind: regulation
-    citation: Iowa Admin. Code r. 871—24.1(16) and (19), PDF page 3
-    url: https://www.legis.iowa.gov/docs/iac/chapter/11-25-2026.871.24.pdf#page=3
+    citation: Iowa Admin. Code r. 871—24.1 (opening paragraph), (16) and (19), PDF pages 1 and 3
+    url: https://www.legis.iowa.gov/docs/iac/chapter/11-25-2026.871.24.pdf
   - kind: regulation
     citation: Iowa Admin. Code r. 871—24.31(3), in force until February 12, 2025
     url: https://www.legis.iowa.gov/docs/iac/rule/08-02-2017.871.24.31.pdf
@@ -6140,18 +6140,18 @@ candidates:
     citation: Iowa Workforce Development, Unemployment Insurance Claimant Handbook, Glossary, "Covered Employment" and "Second Benefit Year"
     url: https://workforce.iowa.gov/unemployment/resources/unemployment-insurance-claimant-handbook/glossary
   readings:
-    regulation: 'Rule 24.1(19) defines insured work as "Employment, as defined in a state employment security law, performed for a subject employer, or federal employment as defined in the Social Security Act." Read with the earlier rule 24.31(3), "Insured work means insured work in any state", the words "a state" mean any state. Work insured by another state counts.'
-    statute: 'Section 96.1A(26) defines insured work as "employment for employers". Section 96.1A(16)(b)(5) makes service subject to the federal unemployment tax employment, but § 96.1A(15) reaches only an employing unit with "one or more individuals performing services for it within this state", and § 96.1A(16)(g)(1) leaves out service "in the employ of any other state or its political subdivisions". Work in another state counts only when it is federally taxed work for an employer that also has or had workers in Iowa.'
-    other: 'The handbook says a second claim year needs "wages in covered employment", which it defines as "Work performed for an employer who is subject to the Iowa Employment Security Law and who pays unemployment insurance taxes." Rule 24.1(16) defines "Employment security law" as "Iowa Code chapter 96." Work insured only by another state does not count.'
-  example: A claimant paid at $450 a week in the prior benefit year files again in 2026 with a high quarter of $4,600 and base-period wages of $5,800, all from Iowa work before that year began. Since it began the claimant has earned $3,600, all in a job insured by another state. Counting those wages meets 8 × $450 = $3,600, and 8 weeks pay 8 × $200 = $1,600. Leaving them out pays nothing.
+    statute: 'Section 96.1A(26) defines the "insured work" that § 96.4(4)(c) asks for as "employment for employers". Section 96.1A(16)(b)(5) makes service subject to the federal unemployment tax employment, but § 96.1A(15) reaches only an employing unit with "one or more individuals performing services for it within this state", and § 96.1A(16)(g)(1) leaves out service "in the employ of any other state or its political subdivisions". Work in another state counts when it is federally taxed work for an employer that also has or had workers in Iowa.'
+    regulation: 'Rule 24.1(19) defines insured work as "Employment, as defined in a state employment security law, performed for a subject employer, or federal employment as defined in the Social Security Act." Read with the earlier rule 24.31(3), "Insured work means insured work in any state", the words "a state" mean any state, and all work insured by another state counts.'
+    other: 'The handbook says a second claim year needs "wages in covered employment", which it defines as "Work performed for an employer who is subject to the Iowa Employment Security Law and who pays unemployment insurance taxes." Work insured only by another state does not count.'
+  example: A claimant paid at $450 a week in the prior benefit year files again in 2026 with a high quarter of $4,600 and base-period wages of $5,800, all from Iowa work before that year began. Since it began the claimant has earned $3,600, all in another state for an employer that has never had workers in Iowa. The statute and the handbook leave those wages out, and the claimant gets nothing. The regulation reading counts them, which meets 8 × $450 = $3,600, and 8 weeks pay 8 × $200 = $1,600.
   pe_us:
-    follows: gap-fill
+    follows: statute
     code:
     - policyengine_us/variables/gov/states/ia/iwd/unemployment_insurance/ia_ui.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12806
   state: ruled
-  note: The user enters the wages, so the reading sits in ia_ui's documentation and no formula turns on it. ia_ui tells users to include all work insured by another state, which is wider than the statute's definitions, and warns that Iowa may refuse it. Section 96.1A(14)(g) also leaves out an employer covered only because it owes the federal tax once it proves that another jurisdiction insures its employees. ARC 8789C replaced the chapter on February 12, 2025, dropped rule 24.31(3)'s sentence and defined "employment security law" as Iowa Code chapter 96. Its preamble announces neither change.
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. Rule 24.1 points the same way, since it opens by saying that terms defined in chapter 96 "shall be construed as they are defined in Iowa Code chapter 96", and rule 24.1(16) defines "employment security law" as that chapter. The user enters the wages, so the reading sits in ia_ui's documentation and no formula turns on it. Section 96.1A(14)(g) also leaves out an employer covered only because it owes the federal tax once it proves that another jurisdiction insures its employees. Before February 12, 2025, rule 24.31(3) counted insured work in any state outright, and ia_ui tells users to follow it for those claims. ARC 8789C then replaced the chapter and dropped the sentence, and its preamble does not mention the change.
 - id: us-id:grocery-credit-claimability-before-2023
   program: income-tax
   years:

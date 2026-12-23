@@ -19,14 +19,16 @@ class ia_ui(Variable):
       benefit year. It already reflects that year's dependents. A claimant
       marked as paid whose prior amount is left at zero gets no benefits.
     - Wages to include: railroad work, federal civilian work and part-time
-      insured work since the prior benefit year began. Include work insured by
-      another state too, though current law does not settle it and Iowa may
-      refuse those wages. Rule 871-24.1(19) counts work covered by "a state
-      employment security law", and until February 12, 2025, rule
-      871-24.31(3) said "insured work in any state". But rule 871-24.1(16)
-      now defines that law as Iowa Code chapter 96, § 96.1A(15) reaches only
-      employers that have or had workers in Iowa, and the claimant handbook's
-      glossary asks for work under Iowa's law.
+      insured work since the prior benefit year began.
+    - Work in another state: include it if it is subject to the federal
+      unemployment tax and the employer also has or had workers in Iowa, and
+      leave out other work insured only by another state. Section 96.1A(26)
+      defines insured work as "employment for employers", paragraph
+      (16)(b)(5) makes federally taxed service employment, and subsection 15
+      reaches only employers with service "within this state". Iowa may
+      refuse even these wages: the claimant handbook's glossary asks for
+      work under Iowa's law. For claims before February 12, 2025, include all
+      of it, because rule 871-24.31(3) then said "insured work in any state".
     - Wages to leave out: vacation pay, severance pay and bonuses (rule
       871-24.23(2)), payments under a separation agreement, self-employment
       and contractor income, and pay for work done before the prior benefit
@@ -43,9 +45,11 @@ class ia_ui(Variable):
       settle whether an older paid year counts when the most recent one had no
       payment.
     - An earlier claim counts only if Iowa paid it, including a combined-wage
-      claim Iowa paid (rule 871-24.30(1)(d)). If another state paid it, leave
-      unemployment_insurance_received_in_prior_benefit_year false: § 96.1A(5)
-      defines benefits as payments under Iowa's chapter.
+      claim Iowa paid (rule 871-24.30(1)(d)), because § 96.1A(5) defines
+      benefits as payments under Iowa's chapter. Skip a claim another state
+      paid: enter the most recent earlier Iowa benefit year, and leave
+      unemployment_insurance_received_in_prior_benefit_year false if there is
+      none.
     - A claimant who fails shows a weekly benefit amount and a maximum of
       zero, as for any other failed wage test here, though Iowa may still set
       them.
@@ -84,7 +88,6 @@ class ia_ui(Variable):
         "https://www.legis.iowa.gov/docs/code/2026/96.4.pdf",
         "https://www.legis.iowa.gov/docs/code/2026/96.1A.pdf#page=3",
         "https://www.legis.iowa.gov/docs/iac/rule/01-08-2025.871.24.23.pdf",
-        "https://www.legis.iowa.gov/docs/iac/chapter/11-25-2026.871.24.pdf#page=3",
         "https://www.legis.iowa.gov/docs/iac/rule/08-02-2017.871.24.31.pdf",
     )
 
