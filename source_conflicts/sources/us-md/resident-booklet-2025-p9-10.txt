@@ -1,0 +1,292 @@
+Source: https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=9
+Pages 9-10, text extracted with pdftotext (poppler), reading order.
+
+MARYLAND
+FORM
+
+502
+
+2025
+
+RESIDENT INCOME TAX
+RETURN INSTRUCTIONS
+
+DUE DATE
+Your return is due by April 15, 2026. If you are a fiscal year taxpayer, see Instruction 25. If any due date falls on a Saturday,
+Sunday, or legal holiday, the return must be filed by the next
+business day.
+
+To collect unpaid taxes, the Comptroller is authorized to seize
+the salary, wages, or property of delinquent taxpayers.
+
+1
+
+To speed up the processing of your tax refund, consider filing
+electronically. You must file within three years of the original
+due date to receive any refund. For more information, visit
+marylandcomptroller.gov.
+
+WHO MUST FILE?
+
+This booklet and forms are for residents and part-year residents
+of Maryland. In general, you must file a Maryland return if you
+are or were a resident of Maryland AND you are required to file
+a federal return. Information in this section will allow you to
+determine if you must file a return and pay taxes as a resident
+of Maryland. If you are not a resident but had Maryland tax
+withheld or had income from sources in Maryland, you must use
+Form 505 or 515, Nonresident Tax return.
+
+COMPLETING THE RETURN
+You must write legibly using blue or black ink when completing
+your return.
+DO NOT use pencil or red ink. Submit the original return, not a
+photocopy. If no entry is needed for a specific line, leave blank.
+Do not enter words such as “none” or “zero” and do not draw a
+line to indicate no entry. Failure to follow these instructions will
+delay the processing of your return.
+
+WHO IS A RESIDENT?
+You are a resident of Maryland if:
+a. Your permanent home is or was in Maryland (the law refers
+to this as your domicile). OR
+
+You may round off all cents to the nearest whole dollar. Fifty
+cents and above should be rounded to the next dollar. State
+calculations are rounded to the nearest cent.
+
+b. Your permanent home is outside of Maryland, but you
+maintained a place of abode (a place to live) in Maryland for
+more than six months of the tax year. If this applies to you
+and you were physically present in the state for 183 days or
+more, you must file a full-year resident return.
+
+ELECTRONIC FILING INSTRUCTIONS
+The instructions in this booklet are designed specifically for filers of paper returns.
+
+PART-YEAR RESIDENTS
+
+If you are filing electronically and these instructions differ from
+the instructions for the electronic method being used, you
+should comply with the instructions for that method.
+
+If you began or ended residence in Maryland during the tax year,
+you must file a Maryland resident income tax return. See Instruction 26.
+
+Free internet filing is available for Maryland income tax returns.
+Visit https://interactive.marylandcomptroller.gov/Individuals/iFile_ChooseForm/
+
+MILITARY AND OTHERS WORKING OUTSIDE OF MARYLAND
+Military and other individuals whose domicile is in Maryland, but
+who are stationed or work outside of Maryland, including overseas, retain their Maryland legal residence. Maryland residency
+is not lost because of duty assignments outside of the State; see
+Administrative Release 37. Military personnel and their spouses
+should see Instruction 29.
+
+Software vendors should refer to the e-file handbook for
+their instructions.
+
+SUBSTITUTE FORMS
+
+TO DETERMINE IF YOU ARE REQUIRED TO FILE A
+MARYLAND RETURN
+
+You may file your Maryland income tax return on a computerprepared or computer-generated substitute form provided the
+form is approved in advance by the Revenue Administration
+Division. The fact that a software package is available for retail
+purchase does not guarantee that the package or all forms have
+been approved for use.
+
+a. Add up all of your federal gross income to determine your
+total federal income. Gross income is defined in the Internal
+Revenue Code and, in general, consists of all income regardless of source. It includes wages and other compensation
+for services, gross income derived from business, gains (not
+losses) derived from dealings in property, interest, rents,
+royalties, dividends, alimony, annuities, pensions, income
+from partnerships or fiduciaries, etc. If modifications or
+deductions reduce your gross income below the minimum filing level, you are still required to file. IRS Publication 525 provides additional information on taxable and
+nontaxable income.
+
+To confirm that a software package or a specific form has
+been approved by the Comptroller or to see a list of Approved
+Software Vendors for Maryland Substitute Forms, visit
+marylandcomptroller.gov and search Approved Vendors.
+
+PENALTIES
+There are severe penalties for failing to file a tax return, failing
+to pay any tax when due, filing a false or fraudulent return, or
+making a false certification. Penalties may include civil fines,
+criminal fines, imprisonment, and a penalty on your taxes. In
+addition, interest is charged on amounts not paid.
+
+b. Do not include Social Security or railroad retirement benefits in your total federal income.
+c. Add to your total federal income any Maryland additions to
+
+MINIMUM FILING LEVELS TABLES
+TABLE 1
+MINIMUM FILING LEVELS FOR TAXPAYERS UNDER 65
+
+TABLE 2
+MINIMUM FILING LEVELS FOR TAXPAYERS 65 OR OVER
+
+Single person (including dependent taxpayers). . . . . . $. 15,750
+Joint Return. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . $. 31,500
+Married persons filing separately. . . . . . . . . . . . . . . . $ 15,750
+Head of Household . . . . . . . . . . . . . . . . . . . . . . . . . $ .23,625
+Qualifying surviving spouse . . . . . . . . . . . . . . . . . . . $ .31,500
+
+Single, age 65 or over. . . . . . . . . . . . . . . . . . . . . . . $ .17,750
+Joint Return, one spouse, age 65 or over. . . . . . . . . . $ .33,100
+Joint Return, both spouses, age 65 or over . . . . . . . . $ .34,700
+Married filing separately, age 65 or over . . . . . . . . . . $ 15,750
+Head of Household, age 65 or over. . . . . . . . . . . . . . $ 25,625
+Qualifying surviving spouse, age 65 or over. . . . . . . . $ .33,100
+1
+
+your tax return with MHC, which is operated by the Maryland
+Health Benefit Exchange.
+
+income. Do not include any additions related to periods of
+nonresidence. See Instruction 12. This is your Maryland
+gross income.
+
+For each dependent identified on Form 502B, check the appropriate box to indicate if that dependent is an uninsured individual as of the date the return is filed.
+
+d. If you are a dependent taxpayer, add to your total federal
+income any Maryland additions and subtract any Maryland
+subtractions. See Instructions 12 and 13. This is your
+Maryland gross income.
+
+You must provide the date of birth for any uninsured individual
+who is interested in obtaining minimum essential health coverage.
+
+e. You must file a Maryland return if your Maryland gross income equals or exceeds the income levels in the MINIMUM
+FILING LEVEL TABLE 1.
+
+If you authorize information sharing, we will share the following
+information with MHC:
+
+If you or your spouse is 65 or over, use the MINIMUM FILING LEVEL TABLE 2.
+
+• Name, SSN/ITIN, and date of birth of each individual identified on your return;
+
+g. You must also file a Maryland return if you have Maryland
+income tax liability resulting from credits you claimed in a
+previous year that are subject to recapture. (See Instruction for Line 21a.)
+
+• Your current mailing address, email address, and phone
+number;
+
+f.
+
+• Filing status reported on your return;
+• Total number of individuals in your household included in
+your return;
+
+IF YOU ARE NOT REQUIRED TO FILE A MARYLAND RETURN BUT HAD MARYLAND TAXES WITHHELD OR YOU
+QUALIFY TO CLAIM A REFUNDABLE CREDIT
+
+• Insured/uninsured status of each individual included in
+your return;
+
+To claim a refund for Maryland income taxes withheld or to claim
+a refundable credit (see Instruction 21), you must file a Maryland return. Taxpayers who are filing for refund only, should
+complete all of the information at the top of Form 502 and the
+following Lines:
+
+• Blindness status;
+• Relationship (self, spouse, or dependent) to the primary taxpayer for each individual included in your return; and
+• Your federal adjusted gross income amount from Line 1.
+
+1-16
+22*, 29*
+35-46
+48, 50
+
+Information shared with MHC will be used to determine eligibility for insurance affordability programs or to assist with enrollment in health coverage. If you would like more information about the health insurance affordability programs or health
+care coverage enrollment, visit Maryland Health Connection at
+marylandhealthconnection.gov/easyenrollment/.
+
+*Enter a zero unless: (i) you claim an earned income credit on
+your federal return, or (ii) you do not meet the minimum age
+requirement under the federal credit, but are otherwise eligible
+for the federal credit, for those without a qualifying child. (iii)
+you or your spouse do not have a Social Security number but are
+otherwise eligible for the federal credit.
+
+4
+
+Attach applicable withholding statements (Forms W-2 and
+1099), Form 502CR, and Maryland Schedule K-1 (510/511). The
+total amount withheld on all Forms W-2 and 1099 must equal the
+withholding you are claiming. Complete direct deposit information (Instruction 22) if desired and sign the return.
+
+2
+
+Print using blue or black ink.
+Enter your name exactly as entered on your federal tax return.
+If you changed your name because of marriage, divorce, etc., be
+sure to report the change to the Social Security Administration
+before filing your return. This will prevent delays in the processing of your return.
+
+USE OF FEDERAL RETURN.
+
+Enter your current address using the spaces provided. On Current Mailing Address Line 1, enter the street number and street
+name of your current address. If using a PO Box address, enter
+“PO Box” and the PO Box number on Current Mailing Address
+Line 1. On Current Mailing Address Line 2, if applicable, enter
+the floor, suite or apartment number for your current mailing
+address. If using a PO Box address, leave Current Mailing Address Line 2 blank. Enter City or Town, State, and ZIP Code + 4.
+
+First complete your 2025 federal income tax return.
+You will need information from your federal return to complete
+your Maryland return. Complete your federal return before
+you continue. Maryland law requires that your income and deductions be entered on your Maryland return exactly as they
+were reported on your federal return. If you use federal Form
+1040NR, visit marylandcomptroller.gov for further information. All items reported on your Maryland return are subject to
+verification, audit, and revision by the Maryland State Comptroller’s Office.
+
+3
+
+NAME AND ADDRESS.
+
+If using a foreign address, complete the lines indicated
+for Country Name, Province/State/County, and Postal
+Code.
+
+5
+
+MARYLAND HEALTHCARE COVERAGE.
+
+SOCIAL SECURITY NUMBER(S) (SSN).
+
+It is important that you enter each digit of your Social
+Security number in the space provided at the top of your
+tax return. Missing or unreadable digits will delay the
+processing of your return. Your name must match the
+name on your current Social Security card to ensure you
+receive your personal exemption. If your name does not
+match the name on your Social Security card, contact the
+federal Social Security Administration at 800-722-1213,
+or visit ssa.gov.
+
+The Maryland General Assembly enacted Chapter 423 in the 2019
+Session requiring the collection of certain information, including
+whether an individual is uninsured at the time the tax return is
+filed and whether the individual is interested in having Maryland
+Health Connection (“MHC”) determine whether an individual may
+be eligible for insurance affordability programs, such as no-cost
+or low-cost minimum essential health care coverage.
+
+The Social Security number(s) must be a valid number issued
+by the Social Security Administration of the United States Government. If you, your spouse, or dependent(s) do not have a
+Social Security number and you are not eligible to get a SSN,
+you must apply for an Individual Taxpayer Identification
+Number (ITIN) with the IRS and you should wait until
+
+Check the appropriate box on Form 502 for you and/or your
+spouse if you are uninsured as of the date you file your return.
+If you would like MHC to determine pre-eligibility for health insurance affordability programs for any uninsured member of
+your household, you must also check the box on Form 502 indicating you authorize the Comptroller to share information from
+2
+

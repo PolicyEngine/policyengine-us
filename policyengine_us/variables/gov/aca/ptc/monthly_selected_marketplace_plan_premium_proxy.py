@@ -1,6 +1,20 @@
 from policyengine_us.model_api import *
 
 
+def unconditional_monthly_selected_marketplace_plan_premium(tax_unit, period):
+    """Return the monthly selected Marketplace plan premium before enrollment gating."""
+    year = period.this_year
+    category = tax_unit("selected_marketplace_plan_category", year)
+    silver_premium = tax_unit("slcsp", period) * tax_unit(
+        "selected_marketplace_plan_benchmark_ratio", year
+    )
+    return where(
+        category == category.possible_values.BRONZE,
+        tax_unit("lcbp", period),
+        silver_premium,
+    )
+
+
 class monthly_selected_marketplace_plan_premium_proxy(Variable):
     value_type = float
     entity = TaxUnit
@@ -16,20 +30,16 @@ class monthly_selected_marketplace_plan_premium_proxy(Variable):
 
     def formula(tax_unit, period, parameters):
         year = period.this_year
-        takes_up_aca_if_eligible = tax_unit("takes_up_aca_if_eligible", year)
         person = tax_unit.members
         pays_marketplace_premium = tax_unit.any(person("pays_aca_premium", year))
-        category = tax_unit("selected_marketplace_plan_category", year)
-        silver_premium = tax_unit("slcsp", period) * tax_unit(
-            "selected_marketplace_plan_benchmark_ratio", year
-        )
-        selected_plan_premium = where(
-            category == category.possible_values.BRONZE,
-            tax_unit("lcbp", period),
-            silver_premium,
+        if not pays_marketplace_premium.any():
+            return np.zeros(tax_unit.count, dtype=float)
+        enrolls = tax_unit("enrolls_in_aca_marketplace", year)
+        selected_plan_premium = unconditional_monthly_selected_marketplace_plan_premium(
+            tax_unit, period
         )
         return where(
-            takes_up_aca_if_eligible & pays_marketplace_premium,
+            enrolls & pays_marketplace_premium,
             selected_plan_premium,
             0,
         )

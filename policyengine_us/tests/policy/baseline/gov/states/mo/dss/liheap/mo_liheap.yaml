@@ -6,7 +6,8 @@
 # household's fuel (13 CSR 40-19.020(13)). A household that heats its home
 # and pays an electric supplier, including a subsidized tenant whose heat is
 # included in the rent, can select the electric amount. No heating (NONE) and
-# an unspecified fuel are not paid. Zero when ineligible.
+# an unspecified fuel are not paid. Cylinder propane (mo_liheap_cylinder_propane)
+# is paid 177 instead of the 495 tank propane amount. Zero when ineligible.
 
 - name: Case 1, payment for every heating fuel.
   period: 2026
@@ -249,3 +250,72 @@
     # (1,200) adds no electric amount: max(0, 0, 0) = 0.
     mo_liheap_eligible: true
     mo_liheap: 0
+
+- name: Case 11, FFY2027 cylinder propane is paid its own amount, not the tank propane amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MO, MO, MO, MO]
+    heating_type: [PROPANE, PROPANE, NATURAL_GAS, PROPANE]
+    mo_liheap_cylinder_propane: [true, false, true, true]
+    bottled_gas_expense: [800, 800, 0, 800]
+    gas_expense: [0, 0, 800, 0]
+    pre_subsidy_electricity_expense: [0, 0, 0, 1_200]
+    mo_liheap_countable_income: [18_000, 18_000, 18_000, 18_000]
+  output:
+    # FFY2027 application MO 886-4576 (8-2026): cylinder propane
+    # 177, tank propane 495, natural gas 326, electric 318.
+    # 1) Cylinder propane: 177.
+    # 2) Tank propane: 495.
+    # 3) The cylinder flag does not change a natural gas household: 326.
+    # 4) Cylinder propane with an electric account can select the larger
+    #    electric amount: max(177, 318) = 318.
+    mo_liheap: [177, 495, 326, 318]
+
+- name: Case 12, FFY2027 cylinder propane renter share just below the cylinder amount (boundary case).
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        rent: 2_200
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: PROPANE
+        mo_liheap_cylinder_propane: true
+        heat_expense_included_in_rent: true
+        mo_liheap_countable_income: 15_000
+    households:
+      household:
+        members: [person1]
+        state_code: MO
+  output:
+    # 2,200 x 0.08 = 176 < 177 -> 176.
+    mo_liheap: 176
+
+- name: Case 13, FFY2027 cylinder propane renter share above the cylinder amount is capped.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        rent: 7_200
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: PROPANE
+        mo_liheap_cylinder_propane: true
+        heat_expense_included_in_rent: true
+        mo_liheap_countable_income: 15_000
+    households:
+      household:
+        members: [person1]
+        state_code: MO
+  output:
+    # 600 a month = 7,200 a year; 7,200 x 0.08 = 576 > 177 -> capped at the
+    # cylinder propane amount, 177. A tank propane renter would receive 495
+    # (cap 495).
+    mo_liheap: 177
