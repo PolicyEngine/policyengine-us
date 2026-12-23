@@ -1,3 +1,11 @@
+## [2.256.0] - 2026-12-23
+
+### Added
+
+- Apply Georgia's requalifying wage test for a later unemployment insurance benefit year.
+- Apply North Carolina's requalifying wage test for a later unemployment insurance benefit year.
+
+
 ## [2.255.0] - 2026-12-23
 
 ### Added
