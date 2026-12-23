@@ -1,3 +1,10 @@
+## [2.244.0] - 2026-12-23
+
+### Added
+
+- Apply Pennsylvania's requalifying wage test for a later unemployment insurance benefit year, with a shared input for having had an earlier benefit year.
+
+
 ## [2.243.3] - 2026-12-23
 
 ### Fixed
