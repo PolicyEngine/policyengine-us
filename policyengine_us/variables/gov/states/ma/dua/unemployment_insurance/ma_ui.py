@@ -2,13 +2,66 @@ from policyengine_us.model_api import *
 
 
 class ma_ui(Variable):
-    """Annual Massachusetts regular Unemployment Insurance benefit.
+    documentation = """
+    Annual Massachusetts regular Unemployment Insurance benefit.
 
-    Not modeled: alternate and extended base periods, consecutive-benefit-year
-    requalification, non-monetary eligibility, disqualifications, pension,
-    severance and workers' compensation offsets, Extended Benefits and the
-    related suspension of regular benefits, training extensions, work sharing,
-    combined-wage and interstate claims, and the initial-claims-volume trigger.
+    Later benefit years. A claimant paid benefits in an earlier Massachusetts
+    benefit year can be paid in a later one only if, since that earlier year
+    began, "he performed service for an employer subject to this chapter and
+    has been paid wages for such service of not less than three times his
+    weekly benefit rate for said previous benefit year" (§ 31). A claimant who
+    falls short gets no benefits. Enter that history in
+    unemployment_insurance_received_in_prior_benefit_year,
+    unemployment_insurance_prior_weekly_benefit_amount and
+    unemployment_insurance_insured_wages_since_prior_benefit_year. The
+    defaults describe a first claim.
+    - Which earlier year: the last one that paid benefits. A year that paid
+      nothing does not trigger the test, and neither does one under another
+      state's law. If the most recent year paid nothing but an older one did,
+      the law does not say which one counts; using the older one is the
+      model's choice.
+    - Prior rate: that year's full weekly benefit rate, before any reduction
+      for earnings and without the dependents' allowance, which § 29(c) pays
+      "in addition". If the rate was corrected, using the last one in effect
+      is the model's choice. A claimant paid in an earlier year whose rate is
+      left at zero gets no benefits.
+    - Wages to count: pay for work done since that year began, if it was paid
+      before the Sunday that starts the new claim. Section 31 gives no end
+      date; this one is from chapter 3 of the agency's 2020 Adjudication
+      Handbook (source-conflict candidate us-ma:ui-requalifying-wage-end-date).
+      A benefit year normally starts on the Sunday before the claim is filed
+      (§ 1(c)). Part-time work while drawing benefits counts, and so does work
+      for the same employer as before.
+    - Wages to leave out: self-employment income; pay for work done before
+      that year began; and pay for work that chapter 151A excludes from
+      employment, because § 1(s) defines wages as pay for covered employment.
+      The handbook would count work that is not covered if the employer is
+      subject to the chapter (source-conflict candidate
+      us-ma:ui-requalifying-uncovered-service).
+    - Severance, salary continuation and back pay for weeks after that year
+      began: not settled. A 1994 decision (36 Mass. App. Ct. 215) rejected the
+      agency's use of § 31 against a claimant whose lump sum of six months'
+      pay the agency had itself spread over the months after he lost his job.
+    - Another state's wages, and federal wages: § 31 does not name them.
+      Section 66(c) authorizes arrangements under which work or pay that
+      counts under another state's or the federal law is treated as wages for
+      employment; we found none that names § 31. On a federal civilian
+      employee's claim, federal service assigned to Massachusetts counts as if
+      Massachusetts law covered it (5 U.S.C. § 8502(b)). The model counts
+      whatever is entered.
+    - Whether a claimant who falls short can file again at once after earning
+      enough is not settled, so the model does not assume it.
+    - The claim-history inputs carry over: a later year without its own values
+      keeps the last ones entered. For a claim that continues past January 1,
+      keep the history it was filed with, and do not mark its own benefit year
+      as an earlier one. For a different claim, enter that claim's own history,
+      or set the history inputs to false and zero if it is a first claim.
+
+    Not modeled: alternate and extended base periods, non-monetary
+    eligibility, disqualifications, pension, severance and workers'
+    compensation offsets, Extended Benefits and the related suspension of
+    regular benefits, training extensions, work sharing, combined-wage and
+    interstate claims, and the initial-claims-volume trigger.
     The dependency calculation approximates support from household and wage
     data. It omits court-ordered support and adoptions or guardianships without
     a household link, emancipation, and mid-claim changes and transfers.
@@ -19,8 +72,8 @@ class ma_ui(Variable):
     Claim administration and multiple spells with different earnings are
     outside this calculation.
 
-    The wage inputs default to 0 and are not imputed in the national dataset,
-    so the program is inert in dataset runs.
+    The wage and claim-history inputs default to zero or false and are not
+    imputed in the national dataset, so the program is inert in dataset runs.
     """
 
     value_type = float
@@ -33,6 +86,14 @@ class ma_ui(Variable):
         "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151A/Section23",
         "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151A/Section29",
         "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151A/Section30",
+        "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151A/Section31",
+        # Which wages count toward the § 31 test
+        "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151A/Section1",
+        "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151A/Section66",
+        "https://www.masslegalservices.org/system/files/library/Chapter%203%20-%20Monetary%20determinations-%20Final%203-1-2020.pdf",
+        # 36 Mass. App. Ct. 215 (1994)
+        "https://static.case.law/mass-app-ct/36/cases/0215-01.json",
+        "https://www.law.cornell.edu/uscode/text/5/8502",
         # PDF page 35
         "https://www.mass.gov/doc/the-employers-guide-to-unemployment-insurance/download#page=35",
     )

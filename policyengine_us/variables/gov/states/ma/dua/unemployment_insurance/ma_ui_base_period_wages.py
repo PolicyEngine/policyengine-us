@@ -2,7 +2,10 @@ from policyengine_us.model_api import *
 
 
 class ma_ui_base_period_wages(Variable):
-    """Qualifying wages paid in the four completed base-period quarters.
+    documentation = """
+    Qualifying wages paid in the four completed base-period quarters. Leave out
+    wages already used to establish an earlier claim, which § 1(a) of M.G.L.
+    c. 151A bars from being used again.
 
     This is a direct input PolicyEngine cannot derive from annual data.
     """
