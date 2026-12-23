@@ -1,3 +1,54 @@
+## [2.243.2] - 2026-12-23
+
+### Fixed
+
+- Nebraska's child care subsidy no longer covers an 18-year-old with a special need whose only adult at home is a spouse on a separate tax return or an unmarried partner.
+- Nebraska's child care subsidy pays nothing for a child reported at zero attendance days, and no longer counts that child toward the three children in care that open in-home care. The model still pays the bill when the household leaves the days out. `childcare_attending_days_per_month` now keeps fractional days.
+
+
+## [2.243.1] - 2026-12-23
+
+### Fixed
+
+- Give a family's child care bill to an 18-year-old who cannot care for themselves or is under court supervision when no one in the family is under 18, so state child care programs that cap their payment at the charge no longer pay nothing.
+
+
+## [2.243.0] - 2026-12-23
+
+### Added
+
+- Add shared inputs for an unemployment insurance claimant's prior benefit year, and apply Alabama's requalifying wage test for a later benefit year.
+
+
+## [2.242.11] - 2026-12-23
+
+### Fixed
+
+- Take each business deduction out of qualified business income only for the businesses whose earnings support it, including a passive general partner's share. The variable `passive_sstb_qualified_business_income` is removed: it would always be zero.
+
+
+## [2.242.10] - 2026-12-23
+
+### Changed
+
+- Price Medicaid enrollees under 65 at MACPAC's disabled average only when they have a program disability: they meet the SSI disability criteria, are blind, or report SSI or Social Security disability benefits. `is_disabled`, which the microdata sets from six survey difficulty questions or reported SSI, no longer counts; `is_blind` still does. For members of that group without Medicare, the price now starts from the state's disabled anchor, with no age adjustment from Marketplace premiums. Employer coverage still lowers it. Recompute any stored `medicaid_slcsp_relative_cost_index`.
+- Let the bracket threshold test follow how newer policyengine-core versions build scales.
+
+
+## [2.242.9] - 2026-12-23
+
+### Changed
+
+- Record the wrong cross-reference in section 1401(b)(2)(B) as a source conflict and test the Additional Medicare Tax on self-employment income against the regulation's example.
+
+
+## [2.242.8] - 2026-12-23
+
+### Fixed
+
+- Charge no Maryland or county income tax to filers whose Maryland gross income is below the minimum filing level.
+
+
 ## [2.242.7] - 2026-12-23
 
 ### Fixed

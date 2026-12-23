@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.ne.dhhs.child_care_subsidy.rates.ne_child_care_subsidy_provider_type import (
-    NEChildCareSubsidyProviderType,
-)
 
 
 class ne_child_care_subsidy_in_home_care_allowed(Variable):
@@ -30,15 +27,12 @@ class ne_child_care_subsidy_in_home_care_allowed(Variable):
         in_care_ages = (age < p.age_threshold.base + 1) | (
             special_needs & (age < p.age_threshold.special_needs + 1)
         )
-        child_in_care = (
+        may_be_in_care = (
             in_care_ages & person("ne_child_care_subsidy_family_eligible_child", period)
         ) | person("ne_child_care_subsidy_eligible_child", period)
-        has_provider = (
-            person("ne_child_care_subsidy_provider_type", period)
-            != NEChildCareSubsidyProviderType.NONE
-        )
+        in_care = person("ne_child_care_subsidy_in_care", period)
         children_in_care = person.spm_unit.sum(
-            child_in_care & has_provider & ~person("is_parent", period.this_year)
+            may_be_in_care & in_care & ~person("is_parent", period.this_year)
         )
         return (
             special_needs
