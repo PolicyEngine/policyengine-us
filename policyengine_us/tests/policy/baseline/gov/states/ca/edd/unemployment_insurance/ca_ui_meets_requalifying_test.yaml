@@ -953,7 +953,15 @@
         ca_ui_high_quarter_wages_in_prior_benefit_year: 899.99
         unemployment_insurance_wages_since_prior_benefit_year: 3_599.96
         unemployment_insurance_insured_wages_since_prior_benefit_year: 3_599.96
-      person5: # Case 9
+      person5: # Case 8
+        ca_ui_high_quarter_wages: 9_000
+        ca_ui_base_period_wages: 10_400
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        ca_ui_high_quarter_wages_in_prior_benefit_year: 1_000
+        unemployment_insurance_wages_since_prior_benefit_year: 1_400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_400
+      person6: # Case 9
         ca_ui_high_quarter_wages: 9_000
         ca_ui_base_period_wages: 10_500
         weeks_unemployed: 11
@@ -961,7 +969,7 @@
         ca_ui_high_quarter_wages_in_prior_benefit_year: 1_200
         unemployment_insurance_wages_since_prior_benefit_year: 1_500
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
-      person6: # Case 9
+      person7: # Case 9
         ca_ui_high_quarter_wages: 9_000
         ca_ui_base_period_wages: 10_499.99
         weeks_unemployed: 11
@@ -969,7 +977,7 @@
         ca_ui_high_quarter_wages_in_prior_benefit_year: 1_200
         unemployment_insurance_wages_since_prior_benefit_year: 1_499.99
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_499.99
-      person7: # Case 10
+      person8: # Case 10
         ca_ui_high_quarter_wages: 9_000
         ca_ui_base_period_wages: 10_125.35
         weeks_unemployed: 11
@@ -977,7 +985,7 @@
         ca_ui_high_quarter_wages_in_prior_benefit_year: 900.28
         unemployment_insurance_wages_since_prior_benefit_year: 1_125.35
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_125.35
-      person8: # Case 11
+      person9: # Case 11
         ca_ui_high_quarter_wages: 9_000
         ca_ui_base_period_wages: 10_300
         weeks_unemployed: 11
@@ -985,7 +993,7 @@
         ca_ui_high_quarter_wages_in_prior_benefit_year: 1_299.996
         unemployment_insurance_wages_since_prior_benefit_year: 1_300
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_300
-      person9: # Case 16
+      person10: # Case 16
         ca_ui_high_quarter_wages: 9_000
         ca_ui_base_period_wages: 9_100
         weeks_unemployed: 11
@@ -993,17 +1001,33 @@
         ca_ui_high_quarter_wages_in_prior_benefit_year: 100
         unemployment_insurance_wages_since_prior_benefit_year: 100
         unemployment_insurance_insured_wages_since_prior_benefit_year: 100
-      person10: # Case 23
+      person11: # Case 23
         ca_ui_high_quarter_wages: 5_200
         weeks_unemployed: 11
         ca_ui_base_period_wages: 5_200
         unemployment_insurance_has_prior_benefit_year: true
         ca_ui_exempt_from_requalifying_test: true
-      person11: # Case 25
+      person12: # Case 25
         ca_ui_high_quarter_wages: 5_200
         weeks_unemployed: 11
         ca_ui_base_period_wages: 5_200
         unemployment_insurance_has_prior_benefit_year: true
+      person13: # Case 27
+        ca_ui_high_quarter_wages: 899.99
+        ca_ui_base_period_wages: 3_000
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        ca_ui_high_quarter_wages_in_prior_benefit_year: 2_300.03
+        unemployment_insurance_wages_since_prior_benefit_year: 4_100.01
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_100.01
+      person14: # Case 28
+        ca_ui_high_quarter_wages: 1_200
+        ca_ui_base_period_wages: 1_499.99
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        ca_ui_high_quarter_wages_in_prior_benefit_year: 2_299.99
+        unemployment_insurance_wages_since_prior_benefit_year: 2_299.99
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 299.99
     households:
       household:
         members:
@@ -1018,6 +1042,9 @@
           - person9
           - person10
           - person11
+          - person12
+          - person13
+          - person14
         state_code: CA
   output:
     # Each person repeats the claimant of the case named beside them, with an earlier
@@ -1027,6 +1054,7 @@
       - true # Case 5
       - false # Case 6
       - false # Case 7
+      - true # Case 8
       - true # Case 9
       - false # Case 9
       - true # Case 10
@@ -1034,11 +1062,14 @@
       - false # Case 16
       - true # Case 23
       - false # Case 25
+      - true # Case 27
+      - true # Case 28
     ca_ui_monetarily_eligible:
       - false # Case 3
       - true # Case 5
       - false # Case 6
       - false # Case 7
+      - true # Case 8
       - true # Case 9
       - false # Case 9
       - true # Case 10
@@ -1046,6 +1077,8 @@
       - false # Case 16
       - true # Case 23
       - false # Case 25
+      - false # Case 27
+      - false # Case 28
 
 - name: Case 40, claimants above again, and the earlier year is marked only as paid.
   period: 2026
@@ -1091,7 +1124,15 @@
         ca_ui_high_quarter_wages_in_prior_benefit_year: 899.99
         unemployment_insurance_wages_since_prior_benefit_year: 3_599.96
         unemployment_insurance_insured_wages_since_prior_benefit_year: 3_599.96
-      person6: # Case 9
+      person6: # Case 8
+        ca_ui_high_quarter_wages: 9_000
+        ca_ui_base_period_wages: 10_400
+        weeks_unemployed: 11
+        unemployment_insurance_received_in_prior_benefit_year: true
+        ca_ui_high_quarter_wages_in_prior_benefit_year: 1_000
+        unemployment_insurance_wages_since_prior_benefit_year: 1_400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_400
+      person7: # Case 9
         ca_ui_high_quarter_wages: 9_000
         ca_ui_base_period_wages: 10_500
         weeks_unemployed: 11
@@ -1099,7 +1140,7 @@
         ca_ui_high_quarter_wages_in_prior_benefit_year: 1_200
         unemployment_insurance_wages_since_prior_benefit_year: 1_500
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
-      person7: # Case 9
+      person8: # Case 9
         ca_ui_high_quarter_wages: 9_000
         ca_ui_base_period_wages: 10_499.99
         weeks_unemployed: 11
@@ -1107,7 +1148,7 @@
         ca_ui_high_quarter_wages_in_prior_benefit_year: 1_200
         unemployment_insurance_wages_since_prior_benefit_year: 1_499.99
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_499.99
-      person8: # Case 10
+      person9: # Case 10
         ca_ui_high_quarter_wages: 9_000
         ca_ui_base_period_wages: 10_125.35
         weeks_unemployed: 11
@@ -1115,7 +1156,7 @@
         ca_ui_high_quarter_wages_in_prior_benefit_year: 900.28
         unemployment_insurance_wages_since_prior_benefit_year: 1_125.35
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_125.35
-      person9: # Case 11
+      person10: # Case 11
         ca_ui_high_quarter_wages: 9_000
         ca_ui_base_period_wages: 10_300
         weeks_unemployed: 11
@@ -1123,7 +1164,7 @@
         ca_ui_high_quarter_wages_in_prior_benefit_year: 1_299.996
         unemployment_insurance_wages_since_prior_benefit_year: 1_300
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_300
-      person10: # Case 16
+      person11: # Case 16
         ca_ui_high_quarter_wages: 9_000
         ca_ui_base_period_wages: 9_100
         weeks_unemployed: 11
@@ -1131,7 +1172,7 @@
         ca_ui_high_quarter_wages_in_prior_benefit_year: 100
         unemployment_insurance_wages_since_prior_benefit_year: 100
         unemployment_insurance_insured_wages_since_prior_benefit_year: 100
-      person11: # Case 20
+      person12: # Case 20
         ca_ui_high_quarter_wages: 9_000
         ca_ui_base_period_wages: 9_600
         weeks_unemployed: 11
@@ -1139,17 +1180,33 @@
         ca_ui_high_quarter_wages_in_prior_benefit_year: 900
         unemployment_insurance_wages_since_prior_benefit_year: 1_000
         unemployment_insurance_insured_wages_since_prior_benefit_year: 600
-      person12: # Case 23
+      person13: # Case 23
         ca_ui_high_quarter_wages: 5_200
         weeks_unemployed: 11
         ca_ui_base_period_wages: 5_200
         unemployment_insurance_received_in_prior_benefit_year: true
         ca_ui_exempt_from_requalifying_test: true
-      person13: # Case 25
+      person14: # Case 25
         ca_ui_high_quarter_wages: 5_200
         weeks_unemployed: 11
         ca_ui_base_period_wages: 5_200
         unemployment_insurance_received_in_prior_benefit_year: true
+      person15: # Case 27
+        ca_ui_high_quarter_wages: 899.99
+        ca_ui_base_period_wages: 3_000
+        weeks_unemployed: 11
+        unemployment_insurance_received_in_prior_benefit_year: true
+        ca_ui_high_quarter_wages_in_prior_benefit_year: 2_300.03
+        unemployment_insurance_wages_since_prior_benefit_year: 4_100.01
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_100.01
+      person16: # Case 28
+        ca_ui_high_quarter_wages: 1_200
+        ca_ui_base_period_wages: 1_499.99
+        weeks_unemployed: 11
+        unemployment_insurance_received_in_prior_benefit_year: true
+        ca_ui_high_quarter_wages_in_prior_benefit_year: 2_299.99
+        unemployment_insurance_wages_since_prior_benefit_year: 2_299.99
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 299.99
     households:
       household:
         members:
@@ -1166,6 +1223,9 @@
           - person11
           - person12
           - person13
+          - person14
+          - person15
+          - person16
         state_code: CA
   output:
     # Each person repeats the claimant of the case named beside them, with the earlier
@@ -1176,6 +1236,7 @@
       - true # Case 5
       - false # Case 6
       - false # Case 7
+      - true # Case 8
       - true # Case 9
       - false # Case 9
       - true # Case 10
@@ -1184,12 +1245,15 @@
       - false # Case 20
       - true # Case 23
       - false # Case 25
+      - true # Case 27
+      - true # Case 28
     ca_ui_monetarily_eligible:
       - true # Case 2
       - false # Case 3
       - true # Case 5
       - false # Case 6
       - false # Case 7
+      - true # Case 8
       - true # Case 9
       - false # Case 9
       - true # Case 10
@@ -1198,3 +1262,5 @@
       - false # Case 20
       - true # Case 23
       - false # Case 25
+      - false # Case 27
+      - false # Case 28
