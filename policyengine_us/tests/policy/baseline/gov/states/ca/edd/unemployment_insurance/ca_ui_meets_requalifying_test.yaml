@@ -1,7 +1,8 @@
 # Cal. Unemp. Ins. Code §§ 1277, 1277.1 and 1277.5: a claimant with an earlier valid
-# claim must have been paid, in the 52 weeks from the start of that claim, at least
-# $1,300 in one quarter, or at least $900 in the highest quarter and 1.25 times that
-# quarter in all, and must have done some work.
+# claim must have earned or been paid, in the 52 weeks from the start of that claim, at
+# least $1,300 in one quarter, or at least $900 in the highest quarter and 1.25 times
+# that quarter in all, and must have done some work. A claimant with no unused earlier
+# wages, or one disabled after an unpaid claim, can be exempt.
 # Reference: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=UIC&sectionNum=1277.
 #
 # Dates, unless a case gives its own: the earlier claim began Sunday, July 6, 2025
@@ -1337,16 +1338,99 @@
         ca_ui_high_quarter_wages_in_prior_benefit_year: 900.01
         unemployment_insurance_wages_since_prior_benefit_year: 1_125.02
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_125.02
+      person7:
+        ca_ui_high_quarter_wages: 9_000
+        ca_ui_base_period_wages: 10_624.96
+        unemployment_insurance_has_prior_benefit_year: true
+        ca_ui_high_quarter_wages_in_prior_benefit_year: 1_299.97
+        unemployment_insurance_wages_since_prior_benefit_year: 1_624.96
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_624.96
+      person8:
+        ca_ui_high_quarter_wages: 9_000
+        ca_ui_base_period_wages: 10_624.97
+        unemployment_insurance_has_prior_benefit_year: true
+        ca_ui_high_quarter_wages_in_prior_benefit_year: 1_299.97
+        unemployment_insurance_wages_since_prior_benefit_year: 1_624.97
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_624.97
+      person9:
+        ca_ui_high_quarter_wages: 9_000
+        ca_ui_base_period_wages: 10_624.96
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        ca_ui_high_quarter_wages_in_prior_benefit_year: 1_299.97
+        unemployment_insurance_wages_since_prior_benefit_year: 1_624.96
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_624.96
+      person10:
+        ca_ui_high_quarter_wages: 9_000
+        ca_ui_base_period_wages: 10_624.97
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        ca_ui_high_quarter_wages_in_prior_benefit_year: 1_299.97
+        unemployment_insurance_wages_since_prior_benefit_year: 1_624.97
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_624.97
+      person11:
+        ca_ui_high_quarter_wages: 9_000
+        ca_ui_base_period_wages: 10_624.96
+        unemployment_insurance_received_in_prior_benefit_year: true
+        ca_ui_high_quarter_wages_in_prior_benefit_year: 1_299.97
+        unemployment_insurance_wages_since_prior_benefit_year: 1_624.96
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_624.96
+      person12:
+        ca_ui_high_quarter_wages: 9_000
+        ca_ui_base_period_wages: 10_624.97
+        unemployment_insurance_received_in_prior_benefit_year: true
+        ca_ui_high_quarter_wages_in_prior_benefit_year: 1_299.97
+        unemployment_insurance_wages_since_prior_benefit_year: 1_624.97
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_624.97
     households:
       household:
-        members: [person1, person2, person3, person4, person5, person6]
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
         state_code: CA
   output:
-    # $900.01 in October-December 2025, and $225.00 or $225.01 in January-March 2026, after
-    # an earlier year marked unpaid, both ways and only as paid. 1.25 x 900.01 =
+    # $900.01 in October-December 2025, and $225.00 or $225.01 in January-March 2026,
+    # after an earlier year marked unpaid, both ways and only as paid. 1.25 x 900.01 =
     # 1,125.0125, so $1,125.01 falls short and $1,125.02 is the least that passes.
-    ca_ui_meets_requalifying_test: [false, true, false, true, false, true]
-    ca_ui_monetarily_eligible: [false, true, false, true, false, true]
+    # Then $1,299.97 in October-December, and $324.99 or $325.00 in January-March, in
+    # the same three ways. 1.25 x 1,299.97 = 1,624.9625, so $1,624.96 falls short by a
+    # quarter of a cent and $1,624.97 passes. The quarter is below $1,300.
+    ca_ui_meets_requalifying_test:
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+    ca_ui_monetarily_eligible:
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
 
 - name: Case 42, the earlier weekly amount does not matter on the 1.25 route.
   period: 2026
@@ -1502,3 +1586,187 @@
     # needed to $1,250, above the $1,225 paid. So the exemption must be marked.
     ca_ui_meets_requalifying_test: [true, false]
     ca_ui_monetarily_eligible: [true, false]
+
+- name: Case 45, the earlier weekly amount does not change a quarter or an exemption.
+  period: 2026
+  input:
+    people:
+      person1:
+        ca_ui_high_quarter_wages: 9_000
+        ca_ui_base_period_wages: 10_300
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 450
+        ca_ui_high_quarter_wages_in_prior_benefit_year: 1_300
+        unemployment_insurance_wages_since_prior_benefit_year: 1_300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_300
+      person2:
+        ca_ui_high_quarter_wages: 9_000
+        ca_ui_base_period_wages: 10_299.99
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 40
+        ca_ui_high_quarter_wages_in_prior_benefit_year: 1_299.99
+        unemployment_insurance_wages_since_prior_benefit_year: 1_299.99
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_299.99
+      person3:
+        ca_ui_high_quarter_wages: 9_000
+        ca_ui_base_period_wages: 11_699.97
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 40
+        ca_ui_high_quarter_wages_in_prior_benefit_year: 899.99
+        unemployment_insurance_wages_since_prior_benefit_year: 3_599.96
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_599.96
+      person4:
+        ca_ui_high_quarter_wages: 900
+        ca_ui_base_period_wages: 1_125
+        unemployment_insurance_has_prior_benefit_year: true
+        ca_ui_exempt_from_requalifying_test: true
+        unemployment_insurance_prior_weekly_benefit_amount: 450
+        ca_ui_high_quarter_wages_in_prior_benefit_year: 1_000
+        unemployment_insurance_wages_since_prior_benefit_year: 1_225
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_125
+      person5:
+        ca_ui_high_quarter_wages: 9_000
+        ca_ui_base_period_wages: 10_300
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 450
+        ca_ui_high_quarter_wages_in_prior_benefit_year: 1_300
+        unemployment_insurance_wages_since_prior_benefit_year: 1_300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_300
+      person6:
+        ca_ui_high_quarter_wages: 9_000
+        ca_ui_base_period_wages: 10_299.99
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 40
+        ca_ui_high_quarter_wages_in_prior_benefit_year: 1_299.99
+        unemployment_insurance_wages_since_prior_benefit_year: 1_299.99
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_299.99
+      person7:
+        ca_ui_high_quarter_wages: 9_000
+        ca_ui_base_period_wages: 11_699.97
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 40
+        ca_ui_high_quarter_wages_in_prior_benefit_year: 899.99
+        unemployment_insurance_wages_since_prior_benefit_year: 3_599.96
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_599.96
+      person8:
+        ca_ui_high_quarter_wages: 900
+        ca_ui_base_period_wages: 1_125
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        ca_ui_exempt_from_requalifying_test: true
+        unemployment_insurance_prior_weekly_benefit_amount: 450
+        ca_ui_high_quarter_wages_in_prior_benefit_year: 1_000
+        unemployment_insurance_wages_since_prior_benefit_year: 1_225
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_125
+      person9:
+        ca_ui_high_quarter_wages: 9_000
+        ca_ui_base_period_wages: 10_300
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 450
+        ca_ui_high_quarter_wages_in_prior_benefit_year: 1_300
+        unemployment_insurance_wages_since_prior_benefit_year: 1_300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_300
+      person10:
+        ca_ui_high_quarter_wages: 9_000
+        ca_ui_base_period_wages: 10_299.99
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 40
+        ca_ui_high_quarter_wages_in_prior_benefit_year: 1_299.99
+        unemployment_insurance_wages_since_prior_benefit_year: 1_299.99
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_299.99
+      person11:
+        ca_ui_high_quarter_wages: 9_000
+        ca_ui_base_period_wages: 11_699.97
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 40
+        ca_ui_high_quarter_wages_in_prior_benefit_year: 899.99
+        unemployment_insurance_wages_since_prior_benefit_year: 3_599.96
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_599.96
+      person12:
+        ca_ui_high_quarter_wages: 900
+        ca_ui_base_period_wages: 1_125
+        unemployment_insurance_received_in_prior_benefit_year: true
+        ca_ui_exempt_from_requalifying_test: true
+        unemployment_insurance_prior_weekly_benefit_amount: 450
+        ca_ui_high_quarter_wages_in_prior_benefit_year: 1_000
+        unemployment_insurance_wages_since_prior_benefit_year: 1_225
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_125
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+        state_code: CA
+  output:
+    # Four claimants, after an earlier year marked unpaid, then both ways, then only as
+    # paid. $1,300 in October-December 2025 passes with an earlier $450 a week. $1,299.99
+    # there, and the pay of Case 7 ($899.99 in each of four quarters), fail with $40. The
+    # exempt claimant of Case 44 stays exempt with $450. No weekly amount is added to pay,
+    # multiplied into a minimum or needed for an exemption.
+    ca_ui_meets_requalifying_test:
+      - true
+      - false
+      - false
+      - true
+      - true
+      - false
+      - false
+      - true
+      - true
+      - false
+      - false
+      - true
+    ca_ui_monetarily_eligible:
+      - true
+      - false
+      - false
+      - true
+      - true
+      - false
+      - false
+      - true
+      - true
+      - false
+      - false
+      - true
+
+- name: Case 46, history left behind after both flags are cleared has no effect.
+  period: 2026
+  input:
+    people:
+      person1:
+        ca_ui_high_quarter_wages: 9_000
+        ca_ui_base_period_wages: 10_299.99
+        unemployment_insurance_prior_weekly_benefit_amount: 40
+        ca_ui_high_quarter_wages_in_prior_benefit_year: 1_299.99
+        unemployment_insurance_wages_since_prior_benefit_year: 1_299.99
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_299.99
+      person2:
+        ca_ui_high_quarter_wages: 900
+        ca_ui_base_period_wages: 1_125
+        unemployment_insurance_prior_weekly_benefit_amount: 450
+        ca_ui_high_quarter_wages_in_prior_benefit_year: 1_000
+        unemployment_insurance_wages_since_prior_benefit_year: 1_225
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_125
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+  output:
+    # An incomplete entry, on purpose: the pay of Cases 3 and 44 and an earlier weekly
+    # amount, but no earlier benefit year marked. The flags alone turn the test on.
+    ca_ui_meets_requalifying_test: [true, true]
+    ca_ui_monetarily_eligible: [true, true]

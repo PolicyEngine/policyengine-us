@@ -31,7 +31,7 @@ class ca_ui(Variable):
     whether or not there are such unused wages. The pay needed is at least
     $1,300 in the highest quarter, or at least $900 in that quarter and a total
     of at least 1.25 times it. A claimant who falls short gets no benefits,
-    though ca_ui_weekly_benefit_amount stays positive.
+    but failing this test does not change ca_ui_weekly_benefit_amount.
 
     Enter that history in unemployment_insurance_has_prior_benefit_year,
     ca_ui_high_quarter_wages_in_prior_benefit_year,
@@ -68,12 +68,12 @@ class ca_ui(Variable):
       weeks, not for a return to work, so that is how the model reads it.
     - Some work: the claimant must also have worked in those weeks. Any amount
       of paid work is enough. Self-employment is work too, and so are services
-      that the claimant was ready, willing and able to do but that the
-      employer prevented (22 CCR § 1277-2(a)). If there was none of these,
-      enter zero in all three pay inputs, whatever pay arrived. The model
-      cannot check this. Sick, vacation, severance and in-lieu-of-notice pay
-      is not pay for work here, but standby and call-in pay is (22 CCR
-      § 1277-2(b)).
+      that the claimant was ready, willing and able to do but was
+      "involuntarily prevented" from doing by the employer (22 CCR
+      § 1277-2(a)). If there was none of these, enter zero in all three pay
+      inputs, whatever pay arrived. The model cannot check this. Sick,
+      vacation, severance and in-lieu-of-notice pay is not pay for work here,
+      but standby and call-in pay is (22 CCR § 1277-2(b)).
     - Self-employment income: leave it out of the pay, unless the claimant had
       elected coverage. It is not pay "as an employee".
     - Disability benefits and workers' compensation: twice the amount the
