@@ -33678,6 +33678,34 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12661
   state: ruled
   note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. PolicyEngine applies no net test while Mississippi had BBCE."
+- id: us-ms:alimony-post-2018-divorces
+  program: income-tax
+  years:
+    from: 2019
+    type: tax
+  question: Does Mississippi tax and deduct alimony paid under a divorce or separation agreement made after December 31, 2018?
+  sources:
+  - kind: statute
+    citation: Miss. Code Ann. section 27-7-15(2)(e), as reprinted in 2026 House Bill 489 (PDF page 4)
+    url: https://billstatus.ls.state.ms.us/documents/2026/pdf/HB/0400-0499/HB0489PS.pdf#page=4
+  - kind: statute
+    citation: Miss. Code Ann. section 27-7-18(1), as reprinted in 2024 Senate Bill 2324 (PDF page 3)
+    url: https://billstatus.ls.state.ms.us/documents/2024/pdf/SB/2300-2399/SB2324IN.pdf#page=3
+  - kind: instructions
+    citation: 2025 Form 80-100 instructions, lines 45 and 53 (PDF pages 11 and 12)
+    url: https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf#page=11
+  readings:
+    statute: Section 27-7-15(2)(e) says "The federal rules, regulations and revenue procedures in determining the deductibility and taxability of alimony payments shall be followed in this state." Section 27-7-18(1) lets the payer deduct what is includible in the recipient's income. Read with current federal law, both leave out agreements made after 2018. Neither gives a date for the federal rules, so a reader could argue that they mean the rules in force when Mississippi enacted them, which taxed the recipient and let the payer deduct.
+    other: Line 45 says alimony is "no longer included in taxable income for any divorce or separation agreements executed or modified after December 31, 2018", and line 53 says it is "no longer deductible" for the same agreements.
+  example: A 2025 single filer with $50,000 of wages who receives $12,000 of alimony under a 2020 divorce has $50,000 of Mississippi adjusted gross income under current federal rules, or $62,000 under the rules before 2019.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ms/tax/income/income_sources.yaml
+    - policyengine_us/parameters/gov/states/ms/tax/income/adjustments/adjustments.yaml
+    prs: []
+  state: unreviewed
+  note: PE-US reads the statute with current federal law, as the instructions do. It uses the year of the divorce, so it does not model an older agreement that was changed after 2018.
 - id: us-nd:snap-bbce-net-income-test
   program: snap
   years:
