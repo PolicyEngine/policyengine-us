@@ -26676,10 +26676,14 @@ candidates:
       earned income as wages, tips and other payments received for personal services performed. In 2017 their one
       sentence naming Form 1040 lines (7, 12 and 18) covers a child's trade or business in which capital is not an
       income-producing factor. From 2022 the Alternate Worksheet for line 1 adds that earned income is "Generally" Form
-      1040 line 1z and Schedule 1 lines 3 and 6, which would hold taxable strike benefits; the model applies the
-      support test only through 2017. California's Schedule P worksheet uses the same personal services words.
+      1040 line 1z and Schedule 1 lines 3 and 6, which would hold taxable strike benefits, beside the same definition.
+      The section 1(g) support test applies in every year, so the reading can decide it. California's Schedule P
+      worksheet uses the same personal services words.
   example: A 2025 head of household with one child and $20,000 of taxable strike benefits and no other income gets the
-    $4,328 maximum earned income credit; with the benefits outside earned income the credit is zero.
+    $4,328 maximum earned income credit; with the benefits outside earned income the credit is zero. A 2025 dependent
+    aged 18 in the contiguous states has $7,000 of wages, $5,000 of taxable strike benefits, $5,000 of interest and no
+    support entered. Half of the $15,650 the model estimates is $7,825. Earned income under section 911(d)(2) is $7,000,
+    so the kiddie tax applies; with the strike benefits it would be $12,000, and the kiddie tax would not apply.
   pe_us:
     follows: gap-fill
     code:
@@ -26700,9 +26704,12 @@ candidates:
     dependent care credit, section 129, and the state dependent care credits and deductions and EITC-based credits
     that adopt these federal measures, California''s dependent care credit included), and from 2022, when line 1h puts
     it in line 1z, in the dependent earned income sources (standard deduction worksheet and filing test). The kiddie tax
-    support test and the AMT child exemption cap, which the model applies through 2017, follow section 911(d)(2) and
-    the 2017 Form 8615 definition and leave it out of adjusted_earnings; California''s AMT child exemption leaves it out
-    of the head''s earned income the same way. Payroll taxes do not read it.'
+    support test and the federal AMT child exemption cap follow section 911(d)(2) and the Form 8615 definition, whose
+    words are the same in 2017, 2022 and 2025, and leave it out of adjusted_earnings; California''s AMT child exemption
+    leaves it out of the head''s earned income the same way. The federal cap applies through 2017. The support test
+    applies in every year: to dependents through dependent_kiddie_tax_applies, and to filers through
+    amt_kiddie_tax_applies, which California''s AMT and the refundable American Opportunity Credit read. When nobody
+    enters support, both compare earnings with estimated_care_and_support_costs. Payroll taxes do not read it.'
 - id: us-pa:tax-forgiveness-strike-benefits
   program: income-tax
   years:
