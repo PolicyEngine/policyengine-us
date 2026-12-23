@@ -62,7 +62,14 @@ HOUSEHOLDS = {
         "us_bonds_for_higher_ed": 700,
     },
     "MN": {"employment_income": 40_000, "health_savings_account_ald": 2_000},
-    "MS": {"employment_income": 60_000, "health_savings_account_ald": 2_000},
+    "MS": {
+        "employment_income": 60_000,
+        **SELF_EMPLOYED,
+        "health_savings_account_ald": 2_000,
+        "alimony_expense": 3_600,
+        "divorce_year": 2010,
+        "early_withdrawal_penalty": 100,
+    },
     "MT": {
         "age": 70,
         "taxable_interest_income": 9_000,
@@ -79,9 +86,13 @@ HOUSEHOLDS = {
         "health_insurance_premiums_without_medicare_part_b": 3_000,
         "self_employed_health_insurance_premiums": 3_000,
         "other_medical_expenses": 5_000,
+        "taxable_interest_income": 600,
         "early_withdrawal_penalty": 100,
+        "alimony_expense": 3_600,
+        "divorce_year": 2010,
     },
     "OK": {"self_employment_income": 6_000, "child": True},
+    "VT": {"employment_income": 60_000, "student_loan_interest": 2_000},
     # Income that phases out part of the deduction, more so in Wisconsin.
     "WI": {
         "employment_income": 90_000,
@@ -281,13 +292,24 @@ def test_alabama_ends_only_the_deductions_its_law_ties_to_the_federal_ones(chang
     "place, deduction, amount",
     [
         ("AZ", "az_adoption_expense_subtraction", 2_500),
-        ("MS", "ms_health_savings_account_adjustment", 2_000),
-        ("NJ", "early_withdrawal_penalty", 100),
+        # Health savings account, alimony, penalty and half of the tax on 92.35%
+        # of 30,000 at 15.3%.
+        ("MS", "ms_agi_adjustments", 2_000 + 3_600 + 100 + 2_119.43),
+        ("NJ", "nj_early_withdrawal_penalty_offset", 100),
+        ("NJ", "nj_alimony_deduction", 3_600),
     ],
 )
 def test_a_state_keeps_a_deduction_its_own_law_gives(change, place, deduction, amount):
     before, after = change(deduction, place)
     assert before == after == pytest.approx(amount, abs=0.01)
+
+
+def test_vermont_subtracts_the_student_loan_interest_no_longer_deducted(change):
+    """32 V.S.A. 5811(21)(B)(vi) subtracts the interest that federal income
+    still includes."""
+    before, after = change("vt_student_loan_interest_subtraction", "VT")
+    assert before == 0
+    assert after == pytest.approx(2_000, abs=0.01)
 
 
 def test_montana_subtracts_us_interest_no_longer_excluded(change):

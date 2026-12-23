@@ -3,8 +3,10 @@ description: Alabama provides these deductions for the state adjusted gross inco
 # deductions, which belong on the dependent's own return (Ala. Code
 # §§ 40-18-2(a)(1) and 40-18-27(a); Ala. Admin. Code r. 810-3-27-.01(1)).
 # IRA contributions and alimony count to the extent the federal deduction
-# allows them (Ala. Code § 40-18-15(a)(11) and (17); 2025 Form 40 booklet, Part
-# II, lines 1a and 4).
+# allows them (Ala. Code § 40-18-15(a)(11) and (17); Ala. Admin. Code r.
+# 810-3-15-.14(1); 2025 Form 40 booklet, Part II, line 4). Line 1a of the
+# booklet applies the IRA income limit to Alabama income instead. The statute
+# governs.
 values:
   2021-01-01:
   # IRA distributions prior to 1982 are not deductible.
