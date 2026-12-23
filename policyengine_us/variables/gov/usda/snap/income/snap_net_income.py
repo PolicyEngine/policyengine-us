@@ -1,8 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
-    DROP_CENTS,
-    ROUND_HALF_UP,
-    round_snap_amount,
+    round_net_income,
     snap_rounding,
 )
 
@@ -24,10 +22,4 @@ class snap_net_income(Variable):
         gross_income = spm_unit("snap_gross_income", period)
         deductions = spm_unit("snap_deductions", period)
         net_income = max_(0, gross_income - deductions)
-        # A state that keeps cents rounds net income to the nearest dollar, 50
-        # cents up. In the other states, income and deductions are whole dollars
-        # already, unless entered with cents.
-        method = snap_rounding(spm_unit, period, parameters).amount
-        return round_snap_amount(
-            net_income, where(method == DROP_CENTS, DROP_CENTS, ROUND_HALF_UP)
-        )
+        return round_net_income(net_income, snap_rounding(spm_unit, period, parameters))

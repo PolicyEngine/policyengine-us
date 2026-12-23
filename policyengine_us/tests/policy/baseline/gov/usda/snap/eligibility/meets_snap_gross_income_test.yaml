@@ -403,10 +403,10 @@
   output:
     snap_gross_test_income: 3_483
     meets_snap_gross_income_test: true
-    # 3,483 - 696 (696.60 without its cents) - 223
-    snap_net_income: 2_564
-    # 994 - 770 (769.20 rounded up)
-    snap_normal_allotment: 224
+    # 2,786 (80% of 3,483 without its cents) - 223
+    snap_net_income: 2_563
+    # 994 - 769 (768.90 rounded up)
+    snap_normal_allotment: 225
 
 - name: An Oregon family 49 cents over the limit passes, because Oregon rounds income to the nearest dollar
   period: 2026-01
@@ -436,6 +436,44 @@
         state_code: TX
   output:
     snap_gross_test_income: 3_483.49
+    meets_snap_gross_income_test: false
+
+- name: A Louisiana family 99 cents over the limit passes, because Louisiana ignores an excess under a dollar
+  # Family Support policy manual B-640-SNAP, page 1: "ineligible if gross income
+  # exceeds the limit by one dollar or more".
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      earner: {age: 35, employment_income: {2026: 41_807.88}, weekly_hours_worked_before_lsr: 40} # 3,483.99 a month
+      spouse: {age: 35, weekly_hours_worked_before_lsr: 40}
+      older: {age: 8, is_tax_unit_dependent: true}
+      younger: {age: 6, is_tax_unit_dependent: true}
+    spm_units: *family_unit
+    tax_units: *family_tax_unit
+    households: &louisiana
+      household:
+        members: [earner, spouse, older, younger]
+        state_code: LA
+  output:
+    snap_gross_income: 3_483.99
+    snap_gross_test_income: 3_483
+    meets_snap_gross_income_test: true
+
+- name: A Louisiana family a dollar over the limit fails
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      earner: {age: 35, employment_income: {2026: 41_808}, weekly_hours_worked_before_lsr: 40} # 3,484 a month
+      spouse: {age: 35, weekly_hours_worked_before_lsr: 40}
+      older: {age: 8, is_tax_unit_dependent: true}
+      younger: {age: 6, is_tax_unit_dependent: true}
+    spm_units: *family_unit
+    tax_units: *family_tax_unit
+    households: *louisiana
+  output:
+    snap_gross_test_income: 3_484
     meets_snap_gross_income_test: false
 
 - name: An Oregon couple 50 cents over the limit fails
@@ -477,7 +515,7 @@
     snap_gross_test_income: 2_292
     meets_snap_gross_income_test: true
 
-- name: An Oregon couple at the limit passes, though rounding earned and unearned income up adds a dollar
+- name: A Pennsylvania couple at the limit passes, though rounding earned and unearned income up adds a dollar
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -490,7 +528,7 @@
     households:
       household:
         members: [earner, spouse]
-        state_code: OR
+        state_code: PA
   output:
     # 2,001 + 292
     snap_gross_income: 2_293

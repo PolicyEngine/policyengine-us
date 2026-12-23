@@ -12,9 +12,9 @@ description: "States use this method to round a household's monthly income and d
 # The other files in this folder list the states whose rules differ at one step.
 # In every state, 30 percent of net income then rounds up to a whole dollar.
 #
-# Each value is the state's current rule, applied to every year. Where a comment
-# says net income keeps its cents, the model still rounds net income first. That
-# can move a benefit by $1 a month.
+# Each value is the state's current rule, applied to every year, except where a
+# change is dated. Where a comment says net income keeps its cents, the model still
+# rounds net income first. That can move a benefit by $1 a month.
 AK:
   2005-01-01: 0
 AL:
@@ -34,9 +34,13 @@ CA:
   # cents."
   2005-01-01: 0
 CO:
-  # 4.207.3(A) takes 30 percent of net income from the maximum and says "Round
-  # the result down to the nearest dollar." No earlier step is said to round.
-  2005-01-01: 0
+  # Until August 30, 2024: "Monthly income amounts shall be rounded to the
+  # nearest dollar amounts." The 20 percent deduction rounded the same way.
+  2005-01-01: 1
+  # The state removed those words as "Incorrect language". 4.207.3(A) takes 30
+  # percent of net income from the maximum and says "Round the result down to
+  # the nearest dollar." No earlier step is said to round.
+  2024-09-01: 0
 CT:
   2005-01-01: 0
 DC:
@@ -73,8 +77,9 @@ KS:
 KY:
   2005-01-01: 0
 LA:
-  # The policy manual (4-B-640-SNAP) says the state's system rounds income,
-  # but not to what.
+  # The policy manual (B-640-SNAP) says the state's system rounds income, but
+  # not to what. Two steps are stated: see gross_limit_drop_cents_states.yaml
+  # and shelter_costs/drop_cents_states.yaml.
   2005-01-01: 0
 MA:
   # "Round down each income and allotment calculation that ends in .01 through
@@ -116,7 +121,7 @@ NH:
 NJ:
   # "round down those income and deduction amounts ending in $.01 through $.49
   # and round-up those ending in $.50 through $.99 to the nearest dollar. The
-  # CWA shall use the rounding procedure for both the work allowance and
+  # CSSA shall use the rounding procedure for both the work allowance and
   # shelter cost deductions."
   2005-01-01: 1
 NM:
@@ -132,8 +137,9 @@ OH:
   # "In calculating gross income (both earned and unearned) the monthly
   # amounts are to be rounded down to the nearest whole dollar by dropping all
   # cents." The cents of costs "will be dropped from the total cost". The rule
-  # doesn't name the 20 percent deduction or half of income. Both drop their
-  # cents here, as in Illinois and Maryland.
+  # doesn't mention the 20 percent deduction or half of income. State hearing
+  # decisions subtract them with their cents, then drop the cents of what is
+  # left: see remaining_earnings_states.yaml.
   2005-01-01: 2
 OK:
   2005-01-01: 0
@@ -178,8 +184,9 @@ WA:
   # nearest whole dollar (Round up from $.50 and down from $.49.)".
   2005-01-01: 0
 WI:
-  # "Use full dollar and cents amounts through line 29", the benefit. So net
-  # income keeps its cents.
+  # "Use full dollar and cents amounts through line 29", which is 30 percent
+  # of net income. The state's overpayment calculator (F-16030A) rounds net
+  # income to the nearest dollar first, as the model does.
   2005-01-01: 0
 WV:
   2005-01-01: 0
@@ -203,6 +210,8 @@ metadata:
       href: https://www.cdss.ca.gov/lettersnotices/entres/getinfo/acin/2011/I-25_11.pdf#page=1
     - title: Colorado 10 CCR 2506-1, 4.207.3(A)
       href: https://www.law.cornell.edu/regulations/colorado/10-CCR-2506-1-4.207
+    - title: "Colorado 10 CCR 2506-1, 4.402(A)(2), 4.407(A) and 4.407.2(A), version effective November 30, 2023 #page 83,105-106"
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=11167&fileName=10%20CCR%202506-1#page=83
     - title: Florida Administrative Code 65A-1.603(1)
       href: https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-1-603
     - title: Georgia SNAP Policy Manual 3610, Completing the Budget
@@ -211,6 +220,10 @@ metadata:
       href: https://www.dhs.state.il.us/page.aspx?item=16176
     - title: Kansas KEESM 7402, Rounding
       href: https://content.dcf.ks.gov/EES/KEESM/Current/keesm7400.htm
+    - title: Louisiana Family Support policy manual, B-640-SNAP, Income Limits, October 1, 2026
+      href: https://public.powerdms.com/LADCFS/documents/399187
+    - title: Louisiana form SNAP 1W, Supplemental Nutrition Assistance Application Worksheet, August 2026 (page 2)
+      href: https://public.powerdms.com/LADCFS/documents/394454
     - title: Maryland SNAP Manual 213.6, Rounding, July 2023 (section page 10)
       href: https://dhs.maryland.gov/documents/FIA/Manuals/Supplemental%20Nutrition%20Assistance%20Program%20(SNAP)/213%20Determining%20Income%20Deductions/213-Determining-Income-Deductions-JULY%202023.MW.docx
     - title: Massachusetts 106 CMR 364.500
@@ -221,8 +234,8 @@ metadata:
       href: https://dssmanuals.mo.gov/wp-content/uploads/2019/08/manually-calculating-fs-budget.pdf#page=1
     - title: Missouri Food Stamp Manual 1115.035.35, archived in April 2025 without a change in policy
       href: https://dssmanuals.mo.gov/food-stamps/1115-000-00/1115-035-00/1115-035-35/
-    - title: New Jersey N.J.A.C. 10:87-6.16(b) and (c)
-      href: https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-87-6-16
+    - title: "New Jersey N.J.A.C. 10:87-6.16(b) and (c) #page 268-269"
+      href: https://nj.gov/humanservices/notices/documents/rules-and-regulations/SNAPManual_10.14.25.pdf#page=268
     - title: New York 18 NYCRR 387.15(b) and (e)
       href: https://www.law.cornell.edu/regulations/new-york/18-NYCRR-387.15
     - title: "North Carolina FNS 360.04, D and E #page 6-8"
@@ -230,7 +243,7 @@ metadata:
     - title: "Ohio Administrative Code 5101:4-4-31(T) and (U), effective April 1, 2026 #page 9-10"
       href: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/4/4/5101$4-4-31_20260401.pdf#page=9
     - title: Oregon OAR 461-160-0060(3)
-      href: https://www.law.cornell.edu/regulations/oregon/OAR-461-160-0060
+      href: https://ch461rules.odhs.oregon.gov/rules/461-160-0060.pdf#page=1
     - title: Pennsylvania 55 Pa. Code 501.9(c) and (d)
       href: https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/055/chapter501/s501.9.html
     - title: Tennessee Rule 1240-01-04-.17(3)
@@ -243,3 +256,5 @@ metadata:
       href: https://www.dshs.wa.gov/esa/income-table-contents/income-effect-income-and-deductions-eligibility-and-benefit-level
     - title: Wisconsin FoodShare Worksheet, F-16033
       href: https://www.dhs.wisconsin.gov/forms/f1/f16033.pdf#page=1
+    - title: Wisconsin FoodShare Overpayment Calculator, F-16030A, line 42
+      href: https://www.dhs.wisconsin.gov/forms/f1/f16030a.xlsx

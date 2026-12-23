@@ -34066,8 +34066,8 @@ candidates:
   question: Does New Jersey round each step of the SNAP budget to whole dollars, as N.J.A.C. 10:87-6.16(c) says, or keep the cents of net earned income, the shelter deduction and net income, as its final agency decisions do?
   sources:
   - kind: regulation
-    citation: N.J.A.C. 10:87-6.16(b) and (c)
-    url: https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-87-6-16
+    citation: N.J.A.C. 10:87-6.16(b) and (c), New Jersey SNAP manual (PDF pages 268-269)
+    url: https://nj.gov/humanservices/notices/documents/rules-and-regulations/SNAPManual_10.14.25.pdf#page=268
   - kind: regulation
     citation: 7 CFR 273.10(e)(1)(ii)
     url: https://www.ecfr.gov/current/title-7/section-273.10#p-273.10(e)(1)(ii)
@@ -34086,7 +34086,8 @@ candidates:
     code:
     - policyengine_us/parameters/gov/usda/snap/income/rounding/method.yaml
     - policyengine_us/parameters/gov/usda/snap/income/rounding/each_income_states.yaml
-    - policyengine_us/parameters/gov/usda/snap/income/rounding/total_shelter_cost_states.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/half_of_income_states.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/shelter_costs/round_half_up_states.yaml
     - policyengine_us/variables/gov/usda/snap/income/snap_rounding_helpers.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12825
@@ -34097,7 +34098,7 @@ candidates:
   years:
     from: 2017
     type: calendar
-  question: Does Massachusetts round each step of the SNAP net income calculation to whole dollars, as 106 CMR 364.500 says, or keep cents through net income, as 106 CMR 364.600 and the department's published example suggest?
+  question: Does Massachusetts round each step of the SNAP net income calculation to whole dollars, as 106 CMR 364.500 says, or keep cents until the last steps, as 106 CMR 364.600 and the department's example and calculator do?
   sources:
   - kind: regulation
     citation: 106 CMR 364.500 (PDF page 12)
@@ -34108,10 +34109,13 @@ candidates:
   - kind: guidance
     citation: Massachusetts Department of Transitional Assistance, How to Calculate SNAP Benefits, sample client scenario
     url: https://www.mass.gov/info-details/how-to-calculate-snap-benefits
+  - kind: calculator
+    citation: Massachusetts Department of Transitional Assistance, Optimal Proration Calculator, revision 10.2026, sheet Optimal Calculation Table, cells B14, B17 and B18
+    url: https://eohhs.ehs.state.ma.us/DTA/PolicyOnline/olg%20docs/resources/Optimal_Proration_Calculator.xlsm
   readings:
     statute: Section 364.500 sets out the steps to net monthly income and says to "Round down each income and allotment calculation that ends in .01 through .49 cents and round up each calculation that ends in .50 through .99 cents."
-    other: Section 364.600 finds the benefit from "monthly net income (using dollars and cents)". The department's example keeps a shelter deduction of $528.50 and net income of $1,504.50.
-  example: "In the department's example, a household of three has $2,033 after its other deductions and $1,545 of shelter costs. Rounded, the shelter deduction is $529 and net income is $1,504. Both readings pay $356. A household with net income of $1,500.40 receives $358 when that rounds to $1,500, and $357 with its cents."
+    other: Section 364.600 finds the benefit from "monthly net income (using dollars and cents)". The department's example keeps a shelter deduction of $528.50 and net income of $1,504.50. Its calculator keeps the cents of income and the 20 percent deduction, then rounds the shelter deduction and net income to the nearest dollar.
+  example: "In the department's example, a household of three has $2,033 after its other deductions and $1,545 of shelter costs. Rounded, the shelter deduction is $529 and net income is $1,504. Both readings pay $356. A couple with $1,666.67 of wages and no shelter costs in October 2026 receives $226 with each step rounded, and $227 with cents kept until net income."
   pe_us:
     follows: statute
     code:
@@ -34120,7 +34124,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12825
   state: ruled
-  note: Section 364.500 is the specific rule for computing net income, so it controls. Once it applies, net income has no cents for section 364.600 to use. Half of income keeps its 50 cents, as in the department's example, and the shelter deduction rounds.
+  note: Section 364.500 is the specific rule for computing net income, so it controls. Once it applies, net income has no cents for section 364.600 to use. The rule doesn't say whether half of income rounds before it is subtracted from shelter costs. The department's calculator keeps its 50 cents and rounds the deduction, so the model does too.
 - id: us-tn:snap-budget-rounding
   program: snap
   years:
@@ -34137,18 +34141,18 @@ candidates:
   readings:
     statute: The rule says "figures will be rounded to the nearest dollar. Such rounding shall occur at all steps in calculating income and budgeting except for the computation of individual shelter and medical costs".
     other: The manual says "Cents for all types of income will be truncated in the budget calculations" and cents of expenses are "included in the budget calculations and then dropped in the final budget step".
-  example: "Wages of $1,000.60 count as $1,001 under the rule and $1,000 under the manual. The manual's example has $201 of income and $180 of shelter costs and prints net income of $121. The rule gives $121 too: $180 - $100.50 = $79.50, which rounds to an $80 deduction."
+  example: "Wages of $1,000.60 count as $1,001 under the rule and $1,000 under the manual. The manual's example has $201 of income and $180 of shelter costs, and prints net income of $121. The rule gives $121 too: $180 - $100.50 = $79.50, which rounds to an $80 deduction."
   pe_us:
     follows: statute
     code:
     - policyengine_us/parameters/gov/usda/snap/income/rounding/method.yaml
     - policyengine_us/parameters/gov/usda/snap/income/rounding/each_income_states.yaml
-    - policyengine_us/parameters/gov/usda/snap/income/rounding/total_shelter_cost_states.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/shelter_costs/round_half_up_states.yaml
     - policyengine_us/variables/gov/usda/snap/income/snap_rounding_helpers.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12825
   state: ruled
-  note: Follows the promulgated rule over the manual. Half of income keeps its 50 cents, as in the manual's example.
+  note: Follows the promulgated rule over the manual. The rule doesn't name half of income. It keeps its 50 cents, as in the manual's example, and the shelter deduction rounds.
 - id: us:snap-income-limit-after-rounding
   program: snap
   years:
@@ -34163,8 +34167,8 @@ candidates:
     citation: 7 CFR 273.10(e)(1)(ii)
     url: https://www.ecfr.gov/current/title-7/section-273.10#p-273.10(e)(1)(ii)
   - kind: regulation
-    citation: N.J.A.C. 10:87-6.16(b) and (d)
-    url: https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-87-6-16
+    citation: N.J.A.C. 10:87-6.16(b) and (d), New Jersey SNAP manual (PDF pages 268-269)
+    url: https://nj.gov/humanservices/notices/documents/rules-and-regulations/SNAPManual_10.14.25.pdf#page=268
   readings:
     statute: Section 2014(c) makes a household ineligible only if its income "exceeds" the limit, so one whose actual income is at the limit passes.
     other: The state rounding rules compare rounded amounts. New Jersey's subsection (b) adds each person's income "after rounding" and uses that total "to determine the household's eligibility".
@@ -34178,3 +34182,120 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12825
   state: ruled
   note: In states that round, the gross and net income tests use the lower of rounded and actual income. Rounding down still helps a household whose income is a few cents over, as the state rules intend. The benefit is computed from rounded net income.
+- id: us-fl:snap-social-security-cents
+  program: snap
+  years:
+    from: 2021
+    type: calendar
+  question: Does Florida keep the cents of Social Security benefits in the SNAP budget, as its rule says for every step, or drop them, as its manual says the eligibility system does?
+  sources:
+  - kind: regulation
+    citation: Fla. Admin. Code R. 65A-1.603(1)
+    url: https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-1-603
+  - kind: manual
+    citation: Florida DCF ESS Program Policy Manual, passage 1820.0904.01 (PDF page 45)
+    url: https://ffic.myflfamilies.com/manual/1810.pdf#page=45
+  - kind: agency-practice
+    citation: Florida DCF Office of Appeal Hearings, final order in Appeal No. 22F-06226, July 27, 2022 (PDF pages 3 and 4)
+    url: https://www.doah.state.fl.us/FLAID/CFS/2022/CFS_22F-06226_02242023_080912.pdf#page=3
+  readings:
+    statute: The rule retains cents "at each level", "With the exception of the benefit reduction". The manual's food stamp passage, 1810.0904.01, also budgets Social Security "in dollars and cents".
+    other: The manual's cash assistance passage says "The system automatically drops the cents when calculating the budget for food stamps". In Appeal No. 22F-06226, benefits of $999.10 and $2,699.10 were budgeted as $3,698.
+  example: A retired couple with benefits of $999.10 and $2,699.10 a month has $3,698.20 of income under the rule and $3,698 in the agency's budget.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/method.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: ruled
+  note: Follows the rule over the system's practice. The difference is under $1 of income for each benefit, so it seldom moves the allotment.
+- id: us:snap-income-equal-to-limit
+  program: snap
+  years:
+    from: 2019
+    type: calendar
+  question: Does a household whose income equals a SNAP income limit pass the test, as the federal statute says, or fail it, as Oregon's rule and Florida's manual say?
+  sources:
+  - kind: statute
+    citation: 7 USC 2014(c)
+    url: https://uscode.house.gov/us/usc/t7/s2014/#c
+  - kind: regulation
+    citation: Oregon OAR 461-160-0400(1) and (2), effective January 1, 2019
+    url: https://ch461rules.odhs.oregon.gov/rules/461-160-0400.pdf#page=1
+  - kind: manual
+    citation: Florida DCF ESS Program Policy Manual, passages 2610.0104.03 (PDF page 8) and 2610.0104.04 (PDF page 9)
+    url: https://ffic.myflfamilies.com/manual/2600.pdf#page=8
+  readings:
+    statute: Section 2014(c) makes a household ineligible if its income "exceeds" the limit.
+    other: Oregon's rule makes the group ineligible "If the income equals or exceeds the limit", for both gross and net income. Florida's manual says "If the gross income is equal to or exceeds the gross income limit, the assistance group is ineligible", and says the same of net income.
+  example: A couple in Oregon or Florida with exactly $2,292 of gross income in January 2026 meets the federal gross income test under the statute and fails it under the state's wording.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/usda/snap/eligibility/meets_snap_gross_income_test.py
+    - policyengine_us/variables/gov/usda/snap/eligibility/meets_snap_net_income_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: ruled
+  note: Follows the federal statute in every state. The code already compared this way. It was found while checking the states' rounding rules.
+- id: us-oh:snap-deduction-rounding
+  program: snap
+  years:
+    from: 2023
+    type: calendar
+  question: Where Ohio's SNAP rounding rule is silent, do cents come off the 20 percent deduction, half of income and total shelter costs, or off what is left after each is subtracted?
+  sources:
+  - kind: regulation
+    citation: Ohio Adm. Code 5101:4-4-31(S) and (T), effective April 1, 2026 (PDF pages 8-10)
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/4/4/5101$4-4-31_20260401.pdf#page=8
+  - kind: agency-practice
+    citation: Ohio Department of Job and Family Services, State Hearing Decision 4110163, December 18, 2026 (PDF pages 4-6)
+    url: https://www.odjfs.state.oh.us/hearingsappeals/doc/2026/12/Decisions/4110163_SH_Decision_20261218.pdf#page=4
+  - kind: agency-practice
+    citation: Ohio Department of Job and Family Services, State Hearing Decision 4097723, November 6, 2026 (PDF page 8)
+    url: https://www.odjfs.state.oh.us/hearingsappeals/doc/2026/11/Decisions/4097723_SH_Decision_20261106.pdf#page=8
+  - kind: agency-practice
+    citation: Ohio Department of Job and Family Services, State Hearing Decision 4031958, March 26, 2026 (PDF page 4)
+    url: https://www.odjfs.state.oh.us/hearingsappeals/doc/2026/3/Decisions/4031958_SH_Decision_20260326.pdf#page=4
+  readings:
+    statute: Paragraph (T) drops the cents of monthly income, and says the cents of costs "will be dropped from the total cost prior to determining the AG's net monthly income." It doesn't mention the 20 percent deduction or half of income.
+    other: Decisions from September 2023 on subtract the 20 percent deduction with its cents and drop the cents of what is left. They subtract half of income with its 50 cents from total shelter costs with their cents, and drop the cents of the deduction. Decision 4031958 is one of a few that drop the cents of the 20 percent deduction instead.
+  example: "In decision 4110163, wages of $1,803 less $360.60 count as $1,442, and $1,193 of shelter costs less $612.50 gives a $580 deduction. The benefit is $112. In decision 4031958, 20 percent of $1,489 is $297.80 and the deduction is $297."
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/remaining_earnings_states.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/shelter_costs/drop_cents_states.yaml
+    - policyengine_us/variables/gov/usda/snap/income/snap_rounding_helpers.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: ruled
+  note: The rule is silent, so the model follows the method that most of the decisions print. Before April 2026 the rule dropped the cents of total shelter costs "prior to determining the medical and shelter deductions". The model applies the current method to every year.
+- id: us-co:snap-income-rounding-before-september-2024
+  program: snap
+  years:
+    from: 2017
+    to: 2024
+    type: calendar
+  question: Before August 30, 2024, did Colorado round monthly income and the earned income deduction to the nearest dollar, as its rule said, or keep their cents, as the state says its eligibility system did?
+  sources:
+  - kind: regulation
+    citation: 10 CCR 2506-1, sections 4.402(A)(2), 4.407(A) and 4.407.2(A), version effective November 30, 2023 (PDF pages 83, 105 and 106)
+    url: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=11167&fileName=10%20CCR%202506-1#page=83
+  - kind: rulemaking
+    citation: Colorado eDocket 2024-00206, statement of basis and purpose, adopted July 12, 2024 and effective August 30, 2024 (PDF pages 4 and 19-22)
+    url: https://www.sos.state.co.us/CCR/Upload/AGORequest/BasisAndPurposeAttachment2024-00206.pdf#page=4
+  readings:
+    statute: The rule in force through August 29, 2024 says "Monthly income amounts shall be rounded to the nearest dollar amounts." It rounds total monthly income and the 20 percent deduction the same way. The version effective July 1, 2017 has the same words.
+    other: The 2024 rulemaking removes those sentences as "Incorrect language" and says the updates to the allotment calculation "bring regulations into alignment with federal regulations and CBMS system calculations".
+  example: In January 2024, wages of $2,000.60 a month count as $2,001 under the rule then in force and $2,000.60 if cents are kept.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/method.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/each_income_states.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: ruled
+  note: Follows the written rule for months before September 2024 and keeps cents after it was removed. The old rule doesn't mention dependent care, child support, medical or shelter amounts. The model rounds those too, as 7 CFR 273.10(e)(1)(ii)(A) does.

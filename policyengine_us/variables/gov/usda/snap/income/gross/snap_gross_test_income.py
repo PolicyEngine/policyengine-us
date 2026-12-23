@@ -8,6 +8,7 @@ from policyengine_us.variables.gov.usda.snap.income.snap_earned_income import (
 from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
     KEEP_CENTS,
     keep_cents,
+    round_snap_amount,
     snap_rounding,
 )
 from policyengine_us.variables.gov.usda.snap.income.snap_unearned_income import (
@@ -69,4 +70,6 @@ class snap_gross_test_income(Variable):
         # its amounts up can add a dollar.
         actual = np.round(full_count_income(keep_cents(rounding)), 2)
         rounds = rounding.amount != KEEP_CENTS
-        return gross_income - rounds * max_(rounded - actual, 0)
+        tested = gross_income - rounds * max_(rounded - actual, 0)
+        # A state can keep cents and still ignore an excess of under a dollar.
+        return round_snap_amount(tested, rounding.gross_limit)

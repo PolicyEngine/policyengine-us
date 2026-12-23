@@ -18,8 +18,9 @@ from policyengine_us.variables.gov.usda.snap.income.snap_earned_income import (
     counted_earned_income,
 )
 from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
-    KEEP_CENTS,
     keep_cents,
+    round_net_income,
+    rounds_any_step,
     snap_rounding,
 )
 from policyengine_us.variables.gov.usda.snap.income.snap_unearned_income import (
@@ -45,7 +46,7 @@ class snap_net_test_income(Variable):
     def formula(spm_unit, period, parameters):
         net_income = spm_unit("snap_net_income", period)
         rounding = snap_rounding(spm_unit, period, parameters)
-        rounds = rounding.amount != KEEP_CENTS
+        rounds = rounds_any_step(rounding)
         if not np.any(rounds):
             return net_income
         share = spm_unit.members("snap_income_counted_share", period)
@@ -76,5 +77,6 @@ class snap_net_test_income(Variable):
         # 7 USC 2014(c) bars a household whose income exceeds the limit. One
         # whose actual income is at the limit doesn't, though rounding its
         # amounts can add a dollar or two.
+        rounded = round_net_income(net(rounding), rounding)
         actual = np.round(net(keep_cents(rounding)), 2)
-        return net_income - rounds * max_(net(rounding) - actual, 0)
+        return net_income - rounds * max_(rounded - actual, 0)

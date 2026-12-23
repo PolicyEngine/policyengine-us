@@ -1,0 +1,42 @@
+description: These states round half of income before subtracting it from shelter costs under the Supplemental Nutrition Assistance Program.
+# The other states that round subtract half of income with its cents and round what is
+# left. Oregon's rule says so. Ohio's hearing decisions and Massachusetts's calculator do
+# it. New Jersey's list of amounts to round leaves out half of income, and its appeal
+# decisions keep the cents. The example in Tennessee's manual keeps them. Alabama's rule
+# doesn't say.
+values:
+  2005-01-01:
+    # "Less 1/2 of Adjusted Net Income $765 = ($1531 ÷ 2)"
+    - IL
+    # "Round down before and after each calculation"
+    - MD
+    # Line 35: "Divide the amount on line 22 by 2 and enter the result. Drop
+    # cents."
+    - MI
+    # "This rounding procedure will be applied to all calculations including
+    # shelter". A state budget quoted in Madara v. Department of Human
+    # Services rounds $355.50 to $356.
+    - PA
+metadata:
+  unit: list
+  period: month
+  label: States rounding half of income in the SNAP shelter deduction
+  reference:
+    - title: Illinois IDHS WAG 13-02-00, Computing Gross and Net Monthly Income
+      href: https://www.dhs.state.il.us/page.aspx?item=16176
+    - title: Maryland SNAP Manual 213.6, Rounding, July 2023 (section page 10)
+      href: https://dhs.maryland.gov/documents/FIA/Manuals/Supplemental%20Nutrition%20Assistance%20Program%20(SNAP)/213%20Determining%20Income%20Deductions/213-Determining-Income-Deductions-JULY%202023.MW.docx
+    - title: Massachusetts DTA Optimal Proration Calculator, October 2026 (cells B17 and B18)
+      href: https://eohhs.ehs.state.ma.us/DTA/PolicyOnline/olg%20docs/resources/Optimal_Proration_Calculator.xlsm
+    - title: "Michigan Bridges Eligibility Manual 556, Computing the SNAP Budget #page 2-6"
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/556.pdf#page=2
+    - title: "New Jersey N.J.A.C. 10:87-6.16(b) and (c) #page 268-269"
+      href: https://nj.gov/humanservices/notices/documents/rules-and-regulations/SNAPManual_10.14.25.pdf#page=268
+    - title: "Ohio Department of Job and Family Services, State Hearing Decision 4110163, December 18, 2026 #page 4-5"
+      href: https://www.odjfs.state.oh.us/hearingsappeals/doc/2026/12/Decisions/4110163_SH_Decision_20261218.pdf#page=4
+    - title: Oregon OAR 461-160-0430(1)(e)(B)
+      href: https://ch461rules.odhs.oregon.gov/rules/461-160-0430.pdf#page=3
+    - title: Pennsylvania 55 Pa. Code 501.9(c) and (d)
+      href: https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/055/chapter501/s501.9.html
+    - title: Pennsylvania court opinion, Madara v. Department of Human Services, No. 415 C.D. 2018 (Pa. Cmwlth. Feb. 7, 2019)
+      href: https://www.pacourts.us/assets/opinions/Commonwealth/out/415CD18_2-7-19.pdf#page=8

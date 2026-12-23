@@ -28,6 +28,8 @@ class SnapRounding(NamedTuple):
     shelter_costs: np.ndarray
     # Half of income in the shelter step.
     half_of_income: np.ndarray
+    # Gross income when it is compared with the gross income limits.
+    gross_limit: np.ndarray
 
 
 def snap_rounding(spm_unit, period, parameters):
@@ -35,26 +37,33 @@ def snap_rounding(spm_unit, period, parameters):
     p = parameters(period).gov.usda.snap.income.rounding
     state = spm_unit.household("state_code_str", period)
     method = p.method[state]
-    costs = where(np.isin(state, p.nearest_dollar_cost_states), ROUND_HALF_UP, method)
 
-    def if_listed(states, step_method):
-        return where(np.isin(state, states), step_method, KEEP_CENTS)
+    def if_listed(states, step_method, otherwise=KEEP_CENTS):
+        return where(np.isin(state, states), step_method, otherwise)
 
     return SnapRounding(
         each_income=if_listed(p.each_income_states, method),
         amount=method,
         remaining_earnings=if_listed(p.remaining_earnings_states, method),
-        costs=costs,
-        shelter_costs=if_listed(p.total_shelter_cost_states, costs),
-        # States that round to the nearest dollar round the shelter deduction,
-        # not half of income.
-        half_of_income=where(method == DROP_CENTS, DROP_CENTS, KEEP_CENTS),
+        costs=if_listed(p.nearest_dollar_cost_states, ROUND_HALF_UP, method),
+        shelter_costs=if_listed(
+            p.shelter_costs.round_half_up_states,
+            ROUND_HALF_UP,
+            if_listed(p.shelter_costs.drop_cents_states, DROP_CENTS),
+        ),
+        half_of_income=if_listed(p.half_of_income_states, method),
+        gross_limit=if_listed(p.gross_limit_drop_cents_states, DROP_CENTS),
     )
 
 
 def keep_cents(rounding):
     """The same households with every cent kept, to find their actual income."""
     return SnapRounding(*[np.full_like(step, KEEP_CENTS) for step in rounding])
+
+
+def rounds_any_step(rounding):
+    """Whether each household's state rounds any amount before net income."""
+    return np.any([step != KEEP_CENTS for step in rounding], axis=0)
 
 
 def round_half_up(amount):
@@ -74,4 +83,17 @@ def round_snap_amount(amount, method):
         [method == ROUND_HALF_UP, method == DROP_CENTS],
         [round_half_up(amount), np.trunc(np.round(amount, 2))],
         default=amount,
+    )
+
+
+def round_net_income(net_income, rounding):
+    """Round net income to whole dollars.
+
+    A state that keeps cents until here rounds to the nearest dollar, 50 cents
+    up. In the other states, income and deductions are whole dollars already,
+    unless entered with cents.
+    """
+    return round_snap_amount(
+        net_income,
+        where(rounding.amount == DROP_CENTS, DROP_CENTS, ROUND_HALF_UP),
     )

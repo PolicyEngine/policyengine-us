@@ -1,0 +1,31 @@
+description: These states round total shelter costs to the nearest dollar before subtracting half of income under the Supplemental Nutrition Assistance Program.
+# Alabama, Massachusetts and Oregon keep the cents of total shelter costs and round
+# the deduction. "The rounded balance is the deduction" (OAR 461-160-0430(1)(e)(B)).
+# 7 CFR 273.10(e)(1)(ii) allows either.
+values:
+  2005-01-01:
+    # Line 34: "Round down if cents are 01 - 49, round up if cents are 50 -
+    # 99."
+    - MI
+    # (c)1 lists "Total shelter costs".
+    - NJ
+    # "applied to all calculations including shelter and medical computations"
+    - PA
+    # "individual shelter and medical costs will not be rounded until the
+    # monthly amount is determined"
+    - TN
+metadata:
+  unit: list
+  period: month
+  label: States rounding total SNAP shelter costs to the nearest dollar
+  reference:
+    - title: "Michigan Bridges Eligibility Manual 556, Computing the SNAP Budget #page 2-6"
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/556.pdf#page=2
+    - title: "New Jersey N.J.A.C. 10:87-6.16(b) and (c) #page 268-269"
+      href: https://nj.gov/humanservices/notices/documents/rules-and-regulations/SNAPManual_10.14.25.pdf#page=268
+    - title: Oregon OAR 461-160-0430(1)(e)(B)
+      href: https://ch461rules.odhs.oregon.gov/rules/461-160-0430.pdf#page=3
+    - title: Pennsylvania 55 Pa. Code 501.9(c) and (d)
+      href: https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/055/chapter501/s501.9.html
+    - title: Tennessee Rule 1240-01-04-.17(3)
+      href: https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1240-01-04-.17

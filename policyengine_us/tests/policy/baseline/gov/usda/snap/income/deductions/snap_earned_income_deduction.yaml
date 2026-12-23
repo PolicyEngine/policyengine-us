@@ -32,15 +32,25 @@
     # 300.60
     snap_earned_income_deduction: 301
 
-- name: Ohio drops the cents of the deduction.
+- name: Maryland drops the cents of the deduction.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    snap_earned_income: 1_503
+    state_code: MD
+  output:
+    # 300.60
+    snap_earned_income_deduction: 300
+
+- name: Ohio drops the cents of the remaining 80 percent, which rounds the deduction up.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
     snap_earned_income: 1_503
     state_code: OH
   output:
-    # 300.60
-    snap_earned_income_deduction: 300
+    # 80% of 1,503 is 1,202.40, counted as 1,202 (State Hearing Decision 4110163).
+    snap_earned_income_deduction: 301
 
 - name: Michigan drops the cents of the remaining 80 percent, which rounds the deduction up.
   period: 2026-01

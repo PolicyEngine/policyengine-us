@@ -98,6 +98,35 @@
     snap_net_test_income: 2_221
     meets_snap_net_income_test: true
 
+- name: A Louisiana family at the limit passes, though dropping the cents of shelter costs adds a dollar
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 63, social_security_retirement: {2026: 21_600}} # 1,800 a month
+      second: {age: 62, social_security_retirement: {2026: 14_400}} # 1,200 a month
+      child: {age: 9, is_tax_unit_dependent: true}
+    spm_units:
+      spm_unit:
+        members: [first, second, child]
+        housing_cost: {2026: 23_586} # 1,965.50 a month
+        snap_utility_allowance: 0
+        tanf: 0
+        snap_assets: 0
+    tax_units: *tax_unit
+    households:
+      household:
+        members: [first, second, child]
+        state_code: LA
+  output:
+    # 3,000 - 209 = 2,791. 1,965 - 1,395.50 = 569.50.
+    snap_excess_shelter_expense_deduction: 569.50
+    # 2,221.50
+    snap_net_income: 2_222
+    # 2,791 - 570
+    snap_net_test_income: 2_221
+    meets_snap_net_income_test: true
+
 - name: An entered net income is tested as entered
   period: 2026-01
   input:

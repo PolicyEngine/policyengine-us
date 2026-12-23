@@ -87,6 +87,7 @@
   input:
     age: 40
     state_code: TX
+    weekly_hours_worked_before_lsr: 40
     child_support_expense: 730.20
   output:
     # 730.20 / 12
@@ -98,6 +99,7 @@
   input:
     age: 40
     state_code: PA
+    weekly_hours_worked_before_lsr: 40
     child_support_expense: 730.20
   output:
     # 60.85
@@ -109,6 +111,7 @@
   input:
     age: 40
     state_code: OH
+    weekly_hours_worked_before_lsr: 40
     child_support_expense: 730.20
   output:
     # 60.85

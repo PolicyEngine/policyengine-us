@@ -146,3 +146,62 @@
   output:
     # RFT 255 lists $206.
     snap_excess_shelter_expense_deduction: 206
+
+- name: Maryland's printed budget drops the 50 cents of half of income.
+  # Food Supplement Program Manual 409.3.I (2/09): "$600-316 (633x.50)=$284
+  # (uncapped because of SSI member)".
+  # https://dhs.maryland.gov/blog/wp-content/uploads/2012/11/FSP_Manual_2011.pdf#page=303
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: &half_of_633
+    state_code: MD
+    snap_net_income_pre_shelter: 633
+    housing_cost: 7_200
+    snap_utility_allowance: 0
+    has_snap_elderly_disabled_member: true
+    is_homeless: false
+    weekly_hours_worked_before_lsr: 40
+  output:
+    snap_excess_shelter_expense_deduction: 284
+
+- name: Oregon keeps the 50 cents of half of income and rounds the deduction.
+  # OAR 461-160-0430(1)(e)(B)(iii): "The rounded balance is the deduction".
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *half_of_633
+    state_code: OR
+  output:
+    # 600 - 316.50 = 283.50
+    snap_excess_shelter_expense_deduction: 284
+
+- name: Ohio keeps the 50 cents of half of income and drops the cents of the deduction.
+  # State Hearing Decision 4110163: "$1,193 - $612.50 = $580.50, drop the cents".
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *half_of_633
+    state_code: OH
+  output:
+    # 600 - 316.50 = 283.50
+    snap_excess_shelter_expense_deduction: 283
+
+- name: Pennsylvania rounds half of income up.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *half_of_633
+    state_code: PA
+  output:
+    # 600 - 317
+    snap_excess_shelter_expense_deduction: 283
+
+- name: Texas keeps the cents of the shelter deduction.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *half_of_633
+    state_code: TX
+  output:
+    # 600 - 316.50
+    snap_excess_shelter_expense_deduction: 283.50

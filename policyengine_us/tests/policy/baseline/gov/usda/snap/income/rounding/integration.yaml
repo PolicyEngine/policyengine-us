@@ -48,7 +48,7 @@
     snap_expected_contribution: 348
     snap_normal_allotment: 437
 
-- name: Oregon rounds the income totals, each deduction and the shelter balance
+- name: Oregon rounds each income source, each deduction and the shelter balance
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -60,24 +60,28 @@
         members: [first, second, child]
         state_code: OR
   output:
-    # The rule doesn't say to round each wage first: 1,501.15 rounds once.
-    snap_earned_income: 1_501
-    snap_unearned_income: 501
-    snap_gross_income: 2_002
-    # 300.20
+    # The state's manual says to "add all pay from the same income source before
+    # rounding", so each source rounds: 1,001 + 501.
+    snap_earned_income: 1_502
+    # 301 + 201
+    snap_unearned_income: 502
+    snap_gross_income: 2_004
+    # The limit is compared with actual income, which is lower.
+    snap_gross_test_income: 2_002.15
+    # 300.40
     snap_earned_income_deduction: 300
     snap_dependent_care_deduction: 120
-    # 2,002 - 300 - 209 - 120
-    snap_net_income_pre_shelter: 1_373
-    # 900.65 - 686.50 = 214.15. "The rounded balance is the deduction"
+    # 2,004 - 300 - 209 - 120
+    snap_net_income_pre_shelter: 1_375
+    # 900.65 - 687.50 = 213.15. "The rounded balance is the deduction"
     # (OAR 461-160-0430(1)(e)(B)(iii)).
-    snap_excess_shelter_expense_deduction: 214
-    snap_net_income: 1_159
-    # 30% is 347.70.
-    snap_expected_contribution: 348
-    snap_normal_allotment: 437
+    snap_excess_shelter_expense_deduction: 213
+    snap_net_income: 1_162
+    # 30% is 348.60.
+    snap_expected_contribution: 349
+    snap_normal_allotment: 436
 
-- name: Pennsylvania rounds total shelter costs before subtracting half of income
+- name: Pennsylvania rounds the income totals, shelter costs and half of income
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -89,12 +93,18 @@
         members: [first, second, child]
         state_code: PA
   output:
+    # The rule doesn't say to round each wage first: 1,501.15 rounds once.
     snap_earned_income: 1_501
     snap_unearned_income: 501
+    snap_gross_income: 2_002
+    # 300.20
+    snap_earned_income_deduction: 300
+    # 2,002 - 300 - 209 - 120
     snap_net_income_pre_shelter: 1_373
-    # 901 - 686.50 = 214.50
-    snap_excess_shelter_expense_deduction: 215
-    snap_net_income: 1_158
+    # 901 - 687, half of 1,373 rounded up from 686.50
+    snap_excess_shelter_expense_deduction: 214
+    snap_net_income: 1_159
+    # 30% is 347.70.
     snap_normal_allotment: 437
 
 - name: New Jersey rounds each person's income before adding it
@@ -121,7 +131,8 @@
     snap_dependent_care_deduction: 120
     # 2,004 - 300 - 209 - 120
     snap_net_income_pre_shelter: 1_375
-    # 901 - 687.50 = 213.50
+    # 901 - 687.50 = 213.50. The rule doesn't list half of income among the
+    # amounts to round.
     snap_excess_shelter_expense_deduction: 214
     snap_net_income: 1_161
     # 30% is 348.30.
@@ -167,9 +178,10 @@
     # 901 - 687.50 = 213.50
     snap_excess_shelter_expense_deduction: 214
     snap_net_income: 1_161
+    # 30% is 348.30.
     snap_normal_allotment: 436
 
-- name: Ohio drops the cents of each amount
+- name: Ohio drops the cents of each income amount, each cost total and the shelter deduction
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -191,7 +203,7 @@
     snap_dependent_care_deduction: 120
     # 2,000 - 300 - 209 - 120
     snap_net_income_pre_shelter: 1_371
-    # 900 - 685, half of 1,371 without its 50 cents
+    # 900.65 - 685.50 = 215.15
     snap_excess_shelter_expense_deduction: 215
     snap_net_income: 1_156
     # 30% is 346.80.
@@ -218,6 +230,55 @@
     snap_net_income: 1_155
     # 30% is 346.50.
     snap_normal_allotment: 438
+
+- name: Louisiana keeps the cents of income but drops those of total shelter costs
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: *people
+    spm_units: *spm_units
+    tax_units: *tax_units
+    households:
+      household:
+        members: [first, second, child]
+        state_code: LA
+  output:
+    snap_gross_income: 2_002.15
+    snap_earned_income_deduction: 300.23
+    snap_net_income_pre_shelter: 1_372.47
+    # Form SNAP 1W: 900 - 686.235
+    snap_excess_shelter_expense_deduction: 213.765
+    # 1,158.705
+    snap_net_income: 1_159
+    # 30% is 347.70.
+    snap_normal_allotment: 437
+
+- name: Colorado rounds income until its rule changed on August 30, 2024
+  # 10 CCR 2506-1, 4.402(A)(2), as in force through August 29, 2024: "Each monthly
+  # income figure that ends in 1 through 49 cents is rounded down, and each monthly
+  # income figure that ends in 50 through 99 cents is rounded to the next dollar."
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 40, employment_income: 12_006.60, weekly_hours_worked_before_lsr: 40} # 1,000.55 a month
+      second: {age: 38, employment_income: 6_007.20, weekly_hours_worked_before_lsr: 40} # 500.60 a month
+    spm_units:
+      spm_unit:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+        state_code: CO
+  output:
+    snap_earned_income:
+      # 1,001 + 501
+      2024-08: 1_502
+      2024-09: 1_501.15
+    snap_earned_income_deduction:
+      # 300.40
+      2024-08: 300
+      2024-09: 300.23
 
 # Budgets that a state agency printed or decided.
 
@@ -349,6 +410,103 @@
     # 30% is 451.20.
     snap_expected_contribution: 452
     snap_normal_allotment: 356
+
+- name: Oregon's printed budget for Goran
+  # Oregon Programs Eligibility Notebook (07/2026), pages 273-274: wages of $2,500,
+  # court-ordered child support of $675, rent of $600 and the $469 utility
+  # standard, with fiscal year 2024 amounts. "$1,069 - $563.50 = $505.50 (excess
+  # shelter deduction). Round to $506." The page then rounds 30% of $621 down to
+  # $186. The rule rounds it up: OAR 461-160-0060(3)(b).
+  # https://www.oregon.gov/odhs/benefits/open/open-2026-07.pdf#page=273
+  period: 2024-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person: {age: {2024: 40}, employment_income: {2024: 30_000}, child_support_expense: {2024: 8_100}, weekly_hours_worked_before_lsr: {2024: 40}}
+    spm_units:
+      spm_unit:
+        members: [person]
+        housing_cost: {2024: 7_200}
+        snap_utility_allowance: 469
+        tanf: {2024: 0}
+    households:
+      household:
+        members: [person]
+        state_code: {2024: OR}
+  output:
+    # 2,500 - 675
+    snap_gross_income: 1_825
+    snap_earned_income_deduction: 500
+    # 1,825 - 500 - 198
+    snap_net_income_pre_shelter: 1_127
+    snap_excess_shelter_expense_deduction: 506
+    snap_net_income: 621
+    # 30% is 186.30.
+    snap_expected_contribution: 187
+    # 291 - 187
+    snap_normal_allotment: 104
+
+- name: An Ohio budget from a state hearing decision
+  # Appeal 4110163, December 18, 2026, PDF pages 4-6: biweekly pay of $839 x 2.15 is
+  # $1,803.85, counted as $1,803. Rent of $400 and the $793 utility standard. The
+  # decision gives no age. At 62, only the net income test applies.
+  # https://www.odjfs.state.oh.us/hearingsappeals/doc/2026/12/Decisions/4110163_SH_Decision_20261218.pdf#page=4
+  period: 2026-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person: {age: {2026: 62}, employment_income: {2026: 21_646.20}, weekly_hours_worked_before_lsr: {2026: 40}}
+    spm_units:
+      spm_unit:
+        members: [person]
+        housing_cost: {2026: 4_800}
+        snap_utility_allowance: 793
+        tanf: {2026: 0}
+    households:
+      household:
+        members: [person]
+        state_code: {2026: OH}
+  output:
+    snap_earned_income: 1_803
+    # 1,803 - 360.60 = 1,442.40, counted as 1,442
+    snap_earned_income_deduction: 361
+    # 1,442 - 217
+    snap_net_income_pre_shelter: 1_225
+    # 1,193 - 612.50 = 580.50, "drop the cents"
+    snap_excess_shelter_expense_deduction: 580
+    snap_net_income: 645
+    # 306 - 194 (193.50 rounded up)
+    snap_normal_allotment: 112
+
+- name: The Pennsylvania household in Madara v. Department of Human Services
+  # No. 415 C.D. 2018 (Pa. Cmwlth. Feb. 7, 2019), PDF page 8, quoting the state's
+  # budget: $871 of income, $213 of rent and the $580 utility standard. "50% of
+  # Income Subtotal ($711 divided by 2=$355.5 rounded)" is $356. The county paid
+  # $109.
+  # https://www.pacourts.us/assets/opinions/Commonwealth/out/415CD18_2-7-19.pdf#page=8
+  period: 2017-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person: {age: {2017: 62}, is_usda_disabled: {2017: true}, social_security_disability: {2017: 10_452}}
+    spm_units:
+      spm_unit:
+        members: [person]
+        housing_cost: {2017: 2_556}
+        snap_utility_allowance: 580
+        tanf: {2017: 0}
+    households:
+      household:
+        members: [person]
+        state_code: {2017: PA}
+  output:
+    snap_gross_income: 871
+    snap_net_income_pre_shelter: 711
+    # 793 - 356
+    snap_excess_shelter_expense_deduction: 437
+    snap_net_income: 274
+    # 192 - 83 (82.20 rounded up)
+    snap_normal_allotment: 109
 
 - name: The New Jersey household in R.J. v. Essex under the rule's rounding
   # OAL Dkt. No. HPW 01366-24, final decision May 9, 2024: benefits of $2,468 and
