@@ -33190,6 +33190,35 @@ candidates:
     it. Both texts settle the case of one expected child. The manual counts every fetus, so the two differ when more than
     one child is expected. No Georgia regulation on the point was found, and Georgia''s compiled state plan holds no later
     S10 page. Section 2610 was read as in force in April 2025 and July 2026.'
+- id: us-ga:ui-requalifying-wages-start
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Do the wages that Georgia requires for a later unemployment benefit year, ten times the new weekly benefit amount, count from the day the earlier claim was filed or from the start of the earlier benefit year?
+  sources:
+  - kind: statute
+    citation: O.C.G.A. § 34-8-193(g), 2025 Supplement, printed page 67 (PDF page 71)
+    url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t34-%28v26%29-pdf.pdf#page=71
+  - kind: statute
+    citation: O.C.G.A. § 34-8-23(a)(2), 2025 Supplement (PDF page 30)
+    url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t34-%28v26%29-pdf.pdf#page=30
+  - kind: guidance
+    citation: U.S. Department of Labor, Comparison of State Unemployment Insurance Laws 2023, Table 3-4, printed page 3-8 (chapter PDF page 8), Georgia row
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/monetary.pdf#page=8
+  readings:
+    statute: From the filing. The claimant must have performed services and earned insured wages "Between the filing of one benefit year claim and the filing of another benefit year claim". For claims filed on or after July 1, 2019, § 34-8-23(a)(2) starts the benefit year on the Sunday before the day of filing, or on that day if it is a Sunday.
+    other: From the start of the benefit year. The federal table lists 10 for Georgia in the column "Subsequent to Beginning of Preceding Benefit Year", not in the column "Subsequent to Date of Last Valid Claim".
+  example: 'A worker is laid off on Friday, February 7, 2025 and files a claim that sets up a benefit year on Saturday, February 8, 2025, so that year begins on Sunday, February 2. All wages are from insured Georgia work and are paid in the quarter in which they are earned: $8,400 in October to December 2024; $4,200 in January and February 2025, of which $700 is for work on February 3 to 7; nothing from February 8 to October 2025; and $2,400 in November 2025. The worker files again on Monday, February 2, 2026. The base period is October 2024 to September 2025, with $12,600 in two quarters, which is at least 1.5 × $8,400 = $12,600. The new weekly benefit amount is $12,600 / 42 = $300, so the test asks for 10 × $300 = $3,000. The worker is then out of work for 8 weeks with no earnings. From the filing, $2,400 counts and the worker gets nothing. From the start of the benefit year, $3,100 counts and the worker gets 8 × $300 = $2,400, below the $3,300 maximum.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ga/dol/unemployment_insurance/ga_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/ga/dol/unemployment_insurance/ga_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12892
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The model tests the wages entered, and ga_ui tells users to count from the day the earlier claim was filed. The Georgia row of the 2021 federal table reads the same. The two readings give the same day when the earlier claim was filed on a Sunday. For a claim that an employer files, the statute does not settle which day is "the filing"; ga_ui says so. Case 13 of ga_ui_meets_requalifying_test.yaml pins the statute reading.
 - id: us-ks:medicaid-pregnant-member-family-size
   program: medicaid
   years:
