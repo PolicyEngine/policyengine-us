@@ -17,6 +17,25 @@ from policyengine_us.typing import Formula
 USD = "currency-USD"
 
 
+def any_month(entity, period, programs):
+    """Whether any listed program applies at some time in the period.
+
+    A monthly yes/no flag counts if it is true in any month. A yearly read of
+    such a flag gives December alone. The other programs count if together they
+    add up to more than zero over the period. A group counts its members. A flag
+    with a formula is calculated for every month.
+    """
+    listed = [entity.entity.get_variable(name) for name in programs]
+    flags = [
+        v.name for v in listed if v.definition_period == MONTH and v.value_type is bool
+    ]
+    others = [name for name in programs if name not in flags]
+    applies = add(entity, period, others) > 0
+    for month in period.get_subperiods(MONTH):
+        applies |= add(entity, month, flags) > 0
+    return applies
+
+
 def has_input_for_period(simulation, variable, period):
     """Whether the visible array for this exact period was set as an input.
 
