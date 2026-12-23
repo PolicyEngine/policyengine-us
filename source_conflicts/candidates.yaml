@@ -30470,6 +30470,31 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11767
   state: ruled
   note: Federal statute-first rule applies. PolicyEngine US applies 42 U.S.C. section 1396a(r)(1)(B)(i)-(ii) once State-plan Medicaid eligibility is established (~is_initial or medicaid_ltss_has_prior_state_plan_medicaid_eligibility) for unmarried, childless residents and excludes only the VA pension excess above $90/month (net of overlapping VA A&A/UME), counting the first $90/month against the 300% cap under 42 U.S.C. section 1396b(f)(4)(C) over NV MAM E-300's unqualified full exclusion.
+- id: us-nv:ui-requalifying-new-employment
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does pay from a part-time job that a claimant has held without a break since before the earlier benefit year began count toward the pay that Nevada requires before it pays benefits in a later benefit year?
+  sources:
+  - kind: statute
+    citation: NRS 612.375(1)
+    url: https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec375
+  - kind: agency-practice
+    citation: State of Nevada unemployment notice, March 25, 2021, PDF pages 1 and 2
+    url: https://gov.nv.gov/uploadedFiles/gov2022nvgov/content/Constituents/Unemployment/YearEnd32021PR.pdf#page=1
+  readings:
+    statute: Yes. The claimant qualifies if, "after the beginning of the next preceding benefit year during which the person received benefits, he or she performed service, whether or not in 'employment' as defined in this chapter" and earned enough for it. Nothing asks for a new job.
+    other: No, if its words are read strictly. The notice says "Claimants who returned to work and earned at least three times their weekly benefit amount have met the double dip requirement", and speaks of claimants who "have not earned 3x their weekly benefit amount with new employment".
+  example: A claimant was paid partial benefits at a $480 weekly benefit amount in a benefit year that began February 2, 2025, and claims again effective February 8, 2026. From before that year began until February 7, 2026, the claimant kept one covered part-time job in Nevada, paid $100 at the end of each week, and it is the only work since the year began. The base period is October 2024 to September 2025, with covered wages of $12,000 paid in October-December, $5,200 in January-March (all but $800 of it for work before February 2), $1,300 in April-June and $1,300 in July-September, $19,800 in all. That gives a new weekly benefit amount of $12,000 / 25 = $480 and a maximum of $19,800 / 3 = $6,600. Pay for the 53 weeks since February 2, 2025 is 53 × $100 = $5,300, above 3 × $480 = $1,440. The claimant is then out of work for 10 weeks with no earnings. Under the statute those weeks pay 10 × $480 = $4,800. Read strictly, the notice counts nothing, so the claimant gets nothing.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nv/detr/unemployment_insurance/nv_ui.py
+    prs:
+    - [PR_URL]
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The notice explained a pandemic program that has ended and does not claim to define this test. The agency's own benefits page and its August 2026 claimant handbook were not read, because its site refuses automated requests.
 - id: us-wy:medicaid-ltss-short-stay-death-deemed-30-days
   program: medicaid-ltss
   years:

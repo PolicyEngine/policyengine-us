@@ -1,0 +1,635 @@
+# NRS 612.375(1), closing text: a claimant paid in an earlier benefit year needs pay
+# for any work done since that year began of at least 3 x that year's weekly benefit
+# amount.
+#
+# Dates, unless noted: the earlier benefit year began Sunday, February 2, 2025, and
+# the new claim begins Sunday, February 8, 2026, 53 weeks later. The base period is
+# October 2024 to September 2025. Only October-December 2024 and January 2025 (with
+# February 1) can hold pay from before the earlier year began. Pay for later work can
+# fall in February-September 2025, inside the base period, and in October 2025 to
+# February 2026, after it.
+#
+# Wage history A: $12,000 in October-December 2024 and $4,000 in January 2025, before
+# the earlier year began, plus the pay given in each case, for covered work in
+# July-September 2025. Three quarters. Base-period wages stay below 1.5 x 12,000 =
+# 18,000, so only the three-quarter route is met.
+# Wage history B: $12,000 in October-December 2024 and $6,000 in January 2025, and no
+# other base-period wages. Two quarters. 18,000 = 1.5 x 12,000, so only the 1.5 route
+# is met.
+#
+# In both, the weekly benefit amount (WBA) is 12,000 / 25 = 480, and the maximum is
+# the lesser of 26 x 480 = 12,480 and a third of base-period wages, in whole dollars.
+# Nevada has no waiting week.
+
+- name: Case 1, pay exactly 3 x the prior weekly benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 17_500
+        nv_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    # History A with $1,500. 1,500 >= 3 x 500 = 1,500. 17,500 < 18,000, but 3
+    # quarters meet the other route.
+    nv_ui_meets_requalifying_test: true
+    nv_ui_monetarily_eligible: true
+    nv_ui_weekly_benefit_amount: 480
+    # 17,500 / 3 = 5,833.33.
+    nv_ui_maximum_benefit_amount: 5_833
+    # 10 x 480.
+    nv_ui: 4_800
+
+- name: Case 2, pay one cent below 3 x the prior weekly benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 17_499.99
+        nv_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_499.99
+        unemployment_insurance_wages_since_prior_benefit_year: 1_499.99
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    # History A with $1,499.99. 1,499.99 < 1,500. The base-period tests are met, but
+    # nothing is paid, and the WBA and the maximum show zero.
+    nv_ui_meets_requalifying_test: false
+    nv_ui_monetarily_eligible: false
+    nv_ui_weekly_benefit_amount: 0
+    nv_ui_maximum_benefit_amount: 0
+    nv_ui_weekly_payable: 0
+    nv_ui: 0
+
+- name: Case 3, a new weekly benefit amount below the prior one does not lower the test.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 17_500
+        nv_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 604
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    # History A with $1,500. $604 was the maximum when the earlier year began. 3 x the
+    # new 480 = 1,440 would pass; 3 x 604 = 1,812 does not.
+    nv_ui_meets_requalifying_test: false
+    nv_ui_monetarily_eligible: false
+    nv_ui: 0
+
+- name: Case 4, a new weekly benefit amount above the prior one does not raise the test.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 16_900
+        nv_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 900
+        unemployment_insurance_wages_since_prior_benefit_year: 900
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    # History A with $900. 900 >= 3 x 300 = 900, below 3 x the new 480 = 1,440.
+    nv_ui_meets_requalifying_test: true
+    nv_ui_monetarily_eligible: true
+    nv_ui_weekly_benefit_amount: 480
+    # 16,900 / 3 = 5,633.33.
+    nv_ui_maximum_benefit_amount: 5_633
+    nv_ui: 4_800
+
+- name: Case 5, one cent below the test with a new weekly benefit amount above the prior one.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 16_899.99
+        nv_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 899.99
+        unemployment_insurance_wages_since_prior_benefit_year: 899.99
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    # History A with $899.99. 899.99 < 3 x 300 = 900.
+    nv_ui_meets_requalifying_test: false
+    nv_ui_monetarily_eligible: false
+    nv_ui: 0
+
+- name: Case 6, an earlier benefit year that paid nothing is not tested.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: false
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+        unemployment_insurance_wages_since_prior_benefit_year: 1_000
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    # History B, with $1,000 of covered pay earned in January 2026. The statute looks
+    # to a year "during which the person received benefits". If tested, 1,000 < 3 x
+    # 500 = 1,500 would fail.
+    nv_ui_meets_requalifying_test: true
+    nv_ui_monetarily_eligible: true
+    # 18,000 / 3.
+    nv_ui_maximum_benefit_amount: 6_000
+    nv_ui: 4_800
+
+- name: Case 7, a first claim, with no history entered.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    # The defaults describe a first claim.
+    nv_ui_meets_requalifying_test: true
+    nv_ui_monetarily_eligible: true
+    nv_ui: 4_800
+
+- name: Case 8, benefits paid in an earlier benefit year, with no prior amount entered.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 17_500
+        nv_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    # An incomplete entry: a paid benefit year had a WBA. 3 x 0 = 0 must not pass
+    # every claimant.
+    nv_ui_meets_requalifying_test: false
+    nv_ui_monetarily_eligible: false
+    nv_ui: 0
+
+- name: Case 9, a requalified claimant who meets only the 1.5 route.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    # History B. The $1,500 was earned in October-December 2025, after the base
+    # period. 2 quarters < 3, but 18,000 >= 1.5 x 12,000. Case 1 meets only the
+    # other route.
+    nv_ui_meets_requalifying_test: true
+    nv_ui_monetarily_eligible: true
+    nv_ui: 4_800
+
+- name: Case 10, a requalified claimant who meets neither base-period route.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 17_999.99
+        nv_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    # $12,000 in October-December 2024 and $5,999.99 in January 2025; the $1,500 was
+    # earned in January 2026. 17,999.99 < 18,000, and 2 quarters < 3.
+    nv_ui_meets_requalifying_test: true
+    nv_ui_monetarily_eligible: false
+    nv_ui: 0
+
+- name: Case 11, a requalified claimant with no base-period wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 0
+        nv_ui_base_period_wages: 0
+        nv_ui_quarters_with_wages: 0
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    # The $1,500 was earned in January 2026, after the base period.
+    nv_ui_meets_requalifying_test: true
+    nv_ui_monetarily_eligible: false
+    nv_ui: 0
+
+- name: Case 12, a requalified claimant with high-quarter wages left at zero.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 0
+        nv_ui_base_period_wages: 17_500
+        nv_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    # A deliberately impossible entry: $17,500 of base-period wages needs a high
+    # quarter above $0. Both routes would pass on the numbers alone.
+    nv_ui_meets_requalifying_test: true
+    nv_ui_monetarily_eligible: false
+    nv_ui: 0
+
+- name: Case 13, pay entered only as insured wages counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 17_500
+        nv_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 0
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    # History A with $1,500. An incomplete entry that the model accepts: pay from any
+    # work includes insured wages, so it should be 1,500 too.
+    nv_ui_meets_requalifying_test: true
+    nv_ui_monetarily_eligible: true
+    nv_ui: 4_800
+
+- name: Case 14, pay for contract services outside covered work counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 0
+        unemployment_insurance_wages_since_prior_benefit_year: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    # History B. The $1,500 was for services as a contractor in April-June 2025, so it
+    # is not in the base-period wages.
+    nv_ui_meets_requalifying_test: true
+    nv_ui_monetarily_eligible: true
+    nv_ui: 4_800
+
+- name: Case 15, the larger pay input is used, not the sum or the insured wages alone.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 17_000
+        nv_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+        unemployment_insurance_wages_since_prior_benefit_year: 1_499.99
+      person2:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 17_000
+        nv_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+        unemployment_insurance_wages_since_prior_benefit_year: 1_500
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NV
+  output:
+    # History A with $1,000 of covered pay for each. Person 1 also earned $499.99 for
+    # uncovered work. The larger input is 1,499.99 < 3 x 500 = 1,500; the sum,
+    # 2,499.99, would pass. Person 2 earned $500 for uncovered work: 1,500 >= 1,500,
+    # though the insured wages alone, 1,000, would fail.
+    nv_ui_meets_requalifying_test: [false, true]
+    nv_ui_monetarily_eligible: [false, true]
+    # Person 2: 10 x 480, below 17,000 / 3 = 5,666.
+    nv_ui: [0, 4_800]
+
+- name: Case 16, pay since the earlier year began above all base-period wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 700
+        nv_ui_base_period_wages: 1_050
+        nv_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 480
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    # $700 in October-December 2024 and $350 in January 2025: 1,050 = 1.5 x 700. The
+    # $1,500 was all earned in January 2026, after the base period, which does not
+    # limit it: 1,500 >= 3 x 480 = 1,440.
+    nv_ui_meets_requalifying_test: true
+    nv_ui_monetarily_eligible: true
+    # 700 / 25.
+    nv_ui_weekly_benefit_amount: 28
+    # 1,050 / 3, below 26 x 28 = 728.
+    nv_ui_maximum_benefit_amount: 350
+    nv_ui: 280
+
+- name: Case 17, work after the new claim is filed meets the test.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 16_900
+        nv_ui_quarters_with_wages: 3
+        weeks_unemployed: 6
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    # History A with $900 at filing, and $600 for work in March 2026. nv_ui says to
+    # count only the 6 weeks from then on: 6 x 480 = 2,880, below 16,900 / 3 = 5,633.
+    nv_ui_meets_requalifying_test: true
+    nv_ui_monetarily_eligible: true
+    nv_ui: 2_880
+
+- name: Case 18, a part-time job held without a break counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 19_800
+        nv_ui_quarters_with_wages: 4
+        nv_ui_gross_weekly_earnings: 100
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 480
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_300
+        unemployment_insurance_wages_since_prior_benefit_year: 5_300
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    # The claimant lost a full-time job in January 2025 and kept a covered part-time
+    # one, paid $100 each Saturday, throughout. Quarters, both jobs: $12,000, then
+    # $4,400 before February 2, 2025 and 8 x $100 after it, 13 x $100 and 13 x $100, or
+    # $19,800. Pay for the 53 weeks from February 2, 2025 to February 7, 2026:
+    # 5,300 >= 3 x 480 = 1,440.
+    nv_ui_meets_requalifying_test: true
+    nv_ui_monetarily_eligible: true
+    nv_ui_maximum_benefit_amount: 6_600
+    # 480 - 2/3 x 100 = 413.33, in whole dollars.
+    nv_ui_weekly_payable: 413
+    nv_ui: 4_130
+
+- name: Case 19, the last year that paid benefits is described when a later one paid nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 700
+        nv_ui_base_period_wages: 1_050
+        nv_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_050
+        unemployment_insurance_wages_since_prior_benefit_year: 1_050
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    # Three claims. The first year began January 28, 2024 and paid at a $500 WBA. The
+    # second began February 2, 2025, on wages paid before the first year began
+    # (October 2023 to January 2024), and paid nothing, because the claimant had
+    # earned under $1,500 since. The third begins February 8, 2026, with $700 in
+    # October-December 2024 and $350 in January-March 2025, the only pay since January
+    # 28, 2024. nv_ui says to enter the first year. 1,050 < 3 x 500 = 1,500.
+    nv_ui_meets_requalifying_test: false
+    nv_ui_monetarily_eligible: false
+    nv_ui: 0
+
+- name: Case 20, two claimants in one household at the smallest prior amount, one a cent short.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 16
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 48
+        unemployment_insurance_wages_since_prior_benefit_year: 48
+      person2:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 16
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 47.99
+        unemployment_insurance_wages_since_prior_benefit_year: 47.99
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NV
+  output:
+    # History B for each, with the later pay earned in January 2026. 3 x 16 = 48. Each
+    # person is tested on their own pay.
+    nv_ui_meets_requalifying_test: [true, false]
+    nv_ui_monetarily_eligible: [true, false]
+    nv_ui: [4_800, 0]
+
+# Cases 21 and 22: the earlier benefit year began Sunday, October 26, 2025, and the new
+# claim begins Sunday, November 1, 2026. The base period is July 2025 to June 2026. Only
+# July-September 2025 ($12,000) and October 1-25, 2025 ($4,000) can hold pay from before
+# the earlier year began. The later pay was earned in April-June 2026.
+
+- name: Case 21, claim history entered for 2026 stays in the same dollars in 2027.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: {2026: 12_000}
+        nv_ui_base_period_wages: {2026: 17_499.99}
+        nv_ui_quarters_with_wages: {2026: 3}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 500}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_499.99}
+        unemployment_insurance_wages_since_prior_benefit_year: {2026: 1_499.99}
+      person2:
+        nv_ui_high_quarter_wages: {2026: 12_000}
+        nv_ui_base_period_wages: {2026: 17_500}
+        nv_ui_quarters_with_wages: {2026: 3}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 500}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_500}
+        unemployment_insurance_wages_since_prior_benefit_year: {2026: 1_500}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: NV, 2027: NV}
+  output:
+    # This only checks how entries carry over. The prior amount and the pay since do
+    # not grow with incomes: 3 x 500 = 1,500, as in Cases 1 and 2. The base-period
+    # wages do grow, so no dollar amount of benefits is checked.
+    unemployment_insurance_received_in_prior_benefit_year: [true, true]
+    unemployment_insurance_prior_weekly_benefit_amount: [500, 500]
+    unemployment_insurance_wages_since_prior_benefit_year: [1_499.99, 1_500]
+    nv_ui_meets_requalifying_test: [false, true]
+    nv_ui_monetarily_eligible: [false, true]
+
+- name: Case 22, a claim continued into 2027 meets the test with pay earned in January.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: {2026: 12_000, 2027: 12_000}
+        nv_ui_base_period_wages: {2026: 17_000, 2027: 17_000}
+        nv_ui_quarters_with_wages: {2026: 3, 2027: 3}
+        weeks_unemployed: {2026: 0, 2027: 10}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 500}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_000, 2027: 1_500}
+        unemployment_insurance_wages_since_prior_benefit_year: {2026: 1_000, 2027: 1_500}
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: NV, 2027: NV}
+  output:
+    # The claimant had $1,000 by the end of 2026, short of 3 x 500 = 1,500, earned $500
+    # more in January 2027, and was then out of work for 10 weeks. The base-period
+    # wages are entered again, so the WBA stays 480.
+    nv_ui_meets_requalifying_test: true
+    nv_ui_monetarily_eligible: true
+    nv_ui_weekly_benefit_amount: 480
+    # 17,000 / 3 = 5,666.67.
+    nv_ui_maximum_benefit_amount: 5_666
+    nv_ui: 4_800
