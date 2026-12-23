@@ -452,7 +452,8 @@
         # The 331 and 336 grants are confirmed (MEPD and TW Bulletins 25-15 and 26-16).
         # 2_547 is what the model computes, not an amount confirmed from the law: the
         # model takes the 90% deduction in all 12 months, and Texas allows it for four
-        # months in any 12 (TWH A-1425.3; 1 TAC 372.409), or 844 to 859 for 2026.
+        # months in any 12 (TWH A-1425.3; 1 TAC 372.409). If those months start in
+        # January, that is 4 x (331 - 120) = 844 for 2026.
         # An APPLICANT with identical earnings would be ineligible
         # (countable 1_200 x 0.67 = 804 > 162.50), pinning the enrolled-path split.
         tx_tanf: 2_547.0
