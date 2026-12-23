@@ -7,6 +7,9 @@
 # Size 2 band floors: 0 / 1,763 / 3,526 / 3,948 / 4,371 / 4,793 / 5,216.
 # Size 3 band floors: 0 / 2,221 / 4,442 / 4,946 / 5,451 / 5,955 / 6,460.
 # Size 5 band floors: 0 / 3,138 / 6,276 / 6,944 / 7,612 / 8,281 / 8,949.
+# From October 2026 (RFB 2026-009):
+# Size 2 band floors: 0 / 1,803 / 3,606 / 4,012 / 4,418 / 4,825 / 5,231.
+# Size 5 band floors: 0 / 3,223 / 6,446 / 7,080 / 7,714 / 8,349 / 8,983.
 # Per-child FC by band: 0 / 15 / 30 / 45 / 60 / 69 / 78.
 # Family limit by band: 0 / 45 / 83 / 121 / 143 / 164 / 186.
 
@@ -606,3 +609,343 @@
     # A one-person program group has no tax-unit-dependent child, so no child
     # pays even though the size-1 band column is exercised -> 0
     mi_ccap_family_contribution: 0
+
+- name: Case 18, one cent above the October 2026 size 2 zero-contribution ceiling pays 15.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+      infant:
+        age: {2026: 1}
+        mi_ccap_eligible_child: true
+        mi_ccap_provider_type: CENTER
+        mi_ccap_star_rating: STAR_1
+    spm_units:
+      spm_unit:
+        members: [parent, infant]
+        mi_ccap_countable_income: 1_803.01
+    households:
+      household:
+        members: [parent, infant]
+        state_code: {2026: MI}
+  output:
+    # 1,803 < 1,803.01 <= 3,606 -> 15 (RFT 270 p.3).
+    mi_ccap_income_eligible: true
+    mi_ccap_family_contribution: 15
+
+# Between determinations the contribution can fall but not rise, except through
+# a provider change (BAM 220 pp.1-2 and 10-11; 45 CFR 98.21(a)(3)).
+
+- name: Case 19, verified temporary excess income keeps the contribution set at application.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+      infant:
+        age: 1
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        mi_ccap_provider_type: {2026-10: CENTER, 2026-11: CENTER}
+        mi_ccap_star_rating: {2026-10: STAR_1, 2026-11: STAR_1}
+        pre_subsidy_childcare_expenses: 30_000
+    tax_units:
+      tax_unit:
+        members: [parent, infant]
+    spm_units:
+      spm_unit:
+        members: [parent, infant]
+        mi_ccap_countable_income: {2026-10: 3_000, 2026-11: 6_000}
+        mi_ccap_enrolled: {2026-10: false, 2026-11: true}
+        mi_ccap_verified_temporary_excess_income: {2026-11: true}
+    households:
+      household:
+        members: [parent, infant]
+        state_code: MI
+  output:
+    # October application: 3,000 <= 3,606 entry limit. November: 6,000 > 5,637
+    # exit limit, but verified as temporary (BEM 505 p.2).
+    mi_ccap_eligible: {2026-10: true, 2026-11: true}
+    # October: 1,803 < 3,000 <= 3,606 -> 15. November's schedule would give 78,
+    # but the income increase cannot raise the contribution.
+    mi_ccap_family_contribution: {2026-10: 15, 2026-11: 15}
+    # 40 x 2 + 10 = 90 hours. (7.15 x 90 - 15) x 26 / 12 = 1,361.75.
+    mi_ccap: {2026-10: 1_361.75, 2026-11: 1_361.75}
+
+- name: Case 20, temporary excess income at redetermination sets the highest contribution.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30, 2027: 31}
+        employment_income: {2026: 36_000, 2027: 36_000}  # 3,000/mo
+        weekly_hours_worked_before_lsr: {2026: 40, 2027: 40}
+      infant:
+        age: {2026: 1, 2027: 2}
+        is_tax_unit_dependent: {2026: true, 2027: true}
+        immigration_status: {2026: CITIZEN, 2027: CITIZEN}
+    tax_units:
+      tax_unit:
+        members: [parent, infant]
+    spm_units:
+      spm_unit:
+        members: [parent, infant]
+        mi_ccap_countable_income:
+          2027-08: 6_000
+          2027-09: 6_000
+          2027-10: 6_000
+          2027-11: 6_000
+        mi_ccap_enrolled: {2026-10: false, 2026-11: true, 2026-12: true, 2027: true}
+        mi_ccap_verified_temporary_excess_income:
+          2027-08: true
+          2027-09: true
+          2027-10: true
+          2027-11: true
+          2027-12: false
+    households:
+      household:
+        members: [parent, infant]
+        state_code: {2026: MI, 2027: MI}
+  output:
+    mi_ccap_income_eligible:
+      2026-10: true
+      2027-08: true
+      2027-09: true
+      2027-10: true
+      2027-11: true
+      2027-12: true
+    mi_ccap_family_contribution:
+      2026-10: 15  # Application at 3,000.
+      2027-08: 15  # Month 11: the temporary increase does not raise it.
+      2027-09: 15  # Month 12, the last before redetermination.
+      2027-10: 78  # Redetermination: the highest level (BAM 210 p.21).
+      2027-11: 78
+      2027-12: 15  # Back to 3,000: a decrease applies (BAM 220 p.10).
+
+- name: Case 21, a contribution that falls does not rise again until redetermination.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30, 2027: 31}
+        employment_income: {2026: 36_000, 2027: 36_000}  # 3,000/mo
+        weekly_hours_worked_before_lsr: {2026: 40, 2027: 40}
+      infant:
+        age: {2026: 1, 2027: 2}
+        is_tax_unit_dependent: {2026: true, 2027: true}
+        immigration_status: {2026: CITIZEN, 2027: CITIZEN}
+    tax_units:
+      tax_unit:
+        members: [parent, infant]
+    spm_units:
+      spm_unit:
+        members: [parent, infant]
+        mi_ccap_countable_income: {2026-12: 1_500}
+        mi_ccap_enrolled: {2026-10: false, 2026-11: true, 2026-12: true, 2027: true}
+    households:
+      household:
+        members: [parent, infant]
+        state_code: {2026: MI, 2027: MI}
+  output:
+    mi_ccap_family_contribution:
+      2026-10: 15
+      2026-11: 15
+      2026-12: 0  # 1,500 <= 1,803.
+      2027-01: 0  # 3,000 again.
+      2027-09: 0  # Month 12.
+      2027-10: 15  # Redetermination at 3,000.
+
+- name: Case 22, a move to a lower-rated provider ends the waiver at the contribution set at application.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+      infant:
+        age: 1
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        mi_ccap_provider_type: {2026-10: CENTER, 2026-11: CENTER}
+        mi_ccap_star_rating: {2026-10: STAR_3, 2026-11: STAR_2}
+    tax_units:
+      tax_unit:
+        members: [parent, infant]
+    spm_units:
+      spm_unit:
+        members: [parent, infant]
+        mi_ccap_countable_income: {2026-10: 3_000, 2026-11: 4_100}
+        mi_ccap_enrolled: {2026-10: false, 2026-11: true}
+    households:
+      household:
+        members: [parent, infant]
+        state_code: MI
+  output:
+    # The increase is tied to the provider change (BEM 706 p.3), so it applies.
+    # The level stays at October's 15. 4,100 alone would give 45.
+    mi_ccap_family_contribution: {2026-10: 0, 2026-11: 15}
+
+- name: Case 23, the end of FIP does not start a contribution before redetermination.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30, 2027: 31}
+        employment_income: {2026: 36_000, 2027: 36_000}  # 3,000/mo
+        weekly_hours_worked_before_lsr: {2026: 40, 2027: 40}
+      infant:
+        age: {2026: 1, 2027: 2}
+        is_tax_unit_dependent: {2026: true, 2027: true}
+        immigration_status: {2026: CITIZEN, 2027: CITIZEN}
+    tax_units:
+      tax_unit:
+        members: [parent, infant]
+    spm_units:
+      spm_unit:
+        members: [parent, infant]
+        is_tanf_enrolled: {2026-10: true, 2026-11: false, 2026-12: false, 2027: false}
+        mi_ccap_enrolled: {2026-10: false, 2026-11: true, 2026-12: true, 2027: true}
+    households:
+      household:
+        members: [parent, infant]
+        state_code: {2026: MI, 2027: MI}
+  output:
+    # The FIP-related group pays nothing (BEM 703 p.16, BEM 706 p.3).
+    mi_ccap_income_waived: {2026-10: true, 2026-11: false, 2027-10: false}
+    mi_ccap_family_contribution:
+      2026-10: 0
+      2026-11: 0
+      2027-09: 0  # Month 12.
+      2027-10: 15  # Redetermination at 3,000.
+
+- name: Case 24, added children pay the amount set at application, up to the family limit set then.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+      child1:
+        age: 4
+        mi_ccap_eligible_child: {2026-10: true, 2026-11: true}
+      child2:
+        age: 3
+        mi_ccap_eligible_child: {2026-10: true, 2026-11: true}
+      child3:
+        age: 2
+        mi_ccap_eligible_child: {2026-10: false, 2026-11: true}
+      child4:
+        age: 1
+        mi_ccap_eligible_child: {2026-10: false, 2026-11: true}
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2, child3, child4]
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2, child3, child4]
+        mi_ccap_countable_income: {2026-10: 5_000, 2026-11: 7_200}
+        mi_ccap_enrolled: {2026-10: false, 2026-11: true}
+    households:
+      household:
+        members: [parent, child1, child2, child3, child4]
+        state_code: MI
+  output:
+    # Size 5 in October: 3,223 < 5,000 <= 6,446 -> 15 per child, limit 45.
+    # 15 x 2 = 30. In November, 15 x 4 = 60, limited to 45. At 7,200 the
+    # schedule alone would give 45 per child with a limit of 121. The added
+    # children follow the most recent determination (BAM 220 p.16).
+    mi_ccap_family_contribution: {2026-10: 30, 2026-11: 45}
+
+- name: Case 25, each family in a simulation follows its own determination history.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {age: 30, weekly_hours_worked_before_lsr: 40}
+      infant1: {age: 1, is_tax_unit_dependent: true, immigration_status: CITIZEN}
+      parent2: {age: 30, weekly_hours_worked_before_lsr: 40}
+      infant2: {age: 1, is_tax_unit_dependent: true, immigration_status: CITIZEN}
+      parent3: {age: 30, weekly_hours_worked_before_lsr: 40}
+      infant3: {age: 1, is_tax_unit_dependent: true, immigration_status: CITIZEN}
+      parent4: {age: 30, weekly_hours_worked_before_lsr: 40}
+      infant4: {age: 1, is_tax_unit_dependent: true, immigration_status: CITIZEN}
+      parent5: {age: 30, weekly_hours_worked_before_lsr: 40}
+      infant5: {age: 1, is_tax_unit_dependent: true, immigration_status: CITIZEN}
+    tax_units:
+      tax_unit1: {members: [parent1, infant1]}
+      tax_unit2: {members: [parent2, infant2]}
+      tax_unit3: {members: [parent3, infant3]}
+      tax_unit4: {members: [parent4, infant4]}
+      tax_unit5: {members: [parent5, infant5]}
+    spm_units:
+      approved_in_october:
+        members: [parent1, infant1]
+        mi_ccap_countable_income: {2026-10: 3_000, 2026-11: 4_100}
+        mi_ccap_enrolled: {2026-10: false, 2026-11: true}
+      never_enrolled:
+        members: [parent2, infant2]
+        mi_ccap_countable_income: {2026-10: 3_000, 2026-11: 4_100}
+        mi_ccap_enrolled: {2026-10: false, 2026-11: false}
+      denied_in_october:
+        members: [parent3, infant3]
+        mi_ccap_countable_income: {2026-10: 3_700, 2026-11: 4_100}
+        mi_ccap_enrolled: {2026-10: false, 2026-11: true}
+      enrolled_with_falling_income:
+        members: [parent4, infant4]
+        mi_ccap_countable_income: {2026-10: 5_000, 2026-11: 3_900}
+        mi_ccap_enrolled: {2026-10: true, 2026-11: true}
+      outside_michigan:
+        members: [parent5, infant5]
+        mi_ccap_countable_income: {2026-10: 3_000, 2026-11: 4_100}
+        mi_ccap_enrolled: {2026-10: false, 2026-11: true}
+    households:
+      household1: {members: [parent1, infant1], state_code: MI}
+      household2: {members: [parent2, infant2], state_code: MI}
+      household3: {members: [parent3, infant3], state_code: MI}
+      household4: {members: [parent4, infant4], state_code: MI}
+      household5: {members: [parent5, infant5], state_code: OH}
+  output:
+    # Size 2 bands: 3,000 -> 15; 3,700 and 3,900 -> 30; 4,100 -> 45; 5,000 -> 69.
+    # 3,700 exceeds the 3,606 entry limit, so October set no contribution for
+    # the third family and November is its first month.
+    mi_ccap_family_contribution:
+      2026-10: [15, 15, 30, 69, 0]
+      2026-11: [15, 45, 45, 30, 0]
+
+- name: Case 26, an enrolled family with no earlier month reported pays the current schedule.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+      infant:
+        age: 1
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [parent, infant]
+    spm_units:
+      spm_unit:
+        members: [parent, infant]
+        mi_ccap_countable_income: {2026-10: 3_000, 2026-11: 4_100}
+        mi_ccap_enrolled: {2026-11: true}
+    households:
+      household:
+        members: [parent, infant]
+        state_code: MI
+  output:
+    # October's enrollment is not reported, so no earlier determination is
+    # known. 4,012 < 4,100 <= 4,418 -> 45.
+    mi_ccap_family_contribution: {2026-11: 45}

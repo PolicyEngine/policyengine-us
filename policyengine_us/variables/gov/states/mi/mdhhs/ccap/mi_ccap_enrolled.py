@@ -6,6 +6,12 @@ class mi_ccap_enrolled(Variable):
     entity = SPMUnit
     definition_period = MONTH
     label = "Currently enrolled in Michigan CDC"
+    documentation = (
+        "Whether the family was already receiving CDC when the month began. "
+        "To carry the family contribution forward from an earlier "
+        "determination, report each month since then, with the application "
+        "month as false."
+    )
     defined_for = StateCode.MI
     reference = (
         "https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/703.pdf#page=17"

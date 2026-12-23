@@ -240,14 +240,26 @@
     # One infant, 90 hours, 1-star center: (643.50 - 78) x 26 / 12 = 1,225.25.
     mi_ccap: { 2026-09: 1_225.25, 2026-10: 1_225.25, 2026-11: 1_225.25 }
 
+- name: An enrolled size 2 family qualifies at exactly the October 2026 exit limit.
+  period: 2026-10
+  input:
+    state_code: { 2026: MI }
+    mi_ccap_program_group_size: 2
+    mi_ccap_countable_income: 5_637
+    mi_ccap_enrolled: true
+    mi_ccap_verified_temporary_excess_income: false
+  output:
+    # The size 2 exit limit is 5,637 (RFT 270 p.3). Income must not exceed it.
+    mi_ccap_income_eligible: true
+
 - name: An applicant above the entry limit cannot use the temporary excess exception.
   period: 2026-10
   input:
     people:
       parent:
-        age: 30
+        age: { 2026: 30 }
       infant:
-        age: 1
+        age: { 2026: 1 }
     spm_units:
       spm_unit:
         members: [parent, infant]
@@ -257,7 +269,7 @@
     households:
       household:
         members: [parent, infant]
-        state_code: MI
+        state_code: { 2026: MI }
   output:
     # 3,606.01 exceeds the 3,606 entry limit by one cent (RFT 270 p.3).
     mi_ccap_income_eligible: false
