@@ -23124,6 +23124,37 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12092
   state: ruled
   note: The code applies the test only when wa_ui_base_period_includes_pre_claim_wages is true. ESD's Commissioner's Review Office reads the statute the same way in a precedential decision that requalification_wba_multiple.yaml cites.
+- id: us-wa:cascade-care-savings-plan-level
+  program: health-insurance-premium-assistance
+  years:
+    from: 2026
+    type: calendar
+  question: Does Washington's Cascade Care Savings pay only for silver and gold standard plans, as RCW 43.71.110(4)(a)(iii) says, or also for the other plans the exchange's policy lists?
+  sources:
+  - kind: statute
+    citation: RCW 43.71.110(4)(a)(iii) and (4)(b)
+    url: https://app.leg.wa.gov/rcw/default.aspx?cite=43.71.110
+  - kind: statute
+    citation: Laws of 2026, chapter 268, section 213(3) (PDF page 227)
+    url: https://lawfilesext.leg.wa.gov/biennium/2025-26/Pdf/Bills/Session%20Laws/Senate/5998-S.SL.pdf#page=227
+  - kind: policy
+    citation: Washington Health Benefit Exchange, State Premium Assistance Policy for plan year 2026, section 3(15) (PDF page 10)
+    url: https://www.wahbexchange.org/content/dam/wahbe-assets/materials/collateral/cc/FinalPY2026CascadeCareSavingsPolicy_Combined.pdf#page=10
+  - kind: policy
+    citation: Washington Health Benefit Exchange, State Premium Assistance Policy for plan year 2027, section 4(2) (PDF page 3)
+    url: https://www.wahbexchange.org/content/dam/materials/communications/policy/2026/Final_PY_2027_Cascade_Care_Savings_Policy.pdf#page=3
+  readings:
+    statute: Subsection (4)(a)(iii) covers a person who "Is enrolled in a silver or gold standard plan offered in the enrollee's county of residence". Subsection (4)(b) allows "alternate eligibility criteria as established in the omnibus appropriations act", but the 2026 act sends the question back to "RCW 43.71.110(4)(a)".
+    other: The policy also covers "any QHP in which an American Indian or Alaska Native eligible for a zero-dollar cost-sharing plan" is enrolled and, from plan year 2027, a bronze Cascade Care plan for an enrollee who is not eligible for federal subsidies.
+  example: In 2027 a person without federal subsidies at 200% of the federal poverty line, enrolled in a bronze Cascade Care plan, receives up to $2,220 (12 × $185) under the policy and nothing under the statute.
+  pe_us:
+    follows: not-modelled
+    code:
+    - policyengine_us/variables/gov/states/wa/wahbe/cascade_care_savings/wa_cascade_care_savings_eligible.py
+    - policyengine_us/variables/gov/states/wa/wahbe/cascade_care_savings/wa_cascade_care_savings.py
+    prs: []
+  state: unreviewed
+  note: The model doesn't test the plan level, so it counts the help for every otherwise eligible tax unit that takes up coverage. Both readings require enrollment. The 2026 act runs through June 2027.
 - id: us-wi:additional-child-dependent-care-credit-federal-rate
   program: income-tax
   years:
