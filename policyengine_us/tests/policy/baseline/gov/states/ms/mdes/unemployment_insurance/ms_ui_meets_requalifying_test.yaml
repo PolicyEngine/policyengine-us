@@ -536,19 +536,30 @@
         unemployment_insurance_insured_wages_since_prior_benefit_year:
           2026: 1_500
           2027: 1_880
+      person2:
+        ms_ui_high_quarter_wages: {2026: 2_600, 2027: 2_600}
+        ms_ui_base_period_wages: {2026: 4_000, 2027: 4_000}
+        ms_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        weeks_unemployed: {2026: 0, 2027: 5}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 235}
+        unemployment_insurance_insured_wages_since_prior_benefit_year:
+          2026: 1_500
+          2027: 1_880
     households:
       household:
-        members: [person1]
+        members: [person1, person2]
         state_code: {2026: MS, 2027: MS}
   output:
     # The claimant had $1,500 by the end of 2026 and earned $380 more in January
     # 2027, then was out of work for 5 weeks. The base-period wages are entered
     # again, so the WBA stays 2,600 / 26 = 100. 1,880 >= 8 x 235 = 1,880.
-    # (5 - 1) x 100 = 400.
-    ms_ui_weekly_benefit_amount: 100
-    ms_ui_meets_requalifying_test: true
-    ms_ui_monetarily_eligible: true
-    ms_ui: 400
+    # (5 - 1) x 100 = 400. The second claimant is the first, marked both ways.
+    ms_ui_weekly_benefit_amount: [100, 100]
+    ms_ui_meets_requalifying_test: [true, true]
+    ms_ui_monetarily_eligible: [true, true]
+    ms_ui: [400, 400]
 
 - name: Case 20, an unpaid earlier year, and pay that would have met the test.
   period: 2026
