@@ -34174,7 +34174,7 @@ candidates:
     - policyengine_us/variables/gov/states/nc/des/unemployment_insurance/nc_ui_meets_requalifying_test.py
     - policyengine_us/variables/gov/states/nc/des/unemployment_insurance/nc_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12899
   state: ruled
   note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The 2016 edition, read in the Vermont legislature's copy, lists the same 10; editions after 2023 were not opened. The 10 matches North Carolina's rule for claims filed before July 1, 1999. The statute's two standards also speak of "the individual's base period", so how the later-year test fits with the base period is not settled; the model applies the standards to both, and nc_ui says so. Case 21 of nc_ui_meets_requalifying_test.yaml pins the statute reading.
 - id: us-md:separate-filer-filing-requirement
