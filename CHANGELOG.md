@@ -1,3 +1,10 @@
+## [2.242.5] - 2026-12-23
+
+### Fixed
+
+- Count a child's Basic Health Program coverage toward a parent's eligibility for the Medicaid adult group.
+
+
 ## [2.242.4] - 2026-12-22
 
 ### Fixed
