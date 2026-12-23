@@ -404,3 +404,107 @@
   output:
     # The table's amount.
     ny_supplemental_tax_incremental_benefit: 568
+
+- name: Case 34, 2021 surviving spouse just below the first table row.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: SURVIVING_SPOUSE
+    ny_taxable_income: 42_999
+    ny_main_income_tax: 0
+  output:
+    # Tax Law 601(d-2)(1)(A)(iv): under $43,000, 5.97 percent.
+    # 42,999 * 5.97% = 2,567.0403
+    ny_supplemental_tax_incremental_benefit: 2_567.0403
+
+- name: Case 35, 2021 separate filer just below the first table row.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: SEPARATE
+    ny_taxable_income: 80_649
+    ny_main_income_tax: 0
+  output:
+    # Tax Law 601(d-2)(3)(A)(iv): under $80,650, 6.33 percent.
+    # 80,649 * 6.33% = 5,105.0817
+    ny_supplemental_tax_incremental_benefit: 5_105.0817
+
+- name: Case 36, 2022 surviving spouse just below the first table row.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: SURVIVING_SPOUSE
+    ny_taxable_income: 27_899
+    ny_main_income_tax: 0
+  output:
+    # Tax Law 601(d-3)(1)(A)(iv): under $27,900, 5.85 percent.
+    # 27,899 * 5.85% = 1,632.0915
+    ny_supplemental_tax_incremental_benefit: 1_632.0915
+
+- name: Case 37, 2022 separate filer just below the first table row.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: SEPARATE
+    ny_taxable_income: 80_649
+    ny_main_income_tax: 0
+  output:
+    # Tax Law 601(d-3)(3)(A)(iv): under $80,650, 6.25 percent.
+    # 80,649 * 6.25% = 5,040.5625
+    ny_supplemental_tax_incremental_benefit: 5_040.5625
+
+- name: Case 38, 2026 surviving spouse just below the first table row.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: SURVIVING_SPOUSE
+    ny_taxable_income: 27_899
+    ny_main_income_tax: 0
+  output:
+    # Tax Law 601(d-5)(1)(A)(iv): under $27,900, 5.40 percent.
+    # 27,899 * 5.40% = 1,506.546
+    ny_supplemental_tax_incremental_benefit: 1_506.546
+
+- name: Case 39, 2026 separate filer just below the first table row.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: SEPARATE
+    ny_taxable_income: 80_649
+    ny_main_income_tax: 0
+  output:
+    # Tax Law 601(d-5)(3)(A)(iv): under $80,650, 5.90 percent.
+    # 80,649 * 5.90% = 4,758.291
+    ny_supplemental_tax_incremental_benefit: 4_758.291
+
+- name: Case 40, 2027 surviving spouse just below the first table row.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: SURVIVING_SPOUSE
+    ny_taxable_income: 27_899
+    ny_main_income_tax: 0
+  output:
+    # Tax Law 601(d-6)(1)(A)(iv): under $27,900, 5.30 percent.
+    # 27,899 * 5.30% = 1,478.647
+    ny_supplemental_tax_incremental_benefit: 1_478.647
+
+- name: Case 41, 2027 separate filer just below the first table row.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: SEPARATE
+    ny_taxable_income: 80_649
+    ny_main_income_tax: 0
+  output:
+    # Tax Law 601(d-6)(3)(A)(iv): under $80,650, 5.80 percent.
+    # 80,649 * 5.80% = 4,677.642
+    ny_supplemental_tax_incremental_benefit: 4_677.642
