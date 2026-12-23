@@ -9617,6 +9617,34 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12661
   state: ruled
   note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. B-640-SNAP denies BBCE households of three or more over the net limit and gives one- and two-person households over it the minimum allotment. E-281-SNAP-PR, for a BBCE household that reports gross income above 130% but below 200% of the guideline, compares its gross monthly income with the net limit and ends eligibility for a household of three or more above it. Both bind households already BBCE. LAC 67:III.1957.C (effective November 1, 2019) denies eligible households of three or more entitled to no benefits outside the initial month, and the 1987.E.6 note (July 2022) says the same for BBCE households: they are denied only when income exceeds the level at which benefits are issued, that is, when the calculated allotment is zero. PolicyEngine applies that denial to BBCE households through its list of states that deny zero-allotment households of three or more. PolicyEngine applies no net test from April 2020."
+- id: us-la:snap-ineligible-noncitizen-income
+  program: snap
+  years:
+    from: 2026
+    type: federal-fiscal
+    note: from August 1, 2026
+  question: From August 1, 2026, does Louisiana count all of the income of a member who is ineligible for SNAP because of immigration status, as Act 745 of 2026 says, or all but a pro rata share, as LAC 67:III.1980(A)(15) says?
+  sources:
+  - kind: statute
+    citation: "La. R.S. 46:233.4(F), as amended by Act 745 of 2026 (SB 194), effective August 1, 2026 #page 3"
+    url: https://legis.la.gov/legis/ViewDocument.aspx?d=1480470#page=3
+  - kind: regulation
+    citation: LAC 67:III.1980(A)(15)
+    url: https://www.doa.la.gov/media/oq1j3hys/67.docx
+  - kind: regulation
+    citation: 7 CFR 273.11(c)(3)
+    url: https://www.law.cornell.edu/cfr/text/7/273.11#c_3
+  readings:
+    statute: 'R.S. 46:233.4(F): "The entire income and financial resources of any individual rendered ineligible for participation in SNAP under 7 U.S.C. 2015(f) and Subsections A and B of this Section shall be considered available to the household".'
+    regulation: 'LAC 67:III.1980(A)(15) excludes from countable income "the prorated portion of the income for persons disqualified for SSNs, for ineligible aliens, or for persons who failed to attest to citizenship/alien status".'
+  example: In August 2026 a Louisiana household has one undocumented member who earns $2,000 a month and two citizens. SNAP counts $2,000 of the earnings under the statute and $1,333.33 under the regulation.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/count_all_income_states.yaml
+    prs: []
+  state: open
+  note: The regulation's text predates the act. 7 CFR 273.11(c)(3)(i) lets a state choose either method, except for the statuses in (c)(3)(i)(A) to (G), such as permanent residents, asylees, refugees and parolees; for those, (c)(3)(ii) doesn't allow a full count, so PolicyEngine keeps prorating them. No Louisiana manual page dated after August 1, 2026 was found, so the agency's practice is not verified. Captures of the texts are source_conflicts/sources/us-la/act-745-2026-p1-3.txt and source_conflicts/sources/us-la/lac-67-iii-1980.txt.
 - id: us-la:snap-child-support-exclusion
   program: snap
   years:
