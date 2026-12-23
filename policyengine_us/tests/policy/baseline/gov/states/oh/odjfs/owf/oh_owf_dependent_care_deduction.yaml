@@ -1,4 +1,4 @@
-- name: Verified care in April 2017 precedes the documented rule revision.
+- name: Verified care in April 2017 qualifies under the rule filed in May 2010.
   period: 2017-04
   input: &historical
     state_code:
@@ -6,18 +6,15 @@
       2022: OH
     tanf_gross_earned_income: 500
     oh_owf_verified_private_child_care: 100
-  output:
-    # No modeled deduction in April. ($500 - $250) x 50% = $125.
-    oh_owf_dependent_care_deduction: 0
-    oh_owf_countable_income: 125
-
-- name: Verified care in May 2017 qualifies under the May 1 rule revision.
-  period: 2017-05
-  input: *historical
   output: &deducted
     # ($500 - $250) x 50% - $100 verified private care = $25.
     oh_owf_dependent_care_deduction: 100
     oh_owf_countable_income: 25
+
+- name: Verified care in May 2017 qualifies under the May 1 rule revision.
+  period: 2017-05
+  input: *historical
+  output: *deducted
 
 - name: Verified care in June 2022 qualifies under the 2017 rule.
   period: 2022-06
@@ -327,3 +324,33 @@
     # $60 + $40 = $100. Countable: ($500 - $250) x 50% - $100 = $25.
     oh_owf_dependent_care_deduction: 100
     oh_owf_countable_income: 25
+
+- name: Child care costs raise a family's grant in April 2017.
+  period: 2017-04
+  input:
+    people:
+      parent:
+        age:
+          2017: 35
+        tanf_gross_earned_income: 500
+      child:
+        age:
+          2017: 5
+        is_tax_unit_dependent:
+          2017: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        oh_owf_verified_private_child_care: 100
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2017: OH
+  output:
+    # ($500 - $250) x 50% - $100 = $25. The 2017 standard for two is $387.
+    # $387 - $25 = $362.
+    oh_owf_dependent_care_deduction: 100
+    oh_owf_countable_income: 25
+    oh_owf: 362

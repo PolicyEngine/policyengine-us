@@ -289,20 +289,40 @@
 
 - name: Wages of 881.99 count as 881 and pass the initial test.
   period: 2026-01
-  input: &two_person_applicant
-    state_code: OH
-    # $21,150 / 12.
-    oh_owf_fpg: 1_762.50
-    tanf_gross_earned_income: 881.99
+  input:
+    people:
+      parent:
+        age: 35
+        tanf_gross_earned_income: 881.99
+      child: &applicant_child
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units: &applicant_unit
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households: &applicant_household
+      household:
+        members: [parent, child]
+        state_code: OH
   output:
-    # $881 <= $1,762.50 x 50% = $881.25.
+    # $881 <= $21,150 / 12 x 50% = $881.25.
+    # ($881 - $250) x 50% = $315.50. $521 - $315.50 = $205.50.
     oh_owf_initial_income_eligible: true
+    oh_owf_countable_income: 315.50
+    oh_owf: 205.50
 
 - name: Wages of 882 fail the initial test.
   period: 2026-01
   input:
-    <<: *two_person_applicant
-    tanf_gross_earned_income: 882
+    people:
+      parent:
+        age: 35
+        tanf_gross_earned_income: 882
+      child: *applicant_child
+    spm_units: *applicant_unit
+    households: *applicant_household
   output:
-    # $882 > $1,762.50 x 50% = $881.25.
+    # $882 > $21,150 / 12 x 50% = $881.25.
     oh_owf_initial_income_eligible: false
+    oh_owf: 0

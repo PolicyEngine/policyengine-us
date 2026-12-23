@@ -47,7 +47,7 @@
     # ($1,392 - $250) x 50% - $60 = $511. $521 - $511 = $10.
     oh_owf: 10
 
-- name: The model withholds no grant in September 2016, before the earliest confirmed rule.
+- name: The payment rule in September 2016 does not withhold a five-dollar grant.
   period: 2016-09
   input: &supplied_standard
     state_code: OH
@@ -56,7 +56,7 @@
     oh_owf_payment_standard: 400
     oh_owf_countable_income: 395
   output:
-    # $400 - $395 = $5. Whether an earlier rule withheld it is unconfirmed.
+    # $400 - $395 = $5. The rule in effect from May 2010 has no such limit.
     oh_owf: 5
 
 - name: The October 2016 rule withholds a five-dollar grant.

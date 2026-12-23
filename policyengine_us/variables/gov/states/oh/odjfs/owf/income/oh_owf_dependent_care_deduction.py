@@ -8,16 +8,18 @@ class oh_owf_dependent_care_deduction(Variable):
     unit = USD
     definition_period = MONTH
     defined_for = StateCode.OH
-    # PDF pages 10-11 of the May 2017 rule.
     reference = (
+        # Filed May 4, 2010
+        "https://www.registerofohio.state.oh.us/pdfs/5101/1/23/5101$1-23-20_PH_OF_N_RU_20100504_1130.pdf#page=9",
+        # May 2017 revision, PDF pages 10-11
         "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/1/23/5101$1-23-20_20170501.pdf#page=10",
         "https://codes.ohio.gov/ohio-administrative-code/rule-5101:1-23-20",
     )
     documentation = (
-        "The deduction uses verified private payments dated May 2017 onward."
+        "The deduction uses the amounts the assistance group paid from private funds."
     )
 
-    def formula_2017_05_01(spm_unit, period, parameters):
+    def formula(spm_unit, period, parameters):
         # Both inputs hold what this assistance group paid, so the group that
         # paid for the care gets the deduction.
         child_care = spm_unit("oh_owf_verified_private_child_care", period)
