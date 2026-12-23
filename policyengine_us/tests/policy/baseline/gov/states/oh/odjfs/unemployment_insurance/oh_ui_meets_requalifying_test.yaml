@@ -3,7 +3,7 @@
 # weekly wage determined for that year.
 # Reference: https://codes.ohio.gov/ohio-revised-code/section-4141.01
 #
-# Dates in Cases 1-26 and 32-38: the earlier benefit year began Sunday, March 23, 2025
+# Dates in Cases 1-26 and 32-39: the earlier benefit year began Sunday, March 23, 2025
 # (base period October 2023 to September 2024) and the new one Sunday, March 22, 2026,
 # 52 weeks later. The new base period is October 2024 to September 2025. October 2024 to
 # March 22, 2025 can hold pay from before the earlier year began: 24 full weeks from
@@ -950,6 +950,14 @@
         oh_ui_prior_average_weekly_wage: 800
         unemployment_insurance_insured_weeks_since_prior_benefit_year: 6
         unemployment_insurance_insured_wages_since_prior_benefit_year: 4_800
+      person9: # Case 15
+        oh_ui_base_period_wages: 24_000
+        oh_ui_qualifying_weeks: 24
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        oh_ui_prior_average_weekly_wage: 400
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 6
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
     households:
       household:
         members:
@@ -961,6 +969,7 @@
           - person6
           - person7
           - person8
+          - person9
         state_code: OH
   output:
     # Each person repeats the claimant of the case named beside them, with the earlier
@@ -974,6 +983,7 @@
       - true # Case 23
       - true # Case 16
       - true # Case 17
+      - true # Case 15
     oh_ui_monetarily_eligible:
       - false # Case 3
       - false # Case 11
@@ -983,3 +993,70 @@
       - true # Case 23
       - true # Case 16
       - false # Case 17
+      - true # Case 15
+
+- name: Case 39, a high prior wage, where a multiple slightly off three would show.
+  period: 2026
+  input:
+    people:
+      person1:
+        oh_ui_base_period_wages: 19_200
+        oh_ui_qualifying_weeks: 24
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        oh_ui_prior_average_weekly_wage: 6_000
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 6
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 18_000
+      person2:
+        oh_ui_base_period_wages: 19_200
+        oh_ui_qualifying_weeks: 24
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        oh_ui_prior_average_weekly_wage: 6_000
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 6
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 17_999.99
+      person3:
+        oh_ui_base_period_wages: 19_200
+        oh_ui_qualifying_weeks: 24
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        oh_ui_prior_average_weekly_wage: 6_000
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 6
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 18_000
+      person4:
+        oh_ui_base_period_wages: 19_200
+        oh_ui_qualifying_weeks: 24
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        oh_ui_prior_average_weekly_wage: 6_000
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 6
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 17_999.99
+      person5:
+        oh_ui_base_period_wages: 19_200
+        oh_ui_qualifying_weeks: 24
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        oh_ui_prior_average_weekly_wage: 6_000
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 6
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 18_000
+      person6:
+        oh_ui_base_period_wages: 19_200
+        oh_ui_qualifying_weeks: 24
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        oh_ui_prior_average_weekly_wage: 6_000
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 6
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 17_999.99
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6]
+        state_code: OH
+  output:
+    # 6 weeks in November and December 2025, five at $3,000 and one at $3,000 or
+    # $2,999.99. 3 x 6,000 = 18,000. Persons 3 to 6 repeat these, with the earlier year
+    # marked unpaid, then only as paid.
+    oh_ui_meets_requalifying_test: [true, false, true, false, true, false]
+    oh_ui_monetarily_eligible: [true, false, true, false, true, false]
+    oh_ui: [3_600, 0, 3_600, 0, 3_600, 0]

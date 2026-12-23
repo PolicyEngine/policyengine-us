@@ -34,6 +34,11 @@ class oh_ui(Variable):
     who leaves the prior wage, the weeks or the pay at zero gets no benefits.
     Where the shared inputs' own notes differ from these, follow these for
     Ohio.
+    - The earlier year must be over. A new benefit year begins only "after the
+      termination of the individual's last preceding benefit year" (ORC
+      4141.01(R)(1)), which lasts 52 weeks. The model has no claim dates, so
+      it assumes this. Work done during that year counts toward the test, but
+      meeting the test does not end the year early.
     - Which earlier year: the latest one Ohio set up before this claim, however
       long ago, including one on a combined-wage claim that Ohio allowed. Count
       it even if it paid nothing or its benefits were later repaid, and do not
@@ -116,16 +121,22 @@ class oh_ui(Variable):
       pay grade at the latest discharge or release, and the schedule that
       applied when the first claim for the new benefit year was filed. Using it
       for this test is the model's reading.
+    - A bonus or commission for work both before and after that Sunday: we
+      found no rule on how to divide it. The model counts whatever is entered.
+    - Very large amounts: PolicyEngine stores dollars to about seven digits,
+      so above roughly $131,000 of pay a shortfall of a cent or two can be
+      missed.
     - Also not settled: railroad work, work in Canada, and military drill and
       reserve pay. The model counts whatever is entered.
     - Work after the new application is filed does not count toward it. The law
       asks what the claimant "has had" and "has" earned. Whether work earlier
       in the week of filing counts is not settled; the model's choice is to
       count up to the day of filing, even if ODJFS backdates the claim.
-    - An application that fails this test is not valid, so it starts no benefit
-      year. The claimant can apply again once both parts are met, and we found
-      no rule that sets a wait. Then describe that later claim, with the same
-      earlier year.
+    - An application that fails this test is not valid, so it starts no
+      benefit year. The model assumes the claimant can apply again once both
+      parts are met and the earlier year is over. We found no rule that sets
+      another wait. Then describe that later claim, with the same earlier
+      year.
 
     Claims that continue past January 1, and later claims. The model does not
     follow a claim from one calendar year to the next: each year is worked out

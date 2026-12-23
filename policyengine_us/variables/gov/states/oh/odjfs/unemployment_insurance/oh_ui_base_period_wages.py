@@ -19,7 +19,8 @@ class oh_ui_base_period_wages(Variable):
       describes, not actual pay or basic pay alone; oh_ui says which schedule
       and pay grade.
     - Notice, separation, vacation or holiday pay: if it is allocated to weeks
-      in this base period, it can count here (ORC 4141.31(A)).
+      in this base period, it can count here (ORC 4141.31(A)). Leave out the
+      payments that oh_ui lists as not remuneration (ORC 4141.01(H)(1)).
     - A claim that continues past January 1: enter the same amount again for
       the new year. Left out, it grows with incomes, which can raise the
       benefit and change the result of the minimum average weekly wage test.
