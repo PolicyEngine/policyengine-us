@@ -291,3 +291,21 @@
     premium_tax_credit_in_force: 5_512.58
     household_health_costs: 6_194.58
     household_net_income: 25_645.50 + 709.50
+
+# A family gets $1,300 of advance premium tax credit, is allowed $1,000 and
+# repays $300 with its return. Net of the repayment it keeps $1,000, the same as
+# a family whose advance payments matched its credit.
+- name: Repaying excess advance premium tax credit leaves net income at the credit allowed.
+  period: 2026
+  input:
+    household_market_income: 30_000
+    household_benefits: 0
+    income_tax_refundable_credits_in_force: 0
+    household_refundable_state_tax_credits: 0
+    household_refundable_local_tax_credits: 0
+    # 2,000 of other tax and the 300 repayment.
+    household_tax_before_refundable_credits: 2_300
+    used_aca_ptc: 1_000
+    excess_advance_ptc_repayment: 300
+  output:
+    household_net_income: 30_000 + 1_000 + 300 - 2_300
