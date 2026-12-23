@@ -133,8 +133,8 @@
     # Countable earned = 395.70 - 230.35 = $165.35
     # Countable total = 432 + 165.35 = $597.35
     # Need = $597.35
-    # Countable $597.35 <= Need $597.35 -> income eligible (<=)
-    ct_ssp_income_eligible: true
+    # UPM 5520.10 B.3: income that equals the need means no eligibility.
+    ct_ssp_income_eligible: false
 
 - name: Case 6, zero income person.
   period: 2026-01

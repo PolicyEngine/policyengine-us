@@ -881,6 +881,8 @@
     # $540 / 12 + $30 SSI = $75. $75 - $75 = $0.
     ssi: 30
     ct_ssp_countable_income: 75
+    # UPM 5520.10 B.3: income that equals the need means no eligibility.
+    ct_ssp_eligible_person: false
     ct_ssp_person: 0
 
 - name: Case 22, facility wages exceed the allowance gap by one dollar.
