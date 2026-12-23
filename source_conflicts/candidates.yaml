@@ -25697,6 +25697,8 @@ candidates:
   years:
     from: 2013
     type: tax
+    note: Section 1401(b)(2) applies to taxable years beginning after December 31, 2012. The regulation applies to quarters
+      beginning on or after November 29, 2013.
   question: Do wages reduce the Additional Medicare Tax threshold for self-employment income, given that section 1401(b)(2)(B)
     points to "the tax imposed under section 3121(b)(2)", a paragraph that imposes no tax?
   sources:
@@ -25720,8 +25722,8 @@ candidates:
       section 3121(b)(2)". Section 3121(b)(2) excludes certain domestic service by students from the definition of employment
       and imposes no tax, so the words as printed identify no wages that reduce the threshold.
     regulation: 26 CFR 1.1401-1(d)(2)(i) reduces the threshold by wages taken into account in determining Additional Medicare
-      Tax "under section 3101(b)(2)", the paragraph that imposes the 0.9 percent tax on wages. Form 8959 lines 9 to 11
-      subtract Medicare wages from the threshold.
+      Tax "under section 3101(b)(2)", the paragraph that imposes the 0.9 percent tax on wages. Lines 9 to 11 of the 2025
+      Form 8959 subtract Medicare wages from the threshold.
   example: In the regulation's Example 3, a single filer has $145,000 of self-employment income and $130,000 of wages. The
     wages reduce the $200,000 threshold to $70,000, so the filer owes 0.9 percent of $75,000, or $675. With no reduction
     the filer would owe $0.
@@ -25731,10 +25733,12 @@ candidates:
     - policyengine_us/variables/gov/irs/tax/federal_income/additional_medicare_tax.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/9825
+    - https://github.com/PolicyEngine/policyengine-us/pull/11335
   state: unreviewed
   note: The formula adds wages to self-employment income and subtracts one threshold, which gives the regulation's result.
-    The printed cross-reference looks like a drafting error for section 3101(b)(2). The "Regulations are law" principle
-    in CONTRIBUTING.md supports the regulation.
+    The printed cross-reference looks like a drafting error for section 3101(b)(2). Under "Regulations are law" in
+    CONTRIBUTING.md a regulation binds unless it flatly contradicts its statute. Nobody has yet ruled whether this one
+    corrects a drafting error or contradicts the text.
 - id: us:part-d-lis-2015-contiguous-poverty-increment
   program: medicare-part-d-low-income-subsidy
   years:
