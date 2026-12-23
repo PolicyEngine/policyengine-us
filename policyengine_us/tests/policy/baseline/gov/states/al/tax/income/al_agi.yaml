@@ -265,3 +265,20 @@
   output:
     al_agi: 0
     al_income_tax: 0
+
+- name: Alabama deducts IRA contributions and alimony only as far as federal law does
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 60_000
+    traditional_ira_contributions: 10_000
+    alimony_expense: 3_600
+    divorce_year: 2020
+    state_code: AL
+  output:
+    # Ala. Code § 40-18-15(a)(11) and (17). The federal limit on the IRA is
+    # 7,000 in 2025, and alimony under a divorce after 2018 isn't deductible.
+    traditional_ira_deduction: 7_000
+    alimony_expense_ald: 0
+    al_agi: 53_000

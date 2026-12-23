@@ -358,6 +358,47 @@ def tax_unit_non_dep_sum(var, tax_unit, period):
     )
 
 
+def above_the_line(parameters, period, deductions):
+    """
+    Those of `deductions` that federal adjusted gross income now subtracts.
+
+    A reform repeals an above-the-line deduction by taking it off
+    gov.irs.ald.deductions. The deduction's own formula is then zero, so every
+    formula that reads it follows. Some amounts are inputs with no formula, so
+    a formula that adds one back to adjusted gross income reads only what is
+    still on the list: an amount nobody deducted is already in that income.
+    """
+    current = parameters(period).gov.irs.ald.deductions
+    return [deduction for deduction in deductions if deduction in current]
+
+
+# The above-the-line deductions that are inputs, with no formula of their own.
+ABOVE_THE_LINE_INPUTS = (
+    "domestic_production_ald",
+    "early_withdrawal_penalty",
+    "health_savings_account_ald",
+    "puerto_rico_income",
+    "qualified_adoption_assistance_expense",
+    "specified_possession_income",
+    "us_bonds_for_higher_ed",
+)
+
+
+def without_repealed_deductions(parameters, period, amounts):
+    """
+    `amounts` without any above-the-line deduction that a reform has repealed.
+
+    For a list of amounts added back to federal adjusted gross income. The
+    income behind a repealed deduction is already in it.
+    """
+    current = parameters(period).gov.irs.ald.deductions
+    return [
+        amount
+        for amount in amounts
+        if amount not in ABOVE_THE_LINE_INPUTS or amount in current
+    ]
+
+
 def tax_unit_non_dep_add(tax_unit, period, variables, include_dependents=()):
     """
     Add variables over a tax unit's head and spouse, leaving out dependents.

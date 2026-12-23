@@ -483,6 +483,41 @@ candidates:
     (refundable AOC only, net premium tax credit, section 1341 credit and a residual input), from 2015, the first year
     the parameter covers, because the regulation's current text dates from a 2010 amendment. The item starts in 2018,
     the first year whose worksheet PolicyEngine compared; worksheets before 2018 were not checked.
+- id: us-al:ira-deduction-income-limit
+  program: income-tax
+  years:
+    from: 2025
+    type: tax
+  question: Which income decides how much of an IRA contribution Alabama allows a filer with a workplace plan,
+    federal or Alabama adjusted gross income?
+  sources:
+  - kind: statute
+    citation: Ala. Code §40-18-15(a)(11)
+    url: https://alison.legislature.state.al.us/code-of-alabama?section=40-18-15
+  - kind: regulation
+    citation: Ala. Admin. Code r. 810-3-15-.14(1)
+    url: https://admincode.legislature.state.al.us/api/chapter/810-3-15#page=13
+  - kind: instructions
+    citation: 2025 Alabama Form 40 booklet, Part II, line 1a
+    url: https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf#page=16
+  readings:
+    statute: Alabama allows the deduction allowed to the individual for federal income tax purposes by 26 U.S.C.
+      219, so federal income decides. The regulation says the same.
+    other: The booklet uses the federal limits but tells the filer to use the adjusted gross income on line 10 of
+      the Alabama return, without the IRA deduction, when figuring them.
+  example: In 2025 a single filer aged 60 with a workplace plan has $60,000 of wages and a $40,000 pension that
+    Alabama exempts, and pays $8,000 into an IRA. Federal income of $100,000 is above the $89,000 where the deduction
+    ends, so the statute allows nothing and Alabama income is $60,000. On the booklet's test, income is $60,000, all
+    $8,000 counts and Alabama income is $52,000.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/al/tax/income/agi/deductions.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12819
+  state: ruled
+  note: PolicyEngine reads traditional_ira_deduction, the federal deduction. The item starts in 2025, the only
+    booklet compared; earlier booklets were not checked.
 - id: us-al:irrevocable-trust-loss-deduction
   program: income-tax
   years:

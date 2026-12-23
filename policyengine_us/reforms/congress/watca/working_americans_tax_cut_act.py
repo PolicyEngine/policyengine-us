@@ -19,13 +19,22 @@ def create_watca() -> Reform:
         reference = WATCA_REFERENCES
         documentation = "Section 1A(d): AGI + foreign income exclusions (sec 911, 931, 933) + non-taxable Social Security."
 
-        adds = [
-            "adjusted_gross_income",
-            "foreign_earned_income_exclusion",
-            "specified_possession_income",
-            "puerto_rico_income",
-            "tax_exempt_social_security",
-        ]
+        def formula(tax_unit, period, parameters):
+            exclusions = above_the_line(
+                parameters,
+                period,
+                ["specified_possession_income", "puerto_rico_income"],
+            )
+            return add(
+                tax_unit,
+                period,
+                [
+                    "adjusted_gross_income",
+                    "foreign_earned_income_exclusion",
+                    *exclusions,
+                    "tax_exempt_social_security",
+                ],
+            )
 
     class watca_surtax_magi(Variable):
         value_type = float
