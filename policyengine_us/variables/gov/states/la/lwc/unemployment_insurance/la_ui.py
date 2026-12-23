@@ -20,9 +20,9 @@ class la_ui(Variable):
     unemployment_insurance_insured_wages_since_prior_benefit_year. The defaults
     describe a first claim. Where those inputs' own notes differ from these,
     follow these for Louisiana. A claimant marked as paid whose wages are left
-    at zero gets no benefits. One who falls short gets none either, though the
-    model still shows la_ui_weekly_benefit_amount, la_ui_weekly_payable and
-    la_ui_maximum_benefit_amount. That claim still starts a benefit year
+    at zero gets no benefits. One who falls short gets none either, but failing
+    this test does not change la_ui_weekly_benefit_amount, la_ui_weekly_payable
+    or la_ui_maximum_benefit_amount. That claim still starts a benefit year
     (R.S. 23:1472(6)), and the state's handbook says a claimant cannot file a
     new claim until it ends.
     - Which earlier year: the last one that paid benefits under Louisiana's
