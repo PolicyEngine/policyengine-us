@@ -3,7 +3,7 @@
 # insured work done since then of at least 5 x that year's weekly benefit amount.
 # https://www.capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume2_2026.pdf#page=36
 #
-# Dates in Cases 1-6, 10-20, 23 and 27-32: the earlier benefit year began
+# Dates in Cases 1-6, 10-20, 23 and 27-33: the earlier benefit year began
 # Sunday, February 2, 2025 (base period October 2023 to September 2024) and the
 # new one Sunday, February 1, 2026, 52 weeks later. The new base period is
 # October 2024 to September 2025. All of October-December 2024 and January 2025
@@ -865,7 +865,7 @@
       - false # Case 18
       - false # Case 19
 
-- name: Case 32, pay outside the high quarter exactly at $900, for each way of marking the year.
+- name: Case 32, exactly $900 outside the high quarter, under each marking.
   period: 2026
   input:
     people:
@@ -913,3 +913,66 @@
     tn_ui_monetarily_eligible: [true, true, true]
     tn_ui_weekly_benefit_amount: [155, 155, 155]
     tn_ui: [1_860, 1_860, 1_860]
+
+- name: Case 33, exactly 6 x and exactly 40 x the new weekly amount.
+  period: 2026
+  input:
+    people:
+      person1: # An earlier year that also paid benefits
+        tn_ui_high_quarter_wages: 3_762
+        tn_ui_second_high_quarter_wages: 660
+        tn_ui_base_period_wages: 4_422
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 110
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 660
+      person2: # An earlier year that paid nothing
+        tn_ui_high_quarter_wages: 3_762
+        tn_ui_second_high_quarter_wages: 660
+        tn_ui_base_period_wages: 4_422
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 110
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 660
+      person3: # An earlier year marked only as paid
+        tn_ui_high_quarter_wages: 3_762
+        tn_ui_second_high_quarter_wages: 660
+        tn_ui_base_period_wages: 4_422
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 110
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 660
+      person4: # An earlier year that paid nothing
+        tn_ui_high_quarter_wages: 800
+        tn_ui_second_high_quarter_wages: 780
+        tn_ui_base_period_wages: 2_200
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 60
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 620
+      person5: # An earlier year marked only as paid
+        tn_ui_high_quarter_wages: 800
+        tn_ui_second_high_quarter_wages: 780
+        tn_ui_base_period_wages: 2_200
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 60
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 620
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5]
+        state_code: TN
+  output:
+    # The first three are Case 19 with one more dollar: $3,762 in October-December
+    # 2024 and $660 in July-September 2025. Average 2,211 is in the 86th band: $110.
+    # 4,422 >= 40 x 110 = 4,400. Outside the high quarter 660, exactly min(6 x 110 =
+    # 660, 900). 660 >= 5 x 110 = 550. Pay 10 x 110 = 1,100, below 12 x 110 = 1,320.
+    # The last two are Case 18 with one more dollar: $800 in October-December 2024,
+    # $780 in January 2025 and $620 in July-September 2025. Average 790: $55. 2,200,
+    # exactly 40 x 55. Outside the high quarter 1,400 >= 330. 620 >= 5 x 60 = 300. Pay
+    # 10 x 55 = 550, below 12 x 55 = 660.
+    tn_ui_meets_requalifying_test: [true, true, true, true, true]
+    tn_ui_monetarily_eligible: [true, true, true, true, true]
+    tn_ui_weekly_benefit_amount: [110, 110, 110, 55, 55]
+    tn_ui: [1_100, 1_100, 1_100, 550, 550]
