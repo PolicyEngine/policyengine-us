@@ -101,3 +101,59 @@
         state_code: MN
   output:
     mn_wfc: 65.46
+
+- name: 2021 filer with only an ITIN gets no credit for a child with a green card
+  # Minn. Stat. 290.0671, subd. 1(a) (2021): "To receive a credit, a taxpayer
+  # must be eligible for a credit under section 32 of the Internal Revenue Code",
+  # and section 32(c)(1)(E) needs the filer's social security number.
+  absolute_error_margin: 0.01
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 15_000
+        ssn_card_type: OTHER_NON_CITIZEN
+      child:
+        age: 5
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: MN
+  output:
+    eitc_child_count: 1
+    mn_wfc_eligible: true
+    mn_wfc: 0
+
+- name: 2021 green card holder gets the credit for a child with a green card
+  absolute_error_margin: 0.01
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 15_000
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+      child:
+        age: 5
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: MN
+  output:
+    eitc_child_count: 1
+    mn_wfc_eligible: true
+    # Subd. 1(c), adjusted for 2021: 9.35% x $12,270 = $1,147.245. Income of
+    # $15,000 is under the $23,380 phaseout threshold.
+    mn_wfc: 1_147.245

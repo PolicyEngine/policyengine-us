@@ -55,7 +55,7 @@
       daca:  # (c)(33)
         ssn_card_type: OTHER_NON_CITIZEN
         immigration_status: DACA
-      tps:  # (a)(12)
+      tps:  # (a)(12), though permission must be renewed each year
         ssn_card_type: OTHER_NON_CITIZEN
         immigration_status: TPS
       cofa_resident:  # (a)(8)

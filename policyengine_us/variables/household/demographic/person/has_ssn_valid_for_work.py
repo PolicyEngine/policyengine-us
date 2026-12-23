@@ -12,9 +12,11 @@ class has_ssn_valid_for_work(Variable):
         "work. True for the card types CITIZEN and NON_CITIZEN_VALID_EAD. True "
         "for OTHER_NON_CITIZEN only when immigration_status is one that allows "
         "work by itself, such as LEGAL_PERMANENT_RESIDENT, REFUGEE or ASYLEE. "
-        "OTHER_NON_CITIZEN with the default status, CITIZEN, means that no "
-        "status was given, so it is false. This is not the test of whether a "
-        "credit can be refunded to a noncitizen from 2026; see "
+        "The model assumes these people have applied for their number; give the "
+        "card type NONE for someone who has none. OTHER_NON_CITIZEN with the "
+        "default status, CITIZEN, means that no status was given, so it is "
+        "false. From 2026 a separate test decides whether some credits can be "
+        "refunded to a noncitizen; see "
         "refundable_credits_denied_by_immigration_status."
     )
     reference = (
@@ -33,6 +35,8 @@ class has_ssn_valid_for_work(Variable):
         # The card type OTHER_NON_CITIZEN covers green card holders, whose
         # numbers are valid for work, and people with only an individual
         # taxpayer identification number. Immigration status tells them apart.
+        # The tax laws ask how a number was issued, so a status that brings
+        # permission to work counts even if the permission must be renewed.
         p = parameters(period).gov.dhs.immigration
         status = person("immigration_status", period)
         works_by_status = np.isin(status.decode_to_str(), p.work_authorized_status)
