@@ -12890,7 +12890,7 @@ candidates:
     - policyengine_us/parameters/gov/states/mo/dolir/unemployment_insurance/eligibility/requalifying_insured_wba_multiple.yaml
     - policyengine_us/parameters/gov/states/mo/dolir/unemployment_insurance/eligibility/requalifying_any_work_wba_multiple.yaml
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12915
   state: ruled
   note: Follows the statute under the statute-first rule in CONTRIBUTING.md. Table 3-4 of the U.S. Department of Labor's 2021 comparison of state laws (https://oui.doleta.gov/unemploy/pdf/uilawcompar/2021/monetary.pdf#page=8) agrees with it, listing "5 x WBA; 10 x WBA in non-covered work". Cases 2 and 8 of mo_ui_meets_requalifying_test.yaml pin the statute reading.
 - id: us-mo:ui-insured-work-other-states
@@ -12925,7 +12925,7 @@ candidates:
     - policyengine_us/variables/gov/states/mo/dolir/unemployment_insurance/mo_ui_meets_requalifying_test.py
     - policyengine_us/variables/gov/states/mo/dolir/unemployment_insurance/mo_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12915
   state: ruled
   note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The Division's own FAQ (https://labor.mo.gov/faqs/knowledge-base/how-eligibility-determined-0) also asks for ten times for "wages earned out of the State of Missouri". The model tests the pay entered, and mo_ui tells users to put this pay in the any-work input. On a combined-wage claim, mo_ui tells users to count the other states' wages as insured, which is the model's reading of 20 C.F.R. § 616.8(a). RSMo § 288.340.6(1)(a) lets the Division agree with another state's agency to treat its wages as insured work; no agreement that covers this test was found. Case 11 of mo_ui_meets_requalifying_test.yaml pins the statute reading.
 - id: us-ms:salt-cap-state-income-tax
