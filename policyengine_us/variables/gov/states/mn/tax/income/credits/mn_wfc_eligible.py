@@ -12,6 +12,7 @@ class mn_wfc_eligible(Variable):
         "https://www.revisor.mn.gov/statutes/cite/290.0671",
         "https://uscode.house.gov/us/usc/t26/s32/#c-1-A",
         "https://www.law.cornell.edu/uscode/text/26/32#d",
+        "https://www.irs.gov/pub/irs-prior/p596--2025.pdf#page=17",
         # Am I eligible? and Exception for Those Who are Married and Filing
         # Separately
         "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1cwfc-26_0.pdf#page=3",
@@ -28,10 +29,15 @@ class mn_wfc_eligible(Variable):
         max_age = p.wfc.eligible.childless_adult_age.maximum
         in_age_range = (age >= min_age) & (age <= max_age)
         age_eligible = in_age_range & ~person("is_tax_unit_dependent", period)
-        # IRC 32(c)(1)(A)(ii)(III): without a qualifying child, neither filer may
-        # be a dependent of another taxpayer. Minn. Stat. 290.0671, subd. 1(a)(1)
-        # changes only the childless age range and keeps "otherwise eligible for
-        # a credit under section 32".
+        # IRC 32(c)(1)(A)(ii)(III): without a qualifying child, the filer must
+        # not be a dependent of another taxpayer. Minn. Stat. 290.0671, subd.
+        # 1(a)(1) changes only the childless age range and keeps "otherwise
+        # eligible for a credit under section 32". IRS Publication 596, Rule 12,
+        # applies the test to both spouses on a joint return (PDF p. 17) and
+        # excepts a filer whose would-be claimant is not required to file and
+        # files no return or only for a refund of tax withheld or estimated tax
+        # paid (PDF p. 18).
+        # Candidate: us-mn:wfc-claimant-filing-exception
         dependent_elsewhere = tax_unit(
             "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
         )
