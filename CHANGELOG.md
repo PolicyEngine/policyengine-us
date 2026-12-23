@@ -1,3 +1,10 @@
+## [2.245.0] - 2026-12-23
+
+### Added
+
+- Apply Iowa's requalifying wage test for a later unemployment insurance benefit year.
+
+
 ## [2.244.1] - 2026-12-23
 
 ### Changed
