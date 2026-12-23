@@ -100,8 +100,10 @@ class ny_ui(Variable):
       us-ny:ui-requalifying-out-of-state-work).
     - Federal civilian service and qualifying active military service assigned
       to New York count as if New York's law covered them (5 U.S.C. §§ 8502(b)
-      and 8521). For military service, enter the amount from the federal
-      schedule for the pay grade at discharge, not actual pay (§ 8521(a)(2)).
+      and 8521). For military service, enter the amount from the federal pay
+      schedule, not actual pay. Use the pay grade at the latest discharge or
+      release, and the schedule that applied when the first claim for the
+      benefit year was filed (§ 8521(a)(2)).
     - Pay for work after the new claim is filed does not count. A claimant can
       file again after earning and being paid enough; then describe the later
       claim.
