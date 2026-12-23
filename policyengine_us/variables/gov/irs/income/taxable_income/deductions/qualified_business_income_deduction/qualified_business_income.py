@@ -6,11 +6,14 @@ from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_inco
 
 # The passive part of each income source. A source not listed counts as active.
 # Farm rent is all passive: farm_rent_income covers only farms in which the
-# landowner does not materially participate.
+# landowner does not materially participate. The section 199A(i) test is material
+# participation, so rent from a rental the owner runs is active here even when
+# section 469(c)(2) makes the rental passive.
 PASSIVE_PARTS = {
     "partnership_s_corp_income": "passive_partnership_s_corp_income",
     "estate_income": "passive_estate_income",
     "farm_rent_income": "farm_rent_income",
+    "rental_income": "rental_income_without_material_participation",
 }
 
 
@@ -53,14 +56,20 @@ class passive_qualified_business_income(Variable):
         "section 199A(i) minimum deduction counts only the rest, which is income "
         "from businesses in which the taxpayer materially participates. The "
         "passive sources are passive_partnership_s_corp_income, "
-        "passive_estate_income and all farm_rent_income. A passive loss makes "
-        "this amount negative. All other income counts as active: "
-        "self-employment income, farm operations income, rental income, and "
-        "partnership, S corporation, estate and trust income not reported as "
-        "passive. Rental and self-employment income have no material "
-        "participation input, so some passive income counts as active. The "
-        "draft instructions for the 2026 Form 8995 leave out all income that is "
-        "passive under section 469, which most rental income is. The "
+        "passive_estate_income, rental_income_without_material_participation "
+        "and all farm_rent_income. The first two follow passive status under "
+        "section 469, so rent earned through a partnership, S corporation, "
+        "estate or trust can count as passive even when the owner materially "
+        "participates in the rental. A passive loss makes this amount negative. "
+        "All other income counts as active: self-employment income, farm "
+        "operations income, the rest of rental income, and partnership, S "
+        "corporation, estate and trust income not reported as passive. "
+        "Self-employment income has no material participation input, so some "
+        "passive income counts as active. Section 199A(i)(2)(B) tests material "
+        "participation within the meaning of section 469(h), so rent counts "
+        "when the owner meets that test, even when section 469(c)(2) makes the "
+        "rental passive. The draft instructions for the 2026 Form 8995 leave "
+        "out all income that is passive under section 469. The "
         "passive share of a general partner's self-employment earnings, from "
         "eitc_passive_income_also_in_earned_income, bears the same share of "
         "the partnership's deductions; without that input it bears none. We "
@@ -74,6 +83,7 @@ class passive_qualified_business_income(Variable):
     definition_period = YEAR
     reference = (
         "https://www.law.cornell.edu/uscode/text/26/199A#i",
+        "https://www.law.cornell.edu/uscode/text/26/469#h",
         # Draft instructions for the 2026 Form 8995, line 16.
         "https://www.irs.gov/pub/irs-dft/i8995--dft.pdf#page=6",
     )
