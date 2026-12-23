@@ -18,9 +18,9 @@ class mo_ui(Variable):
     insured work in an amount equal to at least five times his or her current
     weekly benefit amount or wages in an amount equal to at least ten times his
     or her current weekly benefit amount" (§ 288.060.4). A claimant who falls
-    short gets no benefits, though mo_ui_weekly_benefit_amount and
-    mo_ui_maximum_benefit_amount stay positive. Enter that history in
-    unemployment_insurance_has_prior_benefit_year,
+    short gets no benefits, though failing this test does not change
+    mo_ui_weekly_benefit_amount or mo_ui_maximum_benefit_amount. Enter that
+    history in unemployment_insurance_has_prior_benefit_year,
     unemployment_insurance_insured_wages_since_prior_benefit_year and
     unemployment_insurance_wages_since_prior_benefit_year;
     unemployment_insurance_received_in_prior_benefit_year also marks an earlier
@@ -122,12 +122,12 @@ class mo_ui(Variable):
       the model's reading.
     - Other states' wages on a new combined-wage claim: count them as insured.
       This is the model's reading of 20 C.F.R. § 616.8(a).
-    - Work after the new claim is filed does not count toward it. A claimant
-      who falls short can file again after earning enough; then describe that
-      later claim. We found no rule that sets a wait. Whether the failed claim
-      starts a benefit year is not settled. The model reads § 288.030.1(3) to
-      say no, because a later year needs someone who "is then an insured
-      worker".
+    - Work after the new claim is filed does not count toward it. The model
+      assumes that a claimant who falls short can file again after earning
+      enough; then describe that later claim, with the pay earned since. We
+      found no rule that sets a wait. Whether the failed claim starts a benefit
+      year is not settled. The model reads § 288.030.1(3) to say no, because a
+      later year needs someone who "is then an insured worker".
 
     Claims that continue past January 1, and later claims. Each calendar year
     is worked out on its own. The model charges a new waiting week and gives a
