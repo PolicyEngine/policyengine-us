@@ -34,8 +34,9 @@ class wv_ui(Variable):
     have returned to work and earned wages in covered employment after the
     beginning of his previous benefit year equal to or exceeding an amount
     eight times his weekly benefit rate amount established for the previous
-    benefit year" (§ 21A-6-1b). One who falls short gets no benefits, though
-    wv_ui_weekly_benefit_amount and wv_ui_maximum_benefit_amount stay positive.
+    benefit year" (§ 21A-6-1b). One who falls short gets no benefits. Failing
+    this test does not change wv_ui_weekly_benefit_amount or
+    wv_ui_maximum_benefit_amount.
     Enter that history in unemployment_insurance_has_prior_benefit_year,
     unemployment_insurance_prior_weekly_benefit_amount and
     unemployment_insurance_insured_wages_since_prior_benefit_year;
@@ -158,6 +159,10 @@ class wv_ui(Variable):
       wv_ui_accepted_part_time_wages and wv_ui_accepted_part_time_bonus_paid.
       These five grow with incomes when carried over, so enter them even if
       they have not changed.
+    - With several people in one simulation, once any of them has a value of an
+      input for the later year, a blank for another counts as zero or false,
+      and the earlier value is lost. That includes the claim history. So enter
+      that input for all of them.
     - For a different claim, enter that claim's own history. If the claim
       described before it set up a benefit year, that year is now the earlier
       one, even if it paid nothing. If that claim failed the test, follow the
