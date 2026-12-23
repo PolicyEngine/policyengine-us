@@ -112,3 +112,26 @@
         state_code: AZ
   output:
     az_parents_grandparents_exemption: [0, 0]
+
+- name: A share of support entered for 2024 stays the same in 2026
+  period: 2026
+  input:
+    people:
+      parent_48_percent:
+        age: 70
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: {2024: 4_800}
+        care_and_support_costs: {2024: 10_000}
+      parent_52_percent:
+        age: 70
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: {2024: 5_200}
+        care_and_support_costs: {2024: 10_000}
+    households:
+      household:
+        members: [parent_48_percent, parent_52_percent]
+        state_code: AZ
+  output:
+    # Payments and costs both grow with the CPI-U, so the shares stay 48% and
+    # 52%. The exemption needs at least half.
+    az_parents_grandparents_exemption: [0, 10_000]

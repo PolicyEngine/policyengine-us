@@ -6,8 +6,7 @@ class tax_filer_provides_over_half_of_support(Variable):
     entity = Person
     label = "Tax filer provides over half of this person's support"
     definition_period = YEAR
-    # In a simulation where someone enters this variable, the people who don't
-    # get the default. True keeps them where no figures would put them.
+    # The default is the answer for someone with no figures.
     default_value = True
     documentation = """
     Whether the tax filer provides over half of this person's support for the
@@ -23,19 +22,23 @@ class tax_filer_provides_over_half_of_support(Variable):
     If no support figure is entered, the model treats the test as met. The
     estimate says what support costs, not who pays for it. The person's
     income doesn't say either, because money they save isn't support. A share
-    entered as zero reads as not entered. If the filer provides nothing, enter
-    the costs without a payment.
+    of zero reads as not entered, because zero is also what the model holds
+    for someone whose share is left blank. If the filer provides nothing,
+    enter the costs without a payment.
 
     A person claimed under a multiple support agreement
     (is_claimed_under_multiple_support_agreement) doesn't meet the test,
     whatever figures are entered, because an agreement applies only when no
     one provides over half.
 
-    You can also enter this variable itself. Then enter it for every
-    dependent: an entry for one person sets everyone else in the simulation
-    to true, and the model ignores their figures. Enter true for a child whose
-    custodial parent released the claim to the filer, because IRC 152(e)
-    doesn't ask for the filer's own share to be over half.
+    Enter the figures, not this variable. Core stores an entry for one person
+    as an entry for everyone in the simulation, so the others would get the
+    default instead of a calculation
+    (https://github.com/PolicyEngine/policyengine-core/issues/810).
+
+    For a child whose custodial parent released the claim to the filer, leave
+    the figures out. IRC 152(e) doesn't ask for the filer's own share to be
+    over half.
     """
     reference = (
         "https://www.law.cornell.edu/uscode/text/26/152#d_1_C",

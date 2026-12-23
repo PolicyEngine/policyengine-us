@@ -834,7 +834,7 @@
     filing_status: [SINGLE, SINGLE, SINGLE]
     standard_deduction: [14_600, 14_600, 14_600]
 
-- name: A mother under an agreement does not make the filer a head of household when the support test is entered only for the father.
+- name: A mother under an agreement does not make the filer a head of household when the father fails the support test.
   period: 2024
   input:
     people:
@@ -848,11 +848,12 @@
         age: 70
         is_tax_unit_dependent: true
         is_parent_of_filer_or_spouse: true
-        tax_filer_provides_over_half_of_support: false
+        care_and_support_costs: 20_000
     tax_units:
       unit: {members: [filer, mother, father]}
   output:
-    # The father fails IRC 152(d)(1)(C), so he is not a dependent. The mother
+    # The filer pays none of the father's 20,000, so he fails IRC
+    # 152(d)(1)(C) and is not a dependent. The mother
     # is one only through 152(d)(3), which IRC 2(b)(3)(B)(ii) rules out.
     is_qualifying_relative_dependent: [false, true, false]
     filing_status: SINGLE
