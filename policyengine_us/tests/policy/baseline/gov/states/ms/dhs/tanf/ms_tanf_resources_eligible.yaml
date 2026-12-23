@@ -251,6 +251,121 @@
     # $500 + $3,000 = $3,500 and $500 + $0 = $500.
     ms_tanf_resources_eligible: [false, true]
 
+- name: A report keeps its amount in the next calendar year.
+  period: 2027-01
+  input:
+    people:
+      parent: {age: 30, bank_account_assets: {2026: 500, 2027: 500}}
+      child: {age: 6, is_tax_unit_dependent: true}
+    spm_units:
+      family:
+        members: [parent, child]
+        ms_tanf_reported_real_estate_equity: {"2026-12": 1_500}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: MS, 2027: MS}
+  output:
+    # $500 + $1,500 = $2,000, as in December. The two-person maximum is $236.
+    ms_tanf_reported_real_estate_equity: 1_500
+    ms_tanf_resources_eligible: true
+    ms_tanf: 236
+
+- name: Household property doesn't count by default when an adult is outside the case.
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 62}
+      grandchild: {age: 5, is_tax_unit_dependent: true}
+      parent_with_ssi_spouse: {age: 30}
+      ssi_parent: {age: 32, receives_ssi: true}
+      child_of_ssi_parent: {age: 5, is_tax_unit_dependent: true}
+      parent_with_partner: {age: 30}
+      child_with_partner: {age: 5, is_tax_unit_dependent: true}
+      unrelated_partner: {age: 33}
+      parent_with_stepparent: {age: 30, own_children_in_household: 1}
+      stepparent: {age: 34, own_children_in_household: 0}
+      stepchild: {age: 5, is_tax_unit_dependent: true}
+      first_parent: {age: 30}
+      second_parent: {age: 32}
+      child_of_both: {age: 5, is_tax_unit_dependent: true}
+    spm_units:
+      relative: {members: [grandmother, grandchild]}
+      ssi: {members: [parent_with_ssi_spouse, ssi_parent, child_of_ssi_parent]}
+      partner: {members: [parent_with_partner, child_with_partner, unrelated_partner]}
+      step: {members: [parent_with_stepparent, stepparent, stepchild]}
+      both_parents: {members: [first_parent, second_parent, child_of_both]}
+    tax_units:
+      relative: {members: [grandmother, grandchild]}
+      ssi: {members: [parent_with_ssi_spouse, ssi_parent, child_of_ssi_parent]}
+      partner: {members: [parent_with_partner, child_with_partner]}
+      partner_alone: {members: [unrelated_partner]}
+      step: {members: [parent_with_stepparent, stepparent, stepchild]}
+      both_parents: {members: [first_parent, second_parent, child_of_both]}
+    marital_units:
+      grandmother: {members: [grandmother]}
+      grandchild: {members: [grandchild]}
+      ssi: {members: [parent_with_ssi_spouse, ssi_parent]}
+      child_of_ssi_parent: {members: [child_of_ssi_parent]}
+      parent_with_partner: {members: [parent_with_partner]}
+      child_with_partner: {members: [child_with_partner]}
+      unrelated_partner: {members: [unrelated_partner]}
+      step: {members: [parent_with_stepparent, stepparent]}
+      stepchild: {members: [stepchild]}
+      both_parents: {members: [first_parent, second_parent]}
+      child_of_both: {members: [child_of_both]}
+    households:
+      relative:
+        members: [grandmother, grandchild]
+        state_code: MS
+        household_other_real_estate_equity: {2026: 3_000}
+      ssi:
+        members: [parent_with_ssi_spouse, ssi_parent, child_of_ssi_parent]
+        state_code: MS
+        household_other_real_estate_equity: {2026: 3_000}
+      partner:
+        members: [parent_with_partner, child_with_partner, unrelated_partner]
+        state_code: MS
+        household_other_real_estate_equity: {2026: 3_000}
+      step:
+        members: [parent_with_stepparent, stepparent, stepchild]
+        state_code: MS
+        household_other_real_estate_equity: {2026: 3_000}
+      both_parents:
+        members: [first_parent, second_parent, child_of_both]
+        state_code: MS
+        household_other_real_estate_equity: {2026: 3_000}
+  output:
+    # If the outside adult owns the $3,000, the family counts:
+    # - $0 for a grandmother, who can be left out of the case (PDF p. 421, item 7);
+    # - $0 for property titled to the SSI parent (PDF p. 421, item 5);
+    # - $0 for an unrelated adult (PDF p. 403, item 8);
+    # - at most half, $1,500, for a stepparent (PDF pp. 402-403, item 5).
+    # Each is at or below $2,000. Two legal parents count the full $3,000.
+    ms_tanf_resources_eligible: [true, true, true, true, false]
+
+- name: Property counts from July 2019, when every family's resources are evaluated.
+  period: 2019-06
+  input:
+    people:
+      parent: {age: {2019: 30}}
+      child: {age: {2019: 5}, is_tax_unit_dependent: {2019: true}}
+    spm_units:
+      family: {members: [parent, child]}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2019: MS}
+        household_other_real_estate_equity: {2019: 3_000}
+  output:
+    # TANF State Plan, PDF p. 4. The June grant is $110 + $36 = $146.
+    ms_tanf_resources_eligible: {"2019-06": true, "2019-07": false}
+    ms_tanf: {"2019-06": 146, "2019-07": 0}
+
 - name: Count equity available in the application month.
   period: 2026-01
   input:
