@@ -115,7 +115,9 @@ def create_family_security_act_2024_ctc() -> Reform:
 
         def formula(tax_unit, period, parameters):
             p = parameters(period).gov.irs.credits
-            previous_credits = add(tax_unit, period, p.refundable)
+            previous_credits = add(tax_unit, period, p.refundable) - tax_unit(
+                "refundable_credits_denied_by_immigration_status", period
+            )
             pregnant_mothers_credit = tax_unit("pregnant_mothers_credit", period)
             return pregnant_mothers_credit + previous_credits
 
