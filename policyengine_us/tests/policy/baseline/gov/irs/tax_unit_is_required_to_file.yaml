@@ -804,3 +804,283 @@
     # basic + $2,050 age addition, and no return would be required.
     basic_standard_deduction: 24_150
     tax_unit_is_required_to_file: true
+
+# Section 6017: "Every individual (other than a nonresident alien individual)
+# having net earnings from self-employment of $400 or more for the taxable
+# year shall make a return with respect to the self-employment tax". Treas.
+# Reg. 1.6017-1(a)(1) adds that the return is required even of a person who
+# need not file under section 6012.
+# https://www.law.cornell.edu/uscode/text/26/6017
+# https://www.law.cornell.edu/cfr/text/26/1.6017-1
+#
+# Net earnings are profit less half of the 15.3 percent self-employment tax
+# rate (section 1402(a)(12)), so profit x (1 - 0.0765) = profit x 0.9235. In
+# whole dollars the profit that reaches $400 is $434: $433 x 0.9235 = $399.88
+# and $434 x 0.9235 = $400.80. The 2025 Schedule SE instructions give the
+# same $434. https://www.irs.gov/pub/irs-prior/i1040sse--2025.pdf#page=3
+#
+# Unless a case says otherwise, gross income is under the section 6012
+# threshold, so only section 6017 can require the return.
+
+- name: 6017, 2025, net earnings a dollar under $400
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    filing_status: SINGLE
+    age: 40
+    self_employment_income: 432.05
+  output:
+    # $432.05 x 0.9235 = $399.00, less than $400, so none of it is
+    # self-employment income (section 1402(b)(2)).
+    taxable_self_employment_income: 0
+    tax_unit_is_required_to_file: false
+
+- name: 6017, 2025, net earnings of exactly $400
+  period: 2025
+  absolute_error_margin: 0.0001
+  input:
+    filing_status: SINGLE
+    age: 40
+    # $400 / 0.9235, to the precision the model stores.
+    self_employment_income: 433.13483
+  output:
+    # "$400 or more" (section 6017) includes $400, and "less than $400"
+    # (section 1402(b)(2)) does not.
+    taxable_self_employment_income: 400
+    tax_unit_is_required_to_file: true
+
+- name: 6017, 2025, net earnings a dollar over $400
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    filing_status: SINGLE
+    age: 40
+    self_employment_income: 434.22
+  output:
+    # $434.22 x 0.9235 = $401.00.
+    taxable_self_employment_income: 401
+    tax_unit_is_required_to_file: true
+
+- name: 6017, 2025, a whole-dollar profit of $433 is under the floor
+  period: 2025
+  input:
+    filing_status: SINGLE
+    age: 40
+    self_employment_income: 433
+  output:
+    # $433 x 0.9235 = $399.88.
+    tax_unit_is_required_to_file: false
+
+- name: 6017, 2025, a whole-dollar profit of $434 reaches the floor
+  period: 2025
+  input:
+    filing_status: SINGLE
+    age: 40
+    self_employment_income: 434
+  output:
+    # $434 x 0.9235 = $400.80.
+    tax_unit_is_required_to_file: true
+
+- name: 6017, 2025, single filer with $5,000 of self-employment income
+  period: 2025
+  input:
+    filing_status: SINGLE
+    age: 40
+    self_employment_income: 5_000
+  output:
+    # Net earnings: $5,000 x 0.9235 = $4,617.50. Gross income of $5,000 is
+    # under the $15,750 standard deduction.
+    tax_unit_is_required_to_file: true
+    tax_unit_is_required_to_file_under_section_6012: false
+
+- name: 6017, 2025, single filer with $5,000 of wages
+  period: 2025
+  input:
+    filing_status: SINGLE
+    age: 40
+    employment_income: 5_000
+  output:
+    # The same gross income with no self-employment.
+    tax_unit_is_required_to_file: false
+
+- name: 6017, 2025, joint return where only the spouse is self-employed
+  period: 2025
+  input:
+    people:
+      head:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 10_000
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+        self_employment_income: 5_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+  output:
+    filing_status: JOINT
+    # The spouse's net earnings: $5,000 x 0.9235 = $4,617.50. Gross income of
+    # $15,000 is under the $31,500 joint standard deduction.
+    tax_unit_is_required_to_file: true
+
+- name: 6017, 2025, joint return where each spouse has $300 of self-employment income
+  period: 2025
+  input:
+    people:
+      head:
+        age: 45
+        is_tax_unit_head: true
+        self_employment_income: 300
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+        self_employment_income: 300
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+  output:
+    filing_status: JOINT
+    # Each spouse's net earnings are $300 x 0.9235 = $277.05, under $400. The
+    # couple's $554.10 is not tested: section 6017 computes the tax "on the
+    # separate self-employment income of each spouse".
+    tax_unit_is_required_to_file: false
+
+- name: 6017, 2025, a dependent child's self-employment is for the child's own return
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 10_000
+      child:
+        age: 16
+        is_tax_unit_dependent: true
+        self_employment_income: 5_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+  output:
+    # The child has $5,000 x 0.9235 = $4,617.50 of net earnings and must file,
+    # but this tax unit is the parent's return. The parent's $10,000 of wages
+    # is under the $23,625 head of household standard deduction.
+    tax_unit_is_required_to_file: false
+
+- name: 6017, 2025, a self-employment loss
+  period: 2025
+  input:
+    filing_status: SINGLE
+    age: 40
+    self_employment_income: -5_000
+  output:
+    # Net earnings are below zero.
+    tax_unit_is_required_to_file: false
+
+- name: 6017, 2025, a loss in one business reduces the net earnings of another
+  period: 2025
+  input:
+    filing_status: SINGLE
+    age: 40
+    self_employment_income: 5_000
+    farm_operations_income: -4_700
+  output:
+    # Net earnings add up all of a person's businesses: ($5,000 - $4,700) x
+    # 0.9235 = $277.05. Gross income ignores the loss, and $5,000 is under
+    # $15,750.
+    tax_unit_is_required_to_file: false
+
+- name: 6017, 2025, a partner's self-employment earnings
+  period: 2025
+  input:
+    filing_status: SINGLE
+    age: 40
+    partnership_self_employment_net_earnings: 5_000
+  output:
+    # $5,000 x 0.9235 = $4,617.50.
+    tax_unit_is_required_to_file: true
+
+- name: 6017, 2025, wages at the Social Security wage base and $5,000 of self-employment income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    filing_status: SINGLE
+    age: 40
+    employment_income: 176_100
+    self_employment_income: 5_000
+  output:
+    # The 2025 wage base is $176,100, so the wages leave no room for Social
+    # Security tax on self-employment. Net earnings are still $5,000 x 0.9235
+    # = $4,617.50. Section 6012 also requires this return.
+    tax_unit_is_required_to_file_under_section_6012: true
+    social_security_taxable_self_employment_income: 0
+    taxable_self_employment_income: 4_617.50
+    tax_unit_is_required_to_file: true
+
+- name: 6017, 2025, Social Security wages at the wage base don't lift the requirement
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    filing_status: SINGLE
+    age: 40
+    # Social Security wages alone, left out of gross income, so that section
+    # 6012 does not decide the case.
+    taxable_earnings_for_social_security: 176_100
+    self_employment_income: 5_000
+  output:
+    # Net earnings of $4,617.50, with gross income of $5,000 under $15,750.
+    social_security_taxable_self_employment_income: 0
+    tax_unit_is_required_to_file: true
+
+- name: 6017, 2017, single filer with $5,000 of self-employment income
+  period: 2017
+  input:
+    filing_status: SINGLE
+    age: 40
+    self_employment_income: 5_000
+  output:
+    # Net earnings of $4,617.50. The 2017 section 6012 threshold is the
+    # $4,050 exemption amount plus the $6,350 standard deduction = $10,400.
+    tax_unit_is_required_to_file: true
+
+- name: 6017, 2017, a whole-dollar profit of $433 is under the floor
+  period: 2017
+  input:
+    filing_status: SINGLE
+    age: 40
+    self_employment_income: 433
+  output:
+    # $433 x 0.9235 = $399.88. The $400 floor is not indexed.
+    tax_unit_is_required_to_file: false
+
+- name: 6017, 2026, single filer with $5,000 of self-employment income
+  period: 2026
+  input:
+    filing_status: SINGLE
+    age: 40
+    self_employment_income: 5_000
+  output:
+    # Net earnings of $4,617.50, with gross income of $5,000 under $16,100.
+    tax_unit_is_required_to_file: true
+
+- name: 6017, 2026, a whole-dollar profit of $433 is under the floor
+  period: 2026
+  input:
+    filing_status: SINGLE
+    age: 40
+    self_employment_income: 433
+  output:
+    # $433 x 0.9235 = $399.88.
+    tax_unit_is_required_to_file: false
