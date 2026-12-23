@@ -48,9 +48,12 @@ class ky_ui(Variable):
       claimant with an earlier year whose prior rate is left at zero gets no
       benefits.
     - First day: count work from the Sunday that began that year. It is
-      normally the Sunday of the week the claim was filed, or earlier if the
-      state backdated the claim for good cause or the employer filed it (787
-      KAR 1:090 §§ 2(3)-(4) and 4(2)).
+      normally the Sunday of the week the claim was filed (787 KAR 1:090
+      § 2(3)). If the state backdated the claim for good cause, it is the
+      Sunday of the week in which the worker became unemployed, or of the
+      second calendar week before the filing date, whichever is later
+      (§ 2(4)). If the employer filed the claim, it is the Sunday of the week
+      in which the unemployment began (§ 4(2)).
     - Wages to count: gross pay for work done since then in jobs that
       Kentucky's unemployment insurance law covers, even if not yet received.
       Include part-time work while drawing benefits, commissions, bonuses, and
