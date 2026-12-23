@@ -3,7 +3,7 @@ description: Alabama requires a claimant paid in a prior benefit year to earn in
 values:
   # Ala. Code § 25-4-77(a)(6). Act 2022-301 restated the section for weeks from
   # January 1, 2023. The test is older, but its enactment date is unverified;
-  # January 1, 2020 marks the start of this program's parameter coverage.
+  # January 1, 2020 is where base_period_high_quarter_multiple starts.
   2020-01-01: 8
 
 metadata:

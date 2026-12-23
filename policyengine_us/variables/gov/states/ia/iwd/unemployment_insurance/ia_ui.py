@@ -2,31 +2,79 @@ from policyengine_us.model_api import *
 
 
 class ia_ui(Variable):
+    """Annual Iowa regular Unemployment Insurance benefit under Iowa Code
+    chapter 96: the weekly payment for each week of weeks_unemployed, up to the
+    maximum benefit amount. Iowa has no waiting week, so none is deducted.
+
+    Later benefit years: a claimant paid in the prior benefit year needs wages
+    for insured work, done and paid during or after that year, of at least
+    eight times that year's weekly benefit amount (§ 96.4(4)(c), rule
+    871-24.23). Enter that history in
+    unemployment_insurance_received_in_prior_benefit_year,
+    unemployment_insurance_prior_weekly_benefit_amount and
+    unemployment_insurance_insured_wages_since_prior_benefit_year.
+    The defaults describe a first claim.
+    - Prior amount: enter the full weekly benefit amount set for the prior
+      benefit year. It already reflects that year's dependents. A claimant
+      marked as paid whose prior amount is left at zero gets no benefits.
+    - Wages to include: railroad work, federal civilian work and part-time
+      insured work since the prior benefit year began. Include work insured by
+      another state too. No rule says so outright, but § 96.1A(16)(b)(5)
+      makes service subject to the federal unemployment tax employment, and
+      rule 871-24.1(19) defines insured work by "a state employment security
+      law". The claimant handbook's glossary asks for work under Iowa's law.
+      Source-conflict candidate: us-ia:ui-requalifying-other-state-work.
+    - Wages to leave out: vacation pay, severance pay and bonuses (rule
+      871-24.23(2)), payments under a separation agreement, self-employment
+      and contractor income, and pay for work done before the prior benefit
+      year began.
+    - Work after the new claim is filed counts, because the statute sets no
+      end date and the rule lifts the bar once the wages are verified. The
+      model applies the test once, to the whole claim, so for a claimant who
+      meets it only after filing, include the later wages and count in
+      weeks_unemployed only the weeks from then on. For example, a claimant
+      with a prior amount of $450 needs $3,600. One with $3,000 at filing who
+      then earns $600 more enters $3,600 and the weeks after reaching it.
+    - Only the most recent earlier benefit year is tested. The law does not
+      settle whether an older paid year counts when the most recent one had no
+      payment.
+    - A claimant who fails shows a weekly benefit amount and a maximum of
+      zero, as for any other failed wage test here, though Iowa may still set
+      them.
+
+    Not modeled: alternate base periods; non-monetary eligibility,
+    disqualifications, and offsets; business-closing benefits; Extended
+    Benefits and training extensions; work sharing; and part-time-worker
+    provisions.
+
+    Dependents: the model counts the current-year tax unit's dependents, not
+    those on the preceding year's return; it ignores the 10-day window for
+    adding dependents after the initial claim; and it does not enforce the
+    bars on claiming one dependent on two concurrent benefit years or a
+    spouse who lists the claimant as a dependent.
+
+    Years: the maximum and minimum weekly benefit amounts and the quarter wage
+    minimums change on the first day of the first full week in July; a YEAR
+    period reads the values in effect on 1 January. Those values start with
+    benefit years beginning July 2, 2023, so periods before 2024 are not
+    modeled.
+
+    Microsimulation limitation: quarterly wage, weekly-earnings, and weeks-
+    unemployed inputs default to 0 and are not imputed, so this program is
+    inert in dataset runs unless the household calculator supplies them.
+    """
+
     value_type = float
     entity = Person
     label = "Iowa Unemployment Insurance"
     unit = USD
     definition_period = YEAR
     defined_for = "ia_ui_monetarily_eligible"
-    reference = ("https://www.legis.iowa.gov/docs/code/2026/96.3.pdf",)
-
-    # Not modeled: alternate base periods; second-benefit-year requalification;
-    # non-monetary eligibility, disqualifications, and offsets; business-closing
-    # benefits; Extended Benefits and training extensions; work sharing; and
-    # part-time-worker provisions. Iowa has no waiting week, so none is deducted.
-    # Dependents: the model counts the current-year tax unit's dependents, not
-    # those on the preceding year's return; it ignores the 10-day window for
-    # adding dependents after the initial claim; and it does not enforce the
-    # bars on claiming one dependent on two concurrent benefit years or a
-    # spouse who lists the claimant as a dependent.
-    # Benefit year: the maximum and minimum weekly benefit amounts and the
-    # quarter wage minimums change on the first day of the first full week in
-    # July; a YEAR period reads the values in effect on 1 January.
-    # Parameter values start with benefit years beginning July 2, 2023, so
-    # periods before 2024 are not modeled.
-    # Microsimulation limitation: quarterly wage, weekly-earnings, and weeks-
-    # unemployed inputs default to 0 and are not imputed, so this program is
-    # inert in dataset runs unless the household calculator supplies them.
+    reference = (
+        "https://www.legis.iowa.gov/docs/code/2026/96.3.pdf",
+        "https://www.legis.iowa.gov/docs/code/2026/96.4.pdf",
+        "https://www.legis.iowa.gov/docs/iac/rule/01-08-2025.871.24.23.pdf",
+    )
 
     def formula(person, period, parameters):
         weekly = person("ia_ui_weekly_payable", period)
