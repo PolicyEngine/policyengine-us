@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.income.person.dependent_care_employer_benefits import (
     form_2441_line_15,
+    form_2441_part_iii_line_15,
 )
 
 
@@ -43,8 +44,7 @@ class taxable_dependent_care_benefits(Variable):
         line_15 = form_2441_line_15(person, period)
         # This return's Part III leaves out tax unit dependents, as
         # irs_gross_income does.
-        filer = ~person("is_tax_unit_dependent", period)
-        filer_line_15 = line_15 * filer
+        filer_line_15 = form_2441_part_iii_line_15(person, period)
         # The tax_unit projector returns each member's unit-level value.
         unit_line_15 = tax_unit.sum(filer_line_15)
         exclusion = tax_unit("dependent_care_assistance_exclusion", period)
@@ -57,10 +57,11 @@ class taxable_dependent_care_benefits(Variable):
             out=np.zeros_like(line_15),
             where=unit_line_15 > 0,
         )
-        # A tax unit dependent's own Form 2441: a dependent has no dependents
-        # (IRC 152(b)(1)), so with no qualifying person lines 16 and 25 are
-        # zero and line 26 is their own line 15.
-        computed = where(filer, unit_taxable * share, line_15)
+        # A tax unit dependent's own Form 2441: the model holds no qualifying
+        # person for that return (IRC 152(b)(1) bars the ordinary qualifying
+        # child), so lines 16 and 25 are zero and line 26 is their own line 15.
+        dependent = person("is_tax_unit_dependent", period)
+        computed = where(dependent, line_15, unit_taxable * share)
         # A supplied line 26 amount of zero or more replaces this person's
         # computed amount; a negative amount, such as the default -1, means
         # not supplied.
