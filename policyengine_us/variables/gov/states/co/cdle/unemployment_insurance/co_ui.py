@@ -60,14 +60,18 @@ class co_ui(Variable):
     - Covered work: the statute asks for a covered employer. Subsection (2)
       does not say "insured work", as § 8-73-107(1)(e) does, so whether the job
       itself must be covered is not settled in express words. Leaving out a job
-      that §§ 8-70-126 to 8-70-140.7 exclude, other than the federal service
+      that §§ 8-70-126 to 8-70-140.7 exclude, such as a student's job at the
+      college they attend (§ 8-70-131), other than the federal service
       described below, is the model's choice, because § 8-70-103(11) defines
       "employment" without those jobs.
     - First day: that year normally began on the Sunday before the claim was
       filed, for a claim filed on Monday to Wednesday, or on the Sunday after,
       for one filed on Thursday to Saturday (rule 2.3.5). That rule does not
       list a Sunday filing; rule 2.3.2 points to the same day. Count work from
-      that Sunday, not from the filing date.
+      that Sunday, not from the filing date. A claimant who was called back to
+      work and laid off again before a benefit year ended goes on with that
+      year, so this test does not apply again. If it had ended, the pay from
+      the recall counts toward the test for the next one.
     - Pay to leave out: self-employment income (§ 8-70-140.8); pay for work
       done before that year began, even if it was paid later; and, as the
       model reads the statute, severance from a job that ended before that
@@ -128,13 +132,15 @@ class co_ui(Variable):
       keeps the last ones entered, in the same dollars. For a claim that
       continues past January 1, keep describing the same earlier benefit year,
       add pay earned since then to the total, and do not mark the claim's own
-      benefit year as an earlier one. For a different claim, enter that
-      claim's own history: if the claim entered before it paid benefits, that
-      claim's benefit year is now the earlier one. Enter every history input
-      again, with false or zero for one that does not apply: each keeps the
-      last value entered. Set the history inputs to false and zero only for a
-      first claim, or if the most recent earlier year paid no Colorado
-      benefits.
+      benefit year as an earlier one. For a different claim, enter that claim's
+      own history: if the claim entered before it paid benefits, that claim's
+      benefit year is now the earlier one. Enter every history input again,
+      with false or zero for one that does not apply: each keeps the last value
+      entered. Set the history inputs to false and zero only for a first claim,
+      or if the most recent earlier year paid no Colorado benefits. With
+      several people in one simulation, once any of them has a value of an
+      input for the later year, a blank for another counts as zero or false. So
+      enter that input for all of them.
     - Each calendar year is still worked out on its own. For a claim that
       continues past January 1, the model charges no waiting week, but it
       gives a new maximum benefit amount, whatever the claim has already used.
