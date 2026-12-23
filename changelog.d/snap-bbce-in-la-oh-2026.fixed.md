@@ -1,0 +1,1 @@
+In Louisiana, SNAP broad-based categorical eligibility (BBCE) households face the federal SNAP resource limits from November 15, 2026 (SNAP Policy Manual E-280); the model applies them from December 2026, the first full month. Ohio's BBCE gross income limit is 200% of the federal poverty guidelines from October 1, 2024 (Ohio Adm. Code 5101:4-2-02).

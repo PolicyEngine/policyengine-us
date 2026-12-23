@@ -1,0 +1,108 @@
+Source: https://public.powerdms.com/LADCFS/documents/398402
+Pages 1-2, text extracted with pdftotext -layout (poppler) from the PDF PowerDMS serves for E-280-SNAP, Effective Date November 15, 2026.
+
+                              Division/Section     Family Support
+                              Chapter No./Name     4 – Economic Independence (EI)
+                              Part No./Name        E – Special Households
+                              Section No./Name     E-200-FITAP-SNAP Special Households
+                              Document No./Name    E-280-SNAP Categorically Eligible Households
+                              Effective Date       November 15, 2026
+
+I.      STATEMENT OF POLICY
+
+E-281-SNAP - PO HOUSEHOLDS CONSIDERED TRADITIONAL CATEGORICALLY ELIGIBLE
+
+Households are considered traditional categorically eligible for SNAP benefits when all members
+receive or are authorized to receive benefits from:
+
+•    FITAP,
+
+•    STEP,
+
+•    KCSP, or
+
+•    SSI
+
+A recipient of benefits includes:
+
+•    an individual receiving benefits through the FITAP, STEP, KCSP, or SSI programs, or
+
+•    an individual authorized to receive FITAP, STEP, KCSP, or SSI but the benefits have not yet been
+     paid, or
+
+•    an individual determined eligible to receive zero benefits, i.e., a person whose benefits are being
+     recouped, or
+
+•    a FITAP recipient whose benefits are less than $10 and therefore does not receive any cash
+     benefits, or
+
+•    A payee for KCSP is considered a recipient of KCSP. Do not consider households containing
+     persons entitled only to Medicaid as categorically eligible.
+
+E-281-1-SNAP - PO BROAD-BASED CATEGORICALLY ELIGIBLE HOUSEHOLDS
+
+Broad-Based Categorically Eligible (BBCE) households are eligible for SNAP benefits when the
+household receives a non-cash TANF/MOE funded benefit or service. Upon certification of a BBCE
+household, the TANF Non-Cash Services Fact Sheet (OFS 4BBCE) is sent to notify the household
+that they are authorized to receive non-cash TANF/MOU services.
+
+Resources for all members included in the broad-based categorically eligible household are included
+in eligibility determination. Resource questions need to be cleared when processing applications,
+Simplified Reports, or redeterminations. Verification of resources for BBCE households need to be
+requested. Client statement is acceptable verification if the household’s cash on hand and liquid
+resources are $3000 or less.
+
+                                                                                                   1 of 6
+                             Division/Section     Family Support
+                             Chapter No./Name     4 – Economic Independence (EI)
+                             Part No./Name        E – Special Households
+                             Section No./Name     E-200-FITAP-SNAP Special Households
+                             Document No./Name    E-280-SNAP Categorically Eligible Households
+                             Effective Date       November 15, 2026
+
+If the household is determined to be BBCE, the household is subject to the gross income test of
+200% of the federal poverty limit instead of 130% of the federal poverty limit. Households that are
+exempt from the gross income limit must still meet the gross income test of 200% of the federal
+poverty limit to be considered BBCE.
+
+Upon authorization of a case, LITE will determine if the household is BBCE based on the criteria in E-
+282-PO. LITE will automatically:
+
+•   Compare the household’s verified countable resources to the applicable resource limit.
+•   Determine eligibility based on the gross income test of 200% of the FPL instead of 130%.
+•   Select ‘Yes’ to the question, “Is this household broad-based categorically eligible?”
+•   Send the TANF Non-Cash Services Fact Sheet (OFS 4BBCE) automatically to notify the
+    household that they have been authorized to receive non-cash TANF/MOU funded services.
+•   Create a case note indicating that BBCE has been conferred to the household. The case note will
+    read: “Household has been determined Board-Based Categorically Eligible.”
+
+E-282-SNAP - PO DETERMINING TRADITIONAL CATEGORICAL ELIGIBILITY AND BROAD-
+BASED CATEGORICAL ELIGIBILITY (BBCE)
+
+Do not consider a household traditional categorically eligible or BBCE if:
+
+•   any member of that household is disqualified for an Intentional Program Violation.
+
+•   the head of household is disqualified for failure to comply with work registration requirement.
+
+•   any member of that household is disqualified for fleeing felon restrictions or probation/parole
+    violation,
+
+•   any member of that household is disqualified for being convicted of a crime cited in E-221-1-SNAP
+    – PO and not in compliance with the terms of their sentence,
+
+•   the household was disqualified due to receipt of substantial lottery or gambling winnings. If the
+    household reapplies after losing eligibility due to these winnings, the household would not be
+    considered categorically eligible and must meet the income and resource limit. The case would be
+    processed under regular SNAP rules. This requirement only applies to the first time a household is
+    certified following the loss of eligibility due to substantial lottery or gambling winnings.
+
+Do not consider the following individuals a member of the household when determining traditional
+categorical eligibility or BBCE:
+
+•   an ineligible alien,
+
+•   an ineligible student,
+
+                                                                                                      2 of 6
+
