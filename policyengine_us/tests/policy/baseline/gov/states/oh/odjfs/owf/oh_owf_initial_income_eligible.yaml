@@ -155,7 +155,18 @@
     state_code: OH
   output:
     # Threshold = 3496.67 * 0.5 = 1748.335
-    # 1748.34 is NOT < 1748.335 (strict less than)
+    # $1,748.34 counts as $1,748, and 1748 <= 1748.335.
+    oh_owf_initial_income_eligible: true
+
+- name: Case 13b, large household one dollar over the threshold.
+  period: 2025-01
+  input:
+    tanf_gross_earned_income: 1_749
+    tanf_gross_unearned_income: 0
+    oh_owf_fpg: 3_496.67
+    state_code: OH
+  output:
+    # Threshold = 3496.67 * 0.5 = 1748.335, and 1749 > 1748.335.
     oh_owf_initial_income_eligible: false
 
 - name: Case 14, Source-bound 2017 isolated inclusive initial-gross component.
@@ -275,3 +286,23 @@
     oh_owf_dependent_care_deduction: 0
     oh_owf_initial_income_eligible: true
     oh_owf_countable_income: 300
+
+- name: Wages of 881.99 count as 881 and pass the initial test.
+  period: 2026-01
+  input: &two_person_applicant
+    state_code: OH
+    # $21,150 / 12.
+    oh_owf_fpg: 1_762.50
+    tanf_gross_earned_income: 881.99
+  output:
+    # $881 <= $1,762.50 x 50% = $881.25.
+    oh_owf_initial_income_eligible: true
+
+- name: Wages of 882 fail the initial test.
+  period: 2026-01
+  input:
+    <<: *two_person_applicant
+    tanf_gross_earned_income: 882
+  output:
+    # $882 > $1,762.50 x 50% = $881.25.
+    oh_owf_initial_income_eligible: false

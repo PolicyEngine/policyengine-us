@@ -100,7 +100,7 @@
     oh_owf_income_eligible: true
     oh_owf: 0
 
-- name: Amounts in cents that leave exactly ten dollars still generate a grant.
+- name: Dropping cents from wages leaves a grant just above ten dollars.
   period: 2026-01
   input:
     state_code: OH
@@ -109,11 +109,12 @@
     tanf_gross_earned_income: 1_352.30
     oh_owf_verified_private_child_care: 40.15
   output:
-    # ($1,352.30 - $250) x 50% - $40.15 = $511. $521 - $511 = $10.
-    oh_owf_countable_income: 511
-    oh_owf: 10
+    # $1,352.30 counts as $1,352. ($1,352 - $250) x 50% - $40.15 = $510.85.
+    # $521 - $510.85 = $10.15.
+    oh_owf_countable_income: 510.85
+    oh_owf: 10.15
 
-- name: Amounts in cents that leave exactly one dollar generate no grant.
+- name: Dropping cents from wages and unearned income leaves a withheld grant.
   period: 2026-01
   input:
     state_code: OH
@@ -123,6 +124,53 @@
     tanf_gross_unearned_income: 272.20
     oh_owf_verified_private_child_care: 20.35
   output:
-    # ($1,024.30 - $250) x 50% - $20.35 + $272.20 = $639. $640 - $639 = $1.
-    oh_owf_countable_income: 639
+    # $1,024.30 and $272.20 count as $1,024 and $272.
+    # ($1,024 - $250) x 50% - $20.35 + $272 = $638.65. $640 - $638.65 = $1.35.
+    oh_owf_countable_income: 638.65
+    oh_owf: 0
+
+- name: The rule does not withhold a grant of ninety-nine cents.
+  period: 2026-01
+  input:
+    <<: *supplied_standard
+    oh_owf_countable_income: 399.01
+  output:
+    # $400 - $399.01 = $0.99.
+    oh_owf: 0.99
+
+- name: The rule withholds a grant one cent below ten dollars.
+  period: 2026-01
+  input:
+    <<: *supplied_standard
+    oh_owf_countable_income: 390.01
+  output:
+    # $400 - $390.01 = $9.99.
+    oh_owf: 0
+
+- name: The rule does not withhold a grant one cent above ten dollars.
+  period: 2026-01
+  input:
+    <<: *supplied_standard
+    oh_owf_countable_income: 389.99
+  output:
+    # $400 - $389.99 = $10.01.
+    oh_owf: 10.01
+
+- name: Float error just above countable income does not withhold a ten-dollar grant.
+  period: 2026-01
+  input:
+    <<: *supplied_standard
+    oh_owf_countable_income: 390.00003
+  output:
+    # In whole cents, $400 - $390 = $10.
+    oh_owf: 10
+
+- name: Float error just below the standard leaves no fraction of a cent.
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    <<: *supplied_standard
+    oh_owf_countable_income: 399.99997
+  output:
+    # In whole cents, $400 - $400 = $0.
     oh_owf: 0
