@@ -7,7 +7,7 @@ only when they live with such an adult or minor parent.
 
 1. However the inputs link an 18-year-old to their spouse or partner, the model
    covers them only if another adult aged 19 or older lives with them, whatever
-   the ages of the partner and of that adult.
+   the age of that adult and of a partner aged 18 or older.
 2. An adult whom no input links as a partner makes the 18-year-old a covered
    child at every age from 19.
 """
@@ -27,6 +27,7 @@ LINKS = (
     "spouse of head",
     "head with spouse",
     "partner, no head",
+    "head's partner, no head",
 )
 
 
@@ -85,9 +86,11 @@ def is_covered(link, partner_age, adult_age):
 @example(link="spouse of head", partner_age=22, adult_age=45)
 @example(link="head with spouse", partner_age=22, adult_age=None)
 @example(link="partner, no head", partner_age=22, adult_age=None)
+@example(link="partner, no head", partner_age=18, adult_age=45)
+@example(link="head's partner, no head", partner_age=22, adult_age=None)
 @given(
     link=st.sampled_from(LINKS),
-    partner_age=st.integers(min_value=19, max_value=80),
+    partner_age=st.integers(min_value=18, max_value=80),
     adult_age=st.none() | st.integers(min_value=19, max_value=80),
 )
 def test_a_partner_is_never_the_adult(link, partner_age, adult_age):
