@@ -24,8 +24,9 @@ class tn_ui(Variable):
     performed after the establishment of the previous benefit year equal to at
     least five (5) times the claimant's weekly benefit amount in the claimant's
     preceding benefit year" (§ 50-7-302(b)(1)). A claimant who falls short gets
-    no benefits, though tn_ui_weekly_benefit_amount stays positive. Enter that
-    history in unemployment_insurance_has_prior_benefit_year,
+    no benefits, though failing this test does not change
+    tn_ui_weekly_benefit_amount. Enter that history in
+    unemployment_insurance_has_prior_benefit_year,
     unemployment_insurance_prior_weekly_benefit_amount and
     unemployment_insurance_insured_wages_since_prior_benefit_year;
     unemployment_insurance_received_in_prior_benefit_year also marks an earlier
