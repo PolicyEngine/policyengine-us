@@ -8,8 +8,11 @@ class id_iccp_countable_income(Variable):
     definition_period = MONTH
     label = "Idaho Child Care Program countable income"
     defined_for = StateCode.ID
-    # PDF pages 7-9
-    reference = "https://adminrules.idaho.gov/rules/current/16/160612.pdf#page=7"
+    reference = (
+        # PDF pages 7-9, 11-12
+        "https://adminrules.idaho.gov/rules/current/16/160612.pdf#page=7",
+        "https://adminrules.idaho.gov/rules/current/16/160602.pdf#page=6",
+    )
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.id.dhw.iccp
@@ -52,9 +55,25 @@ class id_iccp_countable_income(Variable):
             ~applicant_child | in_foster_care
         )
         # Tax heads and spouses proxy for foster parents. Children can head
-        # their own tax units, so keep income for foster and eligible children.
-        is_head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
-        foster_parent = is_head_or_spouse & ~in_foster_care & ~eligible_child
+        # their own tax units, so keep income for foster and eligible children,
+        # and for anyone under 18, since IDAPA 16.06.02.201.01 licenses adults.
+        possible_foster_parent = (
+            person("is_tax_unit_head_or_spouse", period.this_year)
+            & ~person("is_child", period.this_year)
+            & ~in_foster_care
+            & ~eligible_child
+        )
+        # IDAPA 16.06.12.104.03 puts a parent's dependents in the family, so
+        # keep the income of a dependent who files a separate return. If that
+        # leaves no one, the dependents are the only possible license holders.
+        independent = possible_foster_parent & ~person(
+            "claimable_as_dependent_on_another_return", period.this_year
+        )
+        foster_parent = where(
+            spm_unit.project(spm_unit.any(independent)),
+            independent,
+            possible_foster_parent,
+        )
         count_income = ~(spm_unit.project(foster_only) & foster_parent)
         count_earnings = child_earnings_counted & count_income
         earned_income = spm_unit.sum(where(count_earnings, earned_per_person, 0))
@@ -70,10 +89,11 @@ class id_iccp_countable_income(Variable):
         )
         # Aggregate each source across the unit before adding sources to
         # preserve precision at the income limit.
-        unearned_income = sum(
+        unearned_by_source = [
             spm_unit.sum(where(count_income, person(source, period), 0))
             for source in p.income.unearned_sources
-        )
+        ]
+        unearned_income = sum(unearned_by_source)
         deductions = add(spm_unit, period, p.income.deductions)
         # IDAPA 16.06.12.073 child support deduction: we don't track the
         # legal-obligation-vs-actual-paid distinction (lesser of obligation or

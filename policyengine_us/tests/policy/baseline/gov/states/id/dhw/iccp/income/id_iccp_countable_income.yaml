@@ -423,3 +423,113 @@
   output:
     # An own child also needs care. Count $60,000 / 12 = $5,000.
     id_iccp_countable_income: 5_000
+
+- name: Count the interest of the foster parent's own dependent who files separately
+  period: 2026-10
+  input:
+    people:
+      licensed_parent:
+        age: {2026: 40}
+        person_id: {2026: 1}
+        is_tax_unit_head: {2026: true}
+        employment_income: {2026: 60_000}
+      foster_child:
+        age: {2026: 3}
+        person_id: {2026: 2}
+        is_in_foster_care: true
+        childcare_hours_per_week: {2026: 40}
+      teen:
+        age: {2026: 17}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        is_tax_unit_head: {2026: true}
+        claimed_as_dependent_on_another_return: {2026: true}
+        interest_income: {2026: 6_000}
+    tax_units:
+      parent_return: {members: [licensed_parent, foster_child]}
+      teen_return: {members: [teen]}
+    spm_units:
+      family: {members: [licensed_parent, foster_child, teen]}
+    households:
+      home: {members: [licensed_parent, foster_child, teen], state_code: {2026: ID}}
+  output:
+    # Exclude the parent's $60,000 / 12. The teen isn't a licensed foster
+    # parent, so count $6,000 / 12 = $500.
+    id_iccp_countable_income: 500
+
+- name: Tell separate filers who are dependents or minors from the foster parents
+  period: 2026-10
+  input:
+    people:
+      student_home_parent:
+        age: {2026: 45}
+        is_tax_unit_head: {2026: true}
+        employment_income: {2026: 60_000}
+      student_home_partner:
+        age: {2026: 44}
+        is_tax_unit_head: {2026: true}
+        employment_income: {2026: 24_000}
+      student_home_foster_child:
+        age: {2026: 3}
+        is_in_foster_care: true
+      student:
+        age: {2026: 19}
+        is_full_time_student: {2026: true}
+        is_tax_unit_head: {2026: true}
+        claimable_as_dependent_on_another_return: {2026: true}
+        employment_income: {2026: 12_000}
+        self_employment_income: {2026: 2_400}
+        interest_income: {2026: 6_000}
+      minor_home_parent:
+        age: {2026: 45}
+        is_tax_unit_head: {2026: true}
+        employment_income: {2026: 60_000}
+      minor_home_foster_child:
+        age: {2026: 3}
+        is_in_foster_care: true
+      minor:
+        age: {2026: 17}
+        is_tax_unit_head: {2026: true}
+        employment_income: {2026: 3_600}
+        interest_income: {2026: 6_000}
+      only_parent:
+        age: {2026: 66}
+        is_tax_unit_head: {2026: true}
+        claimable_as_dependent_on_another_return: {2026: true}
+        social_security: {2026: 18_000}
+      only_parent_foster_child:
+        age: {2026: 3}
+        is_in_foster_care: true
+    tax_units:
+      student_home_parent_return: {members: [student_home_parent, student_home_foster_child]}
+      student_home_partner_return: {members: [student_home_partner]}
+      student_return: {members: [student]}
+      minor_home_parent_return: {members: [minor_home_parent, minor_home_foster_child]}
+      minor_return: {members: [minor]}
+      only_parent_return: {members: [only_parent, only_parent_foster_child]}
+    spm_units:
+      student_family:
+        members: [student_home_parent, student_home_partner, student_home_foster_child, student]
+      minor_family:
+        members: [minor_home_parent, minor_home_foster_child, minor]
+      only_parent_family:
+        members: [only_parent, only_parent_foster_child]
+    households:
+      student_home:
+        members: [student_home_parent, student_home_partner, student_home_foster_child, student]
+        state_code: {2026: ID}
+      minor_home:
+        members: [minor_home_parent, minor_home_foster_child, minor]
+        state_code: {2026: ID}
+      only_parent_home:
+        members: [only_parent, only_parent_foster_child]
+        state_code: {2026: ID}
+  output:
+    # Exclude the parent and the partner, who files separately but is no one's
+    # dependent. Count the dependent student's $1,000 in wages, $200 less the
+    # $100 self-employment deduction, and $500 in interest = $1,600.
+    # A 17-year-old is too young for a foster license. Leave out their wages,
+    # as for any child under 18, and count $500 in interest.
+    # Someone outside the home can claim the only possible foster parent, so
+    # still exclude the $1,500 in Social Security.
+    id_iccp_countable_income: [1_600, 500, 0]
