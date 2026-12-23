@@ -36,7 +36,11 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         p = parameters(
             period
         ).gov.states.mt.tax.income.credits.elderly_homeowner_or_renter
-        sources = add(person, period, p.gross_income_sources)
+        sources = add(
+            person,
+            period,
+            without_repealed_deductions(parameters, period, p.gross_income_sources),
+        )
         # Gross household income counts every member's federal AGI without
         # losses (§ 15-30-2337(4), (9)(a)). The dependent's gross income is
         # omitted from this return's AGI, but their own valid non-loss

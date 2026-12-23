@@ -9,7 +9,9 @@ class ok_standard_deduction(Variable):
     definition_period = YEAR
     reference = (
         "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2021/511-Pkt-2021.pdf",
-        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+        # 2026 Form 511 instructions, line 10 and Schedule 511-D
+        # PDF pages 10, 23
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf#page=10",
     )
     defined_for = StateCode.OK
 

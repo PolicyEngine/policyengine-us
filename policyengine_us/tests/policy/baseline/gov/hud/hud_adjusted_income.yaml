@@ -147,17 +147,40 @@
   output:
     hud_adjusted_income: 10_000
 
-- name: Post-HOTMA elderly or disabled deduction applies in 2024 while the medical expense threshold remains 3 percent.
+- name: Medical expenses above 3 percent of income are deductible before HOTMA.
+  period: 2023
+  input:
+    hud_annual_income: 10_000
+    age: 65
+    other_medical_expenses: 1_500
+  output:
+    # 2023 edition of 24 CFR 5.611(a)(2) and (3).
+    # $10,000 - $400 elderly/disabled - ($1,500 - 3% * $10,000) medical.
+    hud_adjusted_income: 8_400
+
+- name: The HOTMA medical expense threshold first applies in 2024.
   period: 2024
   input:
     hud_annual_income: 10_000
     age: 65
     other_medical_expenses: 1_500
   output:
-    # $10,000 - $525 elderly/disabled - ($1,500 - 3% * $10,000) medical.
-    hud_adjusted_income: 8_275
+    # 24 CFR 5.611(a)(2) and (3), effective January 1, 2024 (88 FR 9600).
+    # $10,000 - $525 elderly/disabled - ($1,500 - 10% * $10,000) medical.
+    hud_adjusted_income: 8_975
 
-- name: Medical expense threshold is 10 percent from 2026 after mandatory HOTMA compliance.
+- name: The standard medical expense threshold is 10 percent in 2025.
+  period: 2025
+  input:
+    hud_annual_income: 10_000
+    age: 65
+    other_medical_expenses: 1_500
+  output:
+    # 42 USC 1437a(b)(5)(D) and HUD CY2025 Inflation-Adjusted Values.
+    # $10,000 - $525 elderly/disabled - ($1,500 - 10% * $10,000) medical.
+    hud_adjusted_income: 8_975
+
+- name: The standard medical expense threshold remains 10 percent in 2026.
   period: 2026
   input:
     hud_annual_income: 10_000

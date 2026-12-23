@@ -1,0 +1,15 @@
+description: Wisconsin SSI-related medically needy monthly income standard for a household of one (100 percent of the federal poverty level; Wis. Stat. § 49.47(4)(c)1, Approved State Plan WI-25-0005 p. 93, WI MEH § 39.4.1).
+values:
+  2025-02-01: 1304.17
+  2026-02-01: 1330.00
+metadata:
+  unit: currency-USD
+  period: month
+  label: Wisconsin SSI-related medically needy monthly income standard
+  reference:
+    - title: Wis. Stat. § 49.47(4)(c)1
+      href: https://docs.legis.wisconsin.gov/statutes/statutes/49/iv/47/4/c
+    - title: Approved Wisconsin Medicaid State Plan SPA WI-25-0005 (Medically Needy Populations Based on Age, Blindness or Disability, p. 93)
+      href: https://www.dhs.wisconsin.gov/mandatoryreports/mastateplan/macproforms.pdf#page=93
+    - title: Wisconsin Medicaid Eligibility Handbook § 39.4.1 (EBD Assets and Income Table, Release 25-03 & Release 26-03)
+      href: https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/39/39.4.htm
