@@ -134,8 +134,8 @@
     # The defaults describe a first claim.
     al_ui_meets_requalifying_test: true
 
-- name: Case 8, inputs entered for 2026 describe the same claims in 2027.
-  period: 2027
+- name: Case 8, inputs entered for 2026 give the same results in 2028.
+  period: 2028
   input:
     people:
       person1:
@@ -155,11 +155,12 @@
     households:
       household:
         members: [person1, person2]
-        state_code: {2026: AL}
+        state_code: {2026: AL, 2028: AL}
   output:
     # A later year without its own inputs takes the last ones entered, with
     # every dollar amount raised at the same rate. The weekly amount and the
     # wages grow together, so person 1 still fails and person 2, exactly at
-    # the threshold in 2026, still passes.
+    # the threshold in 2026, still passes. Rounding the weekly amount to cents
+    # before multiplying by 8 would fail person 2 in 2028.
     al_ui_meets_requalifying_test: [false, true]
     al_ui_monetarily_eligible: [false, true]
