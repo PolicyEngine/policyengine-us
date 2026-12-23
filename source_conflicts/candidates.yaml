@@ -22110,10 +22110,13 @@ candidates:
     code:
     - policyengine_us/variables/household/expense/childcare/childcare_expenses.py
     - policyengine_us/variables/gov/hhs/ccdf/household_child_care_subsidies.py
-    - policyengine_us/variables/gov/states/vt/dcf/ccfap/vt_ccfap.py
+    - policyengine_us/variables/gov/hhs/ccdf/child_care_subsidies_above_provider_bills.py
+    - policyengine_us/variables/gov/states/vt/dcf/ccfap/vt_ccfap_child_payment.py
+    - policyengine_us/variables/gov/states/vt/dcf/ccfap/vt_ccfap_payment_above_bill.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10668
     - https://github.com/PolicyEngine/policyengine-us/pull/10678
+    - https://github.com/PolicyEngine/policyengine-us/pull/10720
   state: ruled
   note: Ruled 2026-11-06 for the remainder and kept 2026-11-07 after weighing the January 2024 testimony. Under section
     IV A and under the August 2026 memo the family owes the remainder, so the reading stands whether or not state
@@ -22124,7 +22127,10 @@ candidates:
     charges such a family the full state rate collects the whole share. No department example states what the family
     owes when the state's payment exceeds tuition, and the test of that case follows section IV A. The August memo
     replaces the January 2026 guidance. Page 2 also directs programs to apply the family share and payment to tuition
-    for all enrolled children at the same program when the family includes a preschooler enrolled in UPK.
+    for all enrolled children at the same program when the family includes a preschooler enrolled in UPK. When a
+    household enters each child's charge, the model takes each payment off that child's own bill, since no input says
+    which children share a program. When it enters one bill for the unit, the model takes the whole payment off that
+    bill.
 - id: us-vt:liheap-income-maximum-large-households
   program: liheap
   years:

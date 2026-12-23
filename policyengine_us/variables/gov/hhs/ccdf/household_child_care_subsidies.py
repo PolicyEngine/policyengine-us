@@ -48,5 +48,15 @@ class household_child_care_subsidies(Variable):
             )
         # Colorado's subsidy pays for after-school care too (co_ccap_subsidy).
         bill = regular + add(spm_unit, period, ["after_school_expenses"])
+        # What a provider collects above its child care bill can still pay that
+        # child's after-school bill.
+        person = spm_unit.members
         above_bills = spm_unit("child_care_subsidies_above_provider_bills", period)
-        return where(bill > 0, min_(subsidies - above_bills, bill), subsidies)
+        after_school_paid = spm_unit.sum(
+            min_(
+                person("vt_ccfap_payment_above_bill", period),
+                person("after_school_expenses", period),
+            )
+        )
+        kept_by_providers = max_(above_bills - after_school_paid, 0)
+        return where(bill > 0, min_(subsidies - kept_by_providers, bill), subsidies)

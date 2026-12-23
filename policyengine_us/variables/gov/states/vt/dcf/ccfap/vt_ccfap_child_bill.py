@@ -20,6 +20,27 @@ def itemizes_childcare_charges(spm_unit, year):
     return spm_unit.any(reports_childcare_charge(person, year) & (charge > 0))
 
 
+def restore_vt_pooled_bill(spm_unit, year, bill, minors_only):
+    """Vermont's unit bill, for a unit that enters no positive charge of its own.
+
+    Once anyone in the simulation enters a charge, Core stops splitting every
+    unit's bill among its children, and the charges it adds up come to zero.
+    vt_ccfap_child_bill still splits it, so the bill counts here too.
+    """
+    person = spm_unit.members
+    charge = "pre_subsidy_childcare_expenses"
+    if not has_input_for_period(person.simulation, charge, year):
+        return bill
+    unit_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
+    reports_charge = reports_childcare_charge(person, year)
+    if minors_only:
+        shares_bill = person("shares_childcare_bill", year) & person("is_child", year)
+    else:
+        shares_bill = add(person, year, ["vt_ccfap_child_bill"]) > 0
+    pooled = (unit_bill > 0) & ~itemizes_childcare_charges(spm_unit, year)
+    return where(pooled, unit_bill * spm_unit.any(shares_bill & ~reports_charge), bill)
+
+
 class vt_ccfap_child_bill(Variable):
     value_type = float
     entity = Person
@@ -33,7 +54,8 @@ class vt_ccfap_child_bill(Variable):
         "with a care schedule or an after-school bill split the unit's bill. "
         "When no child young enough for CCFAP has a schedule, the members in "
         "shares_childcare_bill split it. A child in reported free care takes no "
-        "share."
+        "share. If that leaves no one, the bill goes to the other children CCFAP "
+        "covers."
     )
     reference = "https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/CCFAP/CCFAP-Regulations.pdf#page=13"
 
@@ -43,10 +65,10 @@ class vt_ccfap_child_bill(Variable):
         year = period.this_year
         eligible_child = person("vt_ccfap_eligible_child", period)
         child_attends = person("vt_ccfap_has_care_schedule", period)
-        # A schedule for anyone 13 or older whom the program doesn't cover, such
+        # A schedule for a child in reported free care doesn't say who runs up the
+        # bill either. A schedule for anyone 13 or older whom the program doesn't cover, such
         # as a parent under 18, says nothing about which covered child attends.
         young_enough = (person("age", year) < p.age_threshold.base) | eligible_child
-        unit_has_schedule = spm_unit.any(child_attends & young_enough)
         # Only a positive charge in this unit displaces its pooled bill. A
         # separate after-school bill shows that its child shares the pooled bill.
         charges = person("pre_subsidy_childcare_expenses", year)
@@ -55,6 +77,7 @@ class vt_ccfap_child_bill(Variable):
         unit_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
         split_bill = (unit_bill > 0) & ~itemizes
         after_school = person("after_school_expenses", year) > 0
+        unit_has_schedule = spm_unit.any(child_attends & young_enough & ~reports_charge)
         shares_bill = (
             where(
                 unit_has_schedule,
@@ -63,6 +86,11 @@ class vt_ccfap_child_bill(Variable):
             )
             & ~reports_charge
         )
+        # shares_childcare_bill passes over a covered 18-year-old whenever the
+        # unit has someone under 18, even one in reported free care.
+        minor_in_free_care = spm_unit.any(person("is_child", year) & reports_charge)
+        no_sharer = ~spm_unit.any(shares_bill) & minor_in_free_care
+        shares_bill = shares_bill | (no_sharer & eligible_child & ~reports_charge)
         per_child = unit_bill / max_(spm_unit.sum(shares_bill), 1)
         annual_bill = where(split_bill, per_child * shares_bill, charges)
         return annual_bill / MONTHS_IN_YEAR

@@ -517,9 +517,10 @@
     household_child_care_subsidies: 22_828
     childcare_expenses: 8_372 # (600 - 439) x 52
 
-- name: A payment covers the child's own after-school bill before anything counts as above the bill.
+- name: A payment can cover the child's own after-school bill, but none of a sibling's child care.
   # The seven-year-old's 204 part-time rate covers 50 a week of child care and 100
-  # of after-school care, with 54 to spare. The preschooler's 439 covers part of 600.
+  # of after-school care, with 54 to spare. The preschooler's center charges 600 and
+  # receives 439.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -549,8 +550,9 @@
         members: [parent, preschooler, schoolchild]
         state_code: VT
   output:
-    vt_ccfap_payment_above_bill: [0, 0, 2_808] # 54 x 52
+    vt_ccfap_payment_above_bill: [0, 0, 8_008] # (204 - 50) x 52
     household_child_care_subsidies: 30_628 # (439 + 150) x 52
+    childcare_expenses: 8_372 # (600 - 439) x 52
 
 - name: With only a sibling's after-school bill recorded, no payment counts as above a bill.
   # Nobody enters a child care bill, so the infant's charge is unknown.

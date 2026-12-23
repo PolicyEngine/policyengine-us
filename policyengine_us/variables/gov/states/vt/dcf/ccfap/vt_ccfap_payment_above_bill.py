@@ -13,8 +13,8 @@ class vt_ccfap_payment_above_bill(Variable):
     label = "Vermont CCFAP payment above the bill for the child's care"
     documentation = (
         "The part of the state's yearly payment to the child's provider that "
-        "exceeds the child's bill for child care and after-school care. The "
-        "model has no input for which children share a provider, so it treats "
+        "exceeds the child's bill for child care. An after-school bill is "
+        "separate from it. The model has no input for which children share a provider, so it treats "
         "each child as having a separate one. It is zero unless the household "
         "enters a positive charge for someone in the SPM unit, since one bill "
         "for the unit doesn't say what each provider charged. Once the "
@@ -34,6 +34,5 @@ class vt_ccfap_payment_above_bill(Variable):
     def formula(person, period, parameters):
         payment = add(person, period, ["vt_ccfap_child_payment"])
         bill = max_(add(person, period, ["vt_ccfap_child_bill"]), 0)
-        after_school = person("after_school_expenses", period)
         itemizes = itemizes_childcare_charges(person.spm_unit, period)
-        return itemizes * max_(payment - bill - after_school, 0)
+        return itemizes * max_(payment - bill, 0)

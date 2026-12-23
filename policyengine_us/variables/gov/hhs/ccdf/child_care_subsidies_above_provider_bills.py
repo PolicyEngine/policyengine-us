@@ -8,11 +8,11 @@ class child_care_subsidies_above_provider_bills(Variable):
     definition_period = YEAR
     label = "Child care subsidies above each provider's bill"
     documentation = (
-        "The part of child care subsidies that exceeds the bill of the provider "
-        "it goes to. That provider keeps it, so it pays none of another "
-        "provider's bill. The model compares them by provider only in Vermont, "
-        "for a household that enters each child's charge. Every other payment "
-        "counts against the whole unit's bill and adds nothing here."
+        "The part of child care subsidies that exceeds the child care bill of "
+        "the provider it goes to. It pays none of another provider's bill. The "
+        "model compares payments with bills by provider only in Vermont, when "
+        "the household enters each child's charge. Every other payment counts "
+        "against the whole unit's bill and adds nothing here."
     )
     unit = USD
 
