@@ -178,8 +178,8 @@
       parent_alone: {members: [parent]}
       couple: {members: [person, spouse]}
     tax_units:
-      parents: {members: [parent, person]}
-      spouses: {members: [spouse]}
+      parents: {members: [parent]}
+      couple_filing_jointly: {members: [person, spouse]}
     spm_units:
       home_unit: {members: [parent, person]}
       other_unit: {members: [spouse]}
@@ -221,3 +221,38 @@
   output:
     # The father has no other adult or minor parent beside him.
     ne_child_care_subsidy_eligible_child: [false, false, true]
+
+- name: A mother aged 18 who lives alone with her baby isn't a covered child.
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 18, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true, own_children_in_household: 1}
+      baby: {age: 1, immigration_status: CITIZEN}
+    marital_units:
+      mother_alone: {members: [mother]}
+      baby_alone: {members: [baby]}
+    spm_units:
+      unit: {members: [mother, baby]}
+    households:
+      home: {members: [mother, baby], state_code: NE}
+  output:
+    ne_child_care_subsidy_eligible_child: [false, true]
+
+- name: A parent in a marital unit of three still counts.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40}
+      person: {age: 18, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      child: {age: 5, immigration_status: CITIZEN}
+    marital_units:
+      everyone: {members: [parent, person, child]}
+    tax_units:
+      parents: {members: [parent, child]}
+      own: {members: [person]}
+    spm_units:
+      unit: {members: [parent, person, child]}
+    households:
+      home: {members: [parent, person, child], state_code: NE}
+  output:
+    ne_child_care_subsidy_eligible_child: [false, true, true]

@@ -9,7 +9,8 @@ maximum rate.
 Every property fixes the family fee and treats the family as otherwise
 eligible. Every person is a citizen and lives in one SPM unit. Each property
 covers months before and after October 1, 2025, when the state's rate matrix
-starts, except where it names one side.
+starts, except where it names one side. Only property 5 includes care in the
+child's own home, which 392 NAC 2-014.01 limits.
 
 1. Adding a person the program doesn't cover, or a covered 18-year-old, leaves
    the payment unchanged for the same bill when a covered child under 18 has a
@@ -37,7 +38,7 @@ from policyengine_us import Simulation
 
 TOLERANCE = 0.01
 # These providers use daily rates. In-home providers use an hourly rate and
-# need a child with a special need or three covered children in in-home care.
+# must meet one of 392 NAC 2-014.01's conditions.
 PROVIDERS = ["CENTER", "HOME_I_II", "LICENSE_EXEMPT_FAMILY_HOME"]
 BASE_AGE_LIMIT = 12
 SPECIAL_NEEDS_AGE_LIMIT = 18
@@ -365,8 +366,12 @@ def test_historical_payment_is_independent_of_rate_unit(year, provider, special_
         "days": None,
         "provider": provider,
     }
-    # An approved provider gets $1,200 / 12 - $0 = $100, otherwise $0.
-    expected = 0 if provider == "NONE" else 100
+    # An approved provider gets $1,200 / 12 - $0 = $100, otherwise $0. In-home
+    # care for an only child needs a special need.
+    unpaid = provider == "NONE" or (
+        provider == "LICENSE_EXEMPT_IN_HOME" and not special_needs
+    )
+    expected = 0 if unpaid else 100
     for unit in ("PARTIAL_DAY", "FULL_DAY", "FULL_PLUS_PARTIAL", "HOUR", "NONE"):
         children = {"child": {**child, "rate_unit": unit}}
         assert nebraska(children, 100, 0, year) == pytest.approx(

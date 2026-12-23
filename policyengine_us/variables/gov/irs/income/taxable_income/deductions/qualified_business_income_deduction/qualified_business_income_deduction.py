@@ -54,7 +54,6 @@ class qualified_business_income_deduction(Variable):
             sstb = person("sstb_qualified_business_income", period) + where(
                 legacy_sstb, qbi, 0
             )
-            sstb = sstb - person("passive_sstb_qualified_business_income", period)
             total_qbi = tax_unit.sum(
                 (non_sstb + sstb * tax_unit.project(applicable_rate)) * filer
             )

@@ -28,12 +28,15 @@ class ne_child_care_subsidy(Variable):
         eligible_child = person("ne_child_care_subsidy_eligible_child", period)
         # 392 NAC 2-004(H) and 3-001.02(C) require an approved, enrolled
         # provider for each child the state pays for. NONE marks a child
-        # without one.
-        has_provider = (
-            person("ne_child_care_subsidy_provider_type", period)
-            != NEChildCareSubsidyProviderType.NONE
+        # without one. 2-014.01 allows in-home care only under its conditions.
+        provider = person("ne_child_care_subsidy_provider_type", period)
+        has_provider = provider != NEChildCareSubsidyProviderType.NONE
+        in_home = provider == NEChildCareSubsidyProviderType.LICENSE_EXEMPT_IN_HOME
+        covered = (
+            eligible_child
+            & has_provider
+            & (~in_home | person("ne_child_care_subsidy_in_home_care_allowed", period))
         )
-        covered = eligible_child & has_provider
         # An omitted charge is -0.0 and reported free care is 0. With no charges
         # in the simulation, Core returns equal shares of the unit's bill instead.
         charge = person("pre_subsidy_childcare_expenses", period.this_year)
@@ -58,10 +61,7 @@ class ne_child_care_subsidy(Variable):
         split_bill = shares_bill | (
             covered & ~is_child & ~charge_reported & ~minor_takes_bill
         )
-        remainder = unit_bill - spm_unit.sum(bill_share)
-        unshared_bill = where(
-            spm_unit.any(charge_reported), max_(remainder, 0), remainder
-        )
+        unshared_bill = max_(unit_bill - spm_unit.sum(bill_share), 0)
         private_charge = bill_share + split_bill * spm_unit.project(
             unshared_bill / max_(spm_unit.sum(split_bill), 1)
         )
@@ -73,14 +73,23 @@ class ne_child_care_subsidy(Variable):
             family_fee = where(fee_applies, p.rate * income, 0)
             return max_(childcare_expenses - family_fee, 0)
         state_maximum = person("ne_child_care_subsidy_maximum_provider_rate", period)
-        # When the rate matrix prices nothing for a child (the care
-        # schedule is unreported, the general survey and microdata case),
-        # the reimbursement falls back to the child's part of the bill.
-        capped_charge = where(
-            state_maximum > 0,
-            min_(state_maximum, private_charge),
-            private_charge,
+
+        def cap(charge, maximum):
+            # When the rate matrix prices nothing (the care schedule is
+            # unreported, the general survey and microdata case), the
+            # reimbursement falls back to the charge.
+            return where(maximum > 0, min_(maximum, charge), charge)
+
+        out_of_home = spm_unit.sum(
+            cap(private_charge, state_maximum) * (covered & ~in_home)
         )
-        reimbursement = spm_unit.sum(capped_charge * covered)
+        # One in-home provider serves the family (392 NAC 4-003(C)), so the
+        # charges for all the children share one maximum.
+        at_home = covered & in_home
+        in_home_payment = cap(
+            spm_unit.sum(private_charge * at_home),
+            spm_unit.sum(state_maximum * at_home),
+        )
+        reimbursement = out_of_home + in_home_payment
         family_fee = spm_unit("ne_child_care_subsidy_family_fee", period)
         return max_(reimbursement - family_fee, 0)
