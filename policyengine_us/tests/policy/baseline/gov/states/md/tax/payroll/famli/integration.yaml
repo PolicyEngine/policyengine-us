@@ -2,6 +2,8 @@
 # income. The net income cases set income taxes, credits, benefits and health
 # costs to zero, so net income is wages less employee payroll tax.
 # Social Security is 6.2% and Medicare 1.45% of wages.
+# Maryland's new-employer unemployment tax rate is 2.6% less the 0.15% that
+# Md. Code, Lab. & Empl. s. 8-605.1(b)(2) subtracts from 2026, so 2.45%.
 
 - name: Case 1, in 2026 the worker owes only federal payroll tax.
   period: 2026
@@ -95,10 +97,10 @@
   output:
     md_employer_additional_state_payroll_tax: 225
     employer_additional_state_payroll_tax: 225
-    # 8,500 * 2.6% = 221 of unemployment tax, plus the 225 contribution.
-    employer_state_payroll_tax: 446
-    # 3,825 employer FICA + 42 FUTA + 446 state payroll tax = 4,313.
-    employer_payroll_tax: 4_313
+    # 8,500 * 2.45% = 208.25 of unemployment tax, plus the 225 contribution.
+    employer_state_payroll_tax: 433.25
+    # 3,825 employer FICA + 42 FUTA + 433.25 state payroll tax = 4,300.25.
+    employer_payroll_tax: 4_300.25
 
 - name: Case 6, the employer contribution stays out of employee payroll tax.
   period: 2027
@@ -109,8 +111,8 @@
   output:
     md_employer_additional_state_payroll_tax: 0
     employer_additional_state_payroll_tax: 0
-    # 8,500 * 2.6% = 221 of unemployment tax alone.
-    employer_state_payroll_tax: 221
+    # 8,500 * 2.45% = 208.25 of unemployment tax alone.
+    employer_state_payroll_tax: 208.25
     # 3,100 + 725 + 225: the employee share stands without an employer share.
     employee_payroll_tax: 4_050
 
@@ -229,8 +231,8 @@
     employee_medicare_tax: 728.2625
     # 2,000 + 100 + 225 = 2,325.
     state_and_local_sales_or_income_tax: 2_325
-    # 50,000 cash + 225 pickup + 50,225 * 7.65% + 42 FUTA + 221 SUTA.
-    employer_cost_of_employment: 54_330.2125
+    # 50,000 cash + 225 pickup + 50,225 * 7.65% + 42 FUTA + 208.25 SUTA.
+    employer_cost_of_employment: 54_317.4625
 
 - name: Maryland pickup uses wages after excludable dependent care.
   period: 2027
