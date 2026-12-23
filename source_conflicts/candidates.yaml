@@ -32432,6 +32432,35 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12190
   state: ruled
   note: Read by the first row that covers the wages, the overlapping bounds give the statutory amount for whole-dollar wages from $20,358 through $21,085, so that reading differs from the statute only for $20,332.00 to $20,357.99 and for the cents just above the misprinted rows' whole-dollar upper bounds from $20,383 through $21,059 (for example $20,383.50, statute $778, next row $779). Read by lower bound, all 28 rows are $1 above the statute. The rows "21060.00 to 21085.99 | 805" and "21086.00 and above | 806" and the other rows match the formula, except "17316.00 to 17314.99 | 661", whose upper bound falls below its lower bound, so no row covers $17,316.00 to $17,341.99; its $661 matches the formula. The January 2025 schedule (form 04-13-0125, https://web.archive.org/web/20251121144014/https://jobs.utah.gov/ui/UIShared/PDFs/BenefitCalculation.pdf#page=2) ended with "20332.00 and above | 777".
+- id: us-ut:ui-requalifying-unpaid-prior-year
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does Utah's test of six times the weekly benefit amount for a later unemployment benefit year apply to a claimant whose preceding benefit year paid nothing?
+  sources:
+  - kind: statute
+    citation: Utah Code § 35A-4-403(1)(g)(i) and (4)
+    url: https://le.utah.gov/xcode/Title35A/Chapter4/C35A-4-S403_2014040320140513.html
+  - kind: regulation
+    citation: Utah Admin. Code R994-403-104g(3), in the version of R994-403 effective November 9, 2026
+    url: https://adminrules.utah.gov/Rule/2243/51/8245/R994-403
+  - kind: statute
+    citation: 26 U.S.C. § 3304(a)(7)
+    url: https://www.law.cornell.edu/uscode/text/26/3304
+  readings:
+    statute: 'Yes. The test applies to "the individual applying for benefits in a successive benefit year", who must have had "subsequent employment since the effective date of the preceding benefit year equal to at least six times the individual''s weekly benefit amount, in insured work". It says nothing about whether the preceding year paid benefits, and subsection (4) lets the department waive by rule only subsections (1)(a) and (b).'
+    other: 'No. The rule says "Intervening covered employment is not required if the claimant did not receive benefits during the preceding benefit year." The federal act asks states for a work condition only for "an individual who has received compensation during his benefit year".'
+  example: 'A claimant''s earlier Utah claim took effect on Sunday, February 16, 2025, on wages from October 2023 to September 2024, with a weekly benefit amount of $300. The claimant claimed only the unpaid waiting week, was paid no benefits that year, and has done no work since it began. A new claim takes effect on Sunday, February 15, 2026. Its base period is October 2024 to September 2025. It holds $7,930 paid in October to December 2024 and $4,070 paid from January 1 to February 15, 2025, all for covered Utah work done in those months. The new weekly benefit amount is $7,930 / 26 = $305, minus $5, or $300. The $12,000 is at least $5,500 and at least 1.5 × $7,930 = $11,895, and was paid in two quarters. The claimant is then out of work for 10 weeks with no earnings. Under the rule there is no test, and 10 weeks less the waiting week pay 9 × $300 = $2,700, below the $3,000 maximum. Under the statute''s words, $0 of covered work is below 6 × $300 = $1,800, so the claimant gets nothing.'
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/ut/dws/unemployment_insurance/ut_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/ut/dws/unemployment_insurance/ut_ui.py
+    prs:
+    - [PR_URL]
+  state: unreviewed
+  note: The model follows the rule, which is in force and fits the federal act. CONTRIBUTING.md sends a regulation that flatly contradicts its statute to the project lead, so this needs a ruling. Paragraph (3) of the rule comes from an amendment proposed in August 2012 (DAR File No. 36619). The Department of Workforce Services' claimant guide (form 04-02-0926) and FAQ do not mention the test. Three web searches found no court or appeals-board decision on it. The rule's use of the lower of the two weekly benefit amounts is not part of this conflict, because the statute does not say which claim's amount to use.
 - id: us-ok:ui-2026-handbook-example-maximum
   program: unemployment-insurance
   years:

@@ -1,0 +1,687 @@
+# Utah Code § 35A-4-403(1)(g)(i) and R994-403-104g: a claimant paid in the preceding
+# benefit year needs covered earnings, for work since that year began, of at least 6
+# times the lower of that year's weekly benefit amount (WBA) and the new one.
+#
+# Unless a case says otherwise, the earlier claim took effect on Sunday, February 16,
+# 2025, on the base period October 2023 to September 2024, and the new one takes
+# effect 52 weeks later, on Sunday, February 15, 2026. The new base period is October
+# 2024 to September 2025, so no wages are used twice. Pay from before the earlier
+# claim can sit in all of October to December 2024 and in January 1 to February 15,
+# 2025. All pay from April 2025 on came after it. Pay from October 1, 2025 on counts
+# toward the test but is outside the base period.
+#
+# Cases 1 to 11, 16 to 18 and 20 to 25 use $7,930 paid in October to December 2024
+# and $4,070 paid from January 1 to February 15, 2025, all for work in those months, so
+# all pay since then is from October 1, 2025 on. High-quarter wages (HQW) are 7,930
+# and base-period wages (BPW) 12,000, which meets 5,500, 1.5 x 7,930 = 11,895 and two
+# quarters. The new WBA is floor(7,930 / 26) - 5 = 300. The maximum benefit is 300 x
+# floor(floor(27% x 12,000) / 300) = 300 x 10 = 3,000. One week is the unpaid waiting
+# week, so 5 weeks out of work pay 4 x 300 = 1,200.
+
+- name: Case 1, the new amount is lower, earnings exactly six times it.
+  period: 2026
+  input:
+    people:
+      person1:
+        ut_ui_high_quarter_wages: 7_930
+        ut_ui_base_period_wages: 12_000
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_800
+    households:
+      household:
+        members: [person1]
+        state_code: UT
+  output:
+    # 6 x min(400, 300) = 1,800, all earned from October to December 2025, outside the
+    # base period. 4 x 300 = 1,200.
+    ut_ui_meets_requalifying_test: true
+    ut_ui_monetarily_eligible: true
+    ut_ui_weekly_benefit_amount: 300
+    ut_ui: 1_200
+
+- name: Case 2, the new amount is lower, earnings one cent short.
+  period: 2026
+  input:
+    people:
+      person1:
+        ut_ui_high_quarter_wages: 7_930
+        ut_ui_base_period_wages: 12_000
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_799.99
+    households:
+      household:
+        members: [person1]
+        state_code: UT
+  output:
+    # 1,799.99 < 1,800. The WBA stays positive, but nothing is paid.
+    ut_ui_meets_requalifying_test: false
+    ut_ui_monetarily_eligible: false
+    ut_ui_weekly_benefit_amount: 300
+    ut_ui: 0
+
+- name: Case 3, the prior amount is lower, earnings exactly six times it.
+  period: 2026
+  input:
+    people:
+      person1:
+        ut_ui_high_quarter_wages: 7_930
+        ut_ui_base_period_wages: 12_000
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 250
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code: UT
+  output:
+    # 6 x min(250, 300) = 1,500, below 6 x 300 = 1,800.
+    ut_ui_meets_requalifying_test: true
+    ut_ui_monetarily_eligible: true
+    ut_ui_weekly_benefit_amount: 300
+    ut_ui: 1_200
+
+- name: Case 4, the prior amount is lower, earnings one cent short.
+  period: 2026
+  input:
+    people:
+      person1:
+        ut_ui_high_quarter_wages: 7_930
+        ut_ui_base_period_wages: 12_000
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 250
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_499.99
+    households:
+      household:
+        members: [person1]
+        state_code: UT
+  output:
+    # 1,499.99 < 1,500.
+    ut_ui_meets_requalifying_test: false
+    ut_ui_monetarily_eligible: false
+    ut_ui_weekly_benefit_amount: 300
+    ut_ui: 0
+
+- name: Case 5, no prior amount entered, earnings exactly six times the new one.
+  period: 2026
+  input:
+    people:
+      person1:
+        ut_ui_high_quarter_wages: 7_930
+        ut_ui_base_period_wages: 12_000
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_800
+    households:
+      household:
+        members: [person1]
+        state_code: UT
+  output:
+    # An incomplete entry: a paid claimant had a weekly benefit amount. The model uses
+    # the new one, 6 x 300 = 1,800.
+    ut_ui_meets_requalifying_test: true
+    ut_ui_monetarily_eligible: true
+    ut_ui_weekly_benefit_amount: 300
+    ut_ui: 1_200
+
+- name: Case 6, no prior amount entered, earnings one cent short.
+  period: 2026
+  input:
+    people:
+      person1:
+        ut_ui_high_quarter_wages: 7_930
+        ut_ui_base_period_wages: 12_000
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_799.99
+    households:
+      household:
+        members: [person1]
+        state_code: UT
+  output:
+    # As Case 5, one cent lower. 6 x 0 = 0 would pass everyone.
+    ut_ui_meets_requalifying_test: false
+    ut_ui_monetarily_eligible: false
+    ut_ui_weekly_benefit_amount: 300
+    ut_ui: 0
+
+- name: Case 7, a first claim, on the default history.
+  period: 2026
+  input:
+    people:
+      person1:
+        ut_ui_high_quarter_wages: 7_930
+        ut_ui_base_period_wages: 12_000
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+    households:
+      household:
+        members: [person1]
+        state_code: UT
+  output:
+    # No earlier benefit year, so no test.
+    ut_ui_meets_requalifying_test: true
+    ut_ui_monetarily_eligible: true
+    ut_ui_weekly_benefit_amount: 300
+    ut_ui: 1_200
+
+- name: Case 8, a prior amount but no paid earlier year.
+  period: 2026
+  input:
+    people:
+      person1:
+        ut_ui_high_quarter_wages: 7_930
+        ut_ui_base_period_wages: 12_000
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+    households:
+      household:
+        members: [person1]
+        state_code: UT
+  output:
+    # The earlier claim was set up at 400 and paid nothing, and only its amount is
+    # entered. The amount alone does not start the test.
+    ut_ui_meets_requalifying_test: true
+    ut_ui_monetarily_eligible: true
+    ut_ui_weekly_benefit_amount: 300
+    ut_ui: 1_200
+
+- name: Case 9, an earlier year that paid nothing, no work since.
+  period: 2026
+  input:
+    people:
+      person1:
+        ut_ui_high_quarter_wages: 7_930
+        ut_ui_base_period_wages: 12_000
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+    households:
+      household:
+        members: [person1]
+        state_code: UT
+  output:
+    # The claimant claimed only the unpaid waiting week in the earlier year.
+    # R994-403-104g(3) lifts the test for a claimant who "did not receive benefits".
+    # The test would need 1,800.
+    ut_ui_meets_requalifying_test: true
+    ut_ui_monetarily_eligible: true
+    ut_ui_weekly_benefit_amount: 300
+    ut_ui: 1_200
+
+- name: Case 10, a claimant marked both as paid and as having an earlier year.
+  period: 2026
+  input:
+    people:
+      person1:
+        ut_ui_high_quarter_wages: 7_930
+        ut_ui_base_period_wages: 12_000
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_799.99
+    households:
+      household:
+        members: [person1]
+        state_code: UT
+  output:
+    # A paid claimant had a benefit year, so both are true in life. 1,799.99 < 1,800.
+    ut_ui_meets_requalifying_test: false
+    ut_ui_monetarily_eligible: false
+    ut_ui_weekly_benefit_amount: 300
+    ut_ui: 0
+
+- name: Case 11, pay from work that is not covered does not count.
+  period: 2026
+  input:
+    people:
+      person1:
+        ut_ui_high_quarter_wages: 7_930
+        ut_ui_base_period_wages: 12_000
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_799.99
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+    households:
+      household:
+        members: [person1]
+        state_code: UT
+  output:
+    # 5,000 is pay from all work since the earlier claim, of which 1,799.99 is
+    # covered. Only covered work counts: 1,799.99 < 1,800.
+    ut_ui_meets_requalifying_test: false
+    ut_ui_monetarily_eligible: false
+    ut_ui_weekly_benefit_amount: 300
+    ut_ui: 0
+
+- name: Case 12, base-period wages one cent below $5,500, and exactly $5,500.
+  period: 2026
+  input:
+    people:
+      person1:
+        ut_ui_high_quarter_wages: 3_000
+        ut_ui_base_period_wages: 5_499.99
+        ut_ui_quarters_with_wages: 3
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 999.99
+      person2:
+        ut_ui_high_quarter_wages: 3_000
+        ut_ui_base_period_wages: 5_500
+        ut_ui_quarters_with_wages: 3
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: UT
+  output:
+    # Each was paid 3,000 in October to December 2024, 1,500 from January 1 to
+    # February 15, 2025, and the rest in April to June 2025, for work in those months.
+    # WBA = floor(3,000 / 26) - 5 = 110, so the test needs 660, and both pass with more
+    # than that, not exactly at it. Both meet 1.5 x 3,000 = 4,500 and two quarters. The
+    # first fails only the 5,500 minimum. Maximum = 110 x floor(1,485 / 110) = 110 x 13
+    # = 1,430; 4 x 110 = 440.
+    ut_ui_meets_requalifying_test: [true, true]
+    ut_ui_monetarily_eligible: [false, true]
+    ut_ui_weekly_benefit_amount: [110, 110]
+    ut_ui: [0, 440]
+
+- name: Case 13, base-period wages at 1.5 times the high quarter and one cent below.
+  period: 2026
+  input:
+    people:
+      person1:
+        ut_ui_high_quarter_wages: 8_000
+        ut_ui_base_period_wages: 11_999.99
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 350
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_812
+      person2:
+        ut_ui_high_quarter_wages: 8_000
+        ut_ui_base_period_wages: 12_000
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 350
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_812
+    households:
+      household:
+        members: [person1, person2]
+        state_code: UT
+  output:
+    # Each was paid 8,000 in October to December 2024, the rest from January 1 to
+    # February 15, 2025, for work in those months, and 1,812 in October to December
+    # 2025. WBA = floor(8,000 / 26) - 5 = 302, so the test needs 6 x 302 = 1,812, and
+    # both meet it. 1.5 x 8,000 = 12,000, which the first misses. Maximum = 302 x
+    # floor(3,240 / 302) = 3,020; 4 x 302 = 1,208.
+    ut_ui_meets_requalifying_test: [true, true]
+    ut_ui_monetarily_eligible: [false, true]
+    ut_ui_weekly_benefit_amount: [302, 302]
+    ut_ui: [0, 1_208]
+
+- name: Case 14, wage records that cannot happen, for claimants who pass the new test.
+  period: 2026
+  input:
+    people:
+      person1:
+        ut_ui_high_quarter_wages: 7_930
+        ut_ui_base_period_wages: 12_000
+        ut_ui_quarters_with_wages: 1
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_800
+      person2:
+        ut_ui_high_quarter_wages: 7_930
+        ut_ui_base_period_wages: 16_000
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_800
+      person3:
+        ut_ui_high_quarter_wages: 7_930
+        ut_ui_base_period_wages: 12_000
+        ut_ui_quarters_with_wages: 5
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_800
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: UT
+  output:
+    # Deliberately conflicting inputs. The first has wages in 1 quarter, but BPW of at
+    # least 1.5 x HQW needs a second one, so the two-quarter test cannot fail alone in
+    # a real record. The second has 16,000 in 2 quarters of at most 7,930 = 15,860.
+    # The third has 5 quarters in a four-quarter base period.
+    ut_ui_meets_requalifying_test: [true, true, true]
+    ut_ui_monetarily_eligible: [false, false, false]
+    ut_ui: [0, 0, 0]
+
+- name: Case 15, a new amount of zero fails a paid claimant.
+  period: 2026
+  input:
+    people:
+      person1:
+        ut_ui_high_quarter_wages: 100
+        ut_ui_base_period_wages: 150
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 250
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+    households:
+      household:
+        members: [person1]
+        state_code: UT
+  output:
+    # Paid 100 in October to December 2024 and 50 in January 2025. WBA = max(floor(100
+    # / 26) - 5, 0) = 0, so the lower amount is 0 and 6 x 0 does not pass. 150 is also
+    # below 5,500.
+    ut_ui_meets_requalifying_test: false
+    ut_ui_monetarily_eligible: false
+    ut_ui_weekly_benefit_amount: 0
+    ut_ui: 0
+
+- name: Case 16, earnings since the earlier claim run past filing.
+  period: 2026
+  input:
+    people:
+      person1:
+        ut_ui_high_quarter_wages: 7_930
+        ut_ui_base_period_wages: 12_000
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: 3
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_800
+    households:
+      household:
+        members: [person1]
+        state_code: UT
+  output:
+    # At filing the claimant had earned 1,500. 300 more by mid-March 2026 meets the
+    # test, and the claimant proves it the week after, with no earnings from then on.
+    # weeks_unemployed holds only the 3 weeks from the week of proof on: 2 x 300 = 600.
+    ut_ui_meets_requalifying_test: true
+    ut_ui_monetarily_eligible: true
+    ut_ui_weekly_benefit_amount: 300
+    ut_ui: 600
+
+- name: Case 17, two claimants in one household, one short and one on a first claim.
+  period: 2026
+  input:
+    people:
+      person1:
+        ut_ui_high_quarter_wages: 7_930
+        ut_ui_base_period_wages: 12_000
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_799.99
+      person2:
+        ut_ui_high_quarter_wages: 7_930
+        ut_ui_base_period_wages: 12_000
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+    households:
+      household:
+        members: [person1, person2]
+        state_code: UT
+  output:
+    # The first is as Case 2 and the second as Case 7. Neither changes the other.
+    ut_ui_meets_requalifying_test: [false, true]
+    ut_ui_monetarily_eligible: [false, true]
+    ut_ui_weekly_benefit_amount: [300, 300]
+    ut_ui: [0, 1_200]
+
+- name: Case 18, equal prior and new amounts, with part-time earnings while claiming.
+  period: 2026
+  input:
+    people:
+      person1:
+        ut_ui_high_quarter_wages: 7_930
+        ut_ui_base_period_wages: 12_000
+        ut_ui_quarters_with_wages: 2
+        ut_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_800
+    households:
+      household:
+        members: [person1]
+        state_code: UT
+  output:
+    # 6 x 300 = 1,800. Earnings of 150 a week are 60 over the 30% disregard of 90, so
+    # each week pays 240: 4 x 240 = 960.
+    ut_ui_meets_requalifying_test: true
+    ut_ui_monetarily_eligible: true
+    ut_ui_weekly_benefit_amount: 300
+    ut_ui_weekly_payable: 240
+    ut_ui: 960
+
+- name: Case 19, the $806 maximum sets the test, exactly there and one cent short.
+  period: 2026
+  input:
+    people:
+      person1:
+        ut_ui_high_quarter_wages: 22_000
+        ut_ui_base_period_wages: 33_000
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_836
+      person2:
+        ut_ui_high_quarter_wages: 22_000
+        ut_ui_base_period_wages: 33_000
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_835.99
+    households:
+      household:
+        members: [person1, person2]
+        state_code: UT
+  output:
+    # An incomplete entry, as Case 5. Each was paid 22,000 in October to December
+    # 2024, 11,000 from January 1 to February 15, 2025, and the rest in October to
+    # December 2025. floor(22,000 / 26) - 5 = 841, capped at 806, so the test needs 6
+    # x 806 = 4,836, not 5,046. 33,000 = 1.5 x 22,000. Maximum = 806 x floor(8,910 /
+    # 806) = 806 x 11 = 8,866; 4 x 806 = 3,224.
+    ut_ui_meets_requalifying_test: [true, false]
+    ut_ui_monetarily_eligible: [true, false]
+    ut_ui_weekly_benefit_amount: [806, 806]
+    ut_ui: [3_224, 0]
+
+- name: Case 20, carry-over only, the history keeps the same dollars in 2027.
+  period: 2027
+  input:
+    people:
+      person1:
+        ut_ui_high_quarter_wages: {2026: 7_930}
+        ut_ui_base_period_wages: {2026: 12_000}
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: {2026: 5}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 250}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_500}
+      person2:
+        ut_ui_high_quarter_wages: {2026: 7_930}
+        ut_ui_base_period_wages: {2026: 12_000}
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: {2026: 5}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 250}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_499.99}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: UT, 2027: UT}
+  output:
+    # This checks only how entered values carry over. The base-period wages grow with
+    # incomes, so the new WBA is at least 300 and the lower amount stays 250: 6 x 250
+    # = 1,500. If the earnings grew too, the second claimant would pass.
+    unemployment_insurance_received_in_prior_benefit_year: [true, true]
+    unemployment_insurance_prior_weekly_benefit_amount: [250, 250]
+    unemployment_insurance_insured_wages_since_prior_benefit_year: [1_500, 1_499.99]
+    ut_ui_meets_requalifying_test: [true, false]
+
+- name: Case 21, carry-over only, base-period wages left to grow raise the test.
+  period: 2027
+  input:
+    people:
+      person1:
+        ut_ui_high_quarter_wages: {2026: 7_930}
+        ut_ui_base_period_wages: {2026: 12_000}
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: {2026: 5}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 400}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_800}
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: UT, 2027: UT}
+  output:
+    # The claimant in Case 1 with nothing entered for 2027, which ut_ui warns against.
+    # Growth of 0.33% or more takes HQW to 7,956 and the WBA to 301, so the test needs
+    # at least 1,806.
+    ut_ui_meets_requalifying_test: false
+    ut_ui_monetarily_eligible: false
+    ut_ui: 0
+
+- name: Case 22, a claim continued into 2027 with its base-period wages entered again.
+  period: 2027
+  input:
+    people:
+      person1:
+        ut_ui_high_quarter_wages: {2026: 7_930, 2027: 7_930}
+        ut_ui_base_period_wages: {2026: 12_000, 2027: 12_000}
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: {2026: 5, 2027: 3}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 400}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_800}
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: UT, 2027: UT}
+  output:
+    # The claimant in Case 1, whose benefit year runs to February 13, 2027, claims 3
+    # weeks in January 2027. The WBA stays 300 and the test 1,800. The model charges a
+    # new waiting week: 2 x 300 = 600.
+    ut_ui_meets_requalifying_test: true
+    ut_ui_monetarily_eligible: true
+    ut_ui_weekly_benefit_amount: 300
+    ut_ui: 600
+
+- name: Case 23, a claimant short in 2026 passes in 2027 on later work.
+  period: 2027
+  input:
+    people:
+      person1:
+        ut_ui_high_quarter_wages: {2026: 7_930, 2027: 7_930}
+        ut_ui_base_period_wages: {2026: 12_000, 2027: 12_000}
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: {2026: 5, 2027: 3}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 400}
+        unemployment_insurance_insured_wages_since_prior_benefit_year:
+          2026: 1_500
+          2027: 1_800
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: UT, 2027: UT}
+  output:
+    # The claimant had earned 1,500 by the end of 2026, short of 1,800, so the claim
+    # paid nothing that year. The claimant earns 300 more in early January 2027 and
+    # proves it the week after, with no earnings from then on. The 3 weeks from the
+    # week of proof on, before the benefit year ends on February 13, 2027, pay 2 x 300
+    # = 600.
+    ut_ui_meets_requalifying_test: true
+    ut_ui_monetarily_eligible: true
+    ut_ui_weekly_benefit_amount: 300
+    ut_ui: 600
+
+- name: Case 24, a paid claimant with no wages entered gets nothing.
+  period: 2026
+  input:
+    people:
+      person1:
+        ut_ui_high_quarter_wages: 7_930
+        ut_ui_base_period_wages: 12_000
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+    households:
+      household:
+        members: [person1]
+        state_code: UT
+  output:
+    # The claimant in Case 1 with no work since the earlier claim began: 0 < 1,800.
+    ut_ui_meets_requalifying_test: false
+    ut_ui_monetarily_eligible: false
+    ut_ui_weekly_benefit_amount: 300
+    ut_ui: 0
+
+- name: Case 25, amounts are compared in whole cents.
+  period: 2026
+  input:
+    people:
+      person1:
+        ut_ui_high_quarter_wages: 7_930
+        ut_ui_base_period_wages: 12_000
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200.10
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200.60
+      person2:
+        ut_ui_high_quarter_wages: 7_930
+        ut_ui_base_period_wages: 12_000
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200.40
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_202.39
+    households:
+      household:
+        members: [person1, person2]
+        state_code: UT
+  output:
+    # Deliberately impossible prior amounts, since the statute's formula disregards any
+    # fraction of $1. They check only the rounding. 6 x 200.10 = 1,200.60, met exactly.
+    # 6 x 200.40 = 1,202.40, missed by one cent. 4 x 300 = 1,200.
+    ut_ui_meets_requalifying_test: [true, false]
+    ut_ui_monetarily_eligible: [true, false]
+    ut_ui_weekly_benefit_amount: [300, 300]
+    ut_ui: [1_200, 0]
