@@ -149,7 +149,7 @@
 # 460; 20,031-50,080, 380.
 # https://www.pacodeandbulletin.gov/secure/pabulletin/data/vol56/56-30/56_30_not.pdf#page=63
 
-- name: Case 8, each 2026 income band pays its maximum rebate from its first dollar to its last.
+- name: Case 8, the maximum rebate steps down one dollar above each 2026 income limit.
   period: 2026
   input:
     people:
@@ -204,8 +204,8 @@
         members: [person1]
         state_code: PA
   output:
-    # Half of 24,000 + 37,000 = 49,000, over the 2025 limit of 48,110 and under
-    # the 2026 limit of 50,080.
+    # Half of Social Security plus the pension: 24,000 / 2 + 37,000 = 49,000,
+    # over the 2025 limit of 48,110 and under the 2026 limit of 50,080.
     pa_property_tax_or_rent_rebate_income: 49_000
     # The band's 380 is below 20% of rent, 0.2 * 12,000 = 2,400.
     pa_property_tax_or_rent_rebate: 380
