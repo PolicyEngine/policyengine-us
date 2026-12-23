@@ -21,37 +21,50 @@ class fl_ui(Variable):
     for that service of at least 3 times her or his weekly benefit amount as
     determined for her or his current benefit year" (§ 443.091(2)). A claimant
     who falls short gets no benefits, but fl_ui_weekly_benefit_amount stays
-    positive, because base-period wages alone set up the benefit year
-    (§ 443.111(2)). Enter that history in
+    positive, because the pay test is not a condition for setting up the
+    benefit year (§§ 443.036(9) and 443.111(2)). Enter that history in
     unemployment_insurance_received_in_prior_benefit_year and
     unemployment_insurance_wages_since_prior_benefit_year; insured wages
     entered in unemployment_insurance_insured_wages_since_prior_benefit_year
     count too. The defaults describe a first claim.
     - Which earlier year: the last one that paid benefits under Florida's law,
-      a combined-wage claim that Florida paid included (20 C.F.R.
-      § 616.8(a)). A year that paid nothing, or in which the claimant served
-      only the unpaid waiting week, does not trigger the test, and neither
-      does another state's. The law does not settle whether a year counts if
-      its benefits were later repaid.
+      a combined-wage claim that Florida paid included (20 C.F.R. § 616.8(a)).
+      If the most recent year paid nothing but an older one did, look past it:
+      mark unemployment_insurance_received_in_prior_benefit_year true and
+      count pay from the start of the year that paid. A year that paid only
+      short-time compensation counts, because § 443.036(8) defines benefits as
+      money payable under the chapter. A year that paid nothing, or in which
+      the claimant served only the unpaid waiting week, does not trigger the
+      test, and neither does another state's. The law does not settle whether
+      a year counts if its benefits were later repaid.
     - Weekly benefit amount: the new claim's, which the model computes.
       Florida does not use unemployment_insurance_prior_weekly_benefit_amount.
     - Pay to count: pay for any work done since that year began, in any state,
       whether or not unemployment insurance covers the job. The statute says
       "earned", so include pay that is not yet paid. Include part-time pay
       earned while drawing benefits. That year normally began on the Sunday of
-      the week its claim was filed (§ 443.036(9)); the Department of Revenue's
-      employer guide counts from the filing date instead (source-conflict
-      candidate us-fl:ui-requalifying-start-date).
+      the week its claim was filed (§ 443.036(9) and Fla. Admin. Code r.
+      73B-11.011(16)); the Department of Revenue's employer guide counts from
+      the filing date instead (source-conflict candidate
+      us-fl:ui-requalifying-start-date).
     - Self-employment: include pay for your own services. The statute counts
       service that is not employment. An appellate court left out $40 of a
-      $150 payment that covered pool chemicals (666 So. 2d 254, 1996). Whether
-      other business costs come out is not settled.
-    - Pay to leave out: pay for work done before that year began.
-    - Not settled: severance, vacation, sick, holiday and bonus pay, and back
-      pay for time not worked. The statute asks for pay for service performed.
-      But an appellate court counted two weeks' wages in lieu of notice that
-      the agency had already assigned to weeks inside the earlier year (358
-      So. 2d 115, 1978). The model counts whatever is entered.
+      $150 payment that covered pool chemicals (666 So. 2d 254, 1996). Its
+      reasoning, that the statute looks to the service performed and not the
+      expenses incurred, points to leaving out other costs too, but we found
+      no decision that does.
+    - Pay to leave out: pay for work done before that year began, and any part
+      of a payment that covers supplies.
+    - Bonuses: include one for work done since that year began. The statute
+      does not define remuneration, but § 443.1217(1) names bonuses in
+      defining wages.
+    - Not settled: severance, vacation, sick and holiday pay, and back pay for
+      time not worked. The statute asks for pay for service performed, though
+      § 443.1217(1) names back pay awards in defining wages. An appellate
+      court counted two weeks' wages in lieu of notice that the agency had
+      already assigned to weeks inside the earlier year, and held the agency
+      estopped from treating them otherwise (358 So. 2d 115, 1978). The model
+      counts whatever is entered.
     - Work after the new claim is filed: the statute sets no end date, so
       count it. If later work is what meets the test, count in
       weeks_unemployed only the weeks from then on, the unpaid waiting week
@@ -60,18 +73,22 @@ class fl_ui(Variable):
     - The claim-history inputs carry over: a later year without its own values
       keeps the last ones entered, in the same dollars. For a claim that
       continues past January 1, keep the history it was filed with, and do not
-      mark its own benefit year as an earlier one. For a different claim,
-      enter that claim's own history, or set the history inputs to false and
-      zero if it is a first claim.
+      mark its own benefit year as an earlier one. Enter its base-period wages
+      again too: unlike the pay since the earlier year, they grow with incomes
+      when carried over, which can raise the weekly benefit amount and so the
+      test. For a different claim, enter that claim's own history, or set the
+      history inputs to false and zero if it is a first claim.
 
     Not modeled: non-monetary eligibility (including the less-than-full-time
     requirement for partial unemployment), disqualifications, offsets for
     pensions, severance and workers' compensation, child support withholding,
     Extended Benefits, training extensions, work sharing (short-time
     compensation), combined-wage claims, allocation of irregular pay to weeks
-    and quarters, and multiple spells or claims spanning benefit years.
-    Assumes one claim established in the modeled calendar year and constant
-    weekly earnings during the unemployment spell.
+    and quarters, the exclusion from the maximum benefit of wages from an
+    employer not yet covered when the benefit year began (§ 443.111(5)(d)),
+    and multiple spells or claims spanning benefit years. Assumes one claim
+    established in the modeled calendar year and constant weekly earnings
+    during the unemployment spell.
 
     Microsim limitation: the wage, quarter and claim-history inputs default to
     zero or false and are not imputed in the national dataset, so the program
@@ -89,6 +106,8 @@ class fl_ui(Variable):
         "https://www.flsenate.gov/Laws/Statutes/2026/443.111",
         "https://www.flsenate.gov/Laws/Statutes/2026/443.091",
         "https://www.flsenate.gov/Laws/Statutes/2026/443.036",
+        "https://www.flsenate.gov/Laws/Statutes/2026/443.1217",
+        "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-73B-11-011",
         # Which pay counts toward the § 443.091(2) test
         "https://static.case.law/so2d/666/cases/0254-01.json",
         "https://static.case.law/so2d/358/cases/0115-01.json",

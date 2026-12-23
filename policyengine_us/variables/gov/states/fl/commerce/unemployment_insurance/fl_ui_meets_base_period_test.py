@@ -16,8 +16,9 @@ class fl_ui_meets_base_period_test(Variable):
     _ui_wage_records module docstring. This is an input-consistency check, not
     a statutory test. High-quarter wages left at zero make the claimant
     ineligible. All three inputs must come from one assignment of wages to
-    quarters, either as employers reported them or as reassigned to the quarter
-    earned under Fla. Admin. Code r. 73B-11.016(1)(b); a record that mixes the
+    quarters, either as employers reported them or as reassigned to the
+    quarter earned under Fla. Admin. Code r. 73B-11.016(1)(b), which lets
+    reassigned wages be used in only one base period; a record that mixes the
     two can fail the check.
     """
 
@@ -29,6 +30,7 @@ class fl_ui_meets_base_period_test(Variable):
     reference = (
         "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0400-0499/0443/Sections/0443.111.html",
         "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0400-0499/0443/Sections/0443.091.html",
+        "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-73B-11-016",
     )
 
     def formula_2026_01_01(person, period, parameters):

@@ -291,7 +291,7 @@
     # larger is 825.
     fl_ui_meets_requalifying_test: true
 
-- name: Case 15, fails only the $3,400 base-period minimum.
+- name: Case 15, base-period wages one cent below the $3,400 minimum.
   period: 2026
   input:
     people:
@@ -308,12 +308,14 @@
         state_code: FL
   output:
     # 3,399.99 meets 1.5 x 2,000 = 3,000 but not 3,400.
+    # With no weekly benefit amount to multiply, the requalifying test fails too.
     fl_ui_meets_base_period_test: false
+    fl_ui_meets_requalifying_test: false
     fl_ui_monetarily_eligible: false
     fl_ui_weekly_benefit_amount: 0
     fl_ui: 0
 
-- name: Case 16, fails only the 1.5 x high-quarter test.
+- name: Case 16, base-period wages one cent below 1.5 x high-quarter wages.
   period: 2026
   input:
     people:
@@ -330,7 +332,9 @@
         state_code: FL
   output:
     # 5,999.99 < 1.5 x 4,000 = 6,000.
+    # With no weekly benefit amount to multiply, the requalifying test fails too.
     fl_ui_meets_base_period_test: false
+    fl_ui_meets_requalifying_test: false
     fl_ui_monetarily_eligible: false
     fl_ui_weekly_benefit_amount: 0
     fl_ui: 0
@@ -353,7 +357,9 @@
   output:
     # One quarter is below the two required. It fails the 1.5 test as well, as wages
     # in one quarter always do.
+    # With no weekly benefit amount to multiply, the requalifying test fails too.
     fl_ui_meets_base_period_test: false
+    fl_ui_meets_requalifying_test: false
     fl_ui_monetarily_eligible: false
     fl_ui_weekly_benefit_amount: 0
     fl_ui: 0
@@ -405,3 +411,44 @@
     fl_ui_weekly_benefit_amount: [275, 275]
     fl_ui_meets_requalifying_test: [false, true]
     fl_ui_monetarily_eligible: [false, true]
+
+- name: Case 20, a claim continued into 2027 with its base-period wages entered again keeps its test.
+  period: 2027
+  input:
+    people:
+      person1:
+        fl_ui_high_quarter_wages: {2026: 2_600, 2027: 2_600}
+        fl_ui_base_period_wages: {2026: 5_200, 2027: 5_200}
+        fl_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_wages_since_prior_benefit_year: {2026: 300}
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: FL, 2027: FL}
+  output:
+    # 2,600 / 26 = 100 and 3 x 100 = 300, as in Case 3.
+    fl_ui_weekly_benefit_amount: 100
+    fl_ui_meets_requalifying_test: true
+
+- name: Case 21, a requalified claimant with part-time earnings.
+  period: 2026
+  input:
+    people:
+      person1:
+        fl_ui_high_quarter_wages: 2_000
+        fl_ui_base_period_wages: 3_400
+        fl_ui_quarters_with_wages: 2
+        fl_ui_gross_weekly_earnings: 70
+        weeks_unemployed: 6
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 228
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    # 2,000 / 26 = 76.92, rounded down to 76. 3 x 76 = 228.
+    # Weekly payable: 76 - (70 - 8 x 7.25) = 64. (6 - 1) x 64 = 320, below 3,400 / 4.
+    fl_ui_meets_requalifying_test: true
+    fl_ui: 320
