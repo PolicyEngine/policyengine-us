@@ -1,3 +1,10 @@
+## [2.243.3] - 2026-12-23
+
+### Fixed
+
+- In Vermont, a child care subsidy payment above one child's bill no longer pays a sibling's bill when the household enters each child's charge or reports free care for a child. A family that enters one bill for all its children now keeps that bill when another family in the simulation enters charges.
+
+
 ## [2.243.2] - 2026-12-23
 
 ### Fixed
