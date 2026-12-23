@@ -31,15 +31,18 @@ class fl_ui(Variable):
       a combined-wage claim that Florida paid included (20 C.F.R. § 616.8(a)).
       If the most recent year paid nothing but an older one did, look past it:
       mark unemployment_insurance_received_in_prior_benefit_year true and
-      count pay from the start of the year that paid. A year that paid only
-      short-time compensation counts, because § 443.036(8) defines benefits as
-      money payable under the chapter. A year that paid nothing, or in which
-      the claimant served only the unpaid waiting week, does not trigger the
-      test, and neither does another state's. The law does not settle whether
+      count pay from the start of the year that paid. That is our reading of
+      "during which she or he received benefits"; we found no decision on it.
+      A year that paid nothing, or in which the claimant served only the
+      unpaid waiting week, does not trigger the test. Because § 443.036(8)
+      defines benefits as money payable "as provided in this chapter", we read
+      a year that paid only short-time compensation as counting, and another
+      state's year as not counting. The law does not settle whether
       a year counts if its benefits were later repaid.
     - Weekly benefit amount: the new claim's, which the model computes. If the
       state later corrects the wages behind it, enter the corrected
-      base-period wages and quarters, and the test moves with them. Florida
+      fl_ui_high_quarter_wages, fl_ui_base_period_wages and
+      fl_ui_quarters_with_wages, and the test moves with them. Florida
       does not use unemployment_insurance_prior_weekly_benefit_amount.
     - Pay to count: pay for any work done since that year began, in any state,
       whether or not unemployment insurance covers the job. The statute says
@@ -74,15 +77,16 @@ class fl_ui(Variable):
     - The claim-history inputs carry over: a later year without its own values
       keeps the last ones entered, in the same dollars. For a claim that
       continues past January 1, keep describing the same earlier benefit year,
-      add pay earned since then to the total, and do not mark the claim's own
-      benefit year as an earlier one. Enter its base-period wages
-      again too: unlike the pay since the earlier year, they grow with incomes
-      when carried over, which can raise the weekly benefit amount and so the
-      test. These steps keep this test right, but not the payments: the model
-      charges a new waiting week and gives a new maximum benefit in each
-      calendar year, whatever the claim has already used. For a different
-      claim, enter that claim's own history, or set the history inputs to false
-      and zero if it is a first claim.
+      add to the total any pay earned after the entry was made, and do not
+      mark the claim's own benefit year as an earlier one. Enter
+      fl_ui_high_quarter_wages and fl_ui_base_period_wages again too: unlike
+      the pay since the earlier year, they grow with incomes when carried
+      over, which can raise the weekly benefit amount and so the test. These
+      steps keep this test right, but not the payments: the model charges a
+      new waiting week and gives a new maximum benefit in each calendar year,
+      whatever the claim has already used. For a different claim, enter that
+      claim's own history, or set the history inputs to false and zero if no
+      earlier year paid benefits under Florida's law.
 
     Not modeled: non-monetary eligibility (including the less-than-full-time
     requirement for partial unemployment), disqualifications, offsets for
@@ -97,8 +101,8 @@ class fl_ui(Variable):
 
     Microsim limitation: the wage, quarter and claim-history inputs default to
     zero or false and are not imputed in the national dataset, so the program
-    is inert in dataset runs and produces nonzero benefits only when those
-    inputs are supplied.
+    is inert in dataset runs and produces nonzero benefits only when the wage
+    and quarter inputs are supplied.
     """
 
     value_type = float

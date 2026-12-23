@@ -109,7 +109,8 @@
         state_code: FL
   output:
     # 6,317.03 / 26 = 242.96..., rounded down to 242. 3 x 242 = 726; without the
-    # rounding, 3 x 6,317.03 / 26 = 728.89 would fail. 12 x 242 = 2,904, below 11,794.83 / 4 = 2,948.71.
+    # rounding, 3 x 6,317.03 / 26 = 728.89 would fail.
+    # 12 x 242 = 2,904, below 11,794.83 / 4 = 2,948.71.
     fl_ui_meets_requalifying_test: true
     fl_ui: 2_904
 
@@ -405,6 +406,8 @@
         members: [person1, person2]
         state_code: {2026: FL, 2028: FL}
   output:
+    # This checks only how the inputs carry over: a real 2028 claim needs its own
+    # history.
     # The pay does not grow with incomes as other dollar inputs do. The new weekly
     # benefit amount stays at its 275 maximum, so the test is still 825.
     unemployment_insurance_wages_since_prior_benefit_year: [824.99, 825]
