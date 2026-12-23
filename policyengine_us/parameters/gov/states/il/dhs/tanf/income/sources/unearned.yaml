@@ -17,6 +17,9 @@ values:
     # petty income, such as cash gifts and prizes. No input singles out petty
     # income. financial_assistance is help from friends or relatives, which PM
     # 08-01-07-e budgets, so it counts in full.
+    # NOTE: PM 08-01-07-d budgets money in a child's custodial (UTMA) account
+    # only when it is paid to the child. No input separates that account's
+    # interest, dividends or sale profit, so they count in full.
     - social_security
     - railroad_benefits
     - veterans_benefits
@@ -59,5 +62,7 @@ metadata:
       href: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-112.110
     - title: IDHS Policy Manual, PM 08-01-07-c - Government Benefits/Private Pensions/Union Benefits
       href: https://www.dhs.state.il.us/page.aspx?item=15286
+    - title: IDHS Policy Manual, PM 08-01-07-d - Uniform Transfers to Minors Act
+      href: https://www.dhs.state.il.us/page.aspx?item=15288
     - title: IDHS Policy Manual, PM 08-01-07-e - Contributions
       href: https://www.dhs.state.il.us/page.aspx?item=15290

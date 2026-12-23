@@ -18,6 +18,7 @@ class il_tanf_countable_earned_income_for_grant_calculation(Variable):
         "https://www.dhs.state.il.us/page.aspx?item=15882",
         "https://www.dhs.state.il.us/page.aspx?item=15884",  # PM 10-04-02
         "https://www.dhs.state.il.us/page.aspx?item=15885",
+        "https://www.dhs.state.il.us/page.aspx?item=15745",  # PM 09-02-00
     )
     defined_for = StateCode.IL
 
@@ -55,8 +56,8 @@ class il_tanf_countable_earned_income_for_grant_calculation(Variable):
 
         # WAG 10-04-02 counts excluded dependents under 18 for diversion
         # without adding them to the payable assistance unit. PM 10-04-02 diverts
-        # for a child "for whom the person is responsible". The model reads that
-        # as leaving out a foster child, which no cited rule states.
+        # for a child "for whom the person is responsible". PM 09-02-00 makes only
+        # parents responsible for a child's support, so a foster child takes no share.
         excluded_child = (
             person("is_tax_unit_dependent", period)
             & (person("age_in_month", period) < p.age_threshold.minor_child)

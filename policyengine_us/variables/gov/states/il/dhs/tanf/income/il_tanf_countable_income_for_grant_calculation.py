@@ -11,6 +11,7 @@ class il_tanf_countable_income_for_grant_calculation(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
+        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-112.155",
         "https://www.dhs.state.il.us/page.aspx?item=15864",
         "https://www.dhs.state.il.us/page.aspx?item=15865",
     )

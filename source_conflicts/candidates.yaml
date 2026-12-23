@@ -7016,9 +7016,48 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11422
   state: open
   note: Not ruled. PE-US follows the manual and counts financial_assistance (help from friends or relatives) in full. No
-    input singles out gifts or prizes, so it doesn't model the exemption for them (issue 11363, item 3). This file's
+    input singles out gifts or prizes, so it doesn't model the exemption for them (issue 11363, item 3). For the same input
+    in Illinois LIHEAP, the rule's word "Gifts" was followed over the manual (us-il:liheap-cash-gifts). This file's
     "conflicting-source" means following a source against a statute, and here a regulation and a manual differ, so
     follows is "unknown". Whether the Axiom corpus holds these texts was not checked, and no captures were added.
+- id: us-il:tanf-disability-disregard-child-payments
+  program: tanf
+  years:
+    from: 2024
+    type: calendar
+    note: The regulation was checked only as amended effective March 8, 2024.
+  question: Does Illinois TANF disregard a child's disability-based payment, such as Social Security paid because a parent
+    is disabled, up to the one-person SSI payment level, or only a parent's payment for the parent's own disability?
+  sources:
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 112.110(aa)
+    url: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-112.110
+  - kind: manual
+    citation: IDHS Policy Manual PM 08-01-07-c, Government Benefits/Private Pensions/Union Benefits
+    url: https://www.dhs.state.il.us/page.aspx?item=15286
+  - kind: plan
+    citation: Illinois TANF State Plan, January 1, 2023 to June 30, 2025
+    url: https://www.dhs.state.il.us/page.aspx?item=172771
+  readings:
+    statute: No statute is supplied; the regulation says "Payments based on disability status are disregarded in an amount
+      up to the Supplemental Security Income (SSI) payment level for one person with no income". It doesn't say whose
+      payments.
+    other: PM 08-01-07-c says "This disregard only applies to a parent of a child included in the TANF unit". The State
+      Plan disregards "Payments based on the disability status of a parent in the home" and doesn't say who receives them.
+  example: In October 2026 a mother and child have no income but the $400 a month that the child gets on an absent father's
+    Social Security disability record. The grant is $231 if the payment counts, and $631 if the disregard (up to $994)
+    covers it.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/states/il/dhs/tanf/income/sources/unearned.yaml
+    - policyengine_us/variables/gov/states/il/dhs/tanf/income/unearned/il_tanf_countable_unearned_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11422
+  state: open
+  note: Not ruled. PE-US follows the manual and counts a child's disability-based payments in full. Survivors benefits are
+    not based on disability, so they count on either reading. The model also counts a parent's own disability payments in
+    full, which both sources disregard in part (issue 11363, item 1). No captures were added.
 - id: us-il:ui-spouse-and-child-allowances
   program: unemployment-insurance
   years:

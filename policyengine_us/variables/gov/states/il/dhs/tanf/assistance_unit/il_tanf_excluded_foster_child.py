@@ -16,11 +16,16 @@ class il_tanf_excluded_foster_child(Variable):
         "except in Independent Living, and that child's own children. No input "
         "records the assistance or the living arrangement, so is_in_foster_care "
         "stands in for the assistance and not being a tax dependent stands in "
-        "for Independent Living. A foster child's own child is found only when "
+        "for Independent Living. 112.148(b) counts DCFS Independent Living "
+        "payments as the youth's unearned income, and no input holds them. A "
+        "minor counts as a dependent unless is_tax_unit_head is entered, so "
+        "enter it for a youth under 18 in Independent Living. A "
+        "foster child's own child is found only when "
         "parent_1_id or parent_2_id names the foster child. Without those links "
         "the model treats that child like any other dependent."
     )
     reference = (
+        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-112.148",  # (a), (b)
         "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-112.300",  # (h)
         "https://www.dhs.state.il.us/page.aspx?item=13484",  # PM 04-01-02-a
     )

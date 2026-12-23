@@ -9,6 +9,7 @@ class il_tanf_farm_rent_profit(Variable):
     definition_period = MONTH
     defined_for = StateCode.IL
     reference = (
+        "https://www.dhs.state.il.us/page.aspx?item=15297",  # PM 08-01-07-h
         "https://www.dhs.state.il.us/page.aspx?item=15195",  # PM 08-01-01-b
         "https://www.dhs.state.il.us/page.aspx?item=15196",  # WAG 08-01-01-b
     )

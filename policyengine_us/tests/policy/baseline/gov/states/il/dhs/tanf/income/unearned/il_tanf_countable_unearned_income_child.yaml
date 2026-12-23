@@ -47,6 +47,60 @@
     # $631 - $500 = $131.
     il_tanf: 131
 
+- name: IDHS's example of a half-brother with survivors benefits
+  period: 2026-10
+  input:
+    people:
+      mother: {age: {2026: 36}}
+      father: {age: {2026: 38}}
+      child: *child
+      sibling: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}}
+      half_brother:
+        age: {2026: 12}
+        is_tax_unit_dependent: {2026: true}
+        social_security_survivors: {2026: 3_360}
+    tax_units:
+      tax_unit: {members: [mother, father, child, sibling, half_brother]}
+    spm_units:
+      spm_unit: {members: [mother, father, child, sibling, half_brother]}
+    households:
+      household:
+        members: [mother, father, child, sibling, half_brother]
+        state_code: {2026: IL}
+  output:
+    # WAG 08-01-04, Example 1: "Budget his $280 in SSA benefits against the
+    # 5-person Payment Level of $1,128." $3,360 / 12 = $280.
+    il_tanf_assistance_unit_size: 5
+    il_tanf_countable_income_for_initial_eligibility: 280
+    il_tanf_countable_income_for_grant_calculation: 280
+    # $1,128 - $280 = $848.
+    il_tanf: 848
+
+- name: Exclude the interest of an ineligible noncitizen child
+  period: 2026-10
+  input:
+    people:
+      parent: *parent
+      child: *child
+      noncitizen_child:
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: UNDOCUMENTED}
+        taxable_interest_income: {2026: 8_400}
+    tax_units:
+      tax_unit: {members: [parent, child, noncitizen_child]}
+    spm_units:
+      spm_unit: {members: [parent, child, noncitizen_child]}
+    households:
+      household: {members: [parent, child, noncitizen_child], state_code: {2026: IL}}
+  output:
+    # PM 08-01-04 leaves out the income of a sibling who is an ineligible
+    # noncitizen, here $8,400 / 12 = $700.
+    il_tanf_payment_eligible_child: [false, true, false]
+    il_tanf_assistance_unit_size: 2
+    il_tanf_countable_unearned_income: 0
+    il_tanf: 631
+
 - name: A participating dependent child's interest counted in October 2023
   period: 2023-10
   input:
@@ -352,6 +406,23 @@
     il_tanf_gross_unearned_income: [200, 0]
     il_tanf_countable_income_for_initial_eligibility: 200
     il_tanf_countable_income_for_grant_calculation: 200
+    il_tanf: 431
+
+- name: A child's loss entered as miscellaneous income cannot offset a parent's interest
+  period: 2026-10
+  input:
+    people:
+      parent: {<<: *parent, taxable_interest_income: {2026: 2_400}}
+      child: {<<: *child, miscellaneous_income: {2026: -1_200}}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # PM 08-01-07: "Use the gross income when budgeting unearned income." The
+    # parent's $2,400 / 12 = $200 counts in full.
+    il_tanf_countable_income_for_initial_eligibility: 200
+    il_tanf_countable_income_for_grant_calculation: 200
+    # $631 - $200 = $431.
     il_tanf: 431
 
 - name: A participating child at the last payable dollar
