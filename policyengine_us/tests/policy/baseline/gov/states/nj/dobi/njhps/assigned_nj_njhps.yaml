@@ -1,0 +1,97 @@
+# assigned_nj_njhps = nj_njhps x effective_takes_up_aca.
+# New Jersey offers the subsidy "to individual exchange enrollees" (Treasury,
+# section 1332 addendum, November 2021).
+
+- name: Take-up defaults to true, so the assigned amount equals the amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    nj_njhps: 1_200
+  output:
+    assigned_nj_njhps: 1_200
+
+- name: A tax unit that does not take up Marketplace coverage gets nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    nj_njhps: 1_200
+    takes_up_aca_if_eligible: false
+  output:
+    assigned_nj_njhps: 0
+
+- name: A household in another state gets nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    nj_njhps: 1_200
+  output:
+    assigned_nj_njhps: 0
+
+- name: Above 400% of the poverty line, where it is the only subsidy, an enrollee gets it.
+  # 70,000 / 15,650 = 447%: 12 x 50 = 600. The federal credit is 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 70_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        slcsp: 10_000
+        takes_up_aca_if_eligible: true
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    aca_ptc: 0
+    nj_njhps: 600
+    assigned_nj_njhps: 600
+
+- name: The same person gets nothing without enrolling.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 70_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        slcsp: 10_000
+        takes_up_aca_if_eligible: false
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_njhps: 600
+    assigned_nj_njhps: 0
+
+- name: Enrolling brings nothing above the 600% limit.
+  # 94,000 / 15,650 = 600.6%.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 94_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        slcsp: 10_000
+        takes_up_aca_if_eligible: true
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_njhps: 0
+    assigned_nj_njhps: 0
