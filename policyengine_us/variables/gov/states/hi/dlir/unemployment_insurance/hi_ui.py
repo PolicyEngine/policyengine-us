@@ -69,8 +69,10 @@ class hi_ui(Variable):
       military service (HAR §§ 12-5-1 and 12-5-33(a)). Include commissions,
       bonuses, tips reported to the employer and the cash value of noncash pay
       (§ 383-10), and wages that are also part of the new base period. Leave
-      out pay still owed, unless it was already credited to the worker or set
-      apart without substantial restriction (HAR § 12-5-1).
+      out pay still owed, unless it was already credited to the worker's
+      account or set apart for the worker, in either case with no substantial
+      restriction on when or how it is paid and no substantial condition on its
+      payment (HAR § 12-5-1).
     - A job that never stopped counts, and so does part-time work while drawing
       benefits. DLIR's FAQs ask for "a new job", but the statute asks only for
       covered work.
@@ -94,18 +96,26 @@ class hi_ui(Variable):
       employment" (HAR § 12-5-33(b)). Back pay for covered work done since that
       year began can count. Whether vacation or separation pay that such work
       earned counts is not settled; leaving it out is the model's choice.
-    - Payments that § 383-11 says are not wages, on the terms it sets:
-      employer-plan payments for retirement, sickness or accident disability,
-      related medical costs, or death; retirement pay; sickness, disability or
+    - Payments that § 383-11 says are not wages: leave them out, but only on
+      the terms it sets. They are payments under a general plan or system for
+      workers or their dependents on account of retirement, sickness or
+      accident disability, related medical or hospital expenses, or death;
+      payments on account of retirement; sickness, disability or related
       medical payments made more than six calendar months after the last month
-      worked for that employer; payments to or from a tax-exempt retirement
-      trust or annuity plan; the worker's Social Security tax, if the employer
-      pays it without deducting it; noncash pay for work outside the
-      employer's trade or business; pay, other than vacation or sick pay, for
-      a period not worked after the month the worker turns 65; a former
-      employer's payments for a period of training or service in the armed
-      forces that no contract of hire requires; and payments under a plan that
-      supplements unemployment benefits.
+      worked for that employer; payments to or from a tax-exempt
+      retirement trust or a qualifying annuity plan, except pay to someone for
+      work for the trust, which can count if that work is covered; the worker's
+      Social Security tax, if the employer pays it without deducting it from
+      pay; noncash pay for work outside the employer's trade or business;
+      payments, other than vacation or sick pay, made after the month the
+      worker turns 65 for a period in which the worker did no work for that
+      employer; a former employer's payments for a period of training or
+      service in the armed forces that no contract of hire requires; and
+      payments under a written agreement, contract, trust arrangement or other
+      instrument that covers the employer's employees generally, or a class or
+      group of them, either to supplement benefits under Hawaii's unemployment
+      insurance law or to provide benefits based on wages paid for excluded
+      services.
     - Work after the new claim is filed counts, because the statute says
       "until" and sets no last day. If later work is what meets the test, count
       in weeks_unemployed only the weeks after that, the unpaid waiting week
@@ -118,10 +128,12 @@ class hi_ui(Variable):
       successive benefit year". If the state had the claimant file again after
       earning the wages, describe that newer claim, with its own base period.
       It can have a different weekly benefit amount.
-    - Also not settled: whether failing only this test moves a claim to the
-      alternative base period, whose weekly benefit amount, and so the test,
-      can be lower. The model does not choose between the two periods. It uses
-      whichever one's wages are entered.
+    - Alternative base period: if a claimant "fails to establish a valid claim"
+      under § 383-29(a)(5), the department must work the claim out again on that
+      period, whose weekly benefit amount, and so the test, can be lower.
+      Whether failing only this test counts as such a failure is not settled.
+      The model does not choose between the two periods. It uses whichever
+      one's wages are entered.
     - Failing this test does not change hi_ui_weekly_benefit_amount or
       hi_ui_maximum_benefit_amount, but the claimant is paid nothing.
 
@@ -154,13 +166,13 @@ class hi_ui(Variable):
 
     Maximum weekly benefit amount. The law uses the maximum for the year in
     which the benefit year began (§ 383-22(b)); the model uses the simulated
-    year's. So a claim filed in 2025 gets up to $868 a week in a 2026 run
-    instead of $835. With high-quarter wages above $18,207, it is also wrongly
-    refused if wages since the earlier year began are $4,175.00 to $4,339.99,
-    or if base-period wages are $21,710.00 to $22,567.99. High-quarter wages of
-    $17,535.01 to $18,207.00 give narrower ranges from the same lower ends. The
-    same kind of error follows whenever the maximum changes from one year to
-    the next.
+    year's. So a claim whose benefit year began in 2025 gets up to $868 a week
+    in a 2026 run instead of $835. With high-quarter wages above $18,207, it is
+    also wrongly refused if wages since the earlier year began are $4,175.00 to
+    $4,339.99, or if base-period wages are $21,710.00 to $22,567.99.
+    High-quarter wages of $17,535.01 to $18,207.00 give narrower ranges from the
+    same lower ends. The same kind of error follows whenever the maximum changes
+    from one year to the next.
 
     Parameters are read on January 1 of the simulated year. Those of the
     statutory regime that 1991 Act 68 began carry its true start date,
