@@ -33981,8 +33981,8 @@ candidates:
     citation: N.C. S.L. 1999-340, §§ 11 and 12 (replaced ten times the weekly benefit amount with six times the average weekly insured wage, for claims filed on or after July 1, 1999)
     url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/1999-2000/SL1999-340.html
   - kind: guidance
-    citation: U.S. Department of Labor, Comparison of State Unemployment Insurance Laws 2016, Table 3-4, printed page 3-8, North Carolina row, read in the copy on the Vermont legislature's website (House Commerce committee documents, 2018 session, Unemployment Insurance Trust Fund folder), PDF page 69
-    url: null
+    citation: U.S. Department of Labor, Comparison of State Unemployment Insurance Laws 2023, Table 3-4 (printed page 3-9), North Carolina row
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/monetary.pdf#page=9
   readings:
     statute: The whole test again. "A valid claim for a second benefit year is one that meets the employment and wage standards in this subsection since the beginning date of the prior benefit year and before the date the new benefit claim is filed". Those standards are wages in at least two quarters and wages of at least six times the average weekly insured wage. The statute names no multiple of the weekly benefit amount.
     other: Ten times the weekly benefit amount. The federal table lists 10 for North Carolina under "Subsequent to Beginning of Preceding Benefit Year", as a multiple of the weekly benefit amount, in insured work.
@@ -33995,7 +33995,7 @@ candidates:
     prs:
     - [PR_URL]
   state: ruled
-  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The table is the 2016 edition, read only in the Vermont legislature's copy; the Department of Labor's own file and later editions were not opened. Its 10 matches North Carolina's rule for claims filed before July 1, 1999. The statute's two standards also say "of the individual's base period", so how the later-year test fits with the base period is not settled; the model applies the standards to both, and nc_ui says so. Case 21 of nc_ui_meets_requalifying_test.yaml pins the statute reading.
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The 2016 edition, read in the Vermont legislature's copy, lists the same 10; editions after 2023 were not opened. The 10 matches North Carolina's rule for claims filed before July 1, 1999. The statute's two standards also speak of "the individual's base period", so how the later-year test fits with the base period is not settled; the model applies the standards to both, and nc_ui says so. Case 21 of nc_ui_meets_requalifying_test.yaml pins the statute reading.
 - id: us-md:separate-filer-filing-requirement
   program: income-tax
   years:

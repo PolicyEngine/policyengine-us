@@ -701,6 +701,7 @@
         nc_ui_last_two_quarters_wages: {2026: 7_000, 2027: 7_000}
         weeks_unemployed: {2026: 8, 2027: 5}
         unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
         unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 8_214.35}
         nc_ui_quarters_with_wages_since_prior_benefit_year: {2026: 3}
       person2:
@@ -710,6 +711,7 @@
         nc_ui_last_two_quarters_wages: {2026: 7_000, 2027: 7_000}
         weeks_unemployed: {2026: 8, 2027: 5}
         unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
         unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 8_214.34}
         nc_ui_quarters_with_wages_since_prior_benefit_year: {2026: 3}
     households:
@@ -1038,3 +1040,138 @@
       - false # Case 17
       - true # Case 26
       - false # Case 26
+
+- name: Case 29, more claimants above, with the earlier year marked in other ways.
+  period: 2026
+  input:
+    people:
+      person1: # Case 7
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 11_000
+        nc_ui_quarters_with_wages: 2
+        nc_ui_last_two_quarters_wages: 9_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 9_000
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 1
+      person2: # Case 9, person1
+        nc_ui_claim_month: 7
+        nc_ui_base_period_wages: 13_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person3: # Case 9, person3
+        nc_ui_base_period_wages: 13_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person4: # Case 18
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 6_000
+        nc_ui_quarters_with_wages: 2
+        nc_ui_last_two_quarters_wages: 6_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 9_000
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person5: # Case 19
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 11_779
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 779
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_779
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 2
+      person6: # Case 7
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 11_000
+        nc_ui_quarters_with_wages: 2
+        nc_ui_last_two_quarters_wages: 9_000
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 9_000
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 1
+      person7: # Case 9, person1
+        nc_ui_claim_month: 7
+        nc_ui_base_period_wages: 13_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person8: # Case 9, person3
+        nc_ui_base_period_wages: 13_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person9: # Case 18
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 6_000
+        nc_ui_quarters_with_wages: 2
+        nc_ui_last_two_quarters_wages: 6_000
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 9_000
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person10: # Case 19
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 11_779
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 779
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_779
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 2
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+        state_code: NC
+  output:
+    # Each person repeats the claimant of the case named beside them. The earlier year
+    # paid persons 1 to 3 nothing. It is marked in both inputs for persons 4 and 5, and
+    # only as paid for persons 6 to 10. The result is the same.
+    nc_ui_meets_requalifying_test:
+      - false # Case 7
+      - true # Case 9, person1
+      - true # Case 9, person3
+      - true # Case 18
+      - true # Case 19
+      - false # Case 7
+      - true # Case 9, person1
+      - true # Case 9, person3
+      - true # Case 18
+      - true # Case 19
+    nc_ui_monetarily_eligible:
+      - false # Case 7
+      - true # Case 9, person1
+      - true # Case 9, person3
+      - false # Case 18
+      - false # Case 19
+      - false # Case 7
+      - true # Case 9, person1
+      - true # Case 9, person3
+      - false # Case 18
+      - false # Case 19
