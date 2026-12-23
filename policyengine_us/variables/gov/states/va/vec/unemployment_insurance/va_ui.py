@@ -93,12 +93,21 @@ class va_ui(Variable):
       claimant be unemployed "through no fault of your own". The model leaves
       fault out: § 60.2-614 does not ask about it, and § 60.2-618, which does,
       is not modeled.
-    - Work after the new claim is filed: count it, because the statute sets no
-      last day. If later work is what meets the test, count in weeks_unemployed
-      only the weeks after the separation, the unpaid waiting week included:
-      the handbook asks a claimant to "meet all eligibility requirements" in
-      that week (PDF page 8). Whether earlier weeks become payable is not
-      settled; leaving them out is the model's choice.
+    - Last day: enter the days and hours worked up to the latest separation
+      from that employer, and leave out any worked after it. The section asks
+      for a separation that follows enough work, so being called back later
+      does not undo a test already met. And work after a separation that came
+      too soon helps only once another separation follows it. If the claimant
+      has not been separated from that employer since the earlier year began,
+      enter the work done so far and leave the separation false. Benefits for
+      weeks back at work depend on the earnings in those weeks.
+    - Work after the new claim is filed: count it, up to the same last day.
+      That is the model's reading, because the statute sets no end date. If
+      later work is what meets the test, count in weeks_unemployed only the
+      weeks after the separation, the unpaid waiting week included: the
+      handbook asks a claimant to "meet all eligibility requirements" in that
+      week (PDF page 8). Whether earlier weeks become payable is not settled;
+      leaving them out is the model's choice.
     - A claim that fails the test still starts a benefit year, as the model
       reads § 60.2-206 and the Commission's page, which says that the claimant
       "may monetarily qualify for a new Benefit Year". It lasts 52 weeks, or 53
@@ -115,11 +124,11 @@ class va_ui(Variable):
     - The claim history carries over: a later year without its own values
       keeps the last ones entered. For a continuing claim, keep describing the
       same earlier year, and do not mark the claim's own benefit year as an
-      earlier one. If the claim had not yet met the test, add the work done
-      since for the same employer. Then set the separation to false, because
-      an earlier true carries over, and mark it true only once that job has
-      ended again or had its hours cut again. Or describe another employer
-      whose work now meets the test, in all three inputs.
+      earlier one. If the claim had not yet met the test and there has been a
+      new separation from the same employer, enter all the work up to it and
+      mark the separation true. Or describe another employer whose work now
+      meets the test, in all three inputs. If there has been no new
+      separation, leave the entries as they are.
     - Enter va_ui_high_quarter_wages, va_ui_second_high_quarter_wages and
       va_ui_base_period_wages again for the new year. Left out, they grow with
       incomes, which can change the weekly benefit amount, the number of weeks

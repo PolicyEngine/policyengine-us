@@ -14,9 +14,10 @@ class va_ui_days_worked_for_one_employer_since_prior_benefit_year(Variable):
     a related rule that a shift past midnight can cover two days (PDF page 40).
     Leave out days without work, even paid ones. Never add up employers: choose
     the one that meets the test, and describe that same employer in the hours
-    input and in va_ui_separated_from_requalifying_employer. Count work done
-    after the new claim was filed too. va_ui says which year and which work to
-    use.
+    input and in va_ui_separated_from_requalifying_employer. Count days up to
+    the latest separation from that employer, even if it came after the new
+    claim was filed, and none after it. va_ui says which year and which work to
+    use, and what to enter if there was no separation.
 
     Leave it at zero if Virginia paid no benefits in an earlier benefit year. A
     later year without its own value keeps the last one entered. This is a

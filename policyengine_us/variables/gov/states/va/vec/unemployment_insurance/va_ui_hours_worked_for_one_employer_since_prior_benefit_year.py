@@ -11,8 +11,10 @@ class va_ui_hours_worked_for_one_employer_since_prior_benefit_year(Variable):
 
     Count hours worked, not paid time off. Never add up employers: use the same
     employer as in the days input and in
-    va_ui_separated_from_requalifying_employer. Count work done after the new
-    claim was filed too. va_ui says which year and which work to use.
+    va_ui_separated_from_requalifying_employer. Count hours up to the latest
+    separation from that employer, even if it came after the new claim was
+    filed, and none after it. va_ui says which year and which work to use, and
+    what to enter if there was no separation.
 
     Leave it at zero if Virginia paid no benefits in an earlier benefit year. A
     later year without its own value keeps the last one entered. This is a

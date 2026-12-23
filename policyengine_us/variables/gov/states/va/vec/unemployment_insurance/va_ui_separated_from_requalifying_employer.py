@@ -11,6 +11,12 @@ class va_ui_separated_from_requalifying_employer(Variable):
     employment", so a job that goes on unchanged does not meet the test,
     however much work it holds.
 
+    Enter the work only up to the latest separation from that employer. A
+    claimant who worked thirty days, was laid off and was then called back for
+    five more days enters thirty days and true: going back does not undo a test
+    already met. After a separation that came before either count was reached,
+    more work helps only once another separation follows it.
+
     The Virginia Employment Commission's handbook says that a separation "can
     be due to a quit, discharge, leave of absence, suspension, or layoff".
     Whether a leave of absence, a suspension or a labor dispute counts for this
