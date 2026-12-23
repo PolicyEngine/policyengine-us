@@ -234,9 +234,12 @@
         members: [parent, child1, child2]
         state_code: OH
   output:
-    tanf: 5_680
+    # OAC 5101:1-23-20(E) drops cents, so $7,000 / 12 = $583.33 counts as $583.
+    # ($640 - ($583 - $250) x 50%) x 12 = $5,682, $2 more than with cents kept.
+    # SNAP does not change, so net income is also $2 higher.
+    tanf: 5_682
     wic: [0, 728.91, 0]
-    household_net_income: 24_326.01
+    household_net_income: 24_328.01
 
 - name: Ohio Works First phase-out enters the marginal tax rate, OH-6000-mtr
   absolute_error_margin: 0.0001
@@ -263,8 +266,8 @@
         members: [parent, child1, child2]
         state_code: OH
   output:
-    # 1 - (24_326.31 - 23_445.81) / 1_000
-    marginal_tax_rate: [0.1195, 0, 0]
+    # 1 - (24_328.01 - 23_445.51) / 1_000
+    marginal_tax_rate: [0.1175, 0, 0]
 
 - name: Ohio parent earning $28,000, OH-28000-base
   absolute_error_margin: 0.01
