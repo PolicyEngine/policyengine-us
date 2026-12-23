@@ -119,6 +119,7 @@ def _parameters(
     employer_share=0.5,
     cap=CAP,
     deductible_share=0.5,
+    deductions=("self_employment_tax_ald",),
     **overrides,
 ):
     draw = SimpleNamespace(
@@ -151,6 +152,7 @@ def _parameters(
                     net_earnings_exemption=400,
                 ),
                 ald=SimpleNamespace(
+                    deductions=deductions,
                     misc=SimpleNamespace(employer_share=employer_share),
                     self_employment_tax=SimpleNamespace(
                         percent_deductible=deductible_share
@@ -770,6 +772,13 @@ def test_generated_deduction_tracks_existing_deductible_share(
         disabled["self_employment_tax_ald_person"],
         baseline["self_employment_tax_ald_person"],
     )
+
+
+def test_repealed_deduction_stays_repealed(reform_variables):
+    parameters = _parameters(deductions=())
+    result = _calculate(reform_variables, parameters, VECTOR_INPUTS)
+    assert result["self_employment_tax"].any()
+    assert not np.any(result["self_employment_tax_ald_person"])
 
 
 _SEHI_ROWS = st.lists(
