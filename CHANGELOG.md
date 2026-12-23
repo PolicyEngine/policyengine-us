@@ -1,3 +1,10 @@
+## [2.242.6] - 2026-12-23
+
+### Fixed
+
+- Set Minnesota's default employer unemployment tax rate to its general new-employer rate for 2014 to 2017, and from 2018 to its lowest published industry rate plus the base tax rate and additional assessment.
+
+
 ## [2.242.5] - 2026-12-23
 
 ### Fixed
