@@ -91,11 +91,11 @@ class tn_ui(Variable):
       plan or the job, or when the plan or policy ends. Also not wages: payments
       that the employer makes to the worker, or on the worker's behalf, for
       sickness or accident disability, or for the medical or hospital costs of
-      either, more than six calendar months after the last month worked;
-      and the worker's Social Security and Medicare tax, if the employer pays
-      it without deducting it. But § 50-7-213(b) always counts pay on which the
-      employer owes the federal tax that state unemployment premiums are
-      credited against.
+      either, more than six calendar months after the last month worked for
+      that employer; and the worker's Social Security and Medicare tax, if the
+      employer pays it without deducting it. But § 50-7-213(b) always counts
+      pay on which the employer owes the federal tax that state unemployment
+      premiums are credited against.
     - Back pay: the law treats it as paid in the period it was awarded for
       (§ 50-7-303(e)(1)), so leave out what was awarded for time before that
       Sunday, and treat it as paid before that year when you check the base
