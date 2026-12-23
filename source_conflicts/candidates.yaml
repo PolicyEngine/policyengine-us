@@ -9642,7 +9642,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/count_all_income_states.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12906
   state: open
   note: The regulation's text predates the act. 7 CFR 273.11(c)(3)(i) lets a state choose either method, except for the statuses in (c)(3)(i)(A) to (G), such as permanent residents, asylees, refugees and parolees; for those, (c)(3)(ii) doesn't allow a full count, so PolicyEngine keeps prorating them. No Louisiana manual page dated after August 1, 2026 was found, so the agency's practice is not verified. Captures of the texts are source_conflicts/sources/us-la/act-745-2026-p1-3.txt and source_conflicts/sources/us-la/lac-67-iii-1980.txt.
 - id: us-la:snap-child-support-exclusion
