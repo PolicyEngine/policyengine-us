@@ -391,6 +391,63 @@ candidates:
     and that no authority for a statewide delay before Alaska''s November 1, 2025 good-faith exemption was found
     (hr1_in_effect.yaml, is_snap_abawd_hr1_in_effect.py). The good-faith window is modeled separately, through the
     waived areas and the retained pre-HR1 exceptions.'
+- id: us-ak:ui-maximum-first-annual-adjustment
+  program: unemployment-insurance
+  years:
+    from: 2027
+    type: calendar
+  question: Does the yearly increase that HB 302 adds as AS 23.20.350(h) first apply on January 1, 2027, the first day
+    the act's new benefit table can take effect, raising the printed $470 maximum to $490, or on January 1, 2028?
+  sources:
+  - kind: statute
+    citation: Enrolled HB 302 (34th Alaska Legislature), ch. 52, SLA 2026, sections 10, 12, 17 and 18, amending AS 23.20.350
+    url: https://www.akleg.gov/basis/Bill/Text/34?Hsid=HB0302Z
+  - kind: statute
+    citation: AS 23.20.175(c), taxable wage base
+    url: https://www.akleg.gov/basis/statutes.asp#23.20.175
+  - kind: guidance
+    citation: Alaska DOLWD, Unemployment Insurance Weekly Benefits Increasing January 3, 2027, updated December 3, 2026
+    url: https://labor.alaska.gov/unemployment/
+  - kind: calculator
+    citation: Alaska DOLWD, 2026-2027 UI Benefits Calculator, updated October 29, 2026
+    url: https://labor.alaska.gov/unemployment/calculator/index-2026-2027.html
+  - kind: guidance
+    citation: Alaska DOLWD, Employment Security Tax FAQ, taxable wage base by year ($54,200 for 2026, $56,900 for 2027)
+    url: https://labor.alaska.gov/estax/faq/w1.htm
+  readings:
+    statute: 'Section 12 says "On January 1 of each year, the department shall increase the maximum base period wages
+      in (d) of this section" by the percentage rise in the taxable wage base, "rounded to the nearest $250", and raise
+      "the corresponding weekly benefit amount in (d) of this section by $2 for each $250 increase in base period wages".
+      It names no first year and makes no exception for 2027. Under section 18, sections 10 to 12 "take effect on January
+      1, 2027, or the day after the United States Secretary of Labor approves the changes", "whichever is later". If
+      approval comes by December 31, 2026, the subsection is in force on January 1, 2027, and read literally it raises
+      the new table that day: $49,000 x 56,900 / 54,200 is $51,441, which rounds to $51,500, ten $250 steps up, for a
+      $490 maximum. If approval comes later, the subsection first meets a January 1 in 2028, and this reading also gives
+      $470 for 2027.'
+    other: 'The first increase comes on January 1, 2028. Section 10 prints the amounts for the same effective date and
+      ends the table at "49,000 470 [370]", and section 12 increases amounts already "in (d) of this section". On the
+      literal reading the printed $470 ceiling would never apply if approval came in 2026, yet would last through 2027
+      if approval came later. The department announces the printed amount: "Beginning January 3, 2027, the maximum weekly
+      benefit amount (WBA) will increase from $370 to $470 per week." Its calculator pays $470 at $48,750 or more for
+      claims started in 2027. Neither page mentions the yearly increase.'
+  example: If federal approval came by December 31, 2026, a claimant who files on January 4, 2027 with $52,000 in base
+    period wages gets $470 a week before dependents on the department's reading and $490 on the literal reading.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/ak/dol/unemployment_insurance/wba/max_amount.yaml
+    - policyengine_us/parameters/gov/states/ak/dol/unemployment_insurance/wba/benefit_table.yaml
+    - policyengine_us/variables/gov/states/ak/dol/unemployment_insurance/ak_ui_weekly_benefit_amount.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12751
+  state: ruled
+  note: 'The act doesn''t say whether amounts that first take effect on a January 1 are also increased that day, and
+    the canons point both ways: the operative words "each year" favor $490, and the specific printed amounts favor $470.
+    Under the repository''s rule that the administering agency breaks such ties, the model follows the department and
+    pays $470 in 2027. The department has published no explanation of its reading. As of December 22, 2026, we found
+    no published federal approval, refusal or finding on HB 302, so the condition for $490 isn''t shown to be met. A
+    department notice of a higher 2027 maximum would reopen this. The model doesn''t yet apply the yearly increase in
+    any year, so its amounts after 2027 follow neither reading.'
 - id: us-al:federal-tax-deduction-credit-list
   program: income-tax
   years:
@@ -6060,6 +6117,41 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12136
   state: ruled
   note: The statute names no tax year, so the model counts the tax unit's dependents in the year it computes. It therefore also counts a child born in the claim year before the claim, whom no preceding-year return could have claimed. The readings agree for a claimant who claimed the same dependents on the preceding year's return.
+- id: us-ia:ui-requalifying-other-state-work
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: Which work in another state counts toward the eight times the prior weekly benefit amount that Iowa requires before it pays benefits in a later benefit year?
+  sources:
+  - kind: statute
+    citation: Iowa Code § 96.4(4)(c)
+    url: https://www.legis.iowa.gov/docs/code/2026/96.4.pdf
+  - kind: statute
+    citation: Iowa Code § 96.1A(14)(a), (g) and (j), (15), (16)(b), (d) and (g)(1), and (26), PDF pages 1 to 3, 5, 6 and 9
+    url: https://www.legis.iowa.gov/docs/code/2026/96.1A.pdf
+  - kind: regulation
+    citation: Iowa Admin. Code r. 871—24.1 (opening paragraph), (16) and (19), PDF pages 1 and 3
+    url: https://www.legis.iowa.gov/docs/iac/chapter/11-25-2026.871.24.pdf
+  - kind: regulation
+    citation: Iowa Admin. Code r. 871—24.31(3), in force until February 12, 2025
+    url: https://www.legis.iowa.gov/docs/iac/rule/08-02-2017.871.24.31.pdf
+  - kind: manual
+    citation: Iowa Workforce Development, Unemployment Insurance Claimant Handbook, Glossary, "Covered Employment" and "Second Benefit Year"
+    url: https://workforce.iowa.gov/unemployment/resources/unemployment-insurance-claimant-handbook/glossary
+  readings:
+    statute: 'Section 96.1A(26) defines the "insured work" that § 96.4(4)(c) asks for as "employment for employers". Section 96.1A(16)(b)(5) makes service subject to the federal unemployment tax employment, but § 96.1A(15) reaches only an employing unit with "one or more individuals performing services for it within this state", and § 96.1A(16)(g)(1) leaves out service "in the employ of any other state or its political subdivisions". Read with "Notwithstanding any other provisions of this subsection", its opening words, paragraph (b)(5) reaches service wherever it is performed, so work insured only by another state counts when it is federally taxed work for an employer that also has or had workers in Iowa. Section 96.1A(14)(g) takes out an employer covered "solely because of" that federal tax once it proves that its employees "have been and will be duly covered and insured under the unemployment compensation law of another jurisdiction".'
+    regulation: 'Rule 24.1(19) defines insured work as "Employment, as defined in a state employment security law, performed for a subject employer, or federal employment as defined in the Social Security Act." Read with the earlier rule 24.31(3), "Insured work means insured work in any state", the words "a state" mean any state, and all work insured by another state counts.'
+    other: 'The handbook says a second claim year needs "wages in covered employment", which it defines as "Work performed for an employer who is subject to the Iowa Employment Security Law and who pays unemployment insurance taxes." Read as a test of the work, that leaves out work insured only by another state. The statute can be read the same way: § 96.1A(16)(b) opens with service "performed within or both within and without this state", and paragraph (d) makes service "performed entirely without this state" employment only by election and only when no other state or federal contributions are required.'
+  example: A claimant paid at $450 a week in the prior benefit year files again in 2026 with no dependents, a high quarter of $4,600, a second quarter of $1,200 and base-period wages of $5,800, all from Iowa work before that year began. Since it began the claimant has earned and been paid $3,600, all in another state for an employer that has never had workers in Iowa. The statute and the handbook leave those wages out, and the claimant gets nothing. The regulation reading counts them, which meets 8 × $450 = $3,600, and 8 weeks pay 8 × $200 = $1,600.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/iwd/unemployment_insurance/ia_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12806
+  state: ruled
+  note: Follows one reading of an unsettled statute. The handbook's words support it, since they test whether the employer is subject to Iowa's law, not where the work is done. Rule 24.1's opening paragraph, which construes terms defined in chapter 96 "as they are defined in Iowa Code chapter 96", and rule 24.1(16) point to the statute's definition over the wider reading of rule 24.1(19). The user enters the wages, so the reading sits in ia_ui's documentation and no formula turns on it. Before February 12, 2025, rule 24.31(3) settled the question by counting insured work in any state, so ia_ui tells users to follow it for those claims and the years here start in 2025. ARC 8789C then replaced the chapter and dropped the sentence, and its preamble does not mention the change.
 - id: us-id:grocery-credit-claimability-before-2023
   program: income-tax
   years:
@@ -7395,6 +7487,45 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12117
   state: ruled
+- id: us-ks:ui-wage-base-new-employers
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does the indexed Kansas taxable wage base ($15,100 in 2026, $15,700 in 2027) limit the contributions of a new contributing employer that has no rate group, or does that employer pay on all wages?
+  sources:
+  - kind: statute
+    citation: K.S.A. 44-703(o)(1) and (2), wages, and (y), contributing employer
+    url: https://ksrevisor.gov/statutes/chapters/ch44/044_007_0003.html
+  - kind: statute
+    citation: K.S.A. 44-710a(a)(1)(B)(i)(a), (a)(3)(B) and (a)(4)(C)(ii), new-employer rate, reduced rate for growing employers and classification by rate group
+    url: https://ksrevisor.gov/statutes/chapters/ch44/044_007_0010a.html
+  - kind: statute
+    citation: K.S.A. 44-710d(d), rated governmental employers' payments on total wages
+    url: https://ksrevisor.gov/statutes/chapters/ch44/044_007_0010d.html
+  - kind: guidance
+    citation: Kansas Department of Labor, Employer Services, Employer Tax Rates, Rated Contributing Employers (2024 to 2027)
+    url: https://www.dol.ks.gov/employers/employer-services
+  - kind: guidance
+    citation: 'Kansas Department of Labor, Action Required: 2026 Kansas UI Wage Base Increase (April 6, 2026)'
+    url: https://content.govdelivery.com/accounts/KSDOL/bulletins/40b913a
+  - kind: guidance
+    citation: Kansas Legislative Research Department, Conference Committee Report Brief, Substitute for House Bill 2570, as agreed to April 3, 2024, pages 1 (footnote) and 2
+    url: https://kslegislature.gov/b2023_24/bills/download/?apn=b2023_24/ds_docs_li/ccrb_hb2570_01_20240403am.pdf#page=2
+  readings:
+    statute: 'Subsection (o) makes "all compensation for services" wages unless a paragraph excludes it. Paragraph (1) excludes pay above $14,000 paid by "an employer", but only "For calendar years 2016 through 2025". Paragraph (2)(A), which replaces it from 2026, excludes pay above the indexed base "for contributing rated employers assigned rate groups 0-N11". A new employer pays a flat 1.75% (5.55% in construction) "of wages paid", and only "Eligible employers shall be classified by rate group". On these words a new employer has no rate group, so nothing limits its taxable wages.'
+    other: 'The department lists one taxable wage base for each year and puts the new-employer rate in the same table, under the heading "Rated Contributing Employers". Its bulletin says "Employers will now pay unemployment taxes on the first $15,100 of wages paid to each employee", with no exception for new employers. Nothing in the act says that the base covers new employers, but three texts fit one base for all contributing employers. Paragraph (2)(B) applies only if the federal limit comes to exceed the paragraph (2)(A) amount, and would then raise the limit for any "employer subject to this act". Section 44-710a(a)(3)(B) gives a three-year "reduced rate" to an eligible employer with a positive balance if growth in employment, not a change in the base, raises its taxable payroll by at least 100% and significantly affects its reserve ratio as of the computation date. That rate is either the new-employer rate or one based on the employer''s own reserve history, and the employer must keep a positive balance that grows each year. The Legislative Research Department''s brief on the 2024 bill describes one "taxable wage base for employer contributions to the Employment Security Fund" and says the bill would "decrease rates for new employers". Without the base, the tax of a new employer outside construction on a $100,000 wage would rise from $245 in 2025 to $1,750 in 2026.'
+  example: In 2027 a new employer outside construction owes $274.75 on a worker paid $100,000 if the $15,700 base applies, or $1,750 if all wages are taxed. In 2026 the amounts are $264.25 and $1,750.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/ks/tax/payroll/unemployment/taxable_wage_base.yaml
+    - policyengine_us/parameters/gov/states/ks/tax/payroll/unemployment/default_rate.yaml
+    - policyengine_us/variables/gov/states/tax/payroll/unemployment/taxable_earnings_for_state_unemployment_tax.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12749
+  state: ruled
+  note: 'The words of paragraph (2)(A) point to no limit for a new employer. The inferences from the rest of the act and the bill''s history point to one base. PolicyEngine treats this as a true tie. Under the repository''s rule the administering agency breaks it, and the department applies the base without an exception for new employers, so a new contributing employer gets the indexed base. The ruling covers contributing employers only, which 44-703(y) defines as every employer that is neither a reimbursing employer nor a rated governmental employer. Rated governmental employers pay on total wages (44-710d(d)), and the model has no input for them. The brief is a staff summary that says such briefs "do not express legislative intent", so it is support, not law. The default Kansas rate is the new-employer rate, so the reading decides the default Kansas result from 2026. Employers in rate groups 0 to N11 get the indexed base on either reading, and through 2025 the $14,000 limit covered every contributing employer. We found no department statement that says outright whether the base covers new employers, and no court decision on paragraph (2)(A). Either one would reopen this.'
 - id: us-ga:medicaid-parent-dependent-child-age
   program: medicaid
   years:
@@ -10974,6 +11105,61 @@ candidates:
   state: unreviewed
   note: PE-US follows the manual and surrounding report editions; obtain contemporaneous BEM 556 for October 2022-September
     2023.
+- id: us-mi:ui-requalifying-pay-from-any-work
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does pay from work outside Michigan's unemployment insurance count toward the five times the prior weekly benefit rate that a claimant paid in the prior benefit year needs before setting up a new one?
+  sources:
+  - kind: statute
+    citation: MCL 421.46(c)
+    url: https://www.legislature.mi.gov/Laws/MCL?objectName=MCL-421-46
+  - kind: statute
+    citation: MCL 421.44(1) and (2)
+    url: https://www.legislature.mi.gov/Laws/MCL?objectName=MCL-421-44
+  - kind: guidance
+    citation: Michigan Unemployment Insurance Agency, How do I qualify for unemployment benefits? (Internet Archive capture of May 7, 2021; the page is no longer on the agency's site)
+    url: https://web.archive.org/web/20210507194035/https://www.michigan.gov/leo/0,5863,7-336-94422_97241_93360_102650_1535-78907--,00.html
+  readings:
+    statute: 'The claimant must have "worked and received remuneration in an amount equal to at least 5 times" the prior rate. Section 421.44(1) defines remuneration as "all compensation paid for personal services", while the narrower § 421.44(2) term, wages, is "remuneration paid by employers for employment". Pay from any work counts.'
+    other: 'The page asks for a claimant who "Worked after your prior benefit year began" and has "Been paid, by a liable employer, at least five times the last weekly benefit amount that was in effect on your prior benefit year." Only pay from a liable employer counts; the page does not define the term.'
+  example: A claimant paid at $446 a week in the prior benefit year files again in 2026 with no dependents, a high quarter of $10,000 and base-period wages of $16,000 in two quarters. The prior benefit year ended within the last six calendar quarters. Since it began the claimant has worked for, and by the day of filing been paid, $2,230, all for personal services to someone who is not a liable employer. The statute counts it, which meets 5 × $446 = $2,230, and 10 weeks pay 10 × $410 = $4,100. The page's test leaves it out and pays nothing.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mi/uia/unemployment_insurance/mi_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/mi/uia/unemployment_insurance/mi_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12807
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. In Bolles v Employment Security Commission, 361 Mich 378 (1960), the Michigan Supreme Court applied the same definition of remuneration to self-employment earnings, in a case about weekly benefits. The opinion also says the act's qualifying requirements, citing sections 28 and 46, limit benefits to people attached to the covered labor force; it was describing the credit-week and wage requirements, not this test. The 2021 page also applies the test only if the last benefit year ended within six calendar quarters. That limit rarely matters, because after a longer gap the $5,328 high-quarter minimum already requires more pay than 5 × the $530 maximum rate = $2,650. No current agency page found states the test.
+- id: us-mi:ui-later-benefit-year-after-paid-claim
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does a claim that Michigan paid in a benefit year that has ended affect eligibility on a new claim?
+  sources:
+  - kind: statute
+    citation: MCL 421.46(c)
+    url: https://www.legislature.mi.gov/Laws/MCL?objectName=MCL-421-46
+  - kind: guidance
+    citation: Michigan Unemployment Insurance Agency, Frequently Asked Questions for Employees, Qualification and Eligibility (Internet Archive capture of June 9, 2026)
+    url: https://web.archive.org/web/20260609184628/https://www.michigan.gov/leo/bureaus-agencies/uia/frequently-asked-questions/for-employees/qualification-and-eligibility
+  readings:
+    statute: 'Yes. "A benefit year shall not be established unless, after the beginning of the immediately preceding benefit year during which the individual received benefits, the individual worked and received remuneration in an amount equal to at least 5 times the individual''s most recent state weekly benefit rate in effect during the individual''s immediately preceding benefit year."'
+    other: 'Asked "If a previous claim has been paid out, will that affect my eligibility on a new claim?", the page answers "If the weeks claimed are on a previously ended benefit year, No." The page then explains that weeks left over from a previous claim do not carry over, so the answer may concern unused weeks rather than this test.'
+  example: A claimant paid at $446 a week in the prior benefit year files again in 2026 with no dependents, a high quarter of $10,000 and base-period wages of $16,000 in two quarters, and has earned and been paid $2,000 since that year began. The statute asks for 5 × $446 = $2,230, so the claimant gets nothing. Under the page's answer, 10 weeks pay 10 × $410 = $4,100.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mi/uia/unemployment_insurance/mi_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/mi/uia/unemployment_insurance/mi_ui_monetarily_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12807
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. Subsection (c) also bars reusing base-period wages from an earlier claim that paid benefits. The model does not check that, and mi_ui says so.
 - id: us-mn:abd-spouse-income-statute-vs-manual
   program: medicaid
   years:
@@ -11440,6 +11626,43 @@ candidates:
     prs: []
   state: unreviewed
   note: Establish the guidance's statutory basis and reconcile M1SA with M1REF.
+- id: us-mn:ui-new-employer-rate-floor
+  program: unemployment-insurance
+  years:
+    from: 2018
+    type: calendar
+  question: Does Minnesota's 1% minimum for a new employer apply to the whole assigned rate, or to the industry's average experience rating before the base tax rate and additional assessment are added?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 268.051, subd. 5(a) and (b), tax rate for new employers, and subd. 2(c), additional assessments
+    url: https://www.revisor.mn.gov/statutes/cite/268.051#stat.268.051.5
+  - kind: statute
+    citation: Minn. Stat. 268.051, subd. 5(a) (2014), the rule for new employers before 2018
+    url: https://www.revisor.mn.gov/statutes/2014/cite/268.051#stat.268.051.5
+  - kind: agency-practice
+    citation: Minnesota Department of Employment and Economic Development, Tax rate for new employers, 2021 to 2026
+    url: https://ui.mn.gov/employers/wages-taxes/tax-rates/new-employer-rates.jsp
+  - kind: agency-practice
+    citation: Minnesota Department of Employment and Economic Development, 2025 UI Update (February 12, 2025), average experience rates by industry, 2018 to 2024
+    url: https://www.lrl.mn.gov/archive/minutes/senate/2025/jobs/20250212/Jobs_20250212_2025-UI-Update-Presentation.pdf#page=21
+  - kind: agency-practice
+    citation: Minnesota Department of Employment and Economic Development, Overview of 2027 UI tax rates
+    url: https://ui.mn.gov/employers/employer-account/news-updates/overview-tax-rates.jsp
+  - kind: agency-practice
+    citation: Minnesota Department of Employment and Economic Development, Update on 2026 UI Rate Factors (March 10, 2026), pages 3 and 11
+    url: https://www.house.mn.gov/comm/docs/X0arZ1Jv30W-UOvI-pIaow.pdf#page=3
+  readings:
+    statute: 'The rate is "equal to the average experience rating for the employer''s industry, plus the applicable base tax rate and any additional assessments", and "The tax rate assigned may not be less than one percent." On these words the minimum applies to the total, so an industry with an average below 1% can have a total below 1.00% plus the base tax rate. The commissioner computes the averages, and we found no published average below 1.00%.'
+    other: 'The department lists no industry below 1.00% in any year from 2018 to 2027, and 11 to 18 of its 23 rows outside construction sit at exactly 1.00%. It adds the base tax rate to the listed rate and applies the additional assessment to the result, so its lowest rate is 1.10% for 2018 to 2024, 1.47% for 2025 and 1.596% for 2026 and 2027. In 2021 a 4% special assessment for federal loan interest came on top, which PolicyEngine leaves out. The law before 2018 set the higher of one percent or a computed rate, "plus the applicable base tax rate and any additional assessments", which can be read as putting the minimum under the base tax rate.'
+  example: In 2026, if an industry's average were 0.50%, a new employer in it would owe $451.44 on a worker paid $44,000 or more with the minimum on the total, (0.50% + 0.40%) x 1.14 = 1.026%, or $702.24 if the department listed the industry at 1.00%, (1.00% + 0.40%) x 1.14 = 1.596%.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/mn/tax/payroll/unemployment/default_rate.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12789
+  state: ruled
+  note: 'On the statute''s words the 1% minimum covers the total rate. PolicyEngine uses the department''s published industry rates because the statute has the commissioner compute the industry average, and the published rate is the only figure we have for it. That fills a gap in the inputs and does not override the statute. If a published 1.00% is the industry''s true average, both readings give the same rate, 1.596% in 2026 and 2027, because that total is already above 1%. They differ only for an industry whose true average is below 1.00%, so a published average below 1.00% would reopen this. Rates before 2018 come from the single general new-employer rate then in force, which was above the minimum on either reading.'
 - id: us-mn:wagering-losses-itemized-limitation-exclusion
   program: income-tax
   years:
@@ -21977,10 +22200,13 @@ candidates:
     code:
     - policyengine_us/variables/household/expense/childcare/childcare_expenses.py
     - policyengine_us/variables/gov/hhs/ccdf/household_child_care_subsidies.py
-    - policyengine_us/variables/gov/states/vt/dcf/ccfap/vt_ccfap.py
+    - policyengine_us/variables/gov/hhs/ccdf/child_care_subsidies_above_provider_bills.py
+    - policyengine_us/variables/gov/states/vt/dcf/ccfap/vt_ccfap_child_payment.py
+    - policyengine_us/variables/gov/states/vt/dcf/ccfap/vt_ccfap_payment_above_bill.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10668
     - https://github.com/PolicyEngine/policyengine-us/pull/10678
+    - https://github.com/PolicyEngine/policyengine-us/pull/10720
   state: ruled
   note: Ruled 2026-11-06 for the remainder and kept 2026-11-07 after weighing the January 2024 testimony. Under section
     IV A and under the August 2026 memo the family owes the remainder, so the reading stands whether or not state
@@ -21991,7 +22217,10 @@ candidates:
     charges such a family the full state rate collects the whole share. No department example states what the family
     owes when the state's payment exceeds tuition, and the test of that case follows section IV A. The August memo
     replaces the January 2026 guidance. Page 2 also directs programs to apply the family share and payment to tuition
-    for all enrolled children at the same program when the family includes a preschooler enrolled in UPK.
+    for all enrolled children at the same program when the family includes a preschooler enrolled in UPK. When a
+    household enters each child's charge, the model takes each payment off that child's own bill, since no input says
+    which children share a program. When it enters one bill for the unit, the model takes the payments off that bill
+    together, apart from a payment for a child in reported free care.
 - id: us-vt:liheap-income-maximum-large-households
   program: liheap
   years:
@@ -25559,6 +25788,53 @@ candidates:
   note: The same instructions say on page 1 that income excepted under sections 1402(a)(1) through (17) "is subject to
     NIIT", and the self-employment bullet in line 4b's list removes income taken into account in self-employment
     income.
+- id: us:additional-medicare-tax-se-threshold-wage-cross-reference
+  program: income-tax
+  years:
+    from: 2013
+    type: tax
+    note: Section 1401(b)(2) applies to taxable years beginning after December 31, 2012. The regulation applies to quarters
+      beginning on or after November 29, 2013.
+  question: Do wages reduce the Additional Medicare Tax threshold for self-employment income, given that section 1401(b)(2)(B)
+    points to "the tax imposed under section 3121(b)(2)", a paragraph that imposes no tax?
+  sources:
+  - kind: statute
+    citation: 26 U.S.C. 1401(b)(2)(B)
+    url: https://www.law.cornell.edu/uscode/text/26/1401#b_2_B
+  - kind: statute
+    citation: 26 U.S.C. 3101(b)(2)
+    url: https://www.law.cornell.edu/uscode/text/26/3101#b_2
+  - kind: statute
+    citation: 26 U.S.C. 3121(b)(2)
+    url: https://www.law.cornell.edu/uscode/text/26/3121#b_2
+  - kind: regulation
+    citation: 26 CFR 1.1401-1(d)(2)
+    url: https://www.law.cornell.edu/cfr/text/26/1.1401-1#d_2
+  - kind: form
+    citation: 2025 Form 8959, Part II, lines 8 to 13
+    url: https://www.irs.gov/pub/irs-prior/f8959--2025.pdf
+  readings:
+    statute: Section 1401(b)(2)(B) reduces the threshold by "wages taken into account in determining the tax imposed under
+      section 3121(b)(2)". Section 3121(b)(2) excludes certain domestic service by students from the definition of employment
+      and imposes no tax, so the words as printed identify no wages that reduce the threshold.
+    regulation: 26 CFR 1.1401-1(d)(2)(i) reduces the threshold by wages taken into account in determining Additional Medicare
+      Tax "under section 3101(b)(2)", the paragraph that imposes the 0.9 percent tax on wages. Lines 9 to 11 of the 2025
+      Form 8959 subtract Medicare wages from the threshold.
+  example: In the regulation's Example 3, a single filer has $145,000 of self-employment income and $130,000 of wages. The
+    wages reduce the $200,000 threshold to $70,000, so the filer owes 0.9 percent of $75,000, or $675. With no reduction
+    the filer would owe $0.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/irs/tax/federal_income/additional_medicare_tax.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/9825
+    - https://github.com/PolicyEngine/policyengine-us/pull/11335
+  state: unreviewed
+  note: The formula adds wages to self-employment income and subtracts one threshold, which gives the regulation's result.
+    The printed cross-reference looks like a drafting error for section 3101(b)(2). Under "Regulations are law" in
+    CONTRIBUTING.md a regulation binds unless it flatly contradicts its statute. Nobody has yet ruled whether this one
+    corrects a drafting error or contradicts the text.
 - id: us:part-d-lis-2015-contiguous-poverty-increment
   program: medicare-part-d-low-income-subsidy
   years:
@@ -32242,6 +32518,84 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12191
   state: ruled
   note: When both spouses are monetarily eligible the model credits every allowance to the tax-unit head and pays the other spouse none; the statute does not say which spouse receives them. The $5 child amount is payable "if such eligible employe has no spouse"; read literally, a claimant whose spouse also qualifies has a spouse and would get no $5 child amount. The model instead follows the guide's wording ("If you have no dependent spouse, you can receive $5 weekly for one dependent child, plus $3 weekly for a second dependent child"), so the head receives $5 + $3. Because the model treats every spouse who does not qualify as a dependent spouse, the two wordings differ only for couples in which both spouses qualify. The guide also defines a dependent child as an "unmarried child, stepchild or adopted child who is under 18 years of age", while section 404(e)(3) says "any child or stepchild"; the model does not test the child's marital status. PolicyEngine follows the statute's 'only one of them' and credits the allowances to the tax-unit head. For the first child, it reads 'has no spouse' with the guide as having no dependent spouse, so that a couple in which both spouses qualify still receives the $5 amount; read literally, the household would lose the $5 amount that neither spouse could then receive.
+- id: us-ma:ui-requalifying-uncovered-service
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does pay for work that chapter 151A excludes from covered employment count toward Massachusetts's requalifying wage test when the employer is subject to the chapter?
+  sources:
+  - kind: statute
+    citation: M.G.L. c. 151A, § 31
+    url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151A/Section31
+  - kind: statute
+    citation: M.G.L. c. 151A, § 1(h) and (s)
+    url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151A/Section1
+  - kind: manual
+    citation: DUA Adjudication Handbook, chapter 3, section 5 (Rev. March 1, 2020), printed pages 30-32, copy on a legal-aid site
+    url: https://www.masslegalservices.org/system/files/library/Chapter%203%20-%20Monetary%20determinations-%20Final%203-1-2020.pdf
+  readings:
+    statute: Read with the definitions in § 1, no. The claimant must have been "paid wages for such service", and § 1(s) defines wages as "every form of remuneration of an employee subject to this chapter for employment by an employer". But the definitions apply "unless the context clearly requires otherwise", and § 31 speaks of "service" for a subject employer, not "employment", which is the textual case for the handbook's reading.
+    other: 'Yes. The handbook says that "the services performed during the previous benefit year need not be covered, but the employer must have been subject to Chapter 151A and an employer-employee relationship must have existed."'
+  example: A claimant was paid at a $500 weekly rate in an earlier benefit year and needs 3 × $500 = $1,500. Base-period wages are $7,800 in the first quarter, before that year began, and $1,200 from a covered job in the next, which meets 30 × the new $300 rate. After that year began and before the new claim took effect, the claimant also worked in a student job at the college the claimant attends and was paid $300 for it. Section 6(k) excludes that work from employment, but the college is subject to the chapter. The statute counts $1,200, so the claimant can't be paid; the handbook counts $1,500, so the claimant can.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ma/dua/unemployment_insurance/ma_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12818
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The model tests the amount entered, and ma_ui tells users to leave out pay for work that the chapter excludes.
+- id: us-ma:ui-requalifying-wage-end-date
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Until what date do wages count toward Massachusetts's requalifying wage test?
+  sources:
+  - kind: statute
+    citation: M.G.L. c. 151A, § 31
+    url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151A/Section31
+  - kind: manual
+    citation: DUA Adjudication Handbook, chapter 3, section 5 (Rev. March 1, 2020), printed pages 30-32, copy on a legal-aid site
+    url: https://www.masslegalservices.org/system/files/library/Chapter%203%20-%20Monetary%20determinations-%20Final%203-1-2020.pdf
+  readings:
+    statute: Silent. No one "may receive benefits in a subsequent benefit year unless, since the beginning of the previous benefit year", the wages have been paid. The section gives a start and no end, so it can be read to let wages paid after the new claim is filed lift the bar.
+    other: The effective date of the new claim. The handbook says that the wages "must have been paid to the claimant prior to the effective date of the new claim."
+  example: A claimant was paid at a $500 weekly rate in an earlier benefit year and needs 3 × $500 = $1,500. Base-period wages are $7,800 in the first quarter, before that year began, and $1,300 in the next, which meets 30 × the new $300 rate. Nothing else has been paid by the effective date of the new claim, and $200 more, for covered work done since that year began, is paid two weeks later. The handbook counts $1,300, so the claimant can't be paid. Read without an end date, the statute would let the claimant be paid once the $200 arrives.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ma/dua/unemployment_insurance/ma_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12818
+  state: ruled
+  note: The statute names no end date, so ma_ui tells users to follow the handbook's.
+- id: us-pa:ui-requalifying-exact-amount
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does a claimant whose wages since the earlier benefit year began equal exactly six times that year's weekly benefit rate meet Pennsylvania's test for a new benefit year?
+  sources:
+  - kind: statute
+    citation: Pennsylvania Unemployment Compensation Law § 4(w)(2), 43 P.S. § 753(w)(2), General Assembly text as amended, PDF page 18
+    url: https://www.palegis.us/statutes/unconsolidated/law-information/view-statute?txtType=PDF&SessYr=1936&ActNum=0001.&SessInd=2#page=18
+  - kind: guidance
+    citation: Pennsylvania Department of Labor & Industry, Benefit Year End (UC benefit guide)
+    url: https://www.pa.gov/agencies/dli/resources/for-claimants-workers/benefits-information/benefit-guide/benefit-year-end.html
+  readings:
+    statute: 'Yes. The claimant must have "worked and earned wages in ''employment'' as defined in this act in an amount equal to or in excess of six (6) times his weekly benefit rate in effect during such preceding benefit year."'
+    other: 'No, if the page''s "more than" is read as the test. It tells claimants to "multiply your weekly benefit amount by six. If you have earned more than that amount (excluding wages from self-employment) in total, since filing your initial claim for benefits, then you must reapply for benefits." It does not say what happens at exactly six times.'
+  example: A claimant had a $495 weekly benefit rate in the earlier benefit year and applies again in 2026 with highest quarterly wages of $7,500 and base-year wages of $12,000 over 24 credit weeks, a $295 rate. Wages since the earlier year began are $2,970, exactly 6 × $495. The statute counts that as enough, and 11 weeks of unemployment pay 10 × $285 = $2,850. Read as the test, the page's "more than" would pay nothing.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/pa/dli/unemployment_insurance/pa_ui_meets_requalifying_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12808
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The same page also says "earned 6 times your weekly benefit rate", so the agency's wording is loose and does not dispute the multiple.
 - id: us-pa:ui-benefit-table-repeated-588-rate
   program: unemployment-insurance
   years:
@@ -33589,3 +33943,63 @@ candidates:
     (e-280-snap-20251001-p1-2.txt, b-1020-snap-20220701-p1.txt and b-1030-snap-20241001-p1.txt, from the PDFs the Axiom
     corpus fetched on July 17, 2026). The chart capture is
     source_conflicts/sources/us/fns-snap-bbce-states-chart-2026-11-p2.txt.
+- id: us-md:separate-filer-filing-requirement
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Must a married person filing separately file a Maryland return, and so owe Maryland and county income tax, from the first dollar of gross income, as Tax-General 10-805(a)(1) and 26 USC 6012 require, or only from the single filing level, as the resident booklet's tables show?
+  sources:
+  - kind: statute
+    citation: Md. Code, Tax-General 10-805(a)(1)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-805&enactments=false
+  - kind: statute
+    citation: Md. Code, Tax-General 10-809(1)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-809&enactments=false
+  - kind: statute
+    citation: 26 USC 6012(a)(1)(A) and (f)
+    url: https://www.law.cornell.edu/uscode/text/26/6012
+  - kind: instructions
+    citation: Maryland 2025 resident booklet, Instruction 1, Minimum Filing Levels Tables 1 and 2 (PDF page 9; captured at source_conflicts/sources/us-md/resident-booklet-2025-p9-10.txt)
+    url: https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=9
+  readings:
+    statute: Section 10-805(a)(1) requires a return from a resident who, leaving out Social Security, "would be required to file a federal income tax return under § 6012(a) of the Internal Revenue Code". Section 6012 excuses unmarried people and couples who can file jointly below their standard deduction, but not a married person whose spouse makes a separate return. Section 10-809(1) frees from tax only someone "not required to file".
+    other: Table 1 lists "Married persons filing separately" at $15,750 for 2025 and Table 2 lists the same amount at 65 or over. Instruction 1 requires a return when Maryland gross income "equals or exceeds" those amounts. It also says that, in general, a resident must file if "required to file a federal return".
+  example: A 40-year-old Baltimore City resident filing separately in 2025 with $15,749 of wages owes $384.45 of State tax and $294.37 of city tax before credits under the statute, and nothing under the tables.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/md/tax/income/filing_requirement/md_minimum_filing_level.py
+    - policyengine_us/variables/gov/states/md/tax/income/filing_requirement/md_must_file.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12783
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The 2021 to 2024 booklets print the single amount for separate filers too. The federal test also covers a head of household or joint filer who can be claimed as a dependent.
+- id: us-md:minimum-filing-level-equality
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Is a Maryland return due when Maryland gross income equals the minimum filing level, as the resident booklet says, or only when it exceeds the level, as Tax-General 10-805(a)(2) and (b)(1) say?
+  sources:
+  - kind: statute
+    citation: Md. Code, Tax-General 10-805(a) and (b)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-805&enactments=false
+  - kind: statute
+    citation: 26 USC 6012(a)(1)(A) and (f)
+    url: https://www.law.cornell.edu/uscode/text/26/6012
+  - kind: instructions
+    citation: Maryland 2025 resident booklet, Instruction 1, step e (PDF page 10; captured at source_conflicts/sources/us-md/resident-booklet-2025-p9-10.txt)
+    url: https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=10
+  readings:
+    statute: Subsections (a)(2) and (b)(1) require a return when federal gross income with Maryland modifications "exceeds the amount specified in § 6012(a)" or "§ 6012(a)(1)(A)(i)". Subsection (a)(1) adds anyone who must file a federal return. For 2018 to 2025, section 6012(f) requires none when gross income "does not exceed" the standard deduction. From 2026, section 6012(a)(1)(A) excuses only gross income "of less than" its amount, so federal gross income equal to the level requires both returns.
+    other: Instruction 1, step e requires a return when Maryland gross income "equals or exceeds the income levels" in the tables.
+  example: A single Baltimore City resident with exactly $15,750 of wages in 2025 owes nothing under the statute, and $384.50 of State tax and $294.40 of city tax before credits under the booklet.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/md/tax/income/filing_requirement/md_must_file.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12783
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The two readings differ only at exactly the level.

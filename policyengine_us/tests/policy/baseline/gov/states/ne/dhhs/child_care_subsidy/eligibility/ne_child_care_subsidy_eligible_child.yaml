@@ -178,8 +178,8 @@
       parent_alone: {members: [parent]}
       couple: {members: [person, spouse]}
     tax_units:
-      parents: {members: [parent, person]}
-      spouses: {members: [spouse]}
+      parents: {members: [parent]}
+      couple_filing_jointly: {members: [person, spouse]}
     spm_units:
       home_unit: {members: [parent, person]}
       other_unit: {members: [spouse]}
@@ -220,4 +220,490 @@
       home: {members: [mother, father, baby], state_code: NE}
   output:
     # The father has no other adult or minor parent beside him.
+    ne_child_care_subsidy_eligible_child: [false, false, true]
+
+- name: A mother aged 18 who lives alone with her baby isn't a covered child.
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 18, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true, own_children_in_household: 1}
+      baby: {age: 1, immigration_status: CITIZEN}
+    marital_units:
+      mother_alone: {members: [mother]}
+      baby_alone: {members: [baby]}
+    spm_units:
+      unit: {members: [mother, baby]}
+    households:
+      home: {members: [mother, baby], state_code: NE}
+  output:
+    ne_child_care_subsidy_eligible_child: [false, true]
+
+- name: A parent in a marital unit of three still counts.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40}
+      person: {age: 18, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      child: {age: 5, immigration_status: CITIZEN}
+    marital_units:
+      everyone: {members: [parent, person, child]}
+    tax_units:
+      parents: {members: [parent, child]}
+      own: {members: [person]}
+    spm_units:
+      unit: {members: [parent, person, child]}
+    households:
+      home: {members: [parent, person, child], state_code: NE}
+  output:
+    ne_child_care_subsidy_eligible_child: [false, true, true]
+
+- name: Spouses in separate tax units who both report a cohabiting spouse are a couple
+  period: 2026-01
+  input:
+    people:
+      wife: {age: 18, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      husband: {age: 20}
+      sister: {age: 18, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      brother: {age: 20}
+      daughter: {age: 18, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      son_in_law: {age: 20}
+      parent: {age: 45}
+      teen: {age: 18, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      mother: {age: 45}
+      father: {age: 18, own_children_in_household: 1, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      young_wife: {age: 18}
+      grandmother: {age: 45}
+    marital_units:
+      wife: {members: [wife]}
+      husband: {members: [husband]}
+      sister: {members: [sister]}
+      brother: {members: [brother]}
+      daughter: {members: [daughter]}
+      son_in_law: {members: [son_in_law]}
+      parent: {members: [parent]}
+      teen: {members: [teen]}
+      mother: {members: [mother]}
+      father: {members: [father]}
+      young_wife: {members: [young_wife]}
+      grandmother: {members: [grandmother]}
+    tax_units:
+      wife: {members: [wife], cohabitating_spouses: true}
+      husband: {members: [husband], cohabitating_spouses: true}
+      sister: {members: [sister]}
+      brother: {members: [brother]}
+      daughter: {members: [daughter], cohabitating_spouses: true}
+      son_in_law: {members: [son_in_law], cohabitating_spouses: true}
+      parent: {members: [parent]}
+      teen: {members: [teen]}
+      mother: {members: [mother], cohabitating_spouses: true}
+      father: {members: [father], cohabitating_spouses: true}
+      young_wife: {members: [young_wife], cohabitating_spouses: true}
+      grandmother: {members: [grandmother]}
+    spm_units:
+      couple: {members: [wife, husband]}
+      siblings: {members: [sister, brother]}
+      couple_and_parent: {members: [daughter, son_in_law, parent]}
+      teen_and_mother: {members: [teen, mother]}
+      young_parent: {members: [father, young_wife, grandmother]}
+    households:
+      couple: {members: [wife, husband], state_code: NE}
+      siblings: {members: [sister, brother], state_code: NE}
+      couple_and_parent: {members: [daughter, son_in_law, parent], state_code: NE}
+      teen_and_mother: {members: [teen, mother], state_code: NE}
+      young_parent: {members: [father, young_wife, grandmother], state_code: NE}
+  output:
+    # The brother is an adult related by blood (392 NAC 2-006). The mother's
+    # spouse lives elsewhere, and the young father lives with a grandmother.
+    ne_child_care_subsidy_eligible_child: [false, false, true, false, true, false, false, true, false, true, false, false]
+
+- name: The household head's spouse or unmarried partner doesn't count as the adult
+  period: 2026-01
+  input:
+    people:
+      partner: {age: 18, is_unmarried_partner_of_household_head: true, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      head: {age: 22, is_household_head: true}
+      teen_head: {age: 18, is_household_head: true, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      older_partner: {age: 22, is_unmarried_partner_of_household_head: true}
+      wife: {age: 18, is_household_spouse: true, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      husband: {age: 22, is_household_head: true}
+      daughter: {age: 18, is_unmarried_partner_of_household_head: true, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      boyfriend: {age: 22, is_household_head: true}
+      parent: {age: 45}
+      other_partner: {age: 18, is_unmarried_partner_of_household_head: true, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      other_adult: {age: 22}
+      third_partner: {age: 18, is_unmarried_partner_of_household_head: true, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      third_head: {age: 18, is_household_head: true}
+      third_parent: {age: 45}
+      brother: {age: 18, is_household_head: true, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      sister: {age: 22}
+    marital_units:
+      partner: {members: [partner]}
+      head: {members: [head]}
+      teen_head: {members: [teen_head]}
+      older_partner: {members: [older_partner]}
+      wife: {members: [wife]}
+      husband: {members: [husband]}
+      daughter: {members: [daughter]}
+      boyfriend: {members: [boyfriend]}
+      parent: {members: [parent]}
+      other_partner: {members: [other_partner]}
+      other_adult: {members: [other_adult]}
+      third_partner: {members: [third_partner]}
+      third_head: {members: [third_head]}
+      third_parent: {members: [third_parent]}
+      brother: {members: [brother]}
+      sister: {members: [sister]}
+    spm_units:
+      partner_of_head: {members: [partner, head]}
+      head_with_partner: {members: [teen_head, older_partner]}
+      spouse_of_head: {members: [wife, husband]}
+      partner_and_parent: {members: [daughter, boyfriend, parent]}
+      no_head: {members: [other_partner, other_adult]}
+      young_head: {members: [third_partner, third_head, third_parent]}
+      head_and_sibling: {members: [brother, sister]}
+    households:
+      partner_of_head: {members: [partner, head], state_code: NE}
+      head_with_partner: {members: [teen_head, older_partner], state_code: NE}
+      spouse_of_head: {members: [wife, husband], state_code: NE}
+      partner_and_parent: {members: [daughter, boyfriend, parent], state_code: NE}
+      no_head: {members: [other_partner, other_adult], state_code: NE}
+      young_head: {members: [third_partner, third_head, third_parent], state_code: NE}
+      head_and_sibling: {members: [brother, sister], state_code: NE}
+  output:
+    # Three of them live with a parent or an older sister.
+    ne_child_care_subsidy_eligible_child: [false, false, false, false, false, false, true, false, false, false, false, true, false, false, true, false]
+
+- name: An adult who cannot care for themselves still counts as the adult
+  period: 2026-01
+  input:
+    people:
+      person: {age: 18, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      aunt: {age: 40, is_incapable_of_self_care: true}
+    marital_units:
+      person: {members: [person]}
+      aunt: {members: [aunt]}
+    spm_units:
+      home: {members: [person, aunt]}
+    households:
+      home: {members: [person, aunt], state_code: NE}
+  output:
+    # 392 NAC 2-006 asks only for a related adult aged 19 or older.
+    ne_child_care_subsidy_eligible_child: [true, false]
+
+- name: Three adults who each report a cohabiting spouse don't identify a couple
+  period: 2026-01
+  input:
+    people:
+      teen: {age: 18, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      friend: {age: 18}
+      mother: {age: 45}
+    marital_units:
+      teen: {members: [teen]}
+      friend: {members: [friend]}
+      mother: {members: [mother]}
+    tax_units:
+      teen: {members: [teen], cohabitating_spouses: true}
+      friend: {members: [friend], cohabitating_spouses: true}
+      mother: {members: [mother], cohabitating_spouses: true}
+    spm_units:
+      home: {members: [teen, friend, mother]}
+    households:
+      home: {members: [teen, friend, mother], state_code: NE}
+  output:
+    # The mother counts, since the entries don't say whose spouse she is.
+    ne_child_care_subsidy_eligible_child: [true, false, false]
+
+- name: With no household head entered, a parent still counts beside a young partner
+  period: 2026-01
+  input:
+    people:
+      teen: {age: 18, is_unmarried_partner_of_household_head: true, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      boyfriend: {age: 18}
+      mother: {age: 45}
+      other_teen: {age: 18, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      older_partner: {age: 22, is_unmarried_partner_of_household_head: true}
+      third_teen: {age: 18, is_unmarried_partner_of_household_head: true, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      third_brother: {age: 25}
+      third_friend: {age: 18}
+    marital_units:
+      teen: {members: [teen]}
+      boyfriend: {members: [boyfriend]}
+      mother: {members: [mother]}
+      other_teen: {members: [other_teen]}
+      older_partner: {members: [older_partner]}
+      third_teen: {members: [third_teen]}
+      third_brother: {members: [third_brother]}
+      third_friend: {members: [third_friend]}
+    tax_units:
+      mother: {members: [teen, mother]}
+      boyfriend: {members: [boyfriend]}
+      other_teen: {members: [other_teen]}
+      older_partner: {members: [older_partner]}
+      third_teen: {members: [third_teen]}
+      third_brother: {members: [third_brother]}
+      third_friend: {members: [third_friend]}
+    spm_units:
+      parent_and_boyfriend: {members: [teen, boyfriend, mother]}
+      older_partner_entered: {members: [other_teen, older_partner]}
+      brother_and_friend: {members: [third_teen, third_brother, third_friend]}
+    households:
+      parent_and_boyfriend: {members: [teen, boyfriend, mother], state_code: NE}
+      older_partner_entered: {members: [other_teen, older_partner], state_code: NE}
+      brother_and_friend: {members: [third_teen, third_brother, third_friend], state_code: NE}
+  output:
+    # The boyfriend or the friend may be the head, so the mother and the
+    # brother count. Only the second teenager can be the older partner's head.
+    ne_child_care_subsidy_eligible_child: [true, false, false, false, false, true, false, false]
+
+- name: A partner in another SPM unit doesn't displace the parent at home
+  period: 2026-01
+  input:
+    people:
+      teen: {age: 18, is_unmarried_partner_of_household_head: true, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      mother: {age: 45}
+      partner: {age: 22}
+      other_teen: {age: 18, is_unmarried_partner_of_household_head: true, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      other_mother: {age: 45}
+      other_partner: {age: 22, is_household_head: true}
+    marital_units:
+      teen: {members: [teen]}
+      mother: {members: [mother]}
+      partner: {members: [partner]}
+      other_teen: {members: [other_teen]}
+      other_mother: {members: [other_mother]}
+      other_partner: {members: [other_partner]}
+    spm_units:
+      home: {members: [teen, mother]}
+      partner: {members: [partner]}
+      other_home: {members: [other_teen, other_mother]}
+      other_partner: {members: [other_partner]}
+    households:
+      no_head: {members: [teen, mother, partner], state_code: NE}
+      head: {members: [other_teen, other_mother, other_partner], state_code: NE}
+  output:
+    # Each partner may be, or is, the household head.
+    ne_child_care_subsidy_eligible_child: [true, false, false, true, false, false]
+
+- name: Entries for a cohabiting spouse pair only two adults on separate returns
+  period: 2026-01
+  input:
+    people:
+      teen: {age: 18, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true, is_tax_unit_dependent: false}
+      mother: {age: 45}
+      claimed_teen: {age: 18, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true, is_tax_unit_dependent: true}
+      other_mother: {age: 45}
+      father: {age: 47}
+      filing_teen: {age: 18, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      married_mother: {age: 45}
+      husband_elsewhere: {age: 47}
+      wife: {age: 18, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      husband: {age: 20}
+      stepchild: {age: 3, immigration_status: CITIZEN}
+    marital_units:
+      teen: {members: [teen]}
+      mother: {members: [mother]}
+      claimed_teen: {members: [claimed_teen]}
+      other_mother: {members: [other_mother]}
+      father: {members: [father]}
+      filing_teen: {members: [filing_teen]}
+      married_parents: {members: [married_mother, husband_elsewhere]}
+      wife: {members: [wife]}
+      husband: {members: [husband]}
+      stepchild: {members: [stepchild]}
+    tax_units:
+      one_return: {members: [teen, mother], cohabitating_spouses: true}
+      father: {members: [claimed_teen, father], cohabitating_spouses: true}
+      other_mother: {members: [other_mother], cohabitating_spouses: true}
+      filing_teen: {members: [filing_teen], cohabitating_spouses: true}
+      married_mother: {members: [married_mother], cohabitating_spouses: true}
+      husband_elsewhere: {members: [husband_elsewhere]}
+      wife: {members: [wife], cohabitating_spouses: true}
+      husband: {members: [husband, stepchild], cohabitating_spouses: true}
+    spm_units:
+      one_return: {members: [teen, mother]}
+      claimed: {members: [claimed_teen, other_mother]}
+      father: {members: [father]}
+      married: {members: [filing_teen, married_mother]}
+      husband_elsewhere: {members: [husband_elsewhere]}
+      couple: {members: [wife, husband, stepchild]}
+    households:
+      one_return: {members: [teen, mother], state_code: NE}
+      claimed: {members: [claimed_teen, other_mother], state_code: NE}
+      father: {members: [father], state_code: NE}
+      married: {members: [filing_teen, married_mother], state_code: NE}
+      husband_elsewhere: {members: [husband_elsewhere], state_code: NE}
+      couple: {members: [wife, husband, stepchild], state_code: NE}
+  output:
+    # The three mothers count. The first shares her child's return, the second's
+    # child is a dependent, and the third's marital unit names her spouse.
+    ne_child_care_subsidy_eligible_child: [true, false, true, false, false, true, false, false, false, false, true]
+
+- name: A mother who is the household head's partner still counts for her own child
+  period: 2026-01
+  input:
+    people:
+      teen: {age: 18, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      mother: {age: 45, is_unmarried_partner_of_household_head: true}
+      her_partner: {age: 47}
+      other_teen: {age: 18, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      other_mother: {age: 45, is_unmarried_partner_of_household_head: true}
+      other_partner: {age: 47}
+    marital_units:
+      teen: {members: [teen]}
+      mother: {members: [mother]}
+      her_partner: {members: [her_partner]}
+      other_teen: {members: [other_teen]}
+      other_mother: {members: [other_mother]}
+      other_partner: {members: [other_partner]}
+    tax_units:
+      teen: {members: [teen]}
+      mother: {members: [mother]}
+      her_partner: {members: [her_partner]}
+      other_teen: {members: [other_teen]}
+      other_mother: {members: [other_mother]}
+      other_partner: {members: [other_partner]}
+    spm_units:
+      together: {members: [teen, mother, her_partner]}
+      apart: {members: [other_teen, other_mother]}
+      other_partner: {members: [other_partner]}
+    households:
+      together: {members: [teen, mother, her_partner], state_code: NE}
+      apart: {members: [other_teen, other_mother, other_partner], state_code: NE}
+  output:
+    # No one is entered as the head, and the mother's partner may be the head.
+    ne_child_care_subsidy_eligible_child: [true, false, false, true, false, false]
+
+- name: The household head entered is the partner even when a friend lives there too
+  period: 2026-01
+  input:
+    people:
+      teen: {age: 18, is_unmarried_partner_of_household_head: true, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      boyfriend: {age: 22, is_household_head: true}
+      friend: {age: 18}
+    marital_units:
+      teen: {members: [teen]}
+      boyfriend: {members: [boyfriend]}
+      friend: {members: [friend]}
+    spm_units:
+      home: {members: [teen, boyfriend, friend]}
+    households:
+      home: {members: [teen, boyfriend, friend], state_code: NE}
+  output:
+    # The boyfriend is the only adult aged 19 or older.
+    ne_child_care_subsidy_eligible_child: [false, false, false]
+
+- name: Two young partners who both carry the entry leave the parent counting
+  period: 2026-01
+  input:
+    people:
+      teen: {age: 18, is_unmarried_partner_of_household_head: true, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      boyfriend: {age: 18, is_unmarried_partner_of_household_head: true}
+      mother: {age: 45}
+      other_teen: {age: 18, is_unmarried_partner_of_household_head: true, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      older_partner: {age: 22, is_unmarried_partner_of_household_head: true}
+    marital_units:
+      teen: {members: [teen]}
+      boyfriend: {members: [boyfriend]}
+      mother: {members: [mother]}
+      other_teen: {members: [other_teen]}
+      older_partner: {members: [older_partner]}
+    tax_units:
+      teen: {members: [teen]}
+      boyfriend: {members: [boyfriend]}
+      mother: {members: [mother]}
+      other_teen: {members: [other_teen]}
+      older_partner: {members: [older_partner]}
+    spm_units:
+      with_mother: {members: [teen, boyfriend, mother]}
+      alone: {members: [other_teen, older_partner]}
+    households:
+      with_mother: {members: [teen, boyfriend, mother], state_code: NE}
+      alone: {members: [other_teen, older_partner], state_code: NE}
+  output:
+    # The boyfriend may be the head. The other couple has no other adult.
+    ne_child_care_subsidy_eligible_child: [true, false, false, false, false]
+
+- name: A tax dependent isn't taken for the head when a parent is entered as the head's spouse
+  period: 2026-01
+  input:
+    people:
+      teen: {age: 18, is_tax_unit_dependent: true, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      mother: {age: 45, is_tax_unit_dependent: false, is_household_spouse: true}
+      young_head: {age: 18, is_tax_unit_dependent: true, is_household_head: true, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      older_spouse: {age: 22, is_tax_unit_dependent: false, is_household_spouse: true}
+    marital_units:
+      teen: {members: [teen]}
+      mother: {members: [mother]}
+      young_head: {members: [young_head]}
+      older_spouse: {members: [older_spouse]}
+    tax_units:
+      mother: {members: [teen, mother]}
+      older_spouse: {members: [young_head, older_spouse]}
+    spm_units:
+      parent: {members: [teen, mother]}
+      couple: {members: [young_head, older_spouse]}
+    households:
+      parent: {members: [teen, mother], state_code: NE}
+      couple: {members: [young_head, older_spouse], state_code: NE}
+  output:
+    # The mother's spouse, the head, is away. The other household enters its head.
+    ne_child_care_subsidy_eligible_child: [true, false, false, false]
+
+- name: A minor parent may be the head when an 18-year-old is entered as the head's partner
+  period: 2026-01
+  input:
+    people:
+      teen: {age: 18, is_unmarried_partner_of_household_head: true, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      minor_father: {age: 17, own_children_in_household: 1, immigration_status: CITIZEN}
+      baby: {age: 1, immigration_status: CITIZEN}
+      other_teen: {age: 18, is_unmarried_partner_of_household_head: true, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      other_father: {age: 17, own_children_in_household: 1, immigration_status: CITIZEN}
+      other_baby: {age: 1, immigration_status: CITIZEN}
+      mother: {age: 45}
+    marital_units:
+      teen: {members: [teen]}
+      minor_father: {members: [minor_father]}
+      baby: {members: [baby]}
+      other_teen: {members: [other_teen]}
+      other_father: {members: [other_father]}
+      other_baby: {members: [other_baby]}
+      mother: {members: [mother]}
+    tax_units:
+      teen: {members: [teen]}
+      minor_father: {members: [minor_father, baby]}
+      other_teen: {members: [other_teen]}
+      other_father: {members: [other_father, other_baby]}
+      mother: {members: [mother]}
+    spm_units:
+      couple: {members: [teen, minor_father, baby]}
+      with_mother: {members: [other_teen, other_father, other_baby, mother]}
+    households:
+      couple: {members: [teen, minor_father, baby], state_code: NE}
+      with_mother: {members: [other_teen, other_father, other_baby, mother], state_code: NE}
+  output:
+    # In the first home, only the teen's partner could stand in for an adult. In the
+    # second, the teen's own mother does. The fathers are over the age limit.
+    ne_child_care_subsidy_eligible_child: [false, false, true, true, false, true, false]
+
+- name: A mother entered as the spouse of a head in another SPM unit still counts for her son
+  period: 2026-01
+  input:
+    people:
+      head: {age: 50, is_household_head: true}
+      mother: {age: 45, is_household_spouse: true}
+      son: {age: 18, is_tax_unit_dependent: false, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+    marital_units:
+      head: {members: [head]}
+      mother: {members: [mother]}
+      son: {members: [son]}
+    tax_units:
+      head: {members: [head]}
+      mother: {members: [mother]}
+      son: {members: [son]}
+    spm_units:
+      head: {members: [head]}
+      family: {members: [mother, son]}
+    households:
+      home: {members: [head, mother, son], state_code: NE}
+  output:
     ne_child_care_subsidy_eligible_child: [false, false, true]
