@@ -633,3 +633,29 @@
     # 17,000 / 3 = 5,666.67.
     nv_ui_maximum_benefit_amount: 5_666
     nv_ui: 4_800
+
+- name: Case 23, an earlier year that paid nothing, and pay that would have met the test.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 17_500
+        nv_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    # No benefits were paid, so the test does not apply. Every amount is as in Case 1.
+    nv_ui_meets_requalifying_test: true
+    nv_ui_monetarily_eligible: true
+    nv_ui_weekly_benefit_amount: 480
+    nv_ui_maximum_benefit_amount: 5_833
+    nv_ui: 4_800
