@@ -1654,11 +1654,12 @@
         md_ui_high_quarter_wages: 1_200
         md_ui_base_period_wages: 1_799.99
         md_ui_quarters_with_wages: 2
+        md_ui_gross_weekly_earnings: 100
         weeks_unemployed: 10
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_prior_weekly_benefit_amount: 150
-        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 18_000
       person2:
         md_ui_high_quarter_wages: 1_200
         md_ui_base_period_wages: 1_800
@@ -1673,10 +1674,11 @@
         md_ui_high_quarter_wages: 1_200
         md_ui_base_period_wages: 1_799.99
         md_ui_quarters_with_wages: 2
+        md_ui_gross_weekly_earnings: 100
         weeks_unemployed: 10
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_prior_weekly_benefit_amount: 150
-        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 18_000
       person4:
         md_ui_high_quarter_wages: 1_200
         md_ui_base_period_wages: 1_800
@@ -1692,15 +1694,16 @@
         state_code: MD
   output:
     # Two claimants marked in both inputs, then the same two marked only as paid. The
-    # first is the claimant of Case 15 with a prior weekly benefit amount of 150.
-    # 1,799.99 is a cent short of a schedule line, so there is no new weekly benefit
-    # amount, and the prior one does not take its place: 4,300 is more than 10 x 150,
-    # but the test fails. The second was paid 1,200 in January-March 2025 and 600 for
-    # April work, so the weekly benefit amount is 50 and the test asks for 500. The
-    # claimant has had no insured work since the earlier year began, only 501 as a
-    # Maryland election judge in the one week claimed. That is the year's only election
-    # work, under $1,000, so it is not covered employment. It does not count, though it
-    # is more than 500.
+    # first has the base-period wages of Case 15, a prior weekly benefit amount of 150
+    # and 100 a week of self-employment income, which is not covered. 1,799.99 is a cent
+    # short of the lowest schedule line, so there is no new weekly benefit amount, and
+    # no other amount takes its place: 18,000 is more than 10 x 150, 10 x 100, 10 x
+    # 1,200 and 10 x 1,799.99, but the test fails. The second was paid 1,200 in
+    # January-March 2025 and 600 for April work, so the weekly benefit amount is 50 and
+    # the test asks for 500. The claimant has had no insured work since the earlier year
+    # began, only 501 as a Maryland election judge in the one week claimed. That is the
+    # year's only election work, under $1,000, so it is not covered employment. It does
+    # not count, though it is more than 500.
     md_ui_meets_requalifying_test: [false, false, false, false]
     md_ui_monetarily_eligible: [false, false, false, false]
     md_ui_weekly_benefit_amount: [0, 50, 0, 50]
