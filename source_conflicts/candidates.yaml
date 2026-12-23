@@ -30190,6 +30190,130 @@ candidates:
       - https://github.com/PolicyEngine/policyengine-us/pull/11767
   state: ruled
   note: Federal statute-first rule applies. PolicyEngine US sets South Carolina's state minimum CSRA standard to $66,480 under 42 U.S.C. section 1396r-5(f)(2)(A)(i) while preserving the statutory 50%-of-snapshot share up to the $162,660 federal maximum under section 1396r-5(f)(2)(A)(ii) and (g).
+- id: us-sc:ui-requalifying-single-employer
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Must one employer have paid the whole eight times the earlier weekly benefit amount that South Carolina requires before it pays benefits in a later benefit year, or can pay from several employers be added up?
+  sources:
+  - kind: statute
+    citation: S.C. Code § 41-35-50
+    url: https://www.scstatehouse.gov/code/t41c035.php
+  - kind: regulation
+    citation: S.C. Code Regs. 47-35(B), PDF page 20
+    url: https://www.scstatehouse.gov/coderegs/Chapter%2047.pdf#page=20
+  - kind: guidance
+    citation: South Carolina DEW Claimant Handbook (as of September 3, 2025), page 7
+    url: https://dew.sc.gov/sites/dew/files/Documents/ClaimantHandbook_Asof9.3.2025.pdf#page=7
+  - kind: guidance
+    citation: South Carolina DEW Claimant Handbook (as of September 3, 2025), "Double Dipping" entry, page 25
+    url: https://dew.sc.gov/sites/dew/files/Documents/ClaimantHandbook_Asof9.3.2025.pdf#page=25
+  readings:
+    statute: 'One employer. The claimant must have "earned wages in the employ of a single employer in an amount equal to not less than eight times the weekly benefit amount established for the individual in the preceding benefit year". The regulation speaks of eight times the amount "from a state covered employer", and page 25 of the handbook repeats the statute''s rule.'
+    other: 'Several employers, as page 7 of the handbook reads: "in order to qualify for a second benefit year, you must earn at least eight (8) times your weekly benefit amount after the effective date of the first claim." It gives no employer condition.'
+  example: 'All work is covered South Carolina work, paid in the month it is done. A claimant was paid South Carolina benefits of $350 a week in a benefit year that began Sunday, June 1, 2025, and files again effective Sunday, June 7, 2026. The claimant was paid $6,500 in January to March 2025 and $4,500 in April and May 2025. In September to November 2025, three employers paid $2,000, $2,000 and $1,500. The claimant did no other work. The new base period, January to December 2025, holds $16,500 with a $6,500 high quarter, for a $250 weekly amount and a $5,000 maximum. The test asks for 8 × $350 = $2,800. The claimant is then out of work for 11 weeks with no earnings. Under the statute the largest single total is $2,000, and the claimant gets nothing. On the words of page 7 all $5,500 counts, and the claimant gets 10 × $250 = $2,500.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/sc/dew/unemployment_insurance/sc_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/sc/dew/unemployment_insurance/sc_ui.py
+    prs:
+    - [PR_URL]
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The U.S. Department of Labor's 2023 comparison of state laws (Table 3-4) agrees, "must be with a single employer". The model takes one dollar figure, so sc_ui and sc_ui_meets_requalifying_test apply this reading by telling users to enter only the largest single employer's pay. Case 4 of sc_ui_meets_requalifying_test.yaml tests this example (person1).
+- id: us-sc:ui-requalifying-new-employer
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Must the employer that paid eight times the earlier weekly benefit amount, which South Carolina requires before it pays benefits in a later benefit year, be a new one?
+  sources:
+  - kind: statute
+    citation: S.C. Code § 41-35-50
+    url: https://www.scstatehouse.gov/code/t41c035.php
+  - kind: regulation
+    citation: S.C. Code Regs. 47-35(B), PDF page 20
+    url: https://www.scstatehouse.gov/coderegs/Chapter%2047.pdf#page=20
+  - kind: guidance
+    citation: South Carolina DEW, Applying for Benefits (web page, undated, read December 23, 2026)
+    url: https://dew.sc.gov/node/183
+  - kind: guidance
+    citation: South Carolina DEW, Glossary, "Benefit year ending date" and "Double Dipping" entries (web page, undated, read December 23, 2026)
+    url: https://dew.sc.gov/about-us/glossary
+  readings:
+    statute: 'No. The pay must come from "a single employer", and the section does not ask for a new one. The regulation says "a state covered employer", and the glossary''s "Double Dipping" entry repeats the statute''s rule.'
+    other: 'Yes. The web page and the glossary''s entry on the benefit year ending date say: "You must earn at least eight (8) times your weekly benefit amount, from a new employer who pays into the UI Trust Fund."'
+  example: 'All work is covered South Carolina work, paid in the month it is done. One employer paid a claimant $6,500 in January to March 2025 and $4,500 in April and May 2025, then laid the claimant off. A benefit year that paid South Carolina benefits of $350 a week began Sunday, June 1, 2025. The same employer took the claimant back and paid $5,500 in September to November 2025. The claimant did no other work and files again effective Sunday, June 7, 2026. The new base period, January to December 2025, holds $16,500 with a $6,500 high quarter, for a $250 weekly amount and a $5,000 maximum. The test asks for 8 × $350 = $2,800. The claimant is then out of work for 11 weeks with no earnings. Under the statute $5,500 counts, and the claimant gets 10 × $250 = $2,500. On the web page''s words no new employer paid anything, and the claimant gets nothing.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/sc/dew/unemployment_insurance/sc_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/sc/dew/unemployment_insurance/sc_ui.py
+    prs:
+    - [PR_URL]
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The model has no input for who the employer was; sc_ui tells users that the employer from before the earlier year counts. Case 4 of sc_ui_meets_requalifying_test.yaml tests this example (person2).
+- id: us-sc:ui-requalifying-paid-year
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does South Carolina's test of eight times the earlier weekly benefit amount apply to a claimant whose only earlier benefit year paid nothing?
+  sources:
+  - kind: statute
+    citation: S.C. Code § 41-35-50
+    url: https://www.scstatehouse.gov/code/t41c035.php
+  - kind: guidance
+    citation: South Carolina DEW Claimant Handbook (as of September 3, 2025), page 7
+    url: https://dew.sc.gov/sites/dew/files/Documents/ClaimantHandbook_Asof9.3.2025.pdf#page=7
+  - kind: guidance
+    citation: South Carolina DEW Claimant Handbook (as of September 3, 2025), "Double Dipping" entry, page 25
+    url: https://dew.sc.gov/sites/dew/files/Documents/ClaimantHandbook_Asof9.3.2025.pdf#page=25
+  - kind: guidance
+    citation: U.S. Department of Labor, Comparison of State Unemployment Insurance Laws 2023, Table 3-4 (PDF pages 70-71), South Carolina row
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/complete.pdf#page=71
+  readings:
+    statute: 'No. The pay must follow the start of "the next preceding benefit year during which he received benefits". Page 25 of the handbook has the same condition: "If a claimant receives UI benefits in a benefit year".'
+    other: 'Yes, as page 7 of the handbook reads: "in order to qualify for a second benefit year, you must earn at least eight (8) times your weekly benefit amount after the effective date of the first claim." It does not say that the first claim must have paid. The federal table doesn''t show that condition either.'
+  example: 'All work is covered South Carolina work, paid in the month it is done. A claimant set up a first South Carolina benefit year on Sunday, June 1, 2025, with a $350 weekly amount, and was paid no benefits in it. The claimant files again effective Sunday, June 7, 2026. The claimant was paid $5,200 in January to March 2025 and $3,600 in April and May 2025, then $2,400 by one employer in September to November 2025, and did no other work. The new base period, January to December 2025, holds $11,200 with a $5,200 high quarter, for a $200 weekly amount and a $3,733 maximum. The claimant is then out of work for 11 weeks with no earnings. Under the statute there is no test, and the claimant gets 10 × $200 = $2,000. On the words of page 7 the claimant needs 8 × $350 = $2,800, has $2,400, and gets nothing.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/sc/dew/unemployment_insurance/sc_ui_meets_requalifying_test.py
+    prs:
+    - [PR_URL]
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The regulation on this section (S.C. Code Regs. 47-35(B)) and the agency's web pages speak of a claimant who has exhausted benefits; the statute asks only whether benefits were received, so the model tests a claimant paid for even one week. The model reads unemployment_insurance_received_in_prior_benefit_year and not unemployment_insurance_has_prior_benefit_year. Case 7 of sc_ui_meets_requalifying_test.yaml tests this example.
+- id: us-sc:ui-requalifying-work-after-filing
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: If a claimant files for a later South Carolina benefit year before earning eight times the earlier weekly benefit amount from one employer, does work done after filing make that claim payable?
+  sources:
+  - kind: statute
+    citation: S.C. Code §§ 41-35-50 and 41-35-390(3)
+    url: https://www.scstatehouse.gov/code/t41c035.php
+  - kind: regulation
+    citation: S.C. Code Regs. 47-35(B), PDF page 20
+    url: https://www.scstatehouse.gov/coderegs/Chapter%2047.pdf#page=20
+  - kind: guidance
+    citation: South Carolina DEW, Applying for Benefits (web page, undated, read December 23, 2026)
+    url: https://dew.sc.gov/node/183
+  readings:
+    statute: The section bars benefits "in a benefit year unless" the wages have been earned, and gives a first day but no last one. Section 41-35-390(3) speaks of a person who, "having established a new benefit year", is kept from benefits by § 41-35-50, so a claim can already be running while the bar applies.
+    regulation: 'Yes. The regulation covers a claimant who "is ineligible for benefits under Section 41–35–50 and subsequently earns wages in employment". Once that claimant "earns as much as eight times his weekly benefit amount from a state covered employer, his claim will be paid".'
+    other: 'No, if the web page is read as the rule: "you must re-apply for benefits, but only after you meet the above requirements and after your benefit year has ended." The eight times the weekly amount is one of those requirements. The page may only be advice on when to file.'
+  example: 'All work is covered South Carolina work, paid in the week it is done. A claimant was paid South Carolina benefits of $200 a week in a benefit year that began Sunday, June 1, 2025, and files again effective Sunday, June 7, 2026. The claimant was paid $5,200 in January to March 2025 and $3,600 in April and May 2025, then $1,500 by one employer in October to December 2025. The new base period, January to December 2025, holds $10,300 with a $5,200 high quarter, for a $200 weekly amount and a $3,433 maximum. The test asks for 8 × $200 = $1,600. The same employer pays the claimant $100 more in the week of June 14, 2026. The claimant did no other work, is out of work with no earnings for the 6 weeks from June 21, 2026, and does not file again. Under the regulation the claim becomes payable, and the claimant gets 5 × $200 = $1,000 after the waiting week. On the web page''s words the claim was filed too early, and the claimant gets nothing without applying again.'
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/sc/dew/unemployment_insurance/sc_ui.py
+    prs:
+    - [PR_URL]
+  state: unreviewed
+  note: The regulation fills in the end date that the statute leaves out, and the model follows it. sc_ui tells users to include pay earned after filing and to count in weeks_unemployed only the weeks after the test is met. That second step is the model's choice, because the regulation does not say which weeks are paid. Case 13 of sc_ui_meets_requalifying_test.yaml tests this example.
 - id: us-nv:medicaid-ltss-preapplication-csra-timing
   program: medicaid-ltss
   years:
