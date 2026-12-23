@@ -465,3 +465,182 @@
   output:
     hhs_smi: 10_000
     ma_ccfa_income_eligible: true
+
+- name: A one-person family uses the HHS estimate in October 2023.
+  # The FFY 2022-2024 plan lists no one-person amount. The entry estimate
+  # is $145,491 * 52% * 50% / 12 = $3,152.31.
+  period: 2023
+  input:
+    state_code: MA
+    spm_unit_size: 1
+    ma_ccfa_countable_income:
+      2023-10: 3_152
+      2023-11: 3_300
+  output:
+    ma_ccfa_income_eligible:
+      2023-10: true
+      2023-11: false
+
+- name: The one-person entry limit applies from October 2024.
+  # The FFY 2025-2027 plan lists $3,416. The HHS estimate would be $3,416.40.
+  period: 2024
+  input:
+    state_code: MA
+    spm_unit_size: 1
+    ma_ccfa_countable_income:
+      2024-10: 3_416
+      2024-11: 3_416.30
+  output:
+    ma_ccfa_income_eligible:
+      2024-10: true
+      2024-11: false
+
+- name: The one-person 85 percent limit applies from October 2025.
+  # Amendment 1 lists $6,112. The HHS estimate would be $6,112.68.
+  period: 2025
+  input:
+    state_code: MA
+    spm_unit_size: 1
+    ma_ccfa_enrolled: true
+    ma_ccfa_countable_income:
+      2025-10: 6_112
+      2025-11: 6_112.50
+  output:
+    ma_ccfa_income_eligible:
+      2025-10: true
+      2025-11: false
+
+- name: An enrolled family of six uses the FY2025 table.
+  # The 85% limit is $14,743. The HHS estimate would be $14,743.08.
+  period: 2024
+  input:
+    state_code: MA
+    spm_unit_size: 6
+    ma_ccfa_enrolled: true
+    ma_ccfa_countable_income:
+      2024-10: 14_743
+      2024-11: 14_743.05
+  output:
+    ma_ccfa_income_eligible:
+      2024-10: true
+      2024-11: false
+
+- name: A new family of eight uses the FY2025 table.
+  # The 50% limit is $9,067. The HHS estimate would be $9,066.60.
+  period: 2024
+  input:
+    state_code: MA
+    spm_unit_size: 8
+    ma_ccfa_countable_income:
+      2024-10: 9_067
+      2024-11: 9_067.01
+  output:
+    ma_ccfa_income_eligible:
+      2024-10: true
+      2024-11: false
+
+- name: A family of thirteen uses the HHS estimate in October 2026.
+  # EEC's table stops at twelve people. 45 CFR 96.85(b) gives 132% plus 3%
+  # for each of seven more people: $171,749 * 153% * 85% / 12 = $18,613.30.
+  period: 2026
+  input:
+    state_code: MA
+    spm_unit_size: 13
+    ma_ccfa_countable_income:
+      2026-10: 18_613.30
+      2026-11: 18_613.31
+  output:
+    ma_ccfa_income_eligible:
+      2026-10: true
+      2026-11: false
+
+- name: A new family of thirteen uses the HHS estimate at the 50 percent rate.
+  # $165,955 * 153% * 50% / 12 = $10,579.63.
+  period: 2025
+  input:
+    state_code: MA
+    spm_unit_size: 13
+    ma_ccfa_countable_income:
+      2025-10: 10_579.63
+      2025-11: 10_579.64
+  output:
+    ma_ccfa_income_eligible:
+      2025-10: true
+      2025-11: false
+
+- name: The HHS estimate applies after the FY2027 table ends.
+  # EEC has not published an FY2028 table. The estimate still uses the
+  # FFY 2027 median: $171,749 * 68% * 85% / 12 = $8,272.58.
+  period: 2027
+  input:
+    state_code: MA
+    spm_unit_size: 2
+    ma_ccfa_countable_income:
+      2027-10: 8_272.58
+      2027-11: 8_272.59
+  output:
+    ma_ccfa_income_eligible:
+      2027-10: true
+      2027-11: false
+
+- name: An explicit annual SMI input includes income at the limit.
+  # $120,000 / 12 * 85% = $8,500.
+  period: 2026
+  input:
+    state_code: MA
+    spm_unit_size: 2
+    hhs_smi: 120_000
+    ma_ccfa_countable_income:
+      2026-01: 8_500
+      2026-02: 8_500.01
+  output:
+    ma_ccfa_income_eligible:
+      2026-01: true
+      2026-02: false
+
+- name: A new applicant with a disabled child uses the published 85 percent limit.
+  # The October 2025 limit for two people is $7,994 at 85% and $4,702 at 50%.
+  period: 2025-10
+  input:
+    state_code:
+      2025: MA
+    spm_unit_size:
+      2025: 2
+    ma_ccfa_eligible_child: true
+    is_disabled:
+      2025: true
+    ma_ccfa_countable_income: 7_994
+  output:
+    ma_ccfa_income_eligible: true
+
+- name: Redetermination uses the published 85 percent limit and entry does not.
+  # Both families have two people and $7,994 in monthly income in October 2025.
+  period: 2025-10
+  input:
+    people:
+      enrolled_parent: {}
+      new_parent: {}
+    spm_units:
+      enrolled_family:
+        members: [enrolled_parent]
+        spm_unit_size:
+          2025: 2
+        ma_ccfa_enrolled: true
+        ma_ccfa_countable_income: 7_994
+      new_family:
+        members: [new_parent]
+        spm_unit_size:
+          2025: 2
+        ma_ccfa_enrolled: false
+        ma_ccfa_countable_income: 7_994
+    households:
+      first_home:
+        members: [enrolled_parent]
+        state_code:
+          2025: MA
+      second_home:
+        members: [new_parent]
+        state_code:
+          2025: MA
+  output:
+    ma_ccfa_income_eligible: [true, false]
