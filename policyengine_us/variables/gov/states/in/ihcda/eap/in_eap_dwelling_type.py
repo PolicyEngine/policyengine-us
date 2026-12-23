@@ -13,6 +13,7 @@ class in_eap_dwelling_type(Variable):
     possible_values = INEAPDwellingType
     default_value = INEAPDwellingType.SINGLE_FAMILY
     definition_period = YEAR
+    defined_for = StateCode.IN
     label = "Dwelling type for Indiana EAP"
     documentation = (
         "Section 8.4 classifies a manufactured home on a foundation as "

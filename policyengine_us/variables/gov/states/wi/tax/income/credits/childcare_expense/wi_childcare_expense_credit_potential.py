@@ -12,6 +12,7 @@ class wi_childcare_expense_credit_potential(Variable):
         "https://www.revenue.wi.gov/TaxForms2022/2022-Form1-Inst.pdf#page=17",
         "https://docs.legis.wisconsin.gov/misc/lfb/informational_papers/january_2023/0002_individual_income_tax_informational_paper_2.pdf",
         "https://docs.legis.wisconsin.gov/statutes/statutes/71/i/07/9g",
+        "https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleWI-2441f.pdf#page=1",
     )
     defined_for = StateCode.WI
 
@@ -38,8 +39,13 @@ class wi_childcare_expense_credit_potential(Variable):
             childcare = tax_unit("cdcc_qualifying_childcare_expenses", period)
             adult_care = add(tax_unit, period, ["care_expenses"])
             raw_expenses = childcare + adult_care
+            # Schedule WI-2441 line 2 includes expenses paid with excluded
+            # dependent care benefits; line 5 then subtracts the line 4
+            # benefits from the line 3 expenses before the line 6 cap.
+            benefits = tax_unit("wi_dependent_care_assistance_exclusion", period)
+            net_expenses = max_(raw_expenses - benefits, 0)
             # Cap to WI limit, then also cap to min head/spouse earned (§21(d))
-            wi_capped_expenses = min_(raw_expenses, wi_expense_limit)
+            wi_capped_expenses = min_(net_expenses, wi_expense_limit)
             wi_relevant_expenses = min_(
                 wi_capped_expenses,
                 tax_unit("min_head_spouse_earned", period),

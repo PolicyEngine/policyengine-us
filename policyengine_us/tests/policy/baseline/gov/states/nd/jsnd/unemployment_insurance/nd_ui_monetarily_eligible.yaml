@@ -1,0 +1,33 @@
+- name: Just below base-period wage multiple
+  period: 2026
+  input:
+    people:
+      claimant: {nd_ui_high_quarter_wages: 2_000, nd_ui_second_high_quarter_wages: 1_999, nd_ui_third_high_quarter_wages: 0, nd_ui_base_period_wages: 2_999, nd_ui_quarters_with_wages: 2}
+    households:
+      household: {members: [claimant], state_code: ND}
+  output:
+    people: {claimant: {nd_ui_monetarily_eligible: false}}
+- name: At base-period wage multiple and two-quarter thresholds
+  period: 2026
+  input:
+    people:
+      claimant: {nd_ui_high_quarter_wages: 2_000, nd_ui_second_high_quarter_wages: 1_000, nd_ui_third_high_quarter_wages: 0, nd_ui_base_period_wages: 3_000, nd_ui_quarters_with_wages: 2}
+    households:
+      household: {members: [claimant], state_code: ND}
+  output:
+    people:
+      claimant:
+        # $3,000 = 1.5 * $2,000; two quarters; floor($3,000 / 65) = $46 >= $43.
+        nd_ui_monetarily_eligible: true
+- name: Just below minimum WBA
+  period: 2026
+  input:
+    people:
+      claimant: {nd_ui_high_quarter_wages: 1_117, nd_ui_second_high_quarter_wages: 1_117, nd_ui_third_high_quarter_wages: 1_118, nd_ui_base_period_wages: 3_352, nd_ui_quarters_with_wages: 3}
+    households:
+      household: {members: [claimant], state_code: ND}
+  output:
+    people:
+      claimant:
+        # floor($2,793 / 65) = $42, below the $43 minimum.
+        nd_ui_monetarily_eligible: false

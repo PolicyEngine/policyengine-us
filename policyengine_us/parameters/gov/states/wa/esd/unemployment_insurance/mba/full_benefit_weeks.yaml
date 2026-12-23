@@ -1,0 +1,16 @@
+description: Washington limits the maximum benefit amount to this many full weekly benefit amounts under the Unemployment Insurance program.
+
+values:
+  2004-04-04: 26
+
+metadata:
+  unit: week
+  period: year
+  label: Washington UI maximum full weekly benefit equivalents
+  reference:
+    - title: "RCW 50.20.120(1) and (4)"
+      href: https://app.leg.wa.gov/rcw/default.aspx?cite=50.20.120
+    - title: "Washington ESD, Understand your claim benefit estimate"
+      href: https://esd.wa.gov/get-financial-help/unemployment-benefits/understand-your-claim-benefit-estimate
+    - title: "Laws of 2009, ch. 3, § 3"
+      href: https://lawfilesext.leg.wa.gov/biennium/2009-10/Pdf/Bills/Session%20Laws/House/1906-S.SL.pdf#page=4

@@ -23,8 +23,8 @@
     medicaid_community_engagement_pass_through_eligible: false
   output:
     # Same facts as the barred 2027 case above, but the H.R. 1 community
-    # engagement requirement applies only from the first quarter after
-    # December 31, 2026, so the federal bar does not attach in 2026.
+    # engagement requirement applies nationwide from January 2027.
+    # No early state application or renewal is reported here.
     is_medicaid_ineligible_due_to_work_requirement: false
 
 - name: Federal applicable adult is not barred when work requirements are met
@@ -73,3 +73,84 @@
   output:
     # Both applicability flags are false: False OR False = False.
     is_medicaid_ineligible_due_to_work_requirement: false
+
+- name: Nebraska starts applications in May and renewals in July 2026
+  period: 2026
+  # NE-26-0002 and Nebraska DHHS Work Requirements FAQ, p. 2.
+  input:
+    people:
+      person1:
+        <<: &noncompliant_adult
+          age: 40
+          immigration_status: CITIZEN
+          employment_income: 0
+          monthly_hours_worked: 0
+          medicaid_community_engagement_pass_through_eligible: {2026-01: false}
+        medicaid_community_engagement_review: {2026-04: APPLICATION}
+      person2:
+        <<: *noncompliant_adult
+        medicaid_community_engagement_review: {2026-05: APPLICATION}
+      person3:
+        <<: *noncompliant_adult
+        medicaid_community_engagement_review: {2026-06: RENEWAL}
+      person4:
+        <<: *noncompliant_adult
+        medicaid_community_engagement_review: {2026-07: RENEWAL}
+      person5:
+        <<: *noncompliant_adult
+        monthly_hours_worked: 80
+        medicaid_community_engagement_review: {2026-05: APPLICATION}
+      person6:
+        <<: *noncompliant_adult
+    households:
+      household: {members: [person1, person2, person3, person4, person5, person6], state_code: NE}
+  output:
+    is_medicaid_ineligible_due_to_work_requirement: [false, true, false, true, false, false]
+    is_medicaid_eligible: [true, false, true, false, true, true]
+
+- name: Montana starts application and renewal denials after the September hold harmless period
+  period: 2026
+  # MT-26-0008 CMS companion letter, PDF p. 3.
+  input:
+    people:
+      person1:
+        <<: *noncompliant_adult
+        medicaid_community_engagement_review: {2026-09: APPLICATION}
+      person2:
+        <<: *noncompliant_adult
+        medicaid_community_engagement_review: {2026-09: RENEWAL}
+      person3:
+        <<: *noncompliant_adult
+        medicaid_community_engagement_review: {2026-10: APPLICATION}
+      person4:
+        <<: *noncompliant_adult
+        medicaid_community_engagement_review: {2026-10: RENEWAL}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: MT}
+  output:
+    is_medicaid_ineligible_due_to_work_requirement: [false, false, true, true]
+    is_medicaid_eligible: [true, true, false, false]
+
+- name: Iowa starts application denials in December 2026 ahead of renewals
+  period: 2026
+  # Iowa HHS community engagement provider FAQ, pp. 1–2.
+  input:
+    people:
+      person1:
+        <<: *noncompliant_adult
+        medicaid_community_engagement_review: {2026-11: APPLICATION}
+      person2:
+        <<: *noncompliant_adult
+        medicaid_community_engagement_review: {2026-12: APPLICATION}
+      person3:
+        <<: *noncompliant_adult
+        medicaid_community_engagement_review: {2026-12: RENEWAL}
+      person4:
+        <<: *noncompliant_adult
+        medicaid_community_engagement_review: {2026-12: APPLICATION}
+    households:
+      household1: {members: [person1, person2, person3], state_code: IA}
+      household2: {members: [person4], state_code: CO}
+  output:
+    is_medicaid_ineligible_due_to_work_requirement: [false, true, false, false]
+    is_medicaid_eligible: [true, false, true, true]

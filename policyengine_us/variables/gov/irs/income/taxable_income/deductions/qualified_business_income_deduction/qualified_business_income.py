@@ -1,4 +1,17 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.above_the_line_deductions.self_employed_health_insurance_earned_income_limit import (
+    form_7206_earned_incomes,
+    form_7206_plan_index,
+)
+
+# The passive part of each income source. A source not listed counts as active.
+# Farm rent is all passive: farm_rent_income covers only farms in which the
+# landowner does not materially participate.
+PASSIVE_PARTS = {
+    "partnership_s_corp_income": "passive_partnership_s_corp_income",
+    "estate_income": "passive_estate_income",
+    "farm_rent_income": "farm_rent_income",
+}
 
 
 class qualified_business_income(Variable):
@@ -9,34 +22,129 @@ class qualified_business_income(Variable):
         "Non-SSTB business income that qualifies for the qualified business "
         "income deduction. Excludes sstb_self_employment_income, which is "
         "tracked separately so the §199A(d)(3) phaseout can apply only to the "
-        "SSTB component above the threshold."
+        "SSTB component above the threshold. Each deduction reduces only the "
+        "businesses whose income supports it. The regulation shares a "
+        "deduction by gross income; the model has no gross receipts, so it "
+        "shares by positive net profit, as Form 7206 line 5 does. The pension "
+        "deduction reduces Schedule C income only, because the model bases "
+        "contributions on it. A deduction with no matching earnings reduces "
+        "nothing."
     )
     unit = USD
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/199A#c"
+    reference = (
+        "https://www.law.cornell.edu/uscode/text/26/199A#c",
+        "https://www.law.cornell.edu/cfr/text/26/1.199A-3",  # (b)(1)(vi)
+        # Question 39: S corporation shareholder health insurance.
+        "https://www.irs.gov/newsroom/tax-cuts-and-jobs-act-provision-11011-section-199a-qualified-business-income-deduction-faqs",
+    )
     defined_for = "business_is_qualified"
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.irs.deductions.qbi
-        non_sstb_gross = 0
-        for var in p.income_definition:
-            non_sstb_gross += person(var, period) * person(
-                var + "_would_be_qualified", period
+        return net_qbi(person, period, parameters)
+
+
+class passive_qualified_business_income(Variable):
+    value_type = float
+    entity = Person
+    label = "Passive part of qualified business income"
+    documentation = (
+        "How much of qualified_business_income comes from passive income. The "
+        "section 199A(i) minimum deduction counts only the rest, which is income "
+        "from businesses in which the taxpayer materially participates. The "
+        "passive sources are passive_partnership_s_corp_income, "
+        "passive_estate_income and all farm_rent_income. A passive loss makes "
+        "this amount negative. All other income counts as active: "
+        "self-employment income, farm operations income, rental income, and "
+        "partnership, S corporation, estate and trust income not reported as "
+        "passive. Rental and self-employment income have no material "
+        "participation input, so some passive income counts as active. The "
+        "draft instructions for the 2026 Form 8995 leave out all income that is "
+        "passive under section 469, which most rental income is. The "
+        "passive share of a general partner's self-employment earnings, from "
+        "eitc_passive_income_also_in_earned_income, bears the same share of "
+        "the partnership's deductions; without that input it bears none. We "
+        "found no source that states that split. It is inferred: section 199A(i) "
+        "tests each business for material participation, and Reg. "
+        "1.199A-3(b)(1)(vi) attributes these deductions to a business. "
+        "S corporation health insurance is assumed to belong to an active "
+        "business."
+    )
+    unit = USD
+    definition_period = YEAR
+    reference = (
+        "https://www.law.cornell.edu/uscode/text/26/199A#i",
+        # Draft instructions for the 2026 Form 8995, line 16.
+        "https://www.irs.gov/pub/irs-dft/i8995--dft.pdf#page=6",
+    )
+    defined_for = "business_is_qualified"
+
+    def formula(person, period, parameters):
+        return net_qbi(person, period, parameters, passive_part=True)
+
+
+def share(amount, total):
+    return np.divide(amount, total, out=np.zeros_like(total), where=total > 0)
+
+
+def net_qbi(
+    person, period, parameters, *, sstb=False, passive_part=False, draw_profits=0
+):
+    """Business income less deductions, or the passive part of it.
+
+    draw_profits is the part of partnership_s_corp_income whose
+    self-employment tax the owners' draw reform adds to the deduction.
+    """
+    p = parameters(period).gov.irs.deductions.qbi
+    # Allocate before qualification. A loss preserves its sign but takes no share.
+    other = max_(0, person("self_employment_income", period))
+    service = max_(0, person("sstb_self_employment_income", period))
+    farm = max_(0, person("farm_operations_income", period))
+    partner = max_(0, person("partnership_self_employment_net_earnings", period))
+    schedule_c = other + service
+    se_total = schedule_c + farm + partner + draw_profits
+
+    tax = pension = health_c = health_f = health_partner = health_corp = 0
+    for name in p.deduction_definition:
+        if name == "self_employment_tax_ald_person":
+            tax = person(name, period)
+        elif name == "self_employed_pension_contribution_ald_person":
+            pension = person(name, period)
+        elif name == "self_employed_health_insurance_ald_person":
+            earned = form_7206_earned_incomes(person, period, draw_profits)
+            plan = form_7206_plan_index(person, period, earned)
+            health = person(name, period) * (np.choose(plan, earned) > 0)
+            health_c, health_f, health_partner, health_corp = (
+                health * (plan == i) for i in range(len(earned))
             )
-        sstb_gross = person("sstb_self_employment_income", period) * person(
-            "sstb_self_employment_income_would_be_qualified", period
+        else:
+            raise ValueError(f"No QBI allocation rule for {name}")
+
+    # Passive classifications never change these earnings or the plan choice,
+    # so no part of the Schedule C SSTB amount is passive.
+    def schedule_c_deductions(profit):
+        return tax * share(profit, se_total) + (pension + health_c) * share(
+            profit, schedule_c
         )
-        # Pro-rate QBI deductions across positive non-SSTB and SSTB income
-        # only, so mixed-sign categories do not generate negative shares.
-        positive_non_sstb_gross = max_(0, non_sstb_gross)
-        positive_sstb_gross = max_(0, sstb_gross)
-        positive_gross_total = positive_non_sstb_gross + positive_sstb_gross
-        qbi_deductions = add(person, period, p.deduction_definition)
-        non_sstb_share = np.divide(
-            positive_non_sstb_gross,
-            positive_gross_total,
-            out=np.zeros_like(positive_gross_total),
-            where=positive_gross_total > 0,
-        )
-        # Preserve losses for tax-unit netting in qbid_amount (Form 8995-A Schedule C).
-        return non_sstb_gross - qbi_deductions * non_sstb_share
+
+    partnership = tax * share(partner, se_total) + health_partner
+    combined = "partnership_s_corp_income"
+    if passive_part:
+        overlap = person("eitc_passive_income_also_in_earned_income", period)
+        deductions = {combined: partnership * np.clip(share(overlap, partner), 0, 1)}
+    else:
+        deductions = {
+            "self_employment_income": schedule_c_deductions(other),
+            "sstb_self_employment_income": schedule_c_deductions(service),
+            "farm_operations_income": tax * share(farm, se_total) + health_f,
+            combined: partnership + health_corp + tax * share(draw_profits, se_total),
+        }
+
+    sources = ["sstb_self_employment_income"] if sstb else p.income_definition
+    result = 0
+    for source in sources:
+        income = PASSIVE_PARTS.get(source) if passive_part else source
+        if income:
+            qualified = person(source + "_would_be_qualified", period)
+            result += (person(income, period) - deductions.get(source, 0)) * qualified
+    return result
