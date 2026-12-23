@@ -282,15 +282,15 @@
         md_ui_quarters_with_wages: 2
         weeks_unemployed: 10
         unemployment_insurance_received_in_prior_benefit_year: true
-        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_400
     households:
       household:
         members: [person1]
         state_code: MD
   output:
     # 15,000 / 24 = 625, limited to 430, and 15,480 / 36 = 430. The base period holds
-    # only 480 outside its high quarter. That does not limit the 4,300 earned after the
-    # base period, which meets 10 x 430.
+    # only 480 outside its high quarter. That does not limit the 4,400 earned after the
+    # base period, which is above 10 x 430 = 4,300.
     md_ui_meets_requalifying_test: true
     md_ui_monetarily_eligible: true
     md_ui: 4_300
