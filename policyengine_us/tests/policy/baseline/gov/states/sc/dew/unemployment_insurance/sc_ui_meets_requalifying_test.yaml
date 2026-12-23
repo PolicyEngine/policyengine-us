@@ -3,7 +3,7 @@
 # year's weekly benefit amount.
 # Reference: https://www.scstatehouse.gov/code/t41c035.php
 #
-# Dates in Cases 1-19, 22 and 27-30: the earlier benefit year began Sunday, June 1,
+# Dates in Cases 1-19, 22 and 27-31: the earlier benefit year began Sunday, June 1,
 # 2025 (base period January to December 2024) and the new one Sunday, June 7, 2026,
 # 53 weeks later. The new base period is January to December 2025. All of January-
 # March 2025 and April 1 to May 31, 2025 come before the earlier year began. June
@@ -1066,3 +1066,255 @@
     sc_ui_monetarily_eligible: [false, true, false, false, false, true, false, false]
     sc_ui_weekly_benefit_amount: [76, 200, 200, 42, 76, 200, 200, 42]
     sc_ui: [0, 400, 0, 0, 0, 400, 0, 0]
+
+- name: Case 31, a low prior amount, a missing one, and low or no base-period wages.
+  period: 2026
+  input:
+    people:
+      person1:
+        sc_ui_high_quarter_wages: 9_100
+        sc_ui_base_period_wages: 13_650
+        sc_ui_gross_weekly_earnings: 337.5
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 42
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 336
+        unemployment_insurance_wages_since_prior_benefit_year: 4_048.5
+      person2:
+        sc_ui_high_quarter_wages: 9_100
+        sc_ui_base_period_wages: 13_650
+        sc_ui_gross_weekly_earnings: 337.5
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 42
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 335.99
+        unemployment_insurance_wages_since_prior_benefit_year: 4_048.49
+      person3:
+        sc_ui_high_quarter_wages: 9_100
+        sc_ui_base_period_wages: 13_650
+        sc_ui_gross_weekly_earnings: 337.5
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 42
+        unemployment_insurance_wages_since_prior_benefit_year: 3_712.5
+      person4:
+        sc_ui_high_quarter_wages: 5_200
+        sc_ui_base_period_wages: 8_800
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 12_000
+        unemployment_insurance_wages_since_prior_benefit_year: 12_000
+      person5:
+        sc_ui_high_quarter_wages: 1_200
+        sc_ui_base_period_wages: 2_000
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 350
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_800
+        unemployment_insurance_wages_since_prior_benefit_year: 2_800
+      person6:
+        sc_ui_high_quarter_wages: 1_200
+        sc_ui_base_period_wages: 2_000
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 350
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
+        unemployment_insurance_wages_since_prior_benefit_year: 2_500
+      person7:
+        sc_ui_high_quarter_wages: 1_200
+        sc_ui_base_period_wages: 2_000
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 12_000
+        unemployment_insurance_wages_since_prior_benefit_year: 12_000
+      person8:
+        sc_ui_gross_weekly_earnings: 400
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 42
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 336
+        unemployment_insurance_wages_since_prior_benefit_year: 4_736
+      person9:
+        sc_ui_gross_weekly_earnings: 400
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 42
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 335.99
+        unemployment_insurance_wages_since_prior_benefit_year: 4_735.99
+      person10:
+        sc_ui_high_quarter_wages: 9_100
+        sc_ui_base_period_wages: 13_650
+        sc_ui_gross_weekly_earnings: 337.5
+        weeks_unemployed: 11
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 42
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 336
+        unemployment_insurance_wages_since_prior_benefit_year: 4_048.5
+      person11:
+        sc_ui_high_quarter_wages: 9_100
+        sc_ui_base_period_wages: 13_650
+        sc_ui_gross_weekly_earnings: 337.5
+        weeks_unemployed: 11
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 42
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 335.99
+        unemployment_insurance_wages_since_prior_benefit_year: 4_048.49
+      person12:
+        sc_ui_high_quarter_wages: 9_100
+        sc_ui_base_period_wages: 13_650
+        sc_ui_gross_weekly_earnings: 337.5
+        weeks_unemployed: 11
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 42
+        unemployment_insurance_wages_since_prior_benefit_year: 3_712.5
+      person13:
+        sc_ui_high_quarter_wages: 5_200
+        sc_ui_base_period_wages: 8_800
+        weeks_unemployed: 11
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 12_000
+        unemployment_insurance_wages_since_prior_benefit_year: 12_000
+      person14:
+        sc_ui_high_quarter_wages: 1_200
+        sc_ui_base_period_wages: 2_000
+        weeks_unemployed: 11
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 350
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_800
+        unemployment_insurance_wages_since_prior_benefit_year: 2_800
+      person15:
+        sc_ui_high_quarter_wages: 1_200
+        sc_ui_base_period_wages: 2_000
+        weeks_unemployed: 11
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 350
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
+        unemployment_insurance_wages_since_prior_benefit_year: 2_500
+      person16:
+        sc_ui_high_quarter_wages: 1_200
+        sc_ui_base_period_wages: 2_000
+        weeks_unemployed: 11
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 12_000
+        unemployment_insurance_wages_since_prior_benefit_year: 12_000
+      person17:
+        sc_ui_gross_weekly_earnings: 400
+        weeks_unemployed: 11
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 42
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 336
+        unemployment_insurance_wages_since_prior_benefit_year: 4_736
+      person18:
+        sc_ui_gross_weekly_earnings: 400
+        weeks_unemployed: 11
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 42
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 335.99
+        unemployment_insurance_wages_since_prior_benefit_year: 4_735.99
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+          - person15
+          - person16
+          - person17
+          - person18
+        state_code: SC
+  output:
+    # Nine claimants marked both ways, then the same nine marked only as paid. The first
+    # three were paid $1,114 in each quarter of 2024, so the prior amount was 1,114 / 26
+    # = 42 and the test is 8 x 42 = 336. They earned $9,100 in January-March 2025 and
+    # $4,550 in April-May 2025, and 9,100 / 26 = 350. One covered employer paid 336,
+    # 335.99 or nothing in January-May 2026. While claiming, each earns $337.50 a week
+    # from excluded insurance sales, as in Case 28: 11 x 337.50 = 3,712.50 of the pay
+    # from any work. That is 250 over the 25% x 350 = 87.50 disregard, so a week pays
+    # 100, and 10 x 100 = 1,000. The fourth has no base-period wages after May 2025 and
+    # leaves out the prior amount, an incomplete entry, so the $12,000 that one employer
+    # paid in January-March 2026 can't meet the test. The fifth and sixth earned $1,200
+    # in January-March 2025 and $800 in April-May 2025, below the $4,455 minimum, and
+    # 2,800 = 8 x 350 or 2,500 in January-March 2026. The seventh has their base period
+    # and the fourth's later pay and missing prior amount. The last two have no
+    # base-period wages, so they fail the base-period tests. They earned 336 or 335.99
+    # as the first two did and $400 a week from the same excluded sales, 11 x 400 =
+    # 4,400.
+    sc_ui_meets_requalifying_test:
+      - true
+      - false
+      - false
+      - false
+      - true
+      - false
+      - false
+      - true
+      - false
+      - true
+      - false
+      - false
+      - false
+      - true
+      - false
+      - false
+      - true
+      - false
+    sc_ui_monetarily_eligible:
+      - true
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - true
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+    sc_ui_weekly_benefit_amount:
+      - 350
+      - 350
+      - 350
+      - 200
+      - 46
+      - 46
+      - 46
+      - 42
+      - 42
+      - 350
+      - 350
+      - 350
+      - 200
+      - 46
+      - 46
+      - 46
+      - 42
+      - 42
+    sc_ui_weekly_payable: [100, 0, 0, 0, 0, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 0]
+    sc_ui: [1_000, 0, 0, 0, 0, 0, 0, 0, 0, 1_000, 0, 0, 0, 0, 0, 0, 0, 0]
