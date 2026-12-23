@@ -106,11 +106,14 @@ class wv_ui(Variable):
       employer for military training or service that no contract of hire
       requires.
     - More than $9,500 from one employer in a calendar year: not settled.
-      Section 21A-1A-28(b)(1) takes pay above that limit out of "wages",
-      except for four listed sections, and § 21A-6-1b is not one of them. Word
-      for word, that would leave the excess out here. The agency's poster gives
-      no limit, and we found no authority that applies one. The model's choice
-      is to count all of the pay.
+      Section 21A-1A-28(b)(1) takes pay above that limit out of "wages", with
+      two exceptions. The excess counts where it is subject to a federal tax
+      against which credit may be taken for state unemployment contributions.
+      It also counts for four listed sections, and § 21A-6-1b is not one of
+      them. So, word for word, the excess is left out here unless that federal
+      tax applies to it. The agency's poster gives no limit, and we found no
+      authority that applies one. The model's choice is to count all of the
+      pay.
     - Also not settled: back pay, pay in lieu of notice, and paid leave in a
       job that continues, other than the three kinds of vacation above. The
       model counts whatever is entered.
