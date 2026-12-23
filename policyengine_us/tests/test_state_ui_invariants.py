@@ -123,6 +123,9 @@ OTHER_QUARTER_SUFFIXES = (
     "_third_high_quarter_wages",
     "_highest_consecutive_two_quarter_wages",
     "_last_two_quarters_wages",
+    # California: the highest quarter of an earlier benefit year, which the
+    # fixtures' first claims leave at zero.
+    "_high_quarter_wages_in_prior_benefit_year",
 )
 BASE_PERIOD_SUFFIXES = (
     "_base_period_wages",

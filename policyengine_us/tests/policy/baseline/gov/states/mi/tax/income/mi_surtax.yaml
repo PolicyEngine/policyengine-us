@@ -1,6 +1,5 @@
 - name: Single filer below threshold in 2027
   period: 2027
-  reforms: policyengine_us.reforms.states.mi.surtax.mi_surtax
   input:
     gov.contrib.states.mi.surtax.in_effect: True
     mi_taxable_income: 400_000
@@ -11,7 +10,6 @@
 
 - name: Single filer at threshold in 2027
   period: 2027
-  reforms: policyengine_us.reforms.states.mi.surtax.mi_surtax
   input:
     gov.contrib.states.mi.surtax.in_effect: True
     mi_taxable_income: 500_000
@@ -22,7 +20,6 @@
 
 - name: Single filer above threshold in 2027
   period: 2027
-  reforms: policyengine_us.reforms.states.mi.surtax.mi_surtax
   input:
     gov.contrib.states.mi.surtax.in_effect: True
     mi_taxable_income: 600_000
@@ -34,7 +31,6 @@
 
 - name: Single filer well above threshold in 2027
   period: 2027
-  reforms: policyengine_us.reforms.states.mi.surtax.mi_surtax
   input:
     gov.contrib.states.mi.surtax.in_effect: True
     mi_taxable_income: 1_000_000
@@ -46,7 +42,6 @@
 
 - name: Joint filer below threshold in 2027
   period: 2027
-  reforms: policyengine_us.reforms.states.mi.surtax.mi_surtax
   input:
     gov.contrib.states.mi.surtax.in_effect: True
     mi_taxable_income: 800_000
@@ -57,7 +52,6 @@
 
 - name: Joint filer at threshold in 2027
   period: 2027
-  reforms: policyengine_us.reforms.states.mi.surtax.mi_surtax
   input:
     gov.contrib.states.mi.surtax.in_effect: True
     mi_taxable_income: 1_000_000
@@ -68,7 +62,6 @@
 
 - name: Joint filer above threshold in 2027
   period: 2027
-  reforms: policyengine_us.reforms.states.mi.surtax.mi_surtax
   input:
     gov.contrib.states.mi.surtax.in_effect: True
     mi_taxable_income: 1_200_000
@@ -80,7 +73,6 @@
 
 - name: Joint filer well above threshold in 2027
   period: 2027
-  reforms: policyengine_us.reforms.states.mi.surtax.mi_surtax
   input:
     gov.contrib.states.mi.surtax.in_effect: True
     mi_taxable_income: 2_000_000
@@ -92,7 +84,6 @@
 
 - name: Surtax is zero when in_effect is false
   period: 2027
-  reforms: policyengine_us.reforms.states.mi.surtax.mi_surtax
   input:
     gov.contrib.states.mi.surtax.in_effect: False
     mi_taxable_income: 2_000_000
@@ -103,7 +94,6 @@
 
 - name: Surtax reaches Michigan income tax, state income tax and the household total
   period: 2027
-  reforms: policyengine_us.reforms.states.mi.surtax.mi_surtax
   input:
     gov.contrib.states.mi.surtax.in_effect: True
     mi_taxable_income: 600_000

@@ -80,3 +80,106 @@
     ny_ui_quarters_with_wages: 2
   output:
     ny_ui_monetarily_eligible: false
+- name: Returning claimant who meets every test
+  # 10 x $400 = $4,000. $11,900 is at least 1.5 x $7,900 = $11,850.
+  period: 2026
+  input:
+    state_code: NY
+    ny_ui_high_quarter_wages: 7_900
+    ny_ui_base_period_wages: 11_900
+    ny_ui_quarters_with_wages: 2
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 400
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 4_000
+  output:
+    ny_ui_meets_requalifying_test: true
+    ny_ui_monetarily_eligible: true
+- name: Returning claimant whose pay since the earlier claim reaches past the base period
+  # $4,000 came before the earlier claim. After it: $2,000 in the base period and
+  # $5,000 after the base period, together 10 x $700 = $7,000, more than all
+  # base-period pay. $6,000 = 1.5 x $4,000.
+  period: 2026
+  input:
+    state_code: NY
+    ny_ui_high_quarter_wages: 4_000
+    ny_ui_base_period_wages: 6_000
+    ny_ui_quarters_with_wages: 2
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 700
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 7_000
+  output:
+    ny_ui_meets_requalifying_test: true
+    ny_ui_monetarily_eligible: true
+- name: Returning claimant who fails only the work requirement
+  # $3,999.99 < 10 x $400 = $4,000. $11,899.99 is at least 1.5 x $7,900 = $11,850.
+  period: 2026
+  input:
+    state_code: NY
+    ny_ui_high_quarter_wages: 7_900
+    ny_ui_base_period_wages: 11_899.99
+    ny_ui_quarters_with_wages: 2
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 400
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 3_999.99
+  output:
+    ny_ui_meets_requalifying_test: false
+    ny_ui_monetarily_eligible: false
+- name: Returning claimant below only the high-quarter minimum
+  # 10 x $140 = $1,400. $3,499.99 is below $3,500; $6,000 is at least 1.5 x
+  # $3,499.99.
+  period: 2026
+  input:
+    state_code: NY
+    ny_ui_high_quarter_wages: 3_499.99
+    ny_ui_base_period_wages: 6_000
+    ny_ui_quarters_with_wages: 2
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 140
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_900
+  output:
+    ny_ui_meets_requalifying_test: true
+    ny_ui_monetarily_eligible: false
+- name: Returning claimant below only the base-period multiple
+  # 10 x $140 = $1,400. $5,999.99 is below 1.5 x $4,000 = $6,000.
+  period: 2026
+  input:
+    state_code: NY
+    ny_ui_high_quarter_wages: 4_000
+    ny_ui_base_period_wages: 5_999.99
+    ny_ui_quarters_with_wages: 2
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 140
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_900
+  output:
+    ny_ui_meets_requalifying_test: true
+    ny_ui_monetarily_eligible: false
+- name: Returning claimant below only the capped base-period multiple
+  # 10 x $140 = $1,400. $34,558.99 - ($25,000 - $19,118) = $28,676.99 is below 1.5
+  # x $19,118 = $28,677.
+  period: 2026
+  input:
+    state_code: NY
+    ny_ui_high_quarter_wages: 25_000
+    ny_ui_base_period_wages: 34_558.99
+    ny_ui_quarters_with_wages: 2
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 140
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_900
+  output:
+    ny_ui_meets_requalifying_test: true
+    ny_ui_monetarily_eligible: false
+- name: Returning claimant with only one quarter
+  # 10 x $140 = $1,400. Pay in one quarter cannot be 1.5 times the high quarter,
+  # so these inputs conflict on purpose: they test the count of quarters alone.
+  period: 2026
+  input:
+    state_code: NY
+    ny_ui_high_quarter_wages: 4_000
+    ny_ui_base_period_wages: 8_000
+    ny_ui_quarters_with_wages: 1
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 140
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_900
+  output:
+    ny_ui_meets_requalifying_test: true
+    ny_ui_monetarily_eligible: false
