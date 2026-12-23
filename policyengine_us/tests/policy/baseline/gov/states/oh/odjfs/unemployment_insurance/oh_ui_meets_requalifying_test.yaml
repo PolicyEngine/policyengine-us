@@ -809,3 +809,132 @@
     oh_ui_monetarily_eligible: true
     oh_ui_weekly_benefit_amount: 500
     oh_ui: 4_500
+
+- name: Case 37, claimants above again, and the earlier year paid nothing.
+  period: 2026
+  input:
+    people:
+      person1: # Case 11
+        oh_ui_base_period_wages: 19_200
+        oh_ui_qualifying_weeks: 24
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 10
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+      person2: # Case 18
+        oh_ui_base_period_wages: 7_020
+        oh_ui_qualifying_weeks: 20
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        oh_ui_prior_average_weekly_wage: 350
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 7
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_457
+      person3: # Case 23
+        oh_ui_base_period_wages: 19_200
+        oh_ui_qualifying_weeks: 24
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        oh_ui_prior_average_weekly_wage: 800
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 6
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_399.996
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+        state_code: OH
+  output:
+    # Each person repeats the claimant of the case named beside them, with an earlier
+    # year that paid nothing. The result is the same.
+    oh_ui_meets_requalifying_test:
+      - false # Case 11
+      - true # Case 18
+      - true # Case 23
+    oh_ui_monetarily_eligible:
+      - false # Case 11
+      - false # Case 18
+      - true # Case 23
+
+- name: Case 38, claimants above again, and the earlier year is marked only as paid.
+  period: 2026
+  input:
+    people:
+      person1: # Case 3
+        oh_ui_base_period_wages: 19_200
+        oh_ui_qualifying_weeks: 24
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        oh_ui_prior_average_weekly_wage: 800
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 5
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_000
+      person2: # Case 11
+        oh_ui_base_period_wages: 19_200
+        oh_ui_qualifying_weeks: 24
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 10
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+      person3: # Case 12
+        oh_ui_base_period_wages: 19_200
+        oh_ui_qualifying_weeks: 24
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        oh_ui_prior_average_weekly_wage: 800
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 6
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+        unemployment_insurance_wages_since_prior_benefit_year: 50_000
+      person4: # Case 13
+        oh_ui_base_period_wages: 19_200
+        oh_ui_qualifying_weeks: 24
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        oh_ui_prior_average_weekly_wage: 2_000
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 6
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_999.99
+        unemployment_insurance_prior_weekly_benefit_amount: 600
+      person5: # Case 18
+        oh_ui_base_period_wages: 7_020
+        oh_ui_qualifying_weeks: 20
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        oh_ui_prior_average_weekly_wage: 350
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 7
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_457
+      person6: # Case 23
+        oh_ui_base_period_wages: 19_200
+        oh_ui_qualifying_weeks: 24
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        oh_ui_prior_average_weekly_wage: 800
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 6
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_399.996
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+        state_code: OH
+  output:
+    # Each person repeats the claimant of the case named beside them, with the earlier
+    # year marked only as paid. The result is the same.
+    oh_ui_meets_requalifying_test:
+      - false # Case 3
+      - false # Case 11
+      - false # Case 12
+      - false # Case 13
+      - true # Case 18
+      - true # Case 23
+    oh_ui_monetarily_eligible:
+      - false # Case 3
+      - false # Case 11
+      - false # Case 12
+      - false # Case 13
+      - false # Case 18
+      - true # Case 23
