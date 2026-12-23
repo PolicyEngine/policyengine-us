@@ -873,3 +873,113 @@
       2026-09: [true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false]
       2026-10: [true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false]
       2027-09: [true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false]
+
+- name: Wages exactly at half of an entered median qualify.
+  # The entry limit is $160,000 * 50% = $80,000 a year, or $6,666.666... a month.
+  # Wages of $80,000 are exactly at it. Wages of $80,000.12 are $6,666.676... a
+  # month, one cent over. Wages of $80,000.01 are one cent a year over.
+  period: 2025
+  input:
+    people:
+      at_parent: {age: 35, employment_income_before_lsr: 80_000}
+      at_child1: {age: 3}
+      over_parent: {age: 35, employment_income_before_lsr: 80_000.12}
+      over_child1: {age: 3}
+      over_by_a_cent_a_year_parent: {age: 35, employment_income_before_lsr: 80_000.01}
+      over_by_a_cent_a_year_child1: {age: 3}
+    tax_units:
+      at: {members: [at_parent, at_child1]}
+      over: {members: [over_parent, over_child1]}
+      over_by_a_cent_a_year: {members: [over_by_a_cent_a_year_parent, over_by_a_cent_a_year_child1]}
+    spm_units:
+      at: {members: [at_parent, at_child1], hhs_smi: 160_000}
+      over: {members: [over_parent, over_child1], hhs_smi: 160_000}
+      over_by_a_cent_a_year: {members: [over_by_a_cent_a_year_parent, over_by_a_cent_a_year_child1], hhs_smi: 160_000}
+    households:
+      at: {members: [at_parent, at_child1], state_code: MA}
+      over: {members: [over_parent, over_child1], state_code: MA}
+      over_by_a_cent_a_year: {members: [over_by_a_cent_a_year_parent, over_by_a_cent_a_year_child1], state_code: MA}
+  output:
+    ma_ccfa_income_eligible: {2025-01: [true, false, false]}
+
+- name: An enrolled family of twelve with wages just under the HHS estimate qualifies.
+  # No table covers twelve people in January 2024. 45 CFR 96.85(b) gives 132%
+  # plus 3% for each of six more people, or 150%. The limit is $145,491 * 150% *
+  # 85% = $185,501.025 a year, or $15,458.41875 a month. Wages of $185,501 are
+  # $15,458.41666... a month, below it. Wages of $185,501.15 are $15,458.42916...
+  # a month, one cent over.
+  period: 2024
+  input:
+    people:
+      under_parent: {age: 35, employment_income_before_lsr: 185_501}
+      under_child1: {age: 3}
+      under_child2: {age: 3}
+      under_child3: {age: 3}
+      under_child4: {age: 3}
+      under_child5: {age: 3}
+      under_child6: {age: 3}
+      under_child7: {age: 3}
+      under_child8: {age: 3}
+      under_child9: {age: 3}
+      under_child10: {age: 3}
+      under_child11: {age: 3}
+      over_parent: {age: 35, employment_income_before_lsr: 185_501.15}
+      over_child1: {age: 3}
+      over_child2: {age: 3}
+      over_child3: {age: 3}
+      over_child4: {age: 3}
+      over_child5: {age: 3}
+      over_child6: {age: 3}
+      over_child7: {age: 3}
+      over_child8: {age: 3}
+      over_child9: {age: 3}
+      over_child10: {age: 3}
+      over_child11: {age: 3}
+    tax_units:
+      under: {members: [under_parent, under_child1, under_child2, under_child3, under_child4, under_child5, under_child6, under_child7, under_child8, under_child9, under_child10, under_child11]}
+      over: {members: [over_parent, over_child1, over_child2, over_child3, over_child4, over_child5, over_child6, over_child7, over_child8, over_child9, over_child10, over_child11]}
+    spm_units:
+      under: {members: [under_parent, under_child1, under_child2, under_child3, under_child4, under_child5, under_child6, under_child7, under_child8, under_child9, under_child10, under_child11], ma_ccfa_enrolled: true}
+      over: {members: [over_parent, over_child1, over_child2, over_child3, over_child4, over_child5, over_child6, over_child7, over_child8, over_child9, over_child10, over_child11], ma_ccfa_enrolled: true}
+    households:
+      under: {members: [under_parent, under_child1, under_child2, under_child3, under_child4, under_child5, under_child6, under_child7, under_child8, under_child9, under_child10, under_child11], state_code: MA}
+      over: {members: [over_parent, over_child1, over_child2, over_child3, over_child4, over_child5, over_child6, over_child7, over_child8, over_child9, over_child10, over_child11], state_code: MA}
+  output:
+    ma_ccfa_income_eligible: {2024-01: [true, false]}
+
+- name: A monthly income exactly at an estimate with part of a cent qualifies.
+  # The limit for twelve people is the same $15,458.41875 a month. January's
+  # income is exactly at it. February's is the next whole cent, $15,458.42.
+  period: 2024
+  input:
+    state_code: MA
+    spm_unit_size: 12
+    ma_ccfa_enrolled: true
+    ma_ccfa_countable_income: {2024-01: 15_458.41875, 2024-02: 15_458.42}
+  output:
+    ma_ccfa_income_eligible: {2024-01: true, 2024-02: false}
+
+- name: Three incomes that total an entered limit qualify.
+  # The entry limit is $160,000 * 50% = $80,000 a year, or $6,666.666... a month.
+  # The first family has $20,000 + $5,000 + $55,000 = $80,000, exactly at it.
+  # The second has 12 cents a year more, or $6,666.676... a month, one cent over.
+  period: 2025
+  input:
+    people:
+      at_parent1: {age: 35, employment_income_before_lsr: 20_000, self_employment_income_before_lsr: 5_000}
+      at_parent2: {age: 35, employment_income_before_lsr: 55_000}
+      at_child: {age: 3}
+      over_parent1: {age: 35, employment_income_before_lsr: 20_000.12, self_employment_income_before_lsr: 5_000}
+      over_parent2: {age: 35, employment_income_before_lsr: 55_000}
+      over_child: {age: 3}
+    tax_units:
+      at: {members: [at_parent1, at_parent2, at_child]}
+      over: {members: [over_parent1, over_parent2, over_child]}
+    spm_units:
+      at: {members: [at_parent1, at_parent2, at_child], hhs_smi: 160_000}
+      over: {members: [over_parent1, over_parent2, over_child], hhs_smi: 160_000}
+    households:
+      at: {members: [at_parent1, at_parent2, at_child], state_code: MA}
+      over: {members: [over_parent1, over_parent2, over_child], state_code: MA}
+  output:
+    ma_ccfa_income_eligible: {2025-01: [true, false]}

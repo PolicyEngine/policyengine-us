@@ -54,12 +54,23 @@ class ma_ccfa_income_eligible(Variable):
         income_limit = where(use_table, published_limit, calculated_limit)
 
         # Round income to the nearest cent, because a sum of stored amounts can
-        # land a fraction of a cent high. Income must be at or below the limit,
-        # so drop any part of a cent from it. The tiny allowance only covers
-        # binary noise in a limit that is a whole number of cents.
+        # land a fraction of a cent high, and drop any part of a cent from the
+        # limit. The tiny allowance only covers binary noise in a limit that is
+        # a whole number of cents.
         income_cents = np.rint(countable_income.astype(np.float64) * 100)
         limit_cents = np.floor(income_limit * 100 + 1e-6)
-        return (income_cents <= limit_cents) | homeless_exempt
+
+        # A limit that isn't a whole number of cents, such as $80,000 / 12,
+        # also admits income exactly at it. Core stores income as float32, so
+        # compare at that precision. A sum of incomes can land one float32 step
+        # above the limit; an income stored as a whole cent gets no such step.
+        stored_limit = income_limit.astype(np.float32)
+        next_step = np.nextafter(stored_limit, np.float32(np.inf))
+        is_whole_cent = countable_income == (income_cents / 100).astype(np.float32)
+        at_or_below_limit = countable_income <= where(
+            is_whole_cent, stored_limit, next_step
+        )
+        return (income_cents <= limit_cents) | at_or_below_limit | homeless_exempt
 
 
 def _income_test_inputs(spm_unit, period, parameters):
