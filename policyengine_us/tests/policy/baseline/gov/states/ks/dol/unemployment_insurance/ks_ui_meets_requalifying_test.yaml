@@ -17,7 +17,7 @@
 # out of work, less the waiting week, pay 9 x 425 = 3,825, below the maximum of 15,500 /
 # 3 = 5,166.
 
-- name: Case 1, wages exactly 8 x the new amount; the earlier year paid nothing.
+- name: Case 1, a first claim, with no history entered.
   period: 2026
   input:
     state_code: KS
@@ -25,12 +25,8 @@
     ks_ui_base_period_wages: 15_500
     ks_ui_quarters_with_wages: 3
     weeks_unemployed: 10
-    unemployment_insurance_has_prior_benefit_year: true
-    unemployment_insurance_insured_wages_since_prior_benefit_year: 3_400
   output:
-    # 2,000 + 1,400 in November 2025 = 3,400 = 8 x 425. The 1,400 is outside the base
-    # period. The defaults leave the claimant unmarked as paid, with no prior amount.
-    ks_ui_weekly_benefit_amount: 425
+    # The defaults describe a first claim.
     ks_ui_meets_requalifying_test: true
     ks_ui_monetarily_eligible: true
     ks_ui: 3_825
@@ -105,7 +101,7 @@
     ks_ui_monetarily_eligible: true
     ks_ui: 3_825
 
-- name: Case 6, a first claim, with no history entered.
+- name: Case 6, wages exactly 8 x the new amount; the earlier year paid nothing.
   period: 2026
   input:
     state_code: KS
@@ -113,8 +109,12 @@
     ks_ui_base_period_wages: 15_500
     ks_ui_quarters_with_wages: 3
     weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 3_400
   output:
-    # The defaults describe a first claim.
+    # 2,000 + 1,400 in November 2025 = 3,400 = 8 x 425. The 1,400 is outside the base
+    # period. The defaults leave the claimant unmarked as paid, with no prior amount.
+    ks_ui_weekly_benefit_amount: 425
     ks_ui_meets_requalifying_test: true
     ks_ui_monetarily_eligible: true
     ks_ui: 3_825
@@ -830,7 +830,7 @@
   period: 2026
   input:
     people:
-      person1: # Case 1
+      person1: # Case 6
         ks_ui_high_quarter_wages: 10_000
         ks_ui_base_period_wages: 15_500
         ks_ui_quarters_with_wages: 3
@@ -1048,7 +1048,7 @@
     # Each person repeats the claimant of the case named beside them, with
     # the earlier year marked in both inputs. The result is the same.
     ks_ui_meets_requalifying_test:
-      - true # Case 1
+      - true # Case 6
       - false # Case 8
       - false # Case 11, person1
       - false # Case 11, person3
@@ -1072,7 +1072,7 @@
       - true # Case 24, person1
       - false # Case 24, person2
     ks_ui_monetarily_eligible:
-      - true # Case 1
+      - true # Case 6
       - false # Case 8
       - false # Case 11, person1
       - false # Case 11, person3
@@ -1096,7 +1096,7 @@
       - true # Case 24, person1
       - false # Case 24, person2
     ks_ui:
-      - 3_825 # Case 1
+      - 3_825 # Case 6
       - 0 # Case 8
       - 0 # Case 11, person1
       - 0 # Case 11, person3
@@ -1124,7 +1124,7 @@
   period: 2026
   input:
     people:
-      person1: # Case 1
+      person1: # Case 6
         ks_ui_high_quarter_wages: 10_000
         ks_ui_base_period_wages: 15_500
         ks_ui_quarters_with_wages: 3
@@ -1337,7 +1337,7 @@
     # Each person repeats the claimant of the case named beside them, with
     # the earlier year marked only as paid. The result is the same.
     ks_ui_meets_requalifying_test:
-      - true # Case 1
+      - true # Case 6
       - false # Case 8
       - true # Case 9, person1
       - false # Case 10, person1
@@ -1363,7 +1363,7 @@
       - true # Case 24, person1
       - false # Case 24, person2
     ks_ui_monetarily_eligible:
-      - true # Case 1
+      - true # Case 6
       - false # Case 8
       - true # Case 9, person1
       - false # Case 10, person1
@@ -1389,7 +1389,7 @@
       - true # Case 24, person1
       - false # Case 24, person2
     ks_ui:
-      - 3_825 # Case 1
+      - 3_825 # Case 6
       - 0 # Case 8
       - 3_825 # Case 9, person1
       - 0 # Case 10, person1
