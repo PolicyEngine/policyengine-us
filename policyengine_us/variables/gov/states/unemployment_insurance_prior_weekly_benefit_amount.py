@@ -13,10 +13,18 @@ class unemployment_insurance_prior_weekly_benefit_amount(Variable):
         "unemployment insurance inputs describe, under the law of the state "
         "paying that claim. Leave out a dependents' allowance that the state "
         "adds separately, but keep the full figure where dependents change the "
-        "weekly benefit amount itself. A direct input that PolicyEngine cannot "
-        "derive from annual data. It has an effect only in states whose "
-        "documentation says they use it."
+        "weekly benefit amount itself. Enter it whenever "
+        "unemployment_insurance_received_in_prior_benefit_year is true: a state "
+        "whose test multiplies this amount treats a claimant paid in a prior "
+        "benefit year who leaves it at zero as ineligible, unless the state's "
+        "documentation says otherwise. A later year without its own value keeps "
+        "the last one entered, in the same dollars. A direct input that "
+        "PolicyEngine cannot derive from annual data. It has an effect only in "
+        "states whose documentation says they use it."
     )
     unit = USD
     definition_period = YEAR
+    # The state set this amount for a past benefit year. default_uprating.py
+    # keeps it from growing with incomes in later years.
+    quantity_type = STOCK
     default_value = 0

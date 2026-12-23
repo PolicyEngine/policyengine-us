@@ -38,9 +38,15 @@ class al_ui(Variable):
     unemployment_insurance_received_in_prior_benefit_year,
     unemployment_insurance_prior_weekly_benefit_amount and
     unemployment_insurance_insured_wages_since_prior_benefit_year.
-    The defaults describe a first claim. The model applies the test once, to
-    the whole claim: for a claimant who meets it only after filing, count in
-    weeks_unemployed only the weeks from then on.
+    The defaults describe a first claim. A claimant marked as paid in a prior
+    benefit year whose prior weekly benefit amount is left at zero gets no
+    benefits. Insured work after the new claim is filed counts in Alabama,
+    because the bar lasts only "until" the wages are earned, so include those
+    wages in the third input. The model applies the test once, to the whole
+    claim: for a claimant who meets it only after filing, count in
+    weeks_unemployed only the weeks from then on. For example, a claimant with
+    a prior amount of $275 and $2,100 of these wages at filing who then earns
+    $100 more enters $2,200 and the weeks after reaching it.
 
     One claim a year: each year's inputs describe one claim whose benefit
     year the simulated calendar year covers. The claim starts from the full

@@ -14,10 +14,17 @@ class unemployment_insurance_insured_wages_since_prior_benefit_year(Variable):
         "benefits in that year, and wages that are also part of the new "
         "claim's base period. Leave out pay for earlier work and "
         "self-employment income. Count wages up to the day the new claim was "
-        "filed unless the state's documentation says that later work counts. A "
-        "direct input that PolicyEngine cannot derive from annual data. It has "
-        "an effect only in states whose documentation says they use it."
+        "filed unless the state's documentation says that later work counts, as "
+        "Alabama's (al_ui) does. If later work is what meets the test, also "
+        "count in weeks_unemployed only the weeks after that. A later year "
+        "without its own value keeps the last one entered, in the same dollars. "
+        "A direct input that "
+        "PolicyEngine cannot derive from annual data. It has an effect only in "
+        "states whose documentation says they use it."
     )
     unit = USD
     definition_period = YEAR
+    # A running total since a past date, not one year's flow.
+    # default_uprating.py keeps it from growing with incomes in later years.
+    quantity_type = STOCK
     default_value = 0

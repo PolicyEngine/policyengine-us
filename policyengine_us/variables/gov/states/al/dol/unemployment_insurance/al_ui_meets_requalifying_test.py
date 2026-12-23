@@ -33,8 +33,7 @@ class al_ui_meets_requalifying_test(Variable):
         wages = person(
             "unemployment_insurance_insured_wages_since_prior_benefit_year", period
         )
-        # Round the threshold, not the weekly amount: rounding before
-        # multiplying would multiply the rounding error by eight.
+        # Multiply before rounding, so that no rounding error is multiplied.
         threshold = p.requalifying_wba_multiple * prior_wba.astype(np.float64)
         threshold_cents = np.round(threshold * 100)
         wage_cents = np.round(wages.astype(np.float64) * 100)

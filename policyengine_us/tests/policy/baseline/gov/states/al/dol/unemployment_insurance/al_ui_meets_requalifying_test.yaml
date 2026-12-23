@@ -134,7 +134,7 @@
     # The defaults describe a first claim.
     al_ui_meets_requalifying_test: true
 
-- name: Case 8, inputs entered for 2026 give the same results in 2028.
+- name: Case 8, claim history entered for 2026 stays in the same dollars in 2028.
   period: 2028
   input:
     people:
@@ -144,7 +144,7 @@
         al_ui_base_period_wages: {2026: 15_600}
         unemployment_insurance_received_in_prior_benefit_year: {2026: true}
         unemployment_insurance_prior_weekly_benefit_amount: {2026: 275}
-        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_500}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_199.99}
       person2:
         al_ui_high_quarter_wages: {2026: 5_200}
         al_ui_second_high_quarter_wages: {2026: 5_200}
@@ -157,10 +157,62 @@
         members: [person1, person2]
         state_code: {2026: AL, 2028: AL}
   output:
-    # A later year without its own inputs takes the last ones entered, with
-    # every dollar amount raised at the same rate. The weekly amount and the
-    # wages grow together, so person 1 still fails and person 2, exactly at
-    # the threshold in 2026, still passes. Rounding the weekly amount to cents
-    # before multiplying by 8 would fail person 2 in 2028.
+    # The prior weekly amount was set for a past benefit year and the wages were
+    # earned at a known date, so neither grows with incomes as other dollar
+    # inputs do. 8 x 275 = 2,200, as in Cases 1 and 2.
+    unemployment_insurance_prior_weekly_benefit_amount: [275, 275]
+    unemployment_insurance_insured_wages_since_prior_benefit_year: [2_199.99, 2_200]
     al_ui_meets_requalifying_test: [false, true]
     al_ui_monetarily_eligible: [false, true]
+
+- name: Case 9, wages updated for 2028 are compared with the prior amount entered for 2026.
+  period: 2028
+  input:
+    people:
+      person1:
+        al_ui_high_quarter_wages: {2026: 5_200}
+        al_ui_second_high_quarter_wages: {2026: 5_200}
+        al_ui_base_period_wages: {2026: 15_600}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 275}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_500, 2028: 2_199.99}
+      person2:
+        al_ui_high_quarter_wages: {2026: 5_200}
+        al_ui_second_high_quarter_wages: {2026: 5_200}
+        al_ui_base_period_wages: {2026: 15_600}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 275}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_500, 2028: 2_200}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: AL, 2028: AL}
+  output:
+    # 8 x 275 = 2,200. A prior amount that grew with incomes would fail both.
+    al_ui_meets_requalifying_test: [false, true]
+
+- name: Case 10, a prior amount entered again for 2028 is compared with the wages entered for 2026.
+  period: 2028
+  input:
+    people:
+      person1:
+        al_ui_high_quarter_wages: {2026: 5_200}
+        al_ui_second_high_quarter_wages: {2026: 5_200}
+        al_ui_base_period_wages: {2026: 15_600}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 275, 2028: 275}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_199.99}
+      person2:
+        al_ui_high_quarter_wages: {2026: 5_200}
+        al_ui_second_high_quarter_wages: {2026: 5_200}
+        al_ui_base_period_wages: {2026: 15_600}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 275, 2028: 275}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_200}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: AL, 2028: AL}
+  output:
+    # 8 x 275 = 2,200. Wages that grew with incomes would pass both.
+    al_ui_meets_requalifying_test: [false, true]
