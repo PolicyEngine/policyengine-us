@@ -1,1 +1,0 @@
-Nebraska's child care subsidy pays nothing for a child reported at zero attendance days, and no longer counts that child toward the three children in care that open in-home care. The model still pays the bill when the household leaves the days out. `childcare_attending_days_per_month` now keeps fractional days.
