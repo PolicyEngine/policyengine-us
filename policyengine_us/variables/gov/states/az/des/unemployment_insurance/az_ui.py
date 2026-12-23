@@ -44,15 +44,16 @@ class az_ui(Variable):
       schedule that applied when the first claim for the new benefit year was
       filed. Using the schedule on any other claim is the model's choice.
     - Wages to leave out: self-employment income (R6-3-1810(B)); pay for work
-      done before that year began; tips not reported to the employer in writing
-      by the tenth day of the next month (§ 23-622(B)(9)(b)); pay for National
-      Guard or reserve drill or training on no more than one weekend a month,
-      or in place of a weekend drill (§ 23-622(B)(10)); and the other pay that
-      § 23-622(B) and (D) exclude from wages, such as workers' compensation,
-      employer payments for medical coverage and pensions, tax-free meals and
-      lodging, and non-cash pay for farm work. An employee's own salary
-      deferrals into a retirement plan still count (§ 23-622(C)).
-      The statute itself does not name self-employment.
+      done before that year began; tips not reported to the employer in
+      writing by the tenth day of the next month (§ 23-622(B)(9)(b)); pay for
+      National Guard or reserve drill, training or other activity on no more
+      than one weekend a month, or in place of a weekend drill or the
+      equivalent (§ 23-622(B)(10)); and the other pay that § 23-622(B) and (D)
+      exclude from wages, such as workers' compensation, employer payments for
+      medical coverage and pensions, tax-free meals and lodging, and non-cash
+      pay for farm work. An employee's own salary deferrals into a retirement
+      plan still count (§ 23-622(C)). The statute itself does not name
+      self-employment.
     - Not settled: severance, pay in place of notice, unused leave paid out at
       the end of a job, and awards for time not worked. The definition of wages
       that the rule applies to this test takes in payments made on account of
@@ -85,9 +86,9 @@ class az_ui(Variable):
       base-period wages with the minimum wage of the simulated year, although
       the law uses the one in effect when the claim was filed
       (§ 23-771(A)(6)(a)), so a claim filed in 2026 with high-quarter wages
-      from $5,908.50 to $6,103.49 wrongly shows no benefit in 2027. The model
-      also charges a new waiting week and gives a new maximum benefit in each
-      calendar year, whatever the claim has already used. For a different
+      from $5,908.50 to $6,103.49 can wrongly show no benefit in 2027. The
+      model also charges a new waiting week and gives a new maximum benefit in
+      each calendar year, whatever the claim has already used. For a different
       claim, enter that claim's own history. If the claim you described before
       this one set up a benefit year, that year is now the earlier one, even
       if it paid nothing. Enter every history input again, with false or zero
