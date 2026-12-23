@@ -639,3 +639,41 @@
     # base-period minimum is 1,000.
     ak_ui_meets_requalifying_test: [true, false]
     ak_ui_monetarily_eligible: [true, false]
+
+- name: Case 29, an earlier year that paid nothing, and pay that would have met the test.
+  period: 2026
+  input:
+    state_code: AK
+    ak_ui_base_period_wages: 10_000
+    ak_ui_high_quarter_wages: 6_000
+    ak_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 248
+    unemployment_insurance_wages_since_prior_benefit_year: 1_984
+  output:
+    # No benefits were paid, so the test does not apply. Every amount is as in Case 1.
+    ak_ui_meets_requalifying_test: true
+    ak_ui_monetarily_eligible: true
+    ak_ui_weekly_benefit_amount: 116
+    ak_ui_maximum_benefit_amount: 2_088
+    ak_ui: 1_044
+
+- name: Case 30, pay above 8 x the prior weekly benefit amount.
+  period: 2026
+  input:
+    state_code: AK
+    ak_ui_base_period_wages: 10_000
+    ak_ui_high_quarter_wages: 6_000
+    ak_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 248
+    unemployment_insurance_wages_since_prior_benefit_year: 2_100
+  output:
+    # 2,100 > 8 x 248 = 1,984. Every amount is as in Case 1.
+    ak_ui_meets_requalifying_test: true
+    ak_ui_monetarily_eligible: true
+    ak_ui_weekly_benefit_amount: 116
+    ak_ui_maximum_benefit_amount: 2_088
+    ak_ui: 1_044
