@@ -28,6 +28,7 @@ LINKS = (
     "head with spouse",
     "partner, no head",
     "head's partner, no head",
+    "both partners, no head",
 )
 
 
@@ -62,6 +63,8 @@ def is_covered(link, partner_age, adult_age):
         if not link.startswith("head"):
             head, other = other, head
         people[other][entry] = {YEAR: True}
+        if link.startswith("both"):
+            people[head][entry] = {YEAR: True}
         if "no head" not in link:
             people[head]["is_household_head"] = {"ETERNITY": True}
     members = {"members": list(people)}
@@ -88,6 +91,8 @@ def is_covered(link, partner_age, adult_age):
 @example(link="partner, no head", partner_age=22, adult_age=None)
 @example(link="partner, no head", partner_age=18, adult_age=45)
 @example(link="head's partner, no head", partner_age=22, adult_age=None)
+@example(link="both partners, no head", partner_age=22, adult_age=None)
+@example(link="both partners, no head", partner_age=18, adult_age=45)
 @given(
     link=st.sampled_from(LINKS),
     partner_age=st.integers(min_value=18, max_value=80),

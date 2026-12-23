@@ -47,8 +47,8 @@ class ne_child_care_subsidy_family_eligible_child(Variable):
             & (spm_unit.sum(reports_spouse & (tax_unit_id == highest_tax_unit_id)) == 1)
         )
         # The inputs also link a spouse or unmarried partner to the household
-        # head. When no one is entered as the head, any other adult or minor
-        # parent in the household may be the head.
+        # head. When no one is entered as the head, any adult or minor parent in
+        # the household may be the head.
         household = person.household
         is_partner = person("is_household_spouse", period.this_year) | person(
             "is_unmarried_partner_of_household_head", period.this_year
@@ -57,15 +57,24 @@ class ne_child_care_subsidy_family_eligible_child(Variable):
         may_be_head = where(
             household.any(is_head),
             is_head,
-            (heads_family | (age >= p.special_needs)) & ~is_partner,
+            heads_family | (age >= p.special_needs),
         )
-        possible_heads = household.sum(may_be_head)
-        # The head's partner has the head left out only if everyone who may be
-        # the head could be the adult in this family.
-        every_possible_head_counts = (possible_heads > 0) & (
-            spm_unit.sum(may_be_head & heads_family) == possible_heads
+        # The head's partner has the head left out only if everyone else who may
+        # be the head could be the adult in this family.
+        others_who_may_be_head = household.sum(may_be_head) - may_be_head
+        others_who_may_be_both = spm_unit.sum(may_be_head & heads_family) - (
+            may_be_head & heads_family
         )
-        is_only_possible_head = may_be_head & (possible_heads == 1)
+        every_possible_head_counts = (others_who_may_be_head > 0) & (
+            others_who_may_be_both == others_who_may_be_head
+        )
+        # The head has their partner left out only if no one else may be the
+        # head. A tax unit's dependent isn't the head unless entered as the head.
+        is_only_possible_head = (
+            may_be_head
+            & (household.sum(may_be_head & ~is_partner) == 1)
+            & (is_head | ~is_dependent)
+        )
         partner_heads_family = select(
             [
                 is_couple_in_unit,

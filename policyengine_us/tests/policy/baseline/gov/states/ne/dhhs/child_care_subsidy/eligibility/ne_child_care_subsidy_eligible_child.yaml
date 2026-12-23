@@ -576,3 +576,54 @@
   output:
     # The boyfriend is the only adult aged 19 or older.
     ne_child_care_subsidy_eligible_child: [false, false, false]
+
+- name: Two young partners who both carry the entry leave the parent counting
+  period: 2026-01
+  input:
+    people:
+      teen: {age: 18, is_unmarried_partner_of_household_head: true, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      boyfriend: {age: 18, is_unmarried_partner_of_household_head: true}
+      mother: {age: 45}
+      other_teen: {age: 18, is_unmarried_partner_of_household_head: true, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      older_partner: {age: 22, is_unmarried_partner_of_household_head: true}
+    marital_units:
+      teen: {members: [teen]}
+      boyfriend: {members: [boyfriend]}
+      mother: {members: [mother]}
+      other_teen: {members: [other_teen]}
+      older_partner: {members: [older_partner]}
+    spm_units:
+      with_mother: {members: [teen, boyfriend, mother]}
+      alone: {members: [other_teen, older_partner]}
+    households:
+      with_mother: {members: [teen, boyfriend, mother], state_code: NE}
+      alone: {members: [other_teen, older_partner], state_code: NE}
+  output:
+    # The boyfriend may be the head. The other couple has no other adult.
+    ne_child_care_subsidy_eligible_child: [true, false, false, false, false]
+
+- name: A tax dependent isn't taken for the head when a parent is entered as the head's spouse
+  period: 2026-01
+  input:
+    people:
+      teen: {age: 18, is_tax_unit_dependent: true, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      mother: {age: 45, is_tax_unit_dependent: false, is_household_spouse: true}
+      young_head: {age: 18, is_tax_unit_dependent: true, is_household_head: true, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      older_spouse: {age: 22, is_tax_unit_dependent: false, is_household_spouse: true}
+    marital_units:
+      teen: {members: [teen]}
+      mother: {members: [mother]}
+      young_head: {members: [young_head]}
+      older_spouse: {members: [older_spouse]}
+    tax_units:
+      mother: {members: [teen, mother]}
+      older_spouse: {members: [young_head, older_spouse]}
+    spm_units:
+      parent: {members: [teen, mother]}
+      couple: {members: [young_head, older_spouse]}
+    households:
+      parent: {members: [teen, mother], state_code: NE}
+      couple: {members: [young_head, older_spouse], state_code: NE}
+  output:
+    # The mother's spouse, the head, is away. The other household enters its head.
+    ne_child_care_subsidy_eligible_child: [true, false, false, false]
