@@ -25,7 +25,8 @@ for every input:
    Parameter.update, so the parent node returns the new lists. Every call
    marks the parameter and its parent modified, even a call that adds nothing.
 2. Under each reform, every list parameter in the model holds, on every day,
-   the baseline list followed by the reform's own additions and nothing else.
+   the baseline list, less any members in REMOVALS, followed by the reform's own
+   additions and nothing else.
    That covers the household and SPM benefit lists, the lists their members
    sum (household_state_benefits, state_property_tax_refunds,
    child_care_subsidy_programs and the rest) and every other list. A reformed
@@ -110,7 +111,18 @@ CHILD_CARE_SUBSIDIES = {
 }
 
 
-# additions() changes only on January 1 of these years.
+# The list members a reform takes out, and the first year it does.
+# The Economic Dignity for All Agenda's End Child Poverty Act stops paying these
+# two credits, so filers without a qualified status can't be denied them.
+REMOVALS = {
+    (
+        "edaa_end_child_poverty_act",
+        "gov.irs.credits.refund_requires_qualified_status",
+    ): (2026, {"eitc", "refundable_ctc"}),
+}
+
+
+# additions() and removals() change only on January 1 of these years.
 ADDITION_YEARS = range(2000, 2051)
 
 
@@ -128,9 +140,18 @@ def additions(name, parameter, year):
     return [own] if parameter in (SPM, HOUSEHOLD) else []
 
 
+def removals(name, parameter, year):
+    """The variables a reform takes out of a list parameter in a year."""
+    first_year, members = REMOVALS.get((name, parameter), (year, set()))
+    return members if year >= first_year else set()
+
+
 def changes(name, parameter):
-    """True when a reform adds to a list parameter in any year."""
-    return any(additions(name, parameter, year) for year in ADDITION_YEARS)
+    """True when a reform adds to or takes from a list parameter in any year."""
+    return any(
+        additions(name, parameter, year) or removals(name, parameter, year)
+        for year in ADDITION_YEARS
+    )
 
 
 def benefit_list(tax_benefit_system, parameter, year):
@@ -164,11 +185,11 @@ def members_on(parameter, day):
 
 
 def breakpoints(*parameters):
-    """The days on which these lists, or a reform's additions, can change.
+    """The days on which these lists, or a reform's own changes, can change.
 
     Lists that agree on each of these days agree on every day from the year
     1000 on: a list changes only on the first day of one of its values, and
-    additions() only on January 1 of a year in ADDITION_YEARS.
+    additions() and removals() only on January 1 of a year in ADDITION_YEARS.
     """
     starts = {
         value.instant_str
@@ -423,7 +444,7 @@ def policy(request):
     gc.collect()
 
 
-def test_reform_lists_are_baseline_lists_plus_own_additions(policy):
+def test_reform_lists_are_baseline_lists_plus_own_changes(policy):
     name, reformed = policy
     lists = list_parameters(reformed)
     assert lists.keys() == BASELINE_LISTS.keys()
@@ -435,7 +456,10 @@ def test_reform_lists_are_baseline_lists_plus_own_additions(policy):
         for day in breakpoints(baseline, changed):
             expected = members_on(baseline, day)
             if expected is not None:
-                expected += additions(name, parameter_name, int(day[:4]))
+                year = int(day[:4])
+                removed = removals(name, parameter_name, year)
+                expected = [member for member in expected if member not in removed]
+                expected += additions(name, parameter_name, year)
             assert members_on(changed, day) == expected, (parameter_name, day)
 
 
