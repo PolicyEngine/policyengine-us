@@ -4049,6 +4049,52 @@ candidates:
     prs: []
   state: unreviewed
   note: PE-US follows the state rule; verify report periods from 2022-10-01 through 2024-09-30.
+- id: us-de:tanf-ten-person-payment-standard
+  program: tanf
+  years:
+    from: 2027
+    to: 2027
+    type: federal-fiscal
+  question: Is Delaware's monthly TANF payment standard for ten people $983, as the State Plan's rule gives, or $982,
+    as the DHSS web table lists, from October 2026 through September 2027?
+  sources:
+  - kind: statute
+    citation: 31 Del. C. § 503(d)
+    url: https://delcode.delaware.gov/title31/c005/index.html#503
+  - kind: regulation
+    citation: 16 Del. Admin. Code 4000, sections 4007.2 and 4008, PDF pages 10-11
+    url: https://regulations.delaware.gov/api/AdminCode/title16/4000/e3ad16a9-edc5-4935-a97b-fb9e2ca33b12#page=10
+  - kind: plan
+    citation: Delaware TANF State Plan effective October 1, 2026 through September 30, 2029, payment standard table,
+      PDF page 12 (printed page 10)
+    url: https://dhss.delaware.gov/wp-content/uploads/sites/2/2026/10/TANF-State-Plan-2026-2029.pdf#page=12
+  - kind: guidance
+    citation: DHSS TANF web page, Income Limits and Payment Amounts, effective October 1, 2026 through September 30, 2027
+    url: https://dhss.delaware.gov/dss/division-of-social-services/temporary-assistance-for-needy-families-tanf/
+  readings:
+    statute: Section 503(d) leaves TANF amounts to the Department's rules and regulations and states no dollar amount.
+      Section 4007.2 prints only the 2002 table, for one to eight people, and says "Add $69 per person above eight in
+      the family." Section 4008 refers readers to the most recent COLA administrative notice for the
+      current income standards.
+    other: The State Plan gives $817 for eight people and adds $83 "For each additional person", which is $983 for ten.
+      The web table lists $982 for ten people, as the payment amount and as the applicant net income limit. The two
+      agree for one to nine people, and the web table stops at ten.
+  example: Ten people with no income receive $983 a month under the State Plan and $982 under the web table.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/de/dhss/tanf/payment_standard/additional_person.yaml
+    - policyengine_us/variables/gov/states/de/dhss/tanf/de_tanf_payment_standard.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12839
+  state: open
+  note: The documents do not settle which amount controls. The Division of Social Services issued both, they cover the
+    same months, and neither refers to the other's figures. The model keeps the State Plan's rule because it covers every size
+    above eight and has the same form as section 4007.2. The October 2026 COLA administrative notice was not found and
+    may settle the question. The October 2022 notice (A-07-2022, PDF page 7) lists every size to 18, and each amount
+    equals the per-person rule. The $1 may be a rounding effect, since each web amount is the earlier standard times
+    1.2, rounded down, and $69 times 1.2 is $82.80. https://github.com/PolicyEngine/policyengine-us/pull/11425 proposes
+    the web table's amount. Excerpts of both documents are in source_conflicts/sources/us-de/.
 - id: us-fl:liheap-energy-in-unsubsidized-rent
   program: liheap
   years:
