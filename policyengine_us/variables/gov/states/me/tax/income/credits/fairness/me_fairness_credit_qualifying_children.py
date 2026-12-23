@@ -16,6 +16,8 @@ class me_fairness_credit_qualifying_children(Variable):
     reference = (
         # 36 MRSA 5213-A(1)(A-1)(2).
         "https://legislature.maine.gov/statutes/36/title36sec5213-A.html",
+        # "Code" in both sections: the federal code as of December 31, 2025.
+        "https://legislature.maine.gov/statutes/36/title36sec111.html",
         # 36 MRSA 5219-KK(1)(A-1)(2) and (3).
         "https://legislature.maine.gov/statutes/36/title36sec5219-KK.html",
         # 2025 Form 1040ME Instructions, line 13a, Property Tax Fairness
@@ -44,6 +46,13 @@ class me_fairness_credit_qualifying_children(Variable):
         # the Child Tax Credit SSN rule (IRC 24(h)(4)(C)), or an older
         # dependent. The dependent and the filer still need a TIN (IRC 24(e)).
         # The credit for other dependents starts in 2018, so earlier years
-        # count only Child Tax Credit children.
+        # count only Child Tax Credit children. A return on which a filer can
+        # be claimed as a dependent has no dependents (IRC 152(b)(1)).
+        # ctc_individual_maximum applies that test already, but a reform of the
+        # federal credit can drop it, and Maine reads the Code as of December
+        # 31, 2025 (36 MRSA 111(1-A)).
         section_24_amount = person("ctc_individual_maximum", period)
-        return tax_unit.sum(section_24_amount > 0)
+        filer_is_dependent = tax_unit(
+            "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
+        )
+        return tax_unit.sum(section_24_amount > 0) * ~filer_is_dependent

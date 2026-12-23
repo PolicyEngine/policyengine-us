@@ -483,6 +483,41 @@ candidates:
     (refundable AOC only, net premium tax credit, section 1341 credit and a residual input), from 2015, the first year
     the parameter covers, because the regulation's current text dates from a 2010 amendment. The item starts in 2018,
     the first year whose worksheet PolicyEngine compared; worksheets before 2018 were not checked.
+- id: us-al:ira-deduction-income-limit
+  program: income-tax
+  years:
+    from: 2025
+    type: tax
+  question: Which income decides how much of an IRA contribution Alabama allows a filer with a workplace plan,
+    federal or Alabama adjusted gross income?
+  sources:
+  - kind: statute
+    citation: Ala. Code §40-18-15(a)(11)
+    url: https://alison.legislature.state.al.us/code-of-alabama?section=40-18-15
+  - kind: regulation
+    citation: Ala. Admin. Code r. 810-3-15-.14(1)
+    url: https://admincode.legislature.state.al.us/api/chapter/810-3-15#page=13
+  - kind: instructions
+    citation: 2025 Alabama Form 40 booklet, Part II, line 1a
+    url: https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf#page=16
+  readings:
+    statute: Alabama allows the deduction allowed to the individual for federal income tax purposes by 26 U.S.C.
+      219, so federal income decides. The regulation says the same.
+    other: The booklet uses the federal limits but tells the filer to use the adjusted gross income on line 10 of
+      the Alabama return, without the IRA deduction, when figuring them.
+  example: In 2025 a single filer aged 60 with a workplace plan has $60,000 of wages and a $40,000 pension that
+    Alabama exempts, and pays $8,000 into an IRA. Federal income of $100,000 is above the $89,000 where the deduction
+    ends, so the statute allows nothing and Alabama income is $60,000. On the booklet's test, income is $60,000, all
+    $8,000 counts and Alabama income is $52,000.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/al/tax/income/agi/deductions.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12819
+  state: ruled
+  note: PolicyEngine reads traditional_ira_deduction, the federal deduction. The item starts in 2025, the only
+    booklet compared; earlier booklets were not checked.
 - id: us-al:irrevocable-trust-loss-deduction
   program: income-tax
   years:
@@ -4330,7 +4365,7 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/states/fl/commerce/unemployment_insurance/fl_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/fl/commerce/unemployment_insurance/fl_ui_meets_base_period_test.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12096
   state: ruled
@@ -4388,6 +4423,37 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12096
   state: ruled
   note: The text does not settle whether paragraph (c) limits the number of paid weeks or only sets the weeks that size the total in paragraph (b), which pays that total at a weekly rate no greater than the weekly benefit. Under the repository's rule that the administering agency breaks such ties, the model follows FloridaCommerce and caps dollars, not weeks. A totally unemployed claimant gets the same result under either reading, because the maximum benefit amount never exceeds the weekly benefit times the maximum weeks.
+- id: us-fl:ui-requalifying-start-date
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: From what date does pay count toward the three times the weekly benefit amount that Florida requires before it pays benefits in a later benefit year?
+  sources:
+  - kind: statute
+    citation: Fla. Stat. § 443.091(2)
+    url: https://www.flsenate.gov/Laws/Statutes/2026/443.091
+  - kind: statute
+    citation: Fla. Stat. § 443.036(9)
+    url: https://www.flsenate.gov/Laws/Statutes/2026/443.036
+  - kind: regulation
+    citation: Fla. Admin. Code r. 73B-11.011(16)
+    url: https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-73B-11-011
+  - kind: guidance
+    citation: Florida Department of Revenue, Employer Guide to Reemployment Assistance Benefits, RT-800001 (R. 08/23), page 2
+    url: https://floridarevenue.com/Forms_library/current/brochure/rt800001.pdf#page=2
+  readings:
+    statute: The beginning of the earlier benefit year. Section 443.091(2) counts service performed "after the beginning of the next preceding benefit year during which she or he received benefits", and § 443.036(9) starts that year on "the first day of the first week for which the individual first files a valid claim for benefits". Rule 73B-11.011(16) runs a week from Sunday through Saturday.
+    other: The day the earlier claim was filed. The guide says the claimant must "Have worked and earned three times the current weekly benefit amount since the filing date of the prior claim, provided the individual received benefits on the prior claim."
+  example: An earlier claim was filed on Friday, June 13, 2025, so its benefit year began on Sunday, June 8. The claimant earned $200 for part-time work on June 9 to 12, below that year's $275 weekly benefit amount, was later paid benefits in that year, earned $625 in early 2026, and claims again later in June 2026, after that year ends, with $7,150 in the high quarter and $14,000 across two base-period quarters. The new weekly benefit amount is $275, so the claimant needs 3 × $275 = $825. The statute counts $825, and 12 paid weeks give $3,300; the guide counts $625, and the claimant gets nothing.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/fl/commerce/unemployment_insurance/fl_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12821
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The model tests the amount entered, and fl_ui tells users to count from the Sunday of the filing week.
 - id: us-ga:cash-tips-rla-employees
   program: income-tax
   years:
@@ -23089,6 +23155,37 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12092
   state: ruled
   note: The code applies the test only when wa_ui_base_period_includes_pre_claim_wages is true. ESD's Commissioner's Review Office reads the statute the same way in a precedential decision that requalification_wba_multiple.yaml cites.
+- id: us-wa:cascade-care-savings-plan-level
+  program: health-insurance-premium-assistance
+  years:
+    from: 2026
+    type: calendar
+  question: Does Washington's Cascade Care Savings pay only for silver and gold standard plans, as RCW 43.71.110(4)(a)(iii) says, or also for the other plans the exchange's policy lists?
+  sources:
+  - kind: statute
+    citation: RCW 43.71.110(4)(a)(iii) and (4)(b)
+    url: https://app.leg.wa.gov/rcw/default.aspx?cite=43.71.110
+  - kind: statute
+    citation: Laws of 2026, chapter 268, section 213(3) (PDF page 227)
+    url: https://lawfilesext.leg.wa.gov/biennium/2025-26/Pdf/Bills/Session%20Laws/Senate/5998-S.SL.pdf#page=227
+  - kind: policy
+    citation: Washington Health Benefit Exchange, State Premium Assistance Policy for plan year 2026, section 3(15) (PDF page 10)
+    url: https://www.wahbexchange.org/content/dam/wahbe-assets/materials/collateral/cc/FinalPY2026CascadeCareSavingsPolicy_Combined.pdf#page=10
+  - kind: policy
+    citation: Washington Health Benefit Exchange, State Premium Assistance Policy for plan year 2027, section 4(2) (PDF page 3)
+    url: https://www.wahbexchange.org/content/dam/materials/communications/policy/2026/Final_PY_2027_Cascade_Care_Savings_Policy.pdf#page=3
+  readings:
+    statute: Subsection (4)(a)(iii) covers a person who "Is enrolled in a silver or gold standard plan offered in the enrollee's county of residence". Subsection (4)(b) allows "alternate eligibility criteria as established in the omnibus appropriations act", but the 2026 act sends the question back to "RCW 43.71.110(4)(a)".
+    other: The policy also covers "any QHP in which an American Indian or Alaska Native eligible for a zero-dollar cost-sharing plan" is enrolled and, from plan year 2027, a bronze Cascade Care plan for an enrollee who is not eligible for federal subsidies.
+  example: In 2027 a person without federal subsidies at 200% of the federal poverty line, enrolled in a bronze Cascade Care plan, receives up to $2,220 (12 × $185) under the policy and nothing under the statute.
+  pe_us:
+    follows: not-modelled
+    code:
+    - policyengine_us/variables/gov/states/wa/wahbe/cascade_care_savings/wa_cascade_care_savings_eligible.py
+    - policyengine_us/variables/gov/states/wa/wahbe/cascade_care_savings/wa_cascade_care_savings.py
+    prs: []
+  state: unreviewed
+  note: The model doesn't test the plan level, so it counts the help for every otherwise eligible tax unit that takes up coverage. Both readings require enrollment. The 2026 act runs through June 2027.
 - id: us-wi:additional-child-dependent-care-credit-federal-rate
   program: income-tax
   years:
@@ -26579,10 +26676,14 @@ candidates:
       earned income as wages, tips and other payments received for personal services performed. In 2017 their one
       sentence naming Form 1040 lines (7, 12 and 18) covers a child's trade or business in which capital is not an
       income-producing factor. From 2022 the Alternate Worksheet for line 1 adds that earned income is "Generally" Form
-      1040 line 1z and Schedule 1 lines 3 and 6, which would hold taxable strike benefits; the model applies the
-      support test only through 2017. California's Schedule P worksheet uses the same personal services words.
+      1040 line 1z and Schedule 1 lines 3 and 6, which would hold taxable strike benefits, beside the same definition.
+      The section 1(g) support test applies in every year, so the reading can decide it. California's Schedule P
+      worksheet uses the same personal services words.
   example: A 2025 head of household with one child and $20,000 of taxable strike benefits and no other income gets the
-    $4,328 maximum earned income credit; with the benefits outside earned income the credit is zero.
+    $4,328 maximum earned income credit; with the benefits outside earned income the credit is zero. A 2025 dependent
+    aged 18 in the contiguous states has $7,000 of wages, $5,000 of taxable strike benefits, $5,000 of interest and no
+    support entered. Half of the $15,650 the model estimates is $7,825. Earned income under section 911(d)(2) is $7,000,
+    so the kiddie tax applies; with the strike benefits it would be $12,000, and the kiddie tax would not apply.
   pe_us:
     follows: gap-fill
     code:
@@ -26603,9 +26704,12 @@ candidates:
     dependent care credit, section 129, and the state dependent care credits and deductions and EITC-based credits
     that adopt these federal measures, California''s dependent care credit included), and from 2022, when line 1h puts
     it in line 1z, in the dependent earned income sources (standard deduction worksheet and filing test). The kiddie tax
-    support test and the AMT child exemption cap, which the model applies through 2017, follow section 911(d)(2) and
-    the 2017 Form 8615 definition and leave it out of adjusted_earnings; California''s AMT child exemption leaves it out
-    of the head''s earned income the same way. Payroll taxes do not read it.'
+    support test and the federal AMT child exemption cap follow section 911(d)(2) and the Form 8615 definition, whose
+    words are the same in 2017, 2022 and 2025, and leave it out of adjusted_earnings; California''s AMT child exemption
+    leaves it out of the head''s earned income the same way. The federal cap applies through 2017. The support test
+    applies in every year: to dependents through dependent_kiddie_tax_applies, and to filers through
+    amt_kiddie_tax_applies, which California''s AMT and the refundable American Opportunity Credit read. When nobody
+    enters support, both compare earnings with estimated_care_and_support_costs. Payroll taxes do not read it.'
 - id: us-pa:tax-forgiveness-strike-benefits
   program: income-tax
   years:
@@ -32518,6 +32622,59 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12191
   state: ruled
   note: When both spouses are monetarily eligible the model credits every allowance to the tax-unit head and pays the other spouse none; the statute does not say which spouse receives them. The $5 child amount is payable "if such eligible employe has no spouse"; read literally, a claimant whose spouse also qualifies has a spouse and would get no $5 child amount. The model instead follows the guide's wording ("If you have no dependent spouse, you can receive $5 weekly for one dependent child, plus $3 weekly for a second dependent child"), so the head receives $5 + $3. Because the model treats every spouse who does not qualify as a dependent spouse, the two wordings differ only for couples in which both spouses qualify. The guide also defines a dependent child as an "unmarried child, stepchild or adopted child who is under 18 years of age", while section 404(e)(3) says "any child or stepchild"; the model does not test the child's marital status. PolicyEngine follows the statute's 'only one of them' and credits the allowances to the tax-unit head. For the first child, it reads 'has no spouse' with the guide as having no dependent spouse, so that a couple in which both spouses qualify still receives the $5 amount; read literally, the household would lose the $5 amount that neither spouse could then receive.
+- id: us-ma:ui-requalifying-uncovered-service
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does pay for work that chapter 151A excludes from covered employment count toward Massachusetts's requalifying wage test when the employer is subject to the chapter?
+  sources:
+  - kind: statute
+    citation: M.G.L. c. 151A, § 31
+    url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151A/Section31
+  - kind: statute
+    citation: M.G.L. c. 151A, § 1(h) and (s)
+    url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151A/Section1
+  - kind: manual
+    citation: DUA Adjudication Handbook, chapter 3, section 5 (Rev. March 1, 2020), printed pages 30-32, copy on a legal-aid site
+    url: https://www.masslegalservices.org/system/files/library/Chapter%203%20-%20Monetary%20determinations-%20Final%203-1-2020.pdf
+  readings:
+    statute: Read with the definitions in § 1, no. The claimant must have been "paid wages for such service", and § 1(s) defines wages as "every form of remuneration of an employee subject to this chapter for employment by an employer". But the definitions apply "unless the context clearly requires otherwise", and § 31 speaks of "service" for a subject employer, not "employment", which is the textual case for the handbook's reading.
+    other: 'Yes. The handbook says that "the services performed during the previous benefit year need not be covered, but the employer must have been subject to Chapter 151A and an employer-employee relationship must have existed."'
+  example: A claimant was paid at a $500 weekly rate in an earlier benefit year and needs 3 × $500 = $1,500. Base-period wages are $7,800 in the first quarter, before that year began, and $1,200 from a covered job in the next, which meets 30 × the new $300 rate. After that year began and before the new claim took effect, the claimant also worked in a student job at the college the claimant attends and was paid $300 for it. Section 6(k) excludes that work from employment, but the college is subject to the chapter. The statute counts $1,200, so the claimant can't be paid; the handbook counts $1,500, so the claimant can.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ma/dua/unemployment_insurance/ma_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12818
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The model tests the amount entered, and ma_ui tells users to leave out pay for work that the chapter excludes.
+- id: us-ma:ui-requalifying-wage-end-date
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Until what date do wages count toward Massachusetts's requalifying wage test?
+  sources:
+  - kind: statute
+    citation: M.G.L. c. 151A, § 31
+    url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151A/Section31
+  - kind: manual
+    citation: DUA Adjudication Handbook, chapter 3, section 5 (Rev. March 1, 2020), printed pages 30-32, copy on a legal-aid site
+    url: https://www.masslegalservices.org/system/files/library/Chapter%203%20-%20Monetary%20determinations-%20Final%203-1-2020.pdf
+  readings:
+    statute: Silent. No one "may receive benefits in a subsequent benefit year unless, since the beginning of the previous benefit year", the wages have been paid. The section gives a start and no end, so it can be read to let wages paid after the new claim is filed lift the bar.
+    other: The effective date of the new claim. The handbook says that the wages "must have been paid to the claimant prior to the effective date of the new claim."
+  example: A claimant was paid at a $500 weekly rate in an earlier benefit year and needs 3 × $500 = $1,500. Base-period wages are $7,800 in the first quarter, before that year began, and $1,300 in the next, which meets 30 × the new $300 rate. Nothing else has been paid by the effective date of the new claim, and $200 more, for covered work done since that year began, is paid two weeks later. The handbook counts $1,300, so the claimant can't be paid. Read without an end date, the statute would let the claimant be paid once the $200 arrives.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ma/dua/unemployment_insurance/ma_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12818
+  state: ruled
+  note: The statute names no end date, so ma_ui tells users to follow the handbook's.
 - id: us-pa:ui-requalifying-exact-amount
   program: unemployment-insurance
   years:
@@ -32576,6 +32733,99 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12191
   state: open
   note: The model reproduces the published table, which repeats a rate on one line in every 50. The statutory table enacted by Act 144 of 2016 already repeats $98, $147, $196, $245, $294, $343, $392, $441, $490 and $539 on two lines each, and the published extension above $561 continues that spacing with $588. Section 404(e)(2)(i) has the table "extended or contracted annually, automatically by regulations promulgated by the secretary"; the 2025 notice (54 Pa.B. 8560) printed the same table and said it was "being adopted by this notice and will be codified in 34 Pa. Code Chapter 65, Appendix A". Under the source-conflict principles a regulation binds and a flat contradiction of its statute goes to the project lead for a ruling. PolicyEngine follows the adopted table, which section 404(e)(2)(i) has the secretary promulgate by regulation. Whether a state agency's legislative rule governs where it departs from its statute is an open methodology question for PolicyEngine; this entry stays open until that is settled.
+- id: us-ny:ui-requalifying-weekly-rate
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does New York's work requirement for a later claim multiply the earlier claim's weekly benefit rate or the new claim's?
+  sources:
+  - kind: statute
+    citation: N.Y. Labor Law § 527(6)
+    url: https://www.nysenate.gov/legislation/laws/LAB/527
+  - kind: agency-practice
+    citation: Unemployment Insurance Appeal Board decision affirmed in 63 AD3d 1357 (3d Dept 2009), FindLaw copy
+    url: https://caselaw.findlaw.com/court/ny-supreme-court/1445893.html
+  - kind: guidance
+    citation: NYSDOL notice to claimants near the end of a benefit year (undated; its text concerns 2020 claims and does not cite § 527(6))
+    url: https://content.govdelivery.com/landing_pages/22022/4b7f0305de7d08df75f9e24970b96d8c
+  - kind: agency-practice
+    citation: Unemployment Insurance Appeal Board, A.B. 586703 (November 6, 2015)
+    url: https://uiappeals.ny.gov/system/files/documents/586703-appeal-decision.pdf
+  readings:
+    statute: Silent. The claimant must have been paid "at least ten times the claimant's weekly benefit rate in order to be able to file a subsequent valid original claim", without saying which claim's rate.
+    other: The earlier claim's rate, in the 2009 decision and the notice. The decision multiplied the earlier claim's $375 without discussing the choice. The notice tells claimants that since filing their "initial unemployment claim in 2020" they "have not earned ten times your benefit rate", which reads most naturally as the rate they already have. In A.B. 586703 the judge below had relied on § 527(6) to use the new claim's $263 rate. The Appeal Board held that § 527(6) did not apply to that claimant and did not say which rate it uses. For the similar ten-times test in § 593(1)(a) it used the earlier $405, because otherwise "a claimant could not know how much she must earn, or whether she has broken her disqualification, until she filed a new claim and established a new benefit rate".
+  example: A claimant had a $400 weekly benefit rate on an earlier claim and files again in 2026 with $7,900 and $4,000 in two base-period quarters, a $228 rate. Pay for work done since the earlier claim began is $2,500. The earlier rate requires 10 × $400 = $4,000, so the claim is not valid and pays nothing. The new rate would require 10 × $228 = $2,280, and 21 weeks of unemployment would pay 20 × $228 = $4,560.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ny/dol/unemployment_insurance/ny_ui_meets_requalifying_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12817
+  state: ruled
+  note: Uses the earlier claim's rate. The claimant must meet the test in order to file the later claim, and no new rate exists until then.
+- id: us-ny:ui-requalifying-out-of-state-work
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does work covered only by another state's unemployment law count toward New York's work requirement for a later claim?
+  sources:
+  - kind: statute
+    citation: N.Y. Labor Law § 527(6)
+    url: https://www.nysenate.gov/legislation/laws/LAB/527
+  - kind: statute
+    citation: N.Y. Labor Law § 511(2)-(5)
+    url: https://www.nysenate.gov/legislation/laws/LAB/511
+  - kind: statute
+    citation: N.Y. Labor Law § 517(2)(i)
+    url: https://www.nysenate.gov/legislation/laws/LAB/517
+  - kind: statute
+    citation: N.Y. Labor Law § 536(2)(b)
+    url: https://www.nysenate.gov/legislation/laws/LAB/536
+  - kind: guidance
+    citation: NYSDOL Adjudication Services Office, releases A-750-2100 and A-750-2101 (February 1998), comments, PDF pages 2 and 3, and A-750-2102 (A.B. 462,249), PDF page 4
+    url: https://dol.ny.gov/system/files/documents/2025/10/a-750-2100-series.pdf#page=2
+  readings:
+    statute: Not without an arrangement. The claimant must have "worked in employment and been paid remuneration for such work". Work covered only by another state's law is not employment under § 511. Section 511(2)-(5) does cover some work done elsewhere, for example all of a worker's service when it is localized in New York, but that is work New York's law covers. And § 517(2)(i) leaves out pay "by an employer who is not liable for contributions under this article or for payments in lieu of contributions". Section 536(2)(b) authorizes arrangements under which pay or services that count under another state's law are deemed remuneration and weeks of employment under New York's.
+    other: 'Yes, if the policy reaches this test. The comments say "As a matter of Department policy, any employment defined in another state is to be considered "employment" for all purposes", and call that consistent with § 536 and with interstate agreements. They were written about a claimant''s last employment and about ending a disqualification, not about § 527(6). The Appeal Board upheld the policy for ending a disqualification, and said the case "does not involve the question of whether the claimant''s South Carolina employment could have been the basis of a valid original claim filed in New York".'
+  example: A claimant had a $400 weekly benefit rate on an earlier New York claim and files again in 2026 with $7,900 and $4,000 of New York pay in two base-period quarters, both paid before the earlier claim and not used for it. The only pay since is $4,000 from a job covered only by New Jersey's law. If it counts, 21 weeks of unemployment pay 20 × $228 = $4,560; if not, nothing.
+  pe_us:
+    follows: not-modelled
+    code:
+    - policyengine_us/variables/gov/states/ny/dol/unemployment_insurance/ny_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12817
+  state: unreviewed
+  note: The model counts whatever pay is entered, and ny_ui tells users that the point is not settled. No decision was found that applies the policy or a § 536 arrangement to § 527(6).
+- id: us-ny:ui-benefit-year-start-monday
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does a New York benefit year start on the Monday after the claim is filed or on the Monday of the week in which it is filed?
+  sources:
+  - kind: statute
+    citation: N.Y. Labor Law § 521
+    url: https://www.nysenate.gov/legislation/laws/LAB/521
+  - kind: manual
+    citation: Unemployment Insurance Appeal Board hearing manual, Part 2, chapter 17 (December 2019), page 1
+    url: https://uiappeals.ny.gov/system/files/documents/2025/05/part-2-chapter-17-valid-original-claim.pdf
+  - kind: guidance
+    citation: NYSDOL Adjudication Services Office, release A-750-2167 (September 2022)
+    url: https://dol.ny.gov/system/files/documents/2025/10/a-750-2167.pdf
+  readings:
+    statute: The Monday after. The benefit year is "the period of fifty-two consecutive weeks beginning with the first Monday after he files a valid original claim".
+    other: The Monday of the filing week. The manual and the release say that it "begins on the Monday in the week in which the claimant filed".
+  example: A claimant files on Wednesday, June 10, 2026. The benefit year starts on June 15 under the statute and on June 8 under the manual.
+  pe_us:
+    follows: not-modelled
+    code:
+    - policyengine_us/variables/gov/states/ny/dol/unemployment_insurance/ny_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12817
+  state: unreviewed
+  note: The model does not compute benefit-year dates. For the § 527(6) work requirement, which runs from "the beginning of such previous claim", ny_ui tells users to count from the earlier claim's effective date.
 - id: us-ny:ui-partial-benefit-hours-tiers
   program: unemployment-insurance
   years:
@@ -33653,6 +33903,34 @@ candidates:
   state: open
   note: Scoped strictly to FY2027 (2026-10 through 2027-09); FY2028 onward resumes the 75% FPG formula.
 
+- id: us-il:ui-requalifying-unpaid-year-between
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: When a claimant's most recent Illinois benefit year paid nothing but an older one did, from which year's start does work count toward the three times the weekly benefit amount that Illinois requires before it pays benefits in a later benefit year?
+  sources:
+  - kind: statute
+    citation: 820 ILCS 405/607(B)
+    url: https://ftp.ilga.gov/ILCS/Ch%200820/Act%200405/082004050K607.html
+  - kind: guidance
+    citation: IDES, Guide to the Illinois Unemployment Insurance Act (5/19), PDF page 47
+    url: https://ides.illinois.gov/content/dam/soi/en/web/ides/ides_forms_and_publications/ui-law-handbook/GuidetoUIAct.pdf#page=47
+  - kind: guidance
+    citation: IDES, Unemployment Insurance Benefit Handbook, Eligibility
+    url: https://ides.illinois.gov/unemployment/resources/unemployment-insurance-benefit-handbook/ui-benefit-handbook----eligibility.html
+  readings:
+    statute: The older year, the last one that paid. Section 607(B) counts work "subsequent to the beginning of his immediately preceding benefit year with respect to which benefits were paid to him". The handbook agrees, "Since the beginning of your prior benefit year in which you were paid benefits".
+    other: The most recent year, paid or not, if the guide is read literally. It counts work "subsequent to the beginning of the immediately preceding benefit year" and leaves out the statute's words about payment.
+  example: All the work here was covered by Illinois, and all pay was paid in the quarter in which it was earned. A claimant's first benefit year began on July 7, 2024 and paid benefits. The claimant earned $9,000 from April 7 to June 30, 2025 and $3,000 from July 1 to July 25, 2025. A second benefit year began on August 3, 2025, on wages of $9,000 from April to June 2024 and $500 from July 1 to 5, 2024. It paid nothing, because the claimant was a full-time student and so was not available for work, and did no work during it. The claimant then left school and filed again for a year that began on August 9, 2026, with a base period of April 2025 to March 2026. Base-period wages are $12,000 and the weekly benefit amount is $218, so the claimant needs 3 × $218 = $654. The statute counts $12,000, and after 11 weeks out of work in 2026 the claimant is paid 10 × $218 = $2,180. The guide's words count $0, and the claimant gets nothing.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/il/ides/unemployment_insurance/il_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12837
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The model tests the pay entered, and il_ui tells users to look past a year that paid nothing. The guide's sentence begins with "An individual who was paid benefits in his first benefit year", so it may have only two years in mind. No decision found applies § 607(B) to an unpaid year in between.
 - id: us-mt:tanf-cash-standards-effective-date
   program: tanf
   years:
