@@ -54,14 +54,15 @@ class il_tanf_countable_earned_income_for_grant_calculation(Variable):
         disregard = p.income.disregard.rate * included_earnings
 
         # WAG 10-04-02 counts excluded dependents under 18 for diversion
-        # without adding them to the payable assistance unit. PM 10-04-02 limits
-        # them to children the parent is responsible for, not foster children.
+        # without adding them to the payable assistance unit. PM 10-04-02 diverts
+        # for a child "for whom the person is responsible". The model reads that
+        # as leaving out a foster child, which no cited rule states.
         excluded_child = (
             person("is_tax_unit_dependent", period)
             & (person("age_in_month", period) < p.age_threshold.minor_child)
             & ~person("il_tanf_payment_eligible_child", period)
             & ~receives_ssi
-            & ~person("is_in_foster_care", period)
+            & ~person("il_tanf_excluded_foster_child", period)
         )
         excluded_count = spm_unit.sum(excluded_parent | excluded_child)
         unit_size = spm_unit("il_tanf_assistance_unit_size", period)

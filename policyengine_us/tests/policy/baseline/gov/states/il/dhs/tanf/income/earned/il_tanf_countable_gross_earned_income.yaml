@@ -36,3 +36,70 @@
     il_tanf_countable_income_for_grant_calculation: 100
     # WAG 25-03-05: $631 - $100 = $531.
     il_tanf: 531
+
+- name: A parent's farm loss does not reduce their own wages.
+  period: 2026-10
+  input: &farm_family
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 12_000}
+        farm_operations_income: {2026: -3_600}
+      child: &farm_child {age: {2026: 5}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    spm_units:
+      spm_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: {2026: IL}}
+  output:
+    # PM 08-01-01-a: the $300 monthly loss is not "a loss of earned income".
+    il_tanf_gross_earned_income: [1_000, 0]
+    il_tanf_countable_gross_earned_income: 1_000
+    # Step 1: $1,000 less the $271 deduction (WAG 25-03-02 (3)) is $729, which is
+    # over the $631 level.
+    il_tanf_income_eligible: false
+    il_tanf: 0
+
+- name: A parent's farm loss does not reduce their employment deduction.
+  period: 2026-10
+  input:
+    <<: *farm_family
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 2_400}
+        farm_operations_income: {2026: -3_600}
+      child: *farm_child
+  output:
+    # The deduction covers all $200 of wages at Step 1.
+    il_tanf_initial_employment_deduction_person: [200, 0]
+    il_tanf_countable_income_for_initial_eligibility: 0
+    # Step 2: $200 - $200 x 3/4 = $50. $631 - $50 = $581.
+    il_tanf_countable_income_for_grant_calculation: 50
+    il_tanf: 581
+
+- name: A spouse's farm loss does not reduce the other spouse's wages.
+  period: 2026-10
+  input:
+    people:
+      worker:
+        age: {2026: 30}
+        is_tax_unit_head: {2026: true}
+        employment_income: {2026: 12_000}
+      farmer:
+        age: {2026: 30}
+        is_tax_unit_spouse: {2026: true}
+        farm_operations_income: {2026: -3_600}
+      child: *farm_child
+    tax_units:
+      tax_unit: {members: [worker, farmer, child]}
+    spm_units:
+      spm_unit: {members: [worker, farmer, child]}
+    households:
+      household: {members: [worker, farmer, child], state_code: {2026: IL}}
+  output:
+    il_tanf_countable_gross_earned_income: 1_000
+    # Step 2: $1,000 - $1,000 x 3/4 = $250. $797 - $250 = $547.
+    il_tanf_countable_income_for_grant_calculation: 250
+    il_tanf: 547

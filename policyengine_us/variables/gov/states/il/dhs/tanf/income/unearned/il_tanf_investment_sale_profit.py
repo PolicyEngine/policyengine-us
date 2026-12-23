@@ -15,4 +15,7 @@ class il_tanf_investment_sale_profit(Variable):
         # within a holding period, so only a loss across a whole period drops out.
         short_term = person("short_term_capital_gains", period)
         long_term = person("long_term_capital_gains", period)
-        return max_(short_term, 0) + max_(long_term, 0)
+        profit = max_(short_term, 0) + max_(long_term, 0)
+        # A total entered directly counts only when neither part is given.
+        parts_given = (short_term != 0) | (long_term != 0)
+        return where(parts_given, profit, max_(person("capital_gains", period), 0))

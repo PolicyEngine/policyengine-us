@@ -190,7 +190,7 @@
     il_tanf_assistance_unit_size: 2
     il_tanf: 631
 
-- name: A foster child cannot qualify the foster parent for TANF
+- name: A tax dependent in foster care cannot qualify the foster parent for TANF
   period: 2026-10
   input:
     <<: *ssi_case
@@ -209,7 +209,7 @@
     il_tanf_eligible: false
     il_tanf: 0
 
-- name: A pregnant foster child has no adult-only case
+- name: A pregnant tax dependent in foster care has no adult-only case
   period: 2026-10
   input:
     <<: *ssi_case
@@ -222,9 +222,48 @@
         age: {2026: 16}
         is_pregnant: {2026: true}
   output:
-    # 112.300(h) bars her from TANF cash, so the unit has 0 payable members.
-    il_tanf_payment_eligible_parent: [false, false]
+    # 112.300(h) bars her from TANF cash, so she opens no case of her own and
+    # cannot qualify the foster parent.
+    il_tanf_adult_in_filing_unit: [true, false]
     il_tanf_payment_eligible_child: [false, false]
-    il_tanf_assistance_unit_size: 0
     il_tanf_non_financial_eligible: false
     il_tanf: 0
+
+- name: A pregnant parent keeps her grant beside a pregnant foster dependent with interest
+  period: 2026-10
+  input:
+    <<: *ssi_case
+    people:
+      parent: &pregnant_parent
+        age: {2026: 30}
+        immigration_status: {2026: CITIZEN}
+        is_pregnant: {2026: true}
+      child: &pregnant_foster_dependent
+        <<: *foster_child
+        age: {2026: 16}
+        is_pregnant: {2026: true}
+        taxable_interest_income: {2026: 2_400}
+  output:
+    # The foster dependent's $2,400 / 12 = $200 of interest stays out.
+    il_tanf_adult_in_filing_unit: [true, false]
+    il_tanf_assistance_unit_size: 1
+    il_tanf_countable_unearned_income: 0
+    # Only the parent is in the case. Floor($466 x 25%) = $116.
+    il_tanf: 116
+
+- name: A pregnant parent keeps her grant beside a pregnant foster dependent with wages
+  period: 2026-10
+  input:
+    <<: *ssi_case
+    people:
+      parent: *pregnant_parent
+      child:
+        <<: *pregnant_foster_dependent
+        taxable_interest_income: {2026: 0}
+        employment_income: {2026: 7_200}
+  output:
+    # The foster dependent's $7,200 / 12 = $600 of wages stays out too.
+    il_tanf_countable_gross_earned_income: 0
+    il_tanf_initial_employment_deduction_person: [0, 0]
+    il_tanf_countable_income_for_grant_calculation: 0
+    il_tanf: 116

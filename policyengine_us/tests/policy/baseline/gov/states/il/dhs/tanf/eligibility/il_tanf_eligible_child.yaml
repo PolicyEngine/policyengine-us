@@ -35,7 +35,7 @@
   output:
     il_tanf_eligible_child: true
 
-- name: A child on foster care assistance is not eligible for TANF
+- name: A tax dependent in foster care is not an eligible child for TANF
   period: 2026-10
   input:
     age: {2026: 8}
@@ -43,5 +43,5 @@
     is_in_foster_care: true
     state_code: {2026: IL}
   output:
-    # 89 Ill. Adm. Code 112.300(h).
+    # 89 Ill. Adm. Code 112.300(h), with is_in_foster_care as the proxy.
     il_tanf_eligible_child: false

@@ -379,7 +379,7 @@
     il_tanf_countable_earned_income_for_grant_calculation: 284.50
     il_tanf: 65
 
-- name: Excluded parent diversion does not count a foster child in Illinois TANF
+- name: The model reads excluded parent diversion as leaving out a dependent in foster care
   period: 2026-10
   input:
     people:
@@ -401,8 +401,9 @@
       unit:
         members: *with_foster_child
   output:
-    # PM 10-04-02 diverts for a child the parent is responsible for, and DCFS
-    # supports its ward. Only the parent's share counts: $631 / 2 = $315.50.
+    # PM 10-04-02 diverts for a child "for whom the person is responsible". The
+    # model reads that as leaving out a foster child, which no cited rule states.
+    # Only the parent's share counts: $631 / 2 = $315.50.
     il_tanf_assistance_unit_size: 1
     il_tanf_countable_earned_income_for_grant_calculation: 284.5 # $600 - $315.50
     il_tanf: 65 # Floor($350 - $284.50)

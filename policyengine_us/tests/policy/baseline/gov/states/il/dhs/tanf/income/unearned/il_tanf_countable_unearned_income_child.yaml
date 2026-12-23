@@ -97,7 +97,7 @@
     # The parent and participating child receive $631 - $0 = $631.
     il_tanf: 631
 
-- name: Exclude the interest of a foster child
+- name: Exclude the interest of a tax dependent in foster care
   period: 2026-10
   input:
     people:
@@ -116,6 +116,7 @@
       household: {members: [parent, child, foster_child], state_code: {2026: IL}}
   output:
     # PM 04-01-02-a leaves DCFS wards on foster care assistance out of the unit.
+    # is_in_foster_care stands in for the assistance.
     il_tanf_payment_eligible_child: [false, true, false]
     il_tanf_assistance_unit_size: 2
     # The foster child's $8,400 / 12 = $700 is excluded from both budgets.
@@ -124,6 +125,39 @@
     il_tanf_countable_income_for_initial_eligibility: 0
     il_tanf_countable_income_for_grant_calculation: 0
     # The parent and their own child receive $631.
+    il_tanf: 631
+
+- name: Exclude the interest of a foster child's own child named by a parent link
+  period: 2026-10
+  input:
+    people:
+      parent: {<<: *parent, person_id: {2026: 1}}
+      child: {<<: *child, person_id: {2026: 2}}
+      foster_child:
+        age: {2026: 16}
+        is_tax_unit_dependent: {2026: true}
+        is_in_foster_care: true
+        person_id: {2026: 3}
+      infant:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        person_id: {2026: 4}
+        parent_1_id: {2026: 3}
+        taxable_interest_income: {2026: 2_400}
+    tax_units:
+      tax_unit: {members: [parent, child, foster_child, infant]}
+    spm_units:
+      spm_unit: {members: [parent, child, foster_child, infant]}
+    households:
+      household:
+        members: [parent, child, foster_child, infant]
+        state_code: {2026: IL}
+  output:
+    # 89 Ill. Adm. Code 112.300(h) bars the foster child and the infant.
+    il_tanf_payment_eligible_child: [false, true, false, false]
+    il_tanf_assistance_unit_size: 2
+    # The infant's $2,400 / 12 = $200 stays out.
+    il_tanf_countable_unearned_income: 0
     il_tanf: 631
 
 - name: A child's capital loss cannot offset a parent's interest
@@ -164,6 +198,72 @@
     il_tanf_countable_income_for_initial_eligibility: 200
     il_tanf_countable_income_for_grant_calculation: 200
     # $631 - $200 = $431.
+    il_tanf: 431
+
+- name: A child's long-term loss cannot offset a short-term gain
+  period: 2026-10
+  input:
+    people:
+      parent: *parent
+      child:
+        <<: *child
+        short_term_capital_gains: {2026: 2_400}
+        long_term_capital_gains: {2026: -1_200}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # $2,400 / 12 = $200 of short-term profit counts.
+    il_tanf_countable_income_for_initial_eligibility: 200
+    il_tanf_countable_income_for_grant_calculation: 200
+    il_tanf: 431
+
+- name: A parent's short-term loss cannot offset a child's short-term gain
+  period: 2026-10
+  input:
+    people:
+      parent: {<<: *parent, short_term_capital_gains: {2026: -1_200}}
+      child: {<<: *child, short_term_capital_gains: {2026: 2_400}}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    il_tanf_investment_sale_profit: [0, 200]
+    il_tanf_countable_income_for_initial_eligibility: 200
+    il_tanf_countable_income_for_grant_calculation: 200
+    il_tanf: 431
+
+- name: Capital gains entered only as a total count when positive
+  period: 2026-10
+  input:
+    people:
+      parent: {<<: *parent, capital_gains: {2026: 2_400}}
+      child: {<<: *child, capital_gains: {2026: -1_200}}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # $2,400 / 12 = $200. The child's total is a loss, so it adds $0.
+    il_tanf_investment_sale_profit: [200, 0]
+    il_tanf_countable_income_for_initial_eligibility: 200
+    il_tanf_countable_income_for_grant_calculation: 200
+    il_tanf: 431
+
+- name: Short-term and long-term gains win over a total entered beside them
+  period: 2026-10
+  input:
+    people:
+      parent:
+        <<: *parent
+        capital_gains: {2026: 6_000}
+        long_term_capital_gains: {2026: 2_400}
+      child: *child
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # The $2,400 long-term gain counts, not the $6,000 total.
+    il_tanf_investment_sale_profit: [200, 0]
     il_tanf: 431
 
 - name: A grandparent's regular grocery money counts in full
@@ -237,6 +337,23 @@
     # $631 - $200 = $431.
     il_tanf: 431
 
+- name: A child's farm rent loss cannot offset a parent's interest
+  period: 2026-10
+  input:
+    people:
+      parent: {<<: *parent, taxable_interest_income: {2026: 2_400}}
+      child: {<<: *child, farm_rent_income: {2026: -1_200}}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # WAG 08-01-01-b: "There is no income available for the month expenses
+    # exceed gross rental income."
+    il_tanf_gross_unearned_income: [200, 0]
+    il_tanf_countable_income_for_initial_eligibility: 200
+    il_tanf_countable_income_for_grant_calculation: 200
+    il_tanf: 431
+
 - name: A participating child at the last payable dollar
   period: 2026-10
   input:
@@ -284,6 +401,85 @@
     il_tanf_income_eligible: true
     il_tanf: 1
 
+- name: Drop 75 cents without rounding up
+  period: 2026-10
+  input:
+    people:
+      parent: *parent
+      child: {<<: *child, taxable_interest_income: {2026: 7_569}}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # $7,569 / 12 = $630.75, budgeted as $630. $631 - $630 = $1.
+    il_tanf_countable_income_for_initial_eligibility: 630
+    il_tanf_countable_income_for_grant_calculation: 630
+    il_tanf: 1
+
+- name: Yearly income just under a whole monthly dollar loses that dollar
+  period: 2026-10
+  input:
+    people:
+      parent: *parent
+      child: {<<: *child, taxable_interest_income: {2026: 3_599.95}}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # $3,599.95 / 12 = $299.9958, budgeted as $299. $631 - $299 = $332.
+    il_tanf_countable_income_for_initial_eligibility: 299
+    il_tanf_countable_income_for_grant_calculation: 299
+    il_tanf: 332
+
+- name: Yearly income one cent under a whole monthly dollar loses that dollar
+  period: 2026-10
+  input:
+    people:
+      parent: *parent
+      child: {<<: *child, taxable_interest_income: {2026: 3_599.99}}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # $3,599.99 / 12 = $299.9992, budgeted as $299.
+    il_tanf_countable_income_for_initial_eligibility: 299
+    il_tanf_countable_income_for_grant_calculation: 299
+    il_tanf: 332
+
+- name: Yearly income just under the payment level still pays one dollar
+  period: 2026-10
+  input:
+    people:
+      parent: *parent
+      child: {<<: *child, taxable_interest_income: {2026: 7_571.95}}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # $7,571.95 / 12 = $630.9958, budgeted as $630. $631 - $630 = $1.
+    il_tanf_countable_income_for_initial_eligibility: 630
+    il_tanf_countable_income_for_grant_calculation: 630
+    il_tanf_income_eligible: true
+    il_tanf: 1
+
+- name: The model drops cents once from the unit's total unearned income
+  period: 2026-10
+  input:
+    people:
+      parent: {<<: *parent, taxable_interest_income: {2026: 607.20}}
+      child: {<<: *child, taxable_interest_income: {2026: 607.20}}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # $607.20 / 12 = $50.60 each. $50.60 + $50.60 = $101.20, budgeted as $101.
+    # Dropping cents from the total is a choice: PM 10-01-03-a and the examples
+    # in WAG 10-02-02-c drop them from each paycheck, which would give $100.
+    il_tanf_countable_income_for_initial_eligibility: 101
+    il_tanf_countable_income_for_grant_calculation: 101
+    # $631 - $101 = $530.
+    il_tanf: 530
+
 - name: Dropping cents keeps a whole dollar that three sources add up to
   period: 2026-10
   input:
@@ -325,6 +521,21 @@
     il_tanf_countable_income_for_grant_calculation: 300
     # $631 - $300 = $331.
     il_tanf: 331
+
+- name: A parent's wages and a child's interest both count
+  period: 2026-10
+  input:
+    people:
+      parent: {<<: *parent, employment_income: {2026: 6_000}}
+      child: {<<: *child, taxable_interest_income: {2026: 2_400}}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # Step 2: $500 of wages less 3/4 is $125, plus $200 of interest.
+    il_tanf_countable_income_for_grant_calculation: 325
+    # $631 - $325 = $306.
+    il_tanf: 306
 
 - name: Include all three participating people's monthly interest
   period: 2026-10

@@ -5,8 +5,9 @@ values:
     - self_employment_income
     - sstb_self_employment_income
     # 112.145(a) treats self-employment income as earned income, and IDHS PM
-    # 08-01-01-a lists farming as self-employment.
-    - farm_operations_income
+    # 08-01-01-a lists farming as self-employment. This is
+    # farm_operations_income floored at zero for each person.
+    - il_tanf_farm_profit
     - rental_income
 metadata:
   unit: list

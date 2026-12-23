@@ -1,1 +1,1 @@
-Counted participating children's unearned income in both Illinois TANF budget steps, treated active farm profit as earned income, left foster children out of the assistance unit, and applied the investment profit and whole-dollar budgeting rules.
+Counted participating children's unearned income in both Illinois TANF budget steps, treated active farm profit as earned income, stopped farm and investment losses from offsetting other income, left foster children out of the assistance unit, and dropped cents from unearned income.

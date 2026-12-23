@@ -34,24 +34,3 @@
     state_code: IL
   output:
     il_tanf_payment_eligible_requirements: false
-
-- name: Case 5, a dependent on foster care assistance is ineligible for payment.
-  period: 2026-10
-  input:
-    is_tax_unit_dependent: {2026: true}
-    is_in_foster_care: true
-    state_code: {2026: IL}
-  output:
-    # 89 Ill. Adm. Code 112.300(h).
-    il_tanf_payment_eligible_requirements: false
-
-- name: Case 6, a foster youth heading their own tax unit stays eligible for payment.
-  period: 2026-10
-  input:
-    age: {2026: 19}
-    is_tax_unit_dependent: {2026: false}
-    is_in_foster_care: true
-    state_code: {2026: IL}
-  output:
-    # 112.300(h) excepts Independent Living.
-    il_tanf_payment_eligible_requirements: true

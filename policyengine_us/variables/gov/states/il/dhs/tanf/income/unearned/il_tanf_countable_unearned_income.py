@@ -21,3 +21,14 @@ class il_tanf_countable_unearned_income(Variable):
         eligible_child = person("il_tanf_payment_eligible_child", period)
         gross_unearned_income = person("il_tanf_gross_unearned_income", period)
         return spm_unit.sum((adult | eligible_child) * gross_unearned_income)
+
+
+def il_tanf_drop_cents(amount):
+    """Drop the cents from a monthly amount, as WAG 10-02-02-c directs.
+
+    Yearly inputs arrive as float32 twelfths, so $300 can read $299.99997. A
+    cent a year is 1/1,200 of a dollar a month. Adding just under half that
+    step absorbs the float error without rounding real cents up.
+    """
+    amount = np.asarray(amount, dtype=np.float64)
+    return np.trunc(amount + np.copysign(0.0004, amount))
