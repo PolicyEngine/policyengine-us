@@ -137,6 +137,10 @@ class ak_ui(Variable):
       not changed. ak_ui_quarters_with_wages keeps the last count.
     - The model takes off a new waiting week and gives a new maximum benefit in
       each calendar year, whatever the claim has already used.
+    - With several people in one simulation, once any of them has a value of an
+      input for the later year, a blank for another counts as zero or false,
+      and the earlier value is lost. That includes the claim history and
+      ak_ui_quarters_with_wages. So enter that input for all of them.
     - For a different claim, enter that claim's own history. If the claim
       described before it paid benefits, that claim's benefit year is now the
       earlier one. Enter every history input again, with false or zero for one

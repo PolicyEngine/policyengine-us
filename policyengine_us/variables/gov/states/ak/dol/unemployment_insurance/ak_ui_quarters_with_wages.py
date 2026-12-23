@@ -21,7 +21,9 @@ class ak_ui_quarters_with_wages(Variable):
       found no Alaska text that bars it, apart from the AS 23.20.376(b) limit
       that ak_ui describes, so this is the model's choice.
     - A claim that continues past January 1: a later year without its own
-      value keeps the last count entered.
+      value keeps the last count entered, unless another person in the
+      simulation has a value for that year: then a blank counts as zero, so
+      enter the count again for everyone.
 
     PolicyEngine cannot derive this input from annual data.
     """
