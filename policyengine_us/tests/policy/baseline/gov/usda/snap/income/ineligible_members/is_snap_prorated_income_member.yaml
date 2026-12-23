@@ -88,3 +88,35 @@
     # removed from the SNAP unit (issue #8968 acceptance criterion).
     is_snap_prorated_income_member: false
     is_snap_excluded_member: true
+
+# 2026 Iowa Acts, ch. 1160 took effect on June 2, 2026. Monthly formulas read
+# the first day of the month, so the model's change comes in July.
+- name: Iowa stops prorating an undocumented member's income in July 2026.
+  period: 2026
+  input:
+    immigration_status: UNDOCUMENTED
+    meets_snap_work_requirements_person: true
+    state_code: IA
+  output:
+    is_snap_prorated_income_member:
+      2026-06: true
+      2026-07: false
+      2026-12: false
+
+- name: Iowa still prorates a refugee's income, as its manual says.
+  period: 2026-12
+  input:
+    immigration_status: REFUGEE
+    meets_snap_work_requirements_person: true
+    state_code: IA
+  output:
+    is_snap_prorated_income_member: true
+
+- name: Massachusetts still counts all of an undocumented member's income after June 2026.
+  period: 2026-12
+  input:
+    immigration_status: UNDOCUMENTED
+    meets_snap_work_requirements_person: true
+    state_code: MA
+  output:
+    is_snap_prorated_income_member: false

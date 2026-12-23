@@ -639,3 +639,29 @@
     snap_unit_size: 3
     snap_income_counted_share: [1, 1, 1]
     snap_earned_income: 2_000
+
+- name: Iowa counts all of an undocumented earner's income from July 2026.
+  period: 2026-07
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 33
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: IA
+  output:
+    snap_unit_size: 2
+    # $24,000 / 12, with no proration (2 of 3 members would give $1,333.33).
+    snap_earned_income: 2_000
