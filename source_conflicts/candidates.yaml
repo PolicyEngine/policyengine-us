@@ -6982,8 +6982,10 @@ candidates:
   years:
     from: 2024
     type: calendar
-  question: Does Illinois TANF exempt the first $50 a quarter of a person's regular unearned income, such as monthly
-    help from a relative, or only petty income such as gifts and prizes?
+    note: The text was checked only as amended effective March 8, 2024. When subsection (cc) began and its earlier wording
+      are not verified.
+  question: Does Illinois TANF exempt small amounts of a person's regular unearned income, such as monthly help from a
+    relative, as inconsequential income, or only petty income such as gifts and prizes?
   sources:
   - kind: regulation
     citation: 89 Ill. Adm. Code 112.110(cc)
@@ -6997,24 +6999,26 @@ candidates:
   readings:
     statute: No statute is supplied; the regulation exempts "Inconsequential income, which is defined as gifts, prizes
       or other unearned income (excluding that which is otherwise exempted in this Section) of up to $50 per person
-      per quarter". Read broadly, "other unearned income" takes in regular support.
+      per quarter". Read broadly, "other unearned income" takes in regular support. The text also leaves open whether
+      the first $50 is disregarded or only a total of up to $50 is exempt.
     other: PM 08-01-07-q exempts up to $50 a quarter of petty income, which "includes, but is not limited to, cash
       gifts (graduation, birthday, Christmas, etc.) and cash prizes". PM 08-01-07-e says to "Budget contributions
       from relatives who have no legal responsibility to support the child(ren) (e.g., grandparents) as nonexempt
       unearned income".
-  example: A grandparent gives a parent $20 a month. All $60 a quarter counts under the manual. Only $10 counts if
-    the regulation exempts the first $50 of any unearned income.
+  example: A grandparent gives a parent $20 a month. All $60 a quarter counts under the manual. On the broad reading,
+    $10 counts if the first $50 is disregarded, and all $60 counts if only a total of up to $50 is exempt.
   pe_us:
-    follows: conflicting-source
+    follows: unknown
     code:
     - policyengine_us/parameters/gov/states/il/dhs/tanf/income/sources/unearned.yaml
     - policyengine_us/variables/gov/states/il/dhs/tanf/income/unearned/il_tanf_countable_unearned_income.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11422
   state: open
-  note: Not ruled. PE-US counts financial_assistance (help from friends or relatives) in full. It has no input for
-    gifts or prizes, so it doesn't model the $50 exemption (issue 11363, item 3). Checked against the text as amended
-    effective March 8, 2024.
+  note: Not ruled. PE-US follows the manual and counts financial_assistance (help from friends or relatives) in full. No
+    input singles out gifts or prizes, so it doesn't model the exemption for them (issue 11363, item 3). This file's
+    "conflicting-source" means following a source against a statute, and here a regulation and a manual differ, so
+    follows is "unknown". Whether the Axiom corpus holds these texts was not checked, and no captures were added.
 - id: us-il:ui-spouse-and-child-allowances
   program: unemployment-insurance
   years:
