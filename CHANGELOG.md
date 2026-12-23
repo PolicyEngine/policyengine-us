@@ -1,3 +1,10 @@
+## [2.246.0] - 2026-12-23
+
+### Added
+
+- Apply Michigan's requalifying pay test for a later unemployment insurance benefit year, with a shared input for pay from any work since the prior benefit year began.
+
+
 ## [2.245.1] - 2026-12-23
 
 ### Fixed
