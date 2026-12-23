@@ -9,5 +9,5 @@ metadata:
   period: month
   label: States dropping cents in the SNAP gross income test
   reference:
-    - title: Louisiana Family Support policy manual, B-640-SNAP, Income Limits, October 1, 2026
-      href: https://public.powerdms.com/LADCFS/documents/399187
+    - title: Louisiana Family Support policy manual, B-640-SNAP, Gross Income Eligibility Standard, October 1, 2026
+      href: https://public.powerdms.com/LADCFS/documents/399187#page=1

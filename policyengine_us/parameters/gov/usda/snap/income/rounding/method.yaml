@@ -25,7 +25,7 @@ AL:
 AR:
   2005-01-01: 0
 AZ:
-  # No published rule on cents was found.
+  # No rule on cents was found. The state's policy site couldn't be opened.
   2005-01-01: 0
 CA:
   # "the entire calculation process ... must include exact dollars and cents.
@@ -166,8 +166,8 @@ TN:
   # except for the computation of individual shelter and medical costs".
   2005-01-01: 1
 TX:
-  # Each amount is entered "including cents". Item 14 rounds net income to the
-  # nearest dollar.
+  # Each amount is entered "including cents". The gross test uses "unrounded
+  # gross income" (A-1341). Item 14 rounds net income to the nearest dollar.
   2005-01-01: 0
 UT:
   2005-01-01: 0
@@ -220,10 +220,10 @@ metadata:
       href: https://www.dhs.state.il.us/page.aspx?item=16176
     - title: Kansas KEESM 7402, Rounding
       href: https://content.dcf.ks.gov/EES/KEESM/Current/keesm7400.htm
-    - title: Louisiana Family Support policy manual, B-640-SNAP, Income Limits, October 1, 2026
-      href: https://public.powerdms.com/LADCFS/documents/399187
-    - title: Louisiana form SNAP 1W, Supplemental Nutrition Assistance Application Worksheet, August 2026 (page 2)
-      href: https://public.powerdms.com/LADCFS/documents/394454
+    - title: "Louisiana Family Support policy manual, B-640-SNAP, Income Limits, October 1, 2026 #page 1,4"
+      href: https://public.powerdms.com/LADCFS/documents/399187#page=1
+    - title: Louisiana form SNAP 1W, Supplemental Nutrition Assistance Application Worksheet, August 2026
+      href: https://public.powerdms.com/LADCFS/documents/394454#page=2
     - title: Maryland SNAP Manual 213.6, Rounding, July 2023 (section page 10)
       href: https://dhs.maryland.gov/documents/FIA/Manuals/Supplemental%20Nutrition%20Assistance%20Program%20(SNAP)/213%20Determining%20Income%20Deductions/213-Determining-Income-Deductions-JULY%202023.MW.docx
     - title: Massachusetts 106 CMR 364.500
@@ -250,6 +250,8 @@ metadata:
       href: https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1240-01-04-.17
     - title: Texas Form H1801 instructions, Steps 2 and 3
       href: https://fhb.hhs.texas.gov/forms/1000-1999/form-h1801-snap-worksheet
+    - title: Texas Works Handbook A-1341, Income Limits and Eligibility Tests
+      href: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1340-income-limits
     - title: Virginia SNAP Manual, Volume V, Part XIII.C
       href: https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/snap/snap-manual/Part_xiii.pdf#page=10
     - title: Washington EA-Z Manual, Effect of Income and Deductions on Eligibility and Benefit Level
