@@ -30446,7 +30446,7 @@ candidates:
     - policyengine_us/variables/gov/states/sc/dew/unemployment_insurance/sc_ui_meets_requalifying_test.py
     - policyengine_us/variables/gov/states/sc/dew/unemployment_insurance/sc_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12918
   state: ruled
   note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The U.S. Department of Labor's 2023 comparison of state laws (Table 3-4) agrees, "must be with a single employer". The model takes one dollar figure, so sc_ui and sc_ui_meets_requalifying_test apply this reading by telling users to enter only the largest single employer's pay. Case 4 of sc_ui_meets_requalifying_test.yaml tests this example (person1).
 - id: us-sc:ui-requalifying-new-employer
@@ -30478,7 +30478,7 @@ candidates:
     - policyengine_us/variables/gov/states/sc/dew/unemployment_insurance/sc_ui_meets_requalifying_test.py
     - policyengine_us/variables/gov/states/sc/dew/unemployment_insurance/sc_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12918
   state: ruled
   note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The model has no input for who the employer was; sc_ui tells users that the employer from before the earlier year counts. Case 4 of sc_ui_meets_requalifying_test.yaml tests this example (person2).
 - id: us-sc:ui-requalifying-paid-year
@@ -30509,7 +30509,7 @@ candidates:
     code:
     - policyengine_us/variables/gov/states/sc/dew/unemployment_insurance/sc_ui_meets_requalifying_test.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12918
   state: ruled
   note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The regulation on this section (S.C. Code Regs. 47-35(B)) and the agency's web pages speak of a claimant who has exhausted benefits; the statute asks only whether benefits were received, so the model tests a claimant paid for even one week. The model reads unemployment_insurance_received_in_prior_benefit_year and not unemployment_insurance_has_prior_benefit_year. Case 7 of sc_ui_meets_requalifying_test.yaml tests this example.
 - id: us-sc:ui-requalifying-work-after-filing
@@ -30538,7 +30538,7 @@ candidates:
     code:
     - policyengine_us/variables/gov/states/sc/dew/unemployment_insurance/sc_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12918
   state: unreviewed
   note: The regulation fills in the end date that the statute leaves out, and the model follows it. sc_ui tells users to include pay earned after filing and to count in weeks_unemployed only the weeks after the test is met. That second step is the model's choice, because the regulation does not say which weeks are paid. Case 13 of sc_ui_meets_requalifying_test.yaml tests this example.
 - id: us-nv:medicaid-ltss-preapplication-csra-timing
