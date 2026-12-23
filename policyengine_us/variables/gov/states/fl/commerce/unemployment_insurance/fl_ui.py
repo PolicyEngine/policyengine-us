@@ -82,13 +82,14 @@ class fl_ui(Variable):
       fl_ui_high_quarter_wages and fl_ui_base_period_wages again too: unlike
       the pay since the earlier year, they grow with incomes when carried
       over, which can raise the weekly benefit amount and so the test. Also
-      enter that year's own weeks_unemployed and fl_ui_gross_weekly_earnings,
-      even if the earnings have not changed, because they grow the same way.
-      These steps keep this test right, but not the payments: the model
-      charges a new waiting week and gives a new maximum benefit in each
-      calendar year, whatever the claim has already used. For a different
-      claim, enter that claim's own history, or set the history inputs to
-      false and zero if no earlier year paid benefits under Florida's law.
+      enter the new year's own weeks_unemployed, which otherwise keeps the last
+      number entered, and fl_ui_gross_weekly_earnings, which grows with incomes
+      when carried over, so enter it even if it has not changed. These steps
+      keep this test right, but not the payments: the model charges a new
+      waiting week and gives a new maximum benefit in each calendar year,
+      whatever the claim has already used. For a different claim, enter that
+      claim's own history, or set the history inputs to false and zero if no
+      earlier year paid benefits under Florida's law.
 
     Not modeled: non-monetary eligibility (including the less-than-full-time
     requirement for partial unemployment), disqualifications, offsets for
