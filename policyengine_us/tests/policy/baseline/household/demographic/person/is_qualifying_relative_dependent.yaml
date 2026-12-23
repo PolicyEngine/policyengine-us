@@ -428,3 +428,55 @@
   output:
     # IRC 152(d)(1)(B) and (D), Rev. Proc. 2023-34 section 3.24.
     is_qualifying_relative_dependent: [false, true, false, false]
+
+- name: Incomes with cents that add to exactly the exemption amount fail the income test.
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 50_000
+      adult_child:
+        age: 25
+        is_tax_unit_dependent: true
+        is_tax_unit_spouse: false
+        employment_income: 4_161.34
+        taxable_interest_income: 249.82
+        dividend_income: 638.84
+    tax_units:
+      tax_unit:
+        members: [parent, adult_child]
+    households:
+      household:
+        members: [parent, adult_child]
+  output:
+    # 4,161.34 + 249.82 + 638.84 = 5,050.00. IRC 152(d)(1)(B): gross income must
+    # be "less than" the exemption amount, $5,050 for 2024.
+    is_qualifying_relative_dependent: [false, false]
+
+- name: Incomes with cents that add to a cent under the exemption amount pass the income test.
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 50_000
+      adult_child:
+        age: 25
+        is_tax_unit_dependent: true
+        is_tax_unit_spouse: false
+        employment_income: 4_161.34
+        taxable_interest_income: 249.82
+        dividend_income: 638.83
+    tax_units:
+      tax_unit:
+        members: [parent, adult_child]
+    households:
+      household:
+        members: [parent, adult_child]
+  output:
+    # 4,161.34 + 249.82 + 638.83 = 5,049.99. IRC 152(d)(1)(B): gross income must
+    # be "less than" the exemption amount, $5,050 for 2024.
+    is_qualifying_relative_dependent: [false, true]
