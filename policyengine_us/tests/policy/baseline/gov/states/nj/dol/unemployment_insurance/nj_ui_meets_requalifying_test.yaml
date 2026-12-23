@@ -1,0 +1,795 @@
+# N.J.S.A. 43:21-4(e)(6): a claimant with an earlier benefit year needs, since
+# that year began, insured pay of at least 6 x that year's weekly benefit rate
+# and at least 4 weeks of employment.
+# Reference: https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=18
+#
+# Dates in Cases 1-7, 11-21, 24-27, 29 and 31-37: the earlier benefit year began
+# Sunday, March 30, 2025 (base year October 2023 to September 2024) and the new one
+# Sunday, March 29, 2026, 52 weeks later. The new base year is October 2024 to September
+# 2025. All of October-December 2024 and January 1-March 29, 2025 come before the
+# earlier year began. The rest of March 2025 and April-September 2025 come after
+# it. October 2025 to March 28, 2026 is after the base year but counts too. Cases
+# 8-10 have the same new claim and no earlier year. Cases 22, 23 and 30 give their
+# own dates. Case 28 checks only how entered values carry over.
+#
+# Unless a case says otherwise, the previous weekly benefit rate is $400, so the
+# pay needed is 6 x 400 = 2,400. New base-year wages are $10,000: 20 weeks at $500
+# from October 2024 to March 2025, all before the earlier year began. 20 x 310 =
+# 6,200. The new rate is 0.6 x 10,000 / 20 = 300 and the maximum 20 x 300 = 6,000.
+# Ten weeks out of work with no earnings pay 10 x 300 = 3,000. Pay and weeks since
+# the earlier year began come from covered work in October 2025 to March 2026.
+
+- name: Case 1, exactly 6 x the previous rate in exactly 4 weeks.
+  period: 2026
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 10_000
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 400
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_400
+    unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+  output:
+    # 4 weeks at $600 = 2,400 = 6 x 400.
+    nj_ui_meets_requalifying_test: true
+    nj_ui_monetarily_eligible: true
+    nj_ui_weekly_benefit_amount: 300
+    nj_ui: 3_000
+
+- name: Case 2, pay one cent short, marked both ways.
+  period: 2026
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 10_000
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 400
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_399.99
+    unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+  output:
+    # A claimant who was paid had a benefit year, so both inputs are true in life.
+    # 2,399.99 < 2,400. The rate stays, but nothing is paid.
+    nj_ui_meets_requalifying_test: false
+    nj_ui_monetarily_eligible: false
+    nj_ui_weekly_benefit_amount: 300
+    nj_ui_weekly_payable: 0
+    nj_ui_maximum_benefit_amount: 0
+    nj_ui: 0
+
+- name: Case 3, one week short, with pay above 6 x the previous rate.
+  period: 2026
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 10_000
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 400
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+    unemployment_insurance_insured_weeks_since_prior_benefit_year: 3
+  output:
+    # 3 weeks at $1,000 = 3,000 >= 2,400, but 3 < 4. The 20 base weeks do not
+    # stand in for them.
+    nj_ui_meets_requalifying_test: false
+    nj_ui_monetarily_eligible: false
+    nj_ui: 0
+
+- name: Case 4, above both parts.
+  period: 2026
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 10_000
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 400
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+    unemployment_insurance_insured_weeks_since_prior_benefit_year: 5
+  output:
+    # 5 weeks at $600 = 3,000 >= 2,400, and 5 >= 4.
+    nj_ui_meets_requalifying_test: true
+    nj_ui_monetarily_eligible: true
+    nj_ui: 3_000
+
+- name: Case 5, an earlier year that paid nothing still counts, with no work since.
+  period: 2026
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 10_000
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: false
+    unemployment_insurance_prior_weekly_benefit_amount: 400
+  output:
+    # Pay and weeks since then are left at zero. 0 < 2,400 and 0 < 4.
+    nj_ui_meets_requalifying_test: false
+    nj_ui_monetarily_eligible: false
+    nj_ui: 0
+
+- name: Case 6, an earlier year that paid nothing, for a claimant who has requalified.
+  period: 2026
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 10_000
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: false
+    unemployment_insurance_prior_weekly_benefit_amount: 400
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_400
+    unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+  output:
+    # The work of Case 1.
+    nj_ui_meets_requalifying_test: true
+    nj_ui_monetarily_eligible: true
+    nj_ui: 3_000
+
+- name: Case 7, a claimant marked only as paid in the earlier year is tested.
+  period: 2026
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 10_000
+    weeks_unemployed: 10
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 400
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_399.99
+    unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+  output:
+    # An incomplete entry: a claimant paid in a benefit year had one. 2,399.99 <
+    # 2,400.
+    nj_ui_meets_requalifying_test: false
+    nj_ui_monetarily_eligible: false
+    nj_ui: 0
+
+- name: Case 8, a first claim, with no history entered.
+  period: 2026
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 10_000
+    weeks_unemployed: 10
+  output:
+    # The defaults describe a first claim.
+    nj_ui_meets_requalifying_test: true
+    nj_ui_monetarily_eligible: true
+    nj_ui: 3_000
+
+- name: Case 9, no earlier year, with a history entered that would fail.
+  period: 2026
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 10_000
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: false
+    unemployment_insurance_received_in_prior_benefit_year: false
+    unemployment_insurance_prior_weekly_benefit_amount: 400
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+    unemployment_insurance_insured_weeks_since_prior_benefit_year: 2
+  output:
+    # A conflicting entry on purpose. Nothing marks an earlier year, so there is no
+    # test.
+    nj_ui_meets_requalifying_test: true
+    nj_ui_monetarily_eligible: true
+    nj_ui: 3_000
+
+- name: Case 10, no earlier year, with a history entered that would pass.
+  period: 2026
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 10_000
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: false
+    unemployment_insurance_received_in_prior_benefit_year: false
+    unemployment_insurance_prior_weekly_benefit_amount: 400
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+    unemployment_insurance_insured_weeks_since_prior_benefit_year: 5
+  output:
+    # A conflicting entry on purpose, like Case 9 but with the work of Case 4.
+    nj_ui_meets_requalifying_test: true
+    nj_ui_monetarily_eligible: true
+    nj_ui: 3_000
+
+- name: Case 11, an earlier benefit year with no previous rate entered.
+  period: 2026
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 10_000
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+    unemployment_insurance_insured_weeks_since_prior_benefit_year: 10
+  output:
+    # An incomplete entry: a benefit year has a weekly benefit rate. 6 x 0 = 0 must
+    # not pass every claimant.
+    nj_ui_meets_requalifying_test: false
+    nj_ui_monetarily_eligible: false
+    nj_ui: 0
+
+- name: Case 12, an earlier benefit year with no weeks of work entered.
+  period: 2026
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 10_000
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 400
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+  output:
+    # An incomplete entry: 3,000 of pay came from some weeks. 0 < 4.
+    nj_ui_meets_requalifying_test: false
+    nj_ui_monetarily_eligible: false
+    nj_ui: 0
+
+- name: Case 13, a new rate above the previous one does not raise the test.
+  period: 2026
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 10_000
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 200
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+    unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+  output:
+    # 4 weeks at $300 = 1,200 = 6 x 200. 6 x the new 300 = 1,800 would fail.
+    nj_ui_meets_requalifying_test: true
+    nj_ui_monetarily_eligible: true
+    nj_ui: 3_000
+
+- name: Case 14, a new rate below the previous one does not lower the test.
+  period: 2026
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 10_000
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 500
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+    unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+  output:
+    # 4 weeks at $500 = 2,000. 6 x the new 300 = 1,800 would pass; 6 x 500 = 3,000
+    # does not.
+    nj_ui_meets_requalifying_test: false
+    nj_ui_monetarily_eligible: false
+    nj_ui: 0
+
+- name: Case 15, the previous rate includes that year's dependency benefits.
+  period: 2026
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 10_000
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 460
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
+    unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+  output:
+    # The earlier rate was 400, and three dependents made it 1.15 x 400 = 460. 4
+    # weeks at $625 = 2,500. 6 x 400 = 2,400 would pass; 6 x 460 = 2,760 does not.
+    nj_ui_meets_requalifying_test: false
+    nj_ui_monetarily_eligible: false
+    nj_ui: 0
+
+- name: Case 16, a dependent on the new claim does not move the test.
+  period: 2026
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 10_000
+    nj_ui_dependent_count: 1
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 400
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_400
+    unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+  output:
+    # The work of Case 1. The new rate is 1.07 x 300 = 321, and 10 x 321 = 3,210,
+    # below 20 x 321 = 6,420.
+    nj_ui_meets_requalifying_test: true
+    nj_ui_monetarily_eligible: true
+    nj_ui_weekly_benefit_amount: 321
+    nj_ui: 3_210
+
+- name: Case 17, work since the earlier year began can also be in the new base year.
+  period: 2026
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 10_400
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 400
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_400
+    unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+  output:
+    # 16 weeks at $500 = 8,000 from October 2024 to March 2025, before the earlier
+    # year began, and 4 weeks at $600 = 2,400 in May 2025. No work after that. 0.6
+    # x 10,400 / 20 = 312. 10 x 312 = 3,120, below 20 x 312 = 6,240.
+    nj_ui_meets_requalifying_test: true
+    nj_ui_monetarily_eligible: true
+    nj_ui_weekly_benefit_amount: 312
+    nj_ui: 3_120
+
+- name: Case 18, a requalified claimant who fails only the base-year test.
+  period: 2026
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 19
+    nj_ui_base_period_wages: 9_500
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 400
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_400
+    unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+  output:
+    # The work of Case 1 since the earlier year began. 19 weeks at $500 = 9,500:
+    # 19 < 20 and 9,500 < 15,500. The rate stays at 0.6 x 500 = 300.
+    nj_ui_meets_requalifying_test: true
+    nj_ui_monetarily_eligible: false
+    nj_ui_weekly_benefit_amount: 300
+    nj_ui: 0
+
+- name: Case 19, a requalified claimant whose base-year record cannot be right.
+  period: 2026
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 6_199.99
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 400
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_400
+    unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+  output:
+    # An impossible record on purpose: 20 base weeks hold at least 20 x 310 =
+    # 6,200. It fails only the wage-record check.
+    nj_ui_meets_requalifying_test: true
+    nj_ui_monetarily_eligible: false
+    nj_ui: 0
+
+- name: Case 20, a requalified claimant who qualifies on base-year earnings alone.
+  period: 2026
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 13
+    nj_ui_base_period_wages: 16_900
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 500
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 3_200
+    unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+  output:
+    # 13 weeks at $1,300 = 16,900 in October-December 2024. 13 < 20, but 16,900 >=
+    # 15,500. 4 weeks at $800 = 3,200 >= 6 x 500 = 3,000. 0.6 x 1,300 = 780. 10 x
+    # 780 = 7,800, below 13 x 780 = 10,140.
+    nj_ui_meets_requalifying_test: true
+    nj_ui_monetarily_eligible: true
+    nj_ui_weekly_benefit_amount: 780
+    nj_ui: 7_800
+
+- name: Case 21, pay from work that is not covered does not count.
+  period: 2026
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 10_000
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 400
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+    unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+    unemployment_insurance_wages_since_prior_benefit_year: 2_700
+  output:
+    # 4 weeks at $300 = 1,200 in a covered shop job in November 2025, and 3 weeks at
+    # $500 = 1,500 from a church in December 2025, which § 43:21-19(i)(1)(D)(i)
+    # excludes. 1,200 < 2,400. All 2,700 would pass.
+    nj_ui_meets_requalifying_test: false
+    nj_ui_monetarily_eligible: false
+    nj_ui: 0
+
+- name: Case 22, three weeks fail even when all base-year pay is since the earlier year.
+  period: 2026
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 3
+    nj_ui_base_period_wages: 18_000
+    weeks_unemployed: 3
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 800
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 18_000
+    unemployment_insurance_insured_weeks_since_prior_benefit_year: 3
+  output:
+    # The earlier year began Sunday, June 2, 2024 and the new one Sunday, January 4,
+    # 2026, with a base year of October 2024 to September 2025. 3 weeks at $6,000 =
+    # 18,000 in October 2024, and no other work since June 2, 2024. 18,000 >= 15,500
+    # and 18,000 >= 6 x 800 = 4,800, but 3 < 4. 0.6 x 6,000 is held to 905.
+    nj_ui_meets_requalifying_test: false
+    nj_ui_monetarily_eligible: false
+    nj_ui_weekly_benefit_amount: 905
+    nj_ui: 0
+
+- name: Case 23, a fourth week after the base year counts, on the dates of Case 22.
+  period: 2026
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 3
+    nj_ui_base_period_wages: 18_000
+    weeks_unemployed: 3
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 800
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 19_000
+    unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+  output:
+    # The work of Case 22 and one week at $1,000 in October 2025, after the base
+    # year. 19,000 >= 4,800, and 4 weeks since June 2, 2024 pass though only 3 are
+    # base weeks. 3 x 905 = 2,715, the maximum for 3 base weeks.
+    nj_ui_meets_requalifying_test: true
+    nj_ui_monetarily_eligible: true
+    nj_ui_weekly_benefit_amount: 905
+    nj_ui: 2_715
+
+- name: Case 24, a part-time job that never stopped counts.
+  period: 2026
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 13_120
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 400
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 3_120
+    unemployment_insurance_insured_weeks_since_prior_benefit_year: 52
+  output:
+    # A covered job paid $60 every Saturday from 2023 to March 28, 2026. The base
+    # year holds 52 Saturdays: 10,000 + 52 x 60 = 13,120, and no $60 week is a base
+    # week. Since March 30, 2025 there are 52 more: 52 x 60 = 3,120 >= 2,400. 0.6 x
+    # 13,120 / 20 = 393.6, so 393. 10 x 393 = 3,930, below 20 x 393 = 7,860.
+    nj_ui_meets_requalifying_test: true
+    nj_ui_monetarily_eligible: true
+    nj_ui_weekly_benefit_amount: 393
+    nj_ui: 3_930
+
+- name: Case 25, a requalified claimant with earnings in the weeks claimed.
+  period: 2026
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 10_000
+    nj_ui_gross_weekly_earnings: 100
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 400
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_400
+    unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+  output:
+    # The work of Case 1. The $100 a week comes after the new claim was filed, so it
+    # is not in the 2,400. 300 - (100 - 0.2 x 300) = 260. 10 x 260 = 2,600.
+    nj_ui_meets_requalifying_test: true
+    nj_ui_weekly_payable: 260
+    nj_ui: 2_600
+
+- name: Case 26, two claimants in one household, one short of the test.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 10_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+      person2:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 10_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_400
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
+  output:
+    # 4 weeks at $500 = 2,000 and 4 weeks at $600 = 2,400. Each needs 2,400 of their
+    # own pay. Together they have 4,400.
+    nj_ui_meets_requalifying_test: [false, true]
+    nj_ui_monetarily_eligible: [false, true]
+    nj_ui: [0, 3_000]
+    modeled_state_unemployment_compensation: [0, 3_000]
+
+- name: Case 27, a returning claimant in another state gets nothing from New Jersey.
+  period: 2026
+  input:
+    state_code: PA
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 10_000
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 400
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_400
+    unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+  output:
+    # The work of Case 1. The model pays only members of New Jersey households.
+    nj_ui_meets_requalifying_test: false
+    nj_ui_monetarily_eligible: false
+    nj_ui: 0
+
+- name: Case 28, carry-over only, a 2026 history keeps its dollars and weeks in 2028.
+  period: 2028
+  input:
+    people:
+      person1:
+        nj_ui_base_weeks: {2026: 20, 2028: 20}
+        nj_ui_base_period_wages: {2026: 10_000, 2028: 10_000}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 400}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_399.99}
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: {2026: 4}
+      person2:
+        nj_ui_base_weeks: {2026: 20, 2028: 20}
+        nj_ui_base_period_wages: {2026: 10_000, 2028: 10_000}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 400}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_400}
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: {2026: 4}
+      person3:
+        nj_ui_base_weeks: {2026: 20, 2028: 20}
+        nj_ui_base_period_wages: {2026: 10_000, 2028: 10_000}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 400}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 3_000}
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: {2026: 3}
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: {2026: NJ, 2028: NJ}
+  output:
+    # This checks only how the inputs carry over, not one claim's real history.
+    # Nothing in it grows with incomes: 6 x 400 = 2,400 and 4 weeks, as in Cases 1-3.
+    unemployment_insurance_has_prior_benefit_year: [true, true, true]
+    unemployment_insurance_prior_weekly_benefit_amount: [400, 400, 400]
+    unemployment_insurance_insured_wages_since_prior_benefit_year:
+      [2_399.99, 2_400, 3_000]
+    unemployment_insurance_insured_weeks_since_prior_benefit_year: [4, 4, 3]
+    nj_ui_meets_requalifying_test: [false, true, false]
+    nj_ui_monetarily_eligible: [false, true, false]
+
+- name: Case 29, a claim continued into 2027 with its base-period wages entered again.
+  period: 2027
+  input:
+    people:
+      person1:
+        nj_ui_base_weeks: {2026: 20}
+        nj_ui_base_period_wages: {2026: 10_000, 2027: 10_000}
+        weeks_unemployed: {2026: 10, 2027: 5}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 400}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_400}
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: {2026: 4}
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: NJ, 2027: NJ}
+  output:
+    # The claim and work of Case 1. Its benefit year runs to March 27, 2027. The
+    # history and the base weeks carry over. 20 x 319 = 6,380 <= 10,000. The rate is
+    # still 300, and 5 weeks in January and February 2027 pay 5 x 300 = 1,500.
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_400
+    unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+    nj_ui_meets_requalifying_test: true
+    nj_ui_monetarily_eligible: true
+    nj_ui_weekly_benefit_amount: 300
+    nj_ui: 1_500
+
+- name: Case 30, a later claim in 2027 is tested on the 2026 benefit year.
+  period: 2027
+  input:
+    people:
+      person1:
+        nj_ui_base_weeks: 13
+        nj_ui_base_period_wages: 19_500
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 905
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_429.99
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+      person2:
+        nj_ui_base_weeks: 13
+        nj_ui_base_period_wages: 19_500
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 905
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_430
+        unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
+  output:
+    # The earlier year began Sunday, January 4, 2026 at the $905 maximum, and this
+    # one Sunday, January 3, 2027. The base year is October 2025 to September 2026:
+    # 13 weeks at $1,500 = 19,500 in October-December 2025, before the earlier year
+    # began. 19,500 >= 16,000. The work since then was in October 2026. 6 x 905 =
+    # 5,430. 0.6 x 1,500 = 900. 5 x 900 = 4,500, below 13 x 900 = 11,700.
+    nj_ui_meets_requalifying_test: [false, true]
+    nj_ui_monetarily_eligible: [false, true]
+    nj_ui_weekly_benefit_amount: [900, 900]
+    nj_ui: [0, 4_500]
+
+- name: Case 31, a fraction of a cent is rounded before the comparison.
+  period: 2026
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 10_000
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 400
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_399.996
+    unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+  output:
+    # The work of Case 1, with an impossible amount entered on purpose: no one is
+    # paid part of a cent, but a total worked out from an average can hold one.
+    # 2,399.996 rounds to 2,400.00 = 6 x 400.
+    nj_ui_meets_requalifying_test: true
+    nj_ui_monetarily_eligible: true
+    nj_ui: 3_000
+
+- name: Case 32, a claimant marked only as paid who has requalified.
+  period: 2026
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 10_000
+    weeks_unemployed: 10
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 400
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_400
+    unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+  output:
+    # The incomplete entry of Case 7 with the work of Case 1. It must not stop a
+    # claimant who meets both parts.
+    nj_ui_meets_requalifying_test: true
+    nj_ui_monetarily_eligible: true
+    nj_ui: 3_000
+
+- name: Case 33, a new rate above an unpaid earlier year's does not raise the test.
+  period: 2026
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 10_000
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: false
+    unemployment_insurance_prior_weekly_benefit_amount: 200
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+    unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+  output:
+    # Case 13 for a year that paid nothing. 4 weeks at $300 = 1,200 = 6 x 200. 6 x
+    # the new 300 = 1,800 would fail.
+    nj_ui_meets_requalifying_test: true
+    nj_ui_monetarily_eligible: true
+    nj_ui: 3_000
+
+- name: Case 34, a new rate below an unpaid earlier year's does not lower the test.
+  period: 2026
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 10_000
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: false
+    unemployment_insurance_prior_weekly_benefit_amount: 500
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+    unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+  output:
+    # Case 14 for a year that paid nothing. 4 weeks at $500 = 2,000. 6 x the new
+    # 300 = 1,800 would pass; 6 x 500 = 3,000 does not.
+    nj_ui_meets_requalifying_test: false
+    nj_ui_monetarily_eligible: false
+    nj_ui: 0
+
+- name: Case 35, uncovered pay does not count after an unpaid earlier year.
+  period: 2026
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 10_000
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: false
+    unemployment_insurance_prior_weekly_benefit_amount: 400
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+    unemployment_insurance_insured_weeks_since_prior_benefit_year: 4
+    unemployment_insurance_wages_since_prior_benefit_year: 2_700
+  output:
+    # Case 21 for a year that paid nothing: 1,200 from a covered shop job and 1,500
+    # from a church. 1,200 < 2,400. All 2,700 would pass.
+    nj_ui_meets_requalifying_test: false
+    nj_ui_monetarily_eligible: false
+    nj_ui: 0
+
+- name: Case 36, one week short after an unpaid earlier year.
+  period: 2026
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 10_000
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: false
+    unemployment_insurance_prior_weekly_benefit_amount: 400
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+    unemployment_insurance_insured_weeks_since_prior_benefit_year: 3
+  output:
+    # Case 3 for a year that paid nothing. 3 weeks at $1,000 = 3,000 >= 2,400, but 3
+    # < 4. The 20 base weeks do not stand in for them.
+    nj_ui_meets_requalifying_test: false
+    nj_ui_monetarily_eligible: false
+    nj_ui: 0
+
+- name: Case 37, an unpaid earlier year with no previous rate entered.
+  period: 2026
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 10_000
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: false
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+    unemployment_insurance_insured_weeks_since_prior_benefit_year: 10
+  output:
+    # The incomplete entry of Case 11 for a year that paid nothing. 6 x 0 = 0 must
+    # not pass every claimant.
+    nj_ui_meets_requalifying_test: false
+    nj_ui_monetarily_eligible: false
+    nj_ui: 0
