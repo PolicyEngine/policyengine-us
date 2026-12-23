@@ -1221,6 +1221,28 @@
         va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
         va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
         va_ui_separated_from_requalifying_employer: true
+      person11: # Case 25, person1
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_separated_from_requalifying_employer: true
+      person12: # Case 25, person2
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 240
+        va_ui_separated_from_requalifying_employer: true
     households:
       household:
         members:
@@ -1234,6 +1256,8 @@
           - person8
           - person9
           - person10
+          - person11
+          - person12
         state_code: VA
   output:
     # Each person repeats the claimant of the case named beside them, with
@@ -1249,6 +1273,8 @@
       - true # Case 17, person2
       - true # Case 18
       - true # Case 20
+      - true # Case 25, person1
+      - true # Case 25, person2
     va_ui_monetarily_eligible:
       - false # Case 2
       - true # Case 3
@@ -1260,6 +1286,8 @@
       - true # Case 17, person2
       - false # Case 18
       - true # Case 20
+      - true # Case 25, person1
+      - true # Case 25, person2
     va_ui:
       - 0 # Case 2
       - 3_699 # Case 3
@@ -1271,6 +1299,8 @@
       - 1_008 # Case 17, person2
       - 0 # Case 18
       - 3_213 # Case 20
+      - 3_699 # Case 25, person1
+      - 3_699 # Case 25, person2
 
 - name: Case 32, claimants above again, with the earlier year marked only as paid.
   period: 2026
