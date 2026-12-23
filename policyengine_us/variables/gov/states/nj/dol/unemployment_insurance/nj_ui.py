@@ -12,7 +12,7 @@ class nj_ui(Variable):
 
     No waiting week: § 43:21-4(d) says "The waiting period provided by this
     subsection shall not apply to benefit years commencing on or after January
-    1, 2002", so every week in weeks_unemployed is paid.
+    1, 2002", so no week in weeks_unemployed is deducted.
 
     weeks_unemployed counts claimed weeks of unemployment as
     § 43:21-19(m)(1)(A) defines them: weeks without full-time work whose
