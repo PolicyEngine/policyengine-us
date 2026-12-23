@@ -153,17 +153,18 @@
   period: 2026
   input:
     people:
-      # Property tax of 1,000 covers every maximum rebate and is under 15% of
-      # each income, so outside Philadelphia, Pittsburgh and Scranton no
-      # supplemental rebate, which the model leaves out, is due.
-      band_1_last: {age: 65, ssi: 0, pa_ssp: 0, real_estate_taxes: 1_000}
-      band_2_first: {age: 65, ssi: 0, pa_ssp: 0, real_estate_taxes: 1_000}
-      band_2_last: {age: 65, ssi: 0, pa_ssp: 0, real_estate_taxes: 1_000}
-      band_3_first: {age: 65, ssi: 0, pa_ssp: 0, real_estate_taxes: 1_000}
-      band_3_last: {age: 65, ssi: 0, pa_ssp: 0, real_estate_taxes: 1_000}
-      band_4_first: {age: 65, ssi: 0, pa_ssp: 0, real_estate_taxes: 1_000}
-      band_4_last: {age: 65, ssi: 0, pa_ssp: 0, real_estate_taxes: 1_000}
-      over_limit: {age: 65, ssi: 0, pa_ssp: 0, real_estate_taxes: 1_000}
+      # Property tax of 1,300 is above every maximum rebate, so the income band
+      # decides each result. It is under 15% of each income, so outside
+      # Philadelphia, Pittsburgh and Scranton no supplemental rebate, which the
+      # model leaves out, is due.
+      band_1_last: {age: 65, ssi: 0, pa_ssp: 0, real_estate_taxes: 1_300}
+      band_2_first: {age: 65, ssi: 0, pa_ssp: 0, real_estate_taxes: 1_300}
+      band_2_last: {age: 65, ssi: 0, pa_ssp: 0, real_estate_taxes: 1_300}
+      band_3_first: {age: 65, ssi: 0, pa_ssp: 0, real_estate_taxes: 1_300}
+      band_3_last: {age: 65, ssi: 0, pa_ssp: 0, real_estate_taxes: 1_300}
+      band_4_first: {age: 65, ssi: 0, pa_ssp: 0, real_estate_taxes: 1_300}
+      band_4_last: {age: 65, ssi: 0, pa_ssp: 0, real_estate_taxes: 1_300}
+      over_limit: {age: 65, ssi: 0, pa_ssp: 0, real_estate_taxes: 1_300}
     tax_units:
       band_1_last: {members: [band_1_last], adjusted_gross_income: 8_900}
       band_2_first: {members: [band_2_first], adjusted_gross_income: 8_901}
