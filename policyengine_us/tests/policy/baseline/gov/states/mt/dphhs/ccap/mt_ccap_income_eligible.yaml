@@ -145,12 +145,7 @@
 
 # Tight boundary coverage around the exact-cent FPG limits (size 3, 2026):
 #   150% FPG = 40,980/yr (3,415.00/mo); 185% FPG = 50,542/yr (4,211.83/mo).
-# The formula uses an exclusive `<`, so the threshold is tested $1 on either
-# side. NOTE: the exact-cent limit (e.g. income == 40,980) is float32-precision
-# sensitive — monthly countable income and monthly FPG are each derived by
-# dividing annual figures by 12, and the round-trip can leave the two within a
-# float ULP of each other. These $1-offset cases pin the intended behavior
-# without depending on that ambiguous exact-boundary rounding.
+# The $1 offsets complement the exact-limit case below.
 - name: Case 6a, applicant one dollar below the 150% FPG limit is eligible.
   period: 2026-01
   # 40,979/yr -> 3,414.92/mo, just under the 3,415.00/mo (150% FPG) initial limit.
@@ -401,3 +396,15 @@
         state_code: MT
   output:
     mt_ccap_income_eligible: true
+
+- name: A new three-person applicant at exactly 150% FPG fails the income test.
+  period: 2026-01
+  input:
+    state_code: MT
+    spm_unit_size: 3
+    employment_income: 40_980
+    is_tanf_enrolled: false
+  output:
+    # ARM 37.80.202(1) requires income "below" 150% FPG.
+    # $40,980 / 12 = $3,415 = ($27,320 / 12) x 1.5.
+    mt_ccap_income_eligible: false

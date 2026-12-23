@@ -33,12 +33,10 @@ class mt_ccap_income_eligible(Variable):
         #
         # FPG uses an exclusive `<` ("below" in the ARM text); the 85% SMI overlay
         # below uses `<=` because 45 CFR 98.20(a)(2) frames it as remaining "at or
-        # below" 85% SMI. The two comparators intentionally differ. (The exact-cent
-        # FPG boundary is float32-precision sensitive since monthly income and
-        # monthly FPG are each annual/12; unit tests pin the +/- $1 behavior.)
+        # below" 85% SMI. The two comparators intentionally differ.
         enrolled = spm_unit("mt_ccap_enrolled", period)
         fpg_rate = where(enrolled, p.fpg_limit.graduated, p.fpg_limit.initial)
-        fpg_eligible = countable_income < fpg * fpg_rate
+        fpg_eligible = below(countable_income, fpg * fpg_rate)
         # 85% SMI ineligibility overlay (45 CFR 98.20(a)(2) / Sliding Fee Scale).
         # With the 185% FPG ceiling the FPG limit binds first for all but the
         # largest households, so this rarely controls eligibility.
