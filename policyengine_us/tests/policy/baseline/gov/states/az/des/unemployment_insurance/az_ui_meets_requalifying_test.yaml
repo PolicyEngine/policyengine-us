@@ -717,3 +717,45 @@
     # 8 x 100 = 800 would pass.
     az_ui_meets_requalifying_test: false
     az_ui_monetarily_eligible: false
+
+- name: Case 36, any-work wages are the larger input for a paid year too.
+  period: 2026
+  input:
+    people:
+      person1:
+        az_ui_high_quarter_wages: 6000
+        az_ui_base_period_wages: 9000
+        az_ui_quarters_with_wages: 2
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+        unemployment_insurance_wages_since_prior_benefit_year: 1_920
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    # The larger, 1,920, meets 8 x 240 = 1,920.
+    az_ui_meets_requalifying_test: true
+    az_ui_monetarily_eligible: true
+
+- name: Case 37, insured wages are the larger input for a paid year too.
+  period: 2026
+  input:
+    people:
+      person1:
+        az_ui_high_quarter_wages: 6000
+        az_ui_base_period_wages: 9000
+        az_ui_quarters_with_wages: 2
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_920
+        unemployment_insurance_wages_since_prior_benefit_year: 1_000
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    # An incomplete any-work entry, as in Case 24. The larger, 1,920, is read.
+    az_ui_meets_requalifying_test: true
+    az_ui_monetarily_eligible: true
