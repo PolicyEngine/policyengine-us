@@ -163,13 +163,14 @@
     # Size 9: $817 + $83 = $900.
     de_tanf_payment_standard: [241, 324, 405, 488, 570, 652, 734, 817, 900]
 
-- name: Case 8, the earlier payment standards still apply in September 2026.
+- name: Case 8, every earlier payment standard still applies in September 2026.
   period: 2026-09
   input:
-    spm_unit_size: {2026: [3, 9]}
-    state_code: {2026: [DE, DE]}
+    spm_unit_size: {2026: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
+    state_code: {2026: [DE, DE, DE, DE, DE, DE, DE, DE, DE, DE]}
   output:
     # Delaware TANF State Plan 2023-2026, in effect to September 30, 2026, PDF
-    # page 9: $338 for size 3. Size 9: $681 + $69 = $750.
+    # page 9: sizes 1 to 8, then $69 for each additional person.
     # https://dhss.delaware.gov/wp-content/uploads/sites/2/2026/06/Delaware-TANF-State-Plan-2023-2026.pdf#page=9
-    de_tanf_payment_standard: [338, 750]
+    # Size 9: $681 + $69 = $750. Size 10: $681 + 2 * $69 = $819.
+    de_tanf_payment_standard: [201, 270, 338, 407, 475, 544, 612, 681, 750, 819]
