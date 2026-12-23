@@ -89,9 +89,10 @@ class ma_ui(Variable):
       original ma_ui_base_period_wages, ma_ui_high_quarter_wages and
       ma_ui_second_high_quarter_wages again too: unlike the claim history,
       they grow with incomes when carried over, which can change the weekly
-      rate. Also enter that year's own weeks_unemployed and
-      ma_ui_gross_weekly_earnings, even if the earnings have not changed,
-      because they grow the same way.
+      rate. Also enter the new year's own weeks_unemployed, which otherwise
+      keeps the last number entered, and ma_ui_gross_weekly_earnings, which
+      grows with incomes when carried over, so enter it even if it has not
+      changed.
 
     Not modeled: alternate and extended base periods, non-monetary
     eligibility, disqualifications, pension, severance and workers'
