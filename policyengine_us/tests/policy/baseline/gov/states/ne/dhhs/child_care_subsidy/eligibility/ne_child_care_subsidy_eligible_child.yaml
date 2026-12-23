@@ -555,6 +555,13 @@
       other_teen: {members: [other_teen]}
       other_mother: {members: [other_mother]}
       other_partner: {members: [other_partner]}
+    tax_units:
+      teen: {members: [teen]}
+      mother: {members: [mother]}
+      her_partner: {members: [her_partner]}
+      other_teen: {members: [other_teen]}
+      other_mother: {members: [other_mother]}
+      other_partner: {members: [other_partner]}
     spm_units:
       together: {members: [teen, mother, her_partner]}
       apart: {members: [other_teen, other_mother]}
@@ -595,6 +602,12 @@
       other_teen: {age: 18, is_unmarried_partner_of_household_head: true, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
       older_partner: {age: 22, is_unmarried_partner_of_household_head: true}
     marital_units:
+      teen: {members: [teen]}
+      boyfriend: {members: [boyfriend]}
+      mother: {members: [mother]}
+      other_teen: {members: [other_teen]}
+      older_partner: {members: [older_partner]}
+    tax_units:
       teen: {members: [teen]}
       boyfriend: {members: [boyfriend]}
       mother: {members: [mother]}
