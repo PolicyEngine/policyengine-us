@@ -1,0 +1,1 @@
+The Nebraska child care subsidy now pays for in-home care only when a child has a special need, the family needs care during nontraditional hours, or three or more children are in care with any provider. One maximum covers all the children an in-home provider serves. Weekly care hours entered without a daily schedule set that maximum.
