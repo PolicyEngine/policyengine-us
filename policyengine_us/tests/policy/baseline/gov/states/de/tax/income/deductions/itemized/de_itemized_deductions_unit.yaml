@@ -65,6 +65,21 @@
     # of its $95,000 deduction after excluding the post-limit state income tax.
     de_itemized_deductions_unit: 89_864.86
 
+- name: Delaware applies the SALT phase-down before the section 68 reduction
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    state_code: DE
+    age: 40
+    employment_income: 1_000_000
+    charitable_cash_donations: 100_000
+    real_estate_taxes: 20_000
+  output:
+    # The filer can deduct $100,000 - 0.5% * $1,000,000 = $95,000 of gifts
+    # and $10,000 of real estate taxes at the SALT floor before section 68.
+    # ($95,000 + $10,000) * 35/37 = $99,324.32.
+    de_itemized_deductions_unit: 99_324.32
+
 - name: Delaware allows the full itemized amount below the section 68 threshold
   period: 2026
   absolute_error_margin: 0.02

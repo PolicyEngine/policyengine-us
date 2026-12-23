@@ -23,8 +23,10 @@ values:
     - estate_income
     # Part I, other income: "All income is subject to Alabama income tax
     # unless specifically exempted by state law" (booklet page 7). Gifts are
-    # on the list of income not to report; strike benefits are not.
+    # on the list of income not to report; strike benefits and miscellaneous
+    # income (26 CFR 1.61-14) are not.
     - taxable_strike_benefits
+    - miscellaneous_income
     - al_other_additions
 
 metadata:

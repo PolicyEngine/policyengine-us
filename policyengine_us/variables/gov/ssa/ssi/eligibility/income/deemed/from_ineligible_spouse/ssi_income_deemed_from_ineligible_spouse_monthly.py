@@ -41,7 +41,12 @@ class ssi_income_deemed_from_ineligible_spouse_monthly(Variable):
         spouse_unearned = person(
             "ssi_unearned_income_deemed_from_ineligible_spouse_monthly", period
         )
-        individual_earned = person("ssi_earned_income", period)
+        # Both comparison budgets exclude the claimant's own student wages.
+        individual_earned = max_(
+            0,
+            person("ssi_earned_income", period)
+            - person("ssi_blind_or_disabled_working_student_exclusion_monthly", period),
+        )
         # SSA counts claimant ISM in combined unearned income under
         # SI 01320.150 B.1.a. Include it in both budgets so their difference
         # adds no second general exclusion when ssi_countable_income counts ISM.

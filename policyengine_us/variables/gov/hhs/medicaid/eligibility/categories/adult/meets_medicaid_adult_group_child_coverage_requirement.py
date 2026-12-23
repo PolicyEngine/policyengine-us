@@ -22,7 +22,7 @@ class meets_medicaid_adult_group_child_coverage_requirement(Variable):
     reference = (
         "https://www.law.cornell.edu/cfr/text/42/435.119#c",
         "https://www.law.cornell.edu/cfr/text/42/435.4",
-        "https://www.law.cornell.edu/uscode/text/42/1396a#k_3",
+        "https://uscode.house.gov/us/usc/t42/s1396a/#k-3",
         "https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NJ/NJ-13-0011-MM1.pdf#page=16",
     )
 
@@ -64,38 +64,33 @@ class meets_medicaid_adult_group_child_coverage_requirement(Variable):
         if not lives_with_any(under_age).any():
             return np.ones(person.count, dtype=bool)
 
-        # A child's Medicaid, CHIP and Marketplace status each depend on
-        # medicaid_category, which evaluates the adult group, and so this
-        # requirement, for everyone. They are computed in a private branch
-        # where the requirement is met. That changes nothing for a child
-        # with no child of their own. A child who is also a parent, such as
-        # a 20-year-old living at home with a baby, is read as meeting their
-        # own requirement, so their adult group coverage counts for their
-        # parent even when the baby has no coverage.
+        # A child's Medicaid, CHIP, Basic Health Program and Marketplace
+        # status each depend on medicaid_category, which evaluates the adult
+        # group, and so this requirement, for everyone. They are computed in
+        # a private branch where the requirement is met. That changes nothing
+        # for a child with no child of their own. A child who is also a
+        # parent, such as a 20-year-old living at home with a baby, is read
+        # as meeting their own requirement, so their adult group coverage
+        # counts for their parent even when the baby has no coverage.
         simulation = person.simulation
         branch_name = (
             f"{simulation.branch_name}_medicaid_adult_group_child_coverage_{period}"
         )
-        try:
-            branch = get_override_branch(
-                simulation,
-                branch_name,
-                period,
-                {
-                    "meets_medicaid_adult_group_child_coverage_requirement": np.ones(
-                        person.count, dtype=bool
-                    )
-                },
-            )
+        with temporary_override_branch(
+            simulation,
+            branch_name,
+            period,
+            {
+                "meets_medicaid_adult_group_child_coverage_requirement": np.ones(
+                    person.count, dtype=bool
+                )
+            },
+        ) as branch:
             # A microsimulation branch returns a weighted series; the parent
             # id lookup indexes with a plain array.
             covered = np.asarray(
                 branch.calculate("has_child_coverage_for_medicaid_adult_group", period)
             )
-        finally:
-            # A branch clones cached arrays; retaining it would duplicate a
-            # substantial part of the full-population simulation in memory.
-            simulation.branches.pop(branch_name, None)
 
         # Every child under the age counts, including one eligible for none
         # of Medicaid, CHIP or the Marketplace, as 42 CFR 435.119(c)(1), the

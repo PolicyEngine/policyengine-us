@@ -7,9 +7,9 @@ class is_medicaid_immigration_status_eligible(Variable):
     label = "Person is eligible for Medicaid due to immigration status"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1396b#v",
-        "https://www.law.cornell.edu/uscode/text/42/1396b#v_4_A",
-        "https://www.law.cornell.edu/uscode/text/8/1641",
+        "https://uscode.house.gov/us/usc/t42/s1396b/#v",
+        "https://uscode.house.gov/us/usc/t42/s1396b/#v-4-A",
+        "https://uscode.house.gov/us/usc/t8/s1641/",
         "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title8-section1613&num=0&edition=prelim",
         "https://www.kff.org/racial-equity-and-health-policy/fact-sheet/key-facts-on-health-coverage-of-immigrants/",
         "https://www.nysenate.gov/legislation/laws/SOS/366",

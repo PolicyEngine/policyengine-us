@@ -47,11 +47,11 @@ class adjusted_earnings(Variable):
     )
     unit = USD
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/32#c_2_A",
-        "https://www.law.cornell.edu/uscode/text/26/21#d_1",
-        "https://www.law.cornell.edu/cfr/text/26/1.21-2#b_3",
-        "https://www.law.cornell.edu/uscode/text/26/129#e_2",
-        "https://www.law.cornell.edu/uscode/text/26/402#e_3",
+        "https://uscode.house.gov/us/usc/t26/s32/#c-2-A",
+        "https://uscode.house.gov/us/usc/t26/s21/#d-1",
+        "https://www.ecfr.gov/current/title-26/section-1.21-2#p-1.21-2(b)(3)",
+        "https://uscode.house.gov/us/usc/t26/s129/#e-2",
+        "https://uscode.house.gov/us/usc/t26/s402/#e-3",
         "https://www.irs.gov/pub/irs-prior/i2441--2025.pdf#page=4",
         "https://www.irs.gov/pub/irs-prior/p503--2025.pdf#page=4",
         "https://www.irs.gov/instructions/i1040gi",  # Line 1d

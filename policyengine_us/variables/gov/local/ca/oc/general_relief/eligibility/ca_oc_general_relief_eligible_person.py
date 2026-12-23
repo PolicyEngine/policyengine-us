@@ -11,7 +11,7 @@ class ca_oc_general_relief_eligible_person(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.local.ca.oc.general_relief.eligibility
-        age_eligible = person("monthly_age", period) >= p.adult_age_threshold
+        age_eligible = person("age_in_month", period) >= p.adult_age_threshold
         immigration_status_eligible = person(
             "ca_oc_general_relief_immigration_status_eligible",
             period,

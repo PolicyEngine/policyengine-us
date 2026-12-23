@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.wic._countable_income import wic_income_parts
 
 
 class wic_countable_income(Variable):
@@ -11,8 +12,5 @@ class wic_countable_income(Variable):
     reference = "https://www.ecfr.gov/current/title-7/section-246.7#p-246.7(d)(2)(ii)"
 
     def formula(spm_unit, period, parameters):
-        sources = parameters(period).gov.usda.wic.income.sources
-        person = spm_unit.members
-        cash_income = add(spm_unit, period, sources)
-        positive_capital_gains = spm_unit.sum(max_(0, person("capital_gains", period)))
-        return cash_income + positive_capital_gains
+        personal, shared = wic_income_parts(spm_unit, period, parameters)
+        return spm_unit.sum(personal) + shared

@@ -235,3 +235,34 @@
     # (1.97 - 0.33 + 3.66 - 0.35) * 180 = 891.
     free_school_meals: 891
     is_acp_eligible: false
+
+- name: One month of a listed benefit makes a family above 200% of FPG eligible
+  period: 2022
+  # In June only: WIC; SSI; TANF on Tribal land; TANF elsewhere. The last family
+  # has none. July's value holds until December.
+  input:
+    fcc_fpg_ratio: [2.1, 2.1, 2.1, 2.1, 2.1]
+    is_on_tribal_land: [false, false, true, false, false]
+    lifeline: [0, 0, 0, 0, 0]
+    ebb: [0, 0, 0, 0, 0]
+    pell_grant: [0, 0, 0, 0, 0]
+    medicaid_enrolled: [false, false, false, false, false]
+    head_start: [0, 0, 0, 0, 0]
+    fdpir: [0, 0, 0, 0, 0]
+    snap: [0, 0, 0, 0, 0]
+    ssi: [0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0]
+    wic: [0, 0, 0, 0, 0]
+    receives_wic:
+      2022-06: [true, false, false, false, false]
+      2022-07: [false, false, false, false, false]
+    receives_ssi:
+      2022-06: [false, true, false, false, false]
+      2022-07: [false, false, false, false, false]
+    receives_tanf:
+      2022-06: [false, false, true, true, false]
+      2022-07: [false, false, false, false, false]
+  output:
+    # 47 U.S.C. 1752(a)(6): WIC is listed in (E). (A) adds the Lifeline lists,
+    # which hold SSI for every household and TANF on Tribal land.
+    is_acp_eligible: [true, true, true, false, false]

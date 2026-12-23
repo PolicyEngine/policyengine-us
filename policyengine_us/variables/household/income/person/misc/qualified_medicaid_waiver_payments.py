@@ -30,7 +30,7 @@ class qualified_medicaid_waiver_payments(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/131",
+        "https://uscode.house.gov/us/usc/t26/s131/",
         "https://www.irs.gov/pub/irs-drop/n-14-07.pdf",
         "https://www.irs.gov/individuals/certain-medicaid-waiver-payments-may-be-excludable-from-income",
         "https://www.ftb.ca.gov/file/personal/income-types/in-home-support-services.html",
