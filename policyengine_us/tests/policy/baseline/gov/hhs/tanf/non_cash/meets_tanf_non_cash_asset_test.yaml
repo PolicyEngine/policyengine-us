@@ -186,3 +186,61 @@
       2025-05: true
       2025-06: false
       2025-12: false
+
+# Nebraska's $25,000 limit covers cash and deposit accounts only
+# (Neb. Rev. Stat. 68-1017.02(3)(b)(iv); 475 NAC 3-002.01(A)(ii)).
+- name: Nebraska excludes stocks and bonds from its $25,000 limit.
+  period: 2026-01
+  input:
+    state_code: NE
+    bank_account_assets: 25_000
+    stock_assets: 10_000
+    bond_assets: 5_000
+    ssi: 0
+  output:
+    snap_countable_resources: 40_000
+    meets_tanf_non_cash_asset_test: true
+
+- name: Nebraska household with one dollar over $25,000 in deposits fails.
+  period: 2026-01
+  input:
+    state_code: NE
+    bank_account_assets: 25_001
+    stock_assets: 10_000
+    ssi: 0
+  output:
+    meets_tanf_non_cash_asset_test: false
+
+- name: Nebraska doesn't subtract an SSI recipient's stocks from another member's deposits.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 70
+        stock_assets: 10_000
+        ssi: 943
+      person2:
+        age: 60
+        bank_account_assets: 26_000
+        ssi: 0
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NE
+  output:
+    # The SSI recipient's stocks are already excluded, so $26,000 counts.
+    snap_countable_resources: 26_000
+    meets_tanf_non_cash_asset_test: false
+
+- name: Texas still counts stocks toward its $5,000 limit.
+  period: 2026-01
+  input:
+    state_code: TX
+    bank_account_assets: 3_000
+    stock_assets: 3_000
+    ssi: 0
+  output:
+    meets_tanf_non_cash_asset_test: false

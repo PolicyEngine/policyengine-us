@@ -25,5 +25,15 @@ class meets_tanf_non_cash_asset_test(Variable):
         )
         tx_vehicle_value = max_(vehicle_value - vehicle_exemption, 0)
         assets = assets + where(state == "TX", tx_vehicle_value, 0)
+        # Nebraska's limit covers cash and deposit accounts only.
+        person = spm_unit.members
+        ne_excluded_resources = spm_unit.sum(
+            where(
+                person("is_snap_resource_excluded_person", period),
+                0,
+                add(person, period.this_year, limits.ne.excluded_resources),
+            )
+        )
+        assets = where(state == "NE", max_(assets - ne_excluded_resources, 0), assets)
         asset_limit = limits.asset_limit[state]
         return assets <= asset_limit
