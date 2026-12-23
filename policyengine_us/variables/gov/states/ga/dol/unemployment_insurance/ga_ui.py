@@ -19,12 +19,14 @@ class ga_ui(Variable):
     year. The defaults describe a first claim. A claimant with an earlier year
     whose wages are left at zero gets no benefits. Where those inputs' own
     notes differ from these, follow these for Georgia.
-    - Which earlier year: the latest one set up under Georgia's law before this
-      claim, a combined-wage claim that Georgia paid included (20 C.F.R.
-      § 616.8(a)). Count it even if it paid nothing, because the law asks about
-      filing, not payment. If the claimant just stopped claiming, or later
-      repaid the benefits, still count it. The law does not say which year
-      applies after several, so using the latest is the model's choice.
+    - Which earlier year: the latest one set up under Georgia's law before
+      this claim. The model also counts a combined-wage claim that Georgia
+      paid, because its benefit year is then Georgia's (§ 34-8-23(b) and 20
+      C.F.R. § 616.8(a)), though no text settles that for this test. Count the
+      year even if it paid nothing, because the law asks about filing, not
+      payment. If the claimant just stopped claiming, or later repaid the
+      benefits, still count it. The law does not say which year applies after
+      several, so using the latest is the model's choice.
     - Which not to mark: an application that set up no benefit year, including
       one refused under this test, as explained below. That is how the
       model reads "benefit year claim". Leaving out a year under another

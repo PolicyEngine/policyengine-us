@@ -2,7 +2,7 @@
 # wages, earned between the filing of the two claims, of at least 10 x the new
 # claim's weekly benefit amount (WBA).
 #
-# Dates in Cases 1-23 and 26, except as Case 13 says: the earlier claim was filed
+# Dates in Cases 1-23 and 26-31, except as Case 13 says: the earlier claim was filed
 # Wednesday, February 5, 2025, so its benefit year ran from Sunday, February 2,
 # 2025 to Saturday, January 31, 2026. The new claim was filed Monday, February 2,
 # 2026, in a year that began Sunday, February 1. The new base period is October 2024
@@ -739,24 +739,54 @@
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_prior_weekly_benefit_amount: 365
         unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+      person2: # Case 10
+        ga_ui_high_quarter_wages: 8_400
+        ga_ui_second_high_quarter_wages: 4_200
+        ga_ui_base_period_wages: 12_600
+        ga_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_999.99
     households:
       household:
         members:
           - person1
+          - person2
         state_code: GA
   output:
     # Each person repeats the claimant of the case named beside them, with an earlier
     # year that paid nothing. The result is the same.
     ga_ui_meets_requalifying_test:
       - true # Case 9
+      - false # Case 10
     ga_ui_monetarily_eligible:
       - true # Case 9
+      - false # Case 10
 
 - name: Case 30, claimants above again, and the earlier year also paid benefits.
   period: 2026
   input:
     people:
-      person1: # Case 13
+      person1: # Case 8
+        ga_ui_high_quarter_wages: 8_400
+        ga_ui_second_high_quarter_wages: 4_200
+        ga_ui_base_period_wages: 12_600
+        ga_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+      person2: # Case 12
+        ga_ui_high_quarter_wages: 8_400
+        ga_ui_second_high_quarter_wages: 4_200
+        ga_ui_base_period_wages: 12_600
+        ga_ui_quarters_with_wages: 2
+        ga_ui_gross_weekly_earnings: 80
+        weeks_unemployed: 8
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_700
+      person3: # Case 13
         ga_ui_high_quarter_wages: 8_400
         ga_ui_second_high_quarter_wages: 4_200
         ga_ui_base_period_wages: 12_600
@@ -765,7 +795,7 @@
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 2_400
-      person2: # Case 13
+      person4: # Case 13
         ga_ui_high_quarter_wages: 8_400
         ga_ui_second_high_quarter_wages: 4_200
         ga_ui_base_period_wages: 12_600
@@ -774,7 +804,43 @@
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 3_100
-      person3: # Case 20
+      person5: # Case 14
+        ga_ui_high_quarter_wages: 600
+        ga_ui_second_high_quarter_wages: 534
+        ga_ui_base_period_wages: 1_134
+        ga_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 549.99
+      person6: # Case 15
+        ga_ui_high_quarter_wages: 10_000
+        ga_ui_second_high_quarter_wages: 8_900
+        ga_ui_base_period_wages: 18_900
+        ga_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_650
+      person7: # Case 16
+        ga_ui_high_quarter_wages: 2_200
+        ga_ui_second_high_quarter_wages: 2_041
+        ga_ui_base_period_wages: 4_241
+        ga_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+      person8: # Case 17
+        ga_ui_high_quarter_wages: 10_000
+        ga_ui_second_high_quarter_wages: 4_600
+        ga_ui_base_period_wages: 14_600
+        ga_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_500
+      person9: # Case 20
         ga_ui_high_quarter_wages: 14_600
         ga_ui_base_period_wages: 14_600
         ga_ui_quarters_with_wages: 1
@@ -782,7 +848,7 @@
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 14_600
-      person4: # Case 26
+      person10: # Case 26
         ga_ui_high_quarter_wages: 8_400
         ga_ui_second_high_quarter_wages: 4_200
         ga_ui_base_period_wages: 12_600
@@ -791,7 +857,7 @@
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 2_999.996
-      person5: # Case 26
+      person11: # Case 26
         ga_ui_high_quarter_wages: 8_400
         ga_ui_second_high_quarter_wages: 4_200
         ga_ui_base_period_wages: 12_600
@@ -808,19 +874,37 @@
           - person3
           - person4
           - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
         state_code: GA
   output:
     # Each person repeats the claimant of the case named beside them, with benefits paid
     # in the earlier year. The result is the same.
     ga_ui_meets_requalifying_test:
+      - false # Case 8
+      - false # Case 12
       - false # Case 13
       - true # Case 13
+      - false # Case 14
+      - true # Case 15
+      - true # Case 16
+      - false # Case 17
       - false # Case 20
       - true # Case 26
       - false # Case 26
     ga_ui_monetarily_eligible:
+      - false # Case 8
+      - false # Case 12
       - false # Case 13
       - true # Case 13
+      - false # Case 14
+      - true # Case 15
+      - true # Case 16
+      - false # Case 17
       - false # Case 20
       - true # Case 26
       - false # Case 26
@@ -829,7 +913,14 @@
   period: 2026
   input:
     people:
-      person1: # Case 9
+      person1: # Case 8
+        ga_ui_high_quarter_wages: 8_400
+        ga_ui_second_high_quarter_wages: 4_200
+        ga_ui_base_period_wages: 12_600
+        ga_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+        unemployment_insurance_received_in_prior_benefit_year: true
+      person2: # Case 9
         ga_ui_high_quarter_wages: 8_400
         ga_ui_second_high_quarter_wages: 4_200
         ga_ui_base_period_wages: 12_600
@@ -838,7 +929,16 @@
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_prior_weekly_benefit_amount: 365
         unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
-      person2: # Case 11
+      person3: # Case 10
+        ga_ui_high_quarter_wages: 8_400
+        ga_ui_second_high_quarter_wages: 4_200
+        ga_ui_base_period_wages: 12_600
+        ga_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_999.99
+      person4: # Case 11
         ga_ui_high_quarter_wages: 8_400
         ga_ui_second_high_quarter_wages: 4_200
         ga_ui_base_period_wages: 12_600
@@ -847,7 +947,16 @@
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 2_999.99
         unemployment_insurance_wages_since_prior_benefit_year: 50_000
-      person3: # Case 13
+      person5: # Case 12
+        ga_ui_high_quarter_wages: 8_400
+        ga_ui_second_high_quarter_wages: 4_200
+        ga_ui_base_period_wages: 12_600
+        ga_ui_quarters_with_wages: 2
+        ga_ui_gross_weekly_earnings: 80
+        weeks_unemployed: 8
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_700
+      person6: # Case 13
         ga_ui_high_quarter_wages: 8_400
         ga_ui_second_high_quarter_wages: 4_200
         ga_ui_base_period_wages: 12_600
@@ -855,7 +964,7 @@
         weeks_unemployed: 8
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 2_400
-      person4: # Case 13
+      person7: # Case 13
         ga_ui_high_quarter_wages: 8_400
         ga_ui_second_high_quarter_wages: 4_200
         ga_ui_base_period_wages: 12_600
@@ -863,14 +972,46 @@
         weeks_unemployed: 8
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 3_100
-      person5: # Case 20
+      person8: # Case 14
+        ga_ui_high_quarter_wages: 600
+        ga_ui_second_high_quarter_wages: 534
+        ga_ui_base_period_wages: 1_134
+        ga_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 549.99
+      person9: # Case 15
+        ga_ui_high_quarter_wages: 10_000
+        ga_ui_second_high_quarter_wages: 8_900
+        ga_ui_base_period_wages: 18_900
+        ga_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_650
+      person10: # Case 16
+        ga_ui_high_quarter_wages: 2_200
+        ga_ui_second_high_quarter_wages: 2_041
+        ga_ui_base_period_wages: 4_241
+        ga_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+      person11: # Case 17
+        ga_ui_high_quarter_wages: 10_000
+        ga_ui_second_high_quarter_wages: 4_600
+        ga_ui_base_period_wages: 14_600
+        ga_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_500
+      person12: # Case 20
         ga_ui_high_quarter_wages: 14_600
         ga_ui_base_period_wages: 14_600
         ga_ui_quarters_with_wages: 1
         weeks_unemployed: 8
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 14_600
-      person6: # Case 26
+      person13: # Case 26
         ga_ui_high_quarter_wages: 8_400
         ga_ui_second_high_quarter_wages: 4_200
         ga_ui_base_period_wages: 12_600
@@ -878,7 +1019,7 @@
         weeks_unemployed: 8
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 2_999.996
-      person7: # Case 26
+      person14: # Case 26
         ga_ui_high_quarter_wages: 8_400
         ga_ui_second_high_quarter_wages: 4_200
         ga_ui_base_period_wages: 12_600
@@ -896,23 +1037,44 @@
           - person5
           - person6
           - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
         state_code: GA
   output:
     # Each person repeats the claimant of the case named beside them, with the earlier
     # year marked only as paid. The result is the same.
     ga_ui_meets_requalifying_test:
+      - false # Case 8
       - true # Case 9
+      - false # Case 10
       - false # Case 11
+      - false # Case 12
       - false # Case 13
       - true # Case 13
+      - false # Case 14
+      - true # Case 15
+      - true # Case 16
+      - false # Case 17
       - false # Case 20
       - true # Case 26
       - false # Case 26
     ga_ui_monetarily_eligible:
+      - false # Case 8
       - true # Case 9
+      - false # Case 10
       - false # Case 11
+      - false # Case 12
       - false # Case 13
       - true # Case 13
+      - false # Case 14
+      - true # Case 15
+      - true # Case 16
+      - false # Case 17
       - false # Case 20
       - true # Case 26
       - false # Case 26
