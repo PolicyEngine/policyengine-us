@@ -25,10 +25,13 @@ class ny_ui(Variable):
     One claim per year: annual inputs describe one claim whose 52-week benefit
     year (§ 521) the simulated year covers. A claim crossing January 1 is
     computed as a new claim in each year, with a new waiting week and maximum
-    amount, so year-by-year runs can pay more than one benefit year allows.
-    The claim-history inputs do carry over: a later year without its own
-    values keeps the last ones entered. For a claim that continues past
-    January 1, keep the history it was filed with. For a different claim,
+    amount, so year-by-year runs charge a second waiting week and can pay more
+    than one benefit year allows. The claim-history inputs do carry over: a
+    later year without its own values keeps the last ones entered, in the same
+    dollars. For a claim that continues past January 1, keep the history it
+    was filed with, and enter its high-quarter, second-high-quarter and
+    base-period wages again: unlike the history, they grow with incomes when
+    carried over, which can raise the weekly rate. For a different claim,
     enter that claim's own history, or set the history inputs to false and
     zero if it is a first claim.
 
@@ -54,9 +57,10 @@ class ny_ui(Variable):
     earlier claim. The defaults describe a first claim.
     - Which earlier claim: the latest valid original claim under New York's
       law, even if it paid nothing. A claim refused for too little pay, or
-      filed on a date within a disqualification or suspension, even one
-      decided after filing, was not valid and does not count here (§ 527(1)(b)
-      and (d)). A disqualification has its own test of ten times the weekly
+      filed on a date within a disqualification or suspension, was not valid
+      and does not count here (§ 527(1)(b) and (d)). The model treats a
+      disqualification decided after filing the same way if it covers the
+      filing date. A disqualification has its own test of ten times the weekly
       benefit rate (§ 593(1)-(3)), which the model leaves out. A claim under
       another state's law does not count.
     - Prior rate: the law does not say which claim's rate applies. The model
@@ -69,8 +73,9 @@ class ny_ui(Variable):
       to $869 on October 6, 2025. A claimant with an earlier claim whose rate
       is left at zero gets no benefits.
     - Wages to count: pay for work done since the earlier claim began, if it
-      was paid before the new claim was filed. Count from the earlier claim's
-      effective date. Its benefit year can start later: on "the first Monday
+      was paid before the new claim was filed. Count from "the beginning of
+      such previous claim", which the model takes to be the date the earlier
+      claim took effect. Its benefit year can start later: on "the first Monday
       after" filing in § 521, though the Appeal Board's hearing manual starts
       it on the Monday of the filing week.
     - Wages to leave out: self-employment income; pay for work done before the
@@ -79,6 +84,10 @@ class ny_ui(Variable):
       (§ 517(2)(h)). For the rule that bars benefits in some weeks of
       dismissal pay, § 591(6)(b) defines dismissal pay as payments "due to his
       or her separation from service" and excludes accrued leave from it.
+    - Pay from an employer the claimant lost work with through misconduct:
+      § 527(1)(d) leaves it out of the base period. Section 527(6) does not
+      repeat that, so whether it counts here is not settled. The model counts
+      whatever is entered.
     - Pay without work: an appellate court upheld leaving out pay during a
       suspension in which the claimant did no work (No. 531746, 2021), and the
       Appeal Board left out back pay for a period the claimant did not work
@@ -97,10 +106,11 @@ class ny_ui(Variable):
       model counts whatever is entered.
     - Federal civilian service and qualifying active military service assigned
       to New York count as if New York's law covered them (5 U.S.C. §§ 8502(b)
-      and 8521). For military service, enter the amount from the federal pay
-      schedule, not actual pay. Use the pay grade at the latest discharge or
-      release, and the schedule that applied when the first claim for the
-      benefit year was filed (§ 8521(a)(2)).
+      and 8521). For military service, enter the pay and allowances in the
+      federal schedule that § 8521(a)(2) describes, not actual pay or basic
+      pay alone. Use the pay grade at the latest discharge or release, and the
+      schedule that applied when the first claim for the new benefit year was
+      filed.
     - Pay for work after the new claim is filed does not count. A claimant can
       file again after earning and being paid enough; then describe the later
       claim.
@@ -165,6 +175,10 @@ class ny_ui(Variable):
         "https://dol.ny.gov/MBR",
         # Ch. 56 of 2024, Part Z (PDF page 80)
         "https://legislation.nysenate.gov/pdf/bills/2023/S8306C#page=80",
+        # 63 AD3d 1357 (2009)
+        "https://caselaw.findlaw.com/court/ny-supreme-court/1445893.html",
+        # Undated Department notice to claimants who had filed in 2020
+        "https://content.govdelivery.com/landing_pages/22022/4b7f0305de7d08df75f9e24970b96d8c",
     )
 
     def formula(person, period, parameters):

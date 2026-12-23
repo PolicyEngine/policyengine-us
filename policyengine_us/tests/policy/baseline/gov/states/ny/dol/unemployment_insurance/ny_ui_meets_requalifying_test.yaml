@@ -1,8 +1,9 @@
 # N.Y. Labor Law § 527(6): a claimant with an earlier valid original claim needs
-# pay for covered work since that claim began of at least 10 x its weekly benefit
-# rate. In most cases base-period pay is $7,900 in a quarter before the earlier
-# claim and $4,000 in a later one, a new weekly benefit rate of $228. Part of the
-# $4,000 in Case 5, and all of it in Case 11, came before the earlier claim.
+# pay for covered work since that claim began of at least 10 x "the claimant's
+# weekly benefit rate", which the model reads as the earlier claim's. In most
+# cases base-period pay is $7,900 in a quarter before the earlier claim and
+# $4,000 in a later one, a new weekly benefit rate of $228. Part of the $4,000
+# in Case 5, and all of it in Case 11, came before the earlier claim.
 
 - name: Case 1, wages exactly 10 x the prior weekly benefit rate, with nothing paid on the earlier claim.
   period: 2026
@@ -147,7 +148,7 @@
     # 10 x the earlier 504 = 5,040 would pass; 10 x 869 = 8,690 does not.
     ny_ui_meets_requalifying_test: false
 
-- name: Case 8, the same pay with a prior rate of 504, for an earlier year that kept it.
+- name: Case 8, the same pay with a prior rate of 504, for a claimant whose own pay set it.
   period: 2026
   input:
     people:
