@@ -1,0 +1,13 @@
+Source: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BAM/210.pdf#page=21
+Retrieved: 2026-12-23
+Source PDF SHA-256: 9952e78263ab8eba535f551fbfa958df1b3a85bddd54f2284a2b43159885bc20
+Page 21 excerpts from pdftotext -layout, with spaces normalized.
+
+BPB 2026-032
+11-1-2026
+
+CDC Only
+
+If income reported at redetermination exceeds program eligibility limits, and all other eligibility criteria are met, determine if the increase is temporary excess income or is expected to continue; see BEM 505, Prospective Budgeting/Income Change Processing, Temporary Excess Income. If the increase is temporary, a policy exception and assistance from the Bridges Resource Center (BRC) are required to certify the case. Set the family contribution amount at the highest level.
+
+If a case with previously established temporary excess income crosses over redetermination, and all other eligibility criteria are met, a policy exception and assistance from the BRC are required to certify the eligibility. The family contribution will be set at the highest level.

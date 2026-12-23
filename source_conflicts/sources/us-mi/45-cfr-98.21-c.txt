@@ -1,0 +1,5 @@
+Source: https://www.law.cornell.edu/cfr/text/45/98.21#c
+Retrieved: 2026-12-23
+Paragraph (c), with HTML tags removed and spaces normalized.
+
+(c) The Lead Agency shall establish processes for initial determination and redetermination of eligibility that take into account irregular fluctuation in earnings, including policies that ensure temporary increases in income, including temporary increases that result in monthly income exceeding 85 percent of SMI (calculated on a monthly basis), do not affect eligibility or family co-payments.

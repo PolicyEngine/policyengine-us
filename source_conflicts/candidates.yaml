@@ -11006,6 +11006,31 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11465
   state: open
   note: The model follows the bulletin's October effective date. The date the new limits governed eligibility determinations is unresolved. RFB 2026-005, issued March 31, 2026, still calls the 2025 amounts the current income levels, so the new limits did not take effect on the table's January 13 date. August and October remain.
+- id: us-mi:cdc-temporary-excess-income-contribution
+  program: child-care-assistance
+  years:
+    from: 2026
+    type: calendar
+  question: Does verified temporary excess income at redetermination raise a family's Michigan Child Development and Care contribution to the highest level?
+  sources:
+  - kind: regulation
+    citation: 45 CFR 98.21(c)
+    url: https://www.law.cornell.edu/cfr/text/45/98.21#c
+  - kind: manual
+    citation: MDHHS BAM 210, Redetermination/Ex Parte Review, p. 21
+    url: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BAM/210.pdf#page=21
+  readings:
+    regulation: The state must have "policies that ensure temporary increases in income" at redetermination "do not affect eligibility or family co-payments". The contribution stays at the level the family's regular income sets.
+    manual: When income at redetermination exceeds the limits and the increase is temporary, "Set the family contribution amount at the highest level."
+  example: A size-two family approved in October 2026 at $3,000 a month has verified temporary income of $6,000 from September to November 2027. In November 2027 the manual gives a $78 contribution per pay period and a $1,225.25 monthly payment. The regulation gives $15 and $1,361.75.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/mi/mdhhs/ccap/mi_ccap_family_contribution.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11465
+  state: open
+  note: The model follows the state manual, which sets what the family pays. The regulation binds the state agency that wrote it. Needs a ruling. The state plan's treatment of temporary income was not read, because www.michigan.gov refused the request.
 - id: us-mi:claim-of-right-credit-amount-and-threshold
   program: income-tax
   years:
