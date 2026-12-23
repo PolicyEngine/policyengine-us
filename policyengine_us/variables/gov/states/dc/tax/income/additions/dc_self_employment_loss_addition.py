@@ -14,6 +14,10 @@ class dc_self_employment_loss_addition(Variable):
     defined_for = StateCode.DC
 
     def formula(person, period, parameters):
+        if not above_the_line(parameters, period, ["loss_ald"]):
+            # A reform repealed the loss deduction, so federal AGI has no loss
+            # to add back.
+            return 0
         # Only the head's and spouse's losses are on this return. A tax-unit
         # dependent's losses are not in loss_ald, so counting them would raise
         # the addition or dilute the filers' shares of it.

@@ -1,0 +1,98 @@
+# assigned_md_premium_assistance = md_premium_assistance x effective_takes_up_aca.
+# COMAR 14.35.21.03A makes "an enrollee" eligible, and .02B(1) defines one as a
+# person "enrolled in a qualified health plan through the Individual Exchange".
+
+- name: Take-up defaults to true, so the assigned amount equals the amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    md_premium_assistance: 850
+  output:
+    assigned_md_premium_assistance: 850
+
+- name: A tax unit that does not take up Marketplace coverage gets nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    md_premium_assistance: 850
+    takes_up_aca_if_eligible: false
+  output:
+    assigned_md_premium_assistance: 0
+
+- name: A household in another state gets nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: VA
+    md_premium_assistance: 850
+  output:
+    assigned_md_premium_assistance: 0
+
+- name: The assigned amount follows effective take-up, which can differ from the supplied flag.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    md_premium_assistance: 850
+    takes_up_aca_if_eligible: true
+    effective_takes_up_aca: false
+  output:
+    assigned_md_premium_assistance: 0
+
+- name: A self-employed 63-year-old who does not enroll gets nothing.
+  # Self-employment tax: 14,000 x 0.9235 x 15.3% = 1,978.14, half of it
+  # deductible (989.07). Income for the credit: 14,000 - 989.07 + 9,700 of
+  # Social Security = 22,710.93, or 145% of 15,650. The federal contribution is
+  # 3.14% + (12 / 17) x (4.19% - 3.14%) = 3.8812%, rounded to 3.88% (26 CFR
+  # 1.36B-3(g)(1)): 0.0388 x 22,710.93 = 881.18. Maryland's target below 150%
+  # is 0%, so its subsidy would be the whole 881.18. Net earnings over 400
+  # require a return (26 U.S.C. 6017), so the amount is there without take-up.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      person1:
+        age: 63
+        self_employment_income: 14_000
+        social_security_retirement: 9_700
+    tax_units:
+      tax_unit:
+        members: [person1]
+        slcsp: 20_000
+        takes_up_aca_if_eligible: false
+    households:
+      household:
+        members: [person1]
+        state_code: MD
+  output:
+    aca_magi: 22_710.93
+    md_premium_assistance: 881.18
+    assigned_md_premium_assistance: 0
+    healthcare_benefit_value: 0
+
+- name: The same person gets the subsidy when enrolled.
+  # Federal credit 20,000 - 881.18 = 19,118.82, plus Maryland's 881.18, is the
+  # 20,000 benchmark premium.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      person1:
+        age: 63
+        self_employment_income: 14_000
+        social_security_retirement: 9_700
+    tax_units:
+      tax_unit:
+        members: [person1]
+        slcsp: 20_000
+        takes_up_aca_if_eligible: true
+    households:
+      household:
+        members: [person1]
+        state_code: MD
+  output:
+    assigned_aca_ptc: 19_118.82
+    assigned_md_premium_assistance: 881.18
+    healthcare_benefit_value: 20_000
