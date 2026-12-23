@@ -143,3 +143,191 @@
         md_ui_dependent_allowance: 0
       spouse:
         md_ui_dependent_allowance: 8
+
+# § 8-910. The head was paid in the benefit year that began on May 4, 2025, and claims
+# again on May 10, 2026. The weekly benefit amount is $3,600 / 24 = $150, so the head
+# needs 10 × $150 = $1,500 and has $1,499.99 from January to May 2026. The spouse's
+# first claim gives $2,400 / 24 = $100. The spouse receives $8 for the child, and
+# 10 × ($100 + $8) = $1,080.
+- name: A head who fails the requalifying test does not take the allowance from an eligible spouse
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        md_ui_high_quarter_wages: 3_600
+        md_ui_base_period_wages: 5_400
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_499.99
+      spouse:
+        age: 38
+        md_ui_high_quarter_wages: 2_400
+        md_ui_base_period_wages: 3_600
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+      child:
+        age: 10
+    marital_units:
+      couple:
+        members: [head, spouse]
+      child_unit:
+        members: [child]
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: MD
+  output:
+    people:
+      head:
+        md_ui_meets_requalifying_test: false
+        md_ui_monetarily_eligible: false
+        md_ui_weekly_benefit_amount: 150
+        md_ui_dependent_allowance: 0
+        md_ui: 0
+      spouse:
+        md_ui_meets_requalifying_test: true
+        md_ui_monetarily_eligible: true
+        md_ui_dependent_allowance: 8
+        md_ui_weekly_payable: 108
+        md_ui: 1_080
+
+# With $1,500 the head meets the test and receives the $8, as when both parents make
+# first claims. 10 × ($150 + $8) = $1,580, and the spouse gets 10 × $100 = $1,000.
+- name: A head who meets the requalifying test keeps the allowance
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        md_ui_high_quarter_wages: 3_600
+        md_ui_base_period_wages: 5_400
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+      spouse:
+        age: 38
+        md_ui_high_quarter_wages: 2_400
+        md_ui_base_period_wages: 3_600
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+      child:
+        age: 10
+    marital_units:
+      couple:
+        members: [head, spouse]
+      child_unit:
+        members: [child]
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: MD
+  output:
+    people:
+      head:
+        md_ui_meets_requalifying_test: true
+        md_ui_dependent_allowance: 8
+        md_ui: 1_580
+      spouse:
+        md_ui_dependent_allowance: 0
+        md_ui: 1_000
+
+# The head is $0.01 short of $1,500 and the spouse claims no weeks, so neither
+# receives the $8.
+- name: A head who fails the requalifying test has no allowance when the spouse does not claim
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        md_ui_high_quarter_wages: 3_600
+        md_ui_base_period_wages: 5_400
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_499.99
+      spouse:
+        age: 38
+        md_ui_high_quarter_wages: 2_400
+        md_ui_base_period_wages: 3_600
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 0
+      child:
+        age: 10
+    marital_units:
+      couple:
+        members: [head, spouse]
+      child_unit:
+        members: [child]
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: MD
+  output:
+    people:
+      head:
+        md_ui_dependent_allowance: 0
+        md_ui: 0
+      spouse:
+        md_ui_dependent_allowance: 0
+        md_ui: 0
+
+# Both parents make first claims on May 10, 2026, so § 8-910 does not apply. All of the
+# head's $16,000 was paid in the first quarter of 2025. That exceeds the highest line's
+# $15,480, but § 8-802 asks for wages in two quarters, so the head has no weekly benefit
+# amount. The spouse has $2,400 / 24 = $100, receives the $8 for the child, and gets
+# 10 × ($100 + $8) = $1,080.
+- name: A head with no weekly benefit amount does not take the allowance from an eligible spouse
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        md_ui_high_quarter_wages: 16_000
+        md_ui_base_period_wages: 16_000
+        md_ui_quarters_with_wages: 1
+        weeks_unemployed: 10
+      spouse:
+        age: 38
+        md_ui_high_quarter_wages: 2_400
+        md_ui_base_period_wages: 3_600
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+      child:
+        age: 10
+    marital_units:
+      couple:
+        members: [head, spouse]
+      child_unit:
+        members: [child]
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: MD
+  output:
+    people:
+      head:
+        md_ui_meets_requalifying_test: true
+        md_ui_monetarily_eligible: false
+        md_ui_weekly_benefit_amount: 0
+        md_ui_dependent_allowance: 0
+        md_ui: 0
+      spouse:
+        md_ui_monetarily_eligible: true
+        md_ui_dependent_allowance: 8
+        md_ui_weekly_payable: 108
+        md_ui: 1_080

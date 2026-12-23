@@ -1,0 +1,514 @@
+# Md. Code, Lab. & Empl. § 8-910: a claimant paid in an earlier benefit year needs
+# insured wages earned since that year began of at least 10 x the new weekly
+# benefit amount, without the dependents' allowance.
+#
+# One history fits every case for 2026 unless its comment says otherwise. The
+# earlier benefit year began on Sunday, May 4, 2025, and paid benefits. The new
+# claim takes effect on Sunday, May 10, 2026, so its base period is the four
+# quarters of 2025. The first quarter, and April 1 to May 3 of the second, hold pay
+# from before the earlier year began. The high quarter is the first, and the other
+# base-period wages were paid for April work. The wages since the earlier year began
+# were earned from January 1 to May 9, 2026, after the base period.
+#
+# The weekly benefit amount is the lower of high-quarter wages / 24, rounded up and
+# at most 430, and base-period wages / 36, rounded down.
+
+- name: Case 1, wages exactly 10 x the new weekly benefit amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        md_ui_high_quarter_wages: 3_600
+        md_ui_base_period_wages: 5_400
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code: MD
+  output:
+    # 3,600 / 24 = 150 and 5,400 / 36 = 150. 10 x 150 = 1,500. 10 weeks x 150 = 1,500.
+    # No prior weekly benefit amount is entered, and Maryland does not need one.
+    md_ui_meets_requalifying_test: true
+    md_ui_monetarily_eligible: true
+    md_ui_weekly_benefit_amount: 150
+    md_ui: 1_500
+    modeled_state_unemployment_compensation: 1_500
+
+- name: Case 2, wages one cent below 10 x the new weekly benefit amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        md_ui_high_quarter_wages: 3_600
+        md_ui_base_period_wages: 5_400
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_499.99
+    households:
+      household:
+        members: [person1]
+        state_code: MD
+  output:
+    # 1,499.99 < 1,500. The base-period tests are met, so the weekly benefit amount
+    # stays 150, but nothing is paid.
+    md_ui_meets_requalifying_test: false
+    md_ui_monetarily_eligible: false
+    md_ui_weekly_benefit_amount: 150
+    md_ui_maximum_benefit_amount: 0
+    md_ui_weekly_payable: 0
+    md_ui: 0
+    modeled_state_unemployment_compensation: 0
+
+- name: Case 3, wages exactly 10 x the highest weekly benefit amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        md_ui_high_quarter_wages: 10_320
+        md_ui_base_period_wages: 15_480
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_300
+    households:
+      household:
+        members: [person1]
+        state_code: MD
+  output:
+    # 10,320 / 24 = 430 and 15,480 / 36 = 430. 10 x 430 = 4,300. 10 x 430 = 4,300 paid.
+    md_ui_meets_requalifying_test: true
+    md_ui_weekly_benefit_amount: 430
+    md_ui: 4_300
+
+- name: Case 4, wages one cent below 10 x the highest weekly benefit amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        md_ui_high_quarter_wages: 10_320
+        md_ui_base_period_wages: 15_480
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_299.99
+    households:
+      household:
+        members: [person1]
+        state_code: MD
+  output:
+    # 4,299.99 < 4,300.
+    md_ui_meets_requalifying_test: false
+    md_ui_weekly_benefit_amount: 430
+    md_ui: 0
+
+- name: Case 5, wages exactly 10 x the lowest weekly benefit amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        md_ui_high_quarter_wages: 1_200
+        md_ui_base_period_wages: 1_800
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 500
+    households:
+      household:
+        members: [person1]
+        state_code: MD
+  output:
+    # 1,200 / 24 = 50 and 1,800 / 36 = 50. 10 x 50 = 500. 10 weeks x 50 = 500.
+    md_ui_meets_requalifying_test: true
+    md_ui_weekly_benefit_amount: 50
+    md_ui: 500
+
+- name: Case 6, the test uses the lower schedule line that the claimant qualifies for.
+  period: 2026
+  input:
+    people:
+      person1:
+        md_ui_high_quarter_wages: 2_520.01
+        md_ui_base_period_wages: 3_600
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+    households:
+      household:
+        members: [person1]
+        state_code: MD
+  output:
+    # 2,520.01 / 24 = 105.0004, rounded up to 106. 3,600 / 36 = 100, six lines lower.
+    # 10 x 100 = 1,000; 10 x 106 = 1,060 would fail.
+    md_ui_meets_requalifying_test: true
+    md_ui_weekly_benefit_amount: 100
+    md_ui: 1_000
+
+- name: Case 7, a prior weekly benefit amount above the new one does not raise the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        md_ui_high_quarter_wages: 2_400
+        md_ui_base_period_wages: 3_600
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+        unemployment_insurance_prior_weekly_benefit_amount: 430
+    households:
+      household:
+        members: [person1]
+        state_code: MD
+  output:
+    # 2,400 / 24 = 100 and 3,600 / 36 = 100. 10 x the new 100 = 1,000. 10 x the prior
+    # 430 = 4,300 would fail.
+    md_ui_meets_requalifying_test: true
+    md_ui: 1_000
+
+- name: Case 8, a prior weekly benefit amount below the new one does not lower the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        md_ui_high_quarter_wages: 10_320
+        md_ui_base_period_wages: 15_480
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 500
+        unemployment_insurance_prior_weekly_benefit_amount: 50
+    households:
+      household:
+        members: [person1]
+        state_code: MD
+  output:
+    # 10 x the new 430 = 4,300. 10 x the prior 50 = 500 would pass.
+    md_ui_meets_requalifying_test: false
+    md_ui: 0
+
+- name: Case 9, an earlier benefit year that paid nothing does not trigger the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        md_ui_high_quarter_wages: 3_600
+        md_ui_base_period_wages: 5_400
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 430
+    households:
+      household:
+        members: [person1]
+        state_code: MD
+  output:
+    # Only a year that paid benefits counts. The 100 would fail against 1,500.
+    md_ui_meets_requalifying_test: true
+    md_ui_monetarily_eligible: true
+    md_ui: 1_500
+
+- name: Case 10, a first claim, with no history entered.
+  period: 2026
+  input:
+    people:
+      person1:
+        md_ui_high_quarter_wages: 3_600
+        md_ui_base_period_wages: 5_400
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [person1]
+        state_code: MD
+  output:
+    # The defaults describe a first claim. 10 x 150 = 1,500 paid.
+    md_ui_meets_requalifying_test: true
+    md_ui_monetarily_eligible: true
+    md_ui: 1_500
+
+- name: Case 11, no wages since the earlier year began.
+  period: 2026
+  input:
+    people:
+      person1:
+        md_ui_high_quarter_wages: 3_600
+        md_ui_base_period_wages: 5_400
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+    households:
+      household:
+        members: [person1]
+        state_code: MD
+  output:
+    # 0 < 1,500.
+    md_ui_meets_requalifying_test: false
+    md_ui: 0
+
+- name: Case 12, pay from uninsured work does not count.
+  period: 2026
+  input:
+    people:
+      person1:
+        md_ui_high_quarter_wages: 3_600
+        md_ui_base_period_wages: 5_400
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_499.99
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+    households:
+      household:
+        members: [person1]
+        state_code: MD
+  output:
+    # The insured wages are 1,499.99. The 5,000 from any work would pass.
+    md_ui_meets_requalifying_test: false
+    md_ui: 0
+
+- name: Case 13, wages since the earlier year reach past the base period.
+  period: 2026
+  input:
+    people:
+      person1:
+        md_ui_high_quarter_wages: 15_000
+        md_ui_base_period_wages: 15_480
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_300
+    households:
+      household:
+        members: [person1]
+        state_code: MD
+  output:
+    # 15,000 / 24 = 625, limited to 430, and 15,480 / 36 = 430. The base period holds
+    # only 480 outside its high quarter. That does not limit the 4,300 earned after the
+    # base period, which meets 10 x 430.
+    md_ui_meets_requalifying_test: true
+    md_ui_monetarily_eligible: true
+    md_ui: 4_300
+
+- name: Case 14, high-quarter wages one cent below the minimum.
+  period: 2026
+  input:
+    people:
+      person1:
+        md_ui_high_quarter_wages: 1_176
+        md_ui_base_period_wages: 1_800
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_300
+    households:
+      household:
+        members: [person1]
+        state_code: MD
+  output:
+    # 1,176.00 < 1,176.01. Base-period wages meet the lowest line's 1,800.
+    # With no weekly benefit amount to multiply, the requalifying test fails too.
+    md_ui_meets_requalifying_test: false
+    md_ui_monetarily_eligible: false
+    md_ui_weekly_benefit_amount: 0
+    md_ui: 0
+
+- name: Case 15, base-period wages one cent below the lowest line's minimum.
+  period: 2026
+  input:
+    people:
+      person1:
+        md_ui_high_quarter_wages: 1_200
+        md_ui_base_period_wages: 1_799.99
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_300
+    households:
+      household:
+        members: [person1]
+        state_code: MD
+  output:
+    # 1,799.99 < 1.5 x 1,200 = 1,800.
+    # With no weekly benefit amount to multiply, the requalifying test fails too.
+    md_ui_meets_requalifying_test: false
+    md_ui_monetarily_eligible: false
+    md_ui_weekly_benefit_amount: 0
+    md_ui: 0
+
+- name: Case 16, base-period wages one cent below the sixth lower line's minimum.
+  period: 2026
+  input:
+    people:
+      person1:
+        md_ui_high_quarter_wages: 2_520.01
+        md_ui_base_period_wages: 3_599.99
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_300
+    households:
+      household:
+        members: [person1]
+        state_code: MD
+  output:
+    # 2,520.01 / 24 rounds up to 106. 3,599.99 / 36 = 99.99..., rounded down to 99, is
+    # seven lines lower, and the limit is six.
+    # With no weekly benefit amount to multiply, the requalifying test fails too.
+    md_ui_meets_requalifying_test: false
+    md_ui_monetarily_eligible: false
+    md_ui_weekly_benefit_amount: 0
+    md_ui: 0
+
+- name: Case 17, wages in only one base-period quarter.
+  period: 2026
+  input:
+    people:
+      person1:
+        md_ui_high_quarter_wages: 16_000
+        md_ui_base_period_wages: 16_000
+        md_ui_quarters_with_wages: 1
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_300
+    households:
+      household:
+        members: [person1]
+        state_code: MD
+  output:
+    # All 16,000 was paid in the first quarter of 2025. It exceeds the highest line's
+    # 15,480, but two quarters are required.
+    # With no weekly benefit amount to multiply, the requalifying test fails too.
+    md_ui_meets_requalifying_test: false
+    md_ui_monetarily_eligible: false
+    md_ui_weekly_benefit_amount: 0
+    md_ui: 0
+
+- name: Case 18, wages earned after filing meet the test before week 5 of 10.
+  period: 2026
+  input:
+    people:
+      person1:
+        md_ui_high_quarter_wages: 3_600
+        md_ui_base_period_wages: 5_400
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 6
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code: MD
+  output:
+    # The claimant reached 1,500 after filing. md_ui says to count only the 6 weeks from
+    # then on. 6 x 150 = 900.
+    md_ui_meets_requalifying_test: true
+    md_ui: 900
+
+- name: Case 19, a requalified claimant with part-time earnings.
+  period: 2026
+  input:
+    people:
+      person1:
+        md_ui_high_quarter_wages: 3_600
+        md_ui_base_period_wages: 5_400
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        md_ui_gross_weekly_earnings: 100
+    households:
+      household:
+        members: [person1]
+        state_code: MD
+  output:
+    # The 1,500 was all earned before the 10 weeks modeled here.
+    # Weekly payable: 150 - (100 - 50) = 100. 10 x 100 = 1,000.
+    md_ui_meets_requalifying_test: true
+    md_ui_weekly_payable: 100
+    md_ui: 1_000
+
+- name: Case 20, the dependents' allowance does not raise the test.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        md_ui_high_quarter_wages: 3_600
+        md_ui_base_period_wages: 5_400
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_600
+      child_1:
+        age: 9
+      child_2:
+        age: 7
+    tax_units:
+      tax_unit:
+        members: [claimant, child_1, child_2]
+    households:
+      household:
+        members: [claimant, child_1, child_2]
+        state_code: MD
+  output:
+    # The allowance is 2 x 8 = 16. 10 x 150 = 1,500; 10 x (150 + 16) = 1,660 would
+    # fail. 10 weeks x (150 + 16) = 1,660 paid.
+    md_ui_meets_requalifying_test: [true, true, true]
+    md_ui_dependent_allowance: [16, 0, 0]
+    md_ui_weekly_payable: [166, 0, 0]
+    md_ui: [1_660, 0, 0]
+
+- name: Case 21, wages entered for 2026 stay in the same dollars in 2028.
+  period: 2028
+  input:
+    people:
+      person1:
+        md_ui_high_quarter_wages: {2026: 12_000}
+        md_ui_base_period_wages: {2026: 20_000}
+        md_ui_quarters_with_wages: {2026: 2}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 4_299.99}
+      person2:
+        md_ui_high_quarter_wages: {2026: 12_000}
+        md_ui_base_period_wages: {2026: 20_000}
+        md_ui_quarters_with_wages: {2026: 2}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 4_300}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: MD, 2028: MD}
+  output:
+    # This tests how the inputs carry over, not one claim that lasts until 2028. The
+    # wages since the earlier year do not grow with incomes as other dollar inputs
+    # do. The new weekly benefit amount stays at its 430 maximum, so the test is
+    # still 4,300.
+    unemployment_insurance_insured_wages_since_prior_benefit_year: [4_299.99, 4_300]
+    md_ui_weekly_benefit_amount: [430, 430]
+    md_ui_meets_requalifying_test: [false, true]
+    md_ui_monetarily_eligible: [false, true]
+
+- name: Case 22, a claim continued into 2027 with its base-period wages entered again keeps its test.
+  period: 2027
+  input:
+    people:
+      person1:
+        md_ui_high_quarter_wages: {2026: 3_600, 2027: 3_600}
+        md_ui_base_period_wages: {2026: 5_400, 2027: 5_400}
+        md_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_500}
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: MD, 2027: MD}
+  output:
+    # 10 x 150 = 1,500, as in Case 1.
+    md_ui_weekly_benefit_amount: 150
+    md_ui_meets_requalifying_test: true
