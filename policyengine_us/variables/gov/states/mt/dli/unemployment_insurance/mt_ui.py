@@ -75,8 +75,8 @@ class mt_ui(Variable):
     unemployment_insurance_insured_wages_since_prior_benefit_year. The defaults
     describe a first claim. Where those inputs' own notes differ from these,
     follow these for Montana. A claimant who falls short, or is marked as paid
-    with wages left at zero, gets no benefits, though
-    mt_ui_weekly_benefit_amount stays positive.
+    with wages left at zero, gets no benefits. Failing this test does not
+    change mt_ui_weekly_benefit_amount.
     - Which earlier year: the last one in which Montana paid benefits, however
       long ago and even if only one partial payment. That includes a
       combined-wage claim that Montana paid (20 C.F.R. § 616.8(a)) and, as the
@@ -192,6 +192,10 @@ class mt_ui(Variable):
     - Also enter the new year's own weeks_unemployed, which otherwise keeps the
       last number entered, and mt_ui_gross_weekly_earnings, which grows with
       incomes when carried over, so enter it even if it has not changed.
+    - With several people in one simulation, once any of them has a value of an
+      input for the later year, a blank for another counts as zero or false,
+      and the earlier value is lost. That includes the claim history. So enter
+      that input for all of them.
     - For a different claim, enter that claim's own history. If the claim
       described before it paid benefits, that claim's benefit year is now the
       earlier one. If it paid nothing, keep describing the last year that paid.

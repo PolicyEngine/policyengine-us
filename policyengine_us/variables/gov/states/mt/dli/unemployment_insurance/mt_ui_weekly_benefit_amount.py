@@ -9,9 +9,9 @@ from policyengine_us.variables.gov.states.mt.dli.unemployment_insurance._exact i
 class mt_ui_weekly_benefit_amount(Variable):
     documentation = """
     Montana weekly benefit amount under MCA 39-51-2201, for a claimant who
-    meets the base-period wage tests. It stays positive for one who fails only
-    the 39-51-2107 test for a later benefit year, which multiplies it; mt_ui is
-    then zero. Returns zero when the quarterly wage inputs cannot all describe
+    meets the base-period wage tests. Failing only the 39-51-2107 test for a
+    later benefit year, which multiplies this amount, does not change it; mt_ui
+    is then zero. Returns zero when the quarterly wage inputs cannot all describe
     one base period (see mt_ui_second_high_quarter_wages), so no benefit is
     paid on an impossible wage record. The minimum and maximum read on January
     1 are the amounts set the previous July 1 (see mt_ui for who that affects).
