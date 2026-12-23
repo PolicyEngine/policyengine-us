@@ -119,6 +119,7 @@ values:
     - ak_ssp
     - dc_ossp
     - dc_gac
+    - dc_power
     - id_aabd
     - vt_aabd
     - ky_ssp
