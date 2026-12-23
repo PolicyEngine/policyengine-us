@@ -1121,3 +1121,25 @@
     ct_ui_monetarily_eligible: [true, false]
     ct_ui_weekly_benefit_amount: [34, 34]
     ct_ui: [680, 0]
+
+- name: Case 41, an earlier year that paid nothing, and pay that would have met the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 9_000
+        ct_ui_second_high_quarter_wages: 8_160
+        ct_ui_base_period_wages: 18_160
+        weeks_unemployed: 20
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_650
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # No benefits were paid, so the test does not apply. Every amount is as in Case 1.
+    ct_ui_meets_requalifying_test: true
+    ct_ui_monetarily_eligible: true
+    ct_ui_weekly_benefit_amount: 330
+    ct_ui: 6_600
