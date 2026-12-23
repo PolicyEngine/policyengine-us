@@ -253,3 +253,15 @@
   output:
     # Need standard 2,256; limit 2,256 x 1.85 = 4,173.60.
     sc_tanf_gross_income_eligible: false
+
+- name: A two-person group with two income sources at 185% of need passes.
+  period: 2025-01
+  input:
+    state_code: SC
+    sc_tanf_benefit_group_size: 2
+    employment_income_before_lsr: 10_001
+    child_support_received: 8_891.20
+  output:
+    # 114-1150(A) says gross income "must not exceed 185 percent of the need
+    # standard by family size". ($10,001 + $8,891.20) / 12 = $851 x 1.85 = $1,574.35.
+    sc_tanf_gross_income_eligible: true
