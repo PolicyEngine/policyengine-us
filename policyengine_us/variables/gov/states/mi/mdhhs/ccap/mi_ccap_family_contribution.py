@@ -46,13 +46,15 @@ def _scheduled_contribution(spm_unit, period, parameters):
     return fc.per_child[band], fc.family_limit[band]
 
 
-def _is_waived_child(spm_unit, period):
+def _is_waived_child(spm_unit, period, has_income):
     # BEM 703 pp.15-16: the eligibility category follows the child. Foster care
     # and a child's own SSI cover that child. A protective services case, FIP,
     # homelessness and a parent's SSI cover every child.
     year = period.this_year
     person = spm_unit.members
-    receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+    # The model's SSI estimate depends on the month's income.
+    estimated_ssi = spm_unit.project(has_income) & (person("ssi", period) > 0)
+    receives_ssi = estimated_ssi | person("receives_ssi", period)
     is_parent = person("is_tax_unit_head_or_spouse", year)
     covers_family = (
         (add(spm_unit, period, ["receives_or_needs_protective_services"]) > 0)
@@ -152,8 +154,9 @@ class mi_ccap_family_contribution(Variable):
                 spm_unit, month, parameters
             )
             has_income = _has_supplied_income(spm_unit, month, parameters)
+            waived = _is_waived_child(spm_unit, month, has_income)
             prior_child_fc = select(
-                [_is_waived_child(spm_unit, month), spm_unit.project(has_income)],
+                [waived, spm_unit.project(has_income)],
                 [0, spm_unit.project(prior_per_child_fc)],
                 default=np.inf,
             )

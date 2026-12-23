@@ -1137,3 +1137,31 @@
         state_code: {2025: MI, 2026: MI}
   output:
     mi_ccap_family_contribution: {2026-01: 0, 2026-12: 0}
+
+- name: Case 32, SSI estimated without supplied income does not waive the contribution.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent:
+        age: {2025: 66, 2026: 67}
+        employment_income: {2026: 45_600}  # 3,800/mo, and nothing for 2025
+        weekly_hours_worked_before_lsr: {2025: 40, 2026: 40}
+      infant:
+        age: {2025: 1, 2026: 2}
+        is_tax_unit_dependent: {2025: true, 2026: true}
+        immigration_status: {2025: CITIZEN, 2026: CITIZEN}
+    tax_units:
+      tax_unit:
+        members: [grandparent, infant]
+    spm_units:
+      spm_unit:
+        members: [grandparent, infant]
+        mi_ccap_enrolled: {2025-12: true, 2026: true}
+    households:
+      household:
+        members: [grandparent, infant]
+        state_code: {2025: MI, 2026: MI}
+  output:
+    # Without 2025 wages the model estimates SSI for December 2025 at age 66.
+    mi_ccap_family_contribution: {2026-01: 30, 2026-12: 30}
