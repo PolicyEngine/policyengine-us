@@ -13,13 +13,15 @@ class mi_ui(Variable):
     unemployment_insurance_prior_weekly_benefit_amount and
     unemployment_insurance_wages_since_prior_benefit_year; insured wages
     entered in unemployment_insurance_insured_wages_since_prior_benefit_year
-    count too. The defaults describe a first claim.
+    count too. The defaults describe a first claim. A later year without its
+    own values keeps the last history entered, so when the claim changes,
+    enter the new claim's history or set these inputs to false and zero.
     - Prior rate: enter the full weekly benefit rate set for the prior benefit
       year, dependents included, before any cut for earnings. If it changed
       during that year, enter the last one: the state raised the rate on
       claims filed January 1 to April 1, 2025. If a correction came after that
-      year ended, enter the corrected rate, though the law does not settle
-      that case. A claimant marked as paid whose prior rate is left at zero
+      year ended, enter the corrected rate; the law does not settle that
+      case, so this is the model's choice. A claimant marked as paid whose prior rate is left at zero
       gets no benefits.
     - Pay to include: pay for any work since the prior benefit year began, in
       any state, whether or not unemployment insurance covers the job. MCL

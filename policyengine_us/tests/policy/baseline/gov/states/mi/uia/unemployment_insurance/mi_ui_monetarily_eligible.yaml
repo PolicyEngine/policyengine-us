@@ -206,3 +206,40 @@
     # so both qualify on the alternate test. Each also needs 5 x 446 = 2,230.
     mi_ui_meets_requalifying_test: [false, true]
     mi_ui_monetarily_eligible: [false, true]
+
+- name: Requalifying pay does not replace the base-period or two-quarter tests
+  period: 2026
+  input:
+    people:
+      person1:
+        mi_ui_high_quarter_wages: 10_000
+        mi_ui_base_period_wages: 14_999.99
+        mi_ui_quarters_with_wages: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 446
+        unemployment_insurance_wages_since_prior_benefit_year: 2_230
+        weeks_unemployed: 10
+      person2:
+        mi_ui_high_quarter_wages: 10_000
+        mi_ui_base_period_wages: 16_000
+        mi_ui_quarters_with_wages: 1
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 446
+        unemployment_insurance_wages_since_prior_benefit_year: 2_230
+        weeks_unemployed: 10
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MI
+  output:
+    # Both have 2,230 = 5 x 446. The first has 14,999.99 < 1.5 x 10,000 =
+    # 15,000, also below the alternate 26,677.60. The second has wages in only
+    # one quarter.
+    mi_ui_meets_requalifying_test: [true, true]
+    mi_ui_monetarily_eligible: [false, false]
+    mi_ui: [0, 0]
