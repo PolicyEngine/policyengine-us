@@ -566,3 +566,25 @@
     # $549 - $539 = $10, which meets the minimum.
     fl_tca_countable_income: 539
     fl_tca: 10
+
+- name: A half-cent deficit is not rounded up to the next dollar
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 2_400.12}
+        dividend_income: {2026: 1_440}
+        pre_subsidy_rent: {2026: 12_000}
+      child: {age: {2026: 10}}
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child], state_code: {2026: FL}}
+  output:
+    fl_tca_payment_standard: 241
+    # Countable income: ($200.01 - $200) / 2 + $120 = $120.005.
+    # Drop the cents from $241 - $120.005 = $120.995 to issue $120. Rounding the
+    # deficit to whole cents first would pay $121.
+    fl_tca_countable_income: 120.005
+    fl_tca: 120
