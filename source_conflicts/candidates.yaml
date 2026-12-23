@@ -33435,6 +33435,90 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12661
   state: ruled
   note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. PolicyEngine applies no net test while Mississippi had BBCE."
+- id: us-ms:ui-requalifying-other-state-work
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does pay for private work done wholly in another state count toward the eight times the prior weekly benefit amount that Mississippi requires before it pays benefits in a later benefit year?
+  sources:
+  - kind: statute
+    citation: Miss. Code Ann. §§ 71-5-511(f) and 71-5-11 I(8) to (13), 2023 Miss. Laws, Senate Bill 2810 (as sent to Governor), §§ 40 and 11
+    url: https://billstatus.ls.state.ms.us/documents/2023/html/SB/2800-2899/SB2810SG.htm
+  - kind: regulation
+    citation: 20 Miss. Admin. Code Pt. 101, Regulation 603.02(A), PDF page 44
+    url: https://www.sos.ms.gov/adminsearch/ACCode/00000185c.pdf#page=44
+  - kind: regulation
+    citation: 20 Miss. Admin. Code Pt. 101, Regulation 311.00, PDF page 24
+    url: https://www.sos.ms.gov/adminsearch/ACCode/00000185c.pdf#page=24
+  readings:
+    statute: Section 71-5-511(f) counts service in "employment" as § 71-5-11 I defines it. Paragraph I(13) takes in "Service with respect to which a tax is required to be paid under any federal law imposing a tax against which credit may be taken for contributions required to be paid into a state unemployment fund", "notwithstanding any other provisions of this subsection". Read literally, that covers nearly every private job in the country, so the pay counts. Paragraphs I(8) to (12), which place work by its ties to Mississippi, point the other way.
+    regulation: 'The pay does not count. Regulation 603.02(A) says "To the extent that an employee performs services wholly or outside of the State of Mississippi for the person who employs him or her, he or she is not in "employment" within the meaning of the Law unless such services are incidental to service in this state, or unless such services are performed outside the United States for a Mississippi based employer." Regulation 311.00 says the requalifying wages "must be in covered employment". Regulation 603.02 does not mention paragraph I(13).'
+  example: A claimant was paid at a $235 weekly benefit amount in a benefit year that began June 1, 2025, and claims again effective June 7, 2026. The base period is 2025. Its wages are $2,600 in January-March and $1,400 in April-May, all earned and paid in those months for covered work in Mississippi, which gives a $100 weekly benefit amount. The claimant's only pay since June 1, 2025 is $1,880, earned and paid in January-May 2026 for work done wholly in Tennessee, not incidental to any work in Mississippi, for a private employer that owes the federal unemployment tax on it. Read literally, the statute counts it, which meets 8 × $235 = $1,880, and 10 weeks out of work pay 9 × $100 = $900. The regulation counts nothing, so the claimant gets nothing.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ms/mdes/unemployment_insurance/ms_ui.py
+    prs:
+    - [PR_URL]
+  state: unreviewed
+  note: The statute's own paragraphs point both ways and no decision or rule found applies either to this test, so ms_ui follows the agency's regulation, tells users to leave such pay out unless the regulation's exceptions apply, and says that this is the model's choice. The model tests the amount entered. Whether wages transferred from another state count on a combined-wage claim is a further question, which the model does not settle. The regulation's text is from an October 2017 print.
+- id: us-ms:ui-requalifying-return-to-work
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does pay from a part-time job that a claimant has held without a break since before the earlier benefit year began count toward Mississippi's requalifying wage test?
+  sources:
+  - kind: statute
+    citation: Miss. Code Ann. § 71-5-511(f), 2023 Miss. Laws, Senate Bill 2810 (as sent to Governor), § 40
+    url: https://billstatus.ls.state.ms.us/documents/2023/html/SB/2800-2899/SB2810SG.htm
+  - kind: regulation
+    citation: 20 Miss. Admin. Code Pt. 101, Regulation 311.00, PDF page 24
+    url: https://www.sos.ms.gov/adminsearch/ACCode/00000185c.pdf#page=24
+  readings:
+    statute: Yes. The claimant qualifies if, "subsequent to the beginning of the next preceding benefit year during which he received benefits, he performed service in "employment"" and earned enough for it. Nothing asks for a break or a new job.
+    regulation: No, if its words are read strictly. A claimant "is not eligible for benefits in the second benefit year unless they have returned to work and earned eight (8) times their previous weekly benefit amount (WBA)", and someone who never left a job has not returned to it. The words can also be read to ask only for work since the earlier year began, which is the statute's test.
+  example: A claimant was paid at a $235 weekly benefit amount in a benefit year that began June 1, 2025, and claims again effective June 7, 2026. Since before June 1, 2025 the claimant has kept one covered part-time job in Mississippi, paid $50 at the end of each week, and it is the only work since that date. The base period is 2025, with covered Mississippi wages of $2,600 paid in January-March, $1,600 in April-June ($1,400 of it for work before June 1), $650 in July-September and $650 in October-December, which gives a $100 weekly benefit amount. Pay for work in the 53 weeks from June 1, 2025 to June 6, 2026 is 53 × $50 = $2,650, above 8 × $235 = $1,880. The claimant then claims 10 weeks while still in the job at $50 a week. Under the statute they pay 9 × ($100 - ($50 - $40)) = $810. Read strictly, the regulation pays nothing.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ms/mdes/unemployment_insurance/ms_ui.py
+    prs:
+    - [PR_URL]
+  state: unreviewed
+  note: ms_ui tells users to count such pay. The other source is a regulation, so the statute-first rule in CONTRIBUTING.md does not settle the point by itself. No decision was found on it. The regulation's text is from an October 2017 print.
+- id: us-ms:ui-requalifying-unpaid-year-between
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: When a claimant's most recent earlier benefit year paid nothing but an older one did, which year's start and weekly benefit amount does Mississippi's requalifying wage test use?
+  sources:
+  - kind: statute
+    citation: Miss. Code Ann. § 71-5-511(f), 2023 Miss. Laws, Senate Bill 2810 (as sent to Governor), § 40
+    url: https://billstatus.ls.state.ms.us/documents/2023/html/SB/2800-2899/SB2810SG.htm
+  - kind: statute
+    citation: 2004 Miss. Laws, House Bill 973 (as sent to Governor), § 38, which struck "said" from "his said next preceding benefit year"
+    url: https://billstatus.ls.state.ms.us/documents/2004/html/HB/0900-0999/HB0973SG.htm
+  - kind: statute
+    citation: 2003 House Bill 759 (as introduced; not enacted), printing § 71-5-511 as it stood before the 2004 act
+    url: https://billstatus.ls.state.ms.us/documents/2003/html/HB/0700-0799/HB0759IN.htm
+  - kind: regulation
+    citation: 20 Miss. Admin. Code Pt. 101, Regulation 311.00, PDF page 24
+    url: https://www.sos.ms.gov/adminsearch/ACCode/00000185c.pdf#page=24
+  readings:
+    statute: The last year that paid, for both. The work must come after "the beginning of the next preceding benefit year during which he received benefits". The amount is the one "applicable to his next preceding benefit year"; until 2004 that read "his said next preceding benefit year", which meant the year that paid, and nothing found in the 2004 act shows that striking "said" was meant to change it.
+    other: The closing words, read alone, name the most recent year, paid or not. One version counts work from the start of the older, paid year but multiplies the most recent year's amount. Another applies no test at all, because the most recent year paid nothing. Regulation 311.00 speaks only of someone who "established one (1) benefit year, and received benefits" and claims in "the second benefit year".
+  example: A first benefit year began June 2, 2024 and paid at a $235 weekly benefit amount. A second began June 8, 2025 at $100, on covered wages of $2,600 in January-March and $1,400 in April-May 2024, and paid nothing, because the claimant had not requalified. A third claim is effective June 14, 2026. Its base period is 2025, with $780 in January-March and $420 in April-June, all earned and paid in those months for covered work in Mississippi, which gives a $30 weekly benefit amount. That $1,200 is the claimant's only pay since June 2, 2024. Using the first year, the claimant needs 8 × $235 = $1,880 and gets nothing. With the second year's amount the test is 8 × $100 = $800, and with no test there is nothing to meet, so in either case 10 weeks out of work pay 9 × $30 = $270.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ms/mdes/unemployment_insurance/ms_ui.py
+    prs:
+    - [PR_URL]
+  state: unreviewed
+  note: Follows one reading of an unsettled statute. The user describes the earlier year, so the reading sits in the instructions in ms_ui, which say to look past a year that paid nothing and that this is the model's choice. The regulation's text is from an October 2017 print.
 - id: us-nd:snap-bbce-net-income-test
   program: snap
   years:
