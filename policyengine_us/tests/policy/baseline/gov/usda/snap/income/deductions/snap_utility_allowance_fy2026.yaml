@@ -299,9 +299,10 @@
     # Offset column.
     snap_individual_utility_allowance: 114
 
-# Maryland's SUAs are effective January 1 (FNS FY2026 table footnote), so
-# its FY2026 values start 2026-01-01 and its 2025 values run through
-# December 2025.
+# Maryland's standard and limited allowances changed on October 1, 2025
+# (Action Transmittal 26-05, page 4) and October 1, 2026 (27-06, page 5).
+# Before that they changed on January 1 (25-05 revised, page 4). The phone
+# standard still follows USDA's FY2026 table, footnoted January 1.
 - name: Maryland FY2026 phone standard takes effect January 1, 2026 (parameter pin)
   period: 2026-01
   absolute_error_margin: 0.01
@@ -323,7 +324,7 @@
     snap_individual_utility_allowance:
       2025-12: 40
 
-- name: Maryland household with heating costs keeps the 2025 HCSUA through December 2025
+- name: Maryland household with heating costs gets the FY2026 HCSUA from October 1, 2025
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -340,10 +341,13 @@
         state_code: MD
   output:
     snap_utility_allowance:
-      2025-12: 557
+      2025-01: 557
+      2025-09: 557
+      2025-10: 572
+      2025-12: 572
 
-- name: Maryland household with heating costs receives the FY2026 HCSUA from January 1, 2026
-  period: 2026-01
+- name: Maryland household with heating costs gets the FY2027 HCSUA from October 1, 2026
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
@@ -352,23 +356,40 @@
     spm_units:
       spm_unit:
         members: [person]
-        heating_cooling_expense: 200
+        heating_cooling_expense: 2_400
     households:
       household:
         members: [person]
         state_code: MD
   output:
-    snap_utility_allowance_type: SUA
-    snap_utility_allowance: 572
+    snap_utility_allowance:
+      2026-01: 572
+      2026-09: 572
+      2026-10: 592
+      2026-12: 592
 
-- name: Maryland FY2026 LUA takes effect January 1, 2026 (parameter pin)
-  period: 2026-01
+- name: Maryland LUA rises on January 1 and October 1, 2025 (parameter pin)
+  period: 2025
   absolute_error_margin: 0.01
   input:
     snap_utility_allowance_type: LUA
     snap_utility_region_str: MD
   output:
-    snap_limited_utility_allowance: 350
+    snap_limited_utility_allowance:
+      2025-01: 341
+      2025-09: 341
+      2025-10: 350
+
+- name: Maryland LUA rises on October 1, 2026 (parameter pin)
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: LUA
+    snap_utility_region_str: MD
+  output:
+    snap_limited_utility_allowance:
+      2026-09: 350
+      2026-10: 362
 
 - name: Virginia household with only a phone bill receives the FY2026 phone standard
   period: 2026-01
