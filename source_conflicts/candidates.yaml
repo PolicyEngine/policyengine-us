@@ -9668,6 +9668,34 @@ candidates:
     prs: []
   state: unreviewed
   note: PE-US follows the regulation from October 1, 2023; verify contemporaneous source versions.
+- id: us-la:federal-tax-deduction-ptc-repayment
+  program: income-tax
+  years:
+    from: 2021
+    to: 2021
+    type: tax
+  question: Does the federal income tax that Louisiana let people deduct through 2021 include the repayment of excess advance premium tax credit, as the statute's total amount of tax due does, or leave it out, as the Federal Income Tax Deduction Worksheet does?
+  sources:
+  - kind: statute
+    citation: Former La. R.S. 47:293(4), as in force in May 2021 (archived copy of the Legislature's page)
+    url: https://web.archive.org/web/20210512150116/https://www.legis.la.gov/Legis/Law.aspx?d=101760
+  - kind: statute
+    citation: 26 USC 36B(f)(2)
+    url: https://www.law.cornell.edu/uscode/text/26/36B#f_2
+  - kind: worksheet
+    citation: 2021 Louisiana Form IT-540 instructions, Federal Income Tax Deduction Worksheet, line 4b (PDF page 3)
+    url: https://dam.ldr.la.gov/taxforms/IT540i(2021)%20Instructions.pdf#page=3
+  readings:
+    statute: Federal income tax liability "means the total amount of tax due to the United States for the taxable period on the individual income tax return required to be filed by any taxpayer", except for Social Security and self-employment taxes, disaster relief credits, 2008 rebates and two disaster loss additions. Section 36B(f)(2) adds the repayment to "the tax imposed by this chapter", so it is part of the tax due and no exception names it.
+    other: Line 4b takes off "the amount from Form 8962, Line 29", which is the repayment.
+  example: In 2021 a filer with $2,000 of other federal income tax after credits and a $500 repayment deducts $2,500 under the statute and $2,000 under the worksheet, a $20 difference in state tax at the 4% rate.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/la/tax/income/deductions/la_federal_tax_deduction.py
+    prs: []
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. Louisiana ended the deduction after 2021. Worksheets before 2021 were not read. Line 4a of the same worksheet takes off the Form 4972 tax on lump-sum distributions, which the statute doesn't name either; the code still follows that line.
 - id: us-ma:abd-couple-income-standard
   program: medicaid
   years:
@@ -16862,6 +16890,38 @@ candidates:
     federal exemptions (exemptions_count), and NYC separate filers get half the married credit on the couple''s AGI
     and exemptions. The instructions direct filers who mark item C Yes not to claim the credit, so a return filed as
     instructed differs from the model for these households.'
+- id: us-ny:dependent-exemption-cares-act-gross-income
+  program: income-tax
+  years:
+    from: 2020
+    to: 2020
+    type: tax
+  question: Does New York allow its 2020 dependent exemption for a relative who meets the federal gross income test
+    only because of the CARES Act charitable deduction for non-itemizers, which New York does not follow?
+  sources:
+  - kind: statute
+    citation: N.Y. Tax Law 607(a), 616(a)
+    url: https://www.nysenate.gov/legislation/laws/TAX/607
+  - kind: instructions
+    citation: 2020 Form IT-201 instructions, item H (page 16) and line 36 (page 21)
+    url: https://www.tax.ny.gov/pdf/2020/inc/it201i_2020.pdf#page=16
+  readings:
+    statute: No exemption. 616(a) allows one for each IRC 151(c) deduction, and 607(a) says amendments made to the
+      Internal Revenue Code after March 1, 2020 do not apply before 2022, so the relative's gross income is figured
+      without the deduction.
+    other: One exemption. Item H and line 36 count each dependent claimed on federal Form 1040.
+  example: A single filer supports a mother with $30,000 of Social Security, $4,000 of taxable interest, $6,700 of
+    tax-exempt interest and a $300 cash gift. Her federal gross income is $4,200, under the $4,300 limit; without the
+    deduction it is $4,350. The exemption is $0 under the statute and $1,000 under the instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ny/tax/income/taxable_income/ny_qualifying_relative_dependent.py
+    - policyengine_us/variables/gov/states/ny/tax/income/taxable_income/ny_exemptions.py
+    prs: []
+  state: open
+  note: PE-US follows the statute. The IT-201 instructions do not address a dependent whose federal status depends
+    on a provision New York does not follow, so they may be silent on the case and not in conflict with the statute.
 - id: us-ny:household-credit-separate-return-halving
   program: income-tax
   years:
@@ -24931,6 +24991,7 @@ candidates:
     code:
     - policyengine_us/parameters/gov/irs/ald/charitable_contributions/cap.yaml
     - policyengine_us/variables/gov/irs/income/taxable_income/adjusted_gross_income/above_the_line_deductions/charitable_contributions/charitable_contributions_ald.py
+    - policyengine_us/variables/gov/irs/income/taxable_income/adjusted_gross_income/above_the_line_deductions/charitable_contributions/dependent_charitable_contributions_ald.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10186
   state: ruled
@@ -26915,37 +26976,48 @@ candidates:
 - id: us:surviving-spouse-child-gross-income-test
   program: income-tax
   years:
-    from: 2018
+    from: 2005
     type: tax
-  question: Does section 2(a)(1)(B)(ii) restore the dependent gross-income test that the surviving-spouse instructions
-    disregard?
+  question: Does section 2(a)(1)(B)(ii) restore the gross-income and joint-return tests that section 2(a)(1)(B)(i) sets
+    aside for a surviving spouse's child?
   sources:
   - kind: statute
-    citation: 26 U.S.C. 2(a)(1)(B)
+    citation: 26 U.S.C. 2(a)(1)(B), as amended by Pub. L. 108-311, section 207(1)
     url: https://www.law.cornell.edu/uscode/text/26/2#a_1_B
+  - kind: regulation
+    citation: 26 CFR 1.2-2(a)(1)(iii) (T.D. 7117, 1971)
+    url: https://www.law.cornell.edu/cfr/text/26/1.2-2#a_1_iii
+  - kind: guidance
+    citation: 2025 Publication 501, pages 10-11, Qualifying Surviving Spouse, test 3
+    url: https://www.irs.gov/pub/irs-prior/p501--2025.pdf#page=11
   - kind: instructions
     citation: 2025 Form 1040 instructions, page 15, Qualifying Surviving Spouse item 2
-    url: https://www.irs.gov/pub/irs-pdf/i1040gi.pdf#page=15
-  - kind: guidance
-    citation: REG-137604-07 preamble (I.R.B. 2017-7), proposed regulations
+    url: https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=15
+  - kind: rulemaking
+    citation: REG-137604-07 (I.R.B. 2017-7), preamble 2.a and proposed 26 CFR 1.2-2(a)(2)
     url: https://www.irs.gov/irb/2017-07_IRB
   readings:
-    statute: Read literally, clause (ii) requires a dependent for whom a section 151 deduction is allowable, bringing
-      back the gross-income test.
-    other: The instructions and proposed regulation disregard the gross-income test, so a high-income adult child
-      can still qualify the parent.
-  example: A widowed filer with a 29-year-old child earning $6,238 is SINGLE on main; the draft PR gives SURVIVING_SPOUSE
-    and a $31,500 basic standard deduction.
+    statute: Clause (i) finds the child under section 152 "determined without regard to subsections (b)(1), (b)(2), and
+      (d)(1)(B)", words added from 2005. Clause (ii) asks for a section 151 deduction for the same child. The added
+      words have an effect only if clause (ii) sets aside the same three rules, so the child's gross income and joint
+      return don't matter. Publication 501, the instructions and the proposed regulation read it this way.
+    other: Read alone, clause (ii) applies all of section 152, because section 151(c) allows the deduction only for a
+      dependent "as defined in section 152". That restores both tests and leaves the added words without effect. The
+      1971 regulation repeats clause (ii) and predates the added words.
+  example: In 2024 a widow with $50,000 of wages supports a 30-year-old son at home who earns $2,000 and files a joint
+    return. She is a surviving spouse with a $29,200 standard deduction under the statute reading, and single with
+    $14,600 under the other. In 2025 a widow who supports a 29-year-old son at home who earns $6,238 gets $31,500 or
+    $15,750.
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/household/demographic/tax_unit/tax_unit_child_dependents.py
+    - policyengine_us/variables/household/demographic/tax_unit/surviving_spouse_eligible.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10273
   state: unreviewed
-  note: 'Main applies the gross-income test; the draft PR would adopt instructions and needs revision under the
-    statute-first rule after resolving the two statutory clauses. Code not yet on main: surviving_spouse_eligible,
-    is_child_dependent.'
+  note: The support test in section 152(d)(1)(C) still applies. The model sets the two tests aside only for a child whose
+    parent ID names the filer and for whom parent_provides_over_half_of_support is true. It applies the ordinary
+    dependent rules to anyone else in the tax unit. The 2017 proposal to conform the regulation isn't final.
 
 - id: us:qbi-minimum-deduction-rental-material-participation
   program: income-tax
@@ -28020,6 +28092,33 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11740
   state: ruled
   note: Statute-first rule applies. Apply the statutory initial calculation before any fair-hearing revision or court order; court and fair-hearing CSRA revisions remain unmodeled.
+- id: us-or:federal-tax-subtraction-ptc-repayment
+  program: income-tax
+  years:
+    from: 2018
+    type: tax
+  question: Does Oregon's federal-tax subtraction count the repayment of excess advance premium tax credit, which ORS 316.685(3) doesn't exclude, or leave it out, as the OR-17 federal tax worksheet does?
+  sources:
+  - kind: statute
+    citation: ORS 316.680(1)(b) and 316.685
+    url: https://www.oregonlegislature.gov/bills_laws/ors/ors316.html
+  - kind: statute
+    citation: 26 USC 36B(f)
+    url: https://www.law.cornell.edu/uscode/text/26/36B#f
+  - kind: worksheet
+    citation: 2025 OR-17 federal tax worksheet, Part A, lines 1 to 3 and the premium tax credit line (PDF pages 71-72)
+    url: https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf#page=71
+  readings:
+    statute: Section 36B(f)(2) adds the repayment to the chapter 1 tax, and ORS 316.685(3) excludes only payroll taxes and self-employment tax, so the repayment is federal income tax accrued. Section 36B(f)(1) reduces the credit by the advance payments, so a filer who repays has no credit left to take off.
+    other: The worksheet takes the repayment out of the tax and then subtracts the premium tax credit allowed for the year (Form 8962, line 24), without reducing it by the advance payments. The two lines together leave the tax less the allowed credit.
+  example: A filer with $3,000 of federal tax after nonrefundable credits, a $1,500 allowed credit, $2,000 of advance payments and so a $500 repayment subtracts $1,500 under the worksheet (3,000 - 1,500) and $3,500 under the federal return's lines (3,000 + 500 - 0), before Oregon's cap.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/or/tax/income/subtractions/or_federal_tax_liability_subtraction.py
+    prs: []
+  state: unreviewed
+  note: The code already subtracted the allowed credit, as the worksheet does. Counting the repayment without also reducing that credit by the advance payments would match neither reading, so the code takes both lines from the worksheet. Moving to the statute reading would change the credit line too.
 - id: us-oh:medicaid-ltss-mmmna-shelter-rounding
   program: medicaid-ltss
   years:
@@ -33839,6 +33938,37 @@ candidates:
   state: ruled
   note: PolicyEngine follows the Iowa statute and rule over USDA's chart, which is guidance. Captures of the texts are in
     source_conflicts/sources/us-ia/ and source_conflicts/sources/us/fns-snap-bbce-states-chart-2026-11-p2.txt.
+- id: us-ia:federal-tax-deduction-ptc-repayment
+  program: income-tax
+  years:
+    from: 2021
+    to: 2022
+    type: tax
+  question: Does the federal income tax that Iowa let people deduct through 2022 include the repayment of excess advance premium tax credit, or leave it out, as the IA 1040 instructions do?
+  sources:
+  - kind: statute
+    citation: Iowa Code 422.9(2)(b) (2022)
+    url: https://www.legis.iowa.gov/docs/code/2022/422.9.pdf
+  - kind: statute
+    citation: 26 USC 36B(f)(2)
+    url: https://www.law.cornell.edu/uscode/text/26/36B#f_2
+  - kind: regulation
+    citation: Iowa Admin. Code r. 701-303.3(1)
+    url: https://www.legis.iowa.gov/docs/iac/rule/701.303.3.pdf
+  - kind: instructions
+    citation: 2022 IA 1040 instructions, additions for federal taxes (PDF page 40)
+    url: https://revenue.iowa.gov/media/2721/download?inline#page=40
+  readings:
+    statute: Paragraph b adds "the amount of federal income taxes paid or accrued" and doesn't say which federal taxes count. Section 36B(f)(2) adds the repayment to "the tax imposed by this chapter", so the words could take it in.
+    other: The instructions add back the "Excess advance premium tax credit repayment reported on the federal 1040, Schedule 2, line 2", so it is not deducted.
+  example: In 2022 a filer who paid $2,000 of other federal income tax and a $500 repayment deducts $2,000 under the instructions and $2,500 if the repayment counts.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ia/tax/income/including_married_filing_separately/deductions/ia_fedtax_deduction.py
+    prs: []
+  state: unreviewed
+  note: The code follows the instructions, because neither the statute nor the rule settles it. The rule leaves out self-employment tax and the additional 0.9 percent Medicare tax and doesn't name the repayment. The federal tax deduction ended after 2022.
 - id: us-co:snap-bbce-net-income-test
   program: snap
   years:
@@ -34456,3 +34586,71 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12783
   state: ruled
   note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The two readings differ only at exactly the level.
+- id: us-ne:federal-tax-limit-ptc-repayment
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Does the federal liability that caps Nebraska income tax after nonrefundable credits include the repayment of excess advance premium tax credit, as the statute's income tax liability before credits does, or leave it out, as the Federal Tax Liability Worksheet does?
+  sources:
+  - kind: statute
+    citation: Neb. Rev. Stat. 77-2715(1)
+    url: https://nebraskalegislature.gov/laws/statutes.php?statute=77-2715
+  - kind: statute
+    citation: 26 USC 36B(f)(2)
+    url: https://www.law.cornell.edu/uscode/text/26/36B#f_2
+  - kind: statute
+    citation: 26 USC 26(b)
+    url: https://www.law.cornell.edu/uscode/text/26/26
+  - kind: worksheet
+    citation: Nebraska 2025 Individual Income Tax Booklet, Federal Tax Liability Worksheet, line 3 (PDF page 17)
+    url: https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf#page=17
+  - kind: worksheet
+    citation: Nebraska 2021 Individual Income Tax Booklet, Federal Tax Liability Worksheet, line 3 (PDF page 10)
+    url: https://revenue.nebraska.gov/files/doc/tax-forms/2021/f_1040n_booklet.pdf#page=10
+  readings:
+    statute: An individual with less than $5,000 of additions "shall not have an individual income tax liability after nonrefundable credits under the Nebraska Revenue Act of 1967 that exceeds his or her individual income tax liability before credits under the Internal Revenue Code of 1986." Section 36B(f)(2) increases "the tax imposed by this chapter" by the excess advance payments, and section 26(b)(2) does not list it among the taxes left out of regular tax liability.
+    other: The worksheet adds only Form 1040 line 16, the alternative minimum tax line of Schedule 2 and Schedule 2 line 8. The repayment, on Schedule 2 line 1a in 2025 and line 2 in 2021, is not on it.
+  example: A resident with no regular federal tax, a $400 repayment and $300 of Nebraska tax after nonrefundable credits owes $300 under the statute (the limit is $400) and nothing under the worksheet (the limit is $0).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ne/tax/income/ne_income_tax_before_refundable_credits.py
+    prs: []
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The variable reads income_tax_before_credits, which includes the repayment. The 2022, 2023 and 2024 worksheets have the same three lines.
+- id: us-mt:federal-tax-deduction-ptc-repayment
+  program: income-tax
+  years:
+    from: 2017
+    to: 2023
+    type: tax
+  question: Does the federal income tax that Montana let itemizers deduct through 2023 include the repayment of excess advance premium tax credit, which federal law adds to the chapter 1 tax, or leave it out, as Montana's list of federal income taxes does?
+  sources:
+  - kind: statute
+    citation: Former MCA 15-30-2131(1)(b), MCA 2021 (same words in MCA 2017 and 2019)
+    url: https://mca.legmt.gov/bills/2022/mca/title_0150/chapter_0300/part_0210/section_0310/0150-0300-0210-0310.html
+  - kind: statute
+    citation: 26 USC 36B(f)(2)
+    url: https://www.law.cornell.edu/uscode/text/26/36B#f_2
+  - kind: statute
+    citation: 26 USC 35(g)(12)(B)(i)
+    url: https://www.law.cornell.edu/uscode/text/26/35#g_12_B_i
+  - kind: instructions
+    citation: 2022 Montana Form 2 instructions, list of federal income taxes (PDF page 23), which line 4 of the Itemized Deductions Schedule cites (PDF pages 33-34)
+    url: https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2022_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=23
+  - kind: instructions
+    citation: 2018 Montana Form 2 instructions, list of federal income taxes (PDF page 27)
+    url: https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2018_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=27
+  readings:
+    statute: Subsection (1)(b) allows "federal income tax paid within the tax year" up to a cap and doesn't say which federal taxes count. Section 36B(f)(2) increases "the tax imposed by this chapter" by the excess advance payments, so the words could take in the repayment.
+    other: The 2020 to 2023 lists have Form 1040 line 16, the alternative minimum tax on Schedule 2 line 1, the net investment income tax, recapture taxes and others. They don't have the repayment, on Schedule 2 line 2, and they exclude "any repayment of excess advance payments of the Health Coverage Tax Credit", which section 35(g)(12)(B)(i) also adds to the chapter 1 tax.
+  example: In 2022 a single itemizer with $2,000 of other federal income tax after credits and a $500 repayment deducts $2,000 under the list and $2,500 if the repayment counts.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/mt/tax/income/deductions/itemized/federal_tax/mt_federal_income_tax_deduction_unit.py
+    - policyengine_us/variables/gov/states/mt/tax/income/deductions/itemized/federal_tax/mt_federal_income_tax_deduction_indiv.py
+    prs: []
+  state: unreviewed
+  note: The code follows Montana's list, because the statute doesn't say which federal taxes count. The 2018 and 2019 lists start from Form 1040 lines 11 and 12b, which already take in Schedule 2, but they also list the alternative minimum tax from Schedule 2, so the code reads those lines as the tax before Schedule 2 is added; otherwise that tax would count twice. The 2017 instructions have no list. The code treats 2017 the same way because the statute's words are the same.
