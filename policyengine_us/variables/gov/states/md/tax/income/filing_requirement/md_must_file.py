@@ -34,9 +34,9 @@ class md_must_file(Variable):
         # income tax return under § 6012(a)" after leaving out Social Security.
         # The federal test counts taxable Social Security, so it answers this
         # only for filers with none. The rest have only the test above.
-        federal_return_due = tax_unit("tax_unit_is_required_to_file", period) & (
-            add(tax_unit, period, ["taxable_social_security"]) == 0
-        )
+        federal_return_due = tax_unit(
+            "tax_unit_is_required_to_file_under_section_6012", period
+        ) & (add(tax_unit, period, ["taxable_social_security"]) == 0)
         # § 10-805(b) alone covers a single filer who can be claimed as a
         # dependent.
         filing_status = tax_unit("filing_status", period)
