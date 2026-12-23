@@ -1,3 +1,10 @@
+## [2.247.1] - 2026-12-23
+
+### Fixed
+
+- Apply New York's supplemental tax proviso for taxable income below the first table row (Tax Law 601(d-2) to (d-7)): the tax is the bracket rate times taxable income minus the table tax, times the phase-in fraction, instead of the fixed incremental benefit.
+
+
 ## [2.247.0] - 2026-12-23
 
 ### Fixed
