@@ -1,3 +1,10 @@
+## [2.256.3] - 2026-12-23
+
+### Fixed
+
+- Grow SNAP standard utility allowances with the June CPI-U after each state's last amount in the model, rounded to the nearest dollar.
+
+
 ## [2.256.2] - 2026-12-23
 
 ### Fixed
