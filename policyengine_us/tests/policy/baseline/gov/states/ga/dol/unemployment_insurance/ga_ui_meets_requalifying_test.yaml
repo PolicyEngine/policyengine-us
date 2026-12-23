@@ -620,7 +620,7 @@
     ga_ui_meets_requalifying_test: [false, true]
     ga_ui_monetarily_eligible: [false, true]
 
-- name: Case 25, a claim that continues into 2027 needs its base-period wages entered again.
+- name: Case 25, base-period wages left to grow into 2027 raise the test.
   period: 2027
   input:
     people:
@@ -633,31 +633,21 @@
         weeks_unemployed: {2026: 3, 2027: 6}
         unemployment_insurance_has_prior_benefit_year: {2026: true}
         unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 3_000}
-      person2:
-        ga_ui_high_quarter_wages: {2026: 8_400, 2027: 8_400}
-        ga_ui_second_high_quarter_wages: {2026: 4_200, 2027: 4_200}
-        ga_ui_base_period_wages: {2026: 13_000, 2027: 13_000}
-        ga_ui_quarters_with_wages: {2026: 3}
-        ga_ui_claim_filing_month: {2026: 11}
-        weeks_unemployed: {2026: 3, 2027: 6}
-        unemployment_insurance_has_prior_benefit_year: {2026: true}
-        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 3_000}
     households:
       household:
-        members: [person1, person2]
+        members: [person1]
         state_code: {2026: GA, 2027: GA}
   output:
     # The earlier claim was filed Wednesday, November 5, 2025, and this one Monday,
     # November 2, 2026. Its base period is July 2025 to June 2026: 8,400 in
     # July-September 2025, 4,200 in October 2025 and 400 in April 2026. Pay since
-    # November 5, 2025 is that 400 and 2,600 in September 2026, or 3,000 = 10 x 300,
-    # so both pass in 2026. Person1's base-period wages grow with incomes in 2027.
-    # Growth of 0.34% or more takes 12,600 / 42 to 301 or more and the test above
-    # 3,000. Person2 enters them again: 12,600 / 42 = 300, and 6 x 300 = 1,800, below
-    # 11 x 300 (3,250 / 300 = 10.8).
-    ga_ui_meets_requalifying_test: [false, true]
-    ga_ui_monetarily_eligible: [false, true]
-    ga_ui: [0, 1_800]
+    # November 5, 2025 is that 400 and 2,600 in September 2026, or 3,000 = 10 x 300, so
+    # the claimant passes in 2026. The base-period wages grow with incomes in 2027.
+    # Growth of 0.34% or more takes 12,600 / 42 to 301 or more and the test above 3,000,
+    # which shows why to enter them again. Case 32 does.
+    ga_ui_meets_requalifying_test: [false]
+    ga_ui_monetarily_eligible: [false]
+    ga_ui: [0]
 
 - name: Case 26, wages and the threshold are compared in whole cents.
   period: 2026
@@ -1078,3 +1068,28 @@
       - false # Case 20
       - true # Case 26
       - false # Case 26
+
+- name: Case 32, Case 25's claim with its wages entered again for 2027.
+  period: 2027
+  input:
+    people:
+      person1:
+        ga_ui_high_quarter_wages: {2026: 8_400, 2027: 8_400}
+        ga_ui_second_high_quarter_wages: {2026: 4_200, 2027: 4_200}
+        ga_ui_base_period_wages: {2026: 13_000, 2027: 13_000}
+        ga_ui_quarters_with_wages: {2026: 3}
+        ga_ui_claim_filing_month: {2026: 11}
+        weeks_unemployed: {2026: 3, 2027: 6}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 3_000}
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: GA, 2027: GA}
+  output:
+    # The same claim as Case 25. With its wages entered again, 12,600 / 42 = 300 and
+    # 3,000 = 10 x 300 still passes. 6 x 300 = 1,800, below 11 x 300 (3,250 / 300 =
+    # 10.8).
+    ga_ui_meets_requalifying_test: [true]
+    ga_ui_monetarily_eligible: [true]
+    ga_ui: [1_800]
