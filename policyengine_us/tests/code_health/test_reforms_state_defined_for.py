@@ -4,6 +4,7 @@ Core copies most of a variable's attributes to the variable that replaces it, bu
 not ``defined_for``. A replacement that leaves it out applies to everyone, so a
 child amount can reach adults and one state's amount can reach every household.
 Write the test again, or ``defined_for = None`` with the reason it doesn't apply.
+This checks that a test is stated, not that it is the right one.
 """
 
 import ast

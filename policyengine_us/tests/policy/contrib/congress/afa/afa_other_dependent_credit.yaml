@@ -601,3 +601,126 @@
     households: {household: {members: [head, own], state_code: UT}}
   output:
     ut_ctc_potential: 1_000
+
+# Section 24A(c)(2) gives no specified children to a filer who is another
+# taxpayer's specified child, so it stops when the filer turns 18.
+- name: A 20-year-old parent whom someone else can claim gets the credit
+  period: 2025
+  reforms: policyengine_us.reforms.congress.afa.afa_other_dependent_credit.afa_other_dependent_credit
+  input:
+    gov.contrib.congress.afa.in_effect: true
+    people:
+      head: {age: 20, is_tax_unit_head: true, employment_income: 8_000, claimed_as_dependent_on_another_return: true}
+      own: {age: 1, is_tax_unit_dependent: true}
+    tax_units: {tax_unit: {members: [head, own]}}
+    households: {household: {members: [head, own], state_code: TX}}
+  output:
+    # 12 months x 360.
+    afa_specified_child: [false, true]
+    ctc: 4_320
+    refundable_ctc: 4_320
+
+- name: A 17-year-old parent whom someone else can claim gets no credit
+  period: 2025
+  reforms: policyengine_us.reforms.congress.afa.afa_other_dependent_credit.afa_other_dependent_credit
+  input:
+    gov.contrib.congress.afa.in_effect: true
+    people:
+      head: {age: 17, is_tax_unit_head: true, employment_income: 8_000, claimed_as_dependent_on_another_return: true}
+      own: {age: 1, is_tax_unit_dependent: true}
+    tax_units: {tax_unit: {members: [head, own]}}
+    households: {household: {members: [head, own], state_code: TX}}
+  output:
+    afa_specified_child: [false, false]
+    ctc: 0
+    refundable_ctc: 0
+
+- name: An adult spouse keeps the credit when the 17-year-old spouse can be claimed elsewhere
+  period: 2025
+  reforms: policyengine_us.reforms.congress.afa.afa_other_dependent_credit.afa_other_dependent_credit
+  input:
+    gov.contrib.congress.afa.in_effect: true
+    people:
+      head: {age: 19, is_tax_unit_head: true, employment_income: 30_000}
+      spouse: {age: 17, is_tax_unit_spouse: true, is_tax_unit_dependent: false, claimed_as_dependent_on_another_return: true}
+      own: {age: 1, is_tax_unit_dependent: true}
+    tax_units: {tax_unit: {members: [head, spouse, own], filing_status: JOINT}}
+    households: {household: {members: [head, spouse, own], state_code: TX}}
+  output:
+    afa_specified_child: [false, false, true]
+    ctc: 4_320
+
+- name: A filer whom someone else can claim gets no credit for other dependents
+  period: 2025
+  reforms: policyengine_us.reforms.congress.afa.afa_other_dependent_credit.afa_other_dependent_credit
+  input:
+    gov.contrib.congress.afa.in_effect: true
+    people:
+      head: {age: 30, is_tax_unit_head: true, employment_income: 30_000, claimed_as_dependent_on_another_return: true}
+      older: {age: 20, is_tax_unit_dependent: true}
+    tax_units: {tax_unit: {members: [head, older]}}
+    households: {household: {members: [head, older], state_code: TX}}
+  output:
+    # Section 24B(c) and IRC 152(b)(1).
+    other_dependent_credit_maximum: [0, 0]
+    other_dependent_credit: 0
+
+# Utah Code 59-10-1047 and 59-10-1018, and 36 MRSA 5219-SS in Maine, count a
+# person for whom the filer can claim a federal credit under section 24.
+- name: Utah counts an unrelated child for whom the bill pays
+  period: 2025
+  reforms: policyengine_us.reforms.congress.afa.afa_other_dependent_credit.afa_other_dependent_credit
+  input:
+    gov.contrib.congress.afa.in_effect: true
+    people:
+      head: {age: 30, is_tax_unit_head: true, employment_income: 40_000}
+      other: {age: 2, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units: {tax_unit: {members: [head, other]}}
+    households: {household: {members: [head, other], state_code: UT}}
+  output:
+    ctc_individual_maximum: [0, 4_320]
+    ut_total_dependents: 1
+    ut_ctc_potential: 1_000
+
+- name: Utah counts a dependent for whom the bill's $500 credit is paid
+  period: 2025
+  reforms: policyengine_us.reforms.congress.afa.afa_other_dependent_credit.afa_other_dependent_credit
+  input:
+    gov.contrib.congress.afa.in_effect: true
+    people:
+      head: {age: 45, is_tax_unit_head: true, employment_income: 40_000}
+      older: {age: 20, is_tax_unit_dependent: true}
+    tax_units: {tax_unit: {members: [head, older]}}
+    households: {household: {members: [head, older], state_code: UT}}
+  output:
+    ctc_individual_maximum: [0, 500]
+    ut_total_dependents: 1
+
+- name: Utah counts no child when the filer has no identification number
+  period: 2025
+  reforms: policyengine_us.reforms.congress.afa.afa_other_dependent_credit.afa_other_dependent_credit
+  input:
+    gov.contrib.congress.afa.in_effect: true
+    people:
+      head: {age: 35, is_tax_unit_head: true, employment_income: 40_000, ssn_card_type: NONE, has_tin: false}
+      own: {age: 2, is_tax_unit_dependent: true}
+    tax_units: {tax_unit: {members: [head, own]}}
+    households: {household: {members: [head, own], state_code: UT}}
+  output:
+    ctc_individual_maximum: [0, 0]
+    ut_ctc_potential: 0
+
+- name: Maine counts an unrelated child and a child with an ITIN
+  period: 2025
+  reforms: policyengine_us.reforms.congress.afa.afa_other_dependent_credit.afa_other_dependent_credit
+  input:
+    gov.contrib.congress.afa.in_effect: true
+    people:
+      head: {age: 30, is_tax_unit_head: true, employment_income: 40_000}
+      other: {age: 8, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      own: {age: 9, is_tax_unit_dependent: true, ssn_card_type: NONE, has_tin: true}
+    tax_units: {tax_unit: {members: [head, other, own]}}
+    households: {household: {members: [head, other, own], state_code: ME}}
+  output:
+    me_dependent_exemption_credit_amount_person: [0, 305, 305]
+    me_fairness_credit_qualifying_children: 2

@@ -12,6 +12,7 @@ def create_afa_other_dependent_credit() -> Reform:
         definition_period = YEAR
         reference = (
             "https://www.bennet.senate.gov/wp-content/uploads/2025/04/American-Family-Act-2025.pdf#page=8",
+            "https://www.bennet.senate.gov/wp-content/uploads/2025/04/American-Family-Act-2025.pdf#page=9",
             "https://www.bennet.senate.gov/wp-content/uploads/2025/04/American-Family-Act-2025.pdf#page=18",
         )
         documentation = (
@@ -21,18 +22,55 @@ def create_afa_other_dependent_credit() -> Reform:
             "receives their care. It has no relationship test, so an "
             "unrelated dependent child counts. Section 24A(e)(1) asks for the "
             "child's taxpayer identification number, not a Social Security "
-            "number."
+            "number. Section 24A(c)(2) gives no specified children to a filer "
+            "who is another taxpayer's specified child."
         )
         defined_for = "is_tax_unit_dependent"
 
         def formula(person, period, parameters):
             p = parameters(period).gov.contrib.congress.afa.ctc.amount
             under_age_limit = p.multiplier.calc(person("age", period)) > 0
-            filer_is_dependent = person.tax_unit(
-                "head_or_spouse_is_dependent_elsewhere_without_filing_exception",
-                period,
+            # Section 24A(c)(2) bars a filer under 18 whom someone else can
+            # claim. Current law bars one of any age (IRC 152(b)(1)), but the
+            # bill's child doesn't have to be a section 152 dependent. On a
+            # joint return the other spouse can still have specified children.
+            filer = person("is_tax_unit_head_or_spouse", period)
+            specified_child_elsewhere = under_age_limit & person(
+                "is_dependent_elsewhere_without_filing_exception", period
             )
-            return under_age_limit & person("has_tin", period) & ~filer_is_dependent
+            has_eligible_filer = person.tax_unit.any(filer & ~specified_child_elsewhere)
+            return under_age_limit & person("has_tin", period) & has_eligible_filer
+
+    class ctc_individual_maximum(Variable):
+        value_type = float
+        entity = Person
+        label = "CTC individual amount maximum"
+        unit = USD
+        documentation = (
+            "What the American Family Act's two credits allow for this person "
+            "before the income limits. Utah and Maine count the people for whom "
+            "the filer gets a federal credit, and read it here."
+        )
+        definition_period = YEAR
+        reference = (
+            "https://www.bennet.senate.gov/wp-content/uploads/2025/04/American-Family-Act-2025.pdf#page=2",
+            "https://www.bennet.senate.gov/wp-content/uploads/2025/04/American-Family-Act-2025.pdf#page=28",
+        )
+
+        def formula_2025(person, period, parameters):
+            # Sections 24A(e)(2) and 24B(e) deny both credits to a filer with
+            # no identification number.
+            filer_has_tin = person.tax_unit(
+                "filer_meets_ctc_identification_requirements", period
+            )
+            return filer_has_tin * add(
+                person,
+                period,
+                [
+                    "ctc_child_individual_maximum_arpa",
+                    "other_dependent_credit_maximum",
+                ],
+            )
 
     class refundable_ctc_barred_by_section_911_exclusion(Variable):
         reference = "https://www.bennet.senate.gov/wp-content/uploads/2025/04/American-Family-Act-2025.pdf"
@@ -71,7 +109,7 @@ def create_afa_other_dependent_credit() -> Reform:
         label = "Other Dependent Credit Maximum"
         unit = USD
         definition_period = YEAR
-        reference = "https://www.bennet.senate.gov/wp-content/uploads/2025/04/American-Family-Act-2025.pdf"
+        reference = "https://www.bennet.senate.gov/wp-content/uploads/2025/04/American-Family-Act-2025.pdf#page=29"
 
         def formula(person, period, parameters):
             p = parameters(period).gov.contrib.congress.afa
@@ -80,7 +118,18 @@ def create_afa_other_dependent_credit() -> Reform:
             is_child = p.ctc.amount.multiplier.calc(age) > 0
             is_adult_dependent = ~is_child & is_dependent
             has_tin = person("has_tin", period)
-            return is_adult_dependent * has_tin * p.other_dependent_credit.amount
+            # Section 24B(c) takes section 152's dependents, and under IRC
+            # 152(b)(1) a filer whom someone else can claim has none.
+            filer_is_dependent = person.tax_unit(
+                "head_or_spouse_is_dependent_elsewhere_without_filing_exception",
+                period,
+            )
+            return (
+                is_adult_dependent
+                * has_tin
+                * ~filer_is_dependent
+                * p.other_dependent_credit.amount
+            )
 
     class other_dependent_credit_phase_out(Variable):
         value_type = float
@@ -317,6 +366,7 @@ def create_afa_other_dependent_credit() -> Reform:
     class reform(Reform):
         def apply(self):
             self.update_variable(afa_specified_child)
+            self.update_variable(ctc_individual_maximum)
             self.update_variable(other_dependent_credit_maximum)
             self.update_variable(other_dependent_credit_phase_out)
             self.update_variable(other_dependent_credit)
