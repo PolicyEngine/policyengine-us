@@ -25692,6 +25692,49 @@ candidates:
   note: The same instructions say on page 1 that income excepted under sections 1402(a)(1) through (17) "is subject to
     NIIT", and the self-employment bullet in line 4b's list removes income taken into account in self-employment
     income.
+- id: us:additional-medicare-tax-se-threshold-wage-cross-reference
+  program: income-tax
+  years:
+    from: 2013
+    type: tax
+  question: Do wages reduce the Additional Medicare Tax threshold for self-employment income, given that section 1401(b)(2)(B)
+    points to "the tax imposed under section 3121(b)(2)", a paragraph that imposes no tax?
+  sources:
+  - kind: statute
+    citation: 26 U.S.C. 1401(b)(2)(B)
+    url: https://www.law.cornell.edu/uscode/text/26/1401#b_2_B
+  - kind: statute
+    citation: 26 U.S.C. 3101(b)(2)
+    url: https://www.law.cornell.edu/uscode/text/26/3101#b_2
+  - kind: statute
+    citation: 26 U.S.C. 3121(b)(2)
+    url: https://www.law.cornell.edu/uscode/text/26/3121#b_2
+  - kind: regulation
+    citation: 26 CFR 1.1401-1(d)(2)
+    url: https://www.law.cornell.edu/cfr/text/26/1.1401-1#d_2
+  - kind: form
+    citation: 2025 Form 8959, Part II, lines 8 to 13
+    url: https://www.irs.gov/pub/irs-prior/f8959--2025.pdf
+  readings:
+    statute: Section 1401(b)(2)(B) reduces the threshold by "wages taken into account in determining the tax imposed under
+      section 3121(b)(2)". Section 3121(b)(2) excludes certain domestic service by students from the definition of employment
+      and imposes no tax, so the words as printed identify no wages that reduce the threshold.
+    regulation: 26 CFR 1.1401-1(d)(2)(i) reduces the threshold by wages taken into account in determining Additional Medicare
+      Tax "under section 3101(b)(2)", the paragraph that imposes the 0.9 percent tax on wages. Form 8959 lines 9 to 11
+      subtract Medicare wages from the threshold.
+  example: In the regulation's Example 3, a single filer has $145,000 of self-employment income and $130,000 of wages. The
+    wages reduce the $200,000 threshold to $70,000, so the filer owes 0.9 percent of $75,000, or $675. With no reduction
+    the filer would owe $0.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/irs/tax/federal_income/additional_medicare_tax.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/9825
+  state: unreviewed
+  note: The formula adds wages to self-employment income and subtracts one threshold, which gives the regulation's result.
+    The printed cross-reference looks like a drafting error for section 3101(b)(2). The "Regulations are law" principle
+    in CONTRIBUTING.md supports the regulation.
 - id: us:part-d-lis-2015-contiguous-poverty-increment
   program: medicare-part-d-low-income-subsidy
   years:
