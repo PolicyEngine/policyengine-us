@@ -230,9 +230,7 @@ def test_the_three_variables_declare_current_law_reads():
     export_current_law_values saves exactly these."""
     system = Simulation(situation=texas_worker_situation()).tax_benefit_system
     declared = {
-        name
-        for name, variable in system.variables.items()
-        if variable.current_law_read
+        name for name, variable in system.variables.items() if variable.current_law_read
     }
     assert declared == {
         "medicaid_slcsp_state_denominator",

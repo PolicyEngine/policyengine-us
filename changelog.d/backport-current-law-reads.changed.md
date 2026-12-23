@@ -1,0 +1,1 @@
+Formulas that compare with current law read it through core's declared current-law calls, and three variables declare `current_law_read`, so current-law values supplied to a reform simulation are used for them. This needs policyengine-core 3.42.0 or later, other than 3.49.19 to 3.49.21. Results don't change.

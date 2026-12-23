@@ -1,7 +1,7 @@
 name: Pull request
 on:
   pull_request:
-    branches: [main]
+    branches: [main, release/2.177.x]
     # Draft and ready PRs both run CI, once per commit. Marking a draft ready,
     # or a PR draft, leaves the commit unchanged, so neither starts a run.
     types: [opened, synchronize, reopened]
