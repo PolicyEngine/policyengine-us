@@ -9,3 +9,6 @@ class care_and_support_payments_from_tax_filer(Variable):
     label = (
         "Amount of payments made by the tax filer for this person's care and support"
     )
+    # The same series as care_and_support_costs, so that the filer's share
+    # stays the same in later years.
+    uprating = "gov.bls.cpi.cpi_u"

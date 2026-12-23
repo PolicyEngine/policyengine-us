@@ -761,3 +761,118 @@
     # IRC 2(b)(1)(A)(ii) requires more than half the year.
     filing_status: HEAD_OF_HOUSEHOLD
     standard_deduction: 21_900
+
+- name: A mother makes the filer a head of household only if the filer provides over half of her support.
+  period: 2024
+  input:
+    people:
+      first: {age: 45, is_tax_unit_head: true, employment_income: 50_000}
+      mother_no_figures:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+      second: {age: 45, is_tax_unit_head: true, employment_income: 50_000}
+      mother_60_percent:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: 12_000
+        care_and_support_costs: 20_000
+      third: {age: 45, is_tax_unit_head: true, employment_income: 50_000}
+      mother_40_percent:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: 8_000
+        care_and_support_costs: 20_000
+    tax_units:
+      first_unit: {members: [first, mother_no_figures]}
+      second_unit: {members: [second, mother_60_percent]}
+      third_unit: {members: [third, mother_40_percent]}
+  output:
+    # IRC 2(b)(1)(B) needs a mother who is a dependent, and IRC 152(d)(1)(C)
+    # needs over half of 20,000 = more than 10,000. Rev. Proc. 2023-34 section
+    # 3.15: $21,900 for a head of household, $14,600 if single.
+    filing_status: [HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, SINGLE]
+    standard_deduction: [21_900, 21_900, 14_600]
+
+- name: A mother claimed under a multiple support agreement is a dependent but does not make the filer a head of household.
+  period: 2024
+  input:
+    people:
+      first: {age: 45, is_tax_unit_head: true, employment_income: 50_000}
+      mother_no_figures:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_claimed_under_multiple_support_agreement: true
+      second: {age: 45, is_tax_unit_head: true, employment_income: 50_000}
+      mother_45_percent:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_claimed_under_multiple_support_agreement: true
+        care_and_support_payments_from_tax_filer: 9_000
+        care_and_support_costs: 20_000
+      third: {age: 45, is_tax_unit_head: true, employment_income: 50_000}
+      mother_payments_without_costs:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_claimed_under_multiple_support_agreement: true
+        care_and_support_payments_from_tax_filer: 8_000
+    tax_units:
+      first_unit: {members: [first, mother_no_figures]}
+      second_unit: {members: [second, mother_45_percent]}
+      third_unit: {members: [third, mother_payments_without_costs]}
+  output:
+    # IRC 2(b)(3)(B)(ii) and 26 CFR 1.2-2(b)(4). The third filer's 8,000 is
+    # over half of the 2024 guideline for one person, 15,060 / 2 = 7,530. That
+    # guideline only estimates the costs, and an agreement applies only if no
+    # one person provided over half (IRC 152(d)(3)(A)).
+    is_qualifying_relative_dependent: [false, true, false, true, false, true]
+    filing_status: [SINGLE, SINGLE, SINGLE]
+    standard_deduction: [14_600, 14_600, 14_600]
+
+- name: A mother under an agreement does not make the filer a head of household when the support test is entered only for the father.
+  period: 2024
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true, employment_income: 50_000}
+      mother:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_claimed_under_multiple_support_agreement: true
+      father:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        tax_filer_provides_over_half_of_support: false
+    tax_units:
+      unit: {members: [filer, mother, father]}
+  output:
+    # The father fails IRC 152(d)(1)(C), so he is not a dependent. The mother
+    # is one only through 152(d)(3), which IRC 2(b)(3)(B)(ii) rules out.
+    is_qualifying_relative_dependent: [false, true, false]
+    filing_status: SINGLE
+    standard_deduction: 14_600
+
+- name: The filer's share of support does not affect a qualifying child.
+  period: 2024
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true, employment_income: 50_000}
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        care_and_support_payments_from_tax_filer: 8_000
+        care_and_support_costs: 20_000
+    tax_units:
+      unit: {members: [filer, child]}
+  output:
+    # IRC 2(b)(1)(A)(i) needs a qualifying child, and IRC 152(c)(1)(D) asks
+    # only whether the child paid over half of their own support.
+    is_qualifying_relative_dependent: [false, false]
+    filing_status: HEAD_OF_HOUSEHOLD
+    standard_deduction: 21_900

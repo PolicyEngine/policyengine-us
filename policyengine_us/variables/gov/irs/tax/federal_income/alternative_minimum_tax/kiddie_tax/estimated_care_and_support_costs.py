@@ -16,7 +16,9 @@ class estimated_care_and_support_costs(Variable):
         "subtracting scholarships, the education part is too high by the "
         "scholarship amount. The IRC 1(g) support test for filers uses the "
         "estimate only when care_and_support_costs is not entered; entering "
-        "that replaces it."
+        "that replaces it. The qualifying relative support test "
+        "(tax_filer_provides_over_half_of_support) uses the estimate only "
+        "when the filer's payments are entered without the costs."
     )
     definition_period = YEAR
     reference = (

@@ -167,3 +167,54 @@
     # NY Tax Law 616(a) allows $1,000 for each IRC 151(c) dependent.
     tax_unit_child_dependents: 1
     ny_exemptions: 2_000
+
+- name: New York gives no exemption for a person who fails the federal residence or support test.
+  period: 2024
+  input:
+    people:
+      first: {age: 45, is_tax_unit_head: true, employment_income: 50_000}
+      friend_all_year:
+        age: 70
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+      second: {age: 45, is_tax_unit_head: true, employment_income: 50_000}
+      friend_from_october:
+        age: 70
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+      third: {age: 45, is_tax_unit_head: true, employment_income: 50_000}
+      friend_40_percent:
+        age: 70
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        share_of_care_and_support_costs_paid_by_tax_filer: 0.4
+      fourth: {age: 45, is_tax_unit_head: true, employment_income: 50_000}
+      mother_40_percent:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        share_of_care_and_support_costs_paid_by_tax_filer: 0.4
+      fifth: {age: 45, is_tax_unit_head: true, employment_income: 50_000}
+      mother_under_agreement:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_claimed_under_multiple_support_agreement: true
+    tax_units:
+      first_unit: {members: [first, friend_all_year]}
+      second_unit: {members: [second, friend_from_october]}
+      third_unit: {members: [third, friend_40_percent]}
+      fourth_unit: {members: [fourth, mother_40_percent]}
+      fifth_unit: {members: [fifth, mother_under_agreement]}
+    households:
+      first_home: {members: [first, friend_all_year], state_code: NY}
+      second_home: {members: [second, friend_from_october], state_code: NY}
+      third_home: {members: [third, friend_40_percent], state_code: NY}
+      fourth_home: {members: [fourth, mother_40_percent], state_code: NY}
+      fifth_home: {members: [fifth, mother_under_agreement], state_code: NY}
+  output:
+    # Tax Law 616(a): $1,000 for each IRC 151(c) dependent. The second fails
+    # IRC 152(d)(2)(H); the third and fourth fail 152(d)(1)(C), at 40%; the
+    # fifth meets it through 152(d)(3).
+    ny_exemptions: [1_000, 0, 0, 0, 1_000]

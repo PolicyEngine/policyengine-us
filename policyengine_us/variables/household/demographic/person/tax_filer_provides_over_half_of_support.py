@@ -1,0 +1,61 @@
+from policyengine_us.model_api import *
+
+
+class tax_filer_provides_over_half_of_support(Variable):
+    value_type = bool
+    entity = Person
+    label = "Tax filer provides over half of this person's support"
+    definition_period = YEAR
+    # In a simulation where someone enters this variable, the people who don't
+    # get the default. True keeps them where no figures would put them.
+    default_value = True
+    documentation = """
+    Whether the tax filer provides over half of this person's support for the
+    year, as IRC 152(d)(1)(C) requires for a qualifying relative.
+
+    Enter care_and_support_payments_from_tax_filer and care_and_support_costs,
+    or their ratio, share_of_care_and_support_costs_paid_by_tax_filer. The
+    costs are support from every source, including the person's own money spent
+    on it, but not the scholarships of a filer's child who is a student (IRC
+    152(f)(5)). If only the filer's payments are entered, the model compares
+    them with estimated_care_and_support_costs.
+
+    If no support figure is entered, the model treats the test as met. The
+    estimate says what support costs, not who pays for it. The person's
+    income doesn't say either, because money they save isn't support. A share
+    entered as zero reads as not entered. If the filer provides nothing, enter
+    the costs without a payment.
+
+    A person claimed under a multiple support agreement
+    (is_claimed_under_multiple_support_agreement) doesn't meet the test,
+    whatever figures are entered, because an agreement applies only when no
+    one provides over half.
+
+    You can also enter this variable itself. Then enter it for every
+    dependent: an entry for one person sets everyone else in the simulation
+    to true, and the model ignores their figures. Enter true for a child whose
+    custodial parent released the claim to the filer, because IRC 152(e)
+    doesn't ask for the filer's own share to be over half.
+    """
+    reference = (
+        "https://www.law.cornell.edu/uscode/text/26/152#d_1_C",
+        "https://www.law.cornell.edu/uscode/text/26/152#d_3_A",
+        "https://www.law.cornell.edu/uscode/text/26/152#e",
+        "https://www.law.cornell.edu/cfr/text/26/1.152-1#a_2",
+        # PDF pages 19-21
+        "https://www.irs.gov/pub/irs-prior/p501--2025.pdf#page=19",
+    )
+
+    def formula(person, period, parameters):
+        threshold = parameters(period).gov.irs.dependent.support_share
+        reported_costs = person("care_and_support_costs", period)
+        estimated_costs = person("estimated_care_and_support_costs", period)
+        costs = where(reported_costs > 0, reported_costs, estimated_costs)
+        payments = person("care_and_support_payments_from_tax_filer", period)
+        share = person("share_of_care_and_support_costs_paid_by_tax_filer", period)
+        has_figures = (share > 0) | (reported_costs > 0) | (payments > 0)
+        over_half = where(share > 0, share > threshold, payments > threshold * costs)
+        # IRC 152(d)(3)(A): an agreement needs that no one person contributed
+        # over half, so an estimate of the costs can't show that the filer did.
+        under_agreement = person("is_claimed_under_multiple_support_agreement", period)
+        return (~has_figures | over_half) & ~under_agreement
