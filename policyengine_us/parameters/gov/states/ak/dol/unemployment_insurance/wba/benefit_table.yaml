@@ -24,8 +24,13 @@ description: Alaska provides this weekly benefit amount based on adjusted base-p
 #   with Axiom already holds it, update that entry, then refresh the pinned copy
 #   and remove or move its markers here in one PR.
 # - Any of them: update ak_ui's notes and, if this file stays, this comment.
-# - Section 10: update the $50,000 case in ak_ui_meets_requalifying_test.yaml. Its
-#   weekly benefit and annual benefit become $370 and $3,330.
+# - Section 10: in ak_ui_meets_requalifying_test.yaml, delete the two 2028 cases,
+#   whose prior amount is the 2027 maximum, and update the 2027 ones. The weekly
+#   and annual benefits become $370 and $3,330 for wages of $48,749.99 or more,
+#   and $206 and $1,854 for $21,250. Their maximums change too.
+# - Section 11: in the same file, the allowance of the 2027 spouses becomes $24 and
+#   their maximum $2,592. The 2028 spouses' allowance, weekly payment, maximum and
+#   annual benefit become $24, $231, $4,158 and $2,079.
 # - Section 10 or 11: update the 2027 two-dependent case in integration.yaml. Its
 #   weekly benefit, allowance, maximum and annual benefit become:
 #   - 10 refused, 11 approved: $276, $144, $9,240 and $3,780;

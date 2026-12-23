@@ -1,27 +1,38 @@
-# AS 23.20.381(g): a claimant paid in the prior benefit year needs wages for work
-# done since that year began of at least 8 x that year's weekly benefit amount.
+# AS 23.20.381(g): a claimant paid in the prior benefit year needs wages for work done
+# since that year began of at least 8 x that year's weekly benefit amount.
 #
-# Dates, for Cases 1 to 21, 23 and 24: the prior benefit year began Sunday, March 16,
+# Dates, for every 2026 case but Case 22: the prior benefit year began Sunday, March 16,
 # 2025, and the new claim takes effect Sunday, March 15, 2026. Its base period is
-# October 2024 to September 2025. Only October-December 2024 and January 1 to March
-# 15, 2025 can hold pay for work done before the prior year began, apart from late
-# pay. Pay for later work can fall in March-September 2025, inside the base period,
-# and in October 2025 to March 2026, after it. In these cases all base-period wages
-# were for work done and paid before March 16, 2025, except in Case 23's and 24's
-# first claim, and the pay since then was earned from October 2025 on.
+# October 2024 to September 2025. Only October-December 2024 and January 1 to March 15,
+# 2025 can hold pay for work done before the prior year began, apart from late pay. Pay
+# for later work can fall in March-September 2025, inside the base period, and in
+# October 2025 to March 2026, after it. Unless noted, a returning claimant's base-period
+# wages were all for work done and paid before March 16, 2025, and the pay since then
+# was earned from October 2025 on. Cases for other years give their own dates.
+#
+# Pay since the prior year began is the total when the new claim takes effect. Only Case
+# 20, its repeat in Case 33, and Case 26 add later pay. Pay entered as pay from any work
+# and not as insured wages is for work that unemployment insurance does not cover, such
+# as work for a church. Weekly earnings while claiming are from self-employment, except
+# in Case 21 and its repeat in Case 33. The regulation leaves self-employment out of the
+# test, so it is not in the pay entered.
 #
 # Wages, unless noted: 6,000 in October-December 2024 and 4,000 in January 1 to March
-# 15, 2025. The high quarter is under 90% of the 10,000 total, so the adjusted wages
-# are 10,000 too. The weekly benefit amount (WBA) is 56 + 30 steps of 2 = 116. 10,000
-# / 6,000 = 1.67 gives 18 weeks, so the maximum is 2,088. Ten weeks out of work pay
-# (10 - 1) x 116 = 1,044. The prior WBA is 248, so the test is 8 x 248 = 1,984.
+# 15, 2025. The high quarter is under 90% of the 10,000 total, so the adjusted wages are
+# 10,000 too. The weekly benefit amount (WBA) is 56 + 30 steps of 2 = 116. 10,000 /
+# 6,000 = 1.67 gives 18 weeks, so the maximum is 2,088. Ten weeks out of work pay (10 -
+# 1) x 116 = 1,044. The prior WBA is 248, so the test is 8 x 248 = 1,984.
 #
-# Cases 15, 16, 17 and 19 each fail an older test. Only the adjusted-wage test and
-# the record check can fail alone. Adjusted wages are never above actual wages, so
-# wages below 2,500 fail both minimums, and wages in one quarter make the adjusted
-# wages 0. In Cases 15 to 18 the pay since March 16, 2025 came from work that
-# unemployment insurance does not cover, so the claim cannot qualify on a later base
-# period.
+# Cases 15, 16, 17 and 19 each fail an older test. Only the adjusted-wage test and the
+# record check can fail alone. Adjusted wages are never above actual wages, so wages
+# below 2,500 fail both minimums, and wages in one quarter make the adjusted wages 0.
+# The pay since March 16, 2025 is for work that is not covered, so the claim cannot
+# qualify on a later base period.
+#
+# Cases 31 to 48 check the whole payment, once with the prior year marked in both
+# history inputs and once with it marked only as paid. In Cases 31, 32 and 35 to 42 the
+# claimants marked both ways come first, and in Cases 44 to 48 the spouse marked both
+# ways does.
 
 - name: Case 1, pay exactly 8 x the prior weekly benefit amount.
   period: 2026
@@ -396,8 +407,9 @@
     unemployment_insurance_prior_weekly_benefit_amount: 248
     unemployment_insurance_wages_since_prior_benefit_year: 1_984
   output:
-    # The job began November 23, 2025, 16 weeks before the new claim: 16 x 124 =
-    # 1,984. Weekly payable is 116 - 0.75 x (124 - 50) = 60.50, rounded up to 61.
+    # The job, for a church, began November 23, 2025, 16 weeks before the new claim: 16
+    # x 124 = 1,984 when the claim takes effect. The job goes on, but the test is
+    # already met. Weekly payable is 116 - 0.75 x (124 - 50) = 60.50, rounded up to 61.
     # (10 - 1) x 61 = 549.
     ak_ui_meets_requalifying_test: true
     ak_ui_monetarily_eligible: true
@@ -414,6 +426,7 @@
     weeks_unemployed: 10
     unemployment_insurance_received_in_prior_benefit_year: true
     unemployment_insurance_prior_weekly_benefit_amount: 370
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
     unemployment_insurance_wages_since_prior_benefit_year: 2_500
   output:
     # The prior year began Sunday, March 13, 2022, and this claim is the next one.
@@ -553,6 +566,18 @@
         ak_ui_high_quarter_wages: {2026: 6_000, 2027: 6_000}
         ak_ui_quarters_with_wages: {2026: 2, 2027: 2}
         weeks_unemployed: {2026: 0, 2027: 6}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 248}
+        unemployment_insurance_wages_since_prior_benefit_year:
+          2026: 1_500
+          2027: 1_984
+      person2:
+        ak_ui_base_period_wages: {2026: 10_000, 2027: 10_000}
+        ak_ui_high_quarter_wages: {2026: 6_000, 2027: 6_000}
+        ak_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        weeks_unemployed: {2026: 0, 2027: 6}
+        unemployment_insurance_has_prior_benefit_year: {2026: false}
         unemployment_insurance_received_in_prior_benefit_year: {2026: true}
         unemployment_insurance_prior_weekly_benefit_amount: {2026: 248}
         unemployment_insurance_wages_since_prior_benefit_year:
@@ -560,19 +585,20 @@
           2027: 1_984
     households:
       household:
-        members: [person1]
+        members: [person1, person2]
         state_code: {2026: AK, 2027: AK}
   output:
-    # The prior year began Sunday, November 2, 2025, and the new claim takes effect
-    # Sunday, November 1, 2026. Its base period is July 2025 to June 2026: 6,000 in
-    # July-September 2025 and 4,000 in October. Pay since November 2, 2025 is 1,500
-    # in July-October 2026 and 484 in January 2027. The claimant is then out of work
-    # for 6 weeks. The base-period wages are entered again, so the WBA stays 116; at
-    # these wages the 2026 and 2027 amounts agree. (6 - 1) x 116 = 580.
-    ak_ui_weekly_benefit_amount: 116
-    ak_ui_meets_requalifying_test: true
-    ak_ui_monetarily_eligible: true
-    ak_ui: 580
+    # The same claimant twice, marked in both inputs and marked only as paid. The prior
+    # year began Sunday, November 2, 2025, and the new claim takes effect Sunday,
+    # November 1, 2026. Its base period is July 2025 to June 2026: 6,000 in
+    # July-September 2025 and 4,000 in October. Pay since November 2, 2025 is 1,500 in
+    # July-October 2026 and 484 in January 2027. The claimant is then out of work for 6
+    # weeks. The base-period wages are entered again, so the WBA stays 116; at these
+    # wages the 2026 and 2027 amounts agree. (6 - 1) x 116 = 580.
+    ak_ui_weekly_benefit_amount: [116, 116]
+    ak_ui_meets_requalifying_test: [true, true]
+    ak_ui_monetarily_eligible: [true, true]
+    ak_ui: [580, 580]
 
 - name: Case 27, claim history entered for 2026 stays in the same dollars in 2027.
   period: 2027
@@ -583,6 +609,7 @@
         ak_ui_high_quarter_wages: {2026: 6_000, 2027: 6_000}
         ak_ui_quarters_with_wages: {2026: 2, 2027: 2}
         weeks_unemployed: {2026: 10, 2027: 10}
+        unemployment_insurance_has_prior_benefit_year: {2026: false}
         unemployment_insurance_received_in_prior_benefit_year: {2026: true}
         unemployment_insurance_prior_weekly_benefit_amount: {2026: 248}
         unemployment_insurance_wages_since_prior_benefit_year: {2026: 1_983.99}
@@ -591,23 +618,47 @@
         ak_ui_high_quarter_wages: {2026: 6_000, 2027: 6_000}
         ak_ui_quarters_with_wages: {2026: 2, 2027: 2}
         weeks_unemployed: {2026: 10, 2027: 10}
+        unemployment_insurance_has_prior_benefit_year: {2026: false}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 248}
+        unemployment_insurance_wages_since_prior_benefit_year: {2026: 1_984}
+      person3:
+        ak_ui_base_period_wages: {2026: 10_000, 2027: 10_000}
+        ak_ui_high_quarter_wages: {2026: 6_000, 2027: 6_000}
+        ak_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        weeks_unemployed: {2026: 10, 2027: 10}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 248}
+        unemployment_insurance_wages_since_prior_benefit_year: {2026: 1_983.99}
+      person4:
+        ak_ui_base_period_wages: {2026: 10_000, 2027: 10_000}
+        ak_ui_high_quarter_wages: {2026: 6_000, 2027: 6_000}
+        ak_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        weeks_unemployed: {2026: 10, 2027: 10}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
         unemployment_insurance_received_in_prior_benefit_year: {2026: true}
         unemployment_insurance_prior_weekly_benefit_amount: {2026: 248}
         unemployment_insurance_wages_since_prior_benefit_year: {2026: 1_984}
     households:
       household:
-        members: [person1, person2]
+        members: [person1, person2, person3, person4]
         state_code: {2026: AK, 2027: AK}
   output:
     # This checks only how entered values carry over, not one claim's real history.
     # The prior amount and the pay do not grow with incomes: 8 x 248 = 1,984, as in
-    # Cases 1 and 2. (10 - 1) x 116 = 1,044.
-    unemployment_insurance_received_in_prior_benefit_year: [true, true]
-    unemployment_insurance_prior_weekly_benefit_amount: [248, 248]
-    unemployment_insurance_wages_since_prior_benefit_year: [1_983.99, 1_984]
-    ak_ui_meets_requalifying_test: [false, true]
-    ak_ui_monetarily_eligible: [false, true]
-    ak_ui: [0, 1_044]
+    # Cases 1 and 2. (10 - 1) x 116 = 1,044. The first two are marked only as paid, and
+    # the last two in both inputs.
+    unemployment_insurance_received_in_prior_benefit_year: [true, true, true, true]
+    unemployment_insurance_prior_weekly_benefit_amount: [248, 248, 248, 248]
+    unemployment_insurance_wages_since_prior_benefit_year:
+      - 1_983.99
+      - 1_984
+      - 1_983.99
+      - 1_984
+    ak_ui_meets_requalifying_test: [false, true, false, true]
+    ak_ui_monetarily_eligible: [false, true, false, true]
+    ak_ui: [0, 1_044, 0, 1_044]
 
 - name: Case 28, the test applies in 2008, the first year with Alaska amounts.
   period: 2008
@@ -920,12 +971,13 @@
     # 1,984 or 1,983.99, against 8 x 248 = 1,984. The third entered only insured wages,
     # 1,984. The fourth's larger total is 1,500, though 1,000 + 1,500 would pass. The
     # fifth needs 8 x 370 = 2,960. The sixth left out the earlier amount, an incomplete
-    # entry, and fails. The weekly earnings are a job on top of that pay. 120 a week
-    # pays 116 - 0.75 x 70 = 63.50, rounded up to 64, and 33 x 64 = 2,112 is held to 18
-    # x 116 = 2,088. The fifth and sixth have quarters of 3,000, 3,000, 3,000 and 1,500,
-    # the last two of them earned since the earlier year began. 10,500 / 3,000 = 3.5
-    # gives 26 weeks. 100 a week pays 120 - 0.75 x 50 = 82.50, rounded up to 83, and 38
-    # x 83 = 3,154 is held to 26 x 120 = 3,120.
+    # entry, and fails. The weekly earnings are self-employment on top of that pay,
+    # below the 204.67 a week at which a WBA of 116 pays nothing. 120 a week pays 116 -
+    # 0.75 x 70 = 63.50, rounded up to 64, and 33 x 64 = 2,112 is held to 18 x 116 =
+    # 2,088. The fifth and sixth have quarters of 3,000, 3,000, 3,000 and 1,500, the
+    # last two of them earned since the earlier year began. 10,500 / 3,000 = 3.5 gives
+    # 26 weeks. 100 a week pays 120 - 0.75 x 50 = 82.50, rounded up to 83, and 38 x 83 =
+    # 3,154 is held to 26 x 120 = 3,120.
     ak_ui_meets_requalifying_test:
       - true
       - false
@@ -1064,39 +1116,39 @@
   input:
     people:
       person1:
-        ak_ui_base_period_wages: 10_000
-        ak_ui_high_quarter_wages: 6_000
+        ak_ui_base_period_wages: 42_000
+        ak_ui_high_quarter_wages: 21_000
         ak_ui_quarters_with_wages: 2
-        ak_ui_gross_weekly_earnings: 3_000
+        ak_ui_gross_weekly_earnings: 450
         weeks_unemployed: 10
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
-        unemployment_insurance_prior_weekly_benefit_amount: 248
-        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+        unemployment_insurance_prior_weekly_benefit_amount: 56
+        unemployment_insurance_wages_since_prior_benefit_year: 448
       person2:
-        ak_ui_base_period_wages: 10_000
-        ak_ui_high_quarter_wages: 6_000
+        ak_ui_base_period_wages: 42_000
+        ak_ui_high_quarter_wages: 21_000
         ak_ui_quarters_with_wages: 2
-        ak_ui_gross_weekly_earnings: 3_000
+        ak_ui_gross_weekly_earnings: 450
         weeks_unemployed: 10
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
-        unemployment_insurance_prior_weekly_benefit_amount: 248
-        unemployment_insurance_wages_since_prior_benefit_year: 1_983.99
+        unemployment_insurance_prior_weekly_benefit_amount: 56
+        unemployment_insurance_wages_since_prior_benefit_year: 447.99
       person3:
-        ak_ui_base_period_wages: 10_000
-        ak_ui_high_quarter_wages: 6_000
+        ak_ui_base_period_wages: 42_000
+        ak_ui_high_quarter_wages: 21_000
         ak_ui_quarters_with_wages: 2
-        ak_ui_gross_weekly_earnings: 3_000
+        ak_ui_gross_weekly_earnings: 450
         weeks_unemployed: 10
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
-        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_prior_weekly_benefit_amount: 56
       person4:
-        ak_ui_base_period_wages: 10_000
-        ak_ui_high_quarter_wages: 6_000
+        ak_ui_base_period_wages: 42_000
+        ak_ui_high_quarter_wages: 21_000
         ak_ui_quarters_with_wages: 2
-        ak_ui_gross_weekly_earnings: 3_000
+        ak_ui_gross_weekly_earnings: 450
         weeks_unemployed: 10
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
@@ -1119,13 +1171,13 @@
         unemployment_insurance_insured_wages_since_prior_benefit_year: 500
         unemployment_insurance_wages_since_prior_benefit_year: 1_983.99
       person7:
-        ak_ui_gross_weekly_earnings: 3_000
+        ak_ui_gross_weekly_earnings: 450
         weeks_unemployed: 10
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
-        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_prior_weekly_benefit_amount: 56
       person8:
-        ak_ui_gross_weekly_earnings: 3_000
+        ak_ui_gross_weekly_earnings: 450
         weeks_unemployed: 10
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
@@ -1155,36 +1207,36 @@
         unemployment_insurance_prior_weekly_benefit_amount: 370
         unemployment_insurance_insured_wages_since_prior_benefit_year: 2_960
       person12:
-        ak_ui_base_period_wages: 10_000
-        ak_ui_high_quarter_wages: 6_000
+        ak_ui_base_period_wages: 42_000
+        ak_ui_high_quarter_wages: 21_000
         ak_ui_quarters_with_wages: 2
-        ak_ui_gross_weekly_earnings: 3_000
+        ak_ui_gross_weekly_earnings: 450
         weeks_unemployed: 10
         unemployment_insurance_received_in_prior_benefit_year: true
-        unemployment_insurance_prior_weekly_benefit_amount: 248
-        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+        unemployment_insurance_prior_weekly_benefit_amount: 56
+        unemployment_insurance_wages_since_prior_benefit_year: 448
       person13:
-        ak_ui_base_period_wages: 10_000
-        ak_ui_high_quarter_wages: 6_000
+        ak_ui_base_period_wages: 42_000
+        ak_ui_high_quarter_wages: 21_000
         ak_ui_quarters_with_wages: 2
-        ak_ui_gross_weekly_earnings: 3_000
+        ak_ui_gross_weekly_earnings: 450
         weeks_unemployed: 10
         unemployment_insurance_received_in_prior_benefit_year: true
-        unemployment_insurance_prior_weekly_benefit_amount: 248
-        unemployment_insurance_wages_since_prior_benefit_year: 1_983.99
+        unemployment_insurance_prior_weekly_benefit_amount: 56
+        unemployment_insurance_wages_since_prior_benefit_year: 447.99
       person14:
-        ak_ui_base_period_wages: 10_000
-        ak_ui_high_quarter_wages: 6_000
+        ak_ui_base_period_wages: 42_000
+        ak_ui_high_quarter_wages: 21_000
         ak_ui_quarters_with_wages: 2
-        ak_ui_gross_weekly_earnings: 3_000
+        ak_ui_gross_weekly_earnings: 450
         weeks_unemployed: 10
         unemployment_insurance_received_in_prior_benefit_year: true
-        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_prior_weekly_benefit_amount: 56
       person15:
-        ak_ui_base_period_wages: 10_000
-        ak_ui_high_quarter_wages: 6_000
+        ak_ui_base_period_wages: 42_000
+        ak_ui_high_quarter_wages: 21_000
         ak_ui_quarters_with_wages: 2
-        ak_ui_gross_weekly_earnings: 3_000
+        ak_ui_gross_weekly_earnings: 450
         weeks_unemployed: 10
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 500
@@ -1204,12 +1256,12 @@
         unemployment_insurance_insured_wages_since_prior_benefit_year: 500
         unemployment_insurance_wages_since_prior_benefit_year: 1_983.99
       person18:
-        ak_ui_gross_weekly_earnings: 3_000
+        ak_ui_gross_weekly_earnings: 450
         weeks_unemployed: 10
         unemployment_insurance_received_in_prior_benefit_year: true
-        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_prior_weekly_benefit_amount: 56
       person19:
-        ak_ui_gross_weekly_earnings: 3_000
+        ak_ui_gross_weekly_earnings: 450
         weeks_unemployed: 10
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_wages_since_prior_benefit_year: 5_000
@@ -1262,15 +1314,16 @@
         state_code: AK
   output:
     # Eleven claimants marked both ways, then the same eleven marked only as paid. The
-    # first four earn 3,000 a week in self-employment while claiming, which pays nothing
-    # and does not count toward the test. They were paid 1,984, 1,983.99 or nothing for
-    # work since the earlier year began, against 1,984. The fourth was paid 5,000 but
-    # left out the earlier amount, an incomplete entry. The next five have no
-    # base-period wages, so they fail the base-period tests too. They were paid 1,984,
-    # 1,983.99 or nothing against 1,984; the eighth again left out the earlier amount;
-    # and the ninth entered only insured wages, 1,984. The last two also entered only
-    # insured wages: 1,983.99 against 1,984, and Case 13's 2,960 against 8 x 370, which
-    # pays 9 x 56 = 504.
+    # first four have two quarters of 21,000: 56 + 158 steps of 2 = 372, held to 370.
+    # Each earns 450 a week, below the 543.33 at which a WBA of 370 pays nothing: 370 -
+    # 0.75 x 400 = 70, and 9 x 70 = 630. The 450 does not count toward the test, 8 x 56
+    # = 448. They were paid 448, 447.99 or nothing for work since the earlier year
+    # began. The fourth was paid 5,000 but left out the earlier amount, an incomplete
+    # entry. The next five have no base-period wages, so they have no WBA and fail the
+    # base-period tests too. They were paid 1,984 or 1,983.99 against 1,984, or nothing
+    # against 448. The eighth again left out the earlier amount. The ninth entered only
+    # insured wages, 1,984. The last two also entered only insured wages: 1,983.99
+    # against 1,984, and Case 13's 2,960 against 8 x 370, which pays 9 x 56 = 504.
     ak_ui_meets_requalifying_test:
       - true
       - false
@@ -1318,7 +1371,7 @@
       - false
       - true
     ak_ui_weekly_benefit_amount:
-      - 116
+      - 370
       - 0
       - 0
       - 0
@@ -1329,7 +1382,7 @@
       - 0
       - 0
       - 56
-      - 116
+      - 370
       - 0
       - 0
       - 0
@@ -1341,18 +1394,7 @@
       - 0
       - 56
     ak_ui_weekly_payable:
-      - 0
-      - 0
-      - 0
-      - 0
-      - 0
-      - 0
-      - 0
-      - 0
-      - 0
-      - 0
-      - 56
-      - 0
+      - 70
       - 0
       - 0
       - 0
@@ -1363,7 +1405,18 @@
       - 0
       - 0
       - 56
-    ak_ui: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 504, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 504]
+      - 70
+      - 0
+      - 0
+      - 0
+      - 0
+      - 0
+      - 0
+      - 0
+      - 0
+      - 0
+      - 56
+    ak_ui: [630, 0, 0, 0, 0, 0, 0, 0, 0, 0, 504, 630, 0, 0, 0, 0, 0, 0, 0, 0, 0, 504]
 
 - name: Case 33, claimants above again, with the earlier year marked in both inputs.
   period: 2026
@@ -1442,7 +1495,17 @@
         unemployment_insurance_prior_weekly_benefit_amount: 248
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
         unemployment_insurance_wages_since_prior_benefit_year: 1_500
-      person9: # Case 13
+      person9: # Case 12
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 6_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_984
+        unemployment_insurance_wages_since_prior_benefit_year: 1_000
+      person10: # Case 13
         ak_ui_base_period_wages: 2_500
         ak_ui_high_quarter_wages: 1_250
         ak_ui_quarters_with_wages: 2
@@ -1451,7 +1514,7 @@
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_prior_weekly_benefit_amount: 370
         unemployment_insurance_wages_since_prior_benefit_year: 2_960
-      person10: # Case 14
+      person11: # Case 14
         ak_ui_base_period_wages: 2_500
         ak_ui_high_quarter_wages: 1_250
         ak_ui_quarters_with_wages: 2
@@ -1460,7 +1523,7 @@
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_prior_weekly_benefit_amount: 370
         unemployment_insurance_wages_since_prior_benefit_year: 2_959.99
-      person11: # Case 15
+      person12: # Case 15
         ak_ui_base_period_wages: 2_499.99
         ak_ui_high_quarter_wages: 1_250
         ak_ui_quarters_with_wages: 2
@@ -1469,7 +1532,7 @@
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_prior_weekly_benefit_amount: 248
         unemployment_insurance_wages_since_prior_benefit_year: 1_984
-      person12: # Case 16
+      person13: # Case 16
         ak_ui_base_period_wages: 3_000
         ak_ui_high_quarter_wages: 3_000
         ak_ui_quarters_with_wages: 1
@@ -1478,7 +1541,7 @@
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_prior_weekly_benefit_amount: 248
         unemployment_insurance_wages_since_prior_benefit_year: 1_984
-      person13: # Case 17
+      person14: # Case 17
         ak_ui_base_period_wages: 3_000
         ak_ui_high_quarter_wages: 2_750.01
         ak_ui_quarters_with_wages: 2
@@ -1487,7 +1550,7 @@
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_prior_weekly_benefit_amount: 248
         unemployment_insurance_wages_since_prior_benefit_year: 1_984
-      person14: # Case 18
+      person15: # Case 18
         ak_ui_base_period_wages: 3_000
         ak_ui_high_quarter_wages: 2_750
         ak_ui_quarters_with_wages: 2
@@ -1496,7 +1559,16 @@
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_prior_weekly_benefit_amount: 248
         unemployment_insurance_wages_since_prior_benefit_year: 1_984
-      person15: # Case 20
+      person16: # Case 19
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 0
+        ak_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person17: # Case 20
         ak_ui_base_period_wages: 10_000
         ak_ui_high_quarter_wages: 6_000
         ak_ui_quarters_with_wages: 2
@@ -1505,7 +1577,7 @@
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_prior_weekly_benefit_amount: 248
         unemployment_insurance_wages_since_prior_benefit_year: 1_984
-      person16: # Case 21
+      person18: # Case 21
         ak_ui_base_period_wages: 10_000
         ak_ui_high_quarter_wages: 6_000
         ak_ui_quarters_with_wages: 2
@@ -1515,7 +1587,7 @@
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_prior_weekly_benefit_amount: 248
         unemployment_insurance_wages_since_prior_benefit_year: 1_984
-      person17: # Case 22
+      person19: # Case 22
         ak_ui_base_period_wages: 2_500
         ak_ui_high_quarter_wages: 1_250
         ak_ui_quarters_with_wages: 2
@@ -1523,8 +1595,9 @@
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_prior_weekly_benefit_amount: 370
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
         unemployment_insurance_wages_since_prior_benefit_year: 2_500
-      person18: # Case 30
+      person20: # Case 30
         ak_ui_base_period_wages: 10_000
         ak_ui_high_quarter_wages: 6_000
         ak_ui_quarters_with_wages: 2
@@ -1554,10 +1627,13 @@
           - person16
           - person17
           - person18
+          - person19
+          - person20
         state_code: AK
   output:
-    # Each person repeats the claimant of the case named beside them, with
-    # the earlier year marked in both inputs. The result is the same.
+    # Each person repeats the claimant of the case named beside them, with the earlier
+    # year marked in both inputs. The result is the same. Case 12's pay and Case 19's
+    # wage record are wrong on purpose here too.
     ak_ui_meets_requalifying_test:
       - true # Case 1
       - false # Case 2
@@ -1567,12 +1643,14 @@
       - true # Case 9
       - true # Case 10
       - false # Case 11
+      - true # Case 12
       - true # Case 13
       - false # Case 14
       - true # Case 15
       - true # Case 16
       - true # Case 17
       - true # Case 18
+      - true # Case 19
       - true # Case 20
       - true # Case 21
       - false # Case 22
@@ -1586,12 +1664,14 @@
       - true # Case 9
       - true # Case 10
       - false # Case 11
+      - true # Case 12
       - true # Case 13
       - false # Case 14
       - false # Case 15
       - false # Case 16
       - false # Case 17
       - true # Case 18
+      - false # Case 19
       - true # Case 20
       - true # Case 21
       - false # Case 22
@@ -1605,12 +1685,14 @@
       - 1_044 # Case 9
       - 1_044 # Case 10
       - 0 # Case 11
+      - 1_044 # Case 12
       - 504 # Case 13
       - 0 # Case 14
       - 0 # Case 15
       - 0 # Case 16
       - 0 # Case 17
       - 504 # Case 18
+      - 0 # Case 19
       - 580 # Case 20
       - 549 # Case 21
       - 0 # Case 22
@@ -1678,3 +1760,1540 @@
     ak_ui_monetarily_eligible: [true, true, true, true, true, true]
     ak_ui_weekly_benefit_amount: [116, 116, 116, 116, 116, 116]
     ak_ui: [1_044, 1_044, 1_044, 1_044, 1_044, 1_044]
+
+- name: Case 35, the number of weeks and the maximum, at each step and a cent below.
+  period: 2026
+  input:
+    people:
+      person1:
+        ak_ui_base_period_wages: 9_000
+        ak_ui_high_quarter_wages: 6_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 41
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person2:
+        ak_ui_base_period_wages: 8_999.99
+        ak_ui_high_quarter_wages: 6_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 41
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person3:
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 5_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 41
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person4:
+        ak_ui_base_period_wages: 9_999.99
+        ak_ui_high_quarter_wages: 5_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 41
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person5:
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 4_000
+        ak_ui_quarters_with_wages: 3
+        weeks_unemployed: 41
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+      person6:
+        ak_ui_base_period_wages: 9_999.99
+        ak_ui_high_quarter_wages: 4_000
+        ak_ui_quarters_with_wages: 3
+        weeks_unemployed: 41
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_999.99
+      person7:
+        ak_ui_base_period_wages: 12_000
+        ak_ui_high_quarter_wages: 4_000
+        ak_ui_quarters_with_wages: 3
+        weeks_unemployed: 41
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_000
+      person8:
+        ak_ui_base_period_wages: 11_999.99
+        ak_ui_high_quarter_wages: 4_000
+        ak_ui_quarters_with_wages: 3
+        weeks_unemployed: 41
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_999.99
+      person9:
+        ak_ui_base_period_wages: 14_000
+        ak_ui_high_quarter_wages: 4_000
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 41
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 6_000
+      person10:
+        ak_ui_base_period_wages: 13_999.99
+        ak_ui_high_quarter_wages: 4_000
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 41
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_999.99
+      person11:
+        ak_ui_base_period_wages: 9_000
+        ak_ui_high_quarter_wages: 6_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 41
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person12:
+        ak_ui_base_period_wages: 8_999.99
+        ak_ui_high_quarter_wages: 6_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 41
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person13:
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 5_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 41
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person14:
+        ak_ui_base_period_wages: 9_999.99
+        ak_ui_high_quarter_wages: 5_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 41
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person15:
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 4_000
+        ak_ui_quarters_with_wages: 3
+        weeks_unemployed: 41
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+      person16:
+        ak_ui_base_period_wages: 9_999.99
+        ak_ui_high_quarter_wages: 4_000
+        ak_ui_quarters_with_wages: 3
+        weeks_unemployed: 41
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_999.99
+      person17:
+        ak_ui_base_period_wages: 12_000
+        ak_ui_high_quarter_wages: 4_000
+        ak_ui_quarters_with_wages: 3
+        weeks_unemployed: 41
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_000
+      person18:
+        ak_ui_base_period_wages: 11_999.99
+        ak_ui_high_quarter_wages: 4_000
+        ak_ui_quarters_with_wages: 3
+        weeks_unemployed: 41
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_999.99
+      person19:
+        ak_ui_base_period_wages: 14_000
+        ak_ui_high_quarter_wages: 4_000
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 41
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 6_000
+      person20:
+        ak_ui_base_period_wages: 13_999.99
+        ak_ui_high_quarter_wages: 4_000
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 41
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_999.99
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+          - person15
+          - person16
+          - person17
+          - person18
+          - person19
+          - person20
+        state_code: AK
+  output:
+    # 41 weeks out of work, 40 of them payable, so the maximum binds. Total wages /
+    # high-quarter wages are 9,000 / 6,000 = 1.5, 10,000 / 5,000 = 2, 10,000 / 4,000 =
+    # 2.5, 12,000 / 4,000 = 3 and 14,000 / 4,000 = 3.5, which give 18, 20, 22, 24 and 26
+    # weeks. After each comes the same claimant with a cent less in the lowest quarter.
+    # That drops the weeks to the step below, 16, 18, 20, 22 and 24, and the WBA by 2.
+    # WBA: 56 + 2 x 26 = 108, 56 + 2 x 30 = 116, 56 + 2 x 38 = 132 and 56 + 2 x 46 =
+    # 148. The maximum is the WBA x the weeks, so 18 x 108 = 1,944, 16 x 106 = 1,696 and
+    # so on. The wages of the first four are in October-December 2024 and January 1 to
+    # March 15, 2025. The next four also have covered wages in April-June 2025: 2,000,
+    # 1,999.99, 4,000 and 3,999.99. The last two have 4,000 then and 2,000 or 1,999.99
+    # in July-September. Those later wages are their insured wages since the earlier
+    # year began, above 8 x 248 = 1,984.
+    ak_ui_meets_requalifying_test:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+    ak_ui_monetarily_eligible:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+    ak_ui_weekly_benefit_amount:
+      - 108
+      - 106
+      - 116
+      - 114
+      - 116
+      - 114
+      - 132
+      - 130
+      - 148
+      - 146
+      - 108
+      - 106
+      - 116
+      - 114
+      - 116
+      - 114
+      - 132
+      - 130
+      - 148
+      - 146
+    ak_ui_max_weeks:
+      - 18
+      - 16
+      - 20
+      - 18
+      - 22
+      - 20
+      - 24
+      - 22
+      - 26
+      - 24
+      - 18
+      - 16
+      - 20
+      - 18
+      - 22
+      - 20
+      - 24
+      - 22
+      - 26
+      - 24
+    ak_ui_weekly_payable:
+      - 108
+      - 106
+      - 116
+      - 114
+      - 116
+      - 114
+      - 132
+      - 130
+      - 148
+      - 146
+      - 108
+      - 106
+      - 116
+      - 114
+      - 116
+      - 114
+      - 132
+      - 130
+      - 148
+      - 146
+    ak_ui_maximum_benefit_amount:
+      - 1_944
+      - 1_696
+      - 2_320
+      - 2_052
+      - 2_552
+      - 2_280
+      - 3_168
+      - 2_860
+      - 3_848
+      - 3_504
+      - 1_944
+      - 1_696
+      - 2_320
+      - 2_052
+      - 2_552
+      - 2_280
+      - 3_168
+      - 2_860
+      - 3_848
+      - 3_504
+    ak_ui:
+      - 1_944
+      - 1_696
+      - 2_320
+      - 2_052
+      - 2_552
+      - 2_280
+      - 3_168
+      - 2_860
+      - 3_848
+      - 3_504
+      - 1_944
+      - 1_696
+      - 2_320
+      - 2_052
+      - 2_552
+      - 2_280
+      - 3_168
+      - 2_860
+      - 3_848
+      - 3_504
+
+- name: Case 36, concentrated wages, records the check must sort, and wages of 21,250.
+  period: 2026
+  input:
+    people:
+      person1:
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 9_025
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person2:
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 9_000.01
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person3:
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 8_950
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person4:
+        ak_ui_base_period_wages: 12_000
+        ak_ui_high_quarter_wages: 1_500
+        ak_ui_quarters_with_wages: 8
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+      person5:
+        ak_ui_base_period_wages: 13_000
+        ak_ui_high_quarter_wages: 6_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person6:
+        ak_ui_base_period_wages: 21_250
+        ak_ui_high_quarter_wages: 12_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person7:
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 9_025
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person8:
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 9_000.01
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person9:
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 8_950
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person10:
+        ak_ui_base_period_wages: 12_000
+        ak_ui_high_quarter_wages: 1_500
+        ak_ui_quarters_with_wages: 8
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+      person11:
+        ak_ui_base_period_wages: 13_000
+        ak_ui_high_quarter_wages: 6_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person12:
+        ak_ui_base_period_wages: 21_250
+        ak_ui_high_quarter_wages: 12_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+        state_code: AK
+  output:
+    # The first three have 10,000 in two quarters. 9,025 and 9,000.01 are over 90% of
+    # it, so the adjusted wages are 10 x 975 = 9,750 and 10 x 999.99 = 9,999.90, and
+    # both give 56 + 2 x 29 = 114. 8,950 is under 90%, so 10,000 stands and the WBA is
+    # 116; 10 x 1,050 = 10,500 would give 120. 10,000 / 8,950 = 1.12 gives 16 weeks. The
+    # fourth has 1,500 in each of eight quarters, October 2023 to September 2025, in a
+    # base period extended for incapacity. The input asks for combined quarters, at most
+    # four; the model accepts eight, and this checks that it does. 3,000 of it was
+    # earned since the earlier year began. 56 + 2 x 38 = 132, and 12,000 / 1,500 = 8
+    # gives 26 weeks. The fifth's entries can't happen together: two quarters of at most
+    # 6,000 cannot hold 13,000. They are here so that only the record check fails. The
+    # sixth has quarters of 12,000 and 9,250. 56 + 2 x 75 = 206, where the 2027 table
+    # gives 207, and 21,250 / 12,000 = 1.77 gives 18 weeks. The others pay (10 - 1) x
+    # the WBA.
+    ak_ui_meets_requalifying_test:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+    ak_ui_monetarily_eligible:
+      - true
+      - true
+      - true
+      - true
+      - false
+      - true
+      - true
+      - true
+      - true
+      - true
+      - false
+      - true
+    ak_ui_weekly_benefit_amount:
+      - 114
+      - 114
+      - 116
+      - 132
+      - 0
+      - 206
+      - 114
+      - 114
+      - 116
+      - 132
+      - 0
+      - 206
+    ak_ui_max_weeks: [16, 16, 16, 26, 0, 18, 16, 16, 16, 26, 0, 18]
+    ak_ui_weekly_payable: [114, 114, 116, 132, 0, 206, 114, 114, 116, 132, 0, 206]
+    ak_ui_maximum_benefit_amount:
+      - 1_824
+      - 1_824
+      - 1_856
+      - 3_432
+      - 0
+      - 3_708
+      - 1_824
+      - 1_824
+      - 1_856
+      - 3_432
+      - 0
+      - 3_708
+    ak_ui: [1_026, 1_026, 1_044, 1_188, 0, 1_854, 1_026, 1_026, 1_044, 1_188, 0, 1_854]
+
+- name: Case 37, weekly earnings near the disregard and the limit, and no week claimed.
+  period: 2026
+  input:
+    people:
+      person1:
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 6_000
+        ak_ui_quarters_with_wages: 2
+        ak_ui_gross_weekly_earnings: 51
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person2:
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 6_000
+        ak_ui_quarters_with_wages: 2
+        ak_ui_gross_weekly_earnings: 54
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person3:
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 6_000
+        ak_ui_quarters_with_wages: 2
+        ak_ui_gross_weekly_earnings: 55.4
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person4:
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 6_000
+        ak_ui_quarters_with_wages: 2
+        ak_ui_gross_weekly_earnings: 204.66
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person5:
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 6_000
+        ak_ui_quarters_with_wages: 2
+        ak_ui_gross_weekly_earnings: 204.67
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person6:
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 6_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 0
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person7:
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 6_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 0
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+        unemployment_insurance_wages_since_prior_benefit_year: 1_983.99
+      person8:
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 6_000
+        ak_ui_quarters_with_wages: 2
+        ak_ui_gross_weekly_earnings: 51
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person9:
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 6_000
+        ak_ui_quarters_with_wages: 2
+        ak_ui_gross_weekly_earnings: 54
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person10:
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 6_000
+        ak_ui_quarters_with_wages: 2
+        ak_ui_gross_weekly_earnings: 55.4
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person11:
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 6_000
+        ak_ui_quarters_with_wages: 2
+        ak_ui_gross_weekly_earnings: 204.66
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person12:
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 6_000
+        ak_ui_quarters_with_wages: 2
+        ak_ui_gross_weekly_earnings: 204.67
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person13:
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 6_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 0
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person14:
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 6_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 0
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+        unemployment_insurance_wages_since_prior_benefit_year: 1_983.99
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+        state_code: AK
+  output:
+    # 51 a week leaves 116 - 0.75 x 1 = 115.25, rounded up to 116, where rounding to the
+    # nearest dollar gives 115. 54 leaves 116 - 0.75 x 4 = 113. 55.40 leaves 116 - 0.75
+    # x 5.40 = 111.95, rounded up to 112; dropping the 40 cents first would give 112.25
+    # and 113. 204.66 leaves 116 - 0.75 x 154.66 = 0.005, rounded up to 1. Over nine
+    # weeks these pay 1,044, 1,017, 1,008 and 9. 204.67 is just over the limit for a
+    # week of unemployment, 4/3 x 116 + 50 = 204.666..., so those weeks pay nothing. The
+    # sixth has claimed no week yet, so the waiting week takes nothing off. Nor has the
+    # seventh, who was paid 100 for covered work and 1,883.99 for other work, one cent
+    # short of 1,984.
+    ak_ui_meets_requalifying_test:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - false
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - false
+    ak_ui_monetarily_eligible:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - false
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - false
+    ak_ui_weekly_benefit_amount:
+      - 116
+      - 116
+      - 116
+      - 116
+      - 116
+      - 116
+      - 0
+      - 116
+      - 116
+      - 116
+      - 116
+      - 116
+      - 116
+      - 0
+    ak_ui_weekly_payable: [116, 113, 112, 1, 0, 116, 0, 116, 113, 112, 1, 0, 116, 0]
+    ak_ui_maximum_benefit_amount:
+      - 2_088
+      - 2_088
+      - 2_088
+      - 2_088
+      - 2_088
+      - 2_088
+      - 0
+      - 2_088
+      - 2_088
+      - 2_088
+      - 2_088
+      - 2_088
+      - 2_088
+      - 0
+    ak_ui: [1_044, 1_017, 1_008, 9, 0, 0, 0, 1_044, 1_017, 1_008, 9, 0, 0, 0]
+
+- name: Case 38, a missing prior amount with small base-period wages and high later pay.
+  period: 2026
+  input:
+    people:
+      person1:
+        ak_ui_base_period_wages: 2_500
+        ak_ui_high_quarter_wages: 1_250
+        ak_ui_quarters_with_wages: 2
+        ak_ui_gross_weekly_earnings: 60
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_600
+        unemployment_insurance_wages_since_prior_benefit_year: 30_000
+      person2:
+        ak_ui_base_period_wages: 2_500
+        ak_ui_high_quarter_wages: 1_250
+        ak_ui_quarters_with_wages: 2
+        ak_ui_gross_weekly_earnings: 60
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 370
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_600
+        unemployment_insurance_wages_since_prior_benefit_year: 30_000
+      person3:
+        ak_ui_base_period_wages: 200
+        ak_ui_high_quarter_wages: 190
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 370
+        unemployment_insurance_wages_since_prior_benefit_year: 2_959.99
+      person4:
+        ak_ui_base_period_wages: 2_500
+        ak_ui_high_quarter_wages: 1_250
+        ak_ui_quarters_with_wages: 2
+        ak_ui_gross_weekly_earnings: 60
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_600
+        unemployment_insurance_wages_since_prior_benefit_year: 30_000
+      person5:
+        ak_ui_base_period_wages: 2_500
+        ak_ui_high_quarter_wages: 1_250
+        ak_ui_quarters_with_wages: 2
+        ak_ui_gross_weekly_earnings: 60
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 370
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_600
+        unemployment_insurance_wages_since_prior_benefit_year: 30_000
+      person6:
+        ak_ui_base_period_wages: 200
+        ak_ui_high_quarter_wages: 190
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 370
+        unemployment_insurance_wages_since_prior_benefit_year: 2_959.99
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6]
+        state_code: AK
+  output:
+    # The first left out the earlier amount, an incomplete entry, and fails. From
+    # October 2025 on the first two were each paid 2,600 for covered work and 27,400 for
+    # other work, 30,000 in all. That is above 8 x any other number they enter: 8 x
+    # 2,600 = 20,800, 8 x 2,500 = 20,000 and 8 x 1,250 = 10,000. So reading one of those
+    # numbers in place of the missing amount would pass the claimant. It is also above 8
+    # x every weekly amount in the 2027 table, at most 3,760. The second entered 370,
+    # and 30,000 is above 2,960: 56 - 0.75 x 10 = 48.50, rounded up to 49, and 9 x 49 =
+    # 441. The third had base-period wages of only 190 and 10, too low for a claim, and
+    # is a cent short of 8 x 370 = 2,960. Wages below the prior amount do not lower the
+    # test.
+    ak_ui_meets_requalifying_test: [false, true, false, false, true, false]
+    ak_ui_monetarily_eligible: [false, true, false, false, true, false]
+    ak_ui_weekly_benefit_amount: [0, 56, 0, 0, 56, 0]
+    ak_ui_weekly_payable: [0, 49, 0, 0, 49, 0]
+    ak_ui: [0, 441, 0, 0, 441, 0]
+
+- name: Case 39, a prior amount of 470, the 2027 maximum, needs 3,760.
+  period: 2028
+  input:
+    people:
+      person1:
+        ak_ui_base_period_wages: 2_500
+        ak_ui_high_quarter_wages: 1_250
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 470
+        unemployment_insurance_wages_since_prior_benefit_year: 3_760
+      person2:
+        ak_ui_base_period_wages: 2_500
+        ak_ui_high_quarter_wages: 1_250
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 470
+        unemployment_insurance_wages_since_prior_benefit_year: 3_759.99
+      person3:
+        ak_ui_base_period_wages: 2_500
+        ak_ui_high_quarter_wages: 1_250
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 470
+        unemployment_insurance_wages_since_prior_benefit_year: 3_760
+      person4:
+        ak_ui_base_period_wages: 2_500
+        ak_ui_high_quarter_wages: 1_250
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 470
+        unemployment_insurance_wages_since_prior_benefit_year: 3_759.99
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: AK
+  output:
+    # The prior year began Sunday, March 28, 2027, at the 2027 maximum, and the new
+    # claim takes effect Sunday, March 26, 2028. Its base period is October 2026 to
+    # September 2027: 1,250 in October-December 2026 and 1,250 in January 1 to March 27,
+    # 2027. The pay since was earned from October 2027 to March 2028. 8 x 470 = 3,760,
+    # above 8 x the 2026 maximum of 370 = 2,960. WBA 56 for 20 weeks. (10 - 1) x 56 =
+    # 504.
+    ak_ui_meets_requalifying_test: [true, false, true, false]
+    ak_ui_monetarily_eligible: [true, false, true, false]
+    ak_ui_weekly_benefit_amount: [56, 0, 56, 0]
+    ak_ui_maximum_benefit_amount: [1_120, 0, 1_120, 0]
+    ak_ui: [504, 0, 504, 0]
+
+- name: Case 40, a prior amount of 44, the 2008 minimum, needs 352.
+  period: 2009
+  input:
+    people:
+      person1:
+        ak_ui_base_period_wages: 42_000
+        ak_ui_high_quarter_wages: 21_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 44
+        unemployment_insurance_wages_since_prior_benefit_year: 352
+      person2:
+        ak_ui_base_period_wages: 42_000
+        ak_ui_high_quarter_wages: 21_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 44
+        unemployment_insurance_wages_since_prior_benefit_year: 351.99
+      person3:
+        ak_ui_base_period_wages: 42_000
+        ak_ui_high_quarter_wages: 21_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 44
+      person4:
+        ak_ui_base_period_wages: 42_000
+        ak_ui_high_quarter_wages: 21_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 44
+        unemployment_insurance_wages_since_prior_benefit_year: 352
+      person5:
+        ak_ui_base_period_wages: 42_000
+        ak_ui_high_quarter_wages: 21_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 44
+        unemployment_insurance_wages_since_prior_benefit_year: 351.99
+      person6:
+        ak_ui_base_period_wages: 42_000
+        ak_ui_high_quarter_wages: 21_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 44
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6]
+        state_code: AK
+  output:
+    # The prior year began Sunday, March 16, 2008, at the 2008 minimum, and the new
+    # claim takes effect Sunday, March 15, 2009. Its base period is October 2007 to
+    # September 2008: 21,000 in October-December 2007 and 21,000 in January 1 to March
+    # 15, 2008. The pay since was earned from October 2008 to March 2009. 8 x 44 = 352,
+    # below 8 x the 2009 minimum of 56 = 448. The third had no pay since the prior year
+    # began; the new WBA of 370 is above 352 but is not pay. The WBA is 372 by the
+    # schedule, held to 370, where the 2008 maximum was 248. (10 - 1) x 370 = 3,330.
+    ak_ui_meets_requalifying_test: [true, false, false, true, false, false]
+    ak_ui_monetarily_eligible: [true, false, false, true, false, false]
+    ak_ui_weekly_benefit_amount: [370, 0, 0, 370, 0, 0]
+    ak_ui_maximum_benefit_amount: [7_400, 0, 0, 7_400, 0, 0]
+    ak_ui: [3_330, 0, 0, 3_330, 0, 0]
+
+- name: Case 41, the 2008 minimum wages, minimum and maximum weekly benefit amounts.
+  period: 2008
+  input:
+    people:
+      person1:
+        ak_ui_base_period_wages: 1_000
+        ak_ui_high_quarter_wages: 500
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person2:
+        ak_ui_base_period_wages: 999.99
+        ak_ui_high_quarter_wages: 500
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person3:
+        ak_ui_base_period_wages: 26_750
+        ak_ui_high_quarter_wages: 13_375
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person4:
+        ak_ui_base_period_wages: 1_000
+        ak_ui_high_quarter_wages: 500
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+        unemployment_insurance_wages_since_prior_benefit_year: 1_000
+      person5:
+        ak_ui_base_period_wages: 1_000
+        ak_ui_high_quarter_wages: 500
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person6:
+        ak_ui_base_period_wages: 999.99
+        ak_ui_high_quarter_wages: 500
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person7:
+        ak_ui_base_period_wages: 26_750
+        ak_ui_high_quarter_wages: 13_375
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person8:
+        ak_ui_base_period_wages: 1_000
+        ak_ui_high_quarter_wages: 500
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+        unemployment_insurance_wages_since_prior_benefit_year: 1_000
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+        state_code: AK
+  output:
+    # The first three have Case 28's dates: a prior year from Sunday, March 18, 2007, a
+    # claim from Sunday, March 16, 2008, and wages in October-December 2006 and January
+    # 1 to March 17, 2007. 1,000 in two quarters of 500 meets the 2008 minimum and gives
+    # a WBA of 44. 999.99 does not. 26,750 gives 44 + 2 x 103 = 250, held to 248. 9 x 44
+    # = 396 and 9 x 248 = 2,232. The fourth's prior year began Sunday, March 13, 2005.
+    # The claimant's only pay since then is 500 in April-June 2007 and 500 in
+    # July-September 2007, the whole base period: 1,000 < 8 x 248 = 1,984, so that claim
+    # fails.
+    ak_ui_meets_requalifying_test: [true, true, true, false, true, true, true, false]
+    ak_ui_monetarily_eligible: [true, false, true, false, true, false, true, false]
+    ak_ui_weekly_benefit_amount: [44, 0, 248, 0, 44, 0, 248, 0]
+    ak_ui_maximum_benefit_amount: [880, 0, 4_960, 0, 880, 0, 4_960, 0]
+    ak_ui: [396, 0, 2_232, 0, 396, 0, 2_232, 0]
+
+- name: Case 42, 2027 amounts for returning claimants.
+  period: 2027
+  input:
+    people:
+      person1:
+        ak_ui_base_period_wages: 50_000
+        ak_ui_high_quarter_wages: 25_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 370
+        unemployment_insurance_wages_since_prior_benefit_year: 2_960
+      person2:
+        ak_ui_base_period_wages: 50_000
+        ak_ui_high_quarter_wages: 25_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 370
+        unemployment_insurance_wages_since_prior_benefit_year: 2_959.99
+      person3:
+        ak_ui_base_period_wages: 48_750
+        ak_ui_high_quarter_wages: 25_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 370
+        unemployment_insurance_wages_since_prior_benefit_year: 2_960
+      person4:
+        ak_ui_base_period_wages: 48_749.99
+        ak_ui_high_quarter_wages: 25_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 370
+        unemployment_insurance_wages_since_prior_benefit_year: 2_960
+      person5:
+        ak_ui_base_period_wages: 21_250
+        ak_ui_high_quarter_wages: 12_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 370
+        unemployment_insurance_wages_since_prior_benefit_year: 2_960
+      person6:
+        ak_ui_base_period_wages: 50_000
+        ak_ui_high_quarter_wages: 25_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 370
+        unemployment_insurance_wages_since_prior_benefit_year: 2_960
+      person7:
+        ak_ui_base_period_wages: 50_000
+        ak_ui_high_quarter_wages: 25_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 370
+        unemployment_insurance_wages_since_prior_benefit_year: 2_959.99
+      person8:
+        ak_ui_base_period_wages: 48_750
+        ak_ui_high_quarter_wages: 25_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 370
+        unemployment_insurance_wages_since_prior_benefit_year: 2_960
+      person9:
+        ak_ui_base_period_wages: 48_749.99
+        ak_ui_high_quarter_wages: 25_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 370
+        unemployment_insurance_wages_since_prior_benefit_year: 2_960
+      person10:
+        ak_ui_base_period_wages: 21_250
+        ak_ui_high_quarter_wages: 12_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 370
+        unemployment_insurance_wages_since_prior_benefit_year: 2_960
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+        state_code: AK
+  output:
+    # Case 25's dates, for claimants marked both ways and then marked only as paid. The
+    # first two are Case 25's. The 2027 table gives 470 from 48,750, 469 from 48,500 and
+    # 207 from 21,250, where the 2026 schedule gives 206. 50,000 / 25,000 = 2 gives 20
+    # weeks; the other ratios are between 1.5 and 2 and give 18. Nine weeks pay 9 x 470
+    # = 4,230, 9 x 469 = 4,221 and 9 x 207 = 1,863.
+    ak_ui_meets_requalifying_test:
+      - true
+      - false
+      - true
+      - true
+      - true
+      - true
+      - false
+      - true
+      - true
+      - true
+    ak_ui_monetarily_eligible:
+      - true
+      - false
+      - true
+      - true
+      - true
+      - true
+      - false
+      - true
+      - true
+      - true
+    ak_ui_weekly_benefit_amount: [470, 0, 470, 469, 207, 470, 0, 470, 469, 207]
+    ak_ui_maximum_benefit_amount:
+      - 9_400
+      - 0
+      - 8_460
+      - 8_442
+      - 3_726
+      - 9_400
+      - 0
+      - 8_460
+      - 8_442
+      - 3_726
+    ak_ui: [4_230, 0, 4_230, 4_221, 1_863, 4_230, 0, 4_230, 4_221, 1_863]
+
+- name: Case 43, spouses marked in both inputs, one short and one at the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 6_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_983.99
+      person2:
+        age: 38
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 6_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      child1:
+        age: 6
+        is_tax_unit_dependent: true
+      child2:
+        age: 12
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, child1, child2]
+    households:
+      household:
+        members: [person1, person2, child1, child2]
+        state_code: AK
+  output:
+    # The returning claimants of Cases 23 and 24, with the earlier year marked in both
+    # inputs. The first gets nothing. The second meets 8 x 248 = 1,984; adding the
+    # allowance to the prior amount would ask for 8 x (248 + 48) = 2,368. 116 + 2 x 24 =
+    # 164 for up to 18 weeks, 2,952. (10 - 1) x 164 = 1,476.
+    ak_ui_meets_requalifying_test: [false, true, true, true]
+    ak_ui_monetarily_eligible: [false, true, false, false]
+    ak_ui_weekly_benefit_amount: [0, 116, 0, 0]
+    ak_ui_dependent_allowance: [0, 48, 0, 0]
+    ak_ui_max_weeks: [0, 18, 0, 0]
+    ak_ui_weekly_payable: [0, 164, 0, 0]
+    ak_ui_maximum_benefit_amount: [0, 2_952, 0, 0]
+    ak_ui: [0, 1_476, 0, 0]
+
+- name: Case 44, one child of 17, an older dependent, and partial benefits.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 6_000
+        ak_ui_quarters_with_wages: 2
+        ak_ui_gross_weekly_earnings: 100
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person2:
+        age: 38
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 6_000
+        ak_ui_quarters_with_wages: 2
+        ak_ui_gross_weekly_earnings: 100
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      child1:
+        age: 17
+        is_tax_unit_dependent: true
+      child2:
+        age: 18
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, child1, child2]
+    households:
+      household:
+        members: [person1, person2, child1, child2]
+        state_code: AK
+  output:
+    # The first spouse is marked in both inputs and the second only as paid. The
+    # dependent of 18 is too old to count, so each allowance is 24. 100 a week leaves
+    # 116 - 0.75 x 50 = 78.50, rounded up to 79, and the allowance is paid in full: 79 +
+    # 24 = 103. (10 - 1) x 103 = 927. The maximum is 18 x (116 + 24) = 2,520.
+    ak_ui_meets_requalifying_test: [true, true, true, true]
+    ak_ui_monetarily_eligible: [true, true, false, false]
+    ak_ui_weekly_benefit_amount: [116, 116, 0, 0]
+    ak_ui_dependent_allowance: [24, 24, 0, 0]
+    ak_ui_max_weeks: [18, 18, 0, 0]
+    ak_ui_weekly_payable: [103, 103, 0, 0]
+    ak_ui_maximum_benefit_amount: [2_520, 2_520, 0, 0]
+    ak_ui: [927, 927, 0, 0]
+
+- name: Case 45, four children, with the allowance held to three, up to the maximum.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 6_000
+        ak_ui_quarters_with_wages: 2
+        ak_ui_gross_weekly_earnings: 100
+        weeks_unemployed: 41
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      person2:
+        age: 38
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 6_000
+        ak_ui_quarters_with_wages: 2
+        ak_ui_gross_weekly_earnings: 100
+        weeks_unemployed: 41
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 248
+        unemployment_insurance_wages_since_prior_benefit_year: 1_984
+      child1:
+        age: 6
+        is_tax_unit_dependent: true
+      child2:
+        age: 10
+        is_tax_unit_dependent: true
+      child3:
+        age: 14
+        is_tax_unit_dependent: true
+      child4:
+        age: 17
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, child1, child2, child3, child4]
+    households:
+      household:
+        members: [person1, person2, child1, child2, child3, child4]
+        state_code: AK
+  output:
+    # The first spouse is marked in both inputs and the second only as paid. 3 x 24 = 72
+    # each. 79 + 72 = 151 a week, and 40 x 151 = 6,040 is held to 18 x (116 + 72) =
+    # 3,384.
+    ak_ui_meets_requalifying_test: [true, true, true, true, true, true]
+    ak_ui_monetarily_eligible: [true, true, false, false, false, false]
+    ak_ui_weekly_benefit_amount: [116, 116, 0, 0, 0, 0]
+    ak_ui_dependent_allowance: [72, 72, 0, 0, 0, 0]
+    ak_ui_max_weeks: [18, 18, 0, 0, 0, 0]
+    ak_ui_weekly_payable: [151, 151, 0, 0, 0, 0]
+    ak_ui_maximum_benefit_amount: [3_384, 3_384, 0, 0, 0, 0]
+    ak_ui: [3_384, 3_384, 0, 0, 0, 0]
+
+- name: Case 46, the 2027 allowance, and weekly earnings exactly at the limit.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        ak_ui_base_period_wages: 10_500
+        ak_ui_high_quarter_wages: 6_000
+        ak_ui_quarters_with_wages: 2
+        ak_ui_gross_weekly_earnings: 210
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 56
+        unemployment_insurance_wages_since_prior_benefit_year: 448
+      person2:
+        age: 38
+        ak_ui_base_period_wages: 10_500
+        ak_ui_high_quarter_wages: 6_000
+        ak_ui_quarters_with_wages: 2
+        ak_ui_gross_weekly_earnings: 210
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 56
+        unemployment_insurance_wages_since_prior_benefit_year: 448
+      child1:
+        age: 6
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, child1]
+    households:
+      household:
+        members: [person1, person2, child1]
+        state_code: AK
+  output:
+    # Case 25's dates, with 6,000 in October-December 2025 and 4,500 in January 1 to
+    # March 28, 2026. The first spouse is marked in both inputs and the second only as
+    # paid. 448 = 8 x 56; 8 x the allowance of 72 = 576 plays no part. The 2027 table
+    # gives 120 for 10,500, and the 2027 allowance is 72 for one child. 210 a week is
+    # exactly the limit for a week of unemployment, 4/3 x 120 + 50, so these weeks pay
+    # nothing, not even the allowance. The maximum is 18 x (120 + 72) = 3,456.
+    ak_ui_meets_requalifying_test: [true, true, true]
+    ak_ui_monetarily_eligible: [true, true, false]
+    ak_ui_weekly_benefit_amount: [120, 120, 0]
+    ak_ui_dependent_allowance: [72, 72, 0]
+    ak_ui_max_weeks: [18, 18, 0]
+    ak_ui_weekly_payable: [0, 0, 0]
+    ak_ui_maximum_benefit_amount: [3_456, 3_456, 0]
+    ak_ui: [0, 0, 0]
+
+- name: Case 47, 2027 amounts still apply in 2028.
+  period: 2028
+  input:
+    people:
+      person1:
+        age: 40
+        ak_ui_base_period_wages: 21_250
+        ak_ui_high_quarter_wages: 12_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 470
+        unemployment_insurance_wages_since_prior_benefit_year: 3_760
+      person2:
+        age: 38
+        ak_ui_base_period_wages: 21_250
+        ak_ui_high_quarter_wages: 12_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 470
+        unemployment_insurance_wages_since_prior_benefit_year: 3_760
+      child1:
+        age: 6
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, child1]
+    households:
+      household:
+        members: [person1, person2, child1]
+        state_code: AK
+  output:
+    # Case 39's dates, with 12,000 in October-December 2026 and 9,250 in January 1 to
+    # March 27, 2027. The first spouse is marked in both inputs and the second only as
+    # paid. 3,760 = 8 x 470. The table gives 207 for 21,250, and the allowance is 72:
+    # 279 a week. 18 x 279 = 5,022 and 9 x 279 = 2,511. The yearly increase in the
+    # maximum after 2027 is not modeled; it does not matter to a WBA of 207.
+    ak_ui_meets_requalifying_test: [true, true, true]
+    ak_ui_monetarily_eligible: [true, true, false]
+    ak_ui_weekly_benefit_amount: [207, 207, 0]
+    ak_ui_dependent_allowance: [72, 72, 0]
+    ak_ui_max_weeks: [18, 18, 0]
+    ak_ui_weekly_payable: [279, 279, 0]
+    ak_ui_maximum_benefit_amount: [5_022, 5_022, 0]
+    ak_ui: [2_511, 2_511, 0]
+
+- name: Case 48, a missing prior amount, with children.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 6_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+      person2:
+        age: 38
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 6_000
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+      child1:
+        age: 6
+        is_tax_unit_dependent: true
+      child2:
+        age: 12
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, child1, child2]
+    households:
+      household:
+        members: [person1, person2, child1, child2]
+        state_code: AK
+  output:
+    # The first spouse is marked in both inputs and the second only as paid. Neither
+    # entered the earlier amount, an incomplete entry, so both fail. The allowance, 48,
+    # is no substitute: 5,000 is above 8 x 48 = 384.
+    ak_ui_meets_requalifying_test: [false, false, true, true]
+    ak_ui_monetarily_eligible: [false, false, false, false]
+    ak_ui_weekly_benefit_amount: [0, 0, 0, 0]
+    ak_ui_dependent_allowance: [0, 0, 0, 0]
+    ak_ui_max_weeks: [0, 0, 0, 0]
+    ak_ui_weekly_payable: [0, 0, 0, 0]
+    ak_ui_maximum_benefit_amount: [0, 0, 0, 0]
+    ak_ui: [0, 0, 0, 0]
