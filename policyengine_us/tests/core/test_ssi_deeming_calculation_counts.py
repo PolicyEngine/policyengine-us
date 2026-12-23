@@ -67,6 +67,19 @@ def student_couple():
     }
 
 
+def student_parent():
+    """A blind child whose mother is a working student."""
+    return {
+        "mother": {
+            "age": 20,
+            "is_full_time_student": True,
+            "employment_income": 9_000,
+        },
+        "father": {"age": 23, "employment_income": 6_000},
+        "child": {"age": 2, "is_blind": True, "parents": (1, 2)},
+    }
+
+
 def situation(*households):
     """Each household is a state code and its people."""
     entities = ("tax_units", "spm_units", "families", "marital_units", "households")
@@ -144,11 +157,9 @@ def test_each_simulation_resolves_relationships_and_student_earnings_once(monkey
         assert counts and max(counts) == 1, name
 
 
-def test_formulas_share_the_relationship_rows():
-    """A formula that called these helpers itself would repeat them each month."""
-    simulation = Simulation(
-        situation=situation(("TX", family()), ("TX", student_couple())),
-    )
+def count_calls(*households):
+    """Function calls in calculating benefits, by function name."""
+    simulation = Simulation(situation=situation(*households))
     profile = cProfile.Profile()
     profile.enable()
     simulation.calculate("household_benefits", YEAR)
@@ -156,6 +167,14 @@ def test_formulas_share_the_relationship_rows():
     calls = Counter()
     for (_, _, name), (_, count, *_) in pstats.Stats(profile).stats.items():
         calls[name] += count
+    return calls
+
+
+def test_formulas_share_the_relationship_rows():
+    """A formula that called these helpers itself would repeat them each month."""
+    calls = count_calls(
+        ("TX", family()), ("TX", student_couple()), ("TX", student_parent())
+    )
     # The main simulation and the two itemization branches may each resolve
     # them once.
     assert 1 <= calls["_ssi_established_spouse_indices"] <= 3
@@ -164,6 +183,12 @@ def test_formulas_share_the_relationship_rows():
     # Each month's student earnings, not each earlier month again.
     assert 12 <= calls["ssi_student_earnings"] <= 36
     assert 12 <= calls["ineligible_spouse_income_after_support"] <= 60
+
+
+def test_virginia_shares_a_student_parents_earnings():
+    """Virginia's Medicaid adds up a parent's student earnings in its own way."""
+    calls = count_calls(("VA", student_parent()))
+    assert 12 <= calls["ssi_student_earnings"] <= 36
 
 
 @pytest.mark.parametrize(
@@ -178,9 +203,7 @@ def test_formulas_share_the_relationship_rows():
     ],
     ids=["parent", "dependent"],
 )
-def test_a_branch_that_changes_a_relationship_input_resolves_it_again(
-    people, name, changed
-):
+def test_a_changed_relationship_input_is_resolved_again(people, name, changed):
     people = situation(("TX", people))
     # In one default marital unit, no one is the spouse of their own dependent.
     del people["marital_units"]
@@ -202,6 +225,48 @@ def test_a_branch_that_changes_a_relationship_input_resolves_it_again(
     unchanged = rows(simulation)
     for row in ROWS:
         np.testing.assert_array_equal(unchanged[row], before[row], err_msg=row)
+    # Core drops what depends on a changed input only on a branch.
+    simulation.set_input(name, YEAR, changed)
+    after = rows(simulation)
+    for row in ROWS:
+        np.testing.assert_array_equal(after[row], expected[row], err_msg=row)
+
+
+@pytest.mark.parametrize("change", ["set", "deleted"])
+def test_ssi_uses_parent_ids_changed_after_a_tax_calculation(change):
+    """Adjusted gross income stores the parents' rows, which SSI reads too."""
+    people = family()
+    people["mother"]["employment_income"] = 60_000
+    people = situation(("TX", people))
+
+    def child_ssi(first=None, change=None):
+        simulation = Simulation(situation=people)
+        if first:
+            simulation.calculate(first, YEAR)
+        for name in ("parent_1_id", "parent_2_id"):
+            if change == "set":
+                simulation.set_input(name, YEAR, np.zeros(4))
+            elif change == "deleted":
+                simulation.delete_arrays(name, YEAR)
+        return simulation.calculate("ssi", YEAR)[2]
+
+    # Income is deemed to the child from the parents the ids name.
+    assert 0 < child_ssi() < child_ssi(change=change)
+    assert child_ssi("adjusted_gross_income", change) == child_ssi(change=change)
+
+
+def test_supplied_student_earnings_survive_a_later_input():
+    people = situation(("TX", student_couple()))
+    supplied = {f"{YEAR}-01": 123}
+    people["people"]["mother_0"]["ssi_student_earned_income"] = supplied
+    simulation = Simulation(situation=people)
+    simulation.calculate("ssi_student_earned_income", YEAR)
+    simulation.set_input("is_full_time_student", YEAR, np.zeros(2, dtype=bool))
+    january, february = (
+        simulation.calculate("ssi_student_earned_income", f"{YEAR}-{month}")[0]
+        for month in ("01", "02")
+    )
+    assert (january, february) == (123, 0)
 
 
 def test_allocations_are_resolved_only_for_recipients():

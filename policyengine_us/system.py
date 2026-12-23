@@ -7595,6 +7595,37 @@ class Microsimulation(
         _after_ltss_set_input(self, super().set_input, variable_name, period)
 
 
+# Person-level lookups that many formulas read in place of a helper function.
+_SHARED_PERSON_LOOKUPS = (
+    "co_resident_parent_1_index",
+    "co_resident_parent_2_index",
+    "ssi_co_resident_spouse_index",
+    "is_ssi_married",
+    "is_ssi_married_and_co_resident",
+    "ssi_student_earned_income",
+    "ssi_ineligible_spouse_student_earned_income",
+)
+
+
+def _drop_shared_person_lookups(simulation):
+    """Make the main simulation work out the shared lookups again.
+
+    Called when an input is set or deleted. Core then drops the calculated
+    values that may depend on it, but only on a branch. A lookup stored by one
+    calculation, such as adjusted gross income, would otherwise give the next
+    one, such as SSI, the parents from before the change. Supplied values stay.
+    """
+    if getattr(simulation, "parent_branch", None) is not None:
+        return
+    holders = getattr(simulation.populations.get("person"), "_holders", {})
+    used = [name for name in _SHARED_PERSON_LOOKUPS if name in holders]
+    for name in used:
+        holders[name]._drop_computed()
+    if used:
+        for key in [key for key in simulation._fast_cache if key[0] in used]:
+            del simulation._fast_cache[key]
+
+
 def _install_ltss_core_delete_hook():
     from functools import wraps
     from policyengine_core.holders import Holder
@@ -7701,6 +7732,7 @@ def _install_ltss_core_delete_hook():
                         if mask is not None:
                             saved_masks[check_p] = np.array(mask, copy=True)
             result = orig_set(self, variable_name, period, value)
+            _drop_shared_person_lookups(self)
             if not _is_ignored and not _is_noop:
                 _sync_ltss_marital_separation_set_input(
                     self, variable_name, period, value, raw_set_input=orig_set
@@ -7718,6 +7750,7 @@ def _install_ltss_core_delete_hook():
         @wraps(orig_del)
         def _delete_arrays_with_ltss_sync(self, variable, period=None):
             result = orig_del(self, variable, period)
+            _drop_shared_person_lookups(self)
             _sync_ltss_marital_separation_delete_arrays(self, variable, period)
             return result
 
