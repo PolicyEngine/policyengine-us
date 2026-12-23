@@ -1,3 +1,84 @@
+## [2.251.0] - 2026-12-23
+
+### Added
+
+- Apply Florida's requalifying pay test for a later unemployment insurance benefit year.
+
+
+## [2.250.3] - 2026-12-23
+
+### Fixed
+
+- Make a reform that repeals an above-the-line deduction, other than the one for losses, take effect in the federal and state rules that read it. Count only the amounts that were deducted: IRA contributions in the AGI surtax reform; IRA contributions and alimony in Alabama, and in Iowa net income from 2021; retirement contributions in Minnesota's homestead credit refund and Utah's homeowner's and renter's relief; and student loan interest in Minnesota's Social Security subtraction.
+
+
+## [2.250.2] - 2026-12-23
+
+### Fixed
+
+- Count Medicare Extra Help from any month in a Medicare Savings Program, instead of December alone. Fourteen other yearly rules now count reported SSI in any month, and SNAP, TANF or WIC where they list it. They cover energy, phone and internet discounts, weatherization, clean vehicle rebates, Pell Grants, and Arizona and DC income tax. Hawaii LIHEAP reads SSI in June and New York HEAP in January.
+
+
+## [2.250.1] - 2026-12-23
+
+### Fixed
+
+- Count the children that the American Family Act names, in both parts of its phase-out and in the Utah credit that follows the federal one. Keep each replaced variable's eligibility test in the state dependent exemption repeal, the owners' draw reform and Virginia HB979. Ask for one spouse's Social Security number, and nothing of the other, under the Family Security Act 2024.
+
+
+## [2.250.0] - 2026-12-23
+
+### Added
+
+- Apply New York's work requirement for a later unemployment insurance claim, read as ten times the earlier claim's weekly benefit rate.
+
+
+## [2.249.0] - 2026-12-23
+
+### Added
+
+- Deny refunds of the earned income, child and American Opportunity tax credits from 2026 when neither the filer nor a spouse on a joint return is a citizen or qualified alien.
+
+
+## [2.248.0] - 2026-12-23
+
+### Added
+
+- Apply Massachusetts's requalifying wage test for a later unemployment insurance benefit year.
+
+
+## [2.247.2] - 2026-12-23
+
+### Fixed
+
+- Require a federal return from a tax unit whose head or spouse has net earnings from self-employment of $400 or more (26 U.S.C. 6017).
+
+
+## [2.247.1] - 2026-12-23
+
+### Fixed
+
+- Apply New York's supplemental tax proviso for taxable income below the first table row (Tax Law 601(d-2) to (d-7)): the tax is the bracket rate times taxable income minus the table tax, times the phase-in fraction, instead of the fixed incremental benefit.
+
+
+## [2.247.0] - 2026-12-23
+
+### Fixed
+
+- Cap Colorado's Child Care Assistance Program payment for each eligible child at the county's reimbursement rate for that child's care, from CDEC's state-established licensed rates (October 2024 and October 2025) and each county's qualified exempt rates, and cap the parent fee at the reimbursement. The provider absorbs charges above the rate, so `childcare_expenses` and the Supplemental Poverty Measure's child care expense leave the family the capped fee for an eligible child's care. Each takes off only the write-off on charges it counts: `childcare_expenses` leaves after-school care out, along with the payment for it, and the Supplemental Poverty Measure reads the SPM unit's own bill. A reform that repeals the program also ends the write-off, and over a dataset a reform moves the reported payment by the change in both the payment and the write-off. The model had paid any charge in full.
+
+### Removed
+
+- Removed the Colorado Child Care Assistance Program parameter `parent_fee/part_time/full_time_equivalent_units`. The parent fee and the county rate now read one table, `rates/care_unit`.
+
+
+## [2.246.0] - 2026-12-23
+
+### Added
+
+- Apply Michigan's requalifying pay test for a later unemployment insurance benefit year, with a shared input for pay from any work since the prior benefit year began.
+
+
 ## [2.245.1] - 2026-12-23
 
 ### Fixed
