@@ -209,3 +209,27 @@
     pa_property_tax_or_rent_rebate_income: 49_000
     # The band's 380 is below 20% of rent, 0.2 * 12,000 = 2,400.
     pa_property_tax_or_rent_rebate: 380
+
+- name: Case 10, the 2026 rebate scale starts at zero income and ends one dollar above the limit.
+  period: 2026
+  input:
+    people:
+      # 20% of 10,000 of rent is 2,000, above every maximum rebate.
+      zero_income: {age: 65, ssi: 0, pa_ssp: 0, rent: 10_000}
+      at_limit: {age: 65, ssi: 0, pa_ssp: 0, rent: 10_000}
+      over_limit: {age: 65, ssi: 0, pa_ssp: 0, rent: 10_000}
+      further_over_limit: {age: 65, ssi: 0, pa_ssp: 0, rent: 10_000}
+    tax_units:
+      # Eligibility is set to true because the income limit also stops the rebate
+      # above 50,080, which would hide where the scale itself ends.
+      zero_income: {members: [zero_income], adjusted_gross_income: 0, pa_property_tax_or_rent_rebate_eligible: true}
+      at_limit: {members: [at_limit], adjusted_gross_income: 50_080, pa_property_tax_or_rent_rebate_eligible: true}
+      over_limit: {members: [over_limit], adjusted_gross_income: 50_081, pa_property_tax_or_rent_rebate_eligible: true}
+      further_over_limit: {members: [further_over_limit], adjusted_gross_income: 50_082, pa_property_tax_or_rent_rebate_eligible: true}
+    households:
+      zero_income: {members: [zero_income], state_code: PA}
+      at_limit: {members: [at_limit], state_code: PA}
+      over_limit: {members: [over_limit], state_code: PA}
+      further_over_limit: {members: [further_over_limit], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate: [1_000, 380, 0, 0]

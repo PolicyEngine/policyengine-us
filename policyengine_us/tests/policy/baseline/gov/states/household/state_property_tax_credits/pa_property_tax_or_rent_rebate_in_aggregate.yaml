@@ -1,6 +1,6 @@
 # Guards against pa_property_tax_or_rent_rebate being dropped from the 2026
-# state property tax credits aggregate again (it was accidentally removed and is
-# restored by this PR). The underlying rebate parameters have their own 2026
+# state property tax credits aggregate again. An earlier change removed it by
+# accident and #9006 restored it. The rebate parameters have their own 2026
 # values, so a qualifying 2026 household must flow through the year-keyed list.
 
 - name: PA rebate flows into the aggregate in 2026
