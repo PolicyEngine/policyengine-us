@@ -39,16 +39,17 @@ class medicaid_cost_if_enrolled(Variable):
         "multiplier scales the full mixed community anchor for those "
         "unflagged enrollees while identified HCBS_LTSS/LTSS recipients stay "
         "at 1.0x. Multiplies by "
-        "medicaid_slcsp_relative_cost_index (1.0 in household mode for "
+        "medicaid_slcsp_relative_cost_index (1.0 for the DISABLED cell, "
+        "whatever the index holds; 1.0 in household mode for "
         "trait-fixed household isolation #10835; within-cell normalized and "
         "baseline-frozen in dataset mode for #8669 weight-linearity, with "
         "has_esi applied outside the cell partition so stored-input linearity "
         "and cell sample sizes are preserved)."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1396a#a_25",
+        "https://uscode.house.gov/us/usc/t42/s1396a/#a-25",
         "https://www.ecfr.gov/current/title-42/section-433.139#p-433.139(b)(1)",
-        "https://www.law.cornell.edu/uscode/text/42/1396e",
+        "https://uscode.house.gov/us/usc/t42/s1396e/",
         # PDF pages 64-65, 69-71
         "https://www.macpac.gov/wp-content/uploads/2026/02/MACSTATS_Feb2026_WEB_508.pdf#page=64",
         # PDF pages 38-39, 43, 64
@@ -141,5 +142,13 @@ class medicaid_cost_if_enrolled(Variable):
         ).calibration.gov.hhs.medicaid.secondary_payer.esi_cost_multiplier
         payer_multiplier = where(esi_secondary_applies, esi_cost_multiplier, 1.0)
 
-        relative_index = person("medicaid_slcsp_relative_cost_index", period)
+        # Price the DISABLED cell at its anchor whatever the index holds: a
+        # stored or supplied index can predate the flat cell, and a reform that
+        # moves someone in from the Medicare dual cell keeps their baseline index.
+        in_disabled_cell = (cost_group == groups.DISABLED) & ~medicare_enrolled
+        relative_index = where(
+            in_disabled_cell,
+            1.0,
+            person("medicaid_slcsp_relative_cost_index", period),
+        )
         return base_per_enrollee * relative_index * payer_multiplier

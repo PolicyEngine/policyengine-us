@@ -1,0 +1,1 @@
+Count Connecticut's, Maryland's, Massachusetts's, New Jersey's, Vermont's and Washington's marketplace premium assistance as a household health benefit only for tax units that take up marketplace coverage.

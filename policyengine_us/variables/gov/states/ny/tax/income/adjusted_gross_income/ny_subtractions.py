@@ -25,6 +25,22 @@ class ny_subtractions(Variable):
         # Each subtraction applies only to amounts included in federal AGI.
         # Dependents' income is not in the filer's federal AGI; they report
         # it on their own return, so only the head's and spouse's count.
-        total_subtractions = tax_unit_non_dep_add(tax_unit, period, p.sources)
+        other_sources = [s for s in p.sources if s != "taxable_public_pension_income"]
+        total_subtractions = (
+            tax_unit_non_dep_add(tax_unit, period, other_sources)
+            if other_sources
+            else np.zeros(tax_unit.count, dtype=np.float32)
+        )
+        if "taxable_public_pension_income" in p.sources:
+            # N.Y. Tax Law § 612(c)(3) subtracts public pensions only to the
+            # extent includible in federal AGI (taxable_pension_income).
+            person = tax_unit.members
+            non_dependent = ~person("is_tax_unit_dependent", period)
+            public_pension = person("taxable_public_pension_income", period)
+            total_pension = person("taxable_pension_income", period)
+            public_subtraction = min_(max_(public_pension, 0), max_(total_pension, 0))
+            total_subtractions = total_subtractions + tax_unit.sum(
+                public_subtraction * non_dependent
+            )
         # Prevent negative subtractions from acting as additions
         return max_(0, total_subtractions)

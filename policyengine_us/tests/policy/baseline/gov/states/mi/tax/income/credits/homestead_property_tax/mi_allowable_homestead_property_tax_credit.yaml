@@ -1,6 +1,7 @@
 - name: not eligible
   period: 2022
   input:
+    state_code: MI
     mi_homestead_property_tax_credit_household_resource_exemption: 1_000
     mi_homestead_property_tax_credit_eligible: false
   output:
@@ -9,6 +10,7 @@
 - name: not senior, not disabled
   period: 2022
   input:
+    state_code: MI
     mi_homestead_property_tax_credit_household_resource_exemption: 2_000
     mi_homestead_property_tax_credit_eligible: true
   output: # 2000 * 0.6
@@ -17,6 +19,7 @@
 - name: senior, not eligible
   period: 2022
   input:
+    state_code: MI
     mi_household_resources: 31_251
     mi_homestead_property_tax_credit_household_resource_exemption: 1_000
     mi_is_senior_for_tax: true
@@ -27,6 +30,7 @@
 - name: senior, 100% credit
   period: 2022
   input:
+    state_code: MI
     mi_household_resources: 20_000
     mi_homestead_property_tax_credit_household_resource_exemption: 860
     mi_is_senior_for_tax: true
@@ -37,6 +41,7 @@
 - name: senior, 84% credit
   period: 2022
   input:
+    state_code: MI
     mi_household_resources: 25_000
     mi_homestead_property_tax_credit_household_resource_exemption: 1_300
     mi_is_senior_for_tax: true
@@ -47,6 +52,7 @@
 - name: disabled
   period: 2022
   input:
+    state_code: MI
     disabled_tax_unit_head_or_spouse: true
     mi_homestead_property_tax_credit_household_resource_exemption: 1_300
     mi_homestead_property_tax_credit_eligible: true
@@ -56,6 +62,7 @@
 - name: senior, disabled
   period: 2022
   input:
+    state_code: MI
     disabled_tax_unit_head_or_spouse: true
     mi_homestead_property_tax_credit_household_resource_exemption: 1_300
     mi_is_senior_for_tax: true
@@ -66,6 +73,7 @@
 - name: larger than max
   period: 2022
   input:
+    state_code: MI
     mi_homestead_property_tax_credit_household_resource_exemption: 2_800
     mi_homestead_property_tax_credit_eligible: true
   output: # 2800 * 0.6 > 1600
@@ -79,6 +87,7 @@
 - name: Case 1, 2025 edge case credit exactly at $1,900 cap.
   period: 2025
   input:
+    state_code: MI
     mi_homestead_property_tax_credit_household_resource_exemption: 3_167
     mi_homestead_property_tax_credit_eligible: true
   output:
@@ -89,6 +98,7 @@
 - name: Case 2, 2025 edge case credit $1,899 just below cap.
   period: 2025
   input:
+    state_code: MI
     mi_homestead_property_tax_credit_household_resource_exemption: 3_165
     mi_homestead_property_tax_credit_eligible: true
   output:
@@ -99,6 +109,7 @@
 - name: Case 3, 2025 edge case credit would exceed cap significantly.
   period: 2025
   input:
+    state_code: MI
     mi_homestead_property_tax_credit_household_resource_exemption: 5_000
     mi_homestead_property_tax_credit_eligible: true
   output:
@@ -109,6 +120,7 @@
 - name: Case 4, 2025 edge case senior at credit cap.
   period: 2025
   input:
+    state_code: MI
     mi_household_resources: 20_000
     mi_homestead_property_tax_credit_household_resource_exemption: 2_500
     mi_is_senior_for_tax: true
@@ -122,6 +134,7 @@
 - name: Case 5, 2025 edge case disabled at credit cap.
   period: 2025
   input:
+    state_code: MI
     disabled_tax_unit_head_or_spouse: true
     mi_homestead_property_tax_credit_household_resource_exemption: 2_500
     mi_homestead_property_tax_credit_eligible: true
@@ -133,6 +146,7 @@
 - name: Case 6, 2025 edge case zero exemption.
   period: 2025
   input:
+    state_code: MI
     mi_homestead_property_tax_credit_household_resource_exemption: 0
     mi_homestead_property_tax_credit_eligible: true
   output:
@@ -143,6 +157,7 @@
 - name: Case 7, 2025 edge case small exemption $100.
   period: 2025
   input:
+    state_code: MI
     mi_homestead_property_tax_credit_household_resource_exemption: 100
     mi_homestead_property_tax_credit_eligible: true
   output:

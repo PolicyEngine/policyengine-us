@@ -17,7 +17,7 @@ class major_purchase_sales_tax(Variable):
         "to the table amount."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/164#b_5_H",
+        "https://uscode.house.gov/us/usc/t26/s164/#b-5-H",
         # Instructions for Schedule A: the sales tax deduction worksheet
         # (line 7) and the instructions for worksheet line 7.
         # PDF pages 4, 6
