@@ -1,8 +1,8 @@
 """Invariants for Mississippi's health savings account adjustment.
 
 Mississippi excludes health savings account contributions from the account
-holder's gross income (Miss. Code Ann. § 71-9-11(3)), and Form 80-105 reports
-each spouse's adjustments in their own column. The model's deduction,
+holder's gross income (Miss. Code Ann. § 27-7-15(4)(aa)), and Form 80-105
+reports each spouse's adjustments in their own column. The model's deduction,
 `health_savings_account_ald`, is a tax-unit amount, so it must reach the
 members' Mississippi adjustments once, not once per member.
 
