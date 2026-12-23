@@ -24,7 +24,14 @@ def create_family_security_act_2024_ctc() -> Reform:
         unit = USD
         documentation = "Total value of the non-refundable and refundable portions of the Child Tax Credit."
         definition_period = YEAR
-        reference = "https://www.law.cornell.edu/uscode/text/26/24#a"
+        # Section 24(e)(1)(A) as the bill writes it asks for the Social Security
+        # number of one spouse, which ctc_qualifying_child tests. Current law
+        # also needs an identification number for the other spouse.
+        defined_for = None
+        reference = (
+            "https://www.law.cornell.edu/uscode/text/26/24#a",
+            "https://www.govinfo.gov/content/pkg/BILLS-118s5256is/pdf/BILLS-118s5256is.pdf#page=5",
+        )
 
         def formula(tax_unit, period, parameters):
             maximum_amount = tax_unit("ctc_maximum_with_arpa_addition", period)

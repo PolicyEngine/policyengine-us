@@ -1,0 +1,1 @@
+The American Family Act reform counts the same children for the full credit and the $2,000 minimum: dependents under 18 with a taxpayer identification number, and never the filer. Reforms that replace a variable now keep its eligibility test.

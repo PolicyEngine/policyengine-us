@@ -474,7 +474,117 @@
     tax_units: {tax_unit: {members: [head, own]}}
     households: {household: {members: [head, own], state_code: TX}}
   output:
-    ctc_qualifying_child_ignoring_filer_identification: [false, true]
+    # The newborn alone: 11 months x 360, plus 2,400 in the month of birth.
+    afa_specified_child: [false, true]
+    ctc_child_individual_maximum_arpa: [0, 6_360]
+    ctc: 6_360
+    refundable_ctc: 6_360
+
+- name: A 17-year-old filer without children gets no child credit
+  period: 2025
+  reforms: policyengine_us.reforms.congress.afa.afa_other_dependent_credit.afa_other_dependent_credit
+  input:
+    gov.contrib.congress.afa.in_effect: true
+    people:
+      head: {age: 17, is_tax_unit_head: true, is_tax_unit_dependent: false, employment_income: 8_000}
+    tax_units: {tax_unit: {members: [head]}}
+    households: {household: {members: [head], state_code: TX}}
+  output:
+    ctc: 0
+    refundable_ctc: 0
+
+- name: A child with an ITIN counts toward the floor
+  period: 2025
+  reforms: policyengine_us.reforms.congress.afa.afa_other_dependent_credit.afa_other_dependent_credit
+  input:
+    gov.contrib.congress.afa.in_effect: true
+    people:
+      head: {age: 30, is_tax_unit_head: true, employment_income: 200_000}
+      own: {age: 10, is_tax_unit_dependent: true, ssn_card_type: NONE, has_tin: true}
+    tax_units: {tax_unit: {members: [head, own]}}
+    households: {household: {members: [head, own], state_code: TX}}
+  output:
+    # Section 24A(e)(1) asks for the child's taxpayer identification number.
+    # 3,600 - 50 x 88 steps of 1,000 above 112,500 is below 2,000.
+    afa_specified_child: [false, true]
+    ctc: 2_000
+    refundable_ctc: 2_000
+
+- name: A child with an ITIN gets the full amount below the first threshold
+  period: 2025
+  reforms: policyengine_us.reforms.congress.afa.afa_other_dependent_credit.afa_other_dependent_credit
+  input:
+    gov.contrib.congress.afa.in_effect: true
+    people:
+      head: {age: 30, is_tax_unit_head: true, employment_income: 50_000}
+      own: {age: 10, is_tax_unit_dependent: true, ssn_card_type: NONE, has_tin: true}
+    tax_units: {tax_unit: {members: [head, own]}}
+    households: {household: {members: [head, own], state_code: TX}}
+  output:
+    ctc: 3_600
+    refundable_ctc: 3_600
+
+- name: A child with no identification number gets nothing
+  period: 2025
+  reforms: policyengine_us.reforms.congress.afa.afa_other_dependent_credit.afa_other_dependent_credit
+  input:
+    gov.contrib.congress.afa.in_effect: true
+    people:
+      head: {age: 30, is_tax_unit_head: true, employment_income: 50_000}
+      own: {age: 10, is_tax_unit_dependent: true, ssn_card_type: NONE, has_tin: false}
+    tax_units: {tax_unit: {members: [head, own]}}
+    households: {household: {members: [head, own], state_code: TX}}
+  output:
+    ctc: 0
+    refundable_ctc: 0
+    other_dependent_credit: 0
+
+- name: A filer with no identification number gets no credit
+  period: 2025
+  reforms: policyengine_us.reforms.congress.afa.afa_other_dependent_credit.afa_other_dependent_credit
+  input:
+    gov.contrib.congress.afa.in_effect: true
+    people:
+      head: {age: 30, is_tax_unit_head: true, employment_income: 50_000, ssn_card_type: NONE, has_tin: false}
+      own: {age: 10, is_tax_unit_dependent: true}
+      older: {age: 20, is_tax_unit_dependent: true}
+    tax_units: {tax_unit: {members: [head, own, older]}}
+    households: {household: {members: [head, own, older], state_code: TX}}
+  output:
+    # Sections 24A(e)(2) and 24B(e).
+    ctc: 0
+    refundable_ctc: 0
+    other_dependent_credit: 0
+
+- name: An adult dependent needs an identification number
+  period: 2025
+  reforms: policyengine_us.reforms.congress.afa.afa_other_dependent_credit.afa_other_dependent_credit
+  input:
+    gov.contrib.congress.afa.in_effect: true
+    people:
+      head: {age: 45, is_tax_unit_head: true, employment_income: 50_000}
+      numbered: {age: 20, is_tax_unit_dependent: true, ssn_card_type: NONE, has_tin: true}
+      unnumbered: {age: 21, is_tax_unit_dependent: true, ssn_card_type: NONE, has_tin: false}
+    tax_units: {tax_unit: {members: [head, numbered, unnumbered]}}
+    households: {household: {members: [head, numbered, unnumbered], state_code: TX}}
+  output:
+    other_dependent_credit_maximum: [0, 500, 0]
+    other_dependent_credit: 500
+
+- name: Idaho counts the same children with and without the reform
+  period: 2025
+  reforms: policyengine_us.reforms.congress.afa.afa_other_dependent_credit.afa_other_dependent_credit
+  input:
+    gov.contrib.congress.afa.in_effect: true
+    people:
+      head: {age: 30, is_tax_unit_head: true, employment_income: 50_000}
+      own: {age: 10, is_tax_unit_dependent: true}
+      other: {age: 8, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units: {tax_unit: {members: [head, own, other]}}
+    households: {household: {members: [head, own, other], state_code: ID}}
+  output:
+    afa_specified_child: [false, true, true]
+    id_ctc_qualifying_children: 1
 
 # The reform sets the $500 credit for other dependents to 0, and a filer with an
 # ITIN gets no federal child amount. Utah still counts the filer's child, as it
