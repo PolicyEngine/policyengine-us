@@ -53,14 +53,17 @@ class md_ui(Variable):
       Puerto Rico or the Virgin Islands. Counting work insured there is the
       model's choice. The statute says "earns", so include wages not yet paid.
       Include part-time wages earned while drawing benefits, and wages that
-      are also part of the new claim's base period. That year normally began
-      on the Sunday of the week its claim was filed (§ 8-101(d) and COMAR
-      09.32.02.03E(1)), or, for a transitional claim, on the day after the
-      year before it ended (09.32.02.03E(2)). Commissions, and tips reported
-      in writing to the employer, are wages (§ 8-101(z) and (aa)(2)). So is a
-      bonus (§ 8-101(aa)(2)), but the rule in the next point leaves out one
-      paid when a job ends. Including one paid while the job goes on is the
-      model's choice.
+      are also part of the new claim's base period. Commissions, and tips
+      reported in writing to the employer, are wages (§ 8-101(z) and (aa)(2)).
+      So is a bonus (§ 8-101(aa)(2)), but a later point leaves out one paid
+      when a job ends. Including one paid while the job goes on is the model's
+      choice.
+    - First day: count work from the day that year took effect. It is the
+      Sunday of the first week for which the valid claim was filed (§ 8-101(d)
+      and COMAR 09.32.02.03E(1)). That is normally the week of filing. If the
+      state backdated the claim (09.32.02.03D), use the earlier Sunday. A
+      transitional claim's year begins on the day after the year before it
+      ended (09.32.02.03E(2)).
     - Pay from the end of a job: leave out "Special pay, severance pay,
       vacation pay, holiday pay, or prior earnings paid to a claimant at or
       after separation from employment" (COMAR 09.32.02.17B). Special pay
@@ -71,16 +74,17 @@ class md_ui(Variable):
       special pay do count in md_ui_base_period_wages (09.32.02.15A), so the
       two amounts can differ.
     - Other pay to leave out: pay for work done before that year began;
-      self-employment income; pay for jobs that no state's unemployment
-      insurance law covers, such as work for a spouse or child, or by a child
-      under 21 for a parent (§ 8-215), and domestic work in a private home
-      unless the employer paid at least $1,000 in cash wages for such work in
-      some quarter of the current or preceding calendar year (§ 8-211). Pay as
-      an independent contractor is left out if the state is satisfied that the
-      worker is free from control over the work, is customarily in an
-      independent business of the same nature, and works outside the payer's
-      usual course of business or places of business (§ 8-205(a)). If any of
-      the three is missing, that section does not exclude the work.
+      self-employment income; and pay for jobs that no state's unemployment
+      insurance law covers. Maryland's law does not cover, for example, work
+      for a spouse or child, or by a child under 21 for a parent (§ 8-215), or
+      domestic work in a private home unless the employer paid at least $1,000
+      in cash wages for such work in some quarter of the current or preceding
+      calendar year (§ 8-211). Pay as an independent contractor is left out if
+      the state is satisfied that the worker is free from control over the
+      work, is customarily in an independent business of the same nature, and
+      works outside the payer's usual course of business or places of business
+      (§ 8-205(a)). If any of the three is missing, that section does not
+      exclude the work.
     - Payments the statute does not treat as wages, also to leave out
       (§ 8-101(aa)(3)): payments under an employer's plan for employees
       generally or a class of them on account of retirement, sickness or

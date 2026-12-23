@@ -2,8 +2,9 @@
 # insured wages earned since that year began of at least 10 x the new weekly
 # benefit amount, without the dependents' allowance.
 #
-# One history fits every case for 2026 unless its comment says otherwise. The
-# earlier benefit year began on Sunday, May 4, 2025, and paid benefits. The new
+# One history fits every case for 2026 unless its name or comment says otherwise, as
+# for first claims and for earlier years that paid nothing. The earlier
+# benefit year began on Sunday, May 4, 2025, and paid benefits. The new
 # claim takes effect on Sunday, May 10, 2026, so its base period is the four
 # quarters of 2025. The first quarter, and April 1 to May 3 of the second, hold pay
 # from before the earlier year began. The high quarter is the first, and the other
@@ -14,7 +15,8 @@
 # at most 430, and base-period wages / 36, rounded down.
 #
 # Cases 28 to 32 repeat earlier claimants under other ways of marking the earlier
-# year, with the dates and wages of the cases they name.
+# year, with the dates and wages of the cases they name. Case 33 fills in every
+# input the test ignores.
 
 - name: Case 1, wages exactly 10 x the new weekly benefit amount.
   period: 2026
@@ -497,7 +499,7 @@
     md_ui_meets_requalifying_test: [false, true]
     md_ui_monetarily_eligible: [false, true]
 
-- name: Case 22, a claim continued into 2027 with its base-period wages entered again keeps its test.
+- name: Case 22, a claim continued into 2027 with base-period wages entered again.
   period: 2027
   input:
     people:
@@ -516,7 +518,7 @@
     md_ui_weekly_benefit_amount: 150
     md_ui_meets_requalifying_test: true
 
-- name: Case 23, an earlier year that paid nothing, and pay that would have met the test.
+- name: Case 23, an unpaid earlier year, and pay that would have met the test.
   period: 2026
   input:
     people:
@@ -574,15 +576,16 @@
     # 1,499.99 < 1,500; 10 x 149.375 = 1,493.75 would pass.
     # Person 2: 3,600 / 24 = 150 and 5,399.99 / 36 = 149.99..., rounded down to 149.
     # 1,490 = 10 x 149; 10 x 149.99... would fail. 10 weeks x 149 = 1,490.
-    # Person 3: the 1,499.99 was all earned before the 10 weeks modeled here. After
-    # those weeks' earnings, 150 - (100 - 50) = 100 would be payable. The test
-    # multiplies the full 150: 1,499.99 < 1,500; 10 x 100 = 1,000 would pass.
+    # Person 3: the 1,499.99 was all earned before the 10 weeks modeled here, and the
+    # 100 a week is self-employment income, which is not covered. After it,
+    # 150 - (100 - 50) = 100 would be payable. The test multiplies the full 150:
+    # 1,499.99 < 1,500; 10 x 100 = 1,000 would pass.
     md_ui_weekly_benefit_amount: [150, 149, 150]
     md_ui_meets_requalifying_test: [false, true, false]
     md_ui_monetarily_eligible: [false, true, false]
     md_ui: [0, 1_490, 0]
 
-- name: Case 25, requalified claimants at the high-quarter minimum and at the earnings limit.
+- name: Case 25, claimants at the high-quarter minimum and at the earnings limit.
   period: 2026
   input:
     people:
@@ -651,7 +654,7 @@
     md_ui_maximum_benefit_amount: [11_050, 0]
     md_ui: [11_180, 0]
 
-- name: Case 27, a requalified parent with election judge pay in a week of part-time work.
+- name: Case 27, a parent with election judge pay in a week of part-time work.
   period: 2026
   input:
     people:
@@ -803,6 +806,14 @@
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
         md_ui_gross_weekly_earnings: 150
+      person15: # Case 14
+        md_ui_high_quarter_wages: 1_176
+        md_ui_base_period_wages: 1_800
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_300
     households:
       household:
         members:
@@ -820,6 +831,7 @@
           - person12
           - person13
           - person14
+          - person15
         state_code: MD
   output:
     # Each person repeats the claimant of the case named beside them, with both inputs
@@ -839,6 +851,7 @@
       - 150 # Case 24, person3
       - 50 # Case 25, person1
       - 150 # Case 25, person2
+      - 0 # Case 14
     md_ui_meets_requalifying_test:
       - true # Case 6
       - true # Case 7
@@ -854,6 +867,7 @@
       - false # Case 24, person3
       - true # Case 25, person1
       - true # Case 25, person2
+      - false # Case 14
     md_ui_monetarily_eligible:
       - true # Case 6
       - true # Case 7
@@ -869,6 +883,7 @@
       - false # Case 24, person3
       - true # Case 25, person1
       - true # Case 25, person2
+      - false # Case 14
     md_ui:
       - 1_000 # Case 6
       - 1_000 # Case 7
@@ -884,6 +899,7 @@
       - 0 # Case 24, person3
       - 500 # Case 25, person1
       - 0 # Case 25, person2
+      - 0 # Case 14
 
 - name: Case 29, parents above again, with the earlier year marked in both inputs.
   period: 2026
@@ -1088,6 +1104,13 @@
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
         md_ui_gross_weekly_earnings: 150
+      person11: # Case 14
+        md_ui_high_quarter_wages: 1_176
+        md_ui_base_period_wages: 1_800
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_300
     households:
       household:
         members:
@@ -1101,12 +1124,13 @@
           - person8
           - person9
           - person10
+          - person11
         state_code: MD
   output:
     # Each person repeats the claimant of the case named beside them, but the earlier
     # year paid nothing, so there is no test. Without a weekly benefit amount, persons 3
-    # to 5 still get nothing. Persons 6 and 8 now get 10 weeks x 150 = 1,500 and, after
-    # 100 of weekly earnings, 10 x (150 - (100 - 50)) = 1,000.
+    # to 5 and 11 still get nothing. Persons 6 and 8 now get 10 weeks x 150 = 1,500 and,
+    # after 100 of weekly earnings, 10 x (150 - (100 - 50)) = 1,000.
     md_ui_weekly_benefit_amount:
       - 100 # Case 6
       - 430 # Case 13
@@ -1118,6 +1142,7 @@
       - 150 # Case 24, person3
       - 50 # Case 25, person1
       - 150 # Case 25, person2
+      - 0 # Case 14
     md_ui_meets_requalifying_test:
       - true # Case 6
       - true # Case 13
@@ -1129,6 +1154,7 @@
       - true # Case 24, person3
       - true # Case 25, person1
       - true # Case 25, person2
+      - true # Case 14
     md_ui_monetarily_eligible:
       - true # Case 6
       - true # Case 13
@@ -1140,6 +1166,7 @@
       - true # Case 24, person3
       - true # Case 25, person1
       - true # Case 25, person2
+      - false # Case 14
     md_ui:
       - 1_000 # Case 6
       - 4_300 # Case 13
@@ -1151,6 +1178,7 @@
       - 1_000 # Case 24, person3
       - 500 # Case 25, person1
       - 0 # Case 25, person2
+      - 0 # Case 14
 
 - name: Case 32, parents above again, after an earlier year that paid nothing.
   period: 2026
@@ -1215,3 +1243,170 @@
       - 0 # child_26
       - 153 # claimant_27
       - 0 # child_27
+
+- name: Case 33, inputs the test ignores, and partial benefits up to the maximum.
+  period: 2026
+  input:
+    people:
+      person1:
+        md_ui_high_quarter_wages: 3_600
+        md_ui_base_period_wages: 5_400
+        md_ui_quarters_with_wages: 2
+        md_ui_gross_weekly_earnings: 75
+        weeks_unemployed: 32
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 430
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+      person2:
+        md_ui_high_quarter_wages: 3_600
+        md_ui_base_period_wages: 5_400
+        md_ui_quarters_with_wages: 2
+        md_ui_gross_weekly_earnings: 75
+        weeks_unemployed: 32
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 430
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_499.99
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+      person3:
+        md_ui_high_quarter_wages: 3_600
+        md_ui_base_period_wages: 5_400
+        md_ui_quarters_with_wages: 2
+        md_ui_gross_weekly_earnings: 75
+        weeks_unemployed: 32
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 50
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+      person4:
+        md_ui_high_quarter_wages: 3_600
+        md_ui_base_period_wages: 5_400
+        md_ui_quarters_with_wages: 2
+        md_ui_gross_weekly_earnings: 75
+        weeks_unemployed: 32
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 50
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_499.99
+        unemployment_insurance_wages_since_prior_benefit_year: 1_499.99
+      person5:
+        md_ui_high_quarter_wages: 3_600
+        md_ui_base_period_wages: 5_400
+        md_ui_quarters_with_wages: 2
+        md_ui_gross_weekly_earnings: 75
+        weeks_unemployed: 32
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 430
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+      person6:
+        md_ui_high_quarter_wages: 3_600
+        md_ui_base_period_wages: 5_400
+        md_ui_quarters_with_wages: 2
+        md_ui_gross_weekly_earnings: 75
+        weeks_unemployed: 32
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 430
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_499.99
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+      person7:
+        md_ui_high_quarter_wages: 3_600
+        md_ui_base_period_wages: 5_400
+        md_ui_quarters_with_wages: 2
+        md_ui_gross_weekly_earnings: 75
+        weeks_unemployed: 32
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 50
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+      person8:
+        md_ui_high_quarter_wages: 3_600
+        md_ui_base_period_wages: 5_400
+        md_ui_quarters_with_wages: 2
+        md_ui_gross_weekly_earnings: 75
+        weeks_unemployed: 32
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 50
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_499.99
+        unemployment_insurance_wages_since_prior_benefit_year: 1_499.99
+      person9:
+        md_ui_high_quarter_wages: 3_600
+        md_ui_base_period_wages: 5_400
+        md_ui_quarters_with_wages: 2
+        md_ui_gross_weekly_earnings: 75
+        weeks_unemployed: 32
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 430
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_499.99
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+      person10:
+        md_ui_high_quarter_wages: 3_600
+        md_ui_base_period_wages: 5_400
+        md_ui_quarters_with_wages: 2
+        md_ui_gross_weekly_earnings: 75
+        weeks_unemployed: 32
+        unemployment_insurance_prior_weekly_benefit_amount: 430
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_499.99
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+      person11:
+        md_ui_high_quarter_wages: 3_600
+        md_ui_base_period_wages: 5_400
+        md_ui_quarters_with_wages: 2
+        md_ui_gross_weekly_earnings: 75
+        weeks_unemployed: 32
+        unemployment_insurance_prior_weekly_benefit_amount: 430
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+        state_code: MD
+  output:
+    # Four claimants marked both ways, the same four only as paid, one whose earlier
+    # year paid nothing, and two with history left behind but no earlier year marked, an
+    # incomplete entry. The last three are not tested, whatever they earned. In each
+    # four, the first three have pay since May 4, 2025 of 5,000 from any work, of which
+    # 1,500, 1,499.99 or nothing is insured, and the fourth has only insured pay. Prior
+    # amounts of 430 or 50 change nothing. During the claim each has $75 a week of
+    # self-employment income: 150 - (75 - 50) = 125 a week. The 32 weeks from May 10 to
+    # December 19, 2026 pay 32 x 125 = 4,000, held to 26 x 150 = 3,900. The maximum is
+    # in dollars: 26 weeks at 125 would pay only 3,250.
+    md_ui_meets_requalifying_test:
+      - true
+      - false
+      - false
+      - false
+      - true
+      - false
+      - false
+      - false
+      - true
+      - true
+      - true
+    md_ui_monetarily_eligible:
+      - true
+      - false
+      - false
+      - false
+      - true
+      - false
+      - false
+      - false
+      - true
+      - true
+      - true
+    md_ui_weekly_benefit_amount: [150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150]
+    md_ui_weekly_payable: [125, 0, 0, 0, 125, 0, 0, 0, 125, 125, 125]
+    md_ui: [3_900, 0, 0, 0, 3_900, 0, 0, 0, 3_900, 3_900, 3_900]

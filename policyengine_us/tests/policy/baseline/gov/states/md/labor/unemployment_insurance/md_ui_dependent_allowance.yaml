@@ -149,7 +149,7 @@
 # needs 10 × $150 = $1,500 and has $1,499.99 from January to May 2026. The spouse's
 # first claim gives $2,400 / 24 = $100. The spouse receives $8 for the child, and
 # 10 × ($100 + $8) = $1,080.
-- name: A head who fails the requalifying test does not take the allowance from an eligible spouse
+- name: A head who fails the requalifying test leaves the allowance to the spouse
   period: 2026
   input:
     people:
@@ -242,7 +242,7 @@
 
 # The head is $0.01 short of $1,500 and the spouse claims no weeks, so neither
 # receives the $8.
-- name: A head who fails the requalifying test has no allowance when the spouse does not claim
+- name: A head who fails the requalifying test, with a spouse who does not claim
   period: 2026
   input:
     people:
@@ -283,12 +283,184 @@
         md_ui_dependent_allowance: 0
         md_ui: 0
 
+# § 8-910 again, with the parents' places changed. The spouse was paid in the benefit
+# year that began on May 4, 2025, and claims again on May 10, 2026. $2,400 / 24 = $100,
+# so the spouse needs 10 × $100 = $1,000 and has $999.99 from January to May 2026. The
+# head's first claim gives $150, and the head receives the $8: 10 × ($150 + $8) =
+# $1,580. The second family marks the spouse's earlier year in both inputs.
+- name: A spouse who fails the requalifying test leaves the allowance with the head
+  period: 2026
+  input:
+    people:
+      head_1:
+        age: 40
+        md_ui_high_quarter_wages: 3_600
+        md_ui_base_period_wages: 5_400
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+      spouse_1:
+        age: 38
+        md_ui_high_quarter_wages: 2_400
+        md_ui_base_period_wages: 3_600
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 999.99
+      child_1:
+        age: 10
+      head_2:
+        age: 40
+        md_ui_high_quarter_wages: 3_600
+        md_ui_base_period_wages: 5_400
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+      spouse_2:
+        age: 38
+        md_ui_high_quarter_wages: 2_400
+        md_ui_base_period_wages: 3_600
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 999.99
+      child_2:
+        age: 10
+    marital_units:
+      couple_1:
+        members: [head_1, spouse_1]
+      child_unit_1:
+        members: [child_1]
+      couple_2:
+        members: [head_2, spouse_2]
+      child_unit_2:
+        members: [child_2]
+    tax_units:
+      tax_unit_1:
+        members: [head_1, spouse_1, child_1]
+      tax_unit_2:
+        members: [head_2, spouse_2, child_2]
+    households:
+      household:
+        members: [head_1, spouse_1, child_1, head_2, spouse_2, child_2]
+        state_code: MD
+  output:
+    people:
+      head_1:
+        md_ui_meets_requalifying_test: true
+        md_ui_monetarily_eligible: true
+        md_ui_dependent_allowance: 8
+        md_ui_weekly_payable: 158
+        md_ui: 1_580
+      spouse_1:
+        md_ui_meets_requalifying_test: false
+        md_ui_monetarily_eligible: false
+        md_ui_weekly_benefit_amount: 100
+        md_ui_dependent_allowance: 0
+        md_ui_weekly_payable: 0
+        md_ui: 0
+      head_2:
+        md_ui_meets_requalifying_test: true
+        md_ui_monetarily_eligible: true
+        md_ui_dependent_allowance: 8
+        md_ui_weekly_payable: 158
+        md_ui: 1_580
+      spouse_2:
+        md_ui_meets_requalifying_test: false
+        md_ui_monetarily_eligible: false
+        md_ui_weekly_benefit_amount: 100
+        md_ui_dependent_allowance: 0
+        md_ui_weekly_payable: 0
+        md_ui: 0
+
+# The same two families, but the head claims no weeks. The $8 stays with the head as the
+# amount a week claimed would add, and with no weeks claimed nothing is paid. The spouse
+# is $0.01 short, so the allowance does not pass to the spouse.
+- name: A spouse who fails the requalifying test, with a head who does not claim
+  period: 2026
+  input:
+    people:
+      head_1:
+        age: 40
+        md_ui_high_quarter_wages: 3_600
+        md_ui_base_period_wages: 5_400
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 0
+      spouse_1:
+        age: 38
+        md_ui_high_quarter_wages: 2_400
+        md_ui_base_period_wages: 3_600
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 999.99
+      child_1:
+        age: 10
+      head_2:
+        age: 40
+        md_ui_high_quarter_wages: 3_600
+        md_ui_base_period_wages: 5_400
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 0
+      spouse_2:
+        age: 38
+        md_ui_high_quarter_wages: 2_400
+        md_ui_base_period_wages: 3_600
+        md_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 999.99
+      child_2:
+        age: 10
+    marital_units:
+      couple_1:
+        members: [head_1, spouse_1]
+      child_unit_1:
+        members: [child_1]
+      couple_2:
+        members: [head_2, spouse_2]
+      child_unit_2:
+        members: [child_2]
+    tax_units:
+      tax_unit_1:
+        members: [head_1, spouse_1, child_1]
+      tax_unit_2:
+        members: [head_2, spouse_2, child_2]
+    households:
+      household:
+        members: [head_1, spouse_1, child_1, head_2, spouse_2, child_2]
+        state_code: MD
+  output:
+    people:
+      head_1:
+        md_ui_monetarily_eligible: true
+        md_ui_dependent_allowance: 8
+        md_ui: 0
+      spouse_1:
+        md_ui_meets_requalifying_test: false
+        md_ui_monetarily_eligible: false
+        md_ui_weekly_benefit_amount: 100
+        md_ui_dependent_allowance: 0
+        md_ui_weekly_payable: 0
+        md_ui: 0
+      head_2:
+        md_ui_monetarily_eligible: true
+        md_ui_dependent_allowance: 8
+        md_ui: 0
+      spouse_2:
+        md_ui_meets_requalifying_test: false
+        md_ui_monetarily_eligible: false
+        md_ui_weekly_benefit_amount: 100
+        md_ui_dependent_allowance: 0
+        md_ui_weekly_payable: 0
+        md_ui: 0
+
 # Both parents make first claims on May 10, 2026, so § 8-910 does not apply. All of the
 # head's $16,000 was paid in the first quarter of 2025. That exceeds the highest line's
 # $15,480, but § 8-802 asks for wages in two quarters, so the head has no weekly benefit
 # amount. The spouse has $2,400 / 24 = $100, receives the $8 for the child, and gets
 # 10 × ($100 + $8) = $1,080.
-- name: A head with no weekly benefit amount does not take the allowance from an eligible spouse
+- name: A head with no weekly benefit amount leaves the allowance to the spouse
   period: 2026
   input:
     people:
@@ -334,7 +506,7 @@
 
 # The same family as in the first requalifying case above, with the earlier year marked
 # in both inputs. The result is the same.
-- name: A head who fails the requalifying test, marked in both inputs, does not take the allowance from an eligible spouse
+- name: A head marked in both inputs who fails leaves the allowance to the spouse
   period: 2026
   input:
     people:
@@ -384,7 +556,7 @@
 
 # The same family as in the last case with no weekly benefit amount, with an earlier
 # year that paid nothing. There is no test, and the result is the same.
-- name: A head with no weekly benefit amount and an unpaid earlier year does not take the allowance from an eligible spouse
+- name: A head with no weekly amount after an unpaid year leaves it to the spouse
   period: 2026
   input:
     people:
