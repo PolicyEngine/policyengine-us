@@ -357,7 +357,7 @@ def find_program(state, directory, benefit, eligibility, sources):
             for name in inputs
             if "quarter" in name
             and ("wage" in name or "earning" in name)
-            and not name.endswith("_quarters_with_wages")
+            and "_quarters_with_wages" not in name
             and name not in high_quarter + other_quarters
         ),
         base_period=every(BASE_PERIOD_SUFFIXES),

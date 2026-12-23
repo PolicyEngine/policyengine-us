@@ -1,0 +1,1 @@
+Count the repayment of excess advance premium tax credit (new input `excess_advance_ptc_repayment`) in the federal income tax before credits, so the child care credit and every other nonrefundable credit can offset it.
