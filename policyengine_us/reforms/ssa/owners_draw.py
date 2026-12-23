@@ -243,6 +243,8 @@ def create_owners_draw():
         def formula(person, period, parameters):
             if not _enabled(period, parameters):
                 return baseline_se_deduction.formula(person, period, parameters)
+            if not above_the_line(parameters, period, ["self_employment_tax_ald"]):
+                return 0
             p = parameters(period).gov
             deductible_tax = person("self_employment_tax", period)
             if not p.contrib.ssa.owners_draw.half_seca_deduction:
@@ -317,6 +319,8 @@ def create_owners_draw():
             return _qbi(person, period, parameters, passive_part=True)
 
     class ss_aime(baseline_aime):
+        defined_for = "ss_aime_eligible"
+
         def formula(person, period, parameters):
             supplied = person("ss_aime_input", period)
             computed = _compute_aime(
