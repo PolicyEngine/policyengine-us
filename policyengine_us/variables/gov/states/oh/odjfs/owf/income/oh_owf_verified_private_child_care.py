@@ -7,7 +7,6 @@ class oh_owf_verified_private_child_care(Variable):
     label = "Ohio OWF verified privately paid child care"
     unit = USD
     definition_period = MONTH
-    set_input = None
     defined_for = StateCode.OH
     reference = "https://codes.ohio.gov/ohio-administrative-code/rule-5101:1-23-20"
     documentation = (

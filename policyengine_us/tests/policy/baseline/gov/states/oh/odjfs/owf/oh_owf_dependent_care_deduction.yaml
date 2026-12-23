@@ -240,3 +240,90 @@
     oh_owf_dependent_care_deduction: [0, 0]
     oh_owf_countable_income: [125, 0]
     oh_owf: [396, 0]
+
+- name: A yearly child care amount is split into twelve equal months.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        tanf_gross_earned_income: 500
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        oh_owf_verified_private_child_care:
+          2026: 1_200
+    households:
+      household:
+        members: [parent, child]
+        state_code: OH
+  output:
+    # $1,200 / 12 = $100. Countable: ($500 - $250) x 50% - $100 = $25.
+    # Grant: $521 - $25 = $496.
+    oh_owf_dependent_care_deduction: 100
+    oh_owf_countable_income: 25
+    oh_owf: 496
+
+- name: A yearly adult care amount is split into twelve equal months.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        tanf_gross_earned_income: 500
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+      adult:
+        age: 68
+        is_incapable_of_self_care: true
+    spm_units:
+      payer:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        oh_owf_verified_private_adult_care:
+          2026: 1_200
+      other:
+        members: [adult]
+    households:
+      home:
+        members: [parent, child, adult]
+        state_code: OH
+  output:
+    # $1,200 / 12 = $100. Countable: ($500 - $250) x 50% - $100 = $25.
+    # Grant: $521 - $25 = $496.
+    oh_owf_dependent_care_deduction: [100, 0]
+    oh_owf_countable_income: [25, 0]
+    oh_owf: [496, 0]
+
+- name: Negative verified adult care cannot offset a child care payment.
+  period: 2026-01
+  input:
+    <<: *adult_family
+    spm_units:
+      spm_unit:
+        members: [parent, child, adult]
+        oh_owf_verified_private_adult_care: -100
+        oh_owf_verified_private_child_care: 100
+  output:
+    # $100 + max(-$100, $0) = $100. Countable: ($500 - $250) x 50% - $100 = $25.
+    oh_owf_dependent_care_deduction: 100
+    oh_owf_countable_income: 25
+
+- name: Child care and adult care are deducted together.
+  period: 2026-01
+  input:
+    <<: *adult_family
+    spm_units:
+      spm_unit:
+        members: [parent, child, adult]
+        oh_owf_verified_private_adult_care: 40
+        oh_owf_verified_private_child_care: 60
+  output:
+    # $60 + $40 = $100. Countable: ($500 - $250) x 50% - $100 = $25.
+    oh_owf_dependent_care_deduction: 100
+    oh_owf_countable_income: 25
