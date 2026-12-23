@@ -13,7 +13,7 @@ class tax_unit_qualified_passenger_vehicle_loan_interest(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/163#h_4_B_i",
+        "https://uscode.house.gov/us/usc/t26/s163/#h-4-B-i",
         # PDF pages 24, 28
         "https://www.govinfo.gov/content/pkg/FR-2026-09-08/pdf/2026-18219.pdf#page=24",
     )

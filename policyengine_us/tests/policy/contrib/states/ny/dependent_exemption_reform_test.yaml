@@ -111,3 +111,67 @@
     tax_units: {tax_unit: {members: [person_b, person_a, child1], filing_status: JOINT}}
     households: {household: {members: [person_b, person_a, child1], state_name: NY}}
   output: {ny_exemptions: 0}
+
+- name: Baseline New York exemptions cover qualifying relatives and adult children.
+  period: 2025
+  input: &ny_families
+    people:
+      first: {age: 50, is_tax_unit_head: true, employment_income: 50_000}
+      disabled_parent:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+      second: {age: 50, is_tax_unit_head: true, employment_income: 50_000}
+      parent:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+      third: {age: 50, is_tax_unit_head: true, employment_income: 50_000}
+      grandparent:
+        age: 90
+        is_tax_unit_dependent: true
+        is_grandparent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+      fourth: {age: 50, is_tax_unit_head: true, employment_income: 50_000}
+      mother:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+      adult_child:
+        age: 30
+        is_tax_unit_dependent: true
+        is_permanently_and_totally_disabled: true
+    tax_units:
+      one: {members: [first, disabled_parent]}
+      two: {members: [second, parent]}
+      three: {members: [third, grandparent]}
+      four: {members: [fourth, mother, adult_child]}
+    households:
+      one: {members: [first, disabled_parent], state_code: NY}
+      two: {members: [second, parent], state_code: NY}
+      three: {members: [third, grandparent], state_code: NY}
+      four: {members: [fourth, mother, adult_child], state_code: NY}
+  output:
+    ny_exemptions: [1_000, 1_000, 1_000, 2_000]
+
+- name: Activating the New York reform with defaults preserves all four exemption amounts.
+  period: 2025
+  reforms: policyengine_us.reforms.states.ny.dependent_exemption.ny_dependent_exemption_reform.ny_dependent_exemption_reform
+  input:
+    <<: *ny_families
+    gov.contrib.states.ny.dependent_exemption.in_effect: true
+  output:
+    ny_exemptions: [1_000, 1_000, 1_000, 2_000]
+
+- name: The New York reform applies its optional age limit to qualifying relatives too.
+  period: 2025
+  reforms: policyengine_us.reforms.states.ny.dependent_exemption.ny_dependent_exemption_reform.ny_dependent_exemption_reform
+  input:
+    <<: *ny_families
+    gov.contrib.states.ny.dependent_exemption.in_effect: true
+    gov.contrib.states.ny.dependent_exemption.age_limit.in_effect: true
+    gov.contrib.states.ny.dependent_exemption.age_limit.threshold: 71
+  output:
+    ny_exemptions: [1_000, 1_000, 0, 2_000]

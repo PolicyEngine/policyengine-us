@@ -8,7 +8,15 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 class co_ccap_child_activity_eligible(Variable):
     value_type = bool
     entity = Person
-    label = "Child meets Colorado CCAP eligibility and caretaker activity requirements"
+    label = "Child's caretakers meet the Colorado CCAP activity requirement"
+    documentation = (
+        "Annual earnings and hours count for every month that has no monthly "
+        "report, part-year work included, because annual data don't say which "
+        "months were worked. Care also continues between a seasonal worker's "
+        "seasons and through at least 13 weeks of job search (8 CCR 1403-1 "
+        "3.111(G)(3)(a), 3.112(C)(1)). The county verifies earnings against "
+        "hours. Without reported hours, the model takes earnings as work."
+    )
     definition_period = MONTH
     defined_for = StateCode.CO
     reference = (
@@ -34,8 +42,8 @@ class co_ccap_child_activity_eligible(Variable):
             (business_hours > 0) & (profit >= business_hours * minimum_wage)
         )
 
-        # Annual records approximate ongoing work for streams without monthly
-        # hours. Combined annual hours are an upper bound on each stream's hours.
+        # Annual records stand in for streams without monthly hours. Combined
+        # annual hours are an upper bound on each stream's hours.
         earnings = np.sum(
             [
                 max_(person(source, year), 0)
@@ -52,11 +60,7 @@ class co_ccap_child_activity_eligible(Variable):
         weeks_at_work = where(weeks > 0, min_(weeks, WEEKS_IN_YEAR), WEEKS_IN_YEAR)
         # Pre-response hours avoid a circular labor-supply dependency.
         annual_hours = person("weekly_hours_worked_before_lsr", year) * weeks_at_work
-        annual_work = (
-            (weeks_at_work == WEEKS_IN_YEAR)
-            & (annual_hours > 0)
-            & (earnings >= minimum_wage * annual_hours)
-        )
+        annual_work = (earnings > 0) & (earnings >= minimum_wage * annual_hours)
         works = verified_work | annual_work
 
         studies = person("co_ccap_in_eligible_education", year) & (
@@ -71,13 +75,12 @@ class co_ccap_child_activity_eligible(Variable):
         active = present & (works | studies | other_activity)
         blocking = present & ~active & ~person("co_ccap_incapacitated", period)
 
-        eligible_child = person("co_ccap_child_eligible", period)
-        low_income = child_caretakers_meet_activity(
+        caretakers_active = child_caretakers_meet_activity(
             person, year, active, blocking, p.states.co.ccap.age_limit
         )
         child_welfare = person("co_ccap_child_welfare_activity_waiver", period)
         stabilization = person.spm_unit("co_ccap_homelessness_stabilization", period)
-        return eligible_child & (low_income | child_welfare | stabilization)
+        return caretakers_active | child_welfare | stabilization
 
 
 def child_caretakers_meet_activity(person, year, active, blocking, child_age_limit):

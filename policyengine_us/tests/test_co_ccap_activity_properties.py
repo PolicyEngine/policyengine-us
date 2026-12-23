@@ -3,14 +3,14 @@
 8 CCR 1403-1 section 3.111(B)(1) requires caretakers to take part in an eligible
 activity, and (D) and (E) say which households qualify.
 
-1. Work with annual inputs requires recorded hours for ongoing work and earnings
-   at or above the federal minimum wage (3.111(G)(1)(b) and (G)(2)(d)).
+1. Work with annual inputs requires earnings at or above the federal minimum
+   wage for any reported hours (3.111(G)(1)(b) and (G)(2)(d)).
    Reported college, secondary school and technical enrollment can qualify
    (3.111(G)(4)). Without the exempt paths,
    a household qualifies when a caretaker is in an activity and every other
    caretaker is in an activity or incapacitated (3.111(D)(1)(c), 3.111(E)).
-2. No family without the requirement receives a subsidy: co_ccap_eligible implies
-   co_ccap_activity_eligible, and co_ccap_subsidy is zero without it.
+2. No family without the requirement receives a subsidy: co_ccap_eligible and
+   co_ccap_subsidy are both zero without it.
 3. Raising a caretaker's earnings never removes eligibility while hours stay the
    same.
 4. An adult who files separately, claims no eligible child and isn't named by the
@@ -120,7 +120,8 @@ def simulate(
 
 
 def activity_eligible(simulation):
-    return bool(simulation.calculate("co_ccap_activity_eligible", MONTH)[0])
+    # The child passes every other test, so the count turns on the caretakers.
+    return bool(simulation.calculate("co_ccap_eligible_children", MONTH)[0])
 
 
 def in_activity(caretaker):
@@ -133,7 +134,7 @@ def in_activity(caretaker):
         caretaker.get(flag, False)
         for flag in ("student", "part_time", "secondary", "technical")
     )
-    works = weeks == WEEKS_IN_YEAR and caretaker["hours"] > 0 and earnings >= floor
+    works = earnings > 0 and earnings >= floor
     return studies or works
 
 

@@ -10,8 +10,8 @@ class is_tax_unit_spouse(Variable):
     label = "Spouse of tax unit"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/152#c_3",
-        "https://www.law.cornell.edu/uscode/text/26/7703#a_2",
+        "https://uscode.house.gov/us/usc/t26/s152/#c-3",
+        "https://uscode.house.gov/us/usc/t26/s7703/#a-2",
     )
 
     def formula(person, period, parameters):

@@ -1,0 +1,148 @@
+- name: An attributed bill for a court-supervised 18-year-old counts alongside after-school care
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, is_full_time_college_student: true}
+      teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_under_court_supervision: true
+        is_in_k12_school: true
+        after_school_expenses: 3_000
+    spm_units:
+      family:
+        members: [parent, teen]
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+        co_ccap_aggregate_childcare_for_eligible_children: true
+        co_ccap_eligible: true
+        co_ccap_parent_fee: 0
+    households:
+      home: {members: [parent, teen], state_code: CO}
+  output:
+    # Twelve months of $500 in regular care and $250 after school count. The
+    # $750 a month is below Adams County's school-age rate, 37.33 x 260 / 12
+    # = $808.82.
+    co_ccap_subsidy: 9_000
+    household_child_care_subsidies: 9_000
+
+- name: The county rate caps an attributed bill for a court-supervised 18-year-old
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      parent: {age: 40, employment_income_before_lsr: 30_000}
+      teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_under_court_supervision: true
+        is_in_k12_school: true
+        after_school_expenses: 3_000
+    spm_units:
+      family:
+        members: [parent, teen]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+        co_ccap_aggregate_childcare_for_eligible_children: true
+        co_ccap_eligible: true
+        co_ccap_parent_fee: 1_200
+    households:
+      home: {members: [parent, teen], state_code: CO}
+  output:
+    # Adams County pays a school-age child's center $37.33 x 260 = $9,705.80 a
+    # year, less the $1,200 fee, and the provider absorbs the rest of the
+    # $15,000.
+    co_ccap_subsidy: 8_505.80
+    child_care_charges_providers_absorb: 5_294.20
+    household_child_care_subsidies: 8_505.80
+    # $15,000 - $8,505.80 - $5,294.20, the fee.
+    spm_unit_capped_work_childcare_expenses: 1_200
+
+- name: An attributed bill for a court-supervised 18-year-old counts without after-school care
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, is_full_time_college_student: true}
+      teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_under_court_supervision: true
+        is_in_k12_school: true
+    spm_units:
+      family:
+        members: [parent, teen]
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+        co_ccap_aggregate_childcare_for_eligible_children: true
+        co_ccap_eligible: true
+        co_ccap_parent_fee: 0
+    households:
+      home: {members: [parent, teen], state_code: CO}
+  output:
+    co_ccap_subsidy: 6_000
+    household_child_care_subsidies: 6_000
+
+- name: An attributed bill counts for a 19-year-old whose authorization continues
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, is_full_time_college_student: true}
+      teen:
+        age: 19
+        is_tax_unit_dependent: true
+        is_under_court_supervision: true
+        is_in_k12_school: true
+        after_school_expenses: 3_000
+        co_ccap_child_has_authorized_care: true
+    spm_units:
+      family:
+        members: [parent, teen]
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+        co_ccap_aggregate_childcare_for_eligible_children: true
+        co_ccap_eligible: true
+        co_ccap_parent_fee: 0
+    households:
+      home: {members: [parent, teen], state_code: CO}
+  output:
+    # The ordinary allocation gives a 19-year-old none of the $6,000 bill.
+    pre_subsidy_childcare_expenses: [0, 0]
+    co_ccap_subsidy: 9_000
+    household_child_care_subsidies: 9_000
+
+- name: Only the months with an attributed Colorado bill replace the ordinary allocation
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, is_full_time_college_student: true}
+      teen:
+        age: 19
+        is_tax_unit_dependent: true
+        is_under_court_supervision: true
+        after_school_expenses: 3_000
+    spm_units:
+      family:
+        members: [parent, teen]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+        co_ccap_aggregate_childcare_for_eligible_children: {2026-09: true}
+        co_child_care_subsidies: 15_000
+    households:
+      home: {members: [parent, teen], state_code: CO}
+  output:
+    # The ordinary allocation gives a 19-year-old none of the bill, so
+    # $12,000 / 12 counts for September plus all $3,000 of after-school care.
+    household_child_care_subsidies: 4_000
+
+- name: An attributed bill replaces charges already allocated to a younger child
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, is_full_time_college_student: true}
+      child: {age: 3}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+        co_ccap_aggregate_childcare_for_eligible_children: true
+        co_child_care_subsidies: 15_000
+    households:
+      home: {members: [parent, child], state_code: CO}
+  output:
+    # The child's $12,000 allocation and the family's bill are the same bill.
+    household_child_care_subsidies: 12_000

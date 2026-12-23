@@ -1,6 +1,42 @@
-- name: In 2023, the total expenses is 2_400, and parent fee is 800, the subsidy would be 1_400.
+# Without a county, provider type, rating or schedule, the county rate reads
+# an Adams County center at Tier 1 & Tier 2, full time, five days a week
+# (5 x 52 / 12 = 21.67 days a month). From October 2025 Adams pays $44.24 a
+# day for a child from 36 months to 6 years ($958.53 a month) and $37.33 for a
+# school-age child ($808.82); from October 2024, and in earlier months, $42.77
+# for a child from 36 months to 6 years ($926.68).
+
+- name: Case 1, in 2023, a child's $2,200 of charges less an $800 parent fee leaves $1,400.
   period: 2023
   input:
+    people:
+      parent:
+        age: 30
+        is_full_time_college_student: true
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 1_000
+        after_school_expenses: 1_200
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        co_ccap_parent_fee: 800
+        co_ccap_eligible: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: CO
+  output:
+    # $183.33 of charges a month falls below the $926.68 county rate.
+    co_ccap_subsidy: 1_400
+
+- name: Case 1b, with flat inputs, in 2023, a child's $2,200 of charges less an $800 parent fee leaves $1,400.
+  period: 2023
+  input:
+    state_code: CO
+    age: 4
+    co_ccap_child_activity_eligible: true
+    is_tax_unit_dependent: true
     pre_subsidy_childcare_expenses: 1_000
     after_school_expenses: 1_200
     co_ccap_parent_fee: 800
@@ -8,36 +44,557 @@
   output:
     co_ccap_subsidy: 1_400
 
-- name: In 2022, the total annual expenses is 28_800, and parent fee for December is 800, the subsidy for December would be 1_400.
+- name: Case 2, in December 2022, the county rate caps a child's $2,200 of monthly charges before the $800 parent fee.
   period: 2022
+  absolute_error_margin: 0.01
   input:
+    people:
+      parent:
+        age: 30
+        is_full_time_college_student: true
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 12 * 1_000
+        after_school_expenses: 12 * 1_200
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        co_ccap_parent_fee:
+          2022-12: 800
+        co_ccap_eligible: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: CO
+  output:
+    # $926.68 - $800.
+    co_ccap_subsidy:
+      2022-12: 126.68
+
+- name: Case 2b, with flat inputs, in December 2022, the county rate caps a child's $2,200 of monthly charges before the $800 parent fee.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    age: 4
+    co_ccap_child_activity_eligible: true
+    is_tax_unit_dependent: true
     pre_subsidy_childcare_expenses: 12 * 1_000
-    after_school_expenses: 12 * 1_200 
+    after_school_expenses: 12 * 1_200
     co_ccap_parent_fee:
       2022-12: 800
     co_ccap_eligible: true
   output:
+    # $926.68 - $800.
     co_ccap_subsidy:
-      2022-12: 1_400
+      2022-12: 126.68
 
-- name: A qualifying caretaker releases only their child's care charges
+- name: Case 3, a teenager without additional care needs adds nothing to the payment.
   period: 2026-01
+  absolute_error_margin: 0.01
   input:
     people:
-      parent: {age: 30, person_id: 1, is_full_time_college_student: true}
-      child: {age: 3, person_id: 2, parent_1_id: 1, pre_subsidy_childcare_expenses: 4800}
-      other: {age: 30, person_id: 3}
-      other_child: {age: 3, person_id: 4, parent_1_id: 3, pre_subsidy_childcare_expenses: 7200}
-    tax_units:
-      family: {members: [parent, child]}
-      other_family: {members: [other, other_child]}
-    spm_units: {family: {members: [parent, child, other, other_child]}}
-    households: {home: {members: [parent, child, other, other_child], state_code: CO, county: DENVER_COUNTY_CO}}
-  # Both children pass the age and dependency screen. Only the first child's
-  # caretaker qualifies, so pay $4,800 / 12 - $0 = $400 of the $1,000 bill.
+      parent:
+        age: 30
+        is_full_time_college_student: true
+      young_child:
+        age: 3
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 12_000
+      teen:
+        age: 15
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 12_000
+    spm_units:
+      spm_unit:
+        members: [parent, young_child, teen]
+        co_ccap_parent_fee: 200
+        co_ccap_eligible: true
+    households:
+      household:
+        members: [parent, young_child, teen]
+        state_code: CO
   output:
-    co_ccap_child_eligible: [false, true, false, true]
-    co_ccap_activity_eligible: true
-    co_ccap_parent_fee: 0
-    co_ccap_eligible: true
-    co_ccap_subsidy: 400
+    co_ccap_child_eligible: [false, true, false]
+    # 8 CCR 1403-1 3.132(D) pays for children under 13: the 3-year-old's
+    # $1,000 a month, capped at the $958.53 county rate, less the $200 fee,
+    # and nothing toward the 15-year-old's $1,000.
+    co_ccap_subsidy: 758.53
+
+- name: Case 4, a teenager who can't care for themselves is an eligible child.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        is_full_time_college_student: true
+      young_child:
+        age: 3
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 12_000
+      teen:
+        age: 15
+        is_tax_unit_dependent: true
+        is_disabled: true
+        pre_subsidy_childcare_expenses: 12_000
+    spm_units:
+      spm_unit:
+        members: [parent, young_child, teen]
+        co_ccap_parent_fee: 200
+        co_ccap_eligible: true
+    households:
+      household:
+        members: [parent, young_child, teen]
+        state_code: CO
+  output:
+    co_ccap_child_eligible: [false, true, true]
+    # 3.132(E) covers a child under 19 who can't care for themselves:
+    # $958.53 + $808.82 - $200.
+    co_ccap_subsidy: 1_567.35
+
+- name: Case 5, a teenager under court supervision is an eligible child.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        is_full_time_college_student: true
+      young_child:
+        age: 3
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 12_000
+      teen:
+        age: 15
+        is_tax_unit_dependent: true
+        is_under_court_supervision: true
+        pre_subsidy_childcare_expenses: 12_000
+    spm_units:
+      spm_unit:
+        members: [parent, young_child, teen]
+        co_ccap_parent_fee: 200
+        co_ccap_eligible: true
+    households:
+      household:
+        members: [parent, young_child, teen]
+        state_code: CO
+  output:
+    co_ccap_child_eligible: [false, true, true]
+    co_ccap_subsidy: 1_567.35
+
+- name: Case 6, a 13-year-old's after-school care adds nothing to the payment.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        is_full_time_college_student: true
+      young_child:
+        age: 4
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 12_000
+      older_child:
+        age: 13
+        is_tax_unit_dependent: true
+        after_school_expenses: 6_000
+    spm_units:
+      spm_unit:
+        members: [parent, young_child, older_child]
+        co_ccap_parent_fee: 200
+        co_ccap_eligible: true
+    households:
+      household:
+        members: [parent, young_child, older_child]
+        state_code: CO
+  output:
+    co_ccap_child_eligible: [false, true, false]
+    # $958.53 - $200; the 13-year-old's $500 a month doesn't count.
+    co_ccap_subsidy: 758.53
+
+- name: Case 7, a 12-year-old's after-school care counts.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        is_full_time_college_student: true
+      young_child:
+        age: 4
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 12_000
+      older_child:
+        age: 12
+        is_tax_unit_dependent: true
+        after_school_expenses: 6_000
+    spm_units:
+      spm_unit:
+        members: [parent, young_child, older_child]
+        co_ccap_parent_fee: 200
+        co_ccap_eligible: true
+    households:
+      household:
+        members: [parent, young_child, older_child]
+        state_code: CO
+  output:
+    co_ccap_child_eligible: [false, true, true]
+    # Care after school alone reads the part-time unit, so the 12-year-old's
+    # Adams school-age rate is 37.33 x 0.55 = 20.53 a day, or 20.53 x 260 /
+    # 12 = $444.82 a month, below the $500 charge.
+    # $958.53 + $444.82 - $200 = $1,203.35.
+    co_ccap_subsidy: 1_203.35
+
+- name: Case 8, a teenager's charge doesn't absorb a fee above the eligible child's charge.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        is_full_time_college_student: true
+      young_child:
+        age: 3
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 1_200
+      teen:
+        age: 15
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 12_000
+    spm_units:
+      spm_unit:
+        members: [parent, young_child, teen]
+        co_ccap_parent_fee: 200
+        co_ccap_eligible: true
+    households:
+      household:
+        members: [parent, young_child, teen]
+        state_code: CO
+  output:
+    # The 3-year-old's $100 a month falls short of the $200 fee.
+    co_ccap_subsidy: 0
+
+- name: Both children keep their authorized care until redetermination
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 30_000
+        weekly_hours_worked_before_lsr: 40
+        weeks_worked: 52
+      young:
+        age: 3
+        pre_subsidy_childcare_expenses: 12_000
+        co_ccap_child_has_authorized_care: {2026-09: true, 2026-10: true}
+      older:
+        age: 13
+        pre_subsidy_childcare_expenses: 12_000
+        co_ccap_child_has_authorized_care: {2026-09: true, 2026-10: true}
+    spm_units:
+      family:
+        members: [parent, young, older]
+        co_ccap_is_in_entry_process: {2026-09: false, 2026-10: false, 2026-11: false}
+        co_ccap_is_in_re_determination_process: {2026-09: false, 2026-10: true, 2026-11: false}
+        co_ccap_parent_fee: {2026-09: 0, 2026-10: 0, 2026-11: 0}
+    households:
+      home: {members: [parent, young, older], state_code: CO}
+  output:
+    co_ccap_subsidy:
+      # Each child's $1,000 a month passes the county rate.
+      # September: $958.53 + $808.82. October review: $958.53 + $0.
+      # Neither authorization is reported for November: $0.
+      2026-09: 1_767.35
+      2026-10: 958.53
+      2026-11: 0
+
+- name: Both children in custody count when the other parent claims one
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, is_full_time_college_student: true}
+      young:
+        age: 3
+        is_tax_unit_dependent: false
+        co_ccap_child_custody_status: {2026-09: IN_CUSTODY}
+        pre_subsidy_childcare_expenses: 12_000
+      older:
+        age: 5
+        is_tax_unit_dependent: true
+        co_ccap_child_custody_status: {2026-10: NOT_IN_CUSTODY}
+        pre_subsidy_childcare_expenses: 12_000
+    spm_units:
+      family:
+        members: [parent, young, older]
+        co_ccap_eligible: {2026-09: true, 2026-10: true}
+        co_ccap_parent_fee: {2026-09: 0, 2026-10: 0}
+    households:
+      home: {members: [parent, young, older], state_code: CO}
+  output:
+    co_ccap_subsidy:
+      # September: each of the two children in custody has $1,000 of charges
+      # and a county rate of 44.24 x 260 / 12, so the payment is twice that.
+      # October: neither child meets the modeled custody test, so $0.
+      2026-09: 1_917.07
+      2026-10: 0
+
+- name: A documented SPM bill covers the eligible child's care
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, is_full_time_college_student: true}
+      young: {age: 3}
+      teen: {age: 15}
+    spm_units:
+      family:
+        members: [parent, young, teen]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+        co_ccap_aggregate_childcare_for_eligible_children: {2026-09: true}
+        co_ccap_eligible: {2026-09: true, 2026-10: true}
+        co_ccap_parent_fee: {2026-09: 0, 2026-10: 0}
+    households:
+      home: {members: [parent, young, teen], state_code: CO}
+  output:
+    co_ccap_subsidy:
+      # September: $12,000 / 12 - $0 goes to one eligible child, and the
+      # county pays $958.53 of it.
+      # October: with no attribution, the eligible child gets half of $1,000.
+      2026-09: 958.53
+      2026-10: 500
+
+- name: An authorization selects continuation when the entry flag is omitted
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 30_000
+        weekly_hours_worked_before_lsr: 40
+        weeks_worked: 52
+      young:
+        age: 3
+        pre_subsidy_childcare_expenses: 12_000
+        co_ccap_child_has_authorized_care: {2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      older:
+        age: 13
+        pre_subsidy_childcare_expenses: 12_000
+        co_ccap_child_has_authorized_care: {2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    spm_units:
+      family:
+        members: [parent, young, older]
+        co_ccap_is_in_entry_process: {2026-11: true}
+        co_ccap_is_in_re_determination_process: {2026-10: true}
+        co_ccap_parent_fee: {2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+    households:
+      home: {members: [parent, young, older], state_code: CO}
+  output:
+    co_ccap_subsidy:
+      # September continuation pays each child's county rate, $958.53 and
+      # $808.82, below the $1,000 charges.
+      # October redetermination and November application each pay $958.53
+      # for the three-year-old and $0 for the thirteen-year-old.
+      2026-09: 1_767.35
+      2026-10: 958.53
+      2026-11: 958.53
+      # No review is reported in December. Both authorizations pay again.
+      2026-12: 1_767.35
+
+- name: An eligible-only bill puts a court-supervised 18-year-old in care without reported hours
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 30_000}
+      teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_under_court_supervision: true
+    spm_units:
+      family:
+        members: [parent, teen]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+        co_ccap_aggregate_childcare_for_eligible_children: true
+    households:
+      home: {members: [parent, teen], state_code: CO, county: DENVER_COUNTY_CO}
+  output:
+    # One child in care. The fee drops cents from
+    # 1% of $2,500 + 14% of ($2,500 - $1,762.50) = $128.25.
+    # Denver's school-age rate, 38.65 x 260 / 12 = $837.42 a month, is below
+    # the $12,000 / 12 charge, so the payment is $837.42 - $128.
+    co_ccap_subsidy: 709.42
+    co_ccap_childcare_charges: [0, 1_000]
+    co_ccap_child_in_care: [false, true]
+    co_ccap_parent_fee: 128
+
+- name: Continuing care respects reported noncustody even with an active authorization
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, is_full_time_college_student: true}
+      child:
+        age: 3
+        is_tax_unit_dependent: false
+        pre_subsidy_childcare_expenses: 12_000
+        co_ccap_child_has_authorized_care: {2026-09: true, 2026-10: true}
+        co_ccap_child_custody_status: {2026-10: NOT_IN_CUSTODY}
+    spm_units:
+      family:
+        members: [parent, child]
+        co_ccap_parent_fee: {2026-09: 0, 2026-10: 0}
+    households:
+      home: {members: [parent, child], state_code: CO}
+  output:
+    co_ccap_subsidy:
+      # An authorization overrides the tax dependency proxy in September,
+      # when the county rate caps the $1,000 charge.
+      2026-09: 958.53
+      # Section 3.103(MM) requires custody on the days of care.
+      2026-10: 0
+
+- name: Ending the last authorization defaults to a new application unless both review flags are false
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 30_000}
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 12_000
+        co_ccap_child_has_authorized_care: {2026-09: true}
+    spm_units:
+      family:
+        members: [parent, child]
+        co_ccap_is_in_entry_process: {2026-11: false}
+        co_ccap_is_in_re_determination_process: {2026-11: false}
+        co_ccap_parent_fee: {2026-09: 0, 2026-10: 0, 2026-11: 0}
+    households:
+      home: {members: [parent, child], state_code: CO, county: DENVER_COUNTY_CO}
+  output:
+    co_ccap_is_in_entry_process: {2026-09: false, 2026-10: true, 2026-11: false}
+    co_ccap_subsidy:
+      # September continues care. October's default application also qualifies.
+      # Denver's rate at this age, 50.61 x 260 / 12 = $1,096.55, is above the
+      # $1,000 charge.
+      2026-09: 1_000
+      2026-10: 1_000
+      # November represents a closed case.
+      2026-11: 0
+
+- name: Two families report entry separately while one continues authorized care
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_a: {age: 30, is_full_time_college_student: true}
+      young_a:
+        age: 3
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 12_000
+        co_ccap_child_has_authorized_care: {2026-09: true}
+      older_a:
+        age: 13
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 12_000
+        co_ccap_child_has_authorized_care: {2026-09: true}
+      parent_b: {age: 30, is_full_time_college_student: true}
+      young_b:
+        age: 3
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 12_000
+    spm_units:
+      continuing:
+        members: [parent_a, young_a, older_a]
+        co_ccap_is_in_entry_process: {2026-09: false}
+        co_ccap_parent_fee: {2026-09: 0}
+      applying:
+        members: [parent_b, young_b]
+        co_ccap_is_in_entry_process: {2026-09: true}
+        co_ccap_entry_income_eligible: {2026-09: true}
+        co_ccap_parent_fee: {2026-09: 0}
+    households:
+      home_a: {members: [parent_a, young_a, older_a], state_code: CO}
+      home_b: {members: [parent_b, young_b], state_code: CO}
+  output:
+    # Both authorizations continue in A, which pays $958.53 + $808.82. B
+    # applies for one child.
+    co_ccap_subsidy:
+      2026-09: [1_767.35, 958.53]
+
+- name: Application and redetermination use the child's age in the decision month
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        is_full_time_college_student: true
+        monthly_age: {2026-01: 30}
+      young:
+        age: 3
+        monthly_age: {2026-01: 3, 2026-12: 3}
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 12_000
+      older:
+        age: 13
+        monthly_age: {2026-01: 12, 2026-09: 12, 2026-10: 13}
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 12_000
+    spm_units:
+      family:
+        members: [parent, young, older]
+        co_ccap_is_in_entry_process: {2026-01: true, 2026-09: false, 2026-10: false, 2026-12: false}
+        co_ccap_is_in_re_determination_process: {2026-09: true, 2026-10: true, 2026-12: true}
+        co_ccap_eligible: {2026-01: true, 2026-09: true, 2026-10: true, 2026-12: true}
+        co_ccap_parent_fee: {2026-01: 200, 2026-09: 200, 2026-10: 200, 2026-12: 200}
+    households:
+      home: {members: [parent, young, older], state_code: CO}
+  output:
+    co_ccap_subsidy:
+      # Both children qualify at application and at a review before age 13:
+      # $958.53 + $808.82 - $200.
+      2026-01: 1_567.35
+      2026-09: 1_567.35
+      # Only the younger child's $958.53 counts after the birthday.
+      2026-10: 758.53
+      # Only the younger child reports a December age. The older child's
+      # annual age of 13 still excludes that child's bill.
+      2026-12: 758.53
+
+- name: One unit with a working and an inactive parent, beside a separate working family
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: 30, person_id: 1, employment_income: 40_000, weekly_hours_worked_before_lsr: 40, weeks_worked: 52}
+      worker_child: {age: 3, person_id: 2, parent_1_id: 1, childcare_hours_per_day: 8, pre_subsidy_childcare_expenses: 9_600}
+      idle: {age: 30, person_id: 3}
+      idle_child: {age: 3, person_id: 4, parent_1_id: 3, childcare_hours_per_day: 8, pre_subsidy_childcare_expenses: 7_200}
+      neighbor: {age: 30, person_id: 5, employment_income: 40_000, weekly_hours_worked_before_lsr: 40, weeks_worked: 52}
+      neighbor_child_a: {age: 3, person_id: 6, parent_1_id: 5, childcare_hours_per_day: 8, pre_subsidy_childcare_expenses: 9_600}
+      neighbor_child_b: {age: 3, person_id: 7, parent_1_id: 5, childcare_hours_per_day: 8, pre_subsidy_childcare_expenses: 9_600}
+    tax_units:
+      working: {members: [worker, worker_child]}
+      not_working: {members: [idle, idle_child]}
+      next_door: {members: [neighbor, neighbor_child_a, neighbor_child_b]}
+    spm_units:
+      shared: {members: [worker, worker_child, idle, idle_child]}
+      next_door: {members: [neighbor, neighbor_child_a, neighbor_child_b]}
+    households:
+      home: {members: [worker, worker_child, idle, idle_child], state_code: CO}
+      next_door: {members: [neighbor, neighbor_child_a, neighbor_child_b], state_code: CO}
+  # The idle parent's child gets no care, so that child's $600 isn't paid and
+  # doesn't add the $15 fee for a second child in care. Both $800 bills are
+  # below the $958.53 county rate.
+  output:
+    co_ccap_child_eligible: [false, true, false, false, false, true, true]
+    co_ccap_children_in_care: [1, 2]
+    co_ccap_add_on_parent_fee: [0, 15]
+    co_ccap_reimbursement: [800, 1_600]

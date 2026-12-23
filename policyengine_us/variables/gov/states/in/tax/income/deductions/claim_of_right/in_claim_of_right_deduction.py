@@ -25,6 +25,8 @@ class in_claim_of_right_deduction(Variable):
         "https://forms.in.gov/Download.aspx?id=13952#page=23",
         # 2025 IT-40 instructions, deduction 630
         "https://forms.in.gov/Download.aspx?id=16915#page=23",
+        # 2026 IT-40 instructions, deduction 630
+        "https://forms.in.gov/Download.aspx?id=17336#page=23",
     )
     defined_for = StateCode.IN
 

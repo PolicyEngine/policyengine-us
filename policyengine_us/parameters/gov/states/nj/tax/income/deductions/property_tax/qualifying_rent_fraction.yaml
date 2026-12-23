@@ -9,10 +9,14 @@ metadata:
     - title: 2022 Instructions for Form NJ-1040 (line 40a)
       href: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2022/1040i.pdf#page=27
     - title: 2023 NJ-1040 Instructions (line 40a)
-      href: https://www.state.nj.us/treasury/taxation/pdf/current/1040i.pdf#page=28
+      href: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2023/1040i.pdf#page=28
     - title: 2024 NJ-1040 Instructions (line 40a)
-      href: https://www.state.nj.us/treasury/taxation/pdf/current/1040i.pdf#page=30
+      href: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2024/1040i.pdf#page=30
     - title: 2025 NJ-1040 Instructions (Line 40a)
-      href: https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=30
+      href: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=30
+    - title: 2026 NJ-1040 Instructions (Line 40a)
+      href: https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=28
+    - title: N.J.S.A. 54A:3A-16 (P.L. 1996, c. 60, § 2)
+      href: https://pub.njleg.gov/bills/9697/PL96/60_.htm
 values:
   2021-01-01: 0.18
