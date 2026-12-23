@@ -1,7 +1,7 @@
 # Unit tests for Delaware TANF payment standard
 # 16 Del. Admin. Code SS 4000-4008: Payment standard by family size
 # https://www.law.cornell.edu/regulations/delaware/16-Del-Admin-Code-SS-4000-4008
-# Payment standards by family size:
+# Payment standards by family size before October 2026:
 # Size 1: $201, Size 2: $270, Size 3: $338, Size 4: $407, Size 5: $475
 # Size 6: $544, Size 7: $612, Size 8: $681, Size 9: $750, Size 10: $819
 # Max unit size: 8 (sizes > 8 use base + additional_person)
