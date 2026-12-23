@@ -389,3 +389,26 @@
   output:
     # 392 NAC 2-006 asks only for a related adult aged 19 or older.
     ne_child_care_subsidy_eligible_child: [true, false]
+
+- name: Three adults who each report a cohabiting spouse don't identify a couple
+  period: 2026-01
+  input:
+    people:
+      teen: {age: 18, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      friend: {age: 18}
+      mother: {age: 45}
+    marital_units:
+      teen: {members: [teen]}
+      friend: {members: [friend]}
+      mother: {members: [mother]}
+    tax_units:
+      teen: {members: [teen], cohabitating_spouses: true}
+      friend: {members: [friend], cohabitating_spouses: true}
+      mother: {members: [mother], cohabitating_spouses: true}
+    spm_units:
+      home: {members: [teen, friend, mother]}
+    households:
+      home: {members: [teen, friend, mother], state_code: NE}
+  output:
+    # The mother counts, since the entries don't say whose spouse she is.
+    ne_child_care_subsidy_eligible_child: [true, false, false]
