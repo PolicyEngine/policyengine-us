@@ -73,9 +73,11 @@ class az_ui(Variable):
       simulated year, although the law uses the one in effect when the claim
       was filed (§ 23-771(A)(6)(a)), so a claim filed in 2026 with high-quarter
       wages from $5,908.50 to $6,103.49 that does not meet the alternate test
-      wrongly shows no benefit in 2027. For a different claim, enter that
-      claim's own history, or set the history inputs to false and zero if it is
-      a first claim.
+      wrongly shows no benefit in 2027. The model also charges a new waiting
+      week and gives a new maximum benefit in each calendar year, whatever the
+      claim has already used. For a different claim, enter that claim's own
+      history, or set the history inputs to false and zero if it is a first
+      claim.
 
     Not modeled: alternate and extended base periods, non-monetary eligibility,
     disqualifications, offsets (including pensions, severance and workers'
