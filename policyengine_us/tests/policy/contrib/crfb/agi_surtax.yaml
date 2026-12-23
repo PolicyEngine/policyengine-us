@@ -307,3 +307,18 @@
     # (150k - 100k) * 1% = 500. With the deduction in AGI and no add-back,
     # the base would be $145,000 and the surtax $450.
     agi_surtax: 500
+
+- name: Expanded base counts an IRA contribution above the deductible limit once
+  period: 2026
+  reforms: policyengine_us.reforms.crfb.agi_surtax.agi_surtax_reform_object
+  input:
+    gov.contrib.crfb.surtax.in_effect: true
+    gov.contrib.crfb.surtax.increased_base.in_effect: true
+    age: 40
+    employment_income: 150_000
+    traditional_ira_contributions: 10_000
+    filing_status: SINGLE
+  output:
+    # AGI is 150,000 less what the filer can deduct, and the base adds that
+    # back: (150,000 - 100,000) * 1%.
+    agi_surtax: 500

@@ -125,6 +125,11 @@ def ssi_parental_deemed_income(
             return earned_income(month)
         return earned_income
 
+    def _student_earned_for(month):
+        if earned_income is None:
+            return person("ssi_student_earned_income", month)
+        return ssi_student_earnings(person, month, parameters, _earned_for(month))
+
     earned = _earned_for(period)
     if unearned is None:
         unearned = person("ssi_unearned_income", period)
@@ -146,9 +151,7 @@ def ssi_parental_deemed_income(
         person,
         period,
         parameters,
-        lambda month: parent_total(
-            ssi_student_earnings(person, month, parameters, _earned_for(month))
-        ),
+        lambda month: parent_total(_student_earned_for(month)),
         family_budget=True,
         deemor=True,
         pool_any=lambda mask: pool_total(mask & eligible_child) > 0,

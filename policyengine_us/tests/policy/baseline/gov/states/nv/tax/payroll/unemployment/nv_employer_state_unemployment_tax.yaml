@@ -123,3 +123,12 @@
     employment_income: 100_000
   output:
     nv_employer_state_unemployment_tax: 0
+
+- name: Nevada 2027, taxable earnings stop at the $45,400 wage base.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: NV
+    employment_income: 100_000
+  output:
+    taxable_earnings_for_state_unemployment_tax: 45_400

@@ -38,7 +38,9 @@ def create_middle_class_tax_credit() -> Reform:
 
         def formula(tax_unit, period, parameters):
             p = parameters(period).gov.irs.credits
-            previous_credits = add(tax_unit, period, p.refundable)
+            previous_credits = add(tax_unit, period, p.refundable) - tax_unit(
+                "refundable_credits_denied_by_immigration_status", period
+            )
             middle_class_credit = tax_unit("middle_class_tax_credit", period)
             return middle_class_credit + previous_credits
 
