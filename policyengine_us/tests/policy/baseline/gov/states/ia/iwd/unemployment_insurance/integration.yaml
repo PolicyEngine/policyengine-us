@@ -53,14 +53,20 @@
         unemployment_insurance_prior_weekly_benefit_amount: 450
         unemployment_insurance_insured_wages_since_prior_benefit_year: 3_600
         weeks_unemployed: 8
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
     households:
       household:
         members: [person1, person2]
         state_code: IA
   output:
-    # Each needs 8 x 450 = 3,600. The new weekly benefit amount is 4,600 / 23
-    # = 200, so the second is paid 8 x 200 = 1,600, below the maximum of
-    # min(16 x 200, 5,800 / 3) = 1,933.33. The first shows no weekly amount.
+    # Each needs 8 x 450 = 3,600. Neither has dependents, so the new weekly
+    # benefit amount is 4,600 / 23 = 200. The second is paid 8 x 200 = 1,600,
+    # below the maximum of min(16 x 200, 5,800 / 3) = 1,933.33. The first shows
+    # no weekly amount.
     ia_ui_meets_requalifying_test: [false, true]
     ia_ui_monetarily_eligible: [false, true]
     ia_ui_weekly_benefit_amount: [0, 200]
