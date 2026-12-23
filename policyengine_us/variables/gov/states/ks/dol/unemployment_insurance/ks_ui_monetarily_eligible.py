@@ -5,7 +5,12 @@ from policyengine_us.variables.gov.states._ui_wage_records import (
 
 
 class ks_ui_monetarily_eligible(Variable):
-    """Monetarily eligible for Kansas Unemployment Insurance.
+    documentation = """
+    Monetarily eligible for Kansas Unemployment Insurance: base-period wages of
+    at least 30 times the weekly benefit amount, wages in more than one quarter
+    and, for a claimant with an earlier benefit year, enough insured wages
+    since the earlier claim (ks_ui_meets_requalifying_test), all from K.S.A.
+    44-705(e).
 
     The formula also rejects wage inputs that no real four-quarter base period
     could produce: base-period wages, high-quarter wages and the number of
@@ -36,4 +41,5 @@ class ks_ui_monetarily_eligible(Variable):
             wage_record_fits
             & (bpw >= p.wba_multiplier * wba)
             & (quarters >= p.quarters_with_wages)
+            & person("ks_ui_meets_requalifying_test", period)
         )

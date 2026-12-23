@@ -1,0 +1,11 @@
+description: Kansas requires a claimant with an earlier benefit year to earn at least this multiple of the new claim's weekly benefit amount in insured work after filing the earlier claim, under the Unemployment Insurance program.
+
+values:
+  2021-09-05: 8
+
+metadata:
+  unit: /1
+  label: Kansas UI requalifying wage multiple of the new weekly benefit amount
+  reference:
+    - title: Kansas Statutes Annotated 44-705(e)
+      href: https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0005.html

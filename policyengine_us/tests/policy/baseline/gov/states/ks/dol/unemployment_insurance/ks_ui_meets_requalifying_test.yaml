@@ -1,0 +1,793 @@
+# K.S.A. 44-705(e): a claimant with an earlier benefit year needs insured wages,
+# earned after filing the earlier claim, of at least 8 x the new claim's weekly
+# benefit amount (WBA).
+#
+# Dates in Cases 1-13 and 15-24, except as a case says: the earlier claim was filed
+# Monday, February 3, 2025, in a benefit year that began Sunday, February 2. The new
+# claim was filed Monday, February 9, 2026, in a year that began Sunday, February 8.
+# The new base period is October 2024 to September 2025. October-December 2024 and
+# January 1 to February 3, 2025 can hold pay from before the earlier filing. The rest
+# of the base period falls after it, and so does October 2025 to February 9, 2026,
+# which is outside the base period but counts too.
+#
+# Wages in Cases 1-12, unless a case gives others: $10,000 in October-December 2024
+# and $3,500 in January 2025, before the earlier filing, then $2,000 in July-September
+# 2025 and any other pay in November 2025. Base period: 15,500 in three quarters. WBA
+# = 4.25% x 10,000 = 425. 15,500 >= 30 x 425 = 12,750. The test is 8 x 425 = 3,400.
+# Ten weeks out of work, less the waiting week, pay 9 x 425 = 3,825, below the maximum
+# of 15,500 / 3 = 5,166.
+
+- name: Case 1, wages exactly 8 x the new weekly amount, with nothing paid in the earlier year.
+  period: 2026
+  input:
+    state_code: KS
+    ks_ui_high_quarter_wages: 10_000
+    ks_ui_base_period_wages: 15_500
+    ks_ui_quarters_with_wages: 3
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 3_400
+  output:
+    # 2,000 + 1,400 in November 2025 = 3,400 = 8 x 425. The 1,400 is outside the base
+    # period. The defaults leave the claimant unmarked as paid, with no prior amount.
+    ks_ui_weekly_benefit_amount: 425
+    ks_ui_meets_requalifying_test: true
+    ks_ui_monetarily_eligible: true
+    ks_ui: 3_825
+
+- name: Case 2, wages one cent below 8 x the new weekly amount.
+  period: 2026
+  input:
+    state_code: KS
+    ks_ui_high_quarter_wages: 10_000
+    ks_ui_base_period_wages: 15_500
+    ks_ui_quarters_with_wages: 3
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 3_399.99
+  output:
+    # 3,399.99 < 3,400. An earlier year that paid nothing is still tested. The law pays
+    # nothing either: without the 13,500 earned before the earlier filing, the 2,000
+    # left is below 30 x 159 = 4,770.
+    ks_ui_weekly_benefit_amount: 425
+    ks_ui_meets_requalifying_test: false
+    ks_ui_monetarily_eligible: false
+    ks_ui_weekly_payable: 0
+    ks_ui: 0
+
+- name: Case 3, a claimant marked both as having an earlier year and as paid in it is tested.
+  period: 2026
+  input:
+    state_code: KS
+    ks_ui_high_quarter_wages: 10_000
+    ks_ui_base_period_wages: 15_500
+    ks_ui_quarters_with_wages: 3
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 3_399.99
+  output:
+    # A claimant who was paid had a benefit year, so both are true in life. 3,399.99 <
+    # 3,400.
+    ks_ui_meets_requalifying_test: false
+    ks_ui_monetarily_eligible: false
+    ks_ui: 0
+
+- name: Case 4, a claimant marked only as paid in the earlier year is tested.
+  period: 2026
+  input:
+    state_code: KS
+    ks_ui_high_quarter_wages: 10_000
+    ks_ui_base_period_wages: 15_500
+    ks_ui_quarters_with_wages: 3
+    weeks_unemployed: 10
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 3_399.99
+  output:
+    # 3,399.99 < 3,400.
+    ks_ui_meets_requalifying_test: false
+    ks_ui_monetarily_eligible: false
+    ks_ui: 0
+
+- name: Case 5, a claimant marked only as paid in the earlier year, with wages above the test.
+  period: 2026
+  input:
+    state_code: KS
+    ks_ui_high_quarter_wages: 10_000
+    ks_ui_base_period_wages: 15_500
+    ks_ui_quarters_with_wages: 3
+    weeks_unemployed: 10
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 4_000
+  output:
+    # 2,000 + 2,000 in November 2025 = 4,000 >= 3,400.
+    ks_ui_meets_requalifying_test: true
+    ks_ui_monetarily_eligible: true
+    ks_ui: 3_825
+
+- name: Case 6, a first claim, with no history entered.
+  period: 2026
+  input:
+    state_code: KS
+    ks_ui_high_quarter_wages: 10_000
+    ks_ui_base_period_wages: 15_500
+    ks_ui_quarters_with_wages: 3
+    weeks_unemployed: 10
+  output:
+    # The defaults describe a first claim.
+    ks_ui_meets_requalifying_test: true
+    ks_ui_monetarily_eligible: true
+    ks_ui: 3_825
+
+- name: Case 7, no earlier benefit year, with other history still entered.
+  period: 2026
+  input:
+    people:
+      person1:
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 15_500
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: false
+        unemployment_insurance_received_in_prior_benefit_year: false
+        unemployment_insurance_prior_weekly_benefit_amount: 600
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+      person2:
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 15_500
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: false
+        unemployment_insurance_received_in_prior_benefit_year: false
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_400
+    households:
+      household:
+        members: [person1, person2]
+        state_code: KS
+  output:
+    # Inconsistent entries on purpose. Nothing marks an earlier year, so there is no
+    # test: 2,000 would fail it and 3,400 would pass it.
+    ks_ui_meets_requalifying_test: [true, true]
+    ks_ui_monetarily_eligible: [true, true]
+    ks_ui: [3_825, 3_825]
+
+- name: Case 8, an earlier benefit year with no work since its claim was filed.
+  period: 2026
+  input:
+    state_code: KS
+    ks_ui_high_quarter_wages: 10_000
+    ks_ui_base_period_wages: 13_500
+    ks_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+  output:
+    # 10,000 and 3,500, all before the earlier filing. 13,500 >= 12,750, but 0 < 3,400.
+    ks_ui_meets_requalifying_test: false
+    ks_ui_monetarily_eligible: false
+    ks_ui: 0
+
+- name: Case 9, a prior weekly amount above the new one does not raise the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 15_500
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 600
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_400
+      person2:
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 15_500
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 600
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_400
+    households:
+      household:
+        members: [person1, person2]
+        state_code: KS
+  output:
+    # Person1's earlier year paid nothing and person2's paid. 3,400 = 8 x the new 425. 8
+    # x 600 = 4,800 would fail both.
+    ks_ui_meets_requalifying_test: [true, true]
+    ks_ui_monetarily_eligible: [true, true]
+    ks_ui: [3_825, 3_825]
+
+- name: Case 10, a prior weekly amount below the new one does not lower the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 15_500
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_399.99
+      person2:
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 15_500
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_399.99
+    households:
+      household:
+        members: [person1, person2]
+        state_code: KS
+  output:
+    # Person1's earlier year paid nothing and person2's paid. 3,399.99 < 8 x the new
+    # 425. 8 x 200 = 1,600 would pass both.
+    ks_ui_meets_requalifying_test: [false, false]
+    ks_ui_monetarily_eligible: [false, false]
+    ks_ui: [0, 0]
+
+- name: Case 11, pay from work that is not insured does not count.
+  period: 2026
+  input:
+    people:
+      person1:
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 15_500
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+        unemployment_insurance_wages_since_prior_benefit_year: 10_000
+      person2:
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 15_500
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000
+        unemployment_insurance_wages_since_prior_benefit_year: 10_000
+      person3:
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 13_500
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 10_000
+      person4:
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 13_500
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 10_000
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: KS
+  output:
+    # The law asks for "wages for insured work". Each earned 10,000 from all work since
+    # the earlier claim. Of that, 2,000 is insured for person1 and person2. None is for
+    # person3 and person4, whose base period holds only the 10,000 and 3,500 from before
+    # it. 2,000 and 0 are below 3,400. The earlier year paid only person2 and person4.
+    ks_ui_meets_requalifying_test: [false, false, false, false]
+    ks_ui_monetarily_eligible: [false, false, false, false]
+    ks_ui: [0, 0, 0, 0]
+
+- name: Case 12, part-time earnings lower the payment but not the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 15_500
+        ks_ui_quarters_with_wages: 3
+        ks_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_048
+      person2:
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 15_500
+        ks_ui_quarters_with_wages: 3
+        ks_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_400
+    households:
+      household:
+        members: [person1, person2]
+        state_code: KS
+  output:
+    # Weekly payment = 425 - (150 - 25% x 425) = 381.25, cut to 381. 3,048 = 8 x 381 is
+    # not enough: the test multiplies the full 425. 9 x 381 = 3,429.
+    ks_ui_meets_requalifying_test: [false, true]
+    ks_ui_weekly_payable: [0, 381]
+    ks_ui: [0, 3_429]
+
+- name: Case 13, a part-time job that never stopped counts.
+  period: 2026
+  input:
+    state_code: KS
+    ks_ui_high_quarter_wages: 10_000
+    ks_ui_base_period_wages: 16_900
+    ks_ui_quarters_with_wages: 4
+    ks_ui_gross_weekly_earnings: 100
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 5_300
+  output:
+    # The job has paid 100 every Friday, for that day's work, since before October 2024:
+    # 1,300 a quarter. A full-time job paid 8,700 in October-December 2024 and 3,000 in
+    # January 2025. Quarters of 10,000, 4,300, 1,300 and 1,300, oldest first. Pay since
+    # February 3, 2025 is 53 Fridays, or 5,300 >= 3,400. Earnings of 100 are below the
+    # 25% x 425 = 106.25 disregard. 9 x 425 = 3,825, below 16,900 / 3.
+    ks_ui_meets_requalifying_test: true
+    ks_ui_monetarily_eligible: true
+    ks_ui: 3_825
+
+- name: Case 14, work up to the day the earlier claim was filed is left out.
+  period: 2026
+  input:
+    people:
+      person1:
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 16_500
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_900
+      person2:
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 16_500
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_500
+    households:
+      household:
+        members: [person1, person2]
+        state_code: KS
+  output:
+    # The earlier claim was filed Friday, February 7, 2025, in a benefit year that began
+    # Sunday, February 2. The new one was filed Monday, February 9, 2026. Pay: 10,000 in
+    # October-December 2024; 3,000 in January 2025 and 600 for February 3-7; 2,900 in
+    # July-September 2025. Person1 enters pay since the filing, as ks_ui says: 2,900 <
+    # 3,400. Person2 is the same claimant with the 600 entered too, which is wrong on
+    # purpose: 3,500 >= 3,400.
+    ks_ui_meets_requalifying_test: [false, true]
+    ks_ui_monetarily_eligible: [false, true]
+    ks_ui: [0, 3_825]
+
+- name: Case 15, at the $159 minimum the test uses the raised amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        ks_ui_high_quarter_wages: 2_500
+        ks_ui_base_period_wages: 4_873
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_272
+      person2:
+        ks_ui_high_quarter_wages: 2_500
+        ks_ui_base_period_wages: 4_872.99
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_271.99
+    households:
+      household:
+        members: [person1, person2]
+        state_code: KS
+  output:
+    # 2,500 in October-December 2024, 1,101 in January 2025, and 1,272 or 1,271.99 in
+    # July-September 2025. 4.25% x 2,500 = 106.25, raised to 159. 30 x 159 = 4,770. 8 x
+    # 159 = 1,272; 8 x 106.25 = 850 would pass both. 4 x 159 = 636, below 4,873 / 3.
+    ks_ui_weekly_benefit_amount: [159, 159]
+    ks_ui_meets_requalifying_test: [true, false]
+    ks_ui: [636, 0]
+
+- name: Case 16, at the $637 maximum the test uses the capped amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        ks_ui_high_quarter_wages: 16_000
+        ks_ui_base_period_wages: 21_500
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_096
+      person2:
+        ks_ui_high_quarter_wages: 16_000
+        ks_ui_base_period_wages: 21_500
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_095.99
+    households:
+      household:
+        members: [person1, person2]
+        state_code: KS
+  output:
+    # 16,000 in October-December 2024, 3,500 in January 2025, 2,000 in July-September
+    # 2025 and the rest in November. 4.25% x 16,000 = 680, capped at 637. 30 x 637 =
+    # 19,110. 8 x 637 = 5,096; 8 x 680 = 5,440 would fail both. 9 x 637 = 5,733, below
+    # 21,500 / 3.
+    ks_ui_weekly_benefit_amount: [637, 637]
+    ks_ui_meets_requalifying_test: [true, false]
+    ks_ui: [5_733, 0]
+
+- name: Case 17, the test uses the amount after the fraction of a dollar is dropped.
+  period: 2026
+  input:
+    people:
+      person1:
+        ks_ui_high_quarter_wages: 10_010
+        ks_ui_base_period_wages: 15_510
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_400
+      person2:
+        ks_ui_high_quarter_wages: 10_010
+        ks_ui_base_period_wages: 15_510
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_399.99
+    households:
+      household:
+        members: [person1, person2]
+        state_code: KS
+  output:
+    # 10,010, 3,500 and 2,000 in the quarters of Case 1. 4.25% x 10,010 = 425.425, cut
+    # to 425. 8 x 425 = 3,400; 8 x 425.425 = 3,403.40 would fail both.
+    ks_ui_weekly_benefit_amount: [425, 425]
+    ks_ui_meets_requalifying_test: [true, false]
+    ks_ui: [3_825, 0]
+
+# Cases 18-20: person2 has the same wages and no earlier year, which shows that the
+# older test alone refuses the claim. Person1 passes the new test.
+- name: Case 18, requalified but short of 30 x the weekly amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 12_749.99
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_449.99
+      person2:
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 12_749.99
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+      person3:
+        ks_ui_high_quarter_wages: 700
+        ks_ui_base_period_wages: 1_200
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_600
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    # 10,000 in October-December 2024, 2,749.99 in July-September 2025 and 700 in
+    # November 2025. 12,749.99 < 12,750. 3,449.99 >= 3,400. Person3 has 500 in
+    # April-June, 700 in July-September and 400 in November 2025. 1,200 < 30 x 159 =
+    # 4,770. 1,600 >= 8 x 159 = 1,272, which counts pay after the base period too.
+    ks_ui_meets_requalifying_test: [true, true, true]
+    ks_ui_monetarily_eligible: [false, false, false]
+    ks_ui: [0, 0, 0]
+
+- name: Case 19, requalified but with wages in only one base-period quarter.
+  period: 2026
+  input:
+    people:
+      person1:
+        ks_ui_high_quarter_wages: 19_200
+        ks_ui_base_period_wages: 19_200
+        ks_ui_quarters_with_wages: 1
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_200
+      person2:
+        ks_ui_high_quarter_wages: 19_200
+        ks_ui_base_period_wages: 19_200
+        ks_ui_quarters_with_wages: 1
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [person1, person2]
+        state_code: KS
+  output:
+    # 19,200 in October-December 2024 and 5,200 in November 2025. One quarter is fewer
+    # than two. WBA = 637. 19,200 >= 19,110 and 5,200 >= 5,096.
+    ks_ui_meets_requalifying_test: [true, true]
+    ks_ui_monetarily_eligible: [false, false]
+    ks_ui: [0, 0]
+
+- name: Case 20, requalified but with a wage record that could not happen.
+  period: 2026
+  input:
+    people:
+      person1:
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 20_000.01
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 10_000
+      person2:
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 20_000.01
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [person1, person2]
+        state_code: KS
+  output:
+    # Impossible on purpose: two quarters of at most 10,000 cannot hold 20,000.01. That
+    # check alone refuses the claim. 20,000.01 >= 12,750, two quarters, and 10,000 >=
+    # 3,400.
+    ks_ui_meets_requalifying_test: [true, true]
+    ks_ui_monetarily_eligible: [false, false]
+    ks_ui: [0, 0]
+
+- name: Case 21, the range where the law takes wages away and the model refuses the claim.
+  period: 2026
+  input:
+    people:
+      person1:
+        ks_ui_high_quarter_wages: 15_000
+        ks_ui_base_period_wages: 20_000
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+      person2:
+        ks_ui_high_quarter_wages: 2_500
+        ks_ui_base_period_wages: 5_000
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: false
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 0
+      person3:
+        ks_ui_high_quarter_wages: 15_000
+        ks_ui_base_period_wages: 20_096
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_096
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    # Person1: 15,000 in October-December 2024, 2,500 in April-June and 2,500 in
+    # July-September 2025, nothing later. 4.25% x 15,000 = 637.50, cut to 637. 5,000 < 8
+    # x 637 = 5,096, so the model pays nothing. Person2 is the same claimant entered
+    # again as ks_ui says, without the 15,000 and with no history: 4.25% x 2,500 =
+    # 106.25, raised to 159; 5,000 >= 30 x 159 = 4,770; 9 x 159 = 1,431, below 5,000 / 3
+    # = 1,666. That is what the law pays, as the model reads it. Person3 earned 96 more
+    # in July-September 2025 and keeps the 15,000: 9 x 637 = 5,733, below 20,096 / 3.
+    ks_ui_weekly_benefit_amount: [637, 159, 637]
+    ks_ui_meets_requalifying_test: [false, true, true]
+    ks_ui_monetarily_eligible: [false, true, true]
+    ks_ui: [0, 1_431, 5_733]
+
+- name: Case 22, late pay from before the earlier base period ended, which the law leaves in place.
+  period: 2026
+  input:
+    people:
+      person1:
+        ks_ui_high_quarter_wages: 14_000
+        ks_ui_base_period_wages: 18_000
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+      person2:
+        ks_ui_high_quarter_wages: 4_000
+        ks_ui_base_period_wages: 5_200
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: false
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: KS
+  output:
+    # The earlier base period ended in September 2024. Person1 was paid 14,000 in
+    # October-December 2024, 4,000 of it on October 1 for September work, then 2,800 in
+    # January and 1,200 in July-September 2025. 4.25% x 14,000 = 595. 18,000 >= 30 x 595
+    # = 17,850, but 1,200 < 8 x 595 = 4,760. Person2 is the same claimant entered again
+    # as ks_ui says. The law takes away the other 10,000 and the 2,800, as the model
+    # reads it, and leaves 4,000 and 1,200. 4.25% x 4,000 = 170. 5,200 >= 30 x 170 =
+    # 5,100. 9 x 170 = 1,530, below 5,200 / 3 = 1,733. With the history left in, 1,200 <
+    # 8 x 170 = 1,360 would wrongly refuse this claim.
+    ks_ui_weekly_benefit_amount: [595, 170]
+    ks_ui_meets_requalifying_test: [false, true]
+    ks_ui_monetarily_eligible: [false, true]
+    ks_ui: [0, 1_530]
+
+- name: Case 23, two claimants in one household, one short of the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 15_500
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+      person2:
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 15_500
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_400
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: KS
+  output:
+    # The wages of Case 1, with 1,000 or 1,400 in November 2025. Each needs 3,400 of
+    # their own pay. Together they have 6,400.
+    ks_ui_meets_requalifying_test: [false, true]
+    ks_ui_monetarily_eligible: [false, true]
+    ks_ui: [0, 3_825]
+    modeled_state_unemployment_compensation: [0, 3_825]
+
+- name: Case 24, wages and the threshold are compared in whole cents.
+  period: 2026
+  input:
+    people:
+      person1:
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 15_500
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_399.996
+      person2:
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 15_500
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_399.994
+    households:
+      household:
+        members: [person1, person2]
+        state_code: KS
+  output:
+    # The wages of Case 1, with pay in fractions of a cent, entered on purpose; no real
+    # payroll has it. 3,399.996 rounds to 3,400.00, which is enough. 3,399.994 rounds to
+    # 3,399.99.
+    ks_ui_meets_requalifying_test: [true, false]
+    ks_ui_monetarily_eligible: [true, false]
+    ks_ui: [3_825, 0]
+
+- name: Case 25, claim history entered for 2027 stays in the same dollars in 2028.
+  period: 2028
+  input:
+    people:
+      person1:
+        ks_ui_high_quarter_wages: {2027: 20_000}
+        ks_ui_base_period_wages: {2027: 30_000}
+        ks_ui_quarters_with_wages: {2027: 2}
+        unemployment_insurance_has_prior_benefit_year: {2027: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2027: 5_303.99}
+      person2:
+        ks_ui_high_quarter_wages: {2027: 20_000}
+        ks_ui_base_period_wages: {2027: 30_000}
+        ks_ui_quarters_with_wages: {2027: 2}
+        unemployment_insurance_has_prior_benefit_year: {2027: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2027: 5_304}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2027: KS, 2028: KS}
+  output:
+    # This checks only how entered values carry over, not one claim's real history. The
+    # base-period wages grow with incomes, but the WBA stays at the $663 maximum in
+    # force from July 1, 2026, so the test stays 8 x 663 = 5,304. The pay since the
+    # earlier claim does not grow.
+    unemployment_insurance_has_prior_benefit_year: [true, true]
+    unemployment_insurance_insured_wages_since_prior_benefit_year: [5_303.99, 5_304]
+    ks_ui_weekly_benefit_amount: [663, 663]
+    ks_ui_meets_requalifying_test: [false, true]
+    ks_ui_monetarily_eligible: [false, true]
+
+- name: Case 26, a claim that continues into 2027 needs its base-period wages entered again.
+  period: 2027
+  input:
+    people:
+      person1:
+        ks_ui_high_quarter_wages: {2026: 10_000}
+        ks_ui_base_period_wages: {2026: 15_500}
+        ks_ui_quarters_with_wages: {2026: 3}
+        weeks_unemployed: {2026: 7, 2027: 6}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 3_400}
+      person2:
+        ks_ui_high_quarter_wages: {2026: 10_000, 2027: 10_000}
+        ks_ui_base_period_wages: {2026: 15_500, 2027: 15_500}
+        ks_ui_quarters_with_wages: {2026: 3}
+        weeks_unemployed: {2026: 7, 2027: 6}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 3_400}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: KS, 2027: KS}
+  output:
+    # The earlier claim was filed Monday, November 3, 2025, and this one Monday,
+    # November 9, 2026. Its base period is July 2025 to June 2026: 10,000 in
+    # July-September and 3,500 in October 2025, before the earlier filing, and 2,000 in
+    # April 2026. Pay since that filing is the 2,000 and 1,400 in August 2026, or 3,400
+    # = 8 x 425, so both pass in 2026. Person1's base-period wages grow with incomes in
+    # 2027. Growth of 0.24% or more takes 4.25% x 10,000 to 426 or more and the test
+    # above 3,400. Person2 enters them again: 425, between the 165 minimum and the 663
+    # maximum, and (6 - 1) x 425 = 2,125, below 5,166.
+    ks_ui_meets_requalifying_test: [false, true]
+    ks_ui_monetarily_eligible: [false, true]
+    ks_ui: [0, 2_125]
+
+- name: Case 27, a limit of the model, the maximum of a later July 1 raises the test for an older claim.
+  period: 2027
+  input:
+    people:
+      person1:
+        ks_ui_high_quarter_wages: {2026: 16_000, 2027: 16_000}
+        ks_ui_base_period_wages: {2026: 21_500, 2027: 21_500}
+        ks_ui_quarters_with_wages: {2026: 3}
+        weeks_unemployed: {2026: 4, 2027: 4}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 5_303.99}
+      person2:
+        ks_ui_high_quarter_wages: {2026: 16_000, 2027: 16_000}
+        ks_ui_base_period_wages: {2026: 21_500, 2027: 21_500}
+        ks_ui_quarters_with_wages: {2026: 3}
+        weeks_unemployed: {2026: 4, 2027: 4}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 5_304}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: KS, 2027: KS}
+  output:
+    # The earlier claim was filed Monday, May 19, 2025, and this one Monday, June 1,
+    # 2026. Its base period is January to December 2025: 16,000 in January-March and
+    # 3,500 in April, before the earlier filing, and 2,000 in October. The rest of the
+    # pay since that filing came in March 2026. By law the weekly amount stays at the
+    # $637 maximum for the whole benefit year, so both met the test at 8 x 637 = 5,096.
+    # The model reads the January 1, 2027 maximum: 680 is capped at 663, and 8 x 663 =
+    # 5,304. 21,500 >= 30 x 663 = 19,890. (4 - 1) x 663 = 1,989, below 21,500 / 3.
+    ks_ui_weekly_benefit_amount: [663, 663]
+    ks_ui_meets_requalifying_test: [false, true]
+    ks_ui_monetarily_eligible: [false, true]
+    ks_ui: [0, 1_989]
