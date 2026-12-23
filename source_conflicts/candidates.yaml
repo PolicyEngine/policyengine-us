@@ -29064,7 +29064,7 @@ candidates:
     - policyengine_us/variables/gov/states/tn/dlwd/unemployment_insurance/tn_ui_meets_requalifying_test.py
     - policyengine_us/variables/gov/states/tn/dlwd/unemployment_insurance/tn_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12914
   state: ruled
   note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The model has no input for wages paid before the earlier year began. It follows the statute when users leave both prior-year inputs false in this case, as tn_ui tells them to; a claimant marked with the earlier year anyway is tested. The two readings differ only if at least $575.01 of the base-period wages were paid after the earlier year began for work that does not count toward the test, such as work done before it; base-period wages must reach at least $2,200, and the test never asks for more than $1,625. The agency's current pages could not be opened. Cases 8 and 9 of tn_ui_meets_requalifying_test.yaml are this example, entered as tn_ui says and marked by mistake.
 - id: us:medicaid-ltss-historical-csra-cpi-u-vs-cms-cib
