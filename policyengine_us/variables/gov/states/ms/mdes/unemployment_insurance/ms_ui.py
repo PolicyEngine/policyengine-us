@@ -33,10 +33,10 @@ class ms_ui(Variable):
     benefit amount applicable to his next preceding benefit year"
     (§ 71-5-511(f)). Regulation 311.00 adds: "These wages must be in covered
     employment and must be earned after the effective date of the prior
-    benefit year." A claimant who falls short gets no benefits, but
-    ms_ui_weekly_benefit_amount stays positive: the claim still starts a
-    benefit year, because § 71-5-11 B calls a claim valid once the
-    § 71-5-511(e) wages have been paid. Enter that history in
+    benefit year." A claimant who falls short gets no benefits. The claim
+    still starts a benefit year, because § 71-5-11 B calls a claim valid once
+    the § 71-5-511(e) wages have been paid, so failing this test does not
+    change ms_ui_weekly_benefit_amount. Enter that history in
     unemployment_insurance_received_in_prior_benefit_year,
     unemployment_insurance_prior_weekly_benefit_amount and
     unemployment_insurance_insured_wages_since_prior_benefit_year. The
@@ -149,11 +149,13 @@ class ms_ui(Variable):
       the claim history, they grow with incomes when carried over, which can
       change the weekly benefit amount and the payments. Enter the new year's
       own weeks_unemployed too; otherwise it keeps the last number entered.
-      Whatever the claim
-      has already used, the model charges a new waiting week and gives a new
-      maximum benefit amount. It also applies the new year's maximum weekly
-      benefit amount, which has been $235 for benefit years beginning on or
-      after July 1, 2009.
+      Whatever the claim has already used, the model charges a new waiting
+      week and gives a new maximum benefit amount. It also applies the new
+      year's maximum weekly benefit amount, which has been $235 for benefit
+      years beginning on or after July 1, 2009.
+    - With several people in one simulation, once any of them has a value of an
+      input for the later year, a blank for another counts as zero or false. So
+      enter that input for all of them.
     - Repeal date: §§ 71-5-11 and 71-5-511 are set to be repealed on July 1,
       2027, unless the legislature extends them (S.B. 2810 of 2023, § 60). It
       has moved that date before. The model assumes that both continue.
