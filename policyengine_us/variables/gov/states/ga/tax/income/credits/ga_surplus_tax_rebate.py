@@ -10,7 +10,7 @@ class ga_surplus_tax_rebate(Variable):
         "2023 liability (48-7-20.3) and 2024 liability (48-7-20.4). PolicyEngine "
         "attributes each refund to the tax year whose liability it refunds through "
         "ga_refundable_credits. The amount is capped at income tax before credits "
-        "and is zero in all other years."
+        "and is zero in all other years. HB 1302's refund of 2020 tax is not modeled."
     )
     unit = USD
     definition_period = YEAR
@@ -38,8 +38,9 @@ class ga_surplus_tax_rebate(Variable):
         line_16_tax = tax_unit("ga_income_tax_before_non_refundable_credits", period)
         # 48-7-20.2(a)(1)(B) and (a)(2): an individual claimed as a dependent
         # for the liability year is a qualified taxpayer only if that individual
-        # had earned income in that year. The refund is credited to a qualified taxpayer, so a
-        # joint return gets the joint amount while either spouse qualifies.
+        # had earned income in that year. The refund is credited to a qualified
+        # taxpayer, so a joint return gets the joint amount while either spouse
+        # qualifies.
         # The exclusion turns on an actual claim, not on being claimable.
         person = tax_unit.members
         filer = person("is_tax_unit_head_or_spouse", period)
