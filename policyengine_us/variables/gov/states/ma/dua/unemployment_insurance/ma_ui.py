@@ -33,11 +33,10 @@ class ma_ui(Variable):
       an earlier year whose rate is left at zero gets no benefits.
     - Wages to count: pay for work done since that year began, if it was paid
       before the Sunday that starts the new claim. Section 31 gives no end
-      date; this one is from chapter 3 of the handbook (source-conflict
-      candidate us-ma:ui-requalifying-wage-end-date). A benefit year normally
-      starts on the Sunday before the claim is filed (§ 1(c)). Section 31
-      excludes neither part-time work while drawing benefits nor work for the
-      same employer as before, so the model counts both.
+      date; this one is from chapter 3 of the handbook. A benefit year
+      normally starts on the Sunday before the claim is filed (§ 1(c)).
+      Section 31 excludes neither part-time work while drawing benefits nor
+      work for the same employer as before, so the model counts both.
     - Wages to leave out: self-employment income; pay for work done before
       that year began; payments that § 1(s)(A) excludes from wages, such as
       workers' compensation, sick pay more than six calendar months after the
@@ -46,8 +45,7 @@ class ma_ui(Variable):
       retirement-plan payments; and pay for work that chapter 151A excludes
       from employment, because § 1(s) defines wages as pay for covered
       employment. The handbook would count work that is not covered if the
-      employer is subject to the chapter (source-conflict candidate
-      us-ma:ui-requalifying-uncovered-service).
+      employer is subject to the chapter; the model follows the statute.
     - Severance, salary continuation and back pay for weeks after that year
       began: not settled. A 1994 decision (36 Mass. App. Ct. 215) rejected the
       agency's use of § 31 against a claimant whose lump sum of six months'
