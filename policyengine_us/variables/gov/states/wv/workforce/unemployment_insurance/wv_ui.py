@@ -161,8 +161,10 @@ class wv_ui(Variable):
     - For a different claim, enter that claim's own history. If the claim
       described before it set up a benefit year, that year is now the earlier
       one, even if it paid nothing. If that claim failed the test, follow the
-      item above on a claim that fails. Set the history inputs to false and
-      zero only if no West Virginia benefit year came before.
+      item above on a claim that fails. Enter every history input again, with
+      false or zero for one that does not apply: each keeps the last value
+      entered. Set the history inputs to false and zero only if no West
+      Virginia benefit year came before.
     - When a benefit year ends during total unemployment, § 21A-6-2 requires a
       new waiting week before the new year's benefits. A run of the later claim
       charges it. The model cannot run the old and the new benefit year's weeks
