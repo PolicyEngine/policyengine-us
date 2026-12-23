@@ -8,6 +8,8 @@ class me_dependent_exemption_credit_amount_person(Variable):
     label = "Maine dependent exemption credit amount for each person"
     reference = (
         "https://www.mainelegislature.org/legis/statutes/36/title36sec5219-SS.html",
+        # "Code" in 5219-SS: the federal code as of December 31, 2025.
+        "https://www.mainelegislature.org/legis/statutes/36/title36sec111.html",
         # 2025 Form 1040ME Instructions, line 13a and Schedule A, lines 1
         # and 10. PDF pages 5, 10.
         "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf#page=5",
@@ -35,9 +37,15 @@ class me_dependent_exemption_credit_amount_person(Variable):
         # 8812 instructions). A child whose filer has no valid SSN still
         # counts through the credit for other dependents (IRC 24(h)(4)(C),
         # 24(h)(7)). A return on which a filer can be claimed as a dependent
-        # has no dependents (IRC 152(b)(1)).
+        # has no dependents (IRC 152(b)(1)). ctc_individual_maximum applies that
+        # test already, but a reform of the federal credit can drop it, and
+        # Maine reads the Code as of December 31, 2025 (36 MRSA 111(1-A)).
         section_24_amount = person("ctc_individual_maximum", period)
+        filer_is_dependent = person.tax_unit(
+            "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
+        )
+        counts = (section_24_amount > 0) & ~filer_is_dependent
         p = parameters(period).gov.states.me.tax.income.credits.dependent_exemption
         age = person("age", period)
         multiplier = p.multiplier.calc(age)
-        return (section_24_amount > 0) * multiplier * p.amount
+        return counts * multiplier * p.amount
