@@ -8,6 +8,8 @@ class nm_net_capital_gains_deduction(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
+        # NMSA 7-2-34(A): the deduction is on the taxpayer's own net capital
+        # gain income.
         "https://nmonesource.com/nmos/nmsa/en/item/4340/index.do#!fragment/zoupio-_Toc140503882/BQCwhgziBcwMYgK4DsDWszIQewE4BUBTADwBdoAvbRABwEtsBaAfX2zgEYAWABgFYeAZgAcwgEwBKADTJspQhACKiQrgCe0AOSapEQmFwJlqjdt37DIAMp5SAIQ0AlAKIAZZwDUAggDkAws5SpGAARtCk7BISQA",
         # 2019 HB6, section 14: NMSA 7-2-34(B) gives each spouse filing
         # separately one-half of the joint-return deduction, and 7-2-34(D)
@@ -29,12 +31,18 @@ class nm_net_capital_gains_deduction(Variable):
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.nm.tax.income.deductions.net_capital_gains
+        # NMSA 7-2-34(A) (2019 HB6, section 14(A); 2024 HB252, section 8(A))
+        # gives the deduction on the taxpayer's net capital gain income, so a
+        # dependent's gains and losses, which belong on the dependent's own
+        # return, are left out.
         # Capital gain distributions reported without Schedule D are
         # long-term capital gains under IRC 852(b)(3)(B).
-        unit_long_term_gain = add(
+        unit_long_term_gain = tax_unit_non_dep_add(
             tax_unit, period, ["long_term_capital_gains", "non_sch_d_capital_gains"]
         )
-        unit_short_term_gain = add(tax_unit, period, ["short_term_capital_gains"])
+        unit_short_term_gain = tax_unit_non_dep_add(
+            tax_unit, period, ["short_term_capital_gains"]
+        )
         unit_business_gain = tax_unit("nm_business_sale_net_capital_gain", period)
         filing_status = tax_unit("filing_status", period)
         separate = filing_status == filing_status.possible_values.SEPARATE
