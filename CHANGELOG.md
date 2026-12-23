@@ -1,3 +1,10 @@
+## [2.251.3] - 2026-12-23
+
+### Fixed
+
+- Keep Kentucky's family size tax credit from dropping early at exact income cutoffs.
+
+
 ## [2.251.2] - 2026-12-23
 
 ### Fixed
