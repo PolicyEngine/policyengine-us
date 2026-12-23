@@ -1,0 +1,28 @@
+description: These states test medical costs against the medical deduction threshold before rounding them under the Supplemental Nutrition Assistance Program.
+# The other states that round do so first. Illinois says "Once the individual expenses are
+# totaled, drop cents", then allows no deduction if the total is "$35 or less". Costs of
+# $35.39 count as $35 in Massachusetts, which gives no deduction.
+values:
+  2005-01-01:
+    # Until August 30, 2024: costs convert to a month "using exact dollars and
+    # cents", and the standard deduction applies to costs "greater than
+    # thirty-five dollars ($35)".
+    - CO
+    # "medical expenses of at least $35.01 if the individual is to receive the
+    # SMD"
+    - OR
+  2024-09-01:
+    - OR
+metadata:
+  unit: list
+  period: month
+  label: States testing unrounded SNAP medical costs
+  reference:
+    - title: "Colorado 10 CCR 2506-1, 4.407.61, version effective November 30, 2023 #page 114-115"
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=11167&fileName=10%20CCR%202506-1#page=114
+    - title: Illinois IDHS PM 13-01-05, Standard Medical Deductions or Actual Medical Expenses
+      href: https://www.dhs.state.il.us/page.aspx?item=16141
+    - title: Massachusetts DTA Online Guide, Overview of Medical Expense Deduction
+      href: https://eohhs.ehs.state.ma.us/DTA/PolicyOnline/BEACON5/%21SSL%21/WebHelp/SNAP/ExpensesDeductions/Med_DeductionOvw.htm
+    - title: Oregon Programs Eligibility Notebook, Medical costs at application, July 2026
+      href: https://www.oregon.gov/odhs/benefits/open/open-2026-07.pdf#page=256

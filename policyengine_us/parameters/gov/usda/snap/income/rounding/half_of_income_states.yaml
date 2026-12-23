@@ -2,10 +2,14 @@ description: These states round half of income before subtracting it from shelte
 # The other states that round subtract half of income with its cents and round what is
 # left. Oregon's rule says so. Ohio's hearing decisions and Massachusetts's calculator do
 # it. New Jersey's list of amounts to round leaves out half of income, and its appeal
-# decisions keep the cents. The example in Tennessee's manual keeps them. Alabama's rule
-# doesn't say.
+# decisions keep the cents.
 values:
   2005-01-01:
+    # "Round down to the nearest dollar calculations that end in 1 through 49
+    # cents." Only individual shelter and medical costs are excepted.
+    - AL
+    # Until August 30, 2024, "Each monthly income figure" rounded.
+    - CO
     # "Less 1/2 of Adjusted Net Income $765 = ($1531 ÷ 2)"
     - IL
     # "Round down before and after each calculation"
@@ -17,11 +21,25 @@ values:
     # shelter". A state budget quoted in Madara v. Department of Human
     # Services rounds $355.50 to $356.
     - PA
+    # "at all steps in calculating income and budgeting except for the
+    # computation of individual shelter and medical costs"
+    - TN
+  2024-09-01:
+    - AL
+    - IL
+    - MD
+    - MI
+    - PA
+    - TN
 metadata:
   unit: list
   period: month
   label: States rounding half of income in the SNAP shelter deduction
   reference:
+    - title: Alabama DHR Food Assistance Points of Eligibility Manual, section 1004.A, Rounding
+      href: https://apps.dhr.alabama.gov/POE/chapters/Chapter%2010.pdf#page=8
+    - title: "Colorado 10 CCR 2506-1, 4.402(A)(2), 4.407(A) and 4.407.2(A), version effective November 30, 2023 #page 83,105-106"
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=11167&fileName=10%20CCR%202506-1#page=83
     - title: Illinois IDHS WAG 13-02-00, Computing Gross and Net Monthly Income
       href: https://www.dhs.state.il.us/page.aspx?item=16176
     - title: Maryland SNAP Manual 213.6, Rounding, July 2023 (section page 10)
@@ -40,3 +58,5 @@ metadata:
       href: https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/055/chapter501/s501.9.html
     - title: Pennsylvania court opinion, Madara v. Department of Human Services, No. 415 C.D. 2018 (Pa. Cmwlth. Feb. 7, 2019)
       href: https://www.pacourts.us/assets/opinions/Commonwealth/out/415CD18_2-7-19.pdf#page=8
+    - title: Tennessee Rule 1240-01-04-.17(3)
+      href: https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1240-01-04-.17

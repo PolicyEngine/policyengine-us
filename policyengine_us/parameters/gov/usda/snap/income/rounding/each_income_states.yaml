@@ -1,7 +1,8 @@
 description: These states round each person's income from each source before adding it up under the Supplemental Nutrition Assistance Program.
 # Massachusetts and Pennsylvania round income too, but their rules don't say whether
-# each amount rounds before it is added. There, total earned income and total unearned
-# income each round once.
+# each amount rounds before it is added. Pennsylvania's handbook rounds "each monthly
+# income or deduction calculation", which could be each amount or the total. There, total
+# earned income and total unearned income each round once.
 values:
   2005-01-01:
     # "For all households round each monthly amount of income."
@@ -58,5 +59,7 @@ metadata:
       href: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/4/4/5101$4-4-31_20260401.pdf#page=9
     - title: Oregon Programs Eligibility Notebook, Benefit calculation, July 2026
       href: https://www.oregon.gov/odhs/benefits/open/open-2026-07.pdf#page=271
+    - title: Pennsylvania SNAP Handbook 568.12, Determining the Benefit Amount
+      href: http://services.dpw.state.pa.us/oimpolicymanuals/snap/568_Computing_Eligibility_and_Benefit_Amount/568_1_General_Policy.htm
     - title: Tennessee Rule 1240-01-04-.17(3)
       href: https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1240-01-04-.17

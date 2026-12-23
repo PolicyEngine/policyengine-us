@@ -121,18 +121,38 @@
 # The FY 2027 homeless shelter deduction of $205.66 in states that round. The
 # method is in parameters/gov/usda/snap/income/rounding.
 
-- name: Illinois drops the cents of the homeless shelter deduction.
+- name: Ohio drops the cents of the homeless shelter deduction.
   period: 2027-01
   absolute_error_margin: 0.01
   input:
-    state_code: IL
+    state_code: OH
     is_homeless: true
     housing_cost: 1
     snap_utility_allowance: 0
     weekly_hours_worked_before_lsr: 40
   output:
-    # 205.66
+    # State Hearing Decision 4092107: "Effective October 1, 2026, the maximum
+    # homeless shelter deduction is $205."
     snap_excess_shelter_expense_deduction: 205
+
+- name: Illinois drops the cents of the homeless shelter deduction until October 2025 and rounds it to the nearest dollar after.
+  # The state lists $179 (10/23), $190 (10/24) and $206 (10/26):
+  # https://www.dhs.state.il.us/page.aspx?item=21738. Manual Release 25.33 gives
+  # $199 from October 2025: https://www.dhs.state.il.us/page.aspx?item=171481.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2024: IL, 2025: IL, 2026: IL}
+    is_homeless: {2024: true, 2025: true, 2026: true}
+    housing_cost: {2024: 1, 2025: 1, 2026: 1}
+    snap_utility_allowance: {2024-09: 0, 2025-09: 0, 2025-10: 0, 2026-10: 0}
+    weekly_hours_worked_before_lsr: {2024: 40, 2025: 40, 2026: 40}
+  output:
+    snap_excess_shelter_expense_deduction:
+      2024-09: 179 # 179.66
+      2025-09: 190 # 190.30
+      2025-10: 199 # 198.99
+      2026-10: 206 # 205.66
 
 - name: Michigan rounds the homeless shelter deduction to the nearest dollar.
   period: 2027-01
@@ -186,6 +206,19 @@
     # 600 - 316.50 = 283.50
     snap_excess_shelter_expense_deduction: 283
 
+- name: Ohio drops the cents of total shelter costs first.
+  # 5101:4-4-31(T) drops cents "from the total cost prior to determining the AG's
+  # net monthly income".
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *half_of_633
+    state_code: OH
+    housing_cost: 7_207.80 # 600.65 a month
+  output:
+    # 600 - 316.50 = 283.50. With the cents of 600.65 it would be 284.15.
+    snap_excess_shelter_expense_deduction: 283
+
 - name: Pennsylvania rounds half of income up.
   period: 2026-01
   absolute_error_margin: 0.01
@@ -195,6 +228,62 @@
   output:
     # 600 - 317
     snap_excess_shelter_expense_deduction: 283
+
+# Shelter costs of $600.30 less half of $633. A deduction of $283.80 rounds to $284
+# where half of income keeps its 50 cents.
+
+- name: Massachusetts keeps the 50 cents of half of income.
+  # Optimal Proration Calculator, cells B17 and B18.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: &shelter_600_30
+    <<: *half_of_633
+    state_code: MA
+    housing_cost: 7_203.60
+  output:
+    # 600.30 - 316.50 = 283.80
+    snap_excess_shelter_expense_deduction: 284
+
+- name: Alabama rounds half of income up.
+  # POE Manual 1004.A excepts only individual shelter and medical costs.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *shelter_600_30
+    state_code: AL
+  output:
+    # 600 - 317
+    snap_excess_shelter_expense_deduction: 283
+
+- name: Tennessee rounds half of income up.
+  # Rule 1240-01-04-.17(3): "at all steps in calculating income and budgeting".
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *shelter_600_30
+    state_code: TN
+  output:
+    # 600 - 317
+    snap_excess_shelter_expense_deduction: 283
+
+- name: Colorado rounds half of income up until its rule changed on August 30, 2024.
+  # Each "monthly income figure" rounded under 10 CCR 2506-1, 4.402(A)(2).
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    snap_net_income_pre_shelter: {2024-08: 633, 2024-09: 633}
+    housing_cost: 7_203.60
+    snap_utility_allowance: 0
+    has_snap_elderly_disabled_member: true
+    is_homeless: false
+    weekly_hours_worked_before_lsr: 40
+  output:
+    snap_excess_shelter_expense_deduction:
+      # 600.30 - 317 = 283.30
+      2024-08: 283
+      # 600.30 - 316.50
+      2024-09: 283.80
 
 - name: Texas keeps the cents of the shelter deduction.
   period: 2026-01

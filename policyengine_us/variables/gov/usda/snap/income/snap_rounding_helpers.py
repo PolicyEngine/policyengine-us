@@ -22,12 +22,16 @@ class SnapRounding(NamedTuple):
     amount: np.ndarray
     # The 80 percent of earned income left after the deduction.
     remaining_earnings: np.ndarray
-    # Total medical costs, and the homeless shelter deduction.
-    costs: np.ndarray
+    # Total medical costs, before the disregard is subtracted.
+    medical_costs: np.ndarray
+    # Total medical costs when they are compared with the disregard.
+    medical_test: np.ndarray
     # Total shelter costs, before half of income is subtracted.
     shelter_costs: np.ndarray
     # Half of income in the shelter step.
     half_of_income: np.ndarray
+    # The flat deduction for homeless households.
+    homeless_shelter: np.ndarray
     # Gross income when it is compared with the gross income limits.
     gross_limit: np.ndarray
 
@@ -41,24 +45,37 @@ def snap_rounding(spm_unit, period, parameters):
     def if_listed(states, step_method, otherwise=KEEP_CENTS):
         return where(np.isin(state, states), step_method, otherwise)
 
+    medical_costs = if_listed(
+        p.medical_costs.round_half_up_states, ROUND_HALF_UP, method
+    )
     return SnapRounding(
         each_income=if_listed(p.each_income_states, method),
         amount=method,
         remaining_earnings=if_listed(p.remaining_earnings_states, method),
-        costs=if_listed(p.nearest_dollar_cost_states, ROUND_HALF_UP, method),
+        medical_costs=medical_costs,
+        medical_test=if_listed(
+            p.medical_costs.unrounded_test_states, KEEP_CENTS, medical_costs
+        ),
         shelter_costs=if_listed(
             p.shelter_costs.round_half_up_states,
             ROUND_HALF_UP,
             if_listed(p.shelter_costs.drop_cents_states, DROP_CENTS),
         ),
         half_of_income=if_listed(p.half_of_income_states, method),
+        homeless_shelter=if_listed(
+            p.homeless_shelter.round_half_up_states, ROUND_HALF_UP, method
+        ),
         gross_limit=if_listed(p.gross_limit_drop_cents_states, DROP_CENTS),
     )
 
 
 def keep_cents(rounding):
-    """The same households with every cent kept, to find their actual income."""
-    return SnapRounding(*[np.full_like(step, KEEP_CENTS) for step in rounding])
+    """The same households with every cent kept, to find their actual income.
+
+    The state's own test still decides who gets a standard medical deduction.
+    """
+    with_cents = SnapRounding(*[np.full_like(step, KEEP_CENTS) for step in rounding])
+    return with_cents._replace(medical_test=rounding.medical_test)
 
 
 def rounds_any_step(rounding):

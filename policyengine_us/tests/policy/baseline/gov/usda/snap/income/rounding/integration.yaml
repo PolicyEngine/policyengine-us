@@ -139,7 +139,7 @@
     snap_expected_contribution: 349
     snap_normal_allotment: 436
 
-- name: Alabama rounds each income amount and keeps the cents of shelter costs until the deduction
+- name: Alabama rounds each income amount, shelter costs and half of income
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -154,7 +154,7 @@
     snap_earned_income: 1_502
     snap_unearned_income: 502
     snap_net_income_pre_shelter: 1_375
-    # 900.65 - 687.50 = 213.15
+    # 901 - 688, half of 1,375 rounded up from 687.50
     snap_excess_shelter_expense_deduction: 213
     snap_net_income: 1_162
     # 30% is 348.60.
@@ -175,10 +175,10 @@
     snap_earned_income: 1_502
     snap_unearned_income: 502
     snap_net_income_pre_shelter: 1_375
-    # 901 - 687.50 = 213.50
-    snap_excess_shelter_expense_deduction: 214
-    snap_net_income: 1_161
-    # 30% is 348.30.
+    # 901 - 688, half of 1,375 rounded up from 687.50
+    snap_excess_shelter_expense_deduction: 213
+    snap_net_income: 1_162
+    # 30% is 348.60.
     snap_normal_allotment: 436
 
 - name: Ohio drops the cents of each income amount, each cost total and the shelter deduction
@@ -203,12 +203,12 @@
     snap_dependent_care_deduction: 120
     # 2,000 - 300 - 209 - 120
     snap_net_income_pre_shelter: 1_371
-    # 900.65 - 685.50 = 215.15
-    snap_excess_shelter_expense_deduction: 215
-    snap_net_income: 1_156
-    # 30% is 346.80.
-    snap_expected_contribution: 347
-    snap_normal_allotment: 438
+    # 900 - 685.50 = 214.50
+    snap_excess_shelter_expense_deduction: 214
+    snap_net_income: 1_157
+    # 30% is 347.10.
+    snap_expected_contribution: 348
+    snap_normal_allotment: 437
 
 - name: Michigan drops the cents of income but rounds total shelter costs to the nearest dollar
   period: 2026-01

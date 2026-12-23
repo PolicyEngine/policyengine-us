@@ -1,0 +1,22 @@
+description: These states drop the cents of income but round the homeless shelter deduction to the nearest dollar under the Supplemental Nutrition Assistance Program.
+values:
+  2005-01-01:
+    # $206 for $205.66.
+    - MI
+  2025-10-01:
+    # $199 for $198.99 from October 2025, and $206 for $205.66 from October
+    # 2026. Before that the state dropped the cents: $179 for $179.66 and $190
+    # for $190.30.
+    - IL
+    - MI
+metadata:
+  unit: list
+  period: month
+  label: States rounding the SNAP homeless shelter deduction to the nearest dollar
+  reference:
+    - title: Illinois IDHS SNAP standards, Homeless Shelter Standard by year
+      href: https://www.dhs.state.il.us/page.aspx?item=21738
+    - title: Illinois IDHS Manual Release 25.33, SNAP changes effective October 1, 2025
+      href: https://www.dhs.state.il.us/page.aspx?item=171481
+    - title: Michigan Bridges Reference Table 255, SNAP Standards, October 1, 2026
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/RF/Public/RFT/255.pdf#page=1

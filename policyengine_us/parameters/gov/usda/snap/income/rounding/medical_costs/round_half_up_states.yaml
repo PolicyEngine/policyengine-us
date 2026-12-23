@@ -1,13 +1,12 @@
-description: These states drop the cents of income but round total medical costs and the homeless shelter deduction to the nearest dollar under the Supplemental Nutrition Assistance Program.
+description: These states drop the cents of income but round total medical costs to the nearest dollar under the Supplemental Nutrition Assistance Program.
 values:
   2005-01-01:
     # Line 13: "Round down if cents are 01-49, round up if cents are 50-99."
-    # RFT 255 lists the $205.66 homeless shelter deduction as $206.
     - MI
 metadata:
   unit: list
   period: month
-  label: States rounding SNAP medical costs to the nearest dollar
+  label: States rounding total SNAP medical costs to the nearest dollar
   reference:
     - title: "Michigan Bridges Eligibility Manual 556, Computing the SNAP Budget #page 2-6"
       href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/556.pdf#page=2

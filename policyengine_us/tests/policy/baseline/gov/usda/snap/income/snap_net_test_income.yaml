@@ -134,3 +134,27 @@
     state_code: TN
   output:
     snap_net_test_income: 2_222
+
+- name: A Massachusetts household with $35.39 of medical costs gets no standard deduction in the net income test.
+  # Its costs count as $35 (DTA Online Guide, "Overview of Medical Expense
+  # Deduction"), so net income is 1,800 - 209 = 1,591. Actual income keeps the 39
+  # cents over $35: 1,590.61. It doesn't take the $155 standard deduction.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person: {age: {2026: 70}, social_security_retirement: {2026: 21_600}, other_medical_expenses: {2026: 424.68}}
+    spm_units:
+      spm_unit:
+        members: [person]
+        housing_cost: {2026: 0}
+        snap_utility_allowance: 0
+        tanf: 0
+    households:
+      household:
+        members: [person]
+        state_code: {2026: MA}
+  output:
+    snap_excess_medical_expense_deduction: 0
+    snap_net_income: 1_591
+    snap_net_test_income: 1_590.61

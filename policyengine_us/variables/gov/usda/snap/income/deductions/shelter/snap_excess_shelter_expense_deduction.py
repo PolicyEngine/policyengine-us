@@ -39,7 +39,7 @@ def excess_shelter_expense_deduction(
     # Homeless shelter deduction is flat and has no utility component.
     state = spm_unit.household("state_code_str", period)
     homeless_deduction = round_snap_amount(
-        p.homeless.deduction * p.homeless.available[state], rounding.costs
+        p.homeless.deduction * p.homeless.available[state], rounding.homeless_shelter
     )
     return where(
         spm_unit.household("is_homeless", period)

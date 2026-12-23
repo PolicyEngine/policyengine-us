@@ -3,7 +3,8 @@
 gov.usda.snap.income.deductions.child_support[state] picks one of two
 treatments for legally obligated child support paid to nonhousehold members.
 With C = snap_countable_child_support_expense, the payment counted for the
-SNAP unit:
+SNAP unit (in whole dollars in the states that round it, per
+gov.usda.snap.income.rounding.method):
 
 * true, the 7 CFR 273.9(c)(17) exclusion: snap_child_support_gross_income_deduction
   G = C, which snap_gross_income subtracts, and snap_child_support_deduction
@@ -32,7 +33,9 @@ also check:
 6. snap_gross_test_income's branch for ineligible aliens whose income counts
    in full recomputes gross income with its own child support exclusion. When
    every member's gross-test share equals their counted share, it equals
-   snap_gross_income (a differential check of the two implementations).
+   snap_gross_income (a differential check of the two implementations). Where
+   a state's rounding makes that higher than actual income, it equals actual
+   income instead. Louisiana drops the cents of either.
 
 A monthly formula reads the parameter on the month's first day:
 policyengine-core resolves parameters(period) to period.start. The value
@@ -75,12 +78,19 @@ PARAMETER_PATH = (
     / "deductions"
     / "child_support.yaml"
 )
+ROUNDING_PATH = PARAMETER_PATH.parents[1] / "rounding" / "method.yaml"
 NON_STATE_KEYS = {"description", "metadata"}
 # First month for which the model computes SNAP net and gross income.
 FIRST_FULL_SNAP_MONTH = date(2015, 1, 1)
 
-# Monthly child support payments for the exhaustive check.
+# Monthly child support payments for the exhaustive check, and what a state
+# counts of them when it keeps cents (0), rounds half up (1) or drops cents (2).
 MONTHLY_PAYMENTS = (0, 0.01, 1, 433.33, 1_250, 99_999.99)
+COUNTED_PAYMENTS = {
+    0: MONTHLY_PAYMENTS,
+    1: (0, 0, 1, 433, 1_250, 100_000),
+    2: (0, 0, 1, 433, 1_250, 99_999),
+}
 MONTHLY_EARNED_INCOME = 1_000
 MONTHLY_UNEARNED_INCOME = 250
 
@@ -97,20 +107,21 @@ DIFFERENTIAL_ANNUAL_EMPLOYMENT_INCOME = 24_000
 DIFFERENTIAL_MONTHLY_UNEARNED_INCOME = 250
 
 
-def _load_schedule() -> dict:
-    with open(PARAMETER_PATH) as f:
+def _load_schedule(path: Path, value_type: type) -> dict:
+    with open(path) as f:
         data = yaml.safe_load(f)
     schedule = {}
     for state, values in data.items():
         if state in NON_STATE_KEYS:
             continue
         assert all(isinstance(day, date) for day in values), state
-        assert all(isinstance(value, bool) for value in values.values()), state
+        assert all(type(value) is value_type for value in values.values()), state
         schedule[state] = sorted(values.items())
     return schedule
 
 
-SCHEDULE = _load_schedule()
+SCHEDULE = _load_schedule(PARAMETER_PATH, bool)
+ROUNDING_SCHEDULE = _load_schedule(ROUNDING_PATH, int)
 STATES = sorted(SCHEDULE)
 DATES = sorted({day for values in SCHEDULE.values() for day, _ in values})
 FIRST_DATE = DATES[0]
@@ -149,11 +160,26 @@ def _months_around(day: date) -> list:
     ]
 
 
-def _expected_exclusion(state: str, month: date) -> bool:
+def _in_effect(schedule: dict, state: str, month: date):
     """The YAML value in effect on the month's first day."""
-    in_effect = [value for day, value in SCHEDULE[state] if day <= month]
+    in_effect = [value for day, value in schedule[state] if day <= month]
     assert in_effect, f"{state} has no value on {month}"
     return in_effect[-1]
+
+
+def _expected_exclusion(state: str, month: date) -> bool:
+    return _in_effect(SCHEDULE, state, month)
+
+
+def _expected_payments(month: date) -> np.ndarray:
+    """What each state counts of each of ``MONTHLY_PAYMENTS``."""
+    return np.array(
+        [
+            payment
+            for state in STATES
+            for payment in COUNTED_PAYMENTS[_in_effect(ROUNDING_SCHEDULE, state, month)]
+        ]
+    )
 
 
 def _month_str(month: date) -> str:
@@ -229,13 +255,7 @@ def _split_simulation(day: date):
         for payment in MONTHLY_PAYMENTS
     ]
     states = np.array([state for state in STATES for _ in MONTHLY_PAYMENTS])
-    payments = np.array([payment for _ in STATES for payment in MONTHLY_PAYMENTS])
-    return (
-        Simulation(situation=_situation(households)),
-        months,
-        states,
-        payments,
-    )
+    return Simulation(situation=_situation(households)), months, states
 
 
 @pytest.fixture(scope="module", params=DATES, ids=str)
@@ -244,7 +264,7 @@ def split_case(request):
 
 
 def test_child_support_is_excluded_or_deducted_exactly_once(split_case):
-    simulation, months, states, payments = split_case
+    simulation, months, states = split_case
     for month in months:
         label = _month_str(month)
         paid = _calculate(simulation, "snap_countable_child_support_expense", month)
@@ -252,7 +272,9 @@ def test_child_support_is_excluded_or_deducted_exactly_once(split_case):
             simulation, "snap_child_support_gross_income_deduction", month
         )
         deducted = _calculate(simulation, "snap_child_support_deduction", month)
-        np.testing.assert_allclose(paid, payments, rtol=1e-6, err_msg=label)
+        np.testing.assert_allclose(
+            paid, _expected_payments(month), rtol=1e-6, err_msg=label
+        )
 
         # 1. The payment is subtracted exactly once.
         np.testing.assert_array_equal(excluded + deducted, paid, err_msg=label)
@@ -402,11 +424,30 @@ def gross_test_case(request):
 
 def test_gross_test_income_matches_gross_income_at_equal_shares(gross_test_case):
     simulation, months = gross_test_case
+    cases = [
+        (state, payment)
+        for state in STATES
+        for payment in DIFFERENTIAL_PAYMENTS
+        for _ in (True, False)
+    ]
     for month in months:
         label = _month_str(month)
+        # A state that rounds 433.33 to 433 counts 2,250 - 433 = 1,817, but
+        # tests the household's actual 1,816.67.
+        actual_income = [
+            DIFFERENTIAL_ANNUAL_EMPLOYMENT_INCOME / 12
+            + DIFFERENTIAL_MONTHLY_UNEARNED_INCOME
+            - (payment if _expected_exclusion(state, month) else 0)
+            for state, payment in cases
+        ]
+        expected = np.minimum(
+            _calculate(simulation, "snap_gross_income", month), actual_income
+        )
+        louisiana = np.array([state == "LA" for state, _ in cases])
+        expected[louisiana] = np.trunc(expected[louisiana])
         np.testing.assert_allclose(
             _calculate(simulation, "snap_gross_test_income", month),
-            _calculate(simulation, "snap_gross_income", month),
+            expected,
             rtol=1e-6,
             atol=1e-3,
             err_msg=label,

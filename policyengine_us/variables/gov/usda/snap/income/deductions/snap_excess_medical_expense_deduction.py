@@ -19,14 +19,17 @@ def excess_medical_expense_deduction(spm_unit, period, parameters, rounding):
     moop = person("snap_allowable_medical_expenses", period) * ~(student | prorated)
     elderly_disabled_moop = spm_unit.sum(moop * (elderly | disabled))
     p = parameters(period).gov.usda.snap.income.deductions.excess_medical_expense
-    excess = max_(elderly_disabled_moop - p.disregard, 0)
+    # The states that round keep the cents of each cost and round the total, most
+    # of them before testing it: $35.39 is $35, which isn't over the disregard.
+    costs = round_snap_amount(elderly_disabled_moop, rounding.medical_costs)
+    tested_costs = round_snap_amount(elderly_disabled_moop, rounding.medical_test)
+    excess = max_(costs - p.disregard, 0)
     # Calculate standard medical deduction (SMD).
     state = spm_unit.household("state_code_str", period)
     standard = p.standard[state]
-    standard_claimable = where(excess > 0, standard, 0)
-    # Return the greater of SMD and normal deduction. The states that round keep
-    # the cents of each cost and round the total.
-    return max_(round_snap_amount(excess, rounding.costs), standard_claimable)
+    standard_claimable = where(tested_costs > p.disregard, standard, 0)
+    # Return the greater of SMD and normal deduction.
+    return max_(excess, standard_claimable)
 
 
 class snap_excess_medical_expense_deduction(Variable):
