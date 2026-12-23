@@ -109,9 +109,10 @@ class ga_ui(Variable):
       filed. Reserve duty counts only if continuous for 180 days or more
       (§ 8521(a)(1)).
     - Work after the new claim is filed does not count toward it, because the
-      law looks between the two filings. A claimant who falls short can file
-      again after earning enough; then describe that later claim. We found no
-      rule that sets a wait.
+      law looks between the two filings. The model assumes that a claimant who
+      falls short can file again after earning enough; then describe that
+      later claim, with the insured wages earned since. We found no rule that
+      sets a wait.
     - Whether a claim that fails this test still starts a benefit year is not
       settled. The model reads the law to say no: a benefit year needs a "valid
       claim" (§ 34-8-23), whose wages "establish a monetary entitlement as

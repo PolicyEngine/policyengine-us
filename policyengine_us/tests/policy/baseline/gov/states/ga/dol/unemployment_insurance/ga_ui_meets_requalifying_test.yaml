@@ -375,8 +375,8 @@
         members: [person1, person2]
         state_code: GA
   output:
-    # 2,200 in October-December 2024 and 2,041 in January 2025. 4,241 / 42 = 100.98,
-    # cut to 100. 10 x 100 = 1,000; 10 x 100.98 = 1,009.76 would fail both. 8 x 100 =
+    # 2,200 in October-December 2024 and 2,041 in January 2025. 4,241 / 42 = 100.976,
+    # cut to 100. 10 x 100 = 1,000; 10 x 100.976 = 1,009.76 would fail both. 8 x 100 =
     # 800, below 11 x 100 (1,060.25 / 100 = 10.6).
     ga_ui_weekly_benefit_amount: [100, 100]
     ga_ui_meets_requalifying_test: [true, false]
