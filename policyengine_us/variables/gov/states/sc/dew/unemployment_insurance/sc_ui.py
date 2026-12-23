@@ -47,10 +47,17 @@ class sc_ui(Variable):
       the older one. That is the model's reading of "during which he received
       benefits"; we found no decision that settles it.
     - Leave out a year under another state's own law: "benefits" and "benefit
-      year" here mean South Carolina's (§§ 41-27-160 and 41-27-170). Not
-      settled: a year whose benefits were later repaid, which the model's
-      choice is to count, and a combined-wage claim that another state paid,
-      which the model's choice is to leave out.
+      year" here mean South Carolina's (§§ 41-27-160 and 41-27-170).
+    - Not settled: a year whose benefits were later repaid. The model's choice
+      is to count it, because § 41-41-40(A)(1) still calls someone who owes
+      benefits back a person who "has received a sum as benefits".
+    - Not settled either: a combined-wage claim that another state paid partly
+      on South Carolina wages. Section 41-29-140(3) says that South Carolina's
+      reimbursement to that state "is considered a benefit for the purpose of
+      Section 41-35-50", which favors counting it. But § 41-35-50 also sets the
+      maximum benefit amount, so those words may be about that alone, and
+      § 41-27-160 gives such a claim the paying state's benefit year. The
+      model's choice is to leave it out.
     - Prior weekly benefit amount: that year's full amount, before any
       reduction for earnings. If it was corrected, enter the corrected one,
       which "supersedes the original determination" (§ 41-35-640(B)). The new
@@ -82,7 +89,8 @@ class sc_ui(Variable):
       based on that service. Counting the service on any other claim, and at
       that amount, is the model's choice.
     - Work to leave out: self-employment, except by an owner of 25 percent or
-      more of a business entity whom § 41-27-265 covers; and work that
+      more of a business entity, whom § 41-27-265 covers unless the business
+      has elected the owner out in writing; and work that
       § 41-27-260 excludes, such as work for one's own child or spouse, casual
       labor outside the employer's trade or business, and insurance or real
       estate sales paid only by commission.
@@ -136,6 +144,9 @@ class sc_ui(Variable):
       describing the same earlier year, and do not mark the claim's own benefit
       year as an earlier one. If more pay has been earned since the entry was
       made, enter the largest total from one employer as it now stands.
+    - With several people in one simulation, once any of them has a value of an
+      input for the later year, a blank for another counts as zero or false. So
+      enter that input for all of them.
     - Enter sc_ui_high_quarter_wages and sc_ui_base_period_wages again for the
       new year. Unlike the claim history, they grow with incomes when carried
       over, which can change the weekly benefit amount and the base-period
@@ -183,8 +194,10 @@ class sc_ui(Variable):
     reference = (
         "https://www.scstatehouse.gov/code/t41c027.php",
         "https://www.scstatehouse.gov/code/t41c035.php",
-        # Federal work: § 41-29-140
+        # Federal work and combined-wage reimbursements: § 41-29-140
         "https://www.scstatehouse.gov/code/t41c029.php",
+        # Repaid benefits: § 41-41-40
+        "https://www.scstatehouse.gov/code/t41c041.php",
         # S.C. Code Regs. 47-21(E), 47-25(B) and 47-35(B)
         "https://www.scstatehouse.gov/coderegs/Chapter%2047.pdf#page=12",
         "https://www.scstatehouse.gov/coderegs/Chapter%2047.pdf#page=14",

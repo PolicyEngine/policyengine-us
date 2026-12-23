@@ -3,7 +3,7 @@
 # year's weekly benefit amount.
 # Reference: https://www.scstatehouse.gov/code/t41c035.php
 #
-# Dates in Cases 1-19, 22 and 27-29: the earlier benefit year began Sunday, June 1,
+# Dates in Cases 1-19, 22 and 27-30: the earlier benefit year began Sunday, June 1,
 # 2025 (base period January to December 2024) and the new one Sunday, June 7, 2026,
 # 53 weeks later. The new base period is January to December 2025. All of January-
 # March 2025 and April 1 to May 31, 2025 come before the earlier year began. June
@@ -12,7 +12,8 @@
 # Case 6 is a conflicting entry. Case 21 has the dates of Case 1. Cases 23, 25 and
 # 26 give their own. Case 20 is an impossible history, and Case 24 checks only how
 # entered values carry over. Case 28 fills in every input the test ignores, and
-# Case 29 repeats claimants above with the earlier year marked in both inputs.
+# Case 29 repeats claimants above with the earlier year marked in both inputs, as
+# Case 30 does for Case 20.
 #
 # Unless a case says otherwise, all work is covered and paid in the month it is
 # done. A job paid $5,200 in January-March 2025 and $3,600 in April-May 2025, then
@@ -495,7 +496,9 @@
         weeks_unemployed: {2026: 8, 2027: 5}
         unemployment_insurance_received_in_prior_benefit_year: {2026: true}
         unemployment_insurance_prior_weekly_benefit_amount: {2026: 200}
-        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_600}
+        unemployment_insurance_insured_wages_since_prior_benefit_year:
+          2026: 1_600
+          2027: 1_600
       person2:
         sc_ui_high_quarter_wages: {2026: 5_200, 2027: 5_200}
         sc_ui_base_period_wages: {2026: 8_500, 2027: 8_500}
@@ -510,13 +513,14 @@
         members: [person1, person2]
         state_code: {2026: SC, 2027: SC}
   output:
-    # The earlier year began Sunday, November 2, 2025, and this one Sunday, November
-    # 8, 2026. The base period is July 2025 to June 2026: $5,200 in July-September
-    # 2025, $1,800 in October 2025, then for person1 $1,600, $1,000 and $600 from
-    # three employers in January-June 2026 and for person2 $1,500 from one employer.
-    # Person2 earned $100 more from that employer in the week of January 3, 2027,
-    # and enters the 4 weeks after it. The model charges 2027 its own waiting week:
-    # (5 - 1) x 200 = 800 and (4 - 1) x 200 = 600.
+    # The earlier year began Sunday, November 2, 2025, and this one Sunday, November 8,
+    # 2026. The base period is July 2025 to June 2026: $5,200 in July-September 2025,
+    # $1,800 in October 2025, then for person1 $1,600, $1,000 and $600 from three
+    # employers in January-June 2026 and for person2 $1,500 from one employer. Person2
+    # earned $100 more from that employer in the week of January 3, 2027, and enters the
+    # 4 weeks after it. Person1's $1,600 has not changed, but is entered for 2027 too:
+    # once one person has a 2027 value, a blank for another counts as zero. The model
+    # charges 2027 its own waiting week: (5 - 1) x 200 = 800 and (4 - 1) x 200 = 600.
     unemployment_insurance_insured_wages_since_prior_benefit_year: [1_600, 1_600]
     sc_ui_meets_requalifying_test: [true, true]
     sc_ui_monetarily_eligible: [true, true]
@@ -587,7 +591,7 @@
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_prior_weekly_benefit_amount: 200
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_600
-        unemployment_insurance_wages_since_prior_benefit_year: 3_200
+        unemployment_insurance_wages_since_prior_benefit_year: 6_000
       person2:
         sc_ui_high_quarter_wages: 5_200
         sc_ui_base_period_wages: 12_000
@@ -597,7 +601,7 @@
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_prior_weekly_benefit_amount: 200
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_599.99
-        unemployment_insurance_wages_since_prior_benefit_year: 3_200
+        unemployment_insurance_wages_since_prior_benefit_year: 6_000
       person3:
         sc_ui_high_quarter_wages: 5_200
         sc_ui_base_period_wages: 8_800
@@ -606,7 +610,7 @@
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_prior_weekly_benefit_amount: 200
-        unemployment_insurance_wages_since_prior_benefit_year: 3_200
+        unemployment_insurance_wages_since_prior_benefit_year: 6_000
       person4:
         sc_ui_high_quarter_wages: 5_200
         sc_ui_base_period_wages: 12_000
@@ -615,7 +619,7 @@
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_prior_weekly_benefit_amount: 200
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_600
-        unemployment_insurance_wages_since_prior_benefit_year: 3_200
+        unemployment_insurance_wages_since_prior_benefit_year: 6_000
       person5:
         sc_ui_high_quarter_wages: 5_200
         sc_ui_base_period_wages: 12_000
@@ -624,7 +628,7 @@
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_prior_weekly_benefit_amount: 200
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_599.99
-        unemployment_insurance_wages_since_prior_benefit_year: 3_200
+        unemployment_insurance_wages_since_prior_benefit_year: 6_000
       person6:
         sc_ui_high_quarter_wages: 5_200
         sc_ui_base_period_wages: 8_800
@@ -632,7 +636,7 @@
         weeks_unemployed: 28
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_prior_weekly_benefit_amount: 200
-        unemployment_insurance_wages_since_prior_benefit_year: 3_200
+        unemployment_insurance_wages_since_prior_benefit_year: 6_000
       person7:
         sc_ui_high_quarter_wages: 5_200
         sc_ui_base_period_wages: 12_000
@@ -641,7 +645,7 @@
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_prior_weekly_benefit_amount: 200
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_599.99
-        unemployment_insurance_wages_since_prior_benefit_year: 3_200
+        unemployment_insurance_wages_since_prior_benefit_year: 6_000
       person8:
         sc_ui_high_quarter_wages: 5_200
         sc_ui_base_period_wages: 12_000
@@ -649,7 +653,7 @@
         weeks_unemployed: 28
         unemployment_insurance_prior_weekly_benefit_amount: 200
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_599.99
-        unemployment_insurance_wages_since_prior_benefit_year: 3_200
+        unemployment_insurance_wages_since_prior_benefit_year: 6_000
       person9:
         sc_ui_high_quarter_wages: 5_200
         sc_ui_base_period_wages: 12_000
@@ -657,7 +661,7 @@
         weeks_unemployed: 28
         unemployment_insurance_prior_weekly_benefit_amount: 200
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_600
-        unemployment_insurance_wages_since_prior_benefit_year: 3_200
+        unemployment_insurance_wages_since_prior_benefit_year: 6_000
       person10:
         sc_ui_high_quarter_wages: 5_200
         sc_ui_base_period_wages: 10_400
@@ -667,7 +671,7 @@
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_prior_weekly_benefit_amount: 350
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_600
-        unemployment_insurance_wages_since_prior_benefit_year: 1_600
+        unemployment_insurance_wages_since_prior_benefit_year: 4_400
       person11:
         sc_ui_high_quarter_wages: 5_200
         sc_ui_base_period_wages: 10_400
@@ -676,7 +680,7 @@
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_prior_weekly_benefit_amount: 350
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_600
-        unemployment_insurance_wages_since_prior_benefit_year: 1_600
+        unemployment_insurance_wages_since_prior_benefit_year: 4_400
     households:
       household:
         members:
@@ -693,18 +697,20 @@
           - person11
         state_code: SC
   output:
-    # Each has a new job at $100 a week, as in Case 16. For the first nine, pay since
-    # June 1, 2025 from any work is 3,200. The largest total from one covered employer
-    # is 1,600, 1,599.99 or, for the third and sixth, nothing, because none of their
-    # 3,200 was covered; their base period is 8,800, as in Case 3. The first three are
-    # marked both ways, the next three only as paid. The seventh has an earlier year
+    # While claiming, each earns $100 a week from insurance sales paid only by
+    # commission, which § 41-27-260 excludes, so that pay never counts toward the test.
+    # For the first nine, pay since June 1, 2025 from any work is 3,200 before the new
+    # claim and 28 x 100 = 2,800 after it, or 6,000. The largest total from one covered
+    # employer is 1,600, 1,599.99 or, for the third and sixth, nothing, because none of
+    # their 3,200 was covered; their base period is 8,800, as in Case 3. The first three
+    # are marked both ways, the next three only as paid. The seventh has an earlier year
     # that paid nothing. The eighth and ninth have history left behind but no earlier
     # year marked, an incomplete entry, so there is no test. The last two, marked both
-    # ways and only as paid, were paid 350 a week before and earned 1,600 since, all
-    # from one covered employer: 1,600 < 8 x 350 = 2,800, and the base period is 5,200 +
-    # 3,600 + 1,600 = 10,400. All 28 weeks from June 7 to December 19, 2026 are entered:
-    # 27 x 150 = 4,050 is held to 4,000. The maximum is in dollars: 4,000 / 200 is 20
-    # weeks, which at 150 would pay only 3,000.
+    # ways and only as paid, were paid 350 a week before and earned 1,600 before the new
+    # claim, all from one covered employer: 1,600 < 8 x 350 = 2,800, and the base period
+    # is 5,200 + 3,600 + 1,600 = 10,400. All 28 weeks from June 7 to December 19, 2026
+    # are entered: 27 x 150 = 4,050 is held to 4,000. The maximum is in dollars: 4,000 /
+    # 200 is 20 weeks, which at 150 would pay only 3,000.
     sc_ui_meets_requalifying_test:
       - true
       - false
@@ -963,3 +969,100 @@
       - 0 # Case 19
       - 2_000 # Case 22
       - 760 # Case 27
+
+- name: Case 30, other wages and weekly earnings do not change the threshold.
+  period: 2026
+  input:
+    people:
+      person1:
+        sc_ui_high_quarter_wages: 2_000
+        sc_ui_base_period_wages: 5_000
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 350
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
+        unemployment_insurance_wages_since_prior_benefit_year: 2_500
+      person2:
+        sc_ui_high_quarter_wages: 5_200
+        sc_ui_base_period_wages: 12_000
+        sc_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 800
+      person3:
+        sc_ui_high_quarter_wages: 5_200
+        sc_ui_base_period_wages: 12_000
+        sc_ui_gross_weekly_earnings: 100
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_600
+      person4:
+        sc_ui_high_quarter_wages: 1_091
+        sc_ui_base_period_wages: 4_455
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+      person5:
+        sc_ui_high_quarter_wages: 2_000
+        sc_ui_base_period_wages: 5_000
+        weeks_unemployed: 11
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 350
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
+        unemployment_insurance_wages_since_prior_benefit_year: 2_500
+      person6:
+        sc_ui_high_quarter_wages: 5_200
+        sc_ui_base_period_wages: 12_000
+        sc_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 800
+      person7:
+        sc_ui_high_quarter_wages: 5_200
+        sc_ui_base_period_wages: 12_000
+        sc_ui_gross_weekly_earnings: 100
+        weeks_unemployed: 11
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_600
+      person8:
+        sc_ui_high_quarter_wages: 1_091
+        sc_ui_base_period_wages: 4_455
+        weeks_unemployed: 11
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+        state_code: SC
+  output:
+    # Four claimants marked both ways, then the same four marked only as paid. The first
+    # was paid $2,000 in January-March 2025 and $500 in April-May 2025, then $1,250 in
+    # July-September and $1,250 in October-December 2025 by one employer, with no other
+    # work: 2,500 < 8 x 350 = 2,800, though 2,500 is all the pay since that year began
+    # and more than the 2,000 high quarter. The second was paid 800 by each of four
+    # employers in September-November 2025, and 800 = 8 x 100. A fifth pays $150 a week
+    # after filing, 750 in all: 200 - (150 - 50) = 100, and (5 - 1) x 100 = 400. The
+    # third leaves out the prior amount, an incomplete entry, and has $100 a week from a
+    # new employer, which does not take its place. The fourth is Case 20's claimant, an
+    # impossible history on purpose, who is below only the $1,092 minimum: 1,091 / 26 =
+    # 41, raised to the $42 minimum.
+    sc_ui_meets_requalifying_test: [false, true, false, true, false, true, false, true]
+    sc_ui_monetarily_eligible: [false, true, false, false, false, true, false, false]
+    sc_ui_weekly_benefit_amount: [76, 200, 200, 42, 76, 200, 200, 42]
+    sc_ui: [0, 400, 0, 0, 0, 400, 0, 0]
