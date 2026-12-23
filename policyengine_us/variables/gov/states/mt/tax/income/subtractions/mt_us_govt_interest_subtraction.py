@@ -37,8 +37,10 @@ class mt_us_govt_interest_subtraction(Variable):
         )
 
         # Federal AGI deducts section 135 exclusions recorded on any member.
-        # Apply each exclusion to that person's classified amount first.
-        exclusion = max_(0, person("us_bonds_for_higher_ed", period))
+        # Apply each exclusion to that person's classified amount first. After
+        # a repeal, AGI holds the interest and there is nothing to apply.
+        exclusions = above_the_line(parameters, period, ["us_bonds_for_higher_ed"])
+        exclusion = max_(0, add(person, period, exclusions))
         remaining_interest = max_(0, classified_interest - exclusion)
 
         # Spread any unmatched exclusion across the filers in proportion to
