@@ -43,9 +43,11 @@
     ky_ui_last_two_quarters_wages: 1_500
     weeks_unemployed: 10
     unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
     unemployment_insurance_prior_weekly_benefit_amount: 500
     unemployment_insurance_insured_wages_since_prior_benefit_year: 2_499.99
   output:
+    # The earlier year is marked both as set up and as paid, and is still tested.
     # 2,499.99 < 2,500. The base-period tests are met and the weekly amounts stay
     # at 143, but nothing is paid.
     ky_ui_meets_requalifying_test: false
