@@ -1,5 +1,8 @@
 Source: https://codes.ohio.gov/ohio-administrative-code/rule-5101:1-23-20
-Extraction: paragraphs (H) and (I) of Ohio Administrative Code 5101:1-23-20, effective July 7, 2022, page text with markup removed on 2026-12-23, one paragraph per line, no words removed from those paragraphs.
+Extraction: paragraphs (A)(1), (H) and (I) of Ohio Administrative Code 5101:1-23-20, effective July 7, 2022, page text with markup removed on 2026-12-23, one paragraph per line, no words removed from those paragraphs. Other paragraphs are omitted.
+
+(A) What is gross earned income?
+(1) "Gross earned income" means the total amount of gross wages before taxes or deductions received in a month by all of the employed individuals in the assistance group.
 
 (H) How is initial eligibility determined?
 (1) When an assistance group applies for OWF and it has been more than four months since they last received OWF, the county agency shall determine whether the assistance group's gross income exceeds fifty per cent of the federal poverty guidelines as described in division (D)(1)(a) of section 5107.10 of the Revised Code. The county agency shall complete the following steps:
