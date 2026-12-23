@@ -3,7 +3,7 @@
 # insured work done since then of at least 5 x that year's weekly benefit amount.
 # https://www.capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume2_2026.pdf#page=36
 #
-# Dates in Cases 1-6, 10-20, 23 and 27-29: the earlier benefit year began
+# Dates in Cases 1-6, 10-20, 23 and 27-32: the earlier benefit year began
 # Sunday, February 2, 2025 (base period October 2023 to September 2024) and the
 # new one Sunday, February 1, 2026, 52 weeks later. The new base period is
 # October 2024 to September 2025. All of October-December 2024 and January 2025
@@ -705,11 +705,46 @@
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_prior_weekly_benefit_amount: 250
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_249.996
+      person3: # Case 11
+        tn_ui_high_quarter_wages: 6_000
+        tn_ui_second_high_quarter_wages: 2_500
+        tn_ui_base_period_wages: 8_500
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 250
+      person4: # Case 17
+        tn_ui_high_quarter_wages: 800
+        tn_ui_second_high_quarter_wages: 760
+        tn_ui_base_period_wages: 2_200
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 60
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 640
+      person5: # Case 18
+        tn_ui_high_quarter_wages: 800
+        tn_ui_second_high_quarter_wages: 780
+        tn_ui_base_period_wages: 2_199
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 60
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 619
+      person6: # Case 19
+        tn_ui_high_quarter_wages: 3_762
+        tn_ui_second_high_quarter_wages: 659
+        tn_ui_base_period_wages: 4_421
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 110
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 659
     households:
       household:
         members:
           - person1
           - person2
+          - person3
+          - person4
+          - person5
+          - person6
         state_code: TN
   output:
     # Each person repeats the claimant of the case named beside them, with an earlier
@@ -717,9 +752,17 @@
     tn_ui_meets_requalifying_test:
       - false # Case 10
       - true # Case 16
+      - false # Case 11
+      - true # Case 17
+      - true # Case 18
+      - true # Case 19
     tn_ui_monetarily_eligible:
       - false # Case 10
       - true # Case 16
+      - false # Case 11
+      - false # Case 17
+      - false # Case 18
+      - false # Case 19
 
 - name: Case 31, claimants above again, and the earlier year is marked only as paid.
   period: 2026
@@ -757,6 +800,37 @@
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_prior_weekly_benefit_amount: 250
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_249.996
+      person5: # Case 11
+        tn_ui_high_quarter_wages: 6_000
+        tn_ui_second_high_quarter_wages: 2_500
+        tn_ui_base_period_wages: 8_500
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 250
+      person6: # Case 17
+        tn_ui_high_quarter_wages: 800
+        tn_ui_second_high_quarter_wages: 760
+        tn_ui_base_period_wages: 2_200
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 60
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 640
+      person7: # Case 18
+        tn_ui_high_quarter_wages: 800
+        tn_ui_second_high_quarter_wages: 780
+        tn_ui_base_period_wages: 2_199
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 60
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 619
+      person8: # Case 19
+        tn_ui_high_quarter_wages: 3_762
+        tn_ui_second_high_quarter_wages: 659
+        tn_ui_base_period_wages: 4_421
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 110
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 659
     households:
       household:
         members:
@@ -764,6 +838,10 @@
           - person2
           - person3
           - person4
+          - person5
+          - person6
+          - person7
+          - person8
         state_code: TN
   output:
     # Each person repeats the claimant of the case named beside them, with the earlier
@@ -773,8 +851,65 @@
       - true # Case 13
       - false # Case 15
       - true # Case 16
+      - false # Case 11
+      - true # Case 17
+      - true # Case 18
+      - true # Case 19
     tn_ui_monetarily_eligible:
       - false # Case 10
       - true # Case 13
       - false # Case 15
       - true # Case 16
+      - false # Case 11
+      - false # Case 17
+      - false # Case 18
+      - false # Case 19
+
+- name: Case 32, pay outside the high quarter exactly at $900, for each way of marking the year.
+  period: 2026
+  input:
+    people:
+      person1: # An earlier year that also paid benefits
+        tn_ui_high_quarter_wages: 6_200
+        tn_ui_second_high_quarter_wages: 600
+        tn_ui_base_period_wages: 7_100
+        weeks_unemployed: 20
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 250
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_250
+      person2: # An earlier year that paid nothing
+        tn_ui_high_quarter_wages: 6_200
+        tn_ui_second_high_quarter_wages: 600
+        tn_ui_base_period_wages: 7_100
+        weeks_unemployed: 20
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 250
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_250
+      person3: # An earlier year marked only as paid
+        tn_ui_high_quarter_wages: 6_200
+        tn_ui_second_high_quarter_wages: 600
+        tn_ui_base_period_wages: 7_100
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 250
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_250
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+        state_code: TN
+  output:
+    # Each was paid $6,200 in October-December 2024, $600 in January 2025, $300 in
+    # July-September 2025 and $950 in October-December 2025. Average (6,200 + 600)
+    # / 2 = 3,400 is in the 131st band: 55 + 131 - 31 = $155. 7,100 >= 40 x 155 =
+    # 6,200. Outside the high quarter 600 + 300 = 900, exactly min(6 x 155 = 930,
+    # 900). The second quarter alone would fall short. Since the earlier year
+    # began 300 + 950 = 1,250 = 5 x 250, more than all the pay outside the high
+    # quarter. 20 weeks reach the maximum, 12 x 155 = 1,860.
+    tn_ui_meets_requalifying_test: [true, true, true]
+    tn_ui_monetarily_eligible: [true, true, true]
+    tn_ui_weekly_benefit_amount: [155, 155, 155]
+    tn_ui: [1_860, 1_860, 1_860]

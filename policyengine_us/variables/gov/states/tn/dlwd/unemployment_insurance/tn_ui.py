@@ -93,8 +93,9 @@ class tn_ui(Variable):
       settled; the model counts whatever is entered.
     - Severance and pay in lieu of notice: leave them out if the job ended
       before that Sunday. From a later job, whether they are pay for "work
-      performed" is not settled, and neither is unused leave paid out at the
-      end of a job. The model counts whatever is entered.
+      performed" is not settled. Nor is it settled for unused leave paid out
+      at the end of a job, or for employer sick pay in the first six months.
+      The model counts whatever is entered.
     - Federal civilian and military work: leave it out on an ordinary claim
       (§ 50-7-207(c)(1)). On a claim based on federal service, count the
       service assigned to Tennessee; that is how the model reads
