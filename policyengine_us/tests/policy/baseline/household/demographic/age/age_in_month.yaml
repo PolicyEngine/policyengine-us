@@ -16,4 +16,110 @@
         monthly_age:
           2026-10: 0
   output:
+    monthly_age: [0, 29, 0]
     age_in_month: [60, 29, 0]
+
+- name: A January entry leaves another Illinois resident's yearly total evenly divided
+  period: 2026-01
+  input:
+    people:
+      older:
+        age: {2026: 60}
+        monthly_age: {2026: 720}
+      younger:
+        age: {2026: 30}
+        monthly_age: {2026-01: 29}
+    households:
+      household:
+        members: [older, younger]
+        state_code: {2026: IL}
+  output:
+    # 720 / 12 = 60 every month. Both ages pass the 16 through 64 test.
+    il_hbwd_age_eligible:
+      2026-01: [true, true]
+      2026-02: [true, true]
+      2026-12: [true, true]
+    age_in_month:
+      2026-01: [60, 29]
+      2026-02: [60, 30]
+      2026-12: [60, 30]
+      2026: [720, 359]  # 29 + 11 * 30
+
+- name: A July age for another applicant leaves the Iowa nursing facility applicant at 60
+  period: 2026-07
+  input:
+    people:
+      ia_nf:
+        age: {2026: 60}
+        monthly_age: {2026: 720}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      ia_icf_iid_unmodeled:
+        monthly_age: 29
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        ia_medicaid_ltss_is_icf_iid: true
+    marital_units:
+      m1: {members: [ia_nf]}
+      m2: {members: [ia_icf_iid_unmodeled]}
+    households:
+      h_ia: {members: [ia_nf, ia_icf_iid_unmodeled], state_code: {2026: IA}}
+  output:
+    medicaid_ltss_financial_pathway: [SPECIAL_INCOME, UNMODELED]
+    age_in_month: [60, 29]
+
+- name: Different spellings of January preserve both people's ages
+  period: 2026-01
+  input:
+    people:
+      older:
+        monthly_age: {2026-01: 60}
+      younger:
+        monthly_age: {2026-1: 30}
+  output:
+    age_in_month: [60, 30]
+
+- name: An explicit month and its first day refer to the same January
+  period: 2026-01
+  input:
+    people:
+      younger:
+        monthly_age: {"month:2026-01": 30}
+      older:
+        monthly_age: {"2026-01-01": 60}
+  output:
+    age_in_month: [30, 60]
+
+- name: A saved Maryland household with a missing October age has no child under 14
+  period: 2026-10
+  input:
+    age: {2026: [60, 30]}
+    state_code: {2026: [MD, MD]}
+    medicaid_ltss_monthly_age_explicit_marker: [false, true]
+    monthly_age: [0, 30]
+  output:
+    age_in_month: [60, 30]
+    has_snap_abawd_household_child: [false, false]
+
+- name: Saved July ages keep the Arizona transfer age and treatment conditions
+  period: 2026-07
+  input:
+    age: {2026: [21, 21, 22]}
+    state_code: {2026: [AZ, AZ, AZ]}
+    medicaid_ltss_monthly_age_explicit_marker: [true, false, false]
+    monthly_age: [21, 0, 0]
+    is_ssi_aged_blind_disabled: {2026: [true, true, true]}
+    medicaid_ltss_setting: [INSTITUTIONAL, INSTITUTIONAL, INSTITUTIONAL]
+    medicaid_ltss_waiver: [NONE, NONE, NONE]
+    medicaid_ltss_non_delaware_assistance_unit_size: [1, 1, 1]
+    medicaid_ltss_is_hospital_inpatient: [true, true, true]
+    medicaid_ltss_is_temporary_hospitalization_from_imd: [true, true, true]
+    az_medicaid_ltss_imd_continuing_from_before_age_21: [true, false, true]
+  output:
+    # Only the 21-year-old continuing treatment qualifies for this pathway.
+    medicaid_ltss_financial_pathway: [SPECIAL_INCOME, UNMODELED, UNMODELED]
+    age_in_month: [21, 21, 22]

@@ -112,7 +112,7 @@ class mt_liheap_categorical_eligibility(Variable):
             # SSA considers spouses of both recipients and resident parents
             # of minors (20 CFR 416.1160(d) and 416.1202(b)).
             ssi_child = receives_ssi & (
-                person("monthly_age", unit_month) < p.minor_child_age
+                person("age_in_month", unit_month) < p.minor_child_age
             )
             ssi_parent = _parents(person, unit_year, ssi_child)
             ssi_covered = (

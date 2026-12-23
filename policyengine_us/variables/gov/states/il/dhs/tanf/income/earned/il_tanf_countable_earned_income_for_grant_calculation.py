@@ -56,7 +56,7 @@ class il_tanf_countable_earned_income_for_grant_calculation(Variable):
         # without adding them to the payable assistance unit.
         excluded_child = (
             person("is_tax_unit_dependent", period)
-            & (person("monthly_age", period) < p.age_threshold.minor_child)
+            & (person("age_in_month", period) < p.age_threshold.minor_child)
             & ~person("il_tanf_payment_eligible_child", period)
             & ~receives_ssi
         )

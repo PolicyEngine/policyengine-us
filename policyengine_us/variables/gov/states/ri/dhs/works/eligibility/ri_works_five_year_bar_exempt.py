@@ -71,7 +71,7 @@ class ri_works_five_year_bar_exempt(Variable):
         student = person("is_in_secondary_school", year) & person(
             "is_full_time_student", year
         )
-        child = person("monthly_age", period) < where(
+        child = person("age_in_month", period) < where(
             student, limits.student, limits.non_student
         )
         unmarried_dependent = (
