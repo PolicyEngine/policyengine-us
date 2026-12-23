@@ -1480,7 +1480,7 @@ candidates:
   readings:
     statute: It can count. Section 23-771(A)(7) asks for "services whether or not in employment as defined in section 23-615 for which wages were payable", and § 23-622(A) defines wages as "all remuneration for services from whatever source". Neither names self-employment.
     other: It does not count. For this test the rule says the Department "shall use both insured and non-insured wages, but shall not use income from self-employment."
-  example: A claimant with an earlier benefit year has $6,000 in the high quarter and $9,000 across two base-period quarters, so the new weekly benefit amount is $240 and the test needs 8 × $240 = $1,920. Since the earlier year began, the claimant has earned $1,500 in wages and $420 from self-employment. Counting both meets the test, and 11 weeks out of work pay 10 × $240 = $2,400. Counting the $1,500 alone fails it, and the claimant gets nothing.
+  example: An earlier Arizona benefit year began on Sunday, June 8, 2025. The claimant files again in the week of June 14, 2026, after it ended, with $6,000 and $3,000 of insured wages paid in the first and second quarters of 2025, all for work done before June 8, 2025. The new weekly benefit amount is $240, so the test needs 8 × $240 = $1,920. The only work since is $1,500 in wages for a job done in April 2026 and $420 of self-employment income earned in May 2026, both paid in the quarter earned. Counting both meets the test, and 11 weeks out of work with no earnings pay 10 × $240 = $2,400. Counting the $1,500 alone fails it, and the claimant gets nothing.
   pe_us:
     follows: gap-fill
     code:
@@ -1493,7 +1493,7 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: Do severance pay, pay in place of notice and awards for time not worked count toward the eight times the weekly benefit amount that Arizona requires before it pays benefits in a later benefit year?
+  question: Do severance pay, pay in place of notice, unused leave paid out at the end of a job and awards for time not worked count toward the eight times the weekly benefit amount that Arizona requires before it pays benefits in a later benefit year?
   sources:
   - kind: statute
     citation: A.R.S. § 23-771(A)(7)
@@ -1507,7 +1507,7 @@ candidates:
   readings:
     statute: They do not count, because they pay for the end of the job or for time not worked. The claimant must have "performed services" after the earlier benefit year began "for which wages were payable" in the required amount, and R6-3-1810(C)(2) considers "services performed during the period".
     other: They count. R6-3-1810(A) says the Department "shall apply the definitions of wages in R6-3-1705 for requalification under this Section", and R6-3-1705(E)(6) includes "Any other payments made on account of the employment relationship, except those listed in subsection (F) of this rule".
-  example: A claimant with an earlier benefit year has $6,000 in the high quarter and $9,000 across two base-period quarters, so the new weekly benefit amount is $240 and the test needs 8 × $240 = $1,920. Since the earlier year began, the claimant has earned $1,500 in wages and received $600 in severance. Counting both meets the test, and 11 weeks out of work pay 10 × $240 = $2,400. Counting the $1,500 alone fails it, and the claimant gets nothing.
+  example: An earlier Arizona benefit year began on Sunday, June 8, 2025. The claimant files again in the week of June 14, 2026, after it ended, with $6,000 and $3,000 of insured wages paid in the first and second quarters of 2025, all for work done before June 8, 2025. The new weekly benefit amount is $240, so the test needs 8 × $240 = $1,920. The only pay since is from a job that began and ended in April 2026, with $1,500 in wages for the work and $600 in severance, both paid by May 2026. Counting both meets the test, and 11 weeks out of work with no earnings pay 10 × $240 = $2,400. Counting the $1,500 alone fails it, and the claimant gets nothing.
   pe_us:
     follows: statute
     code:

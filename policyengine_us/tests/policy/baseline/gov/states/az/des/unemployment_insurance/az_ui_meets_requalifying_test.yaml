@@ -2,6 +2,11 @@
 # weekly amount = high quarter / 25, rounded, at most $320; high quarter of at
 # least 390 x $15.15; base period of at least 1.5 times the high quarter, or the
 # alternate route ($320, two quarters, $8,000).
+# The base period is the first four of the last five completed quarters. An
+# earlier benefit year began at least a year before the new one, so only the
+# first two of those quarters can hold wages for work done before it. In these
+# cases the base-period wages are in those two quarters unless a comment says
+# otherwise.
 
 - name: Case 1, wages exactly 8 times the new weekly benefit amount.
   period: 2026
@@ -531,6 +536,8 @@
         members: [person1]
         state_code: {2026: AZ, 2028: AZ}
   output:
+    # This checks only how the inputs carry over: a real 2028 claim needs its own
+    # wages and history.
     # The wages keep the dollars entered for 2026. 8 x 320 = 2,560.
     az_ui_weekly_benefit_amount: 320
     az_ui_meets_requalifying_test: false
@@ -550,6 +557,8 @@
         members: [person1]
         state_code: {2026: AZ, 2028: AZ}
   output:
+    # This checks only how the inputs carry over: a real 2028 claim needs its own
+    # wages and history.
     az_ui_weekly_benefit_amount: 320
     az_ui_meets_requalifying_test: true
 
@@ -589,6 +598,8 @@
         members: [person1]
         state_code: {2026: AZ, 2028: AZ}
   output:
+    # This checks only how the inputs carry over: a real 2028 claim needs its own
+    # wages and history.
     # The insured wages keep the dollars entered for 2026. 8 x 320 = 2,560.
     az_ui_weekly_benefit_amount: 320
     az_ui_meets_requalifying_test: false
@@ -608,6 +619,35 @@
         members: [person1]
         state_code: {2026: AZ, 2028: AZ}
   output:
+    # This checks only how the inputs carry over: a real 2028 claim needs its own
+    # wages and history.
     # The insured wages keep the dollars entered for 2026. 8 x 320 = 2,560.
     az_ui_weekly_benefit_amount: 320
     az_ui_meets_requalifying_test: true
+
+- name: Case 32, two claimants in one household are each tested on their own wages.
+  period: 2026
+  input:
+    people:
+      person1:
+        az_ui_high_quarter_wages: 6_000
+        az_ui_base_period_wages: 9_000
+        az_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 1_920
+      person2:
+        az_ui_high_quarter_wages: 6_000
+        az_ui_base_period_wages: 9_000
+        az_ui_quarters_with_wages: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 1_919.99
+    households:
+      household:
+        members: [person1, person2]
+        state_code: AZ
+  output:
+    az_ui_meets_requalifying_test: [true, false]
+    az_ui_monetarily_eligible: [true, false]
+    az_ui: [2_400, 0]
