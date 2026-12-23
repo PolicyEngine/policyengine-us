@@ -155,11 +155,11 @@
         is_disabled: true
         is_incapable_of_self_care: true
         pre_subsidy_care_expenses: 2_400
-        oh_owf_verified_private_adult_care: 200
     spm_units:
       spm_unit:
         members: [parent, child, adult]
         child_care_subsidies: 0
+        oh_owf_verified_private_adult_care: 200
     households:
       household:
         members: [parent, child, adult]

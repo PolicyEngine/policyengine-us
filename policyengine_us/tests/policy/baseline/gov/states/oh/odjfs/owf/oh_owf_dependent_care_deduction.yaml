@@ -156,6 +156,9 @@
       adult:
         <<: *adult
         is_incapable_of_self_care: false
+    spm_units:
+      spm_unit:
+        members: [parent, child, adult]
         oh_owf_verified_private_adult_care: 200
   output: *no_adult_deduction
 
@@ -163,17 +166,77 @@
   period: 2026-01
   input:
     <<: *adult_family
-    people:
-      parent: *adult_parent
-      child: *adult_child
-      adult:
-        <<: *adult
-        oh_owf_verified_private_adult_care: 100
     spm_units:
       spm_unit:
         members: [parent, child, adult]
+        oh_owf_verified_private_adult_care: 100
         oh_owf_verified_private_child_care: -100
   output:
     # max(-$100, $0) + $100 = $100. Countable: ($500 - $250) x 50% - $100 = $25.
     oh_owf_dependent_care_deduction: 100
     oh_owf_countable_income: 25
+
+- name: Adult care follows the paying assistance group when the adult is outside it.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        tanf_gross_earned_income: 500
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+      adult:
+        age: 68
+        is_incapable_of_self_care: true
+    spm_units:
+      payer:
+        members: [parent, child]
+        oh_owf_verified_private_adult_care: 100
+      other:
+        members: [adult]
+    households:
+      home:
+        members: [parent, child, adult]
+        state_code: OH
+  output:
+    # The parent and child paid for the adult's care, so they get the deduction.
+    # Countable: ($500 - $250) x 50% - $100 = $25. Grant: $521 - $25 = $496.
+    # The adult's unit paid nothing and has no child, so it gets no grant.
+    oh_owf_dependent_care_deduction: [100, 0]
+    oh_owf_countable_income: [25, 0]
+    oh_owf: [496, 0]
+
+- name: Adult care needs an incapacitated adult living in the payer's home.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        tanf_gross_earned_income: 500
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+        is_incapable_of_self_care: true
+      neighbor:
+        age: 68
+        is_incapable_of_self_care: true
+    spm_units:
+      payer:
+        members: [parent, child]
+        oh_owf_verified_private_adult_care: 100
+      other:
+        members: [neighbor]
+    households:
+      home:
+        members: [parent, child]
+        state_code: OH
+      next_door:
+        members: [neighbor]
+        state_code: OH
+  output:
+    # The only incapacitated adult lives next door. The child is not an adult.
+    # Countable: ($500 - $250) x 50% - $0 = $125. Grant: $521 - $125 = $396.
+    oh_owf_dependent_care_deduction: [0, 0]
+    oh_owf_countable_income: [125, 0]
+    oh_owf: [396, 0]

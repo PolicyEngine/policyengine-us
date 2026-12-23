@@ -18,8 +18,15 @@ class oh_owf_dependent_care_deduction(Variable):
     )
 
     def formula_2017_05_01(spm_unit, period, parameters):
+        # Both inputs hold what this assistance group paid, so the group that
+        # paid for the care gets the deduction.
         child_care = spm_unit("oh_owf_verified_private_child_care", period)
+        adult_care = spm_unit("oh_owf_verified_private_adult_care", period)
+        # The incapacitated adult must live in the home but may be outside the
+        # assistance group.
         person = spm_unit.members
-        adult_care = person("oh_owf_verified_private_adult_care", period)
-        incapable = person("is_incapable_of_self_care", period.this_year)
-        return max_(child_care, 0) + spm_unit.sum(max_(adult_care, 0) * incapable)
+        incapacitated_adult = person("is_adult", period.this_year) & person(
+            "is_incapable_of_self_care", period.this_year
+        )
+        adult_in_home = spm_unit.any(person.household.any(incapacitated_adult))
+        return max_(child_care, 0) + max_(adult_care, 0) * adult_in_home
