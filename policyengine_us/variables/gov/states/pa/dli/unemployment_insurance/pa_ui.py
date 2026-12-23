@@ -2,14 +2,17 @@ from policyengine_us.model_api import *
 
 
 class pa_ui(Variable):
-    """Annual Pennsylvania regular Unemployment Insurance benefit under the Unemployment Compensation Law (43 P.S. § 751 et seq.).
+    documentation = """
+    Annual Pennsylvania regular Unemployment Insurance benefit under the
+    Unemployment Compensation Law (43 P.S. § 751 et seq.).
 
     Formula chain. pa_ui_weekly_benefit_amount sets the weekly benefit rate
     from the benefit table or 50% of the full-time weekly wage and applies
     the qualifying-wage tests and redeterminations of § 404(a)-(c).
-    pa_ui_monetarily_eligible adds the $68 minimum (§ 404(a)(1)) and 18
-    credit weeks (§ 404(c)). pa_ui_maximum_benefit_amount is the rate times
-    credit weeks, up to 26 (§ 404(c)). pa_ui_weekly_compensation deducts
+    pa_ui_monetarily_eligible adds the $68 minimum (§ 404(a)(1)), 18 credit
+    weeks (§ 404(c)) and, for a claimant with an earlier benefit year, the
+    requalifying test of § 4(w)(2). pa_ui_maximum_benefit_amount is the rate
+    times credit weeks, up to 26 (§ 404(c)). pa_ui_weekly_compensation deducts
     earnings above the partial benefit credit (§§ 4(m.3), 4(u), 404(d)).
     pa_ui_weekly_payable adds the dependents' allowance (§ 404(e)(3)) and
     applies the solvency reduction with its $302 floor (§ 404(e)(4)).
@@ -50,19 +53,53 @@ class pa_ui(Variable):
     earnings of at least the weekly benefit rate plus the partial benefit
     credit, is not one.
 
-    Sources. The legislature's site returns no text for the Unemployment
-    Compensation Law, so the statute is cited from L&I's 2022 reprint, which
-    says it is not an official copy, and Act 55 of 2025. The Pennsylvania
+    Later benefit years. A claimant whose earlier benefit year has ended needs
+    wages from covered work, done after that year began and before the new
+    application was filed, of at least six times that year's weekly benefit
+    rate (§ 4(w)(2)). Failing the test means the application is not valid, so
+    there are no benefits. Enter that history in
+    unemployment_insurance_has_prior_benefit_year,
+    unemployment_insurance_prior_weekly_benefit_amount and
+    unemployment_insurance_insured_wages_since_prior_benefit_year;
+    unemployment_insurance_received_in_prior_benefit_year also marks an
+    earlier year. The defaults describe a first claim.
+    - Which earlier year: the most recent one, even if it paid nothing. An
+      application refused as not valid set up no benefit year, and a year
+      cancelled when the claimant withdrew the application (34 Pa. Code
+      § 65.56) should not count either.
+    - Another state's benefit year: the test covers years set up under
+      Pennsylvania's law, a combined-wage claim that Pennsylvania paid
+      included. Leave the history inputs at their defaults if every earlier
+      year was under another state's law.
+    - Prior rate: enter the full weekly benefit rate from that year's notice
+      of financial determination, before the 3.2% reduction and any deduction
+      for earnings, and without the dependents' allowance. A claimant with an
+      earlier year whose rate is left at zero gets no benefits.
+    - Wages to leave out: self-employment income, and pay received since that
+      year began for work done before it began.
+    - Work in another state: the law does not settle whether work covered only
+      by another state's law counts. Section 4(l) leaves it out of
+      "employment", while § 312(c) lets the department treat wages under
+      another state's law as wages for employment by agreement. The model
+      counts whatever is entered.
+    - Work after the new application is filed does not count. A claimant can
+      apply again after earning enough; then describe the later application.
+    - Do not mark this claim's own benefit year as an earlier one when the
+      claim crosses January 1.
+
+    Sources. Section 4(w)(2) is cited from the General Assembly's consolidated
+    text. The rest of the statute is cited from L&I's 2022 reprint, which says
+    it is not an official copy, and Act 55 of 2025. The Pennsylvania
     General Assembly's lists of 2023-2026 acts show no other act titled as
     amending the law; an amendment inside an act titled for another law is
     not ruled out. Source-conflict candidates:
-    us-pa:ui-benefit-table-repeated-588-rate and
-    us-pa:ui-dependent-allowance-both-spouses.
+    us-pa:ui-benefit-table-repeated-588-rate,
+    us-pa:ui-dependent-allowance-both-spouses and
+    us-pa:ui-requalifying-exact-amount.
 
-    Not modeled: requalification for a later benefit year under 26 U.S.C.
-    § 3304(a)(7), so inputs describe a first claim or a claimant who has
-    already requalified; the alternate base year for a work-related injury;
-    nonmonetary eligibility (§ 401(b)-(d), (f)); disqualifications (§ 402);
+    Not modeled: the alternate base year for a work-related injury;
+    nonmonetary eligibility (§ 401(b), (d) and (f), and § 401(c) apart from
+    the requalifying test); disqualifications (§ 402);
     vacation pay, severance pay and pension deductions (§ 404(d)(1)(ii)-(iii),
     (d)(2)); the infirmity exception for dependent children 18 and older and
     the support tests for dependents; weeks with different earnings;
@@ -71,9 +108,9 @@ class pa_ui(Variable):
     and the trigger percentage, which the model takes from L&I's published
     figures.
 
-    Microsimulation limitation: the wage, credit-week, earnings and weeks
-    inputs default to zero and are not imputed, so this program is inert in
-    dataset runs unless users supply them.
+    Microsimulation limitation: the wage, credit-week, earnings and claim-
+    history inputs default to zero or false and are not imputed, so this
+    program is inert in dataset runs unless users supply them.
     """
 
     value_type = float
@@ -90,7 +127,7 @@ class pa_ui(Variable):
         "https://www.palegis.us/statutes/unconsolidated/law-information/view-statute?txtType=PDF&SessYr=2025&ActNum=0055.&SessInd=0#page=3",
         "https://www.pacodeandbulletin.gov/Display/pabull?file=/secure/pabulletin/data/vol56/56-3/88.html",
         "https://www.pa.gov/agencies/dli/resources/for-claimants-workers/benefits-information/using-the-uc-system/claimant-faqs/eligibility-faqs.html",
-        "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section3304&num=0&edition=prelim",
+        "https://www.palegis.us/statutes/unconsolidated/law-information/view-statute?txtType=PDF&SessYr=1936&ActNum=0001.&SessInd=2#page=18",
     )
 
     def formula(person, period, parameters):
