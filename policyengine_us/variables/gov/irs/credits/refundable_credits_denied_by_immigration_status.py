@@ -31,30 +31,22 @@ class refundable_credits_denied_by_immigration_status(Variable):
         if not credits:
             return 0
 
-        # 26 CFR 1.32-4(b)(4): one qualifying spouse is enough on a joint return.
-        # The model has no separate status for US nationals.
-        person = tax_unit.members
-        qualifies = person("is_citizen_or_legal_immigrant", period)
-        head = person("is_tax_unit_head", period)
-        spouse = person("is_tax_unit_spouse", period)
-        joint = tax_unit("tax_unit_is_joint", period)
-        filer_qualifies = tax_unit.any(head & qualifies) | (
-            joint & tax_unit.any(spouse & qualifies)
-        )
-
         # 26 CFR 1.32-4(c): add up the credits, then compare them with the tax
         # that subtitle A imposes after nonrefundable credits. That includes
         # self-employment tax, but not Social Security and Medicare tax on
         # unreported tips and wages (subtitle C). The Additional Medicare Tax on
         # self-employment income is left out: it starts at $125,000 of earnings
-        # or more, where other tax is usually more than these credits. A spouse
-        # who files separately owes their own self-employment tax.
+        # or more, where other tax is usually more than these credits.
         claimed = add(tax_unit, period, credits)
-        self_employment_tax = person("self_employment_tax", period)
-        tax = (
+        # The total is zero, without the tax on tips, if a reform abolishes the
+        # income tax.
+        income_tax = max_(
+            0,
             tax_unit("income_tax_before_refundable_credits", period)
-            - tax_unit("unreported_payroll_tax", period)
-            + tax_unit.sum(head * self_employment_tax)
-            + joint * tax_unit.sum(spouse * self_employment_tax)
+            - tax_unit("unreported_payroll_tax", period),
         )
-        return where(filer_qualifies, 0, max_(0, claimed - tax))
+        tax = income_tax + tax_unit(
+            "self_employment_tax_against_restricted_credits", period
+        )
+        can_be_refunded = tax_unit("filer_can_be_refunded_restricted_credits", period)
+        return where(can_be_refunded, 0, max_(0, claimed - tax))

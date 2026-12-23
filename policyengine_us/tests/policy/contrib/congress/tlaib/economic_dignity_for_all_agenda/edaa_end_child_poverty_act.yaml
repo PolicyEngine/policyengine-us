@@ -333,3 +333,29 @@
     refundable_credits_denied_by_immigration_status: 1_000
     income_tax_refundable_credits: 700
     income_tax: -700
+
+- name: Oregon's federal tax subtraction leaves out an EITC the reform doesn't pay
+  # Only credits the filer is paid lower the $1,451 of tax. This filer is too old for the ECPA credit.
+  period: 2026
+  reforms: policyengine_us.reforms.congress.tlaib.economic_dignity_for_all_agenda.end_child_poverty_act
+  input:
+    people:
+      filer:
+        age: 70
+    tax_units:
+      tax_unit:
+        members: [filer]
+        filing_status: SINGLE
+        adjusted_gross_income: 20_000
+        income_tax_before_refundable_credits: 1_451
+        eitc: 2_272
+        refundable_american_opportunity_credit: 0
+        assigned_aca_ptc: 0
+    households:
+      household:
+        members: [filer]
+        state_code: OR
+  output:
+    ecpa_filer_credit: 0
+    income_tax_refundable_credits: 0
+    or_federal_tax_liability_subtraction: 1_451
