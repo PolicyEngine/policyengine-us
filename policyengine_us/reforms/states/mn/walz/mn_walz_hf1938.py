@@ -149,12 +149,18 @@ def create_mn_walz_hf1938_repeal() -> Reform:
             # repeal, as in the baseline.
             federal_medical = tax_unit("medical_expense_deduction", period)
             mn_medical = tax_unit("mn_medical_expense_deduction", period)
+            # Subd. 9 (no educator expenses) also stands under the repeal, as
+            # in the baseline.
+            federal_educator_expenses = tax_unit(
+                "itemized_educator_expense_deduction", period
+            )
             mn_itm_deds = (
                 itm_deds_less_salt
                 - federal_casualty_loss
                 + mn_casualty_loss
                 - federal_medical
                 + mn_medical
+                - federal_educator_expenses
                 + property_taxes
                 + charity_adjustment
             )
