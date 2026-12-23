@@ -9,11 +9,23 @@ two reforms applied together agree on what a filer is paid.
 """
 
 import ast
+import importlib
 from pathlib import Path
 
 import pytest
 
 from policyengine_us import Simulation
+from policyengine_us.reforms.congress.golden.fisc_act import fisc_act
+from policyengine_us.reforms.congress.hawley.awra.american_worker_rebate_act import (
+    american_worker_rebate_act,
+)
+from policyengine_us.reforms.congress.tlaib.economic_dignity_for_all_agenda.edaa_end_child_poverty_act import (
+    end_child_poverty_act as economic_dignity,
+)
+from policyengine_us.reforms.congress.tlaib.end_child_poverty_act import (
+    end_child_poverty_act,
+)
+from policyengine_us.system import system
 
 REFORMS = Path(__file__).parent.parent / "reforms"
 TOTAL = "income_tax_refundable_credits"
@@ -60,6 +72,96 @@ def test_reform_reads_the_denied_part(path):
         )
 
 
+def filer(immigration_status, year, **inputs):
+    """A filer of 30 who earns less than the standard deduction, so owes no tax."""
+    inputs = {
+        "age": 30,
+        "employment_income": 8_000,
+        "immigration_status": immigration_status,
+        **inputs,
+    }
+    return {name: {year: value} for name, value in inputs.items()}
+
+
+@pytest.mark.parametrize("path", FILES, ids=lambda path: path.stem)
+def test_reform_subtracts_the_denied_part_once(path):
+    """Two filers who differ only in status differ by the denied part. The year
+    is the one after the rule starts."""
+    module = path.relative_to(REFORMS.parent.parent).with_suffix("").parts
+    reform = getattr(importlib.import_module(".".join(module)), path.stem)
+    simulation = Simulation(
+        tax_benefit_system=reform(system),
+        situation={
+            "people": {
+                "citizen": filer("CITIZEN", 2027),
+                "not_qualified": filer("TPS", 2027),
+            },
+            "tax_units": {
+                name: {
+                    "members": [name],
+                    # The US refunds 40% of it: $1,000.
+                    "american_opportunity_credit": {2027: 2_500},
+                }
+                for name in ("citizen", "not_qualified")
+            },
+        },
+    )
+    citizen, not_qualified = simulation.calculate(TOTAL, 2027)
+    denied = simulation.calculate(DENIED, 2027)
+    assert denied[0] == 0
+    assert denied[1] >= 1_000
+    assert citizen - not_qualified == pytest.approx(denied[1], abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "reform, credit, years",
+    [
+        (fisc_act, "family_income_supplement_credit", range(2026, 2036)),
+        (american_worker_rebate_act, "american_worker_tax_rebate", range(2024, 2036)),
+    ],
+    ids=["fisc_act", "american_worker_rebate_act"],
+)
+def test_reform_adds_its_credit_to_the_list_in_force(reform, credit, years):
+    """In every year the list is the one in force, plus the reform's credit in
+    the years it's paid. That holds before and after another reform's change."""
+
+    def refundable(tax_benefit_system, year):
+        return tax_benefit_system.parameters.gov.irs.credits.refundable(f"{year}-01-01")
+
+    alone = reform(system)
+    changed = economic_dignity(system)
+    after = reform(changed)
+    before = economic_dignity(alone)
+    for year in range(2013, 2046):
+        own = [credit] if year in years else []
+        assert refundable(alone, year) == [*refundable(system, year), *own], year
+        expected = sorted([*refundable(changed, year), *own])
+        assert sorted(refundable(after, year)) == expected, year
+        assert sorted(refundable(before, year)) == expected, year
+
+
+def test_a_replacement_credit_is_still_a_reason_to_file():
+    """Economic Dignity pays its own credit whatever the filer's status, so the
+    rule doesn't take away a reason to file. Under current law it does."""
+    situation = {"people": {"filer": filer("TPS", 2026)}}
+    assert not Simulation(situation=situation).calculate("tax_unit_is_filer", 2026)[0]
+    simulation = Simulation(
+        situation=situation, tax_benefit_system=economic_dignity(system)
+    )
+    assert simulation.calculate(TOTAL, 2026)[0] == 700
+    assert simulation.calculate("tax_unit_is_filer", 2026)[0]
+
+
+def test_both_versions_of_the_end_child_poverty_act_count_its_credit_once():
+    simulation = Simulation(
+        situation={"people": {"filer": filer("CITIZEN", 2026)}},
+        tax_benefit_system=economic_dignity(end_child_poverty_act(system)),
+    )
+    paid = simulation.calculate("ecpa_filer_credit", 2026)[0]
+    assert paid > 0
+    assert simulation.calculate(TOTAL, 2026)[0] == paid
+
+
 def test_reforms_applied_together_agree_on_the_credits_paid():
     """The Economic Dignity reform ends the EITC. The conversion reform, applied
     later, replaces the total, and two others add to the list in between."""
@@ -68,13 +170,14 @@ def test_reforms_applied_together_agree_on_the_credits_paid():
     years = "2026-01-01.2035-12-31"
     simulation = Simulation(
         situation={
-            "people": {
-                "filer": {
-                    "age": {2026: 30},
-                    "employment_income": {2026: 8_000},
-                    "immigration_status": {2026: "TPS"},
+            "people": {"filer": filer("TPS", 2026)},
+            "tax_units": {
+                "tax_unit": {
+                    "members": ["filer"],
+                    # The US refunds 40% of it: $400.
+                    "american_opportunity_credit": {2026: 1_000},
                 }
-            }
+            },
         },
         reform={
             f"{tlaib}.end_child_poverty_act.in_effect": {years: True},
@@ -102,6 +205,8 @@ def test_reforms_applied_together_agree_on_the_credits_paid():
     assert amounts == {
         "ecpa_filer_credit": 700,
         "flat_refundable_credit": 300,
-        DENIED: 0,
+        # Only the American Opportunity credit, which the rule still covers.
+        DENIED: 400,
     }
     assert simulation.calculate(TOTAL, 2026)[0] == 1_000
+    assert simulation.calculate("tax_unit_is_filer", 2026)[0]
