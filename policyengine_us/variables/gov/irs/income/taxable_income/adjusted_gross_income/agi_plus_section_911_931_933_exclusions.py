@@ -22,16 +22,16 @@ class agi_plus_section_911_931_933_exclusions(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/24#b_1",
-        "https://www.law.cornell.edu/uscode/text/26/25A#d_2",
-        "https://www.law.cornell.edu/uscode/text/26/25B#e",
-        "https://www.law.cornell.edu/uscode/text/26/25E#b_3",
-        "https://www.law.cornell.edu/uscode/text/26/30D#f_10_C",
-        "https://www.law.cornell.edu/uscode/text/26/151#d_5_C",
-        "https://www.law.cornell.edu/uscode/text/26/163#h_4_C",
-        "https://www.law.cornell.edu/uscode/text/26/164#b_7_B",
-        "https://www.law.cornell.edu/uscode/text/26/224#b_2_B",
-        "https://www.law.cornell.edu/uscode/text/26/225#b_2_B",
+        "https://uscode.house.gov/us/usc/t26/s24/#b-1",
+        "https://uscode.house.gov/us/usc/t26/s25A/#d-2",
+        "https://uscode.house.gov/us/usc/t26/s25B/#e",
+        "https://uscode.house.gov/us/usc/t26/s25E/#b-3",
+        "https://uscode.house.gov/us/usc/t26/s30D/#f-10-C",
+        "https://uscode.house.gov/us/usc/t26/s151/#d-5-C",
+        "https://uscode.house.gov/us/usc/t26/s163/#h-4-C",
+        "https://uscode.house.gov/us/usc/t26/s164/#b-7-B",
+        "https://uscode.house.gov/us/usc/t26/s224/#b-2-B",
+        "https://uscode.house.gov/us/usc/t26/s225/#b-2-B",
     )
     adds = [
         "adjusted_gross_income",

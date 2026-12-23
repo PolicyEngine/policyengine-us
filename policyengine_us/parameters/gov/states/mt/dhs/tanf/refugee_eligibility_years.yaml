@@ -1,0 +1,10 @@
+description: Montana limits eligibility based on refugee or equivalent status to this many years after admission or designation under Temporary Assistance for Needy Families.
+values:
+  2009-07-01: 7
+metadata:
+  label: Montana TANF refugee eligibility period
+  period: month
+  unit: year
+  reference:
+    - title: "Montana TANF 301-2 - Alien Status #page 10-11"
+      href: https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF301.2.pdf#page=10

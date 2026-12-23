@@ -8,7 +8,5 @@ metadata:
   period: month
   label: Kansas TANF resource limit
   reference:
-    - title: KEESM 5000 - Resources
-      href: https://content.dcf.ks.gov/ees/keesm/current/keesm5000.htm
-    - title: KEESM 5110 - Resource Limitation
+    - title: KEESM 5000 - Resources, including 5110 Resource Limitation
       href: https://content.dcf.ks.gov/ees/keesm/current/keesm5000.htm

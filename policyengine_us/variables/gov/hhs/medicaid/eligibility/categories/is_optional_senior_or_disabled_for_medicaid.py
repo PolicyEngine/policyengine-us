@@ -8,11 +8,11 @@ class is_optional_senior_or_disabled_for_medicaid(Variable):
     documentation = "Whether this person qualifies for Medicaid through the State's optional aged, blind, or disabled pathway (not otherwise SSI-eligible)"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1396a#m",
-        "https://www.law.cornell.edu/uscode/text/42/1396b#v",
+        "https://uscode.house.gov/us/usc/t42/s1396a/#m",
+        "https://uscode.house.gov/us/usc/t42/s1396b/#v",
         "https://www.ecfr.gov/current/title-42/section-435.406#p-435.406(b)",
         "https://www.ecfr.gov/current/title-42/section-440.255#p-440.255(c)",
-        "https://www.law.cornell.edu/cfr/text/42/435.121",
+        "https://www.ecfr.gov/current/title-42/section-435.121",
         "https://dssmanuals.mo.gov/wp-content/uploads/2022/07/mhabd-appendix-j.pdf#page=1",
         "https://dssmanuals.mo.gov/mo-healthnet-for-the-aged-blind-and-disabled/0810-000-00/0810-010-00/",
         "https://dssmanuals.mo.gov/mo-healthnet-for-the-aged-blind-and-disabled/0810-000-00/0810-010-00/0810-010-15/",
