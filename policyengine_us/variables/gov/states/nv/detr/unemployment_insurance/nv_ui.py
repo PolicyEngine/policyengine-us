@@ -147,6 +147,9 @@ class nv_ui(Variable):
       Whatever the claim has already used, the model gives a new maximum
       benefit amount and up to 52 weeks in each calendar year, and it applies
       that year's maximum weekly benefit amount.
+    - With several people in one simulation, once any of them has a value of an
+      input for the later year, a blank for another counts as zero or false. So
+      enter that input for all of them.
     - For a different claim, enter that claim's own history. If the claim you
       described before this one paid benefits, that claim's benefit year is
       now the earlier one. Enter every history input again, with false or zero

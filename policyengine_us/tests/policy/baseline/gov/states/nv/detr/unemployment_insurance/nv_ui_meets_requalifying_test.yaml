@@ -130,7 +130,7 @@
     nv_ui_maximum_benefit_amount: 5_633
     nv_ui: 4_800
 
-- name: Case 5, one cent below the test with a new weekly benefit amount above the prior one.
+- name: Case 5, one cent below the test, with a new amount above the prior one.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -501,7 +501,7 @@
     nv_ui_weekly_payable: 413
     nv_ui: 4_130
 
-- name: Case 19, the last year that paid benefits is described when a later one paid nothing.
+- name: Case 19, the last year that paid benefits counts when a later one paid nothing.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -531,7 +531,7 @@
     nv_ui_monetarily_eligible: false
     nv_ui: 0
 
-- name: Case 20, two claimants in one household at the smallest prior amount, one a cent short.
+- name: Case 20, two claimants at the smallest prior amount, one a cent short.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -591,19 +591,42 @@
         unemployment_insurance_prior_weekly_benefit_amount: {2026: 500}
         unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_500}
         unemployment_insurance_wages_since_prior_benefit_year: {2026: 1_500}
+      person3:
+        nv_ui_high_quarter_wages: {2026: 12_000}
+        nv_ui_base_period_wages: {2026: 17_499.99}
+        nv_ui_quarters_with_wages: {2026: 3}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 500}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_499.99}
+        unemployment_insurance_wages_since_prior_benefit_year: {2026: 1_499.99}
+      person4:
+        nv_ui_high_quarter_wages: {2026: 12_000}
+        nv_ui_base_period_wages: {2026: 17_500}
+        nv_ui_quarters_with_wages: {2026: 3}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 500}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_500}
+        unemployment_insurance_wages_since_prior_benefit_year: {2026: 1_500}
     households:
       household:
-        members: [person1, person2]
+        members: [person1, person2, person3, person4]
         state_code: {2026: NV, 2027: NV}
   output:
+    # The last two repeat the first two, marked both ways.
     # This only checks how entries carry over. The prior amount and the pay since do
     # not grow with incomes: 3 x 500 = 1,500, as in Cases 1 and 2. The base-period
     # wages do grow, so no dollar amount of benefits is checked.
-    unemployment_insurance_received_in_prior_benefit_year: [true, true]
-    unemployment_insurance_prior_weekly_benefit_amount: [500, 500]
-    unemployment_insurance_wages_since_prior_benefit_year: [1_499.99, 1_500]
-    nv_ui_meets_requalifying_test: [false, true]
-    nv_ui_monetarily_eligible: [false, true]
+    unemployment_insurance_received_in_prior_benefit_year: [true, true, true, true]
+    unemployment_insurance_prior_weekly_benefit_amount: [500, 500, 500, 500]
+    unemployment_insurance_wages_since_prior_benefit_year:
+      - 1_499.99
+      - 1_500
+      - 1_499.99
+      - 1_500
+    nv_ui_meets_requalifying_test: [false, true, false, true]
+    nv_ui_monetarily_eligible: [false, true, false, true]
 
 - name: Case 22, a claim continued into 2027 meets the test with pay earned in January.
   period: 2027
@@ -617,8 +640,12 @@
         weeks_unemployed: {2026: 0, 2027: 10}
         unemployment_insurance_received_in_prior_benefit_year: {2026: true}
         unemployment_insurance_prior_weekly_benefit_amount: {2026: 500}
-        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_000, 2027: 1_500}
-        unemployment_insurance_wages_since_prior_benefit_year: {2026: 1_000, 2027: 1_500}
+        unemployment_insurance_insured_wages_since_prior_benefit_year:
+          2026: 1_000
+          2027: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year:
+          2026: 1_000
+          2027: 1_500
     households:
       household:
         members: [person1]
@@ -634,7 +661,7 @@
     nv_ui_maximum_benefit_amount: 5_666
     nv_ui: 4_800
 
-- name: Case 23, an earlier year that paid nothing, and pay that would have met the test.
+- name: Case 23, an earlier year that paid nothing, and pay that would meet the test.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -679,8 +706,834 @@
         members: [person1]
         state_code: NV
   output:
-    # A conflicting entry on purpose: insured wages are part of the pay from any work. The
-    # larger, 1,500, is read.
+    # A conflicting entry on purpose: insured wages are part of the pay from any work.
+    # The larger, 1,500, is read.
     nv_ui_meets_requalifying_test: true
     nv_ui_monetarily_eligible: true
     nv_ui: 4_800
+
+- name: Case 25, partial benefits up to the maximum, and history left behind.
+  period: 2026
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        nv_ui_gross_weekly_earnings: 50
+        weeks_unemployed: 14
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 2_200
+      person2:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        nv_ui_gross_weekly_earnings: 50
+        weeks_unemployed: 14
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 799.99
+        unemployment_insurance_wages_since_prior_benefit_year: 1_499.99
+      person3:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        nv_ui_gross_weekly_earnings: 50
+        weeks_unemployed: 14
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_wages_since_prior_benefit_year: 2_200
+      person4:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        nv_ui_gross_weekly_earnings: 50
+        weeks_unemployed: 14
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_wages_since_prior_benefit_year: 1_499.99
+      person5:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        nv_ui_gross_weekly_earnings: 50
+        weeks_unemployed: 14
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 2_200
+      person6:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        nv_ui_gross_weekly_earnings: 50
+        weeks_unemployed: 14
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 2_200
+      person7:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        nv_ui_gross_weekly_earnings: 50
+        weeks_unemployed: 14
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 799.99
+        unemployment_insurance_wages_since_prior_benefit_year: 1_499.99
+      person8:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        nv_ui_gross_weekly_earnings: 50
+        weeks_unemployed: 14
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_wages_since_prior_benefit_year: 2_200
+      person9:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        nv_ui_gross_weekly_earnings: 50
+        weeks_unemployed: 14
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_wages_since_prior_benefit_year: 1_499.99
+      person10:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        nv_ui_gross_weekly_earnings: 50
+        weeks_unemployed: 14
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 2_200
+      person11:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        nv_ui_gross_weekly_earnings: 50
+        weeks_unemployed: 14
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 799.99
+        unemployment_insurance_wages_since_prior_benefit_year: 1_499.99
+      person12:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        nv_ui_gross_weekly_earnings: 50
+        weeks_unemployed: 14
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 799.99
+        unemployment_insurance_wages_since_prior_benefit_year: 1_499.99
+      person13:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        nv_ui_gross_weekly_earnings: 50
+        weeks_unemployed: 14
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 2_200
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+        state_code: NV
+  output:
+    # History B. While claiming, each is paid $50 a week for contract services, which
+    # count too: 14 x 50 = 700 of the pay from any work. The first five are marked both
+    # ways and the next five only as paid. In each five, the first had earned 1,500 in
+    # covered work before filing and the second 799.99, which makes 1,499.99 with the
+    # 700. The third and fourth earned 1,500 and 799.99 in uncovered work instead. The
+    # fifth is the first with the prior amount left out, an incomplete entry. The
+    # eleventh has an earlier year that paid nothing. The last two have history left
+    # behind but no earlier year marked, an incomplete entry, so there is no test. Two
+    # thirds of 50 is 33.33, so each week pays 480 - 34 = 446, and 14 x 446 = 6,244 is
+    # held to the maximum of 18,000 / 3 = 6,000.
+    nv_ui_meets_requalifying_test:
+      - true
+      - false
+      - true
+      - false
+      - false
+      - true
+      - false
+      - true
+      - false
+      - false
+      - true
+      - true
+      - true
+    nv_ui_monetarily_eligible:
+      - true
+      - false
+      - true
+      - false
+      - false
+      - true
+      - false
+      - true
+      - false
+      - false
+      - true
+      - true
+      - true
+    nv_ui_weekly_benefit_amount: [480, 0, 480, 0, 0, 480, 0, 480, 0, 0, 480, 480, 480]
+    nv_ui_weekly_payable: [446, 0, 446, 0, 0, 446, 0, 446, 0, 0, 446, 446, 446]
+    nv_ui_maximum_benefit_amount:
+      - 6_000
+      - 0
+      - 6_000
+      - 0
+      - 0
+      - 6_000
+      - 0
+      - 6_000
+      - 0
+      - 0
+      - 6_000
+      - 6_000
+      - 6_000
+    nv_ui: [6_000, 0, 6_000, 0, 0, 6_000, 0, 6_000, 0, 0, 6_000, 6_000, 6_000]
+
+- name: Case 26, other wages and weekly earnings do not change the threshold.
+  period: 2026
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 16
+        unemployment_insurance_wages_since_prior_benefit_year: 48
+      person2:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+      person3:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        nv_ui_gross_weekly_earnings: 400
+        weeks_unemployed: 3
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_wages_since_prior_benefit_year: 1_499.99
+      person4:
+        nv_ui_high_quarter_wages: 11_999.99
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_wages_since_prior_benefit_year: 1_500
+      person5:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 16
+        unemployment_insurance_wages_since_prior_benefit_year: 48
+      person6:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+      person7:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        nv_ui_gross_weekly_earnings: 400
+        weeks_unemployed: 3
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_wages_since_prior_benefit_year: 1_499.99
+      person8:
+        nv_ui_high_quarter_wages: 11_999.99
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_wages_since_prior_benefit_year: 1_500
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+        state_code: NV
+  output:
+    # History B, with one cent less in October-December 2024 and one more in January
+    # 2025 for the fourth. Four claimants marked both ways, then the same four marked
+    # only as paid. Pay since the earlier year is for contract services. The first needs
+    # only 3 x 16 = 48. The second has none. The third earned 299.99 before filing and
+    # 400 a week in the 3 weeks after it: 1,499.99 < 1,500. The fourth earned 1,500. Its
+    # WBA is 11,999.99 / 25 = 479.9996, or 479. 5 x 480 = 2,400 and 5 x 479 = 2,395.
+    nv_ui_meets_requalifying_test: [true, false, false, true, true, false, false, true]
+    nv_ui_monetarily_eligible: [true, false, false, true, true, false, false, true]
+    nv_ui_weekly_benefit_amount: [480, 0, 0, 479, 480, 0, 0, 479]
+    nv_ui: [2_400, 0, 0, 2_395, 2_400, 0, 0, 2_395]
+
+- name: Case 27, low base-period wages, and pay entered in one input only.
+  period: 2026
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 700
+        nv_ui_base_period_wages: 1_050
+        nv_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+      person2:
+        nv_ui_high_quarter_wages: 700
+        nv_ui_base_period_wages: 1_050
+        nv_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_wages_since_prior_benefit_year: 1_500
+      person3:
+        nv_ui_high_quarter_wages: 700
+        nv_ui_base_period_wages: 1_050
+        nv_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_wages_since_prior_benefit_year: 1_499.99
+      person4:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+        unemployment_insurance_wages_since_prior_benefit_year: 1_499.99
+      person5:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+        unemployment_insurance_wages_since_prior_benefit_year: 1_499.99
+      person6:
+        nv_ui_high_quarter_wages: 700
+        nv_ui_base_period_wages: 1_050
+        nv_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 2_200
+      person7:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        nv_ui_gross_weekly_earnings: 50
+        weeks_unemployed: 14
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_200
+      person8:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        nv_ui_gross_weekly_earnings: 400
+        weeks_unemployed: 3
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_299.99
+      person9:
+        nv_ui_high_quarter_wages: 700
+        nv_ui_base_period_wages: 1_050
+        nv_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+      person10:
+        nv_ui_high_quarter_wages: 700
+        nv_ui_base_period_wages: 1_050
+        nv_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_wages_since_prior_benefit_year: 1_500
+      person11:
+        nv_ui_high_quarter_wages: 700
+        nv_ui_base_period_wages: 1_050
+        nv_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_wages_since_prior_benefit_year: 1_499.99
+      person12:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+        unemployment_insurance_wages_since_prior_benefit_year: 1_499.99
+      person13:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+        unemployment_insurance_wages_since_prior_benefit_year: 1_499.99
+      person14:
+        nv_ui_high_quarter_wages: 700
+        nv_ui_base_period_wages: 1_050
+        nv_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 2_200
+      person15:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        nv_ui_gross_weekly_earnings: 50
+        weeks_unemployed: 14
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_200
+      person16:
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        nv_ui_gross_weekly_earnings: 400
+        weeks_unemployed: 3
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_299.99
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+          - person15
+          - person16
+        state_code: NV
+  output:
+    # Eight claimants marked both ways, then the same eight marked only as paid. The
+    # first, second, third and sixth have the base-period wages of Case 16: $700 in
+    # October-December 2024 and $350 in January 2025, so a WBA of 28 and a maximum of
+    # 350. The rest have History B. All pay since the earlier year is outside the base
+    # period. The first entered 1,500 only as insured wages, which the model accepts,
+    # and the second only as pay from any work, for contract services: neither is
+    # limited by the base-period wages. The third earned 1,499.99, more than those wages
+    # but below 1,500. The fourth and fifth earned 100 in covered work and 1,399.99 for
+    # contract services; the fifth left out the prior amount, and so did the sixth. The
+    # last two entered their pay only as insured wages. The seventh is paid $50 a week
+    # from a covered job while claiming, 700 of the 2,200, as in Case 25. The eighth
+    # earned 99.99 before filing and 400 a week in the 3 weeks after it. 5 x 28 = 140.
+    nv_ui_meets_requalifying_test:
+      - true
+      - true
+      - false
+      - false
+      - false
+      - false
+      - true
+      - false
+      - true
+      - true
+      - false
+      - false
+      - false
+      - false
+      - true
+      - false
+    nv_ui_monetarily_eligible:
+      - true
+      - true
+      - false
+      - false
+      - false
+      - false
+      - true
+      - false
+      - true
+      - true
+      - false
+      - false
+      - false
+      - false
+      - true
+      - false
+    nv_ui_weekly_benefit_amount:
+      - 28
+      - 28
+      - 0
+      - 0
+      - 0
+      - 0
+      - 480
+      - 0
+      - 28
+      - 28
+      - 0
+      - 0
+      - 0
+      - 0
+      - 480
+      - 0
+    nv_ui: [140, 140, 0, 0, 0, 0, 6_000, 0, 140, 140, 0, 0, 0, 0, 6_000, 0]
+
+- name: Case 28, claimants above again, with the earlier year marked in both inputs.
+  period: 2026
+  input:
+    people:
+      person1: # Case 1
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 17_500
+        nv_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 1_500
+      person2: # Case 2
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 17_499.99
+        nv_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_499.99
+        unemployment_insurance_wages_since_prior_benefit_year: 1_499.99
+      person3: # Case 3
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 17_500
+        nv_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 604
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 1_500
+      person4: # Case 4
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 16_900
+        nv_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 900
+        unemployment_insurance_wages_since_prior_benefit_year: 900
+      person5: # Case 5
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 16_899.99
+        nv_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 899.99
+        unemployment_insurance_wages_since_prior_benefit_year: 899.99
+      person6: # Case 8
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 17_500
+        nv_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 1_500
+      person7: # Case 9
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 1_500
+      person8: # Case 10
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 17_999.99
+        nv_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 1_500
+      person9: # Case 11
+        nv_ui_high_quarter_wages: 0
+        nv_ui_base_period_wages: 0
+        nv_ui_quarters_with_wages: 0
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 1_500
+      person10: # Case 12
+        nv_ui_high_quarter_wages: 0
+        nv_ui_base_period_wages: 17_500
+        nv_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 1_500
+      person11: # Case 13
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 17_500
+        nv_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 0
+      person12: # Case 14
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 0
+        unemployment_insurance_wages_since_prior_benefit_year: 1_500
+      person13: # Case 15, person1
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 17_000
+        nv_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+        unemployment_insurance_wages_since_prior_benefit_year: 1_499.99
+      person14: # Case 15, person2
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 17_000
+        nv_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+        unemployment_insurance_wages_since_prior_benefit_year: 1_500
+      person15: # Case 16
+        nv_ui_high_quarter_wages: 700
+        nv_ui_base_period_wages: 1_050
+        nv_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 480
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 1_500
+      person16: # Case 17
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 16_900
+        nv_ui_quarters_with_wages: 3
+        weeks_unemployed: 6
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 1_500
+      person17: # Case 18
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 19_800
+        nv_ui_quarters_with_wages: 4
+        nv_ui_gross_weekly_earnings: 100
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 480
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_300
+        unemployment_insurance_wages_since_prior_benefit_year: 5_300
+      person18: # Case 20, person1
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 16
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 48
+        unemployment_insurance_wages_since_prior_benefit_year: 48
+      person19: # Case 20, person2
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 18_000
+        nv_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 16
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 47.99
+        unemployment_insurance_wages_since_prior_benefit_year: 47.99
+      person20: # Case 24
+        nv_ui_high_quarter_wages: 12_000
+        nv_ui_base_period_wages: 17_500
+        nv_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 1_000
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+          - person15
+          - person16
+          - person17
+          - person18
+          - person19
+          - person20
+        state_code: NV
+  output:
+    # Each person repeats the claimant of the case named beside them, with
+    # the earlier year marked in both inputs. The result is the same.
+    nv_ui_meets_requalifying_test:
+      - true # Case 1
+      - false # Case 2
+      - false # Case 3
+      - true # Case 4
+      - false # Case 5
+      - false # Case 8
+      - true # Case 9
+      - true # Case 10
+      - true # Case 11
+      - true # Case 12
+      - true # Case 13
+      - true # Case 14
+      - false # Case 15, person1
+      - true # Case 15, person2
+      - true # Case 16
+      - true # Case 17
+      - true # Case 18
+      - true # Case 20, person1
+      - false # Case 20, person2
+      - true # Case 24
+    nv_ui_monetarily_eligible:
+      - true # Case 1
+      - false # Case 2
+      - false # Case 3
+      - true # Case 4
+      - false # Case 5
+      - false # Case 8
+      - true # Case 9
+      - false # Case 10
+      - false # Case 11
+      - false # Case 12
+      - true # Case 13
+      - true # Case 14
+      - false # Case 15, person1
+      - true # Case 15, person2
+      - true # Case 16
+      - true # Case 17
+      - true # Case 18
+      - true # Case 20, person1
+      - false # Case 20, person2
+      - true # Case 24
+    nv_ui:
+      - 4_800 # Case 1
+      - 0 # Case 2
+      - 0 # Case 3
+      - 4_800 # Case 4
+      - 0 # Case 5
+      - 0 # Case 8
+      - 4_800 # Case 9
+      - 0 # Case 10
+      - 0 # Case 11
+      - 0 # Case 12
+      - 4_800 # Case 13
+      - 4_800 # Case 14
+      - 0 # Case 15, person1
+      - 4_800 # Case 15, person2
+      - 280 # Case 16
+      - 2_880 # Case 17
+      - 4_130 # Case 18
+      - 4_800 # Case 20, person1
+      - 0 # Case 20, person2
+      - 4_800 # Case 24
