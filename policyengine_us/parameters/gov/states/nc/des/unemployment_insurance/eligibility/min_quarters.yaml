@@ -1,4 +1,4 @@
-description: North Carolina requires covered wages in at least this many base-period quarters under the Unemployment Insurance program.
+description: North Carolina requires covered wages in at least this many quarters, in the base period and, for a later benefit year, since the earlier one began, under the Unemployment Insurance program.
 
 values:
   2013-07-01: 2
@@ -6,7 +6,7 @@ values:
 metadata:
   unit: int
   period: year
-  label: North Carolina UI minimum base-period quarters with wages
+  label: North Carolina UI minimum quarters with wages
   reference:
     - title: N.C. Gen. Stat. § 96-14.1(b)(1)
       href: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_96/GS_96-14.1.html

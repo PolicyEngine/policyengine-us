@@ -647,9 +647,112 @@
     taxable_income_less_qbid: 50_000
     rental_income: 1_000
   output:
-    # No input says whether the owner materially participates, so all 1,000
-    # counts as active. The minimum exceeds 200.
+    # None of the rent is entered as lacking material participation, so all
+    # 1,000 counts as active. The minimum exceeds 20% x 1,000 = 200.
     qualified_business_income_deduction: 400
+
+- name: Rent without material participation earns only the ordinary deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: TX
+    employment_income: 50_000
+    rental_income: 1_000
+    rental_income_without_material_participation: 1_000
+  output:
+    # 1,000 - 1,000 = 0 active, so take 20% x 1,000 = 200.
+    qualified_business_income_deduction: 200
+    # 50,000 + 1,000 - 16,100 standard deduction - 200.
+    taxable_income: 34_700
+
+- name: Rent from a rental the owner runs keeps the minimum
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: TX
+    employment_income: 50_000
+    rental_income: 1_000
+    rental_income_without_material_participation: 0
+  output:
+    # The section 469(h) test is met, so 1,000 is active, although section
+    # 469(c)(2) makes the rental passive. The minimum exceeds 200.
+    qualified_business_income_deduction: 400
+    # 50,000 + 1,000 - 16,100 standard deduction - 400.
+    taxable_income: 34_500
+
+- name: Minimum with 999 of active rent and 501 of other rent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    taxable_income_less_qbid: 50_000
+    rental_income: 1_500
+    rental_income_without_material_participation: 501
+  output:
+    # 1,500 - 501 = 999 active, so take 20% x 1,500 = 300.
+    qualified_business_income_deduction: 300
+
+- name: Minimum with 1000 of active rent and 501 of other rent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    taxable_income_less_qbid: 50_000
+    rental_income: 1_501
+    rental_income_without_material_participation: 501
+  output:
+    # 1,501 - 501 = 1,000 active. The minimum exceeds 20% x 1,501 = 300.20.
+    qualified_business_income_deduction: 400
+
+- name: Loss on a rental without material participation does not reduce active rent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    taxable_income_less_qbid: 50_000
+    rental_income: 500
+    rental_income_without_material_participation: -500
+  output:
+    # 500 - (-500) = 1,000 active. The minimum exceeds 20% x 500 = 100.
+    qualified_business_income_deduction: 400
+
+- name: Rent that is not qualified does not reduce other active income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    taxable_income_less_qbid: 50_000
+    s_corp_income: 1_000
+    rental_income: 1_000
+    rental_income_would_be_qualified: false
+    rental_income_without_material_participation: 1_000
+  output:
+    # The rent is in neither amount, so 1,000 - 0 = 1,000 active. The minimum
+    # exceeds 20% x 1,000 = 200.
+    qualified_business_income_deduction: 400
+
+- name: Large rent without material participation keeps the 20 percent deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    taxable_income_less_qbid: 50_000
+    rental_income: 10_000
+    rental_income_without_material_participation: 10_000
+  output:
+    # 20% x 10,000 = 2,000, below the cap of 20% x 50,000 = 10,000.
+    qualified_business_income_deduction: 2_000
+
+- name: Rent entered for 2021 without material participation has no active part in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    taxable_income_less_qbid: 0
+    rental_income:
+      2021: 50_000
+    rental_income_without_material_participation:
+      2021: 50_000
+  output:
+    # Both amounts grow at the same rate, so the active part is 0 and there is
+    # no minimum. The ordinary deduction is capped at 20% x 0 = 0.
+    qualified_business_income_deduction: 0
 
 - name: Passive loss of a business that is not qualified earns no minimum
   period: 2026

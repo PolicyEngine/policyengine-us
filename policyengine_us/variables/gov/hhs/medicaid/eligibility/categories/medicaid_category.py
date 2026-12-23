@@ -17,6 +17,7 @@ class MedicaidCategory(Enum):
     SECTION_1115_MEC_ADULT = "Section 1115 MEC adult"
     HEALTHIER_MISSISSIPPI_WAIVER = "Healthier Mississippi Waiver"
     OPTIONAL_TARGETED_CHILD = "Optional targeted low-income child"
+    FORMER_FOSTER_YOUTH = "Former foster youth"
 
 
 class medicaid_category(Variable):
@@ -55,6 +56,8 @@ class medicaid_category(Variable):
             is_pregnant_for_medicaid=MedicaidCategory.PREGNANT,
             # 4. Parents/caretaker relatives - mandatory MAGI (42 CFR 435.110)
             is_parent_for_medicaid=MedicaidCategory.PARENT,
+            # Former foster youth - mandatory, with no income test (42 CFR 435.150)
+            is_former_foster_youth_for_medicaid=MedicaidCategory.FORMER_FOSTER_YOUTH,
             # 5. Young adults (19-20) - optional state coverage
             is_young_adult_for_medicaid=MedicaidCategory.YOUNG_ADULT,
             # 6. Adult expansion - mandatory but requires "not otherwise eligible"
