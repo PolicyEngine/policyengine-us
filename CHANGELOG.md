@@ -1,3 +1,11 @@
+## [2.274.1] - 2026-12-24
+
+### Changed
+
+- Add tests of income limits, copays and price indexes for Medicaid costs, Maryland, Oklahoma and Texas child care, Oklahoma's state supplement and New Jersey income tax.
+- Tell users of North Carolina's unemployment benefits to enter no later wages for a claimant who was paid in an earlier benefit year and has not worked since it began, as federal law asks of state laws.
+
+
 ## [2.274.0] - 2026-12-24
 
 ### Added
