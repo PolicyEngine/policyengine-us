@@ -618,3 +618,276 @@
         in_denver: true
   output:
     co_denver_property_tax_relief: [300, 400]
+
+- name: Case 22, a disabled renter qualifies in 2025 with Social Security entered as a part for the renter and a total for the other resident.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter:
+        age: 50
+        is_disabled: true
+        rent: 6_000
+        social_security_disability: 12_000
+        ssi: 0
+        co_state_supplement: 0
+      other_resident:
+        age: 70
+        is_disabled: false
+        rent: 0
+        social_security: 15_000
+        ssi: 0
+        co_state_supplement: 0
+    tax_units:
+      first_return:
+        members: [renter]
+      second_return:
+        members: [other_resident]
+    marital_units:
+      first:
+        members: [renter]
+      second:
+        members: [other_resident]
+    spm_units:
+      spm_unit:
+        members: [renter, other_resident]
+        co_denver_property_tax_relief_income: 20_000
+    households:
+      household:
+        members: [renter, other_resident]
+        state_code: CO
+        in_denver: true
+  output:
+    # Program guidelines (May 2026), page 2: a disabled applicant must receive a
+    # public benefit payment, however it is entered.
+    # 372 + 628 x (33,650 - 20,000) / 33,650 = 626.75.
+    co_denver_property_tax_relief_renter_eligible: true
+    co_denver_property_tax_relief: 626.75
+
+- name: Case 23, a disabled renter qualifies in 2025 with Social Security entered as parts for both residents.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter:
+        age: 50
+        is_disabled: true
+        rent: 6_000
+        social_security_disability: 12_000
+        ssi: 0
+        co_state_supplement: 0
+      other_resident:
+        age: 70
+        is_disabled: false
+        rent: 0
+        social_security_retirement: 15_000
+        ssi: 0
+        co_state_supplement: 0
+    tax_units:
+      first_return:
+        members: [renter]
+      second_return:
+        members: [other_resident]
+    marital_units:
+      first:
+        members: [renter]
+      second:
+        members: [other_resident]
+    spm_units:
+      spm_unit:
+        members: [renter, other_resident]
+        co_denver_property_tax_relief_income: 20_000
+    households:
+      household:
+        members: [renter, other_resident]
+        state_code: CO
+        in_denver: true
+  output:
+    # Program guidelines (May 2026), page 2: a disabled applicant must receive a
+    # public benefit payment, however it is entered.
+    # 372 + 628 x (33,650 - 20,000) / 33,650 = 626.75.
+    co_denver_property_tax_relief_renter_eligible: true
+    co_denver_property_tax_relief: 626.75
+
+- name: Case 24, a disabled renter qualifies in 2025 with Social Security entered as totals for both residents.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter:
+        age: 50
+        is_disabled: true
+        rent: 6_000
+        social_security: 12_000
+        ssi: 0
+        co_state_supplement: 0
+      other_resident:
+        age: 70
+        is_disabled: false
+        rent: 0
+        social_security: 15_000
+        ssi: 0
+        co_state_supplement: 0
+    tax_units:
+      first_return:
+        members: [renter]
+      second_return:
+        members: [other_resident]
+    marital_units:
+      first:
+        members: [renter]
+      second:
+        members: [other_resident]
+    spm_units:
+      spm_unit:
+        members: [renter, other_resident]
+        co_denver_property_tax_relief_income: 20_000
+    households:
+      household:
+        members: [renter, other_resident]
+        state_code: CO
+        in_denver: true
+  output:
+    # Program guidelines (May 2026), page 2: a disabled applicant must receive a
+    # public benefit payment, however it is entered.
+    # 372 + 628 x (33,650 - 20,000) / 33,650 = 626.75.
+    co_denver_property_tax_relief_renter_eligible: true
+    co_denver_property_tax_relief: 626.75
+
+- name: Case 25, a disabled renter qualifies in 2024 with Social Security entered as a part for the renter and a total for the other resident.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter:
+        age: 50
+        is_disabled: true
+        rent: 6_000
+        social_security_disability: 12_000
+        ssi: 0
+        co_state_supplement: 0
+      other_resident:
+        age: 70
+        is_disabled: false
+        rent: 0
+        social_security: 15_000
+        ssi: 0
+        co_state_supplement: 0
+    tax_units:
+      first_return:
+        members: [renter]
+      second_return:
+        members: [other_resident]
+    marital_units:
+      first:
+        members: [renter]
+      second:
+        members: [other_resident]
+    spm_units:
+      spm_unit:
+        members: [renter, other_resident]
+        co_denver_property_tax_relief_income: 20_000
+    households:
+      household:
+        members: [renter, other_resident]
+        state_code: CO
+        in_denver: true
+        county_fips: "08031"
+  output:
+    # 2024 needs no benefit payment. 2024 Denver County AMI for two people:
+    # 130,400 x 0.8 x 0.3 = 31,296.
+    # 372 + 628 x (31,296 - 20,000) / 31,296 = 598.67, rounded to 599.
+    co_denver_property_tax_relief_renter_eligible: true
+    co_denver_property_tax_relief: 599
+
+- name: Case 26, a disabled renter qualifies in 2024 with Social Security entered as parts for both residents.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter:
+        age: 50
+        is_disabled: true
+        rent: 6_000
+        social_security_disability: 12_000
+        ssi: 0
+        co_state_supplement: 0
+      other_resident:
+        age: 70
+        is_disabled: false
+        rent: 0
+        social_security_retirement: 15_000
+        ssi: 0
+        co_state_supplement: 0
+    tax_units:
+      first_return:
+        members: [renter]
+      second_return:
+        members: [other_resident]
+    marital_units:
+      first:
+        members: [renter]
+      second:
+        members: [other_resident]
+    spm_units:
+      spm_unit:
+        members: [renter, other_resident]
+        co_denver_property_tax_relief_income: 20_000
+    households:
+      household:
+        members: [renter, other_resident]
+        state_code: CO
+        in_denver: true
+        county_fips: "08031"
+  output:
+    # 2024 needs no benefit payment. 2024 Denver County AMI for two people:
+    # 130,400 x 0.8 x 0.3 = 31,296.
+    # 372 + 628 x (31,296 - 20,000) / 31,296 = 598.67, rounded to 599.
+    co_denver_property_tax_relief_renter_eligible: true
+    co_denver_property_tax_relief: 599
+
+- name: Case 27, a disabled renter qualifies in 2024 with Social Security entered as totals for both residents.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter:
+        age: 50
+        is_disabled: true
+        rent: 6_000
+        social_security: 12_000
+        ssi: 0
+        co_state_supplement: 0
+      other_resident:
+        age: 70
+        is_disabled: false
+        rent: 0
+        social_security: 15_000
+        ssi: 0
+        co_state_supplement: 0
+    tax_units:
+      first_return:
+        members: [renter]
+      second_return:
+        members: [other_resident]
+    marital_units:
+      first:
+        members: [renter]
+      second:
+        members: [other_resident]
+    spm_units:
+      spm_unit:
+        members: [renter, other_resident]
+        co_denver_property_tax_relief_income: 20_000
+    households:
+      household:
+        members: [renter, other_resident]
+        state_code: CO
+        in_denver: true
+        county_fips: "08031"
+  output:
+    # 2024 needs no benefit payment. 2024 Denver County AMI for two people:
+    # 130,400 x 0.8 x 0.3 = 31,296.
+    # 372 + 628 x (31,296 - 20,000) / 31,296 = 598.67, rounded to 599.
+    co_denver_property_tax_relief_renter_eligible: true
+    co_denver_property_tax_relief: 599

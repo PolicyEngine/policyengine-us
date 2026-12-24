@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.social_security_inputs import SOCIAL_SECURITY_COMPONENTS
 
 
 class is_co_denver_dhs_elderly_disabled(Variable):
@@ -14,6 +15,12 @@ class is_co_denver_dhs_elderly_disabled(Variable):
         elderly = person("is_co_denver_dhs_elderly", period)
         disabled = person("is_disabled", period)
         if p.disability_benefits:
-            received = [add(person, period, [b]) > 0 for b in p.disability_benefits]
+            benefits = list(p.disability_benefits)
+            if "social_security" in benefits:
+                # Once one person's Social Security total is entered, everyone
+                # else's total reads as zero, so ask about the parts as well.
+                # Each payment is tested by itself and never added up.
+                benefits += SOCIAL_SECURITY_COMPONENTS
+            received = [add(person, period, [b]) > 0 for b in benefits]
             disabled = disabled & np.logical_or.reduce(received)
         return elderly | disabled
