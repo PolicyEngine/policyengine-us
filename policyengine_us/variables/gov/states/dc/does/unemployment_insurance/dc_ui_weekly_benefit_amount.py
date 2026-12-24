@@ -13,8 +13,18 @@ class dc_ui_weekly_benefit_amount(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.dc.does.unemployment_insurance
-        high_quarter_wages = person("dc_ui_high_quarter_wages", period)
-        base_period_wages = person("dc_ui_base_period_wages", period)
+        # A claimant who falls short of the requalifying test keeps only some wages.
+        meets_test = person("dc_ui_meets_requalifying_test", period)
+        high_quarter_wages = where(
+            meets_test,
+            person("dc_ui_high_quarter_wages", period),
+            person("dc_ui_high_quarter_wages_after_removal", period),
+        )
+        base_period_wages = where(
+            meets_test,
+            person("dc_ui_base_period_wages", period),
+            person("dc_ui_base_period_wages_after_removal", period),
+        )
         # D.C. Code § 51-107(h) rounds the weekly benefit down.
         weekly_benefit = min_(
             np.floor(high_quarter_wages / p.wba.divisor), p.wba.max_amount
