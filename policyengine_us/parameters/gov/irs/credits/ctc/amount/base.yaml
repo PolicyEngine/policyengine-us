@@ -35,9 +35,9 @@ brackets:
             interval: 100
         reference:
           - title: 26 U.S. Code § 24(h)(2) - Child tax credit amount
-            href: https://www.law.cornell.edu/uscode/text/26/24#h_2
+            href: https://uscode.house.gov/us/usc/t26/s24/#h-2
           - title: 26 U.S. Code § 24(i)(2) - Inflation adjustment for credit amount
-            href: https://www.law.cornell.edu/uscode/text/26/24#i_2
+            href: https://uscode.house.gov/us/usc/t26/s24/#i-2
           - title: 2027 IRS data release
             href: https://www.irs.gov/pub/irs-drop/rp-26-35.pdf#page=8
           - title: 2026 IRS data release
@@ -50,7 +50,7 @@ brackets:
       metadata:
         reference:
         - title: 26 U.S. Code § 24(c)(1)
-          href: https://www.law.cornell.edu/uscode/text/26/24#c_1
+          href: https://uscode.house.gov/us/usc/t26/s24/#c-1
     amount:
       values:
         2013-01-01: 0

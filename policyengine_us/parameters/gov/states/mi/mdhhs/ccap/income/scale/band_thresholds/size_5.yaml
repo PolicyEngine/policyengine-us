@@ -7,26 +7,32 @@ brackets:
       2025-09-21: 0  # band 0 ($0 family contribution)
   - threshold:
       2025-09-21: 3_138.0001
+      2026-10-01: 3_223.0001
     amount:
       2025-09-21: 1
   - threshold:
       2025-09-21: 6_276.0001
+      2026-10-01: 6_446.0001
     amount:
       2025-09-21: 2
   - threshold:
       2025-09-21: 6_944.0001
+      2026-10-01: 7_080.0001
     amount:
       2025-09-21: 3
   - threshold:
       2025-09-21: 7_612.0001
+      2026-10-01: 7_714.0001
     amount:
       2025-09-21: 4
   - threshold:
       2025-09-21: 8_281.0001
+      2026-10-01: 8_349.0001
     amount:
       2025-09-21: 5
   - threshold:
       2025-09-21: 8_949.0001
+      2026-10-01: 8_983.0001
     amount:
       2025-09-21: 6
 
@@ -38,5 +44,7 @@ metadata:
   period: year
   label: Michigan CDC family contribution band for program group size 5
   reference:
-    - title: RFT 270, CDC Income Eligibility Scale (effective September 21, 2025)
+    - title: RFT 270, CDC Income Eligibility Scale and Provider Rates
       href: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/RF/Public/RFT/270.pdf#page=3
+    - title: RFB 2026-009, Child Development and Care (CDC) Income Eligibility Scale
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/RF/Public/RFB/2026-009.pdf#page=1

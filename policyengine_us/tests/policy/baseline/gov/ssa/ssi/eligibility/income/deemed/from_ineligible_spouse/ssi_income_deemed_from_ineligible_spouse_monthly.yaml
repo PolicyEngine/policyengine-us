@@ -490,3 +490,120 @@
       2026-01: [533.50, 0]
       2026-07: [285, 0]
       2026: [6_153.50, 0]
+
+# 20 CFR 416.1161(a)(10) leaves out the income an ineligible spouse uses to
+# pay court-ordered support, before the child allocations and the $497
+# comparison (416.1163(a)). POMS SI 01320.145 C.3 takes it from unearned
+# income first, then from earnings. The claimant's own countable income is
+# $500 - $20 = $480, so SSI without deeming is $994 - $480 = $514.
+
+- name: Without support payments, a spouse's $1,500 in wages is deemed.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        pension_income: 500 * 12
+      spouse:
+        age: 60
+        employment_income: 1_500 * 12
+    tax_units:
+      couple:
+        members: [claimant, spouse]
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: TX
+  output:
+    # Couple: $480 + ($1,500 - $65) / 2 = $1,197.50; deemed $717.50.
+    # SSI: the lesser of $1,491 - $1,197.50 = $293.50 and $514.
+    ssi_income_deemed_from_ineligible_spouse_monthly: [717.5, 0]
+    ssi: [293.5, 0]
+
+- name: Court-ordered child support the spouse pays is left out before the deeming threshold.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        pension_income: 500 * 12
+      spouse:
+        age: 60
+        employment_income: 1_500 * 12
+        child_support_expense: 1_200 * 12
+    tax_units:
+      couple:
+        members: [claimant, spouse]
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: TX
+  output:
+    # $1,500 - $1,200 = $300 does not exceed $497, so nothing is deemed.
+    ssi_income_deemed_from_ineligible_spouse_monthly: [0, 0]
+    ssi: [514, 0]
+
+- name: Alimony the spouse pays is left out before the deeming threshold.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        pension_income: 500 * 12
+      spouse:
+        age: 60
+        employment_income: 3_000 * 12
+        alimony_expense: 2_600 * 12
+    tax_units:
+      couple:
+        members: [claimant, spouse]
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: TX
+  output:
+    # $3,000 - $2,600 = $400 does not exceed $497, so nothing is deemed.
+    ssi_income_deemed_from_ineligible_spouse_monthly: [0, 0]
+    ssi: [514, 0]
+
+- name: Support comes off the spouse's unearned income first, then earnings.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        pension_income: 500 * 12
+      spouse:
+        age: 60
+        pension_income: 400 * 12
+        employment_income: 1_000 * 12
+        child_support_expense: 500 * 12
+    tax_units:
+      couple:
+        members: [claimant, spouse]
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: TX
+  output:
+    # $500 of support: $400 off the pension, $100 off wages, leaving $900
+    # of earnings, above $497. Couple: ($500 - $20) + ($900 - $65) / 2 =
+    # $897.50; deemed $417.50. SSI: the lesser of $593.50 and $514.
+    ssi_income_deemed_from_ineligible_spouse_monthly: [417.5, 0]
+    ssi: [514, 0]
