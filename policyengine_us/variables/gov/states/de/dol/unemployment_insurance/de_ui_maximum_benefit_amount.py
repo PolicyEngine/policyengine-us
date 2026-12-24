@@ -2,9 +2,15 @@ from policyengine_us.model_api import *
 
 
 class de_ui_maximum_benefit_amount(Variable):
-    """Total benefits payable in a benefit year under 19 Del. C. § 3313(o):
-    the lesser of 26 times the weekly benefit amount or 50% of base-period
-    wages, rounded down to the next whole dollar.
+    documentation = """
+    The most the claim can pay in a benefit year: 26 times the weekly benefit
+    amount or, if less, 50% of base-period wages, with any fraction of a dollar
+    dropped (19 Del. C. § 3313(o)).
+
+    A claimant who falls short of de_ui_meets_requalifying_test loses some
+    wages (§ 3315(6)b.), so that claim uses
+    de_ui_base_period_wages_after_removal and the weekly benefit amount those
+    wages give.
     """
 
     value_type = float
@@ -21,7 +27,11 @@ class de_ui_maximum_benefit_amount(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.de.dol.unemployment_insurance.mba
         weekly_benefit_amount = person("de_ui_weekly_benefit_amount", period)
-        base_period_wages = max_(person("de_ui_base_period_wages", period), 0)
+        base_period_wages = where(
+            person("de_ui_meets_requalifying_test", period),
+            person("de_ui_base_period_wages", period),
+            person("de_ui_base_period_wages_after_removal", period),
+        )
         wba_cap = p.wba_multiplier * weekly_benefit_amount
-        wage_cap = p.base_period_wages_share * base_period_wages
+        wage_cap = p.base_period_wages_share * max_(base_period_wages, 0)
         return np.floor(min_(wba_cap, wage_cap))
