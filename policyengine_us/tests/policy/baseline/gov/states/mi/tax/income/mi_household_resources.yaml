@@ -1880,3 +1880,25 @@
     # qualifying military move on line 14. Line 33: 50,000 - 7,000 - 1,000.
     traditional_ira_deduction: 7_000
     mi_household_resources: 42_000
+
+- name: A capital loss limit of $0 takes no capital loss off household resources
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.loss.capital.max.SINGLE: 0
+    gov.irs.ald.loss.capital.max.SEPARATE: 0
+    gov.irs.ald.loss.capital.max.HEAD_OF_HOUSEHOLD: 0
+    people:
+      person:
+        age: 40
+        employment_income: 30_000
+        long_term_capital_gains: -10_000
+    tax_units:
+      tax_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: MI
+  output:
+    mi_household_resources: 30_000
