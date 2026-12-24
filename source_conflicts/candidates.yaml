@@ -33053,7 +33053,7 @@ candidates:
     - policyengine_us/variables/gov/states/ky/elc/unemployment_insurance/ky_ui_meets_requalifying_test.py
     - policyengine_us/variables/gov/states/ky/elc/unemployment_insurance/ky_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12956
   state: ruled
   note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The model tests the insured-wages input, and ky_ui tells users to leave out work that KRS 341.055 excludes. Work covered only by another state's law is a separate question that the statute does not settle; ky_ui says so. The federal table is from 2021; the 2025 edition could not be opened. The state's claimant and employer guides do not mention the test.
 - id: us-ma:medicaid-medically-needy-family-groups
