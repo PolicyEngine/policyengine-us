@@ -41,6 +41,11 @@ class sd_ui_monetarily_eligible(Variable):
       those from other amounts, so the dollar applies to every claim.
     These are not statutory tests, and they do not catch every record that
     could not happen.
+
+    A limit of the model: with all the wages in, the 20-times test compares
+    amounts as they are stored, in single precision. A claim with exactly 20
+    times the weekly benefit amount outside the highest quarter can be refused
+    if the wages have cents. Wages left are compared in whole cents.
     """
 
     value_type = bool
