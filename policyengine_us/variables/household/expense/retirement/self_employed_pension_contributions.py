@@ -13,8 +13,8 @@ class self_employed_pension_contributions(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/415#c",
-        "https://www.law.cornell.edu/uscode/text/26/404#a_8_C",
+        "https://uscode.house.gov/us/usc/t26/s415/#c",
+        "https://uscode.house.gov/us/usc/t26/s404/#a-8-C",
     )
 
     def formula(person, period, parameters):

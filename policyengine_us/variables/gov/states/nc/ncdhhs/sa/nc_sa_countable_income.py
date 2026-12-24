@@ -11,8 +11,12 @@ class nc_sa_countable_income(Variable):
     definition_period = MONTH
     unit = USD
     defined_for = StateCode.NC
-    # PDF pages 156, 185-196, 204
-    reference = "https://policies.ncdhhs.gov/wp-content/uploads/Special-Assistance-Manual-Rev-June-2026.pdf#page=185"
+    reference = (
+        # 10A NCAC 71P .0905
+        "http://reports.oah.state.nc.us/ncac/title%2010a%20-%20health%20and%20human%20services/chapter%2071%20-%20adult%20and%20family%20support/subchapter%20p/subchapter%20p%20rules.pdf#page=16",
+        # PDF pages 156, 168, 185-196, 204
+        "https://policies.ncdhhs.gov/wp-content/uploads/Special-Assistance-Manual-Rev-June-2026.pdf#page=156",
+    )
 
     def formula_2026_06_01(person, period, parameters):
         # SA-3210 IV.B.4 allows qualifying impairment-related costs required for work.
@@ -69,6 +73,12 @@ def _countable_income(person, period, parameters, irwe):
         - where(receives_ssi, 0, irwe),
         0,
     )
+    # 10A NCAC 71P .0905 determines eligibility "using the income rules
+    # governing the SSI Program found in ... 42 U.S.C. 1382a", so SSI's
+    # interest and dividend exclusion (42 U.S.C. 1382a(b)(23)) applies
+    # and ssi_unearned_income leaves them out. SA-3210 III.A lists them
+    # as countable unearned income for people not on SSI.
+    # Candidate: us-nc:special-assistance-interest-and-dividends until registered.
     unearned = max_(person("ssi_unearned_income", period), 0)
     other_income = (
         _apply_ssi_exclusions(

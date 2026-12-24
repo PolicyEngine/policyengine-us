@@ -13,4 +13,4 @@ class medicaid_ltss_home_occupied_by_blind_or_disabled_child(Variable):
         "exception. The model does not adjudicate disability, relationship, "
         "or residence."
     )
-    reference = "https://www.law.cornell.edu/uscode/text/42/1396p#f_2"
+    reference = "https://uscode.house.gov/us/usc/t42/s1396p/#f-2"

@@ -2,13 +2,14 @@
 # Per A.R.S. 43-1022 and 2025 Form 140 Instructions (Other Subtractions - Item D)
 #
 # Subtraction limits:
-# - Tax Years 2023-2025: $40,000 for all filing statuses
-# - Tax Years 2026+: $5,000 (Single/HOH) or $10,000 (Joint)
+# - Tax Years 2021-2022: $3,000 for all filing statuses (43-1022(12)(a))
+# - Tax Years 2023-2025: $40,000 for all filing statuses (Laws 2023, ch. 147, sec. 2);
+#   spouses filing separately each have their own $40,000
+# - Tax Years 2026+: $5,000 (Single/HOH) or $10,000 (Joint) (43-1022(12)(b)-(c))
 #
 # Qualifying expenses: unreimbursed medical/hospital costs, adoption counseling,
-# legal fees, agency fees, other nonrecurring adoption costs
-#
-# Note: Stepchild adoptions do not qualify
+# legal fees, agency fees, other nonrecurring adoption costs, taken only in the
+# year of the final adoption order
 
 # 2025 tax year tests (during $40,000 limit period)
 
@@ -17,7 +18,8 @@
   input:
     state_code: AZ
     filing_status: SINGLE
-    qualified_adoption_assistance_expense: 25_000
+    unreimbursed_adoption_expenses: 25_000
+    adopted_this_year: true
   output:
     # Expense of $25,000 is under the $40,000 limit for 2023-2025
     az_adoption_expense_subtraction: 25_000
@@ -27,7 +29,8 @@
   input:
     state_code: AZ
     filing_status: SINGLE
-    qualified_adoption_assistance_expense: 40_000
+    unreimbursed_adoption_expenses: 40_000
+    adopted_this_year: true
   output:
     # Expense of $40,000 equals the limit for 2023-2025
     az_adoption_expense_subtraction: 40_000
@@ -37,7 +40,8 @@
   input:
     state_code: AZ
     filing_status: SINGLE
-    qualified_adoption_assistance_expense: 55_000
+    unreimbursed_adoption_expenses: 55_000
+    adopted_this_year: true
   output:
     # Expense of $55,000 exceeds the $40,000 limit - capped
     az_adoption_expense_subtraction: 40_000
@@ -47,7 +51,8 @@
   input:
     state_code: AZ
     filing_status: JOINT
-    qualified_adoption_assistance_expense: 35_000
+    unreimbursed_adoption_expenses: 35_000
+    adopted_this_year: true
   output:
     # Joint filers also have $40,000 limit for 2023-2025
     az_adoption_expense_subtraction: 35_000
@@ -57,7 +62,8 @@
   input:
     state_code: AZ
     filing_status: JOINT
-    qualified_adoption_assistance_expense: 40_000
+    unreimbursed_adoption_expenses: 40_000
+    adopted_this_year: true
   output:
     # Joint filers have same $40,000 limit for 2023-2025
     az_adoption_expense_subtraction: 40_000
@@ -67,7 +73,8 @@
   input:
     state_code: AZ
     filing_status: HEAD_OF_HOUSEHOLD
-    qualified_adoption_assistance_expense: 40_000
+    unreimbursed_adoption_expenses: 40_000
+    adopted_this_year: true
   output:
     # HOH has same $40,000 limit for 2023-2025
     az_adoption_expense_subtraction: 40_000
@@ -77,7 +84,8 @@
   input:
     state_code: AZ
     filing_status: SEPARATE
-    qualified_adoption_assistance_expense: 40_000
+    unreimbursed_adoption_expenses: 40_000
+    adopted_this_year: true
   output:
     # Separate filers have same $40,000 limit for 2023-2025
     az_adoption_expense_subtraction: 40_000
@@ -89,7 +97,8 @@
   input:
     state_code: AZ
     filing_status: SINGLE
-    qualified_adoption_assistance_expense: 3_000
+    unreimbursed_adoption_expenses: 3_000
+    adopted_this_year: true
   output:
     # Expense of $3,000 is under the $5,000 limit for 2026+
     az_adoption_expense_subtraction: 3_000
@@ -99,7 +108,8 @@
   input:
     state_code: AZ
     filing_status: SINGLE
-    qualified_adoption_assistance_expense: 5_000
+    unreimbursed_adoption_expenses: 5_000
+    adopted_this_year: true
   output:
     # Single/HOH limit is $5,000 for 2026+
     az_adoption_expense_subtraction: 5_000
@@ -109,7 +119,8 @@
   input:
     state_code: AZ
     filing_status: SINGLE
-    qualified_adoption_assistance_expense: 8_000
+    unreimbursed_adoption_expenses: 8_000
+    adopted_this_year: true
   output:
     # Expense of $8,000 exceeds the $5,000 limit for Single in 2026+
     az_adoption_expense_subtraction: 5_000
@@ -119,7 +130,8 @@
   input:
     state_code: AZ
     filing_status: HEAD_OF_HOUSEHOLD
-    qualified_adoption_assistance_expense: 7_500
+    unreimbursed_adoption_expenses: 7_500
+    adopted_this_year: true
   output:
     # HOH limit is $5,000 for 2026+ - expense capped
     az_adoption_expense_subtraction: 5_000
@@ -129,7 +141,8 @@
   input:
     state_code: AZ
     filing_status: JOINT
-    qualified_adoption_assistance_expense: 10_000
+    unreimbursed_adoption_expenses: 10_000
+    adopted_this_year: true
   output:
     # Joint limit is $10,000 for 2026+
     az_adoption_expense_subtraction: 10_000
@@ -139,7 +152,8 @@
   input:
     state_code: AZ
     filing_status: JOINT
-    qualified_adoption_assistance_expense: 15_000
+    unreimbursed_adoption_expenses: 15_000
+    adopted_this_year: true
   output:
     # Expense of $15,000 exceeds the $10,000 limit for Joint in 2026+
     az_adoption_expense_subtraction: 10_000
@@ -149,7 +163,8 @@
   input:
     state_code: AZ
     filing_status: SINGLE
-    qualified_adoption_assistance_expense: 0
+    unreimbursed_adoption_expenses: 0
+    adopted_this_year: true
   output:
     az_adoption_expense_subtraction: 0
 
@@ -158,7 +173,261 @@
   input:
     state_code: CA
     filing_status: SINGLE
-    qualified_adoption_assistance_expense: 25_000
+    unreimbursed_adoption_expenses: 25_000
+    adopted_this_year: true
   output:
     # Non-Arizona residents do not receive Arizona subtractions
     az_adoption_expense_subtraction: 0
+
+# 2021 and 2022: $3,000, before the 2023 act
+
+- name: Single filer with adoption costs at the 2022 limit
+  period: 2022
+  input:
+    state_code: AZ
+    filing_status: SINGLE
+    unreimbursed_adoption_expenses: 3_000
+    adopted_this_year: true
+  output:
+    # $3,000 of costs equals the $3,000 limit
+    az_adoption_expense_subtraction: 3_000
+
+- name: Joint filer with adoption costs over the 2022 limit
+  period: 2022
+  input:
+    state_code: AZ
+    filing_status: JOINT
+    unreimbursed_adoption_expenses: 12_000
+    adopted_this_year: true
+  output:
+    # min($12,000, $3,000); a couple has the same $3,000 limit before 2023
+    az_adoption_expense_subtraction: 3_000
+
+- name: Separate filer with adoption costs over the 2021 limit
+  period: 2021
+  input:
+    state_code: AZ
+    filing_status: SEPARATE
+    unreimbursed_adoption_expenses: 4_000
+    adopted_this_year: true
+  output:
+    # min($4,000, $3,000)
+    az_adoption_expense_subtraction: 3_000
+
+# Whose money, and which year
+
+- name: A couple subtracts the adoption costs it paid itself
+  period: 2025
+  input:
+    people:
+      parent1:
+        age: 40
+        employment_income: 120_000
+      parent2:
+        age: 40
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+        adopted_this_year: true
+        unreimbursed_adoption_expenses: 30_000
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: AZ
+  output:
+    # The costs are recorded on the adopted child: min($30,000, $40,000).
+    az_adoption_expense_subtraction: 30_000
+
+- name: Costs an employer paid are not subtracted again
+  period: 2025
+  input:
+    people:
+      parent1:
+        age: 40
+        employment_income: 120_000
+      parent2:
+        age: 40
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+        adopted_this_year: true
+        qualified_adoption_assistance_expense: 15_000
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: AZ
+  output:
+    # Federal adjusted gross income already leaves the $15,000 out
+    # (26 USC 137): $120,000 - $15,000. The family paid nothing itself.
+    adjusted_gross_income: 105_000
+    az_adoption_expense_subtraction: 0
+
+- name: Employer help does not reduce the family's own costs
+  period: 2025
+  input:
+    people:
+      parent1:
+        age: 40
+        employment_income: 120_000
+      parent2:
+        age: 40
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+        adopted_this_year: true
+        qualified_adoption_assistance_expense: 15_000
+        unreimbursed_adoption_expenses: 10_000
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: AZ
+  output:
+    # Only the $10,000 the family paid counts.
+    az_adoption_expense_subtraction: 10_000
+
+- name: No subtraction before the adoption is final
+  period: 2025
+  input:
+    people:
+      parent1:
+        age: 40
+        employment_income: 120_000
+      parent2:
+        age: 40
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+        adopted_this_year: false
+        unreimbursed_adoption_expenses: 30_000
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: AZ
+  output:
+    # The subtraction may be taken only in the year of the final order.
+    az_adoption_expense_subtraction: 0
+
+- name: Two adoptions in one year share the 2026 limit
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 80_000
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+        adopted_this_year: true
+        unreimbursed_adoption_expenses: 3_000
+      child2:
+        age: 7
+        is_tax_unit_dependent: true
+        adopted_this_year: true
+        unreimbursed_adoption_expenses: 4_000
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: AZ
+  output:
+    # $3,000 + $4,000 = $7,000, over the $5,000 limit for a head of household
+    az_adoption_expense_subtraction: 5_000
+
+# Separate returns, 2023 to 2025: the act limits "the total subtractions allowed
+# to each spouse" to $40,000
+
+- name: Spouses filing separately in 2025 each have their own $40,000 limit
+  period: 2025
+  input:
+    people:
+      spouse1:
+        age: 40
+        employment_income: 100_000
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+        adopted_this_year: true
+        unreimbursed_adoption_expenses: 30_000
+      spouse2:
+        age: 40
+        employment_income: 100_000
+      child2:
+        age: 7
+        is_tax_unit_dependent: true
+        adopted_this_year: true
+        unreimbursed_adoption_expenses: 30_000
+    marital_units:
+      couple:
+        members: [spouse1, spouse2]
+      child1_unit:
+        members: [child1]
+      child2_unit:
+        members: [child2]
+    tax_units:
+      tax_unit1:
+        members: [spouse1, child1]
+        filing_status: SEPARATE
+      tax_unit2:
+        members: [spouse2, child2]
+        filing_status: SEPARATE
+    households:
+      household:
+        members: [spouse1, child1, spouse2, child2]
+        state_code: AZ
+  output:
+    # Laws 2023, ch. 147, sec. 2(A): $30,000 is under $40,000 for each spouse,
+    # so both subtractions stand, $60,000 in all. One $40,000 limit for the two
+    # returns together, as on page 17 of the Form 140 instructions, would allow
+    # $20,000 less.
+    az_adoption_expense_subtraction: [30_000, 30_000]
+
+- name: One separate return in 2025 cannot subtract more than $40,000
+  period: 2025
+  input:
+    people:
+      spouse1:
+        age: 40
+        employment_income: 100_000
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+        adopted_this_year: true
+        unreimbursed_adoption_expenses: 45_000
+      spouse2:
+        age: 40
+        employment_income: 100_000
+    marital_units:
+      couple:
+        members: [spouse1, spouse2]
+      child_unit:
+        members: [child]
+    tax_units:
+      tax_unit1:
+        members: [spouse1, child]
+        filing_status: SEPARATE
+      tax_unit2:
+        members: [spouse2]
+        filing_status: SEPARATE
+    households:
+      household:
+        members: [spouse1, child, spouse2]
+        state_code: AZ
+  output:
+    # min($45,000, $40,000) on the first return. The second return holds no
+    # adoption costs.
+    az_adoption_expense_subtraction: [40_000, 0]

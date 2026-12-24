@@ -2,28 +2,34 @@ from policyengine_us.model_api import *
 
 
 class ok_ui_maximum_benefit_amount(Variable):
+    """Total Oklahoma UI benefits payable in a benefit year under 40 O.S.
+    2-106: the lesser of the maximum weeks times the weekly benefit amount
+    (2-106(1)(c) and 1-231), the conditional-factor share of the state's
+    average annual wage (2-106(2)), and the conditional-factor share of
+    base-period wages for insured work (2-106(3)), rounded down to the
+    dollar under 2-102.
+    """
+
     value_type = float
     entity = Person
     label = "Oklahoma UI maximum benefit amount"
     unit = USD
     definition_period = YEAR
-    defined_for = StateCode.OK
+    defined_for = "ok_ui_monetarily_eligible"
     reference = (
-        "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=52",
+        # PDF pages 53-54, 57-58
+        "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=53",
     )
 
     def formula(person, period, parameters):
-        # § 2-106 caps benefits in a benefit year at the lesser of the
-        # duration cap, the statewide maximum benefit amount, and the
-        # applicable share of base-period wages.
         p = parameters(period).gov.states.ok.oesc.unemployment_insurance.mba
-        weekly_benefit_rate = person("ok_ui_weekly_benefit_rate", period)
-        # Guard against negative base-period wages so the share-of-wages cap
-        # cannot drive the maximum benefit amount below zero.
-        base_period_total_wages = max_(
-            person("ok_ui_base_period_total_wages", period), 0
+        wba_limit = person("ok_ui_max_weeks", period) * person(
+            "ok_ui_weekly_benefit_amount", period
         )
-        return min_(
-            min_(weekly_benefit_rate * p.max_weeks, p.max_amount),
-            base_period_total_wages * p.base_period_wages_share,
+        wage_limit_cents = (
+            np.round(person("ok_ui_base_period_wages", period) * 100).astype(int)
+            * p.base_period_wage_percentage
         )
+        # 40 O.S. 2-102: round the share of base-period wages down to the dollar.
+        wage_limit = wage_limit_cents // 100
+        return min_(min_(wba_limit, p.average_annual_wage_cap), wage_limit)

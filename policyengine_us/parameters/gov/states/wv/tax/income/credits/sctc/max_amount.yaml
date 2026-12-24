@@ -1,4 +1,4 @@
-description: West Virginia provides a senior citizens tax credit of up to this maximum amount.
+description: West Virginia counts property taxes paid on up to this amount of taxable homestead assessment for the Senior Citizens Tax Credit.
 
 values:
   2007-01-01: 20_000
@@ -6,7 +6,7 @@ values:
 metadata:
   period: year
   unit: currency-USD
-  label: West Virginia senior citizens tax credit max amount
+  label: West Virginia Senior Citizens Tax Credit taxable assessment cap
   reference:
   - title: West Virginia Personal Income Tax Forms And Instructions 2025, Senior Citizens Tax Credit Worksheet
     href: https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf#page=36
@@ -18,5 +18,5 @@ metadata:
     href: https://tax.wv.gov/Documents/PIT/2022/PersonalIncomeTaxFormsAndInstructions.2022.pdf#page=35
   - title: 2021 West Virginia Personal Income Tax Forms And Instructions-2021 FAMILY TAX CREDIT TABLES
     href: https://tax.wv.gov/Documents/TaxForms/2021/it140.pdf#page=27 
-  - title: Code of West Virginia §11-21-21 (a)(1)(2)
+  - title: W. Va. Code §11-21-21(a)(2) and (b)(2)(B)
     href: https://code.wvlegislature.gov/11-21-21/
