@@ -121,3 +121,51 @@
         state_code: LA
   output:
     la_oss_eligible: false
+
+- name: Case 9, section 1619(a) recipient earning above SGA in a Medicaid facility is OSS eligible but receives nothing.
+  period: 2024-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_blind: false
+        meets_ssi_disability_criteria: true
+        # $21,600 / 12 = $1,800 per month, above the 2024 non-blind SGA amount of $1,550.
+        employment_income: 21_600
+        ssi_section_1619a_continuing_recipient: true
+        ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    is_ssi_disabled_only_under_section_1619a: true
+    is_ssi_eligible: true
+    # J-300 does not exclude section 1619(a) recipients.
+    la_oss_eligible: true
+    # Countable earned income: ($1,800 - $20 - $65) / 2 = $857.50.
+    # SSI: max($30 - $857.50, 0) = $0.
+    ssi: 0
+    # OSS: max($38 - $0 - $857.50, 0) = $0.
+    la_oss: 0
+
+- name: Case 10, aged continuing recipient earning above SGA in a Medicaid facility is OSS eligible.
+  period: 2024-01
+  input:
+    people:
+      person1:
+        age: 70
+        is_blind: false
+        meets_ssi_disability_criteria: true
+        employment_income: 21_600
+        ssi_section_1619a_continuing_recipient: true
+        ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    # Aged people qualify for SSI through age, not section 1619(a).
+    is_ssi_disabled_only_under_section_1619a: false
+    la_oss_eligible: true

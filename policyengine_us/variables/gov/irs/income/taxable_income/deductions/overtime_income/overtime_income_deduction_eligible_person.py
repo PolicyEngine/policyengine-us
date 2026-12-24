@@ -8,7 +8,7 @@ class overtime_income_deduction_eligible_person(Variable):
     documentation = "Whether the person is a filer (a tax unit member who is not a dependent) and has a Social Security number valid for the overtime income deduction, so that qualified overtime compensation the person receives counts toward the unit's deduction."
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/225#d_1",
+        "https://uscode.house.gov/us/usc/t26/s225/#d-1",
         "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf#page=106",
     )
 
