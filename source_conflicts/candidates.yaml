@@ -7679,6 +7679,55 @@ candidates:
   note: 'PE-US follows the manual: Kansas''s age limit is 19 from 2014 and its student option is off, and the age-limit
     comment records the S25 student-option election (age_limit.yaml, student_option.yaml). Verify applicable versions
     of the state-plan/manual conflict, for which no statute is supplied.'
+- id: us-ks:tanf-resource-limit-equality
+  program: tanf
+  years:
+    from: 2024
+    to: 2026
+    type: federal-fiscal
+  question: Does a Kansas TANF family whose nonexempt resources equal the resource limit ($2,750 through September 2024,
+    $3,000 from October 2024) pass the resource test?
+  sources:
+  - kind: regulation
+    citation: K.A.R. 30-4-107, as amended May 3, 2019
+    url: https://www.sos.ks.gov/publications/KAR/2022/2022_KAR_Volumes_Book_3.pdf#page=32
+  - kind: manual
+    citation: KEESM 5110, July 2024 edition ($2,750)
+    url: https://content.dcf.ks.gov/ees/KEESM/Robo07-24/Robo_07_01_24/keesm5000.htm#5110
+  - kind: manual
+    citation: KEESM 5110, October 2025 edition ($3,000)
+    url: https://content.dcf.ks.gov/ees/KEESM/Robo10-25/Robo_10_01_25/keesm5000.htm#5110
+  - kind: plan
+    citation: Kansas TANF State Plan FFY 2024-2026, page 28
+    url: https://www.dcf.ks.gov/services/ees/Documents/Reports/TANF%20State%20Plan%20FFY%202024%20-%202026.pdf#page=28
+  readings:
+    statute: K.S.A. 39-709 gives no dollar limit or comparison for TANF. K.A.R. 30-4-107 lets a family own nonexempt
+      property whose value "shall not exceed" the limit and makes the family ineligible for a value "in excess of this
+      amount", so resources equal to the limit pass. KEESM 5110 also says resources "shall not exceed" the limit.
+    other: The state plan lists "Household assets of less than $2,750" among the resources it exempts. Read as the
+      resource test, that wording fails resources equal to the limit.
+  example: In September 2024 an Allen County parent and child with no income and exactly $2,750 of resources receive $309
+    under the regulation and nothing if the state plan's wording is the test.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ks/dcf/tanf/eligibility/ks_tanf_resources_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11469
+  state: ruled
+  note: 'Follows the regulation under "Regulations are law" in CONTRIBUTING.md. This entry is about the comparison:
+    may resources equal the limit, or must they be below it? With the same dollar amount, the two comparisons differ
+    only when resources equal the limit to the cent. Two cases in ks_tanf_resources_eligible.yaml pin that point:
+    "September 2024 resources at the limit" and "Case 2, resources at limit." The plan''s printed amount is a separate
+    question. The plan DCF posts still says $2,750, but the limit rose to $3,000 in October 2024, so that amount has been
+    out of date since then. Read literally from that month, the plan''s wording fails resources from $2,750 up to and
+    including $3,000, which the regulation and KEESM pass. PE-US uses the KEESM amount for each month. DCF''s policies page lists no other TANF plan, so other years are unchecked. A third
+    question, about where the dollar amounts come from, is not settled here. K.A.R. 30-4-107 points to amounts "prescribed by the secretary
+    of the United States department of health and human services pursuant to 7 U.S.C. 2014(c)", but section 2014(c) sets
+    SNAP income standards and section 2014(g) sets SNAP resource limits. PE-US takes its amounts from KEESM 5110, which
+    equal the SNAP limit in KEESM 5120 for a household with no elderly or disabled member. The four texts are captured
+    in source_conflicts/sources/us-ks/ (kar-30-4-107.txt, keesm-5110-2024-07.txt, keesm-5110-2025-10.txt and
+    tanf-state-plan-2024-2026-p28.txt).'
 - id: us-ks:ui-waiting-week-payment
   program: unemployment-insurance
   years:
@@ -10913,6 +10962,39 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11910
   state: ruled
   note: The September 2026 manual conflicts with the $50 minimum that took effect October 1, 2024. Maryland DHS Information Memo 25-02 confirms the statutory date and amount.
+- id: us-md:snap-telephone-allowance-2026
+  program: snap
+  years:
+    from: 2026
+    to: 2026
+    type: federal-fiscal
+    note: January to September 2026
+  question: Is Maryland's SNAP telephone allowance $40 or $41 from January to September 2026?
+  sources:
+  - kind: guidance
+    citation: "Maryland DHS Action Transmittal 26-05, SNAP Mass Changes for October 2025 #page 4"
+    url: https://dhs.maryland.gov/documents/FIA/Action%20Transmittals-AT%20-%20Information%20Memo-IM/AT-IM2026/26-05%20AT%20SNAP%20Mass%20Changes%20for%20October%202025.pdf#page=4
+  - kind: guidance
+    citation: USDA standard utility allowance table, fiscal year 2026 (revised May 2026), Maryland row and footnote
+    url: https://www.fna.usda.gov/sites/default/files/resource-files/2026-05-21-SUA-Table-FY26.xlsx
+  - kind: guidance
+    citation: "Maryland DHS Action Transmittal 27-06, SNAP Mass Changes for October 2026 #page 5"
+    url: https://dhs.maryland.gov/documents/FIA/Action%20Transmittals-AT%20-%20Information%20Memo-IM/AT-IM2027/27-%2006%20AT%20SNAP%20Mass%20Changes%20for%20October%202026.pdf#page=5
+  - kind: manual
+    citation: "Maryland SNAP Manual, section 600, Standards for Income and Deductions (September 2026) #page 1"
+    url: https://dhs.maryland.gov/documents/FIA/Manuals/Supplemental%20Nutrition%20Assistance%20Program%20%28SNAP%29/600%20Standards/600%20Standards%20for%20Income%20and%20Deductions%20SEPT%202026.pdf#page=1
+  readings:
+    state-notice: AT 26-05 lists a telephone allowance of $40, "Effective October 1, 2025".
+    usda-table: The table lists $41 for Maryland, and its footnote says "Maryland's SUA is effective January 1".
+  example: In March 2026 a Maryland household whose only utility cost is a telephone has a $40 allowance under the state's notice and $41 under USDA's table.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/deductions/utility/single/phone.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12905
+  state: open
+  note: PolicyEngine keeps the $41 it already had, from January 1, 2026. The arithmetic favors it. A 3.5% rise takes Maryland's fiscal 2026 standard allowance from $572 to $592 and its limited allowance from $350 to $362, the amounts in AT 27-06. The same rise takes $41 to $42, the telephone amount in AT 27-06 and the manual, but takes $40 to $41. So AT 26-05 may have repeated the earlier $40. That is an inference; no source found says so. October to December 2025 is $40 in both readings.
 - id: us-md:unmarried-childless-eitc-filing-status
   program: income-tax
   question: Does the statutory term individual permit married separate filers, or may instructions limit this Maryland
@@ -31207,6 +31289,31 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11767
   state: ruled
   note: Federal statute-first rule applies. PolicyEngine US applies 42 U.S.C. section 1396a(r)(1)(B)(i)-(ii) once State-plan Medicaid eligibility is established (~is_initial or medicaid_ltss_has_prior_state_plan_medicaid_eligibility) for unmarried, childless residents and excludes only the VA pension excess above $90/month (net of overlapping VA A&A/UME), counting the first $90/month against the 300% cap under 42 U.S.C. section 1396b(f)(4)(C) over NV MAM E-300's unqualified full exclusion.
+- id: us-nv:ui-requalifying-new-employment
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does pay from a part-time job that a claimant has held without a break since before the earlier benefit year began count toward the pay that Nevada requires before it pays benefits in a later benefit year?
+  sources:
+  - kind: statute
+    citation: NRS 612.375(1)
+    url: https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec375
+  - kind: agency-practice
+    citation: State of Nevada unemployment notice, March 25, 2021, PDF pages 1 and 2
+    url: https://gov.nv.gov/uploadedFiles/gov2022nvgov/content/Constituents/Unemployment/YearEnd32021PR.pdf#page=1
+  readings:
+    statute: Yes. The claimant qualifies if, "after the beginning of the next preceding benefit year during which the person received benefits, he or she performed service, whether or not in 'employment' as defined in this chapter" and earned enough for it. Nothing asks for a new job.
+    other: No, if its words are read strictly. The notice says "Claimants who returned to work and earned at least three times their weekly benefit amount have met the double dip requirement", and speaks of claimants who "have not earned 3x their weekly benefit amount with new employment".
+  example: A claimant was paid partial benefits at a $480 weekly benefit amount in a benefit year that began February 2, 2025, and claims again effective February 8, 2026. From before that year began until February 7, 2026, the claimant kept one covered part-time job in Nevada, paid $100 at the end of each week, and it is the only work since the year began. The base period is October 2024 to September 2025, with covered wages of $12,000 paid in October-December, $5,200 in January-March (all but $800 of it for work before February 2), $1,300 in April-June and $1,300 in July-September, $19,800 in all. That gives a new weekly benefit amount of $12,000 / 25 = $480 and a maximum of $19,800 / 3 = $6,600. Pay for the 53 weeks since February 2, 2025 is 53 × $100 = $5,300, above 3 × $480 = $1,440. The claimant is then out of work for 10 weeks with no earnings. Under the statute those weeks pay 10 × $480 = $4,800. Read strictly, the notice counts nothing, so the claimant gets nothing.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nv/detr/unemployment_insurance/nv_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12926
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The notice explained a pandemic program that has ended and does not claim to define this test. The agency's own benefits page and its August 2026 claimant handbook were not read, because its site refuses automated requests.
 - id: us-wy:medicaid-ltss-short-stay-death-deemed-30-days
   program: medicaid-ltss
   years:
@@ -34607,6 +34714,43 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12661
   state: ruled
   note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. PolicyEngine applies no net test until BBCE ends on July 1, 2026. Households with an elderly or disabled member take the 130% BBCE gross limit; above it they are not BBCE and face the regular net test (IDAPA 16.03.04.532 and .549)."
+- id: us-id:ui-benefit-year-start
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: Does an Idaho benefit year begin on the Sunday of the week a claim is filed or on the Sunday after it, and so from which day does pay count toward the six times the prior weekly benefit amount that a claimant paid in one benefit year needs before being paid in the next?
+  sources:
+  - kind: statute
+    citation: Idaho Code § 72-1366(16)
+    url: https://legislature.idaho.gov/statutesrules/idstat/Title72/T72CH13/SECT72-1366/
+  - kind: statute
+    citation: Idaho Code § 72-1308
+    url: https://legislature.idaho.gov/statutesrules/idstat/Title72/T72CH13/SECT72-1308/
+  - kind: statute
+    citation: Idaho Code § 72-1330
+    url: https://legislature.idaho.gov/statutesrules/idstat/Title72/T72CH13/SECT72-1330/
+  - kind: regulation
+    citation: IDAPA 09.01.30.425.03, PDF page 5
+    url: https://files.dfm.idaho.gov/dfm-admin-website/rules/current/09/090130.pdf#page=5
+  - kind: guidance
+    citation: Idaho Department of Labor, Monetary eligibility page (undated, read December 23, 2026)
+    url: https://www.labor.idaho.gov/unemployment-benefits/monetary-eligibility/
+  - kind: guidance
+    citation: Idaho Department of Labor, Glossary (undated, read December 23, 2026)
+    url: https://www.labor.idaho.gov/unemployment-benefits/glossary/
+  readings:
+    statute: The Sunday of the filing week. Section 72-1366(16) counts service performed "after the beginning of the first benefit year during which he received benefits". Under § 72-1308 a benefit year begins "with the first day of the week in which an individual files a new valid claim for benefits", and under § 72-1330 a week ends "at midnight on Saturday". The rule makes a claim "effective as of the Sunday of the week of the date shown on the date/time stamp".
+    other: The Sunday after the claim. The department's page and glossary say "A benefit year starts the Sunday following a valid claim application and ends 52 weeks later."
+  example: A claimant is laid off on Tuesday, January 7, 2025 and files on Wednesday, January 8. The weekly benefit amount is $200, and benefits are paid that winter. All of the claimant's work is in covered Idaho jobs and is paid when done, with $5,200 in October-December 2024, $200 on January 2 and 3, 2025, $200 on January 6 and 7, and $1,000 in June 2025. The claimant files again on Wednesday, January 14, 2026, after the first year has ended on either reading, and claims six weeks without earnings. The new base period, October 2024 to September 2025, holds $6,600, with $5,200 in the high quarter, which gives a $200 weekly benefit amount. The claimant needs 6 × $200 = $1,200 of pay since the first year began. Under the statute that year began on Sunday, January 5, so $200 + $1,000 = $1,200 counts, and (6 - 1) × $200 = $1,000 is paid. Under the page it began on Sunday, January 12, so only $1,000 counts and the claimant gets nothing.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/id/dol/unemployment_insurance/id_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12935
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The rule agrees with it. The model tests the amount entered, and id_ui tells users to count from the Sunday of the filing week. In 112 Idaho 104 (1986) the claim was filed on Tuesday, June 19, 1984 and the court took the benefit year to have begun on June 17, a Sunday. The test itself was then 5 1/2 times.
 - id: us-in:snap-bbce-net-income-test
   program: snap
   years:
