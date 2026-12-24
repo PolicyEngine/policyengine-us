@@ -47,8 +47,10 @@ class nv_ccdp_income_eligible(Variable):
         share = where(enrolled, p.income.smi_renewal, p.income.smi_intake)
         income_limit = monthly_smi * share
         # The charts from October 2024 print each limit as the nearest dollar.
+        # Round to tenths of a cent first: that removes floating-point noise without
+        # moving $5,469.495, the October 2025 amount for fifteen people, up to $5,470.
         if p.chart_rounds_to_nearest_dollar:
-            income_limit = np.floor(np.round(income_limit, 2) + 0.5)
+            income_limit = np.floor(np.round(income_limit, 3) + 0.5)
         fpg_intake = p.income.fpg_intake
         if fpg_intake.in_effect:
             # From October 2018 through June 2022 most new applicants faced 130% of

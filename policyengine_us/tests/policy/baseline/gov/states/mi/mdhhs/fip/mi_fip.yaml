@@ -1,6 +1,7 @@
 - name: Eligible household with positive benefit
   period: 2025-01
   input:
+    state_code: MI
     mi_fip_eligible: true
     mi_fip_payment_standard: 500
     mi_fip_countable_income_for_benefit: 200
@@ -10,6 +11,7 @@
 - name: Eligible household at boundary - countable income equals payment standard
   period: 2025-01
   input:
+    state_code: MI
     mi_fip_eligible: true
     mi_fip_payment_standard: 500
     mi_fip_countable_income_for_benefit: 500
@@ -19,6 +21,7 @@
 - name: Eligible household with zero income
   period: 2025-01
   input:
+    state_code: MI
     mi_fip_eligible: true
     mi_fip_payment_standard: 500
     mi_fip_countable_income_for_benefit: 0
@@ -28,6 +31,7 @@
 - name: Eligible household with countable income exceeding payment standard
   period: 2025-01
   input:
+    state_code: MI
     mi_fip_eligible: true
     mi_fip_payment_standard: 500
     mi_fip_countable_income_for_benefit: 600
@@ -37,6 +41,7 @@
 - name: Ineligible household returns zero
   period: 2025-01
   input:
+    state_code: MI
     mi_fip_eligible: false
     mi_fip_payment_standard: 500
     mi_fip_countable_income_for_benefit: 200
@@ -46,6 +51,7 @@
 - name: Eligible household with small benefit amount
   period: 2025-01
   input:
+    state_code: MI
     mi_fip_eligible: true
     mi_fip_payment_standard: 100
     mi_fip_countable_income_for_benefit: 99
@@ -55,6 +61,7 @@
 - name: Eligible household with countable income one dollar below payment standard
   period: 2025-01
   input:
+    state_code: MI
     mi_fip_eligible: true
     mi_fip_payment_standard: 583
     mi_fip_countable_income_for_benefit: 582

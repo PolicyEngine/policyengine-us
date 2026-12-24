@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
 class al_ccsp_fpg(Variable):
@@ -22,8 +23,5 @@ class al_ccsp_fpg(Variable):
         # Alabama's fact sheets use the prior calendar year's HHS poverty
         # guidelines throughout the benefit year, since HHS publishes the new
         # guidelines in mid-January.
-        p_fpg = parameters(period.last_year).gov.hhs.fpg
-        annual_fpg = p_fpg.first_person[state_group] + p_fpg.additional_person[
-            state_group
-        ] * (capped_size - 1)
+        annual_fpg = fpg(capped_size, state_group, period, parameters, year_lag=1)
         return annual_fpg / MONTHS_IN_YEAR

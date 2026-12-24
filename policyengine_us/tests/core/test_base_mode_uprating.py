@@ -78,6 +78,9 @@ UT_THRESHOLD = f"{UT_TAXPAYER}.phase_out.threshold"
 # household amounts; separate filers have single filing status ((1)(d)(ii)).
 UT_INDEXED_STATUSES = ("SINGLE", "SEPARATE", "HEAD_OF_HOUSEHOLD")
 MT_TUITION = "gov.states.mt.tax.income.subtractions.tuition"
+NY_ITEMIZED_PHASE_OUT = "gov.states.ny.tax.income.deductions.itemized.phase_out"
+NY_ITEMIZED_START = f"{NY_ITEMIZED_PHASE_OUT}.start"
+NY_ITEMIZED_INDEX = f"{NY_ITEMIZED_PHASE_OUT}.cpi"
 ME_STFC_STATUSES = (
     "SINGLE",
     "SEPARATE",
@@ -110,6 +113,7 @@ def test_base_mode_covers_the_statutory_amounts():
         *(f"{UT_THRESHOLD}.{status}" for status in UT_INDEXED_STATUSES),
         f"{MT_TUITION}.cap",
         f"{MT_TUITION}.joint_cap",
+        *(f"{NY_ITEMIZED_START}.{status}" for status in ME_STFC_STATUSES),
         *(
             "gov.irs.deductions.itemized.medical.long_term_care_premium_limit"
             f"[{bracket}].amount"
@@ -478,6 +482,36 @@ STATUTE = {
         False,
         "nearest",
         100,
+    ),
+    # NY Tax Law 615(a) retains pre-TCJA 26 U.S.C. 68(b): 2013 base amounts
+    # ($250k single, $275k HoH, $300k joint/surviving spouse) indexed by the
+    # 68(b)(2) CPI ratio (floor 1.0), rounded down to the next $50; separate
+    # is half of the adjusted joint threshold (nearest $25 clears float error).
+    **{
+        f"{NY_ITEMIZED_START}.{status}": Statute(
+            "NY Tax Law 615(a); pre-TCJA 26 U.S.C. 68(b)",
+            NY_ITEMIZED_INDEX,
+            base,
+            2013,
+            True,
+            "downwards",
+            50,
+        )
+        for status, base in [
+            ("SINGLE", 250_000),
+            ("HEAD_OF_HOUSEHOLD", 275_000),
+            ("JOINT", 300_000),
+            ("SURVIVING_SPOUSE", 300_000),
+        ]
+    },
+    f"{NY_ITEMIZED_START}.SEPARATE": Statute(
+        "NY Tax Law 615(a); pre-TCJA 26 U.S.C. 68(b)(1)(D)",
+        f"{NY_ITEMIZED_START}.JOINT",
+        None,
+        2026,
+        False,
+        "nearest",
+        25,
     ),
 }
 # NY Tax Law 1310(h)(1)(B)(iii): each 2025 amount times one plus the

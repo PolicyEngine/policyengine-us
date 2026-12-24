@@ -21,21 +21,35 @@ class mn_cdcc(Variable):
         "https://www.revenue.state.mn.us/sites/default/files/2023-02/m1cd_21.pdf",
         "https://www.revenue.state.mn.us/sites/default/files/2023-01/m1cd_22_0.pdf",
         "https://www.revisor.mn.gov/statutes/cite/290.067#stat.290.067.1",
+        "https://www.revisor.mn.gov/statutes/cite/290.067#stat.290.067.1a",
+        "https://www.law.cornell.edu/uscode/text/26/21#c",
+        # 2025 and 2026 Schedule M1CD, lines 1-9, and Part 4 (lines 28-32) for
+        # dependent care benefits. PDF pages 1-2 of each
+        "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1cd-25.pdf#page=1",
+        "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1cd-26.pdf#page=1",
     )
     defined_for = "mn_cdcc_eligible"
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.mn.tax.income.credits.cdcc
         dep_count = tax_unit("mn_cdcc_dependent_count", period)
-        # Minn. Stat. §290.067 computes the credit pursuant to IRC §21, whose
-        # employment-related expenses cover childcare plus care for a
-        # disabled adult qualifying individual (care_expenses).
-        childcare = tax_unit("tax_unit_childcare_expenses", period)
-        adult_care = add(tax_unit, period, ["care_expenses"])
-        expenses = childcare + adult_care
+        # Minn. Stat. §290.067 takes employment-related expenses from IRC
+        # §21(b)(2): childcare plus care for a disabled adult qualifying
+        # individual (care_expenses), for a unit with a qualifying individual.
+        expenses = tax_unit("cdcc_qualified_care_expenses", period)
+        # Dependent care benefits excluded under IRC §129 reduce the dollar
+        # limit, and expenses paid with them do not count: IRC §21(c) through
+        # 2025 (subd. 1(a) computed the credit under IRC §21) and subd. 1a(c)
+        # from 2026. Schedule M1CD, Part 4, lines 28-32.
+        excluded_benefits = tax_unit("dependent_care_assistance_exclusion", period)
+        remaining_expenses = max_(expenses - excluded_benefits, 0)
         # ... cap expense by number of qualifying dependents
         eligible_count = min_(dep_count, p.maximum_dependents)
-        maximum_eligible_expenses = min_(expenses, p.maximum_expense * eligible_count)
+        expense_limit = max_(
+            p.maximum_expense * eligible_count - excluded_benefits,
+            0,
+        )
+        maximum_eligible_expenses = min_(remaining_expenses, expense_limit)
         # ... cap expense by lower earnings of head and spouse if present
         # Line 2
         capped_expenses = min_(

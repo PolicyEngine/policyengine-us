@@ -55,7 +55,7 @@ class nv_ccdp_copay(Variable):
             for threshold, amount in zip(scale.thresholds[1:], scale.amounts[1:]):
                 band_top = monthly_smi * threshold
                 if ccdp.chart_rounds_to_nearest_dollar:
-                    band_top = np.floor(np.round(band_top, 2) + 0.5)
+                    band_top = np.floor(np.round(band_top, 3) + 0.5)
                 copay = where(monthly_income > band_top, amount, copay)
         # Manual MS 180/181 (Co-Payments) waives the copay for exactly three
         # categories: TANF/NEON referrals, CPS/foster placements, and homeless

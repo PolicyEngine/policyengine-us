@@ -106,3 +106,26 @@
           2024: AL
   output:
     al_ccsp_fpg: 4_213.33
+
+- name: In 2017 a family of seven uses HHS's 2016 table, not the per-person step.
+  period: 2017-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p1:
+        age:
+          2017: 30
+    spm_units:
+      spm_unit:
+        members: [p1]
+        spm_unit_size:
+          2017: 7
+    households:
+      household:
+        members: [p1]
+        state_code:
+          2017: AL
+  output:
+    # HHS printed $36,730 for seven in 2016: 36,730 / 12 = 3,060.83.
+    # The per-person step would give 11,880 + 6 x 4,140 = 36,720, or 3,060.
+    al_ccsp_fpg: 3_060.83

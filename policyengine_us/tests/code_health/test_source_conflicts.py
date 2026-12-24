@@ -176,7 +176,7 @@ KNOWN_UNMARKED: dict[str, int] = {
     "policyengine_us/variables/gov/irs/credits/ctc/refundable/ctc_credit_limit_worksheet_b_applies.py": 1,
     "policyengine_us/variables/gov/irs/credits/earned_income/eitc_relevant_investment_income.py": 1,
     "policyengine_us/variables/gov/irs/credits/earned_income/eligibility/eitc_eligible.py": 1,
-    "policyengine_us/variables/gov/irs/tax_unit_is_required_to_file.py": 1,
+    "policyengine_us/variables/gov/irs/tax_unit_is_required_to_file_under_section_6012.py": 1,
     "policyengine_us/variables/gov/local/ca/cc/ga/ca_cc_general_assistance_maximum_grant.py": 1,
     "policyengine_us/variables/gov/local/ca/cc/ga/eligibility/ca_cc_general_assistance_eligible.py": 1,
     "policyengine_us/variables/gov/local/ny/nyc/tax/income/credits/household/nyc_household_credit.py": 2,
@@ -896,6 +896,42 @@ def test_pending_ui_wage_base_candidates_do_not_cite_their_entry(global_id):
     assert paths
     for path in paths:
         assert global_id not in (REPO_ROOT / path).read_text(encoding="utf-8"), path
+
+
+PENDING_SNAP_BBCE_NET_TEST_CANDIDATES = (
+    "us-al:snap-bbce-net-income-test",
+    "us-hi:snap-bbce-net-income-test",
+    "us-ky:snap-ece-net-income-test",
+    "us-ne:snap-bbce-net-income-test",
+    "us-ok:snap-bbce-net-income-test",
+    "us-ga:snap-bbce-net-income-test",
+    "us-la:snap-bbce-net-income-test",
+    "us-nm:snap-bbce-net-income-test",
+    "us-ri:snap-bbce-net-income-test",
+    "us-ar:snap-bbce-net-income-test",
+    "us-id:snap-bbce-net-income-test",
+    "us-in:snap-bbce-net-income-test",
+    "us-ms:snap-bbce-net-income-test",
+    "us-nd:snap-bbce-net-income-test",
+    "us-co:snap-bbce-net-income-test",
+)
+
+
+def test_pending_snap_bbce_net_test_candidates_do_not_cite_their_entry():
+    # The initial register pin requires cites_entry: false, and the external
+    # verifier reads raw file text, so the BBCE flag files name no candidate
+    # id until the registered marker is added. One test for every id, so the
+    # candidate file is parsed once.
+    _, entries = _load()
+    candidates = {item["id"]: item for item in _candidates()}
+    for global_id in PENDING_SNAP_BBCE_NET_TEST_CANDIDATES:
+        if global_id in entries:
+            continue
+        paths = candidates[global_id]["pe_us"]["code"]
+        assert paths, global_id
+        for path in paths:
+            text = (REPO_ROOT / path).read_text(encoding="utf-8")
+            assert global_id not in text, f"{path} names {global_id}"
 
 
 def test_pending_ok_ui_wage_base_candidate_overview_does_not_cite_its_entry():

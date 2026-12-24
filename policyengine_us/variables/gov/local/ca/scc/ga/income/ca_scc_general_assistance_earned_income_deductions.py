@@ -26,9 +26,12 @@ class ca_scc_general_assistance_earned_income_deductions(Variable):
         person_earned = np.asarray(add(person, period, p.earned_sources))
         tax_unit_earned = np.asarray(person.tax_unit("tax_unit_earned_income", period))
         share = where(tax_unit_earned > 0, person_earned / tax_unit_earned, 0)
+        # The repayment of excess advance premium tax credit is paid with the
+        # return, not withheld from pay.
         federal_tax = (
-            np.asarray(person.tax_unit("income_tax_before_credits", period)) * share
-        )
+            np.asarray(person.tax_unit("income_tax_before_credits", period))
+            - np.asarray(person.tax_unit("excess_advance_ptc_repayment", period))
+        ) * share
         state_tax = (
             np.asarray(person.tax_unit("state_withheld_income_tax", period)) * share
         )

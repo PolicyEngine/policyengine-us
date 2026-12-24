@@ -1,3 +1,5 @@
+# These cases set taxable income directly, so they also set md_must_file: a filer
+# below the Maryland filing level owes no county tax.
 - name: St. Mary's County income tax - $50,000 income (2021)
   period: 2021
   absolute_error_margin: 1
@@ -5,6 +7,7 @@
     state_code_str: MD
     county_str: ST_MARY_S_COUNTY_MD
     md_taxable_income: 50_000
+    md_must_file: true
   output:
     # 50,000 * 0.0317 = 1,585
     md_local_income_tax_before_credits: 1_585
@@ -16,6 +19,7 @@
     state_code_str: MD
     county_str: ST_MARY_S_COUNTY_MD
     md_taxable_income: 100_000
+    md_must_file: true
   output:
     # 100,000 * 0.0317 = 3,170
     md_local_income_tax_before_credits: 3_170
@@ -27,6 +31,7 @@
     state_code_str: MD
     county_str: ST_MARY_S_COUNTY_MD
     md_taxable_income: 50_000
+    md_must_file: true
   output:
     # 50,000 * 0.031 = 1,550
     md_local_income_tax_before_credits: 1_550
@@ -38,6 +43,7 @@
     state_code_str: MD
     county_str: ST_MARY_S_COUNTY_MD
     md_taxable_income: 100_000
+    md_must_file: true
   output:
     # 100,000 * 0.031 = 3,100
     md_local_income_tax_before_credits: 3_100
@@ -49,6 +55,7 @@
     state_code_str: MD
     county_str: ST_MARY_S_COUNTY_MD
     md_taxable_income: 50_000
+    md_must_file: true
   output:
     # 50,000 * 0.03 = 1,500
     md_local_income_tax_before_credits: 1_500
@@ -60,6 +67,7 @@
     state_code_str: MD
     county_str: ST_MARY_S_COUNTY_MD
     md_taxable_income: 100_000
+    md_must_file: true
   output:
     # 100,000 * 0.03 = 3,000
     md_local_income_tax_before_credits: 3_000
@@ -71,6 +79,7 @@
     state_code_str: MD
     county_str: ST_MARY_S_COUNTY_MD
     md_taxable_income: 50_000
+    md_must_file: true
   output:
     # 50,000 * 0.032 = 1,600
     md_local_income_tax_before_credits: 1_600
@@ -82,6 +91,7 @@
     state_code_str: MD
     county_str: ST_MARY_S_COUNTY_MD
     md_taxable_income: 100_000
+    md_must_file: true
   output:
     # 100,000 * 0.032 = 3,200
     md_local_income_tax_before_credits: 3_200

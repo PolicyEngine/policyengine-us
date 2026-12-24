@@ -2,6 +2,13 @@ from policyengine_us.model_api import *
 
 
 class nc_ui_monetarily_eligible(Variable):
+    documentation = """
+    Whether base-period wages and quarters make the claim valid and give a
+    weekly benefit of at least $15 (G.S. 96-14.1(b)) and, for a claimant with
+    an earlier benefit year, whether wages paid since it began meet the same
+    wage and quarter standards again (nc_ui_meets_requalifying_test).
+    """
+
     value_type = bool
     entity = Person
     label = "Monetarily eligible for North Carolina Unemployment Insurance"
@@ -37,4 +44,10 @@ class nc_ui_monetarily_eligible(Variable):
         meets_weekly_minimum = (
             last_two_quarters_wages >= p.wba.min_amount * p.wba.divisor
         )
-        return meets_quarters_test & meets_base_period_wages_test & meets_weekly_minimum
+        meets_requalifying_test = person("nc_ui_meets_requalifying_test", period)
+        return (
+            meets_quarters_test
+            & meets_base_period_wages_test
+            & meets_weekly_minimum
+            & meets_requalifying_test
+        )

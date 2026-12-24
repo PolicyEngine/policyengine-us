@@ -284,3 +284,15 @@
     # id_ctc stays the worksheet amount a reform can revive.
     id_non_refundable_credits: 0
     taxsim_state_ctc: 0
+
+- name: Idaho excludes an unrelated dependent under the federal child test
+  period: 2024
+  input:
+    people:
+      filer: {age: 35, is_tax_unit_head: true, employment_income: 20_000}
+      child: {age: 2, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units: {unit: {members: [filer, child]}}
+    households: {home: {members: [filer, child], state_code: ID}}
+  output:
+    id_ctc_qualifying_children: 0
+    id_ctc: 0

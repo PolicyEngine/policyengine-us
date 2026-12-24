@@ -61,8 +61,9 @@ def elects_section_911_exclusion(tax_unit, period):
 
     Section 911(a)(1) and (2) provide separate earned-income and housing
     exclusion elections, so housing-only filers also elect section 911.
-    Positive Form 2555 amounts identify the election even when deductions or
-    an explicit aggregate override reduce the federal stacking amount to zero.
+    A positive gross exclusion on Form 2555 line 43 also establishes an
+    election when supplied alone or when deductions or an explicit override
+    reduce the federal stacking amount to zero.
 
     This is the broad test: whether the filer claims the benefits of section
     911 at all, including a filer who claims only the section 911(c)(4)
@@ -85,6 +86,7 @@ def elects_section_911_exclusion(tax_unit, period):
             tax_unit(variable, period) > 0
             for variable in (
                 "foreign_earned_income_exclusion",
+                "foreign_earned_income_exclusion_gross",
                 "section_911_excluded_income",
                 *SECTION_911_LEAF_INPUTS,
             )
@@ -104,14 +106,17 @@ def excludes_amount_under_section_911(tax_unit, period):
     bar every Form 2555 filer ("If you file Form 2555, you cannot claim the
     additional child tax credit"); the model follows the statute.
 
-    With Form 2555 leaf inputs, the exclusions are the line 42 foreign earned
-    income exclusion and the line 36 housing exclusion, tested before the
-    line 44 allocable deductions so that deductions offsetting the stacking
-    amount cannot hide an exclusion. The legacy aggregates
-    (foreign_earned_income_exclusion and section_911_excluded_income) include
-    the housing deduction, so they cannot tell a deduction-only filer apart;
-    a positive aggregate is treated as an exclusion. Supply the leaves to
-    model a filer who claims only the deduction.
+    A positive Form 2555 line 43 (foreign_earned_income_exclusion_gross) is
+    always an exclusion. It adds the line 36 housing exclusion and the line 42
+    foreign earned income exclusion before the line 44 allocable deductions,
+    so deductions offsetting the stacking amount cannot hide an exclusion, and
+    it leaves out the line 50 housing deduction, so a deduction-only filer
+    stays unbarred. With Form 2555 leaf inputs, a positive line 42 or line 36
+    also counts. The legacy aggregates (foreign_earned_income_exclusion and
+    section_911_excluded_income) include the housing deduction, so they cannot
+    tell a deduction-only filer apart; without leaf inputs, a positive
+    aggregate is treated as an exclusion. Supply the leaves to model a filer
+    who claims only the deduction.
 
     References:
     https://www.law.cornell.edu/uscode/text/26/24#d_3
@@ -120,11 +125,17 @@ def excludes_amount_under_section_911(tax_unit, period):
     https://www.irs.gov/pub/irs-prior/f2555--2025.pdf#page=3
     """
     if has_section_911_leaf_inputs(tax_unit, period):
-        return (tax_unit("foreign_earned_income_exclusion_amount", period) > 0) | (
-            tax_unit("foreign_housing_exclusion", period) > 0
+        exclusions = (
+            "foreign_earned_income_exclusion_amount",
+            "foreign_housing_exclusion",
         )
-    return (tax_unit("foreign_earned_income_exclusion", period) > 0) | (
-        tax_unit("section_911_excluded_income", period) > 0
+    else:
+        exclusions = ("foreign_earned_income_exclusion", "section_911_excluded_income")
+    return np.logical_or.reduce(
+        [
+            tax_unit(variable, period) > 0
+            for variable in ("foreign_earned_income_exclusion_gross", *exclusions)
+        ]
     )
 
 

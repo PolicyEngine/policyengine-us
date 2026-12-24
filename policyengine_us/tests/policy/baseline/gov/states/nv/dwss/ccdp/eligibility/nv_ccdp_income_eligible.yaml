@@ -2701,3 +2701,42 @@
   output:
     # Household Size and Monthly Income Chart (Renewal 49% SMI), sizes 1 to 12.
     nv_ccdp_income_eligible: [true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false]
+
+- name: In October 2025 the intake limit for fifteen people, $5,469.495, rounds down to $5,469.
+  period: 2025-10
+  input:
+    people:
+      p1:
+        age:
+          2025: 30
+      p2:
+        age:
+          2025: 30
+    spm_units:
+      u1:
+        members: [p1]
+        spm_unit_size:
+          2025: 15
+        nv_ccdp_countable_income:
+          2025: 65_628
+        nv_ccdp_enrolled: false
+      u2:
+        members: [p2]
+        spm_unit_size:
+          2025: 15
+        nv_ccdp_countable_income:
+          2025: 65_640
+        nv_ccdp_enrolled: false
+    households:
+      h1:
+        members: [p1]
+        state_code:
+          2025: NV
+      h2:
+        members: [p2]
+        state_code:
+          2025: NV
+  output:
+    # 41% x the fiscal 2026 median for four x 1.59 / 12 = 5,469.495. The incomes are
+    # 65,628 / 12 = 5,469 and 65,640 / 12 = 5,470.
+    nv_ccdp_income_eligible: [true, false]

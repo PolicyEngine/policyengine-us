@@ -10,6 +10,7 @@ from policyengine_core import periods as pe_periods
 from policyengine_core.holders import Holder
 from policyengine_core.simulations.simulation_builder import SimulationBuilder
 from policyengine_core.tools import eval_expression
+from policyengine_core.variables import QuantityType
 
 _IN_BUILDER_LOAD = ContextVar("_ltss_mn_in_builder_load", default=False)
 _IN_INVALIDATION = ContextVar("_ltss_mn_in_invalidation", default=False)
@@ -315,7 +316,17 @@ def _should_invalidate_ltss(var_name, sim=None):
         "_explicit_marker"
     ):
         return False
-    if sim is None or not _has_cached_ltss(sim):
+    if sim is None:
+        return False
+    # On the root simulation even a non-Medicaid calculation (e.g. SNAP)
+    # can depend on a previously read monthly or yearly age. Core already
+    # invalidates dependencies on branches.
+    root_age_change = (
+        var_name in (AGE_VAR, MONTHLY_AGE_VAR)
+        and getattr(sim, "_ltss_init_done", False)
+        and getattr(sim, "parent_branch", None) is None
+    )
+    if not root_age_change and not _has_cached_ltss(sim):
         return False
     if getattr(sim, "_calculations_in_flight", 0) > 0:
         return False
@@ -997,6 +1008,34 @@ def compute_medicaid_ltss_gross_earned_effective64(
     return np.maximum(ge_val64, 0.0), True
 
 
+def ltss_is_abolished(variable, period, parameters, exact_input=False):
+    """A converted amount is off only if all contributing periods are off.
+
+    When an exact input is stored at ``period``, Core checks ``period``'s own
+    switch instead of converting ``period`` to ``variable.definition_period``.
+    """
+    from policyengine_core.simulations.simulation import _untraced
+
+    def switched_off(source):
+        try:
+            return bool(_untraced(parameters(source)).gov.abolitions[variable.name])
+        except (AttributeError, KeyError):
+            # Like Core, allow variables without an abolition parameter.
+            return False
+
+    if exact_input:
+        return switched_off(period)
+    unit = variable.definition_period
+    if unit == pe_periods.MONTH and period.unit == pe_periods.YEAR:
+        months = period.get_subperiods(pe_periods.MONTH)
+        if variable.quantity_type == QuantityType.STOCK:
+            return switched_off(months[-1])
+        return all(switched_off(month) for month in months)
+    if unit == pe_periods.YEAR and period.unit == pe_periods.MONTH:
+        period = period.this_year
+    return switched_off(period)
+
+
 def _is_reformed_in_tbs(tax_benefit_system, var_name, period_obj=None):
     if tax_benefit_system is None:
         return False
@@ -1015,8 +1054,7 @@ def _is_reformed_in_tbs(tax_benefit_system, var_name, period_obj=None):
                 if isinstance(period_obj, pe_periods.Period)
                 else pe_periods.period(str(period_obj))
             )
-            ab = tax_benefit_system.parameters(p_check).gov.abolitions
-            if var_name in ab and bool(ab[var_name]):
+            if ltss_is_abolished(cv, p_check, tax_benefit_system.parameters):
                 return True
         except Exception:
             p_check = None
@@ -1148,12 +1186,8 @@ def _is_var_reformed(tax_benefit_system, var_name, period_obj=None):
             ):
                 return True
         if period_obj is not None:
-            try:
-                ab = tax_benefit_system.parameters(period_obj).gov.abolitions
-                if var_name in ab and bool(ab[var_name]):
-                    return True
-            except Exception:
-                pass
+            if ltss_is_abolished(v_obj, period_obj, tax_benefit_system.parameters):
+                return True
             v_fn = v_obj.get_formula(period_obj)
             b_fn = b_obj.get_formula(period_obj)
             if v_fn is not b_fn and (
@@ -2781,15 +2815,15 @@ def install_ltss_mn_input_hooks():
             holder = branch_sim.get_holder(holder.variable.name)
         variable = holder.variable
         system = sim.tax_benefit_system
-        try:
-            abolished = bool(system.parameters(period).gov.abolitions[variable.name])
-        except Exception:
-            abolished = False
-        if variable.is_neutralized or abolished:
+        if variable.is_neutralized:
             return holder.default_array()
         stored = _read_stored(holder, period, branch)
         if stored is not None:
+            if ltss_is_abolished(variable, period, system.parameters, exact_input=True):
+                return holder.default_array()
             return stored
+        if ltss_is_abolished(variable, period, system.parameters):
+            return holder.default_array()
         if variable.get_formula(period) is not None:
             return None
         definition_period = variable.definition_period
@@ -4799,19 +4833,30 @@ def install_ltss_mn_input_hooks():
                         exp_mask = np.tile(exp_mask, n_total // exp_mask.shape[0])
                     else:
                         return result
-                try:
-                    if variable.is_neutralized or bool(
-                        self.tax_benefit_system.parameters(period).gov.abolitions[
-                            variable.name
-                        ]
-                    ):
-                        return result
-                except Exception:
-                    pass
-                from policyengine_core.simulations.simulation import _formula_simulation
-
                 population = self.get_variable_population(variable_name)
                 holder_sr = population.get_holder(variable_name)
+                has_exact_input = (
+                    holder_sr is not None
+                    and p_obj in holder_sr.get_input_periods(branch_name=bn)
+                )
+                if (
+                    variable.is_neutralized
+                    or ltss_is_abolished(
+                        variable, p_obj, self.tax_benefit_system.parameters
+                    )
+                    or (
+                        has_exact_input
+                        and ltss_is_abolished(
+                            variable,
+                            p_obj,
+                            self.tax_benefit_system.parameters,
+                            exact_input=True,
+                        )
+                    )
+                ):
+                    return result
+                from policyengine_core.simulations.simulation import _formula_simulation
+
                 defined_mask = None
                 if variable.defined_for is not None:
                     defined_for_variable = self.tax_benefit_system.get_variable(
