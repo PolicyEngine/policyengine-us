@@ -1,0 +1,11 @@
+description: Kansas deducts this share of gross self-employment earnings as the standard cost of producing income.
+values:
+  2021-07-01: 0.25
+metadata:
+  unit: /1
+  label: Kansas CCAP standard self-employment expense rate
+  reference:
+    - title: KEESM 7122.1 — Income Producing Cost Deduction (July 2021)
+      href: https://content.dcf.ks.gov/ees/KEESM/Robo07-21/Robo_07_01_21/keesm7122.htm
+    - title: KEESM 7122.1 — Income Producing Cost Deduction
+      href: https://content.dcf.ks.gov/ees/keesm/Current/keesm7122.htm
