@@ -7209,6 +7209,87 @@ candidates:
     prs: []
   state: unreviewed
   note: PE-US follows the state release; verify concurrent applicability during October 2022-September 2023.
+- id: us-il:tanf-inconsequential-income-regular-support
+  program: tanf
+  years:
+    from: 2024
+    type: calendar
+    note: The text was checked only as amended effective March 8, 2024. When subsection (cc) began and its earlier wording
+      are not verified.
+  question: Does Illinois TANF exempt small amounts of a person's regular unearned income, such as monthly help from a
+    relative, as inconsequential income, or only petty income such as gifts and prizes?
+  sources:
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 112.110(cc)
+    url: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-112.110
+  - kind: manual
+    citation: IDHS Policy Manual PM 08-01-07-q, Petty Income
+    url: https://www.dhs.state.il.us/page.aspx?item=15315
+  - kind: manual
+    citation: IDHS Policy Manual PM 08-01-07-e, Contributions
+    url: https://www.dhs.state.il.us/page.aspx?item=15290
+  readings:
+    statute: No statute is supplied; the regulation exempts "Inconsequential income, which is defined as gifts, prizes
+      or other unearned income (excluding that which is otherwise exempted in this Section) of up to $50 per person
+      per quarter". Read broadly, "other unearned income" takes in regular support. The text also leaves open whether
+      the first $50 is disregarded or only a total of up to $50 is exempt.
+    other: PM 08-01-07-q exempts up to $50 a quarter of petty income, which "includes, but is not limited to, cash
+      gifts (graduation, birthday, Christmas, etc.) and cash prizes". PM 08-01-07-e says to "Budget contributions
+      from relatives who have no legal responsibility to support the child(ren) (e.g., grandparents) as nonexempt
+      unearned income".
+  example: A grandparent gives a parent $20 a month. All $60 a quarter counts under the manual. On the broad reading,
+    $10 counts if the first $50 is disregarded, and all $60 counts if only a total of up to $50 is exempt.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/states/il/dhs/tanf/income/sources/unearned.yaml
+    - policyengine_us/variables/gov/states/il/dhs/tanf/income/unearned/il_tanf_countable_unearned_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11422
+  state: open
+  note: Not ruled. PE-US follows the manual and counts financial_assistance (help from friends or relatives) in full. No
+    input singles out gifts or prizes, so it doesn't model the exemption for them (issue 11363, item 3). For the same input
+    in Illinois LIHEAP, the rule's word "Gifts" was followed over the manual (us-il:liheap-cash-gifts). This file's
+    "conflicting-source" means following a source against a statute, and here a regulation and a manual differ, so
+    follows is "unknown". Whether the Axiom corpus holds these texts was not checked, and no captures were added.
+- id: us-il:tanf-disability-disregard-child-payments
+  program: tanf
+  years:
+    from: 2024
+    type: calendar
+    note: The regulation was checked only as amended effective March 8, 2024.
+  question: Does Illinois TANF disregard a child's disability-based payment, such as Social Security paid because a parent
+    is disabled, up to the one-person SSI payment level, or only a parent's payment for the parent's own disability?
+  sources:
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 112.110(aa)
+    url: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-112.110
+  - kind: manual
+    citation: IDHS Policy Manual PM 08-01-07-c, Government Benefits/Private Pensions/Union Benefits
+    url: https://www.dhs.state.il.us/page.aspx?item=15286
+  - kind: plan
+    citation: Illinois TANF State Plan, January 1, 2023 to June 30, 2025
+    url: https://www.dhs.state.il.us/page.aspx?item=172771
+  readings:
+    statute: No statute is supplied; the regulation says "Payments based on disability status are disregarded in an amount
+      up to the Supplemental Security Income (SSI) payment level for one person with no income". It doesn't say whose
+      payments.
+    other: PM 08-01-07-c says "This disregard only applies to a parent of a child included in the TANF unit". The State
+      Plan disregards "Payments based on the disability status of a parent in the home" and doesn't say who receives them.
+  example: In October 2026 a mother and child have no income but the $400 a month that the child gets on an absent father's
+    Social Security disability record. The grant is $231 if the payment counts, and $631 if the disregard (up to $994)
+    covers it.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/states/il/dhs/tanf/income/sources/unearned.yaml
+    - policyengine_us/variables/gov/states/il/dhs/tanf/income/unearned/il_tanf_countable_unearned_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11422
+  state: open
+  note: Not ruled. PE-US follows the manual and counts a child's disability-based payments in full. Survivors benefits are
+    not based on disability, so they count on either reading. The model also counts a parent's own disability payments in
+    full, which both sources disregard in part (issue 11363, item 1). No captures were added.
 - id: us-il:ui-spouse-and-child-allowances
   program: unemployment-insurance
   years:
@@ -9927,6 +10008,32 @@ candidates:
   state: ruled
   note: Ruled in October 2026 as built. The paragraph states its own limits, while paragraph (13) expressly imports
     federal conditions.
+- id: us-ma:ccfa-one-person-income-limit-start
+  program: child-care-assistance
+  years:
+    from: 2023
+    to: 2025
+    type: calendar
+  question: When does Massachusetts's $3,416 one-person entry limit for Child Care Financial Assistance take effect?
+  sources:
+  - kind: plan
+    citation: Massachusetts FFY 2022–2024 CCDF State Plan, Amendment 4, section 3.1.3(b) and (e), PDF page 62
+    url: https://www.mass.gov/doc/ma-eec-ccdf-state-plan-fy-2022-2024-amend-4/download#page=62
+  - kind: plan
+    citation: Massachusetts FFY 2025–2027 CCDF State Plan, cover page and section 2.2.4(a) and (d), PDF pages 1, 30 and 32
+    url: https://www.mass.gov/doc/20241108-approved-2025-2027-ccdf-state-plan/download#page=30
+  readings:
+    plan: Amendment 4 prints N/A for one person in its table effective October 1, 2023.
+    other: The FFY 2025–2027 plan covers October 1, 2024 to September 30, 2027. It prints $3,416 for one person and says the SMI chart was updated on October 1, 2023. The amount is 50% of the FFY 2025 one-person median, $157,680 times 52% divided by 12.
+  example: A one-person family with $3,300 in monthly income applies in October 2023. A $3,416 limit admits it. The HHS estimate for that year, $3,152.30, does not.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/states/ma/eec/ccfa/income/monthly_limit/half_smi.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11452
+  state: open
+  note: PE-US uses the HHS estimate from October 2023 and starts $3,416 on October 1, 2024, when the plan that prints it takes effect. PolicyEngine has recorded no ruling.
 - id: us-ma:connectorcare-income-bands-2026
   program: connectorcare
   years:
@@ -10437,6 +10544,48 @@ candidates:
     dependency condition in the section is (a)(2)(ii)'s, for a spouse on a separate return. COMAR 03.04.02.02B
     assigns the dependent taxpayer filing status and says nothing about the exemption. Main counted the filer, as
     the statute does. The booklet was read for 2025 only.
+- id: us-md:famli-wages-401k-deferrals
+  program: md-famli
+  years:
+    from: 2027
+    type: calendar
+  question: Do an employee's elective 401(k) deferrals count as wages for Maryland Family and Medical Leave Insurance
+    contributions?
+  sources:
+  - kind: statute
+    citation: Md. Code, Lab. & Empl. s. 8-101(aa)(1), (aa)(3)(iv)1, adopted by s. 8.3-101(r)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gle&section=8-101&enactments=false
+  - kind: regulation
+    citation: COMAR 09.32.01.14A(2)(a)
+    url: https://regs.maryland.gov/us/md/exec/comar/09.32.01.14
+  - kind: guidance
+    citation: Maryland Labor, Employer's Quick Reference Guide, Taxable Contributions under IRS Section 125 Cafeteria
+      Plans and 401K plans
+    url: https://labor.maryland.gov/employment/empguide/empguide.pdf#page=19
+  readings:
+    statute: Section 8-101(aa)(3)(iv)1 leaves out of wages "any payment made to or on behalf of an employee" that is
+      "from or to a trust exempt from tax under § 401(a) of the Internal Revenue Code at the time of the payment". A
+      deferral the employer pays into a qualified trust on the employee's behalf is such a payment.
+    other: COMAR 09.32.01.14A(2)(a) leaves out payments "[i]nto a deferred compensation plan that are not deducted from
+      an employee's salary if the employee may withdraw money from the plan only on retirement or separation from employment".
+      A deferral is deducted from salary, so it stays in wages. The guide says "Elective employee contributions and deferrals
+      under IRS section 401k plans are taxable."
+  example: $60,000 of salary with a $4,000 deferral gives a $270 employee contribution under the regulation and guide,
+    versus $252 if the deferral comes out.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/md/tax/payroll/famli/md_famli_taxable_wages.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10674
+  state: open
+  note: The code follows the statute until PolicyEngine rules on the regulation. CONTRIBUTING.md sends a regulation that
+    contradicts its statute to the project lead, so this entry stays open until that ruling. The statute's exclusion turns
+    on who receives the payment and does not carve out salary reductions. 26 U.S.C. 401(k)(2)(A) describes a deferral in
+    the same terms, as an election "to have the employer make payments as contributions to a trust under the plan on behalf
+    of the employee". Federal payroll tax law has the same trust exclusion in 26 U.S.C. 3121(a)(5)(A) and counts deferrals
+    as wages only through a separate rule, 26 U.S.C. 3121(v)(1). Section 8-101(aa) has no such rule. Case 14 of md_famli_taxable_wages.yaml
+    and case 11 of md_employee_famli_contribution.yaml pin the statute reading.
 - id: us-md:meap-garrett-oil-level-four
   program: liheap
   years:
@@ -14253,6 +14402,71 @@ candidates:
   note: The 2024 table's offsets (246, 492 and 369) equal 1.2% of that year's brackets exactly, so only 2025 differs,
     by 20 to 40 cents per return starting at the first bracket threshold. PE-US applies the marginal rates to the
     brackets. The tests in mt_taxable_income.yaml expect the statutory amounts.
+- id: us:roth-ira-magi-social-security
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+    note: The model applies the Roth IRA income limit from 2026. The law and the worksheet differ in earlier years too.
+  question: Is taxable Social Security in the modified AGI for the Roth IRA limit figured before or after the traditional IRA deduction?
+  sources:
+  - kind: statute
+    citation: 26 USC 408A(c)(3)(B)(i)
+    url: https://www.law.cornell.edu/uscode/text/26/408A#c_3_B_i
+  - kind: regulation
+    citation: 26 CFR 1.408A-3, A-5
+    url: https://www.law.cornell.edu/cfr/text/26/1.408A-3
+  - kind: instructions
+    citation: IRS Publication 590-A (2025), Worksheet 2-1, line 1 (PDF page 41)
+    url: https://www.irs.gov/pub/irs-pdf/p590a.pdf#page=41
+  readings:
+    statute: Section 408A(c)(3)(B)(i) determines adjusted gross income "in the same manner as under section 219(g)(3)", which disregards the IRA deduction. The regulation uses the same measure and disregards only conversions. Taxable benefits are figured before the deduction.
+    other: Worksheet 2-1 starts from the adjusted gross income on the return and adds the IRA deduction back. The taxable benefits in that income were figured after the deduction, so they can be lower.
+  example: In 2026 a separate filer who lived with their spouse has $4,000 of wages, $8,000 of benefits and a $3,000 traditional IRA deduction, and asks for a $1,000 Roth contribution. Under the statute, taxable benefits are $6,800, modified AGI is $10,800 and the Roth contribution is $0. Under the worksheet they are $4,250, $8,250 and $700.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/household/expense/retirement/roth_ira_magi.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11333
+  state: ruled
+  note: Follows the statute and the regulation under the statute-first rule in CONTRIBUTING.md.
+- id: us:ira-phase-out-surviving-spouse
+  program: income-tax
+  years:
+    from: 2015
+    type: tax
+  question: Does a qualifying surviving spouse use the joint income range or the lower range for the Roth IRA contribution limit and the traditional IRA deduction?
+  sources:
+  - kind: statute
+    citation: 26 USC 408A(c)(3)(B)(ii)
+    url: https://www.law.cornell.edu/uscode/text/26/408A#c_3
+  - kind: statute
+    citation: 26 USC 219(g)(3)(B)
+    url: https://uscode.house.gov/us/usc/t26/s219/#g-3-B
+  - kind: regulation
+    citation: 26 CFR 1.408A-3, A-3
+    url: https://www.law.cornell.edu/cfr/text/26/1.408A-3
+  - kind: guidance
+    citation: IRS Notice 2025-67 (PDF pages 4-5)
+    url: https://www.irs.gov/pub/irs-drop/n-25-67.pdf#page=4
+  - kind: instructions
+    citation: IRS Publication 590-A (2025), Worksheet 2-2 (PDF page 43)
+    url: https://www.irs.gov/pub/irs-pdf/p590a.pdf#page=43
+  readings:
+    statute: The joint amount is for "a taxpayer filing a joint return" and the lower amount for "any other taxpayer". The regulation puts an individual "who is not married" on the lower range. A qualifying surviving spouse doesn't file a joint return.
+    other: The notice and the publication give a qualifying surviving spouse the joint range.
+  example: In 2026 a surviving spouse aged 40 with $200,000 of modified AGI may contribute $7,500 to a Roth IRA under the IRS publications and $0 under the text.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/irs/gross_income/retirement_contributions/roth_ira/phase_out/start.yaml
+    - policyengine_us/parameters/gov/irs/gross_income/retirement_contributions/roth_ira/phase_out/width.yaml
+    - policyengine_us/parameters/gov/irs/ald/ira/phase_out/start.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11333
+  state: unreviewed
+  note: The Roth range keeps the joint amounts that the IRS publishes, as the traditional IRA range already does.
 - id: us-mt:surviving-spouse-standard-deduction
   program: income-tax
   years:
@@ -18045,6 +18259,74 @@ candidates:
   note: 'PE-US follows the statute: a household below 110% of the poverty guideline is income-eligible even above
     the 60% SMI limit, which the comment finds below that floor from household size 17 in 2025 to 2027 (oh_liheap_eligible.py,
     gov/hhs/liheap/fpg_floor.yaml). Verify the applicable fiscal-year tables and large-household calculations.'
+- id: us-oh:owf-initial-dependent-care-deduction
+  program: ohio-works-first
+  years:
+    from: 2015
+    type: calendar
+  question: Does verified private dependent care reduce income for the initial Ohio Works First gross-income test?
+  sources:
+  - kind: statute
+    citation: Ohio Revised Code 5107.10(A)(1), (A)(3) and (D)(1)(a)-(b), PDF pages 1 and 3
+    url: https://codes.ohio.gov/assets/laws/revised-code/authenticated/51/5107/5107.10/10-3-2023/5107.10-10-3-2023.pdf#page=3
+  - kind: regulation
+    citation: Ohio Administrative Code 5101:1-23-20(A)(1) and (H)(1)(a)-(d), PDF pages 1 and 10
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/1/23/5101$1-23-20_20220707.pdf#page=10
+  - kind: regulation
+    citation: May 2017 Ohio Administrative Code 5101:1-23-20(H)(1), PDF pages 10-11
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/1/23/5101$1-23-20_20170501.pdf#page=10
+  - kind: regulation
+    citation: Ohio Administrative Code 5101:1-23-20(H)(1), filed May 4, 2010, PDF page 9
+    url: https://www.registerofohio.state.oh.us/pdfs/5101/1/23/5101$1-23-20_PH_OF_N_RU_20100504_1130.pdf#page=9
+  - kind: regulation
+    citation: Ohio Administrative Code 5101:1-23-20(A)(1)(a), the version the May 2010 filing replaced, PDF page 1
+    url: https://www.registerofohio.state.oh.us/pdfs/5101/1/23/5101$1-23-20_PH_OF_R_RU_20100504_1130.pdf#page=1
+  - kind: plan
+    citation: Ohio 2024 TANF State Plan, Initial Income Test and Continued Eligibility, PDF page 4
+    url: https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/OWF/tanf/2024%20TANF%20State%20Plan%20Combined.pdf#page=4
+  readings:
+    statute: The initial test allows only disregards required by federal statutes or regulations or by the two listed Ohio statutes. None of them requires a disregard for privately paid dependent care.
+    other: The administrative rule subtracts verified private dependent care before adding unearned income and comparing income with the initial limit.
+  example: In January 2026 a two-person applicant has $950 in gross monthly earnings and pays $100 for care. The statute compares $950 with the $881.25 limit, so the family gets nothing. The rule compares $850, so the family gets $271 ($521 minus $250 in countable income).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/oh/odjfs/owf/eligibility/oh_owf_initial_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11535
+  state: open
+  note: PE-US follows the statute until PolicyEngine rules. For the statute, the list of disregards for this test is closed and leaves out care costs. Read that way, the rule contradicts it, and CONTRIBUTING.md sends the question to the project lead. Nothing in Title IV-A (42 U.S.C. 601-619) or 45 CFR parts 260-265 requires a dependent care disregard. ORC 5101.17 covers Economic Opportunity Act payments, and ORC 5117.10 covers energy credits. Ohio's TANF plan describes this test as gross income and deducts care only when it computes the benefit. It likens the test to the former AFDC gross income test, which also applied without the care disregard (45 CFR 233.20(a)(3)(xiii) and (a)(11)(i)(D)). For the rule, ORC 5107.10(A)(1) gives gross earned income the meaning "established in rules", and (A)(3) builds gross income from it. The version replaced in 2010 used that power. For this test it said gross earned income "shall be defined to exclude the actual verified dependent care costs of the assistance group". If the deduction is part of that definition, nothing conflicts, the rule is law, and the family in the example gets $271. Against that, paragraph (A)(1) of the current rule defines gross earned income as wages "before taxes or deductions" and deducts care in a separate step, (H)(1)(b). The choice does not affect current recipients. By law, families that reapply within four months also skip the initial test (ORC 5107.10(D)(4)), but the model looks only at current enrollment, so it applies the test to them.
+- id: us-oh:owf-dependent-care-unearned-income
+  program: ohio-works-first
+  years:
+    from: 2015
+    type: calendar
+  question: Can verified private dependent care exceeding remaining earned income reduce gross unearned income in the Ohio Works First countable-income test?
+  sources:
+  - kind: statute
+    citation: Ohio Revised Code 5107.10(A)(1) and (D)(3), PDF pages 1 and 3
+    url: https://codes.ohio.gov/assets/laws/revised-code/authenticated/51/5107/5107.10/10-3-2023/5107.10-10-3-2023.pdf#page=3
+  - kind: regulation
+    citation: Ohio Administrative Code 5101:1-23-20(H)(2)(a)-(f) and (I)(1), PDF page 11
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/1/23/5101$1-23-20_20220707.pdf#page=11
+  - kind: regulation
+    citation: May 2017 Ohio Administrative Code 5101:1-23-20(H)(2) and (I)(1), PDF page 11
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/1/23/5101$1-23-20_20170501.pdf#page=11
+  - kind: regulation
+    citation: Ohio Administrative Code 5101:1-23-20(H)(2), filed May 4, 2010, PDF page 9
+    url: https://www.registerofohio.state.oh.us/pdfs/5101/1/23/5101$1-23-20_PH_OF_N_RU_20100504_1130.pdf#page=9
+  readings:
+    statute: Limit the care deduction to the earned income remaining after the earned-income disregards. Add gross unearned income in full.
+    other: Subtract verified private care from remaining earned income, then add gross unearned income. The rule gives no explicit floor for the remainder.
+  example: With $521 in gross unearned income, no earned income and $100 in verified private care, countable income is $521 under the statutory reading and $421 under the rule arithmetic. In January 2026 the two-person standard is $521, so the grant is $0 or $100.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/oh/odjfs/owf/income/oh_owf_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11535
+  state: open
+  note: PE-US follows the statute until PolicyEngine rules. ORC 5107.10(A)(1) leaves the meaning of countable income to the rules, so the care deduction itself is authorized. The rule sets no floor on earned income after care, and (D)(3) allows no disregard from gross unearned income, so PE-US stops the deduction once net earned income reaches zero.
 - id: us-oh:rss-couple-income-standard
   program: ssi-state-supplement
   years:
@@ -26600,48 +26882,6 @@ candidates:
     ($7,280, $10,930 and $12,140), so the $24,250 is the one cell the stated method doesn't produce. The model applies the formula as the
     statute and 423.773(d)(2)(ii) state it, from the statute's 2006 amount of $20,000. The difference reaches only
     couples whose countable resources fall within $10 to $20 of the limit.
-- id: us:part-d-lis-deemed-period-over-one-year
-  program: medicare-part-d-low-income-subsidy
-  years:
-    from: 2006
-    type: calendar
-  question: Can deemed eligibility for the Part D low-income subsidy that starts in July through December last through
-    the end of the next calendar year, up to 18 months, when the statute limits determinations to one year?
-  sources:
-  - kind: statute
-    citation: 42 U.S.C. 1395w-114(a)(3)(B)(ii) and (v)
-    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/pdf/USCODE-2024-title42-chap7-subchapXVIII-partD-subpart2-sec1395w-114.pdf#page=3
-  - kind: regulation
-    citation: 42 CFR 423.773(c)(2), as amended at 75 FR 19825, effective June 7, 2010
-    url: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol3/pdf/CFR-2025-title42-vol3-part423-subpartP.pdf#page=3
-  - kind: regulation
-    citation: 42 CFR 423.773(c)(2) before that amendment (October 1, 2009 edition)
-    url: https://www.govinfo.gov/content/pkg/CFR-2009-title42-vol3/pdf/CFR-2009-title42-vol3-sec423-773.pdf#page=2
-  - kind: manual
-    citation: Medicare Prescription Drug Benefit Manual, chapter 13, sections 40.2.2 and 40.2.5, PDF pp. 16-17
-    url: https://www.cms.gov/medicare/prescription-drug-coverage/prescriptiondrugcovcontra/downloads/chapter-13-premium-and-cost-sharing-subsidies-for-low-income-individuals-v09-14-2018.pdf#page=16
-  readings:
-    statute: Clause (ii) says determinations take effect in "the month in which the individual applies" and last "for
-      a period specified by the Secretary, but not to exceed 1 year." If that covers people treated as eligible under
-      clause (v), who don't apply, a July 2025 deeming ends by June 2026.
-    other: The regulation deems a person found eligible between July 1 and December 31 "eligible for the remainder
-      of the calendar year and the following calendar year." The version before June 7, 2010 said "for a period up to
-      one year", while CMS's manual already used the July rule.
-  example: A Texan in a Medicare Savings Program in July 2025 has 2026 income over the subsidy's limit. The regulation
-    pays the subsidy through December 2026, $1,254 at the 2026 average. A one-year limit from July 2025 would end it
-    after June 2026, $627.
-  pe_us:
-    follows: conflicting-source
-    code:
-    - policyengine_us/variables/gov/hhs/medicare/part_d/low_income_subsidy/part_d_lis_deemed_in_second_half.py
-    - policyengine_us/variables/gov/hhs/medicare/part_d/low_income_subsidy/part_d_lis_deemed_eligible.py
-    prs: []
-  state: unreviewed
-  note: The two texts can be read together. Clause (ii) times a determination from an application, and clause (v) lets
-    CMS treat Medicaid beneficiaries as eligible with no application. The 2010 preamble (75 FR 19716-19717) also describes
-    a second deeming for the next calendar year, which would last 12 months. Under "Regulations are law" in CONTRIBUTING.md
-    the regulation binds unless it flatly contradicts the statute. The model applies the July rule from 2006, so for
-    deemings before June 7, 2010 it follows the manual over the regulation then in force.
 - id: us:recovery-rebate-joint-claimable-spouse
   program: recovery-rebate-credit
   years:
@@ -35190,6 +35430,41 @@ candidates:
     prs: []
   state: unreviewed
   note: PE-US reads the statute with current federal law, as the instructions do. It uses the year of the divorce, so it does not model an older agreement that was changed after 2018.
+- id: us-ms:tanf-resource-test-before-july-2019
+  program: tanf
+  years:
+    from: 2017
+    to: 2019
+    type: calendar
+    note: January 2017 through June 2019
+  question: Did Mississippi TANF's $2,000 resource test apply between January 2017 and June 2019?
+  sources:
+  - kind: plan
+    citation: Mississippi TANF State Plan, Evaluation of Resources (Miss. Admin. Code tit. 18, pt. 19), PDF page 4
+    url: https://www.sos.ms.gov/adminsearch/ACCode/00000566c.pdf#page=4
+  - kind: guidance
+    citation: MDHS TANF eligibility flyer, Eligibility Criteria, Resources (file created January 5, 2017)
+    url: https://www.mdhs.ms.gov/wp-content/uploads/2018/02/MDHS_TANF-Eligibility-Flyer.pdf
+  readings:
+    statute: No statute is supplied. The State Plan says broad-based categorical eligibility exempted TANF families
+      from being tested for resources from June 2010, with certain exceptions, and that every family's resources are
+      evaluated from July 1, 2019.
+    other: The flyer says the family must not own property other than the home, or have cash or other resources,
+      exceeding $2,000.
+  example: In June 2019, a parent and child with no income and $3,000 in the bank receive $146 under the State Plan
+    unless an exception applies, and $0 under the flyer. PE-US pays $0. With $3,000 of land instead of cash, PE-US
+    pays $146.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/ms/dhs/tanf/resources/limit.yaml
+    - policyengine_us/variables/gov/states/ms/dhs/tanf/eligibility/ms_tanf_resources_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11543
+  state: open
+  note: The limit starts in January 2017 (limit.yaml), so PE-US applies the test to cash in these months, as the flyer
+    does. PR 11543 adds reported real estate other than the home only from July 1, 2019, when both sources agree, and
+    leaves the earlier cash test unchanged. The State Plan doesn't list the exceptions.
 - id: us-ms:ui-requalifying-other-state-work
   program: unemployment-insurance
   years:
@@ -35863,6 +36138,37 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12899
   state: ruled
   note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The 2016 edition, read in the Vermont legislature's copy, lists the same 10; editions after 2023 were not opened. The 10 matches North Carolina's rule for claims filed before July 1, 1999. The statute's two standards also speak of "the individual's base period", so how the later-year test fits with the base period is not settled; the model applies the standards to both, and nc_ui says so. Case 21 of nc_ui_meets_requalifying_test.yaml pins the statute reading.
+- id: us-nc:ui-requalifying-work-since-paid-year
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Can a claimant who was paid in an earlier North Carolina unemployment benefit year, has done no work since that year began, and meets the state's wage test for a later year with late pay for older work, be paid in the new benefit year?
+  sources:
+  - kind: statute
+    citation: N.C. Gen. Stat. § 96-14.1(b)
+    url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_96/GS_96-14.1.html
+  - kind: statute
+    citation: 26 U.S.C. 3304(a)(7) and (c), approval of state laws (2024 edition, PDF pages 2 and 3)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleC-chap23-sec3304.pdf#page=2
+  - kind: guidance
+    citation: U.S. Department of Labor, Unemployment Insurance Program Letter 18-92, March 4, 1992, Interpretive Position, In General
+    url: https://www.dol.gov/sites/dolgov/files/ETA/advisories/UIPL/1992/uipl_1892.html
+  - kind: guidance
+    citation: U.S. Department of Labor, Conformity Requirements for State UC Laws, Double Dip, questions 1 to 3
+    url: https://oui.doleta.gov/unemploy/pdf/uilaws_doubledip.pdf
+  readings:
+    statute: 'North Carolina''s text does not ask for work done since. "A valid claim for a second benefit year is one that meets the employment and wage standards in this subsection since the beginning date of the prior benefit year and before the date the new benefit claim is filed", and the standards are wages paid. 26 U.S.C. 3304(a)(7) makes approval of the state''s law depend on its requiring that "an individual who has received compensation during his benefit year is required to have had work since the beginning of such year in order to qualify for compensation in his next benefit year". It tells the state what its law must ask, and does not itself refuse a claimant.'
+    other: 'No. The U.S. Department of Labor says of a claimant who was paid in the earlier year: "Such an individual must perform services for remuneration after the beginning of the first benefit year as a condition of receiving compensation in a second benefit year." It adds that "[r]emuneration received after the beginning of a benefit year for service performed prior to that year may not be used to meet the requalifying requirement." So late pay for older work is not enough, and nothing is paid.'
+  example: 'A worker loses a North Carolina job on Friday, January 31, 2025 and files a claim on Monday, February 3 that sets up a benefit year, which begins on Sunday, February 2, and is paid benefits in it. The worker has done no work of any kind since January 31, 2025. The worker files again on Monday, February 9, 2026, so the new year begins on Sunday, February 8, and the base period is October 2024 to September 2025. All pay is for insured North Carolina work: $12,000 paid in October to December 2024, and two commissions for that work that could first be drawn on the days they were paid, $4,500 on February 14, 2025 and $4,500 on April 15, 2025. The base period has $21,000 in three quarters, above 6 × $1,314.71713 = $7,888.3028. Its last two quarters have $4,500, so the weekly benefit amount is $4,500 / 52 = $86.54, rounded down to $86. Since February 2, 2025 the worker was paid $9,000 in two quarters, which is above $7,888.3028. The worker is then out of work for 10 weeks with no earnings, one of them the unpaid waiting week. If North Carolina''s text is read alone, the worker gets 9 × $86 = $774. If work since the earlier year began is required, the worker gets nothing.'
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/nc/des/unemployment_insurance/nc_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12989
+  state: unreviewed
+  note: 'North Carolina''s formula reads only wages counted by when they were paid, so the choice is in what nc_ui tells users to enter: zero wages and zero quarters since the earlier year for a claimant who was paid in it and has done no paid work since. With those entries the example gives nothing. With the wages as paid it gives $774. A claimant whose earlier year paid nothing is not asked for work. Federal law leaves the amount of work, and whether it must be covered, to state law, and North Carolina names none, so any paid work is enough. That is the model''s choice. Section 96-14.1(a) says that the purpose of the article is to provide benefits "as required by federal law", which leans toward asking for the work. Section 96-19(b) lets the Division suspend a provision that the U.S. Department of Labor says is out of conformity with federal law. No other section of chapter 96, searched on the legislature''s site on December 23, 2026, ties this test to federal law. Kansas has the same question (us-ks:ui-requalifying-work-since-paid-year).'
 - id: us-md:separate-filer-filing-requirement
   program: income-tax
   years:
@@ -36093,68 +36399,30 @@ candidates:
     prs: []
   state: unreviewed
   note: The code follows Montana's list, because the statute doesn't say which federal taxes count. The 2018 and 2019 lists start from Form 1040 lines 11 and 12b, which already take in Schedule 2, but they also list the alternative minimum tax from Schedule 2, so the code reads those lines as the tax before Schedule 2 is added; otherwise that tax would count twice. The 2017 instructions have no list. The code treats 2017 the same way because the statute's words are the same.
-- id: us:roth-ira-magi-social-security
-  program: income-tax
+- id: us-vt:renter-credit-2025-proration-and-cap
+  program: renter-credit
   years:
-    from: 2026
+    from: 2025
+    to: 2025
     type: tax
-    note: The model applies the Roth IRA income limit from 2026. The law and the worksheet differ in earlier years too.
-  question: Is taxable Social Security in the modified AGI for the Roth IRA limit figured before or after the traditional IRA deduction?
+  question: Does the $2,500 maximum limit the renter credit after the rental months and the income phase-out, or the annual fair market rent amount before them?
   sources:
   - kind: statute
-    citation: 26 USC 408A(c)(3)(B)(i)
-    url: https://www.law.cornell.edu/uscode/text/26/408A#c_3_B_i
-  - kind: regulation
-    citation: 26 CFR 1.408A-3, A-5
-    url: https://www.law.cornell.edu/cfr/text/26/1.408A-3
-  - kind: instructions
-    citation: IRS Publication 590-A (2025), Worksheet 2-1, line 1 (PDF page 41)
-    url: https://www.irs.gov/pub/irs-pdf/p590a.pdf#page=41
+    citation: 2020 Vt. Act 160 § 3, 32 V.S.A. § 6066(b)(1) and (b)(1)(E)
+    url: https://legislature.vermont.gov/Documents/2020/Docs/ACTS/ACT160/ACT160%20As%20Enacted.pdf#page=7
+  - kind: calculator
+    citation: 2025 Vermont Renter Credit Website Calculator, Calculator sheet G13 and G17 and Base Credit Amounts table
+    url: https://tax.vermont.gov/sites/tax/files/documents/2025%20Renter%20Credit%20Website%20Calculator.xlsx
   readings:
-    statute: Section 408A(c)(3)(B)(i) determines adjusted gross income "in the same manner as under section 219(g)(3)", which disregards the IRA deduction. The regulation uses the same measure and disregards only conversions. Taxable benefits are figured before the deduction.
-    other: Worksheet 2-1 starts from the adjusted gross income on the return and adds the IRA deduction back. The taxable benefits in that income were figured after the deduction, so they can be lower.
-  example: In 2026 a separate filer who lived with their spouse has $4,000 of wages, $8,000 of benefits and a $3,000 traditional IRA deduction, and asks for a $1,000 Roth contribution. Under the statute, taxable benefits are $6,800, modified AGI is $10,800 and the Roth contribution is $0. Under the worksheet they are $4,250, $8,250 and $700.
+    statute: The maximum limits the credit, so apply the rental-month fraction and the income phase-out to the fair market rent amount first.
+    other: The Department's workbook starts from its table of annual amounts, already capped at $2,500, and applies the phase-out and the rental-month fraction to that.
+  example: An otherwise eligible unsubsidized Chittenden household with four exemptions and six rental months has a $1,540 prorated amount. Prorating the capped annual $2,500 amount instead gives $1,250. With twelve months, eight people, four exemptions and $82,780 of income, midway through the phase-out, the amounts are $1,540 and $1,250.
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/household/expense/retirement/roth_ira_magi.py
+    - policyengine_us/variables/gov/states/vt/tax/income/credits/renter/vt_renter_credit.py
+    - policyengine_us/parameters/gov/states/vt/tax/income/credits/renter/reported_rental_period/chittenden_fair_market_rent.yaml
     prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11333
-  state: ruled
-  note: Follows the statute and the regulation under the statute-first rule in CONTRIBUTING.md.
-- id: us:ira-phase-out-surviving-spouse
-  program: income-tax
-  years:
-    from: 2015
-    type: tax
-  question: Does a qualifying surviving spouse use the joint income range or the lower range for the Roth IRA contribution limit and the traditional IRA deduction?
-  sources:
-  - kind: statute
-    citation: 26 USC 408A(c)(3)(B)(ii)
-    url: https://www.law.cornell.edu/uscode/text/26/408A#c_3
-  - kind: statute
-    citation: 26 USC 219(g)(3)(B)
-    url: https://uscode.house.gov/us/usc/t26/s219/#g-3-B
-  - kind: regulation
-    citation: 26 CFR 1.408A-3, A-3
-    url: https://www.law.cornell.edu/cfr/text/26/1.408A-3
-  - kind: guidance
-    citation: IRS Notice 2025-67 (PDF pages 4-5)
-    url: https://www.irs.gov/pub/irs-drop/n-25-67.pdf#page=4
-  - kind: instructions
-    citation: IRS Publication 590-A (2025), Worksheet 2-2 (PDF page 43)
-    url: https://www.irs.gov/pub/irs-pdf/p590a.pdf#page=43
-  readings:
-    statute: The joint amount is for "a taxpayer filing a joint return" and the lower amount for "any other taxpayer". The regulation puts an individual "who is not married" on the lower range. A qualifying surviving spouse doesn't file a joint return.
-    other: The notice and the publication give a qualifying surviving spouse the joint range.
-  example: In 2026 a surviving spouse aged 40 with $200,000 of modified AGI may contribute $7,500 to a Roth IRA under the IRS publications and $0 under the text.
-  pe_us:
-    follows: conflicting-source
-    code:
-    - policyengine_us/parameters/gov/irs/gross_income/retirement_contributions/roth_ira/phase_out/start.yaml
-    - policyengine_us/parameters/gov/irs/gross_income/retirement_contributions/roth_ira/phase_out/width.yaml
-    - policyengine_us/parameters/gov/irs/ald/ira/phase_out/start.yaml
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11333
+    - https://github.com/PolicyEngine/policyengine-us/pull/11095
   state: unreviewed
-  note: The Roth range keeps the joint amounts that the IRS publishes, as the traditional IRA range already does.
+  note: Applies to unsubsidized claims for 2025 that report the rental months. Only Chittenden County returns with three or more exemptions have a fair market rent amount above the maximum. Claims that don't report the months, and other years, still follow the Department's capped table. For a home shared with another tax unit the model halves the credit after the cap, as it did before this entry. Like the workbook, the model rounds the year's credit to whole dollars before it applies the months. The workbook's cell G17 multiplies a subsidized claim by the months too, and the model does not; the capture lacks cell G10, which would show whether the workbook's rent is annualized. source_conflicts/sources/us-vt/2025-renter-credit-calculator-cells.json holds the workbook's formulas.
