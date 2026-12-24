@@ -634,3 +634,52 @@
   output:
     # Explicit is_tax_unit_dependent: false on a 16-year-old counts ($12,000 + $1,200) / 12 = $1,100.
     tx_ccs_countable_income: 1_100
+
+# 85% of the monthly state median income (SMI) for sizes 2, 5 and 15. TWC's
+# contract year runs October to September. Through September 2025, $103,213 *
+# (0.68, 1.16, 1.59) * 0.85 / 12 = $4,971.43, $8,480.67, $11,624.36. From
+# October 2025, $108,284 gives $5,215.68, $8,897.34, $12,195.49. TWC's
+# published limits from October 2026 are $5,406, $9,223, $12,641.
+- name: Families just inside each contract year's limit qualify
+  period: 2026-10
+  input:
+    state_code: &states_smi {2025: [TX, TX, TX], 2026: [TX, TX, TX]}
+    tx_ccs_family_size: &sizes_smi {2025-09: [2, 5, 15], 2025-10: [2, 5, 15], 2026-09: [2, 5, 15], 2026-10: [2, 5, 15]}
+    tx_ccs_countable_income:
+      2025-09: [4_971.42, 8_480.66, 11_624.36]
+      2025-10: [5_215.67, 8_897.33, 12_195.48]
+      2026-09: [5_215.67, 8_897.33, 12_195.48]
+      2026-10: [5_406, 9_223, 12_641]
+  output:
+    tx_ccs_income_eligible:
+      2025-09: [true, true, true]
+      2025-10: [true, true, true]
+      2026-09: [true, true, true]
+      2026-10: [true, true, true]
+
+- name: Families just outside each contract year's limit fail
+  period: 2026-10
+  input:
+    state_code: *states_smi
+    tx_ccs_family_size: *sizes_smi
+    tx_ccs_countable_income:
+      2025-09: [4_971.43, 8_480.67, 11_624.37]
+      2025-10: [5_215.68, 8_897.34, 12_195.49]
+      2026-09: [5_215.68, 8_897.34, 12_195.49]
+      2026-10: [5_406.01, 9_223.01, 12_641.01]
+  output:
+    tx_ccs_income_eligible:
+      2025-09: [false, false, false]
+      2025-10: [false, false, false]
+      2026-09: [false, false, false]
+      2026-10: [false, false, false]
+
+- name: Families between the old and new medians qualify from October 2025
+  period: 2025-10
+  input:
+    state_code: {2025: [TX, TX]}
+    tx_ccs_family_size: {2025-09: [2, 15], 2025-10: [2, 15]}
+    tx_ccs_countable_income: {2025-09: [5_100, 12_000], 2025-10: [5_100, 12_000]}
+  output:
+    # $4,971.43 < $5,100 <= $5,215.68 and $11,624.36 < $12,000 <= $12,195.49.
+    tx_ccs_income_eligible: {2025-09: [false, false], 2025-10: [true, true]}
