@@ -18,10 +18,32 @@ class tn_ff_countable_resources(Variable):
         year = period.this_year
         p = parameters(period).gov.states.tn.dhs.ff.resources
         cash = spm_unit("spm_unit_cash_assets", year)
-        vehicles = _equity(spm_unit, year, "vehicles")
-        exemption = p.vehicle_exemption
-        property_equity = _equity(spm_unit, year, "other_real_estate") + _equity(
+        whole_household = spm_unit.nb_persons() == spm_unit.household.nb_persons()
+
+        # A household balance alone cannot establish ownership in shared housing.
+        vehicles = spm_unit("tn_ff_reported_vehicle_equity", year)
+        vehicles = where(
+            vehicles >= 0,
+            vehicles,
+            where(whole_household, _equity(spm_unit, year, "vehicles"), 0),
+        )
+        selected = spm_unit("tn_ff_reported_selected_vehicle_equity", year)
+        # With aggregate data, estimate one vehicle's share. An omitted
+        # vehicle count and positive equity imply one vehicle.
+        count = spm_unit.household("household_vehicles_owned", year)
+        selected = where(selected >= 0, selected, vehicles / max_(count, 1))
+        exemption = min_(selected, p.vehicle_exemption)
+
+        property_equity = spm_unit("tn_ff_reported_nonexempt_real_estate_equity", year)
+        # Treat rental and other real estate as separate holdings unless
+        # the unit reports a combined amount after exclusions.
+        household_property = _equity(spm_unit, year, "other_real_estate") + _equity(
             spm_unit, year, "rental_property"
+        )
+        property_equity = where(
+            property_equity >= 0,
+            property_equity,
+            where(whole_household, household_property, 0),
         )
         return np.round(cash + max_(vehicles - exemption, 0) + property_equity, 2)
 

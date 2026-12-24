@@ -105,6 +105,69 @@
   # 3,000 rental equity + 0 other resources.
   output: {tn_ff_countable_resources: 3000, tn_ff_resources_eligible: false}
 
+- name: Two equally financed vehicles
+  period: 2026-01
+  input: {state_code: TN, household_vehicles_owned: 2, household_vehicles_value: 10000, household_vehicles_equity: 6000}
+  # Each has 5,000 - 2,000 = 3,000 equity. Only one is exempt.
+  output: {tn_ff_countable_resources: 3000, tn_ff_resources_eligible: false}
+
+
+- name: Selected vehicle can have less equity than the average
+  period: 2026-01
+  input:
+    state_code: TN
+    household_vehicles_owned: 2
+    household_vehicles_equity: 6000
+    tn_ff_reported_selected_vehicle_equity: 1000
+  # Only the selected car's 1,000 is exempt. 6,000 - 1,000 = 5,000.
+  output: {tn_ff_countable_resources: 5000, tn_ff_resources_eligible: false}
+
+- name: Excluded probate property
+  period: 2026-01
+  input:
+    state_code: TN
+    household_other_real_estate_equity: 3000
+    tn_ff_reported_nonexempt_real_estate_equity: 0
+  # The entire parcel qualifies for exclusion. 3,000 - 3,000 = 0.
+  output: {tn_ff_countable_resources: 0, tn_ff_resources_eligible: true}
+
+- name: Only the owning unit reports the land and vehicles in shared housing
+  period: 2026-01
+  input:
+    people: {a: {age: 30}, b: {age: 30}}
+    spm_units:
+      a:
+        members: [a]
+      b:
+        members: [b]
+        tn_ff_reported_nonexempt_real_estate_equity: 3000
+        tn_ff_reported_vehicle_equity: 4000
+        tn_ff_reported_selected_vehicle_equity: 4000
+    households:
+      shared:
+        members: [a, b]
+        state_code: TN
+        household_other_real_estate_equity: 3000
+        household_vehicles_equity: 4000
+  # A owns nothing. B has 3,000 land + (4,000 - 4,000) vehicle.
+  output:
+    tn_ff_countable_resources: [0, 3000]
+    tn_ff_resources_eligible: [true, false]
+
+- name: Vehicle exemption to the cent across independent households
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    people: {a: {age: 30}, b: {age: 30}, c: {age: 30}}
+    spm_units: {a: {members: [a]}, b: {members: [b]}, c: {members: [c]}}
+    households:
+      a: {members: [a], state_code: TN, household_vehicles_equity: 4599.99}
+      b: {members: [b], state_code: TN, household_vehicles_equity: 4600}
+      c: {members: [c], state_code: TN, household_vehicles_equity: 4600.01}
+  # max(equity - 4,600, 0) for each car.
+  output:
+    tn_ff_countable_resources: [0, 0, 0.01]
+
 - name: Underwater assets cannot reduce cash
   period: 2026-01
   input:
