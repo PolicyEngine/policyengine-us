@@ -3521,6 +3521,27 @@
         <<: *case_23_quarter_gone
         unemployment_insurance_has_prior_benefit_year: false
         unemployment_insurance_received_in_prior_benefit_year: true
+      large_left_unpaid: &case_23_large_left
+        nd_ui_high_quarter_wages: 16_777_219
+        nd_ui_second_high_quarter_wages: 10_000_502
+        nd_ui_third_high_quarter_wages: 0
+        nd_ui_base_period_wages: 26_777_721
+        nd_ui_quarters_with_wages: 2
+        nd_ui_high_quarter_wages_after_removal: 16_777_219
+        nd_ui_second_high_quarter_wages_after_removal: 10_000_002
+        nd_ui_third_high_quarter_wages_after_removal: 0
+        nd_ui_base_period_wages_after_removal: 26_777_221
+        nd_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_wages_since_prior_benefit_year: 100
+        unemployment_insurance_has_prior_benefit_year: true
+      large_left_both:
+        <<: *case_23_large_left
+        unemployment_insurance_received_in_prior_benefit_year: true
+      large_left_paid:
+        <<: *case_23_large_left
+        unemployment_insurance_has_prior_benefit_year: false
+        unemployment_insurance_received_in_prior_benefit_year: true
     households:
       household:
         members:
@@ -3530,6 +3551,9 @@
           - quarter_gone_unpaid
           - quarter_gone_both
           - quarter_gone_paid
+          - large_left_unpaid
+          - large_left_both
+          - large_left_paid
         state_code: ND
   output:
     # 400,000.15 in October-December 2024, 2,000.15 of it late pay for older work,
@@ -3543,16 +3567,24 @@
     # both earned before the earlier filing, then 1,500 and 1,500 like the usual
     # claimant. At this size single precision holds only even dollars, so the total of
     # 16,780,217 is stored a dollar low, and the quarter that is gone seems to have held
-    # nothing. The wages left pay 414, as in Case 3. Wages this large are unusual, but
-    # both records are possible.
-    nd_ui_meets_requalifying_test: [false, false, false, false, false, false]
-    nd_ui_monetarily_eligible: [true, true, true, true, true, true]
-    nd_ui_weekly_benefit_amount_with_all_wages: [815, 815, 815, 815, 815, 815]
-    nd_ui_weekly_benefit_amount: [73, 73, 73, 46, 46, 46]
-    nd_ui_max_weeks: [20, 20, 20, 12, 12, 12]
-    nd_ui_weekly_payable: [73, 73, 73, 46, 46, 46]
-    nd_ui_maximum_benefit_amount: [1_460, 1_460, 1_460, 552, 552, 552]
-    nd_ui: [657, 657, 657, 414, 414, 414]
+    # nothing. The wages left pay 414, as in Case 3.
+    #
+    # The third was paid 16,777,219 in October-December 2024 and 10,000,002 in January
+    # 2025, all late commissions for work done by September 2024, and 500 earned in
+    # January 2025, which is lost. The only work since is an uninsured job that paid 100.
+    # The wages left are stored as 16,777,220, 10,000,002 and 26,777,220, so the two
+    # quarters add up to 2 more than the total. The weekly amount is the 815 maximum.
+    # 26,777,221 / 16,777,219 = 1.60, or 12 weeks: 9,780 and 9 x 815 = 7,335.
+    #
+    # Wages this large are unusual, but all three records are possible.
+    nd_ui_meets_requalifying_test: [false, false, false, false, false, false, false, false, false]
+    nd_ui_monetarily_eligible: [true, true, true, true, true, true, true, true, true]
+    nd_ui_weekly_benefit_amount_with_all_wages: [815, 815, 815, 815, 815, 815, 815, 815, 815]
+    nd_ui_weekly_benefit_amount: [73, 73, 73, 46, 46, 46, 815, 815, 815]
+    nd_ui_max_weeks: [20, 20, 20, 12, 12, 12, 12, 12, 12]
+    nd_ui_weekly_payable: [73, 73, 73, 46, 46, 46, 815, 815, 815]
+    nd_ui_maximum_benefit_amount: [1_460, 1_460, 1_460, 552, 552, 552, 9_780, 9_780, 9_780]
+    nd_ui: [657, 657, 657, 414, 414, 414, 7_335, 7_335, 7_335]
 
 - name: Case 24, a part-time job that never stopped counts.
   period: 2026
