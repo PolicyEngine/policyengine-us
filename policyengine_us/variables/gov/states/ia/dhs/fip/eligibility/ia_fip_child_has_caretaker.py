@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ia.dhs.fip.eligibility.ia_fip_caretaker_role import (
-    shared_unit_id,
+    lives_with_another,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
@@ -25,15 +25,19 @@ class ia_fip_child_has_caretaker(Variable):
         named_parent = np.zeros(person.count, dtype=bool)
         for index in co_resident_parent_indices(person, year):
             named_parent |= (index >= 0) & (unit_id[index] == unit_id) & parent[index]
-        family = shared_unit_id(person)
         reported = person("ia_fip_reported_caretaker_role", period)
+        # Minors who are parents or relatives don't count as their own caretaker.
+        reported_parent = reported == r.PARENT
         presumed_parent = ~has_parent_ids(person, year) & (
-            np.isin(family, family[parent]) | person.spm_unit.any(reported == r.PARENT)
+            lives_with_another(person, parent)
+            | (person.spm_unit.sum(reported_parent) > reported_parent)
         )
         # The inputs don't say which child a specified relative cares for.
-        relative = person.spm_unit.any(
+        relative = (
             (reported == r.STEPPARENT)
             | (role == r.INCLUDED_RELATIVE)
             | (role == r.EXCLUDED_RELATIVE)
         )
-        return named_parent | presumed_parent | relative
+        return (
+            named_parent | presumed_parent | (person.spm_unit.sum(relative) > relative)
+        )

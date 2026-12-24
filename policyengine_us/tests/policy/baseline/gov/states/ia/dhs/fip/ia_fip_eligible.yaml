@@ -428,18 +428,23 @@
   output:
     ia_fip: {2026-05: 361, 2026-06: 0}
 
-- name: Interest income is exempt in the 2026 edition of chapter 41
-  # $400 a month in interest. In January 2026 none counts: $361 - $0 = $361.
-  # The earlier start of the exemption is unverified, so in December 2025 the
-  # $400 still counts and exceeds $361.
+- name: Interest and dividend income is exempt
+  # Rule 441-41.27(7)"ae". The parent gets $400 a month in interest and $300 in
+  # dividends, and the child gets $100 a month in Social Security. Only the
+  # Social Security counts: $361 - $100 = $261, before and after recodification.
   period: 2026-01
+  absolute_error_margin: 0.01
   input:
     people:
-      parent: {age: {2025: 30, 2026: 31}, interest_income: {2025: 4_800, 2026: 4_800}}
-      child: {age: {2025: 5, 2026: 6}}
+      parent:
+        age: {2025: 30, 2026: 31}
+        interest_income: {2025: 4_800, 2026: 4_800}
+        qualified_dividend_income: {2025: 3_600, 2026: 3_600}
+      child: {age: {2025: 5, 2026: 6}, social_security: {2025: 1_200, 2026: 1_200}}
     spm_units:
       family: {members: [parent, child]}
     households:
       home: {members: [parent, child], state_code: {2025: IA, 2026: IA}}
   output:
-    ia_fip: {2025-12: 0, 2026-01: 361}
+    ia_fip_gross_income: {2025-06: 100, 2025-12: 100, 2026-01: 100}
+    ia_fip: {2025-06: 261, 2025-12: 261, 2026-01: 261}

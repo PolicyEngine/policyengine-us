@@ -235,3 +235,89 @@
   output:
     ia_fip_gross_income: 550
     ia_fip_net_income_eligible: true
+
+- name: The manual's example of an ineligible parent with four children
+  # Manual 4-E, pages 98-99. Mrs. F earns $1,000. The gross limit for four is
+  # $1,824.10. Net: $800 - ($1,092 - $986) = $694, below $986.
+  # Grant: $800 - ($548 - $495) = $747. $747 x 0.42 = $313.74.
+  # $495 - $313.74 = $181.26, paid as $181.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mrs_f:
+        age: 35
+        person_id: 1
+        is_tax_unit_head: true
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+        employment_income_before_lsr: 12_000
+      mr_f: {age: 36, person_id: 2, is_tax_unit_spouse: true}
+      child1: {age: 5, person_id: 3, parent_1_id: 1}
+      child2: {age: 7, person_id: 4, parent_1_id: 1}
+      child3: {age: 9, person_id: 5, parent_1_id: 1}
+      child4: {age: 11, person_id: 6, parent_1_id: 1}
+    spm_units:
+      family: {members: [mrs_f, mr_f, child1, child2, child3, child4]}
+    households:
+      home: {members: [mrs_f, mr_f, child1, child2, child3, child4], state_code: IA}
+  output:
+    ia_fip_eligible_group_size: 4
+    ia_fip_gross_income: 1_000
+    ia_fip_net_income_eligible: true
+    ia_fip_countable_income: 313.74
+    ia_fip: 181
+
+- name: A barred child's income meets only that child's needs
+  # Manual 4-E, page 83. The group is the parent and one child. One barred
+  # sibling has $400 a month, more than the $426 - $361 = $65 that sibling would
+  # add. The other has nothing, so the parent diverts $65.
+  # ($900 x 0.80 - $65) x 0.42 = $275.10. $361 - $275.10 = $85.90, paid as $85.
+  # In the second family neither sibling has income: $495 - $361 = $134.
+  # ($720 - $134) x 0.42 = $246.12. $361 - $246.12 = $114.88, paid as $114.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income_before_lsr: 10_800}
+      child: {age: 5}
+      sibling1: {age: 7, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2, social_security: 4_800}
+      sibling2: {age: 9, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      parent2: {age: 30, employment_income_before_lsr: 10_800}
+      child2: {age: 5}
+      sibling3: {age: 7, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      sibling4: {age: 9, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+    tax_units:
+      one: {members: [parent, child, sibling1, sibling2]}
+      two: {members: [parent2, child2, sibling3, sibling4]}
+    spm_units:
+      one: {members: [parent, child, sibling1, sibling2]}
+      two: {members: [parent2, child2, sibling3, sibling4]}
+    households:
+      one: {members: [parent, child, sibling1, sibling2], state_code: IA}
+      two: {members: [parent2, child2, sibling3, sibling4], state_code: IA}
+  output:
+    ia_fip_countable_income: [275.10, 246.12]
+    ia_fip: [85, 114]
+
+- name: A barred parent and a barred child are each measured against the eligible group
+  # Rules 441-41.27(4)"a" and 441-41.27(8)"a"(2) compare the eligible group with
+  # and without the person. The group is one child, so each adds $361 - $183 = $178.
+  # $650 x 0.80 = $520. $520 - $178 - $178 = $164. $164 x 0.42 = $68.88.
+  # $183 - $68.88 = $114.12, paid as $114.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2, employment_income_before_lsr: 7_800}
+      child: {age: 5}
+      sibling: {age: 7, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+    spm_units:
+      family: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: IA}
+  output:
+    ia_fip_eligible_group_size: 1
+    ia_fip_net_income_eligible: true
+    ia_fip_countable_income: 68.88
+    ia_fip: 114

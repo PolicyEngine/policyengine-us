@@ -1,1 +1,1 @@
-Corrected who is in Iowa's Family Investment Program group and whose income counts, exempted full-time students' earnings and 2026 interest, applied the immigration waiting period, and gave stepparents and parents of barred children their deductions.
+Corrected who is in Iowa's Family Investment Program group and whose income counts, exempted full-time students' earnings, interest and dividends, applied the immigration waiting period, and gave stepparents and parents of barred children their deductions.

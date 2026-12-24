@@ -8,11 +8,13 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
-def shared_unit_id(person):
-    """One id for each pair of a tax unit and an SPM unit."""
+def lives_with_another(person, selected):
+    """Whether someone else in both the tax unit and the SPM unit is selected."""
     tax_unit = person.tax_unit.reference_entity.members_entity_id
     spm_unit = person.spm_unit.reference_entity
-    return tax_unit.astype(np.int64) * spm_unit.count + spm_unit.members_entity_id
+    pair = tax_unit.astype(np.int64) * spm_unit.count + spm_unit.members_entity_id
+    _, family = np.unique(pair, return_inverse=True)
+    return np.bincount(family, weights=selected)[family] > selected
 
 
 class ia_fip_caretaker_role(Variable):
@@ -31,8 +33,9 @@ class ia_fip_caretaker_role(Variable):
         "Uses ia_fip_reported_caretaker_role when supplied. Otherwise a "
         "co-resident whom an eligible child's parent ids name is a parent, "
         "that parent's spouse whom no eligible child's ids name is a "
-        "stepparent, and the head and spouse of a tax unit are presumed to be "
-        "the parents of an eligible child in it who has no parent ids."
+        "stepparent, and the head of a tax unit and the head's spouse are "
+        "presumed to be the parents of another eligible person in it who has "
+        "no parent ids, even when they are minors themselves."
     )
 
     def formula(person, period, parameters):
@@ -50,18 +53,22 @@ class ia_fip_caretaker_role(Variable):
         )
         linked_parent = np.bincount(parents, minlength=person.count) > 0
 
-        # The child must share both the tax unit and the SPM unit.
-        family = shared_unit_id(person)
+        # The child must share both the tax unit and the SPM unit. A minor who
+        # heads the unit, or is married to its head, can be the child's parent.
+        # A tax unit of minors has no head, so its oldest member stands in.
         unlinked_child = child & ~has_parent_ids(person, year)
         filer = person("is_tax_unit_head_or_spouse", year)
+        oldest = person.get_rank(person.tax_unit, -person("age", year)) == 0
+        head = filer | (oldest & ~person.tax_unit.any(filer))
         presumed_parent = (
-            ~person("ia_fip_is_child", period)
-            & filer
+            person.marital_unit.any(head)
             & (~has_parent_ids(person, year) | person("is_parent", year))
-            & np.isin(family, family[unlinked_child])
+            & lives_with_another(person, unlinked_child)
         )
-        stepparent = person.marital_unit.any(linked_parent) | (
-            filer & person.tax_unit.any(linked_parent & filer)
+        # A stepparent lives in the same SPM unit as the parent they are married to.
+        spouse_unit = person.marital_unit.max(where(linked_parent, unit_id, -1))
+        stepparent = (spouse_unit == unit_id) | (
+            filer & lives_with_another(person, linked_parent & filer)
         )
         reported = person("ia_fip_reported_caretaker_role", period)
         r = IAFIPCaretakerRole

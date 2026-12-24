@@ -1,5 +1,5 @@
 - name: A half sibling needs their own specified relative in the home
-  # Manual 4-E, page 83. The half sibling's only known parent (99) is absent.
+  # Manual 4-C, page 154. The half sibling's only known parent (99) is absent.
   # The mother and her own child make two. $361 - $0 = $361.
   period: 2026-01
   input:
@@ -58,4 +58,28 @@
       home: {members: [adult, child_elsewhere, housemate_child], state_code: IA}
   output:
     ia_fip_child_has_caretaker: [false, false, false]
+    ia_fip: [0, 0]
+
+- name: A minor parent is not their own caretaker
+  # The citizen parent is 17 and lives alone with a baby who entered two years
+  # ago, so no eligible child lives with a relative. The grant is $0.
+  period: 2026-01
+  input:
+    people:
+      minor: {age: 17, is_tax_unit_head: true}
+      baby: {age: 2, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      minor2: {age: 17, is_tax_unit_head: true, ia_fip_reported_caretaker_role: PARENT}
+      baby2: {age: 2, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+    tax_units:
+      one: {members: [minor, baby]}
+      two: {members: [minor2, baby2]}
+    spm_units:
+      one: {members: [minor, baby]}
+      two: {members: [minor2, baby2]}
+    households:
+      one: {members: [minor, baby], state_code: IA}
+      two: {members: [minor2, baby2], state_code: IA}
+  output:
+    ia_fip_child_has_caretaker: [false, false, false, true]
+    ia_fip_eligible: [false, false]
     ia_fip: [0, 0]
