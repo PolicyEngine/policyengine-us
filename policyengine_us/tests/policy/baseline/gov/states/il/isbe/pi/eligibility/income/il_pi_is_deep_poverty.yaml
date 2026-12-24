@@ -64,3 +64,37 @@
         members: [person1, person2]
   output:
     il_pi_is_deep_poverty: [true, true]
+
+- name: The half-guideline limit includes equality in 2025 and 2026.
+  period: 2026
+  input:
+    people:
+      a: {age: 30}
+      b: {age: 30}
+      c: {age: 30}
+    households:
+      ha: {members: [a], state_code: IL}
+      hb: {members: [b], state_code: IL}
+      hc: {members: [c], state_code: IL}
+    spm_units:
+      below:
+        members: [a]
+        spm_unit_fpg: &guideline {2025: 54150, 2026: 55720}
+        il_isbe_countable_income: {2025: 27074.99, 2026: 27859.99}
+        il_tanf: &zero {2025: 0, 2026: 0}
+      at:
+        members: [b]
+        spm_unit_fpg: *guideline
+        il_isbe_countable_income: {2025: 27075, 2026: 27860}
+        il_tanf: *zero
+      above:
+        members: [c]
+        spm_unit_fpg: *guideline
+        il_isbe_countable_income: {2025: 27075.01, 2026: 27860.01}
+        il_tanf: *zero
+  output:
+    # Supply the eight-person guidelines from 90 FR 5917 and 91 FR 1798.
+    # 54,150 / 2 = 27,075 and 55,720 / 2 = 27,860. Only +$0.01 exceeds each.
+    il_pi_is_deep_poverty:
+      2025: [true, true, false]
+      2026: [true, true, false]
