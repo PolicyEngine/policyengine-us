@@ -1,0 +1,30 @@
+- name: Agency $300 WBA example at disregard
+  # $150 = one-half of $300, so the full $300 is payable.
+  period: 2026
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 7800
+    id_ui_base_period_wages: 10000
+    id_ui_gross_weekly_earnings: 150
+  output:
+    id_ui_weekly_payable: 300
+- name: Agency $300 WBA example above disregard
+  # $200 - $150 = $50 reduction; $300 - $50 = $250.
+  period: 2026
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 7800
+    id_ui_base_period_wages: 10000
+    id_ui_gross_weekly_earnings: 200
+  output:
+    id_ui_weekly_payable: 250
+- name: No payment at 1.5 times WBA
+  # $450 = 1.5 * $300, so the week is not compensable.
+  period: 2026
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 7800
+    id_ui_base_period_wages: 10000
+    id_ui_gross_weekly_earnings: 450
+  output:
+    id_ui_weekly_payable: 0

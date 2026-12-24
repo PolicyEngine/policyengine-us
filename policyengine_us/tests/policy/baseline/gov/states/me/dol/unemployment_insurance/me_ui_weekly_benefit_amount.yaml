@@ -1,0 +1,83 @@
+# Formula: floor(((high + second) / 2) / 22), bounded to the minimum and
+# maximum in effect on January 1 of the period: $108-$623 for 2026.
+- name: Minimum WBA applies
+  period: 2026
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 2_397.68
+    me_ui_second_high_quarter_wages: 2_397.68
+  output:
+    # floor(2,397.68 / 22) = 108.
+    me_ui_weekly_benefit_amount: 108
+- name: Formula rounds down
+  period: 2026
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 8_811
+    me_ui_second_high_quarter_wages: 8_811
+  output:
+    # floor(8,811 / 22) = floor(400.5) = 400.
+    me_ui_weekly_benefit_amount: 400
+- name: Maximum WBA applies
+  period: 2026
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 20_000
+    me_ui_second_high_quarter_wages: 20_000
+  output:
+    # floor(20,000 / 22) = 909, capped at 623.
+    me_ui_weekly_benefit_amount: 623
+- name: June 2026 minimum WBA applies
+  period: 2027
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 2_000
+    me_ui_second_high_quarter_wages: 2_000
+  output:
+    # floor(2,000 / 22) = 90, raised to the June 2026 minimum of 113.
+    me_ui_weekly_benefit_amount: 113
+- name: June 2026 maximum WBA applies
+  period: 2027
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 20_000
+    me_ui_second_high_quarter_wages: 20_000
+  output:
+    # floor(20,000 / 22) = 909, capped at the June 2026 maximum of 649.
+    me_ui_weekly_benefit_amount: 649
+- name: June 2024 minimum WBA applies
+  period: 2025
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 2_000
+    me_ui_second_high_quarter_wages: 2_000
+  output:
+    # floor(2,000 / 22) = 90, raised to the June 2024 minimum of 104.
+    me_ui_weekly_benefit_amount: 104
+- name: June 2024 maximum WBA applies
+  period: 2025
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 20_000
+    me_ui_second_high_quarter_wages: 20_000
+  output:
+    # floor(20,000 / 22) = 909, capped at the June 2024 maximum of 595.
+    me_ui_weekly_benefit_amount: 595
+- name: June 2023 minimum WBA applies
+  period: 2024
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 2_000
+    me_ui_second_high_quarter_wages: 2_000
+  output:
+    # floor(2,000 / 22) = 90, raised to the June 2023 minimum of 100.
+    me_ui_weekly_benefit_amount: 100
+- name: June 2023 maximum WBA applies
+  period: 2024
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 20_000
+    me_ui_second_high_quarter_wages: 20_000
+  output:
+    # floor(20,000 / 22) = 909, capped at the June 2023 maximum of 573.
+    me_ui_weekly_benefit_amount: 573

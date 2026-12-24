@@ -17,8 +17,6 @@ class meets_american_opportunity_credit_identification_requirements(Variable):
         if not aoc.eligibility.requires_qualifying_ssn:
             return person("has_tin", period)
 
-        ssn_card_type = person("ssn_card_type", period)
-        ssn_card_types = ssn_card_type.possible_values
-        citizen = ssn_card_type == ssn_card_types.CITIZEN
-        non_citizen_valid_ead = ssn_card_type == ssn_card_types.NON_CITIZEN_VALID_EAD
-        return citizen | non_citizen_valid_ead
+        # Section 25A(g)(1)(C) gives "social security number" the meaning it has
+        # in section 24(h)(7).
+        return person("has_ssn_valid_for_work", period)
