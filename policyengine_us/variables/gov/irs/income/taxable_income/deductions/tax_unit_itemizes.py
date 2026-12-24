@@ -73,12 +73,15 @@ class tax_unit_itemizes(Variable):
                     )
                     > 0
                 )
-                # Compare to the cent: amounts are stored in 32 bits, so two
-                # equal totals can differ slightly.
-                itemized_deductions = np.round(
-                    itemized_deductions.astype(np.float64), 2
+                # Itemizing must deduct more by over a cent. Equal totals stored
+                # in 32 bits can differ by a few steps, as for the taxes below.
+                larger_deduction = max_(
+                    np.abs(itemized_deductions), np.abs(standard_deduction)
                 )
-                standard_deduction = np.round(standard_deduction.astype(np.float64), 2)
+                steps = 4 * np.spacing(larger_deduction.astype(np.float32))
+                standard_deduction = standard_deduction.astype(np.float64) + max_(
+                    0.01, steps
+                )
         elif limitation.applies and limitation.obbb.applies:
             standard_deduction = add(
                 tax_unit,
