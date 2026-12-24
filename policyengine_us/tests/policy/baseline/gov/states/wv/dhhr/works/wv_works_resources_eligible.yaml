@@ -261,7 +261,7 @@
     wv_works_resources_eligible: [true, true, false]
 
 - name: Adding cash preserves a fraction just below half a cent
-  period: 2011-02
+  period: 2011-01
   input:
     state_code: WV
     spm_unit_cash_assets: 1_500
