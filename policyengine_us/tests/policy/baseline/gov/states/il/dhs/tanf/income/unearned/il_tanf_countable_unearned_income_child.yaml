@@ -831,8 +831,9 @@
     households:
       household: {members: *three_generations, state_code: {2026: IL}}
   output:
-    # PM 04-01-02-a. The infant stays: the model doesn't build the minor
-    # parents' own case.
+    # PM 04-01-02-a. Known limit: WAG 04-01-02, example 5, moves the infant to the
+    # parents' own case if it is financially eligible, leaving $631 here. The model
+    # doesn't build that case, so the infant stays.
     il_tanf_assistance_unit_size: 3
     # The mother's $12,000 / 12 = $1,000 stays out.
     il_tanf_countable_unearned_income: 0

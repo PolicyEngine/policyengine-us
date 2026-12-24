@@ -102,3 +102,175 @@
       household: {members: [grandmother, student_18, father_17, infant], state_code: {2026: IL}}
   output:
     il_tanf_excluded_minor_parent: [false, false, false, false]
+
+# Below, a role is entered for every dependent or for none: once one person enters
+# is_tax_unit_dependent, everyone left blank reads as false.
+- name: A minor mother stays in the unit her child's 19-year-old father heads
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: {2026: 17}, person_id: {2026: 2}}
+      father: {age: {2026: 19}, person_id: {2026: 3}}
+      infant: {age: {2026: 1}, person_id: {2026: 4}, parent_1_id: {2026: 2}, parent_2_id: {2026: 3}}
+    tax_units:
+      tax_unit: {members: [mother, father, infant]}
+    spm_units:
+      spm_unit: {members: [mother, father, infant]}
+    households:
+      household: {members: [mother, father, infant], state_code: {2026: IL}}
+  output:
+    # PM 04-01-02: the two parents and their child are a filing unit. WAG 25-03-05:
+    # $797 for three.
+    il_tanf_excluded_minor_parent: [false, false, false]
+    il_tanf_assistance_unit_size: 3
+    il_tanf: 797
+
+- name: A minor mother stays in the unit when the 19-year-old father earns $600 a month
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: {2026: 17}, person_id: {2026: 2}}
+      father: {age: {2026: 19}, person_id: {2026: 3}, employment_income: {2026: 7_200}}
+      infant: {age: {2026: 1}, person_id: {2026: 4}, parent_1_id: {2026: 2}, parent_2_id: {2026: 3}}
+    tax_units:
+      tax_unit: {members: [mother, father, infant]}
+    spm_units:
+      spm_unit: {members: [mother, father, infant]}
+    households:
+      household: {members: [mother, father, infant], state_code: {2026: IL}}
+  output:
+    # $797 - $600 x 25% = $647.
+    il_tanf_excluded_minor_parent: [false, false, false]
+    il_tanf_assistance_unit_size: 3
+    il_tanf: 647
+
+- name: Two minor parents with no head in their tax unit both stay in the unit
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: {2026: 17}, person_id: {2026: 2}}
+      father: {age: {2026: 17}, person_id: {2026: 3}}
+      infant: {age: {2026: 1}, person_id: {2026: 4}, parent_1_id: {2026: 2}, parent_2_id: {2026: 3}}
+    tax_units:
+      tax_unit: {members: [mother, father, infant]}
+    spm_units:
+      spm_unit: {members: [mother, father, infant]}
+    households:
+      household: {members: [mother, father, infant], state_code: {2026: IL}}
+  output:
+    # Known limit: the right grant is $797. With no head entered, the model sees three
+    # children and no adult, and pays the child-only level: $797 x 75% = $597.75, or $598.
+    il_tanf_excluded_minor_parent: [false, false, false]
+    il_tanf_assistance_unit_size: 3
+    il_tanf: 598
+
+- name: Two minor parents get the full grant when one is entered as the head
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: {2026: 17}, person_id: {2026: 2}}
+      father: {age: {2026: 17}, person_id: {2026: 3}, is_tax_unit_head: {2026: true}}
+      infant: {age: {2026: 1}, person_id: {2026: 4}, parent_1_id: {2026: 2}, parent_2_id: {2026: 3}}
+    tax_units:
+      tax_unit: {members: [mother, father, infant]}
+    spm_units:
+      spm_unit: {members: [mother, father, infant]}
+    households:
+      household: {members: [mother, father, infant], state_code: {2026: IL}}
+  output:
+    # PM 04-01-02 and WAG 25-03-05: the parents and their child, $797 for three.
+    il_tanf_excluded_minor_parent: [false, false, false]
+    il_tanf_assistance_unit_size: 3
+    il_tanf: 797
+
+- name: A minor father stays in the unit his child's 19-year-old mother heads
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: {2026: 19}, person_id: {2026: 2}}
+      father: {age: {2026: 17}, person_id: {2026: 3}}
+      infant: {age: {2026: 1}, person_id: {2026: 4}, parent_1_id: {2026: 2}, parent_2_id: {2026: 3}}
+    tax_units:
+      tax_unit: {members: [mother, father, infant]}
+    spm_units:
+      spm_unit: {members: [mother, father, infant]}
+    households:
+      household: {members: [mother, father, infant], state_code: {2026: IL}}
+  output:
+    # The first household with the ages swapped.
+    il_tanf_excluded_minor_parent: [false, false, false]
+    il_tanf_assistance_unit_size: 3
+    il_tanf: 797
+
+- name: A minor mother is excluded when she and the 19-year-old father are a grandmother's dependents
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: {2026: 50}, person_id: {2026: 1}, is_tax_unit_head: {2026: true}}
+      mother: {age: {2026: 17}, person_id: {2026: 2}, is_tax_unit_dependent: {2026: true}}
+      father: {age: {2026: 19}, person_id: {2026: 3}, is_tax_unit_dependent: {2026: true}}
+      infant: {age: {2026: 1}, person_id: {2026: 4}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 2}, parent_2_id: {2026: 3}}
+    tax_units:
+      tax_unit: {members: [grandmother, mother, father, infant]}
+    spm_units:
+      spm_unit: {members: [grandmother, mother, father, infant]}
+    households:
+      household: {members: [grandmother, mother, father, infant], state_code: {2026: IL}}
+  output:
+    # PM 04-01-02-a. The grandmother heads the unit, so the parents aren't its case.
+    # Known limit: WAG 04-01-02, example 5, moves the infant to the parents' case.
+    il_tanf_excluded_minor_parent: [false, true, false, false]
+    il_tanf_assistance_unit_size: 2
+    il_tanf: 631
+
+- name: A minor mother stays when the father is entered as the spouse in the unit a grandmother heads
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: {2026: 50}, person_id: {2026: 1}, is_tax_unit_head: {2026: true}}
+      mother: {age: {2026: 17}, person_id: {2026: 2}, is_tax_unit_dependent: {2026: true}}
+      father: {age: {2026: 19}, person_id: {2026: 3}, is_tax_unit_spouse: {2026: true}}
+      infant: {age: {2026: 1}, person_id: {2026: 4}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 2}, parent_2_id: {2026: 3}}
+    tax_units:
+      tax_unit: {members: [grandmother, mother, father, infant]}
+    spm_units:
+      spm_unit: {members: [grandmother, mother, father, infant]}
+    households:
+      household: {members: [grandmother, mother, father, infant], state_code: {2026: IL}}
+  output:
+    # The entered roles make the father one of the two adults whose case this is.
+    # WAG 25-03-05: $963 for four. If the parents apply for their own case instead,
+    # it pays $797, and the model doesn't build it.
+    il_tanf_excluded_minor_parent: [false, false, false, false]
+    il_tanf_assistance_unit_size: 4
+    il_tanf: 963
+
+- name: A minor mother stays with the father who heads their tax unit beside a grandmother in her own
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: {2026: 50}, person_id: {2026: 1}, is_tax_unit_head: {2026: true}}
+      mother: {age: {2026: 17}, person_id: {2026: 2}, is_tax_unit_dependent: {2026: true}}
+      father: {age: {2026: 19}, person_id: {2026: 3}, is_tax_unit_head: {2026: true}}
+      infant: {age: {2026: 1}, person_id: {2026: 4}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 2}, parent_2_id: {2026: 3}}
+    tax_units:
+      grandmother: {members: [grandmother]}
+      parents: {members: [mother, father, infant]}
+    spm_units:
+      spm_unit: {members: [grandmother, mother, father, infant]}
+    households:
+      household: {members: [grandmother, mother, father, infant], state_code: {2026: IL}}
+  output:
+    # Nobody claims the parents. Known limit: the model puts every head in one unit,
+    # so the grandmother adds a fourth person. The parents' own case is $797.
+    il_tanf_excluded_minor_parent: [false, false, false, false]
+    il_tanf_assistance_unit_size: 4
+    il_tanf: 963
