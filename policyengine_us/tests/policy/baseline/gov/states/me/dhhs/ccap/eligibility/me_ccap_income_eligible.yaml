@@ -610,3 +610,15 @@
     employment_income: {2026: 103718.71}
   output:
     me_ccap_income_eligible: false
+
+- name: A supplied SMI just below the calculated size ten amount controls eligibility
+  period: 2026-10
+  input:
+    state_code: {2026: ME}
+    spm_unit_size: {2026: 10}
+    # Calculated SMI = $122,022 * 1.44 / 12 = $14,642.64.
+    # Supplied SMI * 1.25 = $18,303.299560546875, just below $18,303.30.
+    me_ccap_smi: {2026-10: 14642.6396484375, 2026-11: 14642.64}
+    me_ccap_countable_income: {2026-10: 18303.30, 2026-11: 18303.30}
+  output:
+    me_ccap_income_eligible: {2026-10: false, 2026-11: true}
