@@ -17,32 +17,31 @@ class tax_unit_itemizes(Variable):
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.irs
-        # 26 U.S.C. 63(b) allows these whether or not the filer itemizes. A
-        # reform's itemizing list can keep one that the other list has dropped,
-        # such as the senior deduction from 2029.
-        open_to_all = {
-            "qualified_business_income_deduction",
-            "tip_income_deduction",
-            "overtime_income_deduction",
-            "additional_senior_deduction",
-            "auto_loan_interest_deduction",
-            *p.deductions.deductions_if_not_itemizing,
-        }
-        if open_to_all.issuperset(p.deductions.deductions_if_itemizing):
+        # The deductions only an itemizer takes.
+        itemizer_only = [
+            deduction
+            for deduction in p.deductions.deductions_if_itemizing
+            if deduction not in p.deductions.deductions_if_not_itemizing
+        ]
+        if not itemizer_only:
             # A reform has removed itemized deductions, so there is nothing to
             # elect, and 26 U.S.C. 63(b) gives everyone the standard deduction.
-            # A reform that keeps one itemized deduction, such as
-            # charitable_deduction, still leaves a choice.
             return np.zeros(tax_unit.count, dtype=bool)
+        # Without the usual total on the list, a reform has replaced what an
+        # itemizer deducts.
+        choice_is_replaced = "itemized_taxable_income_deductions" not in itemizer_only
+        may_itemize = True
         limitation = p.deductions.itemized.limitation
-        if "charitable_contributions_ald" in p.ald.deductions:
+        if choice_is_replaced or "charitable_contributions_ald" in p.ald.deductions:
             # In 2020 a unit that does not itemize deducts charitable
             # contributions above the line (26 U.S.C. 62(a)(22)), so adjusted
             # gross income depends on the choice, and with it the itemized
             # deductions it limits (the medical floor, the charitable
             # ceiling) and any standard deduction that phases out with it.
             # Each comes from the branch that makes that choice (the ones
-            # that also give the tax liabilities compared below).
+            # that also give the tax liabilities compared below). A reform that
+            # replaces what an itemizer deducts needs the same comparison, as
+            # itemized_taxable_income_deductions is not what it allows.
             itemizing = get_itemization_branch(tax_unit, period, itemizes=True)
             not_itemizing = get_itemization_branch(tax_unit, period, itemizes=False)
             # The deductions compared are everything each choice takes from
@@ -63,6 +62,17 @@ class tax_unit_itemizes(Variable):
                 )
                 + agi_reduction
             )
+            if choice_is_replaced:
+                # A filer with nothing that only an itemizer deducts has
+                # nothing to elect. A list can keep an expired deduction worth
+                # zero, such as car loan interest from 2029.
+                may_itemize = (
+                    sum(
+                        itemizing.calculate(deduction, period, map_to="tax_unit")
+                        for deduction in itemizer_only
+                    )
+                    > 0
+                )
         elif limitation.applies and limitation.obbb.applies:
             standard_deduction = add(
                 tax_unit,
@@ -143,10 +153,10 @@ class tax_unit_itemizes(Variable):
             # deduction comparison. This matches the non-branching path below and
             # the IRS / TaxAct / TAXSIM-comparison default of itemizing whenever
             # itemized deductions exceed the standard deduction.
-            return where(
+            return may_itemize & where(
                 tax_is_tied,
                 itemized_deductions > standard_deduction,
                 itemizing_tax < standard_tax,
             )
         # determine federal itemization behavior by comparing deductions
-        return itemized_deductions > standard_deduction
+        return may_itemize & (itemized_deductions > standard_deduction)

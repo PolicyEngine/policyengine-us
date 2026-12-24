@@ -631,3 +631,97 @@
     # filers who do not itemize no longer has those two deductions.
     tax_unit_itemizes: false
     income_tax: 0
+    # (45_000 - 17_300) * 3.8% - 40 personal exemption credit
+    state_income_tax: 1_012.60
+
+- name: A repeal that still lists the expired deductions in 2029 leaves a Maryland filer the standard deduction
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    <<: *itemized_deductions_repealed
+    age: 60
+    long_term_capital_gains: 0
+    taxable_private_pension_income: 50_000
+    deductible_mortgage_interest: 32_000
+    state_code: MD
+  output:
+    tax_unit_itemizes: false
+    taxable_income: 32_700  # 50_000 - 17_300
+    income_tax: 3_657  # 13_350 * 10% + 19_350 * 12%
+
+- name: Tips that a reform lets only itemizers deduct are worth itemizing for above the standard deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &tips_and_senior_only_for_itemizers
+    # One reform makes both the tip and senior deductions itemizer-only, so
+    # that these three cases share one copy of the model.
+    gov.irs.deductions.deductions_if_itemizing:
+      - qualified_business_income_deduction
+      - tip_income_deduction
+      - overtime_income_deduction
+      - additional_senior_deduction
+      - auto_loan_interest_deduction
+    gov.irs.deductions.deductions_if_not_itemizing:
+      - charitable_deduction_for_non_itemizers
+      - standard_deduction
+      - qualified_business_income_deduction
+      - overtime_income_deduction
+      - auto_loan_interest_deduction
+    age: 45
+    employment_income: 60_000
+    tip_income: 25_000
+    tip_income_deduction_occupation_requirement_met: true
+    state_code: TX
+  output:
+    tax_unit_itemizes: true
+    taxable_income: 35_000  # 60_000 - 25_000
+    income_tax: 3_952  # 12_400 * 10% + 22_600 * 12%
+
+- name: Tips that a reform lets only itemizers deduct lose a tie with the standard deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *tips_and_senior_only_for_itemizers
+    tip_income: 16_100
+  output:
+    tax_unit_itemizes: false
+    taxable_income: 43_900  # 60_000 - 16_100
+    income_tax: 5_020  # 12_400 * 10% + 31_500 * 12%
+
+- name: A senior deduction that a reform leaves only to itemizers is worth itemizing for
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *tips_and_senior_only_for_itemizers
+    tip_income: 0
+    basic_standard_deduction: 0
+    age: 70
+    employment_income: 60_000
+    state_code: TX
+  output:
+    # 6_000 is more than the 2_050 additional standard deduction.
+    tax_unit_itemizes: true
+    taxable_income: 54_000
+    income_tax: 6_592  # 12_400 * 10% + 38_000 * 12% + 3_600 * 22%
+
+- name: With only the charitable deduction left to itemize, a filer with no gifts takes the standard deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.deductions.deductions_if_itemizing:
+      - qualified_business_income_deduction
+      - charitable_deduction
+      - tip_income_deduction
+      - overtime_income_deduction
+      - additional_senior_deduction
+      - auto_loan_interest_deduction
+    age: 45
+    long_term_capital_gains: 45_000
+    deductible_mortgage_interest: 20_000
+    state_code: IA
+  output:
+    # Federal tax is zero either way, and the repealed mortgage interest does
+    # not count.
+    tax_unit_itemizes: false
+    income_tax: 0
+    state_income_tax: 1_058.20  # (45_000 - 16_100) * 3.8% - 40
