@@ -28,9 +28,9 @@
 # Cases 37 to 48 also pin the rest of a returning claimant's payment, in both of the
 # ways a paid earlier year can be marked: the weekly amount and its limits, each
 # base-period test, partial weeks, the waiting week, the yearly maximum and the
-# dependents' allowance. Cases 45 to 48 check in each year that no multiple of a weekly
-# amount raises or lowers the test. Entries that could not happen together are there on
-# purpose, and the case says so.
+# dependents' allowance. Cases 34, 37 and 45 to 48 check in 2025, 2026 and 2027 that no
+# multiple of a weekly amount raises or lowers the test. Entries that could not happen
+# together are there on purpose, and the case says so.
 
 - name: Case 1, wages exactly $1,280.
   period: 2026
@@ -3250,13 +3250,12 @@
     # input is entered for both years. The earlier year began on March 23, 2025, on
     # quarters of 3,000, 1,000, 1,000 and 1,000, which meet the 2025 tests of 3,000, 1.5
     # x 3,000 = 4,500 and 6,000 and give 3.85% x 2,000 = 77. The new year began on March
-    # 22, 2026, and runs to March 20, 2027. The claimants are out of work for 5 weeks
-    # from March 22, 2026, and for 10 weeks from January 3, 2027, and do no covered work
-    # after filing.
-    # Both have at least the 1,280 that the 2026 weeks need. The model asks 80 x 17 =
-    # 1,360 for the 2027 weeks, as ri_ui explains. (1) 1,359.99 is one cent short,
-    # although it is above 17 x 77 = 1,309: the prior weekly amount does not cap the
-    # test. (2) 1,360 passes, and 9 x 200 = 1,800.
+    # 22, 2026, and runs to March 20, 2027. The claimants claim 5 weeks from March 22,
+    # 2026, and 10 weeks from January 3, 2027. They do no work after filing, and claim
+    # no benefits for the weeks between. Both have at least the 1,280 that the 2026
+    # weeks need. The model asks 80 x 17 = 1,360 for the 2027 weeks, as ri_ui explains.
+    # (1) 1,359.99 is one cent short, although it is above 17 x 77 = 1,309: the prior
+    # weekly amount does not cap the test. (2) 1,360 passes, and 9 x 200 = 1,800.
     ri_ui_meets_requalifying_test: [false, true, false, true]
     ri_ui_monetarily_eligible: [false, true, false, true]
     ri_ui_weekly_benefit_amount: [200, 200, 200, 200]
@@ -3314,7 +3313,7 @@
         weeks_unemployed: 10
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
-        unemployment_insurance_prior_weekly_benefit_amount: 77
+        unemployment_insurance_prior_weekly_benefit_amount: 71
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_199.99
       person6: # no covered work since, 10,000 from other work
         ri_ui_high_quarter_wages: 5_200
@@ -3412,7 +3411,7 @@
         ri_ui_base_period_wages: 3_500
         weeks_unemployed: 10
         unemployment_insurance_received_in_prior_benefit_year: true
-        unemployment_insurance_prior_weekly_benefit_amount: 77
+        unemployment_insurance_prior_weekly_benefit_amount: 71
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_199.99
       person17: # no covered work since, 10,000 from other work
         ri_ui_high_quarter_wages: 5_200
@@ -3509,9 +3508,11 @@
     # quarter is already in it. The 9,000 from any work is mostly exempt church work and
     # does not count, nor does the 723 a week of prior benefits. 200 - (150 - 100) =
     # 150.
-    # (5) Quarters (2,000, 1,500, 0, 0). 1,199.99 < 1,200, although it is above 15.5 x
-    # 77 = 1,193.50. 3.85% x 1,750 = 67.375 is raised to the 77 minimum. The base-period
-    # wages fail too. 33% x 3,500 = 1,155.
+    # (5) Quarters (2,000, 1,500, 0, 0). 1,199.99 < 1,200, although it is above 16.9 x
+    # 71 = 1,199.90 and 15.5 x 77 = 1,193.50. 71 is the lowest prior amount: 3.85% x
+    # 1,866.67 = 71.87 for wages that just met the tests at the $14 minimum wage of
+    # 2024. 3.85% x 1,750 = 67.375 is raised to the 77 minimum. The base-period wages
+    # fail too. 33% x 3,500 = 1,155.
     # (6) 0 < 1,200. The 10,000 is all exempt church work, 10 x 150 = 1,500 of it while
     # claiming.
     # (7) Quarters (19,000, 500, 0, 0). 19,500 meets 18,000 but not 1.5 x 19,000 =
@@ -3583,9 +3584,10 @@
     # earlier year began on Sunday, September 21, 2025, and the new one on Sunday,
     # September 20, 2026, with the base period April 2025 to March 2026. The 40,000 was
     # all paid from April 2025 to September 20, 2025, and the 1,280 from April 2026 on.
-    # Both weekly amounts are 745, so 1.72 x 745 = 1,281.40 would fail 1,280 whichever
-    # amount it used. Half of 745 is 372.50, or 372. 745 - (411.25 - 372) = 705.75, and
-    # 9 x 705.75 = 6,351.75.
+    # The prior amount is 745. 3.85% x 20,000 = 770 is held to the 745 in effect on
+    # January 1, 2026, as ri_ui explains, so 1.72 x 745 = 1,281.40 would fail 1,280
+    # whichever amount it used. Half of 745 is 372.50, or 372. 745 - (411.25 - 372) =
+    # 705.75, and 9 x 705.75 = 6,351.75.
     ri_ui_meets_requalifying_test: [true, true]
     ri_ui_monetarily_eligible: [true, true]
     ri_ui_weekly_benefit_amount: [745, 745]
