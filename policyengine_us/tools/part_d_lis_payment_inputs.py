@@ -1,12 +1,14 @@
 """Retain SSI and MSP payment dates for Extra Help carryover."""
 
 from functools import wraps
+from numbers import Real
 
 import numpy as np
 from policyengine_core.data_storage.store_history import next_sequence_number
 from policyengine_core.holders import Holder
 from policyengine_core.holders.helpers import get_stored_input
 from policyengine_core.periods import DAY, MONTH, YEAR, period as to_period
+from policyengine_core.tools import eval_expression
 
 
 _PAYMENT_ALLOCATION_MARKERS = {
@@ -83,7 +85,11 @@ def _entry_months(period):
 
     Core reads the first day of a month as that month.
     """
-    if period.unit not in (DAY, MONTH, YEAR) or period.start.day != 1:
+    if (
+        period.unit not in (DAY, MONTH, YEAR)
+        or period.size < 1
+        or period.start.day != 1
+    ):
         return None
     start, stop = period.start, period.stop
     if period.unit == DAY and period.size > 1 and stop.offset(1, DAY).day != 1:
@@ -93,42 +99,79 @@ def _entry_months(period):
     return [first.offset(i) for i in range(count)]
 
 
+def _amount(value):
+    """Read an amount as Core does, or return None if it isn't a number."""
+    if isinstance(value, str):
+        try:
+            value = np.asarray(eval_expression(value)).item()
+        except Exception:
+            return None  # Core reports what is wrong.
+    if isinstance(value, bool) or not isinstance(value, Real):
+        return None
+    return value
+
+
+def _msp_entries_by_month(entries):
+    """Rewrite one person's msp entries in days as the months they cover.
+
+    Months the person also entered by themselves, or in a shorter run of days,
+    keep their amounts. The others share what is left.
+    """
+    try:
+        by_period = {to_period(key): value for key, value in entries.items()}
+        in_days = sorted(
+            (period for period in by_period if period.unit == DAY),
+            key=lambda period: period.size,
+        )
+    except (AttributeError, ValueError):
+        return entries  # Core reports what is wrong.
+    if not in_days:
+        return entries
+
+    written = {str(period): value for period, value in by_period.items()}
+    typed = set(written)
+    for period in in_days:
+        months = _entry_months(period)
+        amount = _amount(by_period[period])
+        if months is None or amount is None:
+            continue
+        if len(months) >= 12:
+            # A yearly total. Core has no other name for, say, 18 months.
+            year = str(months[0].start.period(YEAR, len(months) // 12))
+            if len(months) % 12 == 0 and written.get(year, amount) == amount:
+                del written[str(period)]
+                written[year] = amount
+            continue
+        names = [str(month) for month in months]
+        known = {name: _amount(written[name]) for name in names if name in written}
+        if None in known.values() or (
+            len(known) == len(names) and not typed.issuperset(known)
+        ):
+            continue  # Core checks that the amounts agree.
+        del written[str(period)]
+        left = max(amount - sum(known.values()), 0)
+        for name in names:
+            if name not in known:
+                written[name] = left / (len(names) - len(known))
+    return written
+
+
 def name_msp_months(situation):
-    """Rewrite each person's msp entries in days as the months or years they cover.
+    """Rewrite everyone's msp entries in days as the months they cover.
 
     Core before 3.49.44 stores entries period by period, with a zero for
     everyone who didn't make that entry. One person's "2025-07" then erases
     another's "2025-07-01", unless both are written the same way.
     """
     people = situation.get("people") if isinstance(situation, dict) else None
-    if not isinstance(people, dict):
+    # An axis finds the entry it varies by the period as written.
+    if not isinstance(people, dict) or "'msp'" in str(situation.get("axes")):
         return situation
-    renamed = {}
-    for name, inputs in people.items():
-        entries = inputs.get("msp") if isinstance(inputs, dict) else None
-        if not isinstance(entries, dict):
-            continue
-        try:
-            periods = {key: to_period(key) for key in entries}
-        except ValueError:
-            continue  # Core reports what is wrong.
-        written = {str(period) for period in periods.values()}
-        by_month = {}
-        for key, amount in entries.items():
-            months = _entry_months(periods[key]) if periods[key].unit == DAY else None
-            if months is not None and len(months) % 12 == 0:
-                months = [months[0].start.period(YEAR, len(months) // 12)]
-            if (
-                months is None
-                or isinstance(amount, bool)
-                or not isinstance(amount, (int, float))
-                or not written.isdisjoint(map(str, months))
-            ):
-                by_month[key] = amount
-                continue
-            written.update(map(str, months))
-            by_month |= {str(month): amount / len(months) for month in months}
-        renamed[name] = {**inputs, "msp": by_month}
+    renamed = {
+        name: {**inputs, "msp": _msp_entries_by_month(inputs["msp"])}
+        for name, inputs in people.items()
+        if isinstance(inputs, dict) and isinstance(inputs.get("msp"), dict)
+    }
     return {**situation, "people": {**people, **renamed}} if renamed else situation
 
 
@@ -145,6 +188,8 @@ def _set_msp_input(set_input, holder, period, array, branch_name):
         return set_input(holder, period, array, branch_name)
     if len(months) == 1:
         period = months[0]
+    if isinstance(array, str):
+        array = eval_expression(array)
 
     dated = holder.population.get_holder(_DATED)
     undated = holder.population.get_holder(_UNDATED)

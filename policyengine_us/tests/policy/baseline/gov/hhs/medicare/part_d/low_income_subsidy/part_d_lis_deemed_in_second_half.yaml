@@ -1335,3 +1335,152 @@
     # $370 - $185 = $185 does, and July eligibility dates it (42 CFR
     # 423.773(c)(2)(ii)). The last payment is dated in month 7.
     part_d_lis_deemed_in_second_half: [false, true, false, true]
+
+- name: Days that overlap a person's own June payment keep July beside another entry in days.
+  period: 2025
+  input:
+    people:
+      june_and_61_days:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {2025-06: 185, "day:2025-06-01:61": 370}
+        takes_up_part_d_lis_if_eligible: false
+      other:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {"day:2025-06-01:61": 370}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      household_1: {members: [june_and_61_days], state_code: TX}
+      household_2: {members: [other], state_code: TX}
+  output:
+    # $370 for June and July less $185 for June leaves $185 for July, month 7,
+    # which 42 CFR 423.773(c)(2)(ii) carries. The other entry names July too.
+    part_d_lis_deemed_in_second_half: [true, true]
+
+- name: Days that overlap a person's own June payment keep July beside another household's July payment.
+  period: 2025
+  input:
+    people:
+      june_and_61_days:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {2025-06: 185, "day:2025-06-01:61": 370}
+        takes_up_part_d_lis_if_eligible: false
+      other:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {2025-07: 185}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      household_1: {members: [june_and_61_days], state_code: TX}
+      household_2: {members: [other], state_code: TX}
+  output:
+    # $370 for June and July less $185 for June leaves $185 for July, month 7,
+    # which 42 CFR 423.773(c)(2)(ii) carries. The other entry names July too.
+    part_d_lis_deemed_in_second_half: [true, true]
+
+- name: June's own payment can use up an amount for June and July in days.
+  period: 2025
+  input:
+    people:
+      june_only:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {2025-06: 370, "day:2025-06-01:61": 370}
+        takes_up_part_d_lis_if_eligible: false
+      july:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {2025-07: 185}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      household_1: {members: [june_only], state_code: TX}
+      household_2: {members: [july], state_code: TX}
+  output:
+    # $370 - $370 = $0 is left for July. Month 6 is in 42 CFR 423.773(c)(2)(i)
+    # and month 7 is in (c)(2)(ii).
+    part_d_lis_automatic_enrollment: [true, true]
+    part_d_lis_deemed_in_second_half: [false, true]
+
+- name: Overlapping days beside another household's overlapping days keep every month.
+  period: 2025
+  input:
+    people:
+      august_to_october:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {2025-08: 185, "day:2025-08-01:92": 555}
+        takes_up_part_d_lis_if_eligible: false
+      july_to_november:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {2025-07: 185, "day:2025-07-01:153": 925}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      household_1: {members: [august_to_october], state_code: TX}
+      household_2: {members: [july_to_november], state_code: TX}
+  output:
+    # $555 - $185 = $370 is for September and October, and $925 - $185 = $740 is
+    # for August to November. All are in 42 CFR 423.773(c)(2)(ii).
+    part_d_lis_deemed_in_second_half: [true, true]
+
+- name: A payment written as text keeps July beside another household's July payment.
+  period: 2025
+  input:
+    people:
+      text:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {"2025-07-01": "185"}
+        takes_up_part_d_lis_if_eligible: false
+      july:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {2025-07: 185}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      household_1: {members: [text], state_code: TX}
+      household_2: {members: [july], state_code: TX}
+  output:
+    # Both people entered $185 for month 7 (42 CFR 423.773(c)(2)(ii)).
+    part_d_lis_deemed_in_second_half: [true, true]
+
+- name: Eighteen months entered as days are a total without months.
+  period: 2025
+  input:
+    people:
+      eighteen_months:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {"day:2025-01-01:546": 3_330}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      household_1: {members: [eighteen_months], state_code: TX}
+  output:
+    # 365 + 181 = 546 days run from January 2025 through June 2026. A total for
+    # twelve months or more doesn't say which months were paid.
+    part_d_lis_automatic_enrollment: [true]
+    part_d_lis_deemed_in_second_half: [false]

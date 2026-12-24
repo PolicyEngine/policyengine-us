@@ -1109,6 +1109,40 @@ def test_twelve_dated_msp_months_beside_a_yearly_total():
     assert carries.tolist() == [True, False]
 
 
-def test_core_refuses_part_of_a_month_of_msp():
+@pytest.mark.parametrize("period", ["day:2025-07-10:10", "day:2025-07-01:0"])
+def test_core_refuses_part_of_a_month_of_msp(period):
     with pytest.raises(SituationParsingError):
-        _two_msp_households({"day:2025-07-10:10": 185}, {"2025": 2_220})
+        _two_msp_households({period: 185}, {"2025": 2_220})
+
+
+@pytest.mark.parametrize("period", ["2025-07-01", "day:2025-07-01:31"])
+def test_an_msp_axis_given_in_days_varies_july(period):
+    simulation = Simulation(
+        tax_benefit_system=system,
+        situation={
+            "people": {
+                "person": {
+                    "medicare_enrolled": {2025: True},
+                    "medicaid_enrolled": {2025: False},
+                    "ssi": {2025: 0},
+                    "msp_eligible": {2025: False},
+                    "msp": {period: 100},
+                }
+            },
+            "households": {
+                "household": {"members": ["person"], "state_code": {2025: "TX"}}
+            },
+            "axes": [
+                [{"name": "msp", "min": 0, "max": 370, "count": 3, "period": period}]
+            ],
+        },
+    )
+    assert simulation.calculate("msp", "2025-07").tolist() == [0, 185, 370]
+    carries = simulation.calculate("part_d_lis_deemed_in_second_half", 2025)
+    assert carries.tolist() == [False, True, True]
+
+
+def test_msp_set_as_a_sum_in_text(msp_carryover_simulation):
+    msp_carryover_simulation.set_input("msp", "2025-07", "100+85")
+    assert msp_carryover_simulation.calculate("msp", "2025-07").item() == 185
+    assert _second_half_and_current_year(msp_carryover_simulation) == (True, True)
