@@ -8,6 +8,9 @@ class count_529_contribution_beneficiaries(Variable):
     documentation = (
         "Number of beneficiaries this person contributes for through 529 plans. "
         "Enter the count on the contributor, not on the child or other "
-        "beneficiary. A filer's return may ignore a count entered on a dependent."
+        "beneficiary. A filer's return may ignore a count entered on a dependent. "
+        "States differ on a beneficiary whom both spouses fund: Maryland counts "
+        "that beneficiary once for each spouse, while Georgia counts the "
+        "beneficiary once per tax unit, so enter it there for one spouse only."
     )
     definition_period = YEAR

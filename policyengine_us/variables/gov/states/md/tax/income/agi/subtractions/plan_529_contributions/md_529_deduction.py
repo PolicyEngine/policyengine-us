@@ -25,9 +25,10 @@ class md_529_deduction(Variable):
         is_filer = members("is_tax_unit_head_or_spouse", period)
 
         # Amounts are stored as float32, whose steps exceed half a cent from
-        # $65,536 onward. Amounts match within $0.0049 or one step at the
-        # return's total, whichever is larger.
-        tolerance = max_(0.0049, np.spacing(contributions))
+        # $65,536 onward. Rounding a total moves it by up to half a step, and
+        # rounding its entries moves their sum by up to one more. Amounts match
+        # within $0.0049 or 1.5 steps at the return's total, whichever is larger.
+        tolerance = max_(0.0049, 1.5 * np.spacing(contributions))
         filer_contributions = tax_unit.sum(where(is_filer, member_contributions, 0))
         dependent_contributions = tax_unit.sum(where(is_filer, 0, member_contributions))
 
@@ -35,8 +36,8 @@ class md_529_deduction(Variable):
         # by an account holder or a contributor, so a dependent's own contribution
         # belongs on the dependent's return. Leave it out of this return's total,
         # unless the total is too small to contain every member's entry. Such a
-        # total was entered without the dependents' contributions. Rounding any
-        # number of entries and their total moves the gap by less than two steps.
+        # total is treated as entered without the dependents' contributions. The
+        # doubled tolerance leaves room for rounding in this sum.
         includes_dependents = (
             filer_contributions + dependent_contributions - contributions
             <= 2 * tolerance

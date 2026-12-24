@@ -404,3 +404,32 @@
     # The $1,000 total cannot contain the child's $3,000, so it is the parent's.
     # Section 10-208(o)(3)(i): min($1,000, $2,500) = $1,000.
     md_529_deduction: 1_000
+
+- name: Case 21, a matching total above $65,536 with a child's contribution preserves the separate caps.
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 5_699.05
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        is_tax_unit_spouse: true
+        investment_in_529_plan_indv: 83_383.80
+        count_529_contribution_beneficiaries: 1
+      child:
+        age: 12
+        investment_in_529_plan_indv: 38_723.24
+    tax_units:
+      unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+        investment_in_529_plan: 127_806.09
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: MD
+  output:
+    # $5,699.05 + $83,383.80 + $38,723.24 = $127,806.09, so the total holds
+    # every entry. Section 10-208(o)(3): $2,500 + $2,500 = $5,000.
+    md_529_deduction: 5_000
