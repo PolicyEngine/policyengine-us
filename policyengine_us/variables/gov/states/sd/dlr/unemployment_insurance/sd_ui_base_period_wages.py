@@ -6,8 +6,10 @@ class sd_ui_base_period_wages(Variable):
     Total wages for insured work paid in the base period of the claim being
     modeled, the highest quarter included. The base period is the first four of
     the last five completed calendar quarters before the benefit year
-    (SDCL § 61-1-1(2)). For a later claim, use the new claim's base period, not
-    the earlier one's.
+    (SDCL § 61-1-1(2)). Count back from the Sunday on which the claim takes
+    effect, normally the Sunday of the week in which it is filed. sd_ui
+    explains. For a later claim, use the new claim's base period, not the
+    earlier one's.
     - Insured work is "employment for employers" (§ 61-1-1(15)). sd_ui lists
       what the law leaves out. Enter gross pay, and do not stop at $15,000 a
       year from one employer. That is the model's choice, which sd_ui explains.

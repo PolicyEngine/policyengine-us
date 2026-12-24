@@ -99,12 +99,24 @@ class sd_ui(Variable):
     - Severance that sd_ui_base_period_wages says to include: the law does not
       say when it is earned. The model's choice is to treat it as earned on the
       day the job ended.
+    - Back pay, and vacation pay paid out when a job ends: we found no South
+      Dakota rule on when they are earned. The model uses whatever is entered.
+      Settle on one day for such a payment, and use it both here and in the
+      wages since the earlier claim.
     - Then enter the highest quarter and the total that are left. The highest
       quarter may be a different one.
     - Example: a claim filed Monday, March 24, 2025 has a benefit year that
       began on Sunday, March 23, and a base period of October 2023 to September
       2024. For the next claim, take out pay for work from October 1, 2024 to
       March 24, 2025.
+    - Count each base period back from the Sunday on which that claim took
+      effect, normally the Sunday of the week in which it was filed (ARSD
+      47:06:04:11.01). The state's page counts it from the claim's effective
+      date. A claim filed Thursday, January 2, 2025 took effect on December 29,
+      2024, so its base period is July 2023 to June 2024. For the next claim,
+      take out pay for work from July 1, 2024 to January 2, 2025. § 61-1-1(3)
+      begins the year on the filing day instead, which would give October 2023
+      to September 2024. Following the state's page is the model's choice.
     - If the wages left don't qualify, the base period may change to the four
       latest completed quarters. § 61-1-1(2) does that for a claimant who
       misses the wage tests "due to insufficient wages", and does not say
@@ -167,12 +179,13 @@ class sd_ui(Variable):
       state's page says that the weekly amount is "1/26th of the wages paid in
       the highest quarter" and names no limit. Counting it here and in the base
       period is the model's choice.
-    - Back pay: we found no South Dakota rule on when it is earned. The model
-      counts whatever is entered. If it is the only pay since an earlier year
-      that paid benefits, see the next part.
+    - Back pay, and vacation pay paid out when a job ends: we found no South
+      Dakota rule on when they are earned. The model counts whatever is
+      entered. If they are the only pay since an earlier year that paid
+      benefits, see the next part.
     - Severance: the law counts it only if the employer was legally required to
-      pay it (§ 61-1-50). Leave it out for a job that ended before the earlier
-      claim was filed.
+      pay it (§ 61-1-50). Leave it out for a job that ended on or before the
+      day the earlier claim was filed.
     - Pay to leave out: pay for work up to the day the earlier claim was filed,
       even if it was paid later; self-employment income; and work that sections
       61-1-31 to 61-1-44 leave out of employment, on the terms they set. That
@@ -195,9 +208,13 @@ class sd_ui(Variable):
       are left out only if made under a workers' compensation law (§ 61-1-48);
       and the worker's Social Security tax, if the employer pays it without
       deducting it (§ 61-1-49).
-    - Work in another state: leave out work covered only by that state's law.
-      Whether such work after the base period counts on a combined-wage claim
-      is not settled, and the model counts whatever is entered.
+    - Work in another state: on an ordinary claim, leave out work covered only
+      by that state's law. On a combined-wage claim, count the base-period
+      wages transferred to South Dakota that were earned since the earlier
+      claim was filed. That is how the model reads 20 C.F.R. § 616.8(a), which
+      has the state that pays decide the claim on its own wages and those
+      transferred to it. Whether such work after the base period counts is not
+      settled, and the model counts whatever is entered.
     - Federal civilian and military work: leave it out on an ordinary claim
       (§ 61-1-32). On a claim based on it, count it, and treat the federal
       employer like any other. That is the model's choice. For military
@@ -258,8 +275,11 @@ class sd_ui(Variable):
       amount and with it the four-times test. A claimant who met the test can
       then fall short, and is paid only on the wages left, or nothing if those
       are blank. If only some are entered again, the wages left can grow past
-      the full ones, and the model then refuses the claim.
-      sd_ui_second_high_quarter_wages grows too, but no formula reads it.
+      the full ones, and the model then refuses the claim. Each amount that
+      grows also counts to the nearest cent on its own, so a total of four
+      equal quarters can come out a cent above four times the highest quarter.
+      The model refuses that too. sd_ui_second_high_quarter_wages grows too,
+      but no formula reads it.
     - Also enter the new year's own weeks_unemployed, which otherwise keeps the
       last number entered, and sd_ui_gross_weekly_earnings, which grows with
       incomes when carried over, so enter it even if it has not changed.
