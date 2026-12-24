@@ -24,6 +24,8 @@ class tax_unit_itemizes(Variable):
             # Under a reform that removes itemized deductions from the
             # deductions an itemizer takes, there is nothing to elect.
             # 26 U.S.C. 63(b) then gives everyone the standard deduction.
+            # A reform that lists a component, such as charitable_deduction, in
+            # place of the aggregate counts as removing it too.
             return np.zeros(tax_unit.count, dtype=bool)
         limitation = p.deductions.itemized.limitation
         if "charitable_contributions_ald" in p.ald.deductions:
