@@ -20,7 +20,7 @@ brackets:
       2021-07-01: 1_000
   # 120 - 199 miles
   - threshold:
-      2017-03-21: 119
+      2017-03-21: 120
     amount:
       2017-03-21: 2_000
       2021-07-01: 1_000
@@ -32,8 +32,8 @@ brackets:
      
 metadata:
   type: single_amount  
-  rate_unit: miles  
-  threshold_unit: currency-USD  
+  threshold_unit: miles
+  amount_unit: currency-USD
   period: year
   label: New York Drive Clean point-of-sale rebate amount
 
