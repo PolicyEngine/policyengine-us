@@ -2,7 +2,12 @@ from policyengine_us.model_api import *
 
 
 class ga_ui_gross_weekly_earnings(Variable):
-    """Gross earnings applicable to a claimed week, excluding jury duty pay.
+    documentation = """
+    Gross earnings applicable to a claimed week, excluding jury duty pay. The
+    model assumes the same amount in every claimed week.
+
+    For a claim that continues past January 1, enter the new year's amount even
+    if it has not changed. Left out, it grows with incomes.
 
     This is a direct input PolicyEngine cannot derive from annual data.
     """

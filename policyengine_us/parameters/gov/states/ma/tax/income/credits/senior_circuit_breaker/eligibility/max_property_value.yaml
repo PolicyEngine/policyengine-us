@@ -5,12 +5,14 @@ values:
   2018-01-01: 778_000
   2019-01-01: 808_000
   2020-01-01: 848_000
-  # COLA-adjusted, rounded to next lowest multiple of $1,000.
+  # DOR uses a cost-of-housing adjustment for the assessed value limit.
   2021-01-01: 884_000
   2022-01-01: 912_000
   2023-01-01: 1_025_000
   2024-01-01: 1_172_000
   2025-01-01: 1_298_000
+  # DOR TIR 26-6, section III, publishes the 2026 assessed valuation limit.
+  2026-01-01: 1_371_000
 metadata:
   unit: currency-USD
   period: year
@@ -35,6 +37,8 @@ metadata:
       href: https://www.mass.gov/doc/2025-form-1-instructions/download#page=3
     - title: 2025 Schedule CB Circuit Breaker Credit
       href: https://www.mass.gov/doc/2025-schedule-cb-circuit-breaker-credit/download
+    - title: Massachusetts DOR TIR 26-6, III. Assessed valuation threshold (tax year 2026)
+      href: https://www.mass.gov/technical-information-release/tir-26-6-annual-update-of-real-estate-tax-credit-for-certain-persons-age-65-and-older
     - title: Massachusetts DOR TIR-17-8, III. Assessed valuation threshold (tax year 2017)
       href: https://www.mass.gov/technical-information-release/tir-17-8-annual-update-of-real-estate-tax-credit-for-certain-persons-age-65-and-older
     - title: Massachusetts DOR TIR-18-10, III. Assessed valuation threshold (tax year 2018)

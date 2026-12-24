@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 from policyengine_us.model_api import *
 from policyengine_core.periods import period as make_period
-from policyengine_us.tools.period_branch import drop_inherited_values
+from policyengine_us.tools.period_branch import drop_inherited_values, released
 from policyengine_us.variables.gov.simulation.behavioral_response_measurements import (
     NEUTRALIZED_BEHAVIORAL_RESPONSE_VARIABLES,
     PRE_RESPONSE_INPUTS,
@@ -146,7 +146,8 @@ def perturbed_branch(simulation, period, branch_name, increments):
     everything the branch needs has been read from ``simulation``. A
     simulation that keeps its branches holds it only while the block runs,
     and drops it when the block ends, even when a calculation in it raises;
-    a read-only simulation never keeps it.
+    a read-only simulation never keeps it. Either way the branch is then
+    emptied (see ``release_branch``).
 
     Args:
         simulation: The simulation to branch from.
@@ -162,7 +163,7 @@ def perturbed_branch(simulation, period, branch_name, increments):
             the name of a branch it holds (see ``temporary_branch``).
     """
     perturbation = prepare_perturbation(simulation, period, increments)
-    with simulation.temporary_branch(branch_name) as branch:
+    with released(simulation.temporary_branch(branch_name)) as branch:
         apply_perturbation(branch, period, perturbation)
         yield branch
 
