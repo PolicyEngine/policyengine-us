@@ -106,7 +106,7 @@ def _amount(value):
             value = np.asarray(eval_expression(value)).item()
         except Exception:
             return None  # Core reports what is wrong.
-    if isinstance(value, bool) or not isinstance(value, Real):
+    if isinstance(value, bool) or not isinstance(value, Real) or value != value:
         return None
     return value
 
@@ -121,7 +121,7 @@ def _msp_entries_by_month(entries):
         by_period = {to_period(key): value for key, value in entries.items()}
         in_days = sorted(
             (period for period in by_period if period.unit == DAY),
-            key=lambda period: period.size,
+            key=lambda period: (period.size, period.start),
         )
     except (AttributeError, ValueError):
         return entries  # Core reports what is wrong.
@@ -144,12 +144,15 @@ def _msp_entries_by_month(entries):
             continue
         names = [str(month) for month in months]
         known = {name: _amount(written[name]) for name in names if name in written}
-        if None in known.values() or (
-            len(known) == len(names) and not typed.issuperset(known)
-        ):
-            continue  # Core checks that the amounts agree.
+        if None in known.values():
+            continue
+        left = amount - sum(known.values())
+        if len(known) == len(names) and not typed.issuperset(known):
+            if round(left, 2) != 0:
+                return entries  # Core reports that the runs of days disagree.
         del written[str(period)]
-        left = max(amount - sum(known.values()), 0)
+        if known:
+            left = max(left, 0)
         for name in names:
             if name not in known:
                 written[name] = left / (len(names) - len(known))
@@ -209,6 +212,7 @@ def _set_msp_input(set_input, holder, period, array, branch_name):
     )
     # As in Core, a month replaces what was there, and so does a run of months
     # entered again. Any other entry adds what the known months leave over.
+    # A zero can be somebody else's blank, so it leaves a yearly total alone.
     replaces = len(months) == 1 or (
         period.unit == MONTH
         and get_stored_input(holder, period, branch_name) is not None
@@ -221,7 +225,7 @@ def _set_msp_input(set_input, holder, period, array, branch_name):
     entry = holder._to_array(array, divide=True)
     names_months = len(months) < 12
     if replaces:
-        known = {month: (0, 0) for month in months}
+        known = {month: (0, recorded(undated, month)) for month in months}
     else:
         known = {
             month: (recorded(dated, month), recorded(undated, month))

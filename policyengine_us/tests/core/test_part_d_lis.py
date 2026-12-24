@@ -1146,3 +1146,15 @@ def test_msp_set_as_a_sum_in_text(msp_carryover_simulation):
     msp_carryover_simulation.set_input("msp", "2025-07", "100+85")
     assert msp_carryover_simulation.calculate("msp", "2025-07").item() == 185
     assert _second_half_and_current_year(msp_carryover_simulation) == (True, True)
+
+
+@pytest.mark.parametrize(
+    "entries",
+    [
+        {"day:2025-07-01:31": 185, "day:2025-08-01:31": 185, "day:2025-07-01:62": 100},
+        {"2025-07": 185, "day:2025-07-01:31": float("nan")},
+    ],
+)
+def test_core_still_refuses_msp_entries_that_disagree(entries):
+    with pytest.raises((SituationParsingError, ValueError)):
+        _two_msp_households(entries, {"2025": 2_220})

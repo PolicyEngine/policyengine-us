@@ -1484,3 +1484,68 @@
     # twelve months or more doesn't say which months were paid.
     part_d_lis_automatic_enrollment: [true]
     part_d_lis_deemed_in_second_half: [false]
+
+- name: Another household's July payment leaves an eighteen-month total in July.
+  period: 2025
+  input:
+    people:
+      eighteen_months:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: true, 2025-08: false}
+        msp: {"day:2024-07-01:549": 3_330}
+        takes_up_part_d_lis_if_eligible: false
+      july:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {2025-07: 185}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      household_1: {members: [eighteen_months], state_code: TX}
+      household_2: {members: [july], state_code: TX}
+  output:
+    # 184 + 365 = 549 days run from July 2024 through December 2025. The total
+    # has no months, and eligibility in month 7 dates it (42 CFR
+    # 423.773(c)(2)(ii)). The other person's July payment changes nothing.
+    part_d_lis_deemed_in_second_half: [true, true]
+
+- name: Overlapping days read the same with May listed first.
+  period: 2025
+  input:
+    people:
+      overlapping_days:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {"day:2025-05-01:61": 370, "day:2025-06-01:61": 185}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      household_1: {members: [overlapping_days], state_code: TX}
+  output:
+    # $370 is $185 each for May and June. $185 for June and July less $185 for
+    # June leaves $0 for July, so no month from 7 to 12 is paid.
+    part_d_lis_automatic_enrollment: [true]
+    part_d_lis_deemed_in_second_half: [false]
+
+- name: Overlapping days read the same with June listed first.
+  period: 2025
+  input:
+    people:
+      overlapping_days:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {"day:2025-06-01:61": 185, "day:2025-05-01:61": 370}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      household_1: {members: [overlapping_days], state_code: TX}
+  output:
+    # $370 is $185 each for May and June. $185 for June and July less $185 for
+    # June leaves $0 for July, so no month from 7 to 12 is paid.
+    part_d_lis_automatic_enrollment: [true]
+    part_d_lis_deemed_in_second_half: [false]
