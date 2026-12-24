@@ -16,8 +16,9 @@ class has_ssn_valid_for_work(Variable):
         "someone who has none, give the card type NONE, or has_tin false if "
         "they have no ITIN either: has_tin false makes this false whatever the "
         "card type and status. OTHER_NON_CITIZEN with the default status, "
-        "CITIZEN, means that no status was given, so it is false. From 2026 a separate test decides whether some credits can be "
-        "refunded to a noncitizen; see "
+        "CITIZEN, means that no status was given, so it is false. From 2026 a "
+        "separate test decides whether some credits can be refunded to a "
+        "noncitizen; see "
         "refundable_credits_denied_by_immigration_status."
     )
     reference = (

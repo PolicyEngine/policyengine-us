@@ -12,9 +12,10 @@ def has_accepted_ssn_card_type(person, period, accepted_card_types):
     card type is NON_CITIZEN_VALID_EAD or OTHER_NON_CITIZEN.
 
     A reform can change the list. Taking NON_CITIZEN_VALID_EAD out refuses
-    green card holders too, but only if OTHER_NON_CITIZEN isn't in the list
-    either. OTHER_NON_CITIZEN or NONE in the list accepts everyone with that
-    card type, with or without a number valid for work.
+    green card holders too, but it refuses those whose card type is
+    OTHER_NON_CITIZEN only if that isn't in the list either. OTHER_NON_CITIZEN
+    or NONE in the list accepts everyone with that card type, with or without a
+    number valid for work.
     """
     card_type = person("ssn_card_type", period)
     card_types = card_type.possible_values

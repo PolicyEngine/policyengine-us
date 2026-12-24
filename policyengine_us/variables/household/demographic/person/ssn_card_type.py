@@ -30,5 +30,6 @@ class ssn_card_type(Variable):
         "purpose. PolicyEngine's US data gives this type to noncitizens who "
         "show signs of lawful status, most of them permanent residents. "
         "NONE: no SSN. The person can still have an ITIN; see has_tin. "
+        "If has_tin is false, the person has no number, whatever this type says. "
         "Rules that need an SSN valid for work read has_ssn_valid_for_work."
     )
