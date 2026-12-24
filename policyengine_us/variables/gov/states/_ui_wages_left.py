@@ -25,6 +25,16 @@ from policyengine_us.variables.gov.states._ui_wage_records import (
 ROUNDING_ALLOWANCE_CENTS = 100
 
 
+def storage_error_cents(*amounts):
+    """The most cents that storage can move a sum or difference of dollar amounts.
+
+    Three times each amount's reading error: once for storing the amount, and up to
+    twice for storing the one entered, if it then grew with incomes into a later
+    year. Its error grows with it, to less than twice that of the result.
+    """
+    return 3 * sum(reading_error_cents(amount) for amount in amounts)
+
+
 def ui_wages_left_fit(
     total,
     total_left,
@@ -42,9 +52,8 @@ def ui_wages_left_fit(
 
     Single precision does not hold every cent above $131,072, and at $16.8
     million it holds only even dollars. So the comparison of the total with
-    the named quarters also allows for the most that each stored amount can be
-    off, twice: once for when it was entered and once for when it carried over.
-    Below $131,072 that is nothing.
+    the named quarters also allows for storage_error_cents of each amount. Below
+    $131,072 that is nothing.
     """
     falls = [
         nearest_cents(full) - nearest_cents(left)
@@ -53,7 +62,7 @@ def ui_wages_left_fit(
     total_fall = nearest_cents(total) - nearest_cents(total_left)
     rest_fall = total_fall - sum(falls)
     amounts = (total, total_left, *highest_quarters, *highest_quarters_left)
-    storage_error = 2 * sum(reading_error_cents(amount) for amount in amounts)
+    storage_error = storage_error_cents(*amounts)
     fits = total_fall >= 0
     for fall in falls:
         fits = fits & (fall >= 0)
