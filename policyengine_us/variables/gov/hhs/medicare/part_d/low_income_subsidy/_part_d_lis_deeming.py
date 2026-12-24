@@ -1,6 +1,9 @@
 from policyengine_us.model_api import MONTH, np
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
-from policyengine_us.tools.part_d_lis_payment_inputs import payment_allocation
+from policyengine_us.tools.part_d_lis_payment_inputs import (
+    payment_allocation,
+    payment_entered_for_month,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
     annual_input,
 )
@@ -103,9 +106,9 @@ def reported_msp_participation_within(person, period):
 
     A dated payment counts in its own month. An annual total confirms
     participation without its months, so it counts if the person is also
-    eligible for the program in one of these months. Core splits a total over
-    the months in which nobody has a dated payment, so where it lands depends
-    on the other people in the simulation and says nothing about timing.
+    eligible for the program in one of these months. Which months Core splits a
+    total over depends on the months entered, sometimes on other people's, and
+    says nothing about timing.
     """
     months = period.get_subperiods(MONTH)
     participates = person.filled_array(False)
@@ -119,7 +122,9 @@ def reported_msp_participation_within(person, period):
             allocated = person.filled_array(False)
         undated_total = undated_total + np.where(allocated, payment, 0)
         if month in months:
-            participates |= (payment > 0) & ~allocated
+            entered = payment_entered_for_month(person, month, "msp")
+            dated = ~allocated if entered is None else ~allocated & entered
+            participates |= (payment > 0) & dated
     # Core stores each month's share as a 32-bit number, so round to the cent.
     # When dated payments add up to the total, that leaves nothing.
     undated = np.round(undated_total, 2) >= 0.01

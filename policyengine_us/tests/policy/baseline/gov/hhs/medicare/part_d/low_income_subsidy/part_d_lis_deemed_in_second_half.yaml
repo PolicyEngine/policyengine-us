@@ -453,9 +453,45 @@
       first: {members: [one_cent_undated], state_code: TX}
       second: {members: [pays_in_april], state_code: TX}
   output:
-    # Core splits the cent over eight months, and the stored shares add up to
-    # $0.0099999998. The second person's only payment is in month 4.
+    # Before policyengine-core 3.49.44 the cent is split over the eight months
+    # that nobody dated, and the stored shares add up to $0.0099999998. The
+    # second person's only payment is in month 4, which 42 CFR
+    # 423.773(c)(2)(i) ends with the year.
     part_d_lis_deemed_in_second_half: [true, false]
+
+- name: Another household's yearly msp total doesn't move a dated payment into later months.
+  period: 2025
+  input:
+    people:
+      yearly_total:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-06: true, 2025-07: false}
+        msp: 2_220
+        takes_up_part_d_lis_if_eligible: false
+      pays_in_april:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp: {2025-04: 185}
+        takes_up_part_d_lis_if_eligible: true
+      pays_in_april_and_july:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp: {2025-04: 185, 2025-07: 185}
+        takes_up_part_d_lis_if_eligible: true
+    households:
+      first: {members: [yearly_total], state_code: TX}
+      second: {members: [pays_in_april], state_code: TX}
+      third: {members: [pays_in_april_and_july], state_code: TX}
+  output:
+    # The first person's only eligible month is 6. From policyengine-core
+    # 3.49.44, a yearly total beside a dated payment stores the $185 for April
+    # in May to December too. Only July was entered, by the third person, and
+    # 42 CFR 423.773(c)(2)(ii) carries only that.
+    part_d_lis_deemed_in_second_half: [false, false, true]
 
 - name: A yearly MSP total carries Extra Help into the next year for a person eligible all year.
   period: 2026
