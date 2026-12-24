@@ -402,3 +402,34 @@
     # Countable income stays below the federal benefit rate, so the full $94
     # certified personal care rate applies.
     mt_ssp: 94
+
+- name: A third adult's Category B placement affects neither the couple nor another household.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: {2026: 70}
+        is_tax_unit_head: {2026: true}
+        mt_ssp_payment_category: ASSISTED_LIVING_OR_GROUP_OR_COMMUNITY_HOME
+      second:
+        age: {2026: 70}
+        is_tax_unit_spouse: {2026: true}
+        mt_ssp_payment_category: ASSISTED_LIVING_OR_GROUP_OR_COMMUNITY_HOME
+      third:
+        age: {2026: 70}
+        is_tax_unit_dependent: {2026: true}
+        mt_ssp_payment_category: CATEGORY_B_ASSISTED_LIVING
+      fourth:
+        age: {2026: 70}
+        mt_ssp_payment_category: FOSTER_CARE
+    tax_units:
+      family: {members: [first, second, third]}
+      single: {members: [fourth]}
+    households:
+      home: {members: [first, second, third], state_code: {2026: MT}}
+      other: {members: [fourth], state_code: {2026: MT}}
+  output:
+    # SI 01415.058 H.2: $193 / 2 = $96.50 each and $52.75 for individual
+    # foster care. MCA 52-1-104(3) excludes only the Category B resident.
+    mt_ssp: [96.50, 96.50, 0, 52.75]
