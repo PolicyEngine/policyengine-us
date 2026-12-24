@@ -1,0 +1,29 @@
+description: Kansas provides this minimum weekly benefit amount under the Unemployment Insurance program.
+
+values:
+  2021-07-01: 135
+  2022-07-01: 140
+  2023-07-01: 147
+  2024-07-01: 153
+  2025-07-01: 159
+  2026-07-01: 165
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Kansas UI minimum weekly benefit amount
+  reference:
+    - title: Kansas Statutes Annotated 44-704
+      href: https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0004.html
+    - title: Kansas Register, Vol. 40, Issue 25, Department of Labor Doc. No. 049233
+      href: https://sos.ks.gov/publications/Register/Volume-40/Issues/Issue%2025/06-24-21-49233.html
+    - title: Kansas Register, Vol. 41, Issue 24, Department of Labor Doc. No. 050229
+      href: https://sos.ks.gov/publications/Register/Volume-41/Issues/Issue-24/06-16-22-50229.html
+    - title: Kansas Register, Vol. 42, Issue 21, Department of Labor Doc. No. 051154
+      href: https://sos.ks.gov/publications/Register/Volume-42/Issues/Issue-21/05-25-23-51154.html
+    - title: Kansas Register, Vol. 43, Issue 22, Department of Labor Doc. No. 052162
+      href: https://sos.ks.gov/publications/Register/Volume-43/Issues/Issue-22/05-30-24-52162.html
+    - title: Kansas Register, Vol. 44, Issue 22, Department of Labor Doc. No. 053200
+      href: https://sos.ks.gov/publications/Register/Volume-44/Issues/Issue-22/05-29-25-53200.html
+    - title: Kansas Register, Vol. 45, Issue 24, Department of Labor Doc. No. 054254
+      href: https://rules.ks.gov/api/policy-library-public/collections/29b1a920-facc-44b1-89b2-a5ef675bf1bc/policies/0df07f6b-2266-46bd-8990-972d1140fe24/document/67035ebc-7a09-4b84-8803-3654beabce65

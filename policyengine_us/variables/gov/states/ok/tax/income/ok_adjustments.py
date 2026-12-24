@@ -12,3 +12,5 @@ class ok_adjustments(Variable):
         "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
     )
     defined_for = StateCode.OK
+
+    adds = "gov.states.ok.tax.income.adjustments.adjustments"

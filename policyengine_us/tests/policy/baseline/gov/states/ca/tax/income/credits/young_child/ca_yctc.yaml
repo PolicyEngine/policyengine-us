@@ -595,8 +595,11 @@
   output:
     ca_eitc: 28.9
     ca_yctc: 1000
-    ca_refundable_credits: 1028.9
-    ca_income_tax: -1028.9
+    # The 2020 return also determines the one-time Middle Class Tax Refund:
+    # $350 + $350 for claiming a dependent with AGI of $75,000 or less.
+    ca_middle_class_tax_refund: 700
+    ca_refundable_credits: 1728.9
+    ca_income_tax: -1728.9
 - name: Case 5, California young child credit and final tax in 2021.
   period: 2021
   absolute_error_margin: 0.01

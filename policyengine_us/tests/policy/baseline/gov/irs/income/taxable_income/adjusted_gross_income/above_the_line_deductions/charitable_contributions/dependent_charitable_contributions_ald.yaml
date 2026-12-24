@@ -1,0 +1,273 @@
+# Former 26 U.S.C. 62(a)(22) (CARES Act sec. 2204): for taxable years beginning
+# in 2020, "the amount (not to exceed $300) of qualified charitable
+# contributions made by an eligible individual". A dependent takes it on their
+# own return, and it lowers the modified AGI of 26 U.S.C. 86(b)(2).
+
+# The filer earns $50,000 and keeps up the home of a mother with $30,000 of
+# Social Security, $4,000 of taxable interest and $6,700 of tax-exempt
+# interest. Without gifts her modified AGI is 4,000 + 6,700 = 10,700, combined
+# income 10,700 + 30,000 / 2 = 25,700, taxable benefits 0.5 x (25,700 - 25,000)
+# = 350 and gross income 4,350, over the 2020 limit of $4,300.
+- name: 2020, a mother's $300 cash gift keeps her under the gross income limit
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 50_000
+      mother:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        social_security_retirement: 30_000
+        taxable_interest_income: 4_000
+        tax_exempt_interest_income: 6_700
+        charitable_cash_donations_50_pct_orgs: 300
+    marital_units:
+      filer_unit:
+        members: [filer]
+      mother_unit:
+        members: [mother]
+    tax_units:
+      tax_unit:
+        members: [filer, mother]
+    households:
+      household:
+        members: [filer, mother]
+        state_code: TX
+  output:
+    dependent_charitable_contributions_ald: [0, 300]
+    # 4,000 - 300 + 6,700.
+    dependent_taxable_ss_magi: [0, 10_400]
+    # 0.5 x (10,400 + 15,000 - 25,000) = 200, under half the benefits.
+    dependent_taxable_social_security: [0, 200]
+    dependent_gross_income: [0, 4_200]
+    # 4,000 - 300 + 200.
+    dependent_adjusted_gross_income: [0, 3_900]
+    is_qualifying_relative_dependent: [false, true]
+    filing_status: HEAD_OF_HOUSEHOLD
+    # Rev. Proc. 2019-44 sec. 3.16.
+    standard_deduction: 18_650
+
+- name: 2020, a $100 gift leaves gross income at the limit, so the mother does not qualify
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 50_000
+      mother:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        social_security_retirement: 30_000
+        taxable_interest_income: 4_000
+        tax_exempt_interest_income: 6_700
+        charitable_cash_donations_50_pct_orgs: 100
+    marital_units:
+      filer_unit:
+        members: [filer]
+      mother_unit:
+        members: [mother]
+    tax_units:
+      tax_unit:
+        members: [filer, mother]
+    households:
+      household:
+        members: [filer, mother]
+        state_code: TX
+  output:
+    # Modified AGI 10,600; 0.5 x (25,600 - 25,000) = 300; 4,000 + 300 = 4,300,
+    # which is not "less than" $4,300 (26 U.S.C. 152(d)(1)(B)).
+    dependent_gross_income: [0, 4_300]
+    is_qualifying_relative_dependent: [false, false]
+    filing_status: SINGLE
+    standard_deduction: 12_400
+
+- name: 2020, a $102 gift brings gross income one dollar under the limit
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 50_000
+      mother:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        social_security_retirement: 30_000
+        taxable_interest_income: 4_000
+        tax_exempt_interest_income: 6_700
+        charitable_cash_donations_50_pct_orgs: 102
+    marital_units:
+      filer_unit:
+        members: [filer]
+      mother_unit:
+        members: [mother]
+    tax_units:
+      tax_unit:
+        members: [filer, mother]
+    households:
+      household:
+        members: [filer, mother]
+        state_code: TX
+  output:
+    # Modified AGI 10,598; 0.5 x (25,598 - 25,000) = 299; 4,000 + 299.
+    dependent_gross_income: [0, 4_299]
+    is_qualifying_relative_dependent: [false, true]
+    filing_status: HEAD_OF_HOUSEHOLD
+
+# The deduction is above the line in 2020 only (Pub. L. 116-260, div. EE, sec.
+# 212(c)); the 2021 deduction for non-itemizers comes off adjusted gross
+# income, so it leaves modified AGI alone.
+- name: 2021, a cash gift does not change the mother's gross income
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 50_000
+      mother:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        social_security_retirement: 30_000
+        taxable_interest_income: 4_000
+        tax_exempt_interest_income: 6_700
+        charitable_cash_donations_50_pct_orgs: 300
+    marital_units:
+      filer_unit:
+        members: [filer]
+      mother_unit:
+        members: [mother]
+    tax_units:
+      tax_unit:
+        members: [filer, mother]
+    households:
+      household:
+        members: [filer, mother]
+        state_code: TX
+  output:
+    dependent_charitable_contributions_ald: [0, 0]
+    dependent_taxable_ss_magi: [0, 10_700]
+    # 4,000 + 0.5 x (10,700 + 15,000 - 25,000) = 4,350; the 2021 limit is
+    # $4,300.
+    dependent_gross_income: [0, 4_350]
+    is_qualifying_relative_dependent: [false, false]
+
+- name: 2020, the filer's and the dependent's gifts stay on their own returns
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 40_000
+        charitable_cash_donations: 500
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 20_000
+        charitable_cash_donations: 1_000
+    marital_units:
+      parent_unit:
+        members: [parent]
+      student_unit:
+        members: [student]
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: TX
+  output:
+    # Each gift is over the $300 cap of its own return.
+    charitable_contributions_ald: 300
+    dependent_charitable_contributions_ald: [0, 300]
+    # 40,000 - 300.
+    adjusted_gross_income: 39_700
+    # 20,000 - 300.
+    dependent_adjusted_gross_income: [0, 19_700]
+    # Standard deduction: the lesser of $12,400 and 20,000 + 350 (26 U.S.C.
+    # 63(c)(5)). 19,700 - 12,400.
+    dependent_taxable_income: [0, 7_300]
+    # 10 percent, under the $9,875 top of the bracket.
+    dependent_income_tax: [0, 730]
+
+- name: 2020, only cash to section 170(b)(1)(A) organizations counts
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 45
+        is_tax_unit_head: true
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 20_000
+        charitable_cash_donations: 400
+        charitable_cash_donations_non_50_pct_orgs: 250
+        charitable_non_cash_donations: 500
+    marital_units:
+      parent_unit:
+        members: [parent]
+      student_unit:
+        members: [student]
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: TX
+  output:
+    # 400 - 250; the $500 of property is not cash (former 62(f)(2)(A)).
+    dependent_charitable_contributions_ald: [0, 150]
+
+# The statute's $300 is for every eligible individual, so a dependent who files
+# separately from their spouse has the same cap.
+- name: 2020, each of two married dependents has their own $300 cap
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 45
+        is_tax_unit_head: true
+      mother:
+        age: 70
+        is_tax_unit_dependent: true
+        is_tax_unit_spouse: false
+        charitable_cash_donations: 400
+      father:
+        age: 72
+        is_tax_unit_dependent: true
+        is_tax_unit_spouse: false
+        charitable_cash_donations: 200
+    marital_units:
+      filer_unit:
+        members: [filer]
+      couple:
+        members: [mother, father]
+    tax_units:
+      tax_unit:
+        members: [filer, mother, father]
+    households:
+      household:
+        members: [filer, mother, father]
+        state_code: TX
+  output:
+    dependent_charitable_contributions_ald: [0, 300, 200]

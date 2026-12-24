@@ -1,8 +1,8 @@
 # Tests for Multnomah County Preschool for All (PFA) Personal Income Tax
-# Tax rates (2021-2026):
+# Tax rates (2021-2027):
 #   - Single/MFS: 1.5% over $125,000; 3.0% over $250,000
 #   - Joint/HOH/QW: 1.5% over $200,000; 3.0% over $400,000
-# Tax rates (2027+):
+# Tax rates (2028+):
 #   - Single/MFS: 2.3% over $125,000; 3.8% over $250,000
 #   - Joint/HOH/QW: 2.3% over $200,000; 3.8% over $400,000
 
@@ -68,8 +68,31 @@
     # Total: $3,000 + $3,000 = $6,000
     or_multnomah_pfa_tax: 6_000
 
-- name: 2027 rate increase - single filer first bracket (2027, single, $175,000 income)
+- name: Rates before the increase still apply in 2027 (single, $175,000 income)
   period: 2027
+  input:
+    state_code: OR
+    county_str: MULTNOMAH_COUNTY_OR
+    or_taxable_income: 175_000
+    filing_status: SINGLE
+  output:
+    # The county moved the increase from January 1, 2027 to January 1, 2028.
+    # Tax = ($175,000 - $125,000) x 1.5% = $750
+    or_multnomah_pfa_tax: 750
+
+- name: Rates before the increase still apply in 2027 (joint, $500,000 income)
+  period: 2027
+  input:
+    state_code: OR
+    county_str: MULTNOMAH_COUNTY_OR
+    or_taxable_income: 500_000
+    filing_status: JOINT
+  output:
+    # $200,000 x 1.5% + $100,000 x 3.0% = $3,000 + $3,000 = $6,000
+    or_multnomah_pfa_tax: 6_000
+
+- name: 2028 rate increase - single filer first bracket (2028, single, $175,000 income)
+  period: 2028
   input:
     state_code: OR
     county_str: MULTNOMAH_COUNTY_OR
@@ -80,8 +103,8 @@
     # Tax = $50,000 x 2.3% = $1,150
     or_multnomah_pfa_tax: 1_150
 
-- name: 2027 rate increase - single filer second bracket (2027, single, $300,000 income)
-  period: 2027
+- name: 2028 rate increase - single filer second bracket (2028, single, $300,000 income)
+  period: 2028
   input:
     state_code: OR
     county_str: MULTNOMAH_COUNTY_OR
@@ -92,6 +115,56 @@
     # Second bracket: ($300,000 - $250,000) x 3.8% = $50,000 x 0.038 = $1,900
     # Total: $2,875 + $1,900 = $4,775
     or_multnomah_pfa_tax: 4_775
+
+- name: 2028 rate increase - joint filer second bracket (2028, joint, $500,000 income)
+  period: 2028
+  input:
+    state_code: OR
+    county_str: MULTNOMAH_COUNTY_OR
+    or_taxable_income: 500_000
+    filing_status: JOINT
+  output:
+    # $200,000 x 2.3% + $100,000 x 3.8% = $4,600 + $3,800 = $8,400
+    or_multnomah_pfa_tax: 8_400
+
+- name: 2028 rate increase - every other filing status (2028, $500,000 income)
+  period: 2028
+  input:
+    people:
+      separate: {age: 40}
+      head_of_household: {age: 40}
+      surviving_spouse: {age: 40}
+    tax_units:
+      separate:
+        members: [separate]
+        filing_status: SEPARATE
+        or_taxable_income: 500_000
+      head_of_household:
+        members: [head_of_household]
+        filing_status: HEAD_OF_HOUSEHOLD
+        or_taxable_income: 500_000
+      surviving_spouse:
+        members: [surviving_spouse]
+        filing_status: SURVIVING_SPOUSE
+        or_taxable_income: 500_000
+    households:
+      separate:
+        members: [separate]
+        state_code: OR
+        county_str: MULTNOMAH_COUNTY_OR
+      head_of_household:
+        members: [head_of_household]
+        state_code: OR
+        county_str: MULTNOMAH_COUNTY_OR
+      surviving_spouse:
+        members: [surviving_spouse]
+        state_code: OR
+        county_str: MULTNOMAH_COUNTY_OR
+  output:
+    # Separate filers use the single thresholds:
+    # $125,000 x 2.3% + $250,000 x 3.8% = $2,875 + $9,500 = $12,375
+    # The other two use the joint thresholds: $4,600 + $3,800 = $8,400
+    or_multnomah_pfa_tax: [12_375, 8_400, 8_400]
 
 - name: Head of Household uses joint thresholds (2024, head_of_household, $300,000 income)
   period: 2024
@@ -117,3 +190,59 @@
     # Washington County resident - PFA tax does not apply
     # Tax = $0
     or_multnomah_pfa_tax: 0
+
+- name: Oregon itemized deductions put a filer at the Multnomah County threshold
+  period: 2026
+  input:
+    state_code: OR
+    county_str: MULTNOMAH_COUNTY_OR
+    filing_status: SINGLE
+    or_agi: 128_910
+    or_standard_deduction: 2_910
+    or_itemized_deductions: 3_910
+    tax_unit_itemizes: false
+    charitable_deduction_for_non_itemizers: 1_000
+  output:
+    # 3,910 exceeds the 2,910 standard deduction, so Oregon picks itemized deductions.
+    # 128,910 - 3,910 = 125,000. There is no excess to tax.
+    or_deductions: 3_910
+    or_taxable_income: 125_000
+    or_multnomah_pfa_tax: 0
+
+- name: Federal non-itemizer charity lowers Multnomah County tax by 15
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    county_str: MULTNOMAH_COUNTY_OR
+    filing_status: SINGLE
+    or_agi: 129_910
+    or_standard_deduction: 2_910
+    or_itemized_deductions: 625
+    tax_unit_itemizes: false
+    charitable_deduction_for_non_itemizers: 1_000
+  output:
+    # 129,910 - (2,910 + 1,000) = 126,000.
+    # (126,000 - 125,000) x 1.5% = 15, down from 2,000 x 1.5% = 30.
+    or_taxable_income: 126_000
+    or_multnomah_pfa_tax: 15
+
+- name: Oregon compares its deduction lines before charity at the PFA threshold
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    county_str: MULTNOMAH_COUNTY_OR
+    filing_status: SINGLE
+    employment_income: 128_910
+    or_agi: 128_910
+    or_standard_deduction: 2_910
+    or_itemized_deductions: 3_500
+    tax_unit_itemizes: false
+    charitable_deduction_for_non_itemizers: 1_000
+  output:
+    # 3,500 > 2,910, so Oregon picks itemized (3,500) without adding 1,000.
+    # 128,910 - 3,500 = 125,410; (125,410 - 125,000) x 1.5% = 6.15.
+    or_deductions: 3_500
+    or_taxable_income: 125_410
+    or_multnomah_pfa_tax: 6.15

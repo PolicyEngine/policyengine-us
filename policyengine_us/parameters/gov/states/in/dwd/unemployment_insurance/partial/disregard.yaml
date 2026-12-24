@@ -1,0 +1,18 @@
+description: Indiana disregards this amount of weekly earnings when calculating partial benefits under the Unemployment Insurance program.
+
+values:
+  2023-07-01: 100
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Indiana UI weekly earnings disregard
+  reference:
+    - title: Indiana Code § 22-4-5-1(b), 2026 compilation
+      href: https://iga.in.gov/ic/2026/Title_22/Article_4/Chapter_5.pdf#page=1
+    - title: Indiana HEA 1451 (2023), Section 1
+      href: https://iga.in.gov/pdf-documents/123/2023/house/bills/HB1451/HB1451.04.ENRS.pdf#page=2
+    - title: Indiana DWD Unemployment Insurance Claimant Handbook
+      href: https://www.in.gov/dwd/files/Claimant_Handbook%20early%20July%202026.pdf#page=20
+    - title: "Indiana DWD Unemployment Insurance Employer Handbook #page 67-68"
+      href: https://www.in.gov/dwd/files/Employer_Handbook.pdf#page=67

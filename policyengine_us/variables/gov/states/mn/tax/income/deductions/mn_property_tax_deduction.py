@@ -22,11 +22,17 @@ class mn_property_tax_deduction(Variable):
         return tax_unit("capped_property_taxes", period)
 
     def formula_2019(tax_unit, period, parameters):
-        property_taxes = add(
-            tax_unit, period, ["real_estate_taxes", "mn_personal_property_taxes"]
+        real_estate_taxes = add(tax_unit, period, ["real_estate_taxes"])
+        # Schedule M1SA line 6 covers personal property taxes paid by the
+        # filers. A dependent's payment belongs on their own return.
+        personal_property_taxes = tax_unit_non_dep_sum(
+            "mn_personal_property_taxes", tax_unit, period
         )
+        property_taxes = real_estate_taxes + personal_property_taxes
         p = parameters(
             period
         ).gov.states.mn.tax.income.deductions.itemized.property_taxes
         filing_status = tax_unit("filing_status", period)
-        return min_(property_taxes, p.cap[filing_status])
+        # A net amount below zero, as when refunds exceed the taxes paid,
+        # gives no deduction rather than reducing other itemized deductions.
+        return min_(max_(property_taxes, 0), p.cap[filing_status])

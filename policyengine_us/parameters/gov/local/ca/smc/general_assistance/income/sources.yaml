@@ -11,6 +11,7 @@ values:
     - social_security
     - veterans_benefits
     - pension_income
+    - military_retirement_income
     - retirement_distributions
     - interest_income
     - dividend_income

@@ -1,0 +1,94 @@
+- name: Just below the two-quarter threshold
+  period: 2026
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 2_397.68
+    me_ui_second_high_quarter_wages: 2_397.67
+    me_ui_base_period_wages: 7_193.04
+  output:
+    me_ui_monetarily_eligible: false
+- name: At both wage thresholds
+  period: 2026
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 2_397.68
+    me_ui_second_high_quarter_wages: 2_397.68
+    me_ui_base_period_wages: 7_193.04
+  output:
+    me_ui_monetarily_eligible: true
+- name: One quarter does not satisfy two-quarter rule
+  period: 2026
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 8_000
+    me_ui_second_high_quarter_wages: 0
+    me_ui_base_period_wages: 8_000
+  output:
+    # Only one quarter reaches $2,397.68.
+    me_ui_monetarily_eligible: false
+- name: Above the June 2026 thresholds
+  period: 2027
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 2_498.25
+    me_ui_second_high_quarter_wages: 2_498.25
+    me_ui_base_period_wages: 7_494.73
+  output:
+    # Period 2027 reads the June 2026 thresholds: $2,498.24 and $7,494.72.
+    me_ui_monetarily_eligible: true
+- name: Second quarter below the June 2026 threshold
+  period: 2027
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 8_000
+    me_ui_second_high_quarter_wages: 2_498.23
+    me_ui_base_period_wages: 12_000
+  output:
+    me_ui_monetarily_eligible: false
+- name: Base-period wages below the June 2026 threshold
+  period: 2027
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 3_000
+    me_ui_second_high_quarter_wages: 3_000
+    me_ui_base_period_wages: 7_494.71
+  output:
+    me_ui_monetarily_eligible: false
+- name: Above the June 2024 thresholds
+  period: 2025
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 2_289.35
+    me_ui_second_high_quarter_wages: 2_289.35
+    me_ui_base_period_wages: 6_868.03
+  output:
+    # Period 2025 reads the June 2024 thresholds: $2,289.34 and $6,868.02.
+    me_ui_monetarily_eligible: true
+- name: Base-period wages below the June 2024 threshold
+  period: 2025
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 3_000
+    me_ui_second_high_quarter_wages: 3_000
+    me_ui_base_period_wages: 6_868.01
+  output:
+    me_ui_monetarily_eligible: false
+- name: Above the June 2023 thresholds
+  period: 2024
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 2_207.43
+    me_ui_second_high_quarter_wages: 2_207.43
+    me_ui_base_period_wages: 6_622.27
+  output:
+    # Period 2024 reads the June 2023 thresholds: $2,207.42 and $6,622.26.
+    me_ui_monetarily_eligible: true
+- name: Second quarter below the June 2023 threshold
+  period: 2024
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 8_000
+    me_ui_second_high_quarter_wages: 2_207.41
+    me_ui_base_period_wages: 12_000
+  output:
+    me_ui_monetarily_eligible: false
