@@ -19,7 +19,8 @@ class tax_filer_provides_over_half_of_support(Variable):
     costs are support from every source, including the person's own money spent
     on it, but not the scholarships of a filer's child who is a student (IRC
     152(f)(5)). If only the filer's payments are entered, the model compares
-    them with estimated_care_and_support_costs.
+    them with estimated_care_and_support_costs. If a person has both a share
+    and dollar amounts, a share above zero wins.
 
     If no support figure is entered, the model treats the test as met. The
     estimate says what support costs, not who pays for it. The person's
@@ -54,11 +55,16 @@ class tax_filer_provides_over_half_of_support(Variable):
         threshold = parameters(period).gov.irs.dependent.support_share
         reported_costs = person("care_and_support_costs", period)
         estimated_costs = person("estimated_care_and_support_costs", period)
-        costs = where(reported_costs > 0, reported_costs, estimated_costs)
         payments = person("care_and_support_payments_from_tax_filer", period)
-        share = person("share_of_care_and_support_costs_paid_by_tax_filer", period)
+        share = person(
+            "effective_share_of_care_and_support_costs_paid_by_tax_filer", period
+        )
         has_figures = (share > 0) | (reported_costs > 0) | (payments > 0)
-        over_half = where(share > 0, share > threshold, payments > threshold * costs)
+        # Without a share, the payments are zero or the costs aren't entered, so
+        # only then does the estimate stand in for the costs.
+        over_half = where(
+            share > 0, share > threshold, payments > threshold * estimated_costs
+        )
         # IRC 152(d)(3)(A): an agreement needs that no one person contributed
         # over half, so an estimate of the costs can't show that the filer did.
         under_agreement = person("is_claimed_under_multiple_support_agreement", period)

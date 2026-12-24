@@ -135,3 +135,56 @@
     # Payments and costs both grow with the CPI-U, so the shares stay 48% and
     # 52%. The exemption needs at least half.
     az_parents_grandparents_exemption: [0, 10_000]
+
+- name: A share entered for one parent leaves the other parent's dollar amounts in effect
+  period: 2024
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true}
+      parent_with_amounts:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: 5_200
+        care_and_support_costs: 10_000
+      person_with_share:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        share_of_care_and_support_costs_paid_by_tax_filer: 0.4
+    tax_units:
+      unit: {members: [filer, parent_with_amounts, person_with_share]}
+    households:
+      home: {members: [filer, parent_with_amounts, person_with_share], state_code: AZ}
+  output:
+    # 5,200 / 10,000 = 52%, and the exemption needs at least half.
+    # The other person's 40% doesn't change that.
+    az_parents_grandparents_exemption: [0, 10_000, 0]
+
+- name: A share entered in one household leaves another household's dollar amounts in effect
+  period: 2024
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true}
+      other_filer: {age: 45, is_tax_unit_head: true}
+      parent_with_amounts:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: 5_200
+        care_and_support_costs: 10_000
+      person_with_share:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        share_of_care_and_support_costs_paid_by_tax_filer: 0.4
+    tax_units:
+      unit: {members: [filer, parent_with_amounts]}
+      other_unit: {members: [other_filer, person_with_share]}
+    households:
+      home: {members: [filer, parent_with_amounts], state_code: AZ}
+      other_home: {members: [other_filer, person_with_share], state_code: AZ}
+  output:
+    # 5,200 / 10,000 = 52%, and the exemption needs at least half.
+    # The other person's 40% doesn't change that.
+    az_parents_grandparents_exemption: [0, 0, 10_000, 0]
