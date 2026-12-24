@@ -826,7 +826,8 @@
     eitc_child_count: 1
     # IRC 32(b) at $18,000 gives the two-child maximum with both IDs.
     md_federal_eitc_without_ssn_requirement: 7_152
-    # 10-704(c)(1)-(2). $41 against tax + (45% x $7,152 - $41).
+    # 10-704(c)(2). 45% x $7,152, all refunded: $18,000 is below the $23,625
+    # filing level, so 10-809(1) charges no tax.
     md_eitc: 3_218.40
 
 - name: Maryland SSN nonfiler with a supplied zero claims the childless credit
@@ -843,9 +844,29 @@
     tax_unit_is_filer: false
     eitc: 0
   output:
-    # 10-704(c)(3), (d)(1). 100% x $649 and min($649 x 0.32, $110.40).
+    # 10-704(c)(3). 100% x $649. Under 10-809(1) a filer below the $15,750
+    # filing level owes no county tax for (d) to offset.
     md_eitc: 649
-    md_local_eitc: 110.40
+    md_local_eitc: 0
+
+- name: Maryland SSN nonfiler above the filing level with a supplied zero claims both credits
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    county_str: BALTIMORE_CITY_MD
+    age: 30
+    employment_income: 17_000
+    ssn_card_type: CITIZEN
+    has_tin: true
+    takes_up_eitc: true
+    tax_unit_is_filer: false
+    eitc: 0
+  output:
+    # $649 - 7.65% x ($17,000 - $10,620) = $160.93 allowable.
+    # 10-704(c)(3) and (d)(1). 100% x $160.93 and $160.93 x 0.32.
+    md_eitc: 160.93
+    md_local_eitc: 51.50
 
 - name: Maryland SSN parent with a supplied zero claims the allowable credit
   period: 2025
@@ -872,9 +893,10 @@
         state_code: MD
         county_str: BALTIMORE_CITY_MD
   output:
-    # 10-704(c)(1)-(2), (d)(1). 45% x $4,328 and min($4,328 x 0.32, $28.80).
+    # 10-704(c)(2). 45% x $4,328. Under 10-809(1) a parent below the $23,625
+    # filing level owes no county tax for (d) to offset.
     md_eitc: 1_947.60
-    md_local_eitc: 28.80
+    md_local_eitc: 0
 
 - name: Maryland spouses filing jointly without a joint federal return
   period: 2025
@@ -987,11 +1009,12 @@
         county_str: BALTIMORE_CITY_MD
   output:
     # IRC 32(d)(2)(B) does not treat this parent as married, so 32(d)(1)
-    # requires no joint return. 45% x $4,328 and the $28.80 city tax.
+    # requires no joint return. 45% x $4,328. The parent is below the $23,625
+    # filing level, so there is no city tax to offset (10-809(1)).
     eitc: 0
     md_federal_eitc_without_ssn_requirement: 4_328
     md_eitc: 1_947.60
-    md_local_eitc: 28.80
+    md_local_eitc: 0
 
 - name: Maryland separated parent whose spouse lived in the home during the last six months
   period: 2025

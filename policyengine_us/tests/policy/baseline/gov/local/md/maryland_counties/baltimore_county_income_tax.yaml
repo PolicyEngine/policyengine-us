@@ -1,3 +1,5 @@
+# These cases set taxable income directly, so they also set md_must_file: a filer
+# below the Maryland filing level owes no county tax.
 - name: Baltimore County income tax - $50,000 income (2021)
   period: 2021
   absolute_error_margin: 1
@@ -5,6 +7,7 @@
     state_code_str: MD
     county_str: BALTIMORE_COUNTY_MD
     md_taxable_income: 50_000
+    md_must_file: true
   output:
     # 50,000 * 0.032 = 1,600
     md_local_income_tax_before_credits: 1_600
@@ -16,6 +19,7 @@
     state_code_str: MD
     county_str: BALTIMORE_COUNTY_MD
     md_taxable_income: 100_000
+    md_must_file: true
   output:
     # 100,000 * 0.032 = 3,200
     md_local_income_tax_before_credits: 3_200

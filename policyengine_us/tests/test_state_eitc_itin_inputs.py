@@ -183,13 +183,16 @@ def test_filing_count_and_deadline_inputs_with_supplied_neighbor():
         np.testing.assert_allclose(alone, expected, atol=0.01)
 
     # 10-704(c)-(d), 5219-S(1-A), (7). The two-child maximum is $7,152.
-    for state, expected in (("MD", [3218.40, 54.40]), ("ME", [1788])):
+    for state, expected in (("MD", [3218.40, 0]), ("ME", [1788])):
         parent = dict(household(state, 35, "SSN", ["SSN", "ITIN"]), wages=18_000)
         for count in (1, None):
             check(parent, expected, filer=True, eitc=4328, count=count)
     # 10-704(c)-(d) and IRC 32(d)(1). The couple needs a joint return.
-    check(household("MD", 30, "SSN"), [649, 110.40])
-    check(dict(household("MD", 35, "SSN", ["SSN"]), wages=14_000), [1947.60, 28.80])
+    # 10-809(1) charges no county tax below the filing level ($15,750 single),
+    # so only the $17,000 filer has a county credit: 32% x $160.93.
+    check(household("MD", 30, "SSN"), [649, 0])
+    check(dict(household("MD", 30, "SSN"), wages=17_000), [160.93, 51.50])
+    check(dict(household("MD", 35, "SSN", ["SSN"]), wages=14_000), [1947.60, 0])
     check(couple, [0, 0], eitc=None)
     check(couple, [1947.60, 0], filer=True, eitc=None)
     # 5219-S(1), (5)-(7). Only the age expansion bypasses filing.

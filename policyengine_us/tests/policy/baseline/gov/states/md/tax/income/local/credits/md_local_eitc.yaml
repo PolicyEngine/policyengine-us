@@ -45,6 +45,9 @@
   output:
     md_local_eitc: 0
 
+# These filers earn more than the Maryland filing level ($12,400 in 2020,
+# $12,950 in 2022, $15,750 in 2025). Below it 10-809(1) charges no county tax,
+# so the county credit has nothing to offset.
 - name: Baltimore City ITIN filer aged 22 claims the local EITC (2020)
   period: 2020
   absolute_error_margin: 0.01
@@ -52,13 +55,15 @@
     state_code: MD
     county_str: BALTIMORE_CITY_MD
     age: 22
-    employment_income: 10_000
+    employment_income: 13_000
     ssn_card_type: NONE
     has_tin: true
     takes_up_eitc: true
   output:
-    # 10-704(c)(3)(i) and (d)(1). min($445.435 x 10 x 0.032, $169.60).
-    md_local_eitc: 142.54
+    # 10-704(c)(3)(i) and (d)(1). Federal amount in the phase-out:
+    # $538 - 7.65% x ($13,000 - $8,790) = $215.94, x 10 x 0.032 = $69.10,
+    # below the county tax.
+    md_local_eitc: 69.10
 
 - name: Baltimore City ITIN filer aged 22 claims the local EITC (2022)
   period: 2022
@@ -67,13 +72,15 @@
     state_code: MD
     county_str: BALTIMORE_CITY_MD
     age: 22
-    employment_income: 10_000
+    employment_income: 14_000
     ssn_card_type: NONE
     has_tin: true
     takes_up_eitc: true
   output:
-    # 10-704(c)(3)(i) and (d)(1). min($495.74 x 10 x 0.032, $166.40).
-    md_local_eitc: 158.64
+    # 10-704(c)(3)(i) and (d)(1). Federal amount in the phase-out:
+    # $560 - 7.65% x ($14,000 - $9,160) = $189.74, x 10 x 0.032 = $60.72,
+    # below the county tax.
+    md_local_eitc: 60.72
 
 - name: Baltimore City ITIN filer aged 22 claims the local EITC (2025)
   period: 2025
@@ -82,13 +89,15 @@
     state_code: MD
     county_str: BALTIMORE_CITY_MD
     age: 22
-    employment_income: 10_000
+    employment_income: 17_000
     ssn_card_type: NONE
     has_tin: true
     takes_up_eitc: true
   output:
-    # 10-704(c)(3)(i) and (d)(1). min($649 x 10 x 0.032, $110.40).
-    md_local_eitc: 110.40
+    # 10-704(c)(3)(i) and (d)(1). Federal amount in the phase-out:
+    # $649 - 7.65% x ($17,000 - $10,620) = $160.93, x 10 x 0.032 = $51.50,
+    # below the county tax.
+    md_local_eitc: 51.50
 
 - name: Baltimore City SSN filer aged 22 claims the local EITC (2025)
   period: 2025
@@ -97,13 +106,15 @@
     state_code: MD
     county_str: BALTIMORE_CITY_MD
     age: 22
-    employment_income: 10_000
+    employment_income: 17_000
     ssn_card_type: CITIZEN
     has_tin: true
     takes_up_eitc: true
   output:
-    # 10-704(c)(3)(i) and (d)(1). min($649 x 10 x 0.032, $110.40).
-    md_local_eitc: 110.40
+    # 10-704(c)(3)(i) and (d)(1). Federal amount in the phase-out:
+    # $649 - 7.65% x ($17,000 - $10,620) = $160.93, x 10 x 0.032 = $51.50,
+    # below the county tax.
+    md_local_eitc: 51.50
 
 - name: Baltimore City ITIN filer aged 30 declines the local EITC (2025)
   period: 2025
@@ -112,13 +123,13 @@
     state_code: MD
     county_str: BALTIMORE_CITY_MD
     age: 30
-    employment_income: 10_000
+    employment_income: 17_000
     ssn_card_type: NONE
     has_tin: true
     takes_up_eitc: false
   output:
-    # 10-704(c)(3)(i) and (d)(1). min($0 x 10 x 0.032, $110.40) without take-up.
-    md_local_eitc: 0.00
+    # 10-704(d)(1). $0 x 10 x 0.032 without take-up.
+    md_local_eitc: 0
 
 - name: Baltimore City ITIN filer aged 30 claims the local EITC (2025)
   period: 2025
@@ -127,10 +138,12 @@
     state_code: MD
     county_str: BALTIMORE_CITY_MD
     age: 30
-    employment_income: 10_000
+    employment_income: 17_000
     ssn_card_type: NONE
     has_tin: true
     takes_up_eitc: true
   output:
-    # 10-704(c)(3)(i) and (d)(1). min($649 x 10 x 0.032, $110.40).
-    md_local_eitc: 110.40
+    # 10-704(c)(3)(i) and (d)(1). Federal amount in the phase-out:
+    # $649 - 7.65% x ($17,000 - $10,620) = $160.93, x 10 x 0.032 = $51.50,
+    # below the county tax.
+    md_local_eitc: 51.50

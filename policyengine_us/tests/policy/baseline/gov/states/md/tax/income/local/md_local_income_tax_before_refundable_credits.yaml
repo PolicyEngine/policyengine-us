@@ -17,6 +17,9 @@
     state_code_str: MD
     county_str: BALTIMORE_CITY_MD
     md_taxable_income: 50_000
+    # A filer below the Maryland filing level owes no tax, so the case also says
+    # that a return is due.
+    md_must_file: true
     md_federal_eitc_without_ssn_requirement: 0
   output:
     # 50,000 * 0.032 = 1,600, no local credits
@@ -29,6 +32,9 @@
     state_code_str: MD
     county_str: BALTIMORE_CITY_MD
     md_taxable_income: 14_000
+    # A filer below the Maryland filing level owes no tax, so the case also says
+    # that a return is due.
+    md_must_file: true
     md_federal_eitc_without_ssn_requirement: 5_000
   output:
     # Local tax: 14,000 * 0.032 = 448

@@ -1,6 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states._ui_wage_records import (
+    reaches_multiple,
     ui_wage_record_fits,
+    whole_cents,
 )
 from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_start_day import (
     read_at_benefit_year_start,
@@ -53,8 +55,10 @@ class wy_ui_monetarily_eligible(Variable):
         )
         # Base period wages of 1.4 times high quarter wages cannot come from a
         # single quarter, so this test also covers the DWS two-quarter rule.
-        meets_high_quarter_test = (
-            base_period_wages >= high_quarter_wages * p.high_quarter_multiplier
+        meets_high_quarter_test = reaches_multiple(
+            whole_cents(base_period_wages),
+            p.high_quarter_multiplier,
+            whole_cents(high_quarter_wages),
         )
         received_prior_benefits = person(
             "wy_ui_received_benefits_in_prior_benefit_year", period
