@@ -1,3 +1,11 @@
+## [2.270.0] - 2026-12-24
+
+### Added
+
+- Apply Hawaii's requalifying wage test for a later unemployment insurance benefit year.
+- Apply West Virginia's requalifying wage test for a later unemployment insurance benefit year.
+
+
 ## [2.269.0] - 2026-12-24
 
 ### Added
