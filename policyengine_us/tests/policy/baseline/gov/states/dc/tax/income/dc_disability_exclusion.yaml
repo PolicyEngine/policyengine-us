@@ -190,8 +190,8 @@
 
 - name: A married filer who files a separate return gets no exclusion
   # The single filer has the same income and gets min(6,000, 5,200) = 5,200,
-  # as 10,000 is under 15,000. The separated head of household is still
-  # married and does not file a joint return.
+  # as 10,000 is under 15,000. So does a head of household living apart from
+  # a spouse, whom 26 U.S.C. 7703(b) treats as not married.
   period: 2025
   input:
     people:
@@ -232,7 +232,7 @@
       b: {members: [separate], state_code: DC}
       c: {members: [separated_head], state_code: DC}
   output:
-    dc_disability_exclusion: [5_200, 0, 0]
+    dc_disability_exclusion: [5_200, 0, 5_200]
 
 - name: Spouses who file separately on the same D.C. return give up the exclusion
   # Each spouse has 9,000 of wages. Line 4 is the head's 5,000. Line 9:
@@ -269,3 +269,41 @@
     # The couple picks the smaller tax, the joint 400.
     dc_files_separately: false
     dc_income_tax_before_credits: 400
+
+- name: Spouses file separately on the same D.C. return when that beats the exclusion
+  # Line 4: 5,200 + 5,200 = 10,400. Line 9: 24,000 - 15,000 = 9,000. Line 10:
+  # 1,400, on a joint return only.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        employment_income: 14_000
+        retired_on_total_disability: true
+        total_disability_payments: 6_000
+      spouse:
+        is_tax_unit_spouse: true
+        age: 50
+        employment_income: 10_000
+        retired_on_total_disability: true
+        total_disability_payments: 6_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        dc_deduction_joint: 4_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: DC
+  output:
+    dc_disability_exclusion: [700, 700]
+    # Joint: 24,000 - 1,400 - 4,000 = 18,600. 400 + 6% of 8,600 = 916.
+    dc_income_tax_before_credits_joint: 916
+    # Separately, without the exclusion: the head takes the whole 4,000
+    # deduction, so each spouse has 10,000 taxed at 4% = 400.
+    dc_taxable_income_indiv: [10_000, 10_000]
+    dc_income_tax_before_credits_indiv: 800
+    dc_files_separately: true
+    dc_income_tax_before_credits: 800

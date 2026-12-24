@@ -96,3 +96,24 @@
     dc_disabled_exclusion_subtraction: [0, 0]
     dc_income_subtractions: [0, 0]
     dc_taxable_income_joint: 7_500
+
+- name: An exclusion supplied for a dependent is not subtracted
+  period: 2025
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+      child:
+        is_tax_unit_dependent: true
+        age: 10
+        dc_disabled_exclusion_subtraction: 10_000
+    tax_units:
+      tax_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: DC
+  output:
+    dc_income_subtractions: [0, 0]

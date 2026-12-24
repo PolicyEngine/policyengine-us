@@ -9,7 +9,9 @@ class dc_disabled_exclusion_subtraction(Variable):
     documentation = (
         "D.C. Code 47-1803.02(a)(2)(V): up to $10,000 of a disabled person's "
         "own income, if household adjusted gross income is less than "
-        "$100,000. Own income is the person's federal gross income. A tax "
+        "$100,000. Own income is the person's federal gross income less what "
+        "other D.C. subtractions already took, such as taxable Social "
+        "Security, so no income is excluded twice. A tax "
         "unit dependent's income is on their own return, so their amount here "
         "is zero. The Social Security Administration's finding is read from "
         "is_permanently_and_totally_disabled. No input marks railroad "
@@ -29,7 +31,8 @@ class dc_disabled_exclusion_subtraction(Variable):
     defined_for = StateCode.DC
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.dc.tax.income.subtractions.disabled_exclusion
+        p_subtractions = parameters(period).gov.states.dc.tax.income.subtractions
+        p = p_subtractions.disabled_exclusion
         # The law lists the ways to qualify with "or": a person "who has been
         # determined to have a permanent and total disability by the Social
         # Security Administration, is receiving Supplemental Security Income
@@ -48,5 +51,18 @@ class dc_disabled_exclusion_subtraction(Variable):
             "adjusted_gross_income", period
         ) + person("dependent_adjusted_gross_income", period)
         income_eligible = person.household.sum(agi) < p.income_limit
-        capped_income = min_(person("irs_gross_income", period), p.amount)
+        # The person's own income that no other D.C. subtraction already took.
+        # Nothing in the law clearly allows the same income to be excluded
+        # twice.
+        already_subtracted = add(
+            person,
+            period,
+            [
+                source
+                for source in p_subtractions.sources
+                if source != "dc_disabled_exclusion_subtraction"
+            ],
+        )
+        own_income = person("irs_gross_income", period) - max_(0, already_subtracted)
+        capped_income = clip(own_income, 0, p.amount)
         return (is_disabled | gets_ssi_or_ssdi) * income_eligible * capped_income

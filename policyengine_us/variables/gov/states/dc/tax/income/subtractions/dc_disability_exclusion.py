@@ -41,14 +41,10 @@ class dc_disability_exclusion(Variable):
             & person("retired_on_total_disability", period)
         )
         # "If you are married or registered domestic partners, you are filing
-        # a joint return": no separate return, and no head of household return
-        # by a spouse who is separated but still married.
+        # a joint return". A head of household living apart from a spouse is
+        # treated as not married (26 U.S.C. 7703(b)), so stays eligible.
         filing_status = tax_unit("filing_status", period)
-        status = filing_status.possible_values
-        separated = tax_unit.any(filer & person("is_separated", period))
-        married_not_joint = (filing_status == status.SEPARATE) | (
-            (filing_status != status.JOINT) & separated
-        )
+        married_not_joint = filing_status == filing_status.possible_values.SEPARATE
         disability_payments = person("total_disability_payments", period)
         # Up to $5,200 per disabled person.
         capped_disability_payments = eligible * min_(disability_payments, p.cap)
