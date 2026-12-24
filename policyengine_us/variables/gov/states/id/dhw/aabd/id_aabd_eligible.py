@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
+    supplement_ssi,
+)
 from policyengine_us.variables.gov.states.id.dhw.aabd.id_aabd_living_arrangement import (
     IDAAbdLivingArrangement,
 )
@@ -16,11 +19,13 @@ class id_aabd_eligible(Variable):
     )
 
     def formula(person, period, parameters):
-        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+        receives_ssi = (supplement_ssi(person, period, parameters) > 0) | person(
+            "receives_ssi", period
+        )
         la = person("id_aabd_living_arrangement", period)
         LA = IDAAbdLivingArrangement
         # Nursing facility residents excluded (Section 501)
-        federal_la = person("ssi_federal_living_arrangement", period)
+        federal_la = person("ssi_state_supplement_living_arrangement", period)
         not_in_medical = (
             federal_la != federal_la.possible_values.MEDICAL_TREATMENT_FACILITY
         )

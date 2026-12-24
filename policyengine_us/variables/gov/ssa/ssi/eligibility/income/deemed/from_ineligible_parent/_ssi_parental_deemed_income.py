@@ -28,6 +28,9 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_parental_deeming_child import (
     _ssi_parental_deeming_child,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status.ssi_federal_living_arrangement import (
+    SSIFederalLivingArrangement,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status.is_ssi_ineligible_parent import (
     _ssi_ineligible_parent,
 )
@@ -92,8 +95,16 @@ def ssi_parental_deemed_income(
     federal_children = deeming_children is None
     if federal_children:
         # 42 USC 1382c(f)(2)(B) waives both income and resource deeming.
-        deeming_children = _ssi_parental_deeming_child(person, year) & ~person(
-            "ssi_resource_deeming_waiver", period
+        # 20 CFR 416.1165(g)(6): "we do not deem your ineligible parent's
+        # income to you" once the $30 facility rate applies.
+        arrangement = person("ssi_federal_living_arrangement", period)
+        on_facility_rate = (
+            arrangement == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY
+        )
+        deeming_children = (
+            _ssi_parental_deeming_child(person, year)
+            & ~person("ssi_resource_deeming_waiver", period)
+            & ~on_facility_rate
         )
         parental_allowance = add(tax_unit, period, ["ssi_ineligible_parent_allocation"])
     else:

@@ -81,7 +81,7 @@ class or_ssp(Variable):
         # hospitals, and OSIPM-EPD residents are not excluded. A temporary
         # absence from community-based care pays only the room and board
         # payment.
-        arrangement = person("ssi_federal_living_arrangement", period)
+        arrangement = person("ssi_state_supplement_living_arrangement", period)
         nursing_facility = (
             arrangement == arrangement.possible_values.MEDICAL_TREATMENT_FACILITY
         ) & receives_ssi

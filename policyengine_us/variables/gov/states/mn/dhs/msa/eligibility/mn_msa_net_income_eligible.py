@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
+    supplement_ssi,
+    supplement_ssi_rate,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
 )
@@ -40,9 +44,9 @@ class mn_msa_net_income_eligible(Variable):
             arrangement == LA.COUPLE_LIVING_WITH_OTHERS
         )
         is_medicaid_facility = arrangement == LA.MEDICAID_FACILITY
-        ssi = person("ssi", period)
+        ssi = supplement_ssi(person, period, parameters)
         receives_ssi = ssi > 0
-        ssi_fbr = person("ssi_amount_if_eligible", period)
+        ssi_fbr = supplement_ssi_rate(person, period, parameters)
         p = parameters(period).gov.ssa.ssi.income.exclusions
         disregard = where(is_medicaid_facility, 0, p.general)
         # Minn. Stat. 256D.435 subd. 4a gives MSA the income exclusions "used

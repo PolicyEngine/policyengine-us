@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
+    supplement_ssi,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
 )
@@ -25,11 +28,13 @@ class wa_ssp_payment_category(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.wa.dshs.ssp
-        base_eligible = (person("ssi", period) > 0) | person("receives_ssi", period)
+        base_eligible = (supplement_ssi(person, period, parameters) > 0) | person(
+            "receives_ssi", period
+        )
 
         # SDX code D (medical treatment facility) maps to MEDICAL_INSTITUTION;
         # codes A/B/C (community living) map to STANDARD via the categorical paths.
-        living_arrangement = person("ssi_federal_living_arrangement", period)
+        living_arrangement = person("ssi_state_supplement_living_arrangement", period)
         in_medical_institution = (
             living_arrangement
             == living_arrangement.possible_values.MEDICAL_TREATMENT_FACILITY

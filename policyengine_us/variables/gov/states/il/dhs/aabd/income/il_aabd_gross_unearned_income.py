@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
+    supplement_ssi,
+)
 
 
 class il_aabd_gross_unearned_income(Variable):
@@ -10,4 +13,11 @@ class il_aabd_gross_unearned_income(Variable):
     reference = "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-113.100"
     defined_for = StateCode.IL
 
-    adds = "gov.states.il.dhs.aabd.income.sources.unearned"
+    def formula(person, period, parameters):
+        sources = parameters(period).gov.states.il.dhs.aabd.income.sources.unearned
+        income = add(person, period, sources)
+        if "ssi" not in sources:
+            return income
+        # Count SSI before the $30 limit that depends on private insurance.
+        unlimited = supplement_ssi(person, period, parameters)
+        return income + (unlimited - person("ssi", period))

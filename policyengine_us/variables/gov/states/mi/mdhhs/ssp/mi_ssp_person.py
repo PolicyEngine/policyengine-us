@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
+    supplement_uncapped_ssi,
+)
 
 
 class mi_ssp_person(Variable):
@@ -30,6 +33,6 @@ class mi_ssp_person(Variable):
         # to deduct from the SSP. uncapped_ssi has definition_period=YEAR
         # but unit=USD, so the framework auto-divides by 12 when accessed
         # from this MONTH formula via period.
-        uncapped_ssi = person("uncapped_ssi", period)
+        uncapped_ssi = supplement_uncapped_ssi(person, period, parameters)
         reduction = max_(0, -uncapped_ssi)
         return max_(0, base_amount - reduction)

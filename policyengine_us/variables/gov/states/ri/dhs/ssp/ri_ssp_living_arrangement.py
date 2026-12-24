@@ -44,7 +44,7 @@ class ri_ssp_living_arrangement(Variable):
     """
 
     def formula(person, period, parameters):
-        federal = person("ssi_federal_living_arrangement", period)
+        federal = person("ssi_state_supplement_living_arrangement", period)
         # Category D is used with federal living arrangement A only (POMS SI
         # BOS01415.012 B.1), so a Title XIX facility resident is Category E.
         # Certified residents are in federal arrangement A, so certified care

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
+    supplement_uncapped_ssi,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
 )
@@ -13,7 +16,7 @@ class ma_state_supplement(Variable):
     reference = "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-327-330"
 
     def formula(person, period, parameters):
-        uncapped_ssi = person("uncapped_ssi", period)
+        uncapped_ssi = supplement_uncapped_ssi(person, period, parameters)
         reduction_after_ssi = max_(0, -uncapped_ssi)
         maximum_ss = person("ma_maximum_state_supplement", period)
         state_supplement = max_(0, maximum_ss - reduction_after_ssi)

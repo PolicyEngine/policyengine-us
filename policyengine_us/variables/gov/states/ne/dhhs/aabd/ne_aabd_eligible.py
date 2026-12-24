@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
+    supplement_ssi,
+)
 
 
 class ne_aabd_eligible(Variable):
@@ -12,10 +15,12 @@ class ne_aabd_eligible(Variable):
         "https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/ne.pdf#page=1",
     )
 
-    def formula(person, period):
+    def formula(person, period, parameters):
         # Per 469 NAC 3-006.01A1, AABD-PMT requires the person to be an
         # SSI recipient. ssi > 0 already implies categorical (aged/blind/
         # disabled), resource, immigration eligibility, the federal
         # income test, and takeup -- so no separate is_ssi_eligible
         # check is needed.
-        return (person("ssi", period) > 0) | person("receives_ssi", period)
+        return (supplement_ssi(person, period, parameters) > 0) | person(
+            "receives_ssi", period
+        )

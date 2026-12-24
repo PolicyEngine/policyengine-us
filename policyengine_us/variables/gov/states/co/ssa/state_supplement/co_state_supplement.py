@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
+    supplement_ssi,
+)
 
 
 class co_state_supplement(Variable):
@@ -15,7 +18,7 @@ class co_state_supplement(Variable):
 
     def formula(person, period, parameters):
         income = person("co_state_supplement_countable_income", period)
-        ssi = person("ssi", period)
+        ssi = supplement_ssi(person, period, parameters)
         total_countable_income = ssi + income
         p = parameters(period).gov.states.co.ssa.state_supplement
         # 9 CCR 2503-5 3.548(B), 3.549(B): the grant is the standard less

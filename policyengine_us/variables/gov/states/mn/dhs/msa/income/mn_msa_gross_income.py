@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
+    supplement_ssi,
+    supplement_ssi_rate,
+)
 
 
 class mn_msa_gross_income(Variable):
@@ -45,6 +49,6 @@ class mn_msa_gross_income(Variable):
             income += min_(wages, premiums) / MONTHS_IN_YEAR
 
         # CM 0017 substitutes the full FBR for an SSI recipient's payment.
-        ssi = person("ssi", period)
-        ssi_fbr = person("ssi_amount_if_eligible", period)
+        ssi = supplement_ssi(person, period, parameters)
+        ssi_fbr = supplement_ssi_rate(person, period, parameters)
         return income + where(ssi > 0, ssi_fbr, 0)

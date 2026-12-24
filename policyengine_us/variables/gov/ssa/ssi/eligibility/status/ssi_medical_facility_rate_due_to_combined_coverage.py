@@ -7,9 +7,10 @@ class ssi_medical_facility_rate_due_to_combined_coverage(Variable):
     definition_period = MONTH
     label = "SSI medical facility rate depends on combined insurance coverage"
     documentation = (
-        "Private insurance is decisive for the federal rate. State supplements "
-        "that require Medicaid itself to pay a majority must distinguish this "
-        "case from other federal facility classifications."
+        "Private insurance is decisive for the federal rate. A state "
+        "supplement that treats residents of Medicaid-majority facilities "
+        "differently reads ssi_state_supplement_living_arrangement, which "
+        "leaves these children out."
     )
     reference = (
         "https://www.law.cornell.edu/cfr/text/20/416.414",
@@ -25,10 +26,11 @@ class ssi_medical_facility_rate_due_to_combined_coverage(Variable):
         if not p.medical_facility_combined_coverage_applies:
             return False
 
-        # Monthly age defaults to annual age without a monthly input.
+        # In the month of the 18th birthday the under-18 rule still applies
+        # (SI 00520.011 E.3), so enter monthly_age as 17 for that month.
         return (
             (
-                person("monthly_age", period)
+                person("age_in_month", period)
                 < p.medical_facility_combined_coverage_age_limit
             )
             & ~person("is_ssi_married", period.this_year)

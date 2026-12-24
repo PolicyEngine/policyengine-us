@@ -45,7 +45,7 @@ class ut_dws_ssp_eligible(Variable):
         # Not eligible: "Individuals who live in a public or private
         # institution where Medicaid pays more than 50 percent of their cost of
         # care" and "Individuals who are incarcerated".
-        arrangement = person("ssi_federal_living_arrangement", period)
+        arrangement = person("ssi_state_supplement_living_arrangement", period)
         medicaid_institution = (
             arrangement == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY
         )

@@ -46,7 +46,7 @@ class pa_ssp_living_arrangement(Variable):
     """
 
     def formula(person, period, parameters):
-        federal = person("ssi_federal_living_arrangement", period)
+        federal = person("ssi_state_supplement_living_arrangement", period)
         care_home = person("pa_ssp_care_home", period)
         care_homes = care_home.possible_values
         # Title XIX facility residents first (55 Pa. Code § 299.21(b)(3)); care

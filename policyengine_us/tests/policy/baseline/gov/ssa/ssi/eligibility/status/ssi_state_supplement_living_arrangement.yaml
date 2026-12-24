@@ -1,0 +1,498 @@
+# A child whose $30 federal rate depends on private insurance gets the state
+# supplement "that would apply to them if they were not subject to the $30
+# payment limit" (POMS SI 00520.011 C.6 and F.4). Medicaid pays 40% of the care
+# and private insurance 20%, so the federal payment is $30.
+- name: California pays a blind child in a private facility the blind supplement
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        is_blind: {2026: true}
+        is_in_medicaid_facility: {2026-03: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      child: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: CA}}
+  output:
+    # SI SF01415.110 A: federal code D, state code A. Not the $32 facility share.
+    ssi: 30
+    ca_state_supplement: 324.32
+
+- name: District of Columbia pays no Medicaid facility supplement
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        is_in_medicaid_facility: {2026-03: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      child: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: DC}}
+  output:
+    # SI PHI01415.009 A.3: code G needs Medicaid "paying more than 50%". Not $79.
+    ssi: 30
+    dc_ossp: 0
+
+- name: Hawaii pays no Medicaid institution supplement
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        is_in_medicaid_facility: {2026-03: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      child: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: HI}}
+  output:
+    # SI SF01415.210: none for a child in code D through private insurance. Not $45.
+    ssi: 30
+    hi_oss: 0
+
+- name: Iowa pays a blind child the blind supplement
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        is_blind: {2026: true}
+        is_in_medicaid_facility: {2026-03: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      child: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: IA}}
+  output:
+    # SI 01415.058 F.1, code A.
+    ssi: 30
+    ia_ssa: 22
+
+- name: Nevada pays a blind child the independent living supplement
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        is_blind: {2026: true}
+        is_in_medicaid_facility: {2026-03: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      child: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: NV}}
+  output:
+    # SI 01415.058 I.1, code A.
+    ssi: 30
+    nv_oss: 109.3
+
+- name: New Jersey pays no Medicaid institution supplement
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        is_in_medicaid_facility: {2026-03: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      child: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: NJ}}
+  output:
+    # SI 01415.058 J.1, code Z. Not $20.
+    ssi: 30
+    nj_ssp: 0
+
+- name: Utah pays the Workforce Services supplement to a child who shares a home
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        is_in_medicaid_facility: {2026-03: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+      parent:
+        age: {2026: 40}
+    marital_units:
+      child: {members: [child]}
+      parent: {members: [parent]}
+    households:
+      home: {members: [child, parent], state_code: {2026: UT}}
+  output:
+    # Manual 205-10 excludes only institutions where Medicaid pays over 50%.
+    ssi: [30, 0]
+    ut_dws_ssp: [3.91, 0]
+
+- name: Vermont pays the independent living supplement
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        is_in_medicaid_facility: {2026-03: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      child: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: VT}}
+  output:
+    # SI BOS01415.970 A.7: private insurance keeps the child out of the $49.93 code.
+    ssi: 30
+    vt_aabd: 55.68
+
+- name: Rhode Island keeps the own household amount
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        is_in_medicaid_facility: {2026-03: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      child: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: RI}}
+  output:
+    # SI BOS01415.950, footnote ***: code A. Not the $45 Category E.
+    ssi: 30
+    ri_ssp: 39.92
+
+- name: Michigan keeps the independent living amount
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        is_in_medicaid_facility: {2026-03: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      child: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: MI}}
+  output:
+    # General rule in SI 00520.011. Not the $7 institution amount.
+    ssi: 30
+    mi_ssp: 14
+
+- name: New York pays no personal needs allowance
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        is_in_medicaid_facility: {2026-03: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      child: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: NY}}
+  output:
+    # General rule in SI 00520.011. Not $25.
+    ssi: 30
+    ny_ssp: 0
+
+- name: Connecticut pays no facility supplement
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        is_blind: {2026: true}
+        is_in_medicaid_facility: {2026-03: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      child: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: CT}}
+  output:
+    # General rule in SI 00520.011. Not $45.
+    ssi: 30
+    ct_ssp: 0
+
+- name: Louisiana pays no facility supplement
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        is_in_medicaid_facility: {2026-03: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      child: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: LA}}
+  output:
+    # General rule in SI 00520.011. Not $15.
+    ssi: 30
+    la_oss: 0
+
+- name: Minnesota pays no facility supplement
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        is_blind: {2026: true}
+        is_in_medicaid_facility: {2026-03: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      child: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: MN}}
+  output:
+    # General rule in SI 00520.011. Not $102.
+    ssi: 30
+    mn_msa: 0
+
+- name: Nebraska pays no long-term care supplement
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        is_in_medicaid_facility: {2026-03: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      child: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: NE}}
+  output:
+    # General rule in SI 00520.011. Not $45.
+    ssi: 30
+    ne_aabd: 0
+
+- name: Oregon pays no nursing facility supplement
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        is_in_medicaid_facility: {2026-03: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      child: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: OR}}
+  output:
+    # General rule in SI 00520.011. Not $49.07.
+    ssi: 30
+    or_ssp: 0
+
+- name: Washington pays the standard supplement
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        is_in_medicaid_facility: {2026-03: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      child: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: WA}}
+  output:
+    # General rule in SI 00520.011. Not the $78.74 institution amount.
+    ssi: 30
+    wa_ssp: 35.5
+
+- name: Colorado does not fill the gap that the $30 limit leaves
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        is_in_medicaid_facility: {2026-03: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      child: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: CO}}
+  output:
+    # Without the limit SSI is $994, the grant standard. Not $994 - $30 = $964.
+    ssi: 30
+    co_state_supplement: 0
+
+- name: Illinois does not fill the gap that the $30 limit leaves
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        is_in_medicaid_facility: {2026-03: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      child: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: IL}}
+  output:
+    # Without the limit SSI is $994, above the standard of need. Not $846.33.
+    ssi: 30
+    il_aabd: 0
+
+- name: Own income above $30 does not reduce the California supplement
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        is_blind: {2026: true}
+        social_security_survivors: {2026: 1_200}
+        is_in_medicaid_facility: {2026-03: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      child: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: CA}}
+  output:
+    # $100 - $20 = $80 countable, below $994 without the limit. The $50 above $30
+    # is not taken from the supplement.
+    ssi: 0
+    ca_state_supplement: 324.32
+
+- name: Own income above $30 does not end the Pennsylvania supplement
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        social_security_survivors: {2026: 1_200}
+        is_in_medicaid_facility: {2026-03: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      child: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: PA}}
+  output:
+    # $80 countable is below $994, so the full supplement applies.
+    ssi: 0
+    pa_ssp: 22.1
+
+- name: Own income above $30 does not end the Maine supplement
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        social_security_survivors: {2026: 1_200}
+        is_in_medicaid_facility: {2026-03: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      child: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: ME}}
+  output:
+    # $80 countable is below $994, so the full supplement applies.
+    ssi: 0
+    me_ssp: 10
+
+- name: Georgia pays no nursing home supplement
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        ga_ssp_in_nursing_home_or_institutionalized_hospice: true
+        is_in_medicaid_facility: {2026-03: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      child: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: GA}}
+  output:
+    # General rule in SI 00520.011. The child is outside a Medicaid-majority facility.
+    ssi: 30
+    ga_ssp: 0
+
+- name: Maryland pays no rehabilitative residence supplement
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        md_paa_living_arrangement: REHAB_RESIDENCE
+        is_in_medicaid_facility: {2026-03: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      child: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: MD}}
+  output:
+    # General rule in SI 00520.011. Not $76.
+    ssi: 30
+    md_paa: 0
