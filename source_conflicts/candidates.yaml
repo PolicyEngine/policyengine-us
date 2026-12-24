@@ -35399,6 +35399,35 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11590
   state: open
 
+- id: us-ri:ui-requalifying-previous-claim
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: Does Rhode Island's 80 times the minimum hourly wage test for a later unemployment benefit year apply to a claimant whose earlier benefit year paid nothing?
+  sources:
+  - kind: statute
+    citation: R.I. Gen. Laws § 28-44-11(b)(2)
+    url: https://webserver.rilegislature.gov/Statutes/TITLE28/28-44/28-44-11.htm
+  - kind: guidance
+    citation: Rhode Island Department of Labor and Training, Unemployment Insurance FAQ, "What are the wage requirements?" (undated, read December 23, 2026)
+    url: https://dlt.ri.gov/individuals/unemployment-insurance/unemployment-insurance-faq
+  - kind: guidance
+    citation: Rhode Island Department of Labor and Training, Employer Handbook, PDF page 34 (amounts as of January 1, 2016)
+    url: https://dlt.ri.gov/documents/pdf/wrs/emphand.pdf#page=34
+  readings:
+    statute: 'No. The test applies to an "individual who has received benefits in a preceding benefit year". A year that paid nothing does not trigger it.'
+    other: 'Yes, as the agency''s words read. The FAQ says "if you have had a previous claim, you must have worked again since filing that claim and must have been paid taxable wages of at least eighty times the R.I. minimum hourly wage of $16, or $1,280." The handbook also says "if the claimant had a previous claim". Neither says that the earlier claim must have paid benefits.'
+  example: 'A claimant set up a benefit year on Sunday, March 23, 2025, on wages from October 2023 to September 2024. The claimant claimed no weeks and was paid no benefits, that year or before, and has done no work since it began. The claimant files again, effective Sunday, March 22, 2026, and is then out of work for 10 weeks with no earnings and no dependents. The new base period is October 2024 to September 2025. It holds $5,200 in October to December 2024 and $5,200 from January 1 to March 22, 2025, all earned and paid in those months for covered work in Rhode Island. That gives a weekly benefit amount of 3.85% × $5,200 = $200.20, rounded down to $200, and meets the base-period tests ($3,200 in one quarter, 1.5 × $5,200 = $7,800 and $6,400 in all). Under the statute there is no further test, and 10 weeks less the waiting week pay 9 × $200 = $1,800. Under the FAQ''s words, $0 is below $1,280, so the claimant gets nothing.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ri/dlt/unemployment_insurance/ri_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/ri/dlt/unemployment_insurance/ri_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12966
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The FAQ and the handbook may only be summarizing the rule. The FAQ also says "paid taxable wages" where the statute says "earned wages"; ri_ui tells users to follow the statute there too. No decision on § 28-44-11(b)(2) was found; the Board of Review's own decisions were not searched.
 - id: us-nj:cdcc-statutory-income-ceilings
   program: child-and-dependent-care-credit
   years:
