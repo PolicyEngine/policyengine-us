@@ -102,7 +102,7 @@ NC:
     2018-10-01: 324
     2019-10-01: 338
     2020-10-01: 347
-    2021-10-01: 475
+    2021-10-01: 436
     2022-10-01: 446
     2023-10-01: 488
     2024-10-01: 504
@@ -306,3 +306,5 @@ metadata:
       href: https://snapqcdata.net/sites/default/files/2024-05/FY%202021%20Tech%20Doc.pdf#page=138
     - title: North Carolina FNS 360, Change 04-2026 (effective October 1, 2026)
       href: https://policies.ncdhhs.gov/wp-content/uploads/FNS-360-Determining-Benefit-Levels-9.30.2026.pdf#page=1
+    - title: North Carolina FNS 360, Change 15-2021 (effective October 1, 2021)
+      href: https://policies.ncdhhs.gov/wp-content/uploads/fns-360-determining-benefit-levels-1-1.pdf#page=1

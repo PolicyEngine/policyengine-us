@@ -88,3 +88,29 @@
     snap_utility_allowance:
       2023-09: 366
       2023-10: 363
+
+- name: North Carolina's limited allowance for four people is $436 from October 2021
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [LUA, LUA]
+    snap_utility_region_str: [NC, NC]
+    spm_unit_size: [4, 5]
+  output:
+    # FNS 360, Change 15-2021, page 1: $436 for four people and $475 for five.
+    snap_utility_allowance:
+      2021-09: [347, 378]
+      2021-10: [436, 475]
+
+- name: North Carolina's limited allowance for four people is $446 from October 2022
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [LUA, LUA]
+    snap_utility_region_str: [NC, NC]
+    spm_unit_size: [4, 5]
+  output:
+    # $436 and $475 through September 2022.
+    snap_utility_allowance:
+      2022-09: [436, 475]
+      2022-10: [446, 486]
