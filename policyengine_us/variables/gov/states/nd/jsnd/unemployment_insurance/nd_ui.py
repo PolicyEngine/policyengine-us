@@ -236,8 +236,11 @@ class nd_ui(Variable):
       "after_removal". Unlike the claim history, the eight in dollars grow with
       incomes when carried over. Growth can raise the weekly benefit amount and
       with it the ten-times test, so a claimant who met the test can then fall
-      short. If only some are entered again, the wages left can grow past the
-      full ones, and the model then pays a claimant who falls short nothing.
+      short. The 1.5-times test reads grown wages to the nearest cent, so a
+      total of exactly 1.5 times the highest quarter can come out just short,
+      and nothing is then payable. If only some are entered again, the wages
+      left can grow past the full ones, and the model then pays a claimant who
+      falls short nothing.
     - Also enter the new year's own weeks_unemployed, which otherwise keeps the
       last number entered, and nd_ui_gross_weekly_earnings, which grows with
       incomes when carried over, so enter it even if it has not changed.

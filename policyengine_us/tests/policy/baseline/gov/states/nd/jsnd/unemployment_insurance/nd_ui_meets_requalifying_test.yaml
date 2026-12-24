@@ -3684,9 +3684,9 @@
     # 400,000.15 in October-December 2024, 2,000.15 of it late pay for older work,
     # 250,000.33 in January-March 2025, all but 2,000.24 before the earlier filing, and
     # 1,600.09 in April-June. Single precision holds amounts of this size only to a few
-    # cents, so the third quarter and the total seem to fall by amounts two cents apart.
-    # (2,000.24 + 2,000.15 + 800.05) / 65 = 73.9. 5,600.48 / 2,000.24 = 2.80, or 20
-    # weeks: 1,460 and 9 x 73 = 657.
+    # cents, so the three quarters and the total seem to fall by amounts two cents
+    # apart. (2,000.24 + 2,000.15 + 800.05) / 65 = 73.9. 5,600.48 / 2,000.24 = 2.80, or
+    # 20 weeks: 1,460 and 9 x 73 = 657.
     #
     # The second was paid 16,777,216 in October-December 2024 and 1 in January 2025,
     # both earned before the earlier filing, then 1,500 and 1,500 like the usual
@@ -5693,17 +5693,17 @@
     people:
       left_at_unpaid: &case_41_left_at
         nd_ui_high_quarter_wages: 30_000
-        nd_ui_second_high_quarter_wages: 13_400.09
-        nd_ui_third_high_quarter_wages: 2_000.20
-        nd_ui_base_period_wages: 47_400.49
+        nd_ui_second_high_quarter_wages: 14_306.21
+        nd_ui_third_high_quarter_wages: 2_006.90
+        nd_ui_base_period_wages: 48_320.01
         nd_ui_quarters_with_wages: 4
-        nd_ui_high_quarter_wages_after_removal: 2_000.20
-        nd_ui_second_high_quarter_wages_after_removal: 2_000.20
-        nd_ui_third_high_quarter_wages_after_removal: 900.09
-        nd_ui_base_period_wages_after_removal: 4_900.49
+        nd_ui_high_quarter_wages_after_removal: 2_006.90
+        nd_ui_second_high_quarter_wages_after_removal: 2_006.90
+        nd_ui_third_high_quarter_wages_after_removal: 1_806.21
+        nd_ui_base_period_wages_after_removal: 5_820.01
         nd_ui_quarters_with_wages_after_removal: 3
         weeks_unemployed: 30
-        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_900.49
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_820.01
         unemployment_insurance_has_prior_benefit_year: true
       left_at_both:
         <<: *case_41_left_at
@@ -5714,17 +5714,17 @@
         unemployment_insurance_received_in_prior_benefit_year: true
       left_below_unpaid: &case_41_left_below
         nd_ui_high_quarter_wages: 30_000
-        nd_ui_second_high_quarter_wages: 13_400.08
-        nd_ui_third_high_quarter_wages: 2_000.20
-        nd_ui_base_period_wages: 47_400.48
+        nd_ui_second_high_quarter_wages: 14_306.20
+        nd_ui_third_high_quarter_wages: 2_006.90
+        nd_ui_base_period_wages: 48_320
         nd_ui_quarters_with_wages: 4
-        nd_ui_high_quarter_wages_after_removal: 2_000.20
-        nd_ui_second_high_quarter_wages_after_removal: 2_000.20
-        nd_ui_third_high_quarter_wages_after_removal: 900.08
-        nd_ui_base_period_wages_after_removal: 4_900.48
+        nd_ui_high_quarter_wages_after_removal: 2_006.90
+        nd_ui_second_high_quarter_wages_after_removal: 2_006.90
+        nd_ui_third_high_quarter_wages_after_removal: 1_806.20
+        nd_ui_base_period_wages_after_removal: 5_820
         nd_ui_quarters_with_wages_after_removal: 3
         weeks_unemployed: 30
-        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_900.48
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_820
         unemployment_insurance_has_prior_benefit_year: true
       left_below_both:
         <<: *case_41_left_below
@@ -5734,18 +5734,18 @@
         unemployment_insurance_has_prior_benefit_year: false
         unemployment_insurance_received_in_prior_benefit_year: true
       met_at_unpaid: &case_41_met_at
-        nd_ui_high_quarter_wages: 5_000.20
-        nd_ui_second_high_quarter_wages: 5_000.20
-        nd_ui_third_high_quarter_wages: 2_250.09
-        nd_ui_base_period_wages: 12_250.49
+        nd_ui_high_quarter_wages: 5_000.60
+        nd_ui_second_high_quarter_wages: 5_000.60
+        nd_ui_third_high_quarter_wages: 2_250.27
+        nd_ui_base_period_wages: 12_251.47
         nd_ui_quarters_with_wages: 3
-        nd_ui_high_quarter_wages_after_removal: 2_250.09
+        nd_ui_high_quarter_wages_after_removal: 2_250.27
         nd_ui_second_high_quarter_wages_after_removal: 2_000
         nd_ui_third_high_quarter_wages_after_removal: 0
-        nd_ui_base_period_wages_after_removal: 4_250.09
+        nd_ui_base_period_wages_after_removal: 4_250.27
         nd_ui_quarters_with_wages_after_removal: 2
         weeks_unemployed: 30
-        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_250.09
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_250.27
         unemployment_insurance_has_prior_benefit_year: true
       met_at_both:
         <<: *case_41_met_at
@@ -5755,18 +5755,18 @@
         unemployment_insurance_has_prior_benefit_year: false
         unemployment_insurance_received_in_prior_benefit_year: true
       met_below_unpaid: &case_41_met_below
-        nd_ui_high_quarter_wages: 5_000.20
-        nd_ui_second_high_quarter_wages: 5_000.20
-        nd_ui_third_high_quarter_wages: 2_250.08
-        nd_ui_base_period_wages: 12_250.48
+        nd_ui_high_quarter_wages: 5_000.60
+        nd_ui_second_high_quarter_wages: 5_000.60
+        nd_ui_third_high_quarter_wages: 2_250.26
+        nd_ui_base_period_wages: 12_251.46
         nd_ui_quarters_with_wages: 3
-        nd_ui_high_quarter_wages_after_removal: 2_250.08
+        nd_ui_high_quarter_wages_after_removal: 2_250.26
         nd_ui_second_high_quarter_wages_after_removal: 2_000
         nd_ui_third_high_quarter_wages_after_removal: 0
-        nd_ui_base_period_wages_after_removal: 4_250.08
+        nd_ui_base_period_wages_after_removal: 4_250.26
         nd_ui_quarters_with_wages_after_removal: 2
         weeks_unemployed: 30
-        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_250.08
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_250.26
         unemployment_insurance_has_prior_benefit_year: true
       met_below_both:
         <<: *case_41_met_below
@@ -5776,17 +5776,17 @@
         unemployment_insurance_has_prior_benefit_year: false
         unemployment_insurance_received_in_prior_benefit_year: true
       first_at:
-        nd_ui_high_quarter_wages: 5_000.20
-        nd_ui_second_high_quarter_wages: 5_000.20
-        nd_ui_third_high_quarter_wages: 2_250.09
-        nd_ui_base_period_wages: 12_250.49
+        nd_ui_high_quarter_wages: 5_000.60
+        nd_ui_second_high_quarter_wages: 5_000.60
+        nd_ui_third_high_quarter_wages: 2_250.27
+        nd_ui_base_period_wages: 12_251.47
         nd_ui_quarters_with_wages: 3
         weeks_unemployed: 30
       first_below:
-        nd_ui_high_quarter_wages: 5_000.20
-        nd_ui_second_high_quarter_wages: 5_000.20
-        nd_ui_third_high_quarter_wages: 2_250.08
-        nd_ui_base_period_wages: 12_250.48
+        nd_ui_high_quarter_wages: 5_000.60
+        nd_ui_second_high_quarter_wages: 5_000.60
+        nd_ui_third_high_quarter_wages: 2_250.26
+        nd_ui_base_period_wages: 12_251.46
         nd_ui_quarters_with_wages: 3
         weeks_unemployed: 30
     households:
@@ -5808,17 +5808,18 @@
           - first_below
         state_code: ND
   output:
-    # The line at 2.45, as in Cases 33 and 34, with cents. The first two were paid
-    # 30,000; 12,500 before the earlier filing and 900.09 or 900.08 after it; 2,000.20;
-    # and 2,000.20. The next two were paid 5,000.20; 3,000.20 before that filing and
-    # 2,000 after it; and 2,250.09 or 2,250.08. The last two are first claims on the
-    # same wages.
+    # The lines at 2.90 and 2.45, as in Cases 33 and 34, with cents. The first two were
+    # paid 30,000; 12,500 before the earlier filing and 1,806.21 or 1,806.20 after it;
+    # 2,006.90; and 2,006.90. The next two were paid 5,000.60; 3,000.60 before that
+    # filing and 2,000 after it; and 2,250.27 or 2,250.26. The last two are first claims
+    # on the same wages.
     #
-    # 2.45 x 2,000.20 = 4,900.49 and 2.45 x 5,000.20 = 12,250.49: 16 weeks at the line
-    # and 14 a cent below it. (30,000 + 13,400.09 + 1,000.10) / 65 = 683.1, and 4,900.49
-    # < 6,830. (4,000.40 + 450.05) / 65 = 68.5: 16 x 68 = 1,088 and 14 x 68 = 952.
-    # (10,000.40 + 1,125.05) / 65 = 171.2, and 4,250.08 > 1,710: 16 x 171 = 2,736 and 14
-    # x 171 = 2,394. 30 weeks reach each maximum.
+    # 2.90 x 2,006.90 = 5,820.01: 22 weeks at the line and 20 a cent below it. 2.45 x
+    # 5,000.60 = 12,251.47: 16 weeks and 14. Dollars in single precision put each total
+    # that is at its line below it. (30,000 + 14,306.21 + 1,003.45) / 65 = 697.1, and
+    # 5,820.01 < 6,970. (4,013.80 + 903.11) / 65 = 75.6: 22 x 75 = 1,650 and 20 x 75 =
+    # 1,500. (10,001.20 + 1,125.14) / 65 = 171.2, and 4,250.26 > 1,710: 16 x 171 = 2,736
+    # and 14 x 171 = 2,394. 30 weeks reach each maximum.
     nd_ui_meets_requalifying_test: [
       false, false, false,
       false, false, false,
@@ -5832,33 +5833,33 @@
       true, true, true,
       true, true]
     nd_ui_weekly_benefit_amount_with_all_wages: [
-      683, 683, 683,
-      683, 683, 683,
+      697, 697, 697,
+      697, 697, 697,
       171, 171, 171,
       171, 171, 171,
       171, 171]
     nd_ui_weekly_benefit_amount: [
-      68, 68, 68,
-      68, 68, 68,
+      75, 75, 75,
+      75, 75, 75,
       171, 171, 171,
       171, 171, 171,
       171, 171]
-    nd_ui_max_weeks: [16, 16, 16, 14, 14, 14, 16, 16, 16, 14, 14, 14, 16, 14]
+    nd_ui_max_weeks: [22, 22, 22, 20, 20, 20, 16, 16, 16, 14, 14, 14, 16, 14]
     nd_ui_weekly_payable: [
-      68, 68, 68,
-      68, 68, 68,
+      75, 75, 75,
+      75, 75, 75,
       171, 171, 171,
       171, 171, 171,
       171, 171]
     nd_ui_maximum_benefit_amount: [
-      1_088, 1_088, 1_088,
-      952, 952, 952,
+      1_650, 1_650, 1_650,
+      1_500, 1_500, 1_500,
       2_736, 2_736, 2_736,
       2_394, 2_394, 2_394,
       2_736, 2_394]
     nd_ui: [
-      1_088, 1_088, 1_088,
-      952, 952, 952,
+      1_650, 1_650, 1_650,
+      1_500, 1_500, 1_500,
       2_736, 2_736, 2_736,
       2_394, 2_394, 2_394,
       2_736, 2_394]
@@ -6013,3 +6014,156 @@
     nd_ui_weekly_payable: [238, 238, 238, 0, 0, 0]
     nd_ui_maximum_benefit_amount: [2_856, 2_856, 2_856, 0, 0, 0]
     nd_ui: [2_856, 2_856, 2_856, 0, 0, 0]
+
+- name: Case 44, the fourth quarter counts in the 1.5-times test on the wages left.
+  period: 2026
+  input:
+    people:
+      four_quarters_unpaid: &case_44_four_quarters
+        nd_ui_high_quarter_wages: 31_000
+        nd_ui_second_high_quarter_wages: 16_000
+        nd_ui_third_high_quarter_wages: 5_000
+        nd_ui_base_period_wages: 53_000
+        nd_ui_quarters_with_wages: 4
+        nd_ui_high_quarter_wages_after_removal: 5_000
+        nd_ui_second_high_quarter_wages_after_removal: 1_000
+        nd_ui_third_high_quarter_wages_after_removal: 1_000
+        nd_ui_base_period_wages_after_removal: 8_000
+        nd_ui_quarters_with_wages_after_removal: 4
+        weeks_unemployed: 10
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_000
+        unemployment_insurance_has_prior_benefit_year: true
+      four_quarters_both:
+        <<: *case_44_four_quarters
+        unemployment_insurance_received_in_prior_benefit_year: true
+      four_quarters_paid:
+        <<: *case_44_four_quarters
+        unemployment_insurance_has_prior_benefit_year: false
+        unemployment_insurance_received_in_prior_benefit_year: true
+    households:
+      household:
+        members: [four_quarters_unpaid, four_quarters_both, four_quarters_paid]
+        state_code: ND
+  output:
+    # 31,000 was paid in October-December 2024, 1,000 of it late pay for work done by
+    # September. 16,000 was paid in January-March 2025, all but 1,000 of it before the
+    # earlier filing. 5,000 came in April-June and 1,000 in July-September.
+    #
+    # (31,000 + 16,000 + 2,500) / 65 = 761.5, and 7,000 is below 7,610. The wages left
+    # are 5,000 and three times 1,000. The total of 8,000 is above 1.5 x 5,000 = 7,500,
+    # though the three highest quarters add up to only 7,000. (5,000 + 1,000 + 500) / 65
+    # = 100. 8,000 / 5,000 = 1.60, or 12 weeks: 1,200 and 9 x 100 = 900.
+    nd_ui_meets_requalifying_test: [false, false, false]
+    nd_ui_monetarily_eligible: [true, true, true]
+    nd_ui_weekly_benefit_amount_with_all_wages: [761, 761, 761]
+    nd_ui_weekly_benefit_amount: [100, 100, 100]
+    nd_ui_max_weeks: [12, 12, 12]
+    nd_ui_weekly_payable: [100, 100, 100]
+    nd_ui_maximum_benefit_amount: [1_200, 1_200, 1_200]
+    nd_ui: [900, 900, 900]
+
+- name: Case 45, wages with cents that give exactly $43, and a cent less.
+  period: 2026
+  input:
+    people:
+      left_at_unpaid: &case_45_left_at
+        nd_ui_high_quarter_wages: 15_000
+        nd_ui_second_high_quarter_wages: 7_713.26
+        nd_ui_third_high_quarter_wages: 1_873.20
+        nd_ui_base_period_wages: 25_401.63
+        nd_ui_quarters_with_wages: 4
+        nd_ui_high_quarter_wages_after_removal: 1_873.20
+        nd_ui_second_high_quarter_wages_after_removal: 815.17
+        nd_ui_third_high_quarter_wages_after_removal: 213.26
+        nd_ui_base_period_wages_after_removal: 2_901.63
+        nd_ui_quarters_with_wages_after_removal: 3
+        weeks_unemployed: 10
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_901.63
+        unemployment_insurance_has_prior_benefit_year: true
+      left_at_both:
+        <<: *case_45_left_at
+        unemployment_insurance_received_in_prior_benefit_year: true
+      left_at_paid:
+        <<: *case_45_left_at
+        unemployment_insurance_has_prior_benefit_year: false
+        unemployment_insurance_received_in_prior_benefit_year: true
+      left_below_unpaid: &case_45_left_below
+        nd_ui_high_quarter_wages: 15_000
+        nd_ui_second_high_quarter_wages: 7_713.25
+        nd_ui_third_high_quarter_wages: 1_873.20
+        nd_ui_base_period_wages: 25_401.62
+        nd_ui_quarters_with_wages: 4
+        nd_ui_high_quarter_wages_after_removal: 1_873.20
+        nd_ui_second_high_quarter_wages_after_removal: 815.17
+        nd_ui_third_high_quarter_wages_after_removal: 213.25
+        nd_ui_base_period_wages_after_removal: 2_901.62
+        nd_ui_quarters_with_wages_after_removal: 3
+        weeks_unemployed: 10
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_901.62
+        unemployment_insurance_has_prior_benefit_year: true
+      left_below_both:
+        <<: *case_45_left_below
+        unemployment_insurance_received_in_prior_benefit_year: true
+      left_below_paid:
+        <<: *case_45_left_below
+        unemployment_insurance_has_prior_benefit_year: false
+        unemployment_insurance_received_in_prior_benefit_year: true
+      met_at_unpaid: &case_45_met_at
+        nd_ui_high_quarter_wages: 1_873.20
+        nd_ui_second_high_quarter_wages: 815.17
+        nd_ui_third_high_quarter_wages: 213.26
+        nd_ui_base_period_wages: 2_901.63
+        nd_ui_quarters_with_wages: 3
+        nd_ui_high_quarter_wages_after_removal: 1_873.20
+        nd_ui_second_high_quarter_wages_after_removal: 815.17
+        nd_ui_third_high_quarter_wages_after_removal: 213.26
+        nd_ui_base_period_wages_after_removal: 2_901.63
+        nd_ui_quarters_with_wages_after_removal: 3
+        weeks_unemployed: 10
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_901.63
+        unemployment_insurance_has_prior_benefit_year: true
+      met_at_both:
+        <<: *case_45_met_at
+        unemployment_insurance_received_in_prior_benefit_year: true
+      met_at_paid:
+        <<: *case_45_met_at
+        unemployment_insurance_has_prior_benefit_year: false
+        unemployment_insurance_received_in_prior_benefit_year: true
+    households:
+      household:
+        members:
+          - left_at_unpaid
+          - left_at_both
+          - left_at_paid
+          - left_below_unpaid
+          - left_below_both
+          - left_below_paid
+          - met_at_unpaid
+          - met_at_both
+          - met_at_paid
+        state_code: ND
+  output:
+    # The first two were paid 15,000 in October-December 2024 and 7,500 in January 2025,
+    # before the earlier filing. All three earned 213.26, the second a cent less, from
+    # February 5 to March 2025, 1,873.20 in April-June and 815.17 in July-September. The
+    # third has only that pay.
+    #
+    # (1,873.20 + 815.17 + 106.63) / 65 = 2,795 / 65 = 43 exactly, which dollars in
+    # single precision put a little below 43. With 213.25 the sum is half a cent short,
+    # and nothing is paid. (15,000 + 7,713.26 + 936.60) / 65 = 363.8, so the first two
+    # needed 3,630. The third needed 430. 2,901.63 is more than 1.5 x 1,873.20 =
+    # 2,809.80. 12 x 43 = 516 and 9 x 43 = 387.
+    nd_ui_meets_requalifying_test: [
+      false, false, false,
+      false, false, false,
+      true, true, true]
+    nd_ui_monetarily_eligible: [true, true, true, false, false, false, true, true, true]
+    nd_ui_weekly_benefit_amount_with_all_wages: [
+      363, 363, 363,
+      363, 363, 363,
+      43, 43, 43]
+    nd_ui_weekly_benefit_amount: [43, 43, 43, 43, 43, 43, 43, 43, 43]
+    nd_ui_max_weeks: [12, 12, 12, 0, 0, 0, 12, 12, 12]
+    nd_ui_weekly_payable: [43, 43, 43, 0, 0, 0, 43, 43, 43]
+    nd_ui_maximum_benefit_amount: [516, 516, 516, 0, 0, 0, 516, 516, 516]
+    nd_ui: [387, 387, 387, 0, 0, 0, 387, 387, 387]

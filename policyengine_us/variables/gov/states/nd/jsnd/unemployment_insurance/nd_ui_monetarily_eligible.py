@@ -53,12 +53,15 @@ class nd_ui_monetarily_eligible(Variable):
     amounts can put them off, before and after they grow into a later year. So
     these checks refuse a real record only if incomes fell and some quarter held
     only a cent or a few. In exchange, entries that are off by a cent can pass
-    once the full total is about $16,384 or more, and larger wages can be
-    further off.
+    once the full total is about $16,384 or more, or about $8,192 after growth
+    if a quarter disappears. Larger wages can be further off.
 
     The 1.5-times test has no allowance. When a total is above $131,072, a
     claimant within a few cents of the line can land on either side of it: a
-    cent or two just above $131,072, about 20 cents at $2 million.
+    cent or two just above $131,072, about 20 cents at $2 million. Wages of any
+    size that carry into a later year can also land on either side if they are
+    within about a cent of the line, because the test reads each grown amount
+    to its nearest cent. So enter them again for that year.
     """
 
     value_type = bool
