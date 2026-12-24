@@ -1,3 +1,7 @@
+# Census SPM technical documentation, PDF p. 17.
+# https://www2.census.gov/programs-surveys/supplemental-poverty-measure/datasets/spm/spm_techdoc.pdf#page=17
+# People with no weeks_worked have no work expense, so the cap is all of the
+# lower earner's pay. The 2024 work expense is $34.9945 a week.
 - name: Household head and spouse determine the SPM childcare earnings cap
   period: 2024
   absolute_error_margin: 0.001
@@ -227,3 +231,147 @@
         members: [second_reference_person, second_spouse]
   output:
     spm_unit_head_spouse_earned_cap: [3_000, 7_000]
+
+- name: The cap is the lower earner's pay less their own work expense
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      reference_person: &full_year_reference_person
+        age: 35
+        weeks_worked: 52
+        employment_income: 40_000
+        is_household_head: true
+        is_tax_unit_head: true
+      spouse:
+        age: 33
+        weeks_worked: 20
+        employment_income: 2_000
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [reference_person, spouse]
+    spm_units:
+      spm_unit:
+        members: [reference_person, spouse]
+  output:
+    # Spouse: 2,000 - 20 * 34.9945 = 1,300.11.
+    # Reference person: 40,000 - 52 * 34.9945 = 38,180.286.
+    spm_unit_head_spouse_earned_cap: 1_300.11
+
+- name: A lower earner paid less than their own work expense leaves a cap of zero
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      reference_person: *full_year_reference_person
+      spouse:
+        age: 33
+        weeks_worked: 20
+        employment_income: 500
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [reference_person, spouse]
+    spm_units:
+      spm_unit:
+        members: [reference_person, spouse]
+  output:
+    # 500 is less than 20 * 34.9945 = 699.89.
+    spm_unit_head_spouse_earned_cap: 0
+
+- name: A spouse's self-employment loss leaves a cap of zero
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      reference_person: *full_year_reference_person
+      spouse:
+        age: 33
+        weeks_worked: 52
+        self_employment_income: -5_000
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [reference_person, spouse]
+    spm_units:
+      spm_unit:
+        members: [reference_person, spouse]
+  output:
+    spm_unit_head_spouse_earned_cap: 0
+
+- name: A reference person under 18 has their weekly work expense taken off the cap
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      reference_person:
+        age: 17
+        weeks_worked: 12
+        employment_income: 3_600
+        is_household_head: true
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [reference_person]
+    spm_units:
+      spm_unit:
+        members: [reference_person]
+  output:
+    # 3,600 - 12 * 34.9945 = 3,180.066. The unit's work expense counts only
+    # adults, but Census takes this off the cap with no age test.
+    spm_unit_head_spouse_earned_cap: 3_180.066
+
+- name: A parent who claims the reference person as a dependent is not their spouse
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      reference_person:
+        age: 21
+        weeks_worked: 10
+        employment_income: 9_000
+        is_household_head: true
+        is_tax_unit_dependent: true
+      parent:
+        age: 45
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [reference_person, parent]
+    spm_units:
+      spm_unit:
+        members: [reference_person, parent]
+  output:
+    # 9,000 - 10 * 34.9945 = 8,650.055. The parent has no pay, which would
+    # make the cap 0 if the parent counted as the spouse.
+    spm_unit_head_spouse_earned_cap: 8_650.055
+
+- name: The lowest earner sets the cap when a unit without the reference person has three filers
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head:
+        age: 35
+        employment_income: 40_000
+        is_tax_unit_head: true
+      spouse:
+        age: 33
+        employment_income: 4_000
+        is_tax_unit_spouse: true
+      grandparent:
+        age: 60
+        employment_income: 30_000
+        is_tax_unit_head: true
+    tax_units:
+      couple_unit:
+        members: [head, spouse]
+      grandparent_unit:
+        members: [grandparent]
+    spm_units:
+      spm_unit:
+        members: [head, spouse, grandparent]
+  output:
+    # The lowest of 40,000, 4,000 and 30,000.
+    spm_unit_head_spouse_earned_cap: 4_000
