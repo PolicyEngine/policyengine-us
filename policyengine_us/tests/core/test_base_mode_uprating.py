@@ -100,6 +100,9 @@ def test_base_mode_covers_the_statutory_amounts():
         "gov.irs.credits.ctc.refundable.individual_max",
         "gov.irs.deductions.standard.dependent.amount",
         "gov.irs.deductions.standard.dependent.additional_earned_income",
+        "gov.irs.deductions.standard.aged_or_blind.amount.SINGLE",
+        "gov.irs.deductions.standard.aged_or_blind.amount.HEAD_OF_HOUSEHOLD",
+        "gov.irs.deductions.qbi.deduction_floor.amount[1].threshold",
         "gov.irs.ald.educator_expense.cap",
         "gov.irs.gross_income.health_savings_account_contributions.limit.self_only",
         "gov.irs.gross_income.health_savings_account_contributions.limit.family",
@@ -359,6 +362,19 @@ STATUTE = {
         True,
         "downwards",
         50,
+    ),
+    # 63(f) $750 for unmarried filers, base year 1987, increases rounded to the
+    # next lowest $50. The $600 for other filers still chains from its last
+    # published value: see its back-test departure for 2018 below.
+    **{
+        f"gov.irs.deductions.standard.aged_or_blind.amount.{status}": Statute(
+            "26 U.S.C. 63(f)", IRS_C_CPI_U, 750, 1988, True, "downwards", 50
+        )
+        for status in ("SINGLE", "HEAD_OF_HOUSEHOLD")
+    },
+    # 199A(i) $1,000 income test, base year 2025, nearest $5.
+    "gov.irs.deductions.qbi.deduction_floor.amount[1].threshold": Statute(
+        "26 U.S.C. 199A(i)", IRS_UPRATING, 1_000, 2026, True, "nearest", 5
     ),
     # 62(a)(2)(D) $250; 62(d)(3) base year 2014, nearest $50.
     "gov.irs.ald.educator_expense.cap": Statute(
@@ -773,6 +789,30 @@ BACK_TESTS = [
         50,
         _down,
         {},
+    ),
+    # 63(f): $750 for unmarried filers and $600 for others, from 1987.
+    (
+        "additional standard deduction, unmarried",
+        PARAMETERS.gov.irs.deductions.standard.aged_or_blind.amount.SINGLE,
+        750,
+        1987,
+        2018,
+        2027,
+        50,
+        _down,
+        {},
+    ),
+    (
+        "additional standard deduction, married",
+        PARAMETERS.gov.irs.deductions.standard.aged_or_blind.amount.JOINT,
+        600,
+        1987,
+        2018,
+        2027,
+        50,
+        _down,
+        # The formula's 2018 increase, $699.76, is just short of $700.
+        {2018: (1_300, 1_250)},
     ),
     # 62(d)(3): $250 from 2014, to the nearest $50.
     (

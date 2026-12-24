@@ -860,3 +860,25 @@
     # Only 20% of 4,000 survives. The extra 42.97 saves 35% x 42.97.
     qualified_business_income_deduction: 800
     income_tax: 82_566.36
+
+- name: The minimum deduction's income test is indexed in 2028
+  # 26 U.S.C. 199A(i): $1,000 plus an increase from a 2025 base, to the nearest
+  # $5: 1,000 x (186.74737 / 177.11375 - 1) = 54.39 -> 55, so $1,055.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below:
+        s_corp_income: 1_050
+      at:
+        s_corp_income: 1_055
+    tax_units:
+      below_unit:
+        members: [below]
+        taxable_income_less_qbid: 50_000
+      at_unit:
+        members: [at]
+        taxable_income_less_qbid: 50_000
+  output:
+    # Below the test, 20% of 1,050. At the test, the minimum.
+    qualified_business_income_deduction: [210, 415]

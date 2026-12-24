@@ -89,3 +89,14 @@
     aged_blind_count: 2
   output:
     additional_standard_deduction: 3_400
+
+- name: 2028 unmarried amount grows from the statute's $750
+  # 26 U.S.C. 63(f): $750 x (index for 2028 / index for the 1987 base year), with
+  # the increase rounded down to $50, is $2,150. Growing the rounded $2,100 for
+  # 2027 by 2.3% and rounding down again would give $2,100.
+  period: 2028
+  input:
+    filing_status: [SINGLE, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD]
+    aged_blind_count: [1, 1, 2]
+  output:
+    additional_standard_deduction: [2_150, 2_150, 4_300]
