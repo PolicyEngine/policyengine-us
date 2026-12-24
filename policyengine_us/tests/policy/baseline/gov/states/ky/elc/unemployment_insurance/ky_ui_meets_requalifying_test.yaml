@@ -1,12 +1,12 @@
 # KRS 341.355: a claimant with an earlier benefit year needs wages from covered
 # work since that year began of at least 5 x that year's weekly benefit rate.
 #
-# Dates in Cases 1-19 and 23-34: the earlier benefit year began Sunday, February 16,
-# 2025 (base period October 2023 to September 2024) and the new one Sunday, February
-# 15, 2026, 52 weeks later. The new base period is October 2024 to September 2025.
-# October-December 2024 and January 1 to February 15, 2025 can hold pay from
-# before the earlier year began. April-September 2025 falls wholly after it.
-# October 2025 to February 14, 2026 is after the base period but counts too.
+# Dates in Cases 1-19, 23-34, 37 and 38: the earlier benefit year began Sunday,
+# February 16, 2025 (base period October 2023 to September 2024) and the new one Sunday,
+# February 15, 2026, 52 weeks later. The new base period is October 2024 to September
+# 2025. October-December 2024 and January 1 to February 15, 2025 can hold pay from
+# before the earlier year began. April-September 2025 falls wholly after it. October
+# 2025 to February 14, 2026 is after the base period but counts too.
 #
 # Wages, unless a case gives others: $7,000 in October-December 2024, $3,500 in
 # January 1 to February 15, 2025, $1,000 in April-June and $500 in July-September
@@ -32,6 +32,10 @@
 # markings: blank entries, the base-period tests at and a cent below each limit, how the
 # weekly rate, the deduction and the yearly maximum round, the earnings limit, the
 # waiting week, more than 16 weeks of partial benefits, and the 720 and 746 maximums.
+#
+# Cases 37 and 38 do the same for wages with cents. PolicyEngine holds wages in single
+# precision, a hair off most amounts with cents, so a version that does not go back to
+# the right whole cents gets some of these claimants wrong.
 
 - name: Case 1, wages exactly 5 x the prior rate, from a year that paid nothing.
   period: 2026
@@ -3105,3 +3109,624 @@
       - 11_936
       - 11_936
     ky_ui: [6_714, 0, 0, 6_714, 0, 0, 6_714, 0, 0]
+
+- name: Case 37, wages with cents, and weekly rates a hair from half a dollar.
+  period: 2026
+  input:
+    people:
+      person1:
+        ky_ui_high_quarter_wages: 7_000
+        ky_ui_base_period_wages: 11_951.69
+        ky_ui_last_two_quarters_wages: 1_500
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
+      person2:
+        ky_ui_high_quarter_wages: 26_866.84
+        ky_ui_base_period_wages: 40_300.26
+        ky_ui_last_two_quarters_wages: 3_840
+        ky_ui_gross_weekly_earnings: 69.37
+        weeks_unemployed: 20
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 694
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_840
+      person3:
+        ky_ui_high_quarter_wages: 2_567.77
+        ky_ui_base_period_wages: 4_067.77
+        ky_ui_last_two_quarters_wages: 392
+        weeks_unemployed: 17
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_392
+      person4:
+        ky_ui_high_quarter_wages: 13_111.91
+        ky_ui_base_period_wages: 19_667.87
+        ky_ui_last_two_quarters_wages: 1_880
+        weeks_unemployed: 12
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_880
+      person5:
+        ky_ui_high_quarter_wages: 38_441.1
+        ky_ui_base_period_wages: 57_661.66
+        ky_ui_last_two_quarters_wages: 5_496
+        weeks_unemployed: 12
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 694
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 6_496
+      person6:
+        ky_ui_high_quarter_wages: 7_000
+        ky_ui_base_period_wages: 11_951.69
+        ky_ui_last_two_quarters_wages: 1_500
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
+      person7:
+        ky_ui_high_quarter_wages: 26_866.84
+        ky_ui_base_period_wages: 40_300.26
+        ky_ui_last_two_quarters_wages: 3_840
+        ky_ui_gross_weekly_earnings: 69.37
+        weeks_unemployed: 20
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 694
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_840
+      person8:
+        ky_ui_high_quarter_wages: 2_567.77
+        ky_ui_base_period_wages: 4_067.77
+        ky_ui_last_two_quarters_wages: 392
+        weeks_unemployed: 17
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_392
+      person9:
+        ky_ui_high_quarter_wages: 13_111.91
+        ky_ui_base_period_wages: 19_667.87
+        ky_ui_last_two_quarters_wages: 1_880
+        weeks_unemployed: 12
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_880
+      person10:
+        ky_ui_high_quarter_wages: 38_441.1
+        ky_ui_base_period_wages: 57_661.66
+        ky_ui_last_two_quarters_wages: 5_496
+        weeks_unemployed: 12
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 694
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 6_496
+      person11:
+        ky_ui_high_quarter_wages: 7_000
+        ky_ui_base_period_wages: 11_951.69
+        ky_ui_last_two_quarters_wages: 1_500
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
+      person12:
+        ky_ui_high_quarter_wages: 26_866.84
+        ky_ui_base_period_wages: 40_300.26
+        ky_ui_last_two_quarters_wages: 3_840
+        ky_ui_gross_weekly_earnings: 69.37
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 694
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_840
+      person13:
+        ky_ui_high_quarter_wages: 2_567.77
+        ky_ui_base_period_wages: 4_067.77
+        ky_ui_last_two_quarters_wages: 392
+        weeks_unemployed: 17
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_392
+      person14:
+        ky_ui_high_quarter_wages: 13_111.91
+        ky_ui_base_period_wages: 19_667.87
+        ky_ui_last_two_quarters_wages: 1_880
+        weeks_unemployed: 12
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_880
+      person15:
+        ky_ui_high_quarter_wages: 38_441.1
+        ky_ui_base_period_wages: 57_661.66
+        ky_ui_last_two_quarters_wages: 5_496
+        weeks_unemployed: 12
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 694
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 6_496
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+          - person15
+        state_code: KY
+  output:
+    # The first five claimants have an earlier year that paid nothing, the next five
+    # repeat them marked in both inputs, and the last five only as paid. Each earned all
+    # of the last-two-quarter wages after the earlier year began, and 1,000 more in
+    # October-December 2025.
+    # - Quarters of 7,000, 3,451.69, 1,000 and 500. 11,951.69 x 1.1923% = 142.49999987
+    #   rounds to 142. Single precision holds the wages as 11,951.6904296875, which
+    #   would give 142.500005 and round to 143. 2,500 = 5 x 500. (10 - 1) x 142 = 1,278.
+    # - Quarters of 26,866.84, 9,593.42, 2,000 and 1,840. 40,300.26 x 1.1923% =
+    #   480.49999998 rounds to 480. 40,300.26 = 1.5 x 26,866.84, and 3,840 = 8 x 480.
+    #   4,840 >= 5 x 694 = 3,470. 80% x 69.37 = 55.496 of weekly self-employment
+    #   earnings rounds to 55, and 480 - 55 = 425. 20 x 425 = 8,500 is above the
+    #   maximum, 16 x 480 = 7,680.
+    # - Quarters of 2,567.77, 1,108, 200 and 192. 4,067.77 x 1.1923% = 48.50002 rounds
+    #   up to 49. 4,067.77 - 2,567.77 = 1,500 outside the high quarter is the least
+    #   allowed, and 392 = 8 x 49. 1,392 >= 5 x 100. 17 x 49 = 833 is above the maximum,
+    #   16 x 49 = 784.
+    # - Quarters of 13,111.91, 4,675.96, 1,000 and 880. 19,667.87 x 1.1923% = 234.50001
+    #   rounds up to 235. 19,667.87 >= 1.5 x 13,111.91 = 19,667.865, and 1,880 =
+    #   8 x 235. 2,880 >= 5 x 500. (12 - 1) x 235 = 2,585.
+    # - Quarters of 38,441.10, 13,724.56, 3,000 and 2,496. 57,661.66 x 1.1923% =
+    #   687.49997 rounds to 687. 57,661.66 >= 1.5 x 38,441.10 = 57,661.65, and 5,496 =
+    #   8 x 687. 6,496 >= 3,470. (12 - 1) x 687 = 7,557.
+    ky_ui_meets_requalifying_test:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+    ky_ui_monetarily_eligible:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+    ky_ui_weekly_benefit_amount:
+      - 142
+      - 480
+      - 49
+      - 235
+      - 687
+      - 142
+      - 480
+      - 49
+      - 235
+      - 687
+      - 142
+      - 480
+      - 49
+      - 235
+      - 687
+    ky_ui_weekly_payable:
+      - 142
+      - 425
+      - 49
+      - 235
+      - 687
+      - 142
+      - 425
+      - 49
+      - 235
+      - 687
+      - 142
+      - 425
+      - 49
+      - 235
+      - 687
+    ky_ui_maximum_benefit_amount:
+      - 2_272
+      - 7_680
+      - 784
+      - 3_760
+      - 10_992
+      - 2_272
+      - 7_680
+      - 784
+      - 3_760
+      - 10_992
+      - 2_272
+      - 7_680
+      - 784
+      - 3_760
+      - 10_992
+    ky_ui:
+      - 1_278
+      - 7_680
+      - 784
+      - 2_585
+      - 7_557
+      - 1_278
+      - 7_680
+      - 784
+      - 2_585
+      - 7_557
+      - 1_278
+      - 7_680
+      - 784
+      - 2_585
+      - 7_557
+
+- name: Case 38, wages with cents, at a base-period limit or just short of one.
+  period: 2026
+  input:
+    people:
+      person1:
+        ky_ui_high_quarter_wages: 2_651.63
+        ky_ui_base_period_wages: 4_151.63
+        ky_ui_last_two_quarters_wages: 392
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_392
+      person2:
+        ky_ui_high_quarter_wages: 20_548.53
+        ky_ui_base_period_wages: 30_822.78
+        ky_ui_last_two_quarters_wages: 2_944
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_944
+      person3:
+        ky_ui_high_quarter_wages: 23_456.07
+        ky_ui_base_period_wages: 35_184.1
+        ky_ui_last_two_quarters_wages: 3_360
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_360
+      person4:
+        ky_ui_high_quarter_wages: 2_817.71
+        ky_ui_base_period_wages: 4_317.7
+        ky_ui_last_two_quarters_wages: 408
+        ky_ui_gross_weekly_earnings: 18.13
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_408
+      person5:
+        ky_ui_high_quarter_wages: 2_316.16
+        ky_ui_base_period_wages: 3_816.15
+        ky_ui_last_two_quarters_wages: 360
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_360
+      person6:
+        ky_ui_high_quarter_wages: 29_047.47
+        ky_ui_base_period_wages: 43_571.24
+        ky_ui_last_two_quarters_wages: 4_151.99
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_151.99
+      person7:
+        ky_ui_high_quarter_wages: 843.61
+        ky_ui_base_period_wages: 1_406.01
+        ky_ui_last_two_quarters_wages: 312
+        ky_ui_gross_weekly_earnings: 17.63
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 50
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_312
+      person8:
+        ky_ui_high_quarter_wages: 2_651.63
+        ky_ui_base_period_wages: 4_151.63
+        ky_ui_last_two_quarters_wages: 392
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_392
+      person9:
+        ky_ui_high_quarter_wages: 20_548.53
+        ky_ui_base_period_wages: 30_822.78
+        ky_ui_last_two_quarters_wages: 2_944
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_944
+      person10:
+        ky_ui_high_quarter_wages: 23_456.07
+        ky_ui_base_period_wages: 35_184.1
+        ky_ui_last_two_quarters_wages: 3_360
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_360
+      person11:
+        ky_ui_high_quarter_wages: 2_817.71
+        ky_ui_base_period_wages: 4_317.7
+        ky_ui_last_two_quarters_wages: 408
+        ky_ui_gross_weekly_earnings: 18.13
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_408
+      person12:
+        ky_ui_high_quarter_wages: 2_316.16
+        ky_ui_base_period_wages: 3_816.15
+        ky_ui_last_two_quarters_wages: 360
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_360
+      person13:
+        ky_ui_high_quarter_wages: 29_047.47
+        ky_ui_base_period_wages: 43_571.24
+        ky_ui_last_two_quarters_wages: 4_151.99
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_151.99
+      person14:
+        ky_ui_high_quarter_wages: 843.61
+        ky_ui_base_period_wages: 1_406.01
+        ky_ui_last_two_quarters_wages: 312
+        ky_ui_gross_weekly_earnings: 17.63
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 50
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_312
+      person15:
+        ky_ui_high_quarter_wages: 2_651.63
+        ky_ui_base_period_wages: 4_151.63
+        ky_ui_last_two_quarters_wages: 392
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_392
+      person16:
+        ky_ui_high_quarter_wages: 20_548.53
+        ky_ui_base_period_wages: 30_822.78
+        ky_ui_last_two_quarters_wages: 2_944
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_944
+      person17:
+        ky_ui_high_quarter_wages: 23_456.07
+        ky_ui_base_period_wages: 35_184.1
+        ky_ui_last_two_quarters_wages: 3_360
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_360
+      person18:
+        ky_ui_high_quarter_wages: 2_817.71
+        ky_ui_base_period_wages: 4_317.7
+        ky_ui_last_two_quarters_wages: 408
+        ky_ui_gross_weekly_earnings: 18.13
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_408
+      person19:
+        ky_ui_high_quarter_wages: 2_316.16
+        ky_ui_base_period_wages: 3_816.15
+        ky_ui_last_two_quarters_wages: 360
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_360
+      person20:
+        ky_ui_high_quarter_wages: 29_047.47
+        ky_ui_base_period_wages: 43_571.24
+        ky_ui_last_two_quarters_wages: 4_151.99
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_151.99
+      person21:
+        ky_ui_high_quarter_wages: 843.61
+        ky_ui_base_period_wages: 1_406.01
+        ky_ui_last_two_quarters_wages: 312
+        ky_ui_gross_weekly_earnings: 17.63
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 50
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_312
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+          - person15
+          - person16
+          - person17
+          - person18
+          - person19
+          - person20
+          - person21
+        state_code: KY
+  output:
+    # The first seven claimants have an earlier year that paid nothing, the next seven
+    # repeat them marked in both inputs, and the last seven only as paid. Each earned
+    # all of the last-two-quarter wages after the earlier year began, and 1,000 more in
+    # October-December 2025. Each meets the new test: that pay is above 5 x 500 = 2,500,
+    # 5 x 100 = 500 or 5 x 50 = 250. Weekly earnings are from self-employment.
+    # - Quarters of 2,651.63, 1,108, 200 and 192. 4,151.63 - 2,651.63 = 1,500 outside
+    #   the high quarter. 4,151.63 x 1.1923% = 49.4999 rounds to 49, and 392 = 8 x 49.
+    #   (10 - 1) x 49 = 441.
+    # - Quarters of 20,548.53, 7,330.25, 1,500 and 1,444. 30,822.78 < 1.5 x 20,548.53 =
+    #   30,822.795. 30,822.78 x 1.1923% = 367.500006 rounds up to 368, and 2,944 =
+    #   8 x 368.
+    # - Quarters of 23,456.07, 8,368.03, 1,700 and 1,660. 35,184.10 < 1.5 x 23,456.07 =
+    #   35,184.105. 35,184.10 x 1.1923% = 419.50002 rounds up to 420, and 3,360 =
+    #   8 x 420.
+    # - Quarters of 2,817.71, 1,091.99, 208 and 200. 4,317.70 - 2,817.71 = 1,499.99
+    #   outside the high quarter. The rate is 51.48, or 51, and 408 = 8 x 51.
+    #   80% x 18.13 = 14.504 rounds to 15, and 51 - 15 = 36.
+    # - Quarters of 2,316.16, 1,139.99, 200 and 160. 3,816.15 - 2,316.16 = 1,499.99.
+    #   3,816.15 x 1.1923% = 45.49996 rounds to 45, and 360 = 8 x 45.
+    # - Quarters of 29,047.47, 10,371.78, 2,151.99 and 2,000. 43,571.24 x 1.1923% =
+    #   519.4999 rounds to 519, and 4,151.99 < 8 x 519 = 4,152. 43,571.24 >=
+    #   1.5 x 29,047.47 = 43,571.205.
+    # - Quarters of 843.61, 250.40, 156 and 156, to show how a third of the wages
+    #   rounds. The high quarter and the 562.40 outside it are both far below 1,500. The
+    #   rate is the 39 minimum, and 312 = 8 x 39. A third of 1,406.01 is 468.67, below
+    #   16 x 39 = 624 and above 12 x 39 = 468, and rounds to 469. 80% x 17.63 = 14.104
+    #   rounds to 14, and 39 - 14 = 25.
+    ky_ui_meets_requalifying_test:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+    ky_ui_monetarily_eligible:
+      - true
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - true
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - true
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+    ky_ui_weekly_benefit_amount:
+      - 49
+      - 368
+      - 420
+      - 51
+      - 45
+      - 519
+      - 39
+      - 49
+      - 368
+      - 420
+      - 51
+      - 45
+      - 519
+      - 39
+      - 49
+      - 368
+      - 420
+      - 51
+      - 45
+      - 519
+      - 39
+    ky_ui_weekly_payable:
+      - 49
+      - 368
+      - 420
+      - 36
+      - 45
+      - 519
+      - 25
+      - 49
+      - 368
+      - 420
+      - 36
+      - 45
+      - 519
+      - 25
+      - 49
+      - 368
+      - 420
+      - 36
+      - 45
+      - 519
+      - 25
+    ky_ui_maximum_benefit_amount:
+      - 784
+      - 5_888
+      - 6_720
+      - 816
+      - 720
+      - 8_304
+      - 469
+      - 784
+      - 5_888
+      - 6_720
+      - 816
+      - 720
+      - 8_304
+      - 469
+      - 784
+      - 5_888
+      - 6_720
+      - 816
+      - 720
+      - 8_304
+      - 469
+    ky_ui: [441, 0, 0, 0, 0, 0, 0, 441, 0, 0, 0, 0, 0, 0, 441, 0, 0, 0, 0, 0, 0]
