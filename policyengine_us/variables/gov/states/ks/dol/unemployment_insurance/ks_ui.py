@@ -223,8 +223,8 @@ class ks_ui(Variable):
     earlier in 2026 are run for 2027 on $165 and $663, not $159 and $637. A
     weekly benefit amount between the two limits in both years does not depend
     on them. With a weekly benefit amount at a limit in both years, the first
-    group wrongly meets a test, and the second wrongly misses it, in these
-    ranges:
+    group wrongly meets a test, and the second wrongly misses it, in the first
+    two ranges below:
     - The eight-times test: $5,096.00 to $5,303.99 of wages since the earlier
       claim at the maximum, or $1,272.00 to $1,319.99 at the minimum. The
       claimant then keeps, or loses, the earlier wages by mistake.
@@ -244,9 +244,9 @@ class ks_ui(Variable):
       44-704(c) applies the new $663 "only to those claims filed in that
       period", which starts July 1. But 44-704(c) and (e) both pay the maximum
       "in effect when the benefit year to which the claim relates was first
-      established", which points to $637. The unemployment rate that sets the
-      maximum weeks is also fixed when the benefit year begins, but every rate
-      in the model gives 16 weeks.
+      established", which points to $637.
+    - The unemployment rate that sets the maximum weeks is also fixed when the
+      benefit year begins, but every rate in the model gives 16 weeks.
 
     Not modeled: alternative base periods, including a claim after a qualifying
     injury (44-705(g)), which has no eight-times test of its own; waiting-week

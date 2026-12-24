@@ -8,14 +8,14 @@
 # history. A blank gives the $159 minimum and nothing to pay.
 #
 # Dates in Cases 1-13, 15-24, 31-40, except as a case says: the earlier claim was filed
-# Monday, February 3, 2025, in a benefit year that began Sunday, February 2. The
-# new claim was filed Monday, February 9, 2026, in a year that began Sunday, February 8.
-# The new base period is October 2024 to September 2025. October-December 2024 and
-# January 1 to February 3, 2025 can hold pay from before the earlier filing. The rest of
-# the base period falls after it, and so does October 2025 to February 9, 2026, which is
-# outside the base period but counts too. The earlier base period ended in September
-# 2024. So a claimant who falls short loses pay for work from October 1, 2024 to
-# February 3, 2025, and keeps pay for later work and late pay for earlier work.
+# Monday, February 3, 2025, in a benefit year that began Sunday, February 2. The new
+# claim was filed Monday, February 9, 2026, in a year that began Sunday, February 8. The
+# new base period is October 2024 to September 2025. October-December 2024 and January 1
+# to February 3, 2025 can hold pay from before the earlier filing. The rest of the base
+# period falls after it, and so does October 2025 to February 9, 2026, which is outside
+# the base period but counts too. The earlier base period ended in September 2024. So a
+# claimant who falls short loses pay for work from October 1, 2024 to February 3, 2025,
+# and keeps pay for later work and late pay for earlier work.
 #
 # Wages in Cases 1-12, unless a case gives others: $10,000 in October-December 2024 and
 # $3,500 in January 2025, before the earlier filing, then $2,000 in July-September 2025
@@ -3795,7 +3795,7 @@
         ks_ui_high_quarter_wages: 15_000
         ks_ui_base_period_wages: 20_096
         ks_ui_quarters_with_wages: 3
-        ks_ui_high_quarter_wages_after_removal: 2_500
+        ks_ui_high_quarter_wages_after_removal: 2_596
         ks_ui_base_period_wages_after_removal: 5_096
         ks_ui_quarters_with_wages_after_removal: 2
         weeks_unemployed: 10
@@ -3835,7 +3835,7 @@
         ks_ui_high_quarter_wages: 15_000
         ks_ui_base_period_wages: 20_096
         ks_ui_quarters_with_wages: 3
-        ks_ui_high_quarter_wages_after_removal: 2_500
+        ks_ui_high_quarter_wages_after_removal: 2_596
         ks_ui_base_period_wages_after_removal: 5_096
         ks_ui_quarters_with_wages_after_removal: 2
         weeks_unemployed: 10
@@ -3879,7 +3879,7 @@
         ks_ui_high_quarter_wages: 15_000
         ks_ui_base_period_wages: 20_096
         ks_ui_quarters_with_wages: 3
-        ks_ui_high_quarter_wages_after_removal: 2_500
+        ks_ui_high_quarter_wages_after_removal: 2_596
         ks_ui_base_period_wages_after_removal: 5_096
         ks_ui_quarters_with_wages_after_removal: 2
         weeks_unemployed: 10
@@ -4885,11 +4885,12 @@
     # The earlier claim was filed Monday, May 19, 2025, and this one Monday, July 6,
     # 2026. The earlier base period ended in December 2024. The new one is April 2025 to
     # March 2026: 15,000 in April-June 2025, before the earlier filing, and 2,400 in
-    # each of the next two quarters. By law the claim has the minimum and maximum of
-    # July 1, 2026, so it falls short of 8 x 637 as well as 8 x 663, and the 4,800 left
-    # is below 30 x 165 = 4,950: nothing is payable. The model reads January 1's 159,
-    # and 4,800 >= 30 x 159 = 4,770. 9 x 159 = 1,431, below 4,800 / 3. The claimant's
-    # earlier year is marked in each of the three ways.
+    # each of the next two quarters. 4.25% x 15,000 = 637.50, cut to 637 under the
+    # maximum of January 1 or of July 1, and 4,800 < 8 x 637 = 5,096. By law the claim
+    # has the 165 minimum of July 1, 2026, and the 4,800 left is below 30 x 165 = 4,950,
+    # so nothing is payable. The model reads January 1's 159, and 4,800 >= 30 x 159 =
+    # 4,770. 9 x 159 = 1,431, below 4,800 / 3. The claimant's earlier year is marked in
+    # each of the three ways.
     ks_ui_meets_requalifying_test: [false, false, false]
     ks_ui_monetarily_eligible: [true, true, true]
     ks_ui_weekly_benefit_amount_with_all_wages: [637, 637, 637]
