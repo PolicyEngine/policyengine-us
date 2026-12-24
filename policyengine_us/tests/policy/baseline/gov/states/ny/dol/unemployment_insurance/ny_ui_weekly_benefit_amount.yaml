@@ -245,3 +245,27 @@
     ny_ui_base_period_wages: 1.5e+17
   output:
     ny_ui_weekly_benefit_amount: 869
+- name: 2026 high quarter carried to 2027 just below a whole dollar
+  # $16,086.55, $4,193.68 and $24,129.83 of 2026 wages grow to about these amounts. The
+  # high quarter counts as $16,587.99: / 26 = $637.9996, so $637.
+  period: 2027
+  input:
+    <<: *eligible
+    ny_ui_high_quarter_wages: 16_587.994
+    ny_ui_second_high_quarter_wages: 4_324.4043
+    ny_ui_base_period_wages: 24_881.998
+    ny_ui_quarters_with_wages: 4
+  output:
+    ny_ui_weekly_benefit_amount: 637
+- name: 2026 wages in two quarters carried to 2027 just below a whole dollar
+  # $13,590.37, $10,968.10 and $24,558.47 of 2026 wages grow to about these amounts. The
+  # quarters count as $14,014.00 and $11,309.99: $25,323.99 / 2 / 26 = $486.9998, so $486.
+  period: 2027
+  input:
+    <<: *eligible
+    ny_ui_high_quarter_wages: 14_014.005
+    ny_ui_second_high_quarter_wages: 11_309.994
+    ny_ui_base_period_wages: 25_324
+    ny_ui_quarters_with_wages: 2
+  output:
+    ny_ui_weekly_benefit_amount: 486

@@ -231,3 +231,22 @@
     ga_ui_quarters_with_wages: 3
   output:
     ga_ui_weekly_benefit_amount: 0
+
+# $2,571.51, $1,501.52 and $4,073.03 of 2026 wages grow to about the first amounts. The
+# second quarter is stored just below 1,548.325 and counts as $1,548.32: ($2,651.67 +
+# $1,548.32) / 42 = $99.9998, so $99. Second claimant: ($1,550.29 + $801.71) / 42 = $56
+# exactly, with $801.705 stored just above itself. Third: $1,666.095 counts as $1,666.09,
+# and 1.5 × $1,666.09 = $2,499.135, below $2,499.14, so the standard amount applies:
+# ($1,666.09 + $544.28) / 42 = $52.63, above $26 and raised to $55. Fourth: $16,372.635
+# counts as $16,372.63, below 1.5 × $10,915.09 = $16,372.635, so the alternate amount
+# applies, capped at $365.
+- name: 2026 wages carried to 2027 with about half a cent in one of the quarters
+  period: 2027
+  input:
+    state_code: [GA, GA, GA, GA]
+    ga_ui_high_quarter_wages: [2_651.6682, 1_550.2944, 1_666.095, 10_915.086]
+    ga_ui_second_high_quarter_wages: [1_548.325, 801.705, 544.2834, 1_835.0938]
+    ga_ui_base_period_wages: [4_199.993, 2_351.9993, 2_499.1375, 16_372.635]
+    ga_ui_quarters_with_wages: [2, 2, 4, 4]
+  output:
+    ga_ui_weekly_benefit_amount: [99, 56, 55, 365]

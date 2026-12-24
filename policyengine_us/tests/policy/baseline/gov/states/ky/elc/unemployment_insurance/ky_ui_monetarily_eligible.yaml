@@ -164,3 +164,15 @@
     ky_ui_last_two_quarters_wages: [392, 5_760]
   output:
     ky_ui_monetarily_eligible: [true, false]
+- name: 2026 wages carried to 2027 that reach eight times the weekly amount
+  # $2,855.00 of 2026 wages in the last two quarters grows to about 2,943.995, stored just
+  # above itself and read as $2,944.00. The weekly amount is 1.1923% of $30,822.85, $367.50,
+  # rounded to $368, and 8 x $368 = $2,944.
+  period: 2027
+  input:
+    state_code: KY
+    ky_ui_high_quarter_wages: 16_632.057
+    ky_ui_base_period_wages: 30_822.846
+    ky_ui_last_two_quarters_wages: 2_943.995
+  output:
+    ky_ui_monetarily_eligible: true

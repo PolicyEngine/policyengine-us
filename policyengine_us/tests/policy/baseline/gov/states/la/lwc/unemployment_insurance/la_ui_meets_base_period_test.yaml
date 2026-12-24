@@ -82,3 +82,14 @@
     # $6,319.35 and $9,479.03, and 1.5 x $6,319.35 = $9,479.025. Rounding to a tenth of a
     # cent first would read the base wages as $9,479.02.
     la_ui_meets_base_period_test: true
+
+- name: Wages above $65,536 with cents, half a cent either side of 1.5 times
+  period: 2026
+  input:
+    state_code: [LA, LA]
+    la_ui_high_quarter_wages: [67_156.13, 43_719.90]
+    la_ui_base_period_wages: [100_734.20, 65_579.84]
+  output:
+    # 1.5 x $67,156.13 = $100,734.195, below the first wages. 1.5 x $43,719.90 =
+    # $65,579.85, a cent above the second.
+    la_ui_meets_base_period_test: [true, false]

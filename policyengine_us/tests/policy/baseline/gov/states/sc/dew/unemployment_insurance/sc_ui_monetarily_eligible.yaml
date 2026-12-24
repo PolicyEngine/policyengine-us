@@ -134,3 +134,14 @@
     sc_ui_base_period_wages: 7_825.3965
   output:
     sc_ui_monetarily_eligible: true
+
+# 1.5 * $67,372.13 = $101,058.195, below the first wages. 1.5 * $43,889.90 = $65,834.85, a
+# cent above the second.
+- name: Base period wages above $65,536 with cents, just above and below 1.5 times
+  period: 2026
+  input:
+    state_code: [SC, SC]
+    sc_ui_high_quarter_wages: [67_372.13, 43_889.90]
+    sc_ui_base_period_wages: [101_058.20, 65_834.84]
+  output:
+    sc_ui_monetarily_eligible: [true, false]

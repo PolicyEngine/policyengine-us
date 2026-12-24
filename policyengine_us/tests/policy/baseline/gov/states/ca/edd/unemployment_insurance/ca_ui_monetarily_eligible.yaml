@@ -146,3 +146,15 @@
     ca_ui_base_period_wages: [1_287.985, 1_404.064]
   output:
     ca_ui_monetarily_eligible: [false, true]
+
+# $901.94 and $1,127.43 of 2026 wages grow to about these amounts. The high quarter is stored
+# just below $930.055 and counts as $930.05: 1.25 × $930.05 = $1,162.5625, below $1,162.57.
+# 1.25 × $930.06 would be $1,162.575.
+- name: 2026 high quarter carried to 2027 stored just below half a cent
+  period: 2027
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 930.055
+    ca_ui_base_period_wages: 1_162.574
+  output:
+    ca_ui_monetarily_eligible: true

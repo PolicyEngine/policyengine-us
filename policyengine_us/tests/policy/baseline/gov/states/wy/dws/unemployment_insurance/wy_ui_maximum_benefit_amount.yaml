@@ -79,3 +79,15 @@
     # WBA=$200; 30%*$17,000=$5,100=25.5*$200, so MBA=26*$200=$5,200.
     # WBA=$651; 30%*$30,000=$9,000=13.8*$651, so MBA=14*$651=$9,114.
     wy_ui_maximum_benefit_amount: [5_200, 9_114]
+
+- name: 2026 wages carried to 2027 at an exact multiple of the weekly benefit
+  period: 2027
+  input:
+    state_code: WY
+    wy_ui_high_quarter_wages: 2_234.6829
+    wy_ui_base_period_wages: 5_340.005
+  output:
+    # WBA=floor(4%*$2,234.68=$89.39)=$89. $5,178.58 of 2026 wages grows to about 5,340.005,
+    # stored just below itself and read as $5,340.00: 30% is $1,602=18*$89, which stays.
+    # A cent more would give 19*$89=$1,691.
+    wy_ui_maximum_benefit_amount: 1_602

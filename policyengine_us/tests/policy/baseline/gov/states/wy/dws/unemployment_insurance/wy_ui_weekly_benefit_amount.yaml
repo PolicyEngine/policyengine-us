@@ -133,3 +133,15 @@
     # $3,195.07 of 2026 wages grows to about $3,374.9949 in 2028. It counts as $3,374.99:
     # 0.04 * $3,374.99 = $134.9996, rounded down to $134.
     wy_ui_weekly_benefit_amount: [57, 56, 66, 134]
+
+- name: 2026 wages carried to 2027, half a cent either side of a whole-dollar benefit
+  period: 2027
+  input:
+    state_code: [WY, WY]
+    wy_ui_high_quarter_wages: [2_899.995, 16_499.994]
+    wy_ui_base_period_wages: [5_053.6177, 23_704.1]
+  output:
+    # $2,812.33 and $16,001.21 of 2026 wages grow to about these amounts. 2,899.995 is
+    # stored just above itself and counts as $2,900.00: 4% is $116. 16,499.994 counts as
+    # $16,499.99: 4% is $659.9996 -> $659.
+    wy_ui_weekly_benefit_amount: [116, 659]

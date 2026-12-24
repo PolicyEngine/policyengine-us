@@ -254,3 +254,16 @@
     az_ui_quarters_with_wages: 2
   output:
     az_ui_monetarily_eligible: true
+
+# $5,927.33 and $8,890.99 of 2026 wages grow to about these amounts. They count as
+# $6,112.09 and $9,168.14, and 1.5 × $6,112.09 = $9,168.135. A high quarter of $6,112.10
+# would need $9,168.15.
+- name: 2026 wages carried to 2027 just above 1.5 times
+  period: 2027
+  input:
+    state_code: AZ
+    az_ui_high_quarter_wages: 6_112.0947
+    az_ui_base_period_wages: 9_168.138
+    az_ui_quarters_with_wages: 2
+  output:
+    az_ui_monetarily_eligible: true

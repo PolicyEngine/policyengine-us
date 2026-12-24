@@ -18,7 +18,7 @@
 
 - name: High quarter exactly 90 percent of wages, and one cent on either side
   period: 2026
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.005
   input:
     state_code: [AK, AK, AK]
     ak_ui_high_quarter_wages: [65_536.20, 65_536.19, 65_536.21]
@@ -32,7 +32,7 @@
 
 - name: High quarter less than a cent above 90 percent of wages
   period: 2026
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.005
   input:
     state_code: AK
     ak_ui_high_quarter_wages: 65_536.26
@@ -45,7 +45,7 @@
 
 - name: High quarter a tenth of a cent below 90 percent of wages, and one cent more
   period: 2026
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.005
   input:
     state_code: [AK, AK]
     ak_ui_high_quarter_wages: [16_874.99, 16_875.00]
@@ -62,7 +62,7 @@
 
 - name: 2027 high quarter a tenth of a cent below 90 percent of wages, and one cent more
   period: 2027
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.005
   input:
     state_code: [AK, AK]
     ak_ui_high_quarter_wages: [26_999.99, 27_000.00]
@@ -77,7 +77,7 @@
 
 - name: Concentrated wages that single precision turns into a cent less or a cent more
   period: 2026
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.005
   input:
     state_code: [AK, AK, AK, AK]
     ak_ui_high_quarter_wages: [64_186.05, 64_186.05, 65_538.59, 65_538.59]
@@ -92,7 +92,7 @@
 
 - name: Concentrated wages a cent short of $250.00 outside a large high quarter
   period: 2026
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.005
   input:
     state_code: AK
     ak_ui_high_quarter_wages: 65_647.87
@@ -106,7 +106,7 @@
 
 - name: High quarter just below 90 percent of wages, below a step of the weekly table
   period: 2026
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.005
   input:
     state_code: AK
     ak_ui_high_quarter_wages: 29_699.99
@@ -121,7 +121,7 @@
 
 - name: 2026 wages carried to 2027 with a high quarter just below 90 percent of wages
   period: 2027
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.005
   input:
     state_code: [AK, AK]
     ak_ui_high_quarter_wages: [3_149.9924, 2_924.9907]
@@ -134,3 +134,18 @@
     ak_ui_adjusted_base_period_wages: [3_499.99, 3_249.99]
     # The table gives $62 from $3,250 and $60 from $3,000.
     ak_ui_weekly_benefit_amount: [62, 60]
+
+- name: 2026 concentrated wages carried to 2027 at the $2,500 minimum
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    state_code: AK
+    ak_ui_high_quarter_wages: 2_250.295
+    ak_ui_base_period_wages: 2_500.2922
+    ak_ui_quarters_with_wages: 2
+  output:
+    # $2,182.27 and $2,424.71 of 2026 wages grow to about these amounts. They count as
+    # 2,250.29 and 2,500.29. 0.9 x 2,500.29 = 2,250.261, so the wages are concentrated:
+    # 10 x (2,500.29 - 2,250.29) = 2,500, which qualifies for $56.
+    ak_ui_adjusted_base_period_wages: 2_500
+    ak_ui_weekly_benefit_amount: 56

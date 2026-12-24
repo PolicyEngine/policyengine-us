@@ -71,3 +71,17 @@
     # nearest cent. 183.005 is stored just above that value and reads as 183.01:
     # 300 - (183.01 - 90) = 206.99 -> 206. 183.004 reads as 183.00: 300 - 93 = 207.
     ut_ui_weekly_payable: [206, 207]
+
+- name: Earnings carried to 2027 with just less than half a cent
+  period: 2027
+  input:
+    state_code: UT
+    ut_ui_high_quarter_wages: 8_138
+    ut_ui_base_period_wages: 13_000
+    ut_ui_quarters_with_wages: 2
+    ut_ui_gross_weekly_earnings: 230.405
+  output:
+    # $223.44 a week in 2026 grows to about this amount, stored just below itself and read
+    # as 230.40. WBA = floor(8,138 / 26) - 5 = 308; 30% of it is 92.40.
+    # 308 - (230.40 - 92.40) = 170. At 230.41 it would be 169.99 -> 169.
+    ut_ui_weekly_payable: 170

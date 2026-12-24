@@ -67,3 +67,15 @@
   output:
     sc_ui_monetarily_eligible: true
     sc_ui_maximum_benefit_amount: 6_993
+
+# $2,889.92 and $4,334.87 of 2026 wages grow to about these amounts. $4,469.995 is stored
+# just above itself and counts as $4,470.00, / 3 = $1,490. 20 * $114 = $2,280.
+- name: 2026 base period wages carried to 2027 that reach a whole-dollar maximum
+  period: 2027
+  input:
+    state_code: SC
+    sc_ui_high_quarter_wages: 2_980.0037
+    sc_ui_base_period_wages: 4_469.995
+  output:
+    sc_ui_monetarily_eligible: true
+    sc_ui_maximum_benefit_amount: 1_490

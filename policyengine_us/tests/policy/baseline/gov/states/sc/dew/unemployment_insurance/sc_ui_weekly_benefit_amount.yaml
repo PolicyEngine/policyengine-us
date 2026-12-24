@@ -90,3 +90,14 @@
     sc_ui_high_quarter_wages: 2_027.994995
   output:
     sc_ui_weekly_benefit_amount: 77
+
+# $3,277.82 and $4,928.59 of 2026 wages grow to about these amounts. $3,379.995 is stored
+# just above itself and counts as $3,380.00, / 26 = $130 exactly.
+- name: 2026 high quarter wages carried to 2027 that reach a whole-dollar benefit
+  period: 2027
+  input:
+    state_code: SC
+    sc_ui_high_quarter_wages: 3_379.995
+    sc_ui_base_period_wages: 5_082.222
+  output:
+    sc_ui_weekly_benefit_amount: 130

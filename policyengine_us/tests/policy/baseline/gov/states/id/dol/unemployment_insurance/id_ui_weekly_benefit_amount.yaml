@@ -40,3 +40,12 @@
     id_ui_high_quarter_wages: 2027.994995
   output:
     id_ui_weekly_benefit_amount: 77
+- name: 2026 high-quarter wages carried to 2027 that reach a whole-dollar benefit
+  # $3277.82 of 2026 wages grows to about $3379.995, stored just above itself and read as
+  # $3380.00. / 26 = $130 exactly.
+  period: 2027
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 3379.995
+  output:
+    id_ui_weekly_benefit_amount: 130

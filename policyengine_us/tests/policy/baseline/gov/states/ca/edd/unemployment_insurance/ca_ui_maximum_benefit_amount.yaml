@@ -106,3 +106,16 @@
   output:
     ca_ui_monetarily_eligible: true
     ca_ui_maximum_benefit_amount: 600
+
+# $1,260.72 and $2,641.66, and $2,723.12 and $5,093.24, of 2026 wages grow to about these
+# amounts. The totals are stored just below $2,724.005 and $5,252.005 and count as $2,724.00
+# and $5,252.00: half of each is $1,362 and $2,626. A cent more would round up by $1. Both
+# are below 26 weeks of benefits.
+- name: 2026 base-period wages carried to 2027 stored just below half a cent
+  period: 2027
+  input:
+    state_code: [CA, CA]
+    ca_ui_high_quarter_wages: [1_300.0187, 2_808.0044]
+    ca_ui_base_period_wages: [2_724.005, 5_252.005]
+  output:
+    ca_ui_maximum_benefit_amount: [1_362, 2_626]

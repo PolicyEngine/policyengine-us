@@ -90,3 +90,17 @@
     # 2,501.38, a cent above the second claimant's wages. Dropping the fraction from 100
     # times 1,250.69 in single precision would lose that cent.
     ak_ui_max_weeks: [22, 18]
+
+- name: Wages above $65,536 half a cent below a ratio of 1.5, and one cent more
+  period: 2026
+  input:
+    state_code: [AK, AK, AK, AK]
+    ak_ui_high_quarter_wages: [65_536.03, 65_536.03, 69_073.91, 43_706.09]
+    ak_ui_base_period_wages: [98_304.04, 98_304.05, 103_610.86, 65_559.13]
+    ak_ui_quarters_with_wages: [2, 2, 2, 2]
+  output:
+    # 1.5 x 65,536.03 = 98,304.045: 98,304.04 is short of it and 98,304.05 reaches it.
+    # Rounding that to the nearest even cent, or working it out in single precision, would
+    # let the first through. 1.5 x 69,073.91 = 103,610.865 and 1.5 x 43,706.09 = 65,559.135,
+    # each half a cent above the wages.
+    ak_ui_max_weeks: [16, 18, 16, 16]

@@ -91,3 +91,14 @@
     # $21,199.994 counts as $21,199.99, / 100 = $211.9999, rounded down to $211. In single
     # precision, 100 times it is 2,119,999.5, which rounds up to $21,200.00, / 100 = $212.
     la_ui_weekly_benefit_amount: 211
+
+- name: 2026 base wages carried to 2027 that reach a whole-dollar benefit
+  period: 2027
+  input:
+    state_code: LA
+    la_ui_high_quarter_wages: 2_603.7085
+    la_ui_base_period_wages: 4_599.995
+  output:
+    # $2,525.00 and $4,460.94 of 2026 wages grow to about these amounts. $4,599.995 is
+    # stored just above itself and counts as $4,600.00, / 100 = $46.
+    la_ui_weekly_benefit_amount: 46

@@ -207,3 +207,18 @@
     pa_ui_gross_weekly_earnings: 300
   output:
     pa_ui_weekly_compensation: 487
+
+# $8,961.74, $15,235.95 and $443.19 a week in 2026 grow to about these amounts. The high
+# quarter of $9,241 gives a rate of $364, and the PBC is 30% x $364 = $109.20, rounded up to
+# $110. Earnings are stored just below $457.005 and count as $457.00: $364 - ($457 - $110) =
+# $17. At $457.01 they would round up to $458 and pay $16.
+- name: 2026 earnings carried to 2027 just above a whole dollar
+  period: 2027
+  input:
+    state_code: PA
+    pa_ui_high_quarter_wages: 9_241.093
+    pa_ui_base_period_wages: 15_710.88
+    pa_ui_credit_weeks: 26
+    pa_ui_gross_weekly_earnings: 457.00497
+  output:
+    pa_ui_weekly_compensation: 17

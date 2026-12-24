@@ -53,3 +53,13 @@
     id_ui_base_period_wages: [81_930.46, 81_930.47]
   output:
     id_ui_monetarily_eligible: [false, true]
+- name: Base-period wages less than a cent above and below the threshold
+  # $75,357.49 * 1.25 = $94,196.8625, below the first wages. $35,018.54 * 1.25 =
+  # $43,773.175, above the second.
+  period: 2026
+  input:
+    state_code: [ID, ID]
+    id_ui_high_quarter_wages: [75_357.49, 35_018.54]
+    id_ui_base_period_wages: [94_196.87, 43_773.17]
+  output:
+    id_ui_monetarily_eligible: [true, false]

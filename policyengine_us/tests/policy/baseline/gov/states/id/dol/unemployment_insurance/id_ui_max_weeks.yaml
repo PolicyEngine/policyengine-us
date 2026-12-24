@@ -190,3 +190,14 @@
     id_ui_forecasted_unemployment_rate: 0.085
   output:
     id_ui_max_weeks: 10
+- name: Wages above $65,536 with cents, just above one ratio and just below another
+  # 1.25 * $75,357.49 = $94,196.8625, below the first wages: 10 weeks. 1.9201 * $67,741.05 =
+  # $130,069.5901, above the second wages, so the row before: 12 weeks, not 13.
+  period: 2026
+  input:
+    state_code: [ID, ID]
+    id_ui_high_quarter_wages: [75_357.49, 67_741.05]
+    id_ui_base_period_wages: [94_196.87, 130_069.59]
+    id_ui_forecasted_unemployment_rate: [0.08, 0.08]
+  output:
+    id_ui_max_weeks: [10, 12]

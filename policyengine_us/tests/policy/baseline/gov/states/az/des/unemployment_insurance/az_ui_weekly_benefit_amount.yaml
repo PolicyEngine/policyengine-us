@@ -86,3 +86,13 @@
     az_ui_high_quarter_wages: 3_312.4949
   output:
     az_ui_weekly_benefit_amount: 132
+
+# $7,018.71 of 2026 wages grows to about $7,237.495, which is stored just above itself and
+# counts as $7,237.50. $7,237.50 ÷ 25 = $289.50, which rounds to $290.
+- name: 2026 wages carried to 2027 that reach a half dollar
+  period: 2027
+  input:
+    state_code: AZ
+    az_ui_high_quarter_wages: 7_237.495
+  output:
+    az_ui_weekly_benefit_amount: 290
