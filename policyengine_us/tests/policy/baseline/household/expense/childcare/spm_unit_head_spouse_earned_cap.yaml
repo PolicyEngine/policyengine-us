@@ -232,7 +232,7 @@
   output:
     spm_unit_head_spouse_earned_cap: [3_000, 7_000]
 
-- name: The cap is the lower earner's pay less their own work expense
+- name: The cap is the pay left after the lower earner's own work expense
   period: 2024
   absolute_error_margin: 0.001
   input:
@@ -375,3 +375,33 @@
   output:
     # The lowest of 40,000, 4,000 and 30,000.
     spm_unit_head_spouse_earned_cap: 4_000
+
+# Work expenses come off first. The spouse earns more, but has less left:
+# 5,000 - 10 * 34.9945 = 4,650.055 and 5,500 - 52 * 34.9945 = 3,680.286.
+- name: The cap is the smaller pay left after work expenses, not the lower pay less its work expense
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      reference_person:
+        age: 35
+        weeks_worked: 10
+        employment_income: 5_000
+        is_household_head: true
+        is_tax_unit_head: true
+      spouse:
+        age: 35
+        weeks_worked: 52
+        employment_income: 5_500
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [reference_person, spouse]
+    spm_units:
+      spm_unit:
+        members: [reference_person, spouse]
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+  output:
+    spm_unit_head_spouse_earned_cap: 3_680.286
+    # Work: 62 * 34.9945 = 2,169.659. 2,169.659 + min(6,000, 3,680.286).
+    spm_unit_capped_work_childcare_expenses: 5_849.945

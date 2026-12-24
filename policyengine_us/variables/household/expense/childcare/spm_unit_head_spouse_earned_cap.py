@@ -4,17 +4,17 @@ from policyengine_us.model_api import *
 class spm_unit_head_spouse_earned_cap(Variable):
     value_type = float
     entity = SPMUnit
-    label = "SPM unit cap on child care expenses from the lower earner's pay"
+    label = "SPM unit cap on child care expenses from the head's and spouse's pay"
     definition_period = YEAR
     unit = USD
     documentation = (
-        "The most child care the SPM subtracts: the earnings of the lower "
-        "earner of the reference person and their spouse or partner, less the "
-        "work expense for that person's own weeks of work, and at least zero. "
-        "The Census Bureau's technical document caps child care combined with "
-        "other work-related expenses at those earnings. In the public CPS ASEC "
-        "files, the other work-related expenses in that sum are the lower "
-        "earner's own, with no age test."
+        "The most child care the SPM subtracts. Take the work expense for each "
+        "person's own weeks of work off the earnings of the reference person "
+        "and of their spouse or partner. The cap is the smaller amount left, "
+        "and at least zero. The Census Bureau's technical document caps child "
+        "care combined with other work-related expenses at the lowest earner's "
+        "pay. The public CPS ASEC files take each person's own work expense "
+        "off first, with no age test."
     )
     reference = "https://www2.census.gov/programs-surveys/supplemental-poverty-measure/datasets/spm/spm_techdoc.pdf#page=17"
 
