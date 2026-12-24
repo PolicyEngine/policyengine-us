@@ -1,0 +1,19 @@
+description: California disregards the greater of this amount or a share of weekly earnings when calculating the partial weekly benefit under the Unemployment Insurance program.
+
+values:
+  # Current text of Sections 1252(a)(2) and 1279(a) in force since 1983-01-01.
+  1983-01-01: 25
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: California UI partial benefit earnings disregard amount
+  reference:
+    - title: California Unemployment Insurance Code § 1252(a)(2)
+      href: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=UIC&sectionNum=1252.
+    - title: California Unemployment Insurance Code § 1279(a)(1)
+      href: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=UIC&sectionNum=1279.
+    - title: EDD Benefit Determination Guide TPU 5
+      href: https://edd.ca.gov/en/UIBDG/Total_and_Partial_Unemployment_TPU_5
+    - title: "For Your Benefit: California's Programs for the Unemployed (DE 2320)"
+      href: https://edd.ca.gov/siteassets/files/pdf_pub_ctr/de2320.pdf#page=9

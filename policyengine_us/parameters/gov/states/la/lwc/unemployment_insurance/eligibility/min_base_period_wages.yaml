@@ -1,0 +1,14 @@
+description: Louisiana requires at least this amount of base period wages for Unemployment Insurance.
+
+values:
+  2022-08-01: 1200
+
+metadata:
+  unit: currency-USD
+  period: year
+  label: Louisiana UI minimum base period wages
+  reference:
+    - title: Louisiana Revised Statutes § 23:1592
+      href: https://www.legis.la.gov/Legis/LawPrint.aspx?d=83605
+    - title: Louisiana Works, Unemployment Benefits Rights and Information (Rev. 08/2026)
+      href: https://www.laworks.net/Downloads/UI/UIBenefitRightsInformation.pdf#page=5

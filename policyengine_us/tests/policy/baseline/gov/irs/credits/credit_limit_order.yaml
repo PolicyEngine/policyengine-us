@@ -127,3 +127,53 @@
     foreign_tax_credit: 500
     income_tax_capped_non_refundable_credits: 500
     income_tax_before_refundable_credits: 3_814.5
+
+- name: The repayment of excess advance premium tax credit counts in every limit.
+  period: 2025
+  input:
+    income_tax_before_surtax: 0
+    excess_advance_ptc_repayment: 100
+  output:
+    # Each limit starts from Form 1040 line 18 = line 16 (0) + Schedule 2 line
+    # 1a (100) and subtracts credits that are all zero here. Form 1116 line 20
+    # adds Form 1040 line 16 and Schedule 2 line 1z.
+    income_tax_before_credits: 100
+    foreign_tax_credit_credit_limit: 100
+    cdcc_credit_limit: 100
+    elderly_disabled_credit_credit_limit: 100
+    non_refundable_american_opportunity_credit_credit_limit: 100
+    lifetime_learning_credit_credit_limit: 100
+    savers_credit_credit_limit: 100
+    energy_efficient_home_improvement_credit_credit_limit: 100
+    ctc_tax_liability_after_preceding_credits: 100
+    residential_clean_energy_credit_credit_limit: 100
+
+- name: The repayment counts in the limit on the credit for a used clean vehicle.
+  period: 2025
+  input:
+    income_tax_before_surtax: 0
+    excess_advance_ptc_repayment: 100
+    used_clean_vehicle_credit_eligible: true
+  output:
+    # Form 8936 line 15: Form 1040 line 18.
+    used_clean_vehicle_credit_credit_limit: 100
+
+- name: The repayment counts in the limit on the credit for a new clean vehicle.
+  period: 2025
+  input:
+    income_tax_before_surtax: 0
+    excess_advance_ptc_repayment: 100
+    new_clean_vehicle_credit_eligible: true
+  output:
+    # Form 8936 line 10: Form 1040 line 18.
+    new_clean_vehicle_credit_credit_limit: 100
+
+- name: The repayment raises the foreign tax credit when tax limits it.
+  period: 2025
+  input:
+    income_tax_before_surtax: 1_000
+    excess_advance_ptc_repayment: 100
+    foreign_tax_credit_potential: 1_500
+  output:
+    # min(1,500, 1,000 + 100)
+    foreign_tax_credit: 1_100

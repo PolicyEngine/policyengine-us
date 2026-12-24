@@ -1,0 +1,57 @@
+description: The US applies this factor to Average Indexed Monthly Earnings up to the first bend point, based on years of coverage, when computing the Primary Insurance Amount under the Social Security Windfall Elimination Provision.
+metadata:
+  type: single_amount
+  threshold_unit: year
+  amount_unit: /1
+  period: year
+  label: Social Security Windfall Elimination Provision first PIA factor
+  reference:
+    - title: 42 U.S.C. 415(a)(7)(B)(ii)(V) and (D) (2023 edition)
+      href: https://www.govinfo.gov/content/pkg/USCODE-2023-title42/html/USCODE-2023-title42-chap7-subchapII-sec415.htm
+    - title: SSA POMS RS 00605.362, Windfall Elimination Provision Exceptions
+      href: https://secure.ssa.gov/poms.nsf/lnx/0300605362
+brackets:
+  - threshold:
+      1989-01-01: 0
+    amount:
+      1989-01-01: 0.4
+  - threshold:
+      1989-01-01: 21
+    amount:
+      1989-01-01: 0.45
+  - threshold:
+      1989-01-01: 22
+    amount:
+      1989-01-01: 0.5
+  - threshold:
+      1989-01-01: 23
+    amount:
+      1989-01-01: 0.55
+  - threshold:
+      1989-01-01: 24
+    amount:
+      1989-01-01: 0.6
+  - threshold:
+      1989-01-01: 25
+    amount:
+      1989-01-01: 0.65
+  - threshold:
+      1989-01-01: 26
+    amount:
+      1989-01-01: 0.7
+  - threshold:
+      1989-01-01: 27
+    amount:
+      1989-01-01: 0.75
+  - threshold:
+      1989-01-01: 28
+    amount:
+      1989-01-01: 0.8
+  - threshold:
+      1989-01-01: 29
+    amount:
+      1989-01-01: 0.85
+  - threshold:
+      1989-01-01: 30
+    amount:
+      1989-01-01: 0.9

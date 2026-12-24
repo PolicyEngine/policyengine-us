@@ -1,0 +1,8 @@
+Source: https://www.michigan.gov/mileap/-/media/Project/Websites/mileap/Documents/Early-Childhood-Education/Child-Development-and-Care/2024-docs/parent-files/CDC-Income-Eligibility-Scale-and-Family-Contribution-FCADA.pdf?hash=219BCCED3F0B90BF9722BCE4C72382D0&rev=1b4f6408d63b4272872f054c653cd711#page=1
+Retrieved: 2026-12-01
+Source PDF SHA-256: 9d0f2ee79cf6103655c358b08769dd059b615917f640c35a746dbea0227740ce
+Page 1 excerpts from pdftotext -layout, with spaces normalized.
+
+2 $0-1,803 $1,804-3,606 $3,607-4,012 $4,013-4,418 $4,419-4,825 $4,826-5,231 $5,232-5,637
+
+August 2026
