@@ -10,28 +10,35 @@ class ks_ui_base_period_wages(Variable):
     earlier one's, unless the separation-pay exception in ks_ui applies.
     - Insured work is "employment for employers" (44-703(r)). ks_ui lists what
       the law leaves out. Enter gross pay, and do not stop at the yearly
-      taxable wage limit: total wages include pay above it (44-703(a)(3)).
+      taxable wage limit. Total wages include pay above the limit that applied
+      through 2025 (44-703(a)(3)). Counting it from 2026 on, and in the maximum
+      benefit, is the model's choice.
     - Put pay in the quarter in which it was paid. The law treats pay still
       owed 21 days after its pay period as paid on the 21st day (44-703(o)).
       Back pay from an award or a settlement goes instead to the weeks that the
       award or agreement names. If that names none, it goes to the weeks when,
       in the secretary's judgment, it would have been paid (44-703(o)).
-    - Pay that comes due because a job ended: leave it out of the three
-      base-period inputs and the three for the wages left. "For the purposes of
-      this section", 44-704(f)(2)(C) leaves out of wages "severance pay,
-      separation pay, bonuses, wages in lieu of notice or remuneration of a
-      similar nature that is payable after the severance of the employment
-      relationship". That section sets the weekly benefit amount and the
-      maximum benefit. Severance paid as scheduled, with all other benefits
-      kept up as if the job had not ended, is wages (44-704(f)(1)(B)): include
-      it.
-    - Other bonuses are wages (44-703(o)): include them. So is a bonus that was
-      already payable when the job ended, even if it was paid later.
-    - Leaving that pay out of every test is the model's choice, because it has
-      one total for all of them. The 30-times and two-quarter tests are in
-      44-705(e), which has no such rule. The model can wrongly refuse a
-      claimant who needs that pay to meet them. The rule does not reach the
-      eight-times test either, which is also in 44-705(e); ks_ui covers it.
+    - Severance, separation pay, pay in place of notice, bonuses and similar
+      pay that first come due after a job ends, whatever the reason: leave them
+      out of the three base-period inputs and the three for the wages left.
+      "For the purposes of this section", 44-704(f)(2)(C) leaves out of wages
+      "severance pay, separation pay, bonuses, wages in lieu of notice or
+      remuneration of a similar nature that is payable after the severance of
+      the employment relationship". That section sets the weekly benefit amount
+      and the maximum benefit. The model still counts ordinary pay for work
+      done, such as wages for the last days or commissions.
+    - An exception: severance paid as scheduled, with all other benefits kept
+      up as if the job had not ended, is wages (44-704(f)(1)(B)). Include it.
+      But leave out severance in place of notice under the federal WARN Act:
+      44-704(f)(2)(B) says that it is not wages and makes no such exception.
+    - Bonuses that came due while the job lasted are wages (44-703(o)): include
+      them, even if they were paid after it ended.
+    - Leaving pay that first comes due after a job ends out of every test is
+      the model's choice, because it has one total for all of them. The
+      30-times and two-quarter tests are in 44-705(e), which has no such rule.
+      The model can wrongly refuse a claimant who needs that pay to meet them.
+      The rule does not reach the eight-times test either, which is also in
+      44-705(e); ks_ui covers it.
     - Wages earned between the end of an earlier claim's base period and the
       day that claim was filed: include them here, even for a claimant who
       loses them. What is left without them goes in

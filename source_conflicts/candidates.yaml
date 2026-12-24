@@ -34094,7 +34094,7 @@ candidates:
   years:
     from: 2022
     type: calendar
-  question: When a claimant with an earlier Kansas unemployment benefit year has not earned eight times the new weekly benefit amount since filing the earlier claim, does the new claim fail outright, or does it only lose the wages earned before that filing?
+  question: When a claimant with an earlier Kansas unemployment benefit year has not earned eight times the new weekly benefit amount since filing the earlier claim, does the new claim fail outright, or does it only lose the wages earned between the end of the earlier base period and that filing?
   sources:
   - kind: statute
     citation: K.S.A. 44-705(e)

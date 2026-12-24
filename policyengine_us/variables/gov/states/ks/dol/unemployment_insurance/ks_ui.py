@@ -49,7 +49,8 @@ class ks_ui(Variable):
     - Enter the wages left even if the claim would fail the 30-times test with
       all wages in. Only the wages left have to meet it. A claimant who meets
       the eight-times test does not fall back on them, so that claimant can get
-      less than one who falls just short.
+      less than one who falls just short. The law does not spell this out; it
+      is how the model reads it.
 
     Wages left. Start with the wages in the three base-period inputs:
     - Take out pay for work done from the day after the earlier claim's base
@@ -70,8 +71,8 @@ class ks_ui(Variable):
     - Late pay: the law's words leave in place pay for work done before the
       earlier base period ended, even if it was paid in the new one. Pay still
       owed 21 days after its pay period counts as paid on the 21st day
-      (44-703(o)), so pay for a period that ended in August, received in
-      October, counts as paid in September. The model follows the words, so
+      (44-703(o)), so pay for a period that ended on August 31, received in
+      October, counts as paid on September 21. The model follows the words, so
       such pay can carry a claim even with no wages since. How the state treats
       it is not settled.
     - Lowering the weekly benefit amount and the maximum benefit too is how the
@@ -84,12 +85,12 @@ class ks_ui(Variable):
       claim, a combined-wage claim that Kansas paid included (20 C.F.R.
       § 616.8(a)). Count it even if it paid nothing or its benefits were later
       repaid, because the law asks about a valid claim, not about payment.
-    - Do not mark an application that was not a valid claim. A claim is valid
-      only if its wages meet 44-705(e) (44-703(d)). So a claim sets up a
-      benefit year if ks_ui_monetarily_eligible is true, even if ks_ui is zero.
-      If it is false, the model reads the law to say that none starts. A year
-      under another state's law is not settled; leaving it out is the model's
-      choice.
+    - Do not mark an application that was not a valid claim. 44-703(d) treats a
+      claim as valid if its wages meet 44-705(e). The model reads that to mean
+      that no other claim is valid. So a claim sets up a benefit year if
+      ks_ui_monetarily_eligible is true, even if ks_ui is zero, and none starts
+      if it is false. A year under another state's law is not settled; leaving
+      it out is the model's choice.
     - An exception for separation pay: a claimant "whose benefit amount is
       completely reduced" for 52 or more weeks by separation, termination,
       severance or similar pay gets a new benefit year once that pay is used
@@ -130,14 +131,16 @@ class ks_ui(Variable):
       (44-703(o)). Count it if those weeks are after the earlier filing.
     - Pay above the yearly taxable wage limit: count it. This is the model's
       choice. 44-703(o)(1) and (2) leave that pay out of "wages", the word in
-      this test. 44-703(a)(3) puts it back into "total wages", the words in the
-      30-times test and the weekly benefit amount.
+      this test and in the maximum benefit (44-704(g)). 44-703(a)(3) puts it
+      back into "total wages", the words in the 30-times test and the weekly
+      benefit amount, but it names only (o)(1), the limit through 2025, and not
+      (o)(2), the limit from 2026.
     - A job that never stopped: count its pay for those days. The law does not
       settle whether keeping a job is having "returned to work", so that is the
       model's choice. The law takes away only wages earned up to the earlier
       filing, so later pay from that job stays available either way.
-    - Severance, and bonuses that come due because a job ended: leave them out
-      for a job lost before the earlier claim, which the model reads as not
+    - Severance, and bonuses that first come due after a job ends: leave them
+      out for a job lost before the earlier claim, which the model reads as not
       earned after a return to work. For a later job it is not settled.
       44-704(f)(2)(C) says that most such pay is not wages, but only "[f]or the
       purposes of this section", and this test is in another one, 44-705. The
@@ -195,7 +198,10 @@ class ks_ui(Variable):
       met the test can then fall short, and is paid only on the wages left, or
       nothing if those are blank. If only some are entered again, the wages
       left can grow past the full ones, and the model then refuses the claim.
-      ks_ui_second_high_quarter_wages grows too, but no formula reads it.
+      Each amount that grows is also rounded to a cent on its own, so a total
+      of equal quarters can come out a cent above their sum. The model refuses
+      that too. ks_ui_second_high_quarter_wages grows too, but no formula reads
+      it.
     - Also enter the new year's own weeks_unemployed, which otherwise keeps the
       last number entered, and ks_ui_gross_weekly_earnings, which grows with
       incomes when carried over, so enter it even if it has not changed.

@@ -7,15 +7,15 @@
 # left could not qualify or because the case says that its entries are not one claim's
 # history. A blank gives the $159 minimum and nothing to pay.
 #
-# Dates in Cases 1-13, 15-24, 31-40, except as a case says: the earlier claim was filed
-# Monday, February 3, 2025, in a benefit year that began Sunday, February 2. The new
-# claim was filed Monday, February 9, 2026, in a year that began Sunday, February 8. The
-# new base period is October 2024 to September 2025. October-December 2024 and January 1
-# to February 3, 2025 can hold pay from before the earlier filing. The rest of the base
-# period falls after it, and so does October 2025 to February 9, 2026, which is outside
-# the base period but counts too. The earlier base period ended in September 2024. So a
-# claimant who falls short loses pay for work from October 1, 2024 to February 3, 2025,
-# and keeps pay for later work and late pay for earlier work.
+# Dates in Cases 1-13, 15-24, 31-40 and 45, except as a case says: the earlier claim was
+# filed Monday, February 3, 2025, in a benefit year that began Sunday, February 2. The
+# new claim was filed Monday, February 9, 2026, in a year that began Sunday, February 8.
+# The new base period is October 2024 to September 2025. October-December 2024 and
+# January 1 to February 3, 2025 can hold pay from before the earlier filing. The rest of
+# the base period falls after it, and so does October 2025 to February 9, 2026, which is
+# outside the base period but counts too. The earlier base period ended in September
+# 2024. So a claimant who falls short loses pay for work from October 1, 2024 to
+# February 3, 2025, and keeps pay for later work and late pay for earlier work.
 #
 # Wages in Cases 1-12, unless a case gives others: $10,000 in October-December 2024 and
 # $3,500 in January 2025, before the earlier filing, then $2,000 in July-September 2025
@@ -3650,9 +3650,9 @@
     # 1,500 in each of April-June and July-September 2025. 3,000 < 8 x 425 = 3,400, but
     # no wages were earned in the time the law names. All 13,000 stays, at least 30 x
     # 425 = 12,750: 9 x 425 = 3,825, below 13,000 / 3. The sixth has not worked since
-    # September 2024. A commission for that work was paid in October 2024, 10,000, and a
-    # yearly bonus for it, with a pay period to December, in January 2025, 3,000. None
-    # is lost, and the law's words ask for no later wages.
+    # September 2024. Commissions for that work were paid in October 2024, 10,000, and
+    # in January 2025, 3,000, for sales settled in the December pay period. None is
+    # lost, and the law's words ask for no later wages.
     ks_ui_meets_requalifying_test:
       - false
       - false
@@ -3794,33 +3794,33 @@
       person1:
         ks_ui_high_quarter_wages: 15_000
         ks_ui_base_period_wages: 20_096
-        ks_ui_quarters_with_wages: 3
-        ks_ui_high_quarter_wages_after_removal: 2_596
+        ks_ui_quarters_with_wages: 2
+        ks_ui_high_quarter_wages_after_removal: 5_096
         ks_ui_base_period_wages_after_removal: 5_096
-        ks_ui_quarters_with_wages_after_removal: 2
+        ks_ui_quarters_with_wages_after_removal: 1
         weeks_unemployed: 10
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 5_096
       person2:
-        ks_ui_high_quarter_wages: 15_000
-        ks_ui_base_period_wages: 20_096
-        ks_ui_quarters_with_wages: 3
-        ks_ui_high_quarter_wages_after_removal: 20_000
-        ks_ui_base_period_wages_after_removal: 1_000
-        ks_ui_quarters_with_wages_after_removal: 4
-        weeks_unemployed: 10
-        unemployment_insurance_has_prior_benefit_year: true
-        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_096
-      person3:
         ks_ui_high_quarter_wages: 10_000
         ks_ui_base_period_wages: 15_500
         ks_ui_quarters_with_wages: 3
-        ks_ui_high_quarter_wages_after_removal: 3_500
-        ks_ui_base_period_wages_after_removal: 5_500
-        ks_ui_quarters_with_wages_after_removal: 2
+        ks_ui_high_quarter_wages_after_removal: 14_000
+        ks_ui_base_period_wages_after_removal: 30_000
+        ks_ui_quarters_with_wages_after_removal: 4
         weeks_unemployed: 10
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 3_400
+      person3:
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 12_749.99
+        ks_ui_quarters_with_wages: 2
+        ks_ui_high_quarter_wages_after_removal: 14_000
+        ks_ui_base_period_wages_after_removal: 15_000
+        ks_ui_quarters_with_wages_after_removal: 4
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_449.99
       person4:
         ks_ui_high_quarter_wages: 10_000
         ks_ui_base_period_wages: 15_500
@@ -3830,25 +3830,24 @@
         ks_ui_quarters_with_wages_after_removal: 2
         weeks_unemployed: 10
         unemployment_insurance_has_prior_benefit_year: true
-        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_399.99
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_400
       person5:
-        ks_ui_high_quarter_wages: 15_000
-        ks_ui_base_period_wages: 20_096
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 15_500
         ks_ui_quarters_with_wages: 3
-        ks_ui_high_quarter_wages_after_removal: 2_596
-        ks_ui_base_period_wages_after_removal: 5_096
+        ks_ui_high_quarter_wages_after_removal: 3_500
+        ks_ui_base_period_wages_after_removal: 5_500
         ks_ui_quarters_with_wages_after_removal: 2
         weeks_unemployed: 10
         unemployment_insurance_has_prior_benefit_year: true
-        unemployment_insurance_received_in_prior_benefit_year: true
-        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_096
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_399.99
       person6:
         ks_ui_high_quarter_wages: 15_000
         ks_ui_base_period_wages: 20_096
-        ks_ui_quarters_with_wages: 3
-        ks_ui_high_quarter_wages_after_removal: 20_000
-        ks_ui_base_period_wages_after_removal: 1_000
-        ks_ui_quarters_with_wages_after_removal: 4
+        ks_ui_quarters_with_wages: 2
+        ks_ui_high_quarter_wages_after_removal: 5_096
+        ks_ui_base_period_wages_after_removal: 5_096
+        ks_ui_quarters_with_wages_after_removal: 1
         weeks_unemployed: 10
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
@@ -3857,15 +3856,37 @@
         ks_ui_high_quarter_wages: 10_000
         ks_ui_base_period_wages: 15_500
         ks_ui_quarters_with_wages: 3
-        ks_ui_high_quarter_wages_after_removal: 3_500
-        ks_ui_base_period_wages_after_removal: 5_500
-        ks_ui_quarters_with_wages_after_removal: 2
+        ks_ui_high_quarter_wages_after_removal: 14_000
+        ks_ui_base_period_wages_after_removal: 30_000
+        ks_ui_quarters_with_wages_after_removal: 4
         weeks_unemployed: 10
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 3_400
       person8:
         ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 12_749.99
+        ks_ui_quarters_with_wages: 2
+        ks_ui_high_quarter_wages_after_removal: 14_000
+        ks_ui_base_period_wages_after_removal: 15_000
+        ks_ui_quarters_with_wages_after_removal: 4
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_449.99
+      person9:
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 15_500
+        ks_ui_quarters_with_wages: 3
+        ks_ui_high_quarter_wages_after_removal: 3_500
+        ks_ui_base_period_wages_after_removal: 5_500
+        ks_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_400
+      person10:
+        ks_ui_high_quarter_wages: 10_000
         ks_ui_base_period_wages: 15_500
         ks_ui_quarters_with_wages: 3
         ks_ui_high_quarter_wages_after_removal: 3_500
@@ -3875,27 +3896,37 @@
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 3_399.99
-      person9:
+      person11:
         ks_ui_high_quarter_wages: 15_000
         ks_ui_base_period_wages: 20_096
-        ks_ui_quarters_with_wages: 3
-        ks_ui_high_quarter_wages_after_removal: 2_596
+        ks_ui_quarters_with_wages: 2
+        ks_ui_high_quarter_wages_after_removal: 5_096
         ks_ui_base_period_wages_after_removal: 5_096
-        ks_ui_quarters_with_wages_after_removal: 2
+        ks_ui_quarters_with_wages_after_removal: 1
         weeks_unemployed: 10
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 5_096
-      person10:
-        ks_ui_high_quarter_wages: 15_000
-        ks_ui_base_period_wages: 20_096
+      person12:
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 15_500
         ks_ui_quarters_with_wages: 3
-        ks_ui_high_quarter_wages_after_removal: 20_000
-        ks_ui_base_period_wages_after_removal: 1_000
+        ks_ui_high_quarter_wages_after_removal: 14_000
+        ks_ui_base_period_wages_after_removal: 30_000
         ks_ui_quarters_with_wages_after_removal: 4
         weeks_unemployed: 10
         unemployment_insurance_received_in_prior_benefit_year: true
-        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_096
-      person11:
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_400
+      person13:
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 12_749.99
+        ks_ui_quarters_with_wages: 2
+        ks_ui_high_quarter_wages_after_removal: 14_000
+        ks_ui_base_period_wages_after_removal: 15_000
+        ks_ui_quarters_with_wages_after_removal: 4
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_449.99
+      person14:
         ks_ui_high_quarter_wages: 10_000
         ks_ui_base_period_wages: 15_500
         ks_ui_quarters_with_wages: 3
@@ -3905,7 +3936,7 @@
         weeks_unemployed: 10
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 3_400
-      person12:
+      person15:
         ks_ui_high_quarter_wages: 10_000
         ks_ui_base_period_wages: 15_500
         ks_ui_quarters_with_wages: 3
@@ -3915,22 +3946,37 @@
         weeks_unemployed: 10
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 3_399.99
-      person13:
+      person16:
         ks_ui_high_quarter_wages: 15_000
-        ks_ui_base_period_wages: 20_000
+        ks_ui_base_period_wages: 20_096
+        ks_ui_quarters_with_wages: 2
+        ks_ui_high_quarter_wages_after_removal: 5_096
+        ks_ui_base_period_wages_after_removal: 5_096
+        ks_ui_quarters_with_wages_after_removal: 1
+        weeks_unemployed: 10
+      person17:
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 15_500
         ks_ui_quarters_with_wages: 3
-        ks_ui_high_quarter_wages_after_removal: 2_500
+        ks_ui_high_quarter_wages_after_removal: 14_000
+        ks_ui_base_period_wages_after_removal: 30_000
+        ks_ui_quarters_with_wages_after_removal: 4
+        weeks_unemployed: 10
+      person18:
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 12_749.99
+        ks_ui_quarters_with_wages: 2
+        ks_ui_high_quarter_wages_after_removal: 14_000
+        ks_ui_base_period_wages_after_removal: 15_000
+        ks_ui_quarters_with_wages_after_removal: 4
+        weeks_unemployed: 10
+      person19:
+        ks_ui_high_quarter_wages: 14_800
+        ks_ui_base_period_wages: 16_100
+        ks_ui_quarters_with_wages: 2
+        ks_ui_high_quarter_wages_after_removal: 3_700
         ks_ui_base_period_wages_after_removal: 5_000
         ks_ui_quarters_with_wages_after_removal: 2
-        weeks_unemployed: 10
-        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
-      person14:
-        ks_ui_high_quarter_wages: 15_000
-        ks_ui_base_period_wages: 20_000
-        ks_ui_quarters_with_wages: 3
-        ks_ui_high_quarter_wages_after_removal: 20_000
-        ks_ui_base_period_wages_after_removal: 1_000
-        ks_ui_quarters_with_wages_after_removal: 4
         weeks_unemployed: 10
     households:
       household:
@@ -3949,124 +3995,170 @@
           - person12
           - person13
           - person14
+          - person15
+          - person16
+          - person17
+          - person18
+          - person19
         state_code: KS
   output:
-    # Four claimants whose earlier year paid nothing, then the same four marked in both
-    # inputs, then only as paid. The first is person2 of Case 21, who meets the test.
-    # The second is the same claimant with wages left that can't happen, on purpose.
-    # Both keep the full record: 9 x 637 = 5,733. The third is the claimant of Case 6,
-    # with 3,500 of the 10,000 paid in October 2024 for September work. 3,400 since the
-    # earlier filing is just enough, so all the wages stay, though the 5,500 left
-    # without the lost wages would qualify too: 9 x 425 = 3,825. The fourth earned a
-    # cent less in November 2025. That claim rests on the 3,500 and the 2,000: 9 x 159 =
-    # 1,431, below 5,500 / 3 = 1,833. The last two are person1 of Case 21 with no
-    # earlier year marked. One has the real wages left and the other the impossible
-    # ones. A first claim ignores both.
+    # Five claimants whose earlier year paid nothing, then the same five marked in both
+    # inputs, then only as paid. The first was paid 15,000 in October-December 2024 and
+    # 5,096 in July-September 2025. 5,096 = 8 x 637, so all the wages stay, in two
+    # quarters, though the wages left are in one: 9 x 637 = 5,733. The second is the
+    # claimant of Case 6: 9 x 425 = 3,825. The third was paid 10,000 in October-December
+    # 2024, 2,749.99 in July-September 2025 and 700 in November. 3,449.99 meets the
+    # test, but 12,749.99 < 30 x 425 = 12,750. The wages left for the second and third
+    # can't happen, on purpose: each figure is larger than the full record's, and
+    # neither claim may use it. The fourth is the claimant of Case 6 again, with 3,500
+    # of the 10,000 paid in October 2024 for September work. 3,400 since the earlier
+    # filing is just enough, so all the wages stay, though the 5,500 left without the
+    # lost wages would qualify too. The fifth earned a cent less in November 2025. That
+    # claim rests on the 3,500 and the 2,000: 9 x 159 = 1,431, below 5,500 / 3 = 1,833.
+    # The last four have no earlier year marked. Three have the wages of the first three
+    # claimants. The last has those of the third claimant of Case 37: 16,100 < 30 x 629
+    # = 18,870. A first claim ignores the wages left, so neither of the two that miss 30
+    # x falls back on them.
     ks_ui_meets_requalifying_test:
       - true
       - true
       - true
-      - false
-      - true
-      - true
       - true
       - false
       - true
       - true
       - true
+      - true
       - false
+      - true
+      - true
+      - true
+      - true
+      - false
+      - true
+      - true
       - true
       - true
     ks_ui_monetarily_eligible:
       - true
       - true
+      - false
       - true
       - true
       - true
       - true
+      - false
       - true
       - true
       - true
       - true
+      - false
       - true
       - true
       - true
       - true
+      - false
+      - false
     ks_ui_weekly_benefit_amount_with_all_wages:
       - 637
-      - 637
+      - 425
+      - 425
       - 425
       - 425
       - 637
-      - 637
+      - 425
+      - 425
       - 425
       - 425
       - 637
-      - 637
+      - 425
+      - 425
       - 425
       - 425
       - 637
-      - 637
+      - 425
+      - 425
+      - 629
     ks_ui_weekly_benefit_amount:
       - 637
-      - 637
+      - 425
+      - 425
       - 425
       - 159
       - 637
-      - 637
+      - 425
+      - 425
       - 425
       - 159
       - 637
-      - 637
+      - 425
+      - 425
       - 425
       - 159
       - 637
-      - 637
+      - 425
+      - 425
+      - 629
     ks_ui_weekly_payable:
       - 637
-      - 637
+      - 425
+      - 0
       - 425
       - 159
       - 637
-      - 637
+      - 425
+      - 0
       - 425
       - 159
       - 637
-      - 637
+      - 425
+      - 0
       - 425
       - 159
       - 637
-      - 637
+      - 425
+      - 0
+      - 0
     ks_ui_maximum_benefit_amount:
       - 6_698
-      - 6_698
+      - 5_166
+      - 4_249
       - 5_166
       - 1_833
       - 6_698
-      - 6_698
+      - 5_166
+      - 4_249
       - 5_166
       - 1_833
       - 6_698
-      - 6_698
+      - 5_166
+      - 4_249
       - 5_166
       - 1_833
-      - 6_666
-      - 6_666
+      - 6_698
+      - 5_166
+      - 4_249
+      - 5_366
     ks_ui:
       - 5_733
-      - 5_733
+      - 3_825
+      - 0
       - 3_825
       - 1_431
       - 5_733
-      - 5_733
+      - 3_825
+      - 0
       - 3_825
       - 1_431
       - 5_733
-      - 5_733
+      - 3_825
+      - 0
       - 3_825
       - 1_431
       - 5_733
-      - 5_733
+      - 3_825
+      - 0
+      - 0
 
 - name: Case 39, wage entries that could not happen together are refused.
   period: 2026
@@ -4157,7 +4249,7 @@
         ks_ui_base_period_wages: 20_000
         ks_ui_quarters_with_wages: 3
         ks_ui_high_quarter_wages_after_removal: 2_600
-        ks_ui_base_period_wages_after_removal: 7_600.01
+        ks_ui_base_period_wages_after_removal: 7_600.02
         ks_ui_quarters_with_wages_after_removal: 3
         weeks_unemployed: 10
         unemployment_insurance_has_prior_benefit_year: true
@@ -4184,21 +4276,20 @@
         unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
       person12:
         ks_ui_high_quarter_wages: 15_000
-        ks_ui_base_period_wages: 20_000
-        ks_ui_quarters_with_wages: 3
-        ks_ui_high_quarter_wages_after_removal: 0
-        ks_ui_base_period_wages_after_removal: 5_000
+        ks_ui_base_period_wages: 17_500
+        ks_ui_quarters_with_wages: 2
+        ks_ui_high_quarter_wages_after_removal: 4_000.14
+        ks_ui_base_period_wages_after_removal: 6_500.14
         ks_ui_quarters_with_wages_after_removal: 2
         weeks_unemployed: 10
         unemployment_insurance_has_prior_benefit_year: true
-        unemployment_insurance_received_in_prior_benefit_year: true
-        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
       person13:
         ks_ui_high_quarter_wages: 15_000
         ks_ui_base_period_wages: 20_000
         ks_ui_quarters_with_wages: 3
-        ks_ui_high_quarter_wages_after_removal: 2_500
-        ks_ui_base_period_wages_after_removal: 0
+        ks_ui_high_quarter_wages_after_removal: 0
+        ks_ui_base_period_wages_after_removal: 5_000
         ks_ui_quarters_with_wages_after_removal: 2
         weeks_unemployed: 10
         unemployment_insurance_has_prior_benefit_year: true
@@ -4209,8 +4300,8 @@
         ks_ui_base_period_wages: 20_000
         ks_ui_quarters_with_wages: 3
         ks_ui_high_quarter_wages_after_removal: 2_500
-        ks_ui_base_period_wages_after_removal: 5_000
-        ks_ui_quarters_with_wages_after_removal: 0
+        ks_ui_base_period_wages_after_removal: 0
+        ks_ui_quarters_with_wages_after_removal: 2
         weeks_unemployed: 10
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
@@ -4220,13 +4311,24 @@
         ks_ui_base_period_wages: 20_000
         ks_ui_quarters_with_wages: 3
         ks_ui_high_quarter_wages_after_removal: 2_500
+        ks_ui_base_period_wages_after_removal: 5_000
+        ks_ui_quarters_with_wages_after_removal: 0
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+      person16:
+        ks_ui_high_quarter_wages: 15_000
+        ks_ui_base_period_wages: 20_000
+        ks_ui_quarters_with_wages: 3
+        ks_ui_high_quarter_wages_after_removal: 2_500
         ks_ui_base_period_wages_after_removal: 5_000.01
         ks_ui_quarters_with_wages_after_removal: 2
         weeks_unemployed: 10
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
-      person16:
+      person17:
         ks_ui_high_quarter_wages: 15_000
         ks_ui_base_period_wages: 20_000
         ks_ui_quarters_with_wages: 3
@@ -4237,7 +4339,7 @@
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
-      person17:
+      person18:
         ks_ui_high_quarter_wages: 15_000
         ks_ui_base_period_wages: 20_000
         ks_ui_quarters_with_wages: 3
@@ -4248,7 +4350,7 @@
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
-      person18:
+      person19:
         ks_ui_high_quarter_wages: 6_000
         ks_ui_base_period_wages: 8_000
         ks_ui_quarters_with_wages: 3
@@ -4259,7 +4361,7 @@
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
-      person19:
+      person20:
         ks_ui_high_quarter_wages: 14_000
         ks_ui_base_period_wages: 18_400
         ks_ui_quarters_with_wages: 3
@@ -4270,18 +4372,18 @@
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 2_400
-      person20:
+      person21:
         ks_ui_high_quarter_wages: 15_000
         ks_ui_base_period_wages: 20_000
         ks_ui_quarters_with_wages: 3
         ks_ui_high_quarter_wages_after_removal: 2_600
-        ks_ui_base_period_wages_after_removal: 7_600.01
+        ks_ui_base_period_wages_after_removal: 7_600.02
         ks_ui_quarters_with_wages_after_removal: 3
         weeks_unemployed: 10
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
-      person21:
+      person22:
         ks_ui_high_quarter_wages: 15_000
         ks_ui_base_period_wages: 30_000.01
         ks_ui_quarters_with_wages: 2
@@ -4292,7 +4394,7 @@
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
-      person22:
+      person23:
         ks_ui_high_quarter_wages: 15_000
         ks_ui_base_period_wages: 20_000
         ks_ui_quarters_with_wages: 3
@@ -4303,7 +4405,18 @@
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
-      person23:
+      person24:
+        ks_ui_high_quarter_wages: 15_000
+        ks_ui_base_period_wages: 17_500
+        ks_ui_quarters_with_wages: 2
+        ks_ui_high_quarter_wages_after_removal: 4_000.14
+        ks_ui_base_period_wages_after_removal: 6_500.14
+        ks_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
+      person25:
         ks_ui_high_quarter_wages: 15_000
         ks_ui_base_period_wages: 20_000
         ks_ui_quarters_with_wages: 3
@@ -4313,7 +4426,7 @@
         weeks_unemployed: 10
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
-      person24:
+      person26:
         ks_ui_high_quarter_wages: 15_000
         ks_ui_base_period_wages: 20_000
         ks_ui_quarters_with_wages: 3
@@ -4323,7 +4436,7 @@
         weeks_unemployed: 10
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
-      person25:
+      person27:
         ks_ui_high_quarter_wages: 15_000
         ks_ui_base_period_wages: 20_000
         ks_ui_quarters_with_wages: 3
@@ -4333,7 +4446,7 @@
         weeks_unemployed: 10
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
-      person26:
+      person28:
         ks_ui_high_quarter_wages: 15_000
         ks_ui_base_period_wages: 20_000
         ks_ui_quarters_with_wages: 3
@@ -4343,7 +4456,7 @@
         weeks_unemployed: 10
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
-      person27:
+      person29:
         ks_ui_high_quarter_wages: 15_000
         ks_ui_base_period_wages: 20_000
         ks_ui_quarters_with_wages: 3
@@ -4353,7 +4466,7 @@
         weeks_unemployed: 10
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
-      person28:
+      person30:
         ks_ui_high_quarter_wages: 15_000
         ks_ui_base_period_wages: 20_000
         ks_ui_quarters_with_wages: 3
@@ -4363,7 +4476,7 @@
         weeks_unemployed: 10
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
-      person29:
+      person31:
         ks_ui_high_quarter_wages: 6_000
         ks_ui_base_period_wages: 8_000
         ks_ui_quarters_with_wages: 3
@@ -4373,7 +4486,7 @@
         weeks_unemployed: 10
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
-      person30:
+      person32:
         ks_ui_high_quarter_wages: 14_000
         ks_ui_base_period_wages: 18_400
         ks_ui_quarters_with_wages: 3
@@ -4383,17 +4496,17 @@
         weeks_unemployed: 10
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 2_400
-      person31:
+      person33:
         ks_ui_high_quarter_wages: 15_000
         ks_ui_base_period_wages: 20_000
         ks_ui_quarters_with_wages: 3
         ks_ui_high_quarter_wages_after_removal: 2_600
-        ks_ui_base_period_wages_after_removal: 7_600.01
+        ks_ui_base_period_wages_after_removal: 7_600.02
         ks_ui_quarters_with_wages_after_removal: 3
         weeks_unemployed: 10
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
-      person32:
+      person34:
         ks_ui_high_quarter_wages: 15_000
         ks_ui_base_period_wages: 30_000.01
         ks_ui_quarters_with_wages: 2
@@ -4403,7 +4516,7 @@
         weeks_unemployed: 10
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
-      person33:
+      person35:
         ks_ui_high_quarter_wages: 15_000
         ks_ui_base_period_wages: 20_000
         ks_ui_quarters_with_wages: 3
@@ -4413,6 +4526,16 @@
         weeks_unemployed: 10
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+      person36:
+        ks_ui_high_quarter_wages: 15_000
+        ks_ui_base_period_wages: 17_500
+        ks_ui_quarters_with_wages: 2
+        ks_ui_high_quarter_wages_after_removal: 4_000.14
+        ks_ui_base_period_wages_after_removal: 6_500.14
+        ks_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
     households:
       household:
         members:
@@ -4449,26 +4572,37 @@
           - person31
           - person32
           - person33
+          - person34
+          - person35
+          - person36
         state_code: KS
   output:
-    # Eleven entries with an earlier year that paid nothing, then the same eleven marked
+    # Twelve entries with an earlier year that paid nothing, then the same twelve marked
     # in both inputs, then only as paid. The first ten can't happen, on purpose. All but
     # the second and third would be paid without the check that refuses them. All but
-    # the seventh, eighth and tenth have the full record of Case 21, person1. The first
-    # three leave one of the wages-left inputs blank. The fourth has a cent more than
-    # two quarters of 2,500 hold. The fifth has a highest quarter a cent above the full
-    # record's: 4.25% x 15,000.01, cut to 637, and 20,000 >= 19,110. The sixth has four
-    # quarters, one more than the full record. The seventh was paid 6,000 in
+    # the seventh, eighth, tenth and twelfth have the full record of Case 21, person1.
+    # The first three leave one of the wages-left inputs blank. The fourth has a cent
+    # more than two quarters of 2,500 hold. The fifth has a highest quarter a cent above
+    # the full record's: 4.25% x 15,000.01, cut to 637, and 20,000 >= 19,110. The sixth
+    # has four quarters, one more than the full record. The seventh was paid 6,000 in
     # October-December 2024, 1,000 in January and 1,000 in July-September 2025, but has
     # a total a cent above that. 4.25% x 6,000 = 255; 1,000 < 2,040; 8,000.01 >= 7,650.
     # The eighth is the fourth claimant of Case 36 with 7,500 taken out of the highest
     # quarter and nothing out of the total. 4.25% x 6,500 = 276.25, cut to 276; 18,400
-    # >= 8,280. The ninth has 12,400 taken out of the highest quarter and 12,399.99 out
-    # of the total. The tenth has a full record that could not happen: two quarters of
-    # 15,000 cannot hold 30,000.01. The eleventh can happen, if 2,600 of the 15,000 was
-    # paid in October for September work. That leaves 2,600 and two quarters of 2,500: 9
-    # x 159 = 1,431, below 7,600 / 3 = 2,533.
+    # >= 8,280. The ninth has 12,400 taken out of the highest quarter and 12,399.98 out
+    # of the total, two cents less. The model allows one cent, for amounts rounded when
+    # they carry over. The tenth has a full record that could not happen: two quarters
+    # of 15,000 cannot hold 30,000.01. The last two can happen. The eleventh has 2,600
+    # of the 15,000 paid in October for September work. That leaves 2,600 and two
+    # quarters of 2,500: 9 x 159 = 1,431, below 7,600 / 3 = 2,533. The twelfth was paid
+    # 15,000 in October-December 2024, 4,000.14 of it in October for September work, and
+    # 2,500 in July-September 2025. Both the highest quarter and the total fall by
+    # 10,999.86. 4.25% x 4,000.14 = 170.006, cut to 170. 6,500.14 >= 5,100. 9 x 170 =
+    # 1,530, below 6,500.14 / 3 = 2,166.
     ks_ui_meets_requalifying_test:
+      - false
+      - false
+      - false
       - false
       - false
       - false
@@ -4514,16 +4648,6 @@
       - false
       - false
       - true
-      - false
-      - false
-      - false
-      - false
-      - false
-      - false
-      - false
-      - false
-      - false
-      - false
       - true
       - false
       - false
@@ -4535,6 +4659,19 @@
       - false
       - false
       - false
+      - true
+      - true
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - true
       - true
     ks_ui_weekly_benefit_amount_with_all_wages:
       - 637
@@ -4554,19 +4691,22 @@
       - 637
       - 637
       - 637
-      - 255
-      - 595
-      - 637
-      - 637
-      - 637
-      - 637
-      - 637
-      - 637
-      - 637
-      - 637
       - 637
       - 255
       - 595
+      - 637
+      - 637
+      - 637
+      - 637
+      - 637
+      - 637
+      - 637
+      - 637
+      - 637
+      - 637
+      - 255
+      - 595
+      - 637
       - 637
       - 637
       - 637
@@ -4582,6 +4722,7 @@
       - 159
       - 159
       - 159
+      - 170
       - 159
       - 159
       - 159
@@ -4593,6 +4734,7 @@
       - 159
       - 159
       - 159
+      - 170
       - 159
       - 159
       - 159
@@ -4604,6 +4746,7 @@
       - 159
       - 159
       - 159
+      - 170
     ks_ui_weekly_payable:
       - 0
       - 0
@@ -4616,6 +4759,7 @@
       - 0
       - 0
       - 159
+      - 170
       - 0
       - 0
       - 0
@@ -4627,6 +4771,7 @@
       - 0
       - 0
       - 159
+      - 170
       - 0
       - 0
       - 0
@@ -4638,6 +4783,7 @@
       - 0
       - 0
       - 159
+      - 170
     ks_ui_maximum_benefit_amount:
       - 1_666
       - 0
@@ -4650,6 +4796,7 @@
       - 2_533
       - 1_666
       - 2_533
+      - 2_166
       - 1_666
       - 0
       - 1_666
@@ -4661,6 +4808,7 @@
       - 2_533
       - 1_666
       - 2_533
+      - 2_166
       - 1_666
       - 0
       - 1_666
@@ -4672,6 +4820,7 @@
       - 2_533
       - 1_666
       - 2_533
+      - 2_166
     ks_ui:
       - 0
       - 0
@@ -4684,6 +4833,7 @@
       - 0
       - 0
       - 1_431
+      - 1_530
       - 0
       - 0
       - 0
@@ -4695,6 +4845,7 @@
       - 0
       - 0
       - 1_431
+      - 1_530
       - 0
       - 0
       - 0
@@ -4706,6 +4857,7 @@
       - 0
       - 0
       - 1_431
+      - 1_530
 
 - name: Case 40, a disregard that ends in cents is not rounded before it is used.
   period: 2026
@@ -4736,23 +4888,29 @@
         weeks_unemployed: 10
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 3_400
+      person4:
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 15_500
+        ks_ui_quarters_with_wages: 3
+        ks_ui_gross_weekly_earnings: 149.25
+        weeks_unemployed: 10
     households:
       household:
-        members: [person1, person2, person3]
+        members: [person1, person2, person3, person4]
         state_code: KS
   output:
     # The claimant of Case 1 with 3,400 since the earlier filing and 149.25 a week while
     # claiming, with an earlier year that paid nothing, marked in both inputs and marked
-    # only as paid. The disregard is 25% x 425 = 106.25. 149.25 is 43 over it, so a week
-    # pays 425 - 43 = 382, and 9 x 382 = 3,438. A disregard cut to 106 would pay 381.75,
-    # cut to 381.
-    ks_ui_meets_requalifying_test: [true, true, true]
-    ks_ui_monetarily_eligible: [true, true, true]
-    ks_ui_weekly_benefit_amount_with_all_wages: [425, 425, 425]
-    ks_ui_weekly_benefit_amount: [425, 425, 425]
-    ks_ui_weekly_payable: [382, 382, 382]
-    ks_ui_maximum_benefit_amount: [5_166, 5_166, 5_166]
-    ks_ui: [3_438, 3_438, 3_438]
+    # only as paid. The last is Case 1's first claim with the same weekly earnings. The
+    # disregard is 25% x 425 = 106.25. 149.25 is 43 over it, so a week pays 425 - 43 =
+    # 382, and 9 x 382 = 3,438. A disregard cut to 106 would pay 381.75, cut to 381.
+    ks_ui_meets_requalifying_test: [true, true, true, true]
+    ks_ui_monetarily_eligible: [true, true, true, true]
+    ks_ui_weekly_benefit_amount_with_all_wages: [425, 425, 425, 425]
+    ks_ui_weekly_benefit_amount: [425, 425, 425, 425]
+    ks_ui_weekly_payable: [382, 382, 382, 382]
+    ks_ui_maximum_benefit_amount: [5_166, 5_166, 5_166, 5_166]
+    ks_ui: [3_438, 3_438, 3_438, 3_438]
 
 - name: Case 41, the 2027 minimum and maximum, with wages left of 30 x and a cent less.
   period: 2027
@@ -4958,6 +5116,16 @@
         unemployment_insurance_has_prior_benefit_year: {2026: true}
         unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 4_940}
       person2:
+        ks_ui_high_quarter_wages: {2026: 17_000}
+        ks_ui_base_period_wages: {2026: 19_400}
+        ks_ui_quarters_with_wages: {2026: 2}
+        ks_ui_high_quarter_wages_after_removal: {2026: 2_600}
+        ks_ui_base_period_wages_after_removal: {2026: 5_000}
+        ks_ui_quarters_with_wages_after_removal: {2026: 2}
+        weeks_unemployed: {2026: 7, 2027: 6}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 5_000}
+      person3:
         ks_ui_high_quarter_wages: {2026: 16_000}
         ks_ui_base_period_wages: {2026: 20_940}
         ks_ui_quarters_with_wages: {2026: 3}
@@ -4968,7 +5136,18 @@
         unemployment_insurance_has_prior_benefit_year: {2026: true}
         unemployment_insurance_received_in_prior_benefit_year: {2026: true}
         unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 4_940}
-      person3:
+      person4:
+        ks_ui_high_quarter_wages: {2026: 17_000}
+        ks_ui_base_period_wages: {2026: 19_400}
+        ks_ui_quarters_with_wages: {2026: 2}
+        ks_ui_high_quarter_wages_after_removal: {2026: 2_600}
+        ks_ui_base_period_wages_after_removal: {2026: 5_000}
+        ks_ui_quarters_with_wages_after_removal: {2026: 2}
+        weeks_unemployed: {2026: 7, 2027: 6}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 5_000}
+      person5:
         ks_ui_high_quarter_wages: {2026: 16_000}
         ks_ui_base_period_wages: {2026: 20_940}
         ks_ui_quarters_with_wages: {2026: 3}
@@ -4978,23 +5157,94 @@
         weeks_unemployed: {2026: 7, 2027: 6}
         unemployment_insurance_received_in_prior_benefit_year: {2026: true}
         unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 4_940}
+      person6:
+        ks_ui_high_quarter_wages: {2026: 17_000}
+        ks_ui_base_period_wages: {2026: 19_400}
+        ks_ui_quarters_with_wages: {2026: 2}
+        ks_ui_high_quarter_wages_after_removal: {2026: 2_600}
+        ks_ui_base_period_wages_after_removal: {2026: 5_000}
+        ks_ui_quarters_with_wages_after_removal: {2026: 2}
+        weeks_unemployed: {2026: 7, 2027: 6}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 5_000}
     households:
       household:
-        members: [person1, person2, person3]
+        members: [person1, person2, person3, person4, person5, person6]
         state_code: {2026: KS, 2027: KS}
   output:
     # This checks only how entered values carry over. ks_ui says to enter them again.
-    # The dates are those of Case 26: 16,000 in July-September 2025, before the earlier
-    # filing, 2,600 in January-March 2026 and 2,340 in April-June. The 4,940 since the
-    # earlier filing stays in the same dollars, below 8 x 663 = 5,304. The 4,940 left
-    # grows with incomes, and growth of 0.21% or more takes it to 30 x 165 = 4,950.
-    # Without growth it would miss. The number of quarters stays 2. (6 - 1) x 165 = 825.
-    # The earlier year paid nothing for the first claimant, is marked in both inputs for
-    # the second and only as paid for the third.
-    ks_ui_quarters_with_wages_after_removal: [2, 2, 2]
+    # The dates are those of Case 26. The first claimant was paid 16,000 in
+    # July-September 2025, before the earlier filing, 2,600 in January-March 2026 and
+    # 2,340 in April-June. The 4,940 since the earlier filing stays in the same dollars,
+    # below 8 x 663 = 5,304. The 4,940 left grows with incomes, and growth of 0.21% or
+    # more takes it to 30 x 165 = 4,950. Without growth it would miss. The number of
+    # quarters stays 2. (6 - 1) x 165 = 825. The second was paid 17,000 in
+    # October-December 2025, 14,400 of it before the earlier filing on November 3, and
+    # 2,400 in January-March 2026. The highest quarter and the total both lose 14,400.
+    # Each amount is rounded to a cent as it grows. With the growth from 2026 to 2027 in
+    # the model when this case was written, 3.7017%, the highest quarter seems to lose a
+    # cent more than the total. That must not refuse the claim. The earlier year paid
+    # nothing for the first two. The next two are the same two marked in both inputs,
+    # and the last two only as paid.
+    ks_ui_quarters_with_wages_after_removal: [2, 2, 2, 2, 2, 2]
+    ks_ui_meets_requalifying_test: [false, false, false, false, false, false]
+    ks_ui_monetarily_eligible: [true, true, true, true, true, true]
+    ks_ui_weekly_benefit_amount_with_all_wages: [663, 663, 663, 663, 663, 663]
+    ks_ui_weekly_benefit_amount: [165, 165, 165, 165, 165, 165]
+    ks_ui_weekly_payable: [165, 165, 165, 165, 165, 165]
+    ks_ui: [825, 825, 825, 825, 825, 825]
+
+- name: Case 45, a cent lost in storing wages above $131,072 does not refuse a claim.
+  period: 2026
+  input:
+    people:
+      person1:
+        ks_ui_high_quarter_wages: 300_000.15
+        ks_ui_base_period_wages: 302_001.14
+        ks_ui_quarters_with_wages: 2
+        ks_ui_high_quarter_wages_after_removal: 20_000.15
+        ks_ui_base_period_wages_after_removal: 22_001.14
+        ks_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000.99
+      person2:
+        ks_ui_high_quarter_wages: 300_000.15
+        ks_ui_base_period_wages: 302_001.14
+        ks_ui_quarters_with_wages: 2
+        ks_ui_high_quarter_wages_after_removal: 20_000.15
+        ks_ui_base_period_wages_after_removal: 22_001.14
+        ks_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000.99
+      person3:
+        ks_ui_high_quarter_wages: 300_000.15
+        ks_ui_base_period_wages: 302_001.14
+        ks_ui_quarters_with_wages: 2
+        ks_ui_high_quarter_wages_after_removal: 20_000.15
+        ks_ui_base_period_wages_after_removal: 22_001.14
+        ks_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_000.99
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    # Paid 300,000.15 in October-December 2024, 20,000.15 of it in October for September
+    # work, and 2,000.99 in July-September 2025. 2,000.99 < 8 x 637 = 5,096, so the
+    # other 280,000 is lost. The highest quarter and the total both fall by 280,000, but
+    # amounts this large are stored in steps of about three cents, and as stored the
+    # falls differ by three. 22,001.14 >= 30 x 637 = 19,110. 9 x 637 = 5,733, below
+    # 22,001.14 / 3 = 7,333. The earlier year paid nothing for the first claimant, is
+    # marked in both inputs for the second and only as paid for the third.
     ks_ui_meets_requalifying_test: [false, false, false]
     ks_ui_monetarily_eligible: [true, true, true]
-    ks_ui_weekly_benefit_amount_with_all_wages: [663, 663, 663]
-    ks_ui_weekly_benefit_amount: [165, 165, 165]
-    ks_ui_weekly_payable: [165, 165, 165]
-    ks_ui: [825, 825, 825]
+    ks_ui_weekly_benefit_amount_with_all_wages: [637, 637, 637]
+    ks_ui_weekly_benefit_amount: [637, 637, 637]
+    ks_ui_weekly_payable: [637, 637, 637]
+    ks_ui_maximum_benefit_amount: [7_333, 7_333, 7_333]
+    ks_ui: [5_733, 5_733, 5_733]

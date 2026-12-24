@@ -15,19 +15,21 @@ class ks_ui_monetarily_eligible(Variable):
     A claimant who falls short of ks_ui_meets_requalifying_test loses some
     wages under the same section. Both tests then use the wages left, entered
     in the three inputs whose names end in "after_removal", and the weekly
-    benefit amount they give. The full record need not meet the two tests. A
-    claimant who meets the requalifying test keeps the full record, even if it
-    is the one that fails.
+    benefit amount they give. As the model reads the law, the full record need
+    not meet the two tests, and a claimant who meets the requalifying test
+    keeps the full record, even if it is the one that fails.
 
     The formula also rejects wage inputs that no real four-quarter base period
     could produce: base-period wages, high-quarter wages and the number of
     quarters with wages must meet the necessary conditions listed in the
     _ui_wage_records module docstring. For a claimant who falls short, the full
     record and the wages left must each meet them. The wages left also need a
-    highest quarter and a number of quarters no larger than the full record's,
-    and a total that is lower by at least as much as the highest quarter is.
-    These are input-consistency checks, not statutory tests. High-quarter wages
-    left at zero make the claimant ineligible.
+    highest quarter, a total and a number of quarters no larger than the full
+    record's, and a total that is lower by at least as much as the highest
+    quarter is. One cent less is allowed, because amounts that carry over into
+    a later year are each rounded to a cent. These are input-consistency
+    checks, not statutory tests. High-quarter wages left at zero make the
+    claimant ineligible.
     """
 
     value_type = bool
@@ -55,8 +57,9 @@ class ks_ui_monetarily_eligible(Variable):
         ) & ui_wage_record_fits(
             total_used, high_used, quarters_with_wages=quarters_used
         )
-        # Taking wages out can't raise the highest quarter or the count, and it
-        # lowers the total by at least as much as the highest quarter.
+        # Taking wages out can't raise the highest quarter, the total or the count,
+        # and it lowers the total by at least as much as the highest quarter. Amounts
+        # carried into a later year are each rounded, which can shift that by a cent.
         high_fall = nearest_cents(high) - nearest_cents(high_left)
         total_fall = nearest_cents(total) - nearest_cents(total_left)
         reading_error = (
@@ -67,7 +70,8 @@ class ks_ui_monetarily_eligible(Variable):
         )
         left_fits_full = (
             (high_fall >= 0)
-            & (high_fall - total_fall <= reading_error)
+            & (total_fall >= 0)
+            & (high_fall - total_fall <= 1 + reading_error)
             & (quarters_left <= quarters)
         )
         wba = person("ks_ui_weekly_benefit_amount", period)
