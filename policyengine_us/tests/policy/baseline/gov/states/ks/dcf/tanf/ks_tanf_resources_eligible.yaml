@@ -41,20 +41,45 @@
   output:
     ks_tanf_resources_eligible: false
 
-# $2,250 is the limit that starts October 1, 2014 (KEESM Revision 69).
-# September 2014 keeps the older $3,000 value, which has no source yet. It is
-# here to catch a start date that is a month early, not to confirm $3,000.
+# $2,000 is the earlier limit. The Welfare Rules Databook, Table L8, gives it as
+# of July 2001, 2006 and 2012. The limit before July 2001 is unverified, so no
+# case asserts it.
+- name: July 2001 resources at the limit
+  period: 2001
+  input: {state_code: KS, spm_unit_cash_assets: 2_000}
+  output:
+    ks_tanf_resources_eligible: {2001-07: true}
+
+- name: July 2001 resources a cent above the limit
+  period: 2001
+  input: {state_code: KS, spm_unit_cash_assets: 2_000.01}
+  output:
+    ks_tanf_resources_eligible: {2001-07: false}
+
+- name: September 2014 resources at the limit
+  period: 2014
+  input: {state_code: KS, spm_unit_cash_assets: 2_000}
+  output:
+    ks_tanf_resources_eligible: {2014-09: true}
+
+- name: September 2014 resources a cent above the limit
+  period: 2014
+  input: {state_code: KS, spm_unit_cash_assets: 2_000.01}
+  output:
+    ks_tanf_resources_eligible: {2014-09: false}
+
+# $2,000 < $2,250 <= $2,250, the limit that starts October 1, 2014 (KEESM Revision 69).
+- name: October 2014 increase makes a family with 2250 eligible
+  period: 2014
+  input: {state_code: KS, spm_unit_cash_assets: 2_250}
+  output:
+    ks_tanf_resources_eligible: {2014-09: false, 2014-10: true}
+
 - name: October 2014 resources a cent above the new limit
   period: 2014
   input: {state_code: KS, spm_unit_cash_assets: 2_250.01}
   output:
-    ks_tanf_resources_eligible: {2014-09: true, 2014-10: false}
-
-- name: October 2014 resources at the new limit
-  period: 2014
-  input: {state_code: KS, spm_unit_cash_assets: 2_250}
-  output:
-    ks_tanf_resources_eligible: {2014-10: true}
+    ks_tanf_resources_eligible: {2014-10: false}
 
 # $2,250 < $2,500 <= $2,500, the limit that starts October 1, 2021 (KEESM Revision 104).
 - name: October 2021 increase makes a family with 2500 eligible
@@ -201,3 +226,84 @@
   input: {state_code: KS, spm_unit_cash_assets: -1}
   output:
     ks_tanf_resources_eligible: {2024-09: true, 2024-10: true}
+
+# $2,750.004 is $2,750.00 to the cent, at the September limit. The grant is $309.
+- name: September 2024 fraction of a cent above the cap rounds to it
+  period: 2024
+  input:
+    people:
+      adult:
+        age: 30
+        bank_account_assets: 2_750.004
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [adult, child]
+    tax_units:
+      family: {members: [adult, child]}
+    households:
+      home:
+        members: [adult, child]
+        state_code: KS
+        county: ALLEN_COUNTY_KS
+  output:
+    ks_tanf_resources_eligible: {2024-09: true}
+    ks_tanf_eligible: {2024-09: true}
+    ks_tanf: {2024-09: 309}
+
+# $3,000.004 is $3,000.00 to the cent, at the October limit. The grant is $309.
+- name: October 2024 fraction of a cent above the cap rounds to it
+  period: 2024
+  input:
+    people:
+      adult:
+        age: 30
+        bank_account_assets: 3_000.004
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [adult, child]
+    tax_units:
+      family: {members: [adult, child]}
+    households:
+      home:
+        members: [adult, child]
+        state_code: KS
+        county: ALLEN_COUNTY_KS
+  output:
+    ks_tanf_resources_eligible: {2024-10: true}
+    ks_tanf_eligible: {2024-10: true}
+    ks_tanf: {2024-10: 309}
+
+# $798.28 + $2,187.62 + $14.10 = $3,000.00, at the October limit. The three
+# accounts add up to 3000.000244 in float32. The grant is $309.
+- name: October 2024 savings, stocks and bonds sum to the cap
+  period: 2024
+  input:
+    people:
+      adult:
+        age: 30
+        bank_account_assets: 798.28
+        stock_assets: 2_187.62
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        bond_assets: 14.10
+    spm_units:
+      family:
+        members: [adult, child]
+    tax_units:
+      family: {members: [adult, child]}
+    households:
+      home:
+        members: [adult, child]
+        state_code: KS
+        county: ALLEN_COUNTY_KS
+  output:
+    ks_tanf_resources_eligible: {2024-10: true}
+    ks_tanf_eligible: {2024-10: true}
+    ks_tanf: {2024-10: 309}
