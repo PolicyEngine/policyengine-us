@@ -106,3 +106,30 @@
   output:
     ctc_qualifying_child: [false, false, true]
     me_section_24_dependent: [false, false, false]
+
+- name: 2026 child without a TIN doesn't count when no card type is entered
+  # IRC 24(e)(1). The card type defaults to a citizen's.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 32_000
+      no_tin:
+        age: 4
+        is_tax_unit_dependent: true
+        has_tin: false
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, no_tin, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, no_tin, child]
+        state_code: ME
+  output:
+    me_section_24_dependent: [false, false, true]
+    me_fairness_credit_qualifying_children: 1
