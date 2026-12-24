@@ -210,3 +210,35 @@
       2026-07: 4_000
       # August: strike pay is earnings under 5180:6-1-03(C)(1)(h), so (F)(8) drops the SSI recipient's 6,000 / 12 = 500.
       2026-08: 3_500
+
+- name: July monthly wages drop cents under the former income rule.
+  period: 2026-07
+  input:
+    state_code: {2026: OH}
+    employment_income: {2026: 21_162}
+  output:
+    # 21,162 / 12 = 1,763.50 before dropping cents.
+    oh_ccap_countable_income: 1_763
+
+- name: August monthly wages drop cents under section J.
+  period: 2026-08
+  input:
+    state_code: {2026: OH}
+    employment_income: {2026: 21_162}
+  output:
+    # 21,162 / 12 = 1,763.50 before dropping cents.
+    oh_ccap_countable_income: 1_763
+
+- name: October wage cents do not end ongoing eligibility.
+  period: 2026-10
+  input:
+    state_code: {2026: OH}
+    spm_unit_size: {2026: 2}
+    oh_ccap_enrolled: true
+    employment_income: {2026: 64_926}
+  output:
+    # 64,926 / 12 = 5,410.50. The PL 45 cap is 21,640 * 3 / 12.
+    oh_ccap_countable_income: 5_410
+    oh_ccap_income_eligible: true
+    # 5,410 * .27 = 1,460.70.
+    oh_ccap_copay: 1_461
