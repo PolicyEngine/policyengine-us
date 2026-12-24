@@ -360,3 +360,44 @@
         employment_income_behavioral_response: {2026: -377}
       child: *activity_toddler
   output: *activity_passes
+
+- name: Annual verified weekly hours retain their value in each month.
+  period: 2026
+  input:
+    <<: *activity_household
+    people:
+      parent:
+        age: {2026: 30}
+        # A weekly rate of 20 meets the 20-hour minimum in all 12 months.
+        la_ccap_minimum_wage_weekly_hours: {2026: 20}
+      child: *activity_toddler
+  output:
+    la_ccap_minimum_wage_weekly_hours: {2026-02: [20, -1], 2026-12: [20, -1]}
+    la_ccap_activity_eligible: {2026-02: true, 2026-12: true}
+
+- name: Fifteen verified hours meet the special needs minimum.
+  period: 2026-02
+  input:
+    <<: *activity_household
+    people:
+      parent:
+        age: {2026: 30}
+        # Section 509.A.5.d reduces 20 hours to 15.
+        la_ccap_minimum_wage_weekly_hours: 15
+      child:
+        <<: *activity_toddler
+        has_individualized_education_program: {2026: true}
+  output:
+    la_ccap_activity_eligible: true
+
+- name: Verified weekly hours retain their rate across the February 2022 coverage start.
+  period: 2022
+  input:
+    state_code: LA
+    age: 30
+    # A weekly rate remains 20 on either side of the parameter start.
+    # The activity threshold is first available in February.
+    la_ccap_minimum_wage_weekly_hours: {2022: 20}
+  output:
+    la_ccap_minimum_wage_weekly_hours: {2022-01: 20, 2022-02: 20}
+    la_ccap_activity_eligible: {2022-02: true}

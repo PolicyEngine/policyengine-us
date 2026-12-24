@@ -5,6 +5,7 @@ class la_ccap_minimum_wage_weekly_hours(Variable):
     value_type = float
     entity = Person
     definition_period = MONTH
+    quantity_type = STOCK
     label = "Louisiana CCAP weekly work hours at or above the federal minimum wage"
     unit = "hour"
     documentation = (
