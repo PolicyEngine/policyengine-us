@@ -662,6 +662,8 @@
         ky_ccap_eligible_child: {2023-07: true}
     # The parent earns $36,000 / 12 = $3,000, below $4,623. Adding the child's
     # spouse would give $66,000 / 12 = $5,500.
+    # The unlinked 18-year-old also counts as a caregiver, so the 10 hours keep
+    # the activity test met: 30 + 10 = 40.
     ky_ccap_countable_income: {2023-07: 3_000}
     ky_ccap_income_eligible: {2023-07: true}
     ky_ccap_eligible: {2023-07: true}
@@ -704,6 +706,100 @@
   output:
     # The spouse is young enough for care themselves, but is still a spouse.
     # ($48,000 + $12,000) / 12 = $5,000, above the $4,623 limit, with 40 hours.
+    ky_ccap_countable_income: {2023-07: 5_000}
+    ky_ccap_income_eligible: {2023-07: false}
+    ky_ccap_activity_eligible: {2023-07: true}
+    ky_ccap_eligible: {2023-07: false}
+
+- name: Case 23, a disabled 18-year-old parent's separately filing spouse counts.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 18
+        is_disabled: true
+        tax_unit_role_input: HEAD
+        employment_income: 12_000
+        weekly_hours_worked_before_lsr: 30
+        immigration_status: CITIZEN
+      person2:
+        age: 22
+        employment_income: 48_000
+        weekly_hours_worked_before_lsr: 30
+      person3:
+        age: 1
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+    marital_units:
+      marital_unit1:
+        members: [person1, person2]
+      marital_unit2:
+        members: [person3]
+    tax_units:
+      tax_unit1:
+        members: [person1, person3]
+      tax_unit2:
+        members: [person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KY
+  output:
+    people:
+      person1:
+        ky_ccap_eligible_child: {2023-07: true}
+    # The parent is young enough for care but heads the child's tax unit.
+    # ($12,000 + $48,000) / 12 = $5,000, above the $4,623 limit.
+    ky_ccap_countable_income: {2023-07: 5_000}
+    ky_ccap_income_eligible: {2023-07: false}
+    ky_ccap_activity_eligible: {2023-07: true}
+    ky_ccap_eligible: {2023-07: false}
+
+- name: Case 24, an applicant's disabled 17-year-old spouse on a joint return counts.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 22
+        tax_unit_role_input: HEAD
+        employment_income: 48_000
+        weekly_hours_worked_before_lsr: 30
+        ky_ccap_is_applicant_or_responsible_adult: {2023-07: true}
+      person2:
+        age: 17
+        is_disabled: true
+        tax_unit_role_input: SPOUSE
+        employment_income: 12_000
+        weekly_hours_worked_before_lsr: 10
+        immigration_status: CITIZEN
+      person3:
+        age: 1
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+    marital_units:
+      marital_unit1:
+        members: [person1, person2]
+      marital_unit2:
+        members: [person3]
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KY
+  output:
+    people:
+      person2:
+        ky_ccap_eligible_child: {2023-07: true}
+    # The tax role shows a spouse, not only a child.
+    # ($48,000 + $12,000) / 12 = $5,000, above the $4,623 limit.
     ky_ccap_countable_income: {2023-07: 5_000}
     ky_ccap_income_eligible: {2023-07: false}
     ky_ccap_activity_eligible: {2023-07: true}
