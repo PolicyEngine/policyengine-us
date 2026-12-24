@@ -1,5 +1,6 @@
 Source: https://hhs.iowa.gov/media/19570/download#page=2
 Pages 2-2, fetched 2026-12-23, text extracted with pdftotext -layout (poppler).
+PDF SHA256: d92a8285ff60b3e8b9110487b6bb1187557cf9588d498ccc7ef5085e9d5696c1
 
 Title 7: SNAP                                                                          Page 5
 Chapter I: Specific Households and Participants                 Households with Alien Members
