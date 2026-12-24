@@ -1,5 +1,8 @@
 description: Connecticut caps the monthly shelter budget for each spouse living with the other spouse at this amount under the State Supplement Program.
 values:
+  # Modeling assumption: align with the first modeled community caps.
+  # UP-11-10 repeats the procedure in July 2011 without establishing
+  # when the spouse-specific limit first took effect.
   2005-01-01: 200
 
 metadata:
@@ -7,7 +10,9 @@ metadata:
   period: month
   label: Connecticut SSP shelter cap per spouse
   reference:
-    - title: DSS Uniform Policy Manual P-4520.05, Determining Basic Needs
+    - title: DSS Uniform Policy Manual P-4520.05, Determining Basic Needs (p. 1)
       href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/upms/upm4--treatment-of-assets-standards-and-assistance/4520_05p.doc?rev=bf1a6b3018e149bf96dd3f4f52e5d822
+    - title: DSS UP-11-10, July 2011 (pp. 1–2 and 6)
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/policy-transmittals/2011/11-10.pdf?rev=1aa0c1d4ff4f40498f4efed2e8bb5d22#page=6
     - title: SSA State Assistance Programs for SSI Recipients, January 2005 - Connecticut
       href: https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2005/ct.html

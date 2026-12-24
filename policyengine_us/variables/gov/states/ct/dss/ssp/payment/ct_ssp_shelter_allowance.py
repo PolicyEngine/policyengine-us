@@ -19,7 +19,7 @@ class ct_ssp_shelter_allowance(Variable):
         "https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/ct.html",
     )
 
-    def formula(person, period, parameters):
+    def formula_2005_01_01(person, period, parameters):
         # Boarding home shelter is understated: real need uses the
         # facility's per diem rate (committee-set, varies by facility),
         # not the $0 in the parameter table.  Modeling the facility

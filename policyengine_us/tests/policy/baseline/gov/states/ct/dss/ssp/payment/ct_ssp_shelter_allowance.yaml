@@ -470,3 +470,30 @@
       2026-01: [199.99, 199.99, 100]
       2026-02: [200, 200, 100]
       2026-03: [200, 200, 100]
+
+- name: Spouse cap begins with the modeled community standards
+  period: 2005-01
+  input:
+    people:
+      a: {age: {"2004": 70, "2005": 71}, rent: {"2004": 3600, "2005": 3600}, ct_ssp_living_arrangement: {2004-12: COMMUNITY_ALONE, 2005-01: COMMUNITY_ALONE}}
+      b: {age: {"2004": 68, "2005": 69}, rent: {"2004": 3600, "2005": 3600}, ct_ssp_living_arrangement: {2004-12: COMMUNITY_ALONE, 2005-01: COMMUNITY_ALONE}}
+    marital_units: {m: {members: [a, b]}}
+    spm_units: {s: {members: [a, b], mortgage_payments: {"2004": 0, "2005": 0}}}
+    households: {h: {members: [a, b], state_code: {"2004": CT, "2005": CT}}}
+  output:
+    # December is outside model coverage. January assumes the spouse rule:
+    # min(($3,600 + $3,600) / 12 / 2, $200) = $200, below Level 1's $400.
+    ct_ssp_shelter_allowance:
+      2004-12: [0, 0]
+      2005-01: [200, 200]
+- name: Individual monthly mortgage at the community shelter limit
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    age: {"2026": 70}
+    state_code: {"2026": CT}
+    mortgage_payments: {"2026": 2400}
+    ct_ssp_monthly_mortgage_obligation: {2026-01: 399.99, 2026-02: 400, 2026-03: 400.01}
+  output:
+    # DSS 4520.15(C): min(reported amount, $400), replacing $2,400 / 12.
+    ct_ssp_shelter_allowance: {2026-01: 399.99, 2026-02: 400, 2026-03: 400}
