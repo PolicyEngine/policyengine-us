@@ -69,12 +69,12 @@ class nc_ui(Variable):
       earlier work.
     - No work since: enter zero for both the wages and the quarters for a
       claimant who was paid in the earlier year and has done no paid work of any
-      kind since it began, even if late pay for earlier work would meet the test. Enter the
-      zeros even if you entered nothing for this year, because amounts entered
-      for an earlier year carry over. That claimant then gets no benefits. If the
-      claimant later does some paid work and files again, count all the insured
-      wages since the earlier year again, the late pay too. The model does not
-      check for the work itself. Federal law approves a state's law only if,
+      kind since it began, even if late pay for earlier work would meet the test.
+      Enter the zeros even if you entered nothing for this year, because amounts
+      entered for an earlier year carry over. That claimant then gets no benefits.
+      If the claimant later does some paid work and files again, count all the
+      insured wages since the earlier year again, the late pay too. The model does
+      not check for the work itself. Federal law approves a state's law only if,
       among other things, "an individual who has received compensation during his
       benefit year is required to have had work since the beginning of such year
       in order to qualify for compensation in his next benefit year"
