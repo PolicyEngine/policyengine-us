@@ -24,3 +24,37 @@
   period: 2026
   input: {state_code: KY, ky_ui_high_quarter_wages: 1_500, ky_ui_base_period_wages: 3_000, ky_ui_last_two_quarters_wages: 311}
   output: {ky_ui_monetarily_eligible: false}
+# Exact limits. Wages are stored in single precision, so the formula compares whole
+# cents. The weekly amount is 1.1923% of base-period wages, rounded to a dollar, and
+# the last two quarters are well above eight times it in every case.
+- name: Base period exactly 1.5 times the high quarter, with cents
+  period: 2026
+  input: {state_code: KY, ky_ui_high_quarter_wages: 5_908.54, ky_ui_base_period_wages: 8_862.81, ky_ui_last_two_quarters_wages: 3_000}
+  # 1.5 x $5,908.54 = $8,862.81. $2,954.27 is outside the high quarter.
+  output: {ky_ui_monetarily_eligible: true}
+- name: One cent below 1.5 times the high quarter
+  period: 2026
+  input: {state_code: KY, ky_ui_high_quarter_wages: 5_908.54, ky_ui_base_period_wages: 8_862.80, ky_ui_last_two_quarters_wages: 3_000}
+  output: {ky_ui_monetarily_eligible: false}
+- name: Half a cent below 1.5 times a higher high quarter
+  period: 2026
+  input: {state_code: KY, ky_ui_high_quarter_wages: 21_845.45, ky_ui_base_period_wages: 32_768.17, ky_ui_last_two_quarters_wages: 10_000}
+  # 1.5 x $21,845.45 = $32,768.175. Eight times the $391 weekly amount is $3,128.
+  output: {ky_ui_monetarily_eligible: false}
+- name: Exactly $1,500 outside the high quarter, with cents
+  period: 2026
+  input: {state_code: KY, ky_ui_high_quarter_wages: 1_500.13, ky_ui_base_period_wages: 3_000.13, ky_ui_last_two_quarters_wages: 1_500}
+  output: {ky_ui_monetarily_eligible: true}
+- name: One cent less than $1,500 outside the high quarter
+  period: 2026
+  input: {state_code: KY, ky_ui_high_quarter_wages: 1_500.13, ky_ui_base_period_wages: 3_000.12, ky_ui_last_two_quarters_wages: 1_500}
+  output: {ky_ui_monetarily_eligible: false}
+- name: A fraction of a cent that reads as the $1,500 minimum
+  period: 2026
+  input: {state_code: KY, ky_ui_high_quarter_wages: 1_499.996, ky_ui_base_period_wages: 3_000, ky_ui_last_two_quarters_wages: 1_500}
+  # The model makes such amounts when it carries wages to a later year.
+  output: {ky_ui_monetarily_eligible: true}
+- name: A fraction of a cent that reads as a cent less than the minimum
+  period: 2026
+  input: {state_code: KY, ky_ui_high_quarter_wages: 1_499.994, ky_ui_base_period_wages: 3_000, ky_ui_last_two_quarters_wages: 1_500}
+  output: {ky_ui_monetarily_eligible: false}
