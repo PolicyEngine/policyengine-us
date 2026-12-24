@@ -6,15 +6,18 @@ def compute_tip_income_deduction(tax_unit, period, parameters, magi):
     # Section 224 applies to taxable years beginning after December 31,
     # 2024, and 224(h) allows no deduction for any taxable year beginning
     # after December 31, 2028.
-    if not parameters(period).gov.irs.deductions.tip_income.in_effect:
+    p = parameters(period).gov.irs.deductions.tip_income
+    if not p.in_effect:
         return 0
     person = tax_unit.members
-    tip_income = person("tip_income", period)
+    if p.sstb_transition_relief:
+        tip_income = person("tip_income_after_sstb_net_income_limit", period)
+    else:
+        tip_income = person("tip_income", period)
     occupation_requirement_met = person(
         "tip_income_deduction_occupation_requirement_met", period
     )
     filing_status = tax_unit("filing_status", period)
-    p = parameters(period).gov.irs.deductions.tip_income
     start = p.phase_out.start[filing_status]
     magi_excess = max_(magi - start, 0)
     # 26 U.S.C. 224(b)(2)(A): $100 for each $1,000 of excess. Schedule
@@ -44,7 +47,7 @@ class tip_income_deduction(Variable):
     definition_period = YEAR
     defined_for = "tip_income_deduction_ssn_requirement_met"
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/224",
+        "https://www.govinfo.gov/content/pkg/PLAW-119publ21/pdf/PLAW-119publ21.pdf#page=100",
         "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf#page=1",
     )
 
