@@ -1,0 +1,14 @@
+description: Arizona requires insured wages in at least this many base-period quarters under the alternate eligibility test for Unemployment Insurance.
+
+values:
+  1984-09-02: 2
+
+metadata:
+  unit: quarter
+  period: year
+  label: Arizona UI minimum quarters with wages under the alternate test
+  reference:
+    - title: A.R.S. § 23-771(A)(6)(b)
+      href: https://www.azleg.gov/ars/23/00771.htm
+    - title: Arizona DES, A Guide to Arizona UI Benefits
+      href: https://des.az.gov/sites/default/files/legacy/dl/UIB-1240A.pdf#page=9

@@ -22,6 +22,16 @@ metadata:
       href: https://alison.legislature.state.al.us/code-of-alabama
     - title: Mississippi Code Section 27-35-4(1)(a)
       href: https://law.justia.com/codes/mississippi/title-27/chapter-35/general-provisions/section-27-35-4/
+    - title: Arizona Revised Statutes Section 42-12003(A)(1)
+      href: https://www.azleg.gov/ars/42/12003.htm
+    - title: Arizona Revised Statutes Section 42-15003
+      href: https://azleg.gov/ars/42/15003.htm
+    - title: 26 CAR Section 213-601(b)(1)(A)-(B)
+      href: https://codeofarrules.arkansas.gov/Rules/Rule?chapterID=216&levelType=section&partID=1275&sectionID=51508&subChapterID=265&subPartID=7867&titleID=26
+    - title: Arkansas Assessment Coordination Division Frequently Asked Questions, Chapter 1
+      href: https://www.dfa.arkansas.gov/wp-content/uploads/faqs-2023.pdf#page=4
+    - title: Connecticut General Statutes Section 12-62a(b)
+      href: https://prdext3.cga.ct.gov/2025/pub/chap_203.htm#sec_12-62a
 # States below carry the statutory residential assessment ratio, which converts
 # primary residence market value to assessed value. Entries left at 1 mean the
 # assessment ratio is not yet modeled, so the value is treated as market value
@@ -31,15 +41,18 @@ AL:
 AK:
   0000-01-01: 1
 AZ:
-  0000-01-01: 1
+  # A.R.S. 42-15003: class three; market value proxies for limited valuation.
+  0000-01-01: 0.1
 AR:
-  0000-01-01: 1
+  # 26 CAR 213-601(b)(1): full assessed value before Amendment 79 limits.
+  0000-01-01: 0.2
 CA:
   0000-01-01: 1
 CO:
   0000-01-01: 1
 CT:
-  0000-01-01: 1
+  # C.G.S. 12-62a(b): standard rate, excluding local exceptions (e.g. Hartford).
+  0000-01-01: 0.7
 DE:
   0000-01-01: 1
 FL:
