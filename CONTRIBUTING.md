@@ -91,12 +91,21 @@ when testing a dollar limit. Match the wording of the rule.
 - Use `at_most(amount, limit)` for “does not exceed” and `at_least` for “at least”.
 - Use `below` for “less than” and `above` for “more than”. Both exclude equality.
 - These tests treat amounts within half a cent or two float32 steps at the
-  larger magnitude, whichever is greater, as equal. Keep verified integer
-  cents when every cent matters at high incomes. Comparisons with NaN fail.
+  larger magnitude, whichever is greater, as equal. The margin is $0.005
+  below $32,768, about $0.008 up to $65,536, $0.016 up to $131,072 and
+  $0.03 up to $262,144. It reaches $0.125 at $1 million and $2 at $10 million.
+  Even for exact inputs, `at_most(100000.01, 100000.00)` is true.
+  Comparisons with NaN fail.
+- Avoid all four comparisons when a limit includes a fraction of a cent.
+  Compare annual amounts before dividing by 12, or compare cents directly.
+  Keep verified integer cents when every cent matters at high incomes.
 - Use `to_cents` for float64 dollars rounded to cents, with ties away from zero.
 - For whole dollars, `truncate_to_dollar` truncates toward zero, `round_up_to_dollar`
   takes the ceiling, and `round_half_up_to_dollar` rounds to the nearest
-  dollar with ties away from zero. Each rounds to cents first.
+  dollar with ties away from zero. Use these only where the rule works in
+  cents. Each rounds to cents first, discarding real fractions of a cent.
+  For example, 30% of $1,234.99 is $370.497. Rounding to $370.50 first
+  means `round_half_up_to_dollar` returns $371.
 - Follow any specific rounding instructions in the source. Test equality
   and a cent on either side when the stored amounts can distinguish them.
 

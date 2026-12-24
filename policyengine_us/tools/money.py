@@ -1,8 +1,16 @@
-"""Compare dollar amounts after float32 storage and monthly division.
+"""Compare and round dollar amounts after float32 storage.
 
-Annual amounts divided by twelve can miss an exact limit by a few float32
-steps. Compare in float64, allowing half a cent or two steps at the larger
-magnitude. Rounding propagates NaN and all comparisons with NaN are false.
+The four comparisons treat differences within half a cent or two float32
+steps at the larger magnitude, whichever is greater, as ties. The margin
+is $0.005 below $32,768, about $0.008 up to $65,536, $0.016 up to $131,072
+and $0.03 up to $262,144. It reaches $0.125 at $1 million and $2 at
+$10 million. Even with exact inputs, at_most(100000.01, 100000.00) is true.
+For limits with a fraction of a cent, compare annual amounts or compare
+cents directly. Comparisons with NaN are false. Rounding preserves NaN.
+
+Use the whole-dollar helpers only for rules that work in cents. Rounding
+to cents first discards real fractions of a cent. For example, 30% of
+$1,234.99 is $370.497, so round_half_up_to_dollar returns $371.
 """
 
 import numpy as np
