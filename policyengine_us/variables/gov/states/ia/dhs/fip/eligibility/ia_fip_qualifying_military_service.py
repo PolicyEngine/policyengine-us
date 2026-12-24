@@ -14,7 +14,9 @@ class ia_fip_qualifying_military_service(Variable):
     documentation = (
         "Qualifying service is active duty other than training, or an honorable "
         "discharge unrelated to alienage. The shared military and veteran "
-        "indicators approximate these facts when no Iowa-specific input is supplied."
+        "indicators approximate these facts when no Iowa-specific input is supplied. "
+        "Set this to false for active duty only for training or a discharge "
+        "that doesn't qualify."
     )
 
     def formula(person, period, parameters):

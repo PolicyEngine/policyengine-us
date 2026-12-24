@@ -16,4 +16,4 @@ class ia_fip_countable_income_eligible(Variable):
         # Countable income applies both 20% deduction AND 58% work incentive disregard
         countable_income = spm_unit("ia_fip_countable_income", period)
         payment_standard = spm_unit("ia_fip_payment_standard", period)
-        return countable_income < payment_standard
+        return np.round(countable_income, 2) < payment_standard

@@ -30,21 +30,13 @@ class ia_fip_eligible(Variable):
 
     def formula_2010_07_01(spm_unit, period, parameters):
         person = spm_unit.members
-        child = person("ia_fip_is_child", period)
+        child = person("ia_fip_child_has_caretaker", period)
         immigration_eligible = person(
             "ia_fip_immigration_status_eligible_person", period
         )
         # A child receiving SSI can still meet the family's child requirement.
         has_child = spm_unit.any(child & immigration_eligible)
-        role = person("ia_fip_caretaker_role", period)
-        has_caretaker = spm_unit.any(role != role.possible_values.NONE)
         has_eligible_group = spm_unit("ia_fip_eligible_group_size", period) > 0
         resources_eligible = spm_unit("ia_fip_resources_eligible", period)
         income_eligible = spm_unit("ia_fip_income_eligible", period)
-        return (
-            has_child
-            & has_caretaker
-            & has_eligible_group
-            & resources_eligible
-            & income_eligible
-        )
+        return has_child & has_eligible_group & resources_eligible & income_eligible

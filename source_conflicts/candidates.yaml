@@ -14,7 +14,7 @@ candidates:
 - id: us-ia:fip-secondary-school-completion-deadline
   program: tanf
   years:
-    from: 2025
+    from: 2010
     type: calendar
   question: Can an 18-year-old qualify if the school expects completion after the nineteenth birthday but within that birthday month?
   sources:

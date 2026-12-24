@@ -1,0 +1,40 @@
+description: Iowa counts these sources as unearned income under the Family Investment Program.
+
+values:
+  2010-07-01:
+    - veterans_benefits
+    - survivor_benefits
+    - rental_income
+    - child_support_received
+    - alimony_income
+    - financial_assistance
+    - dividend_income
+    - interest_income
+    - miscellaneous_income
+    - pension_income
+    - total_unemployment_compensation
+    - gi_cash_assistance
+    - social_security
+  # The January 7, 2026 edition of chapter 41 exempts interest. When that
+  # exemption began is unverified, so earlier months keep the shared list.
+  2026-01-01:
+    - veterans_benefits
+    - survivor_benefits
+    - rental_income
+    - child_support_received
+    - alimony_income
+    - financial_assistance
+    - dividend_income
+    - miscellaneous_income
+    - pension_income
+    - total_unemployment_compensation
+    - gi_cash_assistance
+    - social_security
+
+metadata:
+  unit: list
+  period: year
+  label: Iowa FIP unearned income sources
+  reference:
+    - title: "Iowa Administrative Code 441-41.27(239B) - Income #page 17-18,25"
+      href: https://www.legis.iowa.gov/docs/iac/chapter/01-07-2026.441.41.pdf#page=17

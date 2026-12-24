@@ -13,14 +13,11 @@ class ia_fip_group_member(Variable):
 
     def formula(person, period, parameters):
         role = person("ia_fip_caretaker_role", period)
-        child = person("ia_fip_is_child", period)
-        # Keep one-person schedules available for standalone income tests.
-        standalone_adult = (person.spm_unit.nb_persons() == 1) & ~child
+        r = role.possible_values
         family_member = (
-            child
-            | (role == role.possible_values.PARENT)
-            | (role == role.possible_values.INCLUDED_RELATIVE)
-            | standalone_adult
+            person("ia_fip_child_has_caretaker", period)
+            | (role == r.PARENT)
+            | (role == r.INCLUDED_RELATIVE)
         )
         return (
             family_member

@@ -25,6 +25,8 @@ class ia_fip_is_child(Variable):
         return (
             related
             & ~married
+            # An unborn child is not a member of the family.
+            & (age >= 0)
             & (
                 (age < p.non_student)
                 | ((age < p.student) & student & expects_to_finish)

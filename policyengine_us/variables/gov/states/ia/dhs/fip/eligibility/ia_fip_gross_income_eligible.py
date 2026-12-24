@@ -16,4 +16,4 @@ class ia_fip_gross_income_eligible(Variable):
         gross_income = spm_unit("ia_fip_gross_income", period)
         standard_of_need = spm_unit("ia_fip_standard_of_need", period)
         gross_income_limit = standard_of_need * p.gross_income_limit_percent
-        return gross_income <= gross_income_limit
+        return np.round(gross_income, 2) <= np.round(gross_income_limit, 2)

@@ -290,7 +290,7 @@
       student:
         age: 18
         is_in_secondary_school: true
-        is_full_time_student: false
+        ia_fip_is_full_time_secondary_student: {2026-01: false}
     spm_units:
       family: {members: [parent, student]}
     households:
@@ -311,7 +311,7 @@
         age: 18
         ia_fip_birth_date: '2007-05-02'
         is_in_secondary_school: true
-        is_full_time_student: true
+        ia_fip_expects_to_complete_school_before_19: {2026-05: false}
     spm_units:
       family: {members: [parent, student]}
     households:
@@ -320,7 +320,7 @@
     ia_fip_eligible: {2026-05: false}
     ia_fip: {2026-05: 0}
 
-- name: An 18-year-old full-time student who expects to finish qualifies
+- name: An 18-year-old secondary student qualifies unless reported otherwise
   # The parent and child make 2. $361 - $0 = $361.
   period: 2026
   absolute_error_margin: 0.01
@@ -330,9 +330,6 @@
       student:
         age: 18
         is_in_secondary_school: true
-        is_full_time_student: true
-        ia_fip_expects_to_complete_school_before_19:
-          2026-01: true
     spm_units:
       family: {members: [parent, student]}
     households:
@@ -369,7 +366,7 @@
     people:
       adult:
         age: 30
-        ia_fip_caretaker_role:
+        ia_fip_reported_caretaker_role:
           2026-01: NONE
       child: {age: 5}
     spm_units:
@@ -398,3 +395,51 @@
     ia_fip:
       2026-01: 361
       2026-02: 0
+
+- name: An unborn child does not qualify the family
+  # The only child is born on May 2, so the group is empty in April.
+  # In June the parent and child make two: $361 - $0 = $361.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, person_id: 1, is_pregnant: {2026-04: true}}
+      child: {age: 0, person_id: 2, parent_1_id: 1, ia_fip_birth_date: '2026-05-02'}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: IA}
+  output:
+    ia_fip: {2026-04: 0, 2026-06: 361}
+
+- name: A student who finishes before a May 2 birthday qualifies through May
+  # The student is 18 on May 1 and 19 on June 1. $361 - $0 = $361, then $0.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30}
+      student:
+        age: 18
+        ia_fip_birth_date: '2007-05-02'
+        is_in_secondary_school: true
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: IA}
+  output:
+    ia_fip: {2026-05: 361, 2026-06: 0}
+
+- name: Interest income is exempt in the 2026 edition of chapter 41
+  # $400 a month in interest. In January 2026 none counts: $361 - $0 = $361.
+  # The earlier start of the exemption is unverified, so in December 2025 the
+  # $400 still counts and exceeds $361.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2025: 30, 2026: 31}, interest_income: {2025: 4_800, 2026: 4_800}}
+      child: {age: {2025: 5, 2026: 6}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2025: IA, 2026: IA}}
+  output:
+    ia_fip: {2025-12: 0, 2026-01: 361}

@@ -188,3 +188,50 @@
     ia_fip_gross_income: {2026-01: 400}
     ia_fip_gross_income_eligible: {2026-01: true}
     ia_fip_net_income_eligible: {2026-01: true}
+
+- name: An applicant parent diverts earnings to a barred child
+  # $900 x 0.80 = $720. The barred child would raise the need standard by
+  # $849 - $719 = $130, so net income is $590, below $719.
+  # For the grant the child would raise the payment standard by $426 - $361 = $65.
+  # ($720 - $65) x 0.42 = $275.10. $361 - $275.10 = $85.90, paid as $85.
+  # In the second family the barred child has $40 of income of their own, so the
+  # unmet need is $25. ($720 - $25) x 0.42 = $291.90, and $69.10 is paid as $69.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, person_id: 1, employment_income_before_lsr: 10_800}
+      child: {age: 5, person_id: 2, parent_1_id: 1}
+      sibling: {age: 7, person_id: 3, parent_1_id: 1, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      parent2: {age: 30, person_id: 4, employment_income_before_lsr: 10_800}
+      child2: {age: 5, person_id: 5, parent_1_id: 4}
+      sibling2: {age: 7, person_id: 6, parent_1_id: 4, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2, social_security: 480}
+    tax_units:
+      one: {members: [parent, child, sibling]}
+      two: {members: [parent2, child2, sibling2]}
+    spm_units:
+      one: {members: [parent, child, sibling]}
+      two: {members: [parent2, child2, sibling2]}
+    households:
+      one: {members: [parent, child, sibling], state_code: IA}
+      two: {members: [parent2, child2, sibling2], state_code: IA}
+  output:
+    ia_fip_net_income_eligible: [true, true]
+    ia_fip_countable_income: [275.10, 291.90]
+    ia_fip: [85, 69]
+
+- name: The applicant net test diverts by the need standard, not the payment standard
+  # Barred parent $400 - ($719 - $365) = $46. Child $150. $196 is below $365.
+  # The payment-standard diversion of $178 would leave $372 and fail.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2, social_security: 4_800}
+      child: {age: 5, social_security: 1_800}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: IA}
+  output:
+    ia_fip_gross_income: 550
+    ia_fip_net_income_eligible: true

@@ -27,3 +27,8 @@ class ia_fip_immigration_exception(Variable):
         "https://www.legis.iowa.gov/docs/iac/chapter/01-07-2026.441.41.pdf#page=9",
         "https://www.legis.iowa.gov/docs/code/239B.2B.pdf#page=1",
     )
+    documentation = (
+        "Iowa's rule describes the service member behind MILITARY_RELATIVE as "
+        "a qualified noncitizen. The caller decides whether the relative and "
+        "the service member meet the rule."
+    )

@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.ia.dhs.fip.income._parent_diversion import (
-    parent_diversion,
+from policyengine_us.variables.gov.states.ia.dhs.fip.income._budget import (
+    budget_income,
 )
 
 
@@ -29,9 +29,7 @@ class ia_fip_net_income_eligible(Variable):
 
     def formula_2010_07_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.ia.dhs.fip
-        gross_income = spm_unit("ia_fip_gross_income", period)
-        gross_earned = spm_unit("ia_fip_nonexempt_earned_income", period)
-        deduction = p.income.earned_income_deduction
+        earned, unearned = budget_income(spm_unit, period, p, p.need_standard)
         standard = spm_unit("ia_fip_standard_of_need", period)
-        earned, unearned = parent_diversion(spm_unit, period, p, p.need_standard)
-        return gross_income - gross_earned * deduction - earned - unearned < standard
+        # Round to cents so float error can't decide the exact limit.
+        return np.round(earned + unearned, 2) < standard

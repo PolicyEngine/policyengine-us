@@ -102,3 +102,33 @@
     ia_fip_immigration_status_eligible_person:
       2026-06: false
       2026-07: true
+
+- name: An exemption from the wait starts with qualified status
+  # Asylum is granted on June 15. On May 1 and June 1 the child isn't qualified.
+  # From July 1 no five-year wait applies: $361 - $0 = $361.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 5, immigration_status: ASYLEE, ia_fip_qualified_entry_date: '2026-06-15'}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: IA}
+  output:
+    ia_fip: {2026-05: 0, 2026-06: 0, 2026-07: 361}
+
+- name: Active duty only for training does not end the wait
+  # The parent entered two years ago, so only the child is a member: $183.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2, is_military: true, ia_fip_qualifying_military_service: false}
+      child: {age: 5}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: IA}
+  output:
+    ia_fip_immigration_status_eligible_person: [false, true]
+    ia_fip: 183

@@ -124,7 +124,7 @@
 - name: A barred parent's earned diversion precedes the work disregard
   # $400 wages x 0.8 - $178 diversion = $142.
   # $142 x 0.42 = $59.64 countable earnings, plus $100 Social Security.
-  # $183 - $159.64 = $23.36.
+  # $183 - $159.64 = $23.36, paid as $23.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -144,7 +144,7 @@
     ia_fip_gross_income: {2026-01: 500}
     ia_fip_countable_earned_income: {2026-01: 59.64}
     ia_fip_countable_income: {2026-01: 159.64}
-    ia_fip: {2026-01: 23.36}
+    ia_fip: {2026-01: 23}
 
 - name: Reported supplementary assistance and retroactive-only SSI affect membership differently
   # The parent's reported supplementary assistance excludes the parent in
@@ -178,7 +178,7 @@
     people:
       aunt:
         age: 30
-        ia_fip_caretaker_role:
+        ia_fip_reported_caretaker_role:
           2026-01: EXCLUDED_RELATIVE
         employment_income_before_lsr: 6_000
       child: {age: 5}
@@ -188,3 +188,75 @@
       home: {members: [aunt, child], state_code: IA}
   output:
     ia_fip: {2026-01: 183}
+
+- name: An aged-out sibling's wages remain outside the budget
+  # The 24-year-old's $450 a month doesn't count. $361 - $0 = $361.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, person_id: 1}
+      child: {age: 5, person_id: 2, parent_1_id: 1}
+      sibling: {age: 24, person_id: 3, parent_1_id: 1, employment_income_before_lsr: 5_400}
+    spm_units:
+      family: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: IA}
+  output:
+    ia_fip_eligible_group_size: 2
+    ia_fip_gross_income: 0
+    ia_fip: 361
+
+- name: Units with nobody in the group get no schedule amount beside other families
+  # An adult alone, and a parent and child who both receive SSI, have no group.
+  # The third family is a parent and child: $361 - $0 = $361.
+  period: 2026-01
+  input:
+    people:
+      adult: {age: 30}
+      parent: {age: 30, receives_ssi: true}
+      child: {age: 5, receives_ssi: true}
+      parent2: {age: 30}
+      child2: {age: 5}
+    tax_units:
+      alone: {members: [adult]}
+      ssi: {members: [parent, child]}
+      family: {members: [parent2, child2]}
+    spm_units:
+      alone: {members: [adult]}
+      ssi: {members: [parent, child]}
+      family: {members: [parent2, child2]}
+    households:
+      alone: {members: [adult], state_code: IA}
+      ssi: {members: [parent, child], state_code: IA}
+      family: {members: [parent2, child2], state_code: IA}
+  output:
+    ia_fip_eligible_group_size: [0, 0, 2]
+    ia_fip_payment_standard: [0, 0, 361]
+    ia_fip_standard_of_need: [0, 0, 719]
+    ia_fip_eligible: [false, false, true]
+    ia_fip: [0, 0, 361]
+
+- name: SSI that isn't in effect for FIP leaves the parent in the group
+  # Manual 4-C, page 44. The first parent's first ongoing SSI payment comes in
+  # January, and Iowa removes the parent in February: $361, then $183.
+  # The second parent has only a retroactive January payment: $361 both months.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, ssi: {2026-01: 500, 2026-02: 500}, ia_fip_ssi_exclusion_not_in_effect: {2026-01: true, 2026-02: false}}
+      child: {age: 5}
+      parent2: {age: 30, ssi: {2026-01: 500, 2026-02: 0}, ia_fip_ssi_exclusion_not_in_effect: {2026-01: true}}
+      child2: {age: 5}
+    tax_units:
+      ongoing: {members: [parent, child]}
+      retroactive: {members: [parent2, child2]}
+    spm_units:
+      ongoing: {members: [parent, child], is_tanf_enrolled: true}
+      retroactive: {members: [parent2, child2], is_tanf_enrolled: true}
+    households:
+      ongoing: {members: [parent, child], state_code: IA}
+      retroactive: {members: [parent2, child2], state_code: IA}
+  output:
+    ia_fip:
+      2026-01: [361, 361]
+      2026-02: [183, 361]

@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.ia.dhs.fip.income._parent_diversion import (
-    parent_diversion,
+from policyengine_us.variables.gov.states.ia.dhs.fip.income._budget import (
+    budget_income,
 )
 
 
@@ -23,9 +23,5 @@ class ia_fip_countable_earned_income(Variable):
 
     def formula_2010_07_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.ia.dhs.fip
-        deduction = p.income.earned_income_deduction
-        gross_earned = spm_unit("ia_fip_nonexempt_earned_income", period)
-        earned, _ = parent_diversion(spm_unit, period, p, p.payment_standard)
-        return (gross_earned * (1 - deduction) - earned) * (
-            1 - p.income.work_incentive_disregard
-        )
+        earned, _ = budget_income(spm_unit, period, p, p.payment_standard)
+        return earned * (1 - p.income.work_incentive_disregard)

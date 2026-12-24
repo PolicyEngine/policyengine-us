@@ -7,7 +7,7 @@ class ia_fip_nonexempt_earned_income_person(Variable):
     label = "Iowa FIP nonexempt earned income by person"
     unit = USD
     definition_period = MONTH
-    defined_for = "ia_fip_income_included"
+    defined_for = StateCode.IA
     reference = (
         "https://www.legis.iowa.gov/docs/iac/chapter/01-07-2026.441.41.pdf#page=25",
         "https://hhs.iowa.gov/media/3970/download#page=74",

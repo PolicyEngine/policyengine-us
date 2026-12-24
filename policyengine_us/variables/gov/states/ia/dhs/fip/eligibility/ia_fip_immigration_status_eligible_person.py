@@ -39,8 +39,13 @@ class ia_fip_immigration_status_eligible_person(Variable):
         years = p.hhs.tanf.five_year_bar_years
         entry = person("ia_fip_qualified_entry_date", period.this_year)
         latest_entry = np.datetime64(period.start.offset(-years, "year").date)
+        entry_unknown = entry == np.datetime64(date.min)
+        # Exemptions from the wait still need qualified status to have begun.
+        is_qualified = is_qualified & (
+            entry_unknown | (entry <= np.datetime64(period.start.date))
+        )
         waited = where(
-            entry == np.datetime64(date.min),
+            entry_unknown,
             years_in_us >= years,
             entry <= latest_entry,
         )

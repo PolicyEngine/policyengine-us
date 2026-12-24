@@ -21,11 +21,9 @@ class ia_fip_gross_income(Variable):
         )
 
     def formula_2010_07_01(spm_unit, period, parameters):
-        return add(
-            spm_unit,
-            period,
-            [
-                "ia_fip_nonexempt_earned_income",
-                "ia_fip_nonexempt_unearned_income_person",
-            ],
+        person = spm_unit.members
+        unearned = spm_unit.sum(
+            person("ia_fip_income_included", period)
+            * person("ia_fip_nonexempt_unearned_income_person", period)
         )
+        return spm_unit("ia_fip_nonexempt_earned_income", period) + unearned

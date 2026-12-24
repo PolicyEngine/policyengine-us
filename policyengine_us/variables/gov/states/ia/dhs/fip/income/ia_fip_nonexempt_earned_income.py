@@ -17,4 +17,8 @@ class ia_fip_nonexempt_earned_income(Variable):
         return add(spm_unit, period, ["tanf_gross_earned_income"])
 
     def formula_2010_07_01(spm_unit, period, parameters):
-        return add(spm_unit, period, ["ia_fip_nonexempt_earned_income_person"])
+        person = spm_unit.members
+        return spm_unit.sum(
+            person("ia_fip_income_included", period)
+            * person("ia_fip_nonexempt_earned_income_person", period)
+        )

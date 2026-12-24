@@ -5,12 +5,14 @@
     people:
       person1:
         age: 30
+      person2:
+        age: 5
     spm_units:
       spm_unit:
-        members: [person1]
+        members: [person1, person2]
     households:
       household:
-        members: [person1]
+        members: [person1, person2]
         state_code: IA
   output:
     ia_fip_countable_earned_income: 0
@@ -23,12 +25,14 @@
       person1:
         age: 30
         employment_income_before_lsr: 12_000  # $1,000/month
+      person2:
+        age: 5
     spm_units:
       spm_unit:
-        members: [person1]
+        members: [person1, person2]
     households:
       household:
-        members: [person1]
+        members: [person1, person2]
         state_code: IA
   output:
     # Gross earned: $12,000/year = $1,000/month
@@ -45,12 +49,14 @@
       person1:
         age: 30
         employment_income_before_lsr: 24_000  # $2,000/month
+      person2:
+        age: 5
     spm_units:
       spm_unit:
-        members: [person1]
+        members: [person1, person2]
     households:
       household:
-        members: [person1]
+        members: [person1, person2]
         state_code: IA
   output:
     # Gross earned: $24,000/year = $2,000/month

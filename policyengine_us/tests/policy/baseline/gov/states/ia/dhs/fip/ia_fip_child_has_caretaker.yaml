@@ -1,0 +1,61 @@
+- name: A half sibling needs their own specified relative in the home
+  # Manual 4-E, page 83. The half sibling's only known parent (99) is absent.
+  # The mother and her own child make two. $361 - $0 = $361.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, person_id: 1}
+      child: {age: 5, person_id: 2, parent_1_id: 1, parent_2_id: 99}
+      half_sibling: {age: 7, person_id: 3, parent_2_id: 99}
+    spm_units:
+      family: {members: [parent, child, half_sibling]}
+    households:
+      home: {members: [parent, child, half_sibling], state_code: IA}
+  output:
+    ia_fip_child_has_caretaker: [false, true, false]
+    ia_fip_eligible_group_size: 2
+    ia_fip: 361
+
+- name: A reported grandparent cares for a child whose parents are absent
+  # The grandparent stays outside the grant. $183 - $0 = $183.
+  # Without the reported role, nobody in the second home is a known relative.
+  period: 2026-01
+  input:
+    people:
+      grandparent: {age: 60, person_id: 1, ia_fip_reported_caretaker_role: EXCLUDED_RELATIVE}
+      child: {age: 5, person_id: 2, parent_1_id: 99}
+      adult: {age: 60, person_id: 3}
+      child2: {age: 5, person_id: 4, parent_1_id: 98}
+    tax_units:
+      one: {members: [grandparent, child]}
+      two: {members: [adult, child2]}
+    spm_units:
+      one: {members: [grandparent, child]}
+      two: {members: [adult, child2]}
+    households:
+      one: {members: [grandparent, child], state_code: IA}
+      two: {members: [adult, child2], state_code: IA}
+  output:
+    ia_fip_child_has_caretaker: [false, true, false, false]
+    ia_fip: [183, 0]
+
+- name: Parenthood is presumed only for a child in the same tax and SPM units
+  # The adult's tax unit holds a child in another SPM unit, and the adult's SPM
+  # unit holds a child from another tax unit. Neither child is presumed theirs.
+  period: 2026-01
+  input:
+    people:
+      adult: {age: 30}
+      child_elsewhere: {age: 5}
+      housemate_child: {age: 5}
+    tax_units:
+      one: {members: [adult, child_elsewhere]}
+      two: {members: [housemate_child]}
+    spm_units:
+      home: {members: [adult, housemate_child]}
+      away: {members: [child_elsewhere]}
+    households:
+      home: {members: [adult, child_elsewhere, housemate_child], state_code: IA}
+  output:
+    ia_fip_child_has_caretaker: [false, false, false]
+    ia_fip: [0, 0]

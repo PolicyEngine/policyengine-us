@@ -186,7 +186,7 @@
     # Test 2: $13,200 - ($9,600 * 0.20) = $11,280 >= $10,188 - FAIL
     ia_fip_income_eligible: false
 
-- name: Case 7, single person household eligible.
+- name: Case 7, one eligible member.
   period: 2025
   input:
     people:
@@ -194,19 +194,21 @@
         age: 25
         employment_income_before_lsr: 0
         is_tax_unit_head: true
-        is_pregnant: true
+      person2:
+        age: 5
+        receives_ssi: true
     spm_units:
       spm_unit:
-        members: [person1]
+        members: [person1, person2]
     tax_units:
       tax_unit:
-        members: [person1]
+        members: [person1, person2]
     households:
       household:
-        members: [person1]
+        members: [person1, person2]
         state_code: IA
   output:
-    # Single pregnant person with zero income
+    # Parent with zero income whose only child receives SSI
     # Standard of need: $365 * 12 = $4,380/year
     # Payment standard: $183 * 12 = $2,196/year
     # All tests pass with zero income
@@ -349,3 +351,48 @@
     # Test 2: $10,560 >= $10,188 - FAIL
     # Initial eligibility requires all 3 tests - FAIL
     ia_fip_income_eligible: false
+
+- name: Gross, applicant net and payment tests at the exact limits
+  # Two people: gross limit $719 x 1.85 = $1,330.15 passes at the limit. Net
+  # income of $719 and countable income of $361 fail at the limit. A cent less
+  # passes the last two, and a cent more fails the first.
+  period: 2026-01
+  input:
+    people:
+      a: {age: 30, social_security: 15_961.80}
+      b: {age: 30, social_security: 8_628}
+      c: {age: 30, social_security: 4_332}
+      d: {age: 30, social_security: 15_961.92}
+      e: {age: 30, social_security: 8_627.88}
+      f: {age: 30, social_security: 4_331.88}
+      child_a: {age: 5}
+      child_b: {age: 5}
+      child_c: {age: 5}
+      child_d: {age: 5}
+      child_e: {age: 5}
+      child_f: {age: 5}
+    tax_units:
+      unit_a: {members: [a, child_a]}
+      unit_b: {members: [b, child_b]}
+      unit_c: {members: [c, child_c]}
+      unit_d: {members: [d, child_d]}
+      unit_e: {members: [e, child_e]}
+      unit_f: {members: [f, child_f]}
+    spm_units:
+      unit_a: {members: [a, child_a]}
+      unit_b: {members: [b, child_b]}
+      unit_c: {members: [c, child_c]}
+      unit_d: {members: [d, child_d]}
+      unit_e: {members: [e, child_e]}
+      unit_f: {members: [f, child_f]}
+    households:
+      unit_a: {members: [a, child_a], state_code: IA}
+      unit_b: {members: [b, child_b], state_code: IA}
+      unit_c: {members: [c, child_c], state_code: IA}
+      unit_d: {members: [d, child_d], state_code: IA}
+      unit_e: {members: [e, child_e], state_code: IA}
+      unit_f: {members: [f, child_f], state_code: IA}
+  output:
+    ia_fip_gross_income_eligible: [true, true, true, false, true, true]
+    ia_fip_net_income_eligible: [false, false, true, false, true, true]
+    ia_fip_countable_income_eligible: [false, false, false, false, false, true]

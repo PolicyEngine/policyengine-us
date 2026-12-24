@@ -6,6 +6,7 @@ class ia_fip_age_at_month_start(Variable):
     entity = Person
     label = "Age on the first day of the Iowa FIP benefit month"
     definition_period = MONTH
+    documentation = "Negative through the month of birth when an exact later birth date is supplied."
     defined_for = StateCode.IA
     reference = (
         "https://www.legis.iowa.gov/docs/iac/chapter/01-07-2026.441.41.pdf#page=1"

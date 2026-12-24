@@ -13,5 +13,6 @@ class ia_fip_qualified_entry_date(Variable):
     documentation = (
         "Supply the date of entry in qualified status or the date qualified "
         "status began after entry, in each modeled year. When unavailable, "
-        "Iowa FIP uses the shared years_since_us_entry input."
+        "Iowa FIP uses the shared years_since_us_entry input, whose default "
+        "of five years treats an unreported entry as past the wait."
     )
