@@ -34,3 +34,101 @@
     adjusted_gross_income: 90_000
   output:
     american_opportunity_credit: 0
+
+# 26 U.S.C. 25A(g)(1): before 2026 a filer and student need a taxpayer
+# identification number, which can be an ITIN. From 2026 they need a Social
+# Security number as section 24(h)(7) defines it: issued to a citizen or to a
+# noncitizen the law allows to work. Each filer is the student, with $4,000 of
+# tuition.
+- name: Noncitizen students can claim the credit in 2026 when their status allows work.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      permanent_resident:
+        age: 21
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        qualified_tuition_expenses: 4_000
+        is_pursuing_credential_for_american_opportunity_credit: true
+        attends_eligible_educational_institution_for_american_opportunity_credit: true
+        is_enrolled_at_least_half_time_for_american_opportunity_credit: true
+        has_american_opportunity_credit_1098_t_or_exception: true
+        has_american_opportunity_credit_institution_ein: true
+      refugee:
+        age: 21
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: REFUGEE
+        qualified_tuition_expenses: 4_000
+        is_pursuing_credential_for_american_opportunity_credit: true
+        attends_eligible_educational_institution_for_american_opportunity_credit: true
+        is_enrolled_at_least_half_time_for_american_opportunity_credit: true
+        has_american_opportunity_credit_1098_t_or_exception: true
+        has_american_opportunity_credit_institution_ein: true
+      # A T visa for a trafficking survivor's child doesn't allow work by
+      # itself: 8 CFR 274a.12(c)(25).
+      visa_without_work:
+        age: 21
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        qualified_tuition_expenses: 4_000
+        is_pursuing_credential_for_american_opportunity_credit: true
+        attends_eligible_educational_institution_for_american_opportunity_credit: true
+        is_enrolled_at_least_half_time_for_american_opportunity_credit: true
+        has_american_opportunity_credit_1098_t_or_exception: true
+        has_american_opportunity_credit_institution_ein: true
+      status_not_given:
+        age: 21
+        ssn_card_type: OTHER_NON_CITIZEN
+        qualified_tuition_expenses: 4_000
+        is_pursuing_credential_for_american_opportunity_credit: true
+        attends_eligible_educational_institution_for_american_opportunity_credit: true
+        is_enrolled_at_least_half_time_for_american_opportunity_credit: true
+        has_american_opportunity_credit_1098_t_or_exception: true
+        has_american_opportunity_credit_institution_ein: true
+    tax_units:
+      permanent_resident_unit:
+        members: [permanent_resident]
+      refugee_unit:
+        members: [refugee]
+      visa_without_work_unit:
+        members: [visa_without_work]
+      status_not_given_unit:
+        members: [status_not_given]
+  output:
+    # 25A(b)(1): 100% of the first $2,000 plus 25% of the next $2,000.
+    american_opportunity_credit: [2_500, 2_500, 0, 0]
+    # 25A(i): 40% of it is refundable.
+    refundable_american_opportunity_credit: [1_000, 1_000, 0, 0]
+
+- name: In 2025 a taxpayer identification number is enough, whatever the status.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      permanent_resident:
+        age: 21
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        qualified_tuition_expenses: 4_000
+        is_pursuing_credential_for_american_opportunity_credit: true
+        attends_eligible_educational_institution_for_american_opportunity_credit: true
+        is_enrolled_at_least_half_time_for_american_opportunity_credit: true
+        has_american_opportunity_credit_1098_t_or_exception: true
+        has_american_opportunity_credit_institution_ein: true
+      status_not_given:
+        age: 21
+        ssn_card_type: OTHER_NON_CITIZEN
+        qualified_tuition_expenses: 4_000
+        is_pursuing_credential_for_american_opportunity_credit: true
+        attends_eligible_educational_institution_for_american_opportunity_credit: true
+        is_enrolled_at_least_half_time_for_american_opportunity_credit: true
+        has_american_opportunity_credit_1098_t_or_exception: true
+        has_american_opportunity_credit_institution_ein: true
+    tax_units:
+      permanent_resident_unit:
+        members: [permanent_resident]
+      status_not_given_unit:
+        members: [status_not_given]
+  output:
+    american_opportunity_credit: [2_500, 2_500]
