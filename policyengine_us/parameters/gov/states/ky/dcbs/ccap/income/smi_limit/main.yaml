@@ -5,43 +5,71 @@ description: Kentucky limits gross monthly income to this amount, by family size
   2022-01-01: 3_743
   2023-10-01: 4_217
   2025-10-01: 4_862
+  2026-10-01: 5_016
 3:
   2015-01-01: 5_210
   2022-01-01: 4_623
   2023-10-01: 5_210
   2025-10-01: 6_005
+  2026-10-01: 6_196
 4:
   2015-01-01: 6_202
   2022-01-01: 5_504
   2023-10-01: 6_202
   2025-10-01: 7_149
+  2026-10-01: 7_376
 5:
   2015-01-01: 7_194
   2022-01-01: 6_384
   2023-10-01: 7_194
   2025-10-01: 8_293
+  2026-10-01: 8_556
 6:
   2015-01-01: 8_186
   2022-01-01: 7_265
   2023-10-01: 8_186  # Unverified, retained from DCC-113 R.11/23.
   2025-10-01: 9_437
+  2026-10-01: 9_736
 7:
   2015-01-01: 8_372
   2022-01-01: 7_430
   2023-10-01: 8_372  # Unverified, retained from DCC-113 R.11/23.
   2025-10-01: 9_651
+  2026-10-01: 9_958
 8:
   2015-01-01: 8_559
   2022-01-01: 7_595
   2023-10-01: 8_559  # Unverified, retained from DCC-113 R.11/23.
   2025-10-01: 9_866
+  2026-10-01: 10_179
+9:
+  2023-10-01: 0
+  2026-10-01: 10_400
+10:
+  2023-10-01: 0
+  2026-10-01: 10_621
+11:
+  2023-10-01: 0
+  2026-10-01: 10_843
+12:
+  2023-10-01: 0
+  2026-10-01: 11_064
+13:
+  2023-10-01: 0
+  2026-10-01: 11_285
+14:
+  2023-10-01: 0
+  2026-10-01: 11_507
+15:
+  2023-10-01: 0
+  2026-10-01: 11_728
 metadata:
   propagate_metadata_to_children: true
   unit: currency-USD
   period: month
   label: Kentucky CCAP 85% SMI monthly income limit
   breakdown:
-    - range(2, 9)
+    - range(2, 16)
   breakdown_label:
     - Family size
   reference:
@@ -55,3 +83,7 @@ metadata:
       href: https://apps.legislature.ky.gov/law/kar/titles/922/002/160/12441/
     - title: 922 KAR 2:160 Section 8(1), income eligibility
       href: https://apps.legislature.ky.gov/law/kar/downloads/docs/15544/document.engrossed.pdf#page=7
+    - title: HHS FY 2027 State Median Income, Attachment 4 (pp. 2–4)
+      href: https://acf.gov/sites/default/files/documents/ocs/COMM_LIHEAP_Att4SMITable_States_FY2027.pdf#page=2
+    - title: Kentucky Operations Manual, Volume 8, MS 2505, Child Care Income Limits (effective October 1, 2026)
+      href: https://www.chfs.ky.gov/agencies/dcbs/dcc/Documents/Volume%208%20Child%20Care%20Assistance%20Program.pdf#page=33

@@ -13,6 +13,7 @@ class ky_ccap_income_eligible(Variable):
         "https://apps.legislature.ky.gov/law/kar/downloads/docs/13685/document.engrossed.pdf#page=7",
         "https://apps.legislature.ky.gov/law/kar/downloads/docs/15544/document.engrossed.pdf#page=7",
         "https://www.chfs.ky.gov/agencies/dcbs/dcc/Documents/dcc11319.pdf#page=2",
+        "https://www.chfs.ky.gov/agencies/dcbs/dcc/Documents/Volume%208%20Child%20Care%20Assistance%20Program.pdf#page=33",
     )
 
     def formula(spm_unit, period, parameters):
@@ -38,13 +39,15 @@ class ky_ccap_income_eligible(Variable):
         )
         eligibility_income = where(exclusion_applies, 0, countable_income)
         family_size = spm_unit("spm_unit_size", period.this_year)
-        # The income table lists limits for family sizes 2-8. For larger families,
-        # add the per-additional-person amount for each member over eight. A
-        # CCAP family always includes at least one adult and one child, so the
-        # table's smallest size (2) is used as the floor for the lookup.
-        capped_size = np.clip(family_size, 2, 8).astype(int)
+        # The HB 7 report and DCC-113 list family sizes 2-8 through September 2026.
+        # Operations Manual Vol. 8 MS 2505(1)(A) (OMTL-688) lists sizes 2-15 from
+        # October 1, 2026. Add the per-additional-person amount for each member
+        # over the largest listed size. A CCAP family always includes at least one
+        # adult and one child, so size 2 is the floor for the lookup.
+        max_table_size = int(p.smi_limit.max_table_size)
+        capped_size = np.clip(family_size, 2, max_table_size).astype(int)
         base_limit = p.smi_limit.main[capped_size]
-        extra_members = max_(family_size - 8, 0)
+        extra_members = max_(family_size - max_table_size, 0)
         smi_limit = base_limit + extra_members * p.smi_limit.additional
 
         # Former Section 8(1)(a)-(b): January through June 2022 intake used

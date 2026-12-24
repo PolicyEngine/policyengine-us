@@ -10,8 +10,14 @@ class ak_ui(Variable):
     before the standard base period; non-monetary eligibility;
     disqualifications; pension, severance, and workers' compensation offsets;
     Extended Benefits, training extensions, work sharing; infirm adult
-    dependents; custody and support tests; mid-year dependent changes; and the
-    conditionally effective 2027 benefit schedule and dependent allowance.
+    dependents; custody and support tests; mid-year dependent changes; claims
+    filed before January 3, 2027, which keep their earlier benefit amounts; and
+    the yearly increase in the maximum benefit after 2027 (HB 302, section 12).
+
+    The 2027 benefit table and dependent allowance take effect only if the U.S.
+    Secretary of Labor approves them, or finds approval unnecessary, by July 1,
+    2027 (HB 302, section 17). A search on December 22, 2026 found no published
+    determination; the state has announced them for claims from January 3, 2027.
 
     Dependent approximation: the head and the spouse each count every
     tax-unit dependent under 18. The law limits dependents to the claimant's

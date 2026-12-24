@@ -1,10 +1,11 @@
-description: Kentucky adds this amount to the monthly income limit for each family member over eight under the Child Care Assistance Program.
+description: Kentucky adds this amount to the monthly income limit for each family member above the published table size under the Child Care Assistance Program.
 # The 2015 entry preserves the unverified pre-2022 fallback.
 values:
   2015-01-01: 186
   2022-01-01: 166
   2023-10-01: 186  # Unverified, retained from DCC-113 R.11/23.
   2025-10-01: 215
+  2026-10-01: 221
 
 metadata:
   unit: currency-USD
@@ -19,3 +20,7 @@ metadata:
       href: https://apps.legislature.ky.gov/law/kar/titles/922/002/160/12441/
     - title: 922 KAR 2:160 Section 8(1), income eligibility
       href: https://apps.legislature.ky.gov/law/kar/downloads/docs/15544/document.engrossed.pdf#page=7
+    - title: HHS FY 2027 State Median Income, Attachment 4 (pp. 2–4)
+      href: https://acf.gov/sites/default/files/documents/ocs/COMM_LIHEAP_Att4SMITable_States_FY2027.pdf#page=3
+    - title: Kentucky Operations Manual, Volume 8, MS 2505, Child Care Income Limits (effective October 1, 2026)
+      href: https://www.chfs.ky.gov/agencies/dcbs/dcc/Documents/Volume%208%20Child%20Care%20Assistance%20Program.pdf#page=33

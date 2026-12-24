@@ -329,3 +329,105 @@
       - 57_697.12
       - 65_785.88
       - 65_785.88
+
+- name: Case 9, survey disability alone gets the ordinary child, parent and adult prices, and disability benefits alone get the disabled price.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      survey_child:
+        age: 10
+        is_disabled: true
+      survey_parent:
+        age: 35
+        is_disabled: true
+        is_parent: true
+      survey_adult:
+        age: 40
+        is_disabled: true
+      benefit_recipient:
+        age: 40
+        social_security_disability: 18_000
+    tax_units:
+      tu1:
+        members: [survey_child]
+      tu2:
+        members: [survey_parent]
+      tu3:
+        members: [survey_adult]
+      tu4:
+        members: [benefit_recipient]
+    households:
+      household:
+        members: [survey_child, survey_parent, survey_adult, benefit_recipient]
+        state_code: NJ
+  output:
+    # NJ FY 2023 Exhibit 22 x (16,486 / 14,580) x (13,082 / 12,442):
+    # child $4,203.07 -> $4,996.99; parent $7,350.98 -> $8,739.51;
+    # new adult $7,248.30 -> $8,617.43; disabled $38,687.91 * 0.89 -> $40,936.15.
+    medicaid_cost_if_enrolled: [4_996.99, 8_739.51, 8_617.43, 40_936.15]
+
+- name: Case 10, ending disability benefits leaves the price of a recipient without Medicare unchanged.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    gov.contrib.ssa.benefit_levers.payable.share: 0
+    people:
+      recipient:
+        age: 40
+        social_security_disability: 18_000
+        months_receiving_social_security_disability: 6
+    households:
+      household:
+        members: [recipient]
+        state_code: NJ
+  output:
+    social_security_disability: 0
+    medicaid_cost_if_enrolled: 40_936.15
+
+- name: Case 11, cutting disability benefits by a quarter leaves both the disabled price and the Medicare dual price unchanged.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    gov.contrib.ssa.benefit_levers.across_the_board.start_year: 2026
+    gov.contrib.ssa.benefit_levers.across_the_board.rate: -0.25
+    people:
+      recipient_without_medicare:
+        age: 40
+        social_security_disability: 18_000
+        months_receiving_social_security_disability: 6
+      recipient_with_medicare:
+        age: 40
+        social_security_disability: 18_000
+        months_receiving_social_security_disability: 30
+    tax_units:
+      tu1:
+        members: [recipient_without_medicare]
+      tu2:
+        members: [recipient_with_medicare]
+    households:
+      household:
+        members: [recipient_without_medicare, recipient_with_medicare]
+        state_code: NJ
+  output:
+    # The dual price is NJ's 2023 $6,958.62 (premiums from MACStats Exhibit 19,
+    # wraparound from the MedPAC-MACPAC Data Book, Exhibits 18 and 29) projected
+    # to 2026 (x 1.18889012).
+    social_security_disability: [13_500, 13_500]
+    medicare_enrolled: [false, true]
+    medicaid_cost_if_enrolled: [40_936.15, 8_273.04]
+
+- name: Case 12, an SSI amount supplied as an input gets the disabled price.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      ssi_recipient:
+        age: 40
+        ssi: 11_000
+    households:
+      household:
+        members: [ssi_recipient]
+        state_code: NJ
+  output:
+    medicaid_cost_if_enrolled: 40_936.15

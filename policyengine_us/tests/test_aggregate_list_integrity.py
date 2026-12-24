@@ -81,6 +81,15 @@ ALLOWED_REMOVALS = {
         "vt_low_income_cdcc",
         "vt_nonrefundable_cdcc",
     },
+    # From the model's 2024 adoption boundary, child care subsidies reduce
+    # SPM expenses rather than count as resources. Census SPM technical
+    # documentation, section 4.3.1 (PDF pp. 11-14):
+    # https://www2.census.gov/programs-surveys/supplemental-poverty-measure/datasets/spm/spm_techdoc.pdf#page=11
+    ("gov/household/spm_unit_benefits.yaml", "2024-01-01"): {
+        "co_ccap_subsidy",
+        "wa_child_care_subsidies",
+        "wv_child_care_subsidies",
+    },
 }
 
 
@@ -714,6 +723,7 @@ HOUSEHOLD_TAX_TOTALS = {
     "household_refundable_tax_credits",
     "income_tax_refundable_credits_in_force",
     "premium_tax_credit_in_force",
+    "repaid_advance_ptc_in_force",
     "federal_income_tax_in_force",
     "household_refundable_state_tax_credits",
     "household_refundable_local_tax_credits",

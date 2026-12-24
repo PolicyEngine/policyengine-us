@@ -10,7 +10,8 @@ class tax_unit_is_filer(Variable):
     Whether this tax unit files a federal income tax return.
 
     A tax unit files if any of the following apply:
-    1. They are legally required to file (IRC § 6012)
+    1. They are legally required to file (IRC § 6012, or IRC § 6017 for net
+       earnings from self-employment of $400 or more)
     2. They are eligible for refundable credits and would file to claim them
     3. They claim a section 911 exclusion and would file to claim a tax
        benefit (the exclusion is claimed on Form 2555 with a return)
@@ -24,6 +25,7 @@ class tax_unit_is_filer(Variable):
     definition_period = YEAR
     reference = (
         "https://uscode.house.gov/us/usc/t26/s6012/",
+        "https://uscode.house.gov/us/usc/t26/s6017/",
         # A section 911 election is filed with the return for its first year
         # and then stays in effect.
         "https://www.ecfr.gov/current/title-26/section-1.911-7",
@@ -36,7 +38,7 @@ class tax_unit_is_filer(Variable):
     )
 
     def formula(tax_unit, period, parameters):
-        # Required to file based on income thresholds
+        # Required to file under section 6012 or 6017
         required = tax_unit("tax_unit_is_required_to_file", period)
 
         # Would file to claim refundable credits (EITC, CTC, etc.)
