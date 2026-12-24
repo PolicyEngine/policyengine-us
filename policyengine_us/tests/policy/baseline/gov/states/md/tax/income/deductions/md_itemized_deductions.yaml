@@ -324,3 +324,81 @@
     # Section 68 takes 2/37 of 111,000. Maryland takes 7.5% of 800,000.
     itemized_taxable_income_deductions_reduction: 6_000
     md_itemized_deductions: 45_000
+
+- name: Maryland keeps property tax in full when the federal limit to taxable income binds
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      alice:
+        real_estate_taxes: 14_000
+      bob:
+        real_estate_taxes: 14_000
+    tax_units:
+      claims_income_tax:
+        members: [alice]
+        filing_status: SINGLE
+        adjusted_gross_income: 6_000
+        itemized_deductions_less_salt: 10_000
+        state_withheld_income_tax: 1_000
+        state_and_local_sales_tax: 600
+      claims_sales_tax:
+        members: [bob]
+        filing_status: SINGLE
+        adjusted_gross_income: 6_000
+        itemized_deductions_less_salt: 10_000
+        state_withheld_income_tax: 1_000
+        state_and_local_sales_tax: 1_200
+    households:
+      first:
+        members: [alice]
+        state_code: MD
+      second:
+        members: [bob]
+        state_code: MD
+  output:
+    # The model limits the federal deduction to income of 6,000. Schedule A has
+    # no such limit: 10,000 + 14,000 + 1,000 - 1,000 = 24,000, and
+    # 10,000 + 14,000 + 1,200 = 25,200.
+    salt_deduction: [6_000, 6_000]
+    md_itemized_deductions: [24_000, 25_200]
+
+- name: Another household's taxes don't change how Maryland reads entered totals
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      alice:
+        age: 40
+      bob:
+        real_estate_taxes: 4_000
+    tax_units:
+      totals:
+        members: [alice]
+        filing_status: SINGLE
+        adjusted_gross_income: 150_000
+        total_itemized_taxable_income_deductions: 40_000
+        itemized_deductions_less_salt: 30_000
+        itemized_taxable_income_deductions_reduction: 0
+        salt_deduction: 10_000
+        capped_property_taxes: 4_000
+      other:
+        members: [bob]
+        filing_status: SINGLE
+        adjusted_gross_income: 150_000
+        total_itemized_taxable_income_deductions: 0
+        itemized_deductions_less_salt: 0
+        itemized_taxable_income_deductions_reduction: 0
+        salt_deduction: 7_000
+        capped_property_taxes: 4_000
+    households:
+      first:
+        members: [alice]
+        state_code: MD
+      second:
+        members: [bob]
+        state_code: MD
+  output:
+    # First: 30,000 + 4,000 of property tax; the other 6,000 reads as income
+    # tax. Second: 4,000 of property tax; the other 3,000 reads the same way.
+    md_itemized_deductions: [34_000, 4_000]
