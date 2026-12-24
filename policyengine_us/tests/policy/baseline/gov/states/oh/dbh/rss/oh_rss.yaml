@@ -115,7 +115,7 @@
     state_code: OH
     age: 65
     oh_rss_certified: true
-    is_medicaid_eligible: false
+    oh_rss_medicaid_eligible: false
   output:
     oh_rss: 0
 

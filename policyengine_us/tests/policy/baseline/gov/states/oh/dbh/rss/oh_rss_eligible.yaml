@@ -19,3 +19,181 @@
     # $1,600 allowable fee + $200 personal needs allowance - $994 SSI = $806.
     oh_rss: 806
     oh_rss_eligible: true
+
+- name: Expansion Medicaid alone cannot qualify a blind applicant for RSS
+  period: 2026-01
+  input:
+    people:
+      applicant:
+        age: {2026: 40}
+        is_blind: {2026: true}
+        oh_rss_certified: true
+        ssi_countable_resources: {2026: 1500}
+        takes_up_medicaid_if_eligible: {2026: false}
+      spouse:
+        age: {2026: 65}
+        ssi_countable_resources: {2026: 1600}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    tax_units:
+      unit: {members: [applicant, spouse]}
+    households:
+      home: {members: [applicant, spouse], state_code: {2026: OH}}
+  output:
+    # 5160:1-3-05.20(E): $1,500 + $1,600 = $3,100 > $3,000.
+    is_medicaid_eligible: {2026: [true, false]}
+    oh_rss_eligible: [false, false]
+    oh_rss: [0, 0]
+
+- name: Eligibility after declining coverage under both editions of 5160:1-5-01
+  period: 2025
+  input:
+    state_code: OH
+    age: 65
+    oh_rss_certified: {2025-07: true, 2025-08: true}
+    takes_up_medicaid_if_eligible: false
+  output:
+    medicaid_enrolled: false
+    # $1,600 + $200 - $967 SSI = $833 in both months.
+    oh_rss: {2025-07: 833, 2025-08: 833}
+
+- name: December 2023 determination rule starts after the historical enrollment period
+  period: 2023
+  input:
+    state_code: OH
+    age: 65
+    oh_rss_certified: {2023-11: true, 2023-12: true}
+    takes_up_medicaid_if_eligible: false
+  output:
+    # December 2023 rule (C)(1)(a): $1,800 - $914 SSI = $886.
+    oh_rss: {2023-11: 0, 2023-12: 886}
+
+- name: An RSS determination can change monthly without changing general Medicaid
+  period: 2026
+  input:
+    state_code: OH
+    age: 65
+    oh_rss_certified: {2026-01: true, 2026-02: true}
+    oh_rss_medicaid_eligible: {2026-01: false, 2026-02: true}
+  output:
+    is_medicaid_eligible: true
+    # Denied in January. February payment is $1,800 - $994.
+    oh_rss: {2026-01: 0, 2026-02: 806}
+
+- name: Approved applicants in separate households with different Chapter 5160:1-3 decisions
+  period: 2026-01
+  input:
+    people:
+      first: {age: 65, oh_rss_certified: true, oh_rss_medicaid_eligible: true}
+      second: {age: 65, oh_rss_certified: true, oh_rss_medicaid_eligible: false}
+    households:
+      one: {members: [first], state_code: OH}
+      two: {members: [second], state_code: OH}
+    marital_units:
+      one: {members: [first]}
+      two: {members: [second]}
+    tax_units:
+      one: {members: [first]}
+      two: {members: [second]}
+  output:
+    # Both meet general Medicaid criteria. Only the first gets $1,800 - $994.
+    is_medicaid_eligible: {2026: [true, true]}
+    oh_rss: [806, 0]
+
+- name: RSS in SNAP income with no SSI during a work requirement year
+  period: 2027-01
+  input:
+    state_code: {2027: OH}
+    age: {2027: 65}
+    oh_rss_certified: true
+    takes_up_ssi_if_eligible: {2027: false}
+    takes_up_medicaid_if_eligible: {2027: false}
+  output:
+    # With neither wages nor SSI, SNAP counts the full $1,600 + $200.
+    oh_rss: 1800
+    snap_unearned_income: 1800
+
+- name: Income equal to the SSI rate passes computed Ohio ABD Medicaid
+  period: 2026-01
+  input:
+    state_code: OH
+    age: 65
+    oh_rss_certified: true
+    employment_income: {2026: 24876}
+  output:
+    # ($24,876 / 12 - $85) / 2 = $994. Ordinary route pays $1,800 - $994.
+    oh_rss_medicaid_eligible: true
+    oh_rss: 806
+
+- name: Individual resources within one cent of the Ohio ABD limit
+  period: 2026-01
+  input:
+    people:
+      below:
+        age: 40
+        is_blind: true
+        oh_rss_certified: true
+        ssi_countable_resources: 1999.99
+      equal:
+        age: 40
+        is_blind: true
+        oh_rss_certified: true
+        ssi_countable_resources: 2000.00
+      above:
+        age: 40
+        is_blind: true
+        oh_rss_certified: true
+        ssi_countable_resources: 2000.01
+    marital_units:
+      below_unit: {members: [below]}
+      equal_unit: {members: [equal]}
+      above_unit: {members: [above]}
+    tax_units:
+      below_unit: {members: [below]}
+      equal_unit: {members: [equal]}
+      above_unit: {members: [above]}
+    households:
+      below_unit: {members: [below], state_code: OH}
+      equal_unit: {members: [equal], state_code: OH}
+      above_unit: {members: [above], state_code: OH}
+  output:
+    # 5160:1-3-05.1(B)(9): The $2,000 limit includes equality.
+    oh_rss_eligible: [true, true, false]
+
+- name: Spousal resources within one cent of the Ohio ABD limit
+  period: 2026-01
+  input:
+    people:
+      below:
+        age: 40
+        is_blind: true
+        oh_rss_certified: true
+        ssi_countable_resources: 1499.99
+      below_spouse: {age: 65, ssi_countable_resources: 1500}
+      equal:
+        age: 40
+        is_blind: true
+        oh_rss_certified: true
+        ssi_countable_resources: 1500.00
+      equal_spouse: {age: 65, ssi_countable_resources: 1500}
+      above:
+        age: 40
+        is_blind: true
+        oh_rss_certified: true
+        ssi_countable_resources: 1500.01
+      above_spouse: {age: 65, ssi_countable_resources: 1500}
+    marital_units:
+      below_unit: {members: [below, below_spouse]}
+      equal_unit: {members: [equal, equal_spouse]}
+      above_unit: {members: [above, above_spouse]}
+    tax_units:
+      below_unit: {members: [below, below_spouse]}
+      equal_unit: {members: [equal, equal_spouse]}
+      above_unit: {members: [above, above_spouse]}
+    households:
+      below_unit: {members: [below, below_spouse], state_code: OH}
+      equal_unit: {members: [equal, equal_spouse], state_code: OH}
+      above_unit: {members: [above, above_spouse], state_code: OH}
+  output:
+    # 5160:1-3-05.1(B)(9): add $1,500 per spouse. The $3,000 limit includes equality.
+    oh_rss_eligible: [true, false, true, false, false, false]
