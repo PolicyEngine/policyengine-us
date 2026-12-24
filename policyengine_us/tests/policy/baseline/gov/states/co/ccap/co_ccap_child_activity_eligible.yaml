@@ -1472,3 +1472,24 @@
     households: *activity_student_homes
   # $4,800 / 12 = $400 and $7,200 / 12 = $600, with no fee.
   output: {co_ccap_subsidy: [400, 600]}
+
+- name: One caretaker's medical statement leaves another family's caretaker excused
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker_a: *activity_worker
+      stated: {age: 34, co_ccap_incapacitated: true}
+      child_a: *activity_child
+      worker_b: *activity_worker
+      unable: {age: 34, is_incapable_of_self_care: true}
+      child_b: *activity_child
+    spm_units: &activity_two_couples
+      family_a: {members: [worker_a, stated, child_a]}
+      family_b: {members: [worker_b, unable, child_b]}
+    tax_units: *activity_two_couples
+    households:
+      home_a: {members: [worker_a, stated, child_a], state_code: CO}
+      home_b: {members: [worker_b, unable, child_b], state_code: CO}
+  # 3.111(D)(1)(c)(3). Each family has one worker and one caretaker who can't provide care.
+  output: {co_ccap_eligible_children: [1, 1]}

@@ -87,7 +87,12 @@ class co_ccap_child_activity_eligible(Variable):
         )
         present = ~person("is_incarcerated", period)
         active = present & (works | studies | other_activity)
-        blocking = present & ~active & ~person("co_ccap_incapacitated", period)
+        # Being incapable of self-care stands in for a medical statement that
+        # nobody entered.
+        incapacitated = person("co_ccap_incapacitated", period) | person(
+            "is_incapable_of_self_care", year
+        )
+        blocking = present & ~active & ~incapacitated
 
         caretakers_active = child_caretakers_meet_activity(
             person, year, active, blocking, p.states.co.ccap.age_limit
