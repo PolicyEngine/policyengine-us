@@ -1,5 +1,5 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.tools.general import has_input_for_period, reform_changed_variable
 from policyengine_us.tools.geography.county_helpers import (
     county_has_state_suffix,
     county_str_by_fips,
@@ -14,8 +14,10 @@ from policyengine_us.variables.gov.states.wa.dor.property_tax_exemption.senior_d
     qualifying_filer,
 )
 
-# Facts the model infers, and the annual source of each. Former RCW
-# 84.36.381(3)(a) tests them when the claim is filed, in the assessment year.
+# Facts the model infers, and the annual source of each. The claim is filed in
+# the assessment year, and former RCW 84.36.381(3)(a)(i) tests disability
+# retirement "at the time of filing". The veteran facts are read for that same
+# year, when the claimant must hold the rating they claim under.
 INFERRED_FROM = {
     "wa_pte_retired_due_to_disability": "social_security_disability",
     "wa_pte_receives_va_disability_compensation": "is_fully_disabled_service_connected_veteran",
@@ -27,9 +29,20 @@ INFERRED_FROM = {
 def assessment_year_fact(person, name, period):
     """A fact as entered for the collection year, or else as the assessment
     year's benefits and ratings imply."""
+    # Read the variable before testing for an input. The test calculates
+    # nothing, so without this read a branch that enters the fact would keep a
+    # tier its parent had already calculated.
+    collection_year_value = person(name, period)
     source = INFERRED_FROM.get(name)
-    if source is None or has_input_for_period(person.simulation, name, period):
-        return person(name, period)
+    simulation = person.simulation
+    if source is None or has_input_for_period(simulation, name, period):
+        return collection_year_value
+    # A reform that changes how a fact is inferred replaces this inference.
+    # is_veteran is its own source, so its reforms already apply below.
+    if source != name and reform_changed_variable(
+        simulation.tax_benefit_system, name, period
+    ):
+        return collection_year_value
     return person(source, period.last_year) > 0
 
 
@@ -40,11 +53,14 @@ class wa_pte_reported_tier(Variable):
     documentation = (
         "Enter the preceding assessment year's facts under the collection year. "
         "Report the Washington county as household county_fips or as an explicit "
-        "household county enum when county_fips is blank. Disability and veteran "
-        "facts entered under the collection year are used as entered. A fact that "
-        "is not entered for anyone is inferred from Social Security disability "
-        "benefits, veterans benefits or a full VA disability rating in the "
-        "assessment year, so report those under the year they apply to."
+        "household county enum when county_fips is blank. Enter "
+        "wa_pte_retired_due_to_disability, is_veteran, "
+        "wa_pte_receives_va_disability_compensation and "
+        "wa_pte_va_total_disability_rating under the collection year to have them "
+        "used as entered. One that is not entered for anyone in the simulation is "
+        "inferred from the assessment year's social_security_disability, "
+        "veterans_benefits or is_fully_disabled_service_connected_veteran, so "
+        "report those under the year they apply to."
     )
     definition_period = YEAR
     defined_for = StateCode.WA
@@ -90,9 +106,10 @@ class wa_pte_reported_tier(Variable):
             county_str_by_fips().reindex(fips, fill_value="UNKNOWN").to_numpy()
         )
         # Require a supplied enum because county can fall back to the first
-        # county in the household's state.
+        # county in the household's state. Read county before testing for the
+        # input, for the reason given in assessment_year_fact.
+        county_enum = tax_unit.household("county", period).decode_to_str()
         if has_input_for_period(tax_unit.simulation, "county", period):
-            county_enum = tax_unit.household("county", period).decode_to_str()
             reported_county = where(fips != "", reported_county, county_enum)
         county_known = county_has_state_suffix(reported_county, "WA")
         in_wa = tax_unit.household("state_code_str", period) == "WA"
