@@ -20,22 +20,26 @@ class nm_property_tax_rebate(Variable):
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.nm.tax.income.rebates.property_tax
         person = tax_unit.members
-        # PIT-RC line 16a includes subsidies paid to the landlord. Where only the
-        # tenants' own payments are entered, add the unit's housing assistance
-        # back once, divided among the tenants by what each of them pays.
+        # PIT-RC line 16a includes subsidies paid to the landlord. A tenant's
+        # rent before the subsidy already holds their part of it. Divide the rest
+        # of the unit's housing assistance among the tenants who have only their
+        # own payment entered, by what each of them pays.
         gross_rent = person("pre_subsidy_rent", period)
         paid_rent = person("rent", period)
-        total_paid_rent = person.spm_unit.sum(paid_rent)
-        paid_share = np.zeros_like(total_paid_rent)
-        mask = total_paid_rent > 0
-        paid_share[mask] = paid_rent[mask] / total_paid_rent[mask]
-        subsidy = where(
-            person.spm_unit.sum(gross_rent) > 0,
-            0,
-            person.spm_unit("housing_assistance", period),
+        has_gross_rent = gross_rent > 0
+        counted_subsidy = person.spm_unit.sum(
+            where(has_gross_rent, max_(gross_rent - paid_rent, 0), 0)
         )
+        subsidy_left = max_(
+            person.spm_unit("housing_assistance", period) - counted_subsidy, 0
+        )
+        net_rent = where(has_gross_rent, 0, paid_rent)
+        total_net_rent = person.spm_unit.sum(net_rent)
+        share = np.zeros_like(total_net_rent)
+        mask = total_net_rent > 0
+        share[mask] = net_rent[mask] / total_net_rent[mask]
         rent = tax_unit.sum(
-            where(gross_rent > 0, gross_rent, paid_rent + paid_share * subsidy)
+            where(has_gross_rent, gross_rent, net_rent + share * subsidy_left)
         )
         property_tax = add(tax_unit, period, ["real_estate_taxes"])
         qualifying_tax = joint_return_amount(
@@ -50,5 +54,5 @@ class nm_property_tax_rebate(Variable):
         # NMSA 7-2-18(E) and PIT-RC line 17c require separate filers
         # to halve the excess before applying the cap in subsection (H).
         separate = filing_status == filing_status.possible_values.SEPARATE
-        share = where(separate, p.separate_filer_share, 1)
-        return min_(share * rebate, p.max_amount[filing_status])
+        rebate_share = where(separate, p.separate_filer_share, 1)
+        return min_(rebate_share * rebate, p.max_amount[filing_status])

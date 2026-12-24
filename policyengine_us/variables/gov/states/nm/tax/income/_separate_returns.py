@@ -8,8 +8,8 @@ def joint_return_amount(tax_unit, period, amount):
     Each spouse filing separately heads their own tax unit. Reach the other
     spouse's unit through the marital unit, only when it holds exactly two
     people who both head a separate-filing unit. When a situation omits marital
-    units, `infer_missing_marital_units` pairs the only two separate filers in
-    a household.
+    units, `infer_missing_marital_units` can pair the only two separate filers
+    in a household, unless something entered says they aren't a couple.
     """
     person = tax_unit.members
     filing_status = tax_unit("filing_status", period)

@@ -193,6 +193,76 @@
     # ($4,500 + $1,500) * 0.06 - $180 = $180
     nm_property_tax_rebate: [60, 180]
 
+- name: One filer's rent before the subsidy doesn't hide the other's subsidy
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 65
+        rent: 3_000
+        pre_subsidy_rent: 4_000
+      person2:
+        age: 65
+        rent: 4_500
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        filing_status: SINGLE
+        nm_modified_gross_income: 16_000
+      tax_unit2:
+        members: [person2]
+        filing_status: SINGLE
+        nm_modified_gross_income: 16_000
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        housing_assistance: 2_500
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NM
+  output:
+    # The first filer's $4,000 holds $1,000 of the subsidy, so $1,500 is left.
+    # $4,000 * 0.06 - $180 = $60
+    # ($4,500 + $1,500) * 0.06 - $180 = $180
+    nm_property_tax_rebate: [60, 180]
+
+- name: Separate spouses who enter rent in different ways count the whole subsidy
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 65
+        rent: 1_500
+        pre_subsidy_rent: 2_000
+      person2:
+        age: 65
+        rent: 3_000
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 8_000
+      tax_unit2:
+        members: [person2]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 8_000
+    marital_units:
+      couple:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        housing_assistance: 1_500
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NM
+  output:
+    # $2,000 + ($3,000 + $1,000) = $6,000 of rent.
+    # At $16,000, ($6,000 * 0.06 - $180) / 2 = $90 each.
+    nm_property_tax_rebate: [90, 90]
+
 - name: Spouses filing separately split the rebate on their combined property tax
   period: 2025
   input:
