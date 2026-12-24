@@ -25,16 +25,6 @@ class wa_wccc_eligible(Variable):
         # income strictly under 85% SMI (the smi_limit returns 85% SMI
         # when the household is homeless).
         is_hgp_eligible = spm_unit("wa_wccc_hgp_eligible", period)
-        countable_income = spm_unit("wa_wccc_countable_income", period)
-        income_limit = spm_unit("wa_wccc_smi_limit", period)
-        p = parameters(period).gov.states.wa.dcyf.wccc.eligibility.income
-        # The 85% grace period limit applies from December 14, 2023.
-        rounded_income = round_(countable_income.astype(np.float64), 2)
-        rounded_limit = round_(income_limit.astype(np.float64), 2)
-        under_hgp_limit = where(
-            p.homeless_smi_limit_applies,
-            rounded_income < rounded_limit,
-            countable_income < income_limit,
-        )
-        hgp_path = is_hgp_eligible & under_hgp_limit
+        comparison = spm_unit("wa_wccc_income_limit_comparison", period)
+        hgp_path = is_hgp_eligible & (comparison < 0)
         return has_eligible_child & activity_eligible & (standard_path | hgp_path)

@@ -291,5 +291,6 @@
   output:
     # $139,313 × 85% = $118,416.05. Both monthly amounts round to $9,868.00.
     # Assets above $1 million leave only the strict homeless grace period route.
+    wa_wccc_income_eligible: false
     wa_wccc_eligible: false
     wa_wccc: 0
