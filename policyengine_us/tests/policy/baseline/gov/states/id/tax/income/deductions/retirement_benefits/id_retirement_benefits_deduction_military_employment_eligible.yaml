@@ -1277,3 +1277,90 @@
     foreign_earned_income_exclusion_gross_person: [0, 0, 20_000, 0]
     id_retirement_benefits_deduction_military_employment_eligible: [false, false, true, false]
     id_retirement_benefits_deduction: [0, 30_000]
+
+- name: 2025 wages less two pretax deductions count to the cent around $33,100, for four couples in one run.
+  period: 2025
+  input:
+    people:
+      a_retiree:
+        age: 45
+        employment_income: 47_130.42
+        traditional_401k_contributions: 4_244.03
+        traditional_403b_contributions: 9_935.02
+        farm_gross_income_reported: 148.63
+        military_retirement_pay: 30_000
+      a_spouse:
+        age: 66
+      b_retiree:
+        age: 45
+        employment_income: 47_130.43
+        traditional_401k_contributions: 4_244.03
+        traditional_403b_contributions: 9_935.02
+        farm_gross_income_reported: 148.63
+        military_retirement_pay: 30_000
+      b_spouse:
+        age: 66
+      c_retiree:
+        age: 45
+        employment_income: 47_130.41
+        traditional_401k_contributions: 4_244.03
+        traditional_403b_contributions: 9_935.02
+        farm_gross_income_reported: 148.63
+        military_retirement_pay: 30_000
+      c_spouse:
+        age: 66
+      d_retiree:
+        age: 45
+        employment_income: 47_130.42
+        traditional_401k_contributions: 4_244.03
+        traditional_403b_contributions: 9_935.02
+        farm_gross_income_reported: 148.64
+        military_retirement_pay: 30_000
+      d_spouse:
+        age: 66
+    tax_units:
+      a:
+        members: [a_retiree, a_spouse]
+        filing_status: JOINT
+      b:
+        members: [b_retiree, b_spouse]
+        filing_status: JOINT
+      c:
+        members: [c_retiree, c_spouse]
+        filing_status: JOINT
+      d:
+        members: [d_retiree, d_spouse]
+        filing_status: JOINT
+    households:
+      a_household:
+        members: [a_retiree, a_spouse]
+        state_code: ID
+      b_household:
+        members: [b_retiree, b_spouse]
+        state_code: ID
+      c_household:
+        members: [c_retiree, c_spouse]
+        state_code: ID
+      d_household:
+        members: [d_retiree, d_spouse]
+        state_code: ID
+  output:
+    # A: $47,130.42 - $4,244.03 - $9,935.02 + $148.63 = $33,100.00, not over
+    # $33,100. B earns a cent more, C a cent less, and D has a cent more of
+    # farm income.
+    id_retirement_benefits_deduction_military_employment_eligible: [false, false, true, false, false, false, true, false]
+    id_retirement_benefits_deduction: [0, 30_000, 0, 30_000]
+
+- name: 2026 a supplied taxable wage amount is used instead of the wages less pretax deductions.
+  period: 2026
+  input:
+    state_code: ID
+    age: 45
+    employment_income: 30_000
+    pre_tax_health_insurance_premiums: 1_000
+    irs_employment_income: 16_099.99
+    military_retirement_pay: 30_000
+  output:
+    # $16,099.99 is under $16,100, although $30,000 - $1,000 is over it.
+    id_retirement_benefits_deduction_military_employment_eligible: false
+    id_retirement_benefits_deduction: 0

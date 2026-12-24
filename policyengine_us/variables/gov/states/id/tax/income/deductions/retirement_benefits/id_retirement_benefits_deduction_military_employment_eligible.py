@@ -90,9 +90,18 @@ class id_retirement_benefits_deduction_military_employment_eligible(Variable):
 
         employment_income = 0.0
         for source in p.income_sources:
-            employment_income = employment_income + max_(
-                0, to_cents(add(person, period, [source]))
-            )
+            amount = to_cents(add(person, period, [source]))
+            if source == "irs_employment_income":
+                # Wages less several pretax deductions can already be a cent
+                # off, so take the same difference in exact cents. An amount
+                # that isn't that difference, such as a supplied one, stays.
+                deductions = parameters(period).gov.irs.gross_income
+                exact_wages = to_cents(person("employment_income", period))
+                for deduction in deductions.pre_tax_contributions:
+                    exact_wages = exact_wages - to_cents(person(deduction, period))
+                same_amount = np.abs(exact_wages - amount) < 0.05
+                amount = where(same_amount, exact_wages, amount)
+            employment_income = employment_income + max_(0, amount)
         employment_income = to_cents(employment_income)
         employed = employment_income > 0
 

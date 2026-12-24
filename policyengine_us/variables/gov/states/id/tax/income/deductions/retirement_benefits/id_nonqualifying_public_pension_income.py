@@ -32,5 +32,6 @@ class id_nonqualifying_public_pension_income(Variable):
         "https://legislature.idaho.gov/statutesrules/idstat/title63/t63ch30/sect63-3022a/",
         # Rule 130.01.
         "https://files.dfm.idaho.gov/dfm-admin-website/rules/current/35/350101.pdf#page=22",
+        # PDF pages 45-46
         "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=45",
     )
