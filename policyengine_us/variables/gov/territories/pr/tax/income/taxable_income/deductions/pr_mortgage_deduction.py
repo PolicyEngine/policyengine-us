@@ -6,8 +6,19 @@ class pr_mortgage_deduction(Variable):
     entity = TaxUnit
     label = "Puerto Rico home mortgage deduction"
     unit = USD
+    documentation = (
+        "Home mortgage interest up to $35,000 and the greater of 30% of this "
+        "year's adjusted gross income plus exempt income, or the highest such "
+        "limit of the three preceding years. Neither limit applies when the "
+        "filer or spouse is 65 or older. Interest is the federally deductible "
+        "amount. The separate rule for nonresident citizens is not modeled."
+    )
     definition_period = YEAR
-    reference = "https://law.justia.com/codes/puerto-rico/title-thirteen/subtitle-17/part-ii/chapter-1005/subchapter-c/30135/"  # (1)(C)
+    reference = (
+        # (1)(C)
+        "https://law.justia.com/codes/puerto-rico/title-thirteen/subtitle-17/part-ii/chapter-1005/subchapter-c/30135/",
+        "https://hacienda.pr.gov/sites/default/files/inst_individuals_2023.pdf#page=23",
+    )
     defined_for = StateCode.PR
 
     def formula(tax_unit, period, parameters):
@@ -15,25 +26,22 @@ class pr_mortgage_deduction(Variable):
             period
         ).gov.territories.pr.tax.income.taxable_income.deductions.mortgage
 
-        agi = tax_unit("pr_agi", period)
-        limit = agi * p.floor  # plus any income excluded from AGI
+        # Line (i): 30% of adjusted gross income plus "any other income
+        # excluded or exempt from the adjusted gross income".
+        income = add(tax_unit, period, ["pr_agi", "pr_exempt_income"])
+        current_year_limit = income * p.floor
+        # Line (ii): the same limit "for any of the preceding three (3)
+        # taxable years".
+        prior_year_limit = tax_unit("pr_mortgage_deduction_prior_year_limit", period)
+        limit = min_(max_(current_year_limit, prior_year_limit), p.max)
 
         mortgage_interest = add(tax_unit, period, ["deductible_mortgage_interest"])
+
+        # "These limitations will not apply when the taxpayer or his/her
+        # spouse is age 65 or older at the end of the taxable year."
         person = tax_unit.members
-        age = person("age", period)
-
-        is_senior_exception = tax_unit.any(
-            person("is_tax_unit_head_or_spouse", period) & (age >= p.age_threshold)
+        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        no_limit = tax_unit.any(
+            head_or_spouse & (person("age", period) >= p.age_threshold)
         )
-        # True if any member fulfills condition
-
-        # people 65+ years old are capped at max deduction amount
-        interest_capped_by_max = min_(mortgage_interest, p.max)
-        # otherwise capped by both AGI and max deduction amount
-        combined_cap = min_(limit, p.max)
-        interest_capped_by_combined = min_(mortgage_interest, combined_cap)
-        return where(
-            is_senior_exception,
-            interest_capped_by_max,
-            interest_capped_by_combined,
-        )
+        return where(no_limit, mortgage_interest, min_(mortgage_interest, limit))
