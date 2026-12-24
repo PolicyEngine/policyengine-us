@@ -15,14 +15,8 @@ class wi_capital_loss(Variable):
     defined_for = StateCode.WI
 
     def formula(tax_unit, period, parameters):
-        # calculate Schedule WD, Line 18
-        GAIN_SOURCES = ["short_term_capital_gains", "long_term_capital_gains"]
-        netcg = add(tax_unit, period, GAIN_SOURCES)
+        # Schedule WD, Line 18: the filers' own net gain or loss
+        net_gain_loss = tax_unit("wi_net_capital_gain_loss", period)
         # return Schedule WD, Line 28, as a positive amount as on form
-        p = parameters(period).gov.states.wi.tax.income.additions.capital_loss.limit
-        filing_status = tax_unit("filing_status", period)
-        married_head_of_household = tax_unit("wi_married_head_of_household", period)
-        # Wis. Stat. 71.05(10)(c)2 and Schedule WD line 28(b) apply the
-        # separate-return limit to married filers, including heads of household.
-        limit = where(married_head_of_household, p.SEPARATE, p[filing_status])
-        return where(netcg < 0, min_(limit, -netcg), 0)
+        limit = tax_unit("wi_capital_loss_limit", period)
+        return min_(limit, max_(0, -net_gain_loss))

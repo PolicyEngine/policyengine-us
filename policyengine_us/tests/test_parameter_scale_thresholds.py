@@ -1,10 +1,11 @@
 """Check parameter dates, bracket thresholds and NaN values.
 
 To build a scale at an instant, policyengine-core's
-`ParameterScale._get_at_instant` passes brackets to `add_bracket`, which adds
-a bracket's amount (or rate) to an existing row with an equal threshold
-instead of keeping a second row. Two brackets keyed to the same threshold
-therefore collapse into one row that carries their sum, with no error. The
+`ParameterScale._get_at_instant` used to pass every bracket to `add_bracket`,
+which adds a bracket's amount (or rate) to an existing row with an equal
+threshold instead of keeping a second row. Two brackets keyed to the same
+threshold therefore collapsed into one row that carried their sum, with no
+error. Core now raises an error, but only when a simulation reads that date. The
 2024 Arkansas low-income tax tables for head of household and surviving
 spouse filers with two or more dependents shipped this way: the $92 row was
 keyed at $24,200, the $104 row's threshold, so AGI of $24,201-$24,300 got
@@ -52,7 +53,7 @@ def system():
 
 def _add_bracket_thresholds(scale, instant_str):
     """(bracket index, threshold) for each bracket that
-    `ParameterScale._get_at_instant` passes to `add_bracket` at the instant.
+    `ParameterScale._get_at_instant` builds the scale from at the instant.
 
     Mirrors core: a bracket joins only when its threshold and its value child
     (chosen by scale type, as core chooses it) are both non-None at the
@@ -337,18 +338,23 @@ def test_parameter_instants_are_calendar_dates(system):
 def test_add_bracket_thresholds_match_core_for_every_scale_and_instant(
     monkeypatch, system
 ):
-    # Record every threshold core passes to add_bracket, repeats included, and
+    # Record every threshold core builds a scale from, repeats included, and
     # compare that multiset with the guard's; comparing the built scale's
     # thresholds would hide exactly the repeats the guard exists to find.
     passed = []
     for scale_class in (AmountTaxScaleLike, RateTaxScaleLike):
-        original = scale_class.add_bracket
+        # Core places a finite threshold with insert_bracket from
+        # PolicyEngine/policyengine-core#864 on, and earlier with add_bracket.
+        for method in ("add_bracket", "insert_bracket"):
+            original = getattr(scale_class, method, None)
+            if original is None:
+                continue
 
-        def recording_add_bracket(self, threshold, value, original=original):
-            passed.append(float(threshold))
-            return original(self, threshold, value)
+            def recording(self, threshold, value, original=original):
+                passed.append(float(threshold))
+                return original(self, threshold, value)
 
-        monkeypatch.setattr(scale_class, "add_bracket", recording_add_bracket)
+            monkeypatch.setattr(scale_class, method, recording)
 
     mismatches = []
     for scale in _all_scales(system):

@@ -6,8 +6,8 @@
 #  * W1 (issue #8802): production's Python wrapper backfills employment_income ->
 #    employment_income_before_lsr, self_employment_income -> self_employment_income_before_lsr,
 #    weekly_hours_worked -> weekly_hours_worked_before_lsr (and sstb / long_term_capital_gains
-#    analogues). The YAML runner does NOT, so those input keys are converted here (same values)
-#    to reproduce production values. Output echoes of weekly_hours_worked are left untouched.
+#    analogues). Those input keys are written that way here, with the same values.
+#    Output echoes of weekly_hours_worked are left untouched.
 #  * Geography (issue #8887): geography keys are kept exactly as each partner sends them.
 #    state_code_str does NOT backfill the state_code enum, and a bare zip_code does not either,
 #    so enum readers (snap_utility_region, chip, etc.) evaluate under the California default in
