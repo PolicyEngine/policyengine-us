@@ -28,8 +28,13 @@ def mt_military_exemption_eligible(person, period, parameters, start_date):
 
     p = parameters(period).gov.states.mt.tax.income.subtractions.military_retirement
     # The window covers the first qualifying year and the four after it.
-    in_window = qualifies(year) & ~qualifies(year - p.eligibility_years)
-    unknown = start == np.datetime64(date.min)
+    in_window = qualifies(year)
+    last_expired_year = year - p.eligibility_years
+    # Parameters start in 2015, before anyone could qualify.
+    if last_expired_year >= 2015:
+        in_window = in_window & ~qualifies(int(last_expired_year))
+    resident_this_year = resident <= np.datetime64(f"{year}-12-31")
+    unknown = (start == np.datetime64(date.min)) & resident_this_year
     left_year = person("mt_military_retirement_exemption_nonresident_year", period)
     left = (left_year > 0) & (year >= left_year)
     return p.in_effect & (unknown | in_window) & ~left
@@ -42,9 +47,10 @@ class mt_military_retirement_exemption_eligible(Variable):
     definition_period = YEAR
     documentation = (
         "Without mt_military_retirement_start_date, this is true from "
-        "2024. That overstates the exemption for a person who lived in "
-        "Montana before July 2023 but received the pay before moving there, "
-        "and from 2029 for a person whose five years have ended."
+        "2024 for anyone who has moved to Montana. That overstates the "
+        "exemption for a person who lived in Montana before July 2023 but "
+        "received the pay before moving there, and from 2029 for a person "
+        "whose five years have ended."
     )
     reference = (
         "https://archive.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html",

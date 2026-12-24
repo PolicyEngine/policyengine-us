@@ -477,10 +477,10 @@
     # No Montana credit applies.
     mt_income_tax: 2_311.6
 
-- name: Both years use the estimated cap with no Montana wage entry
+- name: Each of two years uses its own wages
   period: 2026
   input:
-    people: &two_year_people
+    people:
       head:
         age: {2026: 45, 2027: 46}
         military_retirement_pay: {2026: 30_000, 2027: 30_000}
@@ -488,7 +488,7 @@
     tax_units:
       tax_unit:
         members: [head]
-    households: &two_year_households
+    households:
       household:
         members: [head]
         state_name: {2026: MT, 2027: MT}
@@ -579,7 +579,7 @@
 - name: June 30 mover can qualify in 2026 after a 2025 denial
   period: 2026
   input:
-    state_name: MT
+    state_name: {2025: MT, 2026: MT}
     military_retirement_pay: {2025: 30_000, 2026: 30_000}
     employment_income: {2025: 50_000, 2026: 50_000}
     mt_military_retirement_exemption_residency_date: "2023-06-30"
@@ -893,3 +893,95 @@
   output:
     # A resident with no military pay has nothing to subtract before 2027.
     mt_military_retirement_exemption: {2027: 15_000, 2031: 15_000, 2032: 0}
+
+- name: The year of leaving Montana after a claim gives no exemption
+  period: 2026
+  input:
+    state_name: MT
+    military_retirement_pay: 30_000
+    employment_income: 50_000
+    mt_military_retirement_start_date: "2024-06-01"
+    mt_military_retirement_exemption_nonresident_year: 2026
+  output:
+    mt_military_retirement_exemption: 0
+
+- name: Residency that starts with the payments is not residency before them
+  period: 2026
+  input:
+    state_name: MT
+    military_retirement_pay: 30_000
+    employment_income: 50_000
+    mt_military_retirement_exemption_residency_date: "2020-07-15"
+    mt_military_retirement_start_date: "2020-07-15"
+  output:
+    mt_military_retirement_exemption: 0
+
+- name: A dependent's survivor benefits do not count on the filer's return
+  period: 2026
+  input:
+    people:
+      head: {age: 45}
+      dependent: {age: 10, is_tax_unit_dependent: true, military_retirement_pay_survivors: 10_000}
+    tax_units:
+      tax_unit: {members: [head, dependent]}
+    households:
+      household: {members: [head, dependent], state_name: MT}
+  output:
+    mt_military_retirement_exemption: [0, 0]
+
+- name: One spouse's business loss reduces the other's business income
+  period: 2026
+  input:
+    people:
+      head: {age: 50, military_retirement_pay: 50_000, self_employment_income: 10_000}
+      spouse: {age: 50, self_employment_income: -4_000}
+    tax_units:
+      tax_unit: {members: [head, spouse]}
+    households:
+      household: {members: [head, spouse], state_name: MT}
+  output:
+    # Line 3 is the joint return's Schedule 1 line 3: 10,000 - 4,000.
+    mt_military_retirement_exemption: [6_000, 0]
+
+- name: Pre-tax retirement contributions stay out of the wage limit
+  period: 2026
+  input:
+    state_name: MT
+    age: 45
+    military_retirement_pay: 40_000
+    employment_income: 10_000
+    traditional_401k_contributions: 3_000
+  output:
+    # Form 1040 line 1z leaves out the 3,000.
+    mt_military_retirement_exemption: 7_000
+
+- name: A missing start date counts only from the year of the move
+  period: 2025
+  input:
+    state_name: {2024: MT, 2025: MT}
+    military_retirement_pay: {2024: 30_000, 2025: 30_000}
+    employment_income: {2024: 50_000, 2025: 50_000}
+    mt_military_retirement_exemption_residency_date: "2025-05-01"
+  output:
+    mt_military_retirement_exemption: {2024: 0, 2025: 15_000}
+
+- name: Eligibility is false in a year before the lookback has parameters
+  period: 2018
+  input:
+    state_name: MT
+    military_retirement_pay: 30_000
+    employment_income: 50_000
+  output:
+    mt_military_retirement_exemption: 0
+
+- name: A longer window reaches back past the first parameter year
+  period: 2030
+  input:
+    gov.states.mt.tax.income.subtractions.military_retirement.eligibility_years: 20
+    state_name: MT
+    military_retirement_pay: 30_000
+    employment_income: 50_000
+    mt_military_retirement_start_date: "2019-06-01"
+  output:
+    # The five-year window would have ended in 2028.
+    mt_military_retirement_exemption: 15_000

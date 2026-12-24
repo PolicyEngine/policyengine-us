@@ -14130,7 +14130,11 @@ candidates:
   state: ruled
   note: The case "A first pension in 2025 starts the five-year eligibility window" in mt_military_retirement_exemption.yaml
     pins the statute's reading with a residency date in 2020 and a pension start date in 2025. The booklet excerpt is in
-    source_conflicts/sources/us-mt/form-wmre-2025.txt.
+    source_conflicts/sources/us-mt/form-wmre-2025.txt. PE-US also takes two related readings. It starts
+    a new resident's five years when the payments begin, if that is after the move ("A new resident's window opens when the
+    pension starts"), because a person with no payments has nothing to subtract; counting from the move would end the window
+    earlier. And it gives a person's retirement pay and survivor benefits separate windows, although the form asks for one
+    first tax year.
 - id: us-mt:military-retirement-exemption-schedule-e-income
   program: income-tax
   years:

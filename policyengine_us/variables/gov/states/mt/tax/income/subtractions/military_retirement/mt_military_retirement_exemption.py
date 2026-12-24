@@ -12,7 +12,8 @@ class mt_military_retirement_exemption(Variable):
         "federal income inputs do not say where the work was done, so the "
         "limit on the retirement exemption counts wages, business and farm "
         "income from every state, although MCA 15-30-2120(8)(b) counts only "
-        "work in Montana."
+        "work in Montana. A sole proprietorship or farm counts even if it is "
+        "a passive activity, which ARM 42.15.1501(2) leaves out."
     )
     reference = (
         "https://archive.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html",
