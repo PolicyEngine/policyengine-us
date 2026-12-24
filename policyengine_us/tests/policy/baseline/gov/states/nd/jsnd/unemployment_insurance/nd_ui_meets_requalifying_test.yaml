@@ -475,7 +475,7 @@
         state_code: ND
   output:
     # 10 x 815 = 8,150 would fail the first, and 10 x 100 = 1,000 would pass the third.
-    # Every other case leaves the earlier amount at zero.
+    # Most other cases leave the earlier amount at zero.
     nd_ui_meets_requalifying_test: [
       true, true, true,
       true, true, true,
@@ -3466,6 +3466,9 @@
         unemployment_insurance_received_in_prior_benefit_year: true
       below_unpaid: &case_28_below
         <<: *case_28_at
+        nd_ui_base_period_wages: 62_999.99
+        nd_ui_second_high_quarter_wages_after_removal: 3_999.99
+        nd_ui_base_period_wages_after_removal: 7_999.99
         unemployment_insurance_insured_wages_since_prior_benefit_year: 7_999.99
       below_both:
         <<: *case_28_below
@@ -3479,9 +3482,8 @@
         members: [at_unpaid, at_both, at_paid, below_unpaid, below_both, below_paid]
         state_code: ND
   output:
-    # The wages of Case 14, entered again for 2027. For the second, 0.01 of the 8,000
-    # left was earned but not paid until after the new filing, and is left out of the
-    # entry on purpose. The 2027 amount is 800, the maximum from July 5, 2026, so the
+    # The wages of Case 14, entered again for 2027. The second was paid 3,999.99 in
+    # July-September 2025. The 2027 amount is 800, the maximum from July 5, 2026, so the
     # test is 8,000. 12 x 800 = 9,600 and 9 x 800 = 7,200.
     #
     # This is also a limit of the model. The claim filed on February 2, 2026 keeps the

@@ -283,9 +283,10 @@ class nd_ui(Variable):
     definition_period = YEAR
     defined_for = "nd_ui_monetarily_eligible"
     reference = (
-        # N.D.C.C. chapter 52-06: PDF pages 1, 7 to 9, 10
+        # N.D.C.C. chapter 52-06: PDF pages 1 and 8 to 11
         "https://ndlegis.gov/cencode/t52c06.pdf#page=1",
         "https://ndlegis.gov/cencode/t52c06.pdf#page=8",
+        "https://ndlegis.gov/cencode/t52c06.pdf#page=9",
         "https://ndlegis.gov/cencode/t52c06.pdf#page=10",
         # § 52-01-01: base period and benefit year, employment, wages
         "https://ndlegis.gov/cencode/t52c01.pdf#page=1",
