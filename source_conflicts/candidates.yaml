@@ -482,7 +482,8 @@ candidates:
   note: Under the statute-first rule the code applies the regulation's list, subtracting all federal payment credits
     (refundable AOC only, net premium tax credit, section 1341 credit and a residual input), from 2015, the first year
     the parameter covers, because the regulation's current text dates from a 2010 amendment. The item starts in 2018,
-    the first year whose worksheet PolicyEngine compared; worksheets before 2018 were not checked.
+    the first year whose worksheet PolicyEngine compared; worksheets before 2018 were not checked. From 2022 the
+    list reads the federal total of refundable credits in place of the credits' names.
 - id: us-al:ira-deduction-income-limit
   program: income-tax
   years:
@@ -7208,6 +7209,87 @@ candidates:
     prs: []
   state: unreviewed
   note: PE-US follows the state release; verify concurrent applicability during October 2022-September 2023.
+- id: us-il:tanf-inconsequential-income-regular-support
+  program: tanf
+  years:
+    from: 2024
+    type: calendar
+    note: The text was checked only as amended effective March 8, 2024. When subsection (cc) began and its earlier wording
+      are not verified.
+  question: Does Illinois TANF exempt small amounts of a person's regular unearned income, such as monthly help from a
+    relative, as inconsequential income, or only petty income such as gifts and prizes?
+  sources:
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 112.110(cc)
+    url: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-112.110
+  - kind: manual
+    citation: IDHS Policy Manual PM 08-01-07-q, Petty Income
+    url: https://www.dhs.state.il.us/page.aspx?item=15315
+  - kind: manual
+    citation: IDHS Policy Manual PM 08-01-07-e, Contributions
+    url: https://www.dhs.state.il.us/page.aspx?item=15290
+  readings:
+    statute: No statute is supplied; the regulation exempts "Inconsequential income, which is defined as gifts, prizes
+      or other unearned income (excluding that which is otherwise exempted in this Section) of up to $50 per person
+      per quarter". Read broadly, "other unearned income" takes in regular support. The text also leaves open whether
+      the first $50 is disregarded or only a total of up to $50 is exempt.
+    other: PM 08-01-07-q exempts up to $50 a quarter of petty income, which "includes, but is not limited to, cash
+      gifts (graduation, birthday, Christmas, etc.) and cash prizes". PM 08-01-07-e says to "Budget contributions
+      from relatives who have no legal responsibility to support the child(ren) (e.g., grandparents) as nonexempt
+      unearned income".
+  example: A grandparent gives a parent $20 a month. All $60 a quarter counts under the manual. On the broad reading,
+    $10 counts if the first $50 is disregarded, and all $60 counts if only a total of up to $50 is exempt.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/states/il/dhs/tanf/income/sources/unearned.yaml
+    - policyengine_us/variables/gov/states/il/dhs/tanf/income/unearned/il_tanf_countable_unearned_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11422
+  state: open
+  note: Not ruled. PE-US follows the manual and counts financial_assistance (help from friends or relatives) in full. No
+    input singles out gifts or prizes, so it doesn't model the exemption for them (issue 11363, item 3). For the same input
+    in Illinois LIHEAP, the rule's word "Gifts" was followed over the manual (us-il:liheap-cash-gifts). This file's
+    "conflicting-source" means following a source against a statute, and here a regulation and a manual differ, so
+    follows is "unknown". Whether the Axiom corpus holds these texts was not checked, and no captures were added.
+- id: us-il:tanf-disability-disregard-child-payments
+  program: tanf
+  years:
+    from: 2024
+    type: calendar
+    note: The regulation was checked only as amended effective March 8, 2024.
+  question: Does Illinois TANF disregard a child's disability-based payment, such as Social Security paid because a parent
+    is disabled, up to the one-person SSI payment level, or only a parent's payment for the parent's own disability?
+  sources:
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 112.110(aa)
+    url: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-112.110
+  - kind: manual
+    citation: IDHS Policy Manual PM 08-01-07-c, Government Benefits/Private Pensions/Union Benefits
+    url: https://www.dhs.state.il.us/page.aspx?item=15286
+  - kind: plan
+    citation: Illinois TANF State Plan, January 1, 2023 to June 30, 2025
+    url: https://www.dhs.state.il.us/page.aspx?item=172771
+  readings:
+    statute: No statute is supplied; the regulation says "Payments based on disability status are disregarded in an amount
+      up to the Supplemental Security Income (SSI) payment level for one person with no income". It doesn't say whose
+      payments.
+    other: PM 08-01-07-c says "This disregard only applies to a parent of a child included in the TANF unit". The State
+      Plan disregards "Payments based on the disability status of a parent in the home" and doesn't say who receives them.
+  example: In October 2026 a mother and child have no income but the $400 a month that the child gets on an absent father's
+    Social Security disability record. The grant is $231 if the payment counts, and $631 if the disregard (up to $994)
+    covers it.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/states/il/dhs/tanf/income/sources/unearned.yaml
+    - policyengine_us/variables/gov/states/il/dhs/tanf/income/unearned/il_tanf_countable_unearned_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11422
+  state: open
+  note: Not ruled. PE-US follows the manual and counts a child's disability-based payments in full. Survivors benefits are
+    not based on disability, so they count on either reading. The model also counts a parent's own disability payments in
+    full, which both sources disregard in part (issue 11363, item 1). No captures were added.
 - id: us-il:ui-spouse-and-child-allowances
   program: unemployment-insurance
   years:
@@ -9926,6 +10008,32 @@ candidates:
   state: ruled
   note: Ruled in October 2026 as built. The paragraph states its own limits, while paragraph (13) expressly imports
     federal conditions.
+- id: us-ma:ccfa-one-person-income-limit-start
+  program: child-care-assistance
+  years:
+    from: 2023
+    to: 2025
+    type: calendar
+  question: When does Massachusetts's $3,416 one-person entry limit for Child Care Financial Assistance take effect?
+  sources:
+  - kind: plan
+    citation: Massachusetts FFY 2022–2024 CCDF State Plan, Amendment 4, section 3.1.3(b) and (e), PDF page 62
+    url: https://www.mass.gov/doc/ma-eec-ccdf-state-plan-fy-2022-2024-amend-4/download#page=62
+  - kind: plan
+    citation: Massachusetts FFY 2025–2027 CCDF State Plan, cover page and section 2.2.4(a) and (d), PDF pages 1, 30 and 32
+    url: https://www.mass.gov/doc/20241108-approved-2025-2027-ccdf-state-plan/download#page=30
+  readings:
+    plan: Amendment 4 prints N/A for one person in its table effective October 1, 2023.
+    other: The FFY 2025–2027 plan covers October 1, 2024 to September 30, 2027. It prints $3,416 for one person and says the SMI chart was updated on October 1, 2023. The amount is 50% of the FFY 2025 one-person median, $157,680 times 52% divided by 12.
+  example: A one-person family with $3,300 in monthly income applies in October 2023. A $3,416 limit admits it. The HHS estimate for that year, $3,152.30, does not.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/states/ma/eec/ccfa/income/monthly_limit/half_smi.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11452
+  state: open
+  note: PE-US uses the HHS estimate from October 2023 and starts $3,416 on October 1, 2024, when the plan that prints it takes effect. PolicyEngine has recorded no ruling.
 - id: us-ma:connectorcare-income-bands-2026
   program: connectorcare
   years:
@@ -14573,7 +14681,7 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/states/mt/dli/unemployment_insurance/mt_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/mt/dli/unemployment_insurance/mt_ui_meets_base_period_test.py
     - policyengine_us/parameters/gov/states/mt/dli/unemployment_insurance/eligibility/min_bpw_aaw_share.yaml
     - policyengine_us/parameters/gov/states/mt/dli/unemployment_insurance/eligibility/alternative_bpw_aaw_share.yaml
     prs:
@@ -14617,7 +14725,7 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/mt/dli/unemployment_insurance/mt_ui_base_period_wages.py
-    - policyengine_us/variables/gov/states/mt/dli/unemployment_insurance/mt_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/mt/dli/unemployment_insurance/mt_ui_meets_base_period_test.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12140
   state: open
@@ -18197,6 +18305,74 @@ candidates:
   note: 'PE-US follows the statute: a household below 110% of the poverty guideline is income-eligible even above
     the 60% SMI limit, which the comment finds below that floor from household size 17 in 2025 to 2027 (oh_liheap_eligible.py,
     gov/hhs/liheap/fpg_floor.yaml). Verify the applicable fiscal-year tables and large-household calculations.'
+- id: us-oh:owf-initial-dependent-care-deduction
+  program: ohio-works-first
+  years:
+    from: 2015
+    type: calendar
+  question: Does verified private dependent care reduce income for the initial Ohio Works First gross-income test?
+  sources:
+  - kind: statute
+    citation: Ohio Revised Code 5107.10(A)(1), (A)(3) and (D)(1)(a)-(b), PDF pages 1 and 3
+    url: https://codes.ohio.gov/assets/laws/revised-code/authenticated/51/5107/5107.10/10-3-2023/5107.10-10-3-2023.pdf#page=3
+  - kind: regulation
+    citation: Ohio Administrative Code 5101:1-23-20(A)(1) and (H)(1)(a)-(d), PDF pages 1 and 10
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/1/23/5101$1-23-20_20220707.pdf#page=10
+  - kind: regulation
+    citation: May 2017 Ohio Administrative Code 5101:1-23-20(H)(1), PDF pages 10-11
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/1/23/5101$1-23-20_20170501.pdf#page=10
+  - kind: regulation
+    citation: Ohio Administrative Code 5101:1-23-20(H)(1), filed May 4, 2010, PDF page 9
+    url: https://www.registerofohio.state.oh.us/pdfs/5101/1/23/5101$1-23-20_PH_OF_N_RU_20100504_1130.pdf#page=9
+  - kind: regulation
+    citation: Ohio Administrative Code 5101:1-23-20(A)(1)(a), the version the May 2010 filing replaced, PDF page 1
+    url: https://www.registerofohio.state.oh.us/pdfs/5101/1/23/5101$1-23-20_PH_OF_R_RU_20100504_1130.pdf#page=1
+  - kind: plan
+    citation: Ohio 2024 TANF State Plan, Initial Income Test and Continued Eligibility, PDF page 4
+    url: https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/OWF/tanf/2024%20TANF%20State%20Plan%20Combined.pdf#page=4
+  readings:
+    statute: The initial test allows only disregards required by federal statutes or regulations or by the two listed Ohio statutes. None of them requires a disregard for privately paid dependent care.
+    other: The administrative rule subtracts verified private dependent care before adding unearned income and comparing income with the initial limit.
+  example: In January 2026 a two-person applicant has $950 in gross monthly earnings and pays $100 for care. The statute compares $950 with the $881.25 limit, so the family gets nothing. The rule compares $850, so the family gets $271 ($521 minus $250 in countable income).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/oh/odjfs/owf/eligibility/oh_owf_initial_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11535
+  state: open
+  note: PE-US follows the statute until PolicyEngine rules. For the statute, the list of disregards for this test is closed and leaves out care costs. Read that way, the rule contradicts it, and CONTRIBUTING.md sends the question to the project lead. Nothing in Title IV-A (42 U.S.C. 601-619) or 45 CFR parts 260-265 requires a dependent care disregard. ORC 5101.17 covers Economic Opportunity Act payments, and ORC 5117.10 covers energy credits. Ohio's TANF plan describes this test as gross income and deducts care only when it computes the benefit. It likens the test to the former AFDC gross income test, which also applied without the care disregard (45 CFR 233.20(a)(3)(xiii) and (a)(11)(i)(D)). For the rule, ORC 5107.10(A)(1) gives gross earned income the meaning "established in rules", and (A)(3) builds gross income from it. The version replaced in 2010 used that power. For this test it said gross earned income "shall be defined to exclude the actual verified dependent care costs of the assistance group". If the deduction is part of that definition, nothing conflicts, the rule is law, and the family in the example gets $271. Against that, paragraph (A)(1) of the current rule defines gross earned income as wages "before taxes or deductions" and deducts care in a separate step, (H)(1)(b). The choice does not affect current recipients. By law, families that reapply within four months also skip the initial test (ORC 5107.10(D)(4)), but the model looks only at current enrollment, so it applies the test to them.
+- id: us-oh:owf-dependent-care-unearned-income
+  program: ohio-works-first
+  years:
+    from: 2015
+    type: calendar
+  question: Can verified private dependent care exceeding remaining earned income reduce gross unearned income in the Ohio Works First countable-income test?
+  sources:
+  - kind: statute
+    citation: Ohio Revised Code 5107.10(A)(1) and (D)(3), PDF pages 1 and 3
+    url: https://codes.ohio.gov/assets/laws/revised-code/authenticated/51/5107/5107.10/10-3-2023/5107.10-10-3-2023.pdf#page=3
+  - kind: regulation
+    citation: Ohio Administrative Code 5101:1-23-20(H)(2)(a)-(f) and (I)(1), PDF page 11
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/1/23/5101$1-23-20_20220707.pdf#page=11
+  - kind: regulation
+    citation: May 2017 Ohio Administrative Code 5101:1-23-20(H)(2) and (I)(1), PDF page 11
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/1/23/5101$1-23-20_20170501.pdf#page=11
+  - kind: regulation
+    citation: Ohio Administrative Code 5101:1-23-20(H)(2), filed May 4, 2010, PDF page 9
+    url: https://www.registerofohio.state.oh.us/pdfs/5101/1/23/5101$1-23-20_PH_OF_N_RU_20100504_1130.pdf#page=9
+  readings:
+    statute: Limit the care deduction to the earned income remaining after the earned-income disregards. Add gross unearned income in full.
+    other: Subtract verified private care from remaining earned income, then add gross unearned income. The rule gives no explicit floor for the remainder.
+  example: With $521 in gross unearned income, no earned income and $100 in verified private care, countable income is $521 under the statutory reading and $421 under the rule arithmetic. In January 2026 the two-person standard is $521, so the grant is $0 or $100.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/oh/odjfs/owf/income/oh_owf_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11535
+  state: open
+  note: PE-US follows the statute until PolicyEngine rules. ORC 5107.10(A)(1) leaves the meaning of countable income to the rules, so the care deduction itself is authorized. The rule sets no floor on earned income after care, and (D)(3) allows no disregard from gross unearned income, so PE-US stops the deduction once net earned income reaches zero.
 - id: us-oh:rss-couple-income-standard
   program: ssi-state-supplement
   years:
@@ -34774,6 +34950,108 @@ candidates:
   note: 'PolicyEngine uses the Medicaid value, 0 from 2014, until KS-15-0005 can be read. That KS-15-0005 made the same
     correction as the Medicaid amendment is an inference from its year and its retroactive date, not a reading. No Kansas
     CHIP rule or manual text on the point was found; K.A.R. 129-6-34(a)(8) covers Medicaid.'
+- id: us-ks:ui-requalifying-removes-earlier-wages
+  program: unemployment-insurance
+  years:
+    from: 2022
+    type: calendar
+  question: When a claimant with an earlier Kansas unemployment benefit year has not earned eight times the new weekly benefit amount since filing the earlier claim, does the new claim fail outright, or does it only lose the wages earned between the end of the earlier base period and that filing?
+  sources:
+  - kind: statute
+    citation: K.S.A. 44-705(e)
+    url: https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0005.html
+  - kind: statute
+    citation: K.S.A. 44-704(b), (c), (d), (g) and (h), weekly benefit amount, maximum, minimum, total benefits and which wages count
+    url: https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0004.html
+  - kind: guidance
+    citation: U.S. Department of Labor, Comparison of State Unemployment Insurance Laws 2023, Table 3-4, printed page 3-8 (chapter PDF page 8), Kansas row
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/monetary.pdf#page=8
+  readings:
+    statute: The claim only loses those wages. The wage credits "earned during the period commencing with the end of a prior base period and ending on the date that such individual filed a valid initial claim shall not be available for benefit purposes in a subsequent benefit year unless" the claimant has since earned "wages for insured work in an amount equal to at least eight times the claimant's current weekly benefit amount". Wages earned after that filing stay. So, on these words, does pay for work done before the earlier base period ended that was paid in the new one. If the wages left are at least 30 times the lower weekly benefit amount they give, and were paid in more than one quarter, the claimant still has a claim, paid on those wages. A claimant who was paid in the earlier year must also have worked since it began, as the model reads federal law (us-ks:ui-requalifying-work-since-paid-year).
+    other: The claim fails outright. No Kansas source we opened says it. The federal table lists 8 for Kansas under "WAGES NEEDED TO ESTABLISH NEW BENEFIT YEAR" and is silent on what happens to a claimant who falls short. It is a summary, not a ruling that the whole claim fails.
+  example: 'A claimant filed a Kansas claim on Monday, February 3, 2025 that set up a benefit year, and files again on Monday, February 9, 2026. All work is covered Kansas work, paid in the quarter in which it is done: $15,000 in October to December 2024, $2,500 in April to June 2025, $2,500 in July to September 2025, and nothing in January to March 2025 or after September 2025. The base period is October 2024 to September 2025. High-quarter wages of $15,000 give a weekly benefit amount of $637, and the $20,000 is at least 30 × $637 = $19,110. The claimant has earned $5,000 since February 3, 2025, below 8 × $637 = $5,096. That is also work since the earlier year began. The claimant is then out of work for 10 weeks with no earnings, one of them the unpaid waiting week. Under the statute the $15,000 is taken away. The $5,000 left, in two quarters, gives the $159 minimum and is at least 30 × $159 = $4,770, so the claimant gets 9 × $159 = $1,431, below the $1,666 maximum. If the claim fails outright, the claimant gets nothing.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ks/dol/unemployment_insurance/ks_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/ks/dol/unemployment_insurance/ks_ui_weekly_benefit_amount.py
+    - policyengine_us/variables/gov/states/ks/dol/unemployment_insurance/ks_ui_maximum_benefit_amount.py
+    - policyengine_us/variables/gov/states/ks/dol/unemployment_insurance/ks_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/ks/dol/unemployment_insurance/ks_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12969
+  state: ruled
+  note: 'The statute-first rule settles this: the words name the wages that are lost, and no source we opened says that the whole claim fails. "Ruled" covers only that question. The code works out the weekly benefit amount, the 30-times and two-quarter tests and the maximum benefit from the wages left, which users enter. Lowering the weekly amount and the maximum rests on the words "for benefit purposes", which 44-704(h) also uses about counting wages under the section that sets both. No text says it outright. The statute does not settle a second question, whether the "current weekly benefit amount" in the eight-times test is the amount before or after the wages come out. The code tests against the amount with all wages in and pays the amount without the lost ones. If the wages come out first, the test in the example is 8 × $159 = $1,272, the claimant meets it, keeps all the wages and gets 9 × $637 = $5,733. Case 21 of ks_ui_meets_requalifying_test.yaml is the example. Case 22 does not turn on the second question: the claimant''s $1,200 is below eight times either amount (8 × $170 = $1,360 and 8 × $595 = $4,760), so the statute gives $1,530 and an outright refusal $0. That case does rest on late pay, for work done before the earlier base period ended and paid in the new one, which stays on the statute''s words. We found no Kansas text on how the state treats such pay. It is not work since the earlier year, but the $1,200 is.'
+- id: us-ks:ui-requalifying-wages-start
+  program: unemployment-insurance
+  years:
+    from: 2022
+    type: calendar
+  question: Do the wages that Kansas looks for in a later unemployment benefit year, eight times the new weekly benefit amount, count from the day after the earlier claim was filed or from the start of the earlier benefit year?
+  sources:
+  - kind: statute
+    citation: K.S.A. 44-705(e)
+    url: https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0005.html
+  - kind: statute
+    citation: K.S.A. 44-703(d), benefit year
+    url: https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0003.html
+  - kind: statute
+    citation: L. 2024, ch. 83, § 1, which changed "first day" to "Sunday" in K.S.A. 44-703(d) from July 1, 2024
+    url: https://sos.ks.gov/publications/sessionlaws/2024/Chapter-83-HB-2570.html
+  - kind: guidance
+    citation: U.S. Department of Labor, Comparison of State Unemployment Insurance Laws 2023, Table 3-4, printed page 3-8 (chapter PDF page 8), Kansas row
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/monetary.pdf#page=8
+  readings:
+    statute: From the day after the filing. The earlier wages are those earned up to "the date that such individual filed a valid initial claim", and the claimant must have "subsequently earned" the eight times. Section 44-703(d) starts the benefit year on "the Sunday of the first week for which such individual files a valid claim", up to six days before the filing. Until July 1, 2024 it said "first day" in place of "Sunday".
+    other: From the start of the benefit year. The federal table lists 8 for Kansas in the column "Subsequent to Beginning of Preceding Benefit Year".
+  example: 'A worker is laid off and files a Kansas claim on Friday, February 7, 2025 that sets up a benefit year, which begins on Sunday, February 2. All work is covered Kansas work, paid in the quarter in which it is done: $10,000 in October to December 2024; $3,000 in January 2025; $600 for February 3 to 7, 2025; $2,900 in July to September 2025; and nothing else in the new base period or from then to the new filing. The worker files again on Monday, February 9, 2026. The base period is October 2024 to September 2025, with $16,500 in three quarters. High-quarter wages of $10,000 give a weekly benefit amount of $425, and $16,500 is at least 30 × $425 = $12,750. The test asks for 8 × $425 = $3,400. The worker is then out of work for 10 weeks with no earnings, one of them the unpaid waiting week. From the day after the filing, $2,900 counts and the worker falls short. Without the earlier wages the $2,900 left is below 30 × $159 = $4,770, so the worker gets nothing. From the start of the benefit year, $3,500 counts and the worker gets 9 × $425 = $3,825, below the $5,500 maximum.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ks/dol/unemployment_insurance/ks_ui.py
+    - policyengine_us/variables/gov/states/ks/dol/unemployment_insurance/ks_ui_meets_requalifying_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12969
+  state: ruled
+  note: 'The wages are an input. The notes on ks_ui tell users to count work from the day after the filing. Case 14 of ks_ui_meets_requalifying_test.yaml is this example. The federal series'' 1990 table 302 listed Kansas under "Subsequent to date of last valid claim", which matches the statute (https://oui.doleta.gov/unemploy/pdf/uilawcompar/1990/Benefits.pdf#page=29).'
+- id: us-ks:ui-requalifying-work-since-paid-year
+  program: unemployment-insurance
+  years:
+    from: 2022
+    type: calendar
+  question: Can a claimant who was paid in an earlier Kansas unemployment benefit year, has done no work since that year began, and still has enough base-period wages from late pay for older work, be paid in a new benefit year?
+  sources:
+  - kind: statute
+    citation: K.S.A. 44-705, opening words and (e)
+    url: https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0005.html
+  - kind: statute
+    citation: K.S.A. 44-703(d) and (o), benefit year and when unpaid wages count as paid
+    url: https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0003.html
+  - kind: statute
+    citation: 26 U.S.C. 3304(a)(7) and (c), approval of state laws (2024 edition, PDF pages 2 and 3)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleC-chap23-sec3304.pdf#page=2
+  - kind: guidance
+    citation: U.S. Department of Labor, Unemployment Insurance Program Letter 18-92, March 4, 1992, Interpretive Position, In General
+    url: https://www.dol.gov/sites/dolgov/files/ETA/advisories/UIPL/1992/uipl_1892.html
+  - kind: guidance
+    citation: U.S. Department of Labor, Conformity Requirements for State UC Laws, Double Dip, questions 1 to 3
+    url: https://oui.doleta.gov/unemploy/pdf/uilaws_doubledip.pdf
+  - kind: guidance
+    citation: U.S. Department of Labor, Comparison of State Unemployment Insurance Laws 2023, Qualifying for a Second Benefit Year, printed page 3-8 (chapter PDF page 8)
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/monetary.pdf#page=8
+  readings:
+    statute: Kansas's clause does not say. It takes away only wages earned between the end of the earlier base period and the earlier filing, unless the claimant has since earned eight times the new weekly benefit amount. It does not say whether a paid claimant whose claim rests on other wages must have worked since. Section 44-705 pays "only if" the listed things are found, so its list does not promise payment to everyone who meets it. 26 U.S.C. 3304(a)(7) makes approval of the state's law depend on its requiring that "an individual who has received compensation during his benefit year is required to have had work since the beginning of such year in order to qualify for compensation in his next benefit year". It tells the state what its law must ask, and does not itself refuse a claimant.
+    other: 'No. The U.S. Department of Labor says of a claimant who was paid in the earlier year: "Such an individual must perform services for remuneration after the beginning of the first benefit year as a condition of receiving compensation in a second benefit year." It adds that "[r]emuneration received after the beginning of a benefit year for service performed prior to that year may not be used to meet the requalifying requirement." So late pay for older work is not enough, and nothing is paid.'
+  example: 'A worker files a Kansas claim on Monday, February 3, 2025 that sets up a benefit year, which begins on Sunday, February 2, and is paid benefits in it. The worker files again on Monday, February 9, 2026. The base period is October 2024 to September 2025. The worker has done no work of any kind since September 2024. Commissions for that covered Kansas work were paid in October 2024, $10,000, and in January 2025, $3,000. The $10,000 was for the September pay period and the $3,000 for a yearly pay period that ran to December 31, 2024. High-quarter wages of $10,000 give a weekly benefit amount of $425. The worker has earned nothing since February 3, 2025, below 8 × $425 = $3,400, so the wages earned from October 1, 2024 to February 3, 2025 are lost, but there are none. The $13,000, in two quarters, is at least 30 × $425 = $12,750. The worker is then out of work for 10 weeks with no earnings, one of them the unpaid waiting week. If Kansas''s clause is read alone, the worker gets 9 × $425 = $3,825, below the $4,333 maximum. If work since the earlier year began is required, the worker gets nothing.'
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ks/dol/unemployment_insurance/ks_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/ks/dol/unemployment_insurance/ks_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12969
+  state: unreviewed
+  note: 'The code asks for the work, and pays nothing in the example. A cent of pay for any work is enough, insured or not, from the Sunday that began the earlier year to the day of the new filing. A claimant whose earlier year paid nothing is not asked. Federal law leaves the amount of work, and whether it must be covered, to state law. Kansas sets them only in the eight-times clause, which decides whether the earlier wages are lost. For a claimant whose wages left do not depend on that clause, the model asks only for some paid work of any kind. That is the model''s choice. The Department says that back pay, vacation pay, separation pay and disability pay are not work, and that self-employment can be. No section of the Kansas Employment Security Law, K.S.A. 44-701 to 44-777, states the work condition, and none says that the whole act must be read to conform to federal law. We could not open the claimant handbook. Under 44-703(d) such a claim may still be valid and start a benefit year; the law does not settle that. The example counts the commissions as earned when the work was done. If a commission is instead earned when its pay period ends, the $3,000 is lost, only one quarter is left, and the worker gets nothing under either reading. The program letter gives an expiration date of March 31, 1994. The Department''s page on this rule still cites it. The sixth claimant of Case 37 of ks_ui_meets_requalifying_test.yaml has the wages in the example and an earlier year that paid nothing, and gets $3,825. The twelfth and the last have the same wages and a paid year, and get nothing. Case 47 adds paid claimants with work since, and Case 52 one without it who also loses some wages.'
 - id: us-ca:sf-caap-eight-person-paes-grant
   program: ca_sf_caap
   years:
@@ -35198,6 +35476,125 @@ candidates:
     prs: []
   state: unreviewed
   note: PE-US reads the statute with current federal law, as the instructions do. It uses the year of the divorce, so it does not model an older agreement that was changed after 2018.
+- id: us-ms:tanf-resource-test-before-july-2019
+  program: tanf
+  years:
+    from: 2017
+    to: 2019
+    type: calendar
+    note: January 2017 through June 2019
+  question: Did Mississippi TANF's $2,000 resource test apply between January 2017 and June 2019?
+  sources:
+  - kind: plan
+    citation: Mississippi TANF State Plan, Evaluation of Resources (Miss. Admin. Code tit. 18, pt. 19), PDF page 4
+    url: https://www.sos.ms.gov/adminsearch/ACCode/00000566c.pdf#page=4
+  - kind: guidance
+    citation: MDHS TANF eligibility flyer, Eligibility Criteria, Resources (file created January 5, 2017)
+    url: https://www.mdhs.ms.gov/wp-content/uploads/2018/02/MDHS_TANF-Eligibility-Flyer.pdf
+  readings:
+    statute: No statute is supplied. The State Plan says broad-based categorical eligibility exempted TANF families
+      from being tested for resources from June 2010, with certain exceptions, and that every family's resources are
+      evaluated from July 1, 2019.
+    other: The flyer says the family must not own property other than the home, or have cash or other resources,
+      exceeding $2,000.
+  example: In June 2019, a parent and child with no income and $3,000 in the bank receive $146 under the State Plan
+    unless an exception applies, and $0 under the flyer. PE-US pays $0. With $3,000 of land instead of cash, PE-US
+    pays $146.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/ms/dhs/tanf/resources/limit.yaml
+    - policyengine_us/variables/gov/states/ms/dhs/tanf/eligibility/ms_tanf_resources_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11543
+  state: open
+  note: The limit starts in January 2017 (limit.yaml), so PE-US applies the test to cash in these months, as the flyer
+    does. PR 11543 adds reported real estate other than the home only from July 1, 2019, when both sources agree, and
+    leaves the earlier cash test unchanged. The State Plan doesn't list the exceptions.
+- id: us-ms:ui-requalifying-other-state-work
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does pay for private work done wholly in another state count toward the eight times the prior weekly benefit amount that Mississippi requires before it pays benefits in a later benefit year?
+  sources:
+  - kind: statute
+    citation: Miss. Code Ann. §§ 71-5-511(f) and 71-5-11 I(8) to (13), 2023 Miss. Laws, Senate Bill 2810 (as sent to Governor), §§ 40 and 11
+    url: https://billstatus.ls.state.ms.us/documents/2023/html/SB/2800-2899/SB2810SG.htm
+  - kind: regulation
+    citation: 20 Miss. Admin. Code Pt. 101, Regulation 603.02(A), PDF page 44
+    url: https://www.sos.ms.gov/adminsearch/ACCode/00000185c.pdf#page=44
+  - kind: regulation
+    citation: 20 Miss. Admin. Code Pt. 101, Regulation 311.00, PDF page 24
+    url: https://www.sos.ms.gov/adminsearch/ACCode/00000185c.pdf#page=24
+  readings:
+    statute: Section 71-5-511(f) counts service in "employment" as § 71-5-11 I defines it. Paragraph I(13) takes in "Service with respect to which a tax is required to be paid under any federal law imposing a tax against which credit may be taken for contributions required to be paid into a state unemployment fund", "notwithstanding any other provisions of this subsection". Read literally, that covers nearly every private job in the country, so the pay counts. Paragraphs I(8) to (12), which place work by its ties to Mississippi, point the other way.
+    regulation: 'The pay does not count. Regulation 603.02(A) says "To the extent that an employee performs services wholly or outside of the State of Mississippi for the person who employs him or her, he or she is not in "employment" within the meaning of the Law unless such services are incidental to service in this state, or unless such services are performed outside the United States for a Mississippi based employer." Regulation 311.00 says the requalifying wages "must be in covered employment". Regulation 603.02 does not mention paragraph I(13).'
+  example: A claimant was paid at a $235 weekly benefit amount in a benefit year that began June 1, 2025, and claims again effective June 7, 2026. The base period is 2025. Its wages are $2,600 in January-March and $1,400 in April-May, all earned and paid in those months for covered work in Mississippi, which gives a $100 weekly benefit amount. The claimant's only pay since June 1, 2025 is $1,880, earned and paid in January-May 2026 for work done wholly in Tennessee, not incidental to any work in Mississippi, for a private employer that owes the federal unemployment tax on it. Read literally, the statute counts it, which meets 8 × $235 = $1,880, and 10 weeks out of work pay 9 × $100 = $900. The regulation counts nothing, so the claimant gets nothing.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ms/mdes/unemployment_insurance/ms_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12967
+  state: unreviewed
+  note: The statute's own paragraphs point both ways and no decision or rule found applies either to this test, so ms_ui follows the agency's regulation, tells users to leave such pay out unless the regulation's exceptions apply, and says that this is the model's choice. The model tests the amount entered. Whether wages transferred from another state count on a combined-wage claim is a further question, which the model does not settle. The regulation's text is from an October 2017 print.
+- id: us-ms:ui-requalifying-return-to-work
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does pay from a part-time job that a claimant has held without a break since before the earlier benefit year began count toward Mississippi's requalifying wage test?
+  sources:
+  - kind: statute
+    citation: Miss. Code Ann. § 71-5-511(f), 2023 Miss. Laws, Senate Bill 2810 (as sent to Governor), § 40
+    url: https://billstatus.ls.state.ms.us/documents/2023/html/SB/2800-2899/SB2810SG.htm
+  - kind: regulation
+    citation: 20 Miss. Admin. Code Pt. 101, Regulation 311.00, PDF page 24
+    url: https://www.sos.ms.gov/adminsearch/ACCode/00000185c.pdf#page=24
+  readings:
+    statute: Yes. The claimant qualifies if, "subsequent to the beginning of the next preceding benefit year during which he received benefits, he performed service in "employment"" and earned enough for it. Nothing asks for a break or a new job.
+    regulation: No, if its words are read strictly. A claimant "is not eligible for benefits in the second benefit year unless they have returned to work and earned eight (8) times their previous weekly benefit amount (WBA)", and someone who never left a job has not returned to it. The words can also be read to ask only for work since the earlier year began, which is the statute's test.
+  example: A claimant was paid at a $235 weekly benefit amount in a benefit year that began June 1, 2025, and claims again effective June 7, 2026. Since before June 1, 2025 the claimant has kept one covered part-time job in Mississippi, paid $50 at the end of each week, and it is the only work since that date. The base period is 2025, with covered Mississippi wages of $2,600 paid in January-March, $1,600 in April-June ($1,400 of it for work before June 1), $650 in July-September and $650 in October-December, which gives a $100 weekly benefit amount. Pay for work in the 53 weeks from June 1, 2025 to June 6, 2026 is 53 × $50 = $2,650, above 8 × $235 = $1,880. The claimant then claims 10 weeks while still in the job at $50 a week. Under the statute they pay 9 × ($100 - ($50 - $40)) = $810. Read strictly, the regulation pays nothing.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ms/mdes/unemployment_insurance/ms_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12967
+  state: unreviewed
+  note: ms_ui tells users to count such pay. The other source is a regulation, so the statute-first rule in CONTRIBUTING.md does not settle the point by itself. No decision was found on it. The regulation's text is from an October 2017 print.
+- id: us-ms:ui-requalifying-unpaid-year-between
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: When a claimant's most recent earlier benefit year paid nothing but an older one did, which year's start and weekly benefit amount does Mississippi's requalifying wage test use?
+  sources:
+  - kind: statute
+    citation: Miss. Code Ann. § 71-5-511(f), 2023 Miss. Laws, Senate Bill 2810 (as sent to Governor), § 40
+    url: https://billstatus.ls.state.ms.us/documents/2023/html/SB/2800-2899/SB2810SG.htm
+  - kind: statute
+    citation: 2004 Miss. Laws, House Bill 973 (as sent to Governor), § 38, which struck "said" from "his said next preceding benefit year"
+    url: https://billstatus.ls.state.ms.us/documents/2004/html/HB/0900-0999/HB0973SG.htm
+  - kind: statute
+    citation: 2003 House Bill 759 (as introduced; not enacted), printing § 71-5-511 as it stood before the 2004 act
+    url: https://billstatus.ls.state.ms.us/documents/2003/html/HB/0700-0799/HB0759IN.htm
+  - kind: regulation
+    citation: 20 Miss. Admin. Code Pt. 101, Regulation 311.00, PDF page 24
+    url: https://www.sos.ms.gov/adminsearch/ACCode/00000185c.pdf#page=24
+  readings:
+    statute: The last year that paid, for both. The work must come after "the beginning of the next preceding benefit year during which he received benefits". The amount is the one "applicable to his next preceding benefit year"; until 2004 that read "his said next preceding benefit year", which meant the year that paid, and nothing found in the 2004 act shows that striking "said" was meant to change it.
+    other: The closing words, read alone, name the most recent year, paid or not. One version counts work from the start of the older, paid year but multiplies the most recent year's amount. Another applies no test at all, because the most recent year paid nothing. Regulation 311.00 speaks only of someone who "established one (1) benefit year, and received benefits" and claims in "the second benefit year".
+  example: A first benefit year began June 2, 2024 and paid at a $235 weekly benefit amount. A second began June 8, 2025 at $100, on covered wages of $2,600 in January-March and $1,400 in April-May 2024, and paid nothing, because the claimant had not requalified. A third claim is effective June 14, 2026. Its base period is 2025, with $780 in January-March and $420 in April-June, all earned and paid in those months for covered work in Mississippi, which gives a $30 weekly benefit amount. That $1,200 is the claimant's only pay since June 2, 2024. Using the first year, the claimant needs 8 × $235 = $1,880 and gets nothing. With the second year's amount the test is 8 × $100 = $800, and with no test there is nothing to meet, so in either case 10 weeks out of work pay 9 × $30 = $270.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ms/mdes/unemployment_insurance/ms_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12967
+  state: unreviewed
+  note: Follows one reading of an unsettled statute. The user describes the earlier year, so the reading sits in the instructions in ms_ui, which say to look past a year that paid nothing and that this is the model's choice. The regulation's text is from an October 2017 print.
 - id: us-nd:snap-bbce-net-income-test
   program: snap
   years:
@@ -35498,6 +35895,68 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11419
   state: ruled
+- id: us-mt:ui-requalifying-new-job
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: Must the work that Montana requires before it pays benefits in a later benefit year be in a new job, or does pay from a covered job that never stopped count?
+  sources:
+  - kind: statute
+    citation: MCA 39-51-2107
+    url: https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0210/section_0070/0390-0510-0210-0070.html
+  - kind: regulation
+    citation: ARM 24.40.101(35), definition of separation
+    url: https://rules.mt.gov/browse/collections/aec52c46-128e-4279-9068-8af5d5432d74/policies/3503f07e-7d8c-4860-a2d5-a7730bff59cd
+  - kind: guidance
+    citation: Montana DLI, Claimant Handbook (PDF dated February 26, 2026), "Double-Dip", PDF page 9
+    url: https://uid.dli.mt.gov/_docs/claims-processing/claimant-handbook.pdf#page=9
+  - kind: guidance
+    citation: Montana DLI, Claimant Handbook (April 2021), PDF page 9
+    url: https://uid.dli.mt.gov/Portals/55/Documents/Claims-Processing/dli-uid-cl001.pdf#page=9
+  readings:
+    statute: It counts. The claimant must "perform services for remuneration following the initial separation from employment in the previous benefit year", and the services "must constitute employment as defined in 39-51-203 and 39-51-204". The section asks for covered work after the separation, not for a new employer. ARM 24.40.101(35) defines a separation as "any reduction in an employee's hours of insured employment for a particular employer", so a claimant can have one and keep working.
+    other: 'It does not count, as the words of the handbook read: "You cannot collect benefits on a new claim if you have not had a new job since the initial separation from work on the prior year''s claim. You cannot file for two consecutive years without a new job." The April 2021 edition has the same two sentences.'
+  example: 'All jobs are covered by Montana''s law, and pay comes in the month worked. A claimant''s main job paid $9,000 in October to December 2024 and $6,000 in January and February 2025, and ended on February 28, 2025. A second job has paid $900 a month since October 2024 and never stopped. The claimant claimed for the week of Sunday, March 2, 2025, was paid partial benefits in that benefit year, and did no other work. The second job ends on February 27, 2026, and a new claim is for the week of Sunday, March 1, 2026. Its base period, October 2024 to September 2025, holds $11,700, $8,700, $2,700 and $2,700, or $25,800. The weekly benefit amount is 1.9% × $20,400 = $387.60, rounded down to $387. The claimant needs the lesser of 3/13 × $11,700 = $2,700 and 6 × $387 = $2,322, and the second job paid 12 × $900 = $10,800 after the main job ended. The claimant is then out of work for 10 weeks with no earnings. Under the statute the claimant gets 9 × $387 = $3,483. Under the handbook''s words the claimant gets nothing.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/dli/unemployment_insurance/mt_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12968
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The handbook may only be summarizing the rule. The model takes the wages as an input, so mt_ui applies this reading by telling users what to enter. The years start with the first year the model computes. mt_ui_meets_requalifying_test.yaml Case 23 is this example.
+- id: us-mt:ui-requalifying-start-date
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: From what point does pay count toward the wages that Montana requires before it pays benefits in a later benefit year, the claimant's separation from work or the beginning of the earlier benefit year?
+  sources:
+  - kind: statute
+    citation: MCA 39-51-2107
+    url: https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0210/section_0070/0390-0510-0210-0070.html
+  - kind: statute
+    citation: Montana HB 726 (1991), Sec. 29, amending 39-51-2107, and Sec. 33, effective July 1, 1991, PDF pages 147-148
+    url: https://courts.mt.gov/external/leg/bills/1991/house/HB726.pdf#page=147
+  - kind: agency-practice
+    citation: U.S. Department of Labor, 2023 Comparison of State Unemployment Insurance Laws, Table 3-4, printed page 3-8, Montana row
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/monetary.pdf#page=8
+  - kind: agency-practice
+    citation: Montana Unemployment Insurance Appeals Board, agenda for January 21, 2026, issue 3 of the item on 39-51-2107, PDF page 3
+    url: https://uid.dli.mt.gov/_docs/news/January-21-2026-UIAB-Web-Agenda.v2.pdf#page=3
+  readings:
+    statute: The separation. The claimant must "perform services for remuneration following the initial separation from employment in the previous benefit year". The 1991 act struck "after the beginning of that year" and put those words in its place.
+    other: The beginning of the earlier benefit year. The Department of Labor's table lists Montana's wages, "6 x WBA; or 3/13th of HQW, whichever is less", under "Subsequent to Beginning of Preceding Benefit Year", and the text above it says "Federal law requires that an individual must have worked since the beginning of one benefit year in order to qualify for benefits in the next benefit year." The Appeals Board's agenda speaks of services "following a claim for benefits in a prior year", in stating an issue and not in a ruling.
+  example: 'All jobs are covered by Montana''s law, and pay comes in the month worked. A claimant''s main job paid $4,500 in October to December 2024 and ended on December 31, 2024. A second job paid $1,500 a month from October 2024 to March 2025. The claimant claimed for the week of Sunday, March 2, 2025, was paid benefits in that benefit year, did no work after March 2025, and files a new claim for the week of Sunday, March 1, 2026. Its base period, October 2024 to September 2025, holds $9,000, $4,500, $0 and $0, or $13,500, which meets 1.5 × $9,000. The weekly benefit amount is 1.9% × $13,500 = $256.50, rounded down to $256. The claimant needs the lesser of 3/13 × $9,000 = $2,076.93 and 6 × $256 = $1,536. The claimant is then out of work for 10 weeks with no earnings. Counting from the end of the main job, pay is 3 × $1,500 = $4,500, and the claimant gets 9 × $256 = $2,304. Counting from the beginning of the earlier benefit year, pay is at most $1,500, and the claimant gets nothing.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/dli/unemployment_insurance/mt_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12968
+  state: unreviewed
+  note: The statute-first rule in CONTRIBUTING.md settles that the count starts at a separation and not with the benefit year. It does not settle which separation is the "initial" one. The model counts from the first job loss or cut in hours that the earlier claim was based on. The words "in the previous benefit year" could also mean the first one after that year began, here the end of the second job, and then the claimant in the example would get nothing. DLI's handbook speaks of "the initial separation from work on the prior year's claim", which supports the model's choice. The Montana row reads the same in substance in the 2016 and 2023 editions; no later edition was read. Section 39-51-2107 does not state the federal requirement that the 2023 edition describes, and the model does not check it. The claimant in the example meets it, having worked in March 2025 after the earlier benefit year began. The model takes the wages as an input, so mt_ui applies this reading by telling users what to enter. The years start with the first year the model computes. mt_ui_meets_requalifying_test.yaml Case 24 is this example.
 - id: us-ri:ri-works-earned-income-disregard-unit
   program: tanf
   years:
@@ -35552,6 +36011,35 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11590
   state: open
 
+- id: us-ri:ui-requalifying-previous-claim
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: Does Rhode Island's 80 times the minimum hourly wage test for a later unemployment benefit year apply to a claimant whose earlier benefit year paid nothing?
+  sources:
+  - kind: statute
+    citation: R.I. Gen. Laws § 28-44-11(b)(2)
+    url: https://webserver.rilegislature.gov/Statutes/TITLE28/28-44/28-44-11.htm
+  - kind: guidance
+    citation: Rhode Island Department of Labor and Training, Unemployment Insurance FAQ, "What are the wage requirements?" (undated, read December 23, 2026)
+    url: https://dlt.ri.gov/individuals/unemployment-insurance/unemployment-insurance-faq
+  - kind: guidance
+    citation: Rhode Island Department of Labor and Training, Employer Handbook, PDF page 34 (amounts as of January 1, 2016)
+    url: https://dlt.ri.gov/documents/pdf/wrs/emphand.pdf#page=34
+  readings:
+    statute: 'No. The test applies to an "individual who has received benefits in a preceding benefit year". A year that paid nothing does not trigger it.'
+    other: 'Yes, as the agency''s words read. The FAQ says "if you have had a previous claim, you must have worked again since filing that claim and must have been paid taxable wages of at least eighty times the R.I. minimum hourly wage of $16, or $1,280." The handbook also says "if the claimant had a previous claim". Neither says that the earlier claim must have paid benefits.'
+  example: 'A claimant set up a benefit year on Sunday, March 23, 2025, on wages from October 2023 to September 2024. The claimant claimed no weeks and was paid no benefits, that year or before, and has done no work since it began. The claimant files again, effective Sunday, March 22, 2026, and is then out of work for 10 weeks with no earnings and no dependents. The new base period is October 2024 to September 2025. It holds $5,200 in October to December 2024 and $5,200 from January 1 to March 22, 2025, all earned and paid in those months for covered work in Rhode Island. That gives a weekly benefit amount of 3.85% × $5,200 = $200.20, rounded down to $200, and meets the base-period tests ($3,200 in one quarter, 1.5 × $5,200 = $7,800 and $6,400 in all). Under the statute there is no further test, and 10 weeks less the waiting week pay 9 × $200 = $1,800. Under the FAQ''s words, $0 is below $1,280, so the claimant gets nothing.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ri/dlt/unemployment_insurance/ri_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/ri/dlt/unemployment_insurance/ri_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12966
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The FAQ and the handbook may only be summarizing the rule. The FAQ also says "paid taxable wages" where the statute says "earned wages"; ri_ui tells users to follow the statute there too. No decision on § 28-44-11(b)(2) was found; the Board of Review's own decisions were not searched.
 - id: us-nj:cdcc-statutory-income-ceilings
   program: child-and-dependent-care-credit
   years:

@@ -96,3 +96,61 @@
     # TAXSIM's State credit is 139.40 = 5% x 2,788.06; 0.032 x 2,788.06.
     # Worksheet 19C would use 18B line 2 (3,000) and give 96.00.
     md_local_poverty_line_credit: 89.22
+
+- name: Montgomery County family, credit at the flat rate (2026)
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 10_000
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        eitc: 200
+        md_taxable_income: 15_000
+        md_must_file: true
+        is_eligible_md_poverty_line_credit: true
+    households:
+      household:
+        members: [parent, child]
+        state_code_str: MD
+        county_str: MONTGOMERY_COUNTY_MD
+  output:
+    # County tax: 15,000 * 0.032 = 480. Local EITC: 200 * 10 * 0.032 = 64.
+    # Credit: min(10,000 * 0.032, 480 - 64) = 320
+    md_local_poverty_line_credit: 320
+    # 480 - 64 - 320 = 96
+    md_local_income_tax_before_refundable_credits: 96
+
+- name: Montgomery County family, credit at the lowest marginal rate (2027)
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 10_000
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        eitc: 200
+        md_taxable_income: 15_000
+        md_must_file: true
+        is_eligible_md_poverty_line_credit: true
+    households:
+      household:
+        members: [parent, child]
+        state_code_str: MD
+        county_str: MONTGOMERY_COUNTY_MD
+  output:
+    # County tax: 15,000 * 0.027 = 405. Local EITC: 200 * 10 * 0.027 = 54.
+    # Credit: min(10,000 * 0.027, 405 - 54) = 270
+    md_local_poverty_line_credit: 270
+    # 405 - 54 - 270 = 81
+    md_local_income_tax_before_refundable_credits: 81
