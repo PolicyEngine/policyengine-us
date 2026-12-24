@@ -16,5 +16,5 @@ class nh_fanf_countable_income_for_eligibility(Variable):
 
     adds = [
         "nh_fanf_countable_earned_income_for_eligibility",
-        "tanf_gross_unearned_income",
+        "nh_fanf_gross_unearned_income",
     ]

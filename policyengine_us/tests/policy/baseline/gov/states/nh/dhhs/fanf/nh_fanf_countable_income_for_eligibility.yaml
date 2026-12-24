@@ -12,6 +12,91 @@
     # 640 + 200 = 840
     nh_fanf_countable_income_for_eligibility: 840
 
+- name: SSI counts for a parent and is excluded for a dependent child.
+  period: 2026-03
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        ssi:
+          2026-03: 600
+      child:
+        age:
+          2026: 16
+        ssi:
+          2026-04: 600
+    spm_units:
+      unit:
+        members: [parent, child]
+    tax_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: NH
+  output:
+    # He-W 654.04(c)-(d): $600 of parent SSI counts in March. April has $0
+    # countable income because the only income is the child's $600 SSI.
+    nh_fanf_countable_income_for_eligibility:
+      2026-03: 600
+      2026-04: 0
+    nh_fanf_countable_income:
+      2026-03: 600
+      2026-04: 0
+
+- name: A dependent outside secondary school turns 18 in June.
+  period: 2026-05
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+      child:
+        age: {2026: 18}
+        monthly_age: {2026-05: 17, 2026-06: 18}
+        ssi: {2026-05: 600, 2026-06: 600}
+    tax_units:
+      unit:
+        members: [parent, child]
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: NH}
+  output:
+    # All $600 is excluded at 17 and counts at 18.
+    nh_fanf_countable_income_for_eligibility: {2026-05: 0, 2026-06: 600}
+    nh_fanf_countable_income: {2026-05: 0, 2026-06: 600}
+
+- name: A parent receives both SSI and Social Security.
+  period: 2026-03
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        social_security: {2026: 3_600}
+        ssi: {2026-03: 600}
+      child:
+        age: {2026: 9}
+    tax_units:
+      unit:
+        members: [parent, child]
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: NH}
+  output:
+    # $3,600 / 12 + $600 = $900 for both tests.
+    nh_fanf_countable_income_for_eligibility: 900
+    nh_fanf_countable_income: 900
+
 - name: A young head of household keeps countable wages even while in school.
   period: 2026-03
   input:

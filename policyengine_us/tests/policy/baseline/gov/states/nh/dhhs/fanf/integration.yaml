@@ -109,7 +109,7 @@
     nh_fanf_eligible: false
     nh_fanf: 0
 
-- name: Case 5, SSI recipient excluded from income.
+- name: Case 5, a parent's SSI exceeds the payment standard.
   period: 2024-01
   input:
     people:
@@ -127,10 +127,11 @@
         members: [person1, person2]
         state_code: NH
   output:
-    # SSI excluded
-    nh_fanf_countable_income: 0
-    nh_fanf_eligible: true
-    nh_fanf: 1_022
+    # He-W 654.04(c)-(d): all $10,000 of the parent's monthly SSI counts.
+    # $10,000 exceeds the $1,022 standard, so the grant is $0.
+    nh_fanf_countable_income: 10_000
+    nh_fanf_eligible: false
+    nh_fanf: 0
 
 - name: Case 6, earned and unearned income combined.
   period: 2024-01
