@@ -20,7 +20,14 @@ metadata:
       href: https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2023/Resident-Booklet.pdf#page=23
     - title: 2024 Maryland Income Tax Instructions - Local Tax Rate Chart
       href: https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2024/Resident-Booklet.pdf#page=25
-# Progressive counties have 0 rate here; their tax is calculated separately
+    - title: Maryland Department of Legislative Services, local income tax rates by county
+      href: https://dls.maryland.gov/pubs/prod/NoPblTabPDF/CountyTaxRates.pdf#page=2
+    - title: Maryland Department of Legislative Services, Issue Papers for the 2027 Legislative Session
+      href: https://dls.maryland.gov/pubs/prod/RecurRpt/Issue_papers_2027_Legislative_Session.pdf#page=185
+    - title: Montgomery County Council Resolution 20-1121 (adopted May 13, 2026), action 1
+      href: https://apps.montgomerycountymd.gov/ccllims/DownloadFilePage?FileName=12808_1_26787_Resolution_20-1121_Adopted_20260513.pdf#page=2
+# Counties with graduated rates (Anne Arundel, Frederick and, from 2027,
+# Montgomery) have a 0 rate here; their tax is calculated separately.
 ANNE_ARUNDEL_COUNTY_MD:
   2021-01-01: 0
 FREDERICK_COUNTY_MD:
@@ -46,6 +53,7 @@ CECIL_COUNTY_MD:
   2023-01-01: 0.028
   2024-01-01: 0.0275
   2025-01-01: 0.0274
+  2027-01-01: 0.0272
 CHARLES_COUNTY_MD:
   2021-01-01: 0.0303
 DORCHESTER_COUNTY_MD:
@@ -63,6 +71,8 @@ KENT_COUNTY_MD:
   2026-01-01: 0.033
 MONTGOMERY_COUNTY_MD:
   2021-01-01: 0.032
+  # gov.local.md.montgomery_county.tax.income.rates applies from this date.
+  2027-01-01: 0
 PRINCE_GEORGE_S_COUNTY_MD:
   2021-01-01: 0.032
 QUEEN_ANNE_S_COUNTY_MD:
