@@ -10,4 +10,8 @@ class dc_tanf_countable_earned_income(Variable):
     defined_for = StateCode.DC
     reference = "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.11"
 
-    adds = ["dc_tanf_earned_income_after_disregard_person"]
+    def formula(spm_unit, period, parameters):
+        person = spm_unit.members
+        excluded = person("dc_tanf_excluded_student_age_dependent", period)
+        earned_income = person("dc_tanf_earned_income_after_disregard_person", period)
+        return spm_unit.sum(earned_income * ~excluded)
