@@ -1195,7 +1195,7 @@ def test_dc_power_and_gac_count_as_public_assistance(year):
     for name in ("dc_power", "dc_gac"):
         holders = [source for source in CENSUS_SOURCES if name in lists[source]]
         assert holders == ["public_assistance"], name
-    assert "dc_power" in cbo_lists(year)["means_tested_transfers"]
+        assert name in cbo_lists(year)["means_tested_transfers"], name
 
 
 @pytest.mark.parametrize("year", YEARS)
