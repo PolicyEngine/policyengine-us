@@ -87,6 +87,57 @@
   # 1,400.10 + 599.91 = 2,000.01.
   output: {tn_ff_resources_eligible: false}
 
+- name: Vehicle lien reduces equity to the exemption
+  period: 2026-01
+  input: {state_code: TN, household_vehicles_value: 9000, household_vehicles_debt: 4400}
+  # 9,000 - 4,400 - 4,600 = 0.
+  output: {tn_ff_countable_resources: 0, tn_ff_resources_eligible: true}
+
+- name: Land counts net of secured debt
+  period: 2026-01
+  input: {state_code: TN, household_other_real_estate_value: 5000, household_other_real_estate_debt: 2000}
+  # 5,000 - 2,000 = 3,000.
+  output: {tn_ff_countable_resources: 3000, tn_ff_resources_eligible: false}
+
+- name: Income-producing rental property counts
+  period: 2026-01
+  input: {state_code: TN, household_rental_property_equity: 3000}
+  # 3,000 rental equity + 0 other resources.
+  output: {tn_ff_countable_resources: 3000, tn_ff_resources_eligible: false}
+
+- name: Underwater assets cannot reduce cash
+  period: 2026-01
+  input:
+    state_code: TN
+    spm_unit_cash_assets: 2000
+    household_vehicles_equity: -4000
+    household_other_real_estate_equity: -3000
+  # 2,000 + 0 + 0 = 2,000.
+  output: {tn_ff_countable_resources: 2000, tn_ff_resources_eligible: true}
+
+- name: Current reports override debt estimates without affecting earlier years
+  period: 2026-01
+  input:
+    state_code: {2025: TN, 2026: TN}
+    household_vehicles_value: {2025: 9000, 2026: 9000}
+    household_vehicles_debt: {2025: 1000, 2026: 1000}
+    household_vehicles_equity: {2026: 0}
+    household_other_real_estate_value: {2025: 5000, 2026: 5000}
+    household_other_real_estate_equity: {2026: 1000}
+  # 2025 has 9,000 - 1,000 - 4,600 + 5,000. In 2026 use 0 + 1,000.
+  output:
+    tn_ff_countable_resources: {2025-12: 8400, 2026-01: 1000}
+
+- name: Separate rental and land balances net of liens
+  period: 2026-01
+  input:
+    state_code: TN
+    household_rental_property_value: 5000
+    household_rental_property_debt: 3800
+    household_other_real_estate_equity: 900
+  # 5,000 - 3,800 + 900 = 2,100.
+  output: {tn_ff_countable_resources: 2100, tn_ff_resources_eligible: false}
+
 - name: Resource parameters start in November 2008
   period: 2008-11
   input:
