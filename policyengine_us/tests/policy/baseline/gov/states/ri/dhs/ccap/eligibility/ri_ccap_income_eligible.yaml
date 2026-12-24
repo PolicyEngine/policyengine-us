@@ -286,3 +286,26 @@
     ri_ccap_income_eligible:
       2027-01: [true, true]
       2027-02: [false, false]
+
+- name: Case 13, a new applicant qualifies at the 200 percent limit.
+  period: 2024
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 5}
+      person3: {age: 3}
+      person4: {age: 30}
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+        ri_ccap_countable_income:
+          2024-07: 5_200
+          2024-08: 5_200.01
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: RI}
+  output:
+    # The four-person guideline is exactly $31,200 ÷ 12 = $2,600 per month.
+    # Entry includes equality at $2,600 × 200% = $5,200.
+    ri_ccap_income_eligible:
+      2024-07: true
+      2024-08: false

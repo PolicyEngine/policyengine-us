@@ -16681,6 +16681,9 @@ candidates:
   - kind: statute
     citation: 2022 R.I. Public Laws ch. 231, art. 13 § 1, R.I. Gen. Laws § 40-5.2-20(f)(2)
     url: https://webserver.rilegislature.gov/PublicLaws/law22/law22231-13.htm
+  - kind: statute
+    citation: 2026 R.I. Public Laws ch. 84, art. 10 §§ 6 and 12, R.I. Gen. Laws § 40-5.2-20(g)(2)
+    url: https://webserver.rilegislature.gov/PublicLaws/law26/law26084-10.htm
   - kind: regulation
     citation: 2015 CCAP rule § 0850.02.04(A)(1)(b), (c), and (f)
     url: https://risos-apa-production-public.s3.amazonaws.com/DHS/8081.pdf#page=21
@@ -16694,7 +16697,8 @@ candidates:
     citation: 2026 CCAP rule § 4.6.1(A)(1)(a)(1), (2), and (5)
     url: https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_13468_20260522112045640.pdf#page=33
   readings:
-    statute: Continue eligibility through 225% of the federal poverty guideline and through 300% from July 1, 2022.
+    statute: Continue eligibility through 225% of the federal poverty guideline, through 300% from July 1, 2022,
+      and through 325% from January 1, 2027.
     other: Deny continuation at equality under the rule's below and reach clauses, even though its above clause
       describes losing eligibility only after income exceeds the ceiling.
   pe_us:
@@ -16704,7 +16708,10 @@ candidates:
     - policyengine_us/variables/gov/states/ri/dhs/ccap/eligibility/ri_ccap_income_eligible.py
     prs: []
   state: unreviewed
-  note: The income screen uses the inclusive statutory ceiling when the model receives the enrollment input.
+  note: The income screen uses the inclusive statutory ceiling when the model receives the enrollment input. The
+    model applies the same reading at 325% from January 2027. The years stop at 2026 because the June 2026 rule
+    states only the 300% ceiling, and no rule carrying the 325% ceiling has been found; extend them if the rule
+    for 2027 keeps the below and reach clauses.
 - id: us-ri:liheap-income-floor-vs-smi-limit
   program: liheap
   years:
