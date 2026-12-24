@@ -941,3 +941,314 @@
         state_code: TX
   output:
     tip_income_deduction: 10000
+
+- name: A sole proprietor deducts tips up to profit after self-employment tax.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    filing_status: SINGLE
+    tip_income_deduction_ssn_requirement_met: true
+    treasury_tipped_occupation_code: 102
+    self_employment_income: 1_000
+    tip_income: 1_800
+  output:
+    # 1,000 - (1,000 × 92.35% × 15.3% / 2) = 929.35.
+    tip_income_deduction: 929.35
+
+- name: Small wages add only their own amount to tips of unknown source.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    filing_status: SINGLE
+    tip_income_deduction_ssn_requirement_met: true
+    treasury_tipped_occupation_code: 102
+    self_employment_income: 1_000
+    tip_income: 1_800
+    employment_income: 100
+  output:
+    # 100 + 929.35 = 1,029.35.
+    tip_income_deduction: 1_029.35
+
+- name: A farm and a Schedule C business share the deduction for self-employment tax.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    filing_status: SINGLE
+    tip_income_deduction_ssn_requirement_met: true
+    treasury_tipped_occupation_code: 102
+    self_employment_income: 100
+    farm_operations_income: 500
+    tip_income: 1_000
+  output:
+    # 600 - (600 × 92.35% × 15.3% / 2) = 557.61.
+    tip_income_deduction: 557.61
+
+- name: A specified service loss alone leaves no profit.
+  period: 2025
+  input:
+    filing_status: SINGLE
+    tip_income_deduction_ssn_requirement_met: true
+    treasury_tipped_occupation_code: 102
+    sstb_self_employment_income: -500
+    tip_income: 800
+  output:
+    # max(0, -500) = 0.
+    tip_income_deduction: 0
+
+- name: A specified service loss does not offset another business's profit.
+  period: 2025
+  input:
+    filing_status: SINGLE
+    tip_income_deduction_ssn_requirement_met: true
+    treasury_tipped_occupation_code: 102
+    sstb_self_employment_income: -500
+    self_employment_income: 300
+    tip_income: 800
+  output:
+    # 300 + max(0, -500) = 300. Combined earnings are negative.
+    tip_income_deduction: 300
+
+- name: Wages can cover all tips of unknown source.
+  period: 2026
+  input:
+    filing_status: SINGLE
+    tip_income_deduction_ssn_requirement_met: true
+    treasury_tipped_occupation_code: 102
+    employment_income: 60_000
+    self_employment_income: 100
+    tip_income: 3_000
+  output:
+    # min(3,000, 60,000 + 100) = 3,000.
+    tip_income_deduction: 3_000
+
+- name: An S corporation loss does not cancel partnership profit.
+  period: 2026
+  input:
+    filing_status: SINGLE
+    tip_income_deduction_ssn_requirement_met: true
+    treasury_tipped_occupation_code: 102
+    self_employment_income: 100
+    partnership_income: 1_000
+    s_corp_income: -1_000
+    tip_income: 1_000
+  output:
+    # min(1,000, 100 + 1,000 + 0) = 1,000.
+    tip_income_deduction: 1_000
+
+- name: A combined partnership and S corporation amount counts once.
+  period: 2026
+  input:
+    filing_status: SINGLE
+    tip_income_deduction_ssn_requirement_met: true
+    treasury_tipped_occupation_code: 102
+    self_employment_income: 100
+    partnership_s_corp_income: 1_000
+    tip_income: 1_000
+  output:
+    # min(1,000, 100 + 1,000) = 1,000.
+    tip_income_deduction: 1_000
+
+- name: A partnership's net earnings are part of its income.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    filing_status: SINGLE
+    tip_income_deduction_ssn_requirement_met: true
+    treasury_tipped_occupation_code: 102
+    partnership_income: 1_000
+    partnership_self_employment_net_earnings: 1_000
+    tip_income: 1_800
+  output:
+    # 1,000 - 70.65 = 929.35. The K-1 amounts overlap.
+    tip_income_deduction: 929.35
+
+- name: The salon owner in regulation example 1 reaches the annual cap.
+  period: 2025
+  input:
+    filing_status: SINGLE
+    tip_income_deduction_ssn_requirement_met: true
+    treasury_tipped_occupation_code: 102
+    self_employment_income: 60_000
+    tip_income: 30_000
+  output:
+    # 70,000 + 30,000 - 40,000 = 60,000. Even after SE tax, net exceeds 25,000.
+    tip_income_deduction: 25_000
+
+- name: Tips below net profit count in full.
+  period: 2025
+  input:
+    filing_status: SINGLE
+    tip_income_deduction_ssn_requirement_met: true
+    treasury_tipped_occupation_code: 102
+    self_employment_income: 100
+    tip_income: 99
+  output:
+    # min(99, 100) = 99. Earnings are below the SE tax threshold.
+    tip_income_deduction: 99
+
+- name: The business limit precedes the annual cap and phase-out.
+  period: 2025
+  input:
+    filing_status: SINGLE
+    tip_income_deduction_ssn_requirement_met: true
+    treasury_tipped_occupation_code: 102
+    self_employment_income: 20_000
+    self_employment_tax_ald_person: 1_400
+    tip_income: 30_000
+    adjusted_gross_income: 151_000
+  output:
+    # min(25,000, 20,000 - 1,400) - 100 = 18,500.
+    tip_income_deduction: 18_500
+
+- name: Tips from a business that breaks even contribute zero
+  period: 2025
+  input:
+    age: 40
+    filing_status: SINGLE
+    ssn_card_type: CITIZEN
+    is_self_employed: true
+    self_employment_income: 0
+    tip_income: 1_000
+    treasury_tipped_occupation_code: 102
+  output:
+    # Section 224(c): min(1,000, 0) = 0, leaving all 1,000 above the limit.
+    tip_income_deduction: 0
+
+- name: A business loss leaves a spouse's employee tips deductible
+  period: 2026
+  input:
+    people:
+      employee:
+        age: 40
+        ssn_card_type: CITIZEN
+        employment_income: 60_000
+        tip_income: 4_000
+        treasury_tipped_occupation_code: 102
+      proprietor:
+        age: 39
+        ssn_card_type: CITIZEN
+        self_employment_income: -100
+        tip_income: 3_000
+        treasury_tipped_occupation_code: 102
+    marital_units:
+      marital_unit:
+        members: [employee, proprietor]
+    tax_units:
+      tax_unit:
+        members: [employee, proprietor]
+    households:
+      household:
+        members: [employee, proprietor]
+        state_code: TX
+  output:
+    # Schedule 1-A lines 4a–8: 4,000 + min(3,000, max(0, -100)) = 4,000.
+    tip_income_deduction: 4_000
+
+- name: Allocable Schedule 1 deductions reduce the business tips limit
+  period: 2025
+  input:
+    age: 40
+    filing_status: SINGLE
+    ssn_card_type: CITIZEN
+    self_employment_income: 1_000
+    self_employment_tax_ald_person: 70
+    self_employed_health_insurance_ald_person: 80
+    self_employed_pension_contribution_ald_person: 100
+    tip_income: 1_800
+    treasury_tipped_occupation_code: 102
+  output:
+    # Form 1040 instructions p. 104: min(1,800, 1,000 - 70 - 80 - 100) = 750.
+    tip_income_deduction: 750
+
+- name: Unrelated wages do not raise the limit on reported business tips.
+  period: 2026
+  input:
+    filing_status: SINGLE
+    tip_income_deduction_ssn_requirement_met: true
+    treasury_tipped_occupation_code: 102
+    employment_income: 60_000
+    self_employment_income: 100
+    tip_income: 3_000
+    self_employment_tip_income: 3_000
+  output:
+    # min(3,000, 100) = 100. No SE tax applies.
+    tip_income_deduction: 100
+
+- name: The model computes the deductible tax even when the proprietor has wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    filing_status: SINGLE
+    tip_income_deduction_ssn_requirement_met: true
+    treasury_tipped_occupation_code: 102
+    employment_income: 60_000
+    self_employment_income: 1_000
+    tip_income: 1_800
+    self_employment_tip_income: 1_800
+  output:
+    # 1,000 - (1,000 × 92.35% × 15.3% / 2) = 929.35.
+    tip_income_deduction: 929.35
+
+- name: Only the business portion is limited.
+  period: 2025
+  input:
+    filing_status: SINGLE
+    tip_income_deduction_ssn_requirement_met: true
+    treasury_tipped_occupation_code: 102
+    employment_income: 45_000
+    self_employment_income: 4_000
+    tip_income: 10_000
+    self_employment_tip_income: 8_000
+    self_employment_tax_ald_person: 300
+    self_employed_health_insurance_ald_person: 500
+    self_employed_pension_contribution_ald_person: 200
+  output:
+    # 2,000 + min(8,000, 4,000 - 300 - 500 - 200) = 5,000.
+    tip_income_deduction: 5_000
+
+- name: Reported business tips can use both profitable businesses.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    filing_status: SINGLE
+    tip_income_deduction_ssn_requirement_met: true
+    treasury_tipped_occupation_code: 102
+    employment_income: 5_000
+    self_employment_income: 100
+    farm_operations_income: 500
+    tip_income: 1_000
+    self_employment_tip_income: 800
+  output:
+    # 200 + min(800, 600 - 42.39) = 757.61.
+    tip_income_deduction: 757.61
+
+- name: An explicit zero leaves the spouse's omitted split independent.
+  period: 2026
+  input:
+    people:
+      employee:
+        age: 40
+        ssn_card_type: CITIZEN
+        self_employment_income: -100
+        tip_income: 1_200
+        self_employment_tip_income: 0
+        treasury_tipped_occupation_code: 102
+      proprietor:
+        age: 39
+        ssn_card_type: CITIZEN
+        self_employment_income: 100
+        tip_income: 1_000
+        treasury_tipped_occupation_code: 102
+    marital_units:
+      couple:
+        members: [employee, proprietor]
+    tax_units:
+      unit:
+        members: [employee, proprietor]
+    households:
+      household:
+        members: [employee, proprietor]
+        state_code: TX
+  output:
+    # 1,200 employee tips + min(1,000, 100) = 1,300.
+    tip_income_deduction: 1_300
