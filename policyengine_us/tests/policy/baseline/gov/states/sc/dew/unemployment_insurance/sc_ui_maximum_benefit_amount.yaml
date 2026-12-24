@@ -41,3 +41,16 @@
     sc_ui_base_period_wages: 16_000
   output:
     sc_ui_maximum_benefit_amount: 4_000
+
+# Wages carried to a later year can hold a fraction of a cent. They count as their
+# nearest cent, as in the eligibility tests: $4,454.996 as $4,455.00, / 3 = $1,485, and
+# $4,454.994 as $4,454.99, / 3 = $1,484.997, rounded down to $1,484. 20 * $76 = $1,520.
+- name: Base period wages with a fraction of a cent at the $4,455 minimum
+  period: 2026
+  input:
+    state_code: [SC, SC]
+    sc_ui_high_quarter_wages: [2_000, 2_000]
+    sc_ui_base_period_wages: [4_454.996, 4_454.994]
+  output:
+    sc_ui_monetarily_eligible: [true, false]
+    sc_ui_maximum_benefit_amount: [1_485, 1_484]

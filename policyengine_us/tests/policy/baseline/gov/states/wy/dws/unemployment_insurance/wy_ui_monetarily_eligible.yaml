@@ -332,3 +332,27 @@
   output:
     # 1.4 x 4,096.45 = 5,735.03, above the 4,900 minimum.
     wy_ui_monetarily_eligible: [true, false]
+
+- name: Base-period wages with a fraction of a cent at the $4,900 minimum
+  period: 2026
+  input:
+    state_code: [WY, WY]
+    wy_ui_high_quarter_wages: [2_500, 2_500]
+    wy_ui_base_period_wages: [4_899.996, 4_899.994]
+  output:
+    # $4,899.996 counts as $4,900.00, the minimum on January 1, 2026, and $4,899.994 as
+    # $4,899.99. Both are above 1.4 x 2,500 = 3,500.
+    wy_ui_monetarily_eligible: [true, false]
+
+- name: Wages since an earlier benefit year with a fraction of a cent at 8 times the WBA
+  period: 2026
+  input:
+    state_code: [WY, WY]
+    wy_ui_high_quarter_wages: [6_825, 6_825]
+    wy_ui_base_period_wages: [13_650, 13_650]
+    wy_ui_received_benefits_in_prior_benefit_year: [true, true]
+    wy_ui_wages_since_prior_benefit_year: [2_183.996, 2_183.994]
+  output:
+    # WBA = 0.04 x 6,825 = 273; 8 x 273 = 2,184. $2,183.996 counts as $2,184.00 and
+    # $2,183.994 as $2,183.99.
+    wy_ui_monetarily_eligible: [true, false]

@@ -65,3 +65,13 @@
     people:
       person1:
         az_ui_weekly_benefit_amount: 320
+
+# $7,987.50 ÷ 25 = $319.50, which rounds to $320. $7,987.4971 counts as $7,987.50, and
+# $7,987.494 as $7,987.49, which gives $319.4996 and rounds to $319.
+- name: Highest-quarter wages with a fraction of a cent at a half dollar
+  period: 2026
+  input:
+    state_code: [AZ, AZ]
+    az_ui_high_quarter_wages: [7_987.4971, 7_987.494]
+  output:
+    az_ui_weekly_benefit_amount: [320, 319]

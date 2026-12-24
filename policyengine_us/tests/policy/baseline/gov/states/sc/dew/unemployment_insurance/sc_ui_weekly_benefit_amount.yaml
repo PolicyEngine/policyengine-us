@@ -70,3 +70,13 @@
     sc_ui_high_quarter_wages: 9_100
   output:
     sc_ui_weekly_benefit_amount: 350
+
+# $5,200 / 26 = $200 exactly. $5,199.996 counts as $5,200.00, and $5,199.994 as
+# $5,199.99, which gives $199.9996, rounded down to $199.
+- name: High quarter wages with a fraction of a cent at a whole-dollar benefit
+  period: 2026
+  input:
+    state_code: [SC, SC]
+    sc_ui_high_quarter_wages: [5_199.996, 5_199.994]
+  output:
+    sc_ui_weekly_benefit_amount: [200, 199]

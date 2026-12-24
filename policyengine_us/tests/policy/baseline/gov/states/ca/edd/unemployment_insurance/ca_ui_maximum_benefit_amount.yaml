@@ -70,3 +70,15 @@
   output:
     ca_ui_monetarily_eligible: false
     ca_ui_maximum_benefit_amount: 0
+
+# Wages with a fraction of a cent count as their nearest cent: $6,018.0005 as $6,018.00,
+# / 2 = $3,009, and $6,018.008 as $6,018.01, / 2 = $3,009.005, rounded up to $3,010.
+# Both are below 26 * $116 = $3,016.
+- name: Base-period wages with a fraction of a cent at a whole-dollar maximum
+  period: 2026
+  input:
+    state_code: [CA, CA]
+    ca_ui_high_quarter_wages: [3_000, 3_000]
+    ca_ui_base_period_wages: [6_018.0005, 6_018.008]
+  output:
+    ca_ui_maximum_benefit_amount: [3_009, 3_010]

@@ -19,7 +19,9 @@
     la_ui_high_quarter_wages: [600.25, 600.25]
     la_ui_base_period_wages: [1_200, 1_199.99]
   output:
-    # 1.5 x $600.25 = $900.38, so only the $1,200 minimum decides.
+    # 1.5 x $600.25 = $900.38, so only the $1,200 minimum decides. Single precision got
+    # both right too. The case pins the minimum, which no other case in this file does
+    # with whole cents.
     la_ui_meets_base_period_test: [true, false]
 
 - name: Base wages with a fraction of a cent at the $1,200 minimum

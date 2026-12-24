@@ -54,7 +54,7 @@
     # 7,799.99 < 1.5 x 5,200 = 7,800, so not monetarily eligible.
     ut_ui_max_weeks: 0
 
-- name: Wages above $41,943 with cents, exactly at 26 weeks and one cent less
+- name: Wages above $65,536 with cents, exactly at 26 weeks and one cent less
   period: 2026
   input:
     state_code: [UT, UT]

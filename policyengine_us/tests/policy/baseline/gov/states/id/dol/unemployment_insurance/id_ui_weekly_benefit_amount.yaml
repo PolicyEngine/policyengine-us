@@ -22,3 +22,12 @@
     id_ui_high_quarter_wages: 20000
   output:
     id_ui_weekly_benefit_amount: 624
+- name: High-quarter wages with a fraction of a cent at a whole-dollar benefit
+  # $3042 / 26 = $117 exactly. $3041.9976 counts as $3042.00, and $3041.994 as
+  # $3041.99, which gives $116.9996, rounded down to $116.
+  period: 2026
+  input:
+    state_code: [ID, ID]
+    id_ui_high_quarter_wages: [3041.9976, 3041.994]
+  output:
+    id_ui_weekly_benefit_amount: [117, 116]

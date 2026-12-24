@@ -49,3 +49,17 @@
     state_code: GA
   output:
     ga_ui_maximum_benefit_amount: 0
+
+# $2,310 / 4 = $577.50 = 10.5 * $55, which rounds up to 11 * $55 = $605. $2,309.9998
+# counts as $2,310.00, and $2,309.994 as $2,309.99, which gives 10.49995 weeks and
+# 10 * $55 = $550. The two quarters' wages / 42 = $55 at most, so both get the $55 minimum.
+- name: Base-period wages with a fraction of a cent at half a week
+  period: 2026
+  input:
+    state_code: [GA, GA]
+    ga_ui_high_quarter_wages: [1_155, 1_155]
+    ga_ui_second_high_quarter_wages: [1_155, 1_154.99]
+    ga_ui_base_period_wages: [2_309.9998, 2_309.994]
+    ga_ui_quarters_with_wages: [2, 2]
+  output:
+    ga_ui_maximum_benefit_amount: [605, 550]

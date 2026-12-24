@@ -69,3 +69,14 @@
       claimant:
         # floor($30,000 / 100) = $300, capped at the 2025 maximum of $275.
         la_ui_weekly_benefit_amount: 275
+
+- name: Base wages with a fraction of a cent at a whole-dollar benefit
+  period: 2026
+  input:
+    state_code: [LA, LA]
+    la_ui_high_quarter_wages: [3_000, 3_000]
+    la_ui_base_period_wages: [8_099.9976, 8_099.994]
+  output:
+    # $8,099.9976 counts as $8,100.00, / 100 = $81. $8,099.994 counts as $8,099.99,
+    # which gives $80.9999, rounded down to $80.
+    la_ui_weekly_benefit_amount: [81, 80]
