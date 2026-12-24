@@ -18356,8 +18356,8 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10164
   state: unreviewed
-  note: 'The model follows the RSS rule (NOTE in oh_rss.py); integration.yaml Case 13 pins it. The reading decides
-    the result only when medicaid_enrolled is entered: computed Medicaid and the SSI resource test both combine
+  note: 'The model follows the RSS rule (NOTE in oh_rss.py); integration.yaml Case 13 pins it. Case 13 supplies
+    oh_rss_medicaid_eligible. Computed ABD Medicaid and the SSI resource test both combine
     the couple''s resources, and integration.yaml Case 14 pays [0, 0].'
 - id: us-oh:rss-recipient-of-ssi-or-social-security
   program: ssi-state-supplement
