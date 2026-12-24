@@ -359,3 +359,91 @@
     la_general_relief_eligible: true
     la_general_relief_base_amount: 61.52
     la_general_relief: 61.52
+
+- name: Married family with separate filers and an adult child, spouses not identified
+  period: 2026-06
+  input:
+    people:
+      head:
+        age: {2026: 40}
+      spouse:
+        age: {2026: 40}
+      adult_child:
+        age: {2026: 25}
+    families:
+      family:
+        members: [head, spouse, adult_child]
+        is_married: {2026: true}
+    tax_units:
+      head_tax_unit:
+        members: [head]
+      spouse_tax_unit:
+        members: [spouse]
+      child_tax_unit:
+        members: [adult_child]
+    spm_units:
+      spm_unit:
+        members: [head, spouse, adult_child]
+        la_general_relief_recipient: {2026: false}
+        la_general_relief_net_income: {2026: 3_600} # $300 per month
+    households:
+      household:
+        members: [head, spouse, adult_child]
+        in_la: {2026: true}
+  output:
+    # All three adults are eligible, so both spouses are, whichever two they are.
+    # ABP 392 (Rev. 05/2026), p. 4: $375 limit for two. Applicants get the full $375.
+    la_general_relief_spouse_case: true
+    la_general_relief_net_income_limit: 375
+    la_general_relief_eligible: true
+    la_general_relief_base_amount: 375
+    la_general_relief: 375
+
+- name: Couple does not make a relative's separate home a two-person case
+  period: 2026-06
+  input:
+    people:
+      head:
+        age: {2026: 40}
+      spouse:
+        age: {2026: 40}
+      adult_child:
+        age: {2026: 25}
+      dependent_student:
+        age: {2026: 20}
+        is_full_time_student: {2026: true}
+      grandparent:
+        age: {2026: 65}
+    families:
+      family:
+        members: [head, spouse, adult_child, dependent_student, grandparent]
+    tax_units:
+      couple_tax_unit:
+        members: [head, spouse, dependent_student]
+      child_tax_unit:
+        members: [adult_child]
+      grandparent_tax_unit:
+        members: [grandparent]
+    spm_units:
+      couple_home:
+        members: [head, spouse, adult_child]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 0}
+      grandparent_home:
+        members: [dependent_student, grandparent]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 0}
+    households:
+      couple_household:
+        members: [head, spouse, adult_child]
+        in_la: {2026: true}
+      grandparent_household:
+        members: [dependent_student, grandparent]
+        in_la: {2026: true}
+  output:
+    # GR 44-203: the couple are two and the grandparent is one.
+    # GR 44-301 budgets are $375 for two and $221 for one. $0 net income is below $201.
+    la_general_relief_spouse_case: [true, false]
+    la_general_relief_net_income_limit: [775, 621]
+    la_general_relief_base_amount: [375, 221]
+    la_general_relief: [375, 221]

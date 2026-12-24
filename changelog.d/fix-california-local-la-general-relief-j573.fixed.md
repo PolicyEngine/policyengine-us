@@ -1,1 +1,1 @@
-Apply the $775 monthly income limit and $774 grant phase-out endpoint to Los Angeles County General Relief recipients when both spouses qualify.
+Apply the $775 monthly income limit and $774 grant phase-out endpoint to Los Angeles County General Relief recipients when both spouses qualify, and use the two-person limits and grant only when both members of a couple qualify, including couples who file separately or live with other adults.
