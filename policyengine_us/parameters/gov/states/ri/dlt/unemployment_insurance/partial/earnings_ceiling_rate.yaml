@@ -1,0 +1,12 @@
+description: Rhode Island pays no partial unemployment benefits for a week in which remuneration equals or exceeds this share of the weekly benefit rate under the Unemployment Insurance program.
+values:
+  2021-05-23: 1.5
+  2029-07-01: 1
+metadata:
+  unit: /1
+  label: Rhode Island UI partial earnings ceiling rate
+  reference:
+    - title: R.I. Gen. Laws § 28-42-3(26)(ii)-(iii)
+      href: https://webserver.rilegislature.gov/Statutes/TITLE28/28-42/28-42-3.htm
+    - title: RI DLT Unemployment Insurance Benefit Rights, November 2025
+      href: https://dlt.ri.gov/sites/g/files/xkgbur571/files/2025-11/FINAL%20UI%20Benefit%20Rights%20-%20Nov.%202025.pdf#page=2

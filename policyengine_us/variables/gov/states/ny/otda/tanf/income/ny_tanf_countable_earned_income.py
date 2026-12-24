@@ -14,7 +14,7 @@ class ny_tanf_countable_earned_income(Variable):
     )
 
     def formula(person, period, parameters):
-        gross_earned = person("tanf_gross_earned_income", period)
+        gross_earned = person("ny_tanf_gross_earned_income", period)
         p = parameters(period).gov.states.ny.otda.tanf
         flat = p.income.earned_income_deduction.flat
         rate = p.income.earned_income_deduction.percent

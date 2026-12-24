@@ -6,8 +6,11 @@ metadata:
   period: month
   label: Massachusetts MassHealth monthly premium family cap
   reference:
-    - title: 130 CMR 506.011 - MassHealth Premium Formulas and Monthly Premiums
-      href: https://www.law.cornell.edu/regulations/massachusetts/130-CMR-506-011
+    - title: 130 CMR 506.011(B)(3) - Family Assistance for Children Premium Formula (2023)
+      href: https://www.mass.gov/doc/eligibility-letter-245-updates-to-130-cmr-501000-masshealth-general-policies-130-cmr-505000-masshealth-coverage-types-and-130-cmr-506000-masshealth-financial-requirements-0/download#page=69
+    - title: "MassHealth Eligibility Operations Memo 25-18 (December 2025) #page 1-2"
+      href: https://www.mass.gov/doc/eom-25-18-increase-in-premium-billing-amounts-for-2026-and-future-annual-premium-billing-amount-changes-beginning-in-2027-0/download#page=1
+# EOM 25-18 increases the premium amounts by 10% beginning in January 2026.
 brackets:
   - threshold:
       2021-01-01: -.inf
@@ -17,11 +20,14 @@ brackets:
       2021-01-01: 1.51
     amount:
       2021-01-01: 36
+      2026-01-01: 39.60
   - threshold:
       2021-01-01: 2.01
     amount:
       2021-01-01: 60
+      2026-01-01: 66
   - threshold:
       2021-01-01: 2.51
     amount:
       2021-01-01: 84
+      2026-01-01: 92.40

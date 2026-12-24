@@ -1,0 +1,25 @@
+description: Georgia uses this seasonally adjusted statewide unemployment rate to determine the regular benefit duration for claims filed in the applicable half-year under the Unemployment Insurance program.
+
+values:
+  2026-01-01: 0.034  # September 2025 substitute under Rule 300-2-4-.13.
+  2026-07-01: 0.035  # April 2026 revised rate.
+  2027-01-01: 0.033  # October 2026 initial publication.
+
+metadata:
+  label: Georgia UI statewide unemployment rate for benefit duration
+  unit: /1
+  reference:
+    - title: "O.C.G.A. § 34-8-193(d)(3)"
+      href: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t34-%28v26%29-pdf.pdf#page=70
+    - title: "Georgia Department of Labor Get Unemployment Assistance"
+      href: https://dol.georgia.gov/get-unemployment-assistance
+    - title: "Georgia Rule 300-2-4-.13"
+      href: https://rules.sos.ga.gov/GAC/300-2-4
+    - title: "Georgia Department of Labor September 2025 unemployment rate"
+      href: https://dol.georgia.gov/press-releases/2025-12-11/georgia-maintains-34-unemployment-rate-september
+    - title: "Georgia Department of Labor notice of unavailable October 2025 rate"
+      href: https://dol.georgia.gov/press-releases/2026-01-07/georgia-unemployment-rate-remains-below-national-average-35
+    - title: "Georgia Department of Labor revised April 2026 unemployment rate"
+      href: https://dol.georgia.gov/press-releases/2026-06-18/georgia-surpasses-5-million-jobs-sets-new-records-labor-force-and
+    - title: "Georgia Department of Labor October 2026 unemployment rate"
+      href: https://dol.georgia.gov/press-releases/2026-11-19/georgia-breaks-records-again-labor-force-and-employment-october
