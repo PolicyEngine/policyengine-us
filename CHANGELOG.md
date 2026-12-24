@@ -1,3 +1,10 @@
+## [2.275.4] - 2026-12-24
+
+### Fixed
+
+- Cite the enacted draft (C.D. 2) of Act 24 of 2026 and the 2025 tax publications for Hawaii's income tax rates.
+
+
 ## [2.275.3] - 2026-12-24
 
 ### Fixed
