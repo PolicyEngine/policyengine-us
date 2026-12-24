@@ -1,1 +1,1 @@
-End the premium tax credit from 2027 for conditional entrants, T status holders and applicants, and qualified battered noncitizens, as Public Law 119-21, section 71301, requires.
+End the premium tax credit from 2027 for conditional entrants, T status holders and qualifying prima facie applicants, and qualified battered noncitizens, as Public Law 119-21, section 71301, requires. A child who loses the credit but has a full-price Marketplace plan still counts as covered for a parent's Medicaid.

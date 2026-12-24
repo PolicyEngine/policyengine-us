@@ -1154,3 +1154,149 @@
         state_code: TX
   output:
     is_aca_ptc_eligible: [true, false]
+
+- name: In 2027, a supplied premium payment does not bring back the credit or the cost-sharing help
+  # Income is 250% of the poverty line ($15,960). The benchmark premium is
+  # $4,800 x 1.6706 = $8,018.88, and 8.66% of $39,900 is $3,455.34.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      conditional_entrant:
+        age: 40
+        immigration_status: CONDITIONAL_ENTRANT
+        pays_aca_premium: true
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      t_status:
+        age: 40
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        pays_aca_premium: true
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      battered:
+        age: 40
+        immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+        pays_aca_premium: true
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      permanent_resident:
+        age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        pays_aca_premium: true
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      conditional_entrant_tax_unit:
+        members: [conditional_entrant]
+        aca_magi: 39_900
+        selected_marketplace_plan_category: SILVER
+      t_status_tax_unit:
+        members: [t_status]
+        aca_magi: 39_900
+        selected_marketplace_plan_category: SILVER
+      battered_tax_unit:
+        members: [battered]
+        aca_magi: 39_900
+        selected_marketplace_plan_category: SILVER
+      permanent_resident_tax_unit:
+        members: [permanent_resident]
+        aca_magi: 39_900
+        selected_marketplace_plan_category: SILVER
+    households:
+      conditional_entrant_household:
+        members: [conditional_entrant]
+        state_code: TX
+        slcsp_age_0: 4_800
+      t_status_household:
+        members: [t_status]
+        state_code: TX
+        slcsp_age_0: 4_800
+      battered_household:
+        members: [battered]
+        state_code: TX
+        slcsp_age_0: 4_800
+      permanent_resident_household:
+        members: [permanent_resident]
+        state_code: TX
+        slcsp_age_0: 4_800
+  output:
+    is_aca_ptc_eligible: [false, false, false, true]
+    aca_ptc: [0, 0, 0, 4_563.54]
+    marketplace_csr_eligible: [false, false, false, true]
+
+- name: In 2026, a supplied premium payment gives the same three statuses the credit
+  # Income is 250% of the poverty line ($15,650).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      conditional_entrant:
+        age: 40
+        immigration_status: CONDITIONAL_ENTRANT
+        pays_aca_premium: true
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      t_status:
+        age: 40
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        pays_aca_premium: true
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      battered:
+        age: 40
+        immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+        pays_aca_premium: true
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      permanent_resident:
+        age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        pays_aca_premium: true
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      conditional_entrant_tax_unit:
+        members: [conditional_entrant]
+        aca_magi: 39_125
+        selected_marketplace_plan_category: SILVER
+      t_status_tax_unit:
+        members: [t_status]
+        aca_magi: 39_125
+        selected_marketplace_plan_category: SILVER
+      battered_tax_unit:
+        members: [battered]
+        aca_magi: 39_125
+        selected_marketplace_plan_category: SILVER
+      permanent_resident_tax_unit:
+        members: [permanent_resident]
+        aca_magi: 39_125
+        selected_marketplace_plan_category: SILVER
+    households:
+      conditional_entrant_household:
+        members: [conditional_entrant]
+        state_code: TX
+        slcsp_age_0: 4_800
+      t_status_household:
+        members: [t_status]
+        state_code: TX
+        slcsp_age_0: 4_800
+      battered_household:
+        members: [battered]
+        state_code: TX
+        slcsp_age_0: 4_800
+      permanent_resident_household:
+        members: [permanent_resident]
+        state_code: TX
+        slcsp_age_0: 4_800
+  output:
+    is_aca_ptc_eligible: [true, true, true, true]
+    marketplace_csr_eligible: [true, true, true, true]

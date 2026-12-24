@@ -553,10 +553,10 @@
   output:
     nm_puente_health_member_eligible: [false, true]
 
-- name: Case 16, 2027 TPS holder the model counts as federally credit-eligible is not a member.
-  # 39,900 / 15,960 = 2.50. Supplying pays_aca_premium makes the person
-  # eligible for the federal credit despite the TPS status, so Puente Health,
-  # which replaces a lost credit, does not also apply.
+- name: Case 16, 2027 TPS holder who pays a premium has no federal credit and is a member.
+  # 39,900 / 15,960 = 2.50. Section 71301 ends the federal credit for TPS in
+  # 2027. Supplying pays_aca_premium doesn't bring it back, so Puente Health,
+  # which replaces a lost credit, applies.
   period: 2027
   input:
     people:
@@ -575,6 +575,6 @@
         state_code: NM
   output:
     is_aca_ptc_immigration_status_eligible: false
-    is_aca_ptc_eligible: true
-    nm_puente_health_member_eligible: false
-    nm_puente_health_eligible: false
+    is_aca_ptc_eligible: false
+    nm_puente_health_member_eligible: true
+    nm_puente_health_eligible: true
