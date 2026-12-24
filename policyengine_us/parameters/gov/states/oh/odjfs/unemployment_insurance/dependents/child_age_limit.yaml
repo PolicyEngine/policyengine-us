@@ -1,0 +1,14 @@
+description: Ohio limits dependent children without permanent work-preventing disabilities to those under this age under the Unemployment Insurance program.
+
+values:
+  2017-03-28: 18
+
+metadata:
+  unit: year
+  period: year
+  label: Ohio UI dependent child age limit
+  reference:
+    - title: Ohio Revised Code § 4141.30(E)(1)
+      href: https://codes.ohio.gov/ohio-revised-code/section-4141.30
+    - title: Ohio Unemployment Program Policy, Dependency Status
+      href: https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/OUIO/Dependency_Status_Final.pdf#page=2

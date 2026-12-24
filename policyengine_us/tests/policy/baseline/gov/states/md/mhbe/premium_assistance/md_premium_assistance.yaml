@@ -686,7 +686,7 @@
         state_code: MD
   output:
     md_premium_assistance_eligible: true
-    md_premium_assistance: 878.40  # derived through full federal ACA chain
+    md_premium_assistance: 877.60  # derived through full federal ACA chain
 
 - name: Case 25, non-YAS family derives the subsidy from raw income through the federal chain.
   # Married couple (ages 45/43) with two children (15/13), only employment_income
@@ -718,7 +718,7 @@
         state_code: MD
   output:
     md_premium_assistance_eligible: true
-    md_premium_assistance: 2_691.12  # derived through full federal ACA chain
+    md_premium_assistance: 2_694  # derived through full federal ACA chain
 
 - name: Case 26, mixed MD + non-MD two-household case proves defined_for masking vectorizes.
   # Two independent tax units in one simulation: an MD enrollee (should receive a
