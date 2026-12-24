@@ -32,20 +32,18 @@
     wv_works_gross_earned_income: [0, 0]
     wv_works: 480
 
-- name: An enrolled minor parent's age limit is 18
+- name: An enrolled 18-year-old parent's earnings count
   period: 2026-01
   input:
     people:
-      parent: {age: 17, person_id: 1, is_in_secondary_school: true, employment_income_before_lsr: 4800}
+      parent: {age: 18, person_id: 1, is_in_secondary_school: true, employment_income_before_lsr: 4800}
       child: {age: 1, person_id: 2, parent_1_id: 1}
     spm_units: *unit
     households: *home
-    axes:
-      - - {name: age, index: 0, min: 17, max: 18, count: 2, period: 2026}
   output:
-    # At 17 the $400 is left out. At 18 it counts, and $480 - $400 x 60% = $240.
-    wv_works_gross_earned_income: [0, 0, 400, 0]
-    wv_works: [480, 240]
+    # The exclusion ends at 18. $480 - $400 x 60% = $240.
+    wv_works_gross_earned_income: [400, 0]
+    wv_works: 240
 
 - name: A minor parent starts secondary school in September
   period: 2026-01
