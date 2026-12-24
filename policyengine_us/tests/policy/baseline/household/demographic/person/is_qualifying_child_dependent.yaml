@@ -68,3 +68,13 @@
         is_full_time_student: true
   output:
     is_qualifying_child_dependent: [true, false, true, false]
+
+- name: A disabled adult child qualifies through the waiver while remaining above the ordinary age limit.
+  period: 2024
+  input:
+    is_tax_unit_dependent: true
+    age: 30
+    is_permanently_and_totally_disabled: true
+  output:
+    is_qualifying_child_dependent: false
+    is_irs_qualifying_child: true

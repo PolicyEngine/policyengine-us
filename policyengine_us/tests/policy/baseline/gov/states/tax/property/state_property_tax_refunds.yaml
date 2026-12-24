@@ -312,3 +312,27 @@
     ut_renters_credit: 0
     vt_renter_credit: 0
     state_property_tax_refunds: 0
+
+- name: Colorado's Property Tax/Rent/Heat Rebate counts in both benefit totals.
+  period: 2025
+  input:
+    people:
+      adult:
+        age: 40
+        employment_income: 500_000
+    tax_units:
+      tax_unit:
+        members: [adult]
+        co_ptc_rebate: 600
+    spm_units:
+      spm_unit:
+        members: [adult]
+    households:
+      household:
+        members: [adult]
+        state_code: CO
+  output:
+    state_property_tax_refunds: 600
+    household_state_benefits: 600
+    household_benefits: 600
+    spm_unit_benefits: 600

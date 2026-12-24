@@ -1,0 +1,48 @@
+# Ark. Code § 11-10-502: floor(BPW / 104), bounded to $81-$451.
+- name: Below the minimum formula amount is raised to $81
+  period: 2026
+  input:
+    people:
+      person:
+        ar_ui_base_period_wages: 8_320  # floor(8,320 / 104) = $80.
+    households:
+      household: {members: [person], state_code: AR}
+  output:
+    people:
+      person: {ar_ui_weekly_benefit_amount: 81}
+
+- name: Formula amount is rounded down
+  period: 2026
+  input:
+    people:
+      person:
+        ar_ui_base_period_wages: 10_503  # floor(10,503 / 104) = floor(100.990...) = $100.
+    households:
+      household: {members: [person], state_code: AR}
+  output:
+    people:
+      person: {ar_ui_weekly_benefit_amount: 100}
+
+- name: Exact maximum formula amount is $451
+  period: 2026
+  input:
+    people:
+      person:
+        ar_ui_base_period_wages: 46_904  # 46,904 / 104 = $451.
+    households:
+      household: {members: [person], state_code: AR}
+  output:
+    people:
+      person: {ar_ui_weekly_benefit_amount: 451}
+
+- name: Formula amount above maximum is capped at $451
+  period: 2026
+  input:
+    people:
+      person:
+        ar_ui_base_period_wages: 47_008  # 47,008 / 104 = $452, capped at $451.
+    households:
+      household: {members: [person], state_code: AR}
+  output:
+    people:
+      person: {ar_ui_weekly_benefit_amount: 451}
