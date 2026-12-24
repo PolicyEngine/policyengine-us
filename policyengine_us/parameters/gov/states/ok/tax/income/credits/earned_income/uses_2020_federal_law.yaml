@@ -7,6 +7,12 @@ description: Oklahoma computes the federal earned income tax credit under the fe
 # for the 2020 income tax year."
 values:
   0000-01-01: false
+  # For 2020 the federal requirements in effect are those of 2020 itself, so
+  # the two computations are the same law. The 2020 computation also applies
+  # the election to use 2019 earned income (Pub. L. 116-260, div. EE, sec.
+  # 211), which is part of the credit allowed on the 2020 federal return.
+  2020-01-01: true
+  2021-01-01: false
   2022-01-01: true
 
 metadata:

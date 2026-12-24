@@ -24,7 +24,9 @@ class ok_federal_eitc(Variable):
     Per 68 O.S. Section 2357.43, Oklahoma calculates its state EITC based on
     the federal EITC parameters that were in effect for tax year 2020. This
     variable computes what the federal EITC would be using those frozen
-    parameters, regardless of the current tax year.
+    parameters, from tax year 2022 (HB 2962, section 2). For 2020 they are
+    that year's own federal rules. For 2021 and for years before 2020 the
+    variable is the credit allowed on the federal return.
 
     This is the base amount that Oklahoma then multiplies by 5% to get the
     state credit (see ok_eitc variable).
@@ -54,6 +56,10 @@ class ok_federal_eitc(Variable):
         # HB 2962 freezes the federal requirements at 2020 law from 2022.
         # Before that, the credit is 5% of "the earned income credit allowed
         # on your federal return" (2021 Form 511 instructions, line 16).
+        # For 2021, section 9626 of the American Rescue Plan Act let a filer
+        # use 2019 earned income when it was higher. The model has no input
+        # for income two years back and the federal eitc variable leaves that
+        # election out, so the 2021 credit here does too.
         if not p_ok.uses_2020_federal_law:
             return tax_unit("eitc", period)
         takes_up_eitc = tax_unit("takes_up_eitc", period)

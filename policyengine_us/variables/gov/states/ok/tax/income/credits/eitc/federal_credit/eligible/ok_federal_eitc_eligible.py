@@ -22,7 +22,9 @@ class ok_federal_eitc_eligible(Variable):
     2. Investment income eligibility (must be <= $3,650 in 2020)
     3. Filing status (separate filers generally not eligible in 2020)
 
-    Note: Uses 2020 federal eligibility rules regardless of current tax year.
+    Note: Uses 2020 federal eligibility rules from tax year 2022 (HB 2962,
+    section 2), and for 2020 itself. For 2021 and for years before 2020 it
+    is the federal eligibility for that year.
     """
 
     def formula(tax_unit, period, parameters):

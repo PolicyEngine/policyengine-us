@@ -562,3 +562,75 @@
   output:
     ok_federal_eitc: 0
     ok_eitc: 0
+
+- name: OK EITC - 2020 keeps the election to use 2019 earned income
+  # For 2020 the credit is 5% of the federal credit allowed, and Pub. L.
+  # 116-260, div. EE, sec. 211 let a filer whose earned income fell use the
+  # 2019 amount. AGI: $40,200 of unemployment benefits less the $10,200
+  # excluded for 2020 = $30,000. Federal credit, two children, on $16,000 of
+  # 2019 earnings: $5,920 - 21.06% x ($30,000 - $19,330) = $3,672.90.
+  # Oklahoma: 5% = $183.64, within the tax.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 35
+        employment_income: 0
+        employment_income_last_year: 16_000
+        unemployment_compensation: 40_200
+      child1:
+        age: 8
+      child2:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [head, child1, child2]
+    households:
+      household:
+        members: [head, child1, child2]
+        state_code: OK
+  output:
+    ok_federal_eitc: 3_672.90
+    ok_eitc: 183.64
+
+- name: OK EITC - 2018 uses the 2018 federal credit
+  # Before the freeze, each year's credit is 5% of that year's federal
+  # credit. 2018, no children: $519 - 7.65% x ($12,010 - $8,490) = $249.72.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 48
+        employment_income: 12_010
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: OK
+  output:
+    ok_federal_eitc: 249.72
+    ok_eitc: 12.49
+
+- name: OK EITC - 2019 uses the 2019 federal credit
+  # 2019, no children: $529 - 7.65% x ($12,010 - $8,650) = $271.96.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 48
+        employment_income: 12_010
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: OK
+  output:
+    ok_federal_eitc: 271.96
+    ok_eitc: 13.60
