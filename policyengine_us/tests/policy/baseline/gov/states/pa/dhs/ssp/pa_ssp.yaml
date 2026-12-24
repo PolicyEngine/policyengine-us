@@ -312,7 +312,7 @@
   output:
     pa_ssp: [16.65, 16.65, 22.1]
 
-- name: Cases G and H, individual personal care across the January 2023 increase.
+- name: Code H, individual personal care across the January 2023 increase.
   period: 2022-12
   absolute_error_margin: 0.01
   input:
