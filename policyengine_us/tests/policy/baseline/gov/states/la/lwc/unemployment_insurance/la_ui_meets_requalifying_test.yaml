@@ -35,9 +35,10 @@
 #
 # Cases 45 and 46 have wages with cents, in 2026 and 2025. A computer cannot store most
 # of these amounts exactly, so a formula that works in dollars, or rounds a product up
-# without care, can miss by a cent. No claimant can pass with less than 124.14:
-# base-period wages must be at least 1,200, and at most two quarters can hold wages from
-# before the earlier year began.
+# without care, can miss by a cent. If wages are paid in the quarter they are earned, as
+# in these cases, no claimant can pass with less than 124.14: base-period wages must be
+# at least 1,200, and at most two quarters can hold wages from before the earlier year
+# began.
 
 - name: Case 1, wages exactly 6 x the new weekly benefit amount.
   period: 2026
