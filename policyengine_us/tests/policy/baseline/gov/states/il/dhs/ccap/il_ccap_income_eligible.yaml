@@ -479,3 +479,38 @@
     # to the cent. The published $9,077 ceiling is inclusive.
     il_ccap_income_eligible: true
     il_ccap_smi: 10_678.33
+
+- name: July 2025 applicants cannot exceed 85 percent of size-eleven SMI.
+  period: 2025-07
+  input:
+    state_code: {2025: [IL, IL, IL, IL]}
+    spm_unit_size: {2025: [11, 11, 11, 11]}
+    # 45 CFR 96.85(b) gives 1.32 + 5 * 0.03 = 1.47.
+    # $122,136 * 1.47 * 0.85 / 12 = $12,717.411, below the
+    # rounded FPG limit ($15,650 + 10 * $5,500) * 2.25 / 12 = $13,246.875.
+    il_ccap_countable_income: [12717.40, 12717.41, 12717.42, 13247]
+  output:
+    il_ccap_income_eligible: [true, true, false, false]
+
+- name: July 2026 applicants cannot exceed 85 percent of size-eleven SMI.
+  period: 2026-07
+  input:
+    state_code: {2026: [IL, IL, IL, IL]}
+    spm_unit_size: {2026: [11, 11, 11, 11]}
+    # $128,140 * 1.47 * 0.85 / 12 = $13,342.5775, so $13,342.57
+    # is the last eligible cent. ($15,960 + 10 * $5,680) * 2.25 / 12
+    # = $13,642.50, which rounds to $13,643 before the federal cap.
+    il_ccap_countable_income: [13342.56, 13342.57, 13342.58, 13643]
+  output:
+    il_ccap_income_eligible: [true, true, false, false]
+
+- name: Applicant screen respects supplied monthly SMI and FPG for each family.
+  period: 2026-07
+  input:
+    state_code: {2026: [IL, IL, IL, IL]}
+    il_ccap_fpg: [2000, 2000, 2000, 2000]
+    il_ccap_smi: [4000, 4000, 4000, 10000]
+    # min(2.25 * $2,000, 0.85 * SMI) is $3,400 or $4,500.
+    il_ccap_countable_income: [3399.99, 3400, 3400.01, 3400.01]
+  output:
+    il_ccap_income_eligible: [true, true, false, true]

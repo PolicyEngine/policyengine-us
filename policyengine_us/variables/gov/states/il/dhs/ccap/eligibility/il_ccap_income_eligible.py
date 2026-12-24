@@ -7,6 +7,7 @@ class il_ccap_income_eligible(Variable):
     label = "Eligible for Illinois Child Care Assistance Program (CCAP) due to income"
     definition_period = MONTH
     reference = (
+        "https://www.govinfo.gov/content/pkg/PLAW-113publ186/pdf/PLAW-113publ186.pdf#page=30",
         "https://www.dhs.state.il.us/page.aspx?item=173299",
         "https://www.dhs.state.il.us/page.aspx?item=178315",
         "https://www.dhs.state.il.us/page.aspx?item=10568",
@@ -25,9 +26,10 @@ class il_ccap_income_eligible(Variable):
         if p.published_limits.in_effect:
             fpg = spm_unit("il_ccap_fpg", period)
             smi = spm_unit("il_ccap_smi", period)
+            smi_limit = p.smi_rate * smi
             continuing_income_limit = where(
                 p.smi_rate > 0,
-                p.smi_rate * smi,
+                smi_limit,
                 p.redetermination_rate * fpg,
             )
         else:
@@ -44,4 +46,10 @@ class il_ccap_income_eligible(Variable):
         )
         if p.published_limits.in_effect:
             income_limit = np.floor(income_limit + 0.5)
+            # Apply the federal applicant ceiling after rounding the Illinois
+            # schedule so rounding cannot admit income above 85% of SMI.
+            if p.smi_rate > 0:
+                income_limit = where(
+                    enrolled_in_ccap, income_limit, min_(income_limit, smi_limit)
+                )
         return countable_income <= income_limit

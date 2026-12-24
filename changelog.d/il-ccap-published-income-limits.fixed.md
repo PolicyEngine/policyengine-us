@@ -1,1 +1,1 @@
-Use Illinois CCAP's inclusive, whole-dollar July income limits for applicants and cap enrolled families at 85% of state median income.
+Use Illinois CCAP's inclusive, whole-dollar July income limits and apply the 85% state median income ceiling to applicants and enrolled families.
