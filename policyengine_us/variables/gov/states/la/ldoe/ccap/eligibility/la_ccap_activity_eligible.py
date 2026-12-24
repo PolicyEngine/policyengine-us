@@ -44,7 +44,9 @@ class la_ccap_activity_eligible(Variable):
             "sstb_self_employment_income",
             "partnership_self_employment_net_earnings",
         ]
-        self_employment = max_(add(person, year, self_employment_sources), 0)
+        # The income list may already include either active business source.
+        unique_sources = list(dict.fromkeys(self_employment_sources))
+        self_employment = max_(add(person, year, unique_sources), 0)
         annual_earnings = wages.astype(float) + self_employment
         minimum_annual_earnings = hours.astype(float) * weeks * gov.dol.minimum_wage
         # Rounding each amount separately can put equal pay on opposite
