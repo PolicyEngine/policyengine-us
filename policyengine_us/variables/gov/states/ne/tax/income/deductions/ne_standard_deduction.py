@@ -8,6 +8,7 @@ class ne_standard_deduction(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
+        "https://nebraskalegislature.gov/laws/statutes.php?statute=77-2716.01",
         "https://revenue.nebraska.gov/files/doc/tax-forms/2021/f_1040n_booklet.pdf",
         "https://revenue.nebraska.gov/files/doc/2022_Ne_Individual_Income_Tax_Booklet_8-307-2022_final_5.pdf",
     )
@@ -21,5 +22,11 @@ class ne_standard_deduction(Variable):
         filing_status = tax_unit("filing_status", period)
         additional_per_box = p.additional_amount[filing_status]
         aged_blind_count = tax_unit("aged_blind_count", period)
-        additional_sd = additional_per_box * aged_blind_count
+        # Neb. Rev. Stat. 77-2716.01 allows the increase "for each additional
+        # amount allowed on the federal return". The federal amount is the same
+        # for every box, so either every box has one or none does. The size of
+        # the Nebraska increase doesn't depend on the size of the federal one.
+        federal_additional_sd = tax_unit("additional_standard_deduction", period)
+        allowed_count = where(federal_additional_sd > 0, aged_blind_count, 0)
+        additional_sd = additional_per_box * allowed_count
         return smaller_base_sd + additional_sd

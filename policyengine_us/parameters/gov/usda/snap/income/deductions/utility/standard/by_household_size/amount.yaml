@@ -410,6 +410,16 @@ metadata:
   period: month
   unit: currency-USD
   label: SNAP SUAs by household size
+  # State agencies review these amounts each year and round them to the
+  # nearest dollar (7 CFR 273.9(d)(6)(iii)(B)). Years after the last amount
+  # in this file are projections: they follow the June-to-June change in the
+  # CPI-U, the measure in USDA's simplified method. A state may use its own
+  # method, so add its published amount here once it's out.
+  uprating:
+    parameter: gov.usda.snap.uprating
+    rounding:
+      type: nearest
+      interval: 1
   breakdown:
     - [AZ, NC, TN, VA]
     - range(1, 11)
@@ -417,6 +427,10 @@ metadata:
     - State
     - Household size
   reference:
+    - title: 7 CFR 273.9(d)(6)(iii)(B), annual review of utility standards, rounded to the nearest dollar
+      href: https://www.ecfr.gov/current/title-7/part-273/section-273.9#p-273.9(d)(6)(iii)(B)
+    - title: USDA | Simplified Process for Fiscal Year 2027 Standard Utility Allowance Values
+      href: https://www.usda.gov/sites/default/files/guidance-documents/fna.snap-sua2027.pdf#page=1
     - title: USDA utility allowances by state spreadsheet (FY2026, revised May 2026; FNS labels it updated August 2026)
       href: https://www.fna.usda.gov/sites/default/files/resource-files/2026-05-21-SUA-Table-FY26.xlsx
     # The SNAP Screener compilation backs the pre-FY2022 historical values;

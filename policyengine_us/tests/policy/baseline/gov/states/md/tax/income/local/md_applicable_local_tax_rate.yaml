@@ -68,3 +68,44 @@
     # gov.local.md.flat_rate has no UNKNOWN key; the formula falls back to
     # ALLEGANY_COUNTY_MD. Before the fix this raised ParameterNotFoundError.
     md_applicable_local_tax_rate: 0.0303
+
+- name: Montgomery County uses its flat rate (2026)
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    state_code_str: MD
+    county_str: MONTGOMERY_COUNTY_MD
+    md_taxable_income: 200_000
+  output:
+    md_applicable_local_tax_rate: 0.032
+
+- name: Montgomery County uses its lowest marginal rate at any income (2027)
+  period: 2027
+  absolute_error_margin: 0.0001
+  input:
+    state_code_str: MD
+    county_str: MONTGOMERY_COUNTY_MD
+    md_taxable_income: 200_000
+  output:
+    # § 10-704(a)(2)(i): "the county's lowest marginal income tax rate"
+    md_applicable_local_tax_rate: 0.027
+
+- name: A reform to the flat rate does not stack on the lowest marginal rate (2027)
+  period: 2027
+  absolute_error_margin: 0.0001
+  input:
+    gov.local.md.flat_rate.MONTGOMERY_COUNTY_MD: 0.035
+    state_code_str: MD
+    county_str: MONTGOMERY_COUNTY_MD
+  output:
+    md_applicable_local_tax_rate: 0.027
+
+- name: A reform that starts the graduated schedule early sets the applicable rate (2026)
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    gov.local.md.montgomery_county.tax.income.rates[0].rate: 0.02
+    state_code_str: MD
+    county_str: MONTGOMERY_COUNTY_MD
+  output:
+    md_applicable_local_tax_rate: 0.02

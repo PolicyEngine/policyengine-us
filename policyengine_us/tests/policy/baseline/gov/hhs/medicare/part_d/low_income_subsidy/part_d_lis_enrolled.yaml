@@ -1,0 +1,159 @@
+# The subsidy goes only to people in a Part D plan. Title XIX Medicaid
+# enrollees, SSI recipients and reported MSP participants receive the
+# subsidy without applying.
+
+- name: Medicaid enrollee who would not apply is enrolled anyway.
+  period: 2026
+  input:
+    people:
+      person:
+        part_d_lis_eligible: true
+        medicare_part_d_enrolled: true
+        medicaid_enrolled: true
+        ssi: 0
+        takes_up_part_d_lis_if_eligible: false
+  output:
+    part_d_lis_enrolled: true
+
+- name: SSI recipient who would not apply is enrolled anyway.
+  period: 2026
+  input:
+    people:
+      person:
+        part_d_lis_eligible: true
+        medicare_part_d_enrolled: true
+        medicaid_enrolled: false
+        ssi: 1_200
+        takes_up_part_d_lis_if_eligible: false
+  output:
+    part_d_lis_enrolled: true
+
+- name: Other eligible person who does not take it up.
+  period: 2026
+  input:
+    people:
+      person:
+        part_d_lis_eligible: true
+        medicare_part_d_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        takes_up_part_d_lis_if_eligible: false
+  output:
+    part_d_lis_enrolled: false
+
+- name: Other eligible person who takes it up.
+  period: 2026
+  input:
+    people:
+      person:
+        part_d_lis_eligible: true
+        medicare_part_d_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        takes_up_part_d_lis_if_eligible: true
+  output:
+    part_d_lis_enrolled: true
+
+- name: Medicaid enrollee who opted out of Part D gets no subsidy.
+  period: 2026
+  input:
+    people:
+      person:
+        part_d_lis_eligible: true
+        medicare_part_d_enrolled: false
+        medicaid_enrolled: true
+        ssi: 1_200
+        takes_up_part_d_lis_if_eligible: true
+  output:
+    part_d_lis_enrolled: false
+
+- name: Medicaid enrollee who is not eligible (not in Medicare) is not enrolled.
+  period: 2026
+  input:
+    people:
+      person:
+        part_d_lis_eligible: false
+        medicare_part_d_enrolled: true
+        medicaid_enrolled: true
+        ssi: 0
+  output:
+    part_d_lis_enrolled: false
+
+- name: A Medicaid enrollee whose Part D input is false gets no subsidy.
+  period: 2026
+  input:
+    people:
+      person:
+        age: 70
+        part_d_lis_eligible: true
+        medicaid_enrolled: true
+        ssi: 0
+        # CMS enrolls Medicaid enrollees in a plan unless they decline Part D
+        # or are qualifying covered retirees who don't choose one (42 CFR
+        # 423.34(d), (e)); the microdata mark those people with this input.
+        takes_up_medicare_part_d_if_eligible: false
+  output:
+    medicare_part_d_enrolled: false
+    part_d_lis_enrolled: false
+    part_d_lis: 0
+
+- name: Illinois state-only coverage does not bypass the take-up flag.
+  period: 2026
+  input:
+    people:
+      person:
+        age: 70
+        il_hbi_eligible: true
+        medicaid_category: NONE
+        part_d_lis_eligible: true
+        medicare_part_d_enrolled: true
+        ssi: 0
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      household:
+        members: [person]
+        state_code: IL
+  output:
+    # No Title XIX or SSI route and no take-up, so there is no enrollment.
+    medicaid_enrolled: true
+    part_d_lis_enrolled: false
+
+- name: Current QI participation brings Extra Help without a separate application.
+  period: 2026
+  input:
+    age: 70
+    medicare_enrolled: true
+    medicare_part_d_enrolled: true
+    medicaid_enrolled: false
+    ssi: 0
+    msp_category: QI
+    msp:
+      2026-07: 202.90
+    bank_account_assets: 50_000
+    takes_up_part_d_lis_if_eligible: false
+  output:
+    # A positive reported payment confirms participation under 42 CFR
+    # 423.773(c)(1)(iii). Trustees Table IV.B9 gives 1 x $1,254 = $1,254.
+    part_d_lis_deemed_eligible: true
+    part_d_lis_enrolled: true
+    part_d_lis: 1_254
+
+- name: A modeled QI benefit alone uses the Extra Help take-up flag.
+  period: 2026
+  input:
+    age: 70
+    medicare_enrolled: true
+    medicare_part_d_enrolled: true
+    medicaid_enrolled: false
+    ssi: 0
+    msp_category: QI
+    bank_account_assets: 50_000
+    takes_up_part_d_lis_if_eligible: false
+  output:
+    # QI's modeled amount is the standard Part B premium of $202.90 in July.
+    # Eligibility alone requires take-up, so 0 x $1,254 = $0.
+    msp:
+      2026-07: 202.90
+    part_d_lis_deemed_eligible: true
+    part_d_lis_enrolled: false
+    part_d_lis: 0

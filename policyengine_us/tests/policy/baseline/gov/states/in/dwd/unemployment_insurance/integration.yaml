@@ -1,0 +1,73 @@
+# $30,000 >= $4,200 and 1.5 × $9,000 = $13,500. Last-two-quarter
+# wages of $15,000 >= $2,500. WBA = floor($30,000 / 52 × 47%) = $271.
+# MBA = min(26 × $271, 28% × $30,000) = min($7,046, $8,400) = $7,046.
+# The 29 weeks after waiting would pay 29 × $271 = $7,859, so the MBA
+# binds at $7,046.
+- name: Indiana claimant receives the maximum regular benefit for their wages
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 43
+        in_ui_high_quarter_wages: 9_000
+        in_ui_base_period_wages: 30_000
+        in_ui_last_two_quarters_wages: 15_000
+        weeks_unemployed: 30
+    households:
+      household:
+        members: [claimant]
+        state_code: IN
+  output:
+    people:
+      claimant:
+        in_ui_monetarily_eligible: true
+        in_ui_weekly_benefit_amount: 271
+        in_ui_maximum_benefit_amount: 7_046
+        in_ui: 7_046
+
+# $22,200 >= $4,200 and 1.5 × $7,000 = $10,500; $11,000 >= $2,500.
+# WBA = floor($22,200 / 52 × 47%) = $200. $130 < $200, so weekly
+# payable is $200 - ($130 - $100) = $170. Ten payable weeks yield $1,700.
+- name: Indiana claimant receives partial benefits from part-time earnings
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 32
+        in_ui_high_quarter_wages: 7_000
+        in_ui_base_period_wages: 22_200
+        in_ui_last_two_quarters_wages: 11_000
+        in_ui_gross_weekly_earnings: 130
+        weeks_unemployed: 11
+    households:
+      household:
+        members: [claimant]
+        state_code: IN
+  output:
+    people:
+      claimant:
+        in_ui_monetarily_eligible: true
+        in_ui_weekly_payable: 170
+        in_ui: 1_700
+
+# $5,000 >= $4,200 and 1.5 × $2,500 = $3,750, but last-two-quarter
+# wages of $2,499.99 < $2,500. The eligibility gate yields $0.
+- name: Indiana claimant misses the last-two-quarter wage minimum
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 28
+        in_ui_high_quarter_wages: 2_500
+        in_ui_base_period_wages: 5_000
+        in_ui_last_two_quarters_wages: 2499.99
+        weeks_unemployed: 12
+    households:
+      household:
+        members: [claimant]
+        state_code: IN
+  output:
+    people:
+      claimant:
+        in_ui_monetarily_eligible: false
+        in_ui: 0

@@ -1,0 +1,231 @@
+- name: Two children in in-home care fall below the minimum of three
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      toddler: {age: 2, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+      preschooler: {age: 3, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+    spm_units:
+      unit: {members: [parent, toddler, preschooler]}
+    households:
+      home: {members: [parent, toddler, preschooler], state_code: NE}
+  output:
+    ne_child_care_subsidy_in_home_care_allowed: [false, false, false]
+
+- name: A sibling in a center is the third child in care
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      toddler: {age: 2, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+      preschooler: {age: 3, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+      sibling: {age: 5, ne_child_care_subsidy_provider_type: CENTER}
+    spm_units:
+      unit: {members: [parent, toddler, preschooler, sibling]}
+    households:
+      home: {members: [parent, toddler, preschooler, sibling], state_code: NE}
+  output:
+    ne_child_care_subsidy_in_home_care_allowed: [true, true, true, true]
+
+- name: A sibling who fails only the immigration test is the third child in care
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      toddler: {age: 2, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+      preschooler: {age: 3, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+      sibling: {age: 5, immigration_status: UNDOCUMENTED}
+    spm_units:
+      unit: {members: [parent, toddler, preschooler, sibling]}
+    households:
+      home: {members: [parent, toddler, preschooler, sibling], state_code: NE}
+  output:
+    ne_child_care_subsidy_eligible_child: [false, true, true, false]
+    ne_child_care_subsidy_in_home_care_allowed: [true, true, true, true]
+
+- name: A sibling with no provider is not in care
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      toddler: {age: 2, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+      preschooler: {age: 3, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+      sibling: {age: 5, ne_child_care_subsidy_provider_type: NONE}
+    spm_units:
+      unit: {members: [parent, toddler, preschooler, sibling]}
+    households:
+      home: {members: [parent, toddler, preschooler, sibling], state_code: NE}
+  output:
+    ne_child_care_subsidy_in_home_care_allowed: [false, false, false, false]
+
+- name: Neither a 13-year-old nor a parent with a special need is a child in care
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, ne_dhhs_has_special_needs: true}
+      toddler: {age: 2, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+      preschooler: {age: 3, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+      teenager: {age: 13}
+    spm_units:
+      unit: {members: [parent, toddler, preschooler, teenager]}
+    households:
+      home: {members: [parent, toddler, preschooler, teenager], state_code: NE}
+  output:
+    ne_child_care_subsidy_in_home_care_allowed: [true, false, false, false]
+
+- name: A 17-year-old with a special need is the third child in care
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      toddler: {age: 2, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+      preschooler: {age: 3, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+      teenager: {age: 17, ne_dhhs_has_special_needs: true}
+    spm_units:
+      unit: {members: [parent, toddler, preschooler, teenager]}
+    households:
+      home: {members: [parent, toddler, preschooler, teenager], state_code: NE}
+  output:
+    ne_child_care_subsidy_in_home_care_allowed: [true, true, true, true]
+
+- name: A family with verified nontraditional hours qualifies with one child
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      toddler: {age: 2, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+    spm_units:
+      unit:
+        members: [parent, toddler]
+        ne_child_care_subsidy_nontraditional_hours: true
+    households:
+      home: {members: [parent, toddler], state_code: NE}
+  output:
+    ne_child_care_subsidy_in_home_care_allowed: [true, true]
+
+- name: A noncitizen teenager with a special need is the third child in care
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      toddler: {age: 2, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+      preschooler: {age: 3, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+      teenager: {age: 15, ne_dhhs_has_special_needs: true, immigration_status: UNDOCUMENTED}
+    spm_units:
+      unit:
+        members: [parent, toddler, preschooler, teenager]
+    households:
+      home: {members: [parent, toddler, preschooler, teenager], state_code: NE}
+  output:
+    ne_child_care_subsidy_in_home_care_allowed: [true, true, true, true]
+
+- name: A 13-year-old still in the eligibility period is the third child in care
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      toddler: {age: 2, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+      preschooler: {age: 3, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+      teenager: {age: 13}
+    spm_units:
+      unit:
+        members: [parent, toddler, preschooler, teenager]
+        ne_child_care_subsidy_enrolled: true
+        ne_child_care_subsidy_at_redetermination: false
+    households:
+      home: {members: [parent, toddler, preschooler, teenager], state_code: NE}
+  output:
+    ne_child_care_subsidy_in_home_care_allowed: [true, true, true, true]
+
+- name: An 18-year-old parent with a special need is not a child in care
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 18, ne_dhhs_has_special_needs: true, own_children_in_household: 2}
+      infant: {age: 1, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+      toddler: {age: 2, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+    spm_units:
+      unit: {members: [parent, infant, toddler]}
+    households:
+      home: {members: [parent, infant, toddler], state_code: NE}
+  output:
+    ne_child_care_subsidy_family_eligible_child: [false, true, true]
+    ne_child_care_subsidy_in_home_care_allowed: [true, false, false]
+
+- name: A parent's 18-year-old spouse with a special need is not a child in care
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 20, own_children_in_household: 2}
+      spouse: {age: 18, ne_dhhs_has_special_needs: true}
+      infant: {age: 1, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+      toddler: {age: 2, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+    marital_units:
+      couple: {members: [parent, spouse]}
+      infant_unit: {members: [infant]}
+      toddler_unit: {members: [toddler]}
+    spm_units:
+      unit: {members: [parent, spouse, infant, toddler]}
+    households:
+      home: {members: [parent, spouse, infant, toddler], state_code: NE}
+  output:
+    ne_child_care_subsidy_family_eligible_child: [false, false, true, true]
+    ne_child_care_subsidy_in_home_care_allowed: [false, true, false, false]
+
+- name: A 19-year-old with a special need is not a child in care
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 45}
+      toddler: {age: 2, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+      preschooler: {age: 3, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+      sibling: {age: 19, ne_dhhs_has_special_needs: true}
+    marital_units:
+      parent_unit: {members: [parent]}
+      toddler_unit: {members: [toddler]}
+      preschooler_unit: {members: [preschooler]}
+      sibling_unit: {members: [sibling]}
+    spm_units:
+      unit: {members: [parent, toddler, preschooler, sibling]}
+    households:
+      home: {members: [parent, toddler, preschooler, sibling], state_code: NE}
+  output:
+    # The family test has no age limit, so each adult passes it here.
+    ne_child_care_subsidy_family_eligible_child: [true, true, true, true]
+    ne_child_care_subsidy_in_home_care_allowed: [false, false, false, true]
+
+- name: A 17-year-old parent with a special need is not a child in care
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 17, ne_dhhs_has_special_needs: true, own_children_in_household: 2}
+      infant: {age: 1, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+      toddler: {age: 2, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+    spm_units:
+      unit: {members: [parent, infant, toddler]}
+    households:
+      home: {members: [parent, infant, toddler], state_code: NE}
+  output:
+    ne_child_care_subsidy_in_home_care_allowed: [true, false, false]
+
+- name: An 18-year-old parent with an unmarried partner is not a child in care
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 18, immigration_status: UNDOCUMENTED, ne_dhhs_has_special_needs: true, own_children_in_household: 2}
+      partner: {age: 20}
+      infant: {age: 1, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+      toddler: {age: 2, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+    marital_units:
+      parent_unit: {members: [parent]}
+      partner_unit: {members: [partner]}
+      infant_unit: {members: [infant]}
+      toddler_unit: {members: [toddler]}
+    spm_units:
+      unit: {members: [parent, partner, infant, toddler]}
+    households:
+      home: {members: [parent, partner, infant, toddler], state_code: NE}
+  output:
+    # The family test has no age limit, so the 20-year-old passes it too.
+    ne_child_care_subsidy_family_eligible_child: [true, true, true, true]
+    ne_child_care_subsidy_in_home_care_allowed: [true, false, false, false]
