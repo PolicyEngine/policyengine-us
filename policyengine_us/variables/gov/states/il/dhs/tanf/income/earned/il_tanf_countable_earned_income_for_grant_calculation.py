@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.states.il.dhs.tanf.assistance_unit.il_tanf_as
 from policyengine_us.variables.gov.states.il.dhs.tanf.il_tanf_payment_level_for_initial_eligibility import (
     il_tanf_regional_with_adult_payment_level,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
 
 
 class il_tanf_countable_earned_income_for_grant_calculation(Variable):
@@ -56,14 +59,26 @@ class il_tanf_countable_earned_income_for_grant_calculation(Variable):
 
         # WAG 10-04-02 counts excluded dependents under 18 for diversion
         # without adding them to the payable assistance unit. PM 10-04-02 diverts
-        # for a child "for whom the person is responsible". PM 09-02-00 makes only
-        # parents responsible for a child's support, so a foster child takes no share.
+        # for a child "for whom the person is responsible". This reads PM 09-02-00,
+        # which makes only parents responsible for a child's support, as leaving
+        # out a foster child and that child's own child, unless a parent link
+        # names the excluded wage earner as their parent. That is an interpretation.
+        excluded_earner = excluded_parent & (
+            person("il_tanf_gross_earned_income", period) > 0
+        )
+        first, second = co_resident_parent_indices(person, period)
+        child_of_excluded_earner = ((first >= 0) & excluded_earner[first]) | (
+            (second >= 0) & excluded_earner[second]
+        )
+        no_responsible_earner = (
+            person("il_tanf_excluded_foster_child", period) & ~child_of_excluded_earner
+        )
         excluded_child = (
             person("is_tax_unit_dependent", period)
             & (person("age_in_month", period) < p.age_threshold.minor_child)
             & ~person("il_tanf_payment_eligible_child", period)
             & ~receives_ssi
-            & ~person("il_tanf_excluded_foster_child", period)
+            & ~no_responsible_earner
         )
         excluded_count = spm_unit.sum(excluded_parent | excluded_child)
         unit_size = spm_unit("il_tanf_assistance_unit_size", period)

@@ -18,7 +18,10 @@ class il_tanf_adult_in_filing_unit(Variable):
     def formula(person, period, parameters):
         child = person("il_tanf_eligible_child", period)
         # A pregnant foster child neither opens a pregnancy case nor joins one.
-        excluded = person("il_tanf_excluded_foster_child", period)
+        # Nor does a minor parent whose own case the model doesn't build.
+        excluded = person("il_tanf_excluded_foster_child", period) | person(
+            "il_tanf_excluded_minor_parent", period
+        )
         pregnant_adult = person("is_pregnant", period) & ~child & ~excluded
         # A child on SSI can still qualify the adults for a case.
         qualifying_child = child & person(

@@ -35,7 +35,7 @@ values:
     - financial_assistance
     - dividend_income
     - interest_income
-    - il_tanf_farm_rent_profit # farm_rent_income floored at zero
+    - farm_rent_income
     - il_tanf_investment_sale_profit
     - debt_relief
     - illicit_income

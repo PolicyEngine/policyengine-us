@@ -401,8 +401,9 @@
       unit:
         members: *with_foster_child
   output:
-    # PM 10-04-02 diverts for a child "for whom the person is responsible". PM
-    # 09-02-00 makes only parents responsible for a child's support.
+    # PM 10-04-02 diverts for a child "for whom the person is responsible". Reading
+    # PM 09-02-00 (only parents are responsible for a child's support) to leave out
+    # this foster child, whom no parent link ties to the parent, is an interpretation.
     # Only the parent's share counts: $631 / 2 = $315.50.
     il_tanf_assistance_unit_size: 1
     il_tanf_countable_earned_income_for_grant_calculation: 284.5 # $600 - $315.50

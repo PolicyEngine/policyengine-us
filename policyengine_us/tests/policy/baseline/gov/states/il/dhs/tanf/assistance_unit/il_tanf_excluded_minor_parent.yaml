@@ -1,0 +1,104 @@
+- name: Only minor parents whose child's links name both of them are excluded
+  period: 2026-10
+  input:
+    people:
+      grandmother: {age: {2026: 40}, person_id: {2026: 1}}
+      mother_16: &mother_16
+        age: {2026: 16}
+        is_tax_unit_dependent: {2026: true}
+        person_id: {2026: 2}
+      father_17: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}}
+      infant: &infant
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        person_id: {2026: 4}
+        parent_1_id: {2026: 2}
+        parent_2_id: {2026: 3}
+      # The second household reuses the ids. Nobody there has id 3.
+      other_grandmother: {age: {2026: 40}, person_id: {2026: 1}}
+      lone_mother_16: *mother_16
+      other_infant: *infant
+    tax_units:
+      first: {members: [grandmother, mother_16, father_17, infant]}
+      second: {members: [other_grandmother, lone_mother_16, other_infant]}
+    spm_units:
+      first: {members: [grandmother, mother_16, father_17, infant]}
+      second: {members: [other_grandmother, lone_mother_16, other_infant]}
+    households:
+      first: {members: [grandmother, mother_16, father_17, infant], state_code: {2026: IL}}
+      second: {members: [other_grandmother, lone_mother_16, other_infant], state_code: {2026: IL}}
+  output:
+    # PM 04-01-02-a leaves out a minor parent whose child's other parent lives in
+    # the home.
+    il_tanf_excluded_minor_parent: [false, true, true, false, false, false, false]
+    il_tanf_eligible_child: [false, false, false, true, false, true, true]
+    # Grandmother and infant; grandmother, daughter and infant.
+    il_tanf_assistance_unit_size: [2, 3]
+
+- name: A minor parent is excluded beside an adult other parent in either link order
+  period: 2026-10
+  input:
+    people:
+      grandmother: {age: {2026: 40}, person_id: {2026: 1}}
+      mother_16: *mother_16
+      father_19: {age: {2026: 19}, person_id: {2026: 3}}
+      infant:
+        <<: *infant
+        parent_1_id: {2026: 3}
+        parent_2_id: {2026: 2}
+    tax_units:
+      tax_unit: {members: [grandmother, mother_16, infant]}
+      father: {members: [father_19]}
+    spm_units:
+      spm_unit: {members: [grandmother, mother_16, father_19, infant]}
+    households:
+      household: {members: [grandmother, mother_16, father_19, infant], state_code: {2026: IL}}
+  output:
+    il_tanf_excluded_minor_parent: [false, true, false, false]
+
+- name: Links that name one parent twice or a repeated id exclude no one
+  period: 2026-10
+  input:
+    people:
+      grandmother: {age: {2026: 40}, person_id: {2026: 1}}
+      mother_16: *mother_16
+      # Two people share id 3, so it names neither.
+      boy: &boy {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}}
+      twin: *boy
+      infant: *infant
+      toddler:
+        age: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        person_id: {2026: 5}
+        parent_1_id: {2026: 2}
+        parent_2_id: {2026: 2}
+    tax_units:
+      tax_unit: {members: &everyone [grandmother, mother_16, boy, twin, infant, toddler]}
+    spm_units:
+      spm_unit: {members: *everyone}
+    households:
+      household: {members: *everyone, state_code: {2026: IL}}
+  output:
+    il_tanf_excluded_minor_parent: [false, false, false, false, false, false]
+
+- name: An 18-year-old student or a minor who heads a tax unit is not an excluded minor parent
+  period: 2026-10
+  input:
+    people:
+      grandmother: {age: {2026: 40}, person_id: {2026: 1}}
+      student_18:
+        age: {2026: 18}
+        is_tax_unit_dependent: {2026: true}
+        is_in_secondary_school: {2026: true}
+        person_id: {2026: 2}
+      father_17: {age: {2026: 17}, is_tax_unit_head: {2026: true}, person_id: {2026: 3}}
+      infant: *infant
+    tax_units:
+      tax_unit: {members: [grandmother, student_18]}
+      father: {members: [father_17, infant]}
+    spm_units:
+      spm_unit: {members: [grandmother, student_18, father_17, infant]}
+    households:
+      household: {members: [grandmother, student_18, father_17, infant], state_code: {2026: IL}}
+  output:
+    il_tanf_excluded_minor_parent: [false, false, false, false]

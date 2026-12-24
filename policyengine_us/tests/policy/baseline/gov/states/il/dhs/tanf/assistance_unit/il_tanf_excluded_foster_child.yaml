@@ -60,3 +60,31 @@
         person_id: {2026: 3}
   output:
     il_tanf_excluded_foster_child: [false, true, false]
+
+- name: A foster child named in the second parent slot excludes her own child
+  period: 2026-10
+  input:
+    <<: *foster_family
+    people:
+      parent: {age: {2026: 40}, person_id: {2026: 1}}
+      foster_child: *foster_mother
+      infant:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        person_id: {2026: 3}
+        parent_2_id: {2026: 2}
+        taxable_interest_income: {2026: 2_400}
+      child: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 4}}
+    tax_units:
+      tax_unit: {members: &with_own_child [parent, foster_child, infant, child]}
+    spm_units:
+      spm_unit: {members: *with_own_child}
+    households:
+      household: {members: *with_own_child, state_code: {2026: IL}}
+  output:
+    il_tanf_excluded_foster_child: [false, true, true, false]
+    # Only the parent and their own child are in the unit.
+    il_tanf_assistance_unit_size: 2
+    il_tanf_countable_income_for_initial_eligibility: 0
+    il_tanf_countable_income_for_grant_calculation: 0
+    il_tanf: 631

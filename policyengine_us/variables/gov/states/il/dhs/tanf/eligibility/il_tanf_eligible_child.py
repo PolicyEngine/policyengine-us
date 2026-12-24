@@ -22,6 +22,8 @@ class il_tanf_eligible_child(Variable):
             age <= p.student_dependent,
             age < p.minor_child,
         )
-        excluded = person("il_tanf_excluded_foster_child", period)
+        excluded = person("il_tanf_excluded_foster_child", period) | person(
+            "il_tanf_excluded_minor_parent", period
+        )
 
         return age_eligible & dependent & ~excluded

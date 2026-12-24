@@ -267,3 +267,34 @@
     il_tanf_initial_employment_deduction_person: [0, 0]
     il_tanf_countable_income_for_grant_calculation: 0
     il_tanf: 116
+
+- name: A pregnant minor parent living with her child's father opens no case in this unit
+  period: 2026-10
+  input:
+    people:
+      grandmother: {age: {2026: 40}, person_id: {2026: 1}}
+      mother_16:
+        age: {2026: 16}
+        is_tax_unit_dependent: {2026: true}
+        is_pregnant: {2026: true}
+        person_id: {2026: 2}
+      father_17: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}}
+      infant:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: UNDOCUMENTED}
+        person_id: {2026: 4}
+        parent_1_id: {2026: 2}
+        parent_2_id: {2026: 3}
+    tax_units:
+      tax_unit: {members: &minor_parents [grandmother, mother_16, father_17, infant]}
+    spm_units:
+      spm_unit: {members: *minor_parents}
+    households:
+      household: {members: *minor_parents, state_code: {2026: IL}}
+  output:
+    # PM 04-01-02-a leaves both minor parents out, and the infant's status rules
+    # them out, so no child qualifies the grandmother.
+    il_tanf_adult_in_filing_unit: [true, false, false, false]
+    il_tanf_non_financial_eligible: false
+    il_tanf: 0

@@ -14,7 +14,6 @@ class il_tanf_countable_unearned_income(Variable):
         "https://www.dhs.state.il.us/page.aspx?item=13484",  # PM 04-01-02-a
         "https://www.dhs.state.il.us/page.aspx?item=15241",  # PM 08-01-04
         "https://www.dhs.state.il.us/page.aspx?item=15242",  # WAG 08-01-04
-        "https://www.dhs.state.il.us/page.aspx?item=15259",  # PM 08-01-07
     )
 
     def formula(spm_unit, period, parameters):
@@ -22,11 +21,15 @@ class il_tanf_countable_unearned_income(Variable):
         adult = person("il_tanf_adult_in_filing_unit", period)
         # PM 10-02-02-c exempts only the earned income of a child on TANF.
         eligible_child = person("il_tanf_payment_eligible_child", period)
+        # PM 03-04-02 requires an 18-year-old to attend full time. A formula can't
+        # tell an unset is_full_time_student from an explicit false, so either one
+        # keeps the student in the unit but leaves their income out.
+        p = parameters(period).gov.states.il.dhs.tanf.age_threshold
+        minor = person("age_in_month", period) < p.minor_child
+        full_time = person("is_full_time_student", period.this_year)
+        budgeted_child = eligible_child & (minor | full_time)
         gross_unearned_income = person("il_tanf_gross_unearned_income", period)
-        # PM 08-01-07 budgets gross unearned income, so one person's loss, such as
-        # negative miscellaneous_income, can't cancel anyone else's income.
-        budgeted_income = max_(gross_unearned_income, 0)
-        return spm_unit.sum((adult | eligible_child) * budgeted_income)
+        return spm_unit.sum((adult | budgeted_child) * gross_unearned_income)
 
 
 def il_tanf_drop_cents(amount):
