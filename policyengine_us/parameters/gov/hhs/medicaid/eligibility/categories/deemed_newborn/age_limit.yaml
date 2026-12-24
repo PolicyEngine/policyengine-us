@@ -1,4 +1,4 @@
-description: Children born to a mother who had Medicaid at the birth stay eligible for Medicaid until they reach this age.
+description: Children whose mother was eligible for and received Medicaid services for the date of birth stay eligible for Medicaid until they reach this age.
 values:
   2015-01-01: 1
 metadata:

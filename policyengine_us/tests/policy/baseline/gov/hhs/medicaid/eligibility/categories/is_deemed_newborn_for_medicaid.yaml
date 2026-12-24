@@ -1,5 +1,6 @@
-# 42 CFR 435.117: a child born to a woman who had Medicaid at the birth stays
-# eligible until age one, whatever the income or household.
+# 42 CFR 435.117: a child whose mother was eligible for and received Medicaid
+# services for the date of birth stays eligible until age one, whatever the income
+# or household.
 # https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec435-117.pdf
 - name: Only a child under one whose mother had Medicaid at the birth is a deemed newborn
   period: 2026
@@ -100,3 +101,36 @@
         state_code: OH
   output:
     medicaid_category: [SSI_RECIPIENT, INFANT]
+
+# The mother's coverage at the birth is a fact that doesn't change from year to
+# year, so an entry under one year holds in every year. Each household's entry
+# leaves the others alone. 500% of the poverty guideline is over Ohio's 211% limit.
+- name: One entry for the birth holds in both years under age one and leaves other households alone
+  period: 2026
+  input:
+    people:
+      infant1:
+        age: {2025: 0, 2026: 0.5}
+        medicaid_income_level: {2025: 5, 2026: 5}
+        mother_had_medicaid_at_birth: {2026: true}
+      infant2:
+        age: {2025: 0, 2026: 0.5}
+        medicaid_income_level: {2025: 5, 2026: 5}
+        mother_had_medicaid_at_birth: {2026: true}
+      infant_without_entry:
+        age: {2025: 0, 2026: 0.5}
+        medicaid_income_level: {2025: 5, 2026: 5}
+    households:
+      household1:
+        members: [infant1]
+        state_code: {2025: OH, 2026: OH}
+      household2:
+        members: [infant2]
+        state_code: {2025: OH, 2026: OH}
+      household3:
+        members: [infant_without_entry]
+        state_code: {2025: OH, 2026: OH}
+  output:
+    is_medicaid_eligible:
+      2025: [true, true, false]
+      2026: [true, true, false]

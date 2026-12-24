@@ -6,9 +6,11 @@ class is_deemed_newborn_for_medicaid(Variable):
     entity = Person
     label = "Medicaid deemed newborn"
     documentation = (
-        "A child born to a woman who had Medicaid at the birth stays eligible "
-        "for Medicaid until age one. Household income, household composition "
-        "and other health coverage do not matter. The model tests Medicaid by "
+        "A child whose mother was eligible for and received Medicaid services "
+        "for the date of birth stays eligible for Medicaid until age one. "
+        "Household income, household composition and other health coverage do "
+        "not matter. mother_had_medicaid_at_birth says which coverage counts. "
+        "The model tests Medicaid by "
         "the year, so the group does not cover the year in which age is entered "
         "as one. is_medicaid_eligible still applies the immigration status test, "
         "which a child born in the United States meets as a citizen."

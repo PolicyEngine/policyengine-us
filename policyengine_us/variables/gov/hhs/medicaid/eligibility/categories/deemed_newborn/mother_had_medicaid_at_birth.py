@@ -4,17 +4,22 @@ from policyengine_us.model_api import *
 class mother_had_medicaid_at_birth(Variable):
     value_type = bool
     entity = Person
-    label = "Mother had Medicaid when this person was born"
+    label = (
+        "Mother was eligible for and received Medicaid services at this person's birth"
+    )
+    definition_period = ETERNITY
     documentation = (
-        "Whether this person's mother was covered by Medicaid on the date of "
-        "this person's birth. Ohio's rule also counts coverage granted "
-        "retroactively for that date and emergency Medicaid for noncitizens. "
-        "It is an input. Leave it false when unknown, and "
-        "the person is tested for Medicaid on current income and circumstances."
+        "Whether, for the date of this person's birth, the mother was eligible "
+        "for and received services covered by Medicaid. Being enrolled without "
+        "receiving a covered service for that date is not enough. In every "
+        "state, answer true if her Medicaid was granted retroactively or was "
+        "limited to an emergency. Also answer true if the services were covered "
+        "by the state's CHIP plan as a targeted low-income pregnant woman and "
+        "household income was at or below the state's Medicaid limit for "
+        "infants. Other CHIP coverage does not count. This is a fact about the "
+        "birth, so it does not change from year to year. Leave it false when "
+        "unknown, and the person is tested for Medicaid on current income and "
+        "circumstances."
     )
-    definition_period = YEAR
-    reference = (
-        "https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec435-117.pdf",
-        # Ohio Admin. Code 5160:1-4-02(C)(1)(a)-(b), retroactive and emergency coverage.
-        "https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-4-02",
-    )
+    # 42 CFR 435.117(b)(1).
+    reference = "https://www.ecfr.gov/current/title-42/section-435.117"
