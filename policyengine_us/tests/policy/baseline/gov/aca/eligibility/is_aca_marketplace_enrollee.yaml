@@ -245,3 +245,162 @@
         state_code: CA
   output:
     is_aca_marketplace_enrollee: [false, true]
+
+- name: Case 7, a person incarcerated all year is not a qualified individual (42 U.S.C. 18032(f)(1)(B)).
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 30_000
+        is_tax_unit_head: true
+        is_incarcerated: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        slcsp: 8_000
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    is_aca_marketplace_enrollee: false
+    is_aca_ptc_eligible: false
+    aca_ptc: 0
+
+- name: Case 8, a person released in July can enroll through a special enrollment period (45 CFR 155.420(d)(3)).
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 30_000
+        is_tax_unit_head: true
+        is_incarcerated:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+        slcsp: 8_000
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    is_aca_marketplace_enrollee: true
+    is_aca_ptc_eligible: true
+
+- name: Case 9, a person held all year pending the disposition of charges is still a qualified individual (42 U.S.C. 18032(f)(1)(B)).
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 30_000
+        is_tax_unit_head: true
+        is_incarcerated: true
+        is_incarcerated_pending_charges: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        slcsp: 8_000
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    is_incarcerated_all_year: false
+    is_aca_marketplace_enrollee: true
+    is_aca_ptc_eligible: true
+
+- name: Case 10, a person held pending charges until June and then serving a sentence is not incarcerated all year.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 30_000
+        is_tax_unit_head: true
+        is_incarcerated: true
+        is_incarcerated_pending_charges:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+        slcsp: 8_000
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    is_incarcerated_all_year: false
+    is_aca_marketplace_enrollee: true
+
+- name: Case 11, a spouse held all year pending charges stays covered, and a convicted spouse does not.
+  # Idaho couple, the wife with $45,000 of wages. 26 CFR 1.36B-2(b)(4): the
+  # family can still get the credit for its other members.
+  period: 2026
+  input:
+    people:
+      wife:
+        age: 40
+        employment_income: 45_000
+        is_tax_unit_head: true
+      husband_awaiting_trial:
+        age: 40
+        is_tax_unit_spouse: true
+        is_incarcerated: true
+        is_incarcerated_pending_charges: true
+    tax_units:
+      tax_unit:
+        members: [wife, husband_awaiting_trial]
+    households:
+      household:
+        members: [wife, husband_awaiting_trial]
+        state_code: ID
+  output:
+    is_aca_marketplace_enrollee: [true, true]
+
+- name: Case 12, the same couple with the husband serving a sentence all year.
+  period: 2026
+  input:
+    people:
+      wife:
+        age: 40
+        employment_income: 45_000
+        is_tax_unit_head: true
+      husband_convicted:
+        age: 40
+        is_tax_unit_spouse: true
+        is_incarcerated: true
+    tax_units:
+      tax_unit:
+        members: [wife, husband_convicted]
+    households:
+      household:
+        members: [wife, husband_convicted]
+        state_code: ID
+  output:
+    is_aca_marketplace_enrollee: [true, false]

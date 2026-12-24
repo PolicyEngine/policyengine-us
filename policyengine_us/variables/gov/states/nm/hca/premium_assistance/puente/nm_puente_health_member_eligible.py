@@ -25,6 +25,9 @@ class nm_puente_health_member_eligible(Variable):
         "https://api.realfile.rtsclients.com/PublicFiles/6c91aefc960e463485b3474662fd7fd2/d3ee1d62-6f0f-4df7-b7fc-96a4c523ea89/08.401.0002_amended.pdf#page=1",
         # The repealed below-poverty rule for lawfully present immigrants.
         "https://www.law.cornell.edu/uscode/text/26/36B#c_1_B",
+        # An incarcerated person, other than one held pending the disposition
+        # of charges, cannot buy a qualified health plan on an Exchange.
+        "https://uscode.house.gov/us/usc/t42/s18032/#f-1-B",
     )
     documentation = (
         "A Puente Health member is a lawfully present non-citizen 'who has "
@@ -93,10 +96,15 @@ class nm_puente_health_member_eligible(Variable):
         # the credit's inputs; this keeps out anyone the model still counts
         # as credit-eligible, such as when pays_aca_premium is supplied.
         federal_credit_eligible = person("is_aca_ptc_eligible", period)
+        # 8.401.2.11(C)(1) NMAC: the member must "be eligible to purchase a
+        # QHP on the exchange". 42 U.S.C. 18032(f)(1)(B) bars an incarcerated
+        # person, other than one held pending the disposition of charges.
+        incarcerated = person("is_incarcerated_all_year", period)
         return (
             (section_71301 | section_71302)
             & tax_family_member
             & not_separate
             & no_other_coverage
             & ~federal_credit_eligible
+            & ~incarcerated
         )

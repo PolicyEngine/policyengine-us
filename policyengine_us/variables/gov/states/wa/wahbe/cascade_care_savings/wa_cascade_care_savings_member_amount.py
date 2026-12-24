@@ -75,7 +75,17 @@ class wa_cascade_care_savings_member_amount(Variable):
         )
         apple_health_expansion = person("wa_apple_health_expansion_eligible", period)
         apple_health_kids = person("wa_apple_health_kids_eligible", period)
-        group_3 = undocumented & ~apple_health_expansion & ~apple_health_kids & ~group_1
+        # Policy Section 4(1)(b): an eligible enrollee "is QHP eligible". 42
+        # U.S.C. 18032(f)(1)(B) bars an incarcerated person, other than one
+        # held pending the disposition of charges.
+        incarcerated = person("is_incarcerated_all_year", period)
+        group_3 = (
+            undocumented
+            & ~apple_health_expansion
+            & ~apple_health_kids
+            & ~group_1
+            & ~incarcerated
+        )
         # Group 2: QHP-eligible enrollees outside the federal tax family, who
         # have no federal subsidy (see wa_cascade_care_savings_member_eligible).
         # Count eligible enrollees before the household cap, including a

@@ -8,7 +8,8 @@
 # to under 19. Cases 14 to 18 cover a child who files their own return and
 # names a parent through the parent ids. Cases 19 to 21 cover a child in a
 # Basic Health Program. Cases 22 to 31 cover a child whose tax unit buys, or
-# doesn't buy, a Marketplace plan.
+# doesn't buy, a Marketplace plan. Case 32 covers a child incarcerated
+# all year.
 
 # Issue 10776: a Household API partner reported this household (a parent
 # with $24,000 of employment income and a 10-year-old) in New Jersey for
@@ -1540,3 +1541,33 @@
     meets_medicaid_adult_group_child_coverage_requirement:
       [true, true, false, true, true, true]
     is_adult_for_medicaid: [true, true, false, false, true, false]
+
+# 42 CFR 435.119(c)(1) reaches a parent "living with" the child. A child
+# incarcerated all year does not live at home, and cannot enroll in
+# Marketplace coverage (42 U.S.C. 18032(f)(1)(B)), so the child's lack of
+# coverage does not take the parent out of the adult group.
+- name: Case 32, Arizona parent whose 17-year-old is incarcerated all year meets the requirement.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 25_000
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+        is_incarcerated: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: AZ
+  output:
+    is_aca_marketplace_enrollee: [false, false]
+    meets_medicaid_adult_group_child_coverage_requirement: [true, true]
+    is_adult_for_medicaid: [true, false]

@@ -529,3 +529,48 @@
     is_aca_ptc_eligible: true
     nm_puente_health_member_eligible: false
     nm_puente_health_eligible: false
+
+- name: Case 17, the Case 4 LPR incarcerated all year is not a member.
+  # 8.401.2.11(C)(1) NMAC: a member must be eligible to purchase a QHP on the
+  # exchange, and 42 U.S.C. 18032(f)(1)(B) bars an incarcerated person.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+        is_incarcerated: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_magi: 12_520
+        aca_fpg: 15_650
+    households:
+      household:
+        members: [person1]
+        state_code: NM
+  output:
+    nm_puente_health_member_eligible: false
+
+- name: Case 18, the same LPR held all year pending the disposition of charges is a member.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+        is_incarcerated: true
+        is_incarcerated_pending_charges: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_magi: 12_520
+        aca_fpg: 15_650
+    households:
+      household:
+        members: [person1]
+        state_code: NM
+  output:
+    nm_puente_health_member_eligible: true
