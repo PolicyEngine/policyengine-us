@@ -1,0 +1,10 @@
+description: Maryland treats full-time secondary students below this age as children under the Temporary Cash Assistance program.
+values:
+  2022-11-01: 19
+metadata:
+  unit: year
+  period: month
+  label: Maryland TCA child age limit for full-time secondary students
+  reference:
+    - title: COMAR 07.03.03.07 C(2) - Eligibility Requirements
+      href: https://dsd.maryland.gov/regulations/Pages/07.03.03.07.aspx
