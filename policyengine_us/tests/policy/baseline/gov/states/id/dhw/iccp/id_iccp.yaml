@@ -337,3 +337,98 @@
     id_iccp_eligible_child: [true, false]
     # 9,600 / 12 / 2 = 400 each; min(400, 1,000) + 0 - 0 = 400.
     id_iccp: 400
+
+- name: ICCP chooses pooled or individual bills separately for each SPM unit.
+  period: 2026-10
+  input:
+    people:
+      pooled:
+        age: {2026: 3}
+        childcare_hours_per_week: {2026: 40}
+        id_iccp_maximum_monthly_benefit: 500
+      billed:
+        age: {2026: 3}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 2_400}
+        id_iccp_maximum_monthly_benefit: 500
+      omitted:
+        age: {2026: 4}
+        childcare_hours_per_week: {2026: 40}
+        id_iccp_maximum_monthly_benefit: 500
+      free:
+        age: {2026: 3}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 0}
+        id_iccp_maximum_monthly_benefit: 500
+      no_hours:
+        age: {2026: 4}
+        id_iccp_maximum_monthly_benefit: 500
+    households:
+      first: {members: [pooled], state_code: {2026: ID}}
+      second: {members: [billed, omitted], state_code: {2026: ID}}
+      third: {members: [free], state_code: {2026: ID}}
+      fourth: {members: [no_hours], state_code: {2026: ID}}
+    spm_units:
+      first:
+        members: [pooled]
+        id_iccp_eligible: true
+        id_iccp_copay: 0
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+      second:
+        members: [billed, omitted]
+        id_iccp_eligible: true
+        id_iccp_copay: 0
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+      third:
+        members: [free]
+        id_iccp_eligible: true
+        id_iccp_copay: 0
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+      fourth:
+        members: [no_hours]
+        id_iccp_eligible: true
+        id_iccp_copay: 0
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 4_800}
+  output:
+    # IDAPA 16.06.12.502.01: min(12,000 / 12, 500) = 500.
+    # Itemized: 2,400 / 12 + 0 = 200. Reported free care pays 0.
+    # No hours: one child takes the standard share, 4,800 / 12 = 400.
+    id_iccp: [500, 200, 0, 400]
+
+- name: ICCP applies the child cap before the family copay at one-cent boundaries.
+  absolute_error_margin: 0.0001
+  period: 2026-10
+  input:
+    state_code: {2026: [ID, ID, ID, ID, ID, ID]}
+    age: {2026: [3, 3, 3, 3, 3, 3]}
+    id_iccp_eligible: [true, true, true, true, true, true]
+    pre_subsidy_childcare_expenses: {2026: [5999.88, 6000, 6000.12, 6000, 6000, 6000]}
+    id_iccp_maximum_monthly_benefit: [500, 500, 500, 500, 500, 500]
+    id_iccp_copay: [0, 0, 0, 499.99, 500, 500.01]
+  output:
+    # IDAPA 16.06.12.502.01 and .503.02: monthly bills of 499.99,
+    # 500 and 500.01 cap at 500. Then max(500 - copay, 0) floors at 0.
+    id_iccp: [499.99, 500, 500, 0.01, 0, 0]
+
+- name: ICCP allocates the pooled bill to the only attending sibling in October 2026.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 30}, employment_income: {2026: 24_000}}
+      attendee: {age: {2026: 3}, childcare_hours_per_week: {2026: 40}}
+      sibling: {age: {2026: 4}, childcare_hours_per_week: {2026: 0}}
+    households:
+      household:
+        members: [parent, attendee, sibling]
+        state_code: {2026: ID}
+        county_str: {2026: ADA_COUNTY_ID}
+    spm_units:
+      spm_unit:
+        members: [parent, attendee, sibling]
+        spm_unit_fpg: {2026: 30_000}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 24_000}
+  output:
+    # Ada full-time preschool, IDAPA 16.06.12.502.01 and .503.02:
+    # min(24,000 / 12, 1,089) - 20 = 1,069.
+    id_iccp_copay: 20
+    id_iccp: 1_069

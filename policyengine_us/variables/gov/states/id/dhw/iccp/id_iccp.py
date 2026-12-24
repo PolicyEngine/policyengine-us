@@ -29,9 +29,17 @@ class id_iccp(Variable):
         eligible_child = person("id_iccp_eligible_child", period)
         annual_bill = person("pre_subsidy_childcare_expenses", year)
 
-        if not has_input_for_period(
+        # Core fills omitted person inputs with -0.0. A reported zero
+        # (free care) or a negative credit still itemizes this unit's bill.
+        has_input = has_input_for_period(
             person.simulation, "pre_subsidy_childcare_expenses", year
-        ):
+        )
+        omitted = (annual_bill == 0) & np.signbit(annual_bill)
+        itemized = spm_unit.any(has_input & ~omitted)
+        unit_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
+        pooled = (unit_bill > 0) & ~itemized
+
+        if pooled.any():
             # Allocate a pooled bill among attendees before checking payment eligibility.
             p = parameters(period).gov.states.id.dhw.iccp.age_threshold
             needs_supervision = person("is_disabled", year) | person(
@@ -40,14 +48,16 @@ class id_iccp(Variable):
             extended_age = needs_supervision & (person("age", year) < p.disabled_child)
             can_attend = person("is_child", year) | eligible_child | extended_age
             attends = can_attend & (person("childcare_hours_per_week", year) > 0)
-            attending_count = spm_unit.sum(attends)
-            unit_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
-            pooled_with_attendance = spm_unit.project(
-                (unit_bill > 0) & (attending_count > 0)
+            # With no recorded attendance, restore the standard split even
+            # when another unit's input suppressed the person-level estimate.
+            shares = where(
+                spm_unit.project(spm_unit.any(attends)),
+                attends,
+                person("shares_childcare_bill", year),
             )
-            bill_per_attendee = spm_unit.project(unit_bill / max_(attending_count, 1))
+            share = unit_bill / max_(spm_unit.sum(shares), 1)
             annual_bill = where(
-                pooled_with_attendance, bill_per_attendee * attends, annual_bill
+                spm_unit.project(pooled), spm_unit.project(share) * shares, annual_bill
             )
 
         # An eligible child's charge can contribute up to their local market rate.
