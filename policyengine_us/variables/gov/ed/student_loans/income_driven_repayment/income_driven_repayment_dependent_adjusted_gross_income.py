@@ -23,12 +23,9 @@ class income_driven_repayment_dependent_adjusted_gross_income(Variable):
         "rental losses up to the IRC 461(l) limit and capital losses up to "
         "the IRC 1211(b) limit, subtracts the above-the-line deductions the "
         "model attributes to one person, adds taxable Social Security and "
-        "leaves out the unemployment compensation excluded in 2020 (IRC "
-        "85(c)), plus the dependent's taxable dependent care benefits (IRC "
-        "129, Form 1040 line 1e; taxable_dependent_care_benefits), which "
-        "dependent_adjusted_gross_income leaves out. Those benefits use the "
-        "claiming tax unit's IRC 129 exclusion, split by each member's "
-        "benefits, rather than one figured on the dependent's own return. "
+        "the dependent's own taxable dependent care benefits (IRC 129, Form "
+        "1040 line 1e), and leaves out the unemployment compensation "
+        "excluded in 2020 (IRC 85(c)). "
         "Deductions the model records only for the tax unit, such as health "
         "savings account contributions, are not subtracted. An explicit "
         "input overrides it, such as the adjusted gross income on the "
@@ -47,7 +44,4 @@ class income_driven_repayment_dependent_adjusted_gross_income(Variable):
         "https://uscode.house.gov/us/usc/t26/s85/#c",
         "https://uscode.house.gov/us/usc/t26/s129/#a",
     )
-    # dependent_adjusted_gross_income leaves taxable dependent care benefits
-    # out to break a cycle through filing status; nothing here feeds filing
-    # status, so they are added back.
-    adds = ["dependent_adjusted_gross_income", "taxable_dependent_care_benefits"]
+    adds = ["dependent_adjusted_gross_income"]

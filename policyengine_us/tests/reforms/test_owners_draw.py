@@ -193,6 +193,7 @@ def _calculate(variables, parameters, inputs, outputs=None):
         "eitc_passive_income_also_in_earned_income": 0,
         "farm_rent_income": 0,
         "rental_income": 0,
+        "rental_income_without_material_participation": 0,
         "estate_income": 0,
         "passive_estate_income": 0,
         **{

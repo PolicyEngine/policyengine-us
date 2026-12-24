@@ -1,17 +1,38 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ks.dol.unemployment_insurance._weekly_benefit_amount import (
+    weekly_benefit_amount,
+)
 
 
 class ks_ui_weekly_benefit_amount(Variable):
+    documentation = """
+    What the claim pays for a full week: 4.25% of the wages in the highest
+    quarter, held to the minimum and maximum, with any fraction of a dollar
+    dropped (K.S.A. 44-704(b)).
+
+    Most claims use ks_ui_high_quarter_wages. A claimant who falls short of
+    ks_ui_meets_requalifying_test loses some wages (44-705(e)), so that claim
+    uses ks_ui_high_quarter_wages_after_removal. The result is never below the
+    minimum, so a claimant with no wages left still shows an amount here,
+    though ks_ui pays nothing.
+    """
+
     value_type = float
     entity = Person
     label = "Kansas UI weekly benefit amount"
     unit = USD
     definition_period = YEAR
     defined_for = StateCode.KS
-    reference = "https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0004.html"
+    reference = (
+        "https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0004.html",
+        "https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0005.html",
+    )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ks.dol.unemployment_insurance.wba
-        high_quarter_wages = person("ks_ui_high_quarter_wages", period)
-        # K.S.A. 44-704(b): apply the bounds, then drop any fractional dollar.
-        return np.floor(clip(high_quarter_wages * p.rate, p.min, p.max))
+        high_quarter_wages = where(
+            person("ks_ui_meets_requalifying_test", period),
+            person("ks_ui_high_quarter_wages", period),
+            person("ks_ui_high_quarter_wages_after_removal", period),
+        )
+        return weekly_benefit_amount(high_quarter_wages, p)

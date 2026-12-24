@@ -349,8 +349,8 @@
         state_code: MN
   output:
     # B = 4 x $41,666.67 = $166,666.68, above the $3,900 minimum.
-    # float32 stores B as $166,666.6875. The helper allows the one-cent
-    # difference between $166,666.69 read from storage and 4 x $41,666.67.
+    # float32 stores B as $166,666.6875, exactly 4 x the stored H of
+    # $41,666.671875.
     mn_ui_monetarily_eligible: true
     # $166,666.68 / 104 and $41,666.67 / 26 both exceed their January caps.
     # Weekly benefit = max($948 base-period cap, $611 high-quarter cap) = $948.

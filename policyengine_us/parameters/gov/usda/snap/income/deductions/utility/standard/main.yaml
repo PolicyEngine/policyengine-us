@@ -314,9 +314,10 @@ MA:
   2024-10-01: 890
   2025-10-01: 914
 MD:
-  # Maryland SUA is effective January 1, not the federal fiscal year.
-  # The FNS FY2026 table footnotes Maryland as still effective January 1,
-  # so its FY2026 values take effect on 2026-01-01.
+  # Maryland's amounts changed on January 1 until 2025 (Action Transmittal
+  # 25-05 revised) and have changed on October 1 since then (26-05 and 27-06).
+  # A footnote in USDA's fiscal 2026 table still says January 1; the state's
+  # own notice governs.
   2010-01-01: 0
   2017-10-01: 416
   2018-01-01: 420
@@ -328,7 +329,8 @@ MD:
   2023-01-01: 505
   2024-01-01: 551
   2025-01-01: 557
-  2026-01-01: 572
+  2025-10-01: 572
+  2026-10-01: 592
 ME:
   2010-01-01: 0
   2017-10-01: 692
@@ -743,6 +745,10 @@ metadata:
   unit: currency-USD
   period: month
   reference:
+  - title: 7 CFR 273.9(d)(6)(iii)(B), annual review of utility standards, rounded to the nearest dollar
+    href: https://www.ecfr.gov/current/title-7/part-273/section-273.9#p-273.9(d)(6)(iii)(B)
+  - title: USDA | Simplified Process for Fiscal Year 2027 Standard Utility Allowance Values
+    href: https://www.usda.gov/sites/default/files/guidance-documents/fna.snap-sua2027.pdf#page=1
   - title: USDA | Food and Nutrition Service | SNAP | Standard Utility Allowances
     href: https://www.fns.usda.gov/snap/eligibility/deduction/standard-utility-allowances
   - title: SNAP Screener | SNAP Eligibility Parameters
@@ -767,7 +773,23 @@ metadata:
     href: https://snapqcdata.net/sites/default/files/2022-12/FY%202020%20SNAP%20QC%20Technical%20Documentation.pdf#page=175
   - title: FY 2021 SNAP QC Technical Documentation, Table F.7
     href: https://snapqcdata.net/sites/default/files/2024-05/FY%202021%20Tech%20Doc.pdf#page=138
+  - title: Maryland DHS Action Transmittal 26-05 (SNAP utility allowances effective October 1, 2025)
+    href: https://dhs.maryland.gov/documents/FIA/Action%20Transmittals-AT%20-%20Information%20Memo-IM/AT-IM2026/26-05%20AT%20SNAP%20Mass%20Changes%20for%20October%202025.pdf#page=4
+  - title: Maryland DHS Action Transmittal 27-06 (SNAP utility allowances effective October 1, 2026)
+    href: https://dhs.maryland.gov/documents/FIA/Action%20Transmittals-AT%20-%20Information%20Memo-IM/AT-IM2027/27-%2006%20AT%20SNAP%20Mass%20Changes%20for%20October%202026.pdf#page=5
+  - title: Maryland DHS Action Transmittal 25-05 revised (SNAP utility allowances effective January 1, 2025)
+    href: https://dhs.maryland.gov/documents/FIA/Action%20Transmittals-AT%20-%20Information%20Memo-IM/AT-IM2025/25-05%20AT%20Revised%20SNAP%20Mass%20Changes%20for%20October%202024.pdf#page=4
   breakdown:
   - snap_utility_region
   label: SNAP standard utility allowance
+  # State agencies review these amounts each year and round them to the
+  # nearest dollar (7 CFR 273.9(d)(6)(iii)(B)). Years after the last amount
+  # in this file are projections: they follow the June-to-June change in the
+  # CPI-U, the measure in USDA's simplified method. A state may use its own
+  # method, so add its published amount here once it's out.
+  uprating:
+    parameter: gov.usda.snap.uprating
+    rounding:
+      type: nearest
+      interval: 1
   propagate_metadata_to_children: true
