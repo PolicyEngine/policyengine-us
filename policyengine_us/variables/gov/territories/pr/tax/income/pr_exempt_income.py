@@ -8,7 +8,9 @@ class pr_exempt_income(Variable):
     documentation = (
         "The filer's and spouse's income that Puerto Rico excludes or exempts "
         "from adjusted gross income. It raises the income-based limit on the "
-        "home mortgage interest deduction and is not taxed."
+        "home mortgage interest deduction and is not taxed. Enter the full "
+        "amount: exempt income in other inputs, such as Social Security, is "
+        "not added."
     )
     unit = USD
     definition_period = YEAR

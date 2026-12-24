@@ -146,6 +146,7 @@
 
 - name: Exempt income raises the 30% limit
   period: 2024
+  absolute_error_margin: 0.01
   input:
     people:
       person1:
