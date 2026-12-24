@@ -1204,7 +1204,7 @@
     business_is_sstb: false
   output:
     # The model has no net income limit for non-SSTB businesses. Section 224(c)
-    # would give $0; issue 11306 tracks that gap.
+    # would give $0; pull request 11306 proposes that limit.
     tip_income_after_sstb_net_income_limit: 5_000
     tip_income_deduction: 5_000
 
