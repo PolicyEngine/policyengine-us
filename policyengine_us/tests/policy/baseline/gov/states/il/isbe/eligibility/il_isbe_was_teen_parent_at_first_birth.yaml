@@ -314,17 +314,25 @@
     people:
       parent:
         age: 35
+        person_id: 1
         employment_income: 100_000
         is_tax_unit_head: true
         is_parent: true
       spouse:
         age: 25
+        person_id: 2
         is_tax_unit_spouse: true
         is_parent: true
       toddler:
         age: 1
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
       firstborn:
         age: 8
+        person_id: 4
+        parent_1_id: 1
+        parent_2_id: 2
     households:
       household:
         members: [parent, spouse, toddler, firstborn]
@@ -434,3 +442,103 @@
   output:
     # 17 - 17 = 0 compares one person with themselves. There is no child.
     il_isbe_was_teen_parent_at_first_birth: false
+
+- name: An unlinked blended family does not assign the firstborn to both parents.
+  period: 2026
+  input:
+    people:
+      head: {age: 35, is_tax_unit_head: true, is_parent: true, employment_income: 35000}
+      spouse: {age: 25, is_tax_unit_spouse: true, is_parent: true}
+      toddler: {age: 1}
+      preschooler: {age: 4}
+      firstborn: {age: 8}
+    households:
+      h: {members: [head, spouse, toddler, preschooler, firstborn], state_code: IL}
+    spm_units:
+      s: {members: [head, spouse, toddler, preschooler, firstborn], il_tanf: 0}
+    tax_units:
+      t: {members: [head, spouse, toddler, preschooler, firstborn], filing_status: JOINT}
+  output:
+    # Without links the younger spouse cannot be assigned the eight-year-old.
+    # $35,000 falls between $19,340 and $38,680. PI = 25 + 10, PFAE = 1.
+    il_isbe_was_teen_parent_at_first_birth: false
+    il_pi_priority_score: [0, 0, 35, 0, 0]
+    il_pfae_secondary_priority_factor_count: [1, 1, 1, 1, 1]
+    il_pfae_eligible: [false, false, false, false, false]
+
+- name: A nonparent minor spouse does not get credit for the head's child.
+  period: 2026
+  input:
+    people:
+      head: {age: 40, is_tax_unit_head: true, is_parent: true}
+      spouse: {age: 17, is_tax_unit_spouse: true, is_parent: false}
+      child: {age: 4}
+    households:
+      h: {members: [head, spouse, child], state_code: IL}
+  output:
+    # 40 - 4 = 36. The spouse is not a parent.
+    il_isbe_was_teen_parent_at_first_birth: false
+
+- name: A nonresident parent ID on the youngest child preserves the firstborn estimate.
+  period: 2026
+  input:
+    people:
+      head: {age: 35, person_id: 1, is_tax_unit_head: true, own_children_in_household: 2}
+      firstborn: {age: 17, person_id: 2}
+      toddler: {age: 1, person_id: 3, parent_1_id: 99}
+    households:
+      h: {members: [head, firstborn, toddler], state_code: IL}
+  output:
+    # 35 - 17 = 18, regardless of the toddler’s other parent.
+    il_isbe_was_teen_parent_at_first_birth: true
+
+- name: An impossible gap for a stepchild does not erase a valid birth.
+  period: 2026
+  input:
+    people:
+      head: {age: 19, person_id: 1, is_tax_unit_head: true}
+      spouse: {age: 43, person_id: 2, is_tax_unit_spouse: true}
+      stepchild: {age: 22, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      toddler: {age: 1, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+    households:
+      h: {members: [head, spouse, stepchild, toddler], state_code: IL}
+  output:
+    # 19 - 22 = -3 is impossible. 19 - 1 = 18 qualifies.
+    il_isbe_was_teen_parent_at_first_birth: true
+
+- name: A sole linked firstborn counts after turning eighteen.
+  period: 2026
+  input:
+    people:
+      parent: {age: 37, person_id: 1, is_tax_unit_head: true}
+      firstborn: {age: 18, person_id: 2, parent_1_id: 1}
+    households:
+      h: {members: [parent, firstborn], state_code: IL}
+  output:
+    # 37 - 18 = 19, below 20.
+    il_isbe_was_teen_parent_at_first_birth: true
+
+- name: Minor filers without children do not count each other.
+  period: 2026
+  input:
+    people:
+      head: {age: 17, is_tax_unit_head: true}
+      spouse: {age: 16, is_tax_unit_spouse: true}
+    households:
+      h: {members: [head, spouse], state_code: IL}
+  output:
+    # Neither filer is a child candidate.
+    il_isbe_was_teen_parent_at_first_birth: false
+
+- name: A parent with one linked child and another unlinked child can use both.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, is_tax_unit_head: true, person_id: 1, own_children_in_household: 2}
+      oldest: {age: 17, person_id: 2}
+      youngest: {age: 1, person_id: 3, parent_1_id: 1}
+    households:
+      h: {members: [parent, oldest, youngest], state_code: IL}
+  output:
+    # Two own children minus one link leaves one unlinked child. 35 - 17 = 18.
+    il_isbe_was_teen_parent_at_first_birth: true
