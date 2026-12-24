@@ -4211,7 +4211,7 @@ candidates:
 - id: us-de:tanf-student-child-age
   program: tanf
   years:
-    from: 2026
+    from: 2015
     to: 2026
     type: calendar
   question: Can an 18-year-old secondary school student be the child who qualifies a family for Delaware TANF?
@@ -4219,11 +4219,11 @@ candidates:
   - kind: statute
     citation: 31 Del. C. § 505(1)
     url: https://delcode.delaware.gov/title31/c005/index.html#505
-  - kind: manual
-    citation: Delaware Social Services Manual §§ 3027 and 3027.1, PDF pp. 37-38
+  - kind: regulation
+    citation: 16 Del. Admin. Code, Delaware Social Services Manual §§ 3027 and 3027.1, PDF pp. 37-38
     url: https://archive.regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/Delaware%20Social%20Services%20Manual/3000.pdf#page=37
-  - kind: manual
-    citation: Delaware Social Services Manual § 4004.6, PDF p. 6
+  - kind: regulation
+    citation: 16 Del. Admin. Code, Delaware Social Services Manual § 4004.6, PDF p. 6
     url: https://archive.regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/Delaware%20Social%20Services%20Manual/4000.pdf#page=6
   - kind: guidance
     citation: DHSS TANF web page, eligibility
@@ -4249,7 +4249,7 @@ candidates:
 - id: us-de:tanf-income-equal-to-limit
   program: tanf
   years:
-    from: 2024
+    from: 2015
     to: 2027
     type: federal-fiscal
   question: Does a Delaware TANF family qualify when its income exactly equals the gross or net income limit?

@@ -2,6 +2,7 @@ description: Delaware provides Temporary Assistance for Needy Families to applic
 
 # The sources don't say when this rule began. October 2011 is the first month for
 # which the model computes a Delaware grant.
+# Month nine stands in for the expected month of birth.
 values:
   2011-10-01: 9
 

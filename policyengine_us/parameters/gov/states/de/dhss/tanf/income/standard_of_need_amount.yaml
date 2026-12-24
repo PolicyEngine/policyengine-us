@@ -1,7 +1,7 @@
 description: Delaware sets this monthly standard of need by family size under the Temporary Assistance for Needy Families program.
 
 # DHSS publishes this table for October 2026 through September 2027, for one to ten
-# people. Zero means that no amount is published, so the model uses 75% of the
+# people. Zero means that no amount is entered here, so the model uses 75% of the
 # federal poverty guideline.
 brackets:
   - threshold:

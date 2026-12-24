@@ -26,20 +26,19 @@ class de_tanf_net_income_eligible(Variable):
                 "is_tanf_enrolled", period.offset(-months_ago, MONTH)
             )
 
-        # Income must be below the limit. Compare whole cents, because amounts
-        # are stored in single precision.
+        # Income must be below the limit. Round the gap, because amounts are
+        # stored in single precision. Some limits end in half a cent, so keep
+        # three decimals.
         # Candidate: us-de:tanf-income-equal-to-limit
 
         # Applicant net income: $90 + childcare only
         applicant_net_income = spm_unit("de_tanf_net_income", period)
         payment_standard = spm_unit("de_tanf_payment_standard", period)
-        applicant_eligible = np.round(applicant_net_income, 2) < payment_standard
+        applicant_eligible = np.round(payment_standard - applicant_net_income, 3) > 0
 
         # Recipient countable income: $90 + $30 + 1/3 + childcare
         countable_income = spm_unit("de_tanf_countable_income", period)
         standard_of_need = spm_unit("de_tanf_standard_of_need", period)
-        recipient_eligible = np.round(countable_income, 2) < np.round(
-            standard_of_need, 2
-        )
+        recipient_eligible = np.round(standard_of_need - countable_income, 3) > 0
 
         return where(is_recipient, recipient_eligible, applicant_eligible)

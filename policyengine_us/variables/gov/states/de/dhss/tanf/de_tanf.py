@@ -7,6 +7,7 @@ class de_tanf(Variable):
     label = "Delaware TANF"
     unit = USD
     definition_period = MONTH
+    # PDF pages 10, 15, 17 of the second source
     reference = (
         "https://www.law.cornell.edu/regulations/delaware/16-Del-Admin-Code-SS-4000-4008",
         "https://regulations.delaware.gov/api/AdminCode/title16/4000/e3ad16a9-edc5-4935-a97b-fb9e2ca33b12#page=10",
@@ -22,8 +23,8 @@ class de_tanf(Variable):
 
         # Deficit = Standard of Need - Net Income
         standard_of_need = spm_unit("de_tanf_standard_of_need", period)
-        # Round to cents, because amounts are stored in single precision.
-        deficit = max_(np.round(standard_of_need - countable_income, 2), 0)
+        # Round, because amounts are stored in single precision.
+        deficit = max_(np.round(standard_of_need - countable_income, 3), 0)
 
         # Remainder = Deficit * 50%
         remainder = deficit * p.benefit.deficit_rate

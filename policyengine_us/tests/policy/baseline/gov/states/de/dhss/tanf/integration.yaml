@@ -794,3 +794,29 @@
     de_tanf_countable_income: 2_043
     de_tanf_eligible: true
     de_tanf: 10
+
+- name: Case 22, a minor's own wages count without an adult or with a spouse.
+  period: 2026-01
+  input:
+    people:
+      alone: {age: 17, employment_income_before_lsr: 24_000}
+      pregnant: {age: 17, is_pregnant: true, current_pregnancy_month: 9, employment_income_before_lsr: 24_000}
+      wife: {age: 17, employment_income_before_lsr: 24_000}
+      husband: {age: 19}
+    marital_units:
+      m1: {members: [alone]}
+      m2: {members: [pregnant]}
+      m3: {members: [wife, husband]}
+    spm_units:
+      u1: {members: [alone]}
+      u2: {members: [pregnant]}
+      u3: {members: [wife, husband]}
+    households:
+      h1: {members: [alone], state_code: DE}
+      h2: {members: [pregnant], state_code: DE}
+      h3: {members: [wife, husband], state_code: DE}
+  output:
+    # They aren't dependent children. $2,000 - $90 = $1,910, above $201 and $270.
+    de_tanf_is_dependent_child: [false, false, false, false]
+    de_tanf_net_income: [1_910, 1_910, 1_910]
+    de_tanf: [0, 0, 0]

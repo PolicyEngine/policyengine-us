@@ -11,9 +11,12 @@ class de_tanf_earned_income_disregard_month(Variable):
     documentation = (
         "In months 1 to 4 the flat and percentage disregards apply. In months 5 "
         "to 12 only the flat one does, and from month 13 neither does. Enter the "
-        "month from the case record. An entered month advances by one each month "
-        "until December, so enter it again for the next year. Zero means that no "
-        "month was entered, and both disregards apply."
+        "month from the case record for a single month. It then advances by one "
+        "each month until December, so enter it again for the next year. A value "
+        "entered for a whole year doesn't advance. Zero means that no month was "
+        "entered, and both disregards apply. The disregards return after 12 "
+        "months without TANF, so enter 1 then. When one household enters a "
+        "month, others in the same run read zero for that month."
     )
 
     def formula(person, period, parameters):

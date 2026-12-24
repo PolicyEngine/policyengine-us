@@ -25,5 +25,6 @@ class de_tanf_gross_income_eligible(Variable):
 
         gross_income = spm_unit("de_tanf_gross_income", period)
 
-        # Compare whole cents, because amounts are stored in single precision.
-        return np.round(gross_income, 2) < np.round(gross_income_limit, 2)
+        # Round the gap, because amounts are stored in single precision. Some
+        # limits end in half a cent, so keep three decimals.
+        return np.round(gross_income_limit - gross_income, 3) > 0

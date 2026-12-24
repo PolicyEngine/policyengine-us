@@ -1,5 +1,6 @@
 description: Delaware applies the flat earned income disregard for this number of months, including the months with the percentage disregard, under the Temporary Assistance for Needy Families program.
 
+# The sources don't say when this rule began. The date matches the disregard amounts.
 values:
   2002-10-01: 12
 
