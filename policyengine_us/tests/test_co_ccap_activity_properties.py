@@ -13,8 +13,9 @@ activity, and (D) and (E) say which households qualify.
    co_ccap_subsidy are both zero without it.
 3. Raising a caretaker's earnings never removes eligibility while hours stay the
    same.
-4. An adult who files separately, claims no eligible child and isn't named by the
-   child's parent ids doesn't change the answer, whatever that adult earns.
+4. An adult who files separately, claims no eligible child, isn't named by the
+   child's parent ids and isn't married to a named parent doesn't change the
+   answer, whatever that adult earns.
 5. When the child's parent ids name both parents, tax filing doesn't change the
    answer (3.111(D)(2)).
 6. Child welfare and stabilization waivers and other approved monthly activities

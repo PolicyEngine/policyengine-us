@@ -5,6 +5,17 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
+def _cents(dollars):
+    return np.rint(np.asarray(dollars, dtype=np.float64) * 100)
+
+
+def meets_wage_floor(pay, hours, minimum_wage):
+    # Single precision can hold hours times the wage as slightly more than the
+    # dollar amount it stands for, so compare both amounts to the cent.
+    floor = np.asarray(hours, dtype=np.float64) * minimum_wage
+    return (pay > 0) & (_cents(pay) >= _cents(floor))
+
+
 class co_ccap_child_activity_eligible(Variable):
     value_type = bool
     entity = Person
@@ -38,8 +49,11 @@ class co_ccap_child_activity_eligible(Variable):
         work_hours = person("co_ccap_work_hours", period)
         profit = person("co_ccap_business_profit", period)
         business_hours = person("co_ccap_business_hours", period)
-        verified_work = ((work_hours > 0) & (wages >= work_hours * minimum_wage)) | (
-            (business_hours > 0) & (profit >= business_hours * minimum_wage)
+        verified_work = (
+            (work_hours > 0) & meets_wage_floor(wages, work_hours, minimum_wage)
+        ) | (
+            (business_hours > 0)
+            & meets_wage_floor(profit, business_hours, minimum_wage)
         )
 
         # Annual records stand in for streams without monthly hours. Combined
@@ -60,7 +74,7 @@ class co_ccap_child_activity_eligible(Variable):
         weeks_at_work = where(weeks > 0, min_(weeks, WEEKS_IN_YEAR), WEEKS_IN_YEAR)
         # Pre-response hours avoid a circular labor-supply dependency.
         annual_hours = person("weekly_hours_worked_before_lsr", year) * weeks_at_work
-        annual_work = (earnings > 0) & (earnings >= minimum_wage * annual_hours)
+        annual_work = meets_wage_floor(earnings, annual_hours, minimum_wage)
         works = verified_work | annual_work
 
         studies = person("co_ccap_in_eligible_education", year) & (
@@ -122,11 +136,21 @@ def child_caretakers_meet_activity(person, year, active, blocking, child_age_lim
     unlinked = where(
         has_filer, filer_active & ~filer_blocking, (teen_count == 1) & teen_active
     )
-    # For a sole linked filer, the co-resident spouse or head in that
-    # filer's tax unit can be a second caretaker. A linked dependent's
-    # tax filers need not be the child's caretakers.
+    # When the child names one parent at home, that parent's spouse in the same
+    # home is the second caretaker, whatever return either one files. The
+    # marital unit shows the marriage. Sharing the parent's tax return doesn't
+    # make another adult a caretaker.
     parent = where(first >= 0, first, second)
-    single_linked_filer = ((first >= 0) ^ (second >= 0)) & filer[parent]
-    linked_active |= single_linked_filer & filer_active[parent]
-    linked_blocking |= single_linked_filer & filer_blocking[parent]
+    sole_parent = (first >= 0) ^ (second >= 0)
+    marital_unit = person.marital_unit.members_entity_id
+    for member in group_member_indices(person.household):
+        spouse = (
+            sole_parent
+            & (member >= 0)
+            & (member != row)
+            & (member != parent)
+            & (marital_unit[member] == marital_unit[parent])
+        )
+        linked_active |= spouse & active[member]
+        linked_blocking |= spouse & blocking[member]
     return where(linked, linked_active & ~linked_blocking, unlinked)

@@ -8,9 +8,11 @@ class co_ccap_in_eligible_education(Variable):
     documentation = (
         "Defaults to reported K-12, secondary school or equivalent, technical "
         "training, full-time student, or full- or part-time college enrollment. "
-        "Set to true "
-        "for other qualifying basic education or training and to false "
-        "for graduate school or a second bachelor's degree. Use "
+        "For graduate school or a second bachelor's degree, set "
+        "co_ccap_in_ineligible_education to true. Entering this variable for "
+        "one person sets it to false for everyone else in the simulation, so "
+        "enter it only when simulating one family, for other qualifying basic "
+        "education or training. Use "
         "co_ccap_education_weeks_remaining to report when the county "
         "allotment for the activity runs out."
     )
@@ -38,4 +40,4 @@ class co_ccap_in_eligible_education(Variable):
             value = person(name, period)
             if period in person.get_holder(name).get_input_periods(branch):
                 enrollment |= value
-        return enrollment
+        return enrollment & ~person("co_ccap_in_ineligible_education", period)

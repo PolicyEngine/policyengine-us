@@ -619,7 +619,7 @@
       parent:
         age: 30
         is_full_time_college_student: true
-        co_ccap_in_eligible_education: false
+        co_ccap_in_ineligible_education: true
       child:
         age: 3
     spm_units:
@@ -1306,3 +1306,169 @@
       home: {members: [parent, child], state_code: CO, county: DENVER_COUNTY_CO}
   # 3.111(B)(1).
   output: {co_ccap_subsidy: 0}
+
+# At the $7.25 minimum wage, 140.6 hours x $7.25 = $1,019.35 and
+# 150.32 hours x $7.25 = $1,089.82. 3.111(G)(1)(b) and (G)(2)(d) ask for pay that
+# "equals at least" that. Income is below the federal poverty guideline, so the
+# fee is 1% of it: $12,232.20 / 12 x 1% = $10.19, or $10. $1,000 - $10 = $990.
+- name: Verified wages at the floor and a cent below it for 140.6 hours
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      at_floor: {age: 30, employment_income: 12_232.20, co_ccap_work_hours: 140.6, co_ccap_work_wages: 1_019.35}
+      child_a: *activity_child
+      below: {age: 30, employment_income: 12_232.20, co_ccap_work_hours: 140.6, co_ccap_work_wages: 1_019.34}
+      child_b: *activity_child
+    spm_units:
+      family_a: {members: [at_floor, child_a], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      family_b: {members: [below, child_b], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    tax_units: {family_a: {members: [at_floor, child_a]}, family_b: {members: [below, child_b]}}
+    households:
+      home_a: {members: [at_floor, child_a], state_code: CO, county: DENVER_COUNTY_CO}
+      home_b: {members: [below, child_b], state_code: CO, county: DENVER_COUNTY_CO}
+  output: {co_ccap_eligible_children: [1, 0], co_ccap_subsidy: [990, 0]}
+
+- name: Verified wages at the floor and a cent below it for 150.32 hours
+  period: 2026-01
+  input:
+    people:
+      at_floor: {age: 30, co_ccap_work_hours: 150.32, co_ccap_work_wages: 1_089.82}
+      child_a: *activity_child
+      below: {age: 30, co_ccap_work_hours: 150.32, co_ccap_work_wages: 1_089.81}
+      child_b: *activity_child
+    spm_units: &activity_pair {family_a: {members: [at_floor, child_a]}, family_b: {members: [below, child_b]}}
+    tax_units: *activity_pair
+    households: &activity_pair_homes
+      home_a: {members: [at_floor, child_a], state_code: CO}
+      home_b: {members: [below, child_b], state_code: CO}
+  output: {co_ccap_eligible_children: [1, 0]}
+
+- name: Verified business profit at the floor and a cent below it for 140.6 hours
+  period: 2026-01
+  input:
+    people:
+      at_floor: {age: 30, co_ccap_business_hours: 140.6, co_ccap_business_profit: 1_019.35}
+      child_a: *activity_child
+      below: {age: 30, co_ccap_business_hours: 140.6, co_ccap_business_profit: 1_019.34}
+      child_b: *activity_child
+    spm_units: *activity_pair
+    tax_units: *activity_pair
+    households: *activity_pair_homes
+  output: {co_ccap_eligible_children: [1, 0]}
+
+- name: Verified business profit at the floor and a cent below it for 150.32 hours
+  period: 2026-01
+  input:
+    people:
+      at_floor: {age: 30, co_ccap_business_hours: 150.32, co_ccap_business_profit: 1_089.82}
+      child_a: *activity_child
+      below: {age: 30, co_ccap_business_hours: 150.32, co_ccap_business_profit: 1_089.81}
+      child_b: *activity_child
+    spm_units: *activity_pair
+    tax_units: *activity_pair
+    households: *activity_pair_homes
+  output: {co_ccap_eligible_children: [1, 0]}
+
+- name: Annual wages at the floor and a cent below it for fractional weekly hours
+  period: 2026-01
+  input:
+    people:
+      # 20.2 x 52 x $7.25 = $7,615.40.
+      at_floor: {age: 30, employment_income: 7615.40, weekly_hours_worked_before_lsr: 20.2, weeks_worked: 52}
+      child_a: *activity_child
+      below: {age: 30, employment_income: 7615.39, weekly_hours_worked_before_lsr: 20.2, weeks_worked: 52}
+      child_b: *activity_child
+    spm_units: *activity_pair
+    tax_units: *activity_pair
+    households: *activity_pair_homes
+  output: {co_ccap_eligible_children: [1, 0]}
+
+- name: No pay for a few reported seconds of work is not work
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, co_ccap_work_hours: 0.0005, co_ccap_work_wages: 0}
+      child: *activity_child
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  # The floor rounds to $0.00, but there is no pay.
+  output: {co_ccap_eligible_children: 0}
+
+- name: A grandmother on the enrolled mother's return is not a caretaker when the child names only the mother
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, person_id: 1, is_full_time_college_student: true}
+      other: {age: 60, person_id: 2}
+      child: {<<: *activity_child, person_id: 3, parent_1_id: 1}
+    spm_units: &activity_three_denver_expenses
+      family: {members: [parent, other, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    tax_units: *activity_three
+    marital_units: {mother: {members: [parent]}, grandmother: {members: [other]}, child: {members: [child]}}
+    households: &activity_three_denver {home: {members: [parent, other, child], state_code: CO, county: DENVER_COUNTY_CO}}
+  # The model infers that the grandmother is a filer, but the named mother is
+  # the only caretaker. $12,000 / 12 - $0 fee = $1,000.
+  output: {co_ccap_eligible_children: 1, co_ccap_eligible: true, co_ccap_subsidy: 1_000}
+
+- name: An inactive stepfather in the mother's marital unit who files separately is a caretaker
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, person_id: 1, is_full_time_college_student: true}
+      other: {age: 32, person_id: 2}
+      child: {<<: *activity_child, person_id: 3, parent_1_id: 1}
+    spm_units: *activity_three_denver_expenses
+    tax_units: &activity_stepfather_apart {mother: {members: [parent, child]}, stepfather: {members: [other]}}
+    marital_units: &activity_stepfather_marriage {couple: {members: [parent, other]}, child: {members: [child]}}
+    households: *activity_three_denver
+  # 3.111(D)(2). One of the two caretakers has no activity.
+  output: {co_ccap_eligible_children: 0, co_ccap_eligible: false, co_ccap_subsidy: 0}
+
+- name: A mother's spouse who lives in another home is not a caretaker
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, person_id: 1, is_full_time_college_student: true}
+      child: {<<: *activity_child, person_id: 3, parent_1_id: 1}
+      other: {age: 32, person_id: 2}
+    spm_units: {family: {members: [parent, child]}, apart: {members: [other]}}
+    tax_units: {family: {members: [parent, child]}, apart: {members: [other]}}
+    marital_units: {couple: {members: [parent, other]}, child: {members: [child]}}
+    households:
+      home: {members: [parent, child], state_code: CO}
+      away: {members: [other], state_code: CO}
+  output: {co_ccap_eligible_children: [1, 0]}
+
+- name: One parent's graduate study leaves another family's study counting
+  period: 2026-01
+  input:
+    people:
+      graduate: {age: 30, person_id: 1, is_full_time_college_student: true, co_ccap_in_ineligible_education: true}
+      child_a: {<<: *activity_child, person_id: 2, parent_1_id: 1}
+      undergraduate: {age: 30, person_id: 3, is_full_time_college_student: true}
+      child_b: {<<: *activity_child, person_id: 4, parent_1_id: 3}
+    spm_units: &activity_students
+      family_a: {members: [graduate, child_a], spm_unit_pre_subsidy_childcare_expenses: 4_800}
+      family_b: {members: [undergraduate, child_b], spm_unit_pre_subsidy_childcare_expenses: 7_200}
+    tax_units: {family_a: {members: [graduate, child_a]}, family_b: {members: [undergraduate, child_b]}}
+    households: &activity_student_homes
+      home_a: {members: [graduate, child_a], state_code: CO, county: DENVER_COUNTY_CO}
+      home_b: {members: [undergraduate, child_b], state_code: CO, county: DENVER_COUNTY_CO}
+  # $4,800 / 12 = $400 isn't covered. $7,200 / 12 - $0 fee = $600 is.
+  output: {co_ccap_subsidy: [0, 600]}
+
+- name: Both families' study counts when neither reports study that doesn't
+  period: 2026-01
+  input:
+    people:
+      graduate: {age: 30, person_id: 1, is_full_time_college_student: true}
+      child_a: {<<: *activity_child, person_id: 2, parent_1_id: 1}
+      undergraduate: {age: 30, person_id: 3, is_full_time_college_student: true}
+      child_b: {<<: *activity_child, person_id: 4, parent_1_id: 3}
+    spm_units: *activity_students
+    tax_units: {family_a: {members: [graduate, child_a]}, family_b: {members: [undergraduate, child_b]}}
+    households: *activity_student_homes
+  # $4,800 / 12 = $400 and $7,200 / 12 = $600, with no fee.
+  output: {co_ccap_subsidy: [400, 600]}

@@ -67,3 +67,15 @@
   input: {age: 17, is_in_secondary_school: false, state_code: CO}
   # Zero reported education activities.
   output: {co_ccap_in_eligible_education: false}
+
+- name: Graduate study reported as not counting leaves another student's study counting
+  period: 2026
+  input:
+    people:
+      graduate: {age: 30, is_full_time_college_student: true, co_ccap_in_ineligible_education: true}
+      undergraduate: {age: 30, is_full_time_college_student: true}
+    households:
+      home_a: {members: [graduate], state_code: CO}
+      home_b: {members: [undergraduate], state_code: CO}
+  # 3.111(G)(4)(a)(1): "for a first bachelor's degree or less".
+  output: {co_ccap_in_eligible_education: [false, true]}
