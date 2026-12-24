@@ -309,11 +309,11 @@ class ks_ui(Variable):
       claimant then keeps, or loses, the earlier wages by mistake.
     - The 30-times test, on whichever wages the claim rests on: $19,110.00 to
       $19,889.99 at the maximum, or $4,770.00 to $4,949.99 at the minimum. For
-      example, a claimant who falls short and has $4,800 left in two quarters
-      meets 30 x $159 = $4,770 but not 30 x $165 = $4,950. If the claim is
-      filed from July 5, 2026, the law pays nothing, but the model pays it in
-      2026. If it was filed earlier in 2026, the model wrongly refuses it in
-      2027.
+      example, a claimant who falls short and has $2,400 left in each of two
+      quarters, $4,800 in all, meets 30 x $159 = $4,770 but not 30 x $165 =
+      $4,950. If the claim is filed from July 5, 2026, the law pays nothing,
+      but the model pays it in 2026. If it was filed earlier in 2026, the model
+      wrongly refuses it in 2027.
     - A weekly benefit amount that is at the limit in only one of the two years
       has narrower ranges. The same happens around every other July 1.
     - A claim filed July 1 to 4, 2026 has a benefit year that began on Sunday,
