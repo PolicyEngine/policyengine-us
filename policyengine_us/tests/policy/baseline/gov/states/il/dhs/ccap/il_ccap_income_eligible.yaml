@@ -514,3 +514,27 @@
     il_ccap_countable_income: [3399.99, 3400, 3400.01, 3400.01]
   output:
     il_ccap_income_eligible: [true, true, false, true]
+
+- name: September Table B care does not extend the size-ten eligibility ceiling.
+  period: 2026-09
+  input:
+    state_code: {2026: IL}
+    spm_unit_size: {2026: 10}
+    il_ccap_table_b_applies: true
+    il_ccap_enrolled: true
+    il_ccap_countable_income: 13071
+  output:
+    # IDHS 01.02.01 rounds $128,140 * 1.44 * 0.85 / 12 to $13,070.
+    il_ccap_income_eligible: false
+
+- name: October income screen depends on enrollment supplied after a July redetermination.
+  period: 2026-10
+  input:
+    state_code: {2026: [IL, IL]}
+    spm_unit_size: {2026: [2, 2]}
+    il_ccap_enrolled: [true, false]
+    il_ccap_countable_income: [5000, 5000]
+  output:
+    # $5,000 exceeds the $4,058 applicant and $4,959 renewal limits
+    # but falls below $6,172. The caller ends the July-September extension.
+    il_ccap_income_eligible: [true, false]
