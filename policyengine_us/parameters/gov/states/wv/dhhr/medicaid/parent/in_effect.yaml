@@ -1,0 +1,17 @@
+description: West Virginia uses its household-size dollar standards for parent and caretaker relative Medicaid in these years.
+# The dollars have been in force since 2014. The route starts in 2018, the
+# first year of the national shares it replaces.
+values:
+  0000-01-01: false
+  2018-01-01: true
+metadata:
+  unit: bool
+  period: year
+  label: West Virginia Medicaid parent dollar standards in effect
+  reference:
+    - title: West Virginia Medicaid State Plan Amendment WV-13-0014-MM1, form S14 page 3, MAGI-equivalent AFDC payment standard (effective January 1, 2014)
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WV/WV-13-0014-MM1.pdf#page=10
+    - title: West Virginia Medicaid State Plan Amendment WV-13-0014-MM1, form S25 page 3, maximum income standard for parents and caretaker relatives
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WV/WV-13-0014-MM1.pdf#page=13
+    - title: West Virginia Income Maintenance Manual chapter 4, Appendix A, P/C Medicaid limit (November 2026)
+      href: https://bfa.wv.gov/media/40020/download?inline#page=398

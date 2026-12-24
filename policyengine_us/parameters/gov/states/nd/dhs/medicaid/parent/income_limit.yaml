@@ -1,0 +1,66 @@
+description: North Dakota limits Medicaid parent and caretaker relative income to this monthly dollar amount.
+metadata:
+  propagate_metadata_to_children: true
+  economy: false
+  household: false
+amount:
+  description: North Dakota limits Medicaid parent and caretaker relative income to this monthly dollar amount by household size, before any five-point MAGI disregard.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: North Dakota Medicaid parent income limit
+    breakdown:
+      - range(1, 11)
+    breakdown_label:
+      - Household size
+    reference:
+      - title: "North Dakota Medicaid State Plan Amendment ND-13-0017-MM1, form S25 #page 14-15"
+        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ND/ND-13-0017-MM1.pdf#page=14
+      - title: North Dakota Medicaid manual, Income Levels 510-03-85-40 (revised April 1, 2026)
+        href: https://www.nd.gov/dhs/policymanuals/51003/Content/510-03-85-40.htm
+  1:
+    2014-01-01: 517
+  2:
+    2014-01-01: 694
+  3:
+    2014-01-01: 871
+  4:
+    2014-01-01: 1_048
+  5:
+    2014-01-01: 1_226
+  6:
+    2014-01-01: 1_403
+  7:
+    2014-01-01: 1_580
+  8:
+    2014-01-01: 1_757
+  9:
+    2014-01-01: 1_934
+  10:
+    2014-01-01: 2_111
+additional_person:
+  description: North Dakota adds this monthly amount to the parent and caretaker relative income limit for each household member above the largest listed size.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: North Dakota Medicaid parent income limit additional person amount
+    reference:
+      - title: "North Dakota Medicaid State Plan Amendment ND-13-0017-MM1, form S25 #page 14-15"
+        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ND/ND-13-0017-MM1.pdf#page=14
+      - title: North Dakota Medicaid manual, Income Levels 510-03-85-40 (revised April 1, 2026)
+        href: https://www.nd.gov/dhs/policymanuals/51003/Content/510-03-85-40.htm
+  values:
+    2014-01-01: 178
+max_household_size:
+  description: North Dakota lists the parent and caretaker relative income limit through this household size.
+  metadata:
+    unit: person
+    period: year
+    label: North Dakota Medicaid parent income limit maximum household size
+    reference:
+      - title: "North Dakota Medicaid State Plan Amendment ND-13-0017-MM1, form S25 #page 14-15"
+        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ND/ND-13-0017-MM1.pdf#page=14
+      - title: North Dakota Medicaid manual, Income Levels 510-03-85-40 (revised April 1, 2026)
+        href: https://www.nd.gov/dhs/policymanuals/51003/Content/510-03-85-40.htm
+  values:
+    2014-01-01: 10

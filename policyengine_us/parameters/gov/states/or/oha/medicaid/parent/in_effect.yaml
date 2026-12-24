@@ -1,0 +1,17 @@
+description: Oregon uses its household-size dollar standards for parent and caretaker relative Medicaid in these years.
+# 2024 is the first year whose table was checked. Earlier years keep the
+# national share.
+values:
+  0000-01-01: false
+  2024-01-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Oregon Medicaid parent dollar standards in effect
+  reference:
+    - title: "OAR 410-200-0315, 2026 Income Thresholds effective March 1, 2026, Parent and Caretaker Relative, 2026 Standard #page 3-4"
+      href: https://www.oregon.gov/oha/HSD/OHP/Policies/200-0315-030126.pdf#page=3
+    - title: Oregon transmittal OEP-PT-24-007, MAGI income standards effective March 1, 2024
+      href: https://oregon.gov/odhs/transmittals/oeptransmittals/pt24007.pdf
+    - title: Oregon transmittal OEP-PT-26-005, MAGI income standards effective March 1, 2026
+      href: https://www.oregon.gov/odhs/transmittals/oeptransmittals/pt26005.pdf#page=5

@@ -282,6 +282,17 @@ SD_MONTHLY = (563, 703, 796, 885, 977, 1070, 1160, 1249, 1340, 1431)
 # Family Care monthly standards before the five-point MAGI disregard.
 WY_MONTHLY = (529, 737, 873, 999)
 
+# First year that each state's own dollar table replaces the national share.
+# Each state's ``*_medicaid_parent_income_limit.yaml`` covers its table rows.
+DOLLAR_TABLE_FIRST_YEAR = {
+    **dict.fromkeys(
+        ("AR", "IA", "IN", "KY", "ND", "NH", "NJ", "NM", "NV", "OK", "VT", "WV"),
+        2018,
+    ),
+    "AK": 2023,
+    "OR": 2024,
+}
+
 GROUPS = ("GROUP_I", "GROUP_II", "GROUP_III")
 
 
@@ -402,6 +413,9 @@ def test_parent_limits_outside_historical_correction_equal_existing_routes(year,
         for state in StateCode
         if state.name not in ("GU", "MP", "PW", "PR", "VI", "AA", "AE", "AP")
     ]
+    states = [
+        state for state in states if year < DOLLAR_TABLE_FIRST_YEAR.get(state, 9999)
+    ]
     historical = 2018 <= year <= 2020
     if historical:
         states = [state for state in states if state not in ("UT", "TN", "VA")]
@@ -429,13 +443,15 @@ def test_parent_limits_outside_historical_correction_equal_existing_routes(year,
         guideline = first + (size - 1) * additional
         monthly = TN_MONTHLY[min(size, 20) - 1]
         expected[states.index("TN")] = monthly * 12 / guideline + 0.05
-    if 2021 <= year <= 2023:
-        # North Carolina's MAF-C/N route runs from 2021 until expansion on
-        # December 1, 2023.
+    if year >= 2021:
+        # North Carolina's MAF-C/N dollars run from 2021. The five-point
+        # disregard moves to the adult group when it opens on December 1, 2023.
         first, additional = MS_FPG[year]
         guideline = first + (size - 1) * additional
         monthly = NC_MONTHLY[min(size, 10) - 1] + max(size - 10, 0) * NC_ADDITIONAL
-        expected[states.index("NC")] = monthly * 12 / guideline + 0.05
+        expected[states.index("NC")] = monthly * 12 / guideline + (
+            0.05 if year <= 2023 else 0
+        )
     if year >= 2021 and size <= 10:
         # South Dakota's rule lists family sizes 1-10; larger families keep
         # the national entry.

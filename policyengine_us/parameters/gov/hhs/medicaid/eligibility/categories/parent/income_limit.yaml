@@ -91,6 +91,13 @@ metadata:
 # family-of-three fraction is too strict for a single parent with one child:
 # the published size-two standard works out about 0.8 points higher in Texas
 # ($196/month) and about 2.6 points higher in Wyoming ($737/month).
+#
+# The state's own dollar table replaces the entry below from 2018 in Arkansas,
+# Indiana, Iowa, Kentucky, Nevada, New Hampshire, New Jersey, New Mexico, North
+# Dakota, Oklahoma, Vermont and West Virginia, from 2021 in North Carolina,
+# from 2023 in Alaska and from 2024 in Oregon. In those years the entry still
+# applies to families above the largest size the plan lists in Kentucky (7),
+# New Hampshire (12), Oklahoma (9) and Vermont (8).
 AK:
   2018-01-01: 1.44
   2021-01-01: 1.36
@@ -228,12 +235,12 @@ NC:
   # + 0.05 = 0.398 (2022) and $8,004 / $24,860 + 0.05 = 0.372 (2023). KFF's
   # January Table 4 truncates these to 41%, 39% and 37%. The North Carolina
   # dollar route (gov.states.nc.ncdhhs.medicaid.parent) applies the MAF-C/N
-  # standard for each household size in 2021-2023, so these family-of-three
-  # entries record KFF's figures rather than set any household's limit.
+  # standard for each household size from 2021, so these family-of-three
+  # entries record KFF's figures rather than set any household's limit. The
+  # route continues after the adult group opened on December 1, 2023.
   2021-01-01: 0.414
   2022-01-01: 0.398
   2023-01-01: 0.372
-  2023-12-01: 1.38
 ND:
   2018-01-01: 0.57
   2021-01-01: 0.53

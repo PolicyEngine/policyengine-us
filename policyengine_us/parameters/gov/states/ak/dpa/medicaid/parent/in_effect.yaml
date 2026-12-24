@@ -1,0 +1,17 @@
+description: Alaska uses its household-size dollar standards for parent and caretaker relative Medicaid in these years.
+# The 2015 to 2022 tables were not found, so those years keep the national
+# share.
+values:
+  0000-01-01: false
+  2023-01-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Alaska Medicaid parent dollar standards in effect
+  reference:
+    - title: Alaska DPA Medicaid Income Eligibility Standards (revised April 2026), Parents / Caretaker Relatives and Under 21, 2023-2026
+      href: http://dpaweb.hss.state.ak.us/POLICY/PDF/Medicaid-Standards.pdf#page=1
+    - title: "Alaska MAGI Medicaid Manual Addendum 1, MAGI Medicaid Income Standards (MC #33, December 2026), January 2027 amounts"
+      href: http://dpaweb.hss.state.ak.us/manuals/MAGI2/addenda/addendum-1_magi_medicaid_income_standards.htm
+    - title: Alaska Medicaid State Plan Amendment AK-14-004-MM1, form S25 page 4, annual increase on January 1
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/AK/AK-14-004-MM1.pdf#page=7

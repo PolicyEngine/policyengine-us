@@ -1,0 +1,206 @@
+# Sources: the state's table and dates are in
+# parameters/gov/states/ak/dpa/medicaid/parent. Shares divide twelve times
+# the monthly amount by the HHS guideline for the household size.
+# 2026 HHS guideline for Alaska: $19,950 plus $7,100 a person; 2024: $18,810 plus $6,730.
+- name: Alaska lists the parent limit by household size in 2026
+  period: 2026
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      person_1: {age: 30, medicaid_household_size: 1}
+      person_2: {age: 30, medicaid_household_size: 2}
+      person_3: {age: 30, medicaid_household_size: 3}
+      person_4: {age: 30, medicaid_household_size: 4}
+      person_5: {age: 30, medicaid_household_size: 5}
+      person_6: {age: 30, medicaid_household_size: 6}
+      person_7: {age: 30, medicaid_household_size: 7}
+      person_8: {age: 30, medicaid_household_size: 8}
+      person_9: {age: 30, medicaid_household_size: 9}
+      person_10: {age: 30, medicaid_household_size: 10}
+      person_11: {age: 30, medicaid_household_size: 11}
+      person_12: {age: 30, medicaid_household_size: 12}
+    households:
+      household:
+        members: [person_1, person_2, person_3, person_4, person_5, person_6, person_7, person_8, person_9, person_10, person_11, person_12]
+        state_code: AK
+  output:
+    medicaid_parent_income_limit:
+      # $1,854 x 12 / $19,950
+      - 1.11518797
+      # $2,885 x 12 / $27,050
+      - 1.27985213
+      # $3,446 x 12 / $34,150
+      - 1.21089312
+      # $4,006 x 12 / $41,250
+      - 1.16538182
+      # $4,564 x 12 / $48,350
+      - 1.13274043
+      # $5,124 x 12 / $55,450
+      - 1.10889089
+      # $5,683 x 12 / $62,550
+      - 1.09026379
+      # $6,241 x 12 / $69,650
+      - 1.07526202
+      # $6,805 x 12 / $76,750
+      - 1.06397394
+      # $7,362 x 12 / $83,850
+      - 1.05359571
+      # $7,889 x 12 / $90,950
+      - 1.04087960
+      # $8,416 x 12 / $98,050
+      - 1.03000510
+
+# Just under, at and just over the limit for two, and between it and the
+# share of the guideline stored before.
+- name: Alaska parent moves to the adult group a dollar a month over the limit in 2026
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent_1: {age: 35, is_tax_unit_head: true, employment_income: 34608, ak_permanent_fund_dividend: 0, ak_energy_relief: 0}
+      child_1: {age: 6, ak_permanent_fund_dividend: 0, ak_energy_relief: 0, is_tax_unit_dependent: true}
+      parent_2: {age: 35, is_tax_unit_head: true, employment_income: 34620, ak_permanent_fund_dividend: 0, ak_energy_relief: 0}
+      child_2: {age: 6, ak_permanent_fund_dividend: 0, ak_energy_relief: 0, is_tax_unit_dependent: true}
+      parent_3: {age: 35, is_tax_unit_head: true, employment_income: 34632, ak_permanent_fund_dividend: 0, ak_energy_relief: 0}
+      child_3: {age: 6, ak_permanent_fund_dividend: 0, ak_energy_relief: 0, is_tax_unit_dependent: true}
+      parent_4: {age: 35, is_tax_unit_head: true, employment_income: 35700, ak_permanent_fund_dividend: 0, ak_energy_relief: 0}
+      child_4: {age: 6, ak_permanent_fund_dividend: 0, ak_energy_relief: 0, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit_1: {members: [parent_1, child_1]}
+      tax_unit_2: {members: [parent_2, child_2]}
+      tax_unit_3: {members: [parent_3, child_3]}
+      tax_unit_4: {members: [parent_4, child_4]}
+    spm_units:
+      spm_unit_1: {members: [parent_1, child_1]}
+      spm_unit_2: {members: [parent_2, child_2]}
+      spm_unit_3: {members: [parent_3, child_3]}
+      spm_unit_4: {members: [parent_4, child_4]}
+    families:
+      familie_1: {members: [parent_1, child_1]}
+      familie_2: {members: [parent_2, child_2]}
+      familie_3: {members: [parent_3, child_3]}
+      familie_4: {members: [parent_4, child_4]}
+    marital_units:
+      adult_1: {members: [parent_1]}
+      minor_1: {members: [child_1]}
+      adult_2: {members: [parent_2]}
+      minor_2: {members: [child_2]}
+      adult_3: {members: [parent_3]}
+      minor_3: {members: [child_3]}
+      adult_4: {members: [parent_4]}
+      minor_4: {members: [child_4]}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: AK}
+      household_2: {members: [parent_2, child_2], state_code: AK}
+      household_3: {members: [parent_3, child_3], state_code: AK}
+      household_4: {members: [parent_4, child_4], state_code: AK}
+  output:
+    # $2,885 x 12 = $34,620 a year is the limit for a parent and one child.
+    medicaid_category: [PARENT, OLDER_CHILD, PARENT, OLDER_CHILD, ADULT, OLDER_CHILD, ADULT, OLDER_CHILD]
+    is_medicaid_eligible: [true, true, true, true, true, true, true, true]
+
+# 42 CFR 435.119(b)(3) bars a parent with Medicare from the adult group, so
+# the parent limit is the highest MAGI standard for that parent and 42 CFR
+# 435.603(d)(4) adds the five points there.
+- name: Alaska parent with Medicare gets the five points at the parent limit in 2026
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent_1: {age: 35, is_tax_unit_head: true, employment_income: 35976, is_medicare_eligible: true, ak_permanent_fund_dividend: 0, ak_energy_relief: 0}
+      child_1: {age: 6, ak_permanent_fund_dividend: 0, ak_energy_relief: 0, is_tax_unit_dependent: true}
+      parent_2: {age: 35, is_tax_unit_head: true, employment_income: 35988, is_medicare_eligible: true, ak_permanent_fund_dividend: 0, ak_energy_relief: 0}
+      child_2: {age: 6, ak_permanent_fund_dividend: 0, ak_energy_relief: 0, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit_1: {members: [parent_1, child_1]}
+      tax_unit_2: {members: [parent_2, child_2]}
+    spm_units:
+      spm_unit_1: {members: [parent_1, child_1]}
+      spm_unit_2: {members: [parent_2, child_2]}
+    families:
+      familie_1: {members: [parent_1, child_1]}
+      familie_2: {members: [parent_2, child_2]}
+    marital_units:
+      adult_1: {members: [parent_1]}
+      minor_1: {members: [child_1]}
+      adult_2: {members: [parent_2]}
+      minor_2: {members: [child_2]}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: AK}
+      household_2: {members: [parent_2, child_2], state_code: AK}
+  output:
+    # $2,885 + 5% x $27,050 / 12 = $2,997.71, rounded up to $2,998.
+    is_parent_for_medicaid: [true, false, false, false]
+    is_adult_for_medicaid: [false, false, false, false]
+
+- name: Alaska keeps the national share before the first table checked
+  period: 2022
+  input:
+    people:
+      person: {age: 30, medicaid_household_size: 2}
+    households:
+      household: {members: [person], state_code: AK}
+  output:
+    medicaid_parent_income_limit: 1.36
+
+- name: Alaska parent limit rises to $2,978 for two in 2027
+  period: 2027
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent_1: {age: 35, is_tax_unit_head: true, employment_income: 35736, ak_permanent_fund_dividend: 0, ak_energy_relief: 0}
+      child_1: {age: 6, ak_permanent_fund_dividend: 0, ak_energy_relief: 0, is_tax_unit_dependent: true}
+      parent_2: {age: 35, is_tax_unit_head: true, employment_income: 35748, ak_permanent_fund_dividend: 0, ak_energy_relief: 0}
+      child_2: {age: 6, ak_permanent_fund_dividend: 0, ak_energy_relief: 0, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit_1: {members: [parent_1, child_1]}
+      tax_unit_2: {members: [parent_2, child_2]}
+    spm_units:
+      spm_unit_1: {members: [parent_1, child_1]}
+      spm_unit_2: {members: [parent_2, child_2]}
+    families:
+      familie_1: {members: [parent_1, child_1]}
+      familie_2: {members: [parent_2, child_2]}
+    marital_units:
+      adult_1: {members: [parent_1]}
+      minor_1: {members: [child_1]}
+      adult_2: {members: [parent_2]}
+      minor_2: {members: [child_2]}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: AK}
+      household_2: {members: [parent_2, child_2], state_code: AK}
+  output:
+    # $2,978 x 12 = $35,736.
+    medicaid_category: [PARENT, OLDER_CHILD, ADULT, OLDER_CHILD]
+    is_medicaid_eligible: [true, true, true, true]
+
+- name: Alaska parent limit was $2,752 for two in 2024
+  period: 2024
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent_1: {age: 35, is_tax_unit_head: true, employment_income: 33024, ak_permanent_fund_dividend: 0, ak_energy_relief: 0}
+      child_1: {age: 6, ak_permanent_fund_dividend: 0, ak_energy_relief: 0, is_tax_unit_dependent: true}
+      parent_2: {age: 35, is_tax_unit_head: true, employment_income: 33036, ak_permanent_fund_dividend: 0, ak_energy_relief: 0}
+      child_2: {age: 6, ak_permanent_fund_dividend: 0, ak_energy_relief: 0, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit_1: {members: [parent_1, child_1]}
+      tax_unit_2: {members: [parent_2, child_2]}
+    spm_units:
+      spm_unit_1: {members: [parent_1, child_1]}
+      spm_unit_2: {members: [parent_2, child_2]}
+    families:
+      familie_1: {members: [parent_1, child_1]}
+      familie_2: {members: [parent_2, child_2]}
+    marital_units:
+      adult_1: {members: [parent_1]}
+      minor_1: {members: [child_1]}
+      adult_2: {members: [parent_2]}
+      minor_2: {members: [child_2]}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: AK}
+      household_2: {members: [parent_2, child_2], state_code: AK}
+  output:
+    # $2,752 x 12 = $33,024.
+    medicaid_category: [PARENT, OLDER_CHILD, ADULT, OLDER_CHILD]
+    is_medicaid_eligible: [true, true, true, true]

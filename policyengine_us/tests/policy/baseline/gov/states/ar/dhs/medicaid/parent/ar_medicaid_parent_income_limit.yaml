@@ -1,0 +1,264 @@
+# Sources: the state's table and dates are in
+# parameters/gov/states/ar/dhs/medicaid/parent. Shares divide twelve times
+# the monthly amount by the HHS guideline for the household size.
+# 2026 HHS guideline: $15,960 plus $5,680 a person; 2024: $15,060 plus $5,380.
+- name: Arkansas lists the parent limit by household size in 2026
+  period: 2026
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      person_1: {age: 30, medicaid_household_size: 1}
+      person_2: {age: 30, medicaid_household_size: 2}
+      person_3: {age: 30, medicaid_household_size: 3}
+      person_4: {age: 30, medicaid_household_size: 4}
+      person_5: {age: 30, medicaid_household_size: 5}
+      person_6: {age: 30, medicaid_household_size: 6}
+      person_7: {age: 30, medicaid_household_size: 7}
+      person_8: {age: 30, medicaid_household_size: 8}
+      person_9: {age: 30, medicaid_household_size: 9}
+      person_10: {age: 30, medicaid_household_size: 10}
+      person_11: {age: 30, medicaid_household_size: 11}
+      person_12: {age: 30, medicaid_household_size: 12}
+    households:
+      household:
+        members: [person_1, person_2, person_3, person_4, person_5, person_6, person_7, person_8, person_9, person_10, person_11, person_12]
+        state_code: AR
+  output:
+    medicaid_parent_income_limit:
+      # $124 x 12 / $15,960
+      - 0.09323308
+      # $220 x 12 / $21,640
+      - 0.12199630
+      # $276 x 12 / $27,320
+      - 0.12122987
+      # $334 x 12 / $33,000
+      - 0.12145455
+      # $388 x 12 / $38,680
+      - 0.12037229
+      # $448 x 12 / $44,360
+      - 0.12119026
+      # $505 x 12 / $50,040
+      - 0.12110312
+      # $561 x 12 / $55,720
+      - 0.12081838
+      # $618 x 12 / $61,400
+      - 0.12078176
+      # $618 x 12 / $67,080
+      - 0.11055456
+      # $618 x 12 / $72,760
+      - 0.10192413
+      # $618 x 12 / $78,440
+      - 0.09454360
+
+# Just under, at and just over the limit for two, and between it and the
+# share of the guideline stored before.
+- name: Arkansas parent moves to the adult group a dollar a month over the limit in 2026
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent_1: {age: 35, is_tax_unit_head: true, employment_income: 2628}
+      child_1: {age: 6, is_tax_unit_dependent: true}
+      parent_2: {age: 35, is_tax_unit_head: true, employment_income: 2640}
+      child_2: {age: 6, is_tax_unit_dependent: true}
+      parent_3: {age: 35, is_tax_unit_head: true, employment_income: 2652}
+      child_3: {age: 6, is_tax_unit_dependent: true}
+      parent_4: {age: 35, is_tax_unit_head: true, employment_income: 3480}
+      child_4: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit_1: {members: [parent_1, child_1]}
+      tax_unit_2: {members: [parent_2, child_2]}
+      tax_unit_3: {members: [parent_3, child_3]}
+      tax_unit_4: {members: [parent_4, child_4]}
+    spm_units:
+      spm_unit_1: {members: [parent_1, child_1]}
+      spm_unit_2: {members: [parent_2, child_2]}
+      spm_unit_3: {members: [parent_3, child_3]}
+      spm_unit_4: {members: [parent_4, child_4]}
+    families:
+      familie_1: {members: [parent_1, child_1]}
+      familie_2: {members: [parent_2, child_2]}
+      familie_3: {members: [parent_3, child_3]}
+      familie_4: {members: [parent_4, child_4]}
+    marital_units:
+      adult_1: {members: [parent_1]}
+      minor_1: {members: [child_1]}
+      adult_2: {members: [parent_2]}
+      minor_2: {members: [child_2]}
+      adult_3: {members: [parent_3]}
+      minor_3: {members: [child_3]}
+      adult_4: {members: [parent_4]}
+      minor_4: {members: [child_4]}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: AR}
+      household_2: {members: [parent_2, child_2], state_code: AR}
+      household_3: {members: [parent_3, child_3], state_code: AR}
+      household_4: {members: [parent_4, child_4], state_code: AR}
+  output:
+    # $220 x 12 = $2,640 a year is the limit for a parent and one child.
+    medicaid_category: [PARENT, OLDER_CHILD, PARENT, OLDER_CHILD, ADULT, OLDER_CHILD, ADULT, OLDER_CHILD]
+    is_medicaid_eligible: [true, true, true, true, true, true, true, true]
+
+- name: Arkansas uses the same dollars in 2024
+  period: 2024
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent_1: {age: 35, is_tax_unit_head: true, employment_income: 2640}
+      child_1: {age: 6, is_tax_unit_dependent: true}
+      parent_2: {age: 35, is_tax_unit_head: true, employment_income: 3360}
+      child_2: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit_1: {members: [parent_1, child_1]}
+      tax_unit_2: {members: [parent_2, child_2]}
+    spm_units:
+      spm_unit_1: {members: [parent_1, child_1]}
+      spm_unit_2: {members: [parent_2, child_2]}
+    families:
+      familie_1: {members: [parent_1, child_1]}
+      familie_2: {members: [parent_2, child_2]}
+    marital_units:
+      adult_1: {members: [parent_1]}
+      minor_1: {members: [child_1]}
+      adult_2: {members: [parent_2]}
+      minor_2: {members: [child_2]}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: AR}
+      household_2: {members: [parent_2, child_2], state_code: AR}
+  output:
+    medicaid_category: [PARENT, OLDER_CHILD, ADULT, OLDER_CHILD]
+    is_medicaid_eligible: [true, true, true, true]
+    # Arkansas's 2024 federal match is 72%. Adults in the expansion group get 90%.
+    medicaid_federal_share: [0.72, 0.72, 0.9, 0.72]
+
+# 42 CFR 435.119(b)(3) bars a parent with Medicare from the adult group, so
+# the parent limit is the highest MAGI standard for that parent and 42 CFR
+# 435.603(d)(4) adds the five points there.
+- name: Arkansas parent with Medicare gets the five points at the parent limit in 2026
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent_1: {age: 35, is_tax_unit_head: true, employment_income: 3732, is_medicare_eligible: true}
+      child_1: {age: 6, is_tax_unit_dependent: true}
+      parent_2: {age: 35, is_tax_unit_head: true, employment_income: 3744, is_medicare_eligible: true}
+      child_2: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit_1: {members: [parent_1, child_1]}
+      tax_unit_2: {members: [parent_2, child_2]}
+    spm_units:
+      spm_unit_1: {members: [parent_1, child_1]}
+      spm_unit_2: {members: [parent_2, child_2]}
+    families:
+      familie_1: {members: [parent_1, child_1]}
+      familie_2: {members: [parent_2, child_2]}
+    marital_units:
+      adult_1: {members: [parent_1]}
+      minor_1: {members: [child_1]}
+      adult_2: {members: [parent_2]}
+      minor_2: {members: [child_2]}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: AR}
+      household_2: {members: [parent_2, child_2], state_code: AR}
+  output:
+    # $220 + 5% x $21,640 / 12 = $310.17, rounded up to $311.
+    is_parent_for_medicaid: [true, false, false, false]
+    is_adult_for_medicaid: [false, false, false, false]
+
+# From 2027 the adult group has a work requirement (42 CFR 435.119(d)) and the
+# parent group doesn't. A parent of a child aged 13 or under is exempt.
+- name: Arkansas parent over the limit faces the work requirement in 2027 if the child is 15
+  period: 2027
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent_1: {age: 35, is_tax_unit_head: true, unemployment_compensation: 2640}
+      child_1: {age: 15, is_tax_unit_dependent: true}
+      parent_2: {age: 35, is_tax_unit_head: true, unemployment_compensation: 3480}
+      child_2: {age: 15, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit_1: {members: [parent_1, child_1]}
+      tax_unit_2: {members: [parent_2, child_2]}
+    spm_units:
+      spm_unit_1: {members: [parent_1, child_1]}
+      spm_unit_2: {members: [parent_2, child_2]}
+    families:
+      familie_1: {members: [parent_1, child_1]}
+      familie_2: {members: [parent_2, child_2]}
+    marital_units:
+      adult_1: {members: [parent_1]}
+      minor_1: {members: [child_1]}
+      adult_2: {members: [parent_2]}
+      minor_2: {members: [child_2]}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: AR}
+      household_2: {members: [parent_2, child_2], state_code: AR}
+  output:
+    medicaid_category: [PARENT, OLDER_CHILD, ADULT, OLDER_CHILD]
+    is_medicaid_eligible: [true, true, false, true]
+
+- name: Arkansas parent over the limit keeps Medicaid in 2027 if the child is 13
+  period: 2027
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent_1: {age: 35, is_tax_unit_head: true, unemployment_compensation: 3480}
+      child_1: {age: 13, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit_1: {members: [parent_1, child_1]}
+    spm_units:
+      spm_unit_1: {members: [parent_1, child_1]}
+    families:
+      familie_1: {members: [parent_1, child_1]}
+    marital_units:
+      adult_1: {members: [parent_1]}
+      minor_1: {members: [child_1]}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: AR}
+  output:
+    medicaid_category: [ADULT, OLDER_CHILD]
+    is_medicaid_eligible: [true, true]
+
+# 42 CFR 435.119(c)(1) bars a parent whose child has no coverage from the
+# adult group, so the five points apply at the parent limit.
+- name: Arkansas parent of a child without coverage gets the five points at the parent limit
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent_1: {age: 35, is_tax_unit_head: true, employment_income: 3732}
+      child_1: {age: 6, has_child_coverage_for_medicaid_adult_group: false, is_tax_unit_dependent: true}
+      parent_2: {age: 35, is_tax_unit_head: true, employment_income: 3744}
+      child_2: {age: 6, has_child_coverage_for_medicaid_adult_group: false, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit_1: {members: [parent_1, child_1]}
+      tax_unit_2: {members: [parent_2, child_2]}
+    spm_units:
+      spm_unit_1: {members: [parent_1, child_1]}
+      spm_unit_2: {members: [parent_2, child_2]}
+    families:
+      familie_1: {members: [parent_1, child_1]}
+      familie_2: {members: [parent_2, child_2]}
+    marital_units:
+      adult_1: {members: [parent_1]}
+      minor_1: {members: [child_1]}
+      adult_2: {members: [parent_2]}
+      minor_2: {members: [child_2]}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: AR}
+      household_2: {members: [parent_2, child_2], state_code: AR}
+  output:
+    # $220 + 5% x $21,640 / 12 = $310.17, rounded up to $311.
+    is_parent_for_medicaid: [true, false, false, false]
+    is_adult_for_medicaid: [false, false, false, false]
+
+- name: A person with a household size of zero reads the size-one amount
+  period: 2026
+  input:
+    people:
+      person: {age: 30, medicaid_household_size: 0}
+    households:
+      household: {members: [person], state_code: AR}
+  output:
+    # $124 x 12 / $15,960
+    medicaid_parent_income_limit: 0.0932

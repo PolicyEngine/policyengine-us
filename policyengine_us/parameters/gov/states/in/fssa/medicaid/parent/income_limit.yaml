@@ -1,0 +1,66 @@
+description: Indiana limits Medicaid parent and caretaker relative income to this monthly dollar amount.
+metadata:
+  propagate_metadata_to_children: true
+  economy: false
+  household: false
+amount:
+  description: Indiana limits Medicaid parent and caretaker relative income to this monthly dollar amount by household size, before any five-point MAGI disregard.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Indiana Medicaid parent income limit
+    breakdown:
+      - range(1, 8)
+    breakdown_label:
+      - Household size
+    reference:
+      - title: Indiana Medicaid State Plan Amendment IN-13-001-MM1, page S14, MAGI-equivalent AFDC payment standard (effective January 1, 2014)
+        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IN/IN-13-001-MM1.pdf#page=6
+      - title: "Indiana Medicaid State Plan Amendment IN-15-013, page S25, minimum income standard for parents and caretaker relatives #page 5-6"
+        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IN/IN-15-013.pdf#page=5
+      - title: "Indiana Medicaid Policy Manual chapter 3000, sections 3010.30.05 and 3010.30.10.05 #page 14-15"
+        href: https://www.in.gov/fssa/ompp/files/Medicaid_PM_3000.pdf#page=14
+  1:
+    2014-01-01: 152
+  2:
+    2014-01-01: 247
+  3:
+    2014-01-01: 310
+  4:
+    2014-01-01: 373
+  5:
+    2014-01-01: 435
+  6:
+    2014-01-01: 498
+  7:
+    2014-01-01: 561
+additional_person:
+  description: Indiana adds this monthly amount to the parent and caretaker relative income limit for each household member above the largest listed size.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Indiana Medicaid parent income limit additional person amount
+    reference:
+      - title: Indiana Medicaid State Plan Amendment IN-13-001-MM1, page S14, MAGI-equivalent AFDC payment standard (effective January 1, 2014)
+        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IN/IN-13-001-MM1.pdf#page=6
+      - title: "Indiana Medicaid State Plan Amendment IN-15-013, page S25, minimum income standard for parents and caretaker relatives #page 5-6"
+        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IN/IN-15-013.pdf#page=5
+      - title: "Indiana Medicaid Policy Manual chapter 3000, sections 3010.30.05 and 3010.30.10.05 #page 14-15"
+        href: https://www.in.gov/fssa/ompp/files/Medicaid_PM_3000.pdf#page=14
+  values:
+    2014-01-01: 63
+max_household_size:
+  description: Indiana lists the parent and caretaker relative income limit through this household size.
+  metadata:
+    unit: person
+    period: year
+    label: Indiana Medicaid parent income limit maximum household size
+    reference:
+      - title: Indiana Medicaid State Plan Amendment IN-13-001-MM1, page S14, MAGI-equivalent AFDC payment standard (effective January 1, 2014)
+        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IN/IN-13-001-MM1.pdf#page=6
+      - title: "Indiana Medicaid State Plan Amendment IN-15-013, page S25, minimum income standard for parents and caretaker relatives #page 5-6"
+        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IN/IN-15-013.pdf#page=5
+      - title: "Indiana Medicaid Policy Manual chapter 3000, sections 3010.30.05 and 3010.30.10.05 #page 14-15"
+        href: https://www.in.gov/fssa/ompp/files/Medicaid_PM_3000.pdf#page=14
+  values:
+    2014-01-01: 7

@@ -1,0 +1,1 @@
+Store Medicaid parent income limits as each state's dollar table by household size in Alaska, Arkansas, Indiana, Iowa, Kentucky, Nevada, New Hampshire, New Jersey, New Mexico, North Carolina, North Dakota, Oklahoma, Oregon, Vermont and West Virginia.

@@ -3,6 +3,27 @@ from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import 
     medicaid_established_spouse_indices,
 )
 
+# States whose plan sets this limit in dollars by household size, and the
+# state's agency folder. The state's own `parent.in_effect` parameter
+# says in which years its table replaces the national share.
+DOLLAR_TABLE_AGENCIES = {
+    StateCode.AK: "dpa",
+    StateCode.AR: "dhs",
+    StateCode.IA: "hhs",
+    StateCode.IN: "fssa",
+    StateCode.KY: "dcbs",
+    StateCode.NC: "ncdhhs",
+    StateCode.ND: "dhs",
+    StateCode.NH: "dhhs",
+    StateCode.NJ: "njdhs",
+    StateCode.NM: "hca",
+    StateCode.NV: "dwss",
+    StateCode.OK: "ohca",
+    StateCode.OR: "oha",
+    StateCode.VT: "dvha",
+    StateCode.WV: "dhhr",
+}
+
 
 class medicaid_parent_income_limit(Variable):
     value_type = float
@@ -75,13 +96,15 @@ class medicaid_parent_income_limit(Variable):
                 person("tx_medicaid_two_parent_income_limit", period),
                 national_limit,
             )
-        nc_parent = parameters(period).gov.states.nc.ncdhhs.medicaid.parent
-        if nc_parent.in_effect:
-            national_limit = where(
-                state_code == StateCode.NC,
-                person("nc_medicaid_parent_income_limit", period),
-                national_limit,
-            )
+        states = parameters(period).gov.states
+        for table_state, agency in DOLLAR_TABLE_AGENCIES.items():
+            abbreviation = table_state.name.lower()
+            if states[abbreviation][agency].medicaid.parent.in_effect:
+                national_limit = where(
+                    state_code == table_state,
+                    person(f"{abbreviation}_medicaid_parent_income_limit", period),
+                    national_limit,
+                )
         sd_parent = parameters(period).gov.states.sd.dss.medicaid.parent
         if sd_parent.in_effect:
             national_limit = where(

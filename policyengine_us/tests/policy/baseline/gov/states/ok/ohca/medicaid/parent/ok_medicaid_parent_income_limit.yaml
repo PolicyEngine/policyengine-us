@@ -1,0 +1,193 @@
+# Sources: the state's table and dates are in
+# parameters/gov/states/ok/ohca/medicaid/parent. Shares divide twelve times
+# the monthly amount by the HHS guideline for the household size.
+# 2026 HHS guideline: $15,960 plus $5,680 a person; 2024: $15,060 plus $5,380.
+- name: Oklahoma lists the parent limit by household size in 2026
+  period: 2026
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      person_1: {age: 30, medicaid_household_size: 1}
+      person_2: {age: 30, medicaid_household_size: 2}
+      person_3: {age: 30, medicaid_household_size: 3}
+      person_4: {age: 30, medicaid_household_size: 4}
+      person_5: {age: 30, medicaid_household_size: 5}
+      person_6: {age: 30, medicaid_household_size: 6}
+      person_7: {age: 30, medicaid_household_size: 7}
+      person_8: {age: 30, medicaid_household_size: 8}
+      person_9: {age: 30, medicaid_household_size: 9}
+      person_10: {age: 30, medicaid_household_size: 10}
+      person_11: {age: 30, medicaid_household_size: 11}
+    households:
+      household:
+        members: [person_1, person_2, person_3, person_4, person_5, person_6, person_7, person_8, person_9, person_10, person_11]
+        state_code: OK
+  output:
+    medicaid_parent_income_limit:
+      # $407 x 12 / $15,960
+      - 0.30601504
+      # $521 x 12 / $21,640
+      - 0.28890943
+      # $668 x 12 / $27,320
+      - 0.29341142
+      # $820 x 12 / $33,000
+      - 0.29818182
+      # $958 x 12 / $38,680
+      - 0.29720786
+      # $1,098 x 12 / $44,360
+      - 0.29702435
+      # $1,236 x 12 / $50,040
+      - 0.29640288
+      # $1,364 x 12 / $55,720
+      - 0.29375449
+      # $1,486 x 12 / $61,400
+      - 0.29042345
+      # The plan lists no amount for size 10: the national entry stays.
+      - 0.46
+      # The plan lists no amount for size 11: the national entry stays.
+      - 0.46
+
+# Just under, at and just over the limit for two, and between it and the
+# share of the guideline stored before.
+- name: Oklahoma parent moves to the adult group a dollar a month over the limit in 2026
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent_1: {age: 35, is_tax_unit_head: true, employment_income: 6240}
+      child_1: {age: 6, is_tax_unit_dependent: true}
+      parent_2: {age: 35, is_tax_unit_head: true, employment_income: 6252}
+      child_2: {age: 6, is_tax_unit_dependent: true}
+      parent_3: {age: 35, is_tax_unit_head: true, employment_income: 6264}
+      child_3: {age: 6, is_tax_unit_dependent: true}
+      parent_4: {age: 35, is_tax_unit_head: true, employment_income: 8100}
+      child_4: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit_1: {members: [parent_1, child_1]}
+      tax_unit_2: {members: [parent_2, child_2]}
+      tax_unit_3: {members: [parent_3, child_3]}
+      tax_unit_4: {members: [parent_4, child_4]}
+    spm_units:
+      spm_unit_1: {members: [parent_1, child_1]}
+      spm_unit_2: {members: [parent_2, child_2]}
+      spm_unit_3: {members: [parent_3, child_3]}
+      spm_unit_4: {members: [parent_4, child_4]}
+    families:
+      familie_1: {members: [parent_1, child_1]}
+      familie_2: {members: [parent_2, child_2]}
+      familie_3: {members: [parent_3, child_3]}
+      familie_4: {members: [parent_4, child_4]}
+    marital_units:
+      adult_1: {members: [parent_1]}
+      minor_1: {members: [child_1]}
+      adult_2: {members: [parent_2]}
+      minor_2: {members: [child_2]}
+      adult_3: {members: [parent_3]}
+      minor_3: {members: [child_3]}
+      adult_4: {members: [parent_4]}
+      minor_4: {members: [child_4]}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: OK}
+      household_2: {members: [parent_2, child_2], state_code: OK}
+      household_3: {members: [parent_3, child_3], state_code: OK}
+      household_4: {members: [parent_4, child_4], state_code: OK}
+  output:
+    # $521 x 12 = $6,252 a year is the limit for a parent and one child.
+    medicaid_category: [PARENT, OLDER_CHILD, PARENT, OLDER_CHILD, ADULT, OLDER_CHILD, ADULT, OLDER_CHILD]
+    is_medicaid_eligible: [true, true, true, true, true, true, true, true]
+
+- name: Oklahoma uses the same dollars in 2024
+  period: 2024
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent_1: {age: 35, is_tax_unit_head: true, employment_income: 6252}
+      child_1: {age: 6, is_tax_unit_dependent: true}
+      parent_2: {age: 35, is_tax_unit_head: true, employment_income: 7824}
+      child_2: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit_1: {members: [parent_1, child_1]}
+      tax_unit_2: {members: [parent_2, child_2]}
+    spm_units:
+      spm_unit_1: {members: [parent_1, child_1]}
+      spm_unit_2: {members: [parent_2, child_2]}
+    families:
+      familie_1: {members: [parent_1, child_1]}
+      familie_2: {members: [parent_2, child_2]}
+    marital_units:
+      adult_1: {members: [parent_1]}
+      minor_1: {members: [child_1]}
+      adult_2: {members: [parent_2]}
+      minor_2: {members: [child_2]}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: OK}
+      household_2: {members: [parent_2, child_2], state_code: OK}
+  output:
+    medicaid_category: [PARENT, OLDER_CHILD, ADULT, OLDER_CHILD]
+    is_medicaid_eligible: [true, true, true, true]
+
+# 42 CFR 435.119(b)(3) bars a parent with Medicare from the adult group, so
+# the parent limit is the highest MAGI standard for that parent and 42 CFR
+# 435.603(d)(4) adds the five points there.
+- name: Oklahoma parent with Medicare gets the five points at the parent limit in 2026
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent_1: {age: 35, is_tax_unit_head: true, employment_income: 7344, is_medicare_eligible: true}
+      child_1: {age: 6, is_tax_unit_dependent: true}
+      parent_2: {age: 35, is_tax_unit_head: true, employment_income: 7356, is_medicare_eligible: true}
+      child_2: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit_1: {members: [parent_1, child_1]}
+      tax_unit_2: {members: [parent_2, child_2]}
+    spm_units:
+      spm_unit_1: {members: [parent_1, child_1]}
+      spm_unit_2: {members: [parent_2, child_2]}
+    families:
+      familie_1: {members: [parent_1, child_1]}
+      familie_2: {members: [parent_2, child_2]}
+    marital_units:
+      adult_1: {members: [parent_1]}
+      minor_1: {members: [child_1]}
+      adult_2: {members: [parent_2]}
+      minor_2: {members: [child_2]}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: OK}
+      household_2: {members: [parent_2, child_2], state_code: OK}
+  output:
+    # $521 + 5% x $21,640 / 12 = $611.17, rounded up to $612.
+    is_parent_for_medicaid: [true, false, false, false]
+    is_adult_for_medicaid: [false, false, false, false]
+
+# Oklahoma had no adult group until July 1, 2021, so the five points applied
+# to every parent in 2021. 2021 HHS guideline for two: $17,420.
+- name: Oklahoma parent limit includes the five points before the adult group opened
+  period: 2021
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent_1: {age: 35, is_tax_unit_head: true, employment_income: 7128}
+      child_1: {age: 6, is_tax_unit_dependent: true}
+      parent_2: {age: 35, is_tax_unit_head: true, employment_income: 7140}
+      child_2: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit_1: {members: [parent_1, child_1]}
+      tax_unit_2: {members: [parent_2, child_2]}
+    spm_units:
+      spm_unit_1: {members: [parent_1, child_1]}
+      spm_unit_2: {members: [parent_2, child_2]}
+    families:
+      familie_1: {members: [parent_1, child_1]}
+      familie_2: {members: [parent_2, child_2]}
+    marital_units:
+      adult_1: {members: [parent_1]}
+      minor_1: {members: [child_1]}
+      adult_2: {members: [parent_2]}
+      minor_2: {members: [child_2]}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: OK}
+      household_2: {members: [parent_2, child_2], state_code: OK}
+  output:
+    # $521 + 5% x $17,420 / 12 = $593.58, rounded up to $594.
+    is_parent_for_medicaid: [true, false, false, false]

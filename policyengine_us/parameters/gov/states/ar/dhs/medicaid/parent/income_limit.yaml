@@ -1,0 +1,74 @@
+description: Arkansas limits Medicaid parent and caretaker relative income to this monthly dollar amount.
+metadata:
+  propagate_metadata_to_children: true
+  economy: false
+  household: false
+amount:
+  description: Arkansas limits Medicaid parent and caretaker relative income to this monthly dollar amount by household size, before any five-point MAGI disregard.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Arkansas Medicaid parent income limit
+    breakdown:
+      - range(1, 11)
+    breakdown_label:
+      - Household size
+    reference:
+      - title: Arkansas Medicaid State Plan, TN 13-15, page S14-3, MAGI-equivalent AFDC payment standard (effective January 1, 2014)
+        href: https://humanservices.arkansas.gov/wp-content/uploads/S14.pdf#page=3
+      - title: Arkansas Medicaid State Plan, TN 13-15, page S25-2, maximum income standard for parents and caretaker relatives
+        href: https://humanservices.arkansas.gov/wp-content/uploads/S25.pdf#page=2
+      - title: Arkansas DHS Health Care Eligibility Quick Reference (January 2025), Parents/Caretaker Relatives
+        href: https://humanservices.arkansas.gov/wp-content/uploads/Quick-Reference.pdf#page=5
+  # The plan marks no additional amount above size ten, and the state's chart
+  # lists $618 for nine or more.
+  1:
+    2014-01-01: 124
+  2:
+    2014-01-01: 220
+  3:
+    2014-01-01: 276
+  4:
+    2014-01-01: 334
+  5:
+    2014-01-01: 388
+  6:
+    2014-01-01: 448
+  7:
+    2014-01-01: 505
+  8:
+    2014-01-01: 561
+  9:
+    2014-01-01: 618
+  10:
+    2014-01-01: 618
+additional_person:
+  description: Arkansas adds this monthly amount to the parent and caretaker relative income limit for each household member above the largest listed size.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Arkansas Medicaid parent income limit additional person amount
+    reference:
+      - title: Arkansas Medicaid State Plan, TN 13-15, page S14-3, MAGI-equivalent AFDC payment standard (effective January 1, 2014)
+        href: https://humanservices.arkansas.gov/wp-content/uploads/S14.pdf#page=3
+      - title: Arkansas Medicaid State Plan, TN 13-15, page S25-2, maximum income standard for parents and caretaker relatives
+        href: https://humanservices.arkansas.gov/wp-content/uploads/S25.pdf#page=2
+      - title: Arkansas DHS Health Care Eligibility Quick Reference (January 2025), Parents/Caretaker Relatives
+        href: https://humanservices.arkansas.gov/wp-content/uploads/Quick-Reference.pdf#page=5
+  values:
+    2014-01-01: 0
+max_household_size:
+  description: Arkansas lists the parent and caretaker relative income limit through this household size.
+  metadata:
+    unit: person
+    period: year
+    label: Arkansas Medicaid parent income limit maximum household size
+    reference:
+      - title: Arkansas Medicaid State Plan, TN 13-15, page S14-3, MAGI-equivalent AFDC payment standard (effective January 1, 2014)
+        href: https://humanservices.arkansas.gov/wp-content/uploads/S14.pdf#page=3
+      - title: Arkansas Medicaid State Plan, TN 13-15, page S25-2, maximum income standard for parents and caretaker relatives
+        href: https://humanservices.arkansas.gov/wp-content/uploads/S25.pdf#page=2
+      - title: Arkansas DHS Health Care Eligibility Quick Reference (January 2025), Parents/Caretaker Relatives
+        href: https://humanservices.arkansas.gov/wp-content/uploads/Quick-Reference.pdf#page=5
+  values:
+    2014-01-01: 10

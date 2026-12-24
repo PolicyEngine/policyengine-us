@@ -1,0 +1,68 @@
+description: New Mexico limits Medicaid parent and caretaker relative income to this monthly dollar amount.
+metadata:
+  propagate_metadata_to_children: true
+  economy: false
+  household: false
+amount:
+  description: New Mexico limits Medicaid parent and caretaker relative income to this monthly dollar amount by household size, before any five-point MAGI disregard.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: New Mexico Medicaid parent income limit
+    breakdown:
+      - range(1, 9)
+    breakdown_label:
+      - Household size
+    reference:
+      - title: "New Mexico Medicaid State Plan Amendment 13-0022-MM1, form S14 pages 5 and 6, MAGI-equivalent TANF payment standard #page 11-12"
+        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NM/NM-13-0022-MM2.pdf#page=11
+      - title: 8.291.430.11 NMAC, Income standard for pregnant women and parent caretaker eligibility
+        href: https://www.law.cornell.edu/regulations/new-mexico/N-M-Admin-Code-SS-8.291.430.11
+      - title: New Mexico HCA MAD 222, effective April 1, 2026, Category 200 Parent Caretaker
+        href: https://www.hca.nm.gov/sites/default/files/wp/MAD-222-Final-2026.pdf
+  1:
+    2014-01-01: 451
+  2:
+    2014-01-01: 608
+  3:
+    2014-01-01: 765
+  4:
+    2014-01-01: 923
+  5:
+    2014-01-01: 1_080
+  6:
+    2014-01-01: 1_238
+  7:
+    2014-01-01: 1_395
+  8:
+    2014-01-01: 1_553
+additional_person:
+  description: New Mexico adds this monthly amount to the parent and caretaker relative income limit for each household member above the largest listed size.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: New Mexico Medicaid parent income limit additional person amount
+    reference:
+      - title: "New Mexico Medicaid State Plan Amendment 13-0022-MM1, form S14 pages 5 and 6, MAGI-equivalent TANF payment standard #page 11-12"
+        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NM/NM-13-0022-MM2.pdf#page=11
+      - title: 8.291.430.11 NMAC, Income standard for pregnant women and parent caretaker eligibility
+        href: https://www.law.cornell.edu/regulations/new-mexico/N-M-Admin-Code-SS-8.291.430.11
+      - title: New Mexico HCA MAD 222, effective April 1, 2026, Category 200 Parent Caretaker
+        href: https://www.hca.nm.gov/sites/default/files/wp/MAD-222-Final-2026.pdf
+  values:
+    2014-01-01: 158
+max_household_size:
+  description: New Mexico lists the parent and caretaker relative income limit through this household size.
+  metadata:
+    unit: person
+    period: year
+    label: New Mexico Medicaid parent income limit maximum household size
+    reference:
+      - title: "New Mexico Medicaid State Plan Amendment 13-0022-MM1, form S14 pages 5 and 6, MAGI-equivalent TANF payment standard #page 11-12"
+        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NM/NM-13-0022-MM2.pdf#page=11
+      - title: 8.291.430.11 NMAC, Income standard for pregnant women and parent caretaker eligibility
+        href: https://www.law.cornell.edu/regulations/new-mexico/N-M-Admin-Code-SS-8.291.430.11
+      - title: New Mexico HCA MAD 222, effective April 1, 2026, Category 200 Parent Caretaker
+        href: https://www.hca.nm.gov/sites/default/files/wp/MAD-222-Final-2026.pdf
+  values:
+    2014-01-01: 8

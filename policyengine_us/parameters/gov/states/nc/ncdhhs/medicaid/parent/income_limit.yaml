@@ -20,10 +20,13 @@ amount:
         href: https://medicaid.ncdhhs.gov/documents/county/magi-medicaid-nchc-income-limits/open#page=1
       - title: NC DHHS MA-3321, MAGI Medicaid/NCHC Income Limits, effective April 1, 2022 - MAF-C/N row
         href: https://policies.ncdhhs.gov/wp-content/uploads/ma-3321.pdf#page=1
+      - title: NC DHHS MA-3321, MAGI Medicaid and Medicaid Expansion Income Limits, effective April 1, 2026 - MAF-C/N row
+        href: https://policies.ncdhhs.gov/wp-content/uploads/MA-3321-MAGI-Income-2.pdf
       - title: Medicaid Eligibility chart (updated April 2024) | NC DHHS - Families and Children (MAF), parents and caretaker relatives, sizes 1-5
         href: https://policies.ncdhhs.gov/wp-content/uploads/MEDICAID-ELIGIBILITY.pdf#page=2
-  # The MAF-C/N row is the same in the April 2018, 2020 and 2022 tables, and
-  # sizes 1-5 are the same in the April 2019 and April 2024 charts. The first
+  # The MAF-C/N row is the same in the April 2018, 2020, 2022, 2024, 2025 and
+  # 2026 tables, and sizes 1-5 are the same in the April 2019 and April 2024
+  # charts. The first
   # date is the earliest table checked, not enactment.
   1:
     2018-04-01: 434
