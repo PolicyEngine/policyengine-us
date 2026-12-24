@@ -57,3 +57,13 @@
     # HAR 17-798.3-2 and -9: $1,300,000 net less $350,000 in the
     # usual home and $50,000 in one vehicle = $900,000 < $1 million.
     hi_ccap_asset_eligible: {2026-10: true}
+
+- name: An independent federal denial disqualifies the applicant
+  period: 2026
+  input:
+    state_code: HI
+    spm_unit_assets: 800000
+    is_ccdf_asset_eligible: false
+  output:
+    # $800,000 < $1 million, but 45 CFR 98.20(a)(2)(ii) still applies.
+    hi_ccap_asset_eligible: {2026-10: false}
