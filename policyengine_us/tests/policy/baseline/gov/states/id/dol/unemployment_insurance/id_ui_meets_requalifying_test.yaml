@@ -3087,32 +3087,29 @@
         state_code: ID
   output:
     # Ten claimants marked both ways, then the same ten marked only as paid. Base-period
-    # wages are those of the header unless noted.
-    # The first entered pay only as insured wages, a cent above the test: 1,800.01 > 6 x
-    # 300 = 1,800. (6 - 1) x 200 = 1,000.
+    # wages are those of the header unless noted. The first entered pay only as insured
+    # wages, a cent above the test: 1,800.01 > 6 x 300 = 1,800. (6 - 1) x 200 = 1,000.
     # The second left out the prior amount and the pay, an incomplete entry. No pay is
-    # not enough for a missing amount: 0 = 6 x 0 must not pass.
-    # The third has quarters of $1,872.01 (October-December 2024) and $468 (January
-    # 2025). 1,872.01 >= 1,872, but 1.25 x 1,872.01 = 2,340.0125, and 2,340.01 is below
-    # it. Neither the high quarter (1.25 x 1,872 = 2,340) nor the 2,340.0125 is rounded.
-    # The ratio is below 1.25, so there are no weeks either. This claimant earned 5,000
-    # in covered work since the prior year began, entered only as insured wages, far
-    # above 6 x 72 = 432. WBA floor(72.0004) = 72.
-    # The fourth claims one week, the unpaid waiting week: 200 a week is payable, and (1
-    # - 1) x 200 = 0.
-    # The fifth has quarters of $5,225.99 and $1,306.50. 1.25 x 5,225.99 = 6,532.4875 <=
-    # 6,532.49, a ratio just over 1.25, which gives 10 weeks. WBA floor(5,225.99 / 26) =
-    # floor(200.9996) = 200, where 5,226 would give 201. All the pay since, 1,800, was
-    # in covered work, so both pay inputs have it, and it counts once. 5 x 200 = 1,000.
-    # The sixth has quarters of $20,000 and $10,000, so WBA 624, and claims one week,
-    # earning 600 in it: 624 - (600 - 312) = 336 is payable, and (1 - 1) x 336 = 0.
-    # Covered pay of 1,800 before it and the 600 make 2,400.
-    # The seventh entered 1,800 of insured wages but no prior amount, an incomplete
-    # entry. The eighth earned 1,799.99 < 1,800, all in covered work.
-    # The last two are incomplete entries too. The ninth left out the base-period wages:
-    # 0 < 1.25 x 5,200. The tenth left out the high quarter: 0 < 1,872, and the WBA is
-    # the minimum. Neither has a wage ratio, so there are no weeks. Both earned 10,000
-    # >= 1,800, which is not read in place of the missing wages.
+    # not enough for a missing amount: 0 = 6 x 0 must not pass. The third has quarters
+    # of $1,872.01 (October-December 2024) and $468 (January 2025). 1,872.01 >= 1,872,
+    # but 1.25 x 1,872.01 = 2,340.0125, and 2,340.01 is below it. Neither the high
+    # quarter (1.25 x 1,872 = 2,340) nor the 2,340.0125 is rounded. The ratio is below
+    # 1.25, so there are no weeks either. This claimant earned 5,000 in covered work
+    # since the prior year began, entered only as insured wages, far above 6 x 72 = 432.
+    # WBA floor(72.0004) = 72. The fourth claims one week, the unpaid waiting week: 200
+    # a week is payable, and (1 - 1) x 200 = 0. The fifth has quarters of $5,225.99 and
+    # $1,306.50. 1.25 x 5,225.99 = 6,532.4875 <= 6,532.49, a ratio just over 1.25, which
+    # gives 10 weeks. WBA floor(5,225.99 / 26) = floor(200.9996) = 200, where 5,226
+    # would give 201. All the pay since, 1,800, was in covered work, so both pay inputs
+    # have it, and it counts once. 5 x 200 = 1,000. The sixth has quarters of $20,000
+    # and $10,000, so WBA 624, and claims one week, earning 600 in it: 624 - (600 - 312)
+    # = 336 is payable, and (1 - 1) x 336 = 0. Covered pay of 1,800 before it and the
+    # 600 make 2,400. The seventh entered 1,800 of insured wages but no prior amount, an
+    # incomplete entry. The eighth earned 1,799.99 < 1,800, all in covered work. The
+    # last two are incomplete entries too. The ninth left out the base-period wages: 0 <
+    # 1.25 x 5,200. The tenth left out the high quarter: 0 < 1,872, and the WBA is the
+    # minimum. Neither has a wage ratio of 1.25 or more, so there are no weeks. Both
+    # earned 10,000 >= 1,800, which is not read in place of the missing wages.
     id_ui_meets_requalifying_test:
       - true
       - false
