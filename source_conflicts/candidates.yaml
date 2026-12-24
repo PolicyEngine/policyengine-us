@@ -4202,7 +4202,8 @@ candidates:
     - policyengine_us/parameters/gov/states/de/dhss/tanf/income/gross_limit_amount.yaml
     - policyengine_us/variables/gov/states/de/dhss/tanf/de_tanf_standard_of_need.py
     - policyengine_us/variables/gov/states/de/dhss/tanf/eligibility/de_tanf_gross_income_eligible.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13029
   state: open
   note: The model uses the table, which states the amounts that the agency applies, for its sizes and months. It uses the
     percentages for other months and for more than ten people. The October 2026 COLA administrative notice was not found
