@@ -29,8 +29,18 @@ class ct_ssp_shelter_allowance(Variable):
         rent = person("rent", period)
         year = period.this_year
         spouse = _ssi_spouse_index(person, year)
-        cohabiting_spouse = spouse >= 0
         spouse_row = max_(spouse, 0)
+        # Age order can pair a filer with an adult child. A nonmarried
+        # return contradicts that pairing within the same tax unit only.
+        tax_unit = person.tax_unit
+        tax_id = tax_unit.reference_entity.members_entity_id
+        status = tax_unit("filing_status", year)
+        married_return = (status == status.possible_values.JOINT) | (
+            status == status.possible_values.SEPARATE
+        )
+        cohabiting_spouse = (spouse >= 0) & (
+            (tax_id != tax_id[spouse_row]) | married_return
+        )
 
         obligation = person("ct_ssp_monthly_mortgage_obligation", period)
         reported = obligation != -1
