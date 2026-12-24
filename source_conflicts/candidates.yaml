@@ -19795,11 +19795,14 @@ candidates:
 - id: us-pa:ssp-care-home-levels
   program: ssi-state-supplement
   years:
-    from: 2023
+    from: 2022
     type: calendar
-  question: Which monthly individual and couple supplements apply to Pennsylvania domiciliary care and personal care
-    homes from January 2023, when SSA's rates rose above the levels cited in 55 Pa. Code §299.37?
+  question: Did Act 54 require higher Pennsylvania domiciliary and personal care home supplements in late 2022,
+    before SSA implemented them in January 2023, and how do the new levels relate to 55 Pa. Code §299.37?
   sources:
+  - kind: statute
+    citation: Pennsylvania Act 54 of 2022, §§16 (Fiscal Code §1601-T), 39 and 40
+    url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/2022/0/0054..HTM
   - kind: regulation
     citation: 55 Pa. Code §299.37
     url: https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter299/s299.37.html
@@ -19819,14 +19822,16 @@ candidates:
     citation: Pennsylvania DHS 2026–2027 Blue Book, page 91
     url: https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/docs/publications/documents/budget-information/2026-2027-dhs-blue-book.pdf#page=91
   readings:
-    statute: The cited §299.37 schedule (amended effective July 1, 2011) gives $434.30 and $439.30 for individuals
-      and $947.40 and $957.40 for couples in domiciliary care and personal care respectively.
-    other: SSA's January 2022 tables give the older levels. From January 2023 SSA gives $634.30 and $639.30 for
-      individuals and $1,347.40 and $1,357.40 for couples. DHS attributes the increase to Act 54 of 2022. The 2023
-      and 2024 Handbook 387 Appendix A notes list the older levels, but the combined payments in the same tables
-      minus federal SSI yield the higher levels. Both the tables and notes give the higher levels in 2025 and 2026.
-  example: 'A January 2026 domiciliary care resident with no countable income receives $634.30 ($1,628.30 minus
-    $994.00 in federal SSI), compared with the $434.30 level cited in §299.37.'
+    statute: Act 54 §16 sets domiciliary and personal care supplements of $634.30 and $639.30 for individuals
+      and $1,347.40 and $1,357.40 for couples “beginning in State fiscal year 2022-2023.” The act took effect
+      immediately upon approval on July 11, 2022 (§40). It does not specify the first payment month.
+    other: 55 Pa. Code §299.37 (effective July 1, 2011) lists $434.30 and $439.30 for individuals and $947.40
+      and $957.40 for couples, matching SSA's January 2022 tables. SSA's January 2023 tables show the higher
+      levels. DHS dates implementation to January 2023 and attributes the increase to Act 54. The 2023 and 2024
+      Handbook 387 Appendix A notes list the older levels, but the combined payments minus federal SSI yield
+      the higher levels. Both the tables and notes give the higher levels in 2025 and 2026.
+  example: A personal care resident with no countable income in December 2022 receives $439.30 under the SSA
+    schedule ($1,280.30 minus $841.00 federal SSI), versus $639.30 if the increase already applied.
   pe_us:
     follows: unknown
     code:
