@@ -1,4 +1,4 @@
-"""Delaware's requalifying test uses exactly the numbers in 19 Del. C. § 3315(6)b..
+"""Delaware's requalifying test uses exactly the numbers in 19 Del. C. § 3315(6)b.
 
 The YAML cases check pay and work just below and at each threshold. A multiple that is
 off by a tiny fraction would show there only for very high pay, so this compares the
