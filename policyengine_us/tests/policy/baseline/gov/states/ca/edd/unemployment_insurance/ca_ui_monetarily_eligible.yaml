@@ -107,3 +107,28 @@
     ca_ui_base_period_wages: [1_299.996, 1_299.994]
   output:
     ca_ui_monetarily_eligible: [true, false]
+
+# 1.25 x $900.01 = $1,125.0125, so $1,125.01 is short and $1,125.02 is enough. 1.25 x
+# $900.04 = $1,125.05 and 1.25 x $915.56 = $1,144.45, both exactly, and $1,144.44 is a
+# cent short. High-quarter wages are below $1,300, so only the alternative test counts.
+- name: 1.25 times high-quarter wages with a fraction of a cent, and exactly in whole cents
+  period: 2026
+  input:
+    state_code: [CA, CA, CA, CA, CA]
+    ca_ui_high_quarter_wages: [900.01, 900.01, 900.04, 915.56, 915.56]
+    ca_ui_base_period_wages: [1_125.01, 1_125.02, 1_125.05, 1_144.45, 1_144.44]
+  output:
+    ca_ui_monetarily_eligible: [false, true, true, true, false]
+
+# $913.49 and $1,141.87 of 2026 wages grow to about the first amounts, and $1,043.90 and
+# $1,304.87 to the second. $941.965 is stored just above itself and counts as $941.97:
+# 1.25 x $941.97 = $1,177.4625, more than $1,177.46. $1,076.4402 counts as $1,076.44 and
+# $1,345.545, also stored just above itself, as $1,345.55, exactly 1.25 times it.
+- name: 2026 wages carried to 2027 are read as whole cents at 1.25 times
+  period: 2027
+  input:
+    state_code: [CA, CA]
+    ca_ui_high_quarter_wages: [941.965, 1_076.4402]
+    ca_ui_base_period_wages: [1_177.464, 1_345.545]
+  output:
+    ca_ui_monetarily_eligible: [false, true]

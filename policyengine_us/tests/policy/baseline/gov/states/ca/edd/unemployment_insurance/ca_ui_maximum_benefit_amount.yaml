@@ -82,3 +82,27 @@
     ca_ui_base_period_wages: [6_018.0005, 6_018.008]
   output:
     ca_ui_maximum_benefit_amount: [3_009, 3_010]
+
+# $872.80 and $1,161.79 of 2026 wages grow to about these amounts in 2027. $1,198.005 is
+# stored just above itself and counts as $1,198.01, / 2 = $599.005, rounded up to $600.
+# 26 * $40 = $1,040.
+- name: 2026 base-period wages carried to 2027 just above a whole-dollar maximum
+  period: 2027
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 900.00665
+    ca_ui_base_period_wages: 1_198.005
+  output:
+    ca_ui_maximum_benefit_amount: 600
+
+# $908.82 and $1,136.03 of 2026 wages grow to about these amounts in 2028. $1,200.0037
+# counts as $1,200.00, / 2 = $600, and is exactly 1.25 x $960.00. 26 * $41 = $1,066.
+- name: 2026 base-period wages carried to 2028 exactly at a whole-dollar maximum
+  period: 2028
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 959.99866
+    ca_ui_base_period_wages: 1_200.0037
+  output:
+    ca_ui_monetarily_eligible: true
+    ca_ui_maximum_benefit_amount: 600

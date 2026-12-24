@@ -176,3 +176,54 @@
     az_ui_quarters_with_wages: [2, 2]
   output:
     az_ui_monetarily_eligible: [true, false]
+
+# 1.5 × $5,908.51 = $8,862.765, so $8,862.76 is half a cent short and $8,862.77 is
+# enough. 1.5 × $6,540.64 = $9,810.96 exactly, and $9,810.95 is a cent short. The weekly
+# benefits are $236 and $262, below the $320 the alternate test requires.
+- name: 1.5 times highest-quarter wages with half a cent, and exactly in whole cents
+  period: 2026
+  input:
+    state_code: [AZ, AZ, AZ, AZ]
+    az_ui_high_quarter_wages: [5_908.51, 5_908.51, 6_540.64, 6_540.64]
+    az_ui_base_period_wages: [8_862.76, 8_862.77, 9_810.96, 9_810.95]
+    az_ui_quarters_with_wages: [2, 2, 2, 2]
+  output:
+    az_ui_monetarily_eligible: [false, true, true, false]
+
+# $7,990 ÷ 25 = $319.60, rounding to $320, and base-period wages are exactly $8,000, below
+# 1.5 × $7,990 = $11,985. The $10 outside the high quarter fell in two or three quarters.
+- name: More than two wage quarters also meet the alternate test
+  period: 2026
+  input:
+    state_code: [AZ, AZ]
+    az_ui_high_quarter_wages: [7_990, 7_990]
+    az_ui_base_period_wages: [8_000, 8_000]
+    az_ui_quarters_with_wages: [3, 4]
+  output:
+    az_ui_monetarily_eligible: [true, true]
+
+# 390 × $15.65 = $6,103.50 in 2027, when the minimum wage is higher. $9,155.25 is exactly
+# 1.5 × $6,103.50. The weekly benefit is $244, below the $320 the alternate test requires.
+- name: The 2027 high-quarter minimum and one cent less
+  period: 2027
+  input:
+    state_code: [AZ, AZ]
+    az_ui_high_quarter_wages: [6_103.50, 6_103.49]
+    az_ui_base_period_wages: [9_155.25, 9_155.25]
+    az_ui_quarters_with_wages: [2, 2]
+  output:
+    az_ui_monetarily_eligible: [true, false]
+
+# $5,959.11 and $8,938.67 of 2026 wages grow to about the first amounts, and $7,233.62 and
+# $10,850.42 to the second. $6,144.865 is stored just above itself and counts as
+# $6,144.87: 1.5 × $6,144.87 = $9,217.305, more than $9,217.30. $7,459.104 counts as
+# $7,459.10 and $11,188.6455 as $11,188.65, exactly 1.5 times it.
+- name: 2026 wages carried to 2027 are read as whole cents at 1.5 times
+  period: 2027
+  input:
+    state_code: [AZ, AZ]
+    az_ui_high_quarter_wages: [6_144.865, 7_459.104]
+    az_ui_base_period_wages: [9_217.304, 11_188.6455]
+    az_ui_quarters_with_wages: [4, 4]
+  output:
+    az_ui_monetarily_eligible: [false, true]

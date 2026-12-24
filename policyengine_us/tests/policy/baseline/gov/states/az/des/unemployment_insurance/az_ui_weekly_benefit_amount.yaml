@@ -75,3 +75,14 @@
     az_ui_high_quarter_wages: [7_987.4971, 7_987.494]
   output:
     az_ui_weekly_benefit_amount: [320, 319]
+
+# $3,212.36 of 2026 wages grows to about $3,312.4949, which counts as $3,312.49.
+# $3,312.49 ÷ 25 = $132.4996, rounding to $132. $3,312.50 would give $132.50 and $133.
+# This is the amount before the eligibility tests, which these wages do not meet.
+- name: 2026 wages carried to 2027 are not rounded up to a half dollar
+  period: 2027
+  input:
+    state_code: AZ
+    az_ui_high_quarter_wages: 3_312.4949
+  output:
+    az_ui_weekly_benefit_amount: 132

@@ -143,3 +143,26 @@
     ca_ui_base_period_wages: [20_000, 20_000]
   output:
     ca_ui_weekly_benefit_amount: [402, 403]
+
+# $1,248.09 and $1,560.11 of 2026 wages grow to about these amounts. $1,286.995 is stored
+# just below itself and counts as $1,286.99, a cent below the $1,287 bracket: $52, not $53.
+- name: 2026 wages carried to 2027 are not rounded up to the next table bracket
+  period: 2027
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 1_286.995
+    ca_ui_base_period_wages: 1_608.7412
+  output:
+    ca_ui_weekly_benefit_amount: 52
+
+# $1,735.28 of 2026 wages grows to about $1,832.9994 in 2028. It counts as $1,833.00, where
+# the formula starts: $1,833 × 0.5 / 13 = $70.50, rounded up to $71. The table's last
+# amount is $70.
+- name: Carried wages that read as the first cent above the statutory table
+  period: 2028
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 1_832.9994
+    ca_ui_base_period_wages: 1_832.9994
+  output:
+    ca_ui_weekly_benefit_amount: 71
