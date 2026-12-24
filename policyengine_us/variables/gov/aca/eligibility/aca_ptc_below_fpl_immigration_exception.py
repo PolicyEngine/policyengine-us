@@ -7,7 +7,7 @@ class aca_ptc_below_fpl_immigration_exception(Variable):
     label = "ACA PTC below-FPL immigration exception"
     definition_period = YEAR
     reference = [
-        "https://www.law.cornell.edu/uscode/text/26/36B#c_1_B",
+        "https://uscode.house.gov/us/usc/t26/s36B/#c-1-B",
         "https://www.law.cornell.edu/cfr/text/26/1.36B-2#b_5",
     ]
 

@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
 
 
 class ri_ui_weekly_benefit_amount(Variable):
@@ -16,5 +17,7 @@ class ri_ui_weekly_benefit_amount(Variable):
         second = person("ri_ui_second_high_quarter_wages", period)
         # § 28-44-6(a)(4), (7): 3.85% of the average of the two highest
         # quarters, rounded down to a whole dollar, within agency limits.
-        calculated = np.floor(p.rate * (high + second) / 2)
+        # Work in whole cents before taking the percentage.
+        two_quarters_cents = whole_cents(high) + whole_cents(second)
+        calculated = np.floor(np.round(two_quarters_cents * p.rate, 6) / 200)
         return clip(calculated, p.min_amount, p.max_amount)

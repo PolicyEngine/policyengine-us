@@ -17,4 +17,4 @@ class tenant_pays_utilities(Variable):
     )
     definition_period = YEAR
     default_value = True
-    reference = "https://www.law.cornell.edu/cfr/text/24/982.517"
+    reference = "https://www.ecfr.gov/current/title-24/section-982.517"

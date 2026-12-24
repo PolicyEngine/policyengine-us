@@ -15,4 +15,4 @@ class medicaid_ltss_home_market_value_precision_residual(Variable):
         "home market values (such as $752,000.01 or $858,000.01) preserve exact "
         "cent fidelity through PolicyEngine Core's float32 storage and dump/restore."
     )
-    reference = "https://www.law.cornell.edu/uscode/text/42/1396p#f"
+    reference = "https://uscode.house.gov/us/usc/t42/s1396p/#f"

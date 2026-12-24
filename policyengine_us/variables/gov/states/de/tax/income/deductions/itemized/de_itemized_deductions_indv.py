@@ -11,10 +11,16 @@ EXPENSE_SOURCES = {
     "interest_deduction": ["deductible_interest_expense"],
     "casualty_loss_deduction": ["casualty_loss"],
     "wagering_losses_deduction": ["gambling_losses"],
+    "itemized_educator_expense_deduction": [
+        "itemized_educator_expense_deduction_person"
+    ],
 }
 # Deductions that count only the head's and spouse's expenses, so a
 # dependent's expense leaves nothing unallocated.
-FILER_ONLY_DEDUCTIONS = ("wagering_losses_deduction",)
+FILER_ONLY_DEDUCTIONS = (
+    "wagering_losses_deduction",
+    "itemized_educator_expense_deduction",
+)
 
 
 def _share(numerator, denominator):

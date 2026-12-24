@@ -8,7 +8,7 @@ class auto_loan_interest_deduction(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/163#h_4",
+        "https://uscode.house.gov/us/usc/t26/s163/#h-4",
         "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf#page=2",
         "https://www.congress.gov/bill/119th-congress/house-bill/1/text",
         "https://www.irs.gov/taxtopics/tc505",

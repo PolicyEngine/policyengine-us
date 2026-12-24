@@ -79,7 +79,7 @@ class capital_gains_behavioral_response(Variable):
 
     def formula(person, period, parameters):
         simulation = person.simulation
-        if simulation.baseline is None:
+        if not simulation.compares_with_current_law:
             return 0
 
         form = selected_capital_gains_response_form(

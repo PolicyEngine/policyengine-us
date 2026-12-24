@@ -1,6 +1,7 @@
 from datetime import date, timedelta
 
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
 
 
 class wa_ui_weekly_benefit_amount(Variable):
@@ -36,9 +37,13 @@ class wa_ui_weekly_benefit_amount(Variable):
 
         high_quarter_wages = person("wa_ui_high_quarter_wages", period)
         second_high_quarter_wages = person("wa_ui_second_high_quarter_wages", period)
-        average_quarterly_wages = (high_quarter_wages + second_high_quarter_wages) / 2
+        # Work in whole cents before taking a percentage and rounding down.
+        two_quarters_cents = whole_cents(high_quarter_wages) + whole_cents(
+            second_high_quarter_wages
+        )
+        average_quarterly_wages = two_quarters_cents / 200
         claimant_weekly_wage = average_quarterly_wages * 4 / WEEKS_IN_YEAR
-        weekly_benefit = average_quarterly_wages * p.quarterly_wage_rate
+        weekly_benefit = np.round(two_quarters_cents * p.quarterly_wage_rate, 6) / 200
         minimum = state_weekly_wage * p.state_average_weekly_wage_min_rate
         maximum = max_(
             p.maximum_floor, state_weekly_wage * p.state_average_weekly_wage_max_rate

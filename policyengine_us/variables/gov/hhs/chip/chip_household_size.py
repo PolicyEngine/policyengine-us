@@ -10,8 +10,8 @@ class chip_household_size(Variable):
     label = "CHIP MAGI household size"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/cfr/text/42/457.315",
-        "https://www.law.cornell.edu/cfr/text/42/435.603#b",
+        "https://www.ecfr.gov/current/title-42/section-457.315",
+        "https://www.ecfr.gov/current/title-42/section-435.603#p-435.603(b)",
     )
 
     def formula(person, period, parameters):

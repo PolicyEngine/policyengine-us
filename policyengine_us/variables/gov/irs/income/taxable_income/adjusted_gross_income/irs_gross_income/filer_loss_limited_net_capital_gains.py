@@ -23,7 +23,7 @@ class filer_loss_limited_net_capital_gains(Variable):
         "dependent's person-level gains and losses are then taken out."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/1211#b",
+        "https://uscode.house.gov/us/usc/t26/s1211/#b",
         "https://www.irs.gov/pub/irs-prior/i8960--2024.pdf#page=7",
         "https://www.irs.gov/pub/irs-prior/i1040sd--2025.pdf#page=2",
     )
@@ -31,6 +31,6 @@ class filer_loss_limited_net_capital_gains(Variable):
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.irs
         filing_status = tax_unit("filing_status", period)
-        loss_limit = p.capital_gains.loss_limit[filing_status]
+        loss_limit = p.ald.loss.capital.max[filing_status]
         lines = filer_schedule_d_lines(tax_unit, period)
         return max_(-loss_limit, lines.line_16)

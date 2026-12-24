@@ -7,4 +7,4 @@ class is_incapable_of_self_care(Variable):
     label = "Incapable of self-care"
     documentation = "Whether this person is physically or mentally incapable of caring for themselves."
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/21"
+    reference = "https://uscode.house.gov/us/usc/t26/s21/"

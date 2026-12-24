@@ -7,7 +7,7 @@ class is_medicaid_eligible(Variable):
     label = "Eligible for Medicaid"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1396a#a_10",
+        "https://uscode.house.gov/us/usc/t42/s1396a/#a-10",
         "https://www.kff.org/racial-equity-and-health-policy/fact-sheet/key-facts-on-health-coverage-of-immigrants",
         "https://webserver.rilegislature.gov/Statutes/TITLE42/42-12.3/42-12.3-3.htm",
     )
