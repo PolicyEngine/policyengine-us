@@ -14,7 +14,18 @@ class nh_fanf_countable_income_for_eligibility(Variable):
     )
     defined_for = StateCode.NH
 
-    adds = [
-        "nh_fanf_countable_earned_income_for_eligibility",
-        "tanf_gross_unearned_income",
-    ]
+    def formula(spm_unit, period, parameters):
+        # Current He-W 654.02(a), (b)(5)-(6) and 654.20(b). Earlier years were not checked.
+        # Both expenses represent court-ordered support actually paid.
+        income = add(
+            spm_unit,
+            period,
+            [
+                "nh_fanf_countable_earned_income_for_eligibility",
+                "nh_fanf_gross_unearned_income",
+            ],
+        )
+        support_paid = add(
+            spm_unit, period, ["child_support_expense", "alimony_expense"]
+        )
+        return max_(income - support_paid, 0)
