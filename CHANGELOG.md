@@ -1,3 +1,124 @@
+## [2.271.0] - 2026-12-24
+
+### Added
+
+- Apply Mississippi's requalifying wage test for a later unemployment insurance benefit year.
+- Apply Rhode Island's requalifying wage test for a later unemployment insurance benefit year.
+
+### Fixed
+
+- Count farm and partnership self-employment earnings in the refundable credit conversion reform's earnings credit, and subtract every federal refundable credit, including those reforms add, from Alabama's federal income tax deduction from 2022.
+
+
+## [2.270.1] - 2026-12-24
+
+### Changed
+
+- Medicaid prices per enrollee use MACPAC's fiscal 2024 tables from 2024 on. Washington Apple Health and Healthier Oregon costs also use fiscal 2024 spending and enrollment.
+
+
+## [2.270.0] - 2026-12-24
+
+### Added
+
+- Apply Hawaii's requalifying wage test for a later unemployment insurance benefit year.
+- Apply West Virginia's requalifying wage test for a later unemployment insurance benefit year.
+
+
+## [2.269.0] - 2026-12-24
+
+### Added
+
+- Apply Utah's requalifying wage test for a later unemployment insurance benefit year.
+
+
+## [2.268.0] - 2026-12-24
+
+### Added
+
+- Apply Connecticut's requalifying wage test for a later unemployment insurance benefit year.
+- Apply Kentucky's requalifying wage test for a later unemployment insurance benefit year.
+
+### Fixed
+
+- Fixed Kentucky unemployment insurance weekly benefit amounts that came out $1 too high at a few base-period wage amounts.
+
+
+## [2.267.0] - 2026-12-24
+
+### Added
+
+- Apply Maine's requalifying pay test for a later unemployment insurance benefit year.
+
+### Fixed
+
+- Use the allowed self-employment tax deduction when calculating federal and California child care earnings, so that they rise when a reform repeals the deduction.
+- Count net Schedule C business profit before the federal self-employment tax deduction for New York’s expense-based child and dependent care credit.
+- Fixed one-dollar rounding errors at a few wage or earnings amounts in the unemployment insurance benefits of Arkansas, DC, Indiana, Michigan, New Mexico, North Dakota, Rhode Island, Vermont and Washington, and a half-week error in Michigan's number of weeks.
+- Start the 0.8 percentage point increase in Multnomah County's Preschool for All income tax in 2028, after the county delayed it from 2027.
+
+### Removed
+
+- Remove the parameter gov.irs.ald.misc.self_emp_tax_adj, which was always zero.
+
+
+## [2.266.0] - 2026-12-24
+
+### Added
+
+- Apply Alaska's requalifying pay test for a later unemployment insurance benefit year.
+
+### Fixed
+
+- Dropped cents from Florida Temporary Cash Assistance monthly grants before applying the $10 minimum, and rounded each source's monthly income to the nearest cent.
+
+
+## [2.265.2] - 2026-12-24
+
+### Fixed
+
+- Date the Kansas TANF resource limit: $2,000 from July 2001, $2,250 from October 2014, $2,500 from October 2021, $2,750 from October 2022 and $3,000 from October 2024. Leave an SSI recipient's own assets out of the family's countable resources. Round summed resources to cents before comparing them with the monthly limit.
+
+
+## [2.265.1] - 2026-12-24
+
+### Fixed
+
+- Start Maryland's fiscal 2026 SNAP standard and limited utility allowances in October 2025, and add its fiscal 2027 standard, limited and telephone amounts.
+
+
+## [2.265.0] - 2026-12-24
+
+### Added
+
+- Apply Idaho's requalifying pay test for a later unemployment insurance benefit year.
+- Apply Louisiana's requalifying wage test for a later unemployment insurance benefit year.
+
+
+## [2.264.0] - 2026-12-24
+
+### Added
+
+- Apply Nevada's requalifying pay test for a later unemployment insurance benefit year.
+
+
+## [2.263.0] - 2026-12-24
+
+### Added
+
+- Add two person-level amounts a caller can supply for employer dependent care benefits: `dependent_care_employer_benefits_forfeited_or_carried_forward` (Form 2441 line 14) and `taxable_dependent_care_benefits_reported` (Form 2441 line 26, in place of the computed amount). Each applies only to the year entered.
+
+### Changed
+
+- Iowa Child Care Assistance excludes the earnings of every minor who is not the parent on the application from January 1, 2027, and no longer excludes the earnings of an 18-year-old full-time student (ARC 0773D).
+
+### Fixed
+
+- Leave dependents' capital gains and losses out of New Mexico's net capital gains deduction.
+- Compare unemployment insurance base-period wages with a multiple of the high quarter in whole cents, so that a claimant exactly at the line, with total wages below $131,072, is not refused in Florida, Iowa, Indiana, Michigan, New York, North Dakota, Oregon, Vermont, Wyoming or the District of Columbia.
+- Stop taxing employer dependent care benefits that were forfeited or carried forward (Form 2441 line 14), and leave a tax unit dependent's own benefits out of the filer's federal and California exclusions, federal credit limit and taxable benefits. Those benefits now count in the dependent's own adjusted gross income.
+
+
 ## [2.262.0] - 2026-12-24
 
 ### Added
