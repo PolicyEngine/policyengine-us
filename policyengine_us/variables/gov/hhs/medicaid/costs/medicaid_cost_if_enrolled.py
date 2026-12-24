@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.costs.per_capita_cost_helpers import (
+    MedicaidPerEnrolleeCosts,
+)
 
 
 class medicaid_cost_if_enrolled(Variable):
@@ -65,32 +68,8 @@ class medicaid_cost_if_enrolled(Variable):
         groups = cost_group.possible_values
         p = parameters(period).calibration.gov.hhs.medicaid.per_enrollee
 
-        state_total = p.total[state_code]
-        national_total = p.national.total
-        state_ratio = np.divide(
-            state_total,
-            national_total,
-            out=np.ones_like(state_total, dtype=float),
-            where=national_total > 0,
-        )
-
-        def state_or_scaled_national(state_param, national_value):
-            state_val = state_param[state_code]
-            return where(state_val > 0, state_val, national_value * state_ratio)
-
-        child_cost = state_or_scaled_national(p.child, p.national.child)
-        parent_or_pregnant_cost = state_or_scaled_national(
-            p.other_adult, p.national.other_adult
-        )
-        other_adult_cost = state_or_scaled_national(p.new_adult, p.national.new_adult)
-        disabled_cost = (
-            state_or_scaled_national(p.disabled, p.national.disabled)
-            * p.disabled_non_institutional_factor
-        )
-        aged_non_medicare_cost = (
-            state_or_scaled_national(p.aged, p.national.aged)
-            * p.aged_non_institutional_factor
-        )
+        costs = MedicaidPerEnrolleeCosts(p, state_code)
+        state_ratio = costs.state_ratio
         medicare_dual_cost = (
             p.medicare_dual_non_ltss.medicare_premiums
             + p.medicare_dual_non_ltss.acute_wraparound * state_ratio
@@ -111,13 +90,13 @@ class medicaid_cost_if_enrolled(Variable):
             [
                 ltss_cost,
                 hcbs_ltss_cost,
-                aged_non_medicare_cost,
-                disabled_cost,
-                child_cost,
-                parent_or_pregnant_cost,
-                other_adult_cost,
+                costs.aged,
+                costs.disabled,
+                costs.child,
+                costs.other_adult,
+                costs.new_adult,
             ],
-            default=other_adult_cost,
+            default=costs.new_adult,
         )
 
         medicare_enrolled = person("medicare_enrolled", period)
