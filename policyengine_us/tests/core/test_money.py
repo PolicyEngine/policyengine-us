@@ -52,7 +52,9 @@ def test_rounding(dtype):
     rounded = money.to_cents(values)
     assert rounded.dtype == np.float64
     np.testing.assert_array_equal(rounded, [-2.5, -1.01, 0, 1, 1.01, 2.5])
-    np.testing.assert_array_equal(money.truncate_to_dollar(values), [-2, -1, 0, 1, 1, 2])
+    np.testing.assert_array_equal(
+        money.truncate_to_dollar(values), [-2, -1, 0, 1, 1, 2]
+    )
     np.testing.assert_array_equal(
         money.round_up_to_dollar(values), [-2, -1, 0, 1, 2, 3]
     )
