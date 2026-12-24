@@ -792,3 +792,196 @@
     tax_unit_is_required_to_file: true
     id_retirement_benefits_deduction_military_employment_eligible: [false, false]
     id_retirement_benefits_deduction: 0
+
+- name: 2026 a head who can be claimed leaves the ordinary joint threshold in place.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 47
+        claimable_as_dependent_on_another_return: true
+      retiree:
+        age: 45
+        employment_income: 5_000
+        business_gross_income_reported: 15_000
+        military_retirement_pay: 5_000
+    tax_units:
+      unit:
+        members: [head, retiree]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, retiree]
+        state_code: ID
+  output:
+    # The federal standard deduction is limited: $5,000 of wages + $450.
+    basic_standard_deduction: 5_450
+    tax_unit_is_required_to_file: true
+    # Idaho: $5,000 + $15,000 = $20,000, under the ordinary $32,200.
+    id_retirement_benefits_deduction_military_employment_eligible: [false, false]
+    id_retirement_benefits_deduction: 0
+
+- name: 2025 a head who can be claimed leaves the ordinary joint threshold in place.
+  period: 2025
+  input:
+    people:
+      head:
+        age: 47
+        claimable_as_dependent_on_another_return: true
+      retiree:
+        age: 45
+        employment_income: 5_000
+        business_gross_income_reported: 15_000
+        military_retirement_pay: 5_000
+    tax_units:
+      unit:
+        members: [head, retiree]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, retiree]
+        state_code: ID
+  output:
+    # $5,000 + $15,000 = $20,000, under the ordinary $31,500.
+    id_retirement_benefits_deduction_military_employment_eligible: [false, false]
+    id_retirement_benefits_deduction: 0
+
+- name: 2026 gross business income at the ordinary joint threshold qualifies when the head can be claimed.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 47
+        claimable_as_dependent_on_another_return: true
+      retiree:
+        age: 45
+        business_gross_income_reported: 32_200
+        military_retirement_pay: 5_000
+    tax_units:
+      unit:
+        members: [head, retiree]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, retiree]
+        state_code: ID
+  output:
+    # $32,200 meets the ordinary $32,200 threshold.
+    id_retirement_benefits_deduction_military_employment_eligible: [false, true]
+    id_retirement_benefits_deduction: 5_000
+
+- name: 2026 a single filer who can be claimed keeps the limited section 6012 threshold.
+  period: 2026
+  input:
+    state_code: ID
+    age: 45
+    claimable_as_dependent_on_another_return: true
+    employment_income: 5_000
+    business_gross_income_reported: 1_000
+    military_retirement_pay: 5_000
+  output:
+    # The limited standard deduction is $5,000 + $450 = $5,450, and
+    # $5,000 + $1,000 = $6,000 is over it. Only a joint return uses the
+    # ordinary amount.
+    basic_standard_deduction: 5_450
+    id_retirement_benefits_deduction_military_employment_eligible: true
+    id_retirement_benefits_deduction: 5_000
+
+- name: 2025 only the Idaho test reads a person's own Form 2555 line 43.
+  period: 2025
+  input:
+    state_code: ID
+    age: 45
+    employment_income: 10_000
+    foreign_earned_income_exclusion_gross_person_reported: 10_000
+  output:
+    # Idaho counts $10,000 + $10,000 = $20,000, over $15,750. The federal
+    # test reads tax unit exclusion inputs, none supplied, so it sees $10,000.
+    tax_unit_is_required_to_file: false
+    id_retirement_benefits_deduction_military_employment_eligible: true
+
+- name: 2025 forfeited dependent care benefits do not count as income from employment.
+  period: 2025
+  input:
+    people:
+      retiree:
+        age: 45
+        # Box 1 wages: $28,000 - $5,000 in box 10 = $23,000.
+        employment_income: 28_000
+        dependent_care_employer_benefits: 5_000
+        dependent_care_employer_benefits_forfeited_or_carried_forward: 1_000
+        military_retirement_pay: 30_000
+      child:
+        age: 3
+    tax_units:
+      unit:
+        members: [retiree, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        dependent_care_assistance_qualified_expenses: 4_000
+    households:
+      household:
+        members: [retiree, child]
+        state_code: ID
+  output:
+    # Form 2441: line 15 is $5,000 - $1,000 = $4,000, all excluded, so line
+    # 26 is $0. $23,000 is under $23,625; counting the forfeited $1,000 would
+    # give $24,000.
+    irs_employment_income: [23_000, 0]
+    taxable_dependent_care_benefits: [0, 0]
+    id_retirement_benefits_deduction_military_employment_eligible: [false, false]
+    id_retirement_benefits_deduction: 0
+
+- name: 2025 a supplied Form 2441 line 26 counts as income from employment.
+  period: 2025
+  input:
+    people:
+      retiree:
+        age: 45
+        employment_income: 28_000
+        dependent_care_employer_benefits: 5_000
+        # The plan allows $4,000, which the model doesn't know.
+        taxable_dependent_care_benefits_reported: 1_000
+        military_retirement_pay: 30_000
+      child:
+        age: 3
+    tax_units:
+      unit:
+        members: [retiree, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        dependent_care_assistance_qualified_expenses: 5_000
+    households:
+      household:
+        members: [retiree, child]
+        state_code: ID
+  output:
+    # $23,000 + $1,000 = $24,000, over $23,625.
+    taxable_dependent_care_benefits: [1_000, 0]
+    id_retirement_benefits_deduction_military_employment_eligible: [true, false]
+    id_retirement_benefits_deduction: 30_000
+
+- name: 2025 a supplied zero on Form 2441 line 26 replaces the computed taxable benefits.
+  period: 2025
+  input:
+    people:
+      retiree:
+        age: 45
+        employment_income: 24_000
+        dependent_care_employer_benefits: 1_000
+        taxable_dependent_care_benefits_reported: 0
+        military_retirement_pay: 30_000
+      child:
+        age: 3
+    tax_units:
+      unit:
+        members: [retiree, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [retiree, child]
+        state_code: ID
+  output:
+    # $23,000 + $0 is under $23,625. Without the supplied zero, the model
+    # taxes the $1,000 because no qualified expenses are reported.
+    taxable_dependent_care_benefits: [0, 0]
+    id_retirement_benefits_deduction_military_employment_eligible: [false, false]
+    id_retirement_benefits_deduction: 0

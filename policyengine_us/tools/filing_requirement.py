@@ -3,13 +3,21 @@
 import numpy as np
 
 
-def section_6012_gross_income_thresholds(tax_unit, period, parameters):
+def section_6012_gross_income_thresholds(
+    tax_unit, period, parameters, ordinary_joint_amount=False
+):
     """The two gross income thresholds of section 6012, for each return.
 
     `tax_unit` takes a TaxUnit population, or a person's `tax_unit`
     projector, which returns each value for the person's tax unit.
-    tax_unit_is_required_to_file adds the tests for a filer someone can claim
-    as a dependent and for a spouse who loses the joint-return exception.
+    tax_unit_is_required_to_file_under_section_6012 adds the tests for a filer
+    someone can claim as a dependent and for a spouse who loses the
+    joint-return exception.
+
+    With `ordinary_joint_amount`, a joint return's thresholds use the full
+    joint basic standard deduction even when someone can claim the head or
+    spouse, instead of the section 63(c)(5) limited amount. The Idaho military
+    retirement employment test asks for this; the federal test doesn't.
 
     Returns `(standard_deduction_threshold, basic_threshold)`:
 
@@ -40,10 +48,22 @@ def section_6012_gross_income_thresholds(tax_unit, period, parameters):
     filing_status = tax_unit("filing_status", period)
     separate = filing_status == filing_status.possible_values.SEPARATE
 
+    basic_standard_deduction = tax_unit("basic_standard_deduction", period)
+    standard_deduction = tax_unit("standard_deduction", period)
+    if ordinary_joint_amount:
+        joint = filing_status == filing_status.possible_values.JOINT
+        limit_reduction = np.where(
+            joint,
+            p.deductions.standard.amount[filing_status] - basic_standard_deduction,
+            0,
+        )
+        basic_standard_deduction = basic_standard_deduction + limit_reduction
+        standard_deduction = standard_deduction + limit_reduction
+
     standard_deduction_threshold = np.where(
         separate,
         exemption_amount,
-        tax_unit("standard_deduction", period) + exemption_amount,
+        standard_deduction + exemption_amount,
     )
 
     aged_count = tax_unit("aged_head", period).astype(int) + tax_unit(
@@ -51,7 +71,7 @@ def section_6012_gross_income_thresholds(tax_unit, period, parameters):
     ).astype(int)
     exceptions_threshold = (
         exemption_amount * tax_unit("head_spouse_count", period)
-        + tax_unit("basic_standard_deduction", period)
+        + basic_standard_deduction
         + tax_unit("bonus_guaranteed_deduction", period)
         + aged_count * p.deductions.standard.aged_or_blind.amount[filing_status]
     )

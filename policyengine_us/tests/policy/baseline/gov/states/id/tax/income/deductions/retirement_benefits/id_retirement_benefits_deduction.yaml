@@ -731,3 +731,79 @@
     id_retirement_benefits_deduction_military_employment_eligible: true
     # Idaho allows the smaller of $60,000 and $49,824.
     id_retirement_benefits_deduction: 49_824
+
+- name: One spouse's Railroad repayments reduce the other spouse's Railroad benefits on line 8b.
+  period: 2025
+  input:
+    people:
+      head:
+        age: 66
+        military_retirement_pay: 90_000
+        railroad_benefits: 5_000
+        railroad_benefit_repayments: 10_000
+      spouse:
+        age: 65
+        railroad_benefits: 20_000
+    tax_units:
+      unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: ID
+  output:
+    # Line 8b: ($5,000 - $10,000) + $20,000 = $15,000.
+    # $72,324 - $15,000 = $57,324. Flooring the head at $0 would give $52,324.
+    id_retirement_benefits_deduction: 57_324
+
+- name: Railroad repayments above the couple's Railroad benefits do not raise the cap.
+  period: 2025
+  input:
+    people:
+      head:
+        age: 66
+        military_retirement_pay: 90_000
+        railroad_benefits: 5_000
+        railroad_benefit_repayments: 30_000
+        social_security_retirement: 10_000
+      spouse:
+        age: 65
+        railroad_benefits: 20_000
+    tax_units:
+      unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: ID
+  output:
+    # Line 8b: max($25,000 - $30,000, $0) = $0. Line 8c: $10,000.
+    # $72,324 - $10,000 = $62,324. The $5,000 excess doesn't offset line 8c.
+    id_retirement_benefits_deduction: 62_324
+
+- name: A dependent's Railroad repayments do not reduce the couple's line 8b.
+  period: 2025
+  input:
+    people:
+      head:
+        age: 66
+        military_retirement_pay: 90_000
+        railroad_benefits: 20_000
+      spouse:
+        age: 65
+      dependent:
+        age: 12
+        railroad_benefit_repayments: 5_000
+    tax_units:
+      unit:
+        members: [head, spouse, dependent]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse, dependent]
+        state_code: ID
+  output:
+    # $72,324 - $20,000 = $52,324.
+    id_retirement_benefits_deduction: 52_324

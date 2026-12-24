@@ -26,16 +26,20 @@ blindness; wages or business profit a dollar under, at and over each year's
 filing threshold; and military retired pay, Social Security and a public
 pension:
 
-1. Differential: on a return subject to the ordinary federal filing
-   threshold whose only gross income is the retiree's wages or business
-   profit, the employment test holds exactly when
-   tax_unit_is_required_to_file does and the retiree has such income.
-   Federal dependent-filer rules and loss of the federal joint-return
-   exception can yield different results. The grid uses the published
-   thresholds: section 6012(f)
-   for 2025 (more than the standard deduction, which adds amounts for age and
-   blindness) and section 6012(a)(1)(A) and (B) for 2026 (at least the basic
-   standard deduction plus amounts for age alone).
+1. Differential: on a return whose only gross income is the retiree's wages
+   or business profit, all of it counted the same way by both tests, the
+   employment test holds exactly when
+   tax_unit_is_required_to_file_under_section_6012 does and the retiree has
+   such income. The claim doesn't cover a return whose head or spouse someone
+   can claim, nor amounts only one test reads: a reported gross business or
+   farm amount or a person's own Form 2555 line 43, which only Idaho reads,
+   and tax unit section 911 amounts Idaho can't credit to a person. It also
+   doesn't cover tax_unit_is_required_to_file, which adds section 6017's
+   $400 of net earnings from self-employment. The grid uses the published
+   thresholds: section 6012(f) for 2025 (more than the standard deduction,
+   which adds amounts for age and blindness) and section 6012(a)(1)(A) and
+   (B) for 2026 (at least the basic standard deduction plus amounts for age
+   alone).
 2. Eligibility: military retired pay counts for exactly the people the
    statute's tests admit, restated here, in every year.
 3. Cap and offset: in 2025 the deduction equals the lesser of the counted
@@ -208,7 +212,7 @@ def results(simulation, units, year):
         ),
         "relevant": np.add.reduceat(relevant, rows),
         "deduction": calculate("id_retirement_benefits_deduction"),
-        "required": calculate("tax_unit_is_required_to_file"),
+        "required": calculate("tax_unit_is_required_to_file_under_section_6012"),
     }
 
 

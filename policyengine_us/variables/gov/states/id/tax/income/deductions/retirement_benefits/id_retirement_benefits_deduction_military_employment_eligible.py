@@ -15,9 +15,11 @@ class id_retirement_benefits_deduction_military_employment_eligible(Variable):
     section 6012(a)(1) of the Internal Revenue Code". This is true when the
     person's income from employment, by itself, meets the gross income test
     of the federal filing requirement for the person's return: the gross
-    income thresholds of tax_unit_is_required_to_file, without its tests
-    for a filer someone can claim as a dependent and for a spouse who loses
-    the joint-return exception. Income from employment is gross income as
+    income thresholds of tax_unit_is_required_to_file_under_section_6012,
+    without its unearned income test for a filer someone can claim as a
+    dependent, its test for a spouse who loses the joint-return exception,
+    or the lower standard deduction of a joint return whose head or spouse
+    someone can claim (reading 3). Income from employment is gross income as
     section 6012 measures it: wages (Form 1040 line 1a), taxable employer
     dependent care benefits (Form 2441 line 26 and Form 1040 line 1e: the
     benefits section 129(a) and (b) don't exclude, with the exclusion
@@ -44,7 +46,7 @@ class id_retirement_benefits_deduction_military_employment_eligible(Variable):
        Form 1040 instructions and Publication 501 do: both require a return
        at gross income of "at least" an amount that rises for age alone. The
        model follows section 6012(f), the statute, as
-       tax_unit_is_required_to_file does. A literal reading would admit
+       tax_unit_is_required_to_file_under_section_6012 does. A literal reading would admit
        nobody for 2025, when (a)(1) requires no return.
     2. Self-employment. Gross income from a business or farm counts as
        income from employment, as wages do.
@@ -52,9 +54,13 @@ class id_retirement_benefits_deduction_military_employment_eligible(Variable):
        with the joint return's threshold, whatever the spouse earns. Section
        6012 itself combines the spouses' gross income and can withdraw
        the joint-return exception if another taxpayer can claim a spouse.
-       Idaho compares employment dollars with the joint threshold in that
-       case as well, reading the state law as a test of the recipient's
-       employment income alone.
+       Idaho compares employment dollars with the ordinary joint threshold
+       in that case as well ($31,500 in 2025 and $32,200 in 2026, plus the
+       additions), not with one built on the section 63(c)(5) limited
+       standard deduction, reading the state law as a test of the
+       recipient's employment income alone. An unmarried recipient someone
+       can claim has no joint threshold, so the limited standard deduction
+       still sets that person's section 6012 threshold.
     4. Self-employment tax returns. Section 6017 requires a return from an
        individual with $400 of net earnings from self-employment. The statute
        names section 6012(a)(1), so that requirement doesn't count here:
@@ -84,17 +90,22 @@ class id_retirement_benefits_deduction_military_employment_eligible(Variable):
 
         # Federal gross income thresholds for the person's tax unit.
         standard_deduction_threshold, basic_threshold = (
-            section_6012_gross_income_thresholds(person.tax_unit, period, parameters)
+            section_6012_gross_income_thresholds(
+                person.tax_unit, period, parameters, ordinary_joint_amount=True
+            )
         )
+        # Compared to the cent, as the federal test does.
         p_irs = parameters(period).gov.irs
         if p_irs.income.filing_requirement.standard_deduction_rule.applies:
             # Section 6012(f): gross income over the standard deduction, and
             # any gross income on a separate return.
-            requires_return = employment_income > standard_deduction_threshold
+            requires_return = (
+                np.round(employment_income - standard_deduction_threshold, 2) > 0
+            )
         else:
             # Section 6012(a)(1)(A) and (B): gross income of at least the
             # basic standard deduction plus the additions for age. A separate
             # return, or one whose standard deduction is zero under section
             # 63(c)(6), has no exception.
-            requires_return = employment_income >= basic_threshold
+            requires_return = np.round(employment_income - basic_threshold, 2) >= 0
         return p.in_effect & employed & requires_return
