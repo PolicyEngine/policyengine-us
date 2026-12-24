@@ -24,11 +24,27 @@ class md_529_deduction(Variable):
         member_beneficiaries = members("count_529_contribution_beneficiaries", period)
         is_filer = members("is_tax_unit_head_or_spouse", period)
 
+        # Amounts are stored as float32, whose steps exceed half a cent from
+        # $65,536 onward. Amounts match within $0.0049 or one step at the
+        # return's total, whichever is larger.
+        tolerance = max_(0.0049, np.spacing(contributions))
+        filer_contributions = tax_unit.sum(where(is_filer, member_contributions, 0))
+        dependent_contributions = tax_unit.sum(where(is_filer, 0, member_contributions))
+
         # Section 10-208(o)(2)(i): the subtraction includes the amount contributed
         # by an account holder or a contributor, so a dependent's own contribution
-        # belongs on the dependent's return. Leave it out of this return's total.
-        own_contributions = max_(
-            contributions - tax_unit.sum(where(is_filer, 0, member_contributions)), 0
+        # belongs on the dependent's return. Leave it out of this return's total,
+        # unless the total is too small to contain every member's entry. Such a
+        # total was entered without the dependents' contributions. Rounding any
+        # number of entries and their total moves the gap by less than two steps.
+        includes_dependents = (
+            filer_contributions + dependent_contributions - contributions
+            <= 2 * tolerance
+        )
+        own_contributions = where(
+            includes_dependents,
+            max_(contributions - dependent_contributions, 0),
+            contributions,
         )
         # Beneficiaries are counted per contributor, so only the filers' count.
         beneficiaries = tax_unit.sum(where(is_filer, member_beneficiaries, 0))
@@ -41,14 +57,9 @@ class md_529_deduction(Variable):
             where(is_filer, min_(member_contributions, member_cap), 0)
         )
 
-        # Amounts are stored as float32, whose steps exceed half a cent from
-        # $65,536 onward. The filers' sum matches their own total within $0.0049
-        # or one step at the return's total, whichever is larger.
+        # The filers' entries are a complete breakdown when they sum to their total.
         has_breakdown = np.isclose(
-            tax_unit.sum(where(is_filer, member_contributions, 0)),
-            own_contributions,
-            rtol=0,
-            atol=max_(0.0049, np.spacing(contributions)),
+            filer_contributions, own_contributions, rtol=0, atol=tolerance
         )
         is_joint = filing_status == filing_status.possible_values.JOINT
         return where(
