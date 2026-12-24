@@ -1,1 +1,1 @@
-Treat 29 hours per week as full-time care under New Mexico's Child Care Assistance Program from November 4, 2025. Update full-time preschool reimbursement rates for licensed family homes from September 9, 2026.
+Round weekly care hours to the nearest hour and treat 29 hours as full time under New Mexico's Child Care Assistance Program from November 4, 2025. Use the published full-time and part-time preschool rates for licensed family homes from September 9, 2026.

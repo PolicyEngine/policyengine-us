@@ -742,3 +742,55 @@
     # 8.9.3.19(G) NMAC (p. 18). min(1_046.78, 24_000 / 12) - 0 = 1_046.78.
     nm_ccap_monthly_rate: [0, 1_046.78]
     nm_ccap: 1_046.78
+
+- name: Case 19, separate family home reimbursements respect each household's expense cap.
+  period: 2026-10
+  absolute_error_margin: 0.005
+  input:
+    people:
+      below:
+        age: {2026: 3}
+        childcare_hours_per_week: {2026: 20}
+        nm_ccap_provider_type: FAMILY_HOME
+      exact:
+        age: {2026: 3}
+        childcare_hours_per_week: {2026: 20}
+        nm_ccap_provider_type: FAMILY_HOME
+      above:
+        age: {2026: 3}
+        childcare_hours_per_week: {2026: 20}
+        nm_ccap_provider_type: FAMILY_HOME
+      full:
+        age: {2026: 3}
+        childcare_hours_per_week: {2026: 29}
+        nm_ccap_provider_type: FAMILY_HOME
+      part:
+        age: {2026: 3}
+        childcare_hours_per_week: {2026: 20}
+        nm_ccap_provider_type: FAMILY_HOME
+    spm_units:
+      first:
+        members: [below]
+        nm_ccap_eligible: true
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 6_280.56}
+      second:
+        members: [exact]
+        nm_ccap_eligible: true
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 6_280.68}
+      third:
+        members: [above]
+        nm_ccap_eligible: true
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 6_280.80}
+      fourth:
+        members: [full, part]
+        nm_ccap_eligible: true
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 24_000}
+    households:
+      first: {members: [below], state_code: {2026: NM}}
+      second: {members: [exact], state_code: {2026: NM}}
+      third: {members: [above], state_code: {2026: NM}}
+      fourth: {members: [full, part], state_code: {2026: NM}}
+  output:
+    # Annual expenses / 12 = 523.38, 523.39, 523.40 and 2,000.
+    # Cap the first three at 523.39 and the last at 1,046.78 + 523.39.
+    nm_ccap: [523.38, 523.39, 523.39, 1_570.17]
