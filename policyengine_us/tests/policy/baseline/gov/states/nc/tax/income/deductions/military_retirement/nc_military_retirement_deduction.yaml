@@ -306,3 +306,18 @@
   output:
     adjusted_gross_income: 25_000
     nc_military_retirement_deduction: 20_000
+
+- name: Qualifying military pay reduces 2021 taxable income once
+  period: 2021
+  input:
+    state_code: NC
+    filing_status: SINGLE
+    age: 60
+    years_in_military: 22
+    military_retirement_pay: 30_000
+    adjusted_gross_income: 70_750
+  output:
+    nc_military_retirement_deduction: 30_000
+    nc_deductions: 40_750
+    nc_taxable_income: 30_000
+    nc_income_tax_before_credits: 1_575
