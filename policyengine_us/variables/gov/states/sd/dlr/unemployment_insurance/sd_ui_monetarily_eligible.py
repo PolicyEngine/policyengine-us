@@ -40,8 +40,9 @@ class sd_ui_monetarily_eligible(Variable):
     - The allowance is a dollar, because amounts that carry over into a later
       year are not exact to the cent. The formula can't tell those from other
       amounts, so it applies to every claim. For amounts above $131,072 the
-      allowance is larger, by twice the most that storing each amount in single
-      precision can put it off.
+      allowance is larger, by three times the most that storing each amount in
+      single precision can put it off: once for the amount as it is, and up to
+      twice for the one entered, if it then grew.
     These are not statutory tests, and they do not catch every record that
     could not happen.
 
