@@ -1,1 +1,1 @@
-Fixed Washington Working Connections Child Care income eligibility at the state median income limits. The homeless grace period requires income below its limit, and monthly income comparisons use cent precision so eligible reapplicants can qualify at the limit.
+Fixed Washington Working Connections Child Care income comparisons at the state median income limits, including the homeless grace period and school-parent exception. Applied the emergency rule dates and included families eligible for or receiving SNAP or state food assistance.

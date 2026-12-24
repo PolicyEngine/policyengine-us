@@ -335,11 +335,74 @@
 - name: Supplied initial income above the three-person limit
   period: 2026-01
   input:
-    state_code: WA
-    spm_unit_size: 3
+    state_code: {"2026": WA}
+    spm_unit_size: {"2026": 3}
     wa_wccc_countable_income: 5851.15
     is_snap_eligible: false
     snap: 0
   output:
     # $139,313 × 0.84 × 60% / 12 = $5,851.146.
     wa_wccc_income_eligible: false
+
+- name: SNAP receipt before the categorical route
+  period: 2024-10
+  input: &recipient
+    state_code: {"2024": WA, "2026": WA}
+    wa_wccc_countable_income: 7000
+    wa_wccc_smi_limit: 6000
+    snap: 100
+    is_snap_eligible: false
+  output:
+    # $7,000 > $6,000 and the November exception is not effective.
+    wa_wccc_income_eligible: false
+
+- name: SNAP receipt at the start of the categorical route
+  period: 2024-11
+  input: *recipient
+  output:
+    # $100 > $0 qualifies despite $7,000 > $6,000.
+    wa_wccc_income_eligible: true
+
+- name: Homeless SNAP recipient at the strict limit still qualifies through the standard route
+  period: 2026-01
+  input:
+    <<: *recipient
+    is_homeless: true
+    wa_wccc_smi_limit: 7000
+    wa_wccc_activity_eligible: true
+    wa_wccc_eligible_child: true
+    is_ccdf_asset_eligible: true
+  output:
+    # $7,000 = $7,000 fails HGP, but $100 SNAP qualifies.
+    wa_wccc_income_eligible: true
+    wa_wccc_eligible: true
+
+- name: SNAP eligibility without receipt
+  period: 2026-01
+  input:
+    <<: *recipient
+    snap: 0
+    is_snap_eligible: true
+  output:
+    # $7,000 > $6,000 but RCW 43.216.802(3) includes eligible units.
+    wa_wccc_income_eligible: true
+
+- name: State food assistance qualifies without federal SNAP
+  period: 2026-01
+  input:
+    <<: *recipient
+    snap: 0
+    wa_wccc_state_food_assistance: true
+  output:
+    # $7,000 > $6,000 but RCW 43.216.802(3) includes state assistance.
+    wa_wccc_income_eligible: true
+
+- name: Reported SNAP receipt without an allotment amount
+  period: 2026-01
+  input:
+    <<: *recipient
+    snap: 0
+    receives_snap: true
+  output:
+    # $7,000 > $6,000 but reported participation suffices under RCW 43.216.802(3).
+    wa_wccc_income_eligible: true
