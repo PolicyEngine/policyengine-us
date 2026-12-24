@@ -159,3 +159,18 @@
     # BEM 210 p. 2.
     mi_fip_eligible: [false, true]
     mi_fip: [0, 187]
+
+- name: A citizen parent cannot qualify through an undocumented child
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 5, immigration_status: UNDOCUMENTED}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MI}
+  output:
+    # BEM 210 p. 16: the group needs an otherwise eligible child.
+    mi_fip_eligible: false
+    mi_fip: 0

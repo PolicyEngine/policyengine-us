@@ -7,7 +7,9 @@ class mi_fip_child_support(Variable):
     label = "Michigan FIP child support received in the month"
     documentation = (
         "One twelfth of child_support_received unless entered. Enter the "
-        "month's amount when support differs between months."
+        "month's amount when support differs between months. "
+        "If one household in a run enters it, the others read zero, so enter it "
+        "for all of them."
     )
     unit = USD
     definition_period = MONTH

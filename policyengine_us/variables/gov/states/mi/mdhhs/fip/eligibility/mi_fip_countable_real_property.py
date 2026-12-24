@@ -24,7 +24,9 @@ class mi_fip_countable_real_property(Variable):
         "property, so second homes and rentals are taken to be part of it. "
         "Without that total, the larger of the two counts, because one parcel "
         "can be reported as both. Household-level reports have no owner and "
-        "count only when everyone in the household is in the FIP group."
+        "count only when everyone in the household is in the FIP group. "
+        "If one household in a run enters it, the others read zero, so enter it "
+        "for all of them."
     )
 
     def formula(spm_unit, period, parameters):

@@ -5,7 +5,7 @@ class mi_fip_voluntary_child_support(Variable):
     value_type = float
     entity = Person
     label = "Michigan FIP voluntary child support"
-    documentation = "Portion of mi_fip_child_support that is voluntary support, which gets the group disregard."
+    documentation = "Portion of mi_fip_child_support that is voluntary support, which gets the group disregard. An entry carries forward to later months until another replaces it."
     unit = USD
     definition_period = MONTH
     defined_for = StateCode.MI

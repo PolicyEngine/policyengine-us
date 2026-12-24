@@ -458,3 +458,85 @@
     mi_fip_countable_income_for_benefit: 0
     mi_fip_resources_eligible: true
     mi_fip: 187
+
+- name: A husband living with his mother stays in the group
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 1, age: 50}
+      husband: {person_id: 2, parent_1_id: 1, age: 28, tanf_gross_earned_income: 3_000}
+      wife: {person_id: 3, age: 27}
+      child: {person_id: 4, parent_1_id: 3, age: 5}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [husband, wife]}
+      m3: {members: [child]}
+    spm_units:
+      family: {members: [mother, husband, wife, child]}
+    households:
+      home: {members: [mother, husband, wife, child], state_code: MI}
+  output:
+    # Four people. ($3,000 - $200) x 50% = $1,400, above the $707 standard.
+    mi_fip_certified_group_size: 4
+    mi_fip_payment_standard: 707
+    mi_fip_countable_income_for_benefit: 1_400
+    mi_fip: 0
+
+- name: A student parent whose spouse gets SSI is the grantee
+  period: 2026-01
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+      spouse: {person_id: 2, age: 20, ssi: 800}
+      child: {person_id: 3, parent_1_id: 1, age: 1}
+    marital_units:
+      m1: {members: [parent, spouse]}
+      m2: {members: [child]}
+    spm_units:
+      family: {members: [parent, spouse, child]}
+    households:
+      home: {members: [parent, spouse, child], state_code: MI}
+  output:
+    # Parent and child are certified. RFT 210 p. 1, eligible grantee: $478.
+    mi_fip_certified_group_size: 2
+    mi_fip: 478
+
+- name: A minor parent living with their SSI mother is not the grantee
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 1, age: 45, ssi: 800}
+      parent: {person_id: 2, parent_1_id: 1, age: 17}
+      child: {person_id: 3, parent_1_id: 2, age: 1}
+    spm_units:
+      family: {members: [mother, parent, child]}
+    households:
+      home: {members: [mother, parent, child], state_code: MI}
+  output:
+    # RFT 210 p. 1, ineligible grantee, two certified members: $325.
+    mi_fip_payment_standard: 325
+
+- name: A student parent of 18 living with their SSI mother is not the grantee
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 1, age: 45, ssi: 800}
+      parent:
+        person_id: 2
+        parent_1_id: 1
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+      child: {person_id: 3, parent_1_id: 2, age: 1}
+    spm_units:
+      family: {members: [mother, parent, child]}
+    households:
+      home: {members: [mother, parent, child], state_code: MI}
+  output:
+    # The mother cares for a dependent child. RFT 210 p. 1, ineligible
+    # grantee, two certified members: $325.
+    mi_fip_payment_standard: 325
