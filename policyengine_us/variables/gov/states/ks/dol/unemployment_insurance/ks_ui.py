@@ -23,13 +23,16 @@ class ks_ui(Variable):
     paid benefits", below, explains.
 
     Enter the history in unemployment_insurance_has_prior_benefit_year and
-    unemployment_insurance_insured_wages_since_prior_benefit_year;
-    unemployment_insurance_received_in_prior_benefit_year also marks an earlier
-    year, one that paid. For such a year,
-    unemployment_insurance_wages_since_prior_benefit_year takes pay for work
-    that the insured wages leave out. The defaults describe a first claim.
-    Where those inputs' own notes differ from these, follow these for Kansas.
-    Kansas does not use unemployment_insurance_prior_weekly_benefit_amount.
+    unemployment_insurance_insured_wages_since_prior_benefit_year. If the
+    earlier year paid benefits for any week, also set
+    unemployment_insurance_received_in_prior_benefit_year to true. Without it
+    the model does not ask for work since. Set it to true even if the benefits
+    were later repaid, which is the model's choice. For a year that paid, also
+    enter pay for all work since it began, insured or not, in
+    unemployment_insurance_wages_since_prior_benefit_year. The defaults
+    describe a first claim. Where those inputs' own notes differ from these,
+    follow these for Kansas. Kansas does not use
+    unemployment_insurance_prior_weekly_benefit_amount.
 
     What the model does with it:
     - A first claim, or a claimant who meets the test: the claim uses
@@ -67,6 +70,9 @@ class ks_ui(Variable):
       either date.
     - Keep pay for work done before or after those dates. Add nothing earned
       after the new base period.
+    - Severance that ks_ui_base_period_wages says to include: the law does not
+      say when it is earned. The model's choice is to treat it as earned on the
+      day the job ended, so take it out if the job ended in that time.
     - Then enter the highest quarter, the total and the number of quarters that
       still hold wages. The highest quarter may be a different one.
     - The earlier base period is counted back from the start of the earlier
@@ -77,14 +83,18 @@ class ks_ui(Variable):
       September 30, 2024. For the next claim, take out pay for work from
       October 1, 2024 to February 3, 2025.
     - Late pay: the law's words leave in place pay for work done before the
-      earlier base period ended, even if it was paid in the new one. Pay still
-      owed 21 days after its pay period counts as paid on the 21st day
-      (44-703(o)), so pay for a period that ended on August 31, received in
-      October, counts as paid on September 21. The model follows the words, so
-      such pay stays in the wages left. It is not work since the earlier year,
-      so a claimant who was paid in that year also needs pay for work done
-      since it began. A claimant whose earlier year paid nothing does not. We
-      found no Kansas text on how the state treats such pay.
+      earlier base period ended, even if it was paid in the new one. The model
+      takes "earned" to mean when the work was done, so such pay stays in the
+      wages left, even a commission that is settled later. That is the model's
+      choice, and we found no Kansas text on how the state treats such pay. It
+      is not work since the earlier year, so a claimant who was paid in that
+      year also needs pay for work done since it began. A claimant whose
+      earlier year paid nothing does not.
+    - The quarter for late pay: pay still owed 21 days after its pay period
+      counts as paid on the 21st day (44-703(o)). So pay for a period that
+      ended on August 31, received in October, counts as paid on September 21.
+      For a commission with a yearly pay period, the 21 days run from the end
+      of that year.
     - Lowering the weekly benefit amount and the maximum benefit too is how the
       model reads "shall not be available for benefit purposes". The law does
       not say it outright. 44-704(h) uses "for benefit purposes" when it says
@@ -104,6 +114,11 @@ class ks_ui(Variable):
       still have a valid claim under 44-703(d), and so a new benefit year. The
       law does not settle this, or whether work after the filing would open the
       claim. The model pays nothing, and counts work only to the day of filing.
+      For a later claim, do not mark the refused one as an earlier year: keep
+      the history from before it, and add the pay earned since. If the state
+      did start a benefit year on the refused claim, mark that year instead,
+      and mark it as paid only if it paid benefits. Both are the model's
+      choice.
     - A year under another state's law is not settled for Kansas's eight-times
       test. Federal law does not require the work described below in that case,
       and leaves it to state law. Leaving such a year out of both is the
@@ -212,10 +227,12 @@ class ks_ui(Variable):
       § 3304(a)(7)). That tells the state what its law must ask; it does not
       itself refuse a claimant. The U.S. Department of Labor says that the
       claimant "must perform services for remuneration after the beginning of
-      the first benefit year" (Unemployment Insurance Program Letter 18-92). No
-      section of the Kansas Employment Security Law states this, and none says
-      that the whole act must be read to conform to federal law. We could not
-      open the claimant handbook. So asking for the work is the model's choice.
+      the first benefit year" (Unemployment Insurance Program Letter 18-92). The
+      letter is from 1992 and gives an expiration date of March 31, 1994, but
+      the Department's page on this rule still cites it. No section of the
+      Kansas Employment Security Law states the rule, and none says that the
+      whole act must be read to conform to federal law. We could not open the
+      claimant handbook. So asking for the work is the model's choice.
     - How much, and what kind: federal law leaves the amount of work, and
       whether it must be insured, to state law. Kansas sets them only in the
       eight-times test, which decides whether the earlier wages are lost. A

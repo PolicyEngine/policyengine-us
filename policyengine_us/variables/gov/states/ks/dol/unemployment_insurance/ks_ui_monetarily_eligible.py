@@ -39,9 +39,12 @@ class ks_ui_monetarily_eligible(Variable):
     - If none disappears, the total must fall by at least as much as the
       highest quarter, less a dollar. The dollar covers rounding: amounts that
       carry over into a later year, or are above $131,072, are not exact to
-      the cent. It is enough for totals up to $2 million.
-    - The same rounding can still make the model refuse a real claim if the
-      quarters that disappear held less than a dollar in all.
+      the cent. The formula can't tell those from other amounts, so the dollar
+      applies to every claim. It is enough for totals up to $2 million.
+    - The same rounding can still make the model refuse a real claim, if the
+      quarters that disappear held less than a dollar in all or if any quarter
+      held only about a cent. It can also let through an entry where a quarter
+      disappears but no wages do.
     These are input-consistency checks, not statutory tests, and they do not
     catch every record that could not happen.
     """
