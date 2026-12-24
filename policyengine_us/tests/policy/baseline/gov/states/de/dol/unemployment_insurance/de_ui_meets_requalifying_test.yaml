@@ -3171,11 +3171,12 @@
   output:
     # There is no waiting week, so one week pays 108. The maximum counts dollars, not
     # weeks. 24 x 102 = 2,448; 30 x 102 = 3,060, held to 2,500. 33 x 319 = 10,527; 40 x
-    # 319 = 12,760, held to 10,738. Persons 19 to 21 filed on the January dates of Case
-    # 45, so 52 of their weeks end in 2026: 413 - (450 - 206.50) = 169.50, so 169, and
-    # 52 x 169 = 8,788. The last nine are the last of Case 14. Earning $99.50 a week,
-    # 119 - (99.50 - 59.50) = 79. Earning $100, 119 - (100 - 59.50) = 78.50, so 78. 40 x
-    # 78 = 3,120, held to 3,094; 39 x 78 = 3,042.
+    # 319 = 12,760, held to 10,738. Persons 19 to 21 have the filing dates and paydays
+    # of persons 4 to 6 of Case 45, with $130 in October 2025, so 52 of their weeks end
+    # in 2026: 413 - (450 - 206.50) = 169.50, so 169, and 52 x 169 = 8,788. The last
+    # nine are the last of Case 14. Earning $99.50 a week, 119 - (99.50 - 59.50) = 79.
+    # Earning $100, 119 - (100 - 59.50) = 78.50, so 78. 40 x 78 = 3,120, held to 3,094;
+    # 39 x 78 = 3,042.
     de_ui_meets_requalifying_test:
       - false
       - false
@@ -6986,14 +6987,15 @@
     # filing.
     # Persons 1 to 3 claim all 46 whole weeks from February 8 to December 26, 2026,
     # earning $112 a week: 108 - (112 - 54) = 50, and 46 x 50 = 2,300, below 2,500.
-    # Persons 4 to 6 filed the earlier claim Friday, January 3, 2025, in a year that
-    # began December 29, 2024, with a base period of July 2023 to June 2024. They filed
-    # the new one Friday, January 2, 2026, in a year that began December 28, 2025, with
-    # a base period of July 2024 to June 2025. Its 52 weeks all end in 2026. Lost pay:
-    # $13,000 in October to December 2024 and $5,000 on January 2, 2025. Kept: a last
-    # paycheck of $1,000 on January 10 and $4,000 from a new job in April to June 2025.
-    # The other $129.99 came later. Earning $114 a week, 108 - (114 - 54) = 48, and 52 x
-    # 48 = 2,496.
+    # Persons 4 to 6 filed the earlier claim Friday, December 27, 2024, in a year that
+    # began December 22, 2024, with a base period of July 2023 to June 2024. It ran for
+    # a year, through December 21, 2025, so the next could begin Sunday, December 28.
+    # They filed the new one Friday, January 2, 2026, in a year that began that Sunday,
+    # with a base period of July 2024 to June 2025. Its first 52 weeks all end in 2026.
+    # Lost pay: $13,000 in July to September 2024 and $5,000 from October 1 to December
+    # 26, 2024. Kept: a last paycheck of $1,000 on December 31, 2024, and $4,000 from a
+    # new job in April to June 2025. The other $129.99 came in October 2025. Earning
+    # $114 a week, 108 - (114 - 54) = 48, and 52 x 48 = 2,496.
     de_ui_meets_requalifying_test: [false, false, false, false, false, false]
     de_ui_monetarily_eligible: [true, true, true, true, true, true]
     de_ui_weekly_benefit_amount_with_all_wages: [413, 413, 413, 413, 413, 413]
