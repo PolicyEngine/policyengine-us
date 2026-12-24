@@ -31183,7 +31183,7 @@ candidates:
     code:
     - policyengine_us/variables/gov/states/nv/detr/unemployment_insurance/nv_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12926
   state: ruled
   note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The notice explained a pandemic program that has ended and does not claim to define this test. The agency's own benefits page and its August 2026 claimant handbook were not read, because its site refuses automated requests.
 - id: us-wy:medicaid-ltss-short-stay-death-deemed-30-days
