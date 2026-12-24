@@ -10,7 +10,7 @@ class wv_works_is_emancipated(Variable):
     defined_for = StateCode.WV
     documentation = (
         "Defaults to marriage as the inputs record it: a marital unit of two, a "
-        "tax unit spouse, a tax filer who files as married filing separately "
+        "tax unit spouse, a tax filer who files jointly, separately "
         "or as a surviving spouse, or a person marked as separated or as a "
         "surviving spouse. Supply emancipation status when it is known from a "
         "court order or a past marriage."
@@ -30,7 +30,8 @@ class wv_works_is_emancipated(Variable):
         filing_status = person.tax_unit("filing_status", year)
         status = filing_status.possible_values
         files_as_married = filer & (
-            (filing_status == status.SEPARATE)
+            (filing_status == status.JOINT)
+            | (filing_status == status.SEPARATE)
             | (filing_status == status.SURVIVING_SPOUSE)
         )
         separated_or_widowed = person("is_separated", year) | person(

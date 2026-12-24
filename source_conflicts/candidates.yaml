@@ -24692,7 +24692,8 @@ candidates:
     citation: West Virginia Income Maintenance Manual, Chapter 4, § 4.5.2.A, p. 119 (PDF p. 583)
     url: https://bfa.wv.gov/media/40020/download?inline#page=583
   - kind: plan
-    citation: West Virginia FFY 2024 TANF State Plan, p. 6 ("Earnings of minor dependent children")
+    citation: West Virginia FFY 2024 TANF State Plan (October 1, 2024 to September 30, 2026), p. 6 ("Earnings of minor
+      dependent children")
     url: https://bfa.wv.gov/media/39875/download?inline#page=6
   - kind: plan
     citation: West Virginia FFY 2027 TANF State Plan, posted as a draft, p. 5
@@ -24718,7 +24719,9 @@ candidates:
     rests on the state plan ("minor dependent children") and the manual, not on the statute, because "minor children" could
     cover them and § 9-9-3(k) defines "Minor child head of household" as "an emancipated minor under the age of eighteen
     years". A 17-year-old parent alone with a baby who earns $400 a month gets $240 if the earnings count and $480 if
-    they don't. The manual text is the 2026 edition; earlier editions weren't checked.
+    they don't. A 17-year-old parent who lives with her own parent is a dependent child, so her earnings are left out.
+    The manual excerpt is in source_conflicts/sources/us-wv/wv-works-student-earnings-2026-p119.txt. It is the 2026 edition;
+    earlier editions weren't checked.
 - id: us-wv:works-net-income-equal-to-payment-standard
   program: tanf
   years:

@@ -292,3 +292,15 @@
     wv_works_assistance_group_size: 1
     wv_works_eligible: true
     wv_works: 417
+
+- name: An SSI recipient leaves the assistance group in the month they turn 18
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, monthly_age: {2026-06: 40, 2026-07: 40}}
+      child: {age: 17, ssi: 0, monthly_age: {2026-06: 17, 2026-07: 18}, receives_ssi: {2026-06: true, 2026-07: true}}
+    spm_units: *unit
+    households: *home
+  output:
+    # The rule leaves out only adults who receive SSI.
+    wv_works_assistance_group_size: {2026-06: 2, 2026-07: 1}

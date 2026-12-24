@@ -94,3 +94,18 @@
     wv_works_gross_earned_income: [800, 0]
     wv_works_income_eligible: false
     wv_works: 0
+
+- name: A dependent child's earnings count from the month they turn 18
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, monthly_age: {2026-06: 40, 2026-07: 40}}
+      teen: {age: 17, monthly_age: {2026-06: 17, 2026-07: 18}, employment_income_before_lsr: 9600}
+      child: {age: 5, monthly_age: {2026-06: 5, 2026-07: 5}}
+    spm_units: {unit: {members: [parent, teen, child]}}
+    households: {home: {members: [parent, teen, child], state_code: WV}}
+  output:
+    # June leaves out $9,600 / 12 = $800 and pays $542.
+    # July counts $800 x 60% = $480 and pays $542 - $480 = $62.
+    wv_works_gross_earned_income: {2026-06: [0, 0, 0], 2026-07: [0, 800, 0]}
+    wv_works: {2026-06: 542, 2026-07: 62}

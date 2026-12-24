@@ -406,3 +406,18 @@
     wv_works_eligible: true
     # $542 - $240 = $302 for three people.
     wv_works: 302
+
+- name: Leave out the wages of a minor parent who is her own mother's dependent child
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 40, person_id: 1}
+      parent: {age: 17, person_id: 2, parent_1_id: 1, is_in_secondary_school: false, employment_income_before_lsr: 4800}
+      child: {age: 1, person_id: 3, parent_1_id: 2}
+    spm_units: {unit: {members: [grandmother, parent, child]}}
+    households: {home: {members: [grandmother, parent, child], state_code: WV}}
+  output:
+    # The 17-year-old lives with her own parent, so she is a dependent child
+    # and her $4,800 / 12 = $400 is left out. $542 - $0 = $542.
+    wv_works_countable_income: 0
+    wv_works: 542

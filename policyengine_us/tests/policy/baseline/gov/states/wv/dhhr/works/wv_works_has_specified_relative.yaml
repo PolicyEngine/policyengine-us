@@ -61,3 +61,42 @@
     households: {home: {members: [parent_a, parent_b, child], state_code: WV}}
   output:
     wv_works_has_specified_relative: [false, false, true]
+
+- name: An unmarried adult partner is not a minor parent's relative
+  period: 2026-01
+  input:
+    people:
+      father: {age: 19, person_id: 1}
+      mother: {age: 17, person_id: 2, employment_income_before_lsr: 4800}
+      child: {age: 1, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    spm_units: {unit: {members: [father, mother, child]}}
+    households: {home: {members: [father, mother, child], state_code: WV}}
+  output:
+    wv_works_has_specified_relative: [false, false, true]
+    # The out-of-school mother's $400 counts: $542 - $400 x 60% = $302.
+    wv_works: 302
+
+- name: A minor parent living with a partner and a grandmother has a relative
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 40, person_id: 1}
+      father: {age: 19, person_id: 2}
+      mother: {age: 17, person_id: 3}
+      child: {age: 1, person_id: 4, parent_1_id: 2, parent_2_id: 3}
+    spm_units: {unit: {members: [grandmother, father, mother, child]}}
+    households: {home: {members: [grandmother, father, mother, child], state_code: WV}}
+  output:
+    # The older adult is presumed to be the relative of everyone younger.
+    wv_works_has_specified_relative: [false, true, true, true]
+
+- name: A minor identified as a parent is not presumed the parent of a child linked elsewhere
+  period: 2026-01
+  input:
+    people:
+      minor: {age: 17, person_id: 1, is_parent: true}
+      child: {age: 1, person_id: 2, parent_1_id: 99}
+    spm_units: {unit: {members: [minor, child]}}
+    households: {home: {members: [minor, child], state_code: WV}}
+  output:
+    wv_works_has_specified_relative: [false, false]
