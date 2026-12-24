@@ -806,35 +806,181 @@
     il_tanf_countable_unearned_income: 0
     il_tanf: 797
 
-- name: Minor parents living together are left out with their interest
+# A child's income stays out if they are a parent themselves. PM 04-01-02: "When cash
+# is requested or received for a minor parent's child and the minor parent's child has
+# both parents in the home, there is a separate filing unit for the 2 parents and their
+# child." The model doesn't build that case, so the grants below marked as known limits
+# aren't the right totals.
+- name: A minor mother's interest stays out when her child's links name both parents
   period: 2026-10
   input:
     people:
-      grandmother: {age: {2026: 40}, person_id: {2026: 1}}
-      child: {<<: *child, person_id: {2026: 2}}
-      mother_16:
+      grandmother: &grandmother {age: {2026: 40}, person_id: {2026: 1}}
+      child: &grandmothers_child {<<: *child, person_id: {2026: 2}}
+      mother_16: &mother_16
         age: {2026: 16}
         is_tax_unit_dependent: {2026: true}
         person_id: {2026: 3}
-        taxable_interest_income: {2026: 12_000}
-      father_17: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 4}}
-      infant:
+        taxable_interest_income: {2026: 14_400}
+      father_17: &father_17 {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 4}}
+      infant: &linked_infant
         age: {2026: 1}
         is_tax_unit_dependent: {2026: true}
         person_id: {2026: 5}
         parent_1_id: {2026: 3}
         parent_2_id: {2026: 4}
     tax_units:
-      tax_unit: {members: &three_generations [grandmother, child, mother_16, father_17, infant]}
+      tax_unit: {members: &with_father_17 [grandmother, child, mother_16, father_17, infant]}
     spm_units:
-      spm_unit: {members: *three_generations}
+      spm_unit: {members: *with_father_17}
     households:
-      household: {members: *three_generations, state_code: {2026: IL}}
+      household: {members: *with_father_17, state_code: {2026: IL}}
   output:
-    # PM 04-01-02-a. Known limit: WAG 04-01-02, example 5, moves the infant to the
-    # parents' own case if it is financially eligible, leaving $631 here. The model
-    # doesn't build that case, so the infant stays.
+    # The mother's $14,400 / 12 = $1,200 stays out.
+    il_tanf_countable_unearned_income: 0
+    # WAG 08-01-04, example 1: $1,128 for five. Known limit: without the interest,
+    # two cases would pay $631 + $797 = $1,428.
+    il_tanf_assistance_unit_size: 5
+    il_tanf: 1_128
+
+- name: A married minor mother's interest stays out when only she is linked to the infant
+  period: 2026-10
+  input:
+    people:
+      grandmother: *grandmother
+      child: *grandmothers_child
+      mother_16: *mother_16
+      husband_17: *father_17
+      infant: {<<: *linked_infant, parent_2_id: {2026: 0}}
+    marital_units:
+      grandmother: {members: [grandmother]}
+      couple: {members: [mother_16, husband_17]}
+      child: {members: [child]}
+      infant: {members: [infant]}
+    tax_units:
+      tax_unit: {members: &with_husband_17 [grandmother, child, mother_16, husband_17, infant]}
+    spm_units:
+      spm_unit: {members: *with_husband_17}
+    households:
+      household: {members: *with_husband_17, state_code: {2026: IL}}
+  output:
+    il_tanf_countable_unearned_income: 0
+    # Known limit: the right total is $631, for the grandmother and her child.
+    il_tanf: 1_128
+
+- name: A minor mother's interest stays out beside a father of 19 with no role entered
+  period: 2026-10
+  input:
+    people:
+      grandmother: *grandmother
+      child: *grandmothers_child
+      mother_16: *mother_16
+      father_19: {age: {2026: 19}, person_id: {2026: 4}}
+      infant: *linked_infant
+    tax_units:
+      tax_unit: {members: &with_father_19 [grandmother, child, mother_16, father_19, infant]}
+    spm_units:
+      spm_unit: {members: *with_father_19}
+    households:
+      household: {members: *with_father_19, state_code: {2026: IL}}
+  output:
+    il_tanf_countable_unearned_income: 0
+    # Known limit: the model takes the father for the grandmother's spouse. The right
+    # total is $631, or $0 if WAG 04-01-02, example 5, keeps the mother in this case.
+    il_tanf: 1_128
+
+- name: A grandmother with a minor mother, a father of 19 and their infant as dependents
+  period: 2026-10
+  input:
+    people:
+      grandmother: {age: {2026: 50}, person_id: {2026: 1}, is_tax_unit_head: {2026: true}}
+      mother_17: &mother_17 {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}}
+      father_19: {age: {2026: 19}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 4}}
+      infant: *linked_infant
+    tax_units:
+      tax_unit: {members: &parents_as_dependents [grandmother, mother_17, father_19, infant]}
+    spm_units:
+      spm_unit: {members: *parents_as_dependents}
+    households:
+      household: {members: *parents_as_dependents, state_code: {2026: IL}}
+  output:
+    il_tanf_countable_unearned_income: 0
+    # The model counts the grandmother, mother and infant. The parents' own case of
+    # three also pays $797.
     il_tanf_assistance_unit_size: 3
-    # The mother's $12,000 / 12 = $1,000 stays out.
+    il_tanf: 797
+
+- name: A minor mother's interest stays out in the case her child's father of 19 heads
+  period: 2026-10
+  input:
+    people:
+      father_19: {age: {2026: 19}, person_id: {2026: 4}, is_tax_unit_head: {2026: true}}
+      mother_17: {<<: *mother_17, taxable_interest_income: {2026: 2_400}}
+      infant: *linked_infant
+    tax_units:
+      tax_unit: {members: &parents_and_infant [father_19, mother_17, infant]}
+    spm_units:
+      spm_unit: {members: *parents_and_infant}
+    households:
+      household: {members: *parents_and_infant, state_code: {2026: IL}}
+  output:
+    # Known limit: the mother's $200 should count here, for $797 - $200 = $597.
     il_tanf_countable_unearned_income: 0
     il_tanf: 797
+
+- name: A lone minor mother's survivors benefits stay out when a link names her
+  period: 2026-10
+  input:
+    people:
+      grandmother: *grandmother
+      mother_16:
+        age: {2026: 16}
+        is_tax_unit_dependent: {2026: true}
+        person_id: {2026: 3}
+        social_security_survivors: {2026: 6_000}
+      infant: {<<: *linked_infant, parent_2_id: {2026: 0}}
+    tax_units: &lone_mother_tax
+      tax_unit: {members: &lone_mother [grandmother, mother_16, infant]}
+    spm_units: &lone_mother_spm
+      spm_unit: {members: *lone_mother}
+    households: &lone_mother_household
+      household: {members: *lone_mother, state_code: {2026: IL}}
+  output:
+    # Known limit: the father isn't in the home, so the mother's $500 should count,
+    # for $797 - $500 = $297.
+    il_tanf_countable_unearned_income: 0
+    il_tanf: 797
+
+- name: A lone minor mother's survivors benefits stay out when only her count of children is entered
+  period: 2026-10
+  input:
+    people:
+      grandmother: {age: {2026: 40}}
+      mother_16: &unlinked_survivor_16
+        age: {2026: 16}
+        is_tax_unit_dependent: {2026: true}
+        social_security_survivors: {2026: 6_000}
+        own_children_in_household: {2026: 1}
+      infant: &unlinked_infant {age: {2026: 1}, is_tax_unit_dependent: {2026: true}}
+    tax_units: *lone_mother_tax
+    spm_units: *lone_mother_spm
+    households: *lone_mother_household
+  output:
+    # Known limit: as above, the right grant is $297.
+    il_tanf_countable_unearned_income: 0
+    il_tanf: 797
+
+- name: A minor mother's survivors benefits count when nothing marks her as a parent
+  period: 2026-10
+  input:
+    people:
+      grandmother: {age: {2026: 40}}
+      mother_16: {<<: *unlinked_survivor_16, own_children_in_household: {2026: 0}}
+      infant: *unlinked_infant
+    tax_units: *lone_mother_tax
+    spm_units: *lone_mother_spm
+    households: *lone_mother_household
+  output:
+    # $6,000 / 12 = $500. $797 - $500 = $297.
+    il_tanf_countable_unearned_income: 500
+    il_tanf: 297
