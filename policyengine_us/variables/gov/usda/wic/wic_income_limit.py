@@ -2,6 +2,18 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
+def wic_economic_unit_size(spm_unit, period):
+    person = spm_unit.members
+    foster_child = person("ga_wic_foster_child", period)
+    pregnancies = person("current_pregnancies", period.this_year)
+    return max_(
+        1,
+        spm_unit("spm_unit_size", period.this_year)
+        - spm_unit.sum(foster_child)
+        + spm_unit.sum(pregnancies * ~foster_child),
+    )
+
+
 class wic_income_limit(Variable):
     value_type = float
     entity = SPMUnit
@@ -18,12 +30,7 @@ class wic_income_limit(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        spm_unit_size = spm_unit("spm_unit_size", period.this_year)
-        current_pregnancies = spm_unit.sum(
-            spm_unit.members("current_pregnancies", period.this_year)
-        )
-        wic_unit_size = spm_unit_size + current_pregnancies
-
+        wic_unit_size = wic_economic_unit_size(spm_unit, period)
         state_group = spm_unit.household("state_group_str", period.this_year)
         wic_state_group = np.where(
             np.isin(state_group, ("AK", "HI")),

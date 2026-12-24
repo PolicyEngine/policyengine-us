@@ -1,0 +1,14 @@
+description: Washington TANF excludes earnings of full-time secondary students strictly under this age.
+
+values:
+  1997-07-01: 19
+
+metadata:
+  unit: year
+  period: year
+  label: Washington TANF secondary student earnings exemption maximum age
+  reference:
+    - title: WAC 388-450-0070(2)(a) - When do we count a child's income?
+      href: https://app.leg.wa.gov/WAC/default.aspx?cite=388-450-0070
+    - title: WAC 388-404-0005(1)(b) - How does a child's age and attendance in school affect their eligibility for TANF and SFA?
+      href: https://app.leg.wa.gov/WAC/default.aspx?cite=388-404-0005

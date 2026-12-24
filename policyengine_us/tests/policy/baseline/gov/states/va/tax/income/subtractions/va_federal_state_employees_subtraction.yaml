@@ -76,3 +76,86 @@
   output:
     # only head and spouse may claim: $14,000 + $13,000
     va_federal_state_employees_subtraction: 27_000
+
+- name: 2026 federal or state salary of exactly $15,000 qualifies
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 15_000
+        state_or_federal_salary: 15_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        va_claims_eitc_or_low_income_credit: false
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+  output:
+    # Va. Code § 58.1-322.02(16): total salary from all employment is
+    # $15,000 or less, so the first $15,000 of the salary is subtracted.
+    va_federal_state_employees_subtraction: 15_000
+
+- name: 2026 federal or state salary of $15,001 does not qualify
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 15_001
+        state_or_federal_salary: 15_001
+    tax_units:
+      tax_unit:
+        members: [person1]
+        va_claims_eitc_or_low_income_credit: false
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+  output:
+    # Total salary from all employment exceeds $15,000.
+    va_federal_state_employees_subtraction: 0
+
+- name: 2026 federal or state salary above $15,000 gets no partial subtraction
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 18_000
+        state_or_federal_salary: 18_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        va_claims_eitc_or_low_income_credit: false
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+  output:
+    # Before the fix the model compared salary with the $20,000 disability
+    # cap and subtracted all $18,000.
+    va_federal_state_employees_subtraction: 0
+
+- name: 2026 the subtraction is forgone when the filer claims the Virginia credit
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 15_000
+        state_or_federal_salary: 15_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        va_claims_eitc_or_low_income_credit: true
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+  output:
+    # Va. Code § 58.1-339.8(D)(3).
+    va_federal_state_employees_subtraction: 0
+

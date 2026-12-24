@@ -1,0 +1,13 @@
+description: Wisconsin raises a homestead credit that is more than zero but less than this amount to this amount.
+metadata:
+  label: Wisconsin homestead credit minimum
+  period: year
+  unit: currency-USD
+  reference:
+    - title: Wisconsin Statutes 71.54(3)
+      href: https://docs.legis.wisconsin.gov/statutes/statutes/71.pdf#page=153
+    - title: 2026 Wisconsin Schedule H instructions, Homestead Credit Computation Table B
+      href: https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleH-Inst.pdf#page=26
+
+values:
+  2021-01-01: 10

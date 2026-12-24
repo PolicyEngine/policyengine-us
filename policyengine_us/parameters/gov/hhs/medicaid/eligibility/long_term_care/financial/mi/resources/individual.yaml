@@ -1,0 +1,10 @@
+description: Michigan SSI-related Medicaid individual countable asset limit (asset group of one) under BEM 400 (indexed to the federal Medicare Savings Program asset standard effective February 2025).
+values:
+  2025-02-01: 9660
+  2026-01-01: 9950
+metadata:
+  unit: currency-USD
+  label: Michigan Medicaid LTSS individual asset limit
+  reference:
+    - title: Michigan Bridges Eligibility Manual, BEM 400 (Assets, BPB 2026-032)
+      href: https://dhhs.michigan.gov/OLMWEB/EX/BP/Public/BEM/400.pdf
