@@ -34650,7 +34650,7 @@ candidates:
     - policyengine_us/variables/gov/states/ks/dol/unemployment_insurance/ks_ui_monetarily_eligible.py
     - policyengine_us/variables/gov/states/ks/dol/unemployment_insurance/ks_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12969
   state: ruled
   note: 'The statute-first rule settles this: the words name the wages that are lost, and no source we opened says that the whole claim fails. "Ruled" covers only that question. The code works out the weekly benefit amount, the 30-times and two-quarter tests and the maximum benefit from the wages left, which users enter. Lowering the weekly amount and the maximum rests on the words "for benefit purposes", which 44-704(h) also uses about counting wages under the section that sets both. No text says it outright. The statute does not settle a second question, whether the "current weekly benefit amount" in the eight-times test is the amount before or after the wages come out. The code tests against the amount with all wages in and pays the amount without the lost ones. If the wages come out first, the test in the example is 8 × $159 = $1,272, the claimant meets it, keeps all the wages and gets 9 × $637 = $5,733. Case 21 of ks_ui_meets_requalifying_test.yaml is the example. Case 22 does not turn on the second question: the claimant''s $1,200 is below eight times either amount (8 × $170 = $1,360 and 8 × $595 = $4,760), so the statute gives $1,530 and an outright refusal $0. That case does rest on late pay, for work done before the earlier base period ended and paid in the new one, which stays on the statute''s words. We found no Kansas text on how the state treats such pay. It is not work since the earlier year, but the $1,200 is.'
 - id: us-ks:ui-requalifying-wages-start
@@ -34682,7 +34682,7 @@ candidates:
     - policyengine_us/variables/gov/states/ks/dol/unemployment_insurance/ks_ui.py
     - policyengine_us/variables/gov/states/ks/dol/unemployment_insurance/ks_ui_meets_requalifying_test.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12969
   state: ruled
   note: 'The wages are an input. The notes on ks_ui tell users to count work from the day after the filing. Case 14 of ks_ui_meets_requalifying_test.yaml is this example. The federal series'' 1990 table 302 listed Kansas under "Subsequent to date of last valid claim", which matches the statute (https://oui.doleta.gov/unemploy/pdf/uilawcompar/1990/Benefits.pdf#page=29).'
 - id: us-ks:ui-requalifying-work-since-paid-year
@@ -34720,7 +34720,7 @@ candidates:
     - policyengine_us/variables/gov/states/ks/dol/unemployment_insurance/ks_ui_monetarily_eligible.py
     - policyengine_us/variables/gov/states/ks/dol/unemployment_insurance/ks_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12969
   state: unreviewed
   note: 'The code asks for the work, and pays nothing in the example. A cent of pay for any work is enough, insured or not, from the Sunday that began the earlier year to the day of the new filing. A claimant whose earlier year paid nothing is not asked. Federal law leaves the amount of work, and whether it must be covered, to state law. Kansas sets them only in the eight-times clause, which decides whether the earlier wages are lost. For a claimant whose wages left do not depend on that clause, the model asks only for some paid work of any kind. That is the model''s choice. The Department says that back pay, vacation pay, separation pay and disability pay are not work, and that self-employment can be. No section of the Kansas Employment Security Law, K.S.A. 44-701 to 44-777, states the work condition, and none says that the whole act must be read to conform to federal law. We could not open the claimant handbook. Under 44-703(d) such a claim may still be valid and start a benefit year; the law does not settle that. The example counts the commissions as earned when the work was done. If a commission is instead earned when its pay period ends, the $3,000 is lost, only one quarter is left, and the worker gets nothing under either reading. The program letter gives an expiration date of March 31, 1994. The Department''s page on this rule still cites it. The sixth claimant of Case 37 of ks_ui_meets_requalifying_test.yaml has the wages in the example and an earlier year that paid nothing, and gets $3,825. The twelfth and the last have the same wages and a paid year, and get nothing. Case 47 adds paid claimants with work since, and Case 52 one without it who also loses some wages.'
 - id: us-ca:sf-caap-eight-person-paes-grant
