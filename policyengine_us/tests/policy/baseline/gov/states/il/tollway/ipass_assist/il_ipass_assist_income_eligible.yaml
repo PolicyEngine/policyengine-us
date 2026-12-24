@@ -416,7 +416,8 @@
     tanf: 0
   output:
     # $500 > $0 meets the tax requirement. The same table applies to all applicants.
-    # $39,126 exceeds $15,650 x 2.5 = $39,125.
+    # $39,126 of wages plus the $1,000 Alaska Permanent Fund dividend is $40,126,
+    # over $15,650 x 2.5 = $39,125.
     il_ipass_assist_residency_eligible: true
     il_ipass_assist_income_eligible: false
     il_ipass_assist_eligible: false
