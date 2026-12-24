@@ -482,7 +482,8 @@ candidates:
   note: Under the statute-first rule the code applies the regulation's list, subtracting all federal payment credits
     (refundable AOC only, net premium tax credit, section 1341 credit and a residual input), from 2015, the first year
     the parameter covers, because the regulation's current text dates from a 2010 amendment. The item starts in 2018,
-    the first year whose worksheet PolicyEngine compared; worksheets before 2018 were not checked.
+    the first year whose worksheet PolicyEngine compared; worksheets before 2018 were not checked. From 2022 the
+    list reads the federal total of refundable credits in place of the credits' names.
 - id: us-al:ira-deduction-income-limit
   program: income-tax
   years:
