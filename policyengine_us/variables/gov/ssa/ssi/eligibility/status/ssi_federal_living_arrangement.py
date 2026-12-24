@@ -23,6 +23,8 @@ class ssi_federal_living_arrangement(Variable):
         "https://www.law.cornell.edu/cfr/text/20/416.1131",
         "https://www.law.cornell.edu/cfr/text/20/416.1165",
         "https://www.law.cornell.edu/cfr/text/20/416.414",
+        "https://www.law.cornell.edu/uscode/text/42/1382c#c",
+        "https://secure.ssa.gov/apps10/poms.nsf/lnx/0500520011#e3",
     )
 
     def formula(person, period, parameters):
@@ -33,11 +35,21 @@ class ssi_federal_living_arrangement(Variable):
         # A full-month stay qualifies if Medicaid pays a majority, or if
         # Medicaid and private health insurance together pay a majority for a child.
         p = parameters(period).gov.ssa.ssi.eligibility.child
-        child_has_combined_coverage = (
-            p.medical_facility_combined_coverage_applies
-            & person("is_child", period.this_year)
-            & person("ssi_medicaid_and_private_insurance_pay_majority_of_care", period)
-        )
+        child_has_combined_coverage = False
+        if p.medical_facility_combined_coverage_applies:
+            # SSI child status under 42 USC 1382c(c). Monthly age falls
+            # back to annual age when the caller supplies no monthly age.
+            child_has_combined_coverage = (
+                (
+                    person("monthly_age", period)
+                    < p.medical_facility_combined_coverage_age_limit
+                )
+                & ~person("is_ssi_married", period.this_year)
+                & ~person("is_household_head", period.this_year)
+                & person(
+                    "ssi_medicaid_and_private_insurance_pay_majority_of_care", period
+                )
+            )
         is_medical_facility = person(
             "ssi_lives_in_medical_treatment_facility", period
         ) & (
