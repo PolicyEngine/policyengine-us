@@ -16139,7 +16139,7 @@ candidates:
     code:
     - policyengine_us/variables/gov/states/me/dol/unemployment_insurance/me_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12951
   state: ruled
   note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The model tests the amount entered, and me_ui tells users to include pay from employers that reimburse the fund.
 - id: us-me:ui-requalifying-start-year
@@ -16167,7 +16167,7 @@ candidates:
     code:
     - policyengine_us/variables/gov/states/me/dol/unemployment_insurance/me_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12951
   state: ruled
   note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The model tests the amount entered, and me_ui tells users to count pay from the start of the last year that paid benefits.
 - id: us-nj:school-meals-income-limit-carryforward
