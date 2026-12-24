@@ -289,7 +289,7 @@
     tax_units: *homeless_tax_units
     households: *homeless_households
   output:
-    # $139,313 × 85% = $118,416.05. Both monthly amounts round to $9,868.00.
+    # $139,313 × 85% = $118,416.05. Equality fails the strict limit.
     # Assets above $1 million leave only the strict homeless grace period route.
     wa_wccc_income_eligible: false
     wa_wccc_eligible: false
@@ -299,8 +299,17 @@
   period: 2026-10
   input:
     people:
-      middle: {age: 13, is_tax_unit_head_or_spouse: true, is_in_k12_school: true, own_children_in_household: 1}
-      high: {age: 18, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, is_in_k12_school: true, own_children_in_household: 1}
+      middle:
+        age: {"2026": 13}
+        is_tax_unit_head_or_spouse: {"2026": true}
+        is_in_k12_school: {"2026": true}
+        own_children_in_household: {"2026": 1}
+      high:
+        age: {"2026": 18}
+        is_tax_unit_head_or_spouse: {"2026": false}
+        is_tax_unit_dependent: {"2026": true}
+        is_in_k12_school: {"2026": true}
+        own_children_in_household: {"2026": 1}
       first: *homeless_child
       second: *homeless_child
     spm_units:
@@ -315,8 +324,8 @@
       a: {members: *one}
       b: {members: *two}
     households:
-      a: {members: *one, state_code: WA, is_homeless: true}
-      b: {members: *two, state_code: WA, is_homeless: true}
+      a: {members: *one, state_code: {"2026": WA}, is_homeless: {"2026": true}}
+      b: {members: *two, state_code: {"2026": WA}, is_homeless: {"2026": true}}
   output:
     # $7,000 < $7,000 is false, $7,000 <= $7,000 is true.
     wa_wccc_income_eligible: [false, true]
