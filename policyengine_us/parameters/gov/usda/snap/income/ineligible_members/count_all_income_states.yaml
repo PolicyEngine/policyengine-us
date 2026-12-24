@@ -16,9 +16,10 @@ values:
   # counts ineligible members' income without proration from enactment on
   # June 2, 2026. Iowa's February 2026 manual still prorated it; the October
   # 2026 manual counts all of it for "Non-Specified Ineligible Aliens", the
-  # statuses in pre_prwora_statuses.yaml. It still prorates it for permanent
-  # residents, asylees, refugees, parolees and people with withheld removal,
-  # whom 7 CFR 273.11(c)(3)(i)(A)-(G) excludes from the full-count option.
+  # statuses in pre_prwora_statuses.yaml and battered_and_trafficking_statuses.yaml.
+  # It still prorates it for permanent residents, asylees, refugees, parolees and
+  # people with withheld removal, whom 7 CFR 273.11(c)(3)(i)(A)-(G) excludes from
+  # the full-count option.
   2026-06-02:
     - AZ
     - GU

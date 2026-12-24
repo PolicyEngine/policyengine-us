@@ -667,3 +667,73 @@
     # $24,000 / 12, with no proration (2 of 3 members would give $1,333.33).
     snap_earned_income:
       2026-07: 2_000
+
+- name: Iowa SNAP falls in July 2026 for the family of a battered noncitizen who works.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+      person2:
+        age: 33
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: IA
+  output:
+    # June: $2,000 x 2/3 = $1,333.33. July: $2,000.
+    snap_earned_income:
+      2026-06: 1_333.33
+      2026-07: 2_000
+    # Less 20% of earnings and the $209 standard deduction, rounded.
+    snap_net_income:
+      2026-06: 858
+      2026-07: 1_391
+    # $546 for two, less 30% of net income rounded up: $258, then $418.
+    snap_normal_allotment:
+      2026-06: 288
+      2026-07: 128
+
+- name: Iowa SNAP falls in July 2026 for the family of a trafficking survivor who works.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+      person2:
+        age: 33
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: IA
+  output:
+    # June: $2,000 x 2/3 = $1,333.33. July: $2,000.
+    snap_earned_income:
+      2026-06: 1_333.33
+      2026-07: 2_000
+    # Less 20% of earnings and the $209 standard deduction, rounded.
+    snap_net_income:
+      2026-06: 858
+      2026-07: 1_391
+    # $546 for two, less 30% of net income rounded up: $258, then $418.
+    snap_normal_allotment:
+      2026-06: 288
+      2026-07: 128

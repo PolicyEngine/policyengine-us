@@ -1,5 +1,6 @@
 Source: https://hhs.iowa.gov/media/19831/download#page=2
 Pages 2-4, fetched 2026-12-23, text extracted with pdftotext -layout (poppler).
+PDF SHA256: d91351a9d14d40d91ac355e502a6cd465fa8d0bf37af58a50c2851c28a54ba60
 
 Title 7: SNAP                                                                      Page 57
 Chapter I: Specific Households and Participants             Ineligible Household Members

@@ -1,5 +1,6 @@
 Source: https://www.legis.iowa.gov/docs/publications/iactc/91.2/CH1160.pdf#page=1
 Pages 1-5, fetched 2026-12-23, text extracted with pdftotext -layout (poppler).
+PDF SHA256: ba681609d7f2e717e6763550a4d959aea2c8e7873e2081f3206c78588b4c61b2
 
 1                                                                                 CH. 1160
 
