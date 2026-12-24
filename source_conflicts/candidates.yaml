@@ -34530,6 +34530,43 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12661
   state: ruled
   note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. PolicyEngine applies no net test until BBCE ends on July 1, 2026. Households with an elderly or disabled member take the 130% BBCE gross limit; above it they are not BBCE and face the regular net test (IDAPA 16.03.04.532 and .549)."
+- id: us-id:ui-benefit-year-start
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: Does an Idaho benefit year begin on the Sunday of the week a claim is filed or on the Sunday after it, and so from which day does pay count toward the six times the prior weekly benefit amount that a claimant paid in one benefit year needs before being paid in the next?
+  sources:
+  - kind: statute
+    citation: Idaho Code § 72-1366(16)
+    url: https://legislature.idaho.gov/statutesrules/idstat/Title72/T72CH13/SECT72-1366/
+  - kind: statute
+    citation: Idaho Code § 72-1308
+    url: https://legislature.idaho.gov/statutesrules/idstat/Title72/T72CH13/SECT72-1308/
+  - kind: statute
+    citation: Idaho Code § 72-1330
+    url: https://legislature.idaho.gov/statutesrules/idstat/Title72/T72CH13/SECT72-1330/
+  - kind: regulation
+    citation: IDAPA 09.01.30.425.03, PDF page 5
+    url: https://files.dfm.idaho.gov/dfm-admin-website/rules/current/09/090130.pdf#page=5
+  - kind: guidance
+    citation: Idaho Department of Labor, Monetary eligibility page (undated, read December 23, 2026)
+    url: https://www.labor.idaho.gov/unemployment-benefits/monetary-eligibility/
+  - kind: guidance
+    citation: Idaho Department of Labor, Glossary (undated, read December 23, 2026)
+    url: https://www.labor.idaho.gov/unemployment-benefits/glossary/
+  readings:
+    statute: The Sunday of the filing week. Section 72-1366(16) counts service performed "after the beginning of the first benefit year during which he received benefits". Under § 72-1308 a benefit year begins "with the first day of the week in which an individual files a new valid claim for benefits", and under § 72-1330 a week ends "at midnight on Saturday". The rule makes a claim "effective as of the Sunday of the week of the date shown on the date/time stamp".
+    other: The Sunday after the claim. The department's page and glossary say "A benefit year starts the Sunday following a valid claim application and ends 52 weeks later."
+  example: A claimant is laid off on Tuesday, January 7, 2025 and files on Wednesday, January 8. The weekly benefit amount is $200, and benefits are paid that winter. All of the claimant's work is in covered Idaho jobs and is paid when done, with $5,200 in October-December 2024, $200 on January 2 and 3, 2025, $200 on January 6 and 7, and $1,000 in June 2025. The claimant files again on Wednesday, January 14, 2026, after the first year has ended on either reading, and claims six weeks without earnings. The new base period, October 2024 to September 2025, holds $6,600, with $5,200 in the high quarter, which gives a $200 weekly benefit amount. The claimant needs 6 × $200 = $1,200 of pay since the first year began. Under the statute that year began on Sunday, January 5, so $200 + $1,000 = $1,200 counts, and (6 - 1) × $200 = $1,000 is paid. Under the page it began on Sunday, January 12, so only $1,000 counts and the claimant gets nothing.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/id/dol/unemployment_insurance/id_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12935
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The rule agrees with it. The model tests the amount entered, and id_ui tells users to count from the Sunday of the filing week. In 112 Idaho 104 (1986) the claim was filed on Tuesday, June 19, 1984 and the court took the benefit year to have begun on June 17, a Sunday. The test itself was then 5 1/2 times.
 - id: us-in:snap-bbce-net-income-test
   program: snap
   years:
