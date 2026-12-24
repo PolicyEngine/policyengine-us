@@ -73,7 +73,7 @@
     # 2,859.996 -> 2,860.00; 2,860 / 26 = 110, - 5 = 105.
     ut_ui_weekly_benefit_amount: [104, 105]
 
-- name: 2026 wages carried to 2027, half a cent either side of a whole-dollar benefit
+- name: 2026 wages carried to 2027, half a cent below a whole-dollar benefit
   period: 2027
   input:
     state_code: [UT, UT]

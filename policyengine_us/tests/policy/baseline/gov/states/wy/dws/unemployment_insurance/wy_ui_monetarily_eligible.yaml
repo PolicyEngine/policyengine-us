@@ -422,7 +422,7 @@
     # $640 = 8 * $80. $5,000 < 8 * $651 = $5,208, though the wage tests are met.
     wy_ui_monetarily_eligible: [false, false, false]
 
-- name: 2026 pay carried to 2027, half a cent either side of eight times the weekly amount
+- name: 2026 pay carried to 2027, half a cent below eight times the weekly amount
   period: 2027
   input:
     state_code: [WY, WY]

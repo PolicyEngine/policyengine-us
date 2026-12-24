@@ -83,7 +83,7 @@
     # cent first would read the base wages as $9,479.02.
     la_ui_meets_base_period_test: true
 
-- name: Wages above $65,536 with cents, half a cent either side of 1.5 times
+- name: Wages above $65,536 with cents, just above and just below 1.5 times
   period: 2026
   input:
     state_code: [LA, LA]

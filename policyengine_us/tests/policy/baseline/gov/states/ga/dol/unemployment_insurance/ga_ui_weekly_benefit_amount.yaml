@@ -240,7 +240,7 @@
 # ($1,666.09 + $544.28) / 42 = $52.63, above $26 and raised to $55. Fourth: $16,372.635
 # counts as $16,372.63, below 1.5 × $10,915.09 = $16,372.635, so the alternate amount
 # applies, capped at $365.
-- name: 2026 wages carried to 2027 with about half a cent in one of the quarters
+- name: 2026 wages carried to 2027 with about half a cent in a quarter or in the total
   period: 2027
   input:
     state_code: [GA, GA, GA, GA]

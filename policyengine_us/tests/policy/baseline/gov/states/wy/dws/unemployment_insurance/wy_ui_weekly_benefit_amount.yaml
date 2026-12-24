@@ -134,7 +134,7 @@
     # 0.04 * $3,374.99 = $134.9996, rounded down to $134.
     wy_ui_weekly_benefit_amount: [57, 56, 66, 134]
 
-- name: 2026 wages carried to 2027, half a cent either side of a whole-dollar benefit
+- name: 2026 wages carried to 2027, less than a cent below a whole-dollar benefit
   period: 2027
   input:
     state_code: [WY, WY]
