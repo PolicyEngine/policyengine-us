@@ -423,6 +423,8 @@
         members: [person1, person2]
         state_code: TX
   output:
+    # $30 a month, with nothing deemed.
+    ssi: [360, 0]
     tx_ssi_state_supplement_eligible: [true, false]
     tx_ssi_state_supplement: [540, 0]
 

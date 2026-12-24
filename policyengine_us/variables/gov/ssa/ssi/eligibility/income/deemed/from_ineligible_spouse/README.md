@@ -32,6 +32,7 @@ The implementation follows these steps according to the regulations:
    - Compare the remaining income to the difference between couple and individual FBR
    - If no more than the differential, no income is deemed
    - If more than the differential, continue with deeming calculations
+   - Nothing is deemed in a month when the claimant is in a medical treatment facility and the $30 rate applies (§416.1163(f)(5)), whatever the spouse's income. The claimant's own countable income still counts. A supplied `is_ssi_spousal_deeming_applies` or deemed amount is used as given
 
 4. **Calculate combined countable income** (§416.1163(d)(2))
 
