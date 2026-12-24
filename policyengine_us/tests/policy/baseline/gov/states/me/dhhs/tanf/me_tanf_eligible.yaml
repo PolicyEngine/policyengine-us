@@ -100,3 +100,31 @@
   output:
     # At least one citizen (child), so immigration eligible
     me_tanf_eligible: true
+
+- name: Case 8, nobody is left in the unit when everyone receives SSI.
+  period: 2026
+  input:
+    people:
+      caretaker_1: {age: 30, is_tax_unit_head_or_spouse: true, ssi: {2026-10: 700}}
+      child_on_ssi_1: {age: 8, is_tax_unit_head_or_spouse: false, ssi: {2026-10: 600}}
+      caretaker_2: {age: 30, is_tax_unit_head_or_spouse: true, ssi: {2026-10: 700}}
+      child_2: {age: 8, is_tax_unit_head_or_spouse: false}
+    spm_units:
+      everyone_on_ssi:
+        members: [caretaker_1, child_on_ssi_1]
+      caretaker_on_ssi:
+        members: [caretaker_2, child_2]
+    tax_units:
+      tax_unit_1:
+        members: [caretaker_1, child_on_ssi_1]
+      tax_unit_2:
+        members: [caretaker_2, child_2]
+    households:
+      household:
+        members: [caretaker_1, child_on_ssi_1, caretaker_2, child_2]
+        state_code: ME
+  output:
+    me_tanf_assistance_unit_size: {2026-10: [0, 1]}
+    # Neither unit has income or assets, so only the size differs.
+    me_tanf_income_eligible: {2026-10: [true, true]}
+    me_tanf_eligible: {2026-10: [false, true]}

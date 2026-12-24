@@ -20,10 +20,13 @@ class me_tanf_eligible(Variable):
         immigration_eligible = (
             add(spm_unit, period.this_year, ["is_citizen_or_legal_immigrant"]) > 0
         )
+        # When everyone receives SSI, nobody is left to assist.
+        has_members = spm_unit("me_tanf_assistance_unit_size", period) > 0
 
         return (
             income_eligible
             & resources_eligible
             & demographic_eligible
             & immigration_eligible
+            & has_members
         )
