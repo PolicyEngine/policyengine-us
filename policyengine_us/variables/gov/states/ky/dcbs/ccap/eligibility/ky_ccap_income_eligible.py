@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
 class ky_ccap_income_eligible(Variable):
@@ -52,9 +53,14 @@ class ky_ccap_income_eligible(Variable):
 
         # Former Section 8(1)(a)-(b): January through June 2022 intake used
         # the 2021 poverty guidelines. Renewals already used the SMI limit.
+        # Only the guideline year is lagged: the family's size and state are
+        # current, so a move or a birth doesn't bring in last year's household.
         # The HB 7 report publishes monthly limits rounded to whole dollars.
         enrolled = add(spm_unit, period.this_year, ["is_enrolled_in_ccdf"]) > 0
-        annual_fpg = spm_unit("spm_unit_fpg", period.last_year)
+        state_group = spm_unit.household("state_group_str", period.this_year)
+        annual_fpg = fpg(
+            family_size, state_group, period.this_year, parameters, year_lag=1
+        )
         initial_limit = np.round(annual_fpg * p.initial_fpg_rate / MONTHS_IN_YEAR)
         income_limit = where(
             (p.initial_fpg_rate > 0) & ~enrolled, initial_limit, smi_limit

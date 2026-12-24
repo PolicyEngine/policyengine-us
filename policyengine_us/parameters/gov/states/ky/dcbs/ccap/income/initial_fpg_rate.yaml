@@ -2,6 +2,7 @@ description: Kentucky limits initial Child Care Assistance Program income to thi
 # Zero selects the SMI schedule, including the unverified pre-2022 fallback.
 # For eight people, Section 8(1)(a) gives $7,443 per month using the 2021
 # guideline. The HB 7 report lists $7,410 for that size.
+# Candidate: us-ky:ccap-eight-person-intake-limit
 values:
   2015-01-01: 0
   2022-01-01: 2

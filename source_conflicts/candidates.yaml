@@ -35204,3 +35204,41 @@ candidates:
     prs: []
   state: unreviewed
   note: The code follows Montana's list, because the statute doesn't say which federal taxes count. The 2018 and 2019 lists start from Form 1040 lines 11 and 12b, which already take in Schedule 2, but they also list the alternative minimum tax from Schedule 2, so the code reads those lines as the tax before Schedule 2 is added; otherwise that tax would count twice. The 2017 instructions have no list. The code treats 2017 the same way because the statute's words are the same.
+- id: us-ky:ccap-eight-person-intake-limit
+  program: child-care-assistance
+  years:
+    from: 2022
+    to: 2022
+    type: calendar
+    note: Applications from January through June 2022.
+  question: Is Kentucky's child care assistance income limit for a new eight-person applicant family in early 2022
+    200% of the 2021 poverty guideline, as the regulation sets it, or the lower amount in the agency's table?
+  sources:
+  - kind: regulation
+    citation: Former 922 KAR 2:160 Section 8(1)(a), limits from January 1, 2022 (shown as deleted text in the later
+      filing)
+    url: https://apps.legislature.ky.gov/law/kar/titles/922/002/160/12441/
+  - kind: guidance
+    citation: Kentucky DCBS 2022 HB 7 CCAP Data Report, Table 2 (PDF page 2)
+    url: https://apps.legislature.ky.gov/CommitteeDocuments/7/20742/09%2028%202022%20-%20DCBS%202022%20HB%207%20CCAP%20Data%20Report.pdf#page=2
+  - kind: guidance
+    citation: HHS 2021 poverty guidelines, 48 contiguous states (PDF page 2)
+    url: https://www.govinfo.gov/content/pkg/FR-2021-02-01/pdf/2021-01969.pdf#page=2
+  readings:
+    statute: No statute is supplied. The regulation limits a new applicant to 200% of the poverty guideline. The 2021
+      guideline is $12,880 for one person plus $4,540 for each other person, so eight people have a limit of
+      2 x ($12,880 + 7 x $4,540) / 12, or $7,443 a month.
+    other: Table 2 prints $7,410 a month for eight people.
+  example: In June 2022 a new eight-person applicant family with $7,420 a month passes the income test under the
+    regulation and fails it under the table.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ky/dcbs/ccap/income/initial_fpg_rate.yaml
+    - policyengine_us/variables/gov/states/ky/dcbs/ccap/eligibility/ky_ccap_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11105
+  state: ruled
+  note: Follows the regulation under the rules in CONTRIBUTING.md. The table's $7,410 is 200% of $44,460 a year, $200
+    below the guideline of $44,660, and no source explains the difference. Table 2's $3,660 for three people matches
+    the regulation. The limit applies only to new applicants; renewals used the state median income limit.
