@@ -152,12 +152,12 @@
   input:
     people:
       parent:
-        age: 30
+        age: {2025: 30, 2026: 30}
         bank_account_assets: {2026: 3_000}
         # $4,224 / 12 = $352 in December.
         pension_income: {2025: 4_224, 2026: 0}
         ia_fip_is_recipient: {2025-12: true}
-      child: {age: 5}
+      child: {age: {2025: 5, 2026: 5}}
     spm_units:
       unit:
         members: [parent, child]
@@ -172,19 +172,19 @@
     ia_fip_countable_income: {2025-12: 352, 2026-01: 0}
     ia_fip_resources_eligible: true
     # Full monthly grant: $361 - $0.
-    ia_fip: {2026-01: 361}
+    ia_fip: {2025-12: 9, 2026-01: 361}
 
 - name: A member's prior Iowa FIP grant was withheld under the rounding rule
   period: 2026-01
   input:
     people:
       parent:
-        age: 30
+        age: {2025: 30, 2026: 30}
         bank_account_assets: {2026: 3_000}
         # $4,327.20 / 12 = $360.60 in December.
         pension_income: {2025: 4_327.20, 2026: 0}
         ia_fip_is_recipient: {2025-12: true}
-      child: {age: 5}
+      child: {age: {2025: 5, 2026: 5}}
     spm_units:
       unit:
         members: [parent, child]
@@ -198,7 +198,7 @@
     ia_fip_payment_standard: {2025-12: 361}
     ia_fip_countable_income: {2025-12: 360.60, 2026-01: 0}
     ia_fip_resources_eligible: true
-    ia_fip: {2026-01: 361}
+    ia_fip: {2025-12: 0.40, 2026-01: 361}
 
 - name: Iowa FIP status two months earlier does not raise the applicant limit
   period: 2026-01
