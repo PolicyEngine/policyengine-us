@@ -49,3 +49,14 @@
       claimant:
         # floor($55,000 / 65) = $846, capped at the $786 schedule in force on 2025-01-01 (from 2024-07-07).
         nd_ui_weekly_benefit_amount: 786
+
+- name: Quarters with cents that divide to exactly a whole dollar
+  period: 2026
+  input:
+    state_code: ND
+    nd_ui_high_quarter_wages: 2_057.49
+    nd_ui_second_high_quarter_wages: 2_057.48
+    nd_ui_third_high_quarter_wages: 1_000.06
+  output:
+    # ($2,057.49 + $2,057.48 + $1,000.06 / 2) / 65 = $4,615 / 65 = $71.
+    nd_ui_weekly_benefit_amount: 71

@@ -9,3 +9,13 @@
     ri_ui_second_high_quarter_wages: 5_200
   output:
     ri_ui_maximum_benefit_amount: 3_432
+# floor(33% * $10,403.03 = $3,432.9999) = $3,432, below 26 * $200 = $5,200.
+- name: Base-period wage share just below a whole dollar rounds down
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_base_period_wages: 10_403.03
+    ri_ui_high_quarter_wages: 5_200
+    ri_ui_second_high_quarter_wages: 5_200
+  output:
+    ri_ui_maximum_benefit_amount: 3_432

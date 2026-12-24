@@ -80,6 +80,12 @@ and above it no real whole-cent record is rejected. The bound holds for
 amounts under $2 trillion, which reach float32 through float64; far above
 that, float64's own rounding can add a cent. The arithmetic uses Python integers,
 so it cannot overflow.
+
+The paragraphs above describe ui_wage_record_fits. The module also has two
+helpers for a state's own benefit formulas, whole_cents and reaches_multiple. They use
+float64 and allow for no reading error: each amount counts as its nearest whole
+cent, and the comparison is exact on those cents. Their docstrings say what that
+means above $131,072 and for amounts with a fraction of a cent.
 """
 
 import numpy as np
@@ -136,6 +142,45 @@ def _read(amount):
         finite = np.isfinite(stored)
         valid = finite & (np.where(finite, stored, np.float32(0)) >= 0)
         return nearest_cents(stored), reading_error_cents(stored), valid
+
+
+def whole_cents(amount):
+    """Read stored float32 dollar amounts as float64 whole cents.
+
+    For comparing wages, and before taking a percentage and dropping the cents: in
+    single precision, 4.25% of $6,376.47 comes out as $271, not $270.999975.
+
+    Exact for every whole-cent amount below $131,072. Above that, float32 has
+    already lost the cents, so the reading can be off by up to the number that
+    reading_error_cents gives: $131,072.10 reads as $131,072.09. An amount with a
+    fraction of a cent, which the model makes when it carries wages to a later year
+    with income growth, counts as its nearest cent.
+    """
+    return np.round(np.asarray(amount, dtype=np.float64) * 100)
+
+
+def reaches_multiple(wage_cents, multiple, other_wage_cents):
+    """Whether wages are at least a multiple of other wages, both in whole cents.
+
+    Comparing float32 dollars instead can refuse wages exactly at the line: at
+    1.25 times $1,024.68, $1,280.85 is stored just below it and the product just
+    above. A required amount with a fraction of a cent is not rounded down. The
+    rounding to a millionth of a cent only removes float64 noise, as from 1.4 or
+    0.4, which binary floats cannot hold.
+
+    The answer is right for whole-cent wages below $131,072. When a total is above
+    that, a claimant near the line can land on either side of it, because float32 no
+    longer holds the cents. How near depends on the size of the wages: up to the
+    total's reading_error_cents plus the multiple times the other wages'. That is a
+    cent or two just above $131,072 and about 20 cents at $2 million. Wages with a
+    fraction of a cent count as their nearest cent, so a claimant within about a
+    cent of the line can also land on either side. Comparing dollars has the same
+    limits, but does not always give the same answer there.
+
+    An infinite total reaches any finite requirement, so a formula that uses this
+    must refuse infinite wages itself.
+    """
+    return wage_cents >= np.round(multiple * other_wage_cents, 6)
 
 
 def ui_wage_record_fits(
