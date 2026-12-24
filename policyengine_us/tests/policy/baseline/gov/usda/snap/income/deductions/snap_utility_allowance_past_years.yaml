@@ -39,3 +39,28 @@
     snap_utility_allowance:
       2025-09: 751
       2025-10: 772
+
+- name: Nebraska's limited allowance is $289 from October 2022
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: LUA
+    snap_utility_region_str: NE
+  output:
+    # Nebraska DHHS, SNAP Monthly Deductions, Limited Utility Allowance table:
+    # $267 from October 1, 2021 and $289 from October 1, 2022.
+    snap_utility_allowance:
+      2022-09: 267
+      2022-10: 289
+
+- name: Nebraska's limited allowance is $303 from October 2023
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: LUA
+    snap_utility_region_str: NE
+  output:
+    # The same table: $303 from October 1, 2023.
+    snap_utility_allowance:
+      2023-09: 289
+      2023-10: 303
