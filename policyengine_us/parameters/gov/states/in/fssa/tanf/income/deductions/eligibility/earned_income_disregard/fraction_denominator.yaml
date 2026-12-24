@@ -1,0 +1,12 @@
+description: Indiana disregards one out of this many equal parts of earned income remaining after the work expense and flat disregards under the Temporary Assistance for Needy Families program.
+
+values:
+  1997-10-01: 3
+
+metadata:
+  unit: /1
+  period: month
+  label: Indiana TANF eligibility earned income disregard fraction denominator
+  reference:
+    - title: Indiana FSSA Division of Family Resources Policy Manual, Chapter 3400, Section 3450.25.20
+      href: https://www.in.gov/fssa/dfr/files/3400.pdf#page=40
