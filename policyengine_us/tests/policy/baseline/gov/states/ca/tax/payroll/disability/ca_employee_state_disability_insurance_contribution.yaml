@@ -139,3 +139,14 @@
     # person1: 1.1% x min(200,000, 145,600) = 1,601.60.
     # person2: 1.1% x 50,000 = 550.
     ca_employee_state_disability_insurance_contribution: [1_601.60, 550]
+
+- name: Case 14, California SDI in 2027 applies the 1.4% rate to all wages.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 200_000
+    state_code: CA
+  output:
+    # EDD: "The SDI withholding rate for 2027 is 1.4 percent", with no wage limit.
+    # 1.4% x 200,000 = 2,800.
+    ca_employee_state_disability_insurance_contribution: 2_800

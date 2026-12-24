@@ -205,3 +205,40 @@
     disabled_spouse: false
   output:
     nj_blind_or_disabled_exemption: 0
+
+- name: If filing seperately, head is neither, spouse = disabled, exemption is $0.
+  period: 2022
+  input:
+    state_code: NJ
+    filing_status: SEPARATE
+    blind_head: false
+    disabled_head: false
+    blind_spouse: false
+    disabled_spouse: true
+  output:
+    # NJ-1040 line 8: only a joint return can claim the spouse's exemption.
+    nj_blind_or_disabled_exemption: 0
+
+- name: If filing seperately, head = disabled, spouse = disabled, exemption is $1k.
+  period: 2026
+  input:
+    state_code: NJ
+    filing_status: SEPARATE
+    blind_head: false
+    disabled_head: true
+    blind_spouse: false
+    disabled_spouse: true
+  output:
+    nj_blind_or_disabled_exemption: 1_000
+
+- name: If filing single, head = disabled, spouse input = disabled, exemption is $1k.
+  period: 2026
+  input:
+    state_code: NJ
+    filing_status: SINGLE
+    blind_head: false
+    disabled_head: true
+    blind_spouse: false
+    disabled_spouse: true
+  output:
+    nj_blind_or_disabled_exemption: 1_000
