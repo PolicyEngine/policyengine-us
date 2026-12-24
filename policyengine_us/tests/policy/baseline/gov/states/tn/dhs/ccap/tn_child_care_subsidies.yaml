@@ -102,7 +102,7 @@
       parent:
         age: 30
         employment_income_before_lsr: 0
-      child:
+      child: &annual_attendee
         age: 4
         immigration_status: CITIZEN
         childcare_hours_per_week: 35
@@ -166,3 +166,30 @@
     # The $1,000 monthly charge exceeds $200 * 52 / 12.
     # The annual award is $200 * 52 = $10,400.
     tn_child_care_subsidies: 10_400
+
+- name: Case 7, a sibling's separate provider charge stays out of the award.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *provider_and_sibling
+    people:
+      <<: *one_provider_people
+      child:
+        <<: *annual_attendee
+        pre_subsidy_childcare_expenses: 2_400
+      sibling:
+        age: 14
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 0
+        pre_subsidy_childcare_expenses: 3_600
+    spm_units:
+      spm_unit:
+        <<: *siblings_unit
+        spm_unit_pre_subsidy_childcare_expenses: 0
+  output:
+    # Only the attendee's $2,400 / 12 = $200 is payable each month.
+    # $2,400 + $3,600 - 12 * $200 leaves $3,600 for the family.
+    tn_ccap: {2026-01: 200}
+    tn_child_care_subsidies: 2_400
+    child_care_subsidies: 2_400
+    childcare_expenses: 3_600

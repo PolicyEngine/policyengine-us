@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
+    itemizes_childcare_charges,
+    reports_childcare_charge,
+)
 
 
 class tn_ccap(Variable):
@@ -37,14 +41,23 @@ class tn_ccap(Variable):
             | (person("childcare_days_per_week", year) > 0)
         )
 
-        # Children in care keep their own charges and split the other shares.
-        child_expenses = person("pre_subsidy_childcare_expenses", period)
-        children_in_care = spm_unit.sum(in_care)
-        other_expenses = spm_unit.sum(where(in_care, 0, child_expenses))
-        extra_share = spm_unit.project(other_expenses / max_(children_in_care, 1))
-        allocated_expenses = where(in_care, child_expenses + extra_share, 0)
-        child_expenses = where(
-            spm_unit.project(children_in_care > 0), allocated_expenses, child_expenses
+        # Itemized provider charges take precedence over a family total.
+        # A reported zero means free care and takes no share of a pooled bill.
+        itemized = itemizes_childcare_charges(spm_unit, year)
+        shares_bill = in_care & ~reports_childcare_charge(person, year)
+        count = spm_unit.sum(shares_bill)
+        bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
+        # Split the original bill directly so eligible 18-year-olds share
+        # equally with minors. Without a schedule, keep the usual charges.
+        split_bill = (bill > 0) & ~itemized & (count > 0)
+        per_child = bill / max_(count, 1)
+        child_expenses = (
+            where(
+                spm_unit.project(split_bill),
+                spm_unit.project(per_child) * shares_bill,
+                person("pre_subsidy_childcare_expenses", year),
+            )
+            / MONTHS_IN_YEAR
         )
 
         # Reimbursement is the lesser of the provider charge and the state rate,
