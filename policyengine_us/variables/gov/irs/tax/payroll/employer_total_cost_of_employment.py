@@ -7,8 +7,9 @@ class employer_total_cost_of_employment(Variable):
     label = "Employer total cost of employment"
     documentation = (
         "Aggregate payroll-tax wages plus employer-level payroll taxes from "
-        "employer input data. The wages include any Maryland FAMLI employee "
-        "contributions the employer pays, so this counts them once."
+        "employer input data, less employer_total_md_famli_employer_pickup. "
+        "Both of the first two include the Maryland FAMLI employee "
+        "contributions the employer pays, so subtracting them counts them once."
     )
     definition_period = YEAR
     unit = USD
