@@ -52,7 +52,9 @@ class il_isbe_was_teen_parent_at_first_birth(Variable):
             oldest_linked_child_age,
             where(use_proxy, spm_unit.project(proxy_age), -np.inf),
         )
-        age_at_first_birth = age - oldest_child_age
+        # The interview covers firstborns living elsewhere and supersedes links.
+        reported = person("il_isbe_reported_age_at_first_birth", period)
+        age_at_first_birth = where(reported >= 0, reported, age - oldest_child_age)
         p = parameters(period).gov.states.il.isbe.age_threshold
         return spm_unit.any(
             (age_at_first_birth >= 0) & (age_at_first_birth < p.teen_parent)
