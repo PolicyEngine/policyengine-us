@@ -26,9 +26,9 @@ class mo_tanf_non_parent_caretaker(Variable):
         dependent_child = person("mo_tanf_dependent_child", period)
         head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
         is_dependent = person("is_tax_unit_dependent", period.this_year)
-        caretaker = (
-            head_or_spouse & ~is_dependent & person.tax_unit.any(dependent_child)
-        )
+        status_eligible = person("mo_tanf_immigration_status_eligible", period)
+        case_child = dependent_child & status_eligible
+        caretaker = head_or_spouse & ~is_dependent & person.tax_unit.any(case_child)
         non_parent = person("mo_tanf_is_non_parent_caretaker", period.this_year)
         # 13 CSR 40-2.300(5)(D) admits a needy non-parent caretaker relative
         # or guardian only "if there are no natural or adoptive parents in
@@ -50,11 +50,10 @@ class mo_tanf_non_parent_caretaker(Variable):
         # separate return is not seen.
         is_ssi_recipient = (person("ssi", period) > 0) | person("receives_ssi", period)
         # A child who fails the immigration rules is not cash-eligible either.
-        status_eligible = person("mo_tanf_immigration_status_eligible", period)
-        cash_eligible_child = dependent_child & ~is_ssi_recipient & status_eligible
+        cash_eligible_child = case_child & ~is_ssi_recipient
         parent = person("mo_tanf_is_parent_of_dependent_child", period.this_year)
         other_parent = parent & ~cash_eligible_child
-        unknown_child = dependent_child & ~has_parent_ids(person, period.this_year)
+        unknown_child = case_child & ~has_parent_ids(person, period.this_year)
         # A known child's ids override the presumed parenthood of an
         # unmarked head/spouse; retain the proxy only for unknown links.
         parent_caretaker = caretaker & (parent | person.tax_unit.any(unknown_child))

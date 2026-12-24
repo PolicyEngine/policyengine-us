@@ -372,3 +372,25 @@
   output:
     mo_tanf_gross_unearned_income: 0
     mo_tanf: 234
+
+- name: A parent whose only child fails the immigration rules is not paid through another family
+  period: 2026-01
+  input:
+    people:
+      parent_a: {age: 30, employment_income_before_lsr: 4_680}
+      child_a: {age: 5, immigration_status: UNDOCUMENTED, is_tax_unit_dependent: true}
+      parent_b: {age: 30}
+      child_b: {age: 5, is_tax_unit_dependent: true}
+    tax_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+    spm_units:
+      s: {members: [parent_a, child_a, parent_b, child_b]}
+    households:
+      home: {members: [parent_a, child_a, parent_b, child_b], state_code: MO}
+  output:
+    # Parent B and child B make two members. Parent A's $390 of wages is
+    # outside the unit: $234 - $0 = $234.
+    mo_tanf_assistance_unit_size: 2
+    mo_tanf_gross_earned_income: 0
+    mo_tanf: 234

@@ -18,6 +18,10 @@ class mo_tanf_gross_earned_income_person(Variable):
     defined_for = StateCode.MO
 
     def formula(person, period, parameters):
+        return max_(person("tanf_gross_earned_income", period), 0)
+
+    # The list of earnings sources starts in July 2010.
+    def formula_2010_07_01(person, period, parameters):
         # DSS Manual 0210.015.25: "In no case may the expenses of producing
         # income from a given source exceed income from that source."
         total = person("tanf_gross_earned_income", period)
