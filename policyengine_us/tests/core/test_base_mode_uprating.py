@@ -622,6 +622,23 @@ def test_projections_follow_the_statute_table(parameter):
             assert value == expected, (year, value, expected)
 
 
+@pytest.mark.parametrize(
+    "name, first",
+    [
+        ("gov.irs.deductions.standard.aged_or_blind.amount.SINGLE", 2018),
+        ("gov.irs.deductions.standard.aged_or_blind.amount.HEAD_OF_HOUSEHOLD", 2018),
+        ("gov.irs.deductions.qbi.deduction_floor.amount[1].threshold", 2026),
+    ],
+)
+def test_statute_table_gives_the_published_amounts_through_2027(name, first):
+    """The back-tests below skip 2027, whose window lacks October 2025. These
+    amounts match the IRS's in 2027 too, on the index the projections use."""
+    statute, parameter = STATUTE[name], get_parameter(PARAMETERS, name)
+    for year in range(first, 2028):
+        published = parameter(f"{year}-01-01")
+        assert _statutory_value(statute, statute.base, year) == published, year
+
+
 def test_joint_standard_deduction_is_twice_the_single_amount_in_every_year():
     """63(c)(2)(A): the joint and surviving spouse amount is 200% of the (C)
     amount; (C), "any other case", covers single and separate filers alike,

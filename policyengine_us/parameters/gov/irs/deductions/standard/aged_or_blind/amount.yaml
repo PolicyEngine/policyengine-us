@@ -16,7 +16,8 @@ SINGLE:
   metadata:
     uprating:
       # 26 U.S.C. 63(f): the $750 for unmarried filers, plus its 1(f)(3)
-      # cost-of-living increase with calendar year 1987 as the base year,
+      # cost-of-living increase with calendar year 1987 as the base year
+      # (63(c)(4), as for the $500 in ../dependent/amount.yaml),
       # rounded down to a multiple of $50. The index's 1988 value covers
       # calendar year 1987. This gives each amount the IRS published from 2018
       # to 2027.
@@ -156,5 +157,5 @@ metadata:
     - title: CBO Tax Parameters and Effective Marginal Tax Rates | Jan 2025
       # 1. Tax Parameters.
       href: https://www.cbo.gov/system/files/2025-01/53724-2025-01-Tax-Parameters.xlsx
-    - title: 26 U.S. Code § 63(f)
+    - title: 26 U.S. Code § 63(c)(4) and (f)
       href: https://uscode.house.gov/us/usc/t26/s63/#f

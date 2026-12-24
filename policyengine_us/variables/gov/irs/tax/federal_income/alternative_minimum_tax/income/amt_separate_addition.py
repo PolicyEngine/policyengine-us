@@ -27,5 +27,6 @@ class amt_separate_addition(Variable):
         # where the phase-out uses up the exemption (the phase-out start plus
         # the exemption over the rate), up to the exemption. That equals the
         # phase-out beyond the exemption, which needs no division by the rate.
-        phase_out = p.phase_out.rate * (amt_inc - p.phase_out.start[filing_status])
+        excess = max_(0, amt_inc - p.phase_out.start[filing_status])
+        phase_out = p.phase_out.rate * excess
         return separate * min_(exemption, max_(0, phase_out - exemption))
