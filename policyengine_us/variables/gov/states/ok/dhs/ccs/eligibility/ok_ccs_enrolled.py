@@ -11,7 +11,9 @@ class ok_ccs_enrolled(Variable):
         "for a family that is applying. It defaults to false, so from February "
         "2027 a family gets the lower limit for new families. A family approved "
         "before February 2027 keeps the October 2026 limit until it renews: "
-        "enter its approval month in ok_ccs_certified_assets."
+        "enter its approval month in ok_ccs_certified_assets. When it renews, "
+        "enter the renewal month there too, or it keeps the October limit for "
+        "12 months from approval."
     )
     defined_for = StateCode.OK
     reference = "https://oklahoma.gov/okdhs/newsroom/2026/september/comm252026.html"

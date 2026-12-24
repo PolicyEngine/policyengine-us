@@ -21,7 +21,9 @@ class ok_ccs_certified_assets(spm_unit_assets):
         "primary home. Enter zero if the family certified no countable assets. "
         "Use -1 for a month without a certification. Supply the income and "
         "benefit status at approval even when it falls in a previous year, "
-        "so the model can determine the family's original copayment."
+        "so the model can determine the family's original copayment. A family "
+        "approved before February 2027 keeps the October 2026 income limit "
+        "until it renews."
     )
     definition_period = MONTH
     default_value = -1.0
