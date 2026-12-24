@@ -82,7 +82,7 @@ KY:
   2005-01-01: 0
 LA:
   # The policy manual (B-640-SNAP) says the state's system rounds income, but
-  # not to what. Two steps are stated: see gross_limit_drop_cents_states.yaml
+  # not to what. Two steps are stated: see gross_limit_excess/states.yaml
   # and shelter_costs/drop_cents_states.yaml.
   2005-01-01: 0
 MA:

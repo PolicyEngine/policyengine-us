@@ -543,3 +543,34 @@
     snap_net_income: 1_906
     # The limit for two people is $1,644.
     meets_snap_net_income_test: false
+
+- name: Florida rounds the federal homeless shelter deduction in force from October 2026
+  # Fla. Admin. Code 65A-1.603(4), as amended on October 21, 2026, still prints $199,
+  # the rounded federal amount of the year before. The model rounds the $205.66 in force.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 40}, employment_income: {2026: 18_000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      older: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      younger: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      spm_unit:
+        members: [parent, older, younger]
+        housing_cost: {2026: 240}
+        snap_utility_allowance: {2026-11: 0}
+        tanf: {2026-11: 0}
+    tax_units:
+      tax_unit:
+        members: [parent, older, younger]
+    households:
+      household:
+        members: [parent, older, younger]
+        state_code: {2026: FL}
+        is_homeless: {2026: true}
+  output:
+    snap_excess_shelter_expense_deduction: 206
+    # 1,500 - 300 - 217 - 206
+    snap_net_income: 777
+    # 30% is 233.10, which rounds up to 234. 808 - 234.
+    snap: 574

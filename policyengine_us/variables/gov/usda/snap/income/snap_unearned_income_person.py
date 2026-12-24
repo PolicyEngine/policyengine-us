@@ -13,6 +13,16 @@ def excludes_account_interest(person, period, parameters):
     return excluded[state].astype(bool)
 
 
+def calculated_unearned_income(person, period, parameters):
+    """The person's counted unearned income, added up from its sources."""
+    p = parameters(period).gov.usda.snap.income
+    unearned = add(person, period, p.sources.unearned)
+    if "interest_income" not in p.sources.unearned:
+        return unearned
+    excluded = excludes_account_interest(person, period, parameters)
+    return unearned - excluded * person("interest_income", period)
+
+
 class snap_unearned_income_person(Variable):
     value_type = float
     entity = Person
@@ -26,9 +36,4 @@ class snap_unearned_income_person(Variable):
     unit = USD
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.usda.snap.income
-        unearned = add(person, period, p.sources.unearned)
-        if "interest_income" not in p.sources.unearned:
-            return unearned
-        excluded = excludes_account_interest(person, period, parameters)
-        return unearned - excluded * person("interest_income", period)
+        return calculated_unearned_income(person, period, parameters)

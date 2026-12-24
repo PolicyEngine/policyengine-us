@@ -35592,10 +35592,11 @@ candidates:
     code:
     - policyengine_us/variables/gov/usda/snap/income/gross/snap_gross_test_income.py
     - policyengine_us/variables/gov/usda/snap/income/snap_net_test_income.py
+    - policyengine_us/variables/gov/usda/snap/income/snap_income_standard_helpers.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12825
   state: ruled
-  note: In states that round, the gross and net income tests use the lower of rounded and actual income. Rounding down still helps a household whose income is a few cents over, as the state rules intend. The benefit is computed from rounded net income. Actual net income still uses the state's own test of who gets a standard medical deduction, so a household with a few cents over $35 of medical costs can lose that deduction and fail the net test.
+  note: In states that round, the gross and net income tests use the lower of rounded and actual income. Rounding down still helps a household whose income is a few cents over, as the state rules intend. The benefit is computed from rounded net income. Income that is entered directly, rather than worked out by the model, is tested as entered. An excess under half a cent counts as none, because adding several people's yearly amounts divided by 12 can leave a fraction of a cent. Actual net income still uses the state's own test of who gets a standard medical deduction, so a household with a few cents over $35 of medical costs can lose that deduction and fail the net test.
 - id: us-fl:snap-social-security-cents
   program: snap
   years:
@@ -35624,6 +35625,34 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12825
   state: ruled
   note: Follows the rule over the system's practice, and from October 21, 2026 the manual's food stamp passage. The difference is under $1 of income for each benefit, so it seldom moves the allotment.
+- id: us-fl:snap-homeless-shelter-deduction-amount
+  program: snap
+  years:
+    from: 2026
+    type: federal-fiscal
+  question: From October 2026, is Florida's SNAP homeless shelter deduction the $199 that its rule still prints, or the federal amount in force rounded to a whole dollar?
+  sources:
+  - kind: statute
+    citation: 7 USC 2014(e)(6)(D)(i)
+    url: https://uscode.house.gov/us/usc/t7/s2014/#e-6-D-i
+  - kind: guidance
+    citation: SNAP FY2027 Cost-of-Living Adjustments memo (PDF page 6)
+    url: https://www.usda.gov/sites/default/files/guidance-documents/fna.snap-cola2027.pdf#page=6
+  - kind: regulation
+    citation: Fla. Admin. Code R. 65A-1.603(4), effective October 21, 2026
+    url: https://flrules.org/gateway/ruleno.asp?id=65A-1.603
+  readings:
+    statute: The federal deduction for October 2026 on is $205.66, which rounds to $206.
+    other: Florida's rule, as amended on October 21, 2026, prints $199. That is the rounded federal amount of the year before, $198.99.
+  example: A homeless Florida household of three with $1,500 a month of wages in November 2026 gets $574 of SNAP with a $206 deduction, and $572 with $199.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/homeless_shelter/round_half_up_states.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: ruled
+  note: Rounds the federal amount in force to $206, as Michigan and Wisconsin print it for the same months. Florida's figure is read as last year's amount that wasn't updated.
 - id: us:snap-income-equal-to-limit
   program: snap
   years:
@@ -35773,12 +35802,13 @@ candidates:
   pe_us:
     follows: gap-fill
     code:
-    - policyengine_us/parameters/gov/usda/snap/income/rounding/gross_limit_drop_cents_states.yaml
-    - policyengine_us/variables/gov/usda/snap/income/gross/snap_gross_test_income.py
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/gross_limit_excess/states.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/gross_limit_excess/ineligible_amount.yaml
+    - policyengine_us/variables/gov/usda/snap/income/snap_income_standard_helpers.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12825
   state: ruled
-  note: Federal law sets the limit and leaves the rounding of income to the state, so the manual's line is read as Louisiana's rounding for this test. The model applies it to every year, and to both the 130 and the 200 percent limit. Louisiana measures the dollar from its printed limit, such as $4,554 for three people, and the model from the exact $4,553.33 (us:snap-bbce-income-chart-rounding). It differs from us:snap-income-equal-to-limit, where a state fails income that only equals the limit, which the statute doesn't allow.
+  note: Federal law sets the limit and leaves the rounding of income to the state, so the manual's line is read as Louisiana's rounding for this test. The model keeps the cents of income and of the limit, and denies the household when the difference is a dollar or more. It applies this to every year, and to both the 130 and the 200 percent limit. Louisiana measures the dollar from its printed limit, such as $4,554 for three people from October 2026, and the model from the exact $4,553.33 (us:snap-bbce-income-chart-rounding). So the model denies income from $4,554.33, and the manual from $4,555. It differs from us:snap-income-equal-to-limit, where a state fails income that only equals the limit, which the statute doesn't allow.
 - id: us:snap-income-rounding-before-adding
   program: snap
   years:

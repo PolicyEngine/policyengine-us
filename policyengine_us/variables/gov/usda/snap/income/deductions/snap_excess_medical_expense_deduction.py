@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.snap.income.snap_income_standard_helpers import (
+    exceeds_snap_limit,
+)
 from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
     round_snap_amount,
     snap_rounding,
@@ -27,7 +30,9 @@ def excess_medical_expense_deduction(spm_unit, period, parameters, rounding):
     # Calculate standard medical deduction (SMD).
     state = spm_unit.household("state_code_str", period)
     standard = p.standard[state]
-    standard_claimable = where(tested_costs > p.disregard, standard, 0)
+    standard_claimable = where(
+        exceeds_snap_limit(tested_costs, p.disregard), standard, 0
+    )
     # Return the greater of SMD and normal deduction.
     return max_(excess, standard_claimable)
 

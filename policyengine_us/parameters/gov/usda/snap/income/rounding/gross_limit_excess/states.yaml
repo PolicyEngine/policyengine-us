@@ -1,4 +1,4 @@
-description: These states keep the cents of income but drop them to compare it with the gross income limit under the Supplemental Nutrition Assistance Program.
+description: These states ignore a small excess over the gross income limit under the Supplemental Nutrition Assistance Program.
 values:
   2005-01-01:
     # "A household subject to the gross income eligibility standard is
@@ -9,7 +9,7 @@ values:
 metadata:
   unit: list
   period: month
-  label: States dropping cents in the SNAP gross income test
+  label: States ignoring a small excess over the SNAP gross income limit
   reference:
     - title: Louisiana Family Support policy manual, B-640-SNAP, Gross Income Eligibility Standard, October 1, 2026
       href: https://public.powerdms.com/LADCFS/documents/399187#page=1

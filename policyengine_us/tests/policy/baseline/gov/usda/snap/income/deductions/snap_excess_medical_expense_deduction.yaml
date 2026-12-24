@@ -483,3 +483,25 @@
     snap_excess_medical_expense_deduction:
       2024-08: 165
       2024-09: 165
+
+- name: Two people whose medical costs add up to exactly $35 a month get no standard deduction in Oregon.
+  # 10.49 + 409.51 = 420 a year. Each divided by 12 and stored in single
+  # precision, they add up to $35.000004.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first: {age: 70, other_medical_expenses: {2026: 10.49}}
+      second: {age: 70, other_medical_expenses: {2026: 409.51}}
+    spm_units:
+      spm_unit:
+        members: [first, second]
+    tax_units:
+      tax_unit:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+        state_code: OR
+  output:
+    snap_excess_medical_expense_deduction: 0

@@ -158,3 +158,63 @@
     snap_excess_medical_expense_deduction: 0
     snap_net_income: 1_591
     snap_net_test_income: 1_590.61
+
+- name: An entered net income is tested as entered, beside a household that enters nothing
+  # The wages would round up by $1.20 of net income in New Jersey. The entered
+  # income has no such rounding. The entry leaves the second household at zero.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_first: {age: 40, employment_income: {2026: 12_006}, weekly_hours_worked_before_lsr: 40} # 1,000.50 a month
+      a_second: {age: 40, employment_income: {2026: 12_006}, weekly_hours_worked_before_lsr: 40}
+      a_child: {age: 8, is_tax_unit_dependent: true}
+      b_first: {age: 40, employment_income: {2026: 12_006}, weekly_hours_worked_before_lsr: 40} # 1,000.50 a month
+      b_second: {age: 40, employment_income: {2026: 12_006}, weekly_hours_worked_before_lsr: 40}
+      b_child: {age: 8, is_tax_unit_dependent: true}
+    spm_units:
+      entered:
+        members: [a_first, a_second, a_child]
+        snap_net_income: 2_221.50
+      second_household:
+        members: [b_first, b_second, b_child]
+    tax_units:
+      entered:
+        members: [a_first, a_second, a_child]
+      second_household:
+        members: [b_first, b_second, b_child]
+    households:
+      entered:
+        members: [a_first, a_second, a_child]
+        state_code: NJ
+      second_household:
+        members: [b_first, b_second, b_child]
+        state_code: NJ
+  output:
+    snap_net_test_income: [2_221.50, 0]
+    meets_snap_net_income_test: [false, true]
+
+- name: Net income from an entered gross income is tested as it is
+  # The benefits would round up from 2,430 to 2,431 in Tennessee, but gross income
+  # was entered. 2,431.40 - 209 = 2,222.40.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people: *retired_couple_and_grandchild
+    spm_units:
+      spm_unit:
+        members: [first, second, child]
+        snap_gross_income: 2_431.40
+        housing_cost: 0
+        snap_utility_allowance: 0
+        tanf: 0
+        snap_assets: 0
+    tax_units: *tax_unit
+    households:
+      household:
+        members: [first, second, child]
+        state_code: TN
+  output:
+    snap_net_income: 2_222
+    snap_net_test_income: 2_222
+    meets_snap_net_income_test: false

@@ -1,6 +1,9 @@
 from typing import NamedTuple
 
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.snap.income.snap_income_standard_helpers import (
+    HALF_A_CENT,
+)
 
 # Values of gov.usda.snap.income.rounding.method.
 KEEP_CENTS = 0
@@ -32,8 +35,6 @@ class SnapRounding(NamedTuple):
     half_of_income: np.ndarray
     # The flat deduction for homeless households.
     homeless_shelter: np.ndarray
-    # Gross income when it is compared with the gross income limits.
-    gross_limit: np.ndarray
 
 
 def snap_rounding(spm_unit, period, parameters):
@@ -67,7 +68,6 @@ def snap_rounding(spm_unit, period, parameters):
             ROUND_HALF_UP,
             if_listed(p.homeless_shelter.drop_cents_states, DROP_CENTS, method),
         ),
-        gross_limit=if_listed(p.gross_limit_drop_cents_states, DROP_CENTS),
     )
 
 
@@ -103,6 +103,15 @@ def round_snap_amount(amount, method):
         [round_half_up(amount), np.trunc(np.round(amount, 2))],
         default=amount,
     )
+
+
+def is_calculated(stored, calculated):
+    """Whether each stored amount is what the model calculates for it.
+
+    An amount that was entered directly stays as entered: a rounding
+    correction worked out from the underlying amounts isn't part of it.
+    """
+    return np.abs(stored - calculated) < HALF_A_CENT
 
 
 def round_net_income(net_income, rounding):

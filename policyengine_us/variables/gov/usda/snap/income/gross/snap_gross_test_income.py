@@ -6,9 +6,8 @@ from policyengine_us.variables.gov.usda.snap.income.snap_earned_income import (
     counted_earned_income,
 )
 from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
-    KEEP_CENTS,
+    is_calculated,
     keep_cents,
-    round_snap_amount,
     snap_rounding,
 )
 from policyengine_us.variables.gov.usda.snap.income.snap_unearned_income import (
@@ -23,7 +22,8 @@ class snap_gross_test_income(Variable):
     label = "SNAP gross income for the gross income test"
     documentation = (
         "Gross income compared with the gross income limits: income as the "
-        "state rounds it, or actual income if that is lower."
+        "state rounds it, or actual income if that is lower. "
+        "Income entered directly is tested as entered."
     )
     reference = (
         "https://uscode.house.gov/us/usc/t7/s2014/#c",
@@ -67,12 +67,11 @@ class snap_gross_test_income(Variable):
         )
         # 7 USC 2014(c) bars a household whose income exceeds the limit. One
         # whose actual income is at the limit doesn't, though rounding two of
-        # its amounts up can add a dollar. A limit of 200 percent of the
-        # guideline can end in part of a cent, so income isn't rounded up to a
-        # cent either.
-        with_cents = full_count_income(keep_cents(rounding))
-        actual = min_(with_cents, np.round(with_cents, 2))
-        rounds = rounding.amount != KEEP_CENTS
-        tested = gross_income - rounds * max_(rounded - actual, 0)
-        # A state can keep cents and still ignore an excess of under a dollar.
-        return round_snap_amount(tested, rounding.gross_limit)
+        # its amounts up can add a dollar. Income that was entered directly is
+        # tested as entered.
+        actual = full_count_income(keep_cents(rounding))
+        return where(
+            is_calculated(gross_income, rounded),
+            min_(gross_income, actual),
+            gross_income,
+        )

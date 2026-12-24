@@ -5,7 +5,9 @@ description: These states round the homeless shelter deduction to the nearest do
 # that keep cents and aren't listed here or in drop_cents_states.yaml weren't checked.
 values:
   2005-01-01:
-    # The rule prints $190, then $199 from October 21, 2026.
+    # The rule prints $190, then $199 from October 21, 2026. That is the rounded
+    # federal amount of the year before. From October 2026 the model rounds the
+    # federal amount in force, $205.66, to $206, as Michigan and Wisconsin print it.
     - FL
     # "homeless shelter deduction amount of $199", from October 2025.
     - GA

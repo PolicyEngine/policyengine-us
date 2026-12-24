@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.usda.snap.income.snap_income_standard_helpers import (
+    exceeds_snap_limit,
     snap_monthly_income_standard,
 )
 
@@ -23,4 +24,4 @@ class meets_snap_net_income_test(Variable):
         # guideline divided by 12, rounded up to the next whole dollar, with
         # a separately rounded per-person increment for large households.
         limit = snap_monthly_income_standard(spm_unit, period, parameters, p.net)
-        return net_income <= limit
+        return ~exceeds_snap_limit(net_income, limit)

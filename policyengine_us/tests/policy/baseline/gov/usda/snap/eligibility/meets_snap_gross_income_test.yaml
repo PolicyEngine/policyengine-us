@@ -457,7 +457,7 @@
         state_code: LA
   output:
     snap_gross_income: 3_483.99
-    snap_gross_test_income: 3_483
+    snap_gross_test_income: 3_483.99
     meets_snap_gross_income_test: true
 
 - name: A Louisiana family a dollar over the limit fails
@@ -534,3 +534,40 @@
     snap_gross_income: 2_293
     snap_gross_test_income: 2_292
     meets_snap_gross_income_test: true
+
+- name: An entered gross income is tested as entered, beside a household that enters nothing
+  # The limit for three people is $2,888. New Jersey rounds each wage up, which adds
+  # a dollar to the wages but nothing to the entered income. The entry leaves the
+  # second household at the default of zero.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_first: {age: 40, employment_income: {2026: 12_006}, weekly_hours_worked_before_lsr: 40} # 1,000.50 a month
+      a_second: {age: 40, employment_income: {2026: 12_006}, weekly_hours_worked_before_lsr: 40}
+      a_child: {age: 8, is_tax_unit_dependent: true}
+      b_first: {age: 40, employment_income: {2026: 12_006}, weekly_hours_worked_before_lsr: 40} # 1,000.50 a month
+      b_second: {age: 40, employment_income: {2026: 12_006}, weekly_hours_worked_before_lsr: 40}
+      b_child: {age: 8, is_tax_unit_dependent: true}
+    spm_units:
+      entered:
+        members: [a_first, a_second, a_child]
+        snap_gross_income: 2_888.50
+      second_household:
+        members: [b_first, b_second, b_child]
+    tax_units:
+      entered:
+        members: [a_first, a_second, a_child]
+      second_household:
+        members: [b_first, b_second, b_child]
+    households:
+      entered:
+        members: [a_first, a_second, a_child]
+        state_code: NJ
+      second_household:
+        members: [b_first, b_second, b_child]
+        state_code: NJ
+  output:
+    snap_gross_income: [2_888.50, 0]
+    snap_gross_test_income: [2_888.50, 0]
+    meets_snap_gross_income_test: [false, true]

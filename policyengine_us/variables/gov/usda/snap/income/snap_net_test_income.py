@@ -18,6 +18,7 @@ from policyengine_us.variables.gov.usda.snap.income.snap_earned_income import (
     counted_earned_income,
 )
 from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
+    is_calculated,
     keep_cents,
     round_net_income,
     rounds_any_step,
@@ -35,7 +36,8 @@ class snap_net_test_income(Variable):
     label = "SNAP net income for the net income test"
     documentation = (
         "Net income compared with the net income limit: income as the state "
-        "rounds it, or actual income if that is lower."
+        "rounds it, or actual income if that is lower. "
+        "Income entered directly is tested as entered."
     )
     reference = (
         "https://uscode.house.gov/us/usc/t7/s2014/#c",
@@ -52,31 +54,47 @@ class snap_net_test_income(Variable):
         share = spm_unit.members("snap_income_counted_share", period)
         standard_deduction = spm_unit("snap_standard_deduction", period)
 
-        def net(rounding):
+        excludes_child_support = parameters(
+            period
+        ).gov.usda.snap.income.deductions.child_support[
+            spm_unit.household("state_code_str", period)
+        ]
+
+        def budget(rounding):
+            """Gross income, total deductions and net income before it rounds."""
             earned = counted_earned_income(spm_unit, period, share, rounding)
             unearned = counted_unearned_income(
                 spm_unit, period, parameters, share, rounding
             )
-            pre_shelter = max_(
-                earned
-                + unearned
-                - earned_income_deduction(earned, period, parameters, rounding)
-                - standard_deduction
-                - dependent_care_deduction(spm_unit, period, parameters, rounding)
-                - counted_child_support_expense(spm_unit, period, share, rounding)
-                - excess_medical_expense_deduction(
-                    spm_unit, period, parameters, rounding
-                ),
-                0,
+            child_support = counted_child_support_expense(
+                spm_unit, period, share, rounding
             )
+            gross = earned + unearned - excludes_child_support * child_support
+            deductions = (
+                earned_income_deduction(earned, period, parameters, rounding)
+                + standard_deduction
+                + dependent_care_deduction(spm_unit, period, parameters, rounding)
+                + (1 - excludes_child_support) * child_support
+                + excess_medical_expense_deduction(
+                    spm_unit, period, parameters, rounding
+                )
+            )
+            pre_shelter = max_(gross - deductions, 0)
             shelter = excess_shelter_expense_deduction(
                 spm_unit, period, parameters, pre_shelter, rounding
             )
-            return max_(pre_shelter - shelter, 0)
+            return gross, deductions + shelter, max_(pre_shelter - shelter, 0)
 
+        gross, deductions, net = budget(rounding)
+        # Income or a deduction that was entered directly isn't what the
+        # underlying amounts add up to, so their rounding isn't part of it.
+        calculated = (
+            is_calculated(net_income, round_net_income(net, rounding))
+            & is_calculated(spm_unit("snap_gross_income", period), gross)
+            & is_calculated(spm_unit("snap_deductions", period), deductions)
+        )
         # 7 USC 2014(c) bars a household whose income exceeds the limit. One
         # whose actual income is at the limit doesn't, though rounding its
         # amounts can add a dollar or two.
-        rounded = round_net_income(net(rounding), rounding)
-        actual = np.round(net(keep_cents(rounding)), 2)
-        return net_income - rounds * max_(rounded - actual, 0)
+        _, _, actual = budget(keep_cents(rounding))
+        return where(rounds & calculated, min_(net_income, actual), net_income)

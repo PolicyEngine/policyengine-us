@@ -1,10 +1,12 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
     KEEP_CENTS,
+    is_calculated,
     round_snap_amount,
     snap_rounding,
 )
 from policyengine_us.variables.gov.usda.snap.income.snap_unearned_income_person import (
+    calculated_unearned_income,
     excludes_account_interest,
 )
 
@@ -13,23 +15,27 @@ def counted_unearned_income(spm_unit, period, parameters, share, rounding):
     """Monthly unearned income at each member's counted `share`."""
     person = spm_unit.members
     p = parameters(period).gov.usda.snap.income.sources
-    by_person = person("snap_unearned_income_person", period) * share
+    person_total = person("snap_unearned_income_person", period)
+    by_person = person_total * share
     by_unit = add(spm_unit, period, p.unearned_spm_unit)
     each_income = rounding.each_income
     if np.any(each_income != KEEP_CENTS):
         person_each_income = spm_unit.project(each_income)
-        # Add what rounding each source changes.
+        # Add what rounding each source changes, unless the person's total was
+        # entered directly. An entered total rounds once, as one amount.
+        calculated = is_calculated(
+            person_total, calculated_unearned_income(person, period, parameters)
+        )
         for source in p.unearned:
             amount = add(person, period, [source]) * share
             if source == "interest_income":
                 # Interest that the state excludes isn't in the person's total.
                 amount = amount * ~excludes_account_interest(person, period, parameters)
             rounded = round_snap_amount(amount, person_each_income)
-            by_person = by_person + (rounded - amount)
+            by_person = by_person + calculated * (rounded - amount)
         for source in p.unearned_spm_unit:
             amount = add(spm_unit, period, [source])
             by_unit = by_unit + (round_snap_amount(amount, each_income) - amount)
-        # This has an effect only where the person's total was entered directly.
         by_person = round_snap_amount(by_person, person_each_income)
     return round_snap_amount(spm_unit.sum(by_person) + by_unit, rounding.amount)
 
