@@ -677,6 +677,7 @@
 - name: Case 52, the postpartum group passes the California and combined immigration tests in 2023.
   period: 2023
   input:
+    ca_medi_cal_pregnancy_coverage: true
     age: 30
     is_pregnant: false
     under_12_months_postpartum: true
@@ -694,6 +695,7 @@
 - name: Case 53, neither pregnancy nor postpartum applies in 2023.
   period: 2023
   input:
+    ca_medi_cal_pregnancy_coverage: true
     age: 30
     is_pregnant: false
     under_60_days_postpartum: false
@@ -710,6 +712,7 @@
 - name: Case 54, day 364 passes the modeled postpartum test in 2023.
   period: 2023
   input:
+    ca_medi_cal_pregnancy_coverage: true
     age: 30
     is_pregnant: false
     count_days_postpartum: 364
@@ -721,6 +724,7 @@
 - name: Case 55, day 365 fails the modeled postpartum test in 2023.
   period: 2023
   input:
+    ca_medi_cal_pregnancy_coverage: true
     age: 30
     is_pregnant: false
     count_days_postpartum: 365
@@ -732,6 +736,7 @@
 - name: Case 56, calendar 2022 precedes the extension in the annual model.
   period: 2022
   input:
+    ca_medi_cal_pregnancy_coverage: true
     age: 30
     is_pregnant: false
     under_12_months_postpartum: true
@@ -744,6 +749,7 @@
 - name: Case 57, the first 60 days postpartum do not pass the state test in 2021.
   period: 2021
   input:
+    ca_medi_cal_pregnancy_coverage: true
     age: 30
     is_pregnant: false
     under_60_days_postpartum: true
@@ -766,11 +772,12 @@
     # The shared pregnancy group includes current pregnancy without either flag.
     is_ca_medicaid_immigration_status_eligible: true
 
-# Set both coverage inputs to false to isolate the pregnancy group during
+# Set both current coverage inputs to false to isolate the pregnancy group during
 # the freeze. These cases test only the immigration criterion.
-- name: Case 59, the postpartum group alone passes the state test in 2026.
+- name: Case 59, qualifying postpartum coverage passes the state test in 2026.
   period: 2026
   input:
+    ca_medi_cal_pregnancy_coverage: true
     age: 30
     is_pregnant: false
     under_12_months_postpartum: true
@@ -784,6 +791,7 @@
 - name: Case 60, the state test fails without pregnancy or postpartum in 2026.
   period: 2026
   input:
+    ca_medi_cal_pregnancy_coverage: true
     age: 30
     is_pregnant: false
     under_60_days_postpartum: false
@@ -793,4 +801,65 @@
     has_medicaid_health_coverage_at_interview: false
     state_code: CA
   output:
+    is_ca_medicaid_immigration_status_eligible: false
+
+- name: Case 61, moving to California after delivery does not establish pregnancy coverage.
+  period: 2023
+  input:
+    state_code: CA
+    age: 30
+    immigration_status: UNDOCUMENTED
+    is_pregnant: false
+    count_days_postpartum: 180
+    employment_income: 0
+    has_emergency_medical_condition: true
+  output:
+    # WIC 14005.185(a)-(b). 180 < 365, but no qualifying coverage.
+    # At 30 the age route fails. Emergency AND category AND NOT regular
+    # immigration eligibility = true AND true AND NOT false = true.
+    is_pregnant_for_medicaid_nfc: true
+    is_ca_medicaid_immigration_status_eligible: false
+    is_medicaid_eligible: false
+    is_emergency_medicaid_eligible: true
+
+- name: Case 62, pregnancy history distinguishes households even with the same current coverage.
+  period: 2023
+  input:
+    people:
+      retroactive:
+        age: 30
+        immigration_status: UNDOCUMENTED
+        is_pregnant: false
+        count_days_postpartum: 180
+        receives_medicaid: true
+        ca_medi_cal_pregnancy_coverage: true
+      current_only:
+        age: 30
+        immigration_status: UNDOCUMENTED
+        is_pregnant: false
+        count_days_postpartum: 180
+        receives_medicaid: true
+        ca_medi_cal_pregnancy_coverage: false
+    households:
+      first:
+        members: [retroactive]
+        state_code: CA
+      second:
+        members: [current_only]
+        state_code: CA
+  output:
+    # 180 < 365 for both. Only the first has qualifying pregnancy coverage.
+    is_ca_medicaid_immigration_status_eligible: [true, false]
+
+- name: Case 63, day 366 exceeds the modeled postpartum limit.
+  period: 2023
+  input:
+    age: 30
+    state_code: CA
+    immigration_status: UNDOCUMENTED
+    is_pregnant: false
+    ca_medi_cal_pregnancy_coverage: true
+    count_days_postpartum: 366
+  output:
+    # 366 > 365, so coverage history cannot extend the modeled period.
     is_ca_medicaid_immigration_status_eligible: false

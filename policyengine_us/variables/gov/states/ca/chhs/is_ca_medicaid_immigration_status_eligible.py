@@ -7,6 +7,7 @@ class is_ca_medicaid_immigration_status_eligible(Variable):
     label = "Passes California's state-funded Medi-Cal immigration test"
     definition_period = YEAR
     reference = (
+        "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?sectionNum=14005.185.&lawCode=WIC",
         "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?sectionNum=14007.8.&lawCode=WIC",
         "https://www.ebudget.ca.gov/2015-16/pdf/Revised/BudgetSummary/HealthandHumanServices.pdf#page=1",
         "https://smcgov.org/media/63316/download#page=2",
@@ -31,8 +32,9 @@ class is_ca_medicaid_immigration_status_eligible(Variable):
     On April 1, 2022, California extended postpartum coverage for people
     eligible for pregnancy or postpartum care regardless of immigration
     status. For periods starting on or after that date, the pregnancy
-    route uses the Medicaid pregnancy group, including its postpartum
-    day count. Earlier periods use current pregnancy alone. Calendar-year
+    route includes the Medicaid postpartum period only for people with
+    qualifying Medi-Cal coverage during pregnancy, including retroactive
+    eligibility. Earlier periods use current pregnancy alone. Calendar-year
     inputs first reflect the extension in 2023, missing April through
     December 2022.
 
@@ -52,7 +54,10 @@ class is_ca_medicaid_immigration_status_eligible(Variable):
 
     def formula_2022_04_01(person, period, parameters):
         pregnancy_group = person("is_pregnant_for_medicaid_nfc", period)
-        return _meets_immigration_test(person, period, parameters, pregnancy_group)
+        covered = person("ca_medi_cal_pregnancy_coverage", period)
+        pregnant = person("is_pregnant", period)
+        pregnancy_eligible = pregnant | (pregnancy_group & covered)
+        return _meets_immigration_test(person, period, parameters, pregnancy_eligible)
 
 
 def _meets_immigration_test(person, period, parameters, pregnancy_eligible):
