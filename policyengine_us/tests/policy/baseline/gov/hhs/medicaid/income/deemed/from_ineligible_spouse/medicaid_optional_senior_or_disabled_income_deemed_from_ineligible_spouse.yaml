@@ -348,7 +348,8 @@
 
 # 42 USC 1396r-5(b)(1): "no income of the community spouse shall be deemed available to
 # the institutionalized spouse". The spouse's 8,000 is above SSI's 12 x 497 = 5,964 and
-# stays out: 15,000 - 240 = 14,760, against the one-person 15,960.
+# stays out: 15,000 - 240 = 14,760, against the one-person 15,960. SSI deems nothing
+# either at its $30 facility rate (20 CFR 416.1163(f)(5)).
 - name: Case 6, a facility resident has no spouse income deemed above SSI's threshold.
   period: 2026
   absolute_error_margin: 0.01
@@ -372,7 +373,7 @@
         members: [person1, person2]
         state_code: AZ
   output:
-    is_ssi_spousal_deeming_applies: [true, false]
+    is_ssi_spousal_deeming_applies: [false, false]
     medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse: [0, 0]
     medicaid_optional_senior_or_disabled_countable_income: [14_760, 0]
     medicaid_optional_senior_or_disabled_income_limit: [15_960, 15_960]
