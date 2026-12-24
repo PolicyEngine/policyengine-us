@@ -149,7 +149,7 @@ def _msp_entries_by_month(entries):
         left = amount - sum(known.values())
         if len(known) == len(names) and not typed.issuperset(known):
             if round(left, 2) != 0:
-                return entries  # Core reports that the runs of days disagree.
+                return entries  # Core compares entries that disagree.
         del written[str(period)]
         if known:
             left = max(left, 0)
@@ -212,7 +212,6 @@ def _set_msp_input(set_input, holder, period, array, branch_name):
     )
     # As in Core, a month replaces what was there, and so does a run of months
     # entered again. Any other entry adds what the known months leave over.
-    # A zero can be somebody else's blank, so it leaves a yearly total alone.
     replaces = len(months) == 1 or (
         period.unit == MONTH
         and get_stored_input(holder, period, branch_name) is not None
@@ -237,10 +236,13 @@ def _set_msp_input(set_input, holder, period, array, branch_name):
     )
     # Amounts are stored in single precision, so round to the cent.
     share = np.maximum(np.round(entry - total, 2), 0) / len(months)
+    # A zero beside somebody's amount can be a blank, so it leaves a yearly
+    # total alone. A month set to zero for everyone clears it.
+    clears = (entry > 0) | (replaces and not entry.any())
     for month, (with_date, without_date) in known.items():
         if names_months:
             with_date = with_date + share
-            without_date = np.where(entry > 0, 0, without_date)
+            without_date = np.where(clears, 0, without_date)
         else:
             without_date = without_date + share
         for record, amount in ((dated, with_date), (undated, without_date)):

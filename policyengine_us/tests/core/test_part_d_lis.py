@@ -1158,3 +1158,11 @@ def test_msp_set_as_a_sum_in_text(msp_carryover_simulation):
 def test_core_still_refuses_msp_entries_that_disagree(entries):
     with pytest.raises((SituationParsingError, ValueError)):
         _two_msp_households(entries, {"2025": 2_220})
+
+
+def test_zero_months_clear_a_yearly_msp_total(msp_carryover_simulation):
+    simulation = msp_carryover_simulation
+    simulation.set_input("msp", "2025", [2_220])
+    for month in range(1, 13):
+        simulation.set_input("msp", f"2025-{month:02d}", [0])
+    assert _second_half_and_current_year(simulation) == (False, False)
