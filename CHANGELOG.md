@@ -1,3 +1,15 @@
+## [2.271.0] - 2026-12-24
+
+### Added
+
+- Apply Mississippi's requalifying wage test for a later unemployment insurance benefit year.
+- Apply Rhode Island's requalifying wage test for a later unemployment insurance benefit year.
+
+### Fixed
+
+- Count farm and partnership self-employment earnings in the refundable credit conversion reform's earnings credit, and subtract every federal refundable credit, including those reforms add, from Alabama's federal income tax deduction from 2022.
+
+
 ## [2.270.1] - 2026-12-24
 
 ### Changed
