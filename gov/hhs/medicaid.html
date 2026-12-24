@@ -333,7 +333,7 @@
         <article role="main" id="furo-main-content">
           <section class="tex2jax_ignore mathjax_ignore" id="medicaid">
 <h1>Medicaid<a class="headerlink" href="#medicaid" title="Link to this heading">¶</a></h1>
-<p>PolicyEngine determines Medicaid eligibility and enrollment for each person and assigns each enrollee an annual dollar value, <code class="docutils literal notranslate"><span class="pre">medicaid</span></code>. The valuation combines <strong>policy-invariant trait cost groups</strong> (<code class="docutils literal notranslate"><span class="pre">medicaid_cost_group</span></code>), <strong>MACPAC FY 2023 state full-benefit per-enrollee anchors</strong>, <strong>institutional/HCBS LTSS and non-LTSS Medicare dual wraparound benchmarks</strong>, <strong>unwinding-bridged CMS NHE medical-cost uprating</strong>, a <strong>within-cell normalized SLCSP relative cost index</strong> (<code class="docutils literal notranslate"><span class="pre">medicaid_slcsp_relative_cost_index</span></code>), and a <strong>modeled Third-Party Liability (TPL) secondary-payer adjustment</strong> (grounded in federal TPL rules) for enrollees who concurrently hold employer-sponsored insurance (<code class="docutils literal notranslate"><span class="pre">has_esi</span></code>).</p>
+<p>PolicyEngine determines Medicaid eligibility and enrollment for each person and assigns each enrollee an annual dollar value, <code class="docutils literal notranslate"><span class="pre">medicaid</span></code>. The valuation combines <strong>policy-invariant trait cost groups</strong> (<code class="docutils literal notranslate"><span class="pre">medicaid_cost_group</span></code>), <strong>MACPAC FY 2023 and FY 2024 state full-benefit per-enrollee anchors</strong>, <strong>institutional/HCBS LTSS and non-LTSS Medicare dual wraparound benchmarks</strong>, <strong>unwinding-bridged CMS NHE medical-cost uprating</strong>, a <strong>within-cell normalized SLCSP relative cost index</strong> (<code class="docutils literal notranslate"><span class="pre">medicaid_slcsp_relative_cost_index</span></code>), and a <strong>modeled Third-Party Liability (TPL) secondary-payer adjustment</strong> (grounded in federal TPL rules) for enrollees who concurrently hold employer-sponsored insurance (<code class="docutils literal notranslate"><span class="pre">has_esi</span></code>).</p>
 <section id="eligibility-and-enrollment">
 <h2>Eligibility and enrollment<a class="headerlink" href="#eligibility-and-enrollment" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">medicaid_category</span></code> (<code class="docutils literal notranslate"><span class="pre">policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medicaid_category.py</span></code>) assigns each person the first coverage category they meet, in this order:</p>
@@ -391,17 +391,18 @@
 <h3>State per-enrollee anchors, LTSS, and non-LTSS Medicare dual wraparound<a class="headerlink" href="#state-per-enrollee-anchors-ltss-and-non-ltss-medicare-dual-wraparound" title="Link to this heading">¶</a></h3>
 <p>Parameters under <code class="docutils literal notranslate"><span class="pre">policyengine_us/parameters/calibration/gov/hhs/medicaid/per_enrollee/</span></code> anchor <span class="math notranslate nohighlight">\(B_{s, \text{cell}(i)}(t)\)</span> to primary administrative data:</p>
 <ul class="simple">
-<li><p><strong>MACPAC FY 2023 state and national full-benefit FYE tables</strong> (<code class="docutils literal notranslate"><span class="pre">child.yaml</span></code>, <code class="docutils literal notranslate"><span class="pre">other_adult.yaml</span></code>, <code class="docutils literal notranslate"><span class="pre">new_adult.yaml</span></code>, <code class="docutils literal notranslate"><span class="pre">disabled.yaml</span></code>, <code class="docutils literal notranslate"><span class="pre">aged.yaml</span></code>, <code class="docutils literal notranslate"><span class="pre">total.yaml</span></code>, and <code class="docutils literal notranslate"><span class="pre">national/*.yaml</span></code>): transcribed from MACPAC MACStats (February 2026), Exhibit 22. Non-expansion states and suppressed cells store <code class="docutils literal notranslate"><span class="pre">0</span></code> and fall back to the state-price-adjusted national anchor <code class="docutils literal notranslate"><span class="pre">national_group</span> <span class="pre">*</span> <span class="pre">(state_total</span> <span class="pre">/</span> <span class="pre">national_total)</span></code>, preventing divide-by-zero errors on Medicaid expansion reforms.</p></li>
+<li><p><strong>MACPAC FY 2023 and FY 2024 state and national full-benefit FYE tables</strong> (<code class="docutils literal notranslate"><span class="pre">child.yaml</span></code>, <code class="docutils literal notranslate"><span class="pre">other_adult.yaml</span></code>, <code class="docutils literal notranslate"><span class="pre">new_adult.yaml</span></code>, <code class="docutils literal notranslate"><span class="pre">disabled.yaml</span></code>, <code class="docutils literal notranslate"><span class="pre">aged.yaml</span></code>, <code class="docutils literal notranslate"><span class="pre">total.yaml</span></code>, and <code class="docutils literal notranslate"><span class="pre">national/*.yaml</span></code>): transcribed from MACPAC MACStats (February 2026 and December 2026), Exhibit 22. Non-expansion states and suppressed cells store <code class="docutils literal notranslate"><span class="pre">0</span></code> and fall back to the state-price-adjusted national anchor <code class="docutils literal notranslate"><span class="pre">national_group</span> <span class="pre">*</span> <span class="pre">(state_total</span> <span class="pre">/</span> <span class="pre">national_total)</span></code>, preventing divide-by-zero errors on Medicaid expansion reforms.</p></li>
 <li><p><strong>Non-institutional community adjustments</strong> (<code class="docutils literal notranslate"><span class="pre">disabled_non_institutional_factor.yaml</span> <span class="pre">=</span> <span class="pre">0.89</span></code>, <code class="docutils literal notranslate"><span class="pre">aged_non_institutional_factor.yaml</span> <span class="pre">=</span> <span class="pre">0.52</span></code>): derived from the MedPAC–MACPAC Data Book (December 2025), Exhibits 16 and 17, removing institutional LTSS service shares (<code class="docutils literal notranslate"><span class="pre">11%</span></code> disabled, <code class="docutils literal notranslate"><span class="pre">48%</span></code> aged) while deliberately retaining community HCBS outlays in the mixed community anchor for the civilian non-institutionalized survey frame (which lacks LTSS receipt flags).</p></li>
-<li><p><strong>Institutional and HCBS LTSS benchmarks</strong> (<code class="docutils literal notranslate"><span class="pre">institutional_ltss.yaml</span> <span class="pre">=</span> <span class="pre">$61,030</span></code>, <code class="docutils literal notranslate"><span class="pre">hcbs_ltss.yaml</span> <span class="pre">=</span> <span class="pre">$53,526</span></code> in FY 2023 national dollars): derived from MACStats (February 2026), Exhibit 20, scaled to each state by <code class="docutils literal notranslate"><span class="pre">state_total</span> <span class="pre">/</span> <span class="pre">national_total</span></code>.</p></li>
-<li><p><strong>Non-LTSS Medicare dual wraparound (<code class="docutils literal notranslate"><span class="pre">MEDICARE_DUAL_NON_LTSS</span></code>):</strong> Under 42 U.S.C. 1396a(a)(25), Medicaid pays secondary to Medicare. For any non-LTSS enrollee with <code class="docutils literal notranslate"><span class="pre">medicare_enrolled</span> <span class="pre">==</span> <span class="pre">True</span></code> (regardless of <code class="docutils literal notranslate"><span class="pre">medicaid_cost_group</span></code>, including <code class="docutils literal notranslate"><span class="pre">AGED</span></code>, <code class="docutils literal notranslate"><span class="pre">DISABLED</span></code>, or an enrollee whose Medicare comes from end-stage renal disease and who has no disability trait), <code class="docutils literal notranslate"><span class="pre">medicaid_cost_if_enrolled</span></code> replaces the primary-payer anchor with the sum of national Medicare premium buy-in (<code class="docutils literal notranslate"><span class="pre">medicare_dual_non_ltss.medicare_premiums</span> <span class="pre">=</span> <span class="pre">$1,839</span></code> FY 2023, MACStats Exhibit 19) plus state-scaled non-LTSS acute wraparound and Medicare cost sharing (<code class="docutils literal notranslate"><span class="pre">medicare_dual_non_ltss.acute_wraparound</span> <span class="pre">=</span> <span class="pre">$4,459.26</span></code> CY 2022, MedPAC–MACPAC Data Book Exhibits 18 and 29).</p></li>
+<li><p><strong>Institutional and HCBS LTSS benchmarks</strong> (<code class="docutils literal notranslate"><span class="pre">institutional_ltss.yaml</span> <span class="pre">=</span> <span class="pre">$66,759</span></code>, <code class="docutils literal notranslate"><span class="pre">hcbs_ltss.yaml</span> <span class="pre">=</span> <span class="pre">$54,043</span></code> in FY 2024 national dollars; <code class="docutils literal notranslate"><span class="pre">$61,030</span></code> and <code class="docutils literal notranslate"><span class="pre">$53,526</span></code> in FY 2023): derived from MACStats (December 2026 and February 2026), Exhibit 20, scaled to each state by <code class="docutils literal notranslate"><span class="pre">state_total</span> <span class="pre">/</span> <span class="pre">national_total</span></code>.</p></li>
+<li><p><strong>Non-LTSS Medicare dual wraparound (<code class="docutils literal notranslate"><span class="pre">MEDICARE_DUAL_NON_LTSS</span></code>):</strong> Under 42 U.S.C. 1396a(a)(25), Medicaid pays secondary to Medicare. For any non-LTSS enrollee with <code class="docutils literal notranslate"><span class="pre">medicare_enrolled</span> <span class="pre">==</span> <span class="pre">True</span></code> (regardless of <code class="docutils literal notranslate"><span class="pre">medicaid_cost_group</span></code>, including <code class="docutils literal notranslate"><span class="pre">AGED</span></code>, <code class="docutils literal notranslate"><span class="pre">DISABLED</span></code>, or an enrollee whose Medicare comes from end-stage renal disease and who has no disability trait), <code class="docutils literal notranslate"><span class="pre">medicaid_cost_if_enrolled</span></code> replaces the primary-payer anchor with the sum of national Medicare premium buy-in (<code class="docutils literal notranslate"><span class="pre">medicare_dual_non_ltss.medicare_premiums</span> <span class="pre">=</span> <span class="pre">$1,895</span></code> FY 2024 and <code class="docutils literal notranslate"><span class="pre">$1,839</span></code> FY 2023, MACStats Exhibit 19) plus state-scaled non-LTSS acute wraparound and Medicare cost sharing (<code class="docutils literal notranslate"><span class="pre">medicare_dual_non_ltss.acute_wraparound</span> <span class="pre">=</span> <span class="pre">$4,459.26</span></code> CY 2022, MedPAC–MACPAC Data Book Exhibits 18 and 29).</p></li>
 </ul>
 </section>
 <section id="unwinding-bridged-cms-nhe-medical-cost-uprating">
 <h3>Unwinding-bridged CMS NHE medical-cost uprating<a class="headerlink" href="#unwinding-bridged-cms-nhe-medical-cost-uprating" title="Link to this heading">¶</a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">extend_medicaid_per_enrollee</span></code> (<code class="docutils literal notranslate"><span class="pre">policyengine_us/parameters/uprating_extensions.py</span></code>) projects all dollar anchors under <code class="docutils literal notranslate"><span class="pre">calibration.gov.hhs.medicaid.per_enrollee</span></code> across <strong>2013–2100</strong> using CMS National Health Expenditure Projections 2025–2034 (Tables 1 and 17):</p>
 <ul class="simple">
-<li><p><strong>2013–2025 (unwinding bridge):</strong> uses overall per-capita national health spending growth (<code class="docutils literal notranslate"><span class="pre">calibration.gov.hhs.cms.nhe_per_capita</span></code>, CMS NHE Table 1), avoiding double-counting the 2023–2025 post-PHE unwinding composition jump in aggregate Medicaid spending per enrollee.</p></li>
+<li><p><strong>2023 and 2024:</strong> hold the MACPAC FY 2023 and FY 2024 figures themselves (the dual acute wraparound, a CY 2022 figure, is projected in both).</p></li>
+<li><p><strong>2013–2022 and 2025 (unwinding bridge):</strong> uses overall per-capita national health spending growth (<code class="docutils literal notranslate"><span class="pre">calibration.gov.hhs.cms.nhe_per_capita</span></code>, CMS NHE Table 1), avoiding double-counting the 2023–2025 post-PHE unwinding composition jump in aggregate Medicaid spending per enrollee.</p></li>
 <li><p><strong>2026–2034:</strong> uses projected Medicaid spending per enrollee growth (<code class="docutils literal notranslate"><span class="pre">calibration.gov.hhs.cms.medicaid_spending_per_enrollee</span></code>, CMS NHE Table 17).</p></li>
 <li><p><strong>2035–2100:</strong> glides linearly to the 2026 Medicare Trustees’ long-range per-capita health spending growth path (<code class="docutils literal notranslate"><span class="pre">4.3%</span></code> in 2050, <code class="docutils literal notranslate"><span class="pre">4.1%</span></code> in 2100).</p></li>
 </ul>
@@ -410,7 +411,7 @@
 <thead>
 <tr class="row-odd"><th class="head"><p>Valuation cell</p></th>
 <th class="head text-right"><p>National FY 2023</p></th>
-<th class="head text-right"><p>National 2024</p></th>
+<th class="head text-right"><p>National FY 2024</p></th>
 <th class="head text-right"><p>National 2026</p></th>
 <th class="head text-right"><p>National 2031</p></th>
 </tr>
@@ -418,51 +419,51 @@
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CHILD</span></code></p></td>
 <td class="text-right"><p>$4,056.98</p></td>
-<td class="text-right"><p>$4,305.74</p></td>
-<td class="text-right"><p>$4,823.30</p></td>
-<td class="text-right"><p>$5,978.06</p></td>
+<td class="text-right"><p>$4,701.62</p></td>
+<td class="text-right"><p>$5,266.77</p></td>
+<td class="text-right"><p>$6,527.70</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ADULT_PARENT_OR_PREGNANT</span></code></p></td>
 <td class="text-right"><p>$6,816.81</p></td>
-<td class="text-right"><p>$7,234.80</p></td>
-<td class="text-right"><p>$8,104.44</p></td>
-<td class="text-right"><p>$10,044.75</p></td>
+<td class="text-right"><p>$7,728.63</p></td>
+<td class="text-right"><p>$8,657.63</p></td>
+<td class="text-right"><p>$10,730.38</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ADULT_OTHER</span></code></p></td>
 <td class="text-right"><p>$8,098.65</p></td>
-<td class="text-right"><p>$8,595.23</p></td>
-<td class="text-right"><p>$9,628.41</p></td>
-<td class="text-right"><p>$11,933.57</p></td>
+<td class="text-right"><p>$8,713.97</p></td>
+<td class="text-right"><p>$9,761.41</p></td>
+<td class="text-right"><p>$12,098.42</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MEDICARE_DUAL_NON_LTSS</span></code></p></td>
 <td class="text-right"><p>$6,588.51</p></td>
-<td class="text-right"><p>$6,992.49</p></td>
-<td class="text-right"><p>$7,833.01</p></td>
-<td class="text-right"><p>$9,708.34</p></td>
+<td class="text-right"><p>$6,935.73</p></td>
+<td class="text-right"><p>$7,769.43</p></td>
+<td class="text-right"><p>$9,629.53</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">AGED</span></code> (non-Medicare)</p></td>
 <td class="text-right"><p>$13,771.68</p></td>
-<td class="text-right"><p>$14,616.12</p></td>
-<td class="text-right"><p>$16,373.01</p></td>
-<td class="text-right"><p>$20,292.93</p></td>
+<td class="text-right"><p>$15,180.85</p></td>
+<td class="text-right"><p>$17,005.63</p></td>
+<td class="text-right"><p>$21,077.00</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">DISABLED</span></code> (non-Medicare)</p></td>
 <td class="text-right"><p>$27,087.73</p></td>
-<td class="text-right"><p>$28,748.66</p></td>
-<td class="text-right"><p>$32,204.33</p></td>
-<td class="text-right"><p>$39,914.47</p></td>
+<td class="text-right"><p>$30,755.77</p></td>
+<td class="text-right"><p>$34,452.70</p></td>
+<td class="text-right"><p>$42,701.13</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">HCBS_LTSS</span></code></p></td>
 <td class="text-right"><p>$53,526.00</p></td>
-<td class="text-right"><p>$56,808.05</p></td>
-<td class="text-right"><p>$63,636.53</p></td>
-<td class="text-right"><p>$78,871.94</p></td>
+<td class="text-right"><p>$54,043.00</p></td>
+<td class="text-right"><p>$60,539.12</p></td>
+<td class="text-right"><p>$75,032.97</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">LTSS</span></code> (institutional)</p></td>
 <td class="text-right"><p>$61,030.00</p></td>
-<td class="text-right"><p>$64,772.17</p></td>
-<td class="text-right"><p>$72,557.96</p></td>
-<td class="text-right"><p>$89,929.28</p></td>
+<td class="text-right"><p>$66,759.00</p></td>
+<td class="text-right"><p>$74,783.62</p></td>
+<td class="text-right"><p>$92,687.78</p></td>
 </tr>
 </tbody>
 </table>
@@ -505,52 +506,52 @@ m_{\text{payer}}(i, t) = \begin{cases}
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CHILD</span></code>, <code class="docutils literal notranslate"><span class="pre">has_esi</span> <span class="pre">=</span> <span class="pre">False</span></code></p></td>
-<td class="text-right"><p>$4,395.45</p></td>
-<td class="text-right"><p>$4,996.99</p></td>
-<td class="text-right"><p>$5,229.33</p></td>
-<td class="text-right"><p>$5,110.69</p></td>
+<td class="text-right"><p>$5,657.88</p></td>
+<td class="text-right"><p>$4,638.15</p></td>
+<td class="text-right"><p>$5,240.17</p></td>
+<td class="text-right"><p>$5,482.59</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CHILD</span></code>, <code class="docutils literal notranslate"><span class="pre">has_esi</span> <span class="pre">=</span> <span class="pre">True</span></code> (<code class="docutils literal notranslate"><span class="pre">0.22x</span></code>)</p></td>
-<td class="text-right"><p>$967.00</p></td>
-<td class="text-right"><p>$1,099.34</p></td>
-<td class="text-right"><p>$1,150.45</p></td>
-<td class="text-right"><p>$1,124.35</p></td>
+<td class="text-right"><p>$1,244.73</p></td>
+<td class="text-right"><p>$1,020.39</p></td>
+<td class="text-right"><p>$1,152.84</p></td>
+<td class="text-right"><p>$1,206.17</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ADULT_OTHER</span></code>, <code class="docutils literal notranslate"><span class="pre">has_esi</span> <span class="pre">=</span> <span class="pre">False</span></code></p></td>
-<td class="text-right"><p>$8,322.23</p></td>
-<td class="text-right"><p>$8,617.43</p></td>
-<td class="text-right"><p>$9,375.96</p></td>
-<td class="text-right"><p>$8,497.03</p></td>
+<td class="text-right"><p>$9,548.57</p></td>
+<td class="text-right"><p>$8,828.72</p></td>
+<td class="text-right"><p>$8,180.27</p></td>
+<td class="text-right"><p>$8,716.62</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ADULT_OTHER</span></code>, <code class="docutils literal notranslate"><span class="pre">has_esi</span> <span class="pre">=</span> <span class="pre">True</span></code> (<code class="docutils literal notranslate"><span class="pre">0.22x</span></code>)</p></td>
-<td class="text-right"><p>$1,830.89</p></td>
-<td class="text-right"><p>$1,895.84</p></td>
-<td class="text-right"><p>$2,062.71</p></td>
-<td class="text-right"><p>$1,869.35</p></td>
+<td class="text-right"><p>$2,100.69</p></td>
+<td class="text-right"><p>$1,942.32</p></td>
+<td class="text-right"><p>$1,799.66</p></td>
+<td class="text-right"><p>$1,917.66</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DISABLED</span></code> (non-Medicare), <code class="docutils literal notranslate"><span class="pre">has_esi</span> <span class="pre">=</span> <span class="pre">False</span></code></p></td>
-<td class="text-right"><p>$37,979.46</p></td>
-<td class="text-right"><p>$40,936.15</p></td>
-<td class="text-right"><p>$44,206.83</p></td>
-<td class="text-right"><p>$31,694.66</p></td>
+<td class="text-right"><p>$42,000.30</p></td>
+<td class="text-right"><p>$46,520.68</p></td>
+<td class="text-right"><p>$42,793.31</p></td>
+<td class="text-right"><p>$33,207.81</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">DISABLED</span></code> (non-Medicare), <code class="docutils literal notranslate"><span class="pre">has_esi</span> <span class="pre">=</span> <span class="pre">True</span></code> (<code class="docutils literal notranslate"><span class="pre">0.22x</span></code>)</p></td>
-<td class="text-right"><p>$8,355.48</p></td>
-<td class="text-right"><p>$9,005.95</p></td>
-<td class="text-right"><p>$9,725.50</p></td>
-<td class="text-right"><p>$6,972.83</p></td>
+<td class="text-right"><p>$9,240.06</p></td>
+<td class="text-right"><p>$10,234.55</p></td>
+<td class="text-right"><p>$9,414.53</p></td>
+<td class="text-right"><p>$7,305.72</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MEDICARE_DUAL_NON_LTSS</span></code> (any <code class="docutils literal notranslate"><span class="pre">has_esi</span></code>)</p></td>
-<td class="text-right"><p>$7,361.51</p></td>
-<td class="text-right"><p>$8,273.04</p></td>
-<td class="text-right"><p>$9,474.48</p></td>
-<td class="text-right"><p>$7,169.51</p></td>
+<td class="text-right"><p>$7,572.00</p></td>
+<td class="text-right"><p>$8,303.76</p></td>
+<td class="text-right"><p>$8,876.21</p></td>
+<td class="text-right"><p>$7,165.05</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">LTSS</span></code> institutional (any <code class="docutils literal notranslate"><span class="pre">has_esi</span></code>)</p></td>
-<td class="text-right"><p>$66,499.34</p></td>
-<td class="text-right"><p>$78,212.19</p></td>
-<td class="text-right"><p>$93,650.43</p></td>
-<td class="text-right"><p>$64,032.11</p></td>
+<td class="text-right"><p>$72,168.89</p></td>
+<td class="text-right"><p>$81,860.25</p></td>
+<td class="text-right"><p>$89,441.80</p></td>
+<td class="text-right"><p>$66,779.31</p></td>
 </tr>
 </tbody>
 </table>
@@ -616,7 +617,7 @@ m_{\text{payer}}(i, t) = \begin{cases}
 <p>Several legacy variables and parameter files remain in the package for backward compatibility and state-specific programs, though <code class="docutils literal notranslate"><span class="pre">medicaid_cost_if_enrolled</span></code> no longer reads them:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">medicaid_slcsp_state_denominator</span></code>, <code class="docutils literal notranslate"><span class="pre">medicaid_slcsp_cost_index_filled</span></code>, <code class="docutils literal notranslate"><span class="pre">medicaid_slcsp_state_average_cost_index</span></code>, and <code class="docutils literal notranslate"><span class="pre">calibration.gov.hhs.medicaid.totals.{spending,enrollment}</span></code>: retained for backward compatibility and aggregate benchmarking. Under the historical <span class="math notranslate nohighlight">\(S_s \times c_i / D_s\)</span> calculation, an unreformed one-person household with formula-computed inputs and positive state enrollment evaluated to <span class="math notranslate nohighlight">\(S_s / E_s\)</span> (in multi-person households, other members’ positive indices also entered <code class="docutils literal notranslate"><span class="pre">medicaid_slcsp_state_average_cost_index</span></code> even when only one person was enrolled), whereas reforms that retained the baseline denominator while changing the cost index scaled linearly with the reform index instead.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">medicaid_group</span></code> and the legacy FY 2022–2023 <code class="docutils literal notranslate"><span class="pre">spending/by_eligibility_group/</span></code> and <code class="docutils literal notranslate"><span class="pre">enrollment/</span></code> files: no federal Medicaid cost formula reads <code class="docutils literal notranslate"><span class="pre">medicaid_group</span></code>, while Oregon’s <code class="docutils literal notranslate"><span class="pre">or_healthier_oregon_cost_if_enrolled</span></code> and Washington’s <code class="docutils literal notranslate"><span class="pre">wa_apple_health_cost_if_enrolled</span></code> continue to read those state group files.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">medicaid_group</span></code> and the legacy FY 2022–2024 <code class="docutils literal notranslate"><span class="pre">spending/by_eligibility_group/</span></code> and <code class="docutils literal notranslate"><span class="pre">enrollment/</span></code> files: no federal Medicaid cost formula reads <code class="docutils literal notranslate"><span class="pre">medicaid_group</span></code>, while Oregon’s <code class="docutils literal notranslate"><span class="pre">or_healthier_oregon_cost_if_enrolled</span></code> and Washington’s <code class="docutils literal notranslate"><span class="pre">wa_apple_health_cost_if_enrolled</span></code> continue to read those state group files.</p></li>
 </ul>
 </section>
 <section id="known-limits">
@@ -632,7 +633,7 @@ m_{\text{payer}}(i, t) = \begin{cases}
 <section id="references">
 <h2>References<a class="headerlink" href="#references" title="Link to this heading">¶</a></h2>
 <ol class="arabic simple">
-<li><p>MACPAC. <a class="reference external" href="https://www.macpac.gov/wp-content/uploads/2026/02/MACSTATS_Feb2026_WEB_508.pdf#page=64">MACStats: Medicaid and CHIP Data Book (February 2026), Exhibits 14, 19, 20, 21, and 22</a>.</p></li>
+<li><p>MACPAC. <a class="reference external" href="https://www.macpac.gov/wp-content/uploads/2026/02/MACSTATS_Feb2026_WEB_508.pdf#page=64">MACStats: Medicaid and CHIP Data Book (February 2026), Exhibits 14, 19, 20, 21, and 22</a> and <a class="reference external" href="https://www.macpac.gov/wp-content/uploads/2026/12/MACSTATS_Dec2026_WEB-508.pdf#page=64">(December 2026), the same exhibits</a>.</p></li>
 <li><p>MedPAC and MACPAC. <a class="reference external" href="https://www.macpac.gov/wp-content/uploads/2026/10/Dec25_MedPAC_MACPAC_DualsDataBook-WEB508-FINAL.pdf#page=38">Data Book: Beneficiaries Dually Eligible for Medicare and Medicaid (December 2025), Exhibits 16, 17, 18, 28, and 29</a>.</p></li>
 <li><p>CMS. <a class="reference external" href="https://www.cms.gov/files/zip/nhe-projections-tables.zip">National Health Expenditure Projections 2025–2034, Tables 1 and 17</a>.</p></li>
 <li><p>42 U.S.C. 1396a(a)(25). <a class="reference external" href="https://www.law.cornell.edu/uscode/text/42/1396a#a_25">State plans for medical assistance — third-party liability</a>.</p></li>
