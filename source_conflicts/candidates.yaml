@@ -8432,7 +8432,7 @@ candidates:
     - policyengine_us/variables/gov/states/ct/dol/unemployment_insurance/ct_ui.py
     - policyengine_us/variables/gov/states/ct/dol/unemployment_insurance/ct_ui_meets_requalifying_test.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12957
   state: ruled
   note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The claimant guide and the web page may only be summarizing the rule. The model takes the wages as an input, so ct_ui applies this reading by telling users what to enter. The years start with the guidance checked in December 2026.
 - id: us-ga:medicaid-medically-needy-child-age
