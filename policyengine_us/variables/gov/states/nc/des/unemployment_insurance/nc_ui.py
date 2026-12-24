@@ -67,10 +67,24 @@ class nc_ui(Variable):
       counts as paid once the worker could draw it (04 NCAC 24A .0105(a)(48)).
       This replaces the wages input's own instruction to leave out pay for
       earlier work.
-    - No work since: not settled. Federal law asks a claimant who was paid in
-      the earlier year to have worked since it began (26 U.S.C. § 3304(a)(7)),
-      and the state's text asks only for wages paid. The model does not check
-      for work, so late pay for earlier work can be enough by itself.
+    - No work since: leave the wages and quarters at zero for a claimant who was
+      paid in the earlier year and has done no work of any kind since it began,
+      even if late pay for earlier work would meet the test. That claimant then
+      gets no benefits. The model cannot check for the work itself. Federal law
+      approves a state's law only if, among other things, "an individual who
+      has received compensation during his benefit year is required to have had
+      work since the beginning of such year in order to qualify for
+      compensation in his next benefit year" (26 U.S.C. § 3304(a)(7)). The U.S.
+      Department of Labor says that later pay for earlier work does not meet
+      this, and that back pay, vacation pay, separation pay and disability pay
+      are not work (Unemployment Insurance Program Letter 18-92). The letter is
+      from 1992 and gives an expiration date of March 31, 1994, but the
+      Department's page on this rule still cites it. The state's text asks only
+      for wages paid, though its purpose is benefits "as required by federal
+      law" (G.S. 96-14.1(a)). So refusing that claimant is the model's choice.
+      Any paid work is enough, insured or not, and late pay then counts as
+      above. A claimant whose earlier year paid nothing is not asked for work:
+      enter the wages paid.
     - Quarters: count each calendar quarter in which such wages were paid. A
       quarter only partly between the dates counts if wages were paid in that
       part. The statute does not settle that, so it is the model's choice.
@@ -211,6 +225,8 @@ class nc_ui(Variable):
         "http://reports.oah.state.nc.us/ncac/title%2004%20-%20commerce/chapter%2024%20-%20employment%20security/subchapter%20b/04%20ncac%2024b%20.0105.html",
         # Wages and covered work
         "https://www.law.cornell.edu/uscode/text/26/3304",
+        "https://www.dol.gov/sites/dolgov/files/ETA/advisories/UIPL/1992/uipl_1892.html",
+        "https://oui.doleta.gov/unemploy/pdf/uilaws_doubledip.pdf",
         "https://www.law.cornell.edu/uscode/text/26/3306",
         "https://www.law.cornell.edu/cfr/text/20/616.6",
         "https://www.law.cornell.edu/cfr/text/20/616.8",
