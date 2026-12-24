@@ -43,3 +43,16 @@
   output:
     # 2,818.69 / 13 * .535 = 115.9999 < $116.
     nm_ui_monetarily_eligible: false
+
+# Wages are read as their nearest cent. This amount is $2,363.29 of 2023 wages after the
+# model grew them to 2026. 53.5% x $2,818.69 / 13 = $115.99993, below the $116 minimum.
+- name: Wages with a fraction of a cent, just short of the minimum
+  period: 2026
+  input:
+    state_code: NM
+    nm_ui_high_quarter_wages: 2_818.693359375
+    nm_ui_quarters_with_wages: 2
+    weeks_unemployed: 5
+  output:
+    nm_ui_monetarily_eligible: false
+    nm_ui: 0

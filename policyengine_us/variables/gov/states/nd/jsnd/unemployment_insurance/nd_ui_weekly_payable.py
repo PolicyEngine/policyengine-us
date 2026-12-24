@@ -21,6 +21,7 @@ class nd_ui_weekly_payable(Variable):
         # Work in whole cents before rounding up.
         wba_cents = whole_cents(wba)
         disregard_cents = np.round(p.disregard_rate * wba_cents, 6)
-        reduction_cents = max_(whole_cents(earnings) - disregard_cents, 0)
+        earnings_cents = whole_cents(earnings)
+        reduction_cents = max_(earnings_cents - disregard_cents, 0)
         rounded_benefit = np.ceil(max_(wba_cents - reduction_cents, 0) / 100)
-        return where(earnings < wba, rounded_benefit, 0)
+        return where(earnings_cents < wba_cents, rounded_benefit, 0)
