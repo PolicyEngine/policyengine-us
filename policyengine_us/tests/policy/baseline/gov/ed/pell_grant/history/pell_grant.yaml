@@ -761,3 +761,77 @@
     # The 2023-24 EFC Formula Guide, p. 5, raised the threshold from 27,000 to 29,000.
     pell_grant_efc: [0, 7_000]
     pell_grant: [7_395, 0]
+
+- name: Case 53, Formulas B and C count the student when no dependent is in college.
+  period: 2022
+  input:
+    people:
+      person1: &independent_student
+        cost_of_attending_college: 20_000
+        pell_grant_months_in_school: 9
+        pell_grant_formula: B
+        pell_grant_simplified_formula_applies: false
+        pell_grant_head_allowances: 0
+      person2:
+        <<: *independent_student
+        pell_grant_formula: C
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        pell_grant_primary_income: 100_000
+        pell_grant_head_assets: 0
+        pell_grant_dependents_in_college: 0
+  output:
+    # Formula B: 100,000 x 50% = 50,000. Formula C: the 2022-23 table gives
+    # 3,850 + 1,125 + 1,305 + 1,530 + 1,800 + 47% x 64,500 = 39,925.
+    # Both exceed the 6,206 limit.
+    pell_grant_efc: [50_000, 39_925]
+    pell_grant: [0, 0]
+
+- name: Case 54, the automatic zero test uses whole-dollar income.
+  period: 2023
+  input:
+    people:
+      person1:
+        <<: *automatic_zero_student
+      person2:
+        <<: *automatic_zero_student
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        pell_grant_primary_income: 29_000.40
+      tax_unit2:
+        members: [person2]
+        pell_grant_primary_income: 29_000.50
+  output:
+    # The incomes round to 29,000 and 29,001. The threshold is 29,000.
+    pell_grant_efc: [0, 7_000]
+    pell_grant: [7_395, 0]
+
+- name: Case 55, the student's allowances add whole-dollar lines.
+  period: 2022
+  input:
+    cost_of_attending_college: 20_000
+    pell_grant_months_in_school: 9
+    pell_grant_formula: A
+    pell_grant_simplified_formula_applies: false
+    pell_grant_primary_income: 70_000
+    pell_grant_head_contribution: 6_205
+    pell_grant_head_adjusted_available_income: -0.40
+    pell_grant_dependent_other_allowances: 0.40
+    pell_grant_dependent_available_income: 7_043
+    pell_grant_countable_assets: 0
+  output:
+    # 7,040 + 0 + 0 = 7,040. (7,043 - 7,040) x 50% = 1.50 rounds to 2.
+    pell_grant_dependent_allowances: 7_040
+    pell_grant_efc: 6_207
+    pell_grant: 0
+
+- name: Case 56, the simplified formula income test uses whole-dollar income.
+  period: 2022
+  input:
+    pell_grant_primary_income: 49_999.60
+    receives_snap: true
+  output:
+    # 49,999.60 rounds to 50,000, which is not below the 50,000 limit.
+    pell_grant_simplified_formula_applies: false

@@ -46,7 +46,6 @@ class pell_grant_head_contribution(Variable):
             # them so that a floating-point 0.49999 still rounds up.
             total = np.floor(np.round(total, 2) + 0.5)
             dependents = person.tax_unit("pell_grant_dependents_in_college", period)
-            amount_per_dependent = np.zeros_like(total)
-            mask = dependents > 0
-            amount_per_dependent[mask] = total[mask] / dependents[mask]
-            return amount_per_dependent
+            # The student being assessed is in college, so the number is at
+            # least one even when no dependent counts, as in Formula B.
+            return total / max_(dependents, 1)

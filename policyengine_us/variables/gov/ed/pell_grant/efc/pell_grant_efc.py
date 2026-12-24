@@ -24,6 +24,6 @@ class pell_grant_efc(Variable):
             formula == formula.possible_values.A, np.floor(student + 0.5), 0
         )
         automatic_zero = (formula != formula.possible_values.B) & (
-            head_income <= p.automatic_zero
+            np.floor(head_income + 0.5) <= p.automatic_zero
         )
         return where(automatic_zero, 0, max_(0, head + student))
