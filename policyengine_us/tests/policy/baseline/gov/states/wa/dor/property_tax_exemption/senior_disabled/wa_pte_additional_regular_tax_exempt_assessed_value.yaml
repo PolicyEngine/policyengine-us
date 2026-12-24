@@ -707,7 +707,7 @@
 
 # Reported income describes one assessment year and the frozen valuation one
 # collection year, so neither counts for a later claim until entered for it.
-# In the next five cases King County's Tier 1 ceiling is $60,000 and its Tier 2
+# In the next six cases King County's Tier 1 ceiling is $60,000 and its Tier 2
 # ceiling $72,000. The claimant is 61 at the end of 2023.
 - name: Income reported for 2024 collections doesn't count for 2025, whether positive or zero.
   period: 2025
@@ -802,3 +802,17 @@
       2024: [120_000, 0]
       2025: [0, 90_000]  # $150,000 × 60%
       2026: [0, 0]
+
+- name: A year between two reported years needs its own income report.
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    state_code: {2024: WA, 2025: WA, 2026: WA}
+    county_fips: {2024: "53033", 2025: "53033", 2026: "53033"}
+    wa_pte_assessment_year_age: {2024: 61, 2025: 62, 2026: 63}
+    wa_pte_owner_occupant: {2024: true, 2025: true, 2026: true}
+    wa_pte_reported_combined_disposable_income: {2024: 25_000, 2026: 25_000}
+    wa_pte_assessor_approved_value: {2024: 200_000, 2025: 200_000, 2026: 200_000}
+  output:
+    wa_pte_reported_tier: {2024: 1, 2025: 0, 2026: 1}
+    wa_pte_additional_regular_tax_exempt_assessed_value: {2024: 120_000, 2025: 0, 2026: 120_000}

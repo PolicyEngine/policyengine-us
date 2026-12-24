@@ -8,8 +8,9 @@ def claim_year_report(tax_unit, name, period):
     Core carries an input into later years. The reported income describes one
     assessment year and the valuation one collection year, so a carried figure
     is not a report. A reported zero is, and so is a figure entered for a span
-    of years that includes this one. A formula, which only a reform can give
-    these inputs, calculates the period's own figure and so counts too.
+    of years that includes this one, unless an entry that starts later replaced
+    it. A formula, which only a reform can give these inputs, calculates the
+    period's own figure and so counts too.
     """
     # Read the variable before testing for an input. The test calculates
     # nothing, so without this read a branch that enters the report would keep
