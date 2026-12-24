@@ -78,7 +78,11 @@ class WorkflowTests(unittest.TestCase):
             self.assertNotIn(prohibited, candidate)
         self.assertIn("dist/*.whl", candidate)
         self.assertIn("release-build/receipt.json", candidate)
-        self.assertNotIn("run: uv build", job(pr, "Quick-Feedback"))
+        selective = (ROOT / ".github/actions/selective-tests/action.yaml").read_text()
+        self.assertIn(
+            "uses: ./.github/actions/selective-tests", job(pr, "Quick-Feedback")
+        )
+        self.assertNotIn("uv build", job(pr, "Quick-Feedback") + selective)
         self.assertLess(
             publish.index("python .github/release_build.py"),
             publish.index("pypa/gh-action-pypi-publish"),
