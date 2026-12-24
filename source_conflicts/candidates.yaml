@@ -4169,6 +4169,45 @@ candidates:
     prs: []
   state: unreviewed
   note: PE-US follows the state rule; verify report periods from 2022-10-01 through 2024-09-30.
+- id: us-de:tanf-need-standard-rounding
+  program: tanf
+  years:
+    from: 2027
+    to: 2027
+    type: federal-fiscal
+  question: Is Delaware's TANF standard of need exactly 75% of the federal poverty guideline, or the whole-dollar amount
+    in the DHSS web table, from October 2026 through September 2027?
+  sources:
+  - kind: regulation
+    citation: 16 Del. Admin. Code 4000, sections 4007.2 and 4008, PDF pages 10-11
+    url: https://regulations.delaware.gov/api/AdminCode/title16/4000/e3ad16a9-edc5-4935-a97b-fb9e2ca33b12#page=10
+  - kind: plan
+    citation: Delaware TANF State Plan effective October 1, 2026 through September 30, 2029, PDF page 12 (printed page
+      10)
+    url: https://dhss.delaware.gov/wp-content/uploads/sites/2/2026/10/TANF-State-Plan-2026-2029.pdf#page=12
+  - kind: guidance
+    citation: DHSS TANF web page, Income Limits and Payment Amounts, effective October 1, 2026 through September 30, 2027
+    url: https://dhss.delaware.gov/dss/division-of-social-services/temporary-assistance-for-needy-families-tanf/
+  readings:
+    statute: No statute sets the amount. The State Plan says that the standard of need is 75% of the federal poverty
+      level and that the gross income test uses 185% of it. For four people that is $2,062.50 and $3,815.63.
+    other: The web table lists $2,063 and $3,817 for four people. Its need amounts are $0.50 to $1.50 above the exact
+      percentage, for one to ten people. Section 4008 refers readers to the most recent COLA administrative notice for the current
+      income standards.
+  example: A family of four with $3,816 of monthly gross income passes the table's limit and fails the exact percentage.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/de/dhss/tanf/income/standard_of_need_amount.yaml
+    - policyengine_us/parameters/gov/states/de/dhss/tanf/income/gross_limit_amount.yaml
+    - policyengine_us/variables/gov/states/de/dhss/tanf/de_tanf_standard_of_need.py
+    - policyengine_us/variables/gov/states/de/dhss/tanf/eligibility/de_tanf_gross_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13029
+  state: open
+  note: The model uses the table, which states the amounts that the agency applies, for its sizes and months. It uses the
+    percentages for other months and for more than ten people. The October 2026 COLA administrative notice was not found
+    and may settle the question. An excerpt of the table is in source_conflicts/sources/us-de/.
 - id: us-de:tanf-ten-person-payment-standard
   program: tanf
   years:
