@@ -23,7 +23,7 @@ class medicaid_income_level(Variable):
 def medicaid_income_eligible(
     person, period, parameters, income_limit, *, florida_category=None, chip=False
 ):
-    """Apply one monthly whole-dollar ceiling convention in every state.
+    """Compare income with the state's monthly limit in whole dollars.
 
     With ``chip``, the test uses the CHIP household size and income level,
     which follow the state's CHIP election for a pregnant household member
@@ -59,9 +59,9 @@ def medicaid_income_eligible(
     $2,905, while one round-up of 161% gives $2,904:
     https://dam.assets.ohio.gov/image/upload/benefits.ohio.gov/2026_Medicaid_Standards_Help_Sheet_09012026.pdf#page=1
 
-    Every other state gets the single round-up. That is a modeling
-    approximation, not an assertion that every state rounds identically:
-    against a state that publishes an exact or annual standard (for example,
+    Apart from Florida's published schedule, every other state gets the single
+    round-up. That is a modeling approximation, not an assertion that every
+    state rounds identically: against a state that publishes an exact or annual standard (for example,
     California's DHCS program income eligibility comparison chart,
     https://www.dhcs.ca.gov/services/HACCP/Documents/Program-Income-Eligibility-Comparison2025.pdf#page=1)
     it admits up to $0.99 of monthly income above the exact standard, and it
