@@ -254,3 +254,97 @@
     # 20 USC 1070a(b)(1)(A)(iii): 175 / 100 for a student who is not a parent.
     pell_grant_student_is_parent: [false, false]
     pell_grant_max_fpg_percent_limit: [1.75, 2.25]
+
+- name: A parent whose child the other parent claims gets the maximum Pell Grant
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        is_full_time_college_student: true
+        pell_grant_sai: 8_000
+        cost_of_attending_college: 20_000
+      child:
+        person_id: 2
+        age: 10
+        is_tax_unit_dependent: true
+        parent_1_id: 1
+      other_parent:
+        person_id: 3
+        age: 36
+        is_tax_unit_head: true
+    tax_units:
+      student_unit:
+        members: [student]
+        filing_status:
+          2024: HEAD_OF_HOUSEHOLD
+          2026: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income:
+          2024: 30_000
+          2026: 30_000
+      other_unit:
+        members: [other_parent, child]
+    households:
+      student_home:
+        members: [student, child]
+        state_code:
+          2024: CA
+      other_home:
+        members: [other_parent]
+        state_code:
+          2024: CA
+  output:
+    # 20 USC 1070a(a)(2)(D)(ii) asks whether the student "is a parent", not who
+    # claims the child. (b)(1)(A)(ii): $30,000 is above 1.75 x $15,060 = $26,355
+    # and below 2.25 x $15,060 = $33,885, so the award is the $7,395 maximum.
+    is_parent: [true, false, false]
+    pell_grant_student_is_parent: [true, false, false]
+    pell_grant_max_fpg_percent_limit: [2.25, 2.25, 1.75]
+    pell_grant_eligibility_type: [MAXIMUM, MAXIMUM, MAXIMUM]
+    pell_grant: [7_395, 0, 0]
+
+- name: A student supporting a sibling with recorded parents is not a single parent
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 25
+        is_tax_unit_head: true
+        parent_1_id: 3
+        parent_2_id: 4
+        is_full_time_college_student: true
+        pell_grant_sai: 8_000
+        cost_of_attending_college: 20_000
+      sibling:
+        person_id: 2
+        age: 10
+        is_tax_unit_dependent: true
+        parent_1_id: 3
+        parent_2_id: 4
+    tax_units:
+      tax_unit:
+        members: [student, sibling]
+        filing_status:
+          2024: HEAD_OF_HOUSEHOLD
+          2026: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income:
+          2024: 40_000
+          2026: 40_000
+    households:
+      household:
+        members: [student, sibling]
+        state_code:
+          2024: CA
+  output:
+    # The sibling's recorded parents are not the student. 20 USC
+    # 1070a(b)(1)(A)(iii) and (C)(ii)(III): $40,000 is above
+    # 1.75 x $20,440 = $35,770 and below 2.75 x $20,440 = $56,210. The $8,000
+    # SAI exceeds the $7,395 maximum, leaving the $740 minimum.
+    is_parent: [false, false]
+    pell_grant_student_is_parent: [false, false]
+    pell_grant_max_fpg_percent_limit: [1.75, 2.25]
+    pell_grant_eligibility_type: [MINIMUM, MAXIMUM]
+    pell_grant: [740, 0]

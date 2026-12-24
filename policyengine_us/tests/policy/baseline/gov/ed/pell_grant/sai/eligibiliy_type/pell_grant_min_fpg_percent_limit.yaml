@@ -43,7 +43,7 @@
   output:
     pell_grant_min_fpg_percent_limit: [2.75]
 
-- name: An independent student supporting only a disabled mother is not a parent for minimum Pell.
+- name: An independent single parent supporting a disabled mother qualifies for the minimum Pell Grant.
   period: 2024
   input:
     people:
@@ -74,13 +74,12 @@
   output:
     filing_status: HEAD_OF_HOUSEHOLD
     tax_unit_child_dependents: 0
-    # The student's own child is not in the tax unit, and a parent is not
-    # a child. 20 USC 1070a(b)(1)(C)(ii)(III): 60,000 / 18,310 = 328%,
-    # above the 275% limit for a student who is not a parent.
-    pell_grant_student_is_parent: [false, false]
-    pell_grant_min_fpg_percent_limit: [2.75, 3.25]
-    pell_grant_eligibility_type: [INELIGIBLE, INELIGIBLE]
-    pell_grant: [0, 0]
+    # 60,000 / 18,310 = 328%, above 325% but below 400%. SAI exceeds
+    # the $7,395 maximum, leaving the $740 minimum for the student.
+    pell_grant_student_is_parent: [true, false]
+    pell_grant_min_fpg_percent_limit: [4, 3.25]
+    pell_grant_eligibility_type: [MINIMUM, INELIGIBLE]
+    pell_grant: [740, 0]
 
 - name: Neither a spouse nor a dependent parent makes the student a parent.
   period: 2024
@@ -312,3 +311,66 @@
     # 20 USC 1070a(b)(1)(C)(ii): 350 / 100 for a parent who is not single.
     # The child is younger than the 45-year-old spouse.
     pell_grant_min_fpg_percent_limit: [3.5, 3.5, 2.75]
+
+- name: A parent whose child the other parent claims gets the single-parent minimum Pell limit.
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+      child:
+        person_id: 2
+        age: 10
+        is_tax_unit_dependent: true
+        parent_1_id: 1
+        parent_2_id: 3
+      other_parent:
+        person_id: 3
+        age: 36
+        is_tax_unit_head: true
+    tax_units:
+      student_unit:
+        members: [student]
+        filing_status: HEAD_OF_HOUSEHOLD
+      other_unit:
+        members: [other_parent, child]
+    households:
+      student_home:
+        members: [student, child]
+      other_home:
+        members: [other_parent]
+  output:
+    # 20 USC 1070a(b)(1)(C)(ii): 400 / 100 for a single parent. The other
+    # parent lives apart from the child, so the model doesn't record them as one.
+    is_parent: [true, false, false]
+    pell_grant_student_is_parent: [true, false, false]
+    pell_grant_min_fpg_percent_limit: [4, 3.25, 2.75]
+
+- name: A student supporting a recorded sibling does not get the single-parent minimum Pell limit.
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 25
+        is_tax_unit_head: true
+        parent_1_id: 3
+        parent_2_id: 4
+      sibling:
+        person_id: 2
+        age: 10
+        is_tax_unit_dependent: true
+        parent_1_id: 3
+        parent_2_id: 4
+    tax_units:
+      tax_unit:
+        members: [student, sibling]
+    households:
+      household:
+        members: [student, sibling]
+  output:
+    # 20 USC 1070a(b)(1)(C)(ii)(III): 275 / 100 for a student who is not a parent.
+    pell_grant_student_is_parent: [false, false]
+    pell_grant_min_fpg_percent_limit: [2.75, 3.25]
