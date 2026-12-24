@@ -219,3 +219,25 @@
     # person2: 2.0% of income, claimant pays 40% ($53,180 - $62,059),
     # maximum $2,240. 1,530 - 0.02 x 60,000 = 330; 330 x 0.60 = 198.
     mn_renters_credit: [1_408, 198]
+
+- name: Minnesota 2027 renter credit at the last eligible dollar
+  period: 2027
+  input:
+    state_code: MN
+    mn_renters_credit_eligible: true
+    mn_renters_credit_household_income: 81_899
+    mn_rent_constituting_property_taxes: 3_000
+  output:
+    # DOR 2027 bulletin p. 5: the remaining credit is limited to $280.
+    mn_renters_credit: 280
+
+- name: Minnesota 2027 renter credit at the first ineligible dollar
+  period: 2027
+  input:
+    state_code: MN
+    mn_renters_credit_eligible: true
+    mn_renters_credit_household_income: 81_900
+    mn_rent_constituting_property_taxes: 3_000
+  output:
+    # DOR 2027 bulletin p. 5: the income table ends at $81,900.
+    mn_renters_credit: 0

@@ -34,3 +34,32 @@
     or_rebate_subtraction: 0
     or_federal_tax_liability_subtraction: 0
     or_income_subtractions: 0
+
+- name: Per-person taxable basic income with a dependent subtracts only filer's share in Oregon
+  period: 2025
+  reforms: policyengine_us.reforms.states.oregon.rebate.or_rebate_state_tax_exempt.or_rebate_state_tax_exempt
+  input:
+    gov.contrib.states.or.rebate.state_tax_exempt: true
+    gov.contrib.ubi_center.basic_income.taxable: true
+    gov.contrib.ubi_center.basic_income.amount.person.flat: 1_500
+    people:
+      parent:
+        age: 40
+        employment_income: 50_000
+        is_tax_unit_head: true
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: OR
+  output:
+    basic_income: 3_000
+    filer_basic_income: 1_500
+    adjusted_gross_income: 51_500
+    or_rebate_subtraction: 1_500
+    or_agi: 50_000

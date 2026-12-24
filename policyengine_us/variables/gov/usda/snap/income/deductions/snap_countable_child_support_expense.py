@@ -7,8 +7,8 @@ class snap_countable_child_support_expense(Variable):
     definition_period = MONTH
     label = "SNAP countable child support expense"
     reference = (
-        "https://www.law.cornell.edu/uscode/text/7/2014#e_4",
-        "https://www.law.cornell.edu/cfr/text/7/273.11#c_2_iii",
+        "https://uscode.house.gov/us/usc/t7/s2014/#e-4",
+        "https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(c)(2)(iii)",
     )
     unit = USD
 

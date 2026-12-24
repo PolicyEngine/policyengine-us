@@ -1,0 +1,175 @@
+- name: New York allows the 50% charitable share at exactly $10 million of NYAGI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    ny_agi: 10_000_000
+    charitable_deduction: 100_000
+  output:
+    # $100,000 × 50% = $50,000.
+    ny_itemized_deductions: 50_000
+
+- name: New York allows the 25% charitable share one dollar over $10 million of NYAGI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    ny_agi: 10_000_001
+    charitable_deduction: 100_000
+  output:
+    # $100,000 × 25% = $25,000.
+    ny_itemized_deductions: 25_000
+
+- name: New York keeps the 25% charitable share above $10 million in 2029
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: SINGLE
+    employment_income: 20_000_000
+    charitable_cash_donations_50_pct_orgs: 1_000_000
+  output:
+    # $1,000,000 − ($20,000,000 × 0.5%) = $900,000.
+    charitable_deduction: 900_000
+    # $900,000 × 25% = $225,000.
+    ny_itemized_deductions: 225_000
+
+- name: New York allows the 50% charitable share above $10 million in 2030
+  period: 2030
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: SINGLE
+    employment_income: 20_000_000
+    charitable_cash_donations_50_pct_orgs: 1_000_000
+  output:
+    # $1,000,000 − ($20,000,000 × 0.5%) = $900,000.
+    charitable_deduction: 900_000
+    # $900,000 × 50% = $450,000.
+    ny_itemized_deductions: 450_000
+
+- name: New York keeps the 50% charitable share below $10 million in 2030
+  period: 2030
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    ny_agi: 9_999_999
+    charitable_deduction: 100_000
+  output:
+    # $100,000 × 50% = $50,000.
+    ny_itemized_deductions: 50_000
+
+- name: New York includes the additional deduction for qualifying revoked recipients in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: SINGLE
+    employment_income: 2_000_000
+    charitable_cash_donations_50_pct_orgs: 100_000
+    # Combined gifts after the $10,000 floor total $110,000. The federal
+    # deduction is $90,000, so the additional allowable deduction is $20,000.
+    ny_state_only_charitable_deduction: 20_000
+  output:
+    # $100,000 − ($2,000,000 × 0.5%) = $90,000.
+    charitable_deduction: 90_000
+    # ($90,000 + $20,000) × 50% = $55,000.
+    ny_itemized_deductions: 55_000
+
+- name: New York uses the additional deduction after the federal floor limits combined gifts
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: SINGLE
+    employment_income: 2_000_000
+    charitable_cash_donations_50_pct_orgs: 6_000
+    # $6,000 regular gifts + $20,000 qualifying gifts − $10,000 floor = $16,000.
+    ny_state_only_charitable_deduction: 16_000
+  output:
+    # $6,000 is below the $10,000 federal floor.
+    charitable_deduction: 0
+    # ($0 + $16,000) × 50% = $8,000.
+    ny_itemized_deductions: 8_000
+
+- name: New York applies the 2026 charitable share using federal gifts alone when no adjustment applies
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: SINGLE
+    employment_income: 2_000_000
+    charitable_cash_donations_50_pct_orgs: 100_000
+  output:
+    # ($100,000 − $10,000) × 50% = $45,000.
+    ny_itemized_deductions: 45_000
+
+- name: New York excludes the state-only charitable deduction before 2026
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: SINGLE
+    employment_income: 2_000_000
+    charitable_cash_donations_50_pct_orgs: 100_000
+    ny_state_only_charitable_deduction: 20_000
+  output:
+    # The federal floor and the state-only adjustment both start in 2026.
+    # $100,000 × 50% = $50,000.
+    ny_itemized_deductions: 50_000
+
+- name: New York includes qualifying state-only gifts below the high-income threshold
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    filing_status: SINGLE
+    employment_income: 50_000
+    charitable_cash_donations_50_pct_orgs: 10_000
+    ny_state_only_charitable_deduction: 5_000
+  output:
+    # $10,000 − ($50,000 × 0.5%) = $9,750 federally.
+    charitable_deduction: 9_750
+    # $9,750 + $5,000 = $14,750, with no NY income-based reduction.
+    ny_itemized_deductions: 14_750
+
+- name: New York uses the general worksheet at exactly $1 million of NYAGI
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    ny_agi: 1_000_000
+    charitable_deduction: 100_000
+    ny_itemized_deductions_max: 200_000
+    ny_itemized_deductions_phase_out: 0
+    ny_itemized_deductions_reduction: 100_000
+  output:
+    # The charitable share applies only above $1 million:
+    # $200,000 − $0 − $100,000 = $100,000.
+    ny_itemized_deductions: 100_000
+
+- name: New York allows the 50% charitable share one dollar over $1 million of NYAGI
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    ny_agi: 1_000_001
+    charitable_deduction: 100_000
+    ny_itemized_deductions_max: 200_000
+    ny_itemized_deductions_phase_out: 0
+    ny_itemized_deductions_reduction: 100_000
+  output:
+    # $100,000 × 50% = $50,000.
+    ny_itemized_deductions: 50_000
+
+- name: New York allows the 50% charitable share at exactly $10 million of NYAGI in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    ny_agi: 10_000_000
+    charitable_deduction: 100_000
+  output:
+    # Line 47 takes 50% up to and including $10,000,000:
+    # $100,000 × 50% = $50,000.
+    ny_itemized_deductions: 50_000

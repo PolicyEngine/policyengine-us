@@ -1,0 +1,24 @@
+description: New Jersey requires at least this amount of base-year remuneration for monetary eligibility under the Unemployment Insurance program when a claimant has fewer than the required base weeks.
+
+values:
+  # N.J.S.A. 43:21-4(e)(4)(B): 1,000 times the minimum wage in effect on
+  # October 1 of the year before the benefit year begins, rounded up to a
+  # multiple of $100. NJDOL publishes the amount for benefit years commencing
+  # on or after January 1: 1,000 x $15.13 = $15,130 -> $15,200 (2025);
+  # 1,000 x $15.49 = $15,490 -> $15,500 (2026); 1,000 x $15.92 = $15,920 ->
+  # $16,000 (2027).
+  2025-01-01: 15_200
+  2026-01-01: 15_500
+  2027-01-01: 16_000
+
+metadata:
+  unit: currency-USD
+  period: year
+  label: New Jersey UI alternative earnings amount
+  reference:
+    - title: N.J.S.A. 43:21-4(e)(4)(B)
+      href: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/40032/41225?f=templates$fn=document-frameset.htm
+    - title: NJDOL rate information, contributions, and due dates
+      href: https://www.nj.gov/labor/ea/employer-services/rate-info/
+    - title: NJDOL Division of Unemployment Insurance, Who is eligible for benefits
+      href: https://www.nj.gov/labor/myunemployment/before/about/who/

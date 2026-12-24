@@ -1,0 +1,14 @@
+description: District of Columbia limits total regular benefits to this multiple of the weekly benefit amount under the Unemployment Insurance program.
+
+values:
+  1983-03-15: 26
+
+metadata:
+  unit: /1
+  period: year
+  label: District of Columbia UI maximum benefit weeks
+  reference:
+    - title: D.C. Code § 51-107
+      href: https://code.dccouncil.gov/us/dc/council/code/sections/51-107
+    - title: District of Columbia Department of Employment Services, Information for Claimants
+      href: https://unemployment.dc.gov/node/1544711

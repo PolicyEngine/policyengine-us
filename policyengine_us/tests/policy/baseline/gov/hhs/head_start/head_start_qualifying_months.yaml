@@ -1,0 +1,562 @@
+# Georgia, 2023. The parent's $60,000 of earnings put the family above the
+# poverty line, so only the assistance in each case makes the child
+# categorically eligible. A year of Head Start is worth
+# 195,222,403 / 17,255 = $11,313.96 per child and a year of Early Head Start
+# 94,281,695 / 4,838 = $19,487.74 (the 2022-09-01 funding and enrollment).
+
+- name: SNAP from October gives three months of Head Start.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 60_000
+      child:
+        age: 4
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        tanf: 0
+        snap:
+          2023-01: 0
+          2023-02: 0
+          2023-03: 0
+          2023-04: 0
+          2023-05: 0
+          2023-06: 0
+          2023-07: 0
+          2023-08: 0
+          2023-09: 0
+          2023-10: 100
+          2023-11: 0
+          2023-12: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: GA
+  output:
+    is_head_start_income_eligible: [false, false]
+    is_head_start_eligible: [false, true]
+    head_start_qualifying_months: [3, 3]
+    # 11,313.96 * 3 / 12. The months after SNAP stops still count.
+    head_start: [0, 2_828.49]
+
+- name: SNAP in every month gives the full year.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 60_000
+      child:
+        age: 4
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        tanf: 0
+        snap: 1_200
+    households:
+      household:
+        members: [parent, child]
+        state_code: GA
+  output:
+    head_start_qualifying_months: [12, 12]
+    head_start: [0, 11_313.96]
+
+- name: SSI from July gives six months of Early Head Start.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 60_000
+        ssi:
+          2023-01: 0
+          2023-02: 0
+          2023-03: 0
+          2023-04: 0
+          2023-05: 0
+          2023-06: 0
+          2023-07: 50
+          2023-08: 50
+          2023-09: 50
+          2023-10: 50
+          2023-11: 50
+          2023-12: 50
+      child:
+        age: 1
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        tanf: 0
+        snap: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: GA
+  output:
+    head_start_qualifying_months: [6, 6]
+    # 19,487.74 * 6 / 12.
+    early_head_start: [0, 9_743.87]
+
+- name: Reported TANF receipt from April gives nine months.
+  # The annual categorical eligibility reads reported receipt in December
+  # only, so this case reports it through December.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 60_000
+      child:
+        age: 4
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        tanf: 0
+        snap: 0
+        receives_tanf:
+          2023-01: false
+          2023-02: false
+          2023-03: false
+          2023-04: true
+          2023-05: true
+          2023-06: true
+          2023-07: true
+          2023-08: true
+          2023-09: true
+          2023-10: true
+          2023-11: true
+          2023-12: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: GA
+  output:
+    head_start_qualifying_months: [9, 9]
+    # 11,313.96 * 9 / 12.
+    head_start: [0, 8_485.47]
+
+- name: A negative SNAP amount cannot hide SSI in the same month.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 60_000
+        ssi:
+          2023-01: 0
+          2023-02: 0
+          2023-03: 100
+          2023-04: 0
+          2023-05: 0
+          2023-06: 0
+          2023-07: 0
+          2023-08: 0
+          2023-09: 0
+          2023-10: 0
+          2023-11: 0
+          2023-12: 0
+      child:
+        age: 4
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        tanf: 0
+        snap:
+          2023-01: 0
+          2023-02: 0
+          2023-03: -100
+          2023-04: 0
+          2023-05: 0
+          2023-06: 0
+          2023-07: 0
+          2023-08: 0
+          2023-09: 0
+          2023-10: 50
+          2023-11: 0
+          2023-12: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: GA
+  output:
+    # The year's SNAP and SSI sum to $50, so the child qualifies. SSI counts
+    # from March although SNAP is -$100 that month.
+    is_head_start_eligible: [false, true]
+    head_start_qualifying_months: [10, 10]
+    # 11,313.96 * 10 / 12.
+    head_start: [0, 9_428.30]
+
+- name: Routes the model measures by year cover the whole year.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      income_eligible_child:
+        age: 4
+      homeless_child:
+        age: 4
+      foster_child:
+        age: 4
+        was_in_foster_care: true
+      tanf_child:
+        age: 4
+      tanf_parent:
+        age: 30
+        employment_income: 60_000
+      homeless_parent:
+        age: 30
+        employment_income: 60_000
+      foster_parent:
+        age: 30
+        employment_income: 60_000
+    spm_units:
+      income_unit:
+        members: [income_eligible_child]
+        tanf: 0
+        snap:
+          2023-10: 100
+      homeless_unit:
+        members: [homeless_parent, homeless_child]
+        tanf: 0
+        snap:
+          2023-10: 100
+      foster_unit:
+        members: [foster_parent, foster_child]
+        tanf: 0
+        snap:
+          2023-10: 100
+      tanf_unit:
+        members: [tanf_parent, tanf_child]
+        tanf: 1_000
+        snap:
+          2023-10: 100
+    households:
+      income_household:
+        members: [income_eligible_child]
+        state_code: GA
+      homeless_household:
+        members: [homeless_parent, homeless_child]
+        state_code: GA
+        is_homeless: true
+      foster_household:
+        members: [foster_parent, foster_child]
+        state_code: GA
+      tanf_household:
+        members: [tanf_parent, tanf_child]
+        state_code: GA
+  output:
+    # The foster parent qualifies only through SNAP from October.
+    head_start_qualifying_months: [12, 12, 12, 12, 12, 12, 3]
+    head_start: [11_313.96, 11_313.96, 11_313.96, 11_313.96, 0, 0, 0]
+
+- name: A supplied categorical eligibility covers the whole year.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 60_000
+      child:
+        age: 4
+        is_head_start_categorically_eligible: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        tanf: 0
+        snap:
+          2023-10: 100
+    households:
+      household:
+        members: [parent, child]
+        state_code: GA
+  output:
+    head_start_qualifying_months: [12, 12]
+    head_start: [0, 11_313.96]
+
+- name: A supplied Head Start eligibility keeps the full-year value.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 60_000
+      child:
+        age: 4
+        is_head_start_eligible: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        tanf: 0
+        snap:
+          2023-10: 100
+    households:
+      household:
+        members: [parent, child]
+        state_code: GA
+  output:
+    head_start_qualifying_months: [3, 3]
+    head_start: [0, 11_313.96]
+
+- name: A Georgia row needs no Puerto Rico SNAP when eligibility is supplied.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pr:
+        age: 4
+        is_head_start_eligible: true
+        is_early_head_start_eligible: true
+      ga:
+        age: 30
+        employment_income: 80_000
+        is_head_start_eligible: false
+        is_early_head_start_eligible: false
+    spm_units:
+      pr_unit:
+        members: [pr]
+        tanf: 0
+      ga_unit:
+        members: [ga]
+        tanf: 0
+        receives_snap:
+          2022-10: true
+          2022-11: true
+          2022-12: true
+    households:
+      pr_home:
+        members: [pr]
+        state_code: PR
+      ga_home:
+        members: [ga]
+        state_code: GA
+  output:
+    # Puerto Rico has no SNAP region, so calculating its SNAP raises.
+    # Georgia reports SNAP rather than supplying amounts, which would give
+    # Puerto Rico a supplied zero. The supplied eligibility keeps both
+    # values from the year's funding:
+    # 237,082,753 / 22,245 and 103,643,695 / 6,303 (2021-09-01).
+    head_start: [10_657.80, 0]
+    early_head_start: [16_443.55, 0]
+
+- name: Reported SSI receipt from August gives five months.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 60_000
+        receives_ssi:
+          2023-01: false
+          2023-02: false
+          2023-03: false
+          2023-04: false
+          2023-05: false
+          2023-06: false
+          2023-07: false
+          2023-08: true
+          2023-09: true
+          2023-10: true
+          2023-11: true
+          2023-12: true
+      child:
+        age: 4
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        tanf: 0
+        snap: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: GA
+  output:
+    is_head_start_categorically_eligible: [true, true]
+    head_start_qualifying_months: [5, 5]
+    # 11,313.96 * 5 / 12.
+    head_start: [0, 4_714.15]
+
+- name: Reported TANF receipt in March alone gives no categorical eligibility.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 60_000
+      child:
+        age: 4
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        tanf: 0
+        snap: 0
+        receives_tanf:
+          2023-01: false
+          2023-02: false
+          2023-03: true
+          2023-04: false
+          2023-05: false
+          2023-06: false
+          2023-07: false
+          2023-08: false
+          2023-09: false
+          2023-10: false
+          2023-11: false
+          2023-12: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: GA
+  output:
+    # The annual eligibility reads reported receipt in December only, so
+    # March alone does not qualify the family. Without categorical
+    # eligibility the months cover the year.
+    is_head_start_categorically_eligible: [false, false]
+    head_start_qualifying_months: [12, 12]
+    head_start: [0, 0]
+
+- name: Reported TANF receipt in March counts once SNAP in October qualifies the family.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 60_000
+      child:
+        age: 4
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        tanf: 0
+        snap:
+          2023-01: 0
+          2023-02: 0
+          2023-03: 0
+          2023-04: 0
+          2023-05: 0
+          2023-06: 0
+          2023-07: 0
+          2023-08: 0
+          2023-09: 0
+          2023-10: 100
+          2023-11: 0
+          2023-12: 0
+        receives_tanf:
+          2023-01: false
+          2023-02: false
+          2023-03: true
+          2023-04: false
+          2023-05: false
+          2023-06: false
+          2023-07: false
+          2023-08: false
+          2023-09: false
+          2023-10: false
+          2023-11: false
+          2023-12: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: GA
+  output:
+    # SNAP in October qualifies the family. The months then count from the
+    # first month of any listed assistance, reported TANF in March: ten
+    # months, 11,313.96 * 10 / 12 = 9,428.30 for the child.
+    is_head_start_categorically_eligible: [true, true]
+    head_start_qualifying_months: [10, 10]
+    head_start: [0, 9_428.30]
+
+- name: Supplied months outside zero to twelve count as the nearer bound.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 4
+        head_start_qualifying_months: -1
+      infant:
+        age: 1
+        head_start_qualifying_months: 13
+    households:
+      household:
+        members: [parent, child, infant]
+        state_code: GA
+  output:
+    # Without income the family is income-eligible. -1 months counts as
+    # none and 13 as the year: 19,487.74 for Early Head Start.
+    head_start: [0, 0, 0]
+    early_head_start: [0, 0, 19_487.74]
+
+- name: Supplied months take precedence over a supplied categorical eligibility.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 60_000
+      child:
+        age: 4
+        is_head_start_categorically_eligible: true
+        head_start_qualifying_months: 3
+    households:
+      household:
+        members: [parent, child]
+        state_code: GA
+  output:
+    # 11,313.96 * 3 / 12
+    head_start: [0, 2_828.49]
+
+- name: A person left out of supplied months gets the full year.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 60_000
+      child:
+        age: 4
+        head_start_qualifying_months: 3
+      sibling:
+        age: 4
+    spm_units:
+      spm_unit:
+        members: [parent, child, sibling]
+        tanf: 0
+        snap:
+          2023-01: 0
+          2023-02: 0
+          2023-03: 0
+          2023-04: 0
+          2023-05: 0
+          2023-06: 0
+          2023-07: 0
+          2023-08: 0
+          2023-09: 0
+          2023-10: 100
+          2023-11: 0
+          2023-12: 0
+    households:
+      household:
+        members: [parent, child, sibling]
+        state_code: GA
+  output:
+    # Supplying months for some people supplies them for everyone, and the
+    # people left out get the default of twelve, as on main.
+    head_start_qualifying_months: [12, 3, 12]
+    # 11,313.96 * 3 / 12 and 11,313.96.
+    head_start: [0, 2_828.49, 11_313.96]
