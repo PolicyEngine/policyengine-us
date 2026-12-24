@@ -93,7 +93,6 @@ class nd_ui_monetarily_eligible(Variable):
         most_in_fourth = where(quarters == 4, third_cents, 0)
         wages_left_fit = (
             ui_wage_record_fits(total, high, quarters_with_wages=quarters)
-            & where(quarters >= 2, second_cents > 0, second_cents == 0)
             & where(quarters >= 3, third_cents > 0, third_cents == 0)
             & (second_cents <= high_cents)
             & (third_cents <= second_cents)
