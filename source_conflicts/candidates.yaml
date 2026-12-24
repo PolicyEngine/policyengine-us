@@ -10544,6 +10544,48 @@ candidates:
     dependency condition in the section is (a)(2)(ii)'s, for a spouse on a separate return. COMAR 03.04.02.02B
     assigns the dependent taxpayer filing status and says nothing about the exemption. Main counted the filer, as
     the statute does. The booklet was read for 2025 only.
+- id: us-md:famli-wages-401k-deferrals
+  program: md-famli
+  years:
+    from: 2027
+    type: calendar
+  question: Do an employee's elective 401(k) deferrals count as wages for Maryland Family and Medical Leave Insurance
+    contributions?
+  sources:
+  - kind: statute
+    citation: Md. Code, Lab. & Empl. s. 8-101(aa)(1), (aa)(3)(iv)1, adopted by s. 8.3-101(r)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gle&section=8-101&enactments=false
+  - kind: regulation
+    citation: COMAR 09.32.01.14A(2)(a)
+    url: https://regs.maryland.gov/us/md/exec/comar/09.32.01.14
+  - kind: guidance
+    citation: Maryland Labor, Employer's Quick Reference Guide, Taxable Contributions under IRS Section 125 Cafeteria
+      Plans and 401K plans
+    url: https://labor.maryland.gov/employment/empguide/empguide.pdf#page=19
+  readings:
+    statute: Section 8-101(aa)(3)(iv)1 leaves out of wages "any payment made to or on behalf of an employee" that is
+      "from or to a trust exempt from tax under § 401(a) of the Internal Revenue Code at the time of the payment". A
+      deferral the employer pays into a qualified trust on the employee's behalf is such a payment.
+    other: COMAR 09.32.01.14A(2)(a) leaves out payments "[i]nto a deferred compensation plan that are not deducted from
+      an employee's salary if the employee may withdraw money from the plan only on retirement or separation from employment".
+      A deferral is deducted from salary, so it stays in wages. The guide says "Elective employee contributions and deferrals
+      under IRS section 401k plans are taxable."
+  example: $60,000 of salary with a $4,000 deferral gives a $270 employee contribution under the regulation and guide,
+    versus $252 if the deferral comes out.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/md/tax/payroll/famli/md_famli_taxable_wages.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10674
+  state: open
+  note: The code follows the statute until PolicyEngine rules on the regulation. CONTRIBUTING.md sends a regulation that
+    contradicts its statute to the project lead, so this entry stays open until that ruling. The statute's exclusion turns
+    on who receives the payment and does not carve out salary reductions. 26 U.S.C. 401(k)(2)(A) describes a deferral in
+    the same terms, as an election "to have the employer make payments as contributions to a trust under the plan on behalf
+    of the employee". Federal payroll tax law has the same trust exclusion in 26 U.S.C. 3121(a)(5)(A) and counts deferrals
+    as wages only through a separate rule, 26 U.S.C. 3121(v)(1). Section 8-101(aa) has no such rule. Case 14 of md_famli_taxable_wages.yaml
+    and case 11 of md_employee_famli_contribution.yaml pin the statute reading.
 - id: us-md:meap-garrett-oil-level-four
   program: liheap
   years:
