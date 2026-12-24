@@ -101,6 +101,6 @@
   output:
     # 1.5 x 65,536.03 = 98,304.045: 98,304.04 is short of it and 98,304.05 reaches it.
     # Rounding that to the nearest even cent, or working it out in cents in single
-    # precision, would let the first through. 1.5 x 69,073.91 = 103,610.865 and 1.5 x 43,706.09 = 65,559.135,
-    # each half a cent above the wages.
+    # precision, would let the first through. 1.5 x 69,073.91 = 103,610.865 and 1.5 x
+    # 43,706.09 = 65,559.135, each half a cent above the wages.
     ak_ui_max_weeks: [16, 18, 16, 16]
