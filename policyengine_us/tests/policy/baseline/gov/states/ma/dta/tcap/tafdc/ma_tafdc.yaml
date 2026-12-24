@@ -111,3 +111,89 @@
       2026-09: 1_253
       2026-10: 753
       2026: 9_536 # 12 × $753 + $500
+
+- name: A ward receives $300 monthly survivor income
+  period: 2025-05
+  input: &mixed
+    people: &people
+      parent: {age: {2025: 40}, rent: {2025: 12_000}}
+      child: {age: {2025: 6}}
+      ward: &ward
+        age: {2025: 7}
+        is_tafdc_related_to_head_or_spouse: {2025: false}
+        ma_tcap_gross_unearned_income: 300
+    spm_units:
+      family: {members: &members [parent, child, ward], ma_eaedc_living_arrangement: A}
+    tax_units:
+      family: {members: *members}
+    households:
+      family: {members: *members, state_code: {2025: MA}}
+  output: &two_people
+    # The two-person rent standard less zero countable income.
+    ma_tafdc: 753
+    ma_tafdc_countable_unearned_income: 0
+    ma_eaedc: 0
+
+- name: A ward receives $800 monthly survivor income
+  period: 2025-05
+  input:
+    <<: *mixed
+    people:
+      <<: *people
+      ward: {<<: *ward, ma_tcap_gross_unearned_income: 800}
+  output: *two_people
+
+- name: An 18-year-old student ward heads a separate return
+  period: 2025-05
+  input:
+    <<: *mixed
+    people:
+      <<: *people
+      ward: &student
+        <<: *ward
+        age: {2025: 18}
+        is_in_secondary_school: {2025: true}
+        ma_tcap_gross_unearned_income: 0
+    tax_units: &separate
+      family: {members: [parent, child]}
+      student: {members: [ward]}
+  output: *two_people
+
+- name: A younger ward with an explicit head role stays outside the unit
+  period: 2025-05
+  input:
+    <<: *mixed
+    people:
+      <<: *people
+      ward: {<<: *ward, tax_unit_role_input: {2025: HEAD}}
+    tax_units: *separate
+  output: *two_people
+
+- name: An unrelated student at the upper age limit counts
+  period: 2025-05
+  input:
+    <<: *mixed
+    people:
+      <<: *people
+      ward: {<<: *student, age: {2025: 19}}
+    tax_units: *separate
+  output:
+    # At 19 the student is outside the child exclusion. Three people with rent.
+    ma_tafdc_payment_standard: 901
+
+- name: A ward's earnings and support deduction cannot change the parent's income
+  period: 2025-05
+  input:
+    <<: *mixed
+    people:
+      <<: *people
+      parent: {age: {2025: 40}, rent: {2025: 12_000}, ma_tcap_gross_unearned_income: 100}
+      ward:
+        <<: *ward
+        employment_income_before_lsr: {2025: 24_000}
+        alimony_income: {2025: 3_600}
+  output:
+    # Only the parent's $100 counts. $753 - $100 = $653.
+    ma_tafdc_countable_unearned_income: 100
+    ma_tafdc_earned_income_after_deductions: 0
+    ma_tafdc: 653
