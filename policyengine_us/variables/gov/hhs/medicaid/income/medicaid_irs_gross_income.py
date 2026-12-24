@@ -21,6 +21,20 @@ def magi_dependents(person, period):
     return dependent & ~person.tax_unit.any(mismatch)
 
 
+def one_time_energy_relief(person, period):
+    """Alaska's energy relief in gross income, which Medicaid income leaves out.
+
+    42 CFR 435.603(e)(1): "An amount received as a lump sum is counted as
+    income only in the month received." Alaska pays the relief once, in
+    October, so it doesn't count in the other eleven months. The model has no
+    assessment month, and counting the relief all year would deny people who
+    qualify in those months. The regular dividend recurs every year and stays
+    averaged over twelve months.
+    """
+    # As in gross income, count positive amounts only.
+    return max_(0, person("taxable_ak_energy_relief", period))
+
+
 class medicaid_irs_gross_income(Variable):
     value_type = float
     entity = Person
@@ -30,7 +44,9 @@ class medicaid_irs_gross_income(Variable):
         "Where tax roles agree, dependents "
         "exclude qualified Medicaid waiver payments, include "
         "taxable care benefits, count gains before losses and include the "
-        "Social Security taxable on their own return."
+        "Social Security taxable on their own return. Alaska's energy relief "
+        "counts here, because this test asks who must file a federal return; "
+        "medicaid_adjusted_gross_income_person leaves it out."
     )
     unit = USD
     definition_period = YEAR

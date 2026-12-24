@@ -235,13 +235,26 @@ A payment counts wherever the recipient lives, though the model calculates
 energy relief or a regular dividend for someone who has since moved, the amount
 stays in federal gross income.
 
-## Energy relief in Medicaid income
+## Energy relief in Medicaid and CHIP income
 
-Medicaid's income test starts from federal gross income, so it counts the taxable
-part of energy relief too. The model spreads a year's income evenly over twelve
-months, so it counts one twelfth of the dividend and of the taxable relief each
-month.
+Medicaid and CHIP income leave the energy relief out. [42 CFR §
+435.603(e)(1)](https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec435-603.pdf#page=2)
+says: "An amount received as a lump sum is counted as income only in the month
+received." Alaska calls the 2024 relief a one-time payment and paid it in
+October, so it doesn't count in the other eleven months. The model spreads a
+year's income evenly over twelve months and has no assessment month. Counting
+the relief all year would deny people who qualify in those eleven months. For
+someone assessed in the month of receipt, the model therefore understates
+income.
 
-[42 CFR § 435.603(e)(1)](https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec435-603.pdf#page=2)
-counts a lump sum only in the month received. The model has no receipt month, so
-it doesn't apply that rule to the relief.
+The regular dividend recurs every year, and the model still counts one twelfth
+of it each month.
+
+For example, an Alaskan adult with \$24,400 of wages in 2024 has \$26,102 of
+federal gross income: the wages, a \$1,403.83 dividend and \$298.17 of relief.
+Their Medicaid income is \$25,803.83, under the \$25,968 limit.
+
+The relief still counts in two related tests. A dependent's gross income decides
+whether they must file a federal return, and so whether their income counts for
+the household. The premium tax credit uses the year's modified AGI
+(`aca_magi`).

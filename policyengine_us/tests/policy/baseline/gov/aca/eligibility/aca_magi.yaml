@@ -706,3 +706,64 @@
     medicaid_person_is_required_to_file: [true, true, false, false]
     medicaid_magi: 66_000
     aca_magi: 66_000
+
+- name: The premium tax credit counts Alaska's energy relief, which Medicaid income leaves out
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 40_000
+      child:
+        age: 10
+        taxable_interest_income: 150
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: AK
+  output:
+    taxable_ak_energy_relief: [200, 200]
+    # IRC 36B(d)(2) uses the year's modified AGI: $40,000 + $1,200 for the
+    # parent and $1,200 + $150 for the child, who must file.
+    aca_magi: 42_550
+    # Medicaid leaves out the relief (42 CFR 435.603(e)(1)): 2 x $200 less.
+    medicaid_magi: 42_150
+
+- name: Household income counts the filers' Alaska energy relief and leaves out a child outside the tax family
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person_a:
+        age: 30
+        claimable_as_dependent_on_another_return: true
+        employment_income: 10_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      person_b:
+        age: 30
+        employment_income: 10_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+      child:
+        age: 10
+        taxable_interest_income: 150
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: AK
+  output:
+    is_aca_tax_family_member: [false, true, false]
+    # The filers' $20,000 + 2 x $1,200. The child is not in the family (26 CFR
+    # 1.36B-1(e)(1)), though $1,350 of gross income means the child must file.
+    aca_magi: 22_400
+    # $20,000 + 2 x $1,000 for the filers and $1,150 for the child.
+    medicaid_magi: 23_150
