@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi._ssi_state_supplement import (
+    federal_supplement_payment,
+)
 from policyengine_us.variables.gov.states.mi.mdhhs.ssp._mi_ssp_budget import (
     care_balance,
     has_care_cutoff,
@@ -22,6 +25,7 @@ class mi_ssp_person(Variable):
         "https://mdhhs-pres-prod.michigan.gov/olmweb/ex/RF/Public/RFT/248.pdf#page=2",
         "https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/mi.html",
         "https://secure.ssa.gov/poms.nsf/lnx/0502001010",
+        "https://secure.ssa.gov/poms.nsf/lnx/0502001005",
     )
 
     def formula(person, period, parameters):
@@ -41,17 +45,27 @@ class mi_ssp_person(Variable):
         payment = mi_ssp_person.formula(person, period, parameters)
         category = person("mi_ssp_payment_category", period)
         care = has_care_cutoff(category)
-        individual = person("mi_ssp_individual_amount", period)
-        couple = 2 * person("mi_ssp_couple_amount", period)
+        # RFT 248 publishes whole cents. Restore those cents before
+        # subtracting income, doubling the half-couple rate first.
+        individual = np.round(
+            person("mi_ssp_individual_amount", period).astype(np.float64), 2
+        )
+        couple = np.round(
+            2 * person("mi_ssp_couple_amount", period).astype(np.float64), 2
+        )
         balance = care_balance(person, period, individual, couple)
         payment = where(care, max_(0, balance), payment)
         ssa_administered = care | (category == MISSPLivingArrangement.INSTITUTION)
 
-        federal_amount = person("ssi_amount_if_eligible", period)
-        excess_income = max_(0, -person("uncapped_ssi", period))
-        # Allow half a float32 step at the income used in the subtraction.
-        # Keep the third decimal place before rounding up to cents.
-        income_spacing = np.spacing(federal_amount + excess_income)
-        mills = np.floor((payment.astype(np.float64) + income_spacing / 2) * 1_000)
-        rounded = np.ceil(mills / 10) / 100
+        # SI 02001.010: preserve mills, dropping fourth and later digits.
+        # Allow half a float32 step for the stored income, never for a
+        # positive amount that has already been rounded to cents.
+        income = person("ssi_countable_income_monthly", period)
+        adjusted = payment.astype(np.float64) + np.spacing(income) / 2
+        if period.start.year >= 2026:
+            # The shared minimum parameter starts in January 2026.
+            # A reduced care supplement implies no remaining federal SSI.
+            rounded = federal_supplement_payment(adjusted, parameters, period)
+        else:
+            rounded = np.ceil(np.floor(adjusted * 1_000) / 10) / 100
         return where(ssa_administered & (payment > 0), rounded, payment)

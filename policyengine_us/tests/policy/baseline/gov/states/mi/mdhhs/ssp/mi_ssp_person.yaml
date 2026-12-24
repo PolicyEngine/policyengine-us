@@ -202,3 +202,99 @@
     mi_ssp_eligible: [true, false]
     mi_ssp_person: [87, 0]
     mi_ssp: 87
+
+- name: SSA issues at least one dollar per recipient for a positive combined payment.
+  period: 2026-05
+  input:
+    people:
+      single: {age: {2026: 70}, mi_ssp_living_arrangement: PERSONAL_CARE,
+               ssi_countable_income_monthly: 1151}
+      first: {age: {2026: 70}, mi_ssp_living_arrangement: DOMICILIARY_CARE,
+              ssi_countable_income_monthly: 1080.50}
+      second: {age: {2026: 70}, mi_ssp_living_arrangement: DOMICILIARY_CARE,
+               ssi_countable_income_monthly: 1080.50}
+    marital_units:
+      single_unit: {members: [single]}
+      couple: {members: [first, second]}
+    households:
+      home: {members: [single, first, second], state_code: {2026: MI}}
+  output:
+    # SI 02001.005: 1,151.50 - 1,151 and (2,162 - 2,161) / 2 are each 0.50, raised to 1.
+    mi_ssp_eligible: [true, true, true]
+    mi_ssp_person: [1, 1, 1]
+
+- name: A couple payment ending in one mill per spouse rounds up.
+  period: 2026-05
+  absolute_error_margin: 0.00001
+  input:
+    people:
+      first: {age: {2026: 70}, mi_ssp_living_arrangement: HOME_FOR_AGED,
+              ssi_countable_income_monthly: 1000.809}
+      second: {age: {2026: 70}, mi_ssp_living_arrangement: HOME_FOR_AGED,
+               ssi_countable_income_monthly: 1000.809}
+    marital_units:
+      couple: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: {2026: MI}}
+  output:
+    # SI 02001.010: (1,491 + 855.60) / 2 - 1,000.809 = 172.491, up to 172.50.
+    mi_ssp_person: [172.50, 172.50]
+    mi_ssp: 345
+
+- name: Half a mill per spouse after splitting a joint payment leaves the cent unchanged.
+  period: 2026-05
+  input:
+    people:
+      first: {age: {2026: 70}, mi_ssp_living_arrangement: PERSONAL_CARE,
+              ssi_countable_income_monthly: 1080.4995}
+      second: {age: {2026: 70}, mi_ssp_living_arrangement: PERSONAL_CARE,
+               ssi_countable_income_monthly: 1080.4995}
+    marital_units:
+      couple: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: {2026: MI}}
+  output:
+    # SI 02001.010: (1,491 + 812) / 2 - 1,080.4995 = 71.0005. Drop the fourth digit.
+    mi_ssp_person: [71, 71]
+    mi_ssp: 142
+
+- name: An SSA-administered institutional supplement rounds a half cent up.
+  period: 2026-05
+  absolute_error_margin: 0.00001
+  input:
+    age: {2026: 70}
+    state_code: {2026: MI}
+    ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY
+    ssi_countable_income_monthly: 34.875
+  output:
+    # SI 02001.010: 30 + 7 - 34.875 = 2.125, up to 2.13.
+    mi_ssp_eligible: true
+    mi_ssp_person: 2.13
+
+- name: December before the shared minimum parameter still rounds cents.
+  period: 2025-12
+  input:
+    age: {2025: 70}
+    state_code: {2025: MI}
+    mi_ssp_living_arrangement: PERSONAL_CARE
+    ssi_countable_income_monthly: 1124.005
+  output:
+    # Model boundary: 967 + 157.50 - 1,124.005 = 0.495, rounded to 0.50.
+    mi_ssp_person: 0.50
+
+- name: January minimum applies below one dollar and leaves larger payments alone.
+  period: 2026-01
+  input:
+    people:
+      below: {age: {2026: 70}, mi_ssp_living_arrangement: PERSONAL_CARE, ssi_countable_income_monthly: 1150.51}
+      at: {age: {2026: 70}, mi_ssp_living_arrangement: PERSONAL_CARE, ssi_countable_income_monthly: 1150.50}
+      above: {age: {2026: 70}, mi_ssp_living_arrangement: PERSONAL_CARE, ssi_countable_income_monthly: 1150.49}
+    marital_units:
+      one: {members: [below]}
+      two: {members: [at]}
+      three: {members: [above]}
+    households:
+      home: {members: [below, at, above], state_code: {2026: MI}}
+  output:
+    # SI 02001.005: 994 + 157.50 less income gives 0.99, 1 and 1.01.
+    mi_ssp_person: [1, 1, 1.01]
