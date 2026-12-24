@@ -493,6 +493,7 @@ def create_repeal_state_dependent_exemptions(*, activate=False) -> Reform:
         unit = USD
         definition_period = YEAR
         reference = "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=49188"
+        defined_for = StateCode.KY
 
         def formula(tax_unit, period, parameters):
             fpg = parameters(period).gov.hhs.fpg

@@ -14,6 +14,7 @@ class ky_family_size_tax_credit_threshold(Variable):
     )
     definition_period = YEAR
     reference = "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=49188"
+    defined_for = StateCode.KY
 
     def formula(tax_unit, period, parameters):
         fpg = parameters(period).gov.hhs.fpg

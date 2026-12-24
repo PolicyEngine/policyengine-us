@@ -125,3 +125,37 @@
     ky_family_size_tax_credit_family_size: 3
     ky_family_size_tax_credit_threshold: 26_650
     ky_income_tax: 1_309.20
+
+- name: Spouses who file separate federal returns and a combined Kentucky return are a qualifying married couple; the family size is two.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 12_500
+        is_tax_unit_head: true
+      spouse:
+        age: 40
+        employment_income: 12_500
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: SEPARATE
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: KY
+  output:
+    # KRS 141.066(1)(d) and (1)(e)2: a couple living together who file
+    # separately on a combined return, with no qualifying dependent
+    # children, use the federal poverty level for two.
+    # Each spouse: ($12,500 - $3,270) x 4% = $369.20; the 50% credit leaves
+    # $369.20 for the couple.
+    ky_family_size_tax_credit_family_size: 2
+    ky_family_size_tax_credit_threshold: 21_150
+    ky_income_tax: 369.20
