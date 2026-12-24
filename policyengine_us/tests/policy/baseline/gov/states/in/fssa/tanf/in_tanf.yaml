@@ -508,3 +508,60 @@
     # $2,100 x 25% = $525 > $513, and the caretaker has no earnings.
     in_tanf_eligible: true
     in_tanf: 0
+
+- name: A linked grown child of 20 is not the caretaker
+  period: 2026-01
+  input:
+    people:
+      parent: {person_id: 1, age: 45}
+      older: {person_id: 2, parent_1_id: 1, age: 20, tanf_gross_earned_income: 2_100}
+      child: {person_id: 3, parent_1_id: 1, age: 5}
+    tax_units:
+      t: {members: [parent, older, child]}
+    spm_units:
+      family: {members: [parent, older, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, older, child], state_code: IN}
+  output:
+    # $2,100 x 25% = $525 > $513, and the caretaker has no earnings.
+    in_tanf_minimum_grant_eligible: false
+    in_tanf: 0
+
+- name: A parent living with their spouse and a grandmother is a caretaker
+  period: 2026-11
+  input:
+    people:
+      first: {age: {2026: 40}}
+      second: {age: {2026: 35}, tanf_gross_earned_income: 2_500}
+      grandmother: {age: {2026: 65}}
+      child: {age: {2026: 5}}
+    tax_units:
+      t: {members: [first, second, grandmother, child]}
+    spm_units:
+      family: {members: [first, second, grandmother, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [first, second, grandmother, child], state_code: {2026: IN}}
+  output:
+    # $2,500 x 25% = $625 > $617. Gross income is below the $2,750 guideline.
+    in_tanf: 10
+
+- name: Caretakers in three families without tax units
+  period: 2026-11
+  input:
+    people:
+      p1: {age: {2026: 30}, tanf_gross_earned_income: 1_700}
+      c1: {age: {2026: 5}}
+      p2: {age: {2026: 40}, tanf_gross_earned_income: 1_700}
+      c2: {age: {2026: 5}}
+      p3: {age: {2026: 50}, tanf_gross_earned_income: 1_700}
+      c3: {age: {2026: 5}}
+    spm_units:
+      s1: {members: [p1, c1], is_tanf_enrolled: true}
+      s2: {members: [p2, c2], is_tanf_enrolled: true}
+      s3: {members: [p3, c3], is_tanf_enrolled: true}
+    households:
+      h1: {members: [p1, c1], state_code: {2026: IN}}
+      h2: {members: [p2, c2], state_code: {2026: IN}}
+      h3: {members: [p3, c3], state_code: {2026: IN}}
+  output:
+    in_tanf: [10, 10, 10]
