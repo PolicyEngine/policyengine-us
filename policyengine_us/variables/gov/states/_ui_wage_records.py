@@ -82,7 +82,7 @@ that, float64's own rounding can add a cent. The arithmetic uses Python integers
 so it cannot overflow.
 
 The paragraphs above describe ui_wage_record_fits. The module also has two
-helpers for a state's own wage tests, whole_cents and reaches_multiple. They use
+helpers for a state's own benefit formulas, whole_cents and reaches_multiple. They use
 float64 and allow for no reading error: each amount counts as its nearest whole
 cent, and the comparison is exact on those cents. Their docstrings say what that
 means above $131,072 and for amounts with a fraction of a cent.
@@ -145,7 +145,10 @@ def _read(amount):
 
 
 def whole_cents(amount):
-    """Read stored float32 dollar amounts as float64 whole cents, for comparing wages.
+    """Read stored float32 dollar amounts as float64 whole cents.
+
+    For comparing wages, and before taking a percentage and dropping the cents: in
+    single precision, 4.25% of $6,376.47 comes out as $271, not $270.999975.
 
     Exact for every whole-cent amount below $131,072. Above that, float32 has
     already lost the cents, so the reading can be off by up to the number that
