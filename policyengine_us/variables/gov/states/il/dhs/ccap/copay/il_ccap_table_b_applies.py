@@ -33,7 +33,7 @@ class il_ccap_table_b_applies(Variable):
         duration = person("il_ccap_care_duration", period)
         in_care = eligible_child & (duration != ILCCAPCareDuration.NONE)
         age_period = period.offset(int(min_(p.start_month - month, 0)), MONTH)
-        age = person("monthly_age", age_period)
+        age = person("age_in_month", age_period)
         enrolled_in_school = person("is_in_k12_school", period.this_year)
         school_age = (
             (age >= p.school_age.minimum)

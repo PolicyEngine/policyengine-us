@@ -54,3 +54,44 @@
     count_529_contribution_beneficiaries: 0
   output:
     wi_529_plan_deduction: 0
+
+# Wis. Stat. 71.05(6)(b)32.a: $2,640 per beneficiary in 2026 for a contributor
+# who is married and files separately, which includes a married head of
+# household (2026 Schedule CS instructions, page 1).
+- name: 2026 married head of household is limited to the separate cap
+  period: 2026
+  input:
+    state_code: WI
+    filing_status: HEAD_OF_HOUSEHOLD
+    wi_school_property_tax_credit_marital_status: MARRIED
+    investment_in_529_plan_indv: 6_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    wi_married_head_of_household: true
+    # Smaller of 6,000 and 2,640
+    wi_529_plan_deduction: 2_640
+
+- name: 2026 unmarried head of household takes the full cap
+  period: 2026
+  input:
+    state_code: WI
+    filing_status: HEAD_OF_HOUSEHOLD
+    wi_school_property_tax_credit_marital_status: UNMARRIED
+    investment_in_529_plan_indv: 6_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    wi_married_head_of_household: false
+    # Smaller of 6,000 and 5,280
+    wi_529_plan_deduction: 5_280
+
+- name: 2026 married head of household with two beneficiaries
+  period: 2026
+  input:
+    state_code: WI
+    filing_status: HEAD_OF_HOUSEHOLD
+    wi_school_property_tax_credit_marital_status: MARRIED
+    investment_in_529_plan_indv: 12_000
+    count_529_contribution_beneficiaries: 2
+  output:
+    # Smaller of 12,000 and 2 * 2,640 = 5,280
+    wi_529_plan_deduction: 5_280

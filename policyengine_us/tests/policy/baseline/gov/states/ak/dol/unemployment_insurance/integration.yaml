@@ -1,0 +1,31 @@
+- name: Eligible claimant full benefits
+  period: 2026
+  input: {state_code: AK, ak_ui_base_period_wages: 10_000, ak_ui_high_quarter_wages: 4_000, ak_ui_quarters_with_wages: 3, weeks_unemployed: 10}
+  output: {ak_ui_monetarily_eligible: true, ak_ui_weekly_benefit_amount: 116, ak_ui_max_weeks: 22, ak_ui: 1_044}
+- name: Ineligible claimant
+  period: 2026
+  input: {state_code: AK, ak_ui_base_period_wages: 2_499, ak_ui_high_quarter_wages: 1_250, ak_ui_quarters_with_wages: 2, weeks_unemployed: 10}
+  output: {ak_ui: 0}
+- name: Partial claimant
+  period: 2026
+  input: {state_code: AK, ak_ui_base_period_wages: 10_000, ak_ui_high_quarter_wages: 4_000, ak_ui_quarters_with_wages: 3, ak_ui_gross_weekly_earnings: 170, weeks_unemployed: 10}
+  output: {ak_ui_weekly_payable: 26, ak_ui: 234}
+# HB 302, sections 10 and 11: $30,000 -> $291, plus 2 * $72 = $144, is $435.
+# Ratio 2.5 -> 22 weeks: $435 * 22 = $9,570. 10 - 1 waiting = 9; 9 * $435 = $3,915.
+- name: 2027 claimant with two dependents
+  period: 2027
+  input:
+    people:
+      claimant: {age: 35, ak_ui_base_period_wages: 30_000, ak_ui_high_quarter_wages: 12_000, ak_ui_quarters_with_wages: 3, weeks_unemployed: 10}
+      child1: {age: 4, is_tax_unit_dependent: true}
+      child2: {age: 10, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit: {members: [claimant, child1, child2]}
+    households:
+      household: {members: [claimant, child1, child2], state_code: AK}
+  output:
+    ak_ui_weekly_benefit_amount: [291, 0, 0]
+    ak_ui_dependent_allowance: [144, 0, 0]
+    ak_ui_max_weeks: [22, 0, 0]
+    ak_ui_maximum_benefit_amount: [9_570, 0, 0]
+    ak_ui: [3_915, 0, 0]

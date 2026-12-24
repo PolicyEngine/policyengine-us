@@ -1,0 +1,22 @@
+description: South Carolina divides high quarter wages by this amount to determine the weekly benefit amount under the Unemployment Insurance program.
+
+values:
+  # Half of the average weekly wage (high quarter wages / 13).
+  # The divisor predates the modeled monetary eligibility thresholds.
+  2011-01-01: 26
+
+metadata:
+  unit: /1
+  period: year
+  label: South Carolina UI weekly benefit amount divisor
+  reference:
+    - title: S.C. Code § 41-35-40(A)
+      href: https://www.scstatehouse.gov/code/t41c035.php
+    - title: S.C. Code § 41-27-140
+      href: https://www.scstatehouse.gov/code/t41c027.php
+    - title: 1983 Act No. 62 (S.249), Section 5
+      href: https://www.scstatehouse.gov/sess105_1983-1984/bills/249
+    - title: 2011 archived S.C. Code § 41-27-140
+      href: https://www.scstatehouse.gov/Archives/CodeofLaws2011/t41c027.php
+    - title: South Carolina DEW Claimant Handbook
+      href: https://dew.sc.gov/sites/dew/files/Documents/ClaimantHandbook_Asof9.3.2025.pdf#page=11
