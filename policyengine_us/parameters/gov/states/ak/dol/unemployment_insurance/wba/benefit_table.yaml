@@ -13,7 +13,7 @@ description: Alaska provides this weekly benefit amount based on adjusted base-p
 #   max_amount's 2027 value. Delete them together, because formula_2027 reads
 #   this file. Take "through 2026" out of the min_amount, wage_increment and
 #   benefit_increment descriptions, since the constant step then continues. If
-#   section 11 or 12 is still pending, move its steps to the ak_ui docstring.
+#   section 11 or 12 is still pending, move its steps to ak_ui's notes.
 # - Section 11, the allowance: remove the 2027 value in dependents/amount and
 #   its 2027 test.
 # - Section 12, the yearly increase: no value changes, since it isn't modeled. If
@@ -23,7 +23,25 @@ description: Alaska provides this weekly benefit amount based on adjusted base-p
 #   without section 10, rewrite it without this file. If the register shared
 #   with Axiom already holds it, update that entry, then refresh the pinned copy
 #   and remove or move its markers here in one PR.
-# - Any of them: update the ak_ui docstring and, if this file stays, this comment.
+# - Any of them: update ak_ui's notes and, if this file stays, this comment.
+# - Section 10: in ak_ui_meets_requalifying_test.yaml, delete the three 2028
+#   cases, whose prior amount is the 2027 maximum, and update the 2027 ones.
+#   Without children, the weekly and annual benefits become $370 and $3,330 for
+#   wages of $48,749.99 or more, and $206 and $1,854 for $21,250. Their
+#   maximums change too.
+# - Section 11: in the same file, these change for claimants with children. The
+#   figures are the allowance, weekly payment, maximum and annual benefit.
+#   - 2027, one child: $24, $0, $2,592 and $0.
+#   - 2027, three children: $72, $128, $2,560 and $1,152.
+#   - 2028, one child: $24, $231, $4,158 and $2,079.
+#   - 2028, three children: $72, $279, $5,022 and $2,511.
+#   - 2028, four children: $72, $542, $14,092 and $14,092.
+# - Section 10 or 11: in the same file, the 2027 claimants with four children.
+#   Their weekly benefit amount, allowance, weekly payment, and maximum and
+#   annual benefit, which are equal, become:
+#   - 10 refused, 11 approved: $370, $216, $586 and $15,236;
+#   - 11 refused, 10 approved: $470, $72, $542 and $14,092;
+#   - both refused: $370, $72, $442 and $11,492.
 # - Section 10 or 11: update the 2027 two-dependent case in integration.yaml. Its
 #   weekly benefit, allowance, maximum and annual benefit become:
 #   - 10 refused, 11 approved: $276, $144, $9,240 and $3,780;
