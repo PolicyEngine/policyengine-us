@@ -1,0 +1,102 @@
+# 42 CFR 435.117: a child born to a woman who had Medicaid at the birth stays
+# eligible until age one, whatever the income or household.
+# https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec435-117.pdf
+- name: Only a child under one whose mother had Medicaid at the birth is a deemed newborn
+  period: 2026
+  input:
+    people:
+      newborn: {age: 0, mother_had_medicaid_at_birth: true}
+      eleven_months: {age: 0.92, mother_had_medicaid_at_birth: true}
+      turned_one: {age: 1, mother_had_medicaid_at_birth: true}
+      age_two: {age: 2, mother_had_medicaid_at_birth: true}
+      newborn_without_input: {age: 0}
+    households:
+      household:
+        members: [newborn, eleven_months, turned_one, age_two, newborn_without_input]
+        state_code: OH
+  output:
+    is_deemed_newborn_for_medicaid: [true, true, false, false, false]
+
+# California holds an infant with employer coverage to 213% of the poverty guideline
+# and an uninsured infant to 266%, so 240% is over the first limit only and 500%
+# is over both.
+- name: California infant with employer coverage or income over the limit keeps Medicaid as a deemed newborn
+  period: 2026
+  input:
+    people:
+      insured_deemed: {age: 0, medicaid_income_level: 2.4, has_esi: true, mother_had_medicaid_at_birth: true}
+      insured_not_deemed: {age: 0, medicaid_income_level: 2.4, has_esi: true}
+      over_limit_deemed: {age: 0, medicaid_income_level: 5, mother_had_medicaid_at_birth: true}
+      over_limit_not_deemed: {age: 0, medicaid_income_level: 5}
+    households:
+      household:
+        members: [insured_deemed, insured_not_deemed, over_limit_deemed, over_limit_not_deemed]
+        state_code: CA
+  output:
+    is_infant_for_medicaid: [false, false, false, false]
+    is_medicaid_eligible: [true, false, true, false]
+
+# 2026 poverty guideline for three people: $27,320. $120,000 is 439%, above Ohio's
+# 211% limit for an infant. The infant turns one in 2027.
+- name: Ohio infant over the income limit keeps Medicaid until the year the child turns one
+  period: 2026
+  input:
+    people:
+      parent1:
+        age: {2026: 30, 2027: 31}
+        employment_income: {2026: 120_000, 2027: 120_000}
+      parent2:
+        age: {2026: 30, 2027: 31}
+      child:
+        age: {2026: 0, 2027: 1}
+        has_esi: {2026: true, 2027: true}
+        mother_had_medicaid_at_birth: {2026: true, 2027: true}
+    marital_units:
+      parents: {members: [parent1, parent2]}
+      child_unit: {members: [child]}
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child]
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: {2026: OH, 2027: OH}
+  output:
+    is_medicaid_eligible:
+      2026: [false, false, true]
+      2027: [false, false, false]
+
+# Pennsylvania covers infants in Medicaid to 220% of the poverty guideline and
+# children in separate CHIP to 319%. CHIP excludes a child eligible for Medicaid.
+# Deemed newborns are in the child spending group at the regular federal match.
+- name: Pennsylvania deemed newborn between the Medicaid and CHIP limits has Medicaid, not CHIP
+  period: 2026
+  input:
+    people:
+      deemed: {age: 0, medicaid_income_level: 2.5, mother_had_medicaid_at_birth: true}
+      not_deemed: {age: 0, medicaid_income_level: 2.5}
+    households:
+      household:
+        members: [deemed, not_deemed]
+        state_code: PA
+  output:
+    medicaid_category: [INFANT, NONE]
+    medicaid_group: [CHILD, NONE]
+    is_medicaid_eligible: [true, false]
+    is_chip_eligible_child: [false, true]
+
+- name: SSI recipient who is also a deemed newborn stays in the SSI category
+  period: 2026
+  input:
+    people:
+      ssi_recipient: {age: 0, is_ssi_recipient_for_medicaid: true, mother_had_medicaid_at_birth: true}
+      no_ssi: {age: 0, medicaid_income_level: 5, is_ssi_recipient_for_medicaid: false, mother_had_medicaid_at_birth: true}
+    households:
+      household:
+        members: [ssi_recipient, no_ssi]
+        state_code: OH
+  output:
+    medicaid_category: [SSI_RECIPIENT, INFANT]
