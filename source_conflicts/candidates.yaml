@@ -36470,6 +36470,39 @@ candidates:
     prs: []
   state: unreviewed
   note: The code follows Montana's list, because the statute doesn't say which federal taxes count. The 2018 and 2019 lists start from Form 1040 lines 11 and 12b, which already take in Schedule 2, but they also list the alternative minimum tax from Schedule 2, so the code reads those lines as the tax before Schedule 2 is added; otherwise that tax would count twice. The 2017 instructions have no list. The code treats 2017 the same way because the statute's words are the same.
+- id: us-il:ccap-renewal-income-limits
+  program: ccap
+  years:
+    from: 2025
+    type: calendar
+  question: Do copay chart renewal bands extend Illinois CCAP eligibility or renewal duration beyond the income guidelines?
+  sources:
+  - kind: statute
+    citation: Pub. L. 113-186, section 10, 128 Stat. 2000 (PDF page 30)
+    url: https://www.govinfo.gov/content/pkg/PLAW-113publ186/pdf/PLAW-113publ186.pdf#page=30
+  - kind: manual
+    citation: IDHS 01.02.01, July 2025, sizes eight and nine
+    url: https://www.dhs.state.il.us/page.aspx?item=173299
+  - kind: form
+    citation: IDHS July 2025 parent copayment chart, Table A, page 4
+    url: https://www.dhs.state.il.us/OneNetLibrary/27897/documents/Forms/443455B%20CCAP%20Income%20and%20Copay%20Chart%20Eff%207.1.25.pdf#page=4
+  - kind: manual
+    citation: IDHS 01.02.01, July 2026, size ten
+    url: https://www.dhs.state.il.us/page.aspx?item=178315
+  - kind: form
+    citation: IDEC July 2026 parent copayment chart, Table A page 4 and Table B page 7
+    url: https://idec.illinois.gov/content/dam/soi/en/web/idec/documents/pages/ccap-for-providers/IL444-3455B%20DEC%20-%20Important%20Parent%20Co-Payment%20Information%207.1.26.pdf#page=7
+  readings:
+    statute: The federal ceiling is 85% of size-adjusted SMI. The July 2026 manual and Table A list $13,070 for ten. The July 2025 manual limits twelve-month renewals to $11,733 for eight and $11,930 for nine.
+    other: July 2026 Table B labels income through $13,343 for ten as eligible for twelve months. July 2025 Table A gives twelve months through $11,939 for eight and $12,198 for nine.
+  example: At $13,071 in September 2026 the monthly screen follows the manual and rejects a family of ten even though Table B lists a $469.50 copay. The model does not determine renewal duration.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/il/dhs/ccap/eligibility/il_ccap_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11598
+  state: unreviewed
 - id: us-vt:renter-credit-2025-proration-and-cap
   program: renter-credit
   years:
