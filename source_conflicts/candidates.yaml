@@ -14421,7 +14421,7 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/states/mt/dli/unemployment_insurance/mt_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/mt/dli/unemployment_insurance/mt_ui_meets_base_period_test.py
     - policyengine_us/parameters/gov/states/mt/dli/unemployment_insurance/eligibility/min_bpw_aaw_share.yaml
     - policyengine_us/parameters/gov/states/mt/dli/unemployment_insurance/eligibility/alternative_bpw_aaw_share.yaml
     prs:
@@ -14465,7 +14465,7 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/mt/dli/unemployment_insurance/mt_ui_base_period_wages.py
-    - policyengine_us/variables/gov/states/mt/dli/unemployment_insurance/mt_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/mt/dli/unemployment_insurance/mt_ui_meets_base_period_test.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12140
   state: open
@@ -35430,6 +35430,68 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11419
   state: ruled
+- id: us-mt:ui-requalifying-new-job
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: Must the work that Montana requires before it pays benefits in a later benefit year be in a new job, or does pay from a covered job that never stopped count?
+  sources:
+  - kind: statute
+    citation: MCA 39-51-2107
+    url: https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0210/section_0070/0390-0510-0210-0070.html
+  - kind: regulation
+    citation: ARM 24.40.101(35), definition of separation
+    url: https://rules.mt.gov/browse/collections/aec52c46-128e-4279-9068-8af5d5432d74/policies/3503f07e-7d8c-4860-a2d5-a7730bff59cd
+  - kind: guidance
+    citation: Montana DLI, Claimant Handbook (PDF dated February 26, 2026), "Double-Dip", PDF page 9
+    url: https://uid.dli.mt.gov/_docs/claims-processing/claimant-handbook.pdf#page=9
+  - kind: guidance
+    citation: Montana DLI, Claimant Handbook (April 2021), PDF page 9
+    url: https://uid.dli.mt.gov/Portals/55/Documents/Claims-Processing/dli-uid-cl001.pdf#page=9
+  readings:
+    statute: It counts. The claimant must "perform services for remuneration following the initial separation from employment in the previous benefit year", and the services "must constitute employment as defined in 39-51-203 and 39-51-204". The section asks for covered work after the separation, not for a new employer. ARM 24.40.101(35) defines a separation as "any reduction in an employee's hours of insured employment for a particular employer", so a claimant can have one and keep working.
+    other: 'It does not count, as the words of the handbook read: "You cannot collect benefits on a new claim if you have not had a new job since the initial separation from work on the prior year''s claim. You cannot file for two consecutive years without a new job." The April 2021 edition has the same two sentences.'
+  example: 'All jobs are covered by Montana''s law, and pay comes in the month worked. A claimant''s main job paid $9,000 in October to December 2024 and $6,000 in January and February 2025, and ended on February 28, 2025. A second job has paid $900 a month since October 2024 and never stopped. The claimant claimed for the week of Sunday, March 2, 2025, was paid partial benefits in that benefit year, and did no other work. The second job ends on February 27, 2026, and a new claim is for the week of Sunday, March 1, 2026. Its base period, October 2024 to September 2025, holds $11,700, $8,700, $2,700 and $2,700, or $25,800. The weekly benefit amount is 1.9% × $20,400 = $387.60, rounded down to $387. The claimant needs the lesser of 3/13 × $11,700 = $2,700 and 6 × $387 = $2,322, and the second job paid 12 × $900 = $10,800 after the main job ended. The claimant is then out of work for 10 weeks with no earnings. Under the statute the claimant gets 9 × $387 = $3,483. Under the handbook''s words the claimant gets nothing.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/dli/unemployment_insurance/mt_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12968
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The handbook may only be summarizing the rule. The model takes the wages as an input, so mt_ui applies this reading by telling users what to enter. The years start with the first year the model computes. mt_ui_meets_requalifying_test.yaml Case 23 is this example.
+- id: us-mt:ui-requalifying-start-date
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: From what point does pay count toward the wages that Montana requires before it pays benefits in a later benefit year, the claimant's separation from work or the beginning of the earlier benefit year?
+  sources:
+  - kind: statute
+    citation: MCA 39-51-2107
+    url: https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0210/section_0070/0390-0510-0210-0070.html
+  - kind: statute
+    citation: Montana HB 726 (1991), Sec. 29, amending 39-51-2107, and Sec. 33, effective July 1, 1991, PDF pages 147-148
+    url: https://courts.mt.gov/external/leg/bills/1991/house/HB726.pdf#page=147
+  - kind: agency-practice
+    citation: U.S. Department of Labor, 2023 Comparison of State Unemployment Insurance Laws, Table 3-4, printed page 3-8, Montana row
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/monetary.pdf#page=8
+  - kind: agency-practice
+    citation: Montana Unemployment Insurance Appeals Board, agenda for January 21, 2026, issue 3 of the item on 39-51-2107, PDF page 3
+    url: https://uid.dli.mt.gov/_docs/news/January-21-2026-UIAB-Web-Agenda.v2.pdf#page=3
+  readings:
+    statute: The separation. The claimant must "perform services for remuneration following the initial separation from employment in the previous benefit year". The 1991 act struck "after the beginning of that year" and put those words in its place.
+    other: The beginning of the earlier benefit year. The Department of Labor's table lists Montana's wages, "6 x WBA; or 3/13th of HQW, whichever is less", under "Subsequent to Beginning of Preceding Benefit Year", and the text above it says "Federal law requires that an individual must have worked since the beginning of one benefit year in order to qualify for benefits in the next benefit year." The Appeals Board's agenda speaks of services "following a claim for benefits in a prior year", in stating an issue and not in a ruling.
+  example: 'All jobs are covered by Montana''s law, and pay comes in the month worked. A claimant''s main job paid $4,500 in October to December 2024 and ended on December 31, 2024. A second job paid $1,500 a month from October 2024 to March 2025. The claimant claimed for the week of Sunday, March 2, 2025, was paid benefits in that benefit year, did no work after March 2025, and files a new claim for the week of Sunday, March 1, 2026. Its base period, October 2024 to September 2025, holds $9,000, $4,500, $0 and $0, or $13,500, which meets 1.5 × $9,000. The weekly benefit amount is 1.9% × $13,500 = $256.50, rounded down to $256. The claimant needs the lesser of 3/13 × $9,000 = $2,076.93 and 6 × $256 = $1,536. The claimant is then out of work for 10 weeks with no earnings. Counting from the end of the main job, pay is 3 × $1,500 = $4,500, and the claimant gets 9 × $256 = $2,304. Counting from the beginning of the earlier benefit year, pay is at most $1,500, and the claimant gets nothing.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/dli/unemployment_insurance/mt_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12968
+  state: unreviewed
+  note: The statute-first rule in CONTRIBUTING.md settles that the count starts at a separation and not with the benefit year. It does not settle which separation is the "initial" one. The model counts from the first job loss or cut in hours that the earlier claim was based on. The words "in the previous benefit year" could also mean the first one after that year began, here the end of the second job, and then the claimant in the example would get nothing. DLI's handbook speaks of "the initial separation from work on the prior year's claim", which supports the model's choice. The Montana row reads the same in substance in the 2016 and 2023 editions; no later edition was read. Section 39-51-2107 does not state the federal requirement that the 2023 edition describes, and the model does not check it. The claimant in the example meets it, having worked in March 2025 after the earlier benefit year began. The model takes the wages as an input, so mt_ui applies this reading by telling users what to enter. The years start with the first year the model computes. mt_ui_meets_requalifying_test.yaml Case 24 is this example.
 - id: us-ri:ri-works-earned-income-disregard-unit
   program: tanf
   years:
