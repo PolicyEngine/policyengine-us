@@ -1,1 +1,1 @@
-Model Georgia’s reduced-price school meal copay waivers by student and meal when school coverage is confirmed, using the January USDA income cutoff in 2025 through 2027.
+Covered both reduced-price school meal copays statewide in Georgia from July 2024 through June 2027, as the state budget pays them.
