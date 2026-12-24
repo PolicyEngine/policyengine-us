@@ -108,3 +108,23 @@
     wa_ui_second_high_quarter_wages: 30_000
   output:
     wa_ui_weekly_benefit_amount: 1_152
+
+# 3.85% x $10,389.61 = $399.999985, rounded down to $399. It is above the $366 minimum.
+- name: Weekly benefit just below a whole dollar rounds down
+  period: 2026
+  input:
+    state_code: WA
+    wa_ui_high_quarter_wages: 10_389.61
+    wa_ui_second_high_quarter_wages: 10_389.61
+  output:
+    wa_ui_weekly_benefit_amount: 399
+
+# 3.85% x ($10,935.07 + $10,935.06) / 2 = $421.0000025, rounded down to $421.
+- name: Weekly benefit just above a whole dollar keeps it
+  period: 2026
+  input:
+    state_code: WA
+    wa_ui_high_quarter_wages: 10_935.07
+    wa_ui_second_high_quarter_wages: 10_935.06
+  output:
+    wa_ui_weekly_benefit_amount: 421
