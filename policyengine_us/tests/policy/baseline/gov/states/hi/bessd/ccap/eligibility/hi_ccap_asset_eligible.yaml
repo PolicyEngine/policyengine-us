@@ -100,7 +100,7 @@
 - name: A certification carries its asset assessment across January
   period: 2026
   input:
-    state_code: HI
+    state_code: {2025: HI, 2026: HI}
     spm_unit_assets: {2025: 999999, 2026: 1000000}
     hi_ccap_eligibility_determination_date:
       2026-01: "2025-10-01"
