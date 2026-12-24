@@ -1,3 +1,15 @@
+## [2.268.0] - 2026-12-24
+
+### Added
+
+- Apply Connecticut's requalifying wage test for a later unemployment insurance benefit year.
+- Apply Kentucky's requalifying wage test for a later unemployment insurance benefit year.
+
+### Fixed
+
+- Fixed Kentucky unemployment insurance weekly benefit amounts that came out $1 too high at a few base-period wage amounts.
+
+
 ## [2.267.0] - 2026-12-24
 
 ### Added
