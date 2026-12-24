@@ -121,3 +121,15 @@
     # $4,999.9966 counts as $5,000.00: 0.04 * $5,000 = $200. $4,999.994 counts as
     # $4,999.99: 0.04 * $4,999.99 = $199.9996, rounded down to $199.
     wy_ui_weekly_benefit_amount: [200, 199]
+
+- name: Four percent of the high quarter at a whole dollar and just below one
+  period: 2026
+  input:
+    state_code: [WY, WY, WY, WY]
+    wy_ui_high_quarter_wages: [1_425, 1_424.99, 1_650, 3_374.9949]
+  output:
+    # 0.04 * $1,425 = $57, and 0.04 * $1,424.99 = $56.9996, rounded down to $56.
+    # 0.04 * $1,650 = $66. Single precision puts $57 just below the whole dollar.
+    # $3,195.07 of 2026 wages grows to about $3,374.9949 in 2028. It counts as $3,374.99:
+    # 0.04 * $3,374.99 = $134.9996, rounded down to $134.
+    wy_ui_weekly_benefit_amount: [57, 56, 66, 134]

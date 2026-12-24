@@ -356,3 +356,44 @@
     # WBA = 0.04 x 6,825 = 273; 8 x 273 = 2,184. $2,183.996 counts as $2,184.00 and
     # $2,183.994 as $2,183.99.
     wy_ui_monetarily_eligible: [true, false]
+
+- name: Base-period wages above $65,536 at 1.4 times the high quarter and a cent below
+  period: 2026
+  input:
+    state_code: [WY, WY, WY, WY]
+    wy_ui_high_quarter_wages: [65_599.23, 65_599.23, 46_899, 46_899]
+    wy_ui_base_period_wages: [91_838.92, 91_838.93, 65_658.59, 65_658.60]
+  output:
+    # 1.4 * $65,599.23 = $91,838.922, which is not rounded down: $91,838.92 falls short
+    # and $91,838.93 reaches it. 1.4 * $46,899 = $65,658.60, a cent above $65,658.59.
+    wy_ui_monetarily_eligible: [false, true, false, true]
+
+- name: Repeat claimants at, below and above eight times the weekly amount
+  period: 2026
+  input:
+    state_code: [WY, WY, WY, WY]
+    wy_ui_high_quarter_wages: [1_580, 1_580, 27_994.60, 3_815]
+    wy_ui_base_period_wages: [5_000, 5_000, 50_000, 8_000]
+    wy_ui_received_benefits_in_prior_benefit_year: [true, true, true, false]
+    wy_ui_wages_since_prior_benefit_year: [504, 503.99, 5_312, 1_216]
+  output:
+    # WBA = floor(0.04 * $1,580 = $63.20) = $63; 8 * $63 = $504, met by $504 but not by
+    # $503.99. 0.04 * $27,994.60 = $1,119.78, capped at $651; 8 * $651 = $5,208 < $5,312.
+    # The last claimant had no earlier benefits, so the test does not apply, though
+    # 8 * $152 = $1,216 is met.
+    wy_ui_monetarily_eligible: [true, false, true, true]
+
+- name: Repeat claimants at eight times the 2027 maximum and with a fraction of a cent
+  period: 2027
+  input:
+    state_code: [WY, WY, WY]
+    wy_ui_high_quarter_wages: [20_000, 20_000, 10_150.8545]
+    wy_ui_base_period_wages: [40_000, 40_000, 17_768.12]
+    wy_ui_received_benefits_in_prior_benefit_year: [true, true, true]
+    wy_ui_wages_since_prior_benefit_year: [5_367.99, 5_368, 3_247.9949]
+  output:
+    # 0.04 * $20,000 = $800, capped at the $671 in force on January 1, 2027:
+    # 8 * $671 = $5,368. The last claimant's 2026 amounts of $9,844 and $3,149.81 grow to
+    # these in 2027. WBA = floor(0.04 * $10,150.85 = $406.03) = $406; 8 * $406 = $3,248,
+    # and $3,247.9949 counts as $3,247.99.
+    wy_ui_monetarily_eligible: [false, true, false]

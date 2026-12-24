@@ -181,3 +181,16 @@
     pa_ui_gross_weekly_earnings: [183.005, 183.004]
   output:
     pa_ui_weekly_compensation: [200, 201]
+
+# § 404(a)(1): a rate below $68 is ineligible. Highest quarterly wages of $1,000 are below
+# the table. 50% x $120 = $60, so nothing is paid; 50% x $136 = $68, which needs $2,718.
+- name: Fifty percent rate below and at the $68 minimum
+  period: 2026
+  input:
+    state_code: [PA, PA]
+    pa_ui_high_quarter_wages: [1_000, 1_000]
+    pa_ui_base_period_wages: [3_000, 3_000]
+    pa_ui_full_time_weekly_wage: [120, 136]
+    pa_ui_credit_weeks: [18, 18]
+  output:
+    pa_ui_weekly_compensation: [0, 68]

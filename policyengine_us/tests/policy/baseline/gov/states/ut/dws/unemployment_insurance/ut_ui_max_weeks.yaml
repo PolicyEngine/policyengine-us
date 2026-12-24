@@ -66,3 +66,16 @@
     # .27 x 72,222.23 = 19,500.0021 -> 19,500; 19,500 / 750 = 26.
     # .27 x 72,222.22 = 19,499.9994 -> 19,499; 19,499 / 750 = 25.99 -> 25.
     ut_ui_max_weeks: [26, 25]
+
+- name: Wages with cents one cent short of a whole number of weeks
+  period: 2026
+  input:
+    state_code: [UT, UT]
+    ut_ui_high_quarter_wages: [4_961, 4_961]
+    ut_ui_base_period_wages: [8_907.40, 8_907.41]
+    ut_ui_quarters_with_wages: [2, 2]
+  output:
+    # WBA = floor(4,961 / 26) - 5 = 190 - 5 = 185; 13 x 185 = 2,405.
+    # .27 x 8,907.40 = 2,404.998 -> 2,404; 2,404 / 185 = 12.99 -> 12.
+    # .27 x 8,907.41 = 2,405.0007 -> 2,405; 2,405 / 185 = 13.
+    ut_ui_max_weeks: [12, 13]
