@@ -24,15 +24,15 @@ class me_tanf_eligible(Variable):
         )
         # The federal age test counts anyone aged 18 in secondary school as a
         # child. Under 10-144 C.M.R. Ch. 331, Ch. II, Section A(2)(b), a
-        # part-time student isn't one, so that student alone doesn't qualify
-        # the family.
+        # part-time student isn't one, so such a student can't qualify a unit
+        # that has no Maine dependent child and nobody pregnant.
         person = spm_unit.members
         federal_child = person("is_person_demographic_tanf_eligible", period)
         maine_child = person("me_tanf_is_dependent_child", period) | person(
             "is_pregnant", period.this_year
         )
         only_part_time_students = spm_unit.any(federal_child) & ~spm_unit.any(
-            federal_child & maine_child
+            maine_child
         )
         # When everyone receives SSI, nobody is left to assist.
         has_members = spm_unit("me_tanf_assistance_unit_size", period) > 0

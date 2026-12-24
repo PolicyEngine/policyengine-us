@@ -35041,3 +35041,28 @@ candidates:
     prs: []
   state: unreviewed
   note: The code follows Montana's list, because the statute doesn't say which federal taxes count. The 2018 and 2019 lists start from Form 1040 lines 11 and 12b, which already take in Schedule 2, but they also list the alternative minimum tax from Schedule 2, so the code reads those lines as the tax before Schedule 2 is added; otherwise that tax would count twice. The 2017 instructions have no list. The code treats 2017 the same way because the statute's words are the same.
+- id: us-me:tanf-secondary-student-age-limit
+  program: tanf
+  years:
+    from: 1997
+    type: calendar
+  question: Does Maine's TANF extension for full-time secondary students include a student who is already 21, or end on the 21st birthday?
+  sources:
+  - kind: statute
+    citation: 22 M.R.S. section 3762(3)(B)(4) (PDF page 3)
+    url: https://legislature.maine.gov/statutes/22/title22sec3762.pdf#page=3
+  - kind: regulation
+    citation: 10-144 C.M.R. chapter 331, Chapter II, section A(2)(c) (PDF page 2)
+    url: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2025-07/TANF%20124A%20Rule%20Pages%20%28Clean%29_0.pdf#page=2
+  readings:
+    statute: Covers "needy children, 19 to 21 years of age, who are in full-time attendance in secondary school", which could take in a student aged 21.
+    other: Such a student may receive assistance "until they graduate or become 21 years old, whichever comes first".
+  example: In October 2026 a caretaker on SSI lives with a child aged 8 and a full-time secondary student aged 21, with no other income. The maximum grant is $705 if the student is an adult in the unit and $509 on the child-only chart if the student is a child.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/me/dhhs/tanf/dependent_child_age_limit/student.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11104
+  state: unreviewed
+  note: The code ends the extension at the 21st birthday, as the rule does, because the statute's words don't settle whether age 21 is included. Both quotations come from reviews of pull request 11104. The sources still need capturing and checking.

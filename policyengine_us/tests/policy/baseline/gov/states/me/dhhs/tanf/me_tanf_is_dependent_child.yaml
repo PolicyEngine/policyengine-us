@@ -66,3 +66,18 @@
       - - {name: is_full_time_student, min: 0, max: 1, count: 2, period: 2026}
   output:
     me_tanf_is_dependent_child: {2026-10: [false, true, true, true]}
+
+- name: Case 4, one person's answer leaves another's default alone at 19.
+  period: 2026
+  input:
+    people:
+      # In a K-12 school, so full time by default
+      not_given: {age: 19, is_in_secondary_school: true, is_in_k12_school: true}
+      part_time: {age: 19, is_in_secondary_school: true, is_in_k12_school: true, is_full_time_student: false}
+      younger_child: {age: 8, is_full_time_student: true}
+    households:
+      household:
+        members: [not_given, part_time, younger_child]
+        state_code: ME
+  output:
+    me_tanf_is_dependent_child: {2026-10: [true, false, true]}

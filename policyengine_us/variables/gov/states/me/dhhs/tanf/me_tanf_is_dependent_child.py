@@ -27,12 +27,12 @@ def _entered(person, name, year):
     nobody = person.filled_array(False)
     if not has_input_for_period(simulation, name, year):
         return nobody
-    situation = (
-        getattr(simulation, "situation_input", None)
-        or getattr(simulation, "_ltss_builder_input", None)
-        or {}
-    )
-    records = situation.get("people")
+    # A situation can give a single "person". The builder's copy has "people".
+    for source in ("situation_input", "_ltss_builder_input"):
+        situation = getattr(simulation, source, None) or {}
+        records = situation.get("people")
+        if records:
+            break
     if not records or person.count % len(records):
         return nobody
     default_period = (
@@ -65,14 +65,18 @@ class me_tanf_is_dependent_child(Variable):
         limit = p.states.me.dhhs.tanf.dependent_child_age_limit
         year = period.this_year
         age = person("age", year)
-        # A student must attend full time from age 18. When a person's record
-        # doesn't say, is_full_time_student is false from that age. The
-        # federal age test in is_person_demographic_tanf_eligible counts
-        # anyone under 19 in secondary school as a child without it, so this
-        # does too, unless the record says the person isn't full time.
-        assumed_full_time = (
-            age < p.hhs.tanf.cash.eligibility.age_limit.student
-        ) & ~_entered(person, "is_full_time_student", year)
-        full_time = person("is_full_time_student", year) | assumed_full_time
+        # A student must attend full time from age 18. Once anyone's record
+        # says whether they do, the stored answer is false for everyone who
+        # left it blank, so work out their default as is_full_time_student does.
+        entered = _entered(person, "is_full_time_student", year)
+        default = entered.any() & (
+            person("is_full_time_college_student", year)
+            | person("is_in_k12_school", year)
+        )
+        # The default is false from age 18. The federal age test in
+        # is_person_demographic_tanf_eligible counts anyone under 19 in
+        # secondary school as a child without it, so this does too.
+        assumed = default | (age < p.hhs.tanf.cash.eligibility.age_limit.student)
+        full_time = person("is_full_time_student", year) | (~entered & assumed)
         student = person("is_in_secondary_school", year) & full_time
         return age < where(student, limit.student, limit.non_student)

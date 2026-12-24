@@ -156,3 +156,29 @@
     me_tanf_eligible: {2026-10: [false, true, true]}
     # Rule 127A, PDF page 4, size 1: child only, then adult included
     me_tanf: {2026-10: [0, 267, 448]}
+
+- name: Case 10, a full-time student aged 19 or 20 beside a part-time student aged 18.
+  period: 2026
+  input:
+    people:
+      parent_1: {age: 40}
+      part_time_student_1: {age: 18, is_in_secondary_school: true, is_full_time_student: false}
+      full_time_student_1: {age: 19, is_in_secondary_school: true, is_full_time_student: true}
+      caretaker_on_ssi_2: {age: 40, ssi: {2026-10: 700}}
+      part_time_student_2: {age: 18, is_in_secondary_school: true, is_full_time_student: false}
+      full_time_student_2: {age: 20, is_in_secondary_school: true, is_full_time_student: true}
+    spm_units:
+      parent:
+        members: [parent_1, part_time_student_1, full_time_student_1]
+      caretaker_on_ssi:
+        members: [caretaker_on_ssi_2, part_time_student_2, full_time_student_2]
+    households:
+      household:
+        members: [parent_1, part_time_student_1, full_time_student_1, caretaker_on_ssi_2, part_time_student_2, full_time_student_2]
+        state_code: ME
+  output:
+    # The full-time student is a dependent child until 21 (Chapter II, Section
+    # A(2)(c)), so the unit has one.
+    me_tanf_eligible: {2026-10: [true, true]}
+    # Rule 127A, PDF page 4, adult included, sizes 3 and 2
+    me_tanf: {2026-10: [943, 705]}
