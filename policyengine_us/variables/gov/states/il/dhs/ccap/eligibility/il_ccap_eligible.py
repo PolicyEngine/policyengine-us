@@ -40,11 +40,8 @@ class il_ccap_eligible(Variable):
         parent_meets_working_requirements = spm_unit(
             "il_ccap_parent_meets_working_requirements", period
         )
-        is_homeless = spm_unit.household("is_homeless", period.this_year)
-        # Annual homelessness status is used for each month because application
-        # and documentation dates are unavailable.
-        activity_eligible = parent_meets_working_requirements | (
-            p.homeless_activity_exemption & is_homeless
+        activity_eligible = parent_meets_working_requirements | spm_unit(
+            "il_ccap_homeless_activity_exempt", period
         )
         ordinary = income_eligible & assets_eligible & activity_eligible
         return has_eligible_child & (protective | ordinary)

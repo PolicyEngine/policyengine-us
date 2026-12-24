@@ -1,13 +1,18 @@
-description: Illinois approves eligible families experiencing homelessness for Child Care Assistance Program benefits before they have a qualifying activity.
+description: Illinois allows initial Child Care Assistance Program approval before activity for families experiencing homelessness.
 
+# Coverage begins with the first documented federal fiscal year (FFY 2019).
 values:
   0000-01-01: false
-  2025-06-01: true
+  2018-10-01: true
 
 metadata:
   unit: bool
   period: month
-  label: Illinois CCAP activity exemption for families experiencing homelessness
+  label: Illinois CCAP initial homelessness approval
   reference:
-    - title: Illinois CCAP Policy 01.03.10.a, Activity Requirements, revised June 1, 2025
+    - title: Illinois CCDF Plan FFY 2019-2021 section 3.2.6
+      href: https://www.dhs.state.il.us/page.aspx?item=105552#a_toc19
+    - title: Illinois CCDF Plan FFY 2022-2024 section 3.3.6
+      href: https://www.dhs.state.il.us/page.aspx?item=135306#a_toc60
+    - title: Illinois CCAP Policy 01.03.10.a, Activity Requirements and Authorization of Care
       href: https://www.dhs.state.il.us/page.aspx?item=145161

@@ -423,3 +423,125 @@
   output:
     # $999,999 is $1 below the cap. At renewal the new stock is $1 above.
     il_ccap_eligible: {2026-01: true, 2026-12: false}
+
+- name: Initial homelessness approval is documented from FFY 2019.
+  period: 2018
+  input:
+    state_code: IL
+    is_homeless: true
+    il_ccap_eligible_child: true
+    il_ccap_income_eligible: true
+    il_ccap_parent_meets_working_requirements: false
+  output:
+    # October is the first month of FFY 2019.
+    il_ccap_eligible: {2018-09: false, 2018-10: true}
+
+- name: An April 2024 initial homelessness approval does not require activity.
+  period: 2024-04
+  input:
+    state_code: {2024: IL}
+    is_homeless: {2024: true}
+    il_ccap_eligible_child: true
+    il_ccap_income_eligible: true
+    il_ccap_parent_meets_working_requirements: false
+  output:
+    # At application 0 days have elapsed, within the first 90 days.
+    il_ccap_eligible: true
+
+- name: The historical second 90 days require an extension.
+  period: 2024-04
+  input:
+    state_code: {2024: [IL, IL, IL, IL, IL]}
+    is_homeless: {2024: [true, true, true, true, true]}
+    il_ccap_homeless_approval_date: ['2024-01-03', '2024-01-02', '2024-01-02', '2023-10-05', '2023-10-04']
+    il_ccap_homeless_extension: [false, false, true, true, true]
+  output:
+    # April 1 minus the approval dates = 89, 90, 90, 179 and 180 days.
+    il_ccap_homeless_activity_exempt: [true, false, true, true, false]
+
+- name: The revised documentation and cancellation rules apply from the June manual.
+  period: 2025
+  input:
+    state_code: IL
+    is_homeless: true
+    il_ccap_homeless_approval_date:
+      2025-05: '2025-01-01'
+      2025-06: '2025-06-01'
+      2025-07: '2025-01-01'
+    il_ccap_housing_questionnaire_returned: true
+  output:
+    # A new June application qualifies. The January approval expired after
+    # 90 days and the revised manual cannot revive it.
+    il_ccap_homeless_activity_exempt: {2025-05: false, 2025-06: true, 2025-07: false}
+
+- name: Approval month determines which rule applies after the first 90 days.
+  period: 2025-09
+  input:
+    state_code: {2025: [IL, IL]}
+    is_homeless: {2025: [true, true]}
+    il_ccap_homeless_approval_date: ['2025-05-01', '2025-06-01']
+    il_ccap_housing_questionnaire_returned: [true, true]
+  output:
+    # 123 days without an extension versus 3 full months with documentation.
+    il_ccap_homeless_activity_exempt: [false, true]
+
+- name: The current exemption ends after six full months or at renewal without activity.
+  period: 2026
+  input:
+    state_code: [IL, IL, IL, IL]
+    is_homeless: [true, true, true, true]
+    il_ccap_enrolled: [true, true, true, true]
+    il_ccap_eligible_child: [true, true, true, true]
+    il_ccap_income_eligible: [true, true, true, true]
+    il_ccap_parent_meets_working_requirements: [false, false, false, false]
+    il_ccap_homeless_approval_date: ['2026-01-01', '2026-01-02', '2026-04-03', '2026-04-02']
+    il_ccap_housing_questionnaire_returned: [true, true, false, false]
+    il_ccap_determination_date:
+      2026-07: ['2026-01-01', '2026-01-02', '2026-04-03', '2026-04-02']
+      2026-08: ['2026-01-01', '2026-01-02', '2026-04-03', '2026-04-02']
+    pre_subsidy_childcare_expenses: [24000, 24000, 24000, 24000]
+    il_ccap_max_monthly_reimbursement: {2026-07: [1340, 1340, 1340, 1340]}
+  output:
+    # Jan 1 counts January, Jan 2 starts full months in February.
+    # July 1 is 89 and 90 days after the April dates. $67 x 20 - $0 = $1,340.
+    il_ccap_eligible:
+      2026-06: [true, true, true, true]
+      2026-07: [false, true, true, false]
+      2026-08: [false, false, false, false]
+    il_ccap: {2026-07: [0, 1340, 1340, 0]}
+
+- name: An enrolled family at redetermination needs activity after homelessness approval.
+  period: 2026-07
+  input:
+    state_code: {2026: IL}
+    is_homeless: {2026: true}
+    il_ccap_enrolled: true
+    il_ccap_homeless_approval_date: '2026-05-01'
+    il_ccap_determination_date: '2026-07-01'
+    il_ccap_eligible_child: true
+    il_ccap_income_eligible: true
+    il_ccap_parent_meets_working_requirements: false
+  output:
+    # Redetermination ends the waiver even though only 61 days elapsed.
+    il_ccap_eligible: false
+    il_ccap: 0
+
+- name: Emergency shelter and doubled-up families use Illinois status and the published income limit.
+  period: 2026-07
+  input:
+    state_code: {2026: [IL, IL, IL, IL]}
+    is_homeless: {2026: [false, false, false, true]}
+    spm_unit_size: {2026: [2, 2, 2, 2]}
+    il_ccap_homeless: [true, true, true, false]
+    il_ccap_countable_income: [4057.99, 4058, 4058.01, 0]
+    il_ccap_eligible_child: [true, true, true, true]
+    il_ccap_parent_meets_working_requirements: [false, false, false, false]
+    # Supply the separate monthly copay exemption for the CCAP family.
+    il_ccap_protective_care_copay_exempt: [true, true, true, false]
+    pre_subsidy_childcare_expenses: {2026: [24000, 24000, 24000, 24000]}
+    il_ccap_max_monthly_reimbursement: {2026-07: [1340, 1340, 1340, 1340]}
+  output:
+    # $21,640 x 225% / 12 = $4,057.50 rounded to $4,058 inclusive.
+    # $67 x 20 - $0 = $1,340 for each eligible family.
+    il_ccap_eligible: [true, true, false, false]
+    il_ccap: [1340, 1340, 0, 0]
