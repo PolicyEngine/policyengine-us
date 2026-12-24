@@ -2,9 +2,6 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.household.expense.retirement._ira_supplied_contributions import (
     supplied_ira_contributions,
 )
-from policyengine_us.variables.household.expense.retirement._roth_ira_phaseout import (
-    roth_ira_phased_limit,
-)
 
 
 class IRAContributionAllocation:
@@ -63,7 +60,7 @@ class IRAContributionAllocation:
             return self.supplied_traditional
         return self.desired_traditional * scale
 
-    def shared_compensation_limit(self, fraction):
+    def shared_compensation_limit(self, roth_cap):
         # The higher earner uses their own compensation. Only the Roth
         # contribution that survives the MAGI cap uses up that compensation.
         own_scale = self.generated_scale(self.own_limit)
@@ -76,7 +73,7 @@ class IRAContributionAllocation:
                 0,
                 min_(
                     self.desired_roth * own_scale,
-                    roth_ira_phased_limit(self.own_limit, fraction, self.phase_out),
+                    roth_cap,
                 ),
             )
         else:
@@ -86,8 +83,8 @@ class IRAContributionAllocation:
             0, self.spouse_compensation - spouse_contributions
         )
 
-    def traditional_deduction(self, fraction, deductible_limit):
-        compensation = self.shared_compensation_limit(fraction)
+    def traditional_deduction(self, roth_cap, deductible_limit):
+        compensation = self.shared_compensation_limit(roth_cap)
         contributions = self.traditional_amount(
             self.generated_scale(min_(compensation, self.dollar_limit))
         )

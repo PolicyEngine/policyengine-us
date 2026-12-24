@@ -81,3 +81,30 @@
     adjusted_gross_income: 8400
     roth_ira_magi: 8400
     roth_ira_contributions: 800
+
+- name: Joint Roth contributions and the spousal deduction agree at a rounding boundary
+  period: 2026
+  absolute_error_margin: 0.03
+  input:
+    people:
+      earner:
+        age: 40
+        employment_income: 7500
+        taxable_interest_income: 77501
+        social_security: 300000
+        roth_ira_contributions_desired: 7500
+      spouse:
+        age: 40
+        traditional_ira_contributions_desired: 7500
+    tax_units:
+      joint:
+        members: [earner, spouse]
+        filing_status: JOINT
+  # Pub. 590-A W2-1/2-2: 7500 - 2300 = 5200 deductible.
+  # 85001 + .85 x (85001 + 150000 - 5200 - 44000) + 6000 = 248931.85.
+  # At 2310, MAGI rises by 8.50; .75 x (252000 - 248940.35) rounds
+  # up to 2300, so 2310 is infeasible even though 2300 permits 2310.
+  output:
+    roth_ira_magi: [248931.85, 248931.85]
+    roth_ira_contributions: [2300, 0]
+    traditional_ira_deduction: [0, 5200]

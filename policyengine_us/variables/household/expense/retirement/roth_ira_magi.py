@@ -18,6 +18,7 @@ from policyengine_us.variables.household.expense.retirement._ira_supplied_contri
 from policyengine_us.variables.household.expense.retirement._roth_ira_phaseout import (
     roth_ira_phaseout_fraction,
     roth_ira_phaseout_range,
+    roth_ira_phased_limit,
 )
 
 
@@ -34,13 +35,9 @@ class roth_ira_magi(Variable):
         # The 219(g) base already reverses the worksheet's deductions and
         # exclusions. Replace its pre-deduction Social Security with the
         # taxable amount from the return, and subtract Roth conversions.
-        before_ss = (
-            tax_unit("ira_219g_magi", period)
-            - tax_unit("ira_219g_taxable_social_security", period)
-            - tax_unit_non_dep_sum("taxable_roth_conversions", tax_unit, period)
-        )
+        before_ss = roth_income_before_ss(tax_unit, period)
         filer_magi = before_ss + filer_taxable_social_security(
-            person, period, parameters, before_ss
+            person, period, parameters
         )
 
         dependent = person("is_tax_unit_dependent", period)
@@ -70,7 +67,15 @@ class roth_ira_magi(Variable):
         return where(dependent, dependent_magi, filer_magi)
 
 
-def filer_taxable_social_security(person, period, parameters, roth_magi_before_ss):
+def roth_income_before_ss(tax_unit, period):
+    return (
+        tax_unit("ira_219g_magi", period)
+        - tax_unit("ira_219g_taxable_social_security", period)
+        - tax_unit_non_dep_sum("taxable_roth_conversions", tax_unit, period)
+    )
+
+
+def filer_taxable_social_security(person, period, parameters):
     tax_unit = person.tax_unit
     if _is_supplied(person.simulation, "taxable_social_security", period):
         return tax_unit_non_dep_sum("taxable_social_security", tax_unit, period)
@@ -90,6 +95,19 @@ def filer_taxable_social_security(person, period, parameters, roth_magi_before_s
     if not np.any(gross_ss):
         return gross_ss
 
+    taxable_benefits = benefit_calculator(tax_unit, period, parameters, gross_ss)
+    if _is_supplied(person.simulation, "traditional_ira_deduction", period):
+        return taxable_benefits(
+            tax_unit_non_dep_sum("traditional_ira_deduction", tax_unit, period)
+        )
+
+    allocation = IRAContributionAllocation(person, period, parameters)
+    deductible_limit = person("ira_219g_deductible_limit", period)
+    cap = person("roth_ira_joint_earner_cap", period)
+    return taxable_benefits(allocation.traditional_deduction(cap, deductible_limit))
+
+
+def benefit_calculator(tax_unit, period, parameters, gross_ss):
     p = parameters(period).gov.irs
     rates = p.social_security.taxability
     filing_status = tax_unit("filing_status", period)
@@ -118,34 +136,69 @@ def filer_taxable_social_security(person, period, parameters, roth_magi_before_s
             gross_ss, combined, base, adjusted_base, rates
         )
 
-    if _is_supplied(person.simulation, "traditional_ira_deduction", period):
-        return taxable_benefits(
-            tax_unit_non_dep_sum("traditional_ira_deduction", tax_unit, period)
-        )
+    return taxable_benefits
 
-    allocation = IRAContributionAllocation(person, period, parameters)
-    deductible_limit = person("ira_219g_deductible_limit", period)
-    # A joint return may get a larger spousal traditional deduction as the
-    # earner's allowed Roth contribution falls. Bracket the deduction by
-    # allowing the full Roth contribution or none.
-    low = allocation.traditional_deduction(1, deductible_limit)
-    high = allocation.traditional_deduction(0, deductible_limit)
-    if not np.any(taxable_benefits(low) != taxable_benefits(high)):
-        return taxable_benefits(low)
 
-    end, width = roth_ira_phaseout_range(person, period, allocation.phase_out)
-    # Taxable benefits fall as the deduction rises. The Roth cap then rises
-    # and leaves less compensation for the spousal deduction. Bisect to
-    # resolve that feedback while keeping the Roth cap on the feasible side
-    # of the rounded limit.
-    low = low.astype(np.float64)
-    high = high.astype(np.float64)
-    while np.any(high - low > 0.0001):
-        midpoint = (low + high) / 2
-        fraction = roth_ira_phaseout_fraction(
-            roth_magi_before_ss + taxable_benefits(midpoint), end, width
+class roth_ira_joint_earner_cap(Variable):
+    value_type = float
+    entity = Person
+    label = "Roth contribution ceiling from spousal IRA and Social Security feedback"
+    definition_period = YEAR
+    unit = USD
+    reference = (
+        "https://www.irs.gov/pub/irs-pdf/p590a.pdf#page=41",
+        "https://www.law.cornell.edu/uscode/text/26/219#c",
+    )
+
+    def formula_2026(person, period, parameters):
+        allocation = IRAContributionAllocation(person, period, parameters)
+        unrestricted = allocation.dollar_limit
+        tax_unit = person.tax_unit
+        gross_ss = tax_unit("tax_unit_social_security_for_taxability", period)
+        earner = (
+            allocation.joint
+            & allocation.filer
+            & (allocation.compensation > allocation.spouse_compensation)
+            & (allocation.desired_roth > 0)
+            & (gross_ss > 0)
         )
-        deduction = allocation.traditional_deduction(fraction, deductible_limit)
-        low = where(midpoint <= deduction, midpoint, low)
-        high = where(midpoint > deduction, midpoint, high)
-    return taxable_benefits(low)
+        if not np.any(earner) or any(
+            _is_supplied(person.simulation, name, period)
+            for name in (
+                "roth_ira_magi",
+                "traditional_ira_deduction",
+                "taxable_social_security",
+                "tax_unit_taxable_social_security",
+                "tax_unit_combined_income_for_social_security_taxability",
+                "taxable_ss_magi",
+            )
+        ):
+            return unrestricted
+
+        phase = allocation.phase_out
+        end, width = roth_ira_phaseout_range(person, period, phase)
+        before_ss = roth_income_before_ss(tax_unit, period)
+        benefits = benefit_calculator(tax_unit, period, parameters, gross_ss)
+        deductible = person("ira_219g_deductible_limit", period)
+
+        # A larger Roth contribution leaves less compensation for the
+        # spousal deduction, so taxable benefits rise and the cap falls.
+        # Search Worksheet 2-2 steps for the largest feasible contribution.
+        # The request itself can be smaller than the last rounded step.
+        interval = phase.rounding_interval
+        request = allocation.desired_roth * allocation.generated_scale(
+            allocation.own_limit
+        )
+        low = np.zeros_like(request)
+        high = where(earner, np.ceil(request / interval), 0)
+        while np.any(low < high):
+            step = (low + high + 1) // 2
+            candidate = min_(request, step * interval)
+            deduction = allocation.traditional_deduction(candidate, deductible)
+            magi = before_ss + benefits(deduction)
+            fraction = roth_ira_phaseout_fraction(magi, end, width)
+            allowed = roth_ira_phased_limit(allocation.own_limit, fraction, phase)
+            feasible = candidate <= allowed
+            low = where(feasible, step, low)
+            high = where(feasible, high, step - 1)
+        return where(earner, low * interval, unrestricted)

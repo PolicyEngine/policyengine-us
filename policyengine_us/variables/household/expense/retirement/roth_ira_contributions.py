@@ -44,4 +44,7 @@ class roth_ira_contributions(Variable):
             person("roth_ira_magi", period), end, width
         )
         limit = person("ira_contribution_limit", period)
-        return min_(contribution, roth_ira_phased_limit(limit, fraction, phase_out))
+        cap = roth_ira_phased_limit(limit, fraction, phase_out)
+        return min_(
+            contribution, min_(cap, person("roth_ira_joint_earner_cap", period))
+        )

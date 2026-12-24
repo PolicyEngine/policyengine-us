@@ -8,6 +8,7 @@ from policyengine_us.variables.household.expense.retirement._ira_contribution_al
 from policyengine_us.variables.household.expense.retirement._roth_ira_phaseout import (
     roth_ira_phaseout_fraction,
     roth_ira_phaseout_range,
+    roth_ira_phased_limit,
 )
 
 
@@ -88,7 +89,7 @@ class ira_contribution_limit(Variable):
 
     def formula_2026(person, period, parameters):
         allocation = IRAContributionAllocation(person, period, parameters)
-        fraction = 1
+        roth_cap = allocation.own_limit
         earner_requests_roth = (
             allocation.joint
             & allocation.filer
@@ -100,6 +101,12 @@ class ira_contribution_limit(Variable):
             fraction = roth_ira_phaseout_fraction(
                 person("roth_ira_magi", period), end, width
             )
+            roth_cap = min_(
+                roth_ira_phased_limit(
+                    allocation.own_limit, fraction, allocation.phase_out
+                ),
+                person("roth_ira_joint_earner_cap", period),
+            )
         return min_(
-            allocation.dollar_limit, allocation.shared_compensation_limit(fraction)
+            allocation.dollar_limit, allocation.shared_compensation_limit(roth_cap)
         )
