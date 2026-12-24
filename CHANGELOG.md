@@ -1,3 +1,10 @@
+## [2.269.0] - 2026-12-24
+
+### Added
+
+- Apply Utah's requalifying wage test for a later unemployment insurance benefit year.
+
+
 ## [2.268.0] - 2026-12-24
 
 ### Added
