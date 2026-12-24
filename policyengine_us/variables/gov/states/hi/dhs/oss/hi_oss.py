@@ -44,5 +44,10 @@ class hi_oss(Variable):
         payment = where(
             np.abs(payment - mills) <= error, np.nextafter(mills, np.inf), payment
         )
-        take_up = person("takes_up_ssi_if_eligible", period.this_year)
+        # SI 02005.001 F.1: a state-only award requires no federal
+        # payment. Federal nonreceipt alone does not waive that award.
+        federal_payable = person("uncapped_ssi", period) > 0
+        take_up = (
+            ~federal_payable | person("takes_up_ssi_if_eligible", period.this_year)
+        ) & ~person("hi_oss_waived", period)
         return take_up * federal_supplement_payment(payment, parameters, period)
