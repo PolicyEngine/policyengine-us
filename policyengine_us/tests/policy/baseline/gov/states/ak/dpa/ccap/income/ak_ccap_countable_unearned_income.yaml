@@ -73,7 +73,8 @@
 
 - name: Case 5, Alaska counts the part of a railroad lump sum above $500.
   # Manual 4080-3 C(2)(f): "The amount over $500.00 is pro-rated". The model
-  # spreads it over the calendar year.
+  # spreads it over the calendar year. The manual's 12-month period is for lump
+  # sums of $1,000 or more, so the second amount is the model's convention.
   period: 2026-01
   absolute_error_margin: 0.001
   input:

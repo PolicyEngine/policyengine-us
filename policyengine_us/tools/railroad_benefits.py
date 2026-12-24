@@ -116,20 +116,22 @@ def without_railroad_lump_sums(population, period):
     SSI counts a railroad lump sum over the whole year, so an award can end a
     person's SSI in months before it arrives. A program that leaves out SSI
     recipients' income tests receipt here, so an award doesn't bring a recipient's
-    other income into its budget. When no one has an award, this is the population
-    passed in.
+    other income into its budget. A gross amount projected from an earlier year
+    still holds that year's award, so compare amounts, not this year's lump-sum
+    inputs. When no one's gross holds an award, this is the population passed in.
     """
     person = getattr(population, "members", population)
-    if not any((person(name, period) > 0).any() for name in RAILROAD_LUMP_SUMS):
+    gross = max_(person("railroad_benefits", period), 0)
+    recurring = person("railroad_benefits_excluding_lump_sums", period)
+    # Allow a dollar for rounding.
+    if not (gross - recurring > 1).any():
         return population
     branch = get_override_branch(
         person.simulation,
         "without_railroad_lump_sums",
         period,
         {
-            "railroad_benefits": person(
-                "railroad_benefits_excluding_lump_sums", period
-            ),
+            "railroad_benefits": recurring,
             **{name: person.filled_array(0.0) for name in RAILROAD_LUMP_SUMS},
         },
     )

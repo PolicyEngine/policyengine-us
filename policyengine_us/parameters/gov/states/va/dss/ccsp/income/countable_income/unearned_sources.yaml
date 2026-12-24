@@ -14,7 +14,8 @@ values:
     - rental_income
     - alimony_income
     # The following are excluded income per 8VAC20-790-40(H):
-    # ssi, tanf, snap, school meals, eitc, lump sums,
+    # ssi, tanf, snap, school meals, eitc,
+    # lump sums (all of them only under Guidance Manual 3.4 F(13)),
     # education scholarships/loans/grants, tax refunds,
     # monetary gifts, vendor payments, loans, capital gains,
     # GI Bill benefits, reimbursements, Holocaust restitution,

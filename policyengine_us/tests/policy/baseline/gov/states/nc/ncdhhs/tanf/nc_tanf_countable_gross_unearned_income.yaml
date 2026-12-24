@@ -459,3 +459,33 @@
     nc_tanf_countable_gross_unearned_income: {2026: [0, 0]}
     # A one-person unit's $362 need standard x 50% = 181.
     nc_tanf: [181, 181]
+
+- name: Case 22, last year's railroad award does not change Work First when the gross amount is projected.
+  # The projected 2026 gross still holds the 2025 award.
+  period: 2026-01
+  absolute_error_margin: 0.5
+  input:
+    people:
+      parent:
+        age: 35
+        meets_ssi_disability_criteria: true
+        is_parent: true
+        ssi_countable_resources: 0
+        railroad_benefits: {2025: 27_000}
+        railroad_benefits_retroactive_lump_sum: {2025: 24_000}
+      child: {age: 8}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    marital_units:
+      parent_unit: {members: [parent]}
+      child_unit: {members: [child]}
+    spm_units:
+      spm_unit: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      household: {members: [parent, child], state_code: {2025: NC, 2026: NC}}
+  output:
+    ssi: [0, 0]
+    nc_tanf_household_size: {2026: 1}
+    nc_tanf_countable_gross_unearned_income: {2026: 0}
+    # A one-person unit's $362 need standard x 50% = 181.
+    nc_tanf: 181
