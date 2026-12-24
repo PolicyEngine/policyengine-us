@@ -261,13 +261,13 @@
     # min(16 x $425 = $6,800, floor($40,000 / 3)) = $6,800.
     ks_ui: 6_800
 
-- name: base-period wages one cent above four high quarters
+- name: base-period wages two cents above four high quarters
   period: 2026
   input:
     people:
       person:
         ks_ui_high_quarter_wages: 10_000
-        ks_ui_base_period_wages: 40_000.01
+        ks_ui_base_period_wages: 40_000.02
         ks_ui_quarters_with_wages: 4
         weeks_unemployed: 26
     households:
@@ -275,7 +275,7 @@
         members: [person]
         state_code: KS
   output:
-    # B = $40,000.01 > 4 x H = Q x H = $40,000.
+    # B = $40,000.02 > 4 x H = Q x H = $40,000.
     # WBA would be $425; B >= 30 x $425 = $12,750 and 4 >= 2.
     # The consistency check alone gates weekly payable and annual UI to $0.
     ks_ui_monetarily_eligible: false
@@ -388,13 +388,13 @@
     ks_ui_monetarily_eligible: false
     ks_ui: 0
 
-- name: base-period wages two cents above four high quarters exceed the float32 allowance
+- name: base-period wages seven cents above four high quarters exceed the rounding allowance
   period: 2026
   input:
     people:
       person:
         ks_ui_high_quarter_wages: 41_666.67
-        ks_ui_base_period_wages: 166_666.70
+        ks_ui_base_period_wages: 166_666.75
         ks_ui_quarters_with_wages: 4
         weeks_unemployed: 26
     households:
@@ -403,9 +403,9 @@
         state_code: KS
   output:
     # WBA = $637, B >= 30 x $637 and 4 >= 2 quarters, so the statutory tests
-    # pass. Float32 stores B as $166,666.703125, read as $166,666.70, two
-    # cents above 4 x $41,666.67 and past the one-cent reading allowance, so
-    # consistency alone rejects the record.
+    # pass. Stored in float32, B is $166,666.75 and H $41,666.66796875, so B is
+    # 7.8 cents above 4 x H. Rounding explains up to 4.7, so consistency alone
+    # rejects the record.
     ks_ui_monetarily_eligible: false
     ks_ui: 0
 

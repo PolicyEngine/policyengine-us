@@ -239,13 +239,13 @@
         # min((26 - 1) x $282, 12 x $282) = $3,384.
         la_ui: 3_384
 
-- name: Base wages two cents above four high quarters exceed the float32 allowance
+- name: Base wages seven cents above four high quarters exceed the rounding allowance
   period: 2026
   input:
     people:
       claimant:
         la_ui_high_quarter_wages: 41_666.67
-        la_ui_base_period_wages: 166_666.70
+        la_ui_base_period_wages: 166_666.75
         weeks_unemployed: 26
     households:
       household:
@@ -255,9 +255,9 @@
     people:
       claimant:
         # B >= $1,200 and >= 1.5 x $41,666.67, so the statutory tests pass.
-        # Float32 stores B as $166,666.703125, read as $166,666.70, two cents
-        # above 4 x $41,666.67 and past the one-cent reading allowance, so
-        # consistency alone rejects the record.
+        # Stored in float32, B is $166,666.75 and H $41,666.66796875, so B is 7.8
+        # cents above 4 x H. Rounding explains up to 4.7, so consistency alone
+        # rejects the record.
         la_ui_monetarily_eligible: false
         la_ui_weekly_benefit_amount: 0
         la_ui: 0

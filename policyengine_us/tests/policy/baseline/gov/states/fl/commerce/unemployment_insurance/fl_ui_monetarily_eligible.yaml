@@ -254,13 +254,13 @@
     fl_ui_weekly_benefit_amount: 275
     fl_ui: 3_300
 
-- name: Base-period wages two cents above four high quarters exceed the float32 allowance
+- name: Base-period wages seven cents above four high quarters exceed the rounding allowance
   period: 2026
   input:
     people:
       person1:
         fl_ui_high_quarter_wages: 41_666.67
-        fl_ui_base_period_wages: 166_666.70
+        fl_ui_base_period_wages: 166_666.75
         fl_ui_quarters_with_wages: 4
         weeks_unemployed: 26
     households:
@@ -269,9 +269,9 @@
         state_code: FL
   output:
     # B >= $3,400 and >= 1.5 x $41,666.67, with wages in four quarters, so
-    # the statutory tests pass. Float32 stores B as $166,666.703125, read as
-    # $166,666.70, two cents above 4 x $41,666.67 and past the one-cent
-    # reading allowance, so consistency alone rejects the record.
+    # the statutory tests pass. Stored in float32, B is $166,666.75 and H
+    # $41,666.66796875, so B is 7.8 cents above 4 x H. Rounding explains up to
+    # 4.7, so consistency alone rejects the record.
     fl_ui_monetarily_eligible: false
     fl_ui_weekly_benefit_amount: 0
     fl_ui: 0

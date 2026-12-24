@@ -273,8 +273,8 @@ class ks_ui(Variable):
       left can grow past the full ones, and the model then refuses the claim.
       Each amount that grows is also rounded to a cent on its own, so a total
       of equal quarters can come out a cent above their sum. The model allows
-      for that, except in a few cases with a total above about $30,000.
-      ks_ui_second_high_quarter_wages grows too, but no formula reads it.
+      for that. ks_ui_second_high_quarter_wages grows too, but no formula reads
+      it.
     - Also enter the new year's own weeks_unemployed, which otherwise keeps the
       last number entered, and ks_ui_gross_weekly_earnings, which grows with
       incomes when carried over, so enter it even if it has not changed.
