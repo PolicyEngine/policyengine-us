@@ -9,7 +9,5 @@ metadata:
   period: year
   label: Kentucky Medicaid parent dollar standards in effect
   reference:
-    - title: Kentucky Medicaid State Plan Amendment KY-13-0008-MM1, page S14-3, MAGI-equivalent AFDC payment standard (effective January 1, 2014)
+    - title: "Kentucky Medicaid State Plan Amendment KY-13-0008-MM1 (effective January 1, 2014), pages S14-3 (MAGI-equivalent AFDC payment standard) and S25-3 (maximum income standard for parents and caretaker relatives) #page 10,16"
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KY/KY-13-0008-MM1.pdf#page=10
-    - title: Kentucky Medicaid State Plan Amendment KY-13-0008-MM1, page S25-3, maximum income standard for parents and caretaker relatives
-      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KY/KY-13-0008-MM1.pdf#page=16

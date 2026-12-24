@@ -12,10 +12,8 @@ amount:
     breakdown_label:
       - Household size
     reference:
-      - title: Kentucky Medicaid State Plan Amendment KY-13-0008-MM1, page S14-3, MAGI-equivalent AFDC payment standard (effective January 1, 2014)
+      - title: "Kentucky Medicaid State Plan Amendment KY-13-0008-MM1 (effective January 1, 2014), pages S14-3 (MAGI-equivalent AFDC payment standard) and S25-3 (maximum income standard for parents and caretaker relatives) #page 10,16"
         href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KY/KY-13-0008-MM1.pdf#page=10
-      - title: Kentucky Medicaid State Plan Amendment KY-13-0008-MM1, page S25-3, maximum income standard for parents and caretaker relatives
-        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KY/KY-13-0008-MM1.pdf#page=16
   # These are the amounts on the plan page that sets the parent standard. The
   # plan's table for federal match claiming (KY-13-027) lists $338 for three.
   1:
@@ -39,9 +37,7 @@ max_household_size:
     period: year
     label: Kentucky Medicaid parent income limit maximum household size
     reference:
-      - title: Kentucky Medicaid State Plan Amendment KY-13-0008-MM1, page S14-3, MAGI-equivalent AFDC payment standard (effective January 1, 2014)
+      - title: "Kentucky Medicaid State Plan Amendment KY-13-0008-MM1 (effective January 1, 2014), pages S14-3 (MAGI-equivalent AFDC payment standard) and S25-3 (maximum income standard for parents and caretaker relatives) #page 10,16"
         href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KY/KY-13-0008-MM1.pdf#page=10
-      - title: Kentucky Medicaid State Plan Amendment KY-13-0008-MM1, page S25-3, maximum income standard for parents and caretaker relatives
-        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KY/KY-13-0008-MM1.pdf#page=16
   values:
     2014-01-01: 7

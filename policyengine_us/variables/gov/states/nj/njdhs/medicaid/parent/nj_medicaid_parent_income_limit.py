@@ -17,7 +17,7 @@ class nj_medicaid_parent_income_limit(Variable):
     definition_period = YEAR
     defined_for = StateCode.NJ
     reference = (
-        "https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NJ/NJ-13-0011-MM1.pdf#page=38",
+        # PDF pages 33, 38
         "https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NJ/NJ-13-0011-MM1.pdf#page=33",
         "https://www.nj.gov/humanservices/dmahs/documents/providers-stakeholders/resources/medicaid/2026/26-03_Income_Eligibility_Standards_Effective_January-1-2026.pdf#page=3",
         "https://www.ecfr.gov/current/title-42/section-435.603#p-435.603(d)(4)",

@@ -19,8 +19,8 @@ class ky_medicaid_parent_income_limit(Variable):
     definition_period = YEAR
     defined_for = StateCode.KY
     reference = (
+        # PDF pages 10, 16
         "https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KY/KY-13-0008-MM1.pdf#page=10",
-        "https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KY/KY-13-0008-MM1.pdf#page=16",
         "https://www.ecfr.gov/current/title-42/section-435.603#p-435.603(d)(4)",
     )
 

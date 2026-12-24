@@ -24,8 +24,10 @@ amount:
       - title: Alaska Medicaid State Plan Amendment AK-14-004-MM1, form S25 page 4, annual increase on January 1
         href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/AK/AK-14-004-MM1.pdf#page=7
   # Alaska publishes a new table each January 1. Years after the last
-  # published table follow the poverty guideline projection, because the
-  # state plan ties the yearly increase to the CPI-U.
+  # published table follow the poverty guideline projection. That is an
+  # approximation: the plan's basis is the CPI-U plus an adjustment for the
+  # yearly dividend, and the state's table moves with the Social Security
+  # cost-of-living adjustment.
   1:
     2023-01-01: 1_715
     2024-01-01: 1_767

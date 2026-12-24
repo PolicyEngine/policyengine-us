@@ -12,6 +12,8 @@ amount:
     breakdown_label:
       - Household size
     reference:
+      - title: North Carolina Medicaid State Plan Amendment NC-13-0014-MM1, page S14-1, MAGI-equivalent AFDC payment standard (effective January 1, 2014)
+        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NC/NC-13-0014-MM1.pdf#page=12
       - title: NC DHHS MA-3321, MAGI Medicaid/NCHC Income Limits, revised effective April 1, 2018 - MAF-C/N row
         href: https://medicaid.ncdhhs.gov/documents/medicaid/provider/2018-magi-medicaid-nchc-income-limits/open#page=1
       - title: NC DHHS MA-3321, MAGI Medicaid/NCHC Income Limits, effective April 1, 2020 - MAF-C/N row
@@ -22,10 +24,10 @@ amount:
         href: https://policies.ncdhhs.gov/wp-content/uploads/MA-3321-MAGI-Income-2.pdf
       - title: Medicaid Eligibility chart (updated April 2024) | NC DHHS - Families and Children (MAF), parents and caretaker relatives, sizes 1-5
         href: https://policies.ncdhhs.gov/wp-content/uploads/MEDICAID-ELIGIBILITY.pdf#page=2
-  # The MAF-C/N row is the same in the April 2018, 2020, 2022, 2024, 2025 and
-  # 2026 tables, and sizes 1-5 are the same in the April 2019 and April 2024
-  # charts. The first
-  # date is the earliest table checked, not enactment.
+  # The approved plan has had these amounts since January 1, 2014. The MAF-C/N
+  # row is the same in the April 2018, 2020, 2022, 2024, 2025 and 2026 tables,
+  # and sizes 1-5 are the same in the April 2019 and April 2024 charts. The
+  # values below start with the April 2018 table.
   1:
     2018-04-01: 434
   2:

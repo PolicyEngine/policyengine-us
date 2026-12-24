@@ -36485,8 +36485,8 @@ candidates:
     url: https://www.medicaid.gov/medicaid/national-medicaid-chip-program-information/medicaid-childrens-health-insurance-program-basic-health-program-eligibility-levels
   readings:
     statute: The regulation uses the standard in the State plan. The plan's page for this group chooses the maximum standard and points to the S14 table, which lists $223, $274, $324, $403, $470, $532 and $595 for sizes one to seven.
-    other: The plan supplement for match claiming lists $235, $291, $338, $419, $492, $556, $621 and $687 for sizes one to eight and $66 for each additional person, and marks that table as different from the eligibility standard. CMS's 19% fits this table and not the first one.
-  example: In 2026 a parent and one child with $280 a month are over the plan's $274, so the parent is in the adult group with a 90% match. Under the $291 table the parent stays in the parent group with the regular match.
+    other: The plan supplement for match claiming lists $235, $291, $338, $419, $492, $556, $621 and $687 for sizes one to eight and $66 for each additional person, and marks that table as different from the eligibility standard. CMS's 19% fits this table and not the first one. The plan page also marks the December 31, 2013 section 1931 level as the state's maximum, and 42 CFR 435.110(c)(2) makes the maximum the higher of that level and the 1996 standard. No source read shows that the net standard behind the $338 table was still that level in 2013.
+  example: In 2026 a parent and one child with $280 a month are over the plan's $274, so the parent is in the adult group. Under the $291 table the parent stays in the parent group. The match is the regular one either way, because KY-13-027 counts parents up to $291 as not newly eligible. The model gives the whole adult group 90%.
   pe_us:
     follows: statute
     code:
@@ -36611,7 +36611,7 @@ candidates:
   readings:
     statute: The federal rule applies the disregard only at the highest MAGI standard for the person, and not to determine eligibility for a particular group. For a parent who can be in the adult group, that is the adult group's 133%.
     other: Oregon's rule finds a person eligible for any program whose standard they meet after the reduction, and its table prints the parent standard with the five points added.
-  example: In 2026 a parent with two children and $700 a month is over $611 and under $725. The federal rule puts the parent in the adult group with a 90% match, and Oregon's rule in the parent group with the regular match.
+  example: In 2026 a parent with two children and $700 a month is over $611 and under $725. The federal rule puts the parent in the adult group, where the model gives a 90% match, and Oregon's rule in the parent group, which has the regular match.
   pe_us:
     follows: statute
     code:

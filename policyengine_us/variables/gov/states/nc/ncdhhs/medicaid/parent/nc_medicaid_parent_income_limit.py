@@ -12,6 +12,7 @@ class nc_medicaid_parent_income_limit(Variable):
     definition_period = YEAR
     defined_for = StateCode.NC
     reference = (
+        "https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NC/NC-13-0014-MM1.pdf#page=12",
         "https://policies.ncdhhs.gov/wp-content/uploads/ma-3321.pdf#page=1",
         "https://policies.ncdhhs.gov/wp-content/uploads/MA-3321-MAGI-Income-2.pdf",
         "https://www.ecfr.gov/current/title-42/section-435.603#p-435.603(d)(4)",

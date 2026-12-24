@@ -9,9 +9,7 @@ metadata:
   period: year
   label: New Jersey Medicaid parent dollar standards in effect
   reference:
-    - title: New Jersey Medicaid State Plan Amendment NJ-13-0011-MM1, page S14-3, MAGI-equivalent AFDC payment standard (effective January 1, 2014)
-      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NJ/NJ-13-0011-MM1.pdf#page=38
-    - title: New Jersey Medicaid State Plan Amendment NJ-13-0011-MM1, page S25-3, maximum income standard for parents and caretaker relatives
+    - title: "New Jersey Medicaid State Plan Amendment NJ-13-0011-MM1 (effective January 1, 2014), pages S25-3 (maximum income standard for parents and caretaker relatives) and S14-3 (MAGI-equivalent AFDC payment standard) #page 33,38"
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NJ/NJ-13-0011-MM1.pdf#page=33
     - title: New Jersey DMAHS Income Standards effective January 1, 2026, MAGI AFDC Medicaid column
       href: https://www.nj.gov/humanservices/dmahs/documents/providers-stakeholders/resources/medicaid/2026/26-03_Income_Eligibility_Standards_Effective_January-1-2026.pdf#page=3

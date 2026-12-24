@@ -19,9 +19,8 @@ class nh_medicaid_parent_income_limit(Variable):
     definition_period = YEAR
     defined_for = StateCode.NH
     reference = (
-        # PDF pages 10-11
+        # PDF pages 10-11, 14
         "https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NH/NH-13-0017-MM1.pdf#page=10",
-        "https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NH/NH-13-0017-MM1.pdf#page=14",
         "https://www.ecfr.gov/current/title-42/section-435.603#p-435.603(d)(4)",
     )
 

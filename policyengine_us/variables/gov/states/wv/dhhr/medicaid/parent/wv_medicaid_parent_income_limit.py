@@ -18,7 +18,7 @@ class wv_medicaid_parent_income_limit(Variable):
     defined_for = StateCode.WV
     reference = (
         "https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WV/WV-13-0014-MM1.pdf#page=10",
-        "https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WV/WV-13-0014-MM1.pdf#page=13",
+        "https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WV/WV-15-0006.pdf#page=7",
         "https://bfa.wv.gov/media/40020/download?inline#page=398",
         "https://www.ecfr.gov/current/title-42/section-435.603#p-435.603(d)(4)",
     )

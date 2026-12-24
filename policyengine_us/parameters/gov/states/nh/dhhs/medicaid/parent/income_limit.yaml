@@ -12,10 +12,8 @@ amount:
     breakdown_label:
       - Household size
     reference:
-      - title: "New Hampshire Medicaid State Plan Amendment NH-13-0017-MM1, form S14 pages 4 and 5, MAGI-equivalent TANF payment standard #page 10-11"
+      - title: "New Hampshire Medicaid State Plan Amendment NH-13-0017-MM1, forms S14 (MAGI-equivalent TANF payment standard) and S25 (maximum income standard for parents and caretaker relatives) #page 10-11,14"
         href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NH/NH-13-0017-MM1.pdf#page=10
-      - title: New Hampshire Medicaid State Plan Amendment NH-13-0017-MM1, form S25 page 3, maximum income standard for parents and caretaker relatives
-        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NH/NH-13-0017-MM1.pdf#page=14
   1:
     2014-01-01: 670
   2:
@@ -47,9 +45,7 @@ max_household_size:
     period: year
     label: New Hampshire Medicaid parent income limit maximum household size
     reference:
-      - title: "New Hampshire Medicaid State Plan Amendment NH-13-0017-MM1, form S14 pages 4 and 5, MAGI-equivalent TANF payment standard #page 10-11"
+      - title: "New Hampshire Medicaid State Plan Amendment NH-13-0017-MM1, forms S14 (MAGI-equivalent TANF payment standard) and S25 (maximum income standard for parents and caretaker relatives) #page 10-11,14"
         href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NH/NH-13-0017-MM1.pdf#page=10
-      - title: New Hampshire Medicaid State Plan Amendment NH-13-0017-MM1, form S25 page 3, maximum income standard for parents and caretaker relatives
-        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NH/NH-13-0017-MM1.pdf#page=14
   values:
     2014-01-01: 12
