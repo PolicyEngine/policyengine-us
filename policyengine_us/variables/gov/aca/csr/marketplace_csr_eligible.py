@@ -17,7 +17,7 @@ class marketplace_csr_eligible(Variable):
         "a spouse who can be claimed on another return) gets none."
     )
 
-    def formula(tax_unit, period, parameters):
+    def formula_2014(tax_unit, period, parameters):
         person = tax_unit.members
         receives_aca = tax_unit.sum(person("person_receives_aca", period)) > 0
         enrollee = person("is_aca_marketplace_enrollee", period)
@@ -38,7 +38,12 @@ class marketplace_csr_eligible(Variable):
         # Zero represents an undefined guideline. Compare against the
         # inclusive dollar ceiling in float64 to avoid rounding onto it.
         maximum = parameters(period).gov.aca.csr.income_threshold.maximum
-        income_eligible = (guideline > 0) & (magi <= guideline * maximum)
+        # 45 CFR 155.305(g)(2)(i), (4). A supplied PTC worksheet
+        # fraction can pass the upstream gates even below poverty.
+        meets_floor = (magi >= guideline) | tax_unit(
+            "aca_ptc_below_fpl_immigration_exception", period
+        )
+        income_eligible = (guideline > 0) & meets_floor & (magi <= guideline * maximum)
         return (
             receives_aca & every_enrollee_eligible & silver_selected & income_eligible
         )

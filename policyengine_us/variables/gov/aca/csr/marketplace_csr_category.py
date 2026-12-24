@@ -21,7 +21,7 @@ class marketplace_csr_category(Variable):
         "https://www.ecfr.gov/current/title-45/section-156.420#p-156.420(a)",
     )
 
-    def formula(tax_unit, period, parameters):
+    def formula_2014(tax_unit, period, parameters):
         eligible = tax_unit("marketplace_csr_eligible", period)
         magi = csr_income(tax_unit, period)
         guideline = tax_unit("aca_fpg", period).astype(np.float64)

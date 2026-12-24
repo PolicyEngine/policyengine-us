@@ -432,3 +432,33 @@
     # The separate filer fails the PTC gate.
     is_aca_ptc_eligible: [true, false, true, true, true, true]
     marketplace_csr_category: [AV_94, NONE, AV_94, AV_94, AV_94]
+
+- name: A supplied worksheet fraction cannot qualify income below poverty after repeal
+  period: 2026
+  input:
+    age: 40
+    state_code: TX
+    employment_income: 7_825
+    aca_magi_fraction: 2.75
+    selected_marketplace_plan_category: SILVER
+  output:
+    # $7,825 / $15,650 = 50% < 100%. Pub. L. 119-21 § 71302 ended
+    # the immigration exception after 2025. The worksheet still passes PTC.
+    aca_ptc_income_eligible: true
+    aca_ptc_below_fpl_immigration_exception: false
+    marketplace_csr_eligible: false
+    marketplace_csr_category: NONE
+
+- name: Ordinary silver variations begin with 2014 coverage
+  input:
+    pays_aca_premium: {2013: true, 2014: true}
+    is_aca_ptc_eligible: {2013: true, 2014: true}
+    person_receives_aca: {2013: true, 2014: true}
+    aca_magi: {2013: 10_000, 2014: 10_000}
+    aca_fpg: {2013: 10_000, 2014: 10_000}
+    selected_marketplace_plan_category: {2013: SILVER, 2014: SILVER}
+  period: 2014
+  output:
+    # $10,000 / $10,000 = 100%, the inclusive floor from 2014.
+    marketplace_csr_eligible: {2013: false, 2014: true}
+    marketplace_csr_category: {2013: NONE, 2014: AV_94}
