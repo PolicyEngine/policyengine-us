@@ -95,3 +95,61 @@
     # $120 less fees, floored at zero, leaves one cent, zero and zero.
     wy_ssp_countable_gambling_winnings: {2026-06: 0.01, 2026-07: 0, 2026-08: 0}
     wy_ssp: {2026-06: 0, 2026-07: 20, 2026-08: 20}
+
+- name: An in-kind raffle prize with no cash option stays in tax gross.
+  period: 2026-07
+  input:
+    state_code: WY
+    age: 65
+    gambling_winnings: {2026: 120}
+    wy_ssp_noncash_gambling_winnings: {2026: 120}
+  output:
+    # IRS Topic 419 includes $120. M200 money received = $120 - $120 = $0.
+    gambling_winnings: {2026: 120}
+    wy_ssp_countable_gambling_winnings: 0
+    wy_ssp_eligible: true
+    wy_ssp: 20
+
+- name: Dated cash and noncash prizes both reduce the undated balance.
+  period: 2026-07
+  input:
+    state_code: WY
+    age: 65
+    gambling_winnings: {2026: 300}
+    wy_ssp_noncash_gambling_winnings: {2026: 60}
+    wy_ssp_monthly_gambling_winnings: {2026-07: 120}
+  output:
+    # ($300 - $60 - $120) / 12 = $10, plus July's $120.
+    wy_ssp_countable_gambling_winnings: {2026-06: 10, 2026-07: 130}
+
+- name: A supplied countable amount determines eligibility.
+  period: 2026-07
+  input:
+    state_code: WY
+    age: 65
+    gambling_winnings: {2026: 120}
+    wy_ssp_countable_gambling_winnings: 0
+  output:
+    # Supplied $0 replaces the $120 / 12 estimate.
+    wy_ssp_eligible: true
+    wy_ssp: 20
+
+- name: Sole SSI pays the same across the manual's July 2021 date.
+  period: 2021-07
+  input:
+    state_code: {2021: WY}
+    age: {2021: 65}
+  output:
+    # $0 of other income in both months. The model backdates M1804's $20.
+    wy_ssp: {2021-06: 20, 2021-07: 20}
+
+- name: Cash counts on both sides of the September 2018 chapter date.
+  period: 2018-09
+  input:
+    state_code: {2018: WY}
+    age: {2018: 65}
+    gambling_winnings: {2018: 12}
+  output:
+    # The model applies the sole-income test throughout. $12 / 12 = $1 > $0.
+    wy_ssp_eligible: {2018-08: false, 2018-09: false, 2018-10: false}
+    wy_ssp: {2018-08: 0, 2018-09: 0, 2018-10: 0}
