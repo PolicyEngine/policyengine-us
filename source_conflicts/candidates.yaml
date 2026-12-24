@@ -35296,7 +35296,7 @@ candidates:
     - policyengine_us/variables/gov/states/nd/jsnd/unemployment_insurance/nd_ui_monetarily_eligible.py
     - policyengine_us/variables/gov/states/nd/jsnd/unemployment_insurance/nd_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/13002
   state: ruled
   note: 'The statute-first rule settles this: the words name the wages that are lost, and no source we opened says that the whole claim fails. "Ruled" covers only that question. The code works out the weekly benefit amount, the three wage tests, the weeks and the maximum benefit from the wages left, which users enter. The statute does not settle whether the "current weekly benefit amount" in the test is the amount before or after the wages come out. The code tests against the amount with all wages in and pays the amount without the lost ones. If the wages came out first, the test in the example would be 10 × $46 = $460, the claimant would meet it, keep all the wages and get 9 × $357 = $3,213. The fourth claimant of Case 3 of nd_ui_meets_requalifying_test.yaml is the example. The clause is about a different ten times from the cap on wages from a family firm in the next sentence of § 52-06-04(2).'
 - id: us-nd:ui-requalifying-wages-start
@@ -35328,7 +35328,7 @@ candidates:
     - policyengine_us/variables/gov/states/nd/jsnd/unemployment_insurance/nd_ui.py
     - policyengine_us/variables/gov/states/nd/jsnd/unemployment_insurance/nd_ui_meets_requalifying_test.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/13002
   state: ruled
   note: 'The wages are an input. The notes on nd_ui tell users to count work from the day after the filing. Case 26 of nd_ui_meets_requalifying_test.yaml is this example. Under the statute the $600 is itself among the wages that can be lost. The two readings give the same result for a worker with no insured pay between the layoff and the filing.'
 - id: us-nd:ui-requalifying-work-since-paid-year
@@ -35366,7 +35366,7 @@ candidates:
     - policyengine_us/variables/gov/states/nd/jsnd/unemployment_insurance/nd_ui_monetarily_eligible.py
     - policyengine_us/variables/gov/states/nd/jsnd/unemployment_insurance/nd_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/13002
   state: unreviewed
   note: 'The code asks for the work, and pays nothing in the example. A cent of pay for any work is enough, insured or not, from the Sunday that began the earlier year to the day of the new filing. A claimant whose earlier year paid nothing is not asked. Federal law leaves the amount of work, and whether it must be insured, to state law. North Dakota sets them only in the ten-times clause, which decides whether the earlier wages are lost. For a claimant whose wages left do not depend on that clause, the model asks only for some paid work of any kind. That is the model''s choice. The Department says that back pay, vacation pay, separation pay and disability pay are not work. No section we read, in N.D.C.C. chapters 52-01 to 52-07.1, states the work condition, and none says that the whole law must be read to conform to federal law. We did not read chapters 52-08 onward. The example counts the commissions as earned when the work was done, which the statute does not settle. If they were earned when paid, both would be lost and the worker would get nothing under either reading. The example also leaves the commissions in the quarters in which they were paid. N.D.C.C. § 52-01-01(31) says that, to decide insured status, pay at irregular intervals "must be allocated to weeks or quarters in accordance with regulations", and we found none. If the commissions were allocated to the quarters worked, none would count in this base period when the state decides whether the wages are enough, and the worker would get nothing under either reading. The program letter gives an expiration date of March 31, 1994. The Department''s page on this rule still cites it. The first claimant of Case 17 of nd_ui_meets_requalifying_test.yaml is the example, marked three ways: $3,114 for a year that paid nothing and $0 for one that paid.'
 - id: us-co:pension-subtraction-under-55-cap
