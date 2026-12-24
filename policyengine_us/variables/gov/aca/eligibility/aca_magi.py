@@ -24,7 +24,9 @@ class aca_magi(Variable):
         "the tax family. Exclude that dependent before flooring the total at "
         "zero. Then add the Alaska energy relief that medicaid_magi leaves "
         "out, for the filers and for each dependent in the tax family who "
-        "must file. A supplied medicaid_magi should leave that relief out too."
+        "must file. A supplied medicaid_magi should leave that relief out too. "
+        "It doesn't carry over where a dependent falls outside the tax family, "
+        "so supply aca_magi itself there."
     )
 
     def formula(tax_unit, period, parameters):

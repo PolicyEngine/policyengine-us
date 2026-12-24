@@ -829,37 +829,34 @@
     # the third child's $200 joins the $40,000.
     aca_magi: [40_000, 40_000, 40_200]
 
-- name: Alaska filers' energy relief joins an entered Medicaid income, and a loss absorbs it first
+- name: An Alaska filer's energy relief joins an entered Medicaid income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    medicaid_magi: 40_000
+    state_code: AK
+  output:
+    taxable_ak_energy_relief: 200
+    aca_magi: 40_200
+
+- name: A loss absorbs Alaska's energy relief before household income reaches zero
   period: 2026
   absolute_error_margin: 0.01
   input:
     people:
-      entered:
-        age: 40
-        ak_permanent_fund_dividend: 1_000
-        ak_energy_relief: 200
       small_loss:
         age: 40
         self_employment_income: -1_100
-        ak_permanent_fund_dividend: 1_000
-        ak_energy_relief: 200
       large_loss:
         age: 40
         self_employment_income: -5_000
-        ak_permanent_fund_dividend: 1_000
-        ak_energy_relief: 200
     tax_units:
-      entered:
-        members: [entered]
-        medicaid_magi: 40_000
       small_loss:
         members: [small_loss]
       large_loss:
         members: [large_loss]
     households:
-      entered:
-        members: [entered]
-        state_code: AK
       small_loss:
         members: [small_loss]
         state_code: AK
@@ -867,9 +864,9 @@
         members: [large_loss]
         state_code: AK
   output:
-    taxable_ak_energy_relief: [200, 200, 200]
+    ak_permanent_fund_dividend: [1_000, 1_000]
+    taxable_ak_energy_relief: [200, 200]
     # $1,000 - $1,100 and $1,000 - $5,000 are below zero.
-    medicaid_magi: [40_000, 0, 0]
-    # $40,000 + $200; $1,000 + $200 - $1,100; and $1,000 + $200 - $5,000,
-    # which is below zero.
-    aca_magi: [40_200, 100, 0]
+    medicaid_magi: [0, 0]
+    # $1,000 + $200 - $1,100, and $1,000 + $200 - $5,000, which is below zero.
+    aca_magi: [100, 0]

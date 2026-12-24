@@ -276,4 +276,6 @@ credit use:
 - The premium tax credit uses the year's modified AGI (`aca_magi`). It starts from
   `medicaid_magi`, calculated or supplied, and adds back the relief of the filers
   and of each dependent in the tax family who must file. A supplied
-  `medicaid_magi` should therefore leave the relief out.
+  `medicaid_magi` should therefore leave the relief out. When a dependent is
+  outside the tax family, the model rebuilds the total without them, so a
+  supplied `medicaid_magi` doesn't carry over: supply `aca_magi` itself.
