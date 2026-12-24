@@ -5936,3 +5936,80 @@
     nd_ui_weekly_payable: [120, 120, 120, 31, 31, 31]
     nd_ui_maximum_benefit_amount: [1_440, 1_440, 1_440, 552, 552, 552]
     nd_ui: [1_080, 1_080, 1_080, 279, 279, 279]
+
+- name: Case 43, wages lost only outside the highest quarter still count as lost.
+  period: 2026
+  input:
+    people:
+      fewer_weeks_unpaid: &case_43_fewer_weeks
+        nd_ui_high_quarter_wages: 10_000
+        nd_ui_second_high_quarter_wages: 8_000
+        nd_ui_third_high_quarter_wages: 3_000
+        nd_ui_base_period_wages: 23_000
+        nd_ui_quarters_with_wages: 4
+        nd_ui_high_quarter_wages_after_removal: 10_000
+        nd_ui_second_high_quarter_wages_after_removal: 4_000
+        nd_ui_third_high_quarter_wages_after_removal: 3_000
+        nd_ui_base_period_wages_after_removal: 19_000
+        nd_ui_quarters_with_wages_after_removal: 4
+        weeks_unemployed: 30
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+        unemployment_insurance_has_prior_benefit_year: true
+      fewer_weeks_both:
+        <<: *case_43_fewer_weeks
+        unemployment_insurance_received_in_prior_benefit_year: true
+      fewer_weeks_paid:
+        <<: *case_43_fewer_weeks
+        unemployment_insurance_has_prior_benefit_year: false
+        unemployment_insurance_received_in_prior_benefit_year: true
+      fails_multiple_unpaid: &case_43_fails_multiple
+        nd_ui_high_quarter_wages: 10_000
+        nd_ui_second_high_quarter_wages: 8_000
+        nd_ui_third_high_quarter_wages: 1_000
+        nd_ui_base_period_wages: 19_500
+        nd_ui_quarters_with_wages: 4
+        nd_ui_high_quarter_wages_after_removal: 10_000
+        nd_ui_second_high_quarter_wages_after_removal: 2_000
+        nd_ui_third_high_quarter_wages_after_removal: 1_000
+        nd_ui_base_period_wages_after_removal: 13_500
+        nd_ui_quarters_with_wages_after_removal: 4
+        weeks_unemployed: 30
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+        unemployment_insurance_has_prior_benefit_year: true
+      fails_multiple_both:
+        <<: *case_43_fails_multiple
+        unemployment_insurance_received_in_prior_benefit_year: true
+      fails_multiple_paid:
+        <<: *case_43_fails_multiple
+        unemployment_insurance_has_prior_benefit_year: false
+        unemployment_insurance_received_in_prior_benefit_year: true
+    households:
+      household:
+        members:
+          - fewer_weeks_unpaid
+          - fewer_weeks_both
+          - fewer_weeks_paid
+          - fails_multiple_unpaid
+          - fails_multiple_both
+          - fails_multiple_paid
+        state_code: ND
+  output:
+    # Both were paid 10,000 of late commissions in October-December 2024, for work done
+    # by September 2024, and keep them. Of the 8,000 paid in January 2025, the first
+    # earned 4,000 that month and the second 6,000, which are lost. The rest was late
+    # pay for older work: 3,000 and 2,000 later for the first, 1,000 and 500 for the
+    # second. Another 1,000 of insured pay came in October 2025, below 3,000 and 2,840.
+    #
+    # (18,000 + 1,500) / 65 = 300, and 23,000 / 10,000 = 2.30 would give 14 weeks. The
+    # first has 19,000 left: (14,000 + 1,500) / 65 = 238.5, and 1.90 gives 12 weeks: 12
+    # x 238 = 2,856. (18,000 + 500) / 65 = 284.6, and 19,500 is more than 1.5 x 10,000.
+    # The second has 13,500 left, which is less, so nothing is paid. (12,000 + 500) / 65
+    # = 192.3.
+    nd_ui_meets_requalifying_test: [false, false, false, false, false, false]
+    nd_ui_monetarily_eligible: [true, true, true, false, false, false]
+    nd_ui_weekly_benefit_amount_with_all_wages: [300, 300, 300, 284, 284, 284]
+    nd_ui_weekly_benefit_amount: [238, 238, 238, 192, 192, 192]
+    nd_ui_max_weeks: [12, 12, 12, 0, 0, 0]
+    nd_ui_weekly_payable: [238, 238, 238, 0, 0, 0]
+    nd_ui_maximum_benefit_amount: [2_856, 2_856, 2_856, 0, 0, 0]
+    nd_ui: [2_856, 2_856, 2_856, 0, 0, 0]

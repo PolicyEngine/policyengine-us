@@ -50,10 +50,11 @@ class nd_ui_monetarily_eligible(Variable):
 
     The fourth quarter is the total less the other three, so the rounding of
     each amount adds up in it. The checks allow for the most that storing the
-    amounts can put them off, before and after they grow into a later year. That
-    is less than a cent for low wages, and more as wages rise. So a real claim
-    passes, unless incomes fell and a quarter that is gone held only a cent or a
-    few.
+    amounts can put them off, before and after they grow into a later year. So
+    these checks refuse a real record only if incomes fell and some quarter held
+    only a cent or a few. In exchange, entries that are off by a cent can pass
+    once the full total is about $16,384 or more, and larger wages can be
+    further off.
 
     The 1.5-times test has no allowance. When a total is above $131,072, a
     claimant within a few cents of the line can land on either side of it: a
