@@ -68,14 +68,10 @@ class is_aca_marketplace_enrollee(Variable):
         # 155.305(a)(2)). The model is annual, so a person incarcerated in
         # every month of the year is not an enrollee. Release from
         # incarceration opens a special enrollment period (45 CFR
-        # 155.420(d)(7)), so someone incarcerated for only part of the year
-        # can still enroll and is left as an enrollee. The model has no input
-        # for detention pending charges, which leaves is_incarcerated false.
-        incarcerated_all_year = person("is_incarcerated", period.first_month)
-        for month in period.get_subperiods(MONTH)[1:]:
-            incarcerated_all_year = incarcerated_all_year & person(
-                "is_incarcerated", month
-            )
+        # 155.420(d)(3)), so someone incarcerated for only part of the year
+        # can still enroll and is left as an enrollee. A month of detention
+        # pending charges (is_incarcerated_pending_charges) does not count.
+        incarcerated_all_year = person("is_incarcerated_all_year", period)
         is_status_eligible = (
             taxpayer_has_tin & immigration_eligible & ~incarcerated_all_year
         )

@@ -40,7 +40,12 @@ class meets_medicaid_adult_group_child_coverage_requirement(Variable):
         # "a child who is under 19 years of age (or such higher age as the
         # State may have elected)". The 435.4 deprivation test does not
         # apply either.
-        under_age = person("age", period) < p.age_limit[state]
+        # The rule is about a child the parent is "living with". A child
+        # incarcerated all year does not live at home, so that child's
+        # coverage does not decide the parent's eligibility.
+        under_age = (person("age", period) < p.age_limit[state]) & ~person(
+            "is_incarcerated_all_year", period
+        )
         # Two relationships identify the parent or caretaker relative.
         # - Parent ids: a child's parent_1_id and parent_2_id name the
         #   parents the child lives with, whoever claims the child. 42 CFR

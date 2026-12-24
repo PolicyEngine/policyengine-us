@@ -1081,3 +1081,33 @@
     has_child_coverage_for_medicaid_adult_group: [true, true]
     meets_medicaid_adult_group_child_coverage_requirement: [true, true]
     is_adult_for_medicaid: [true, false]
+
+# 42 CFR 435.119(c)(1) reaches a parent "living with" the child. A child
+# incarcerated all year does not live at home, and cannot enroll in
+# Marketplace coverage (42 U.S.C. 18032(f)(1)(B)), so the child's lack of
+# coverage does not take the parent out of the adult group.
+- name: Case 22, Arizona parent whose 17-year-old is incarcerated all year meets the requirement.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 25_000
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+        is_incarcerated: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: AZ
+  output:
+    is_aca_marketplace_enrollee: [false, false]
+    meets_medicaid_adult_group_child_coverage_requirement: [true, true]
+    is_adult_for_medicaid: [true, false]

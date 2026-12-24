@@ -555,3 +555,23 @@
         state_code: WA
   output:
     wa_cascade_care_savings_member_amount: [660]
+
+- name: Case 21, an undocumented member incarcerated all year receives $0.
+  # Not QHP eligible (Policy Section 4(1)(b); 42 U.S.C. 18032(f)(1)(B)).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_aca_ptc_eligible: false
+        immigration_status: UNDOCUMENTED
+        wa_apple_health_expansion_eligible: false
+        wa_apple_health_kids_income_eligible: false
+        is_incarcerated: true
+    households:
+      household:
+        members: [person1]
+        state_code: WA
+  output:
+    wa_cascade_care_savings_member_amount: [0]
