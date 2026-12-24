@@ -70,8 +70,9 @@
         # 1,332.80 -> 1,333 - 209 = 1,124; shelter expense = 600 housing + 546
         # = 1,146 - 562 = 584 (below the 744 cap, so the IL SUA value is fully
         # visible) -> net = 540 -> EC = 540 x 0.3 = 162 -> 785 - 162 =
-        # 623.00/month; Oct-Dec (FY2027): 1,333 - 217 = 1,116; 1,146 - 558 =
-        # 588 -> net 528 -> EC ceil(158.40) = 159 -> 808 - 159 = 649.00.
-        # Annual = 9 x 623.00 + 3 x 649.00 = 7,554.00.
-        snap: 7554.0
+        # 623.00/month; Oct-Dec (FY2027), with projected SUA 565 (546 x 333.952
+        # / 322.561): 1,333 - 217 = 1,116; 1,165 - 558 = 607 -> net 509 -> EC
+        # ceil(152.70) = 153 -> 808 - 153 = 655.00.
+        # Annual = 9 x 623.00 + 3 x 655.00 = 7,572.00.
+        snap: 7572.0
         is_snap_eligible: true
