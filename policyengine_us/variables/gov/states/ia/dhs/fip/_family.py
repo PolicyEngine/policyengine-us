@@ -1,0 +1,44 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
+
+
+def own_parents(person, period):
+    """Rows of the parents each person's ids name in their own SPM unit, or -1."""
+    unit_id = person.spm_unit.reference_entity.members_entity_id
+    return [
+        np.where((parent >= 0) & (unit_id[parent] == unit_id), parent, -1)
+        for parent in co_resident_parent_indices(person, period.this_year)
+    ]
+
+
+def names_parent(person, period, selected):
+    """Whether a person's ids name one of the selected people in the SPM unit."""
+    first, second = own_parents(person, period)
+    return ((first >= 0) & selected[first]) | ((second >= 0) & selected[second])
+
+
+def sum_of_own_children(person, period, values):
+    """Add up ``values`` over the people in the SPM unit whose ids name each person."""
+    return sum(
+        np.bincount(
+            parent[parent >= 0], weights=values[parent >= 0], minlength=person.count
+        )
+        for parent in own_parents(person, period)
+    )
+
+
+def lives_with_another(person, selected):
+    """Whether someone else in both the tax unit and the SPM unit is selected."""
+    tax_unit = person.tax_unit.reference_entity.members_entity_id
+    spm_unit = person.spm_unit.reference_entity
+    pair = tax_unit.astype(np.int64) * spm_unit.count + spm_unit.members_entity_id
+    _, family = np.unique(pair, return_inverse=True)
+    return np.bincount(family, weights=selected)[family] > selected
+
+
+def is_or_is_married_to(person, selected):
+    """Whether a person, or the spouse they share an SPM unit with, is selected."""
+    unit_id = person.spm_unit.reference_entity.members_entity_id
+    return person.marital_unit.max(np.where(selected, unit_id, -1)) == unit_id

@@ -16,7 +16,8 @@ class ia_fip_qualifying_military_service(Variable):
         "discharge unrelated to alienage. The shared military and veteran "
         "indicators approximate these facts when no Iowa-specific input is supplied. "
         "Set this to false for active duty only for training or a discharge "
-        "that doesn't qualify."
+        "that doesn't qualify. Once supplied for one person, it must be "
+        "supplied for everyone whose service qualifies."
     )
 
     def formula(person, period, parameters):

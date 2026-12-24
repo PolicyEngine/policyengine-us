@@ -146,29 +146,31 @@
     ia_fip_countable_income: {2026-01: 159.64}
     ia_fip: {2026-01: 23}
 
-- name: Reported supplementary assistance and retroactive-only SSI affect membership differently
-  # The parent's reported supplementary assistance excludes the parent in
-  # January. In February the parent has only a retroactive SSI payment.
-  # The child-only grant is $183 in January and both qualify for $361 in February.
+- name: Supplementary assistance excludes a person like SSI does
+  # Manual 4-C, page 45. The parent receives State Supplementary Assistance in
+  # January only: $183 for the child, then $361 for both in February.
+  # Reporting it for one person leaves the SSI of the second family's parent in
+  # place: $183 for that child in both months.
   period: 2026
   input:
     people:
-      parent:
-        age: 30
-        ia_fip_excluded_for_ssi:
-          2026-01: true
-          2026-02: false
-        ssi:
-          2026-02: 500
+      parent: {age: 30, ia_fip_receives_state_supplementary_assistance: {2026-01: true, 2026-02: false}}
       child: {age: 5}
+      parent2: {age: 30, receives_ssi: {2026-01: true, 2026-02: true}}
+      child2: {age: 5}
+    tax_units:
+      one: {members: [parent, child]}
+      two: {members: [parent2, child2]}
     spm_units:
-      family: {members: [parent, child]}
+      one: {members: [parent, child]}
+      two: {members: [parent2, child2]}
     households:
-      home: {members: [parent, child], state_code: IA}
+      one: {members: [parent, child], state_code: IA}
+      two: {members: [parent2, child2], state_code: IA}
   output:
     ia_fip:
-      2026-01: 183
-      2026-02: 361
+      2026-01: [183, 183]
+      2026-02: [361, 183]
 
 - name: A specified relative can care for a child outside the grant
   # The relative meets the residence requirement. The child's one-person

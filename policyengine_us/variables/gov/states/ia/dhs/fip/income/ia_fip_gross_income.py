@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ia.dhs.fip.income._budget import (
-    stepparent_income,
+    stepparent_budget,
 )
 
 
@@ -37,7 +37,7 @@ class ia_fip_gross_income(Variable):
         )
         # A stepparent's income counts after the stepparent's own deductions,
         # which include the work disregard only once the family receives FIP.
-        step_earned, step_unearned = stepparent_income(person, period, p)
+        step_earned, step_unearned, _ = stepparent_budget(person, period, p)
         disregard = p.income.work_incentive_disregard * spm_unit(
             "is_tanf_enrolled", period
         )

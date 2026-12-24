@@ -13,7 +13,9 @@ class ia_fip_is_full_time_secondary_student(Variable):
     documentation = (
         "Supply school-certified attendance when known. Otherwise a person in "
         "secondary school is full-time if the shared full-time indicator says "
-        "so, or from age 18, where that indicator's K-12 assumption stops."
+        "so, or from age 18, where that indicator's K-12 assumption stops. From "
+        "that age only this variable can record part-time attendance. Once "
+        "supplied for one person, it must be supplied for every student."
     )
 
     def formula(person, period, parameters):

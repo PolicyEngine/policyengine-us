@@ -1,9 +1,9 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.ia.dhs.fip.eligibility.ia_fip_caretaker_role import (
+from policyengine_us.variables.gov.states.ia.dhs.fip._family import (
     lives_with_another,
+    names_parent,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
-    co_resident_parent_indices,
     has_parent_ids,
 )
 
@@ -14,30 +14,52 @@ class ia_fip_child_has_caretaker(Variable):
     label = "Child lives with their own Iowa FIP parent or specified relative"
     definition_period = MONTH
     defined_for = "ia_fip_is_child"
-    reference = "https://www.legis.iowa.gov/docs/code/239B.1.pdf#page=1"
+    reference = (
+        "https://www.legis.iowa.gov/docs/code/239B.1.pdf#page=1",
+        # PDF pages 58, 107-109
+        "https://hhs.iowa.gov/media/3968/download#page=58",
+        "https://hhs.iowa.gov/media/3970/download#page=107",
+    )
 
     def formula(person, period, parameters):
-        year = period.this_year
         role = person("ia_fip_caretaker_role", period)
         r = role.possible_values
         parent = role == r.PARENT
-        unit_id = person.spm_unit.reference_entity.members_entity_id
-        named_parent = np.zeros(person.count, dtype=bool)
-        for index in co_resident_parent_indices(person, year):
-            named_parent |= (index >= 0) & (unit_id[index] == unit_id) & parent[index]
         reported = person("ia_fip_reported_caretaker_role", period)
-        # Minors who are parents or relatives don't count as their own caretaker.
-        reported_parent = reported == r.PARENT
-        presumed_parent = ~has_parent_ids(person, year) & (
-            lives_with_another(person, parent)
-            | (person.spm_unit.sum(reported_parent) > reported_parent)
+
+        def another_in_unit(selected):
+            # Minors who are parents or relatives aren't their own caretaker.
+            return person.spm_unit.sum(selected) > selected
+
+        has_ids = has_parent_ids(person, period.this_year)
+        presumed_parent = ~has_ids & (
+            lives_with_another(person, parent) | another_in_unit(reported == r.PARENT)
         )
         # The inputs don't say which child a specified relative cares for.
-        relative = (
-            (reported == r.STEPPARENT)
-            | (role == r.INCLUDED_RELATIVE)
-            | (role == r.EXCLUDED_RELATIVE)
+        relative = another_in_unit(
+            (role == r.INCLUDED_RELATIVE) | (role == r.EXCLUDED_RELATIVE)
+        )
+        # Beside a FIP parent, a child whose ids don't name that parent is the
+        # stepparent's own or someone else's, and stays out of the application.
+        parent_in_unit = person.spm_unit.any(parent)
+        stepparent = another_in_unit(reported == r.STEPPARENT) & ~(
+            has_ids & parent_in_unit
+        )
+        # With only absent parents named and no FIP parent in the unit, the child
+        # lives with the tax unit head, who is a relative outside the grant.
+        year = period.this_year
+        head = person("is_tax_unit_head_or_spouse", year) & (reported == r.NOT_REPORTED)
+        kin = (
+            has_ids
+            & ~parent_in_unit
+            & ~names_parent(person, period, np.ones(person.count, dtype=bool))
+            & person("is_related_to_head_or_spouse", year)
+            & lives_with_another(person, head)
         )
         return (
-            named_parent | presumed_parent | (person.spm_unit.sum(relative) > relative)
+            names_parent(person, period, parent)
+            | presumed_parent
+            | relative
+            | stepparent
+            | kin
         )

@@ -1,20 +1,16 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ia.dhs.fip._family import (
+    is_or_is_married_to,
+    lives_with_another,
+    names_parent,
+    sum_of_own_children,
+)
 from policyengine_us.variables.gov.states.ia.dhs.fip.eligibility.ia_fip_reported_caretaker_role import (
     IAFIPCaretakerRole,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
-    co_resident_parent_indices,
     has_parent_ids,
 )
-
-
-def lives_with_another(person, selected):
-    """Whether someone else in both the tax unit and the SPM unit is selected."""
-    tax_unit = person.tax_unit.reference_entity.members_entity_id
-    spm_unit = person.spm_unit.reference_entity
-    pair = tax_unit.astype(np.int64) * spm_unit.count + spm_unit.members_entity_id
-    _, family = np.unique(pair, return_inverse=True)
-    return np.bincount(family, weights=selected)[family] > selected
 
 
 class ia_fip_caretaker_role(Variable):
@@ -35,7 +31,10 @@ class ia_fip_caretaker_role(Variable):
         "that parent's spouse whom no eligible child's ids name is a "
         "stepparent, and the head of a tax unit and the head's spouse are "
         "presumed to be the parents of another eligible person in it who has "
-        "no parent ids, even when they are minors themselves."
+        "no parent ids, even when they are minors themselves. The shared tax "
+        "unit roles treat a second adult aged 19 or over as the spouse, so "
+        "supply parent ids when that adult is the head's own child or parent. "
+        "Supply them too for an unmarried parent in another tax unit."
     )
 
     def formula(person, period, parameters):
@@ -44,31 +43,29 @@ class ia_fip_caretaker_role(Variable):
         child = person("ia_fip_is_child", period) & person(
             "ia_fip_immigration_status_eligible_person", period
         )
-        unit_id = person.spm_unit.reference_entity.members_entity_id
-        parents = np.concatenate(
-            [
-                parent[child & (parent >= 0) & (unit_id[parent] == unit_id)]
-                for parent in co_resident_parent_indices(person, year)
-            ]
-        )
-        linked_parent = np.bincount(parents, minlength=person.count) > 0
+        linked_parent = sum_of_own_children(person, period, child) > 0
 
-        # The child must share both the tax unit and the SPM unit. A minor who
-        # heads the unit, or is married to its head, can be the child's parent.
-        # A tax unit of minors has no head, so its oldest member stands in.
+        # The child must share both the tax unit and the SPM unit. A minor can head
+        # the unit and be the parent of a baby in it. A tax unit of minors has no
+        # head, so its oldest member stands in. The spouse may file separately.
         unlinked_child = child & ~has_parent_ids(person, year)
         filer = person("is_tax_unit_head_or_spouse", year)
         oldest = person.get_rank(person.tax_unit, -person("age", year)) == 0
         head = filer | (oldest & ~person.tax_unit.any(filer))
-        presumed_parent = (
-            person.marital_unit.any(head)
+        presumed_parent = is_or_is_married_to(
+            person,
+            head
             & (~has_parent_ids(person, year) | person("is_parent", year))
-            & lives_with_another(person, unlinked_child)
+            & lives_with_another(person, unlinked_child),
         )
-        # A stepparent lives in the same SPM unit as the parent they are married to.
-        spouse_unit = person.marital_unit.max(where(linked_parent, unit_id, -1))
-        stepparent = (spouse_unit == unit_id) | (
-            filer & lives_with_another(person, linked_parent & filer)
+        # Without marital units, the shared tax unit roles can pair an adult with
+        # their own parent or child. The parent ids show that they aren't spouses.
+        own_relative = names_parent(person, period, linked_parent) | (
+            sum_of_own_children(person, period, linked_parent) > 0
+        )
+        stepparent = ~own_relative & (
+            is_or_is_married_to(person, linked_parent)
+            | (filer & lives_with_another(person, linked_parent & filer))
         )
         reported = person("ia_fip_reported_caretaker_role", period)
         r = IAFIPCaretakerRole

@@ -321,3 +321,25 @@
     ia_fip_net_income_eligible: true
     ia_fip_countable_income: 68.88
     ia_fip: 114
+
+- name: A parent diverts nothing to a barred child who isn't theirs
+  # Rule 441-41.27(4)"a" diverts "income of the parent" to that parent's children.
+  # The father earns $900 and the barred 12-year-old is the mother's only.
+  # The parents and their common child make three. $900 x 0.80 x 0.42 = $302.40.
+  # $426 - $302.40 = $123.60, paid as $123.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 33, person_id: 1, is_tax_unit_head: true}
+      father: {age: 36, person_id: 2, is_tax_unit_spouse: true, employment_income_before_lsr: 10_800}
+      common: {age: 3, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      hers: {age: 12, person_id: 4, parent_1_id: 1, immigration_status: UNDOCUMENTED}
+    spm_units:
+      family: {members: [mother, father, common, hers], is_tanf_enrolled: true}
+    households:
+      home: {members: [mother, father, common, hers], state_code: IA}
+  output:
+    ia_fip_eligible_group_size: 3
+    ia_fip_countable_income: 302.40
+    ia_fip: 123
