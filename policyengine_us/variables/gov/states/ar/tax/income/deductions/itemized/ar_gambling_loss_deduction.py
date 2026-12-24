@@ -27,12 +27,14 @@ class ar_gambling_loss_deduction(Variable):
         # losses are deductible to the extent of gambling winnings and are not
         # subject to the 2% floor on miscellaneous itemized deductions, so the
         # deduction sits outside ar_misc_deduction_{joint,indiv}.
+        # DFA Subject 208 has stated the same cap and 2% exemption since at
+        # least 2009, so the model also allows the deduction in 2014.
+        # Candidate: us-ar:gambling-loss-deduction-before-2015
         # Ark. Code § 26-51-1310(f)(3) bars losses on Arkansas electronic
         # games of skill. DFA Subject 208 excludes winnings from these games
         # before July 1, 2019. The annual gambling inputs identify neither
         # the game nor the date, so we cannot isolate these amounts.
-        person = tax_unit.members
-        is_filer = ~person("is_tax_unit_dependent", period)
-        losses = tax_unit.sum(where(is_filer, person("gambling_losses", period), 0))
-        winnings = tax_unit.sum(where(is_filer, person("gambling_winnings", period), 0))
+        # Dependents report their gambling on their own returns.
+        losses = tax_unit_non_dep_add(tax_unit, period, ["gambling_losses"])
+        winnings = tax_unit_non_dep_add(tax_unit, period, ["gambling_winnings"])
         return min_(losses, winnings)

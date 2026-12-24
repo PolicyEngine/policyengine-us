@@ -1,7 +1,10 @@
-# This standalone 2014 case guards the deduction formula against a year gate.
-# The 2014 regular tax table works when taxable income is supplied directly.
-# The full household calculation needs Arkansas gross income source lists,
-# which start in 2015.
+# Act 155 of 2017 applies from tax year 2015. The model also allows the deduction
+# in 2014, because DFA Subject 208 stated the same cap and 2% exemption before
+# the act. The backlog entry us-ar:gambling-loss-deduction-before-2015 in
+# source_conflicts/candidates.yaml says the statute-first rule requires changing
+# that. This case records today's result and should change with the model.
+# It covers the deduction alone: a full 2014 household needs Arkansas gross
+# income source lists, which start in 2015.
 - name: 2014 gambling losses are deductible only to the extent of winnings
   period: 2014
   input:

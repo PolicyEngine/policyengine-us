@@ -6,9 +6,10 @@ separately on one return each report their own income in their own column
 (Arkansas Filing Status 4, Delaware Filing Status 4, Iowa status 3,
 Mississippi's combined return, Montana Filing Status 2a). Exchanging the
 two adults' `is_tax_unit_head` and `is_tax_unit_spouse` labels should leave
-tax unchanged except for Arkansas Status 4 itemizers at an exact half-percent
-AGI share. There the model rounds the primary filer's share up and gives the
-spouse the remainder, so exchanging labels can change the tax.
+tax unchanged except for Arkansas Status 4 itemizers whose whole-dollar AGIs
+give an exact half-percent share. There the model rounds the primary filer's
+share up and gives the spouse the remainder, so exchanging labels can change
+the tax.
 
 On main these depended on the label:
 - Arkansas, Delaware, Iowa, Mississippi and Montana put the dependents' income
@@ -230,13 +231,15 @@ def _review_cases():
             "adults": [adult(60_000.0), adult(10_000.0)],
             "dependents": [dependent],
         },
-        # Half-up rounding on AR3 line 33 gives the primary 63% or 38%.
-        # ar_itemized_deductions_indiv.yaml checks both 2025 tax amounts.
+        # AR3 takes these AGIs as $100,000 and $60,000, an exact tie, so line 33
+        # gives the primary 63% or 38%. The cents hide the tie unless _check
+        # rounds to whole dollars first. ar_itemized_deductions_indiv.yaml
+        # checks the 2025 tax in both orders.
         {
             "state": "AR",
             "adults": [
-                {**adult(100_000.0), "real_estate_taxes": 100_000.0},
-                adult(60_000.0),
+                {**adult(100_000.30), "real_estate_taxes": 100_000.0},
+                adult(60_000.20),
             ],
             "dependents": [],
         },
@@ -529,8 +532,8 @@ def _check(units, year):
 
     # 1. AR3 line 33 rounds only the primary's share. At an exact tie the
     # rounding can even change which filing method is cheaper, so check both copies.
-    # Compare whole cents, as the formula does.
-    agi = np.round(np.asarray(sim.calculate("ar_agi_indiv", year), dtype=float) * 100)
+    # Round each AGI to whole dollars first, as the form does.
+    agi = np.floor(np.asarray(sim.calculate("ar_agi_indiv", year), dtype=float) + 0.5)
     total = agi[head] + agi[spouse]
     percent = np.divide(
         100 * agi[head], total, out=np.zeros_like(total), where=total > 0

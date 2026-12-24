@@ -353,56 +353,30 @@
     # The primary gets 63,000 of the 100,000 pool. The spouse gets 37,000.
     ar_itemized_deductions_indiv: [63_000, 37_000]
 
-- name: One cent below an exact half percent share and exactly on it, two couples in one run
+- name: Status 4 rounds each AGI to whole dollars before taking the share, four couples in one run
   period: 2025
   input:
     people:
       head1:
+        ar_agi_indiv: 99_999.50
+        real_estate_taxes: 100_000
+      spouse1:
+        ar_agi_indiv: 60_000.49
+      head2:
+        ar_agi_indiv: 99_999.49
+        real_estate_taxes: 100_000
+      spouse2:
+        ar_agi_indiv: 60_000.49
+      head3:
         ar_agi_indiv: 268_386.99
         real_estate_taxes: 100_000
-      spouse1:
+      spouse3:
         ar_agi_indiv: 65_013.01
-      head2:
-        ar_agi_indiv: 268_387
-        real_estate_taxes: 100_000
-      spouse2:
-        ar_agi_indiv: 65_013
-    tax_units:
-      tax_unit1:
-        members: [head1, spouse1]
-      tax_unit2:
-        members: [head2, spouse2]
-    households:
-      household1:
-        members: [head1, spouse1]
-        state_code: AR
-      household2:
-        members: [head2, spouse2]
-        state_code: AR
-  output:
-    # 268,387 / 333,400 is exactly 80.5%, which rounds to 81%. One cent less is
-    # 80.499997%, which rounds to 80%.
-    ar_itemized_deductions_indiv: [80_000, 20_000, 81_000, 19_000]
-
-- name: An exact half percent share with cents rounds up, and one cent less rounds down
-  period: 2025
-  input:
-    people:
-      head1:
-        ar_agi_indiv: 559.41
-        real_estate_taxes: 100_000
-      spouse1:
-        ar_agi_indiv: 788.59
-      head2:
+      head4:
         ar_agi_indiv: 559.42
         real_estate_taxes: 100_000
-      spouse2:
+      spouse4:
         ar_agi_indiv: 788.58
-      head3:
-        ar_agi_indiv: 559.43
-        real_estate_taxes: 100_000
-      spouse3:
-        ar_agi_indiv: 788.57
     tax_units:
       tax_unit1:
         members: [head1, spouse1]
@@ -410,6 +384,8 @@
         members: [head2, spouse2]
       tax_unit3:
         members: [head3, spouse3]
+      tax_unit4:
+        members: [head4, spouse4]
     households:
       household1:
         members: [head1, spouse1]
@@ -420,10 +396,41 @@
       household3:
         members: [head3, spouse3]
         state_code: AR
+      household4:
+        members: [head4, spouse4]
+        state_code: AR
   output:
-    # 559.42 / 1,348 is exactly 41.5%, which rounds to 42%. One cent less is
-    # 41.4993% and rounds to 41%. One cent more is 41.5007% and rounds to 42%.
-    ar_itemized_deductions_indiv: [41_000, 59_000, 42_000, 58_000, 42_000, 58_000]
+    # 2025 instructions p. 12: 50 cents rounds up and 49 cents rounds down.
+    # 1: 100,000 / 160,000 is exactly 62.5%, which rounds to 63%.
+    # 2: 99,999 / 159,999 is 62.4998%, which rounds to 62%.
+    # 3: 268,387 / 333,400 is exactly 80.5%, which rounds to 81%.
+    # 4: 559 / 1,348 is 41.47%, which rounds to 41%. With cents it would be 41.5%.
+    ar_itemized_deductions_indiv: [63_000, 37_000, 62_000, 38_000, 81_000, 19_000, 41_000, 59_000]
+
+- name: Status 4 rounds an AGI from two sources to whole dollars before taking the share
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 45
+        employment_income: 75_162.66
+        taxable_interest_income: 1_022.33
+        real_estate_taxes: 100_000
+      spouse:
+        age: 45
+        employment_income: 51_857.01
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_agi_indiv: [76_184.99, 51_857.01]
+    # 76,185 / 128,042 is 59.500008%, which rounds to 60%.
+    ar_itemized_deductions_indiv: [60_000, 40_000]
 
 - name: Arkansas removes mortgage insurance premiums before the 2021 AR3 split
   period: 2021
