@@ -10,14 +10,17 @@ value recovers every cent.
 
 import itertools
 import warnings
+from fractions import Fraction
 
 import numpy as np
 import pytest
 
 from policyengine_us.variables.gov.states._ui_wage_records import (
     nearest_cents,
+    reaches_multiple,
     reading_error_cents,
     ui_wage_record_fits,
+    whole_cents,
 )
 
 # Whole-cent quarter amounts: zero, small, either side of the float32 cent
@@ -659,3 +662,88 @@ def test_each_person_is_checked_on_their_own_inputs():
         [1, 4, 4],
     )
     assert result.tolist() == [True, False, True]
+
+
+@pytest.mark.parametrize(
+    "multiple", [Fraction(5, 4), Fraction(3, 2), Fraction(7, 5), Fraction(2, 5)]
+)
+def test_reaches_multiple_is_exact_to_the_cent(multiple):
+    """Every fourth high quarter from $500 to $87,000, stored as float32.
+
+    The least whole-cent amount that reaches the multiple passes and one cent
+    less fails, whether or not the requirement has a fraction of a cent.
+    """
+    high = np.arange(500_01, 87_000_00, 4)
+    required = -(-high * multiple.numerator // multiple.denominator)
+    stored_high = whole_cents((high / 100).astype(np.float32))
+    for amount, expected in ((required, True), (required - 1, False)):
+        stored = whole_cents((amount / 100).astype(np.float32))
+        assert (stored == amount).all()
+        result = reaches_multiple(stored, float(multiple), stored_high)
+        assert (result == expected).all()
+
+
+def test_float32_dollars_refuse_an_exact_multiple():
+    """The fault that reaches_multiple avoids, at 1.25 x $1,024.68 = $1,280.85."""
+    base, high = np.float32([1_280.85]), np.float32([1_024.68])
+    assert not (base >= 1.25 * high).any()
+    assert reaches_multiple(whole_cents(base), 1.25, whole_cents(high)).all()
+
+
+@pytest.mark.parametrize("multiple", (Fraction(5, 4), Fraction(3, 2), Fraction(7, 5)))
+def test_reaches_multiple_is_only_wrong_within_the_reading_error(multiple):
+    """A wrong answer needs wages within the reading error of the line.
+
+    High quarters run from $87,400 to $2 million, so most totals are above $131,072,
+    where the stored dollars no longer hold the cents and no comparison can be right
+    for every record. The reading error grows with the wages: for the total and the
+    high quarter together it is a cent or two at the low end and about 20 cents at
+    the high end.
+    """
+    rng = np.random.default_rng(0)
+    high = rng.integers(87_400_00, 2_000_000_00, 200_000)
+    line = high * multiple.numerator // multiple.denominator
+    total = line + rng.integers(-40, 41, high.size)
+    high_dollars, total_dollars = np.float32(high / 100), np.float32(total / 100)
+    result = reaches_multiple(
+        whole_cents(total_dollars), float(multiple), whole_cents(high_dollars)
+    )
+    margin = total * multiple.denominator - high * multiple.numerator
+    allowance = multiple.denominator * reading_error_cents(
+        total_dollars
+    ) + multiple.numerator * reading_error_cents(high_dollars)
+    wrong = result != (margin >= 0)
+    assert wrong.any()
+    assert (np.abs(margin[wrong]) <= allowance[wrong]).all()
+
+
+@pytest.mark.parametrize(
+    "high, total, result",
+    (
+        # 1.5 x 87,381.40 = 131,072.10, but the total reads as 131,072.09.
+        (87_381.40, 131_072.10, False),
+        # 1.5 x 87,381.70 = 131,072.55, a cent more than the total, which reads as it.
+        (87_381.70, 131_072.54, True),
+        # Larger wages miss by more. 1.5 x 1,128,952.69 = 1,693,429.035, 14.5 cents
+        # less than the total, but they read as 1,128,952.75 and 1,693,429.12.
+        (1_128_952.69, 1_693_429.18, False),
+        # 1.5 x 1,446,542.06 = 2,169,813.09, 21 cents more than the total, but they
+        # read as 1,446,542.00 and 2,169,813.00.
+        (1_446_542.06, 2_169_812.88, True),
+    ),
+)
+def test_reaches_multiple_can_miss_either_way_above_the_cent_limit(high, total, result):
+    """Known wrong answers, kept here so that the limit stays in view."""
+    stored_total, stored_high = np.float32([total]), np.float32([high])
+    assert (
+        reaches_multiple(whole_cents(stored_total), 1.5, whole_cents(stored_high))
+        == result
+    ).all()
+
+
+def test_whole_cents_reads_a_fraction_of_a_cent_as_the_nearest_cent():
+    """Carrying wages to a later year with income growth makes such amounts."""
+    assert whole_cents(np.float32([1_570.7825, 1_047.1884])).tolist() == [
+        1_570_78,
+        1_047_19,
+    ]
