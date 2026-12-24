@@ -395,11 +395,11 @@ STATUTE = {
     "gov.irs.deductions.qbi.deduction_floor.amount[1].amount": Statute(
         "26 U.S.C. 199A(i)", IRS_UPRATING, 400, 2026, True, "nearest", 5
     ),
-    # 32(i)(2) $10,000 for 2021, whose index value covers calendar year 2020;
+    # 32(i)(1) $10,000 for 2021, whose index value covers calendar year 2020;
     # 32(j)(2)(B) next lowest $50. Washington copies the federal limit.
     **{
         name: Statute(
-            "26 U.S.C. 32(i)(2), (j)", IRS_UPRATING, 10_000, 2021, True, "downwards", 50
+            "26 U.S.C. 32(i)(1), (j)", IRS_UPRATING, 10_000, 2021, True, "downwards", 50
         )
         for name in (EITC_INVESTMENT_LIMIT, WA_INVESTMENT_LIMIT)
     },
@@ -675,7 +675,8 @@ def test_statute_table_gives_the_published_amounts_through_2027(name, first):
         assert _statutory_value(statute, statute.base, year) == published, year
 
 
-# Amounts that grow from the IRS's 2027 amount instead of the statute's base.
+# Amounts that grow from the IRS's 2027 amount instead of the statute's base:
+# 26 U.S.C. 32(b)(2) and (j)(1)(B)(i)-(ii), and 55(b)(1)(A) and (d)(3).
 # Each row gives the base amount, the base period on gov.irs.indexing.c_cpi_u
 # and the rounding interval ("nearest"). The model's index is about 0.2% below
 # the one the IRS's 2027 amounts imply, so projecting from these bases would
@@ -919,7 +920,7 @@ BACK_TESTS = [
         # The formula's 2018 increase, $699.76, is just short of $700.
         {2018: (1_300, 1_250)},
     ),
-    # 32(i)(2) and (j): $10,000 for 2021, from calendar year 2020.
+    # 32(i)(1) and (j)(1)(B)(iii): $10,000 for 2021, from calendar year 2020.
     (
         "EITC investment income limit",
         PARAMETERS.gov.irs.credits.eitc.phase_out.max_investment_income,

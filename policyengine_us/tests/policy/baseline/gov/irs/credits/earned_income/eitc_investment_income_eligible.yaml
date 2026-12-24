@@ -13,7 +13,7 @@
     eitc_investment_income_eligible: true
 
 - name: 2028 limit is indexed and rounded down to $50
-  # 26 U.S.C. 32(i)(2) and (j). 10,000 x 186.74737 / 144.81408 = 12,895.7 -> 12,850.
+  # 26 U.S.C. 32(i)(1) and (j). 10,000 x 186.74737 / 144.81408 = 12,895.7 -> 12,850.
   period: 2028
   input:
     eitc_relevant_investment_income: [12_849, 12_850, 12_851]
