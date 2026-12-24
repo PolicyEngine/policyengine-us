@@ -509,7 +509,8 @@
         ca_liheap_approved_wood_delivery_cost: 900
         snap: 0
         ca_state_supplement: 0
-        ca_tanf: 6_000
+        ca_tanf_eligible: true
+        ca_tanf_grant_before_minimum: 6_000
         takes_up_tanf_if_eligible: false
       spm_unit2:
         members: [person3, person4]
@@ -517,7 +518,8 @@
         ca_liheap_approved_wood_delivery_cost: 900
         snap: 0
         ca_state_supplement: 0
-        ca_tanf: 6_000
+        ca_tanf_eligible: true
+        ca_tanf_grant_before_minimum: 6_000
         takes_up_tanf_if_eligible: true
     households:
       household1:

@@ -11,4 +11,7 @@ class ca_liheap_categorically_eligible(Variable):
     reference = "https://www.csd.ca.gov/Shared%20Documents/2026-Final-LIHEAP-State-Plan.pdf#page=6"
 
     def formula(spm_unit, period, parameters):
-        return (spm_unit("snap", period) > 0) | (spm_unit("tanf", period) > 0)
+        receives_calworks = spm_unit("ca_calworks_receives_aid", period) & spm_unit(
+            "takes_up_tanf_if_eligible", period
+        )
+        return (spm_unit("snap", period) > 0) | receives_calworks

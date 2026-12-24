@@ -22,11 +22,10 @@ class ca_oc_general_relief_receives_other_cash_assistance(Variable):
         # California variable in PolicyEngine, so we don't track RCA at the
         # moment.
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
-        # Read the take-up-gated federal aggregator rather than ca_tanf
-        # directly (matching the ssi arm) so declined take-up lifts the
-        # exclusion; for a California household, tanf equals CalWORKs.
-        receives_calworks = (person.spm_unit("tanf", period) > 0) | person.spm_unit(
-            "receives_tanf", period
-        )
+        # Apply take-up to modeled aid and honor reported receipt separately.
+        receives_calworks = (
+            person.spm_unit("ca_calworks_receives_aid", period.this_year)
+            & person.spm_unit("takes_up_tanf_if_eligible", period.this_year)
+        ) | person.spm_unit("receives_tanf", period)
         receives_capi = person.spm_unit("ca_capi", period) > 0
         return receives_ssi | receives_calworks | receives_capi

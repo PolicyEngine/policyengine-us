@@ -6,6 +6,7 @@
     ca_tanf_countable_income_recipient: 0
   output:
     ca_tanf: 0
+    ca_calworks_receives_aid: false
 
 - name: If eligible, CA TANF is the difference between maximum payment and countable income.
   period: 2023
@@ -61,8 +62,9 @@
   output:
     # MAP - income = 10000 - 10000 = 0
     ca_tanf: 0
+    ca_calworks_receives_aid: false
 
-- name: Case 2, countable income one dollar below MAP yields one dollar benefit.
+- name: Case 2, a one-dollar annual grant falls below the monthly minimum.
   period: 2025
   absolute_error_margin: 0.1
   input:
@@ -70,7 +72,9 @@
     ca_tanf_maximum_payment: 10_000
     ca_tanf_countable_income_recipient: 9_999
   output:
-    ca_tanf: 1
+    # $10,000 - $9,999 = $1 per year, below $120.
+    ca_tanf: 0
+    ca_calworks_receives_aid: true
 
 - name: Case 3, countable income exceeds MAP yields zero benefit.
   period: 2025
@@ -232,3 +236,95 @@
     # benefit = 12000 * 2/3 + 1200 - 3000 * 2/3 = 8000 + 1200 - 2000 = 7200
     # (prorating the special need too would give 2/3 * (13200 - 3000) = 6800)
     ca_tanf: 7_200
+
+- name: California issues the $10 monthly grant and suppresses the smaller grant.
+  period: 2026
+  input:
+    people:
+      parent_below:
+        age: 35
+        employment_income: 29_508
+      child_below:
+        age: 8
+      parent_at:
+        age: 35
+        employment_income: 29_280
+      child_at:
+        age: 8
+      citizen1:
+        age: 35
+        immigration_status: CITIZEN
+        employment_income: 75_344
+      citizen2: &citizen_child
+        age: 8
+        immigration_status: CITIZEN
+      citizen3: *citizen_child
+      other1: &undocumented
+        immigration_status: UNDOCUMENTED
+      other2: *undocumented
+      other3: *undocumented
+      other4: *undocumented
+      other5: *undocumented
+      other6: *undocumented
+      other7: *undocumented
+      other8: *undocumented
+    households:
+      below:
+        members: [parent_below, child_below]
+        state_code: CA
+        county_str: LOS_ANGELES_COUNTY_CA
+      at:
+        members: [parent_at, child_at]
+        state_code: CA
+        county_str: LOS_ANGELES_COUNTY_CA
+      prorated:
+        members: &prorated_members
+          [citizen1, citizen2, citizen3, other1, other2, other3,
+           other4, other5, other6, other7, other8]
+        state_code: CA
+        county_str: LOS_ANGELES_COUNTY_CA
+    spm_units:
+      below:
+        members: [parent_below, child_below]
+        is_tanf_enrolled: true
+        was_calworks_recipient: true
+        months_since_calworks_exit: 12
+      at:
+        members: [parent_at, child_at]
+        is_tanf_enrolled: true
+      prorated:
+        members: *prorated_members
+        is_tanf_enrolled: true
+  output:
+    spm_units:
+      below:
+        # Monthly countable income = ($2,459 - $600) × 50% = $929.50.
+        # The $930 MAP leaves $0.50 per month, below the $10 payment floor.
+        ca_tanf: 0
+        ca_calworks_receives_aid: true
+        ca_calworks_child_care_eligible: true
+        ca_calworks_stage_2_eligible:
+          2026-01: false
+      at:
+        # Monthly countable income = ($2,440 - $600) × 50% = $920.
+        # The $930 MAP leaves exactly $10 per month, or $120 for the year.
+        ca_tanf: 120
+        ca_calworks_receives_aid: true
+      prorated:
+        # Size 10+ MAP = $2,876 × 12 = $34,512 (ACL 24-55, PDF page 7).
+        # Countable income = ($75,344 - $600 × 12) × 50% = $34,072.
+        # ($34,512 - $34,072) × 3/11 = $120 per year, exactly $10 per month.
+        ca_tanf: 120
+        ca_calworks_receives_aid: true
+
+- name: Pregnancy special need brings the final grant to the monthly minimum.
+  period: 2024
+  input:
+    state_code: CA
+    is_pregnant: true
+    ca_tanf_eligible: true
+    ca_tanf_maximum_payment: 12_000
+    ca_tanf_countable_income_recipient: 13_080
+  output:
+    # $12,000 + ($100 x 12) - $13,080 = $120 per year.
+    ca_tanf: 120

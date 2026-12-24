@@ -72,6 +72,7 @@
         members: [person1, person2]
         # $3,600 per year is $300 per month of TANF (CalWORKs in California).
         tanf: 3_600
+        ca_calworks_receives_aid: true
     households:
       household:
         members: [person1, person2]
@@ -189,7 +190,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        tanf: 0
+        takes_up_tanf_if_eligible: false
     households:
       household:
         members: [person1, person2]
@@ -254,3 +255,17 @@
     ca_sbd_general_relief_assistance_unit_size: 2
     ca_sbd_general_relief_countable_income: 1_250
     ca_sbd_general_relief: 0
+
+- name: A CalWORKs recipient with a withheld payment still counts as receiving aid.
+  period: 2026-01
+  input:
+    state_code: CA
+    age: 30
+    # $12,000 - $11,940 = $60 a year, or $5 a month withheld.
+    ca_tanf_eligible: true
+    ca_tanf_maximum_payment: 12_000
+    ca_tanf_countable_income_recipient: 11_940
+    ca_tanf: 0
+    in_sbd: true
+  output:
+    ca_sbd_general_relief_receives_other_cash_assistance: true

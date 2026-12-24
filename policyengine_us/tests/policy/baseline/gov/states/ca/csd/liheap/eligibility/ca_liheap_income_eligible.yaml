@@ -2699,6 +2699,7 @@
         gas_expense: 1_200
         snap: 0
         tanf: 2_400
+        ca_calworks_receives_aid: true
         ca_state_supplement: 0
       spm_unit3:
         members: [person4]

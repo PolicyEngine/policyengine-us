@@ -13,7 +13,8 @@
     spm_units:
       spm_unit:
         members: [parent, child]
-        ca_tanf: 100
+        ca_tanf_eligible: true
+        ca_tanf_grant_before_minimum: 100
     households:
       household:
         members: [parent, child]
@@ -40,7 +41,8 @@
     spm_units:
       spm_unit:
         members: [parent, child1, child2]
-        ca_tanf: 100
+        ca_tanf_eligible: true
+        ca_tanf_grant_before_minimum: 100
     households:
       household:
         members: [parent, child1, child2]
@@ -63,7 +65,8 @@
     spm_units:
       spm_unit:
         members: [parent, child]
-        ca_tanf: 100
+        ca_tanf_eligible: true
+        ca_tanf_grant_before_minimum: 100
     households:
       household:
         members: [parent, child]
@@ -88,7 +91,8 @@
     spm_units:
       spm_unit:
         members: [parent, child]
-        ca_tanf: 100
+        ca_tanf_eligible: true
+        ca_tanf_grant_before_minimum: 100
         spm_unit_pre_subsidy_childcare_expenses: 14_400
     households:
       household:
@@ -113,7 +117,8 @@
     spm_units:
       spm_unit:
         members: [parent, child]
-        ca_tanf: 100
+        ca_tanf_eligible: true
+        ca_tanf_grant_before_minimum: 100
         spm_unit_pre_subsidy_childcare_expenses: 14_400
     households:
       household:
