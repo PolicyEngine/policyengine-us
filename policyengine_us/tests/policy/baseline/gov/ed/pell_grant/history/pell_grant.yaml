@@ -611,3 +611,153 @@
     pell_grant_contribution_from_assets: 0
     pell_grant_efc: 6_206
     pell_grant: 692
+
+# The 2023-24 EFC Formula Guide, p. 7: "Rounding should be performed so that the
+# intermediate value that is the result of each step does not have any decimal digits."
+- name: Case 45, Formula A rounds student available income before the 50% assessment.
+  period: 2022
+  input:
+    people:
+      person1: &student_income
+        cost_of_attending_college: 20_000
+        pell_grant_months_in_school: 9
+        pell_grant_formula: A
+        pell_grant_simplified_formula_applies: false
+        pell_grant_head_contribution: 6_206
+        pell_grant_dependent_available_income: 7_040.99
+        pell_grant_dependent_allowances: 7_040
+        pell_grant_countable_assets: 0
+      person2:
+        <<: *student_income
+        pell_grant_dependent_available_income: 7_040.50
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        pell_grant_primary_income: 70_000
+  output:
+    # Both incomes round to 7,041. 1 x 50% = 0.50 rounds to 1, and 6,206 + 1 = 6,207.
+    pell_grant_dependent_contribution: [1, 1]
+    pell_grant_efc: [6_207, 6_207]
+    pell_grant: [0, 0]
+
+- name: Case 46, Formula A rounds parent adjusted available income before the 22% rate.
+  period: 2022
+  input:
+    people:
+      person1: &parent_income
+        cost_of_attending_college: 20_000
+        pell_grant_months_in_school: 9
+        pell_grant_formula: A
+        pell_grant_simplified_formula_applies: false
+        pell_grant_head_available_income: 10_006.50
+        pell_grant_dependent_available_income: 15_050
+        pell_grant_dependent_allowances: 7_040
+        pell_grant_countable_assets: 0
+      person2:
+        <<: *parent_income
+        pell_grant_head_available_income: 10_006.81
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        pell_grant_primary_income: 70_000
+        pell_grant_dependents_in_college: 1
+        pell_grant_head_assets: 0
+  output:
+    # Both amounts round to 10,007. 10,007 x 22% = 2,201.54 rounds to 2,202.
+    # (15,050 - 7,040) x 50% = 4,005, and 2,202 + 4,005 = 6,207.
+    pell_grant_head_adjusted_available_income: [10_007, 10_007]
+    pell_grant_head_contribution: [2_202, 2_202]
+    pell_grant_efc: [6_207, 6_207]
+    pell_grant: [0, 0]
+
+- name: Case 47, a supplied fractional adjusted available income rounds before the 22% rate.
+  period: 2022
+  input:
+    <<: *parent_worksheet
+    pell_grant_head_adjusted_available_income: 10_006.50
+    pell_grant_dependent_available_income: 15_050
+  output:
+    # As in case 46, 10,007 x 22% rounds to 2,202.
+    pell_grant_head_contribution: 2_202
+    pell_grant_efc: 6_207
+    pell_grant: 0
+
+- name: Case 48, student income and allowances round as separate lines.
+  period: 2022
+  input:
+    <<: *dependent_student
+    pell_grant_head_contribution: 6_205
+    pell_grant_dependent_available_income: 7_042.50
+    pell_grant_dependent_allowances: 7_040.49
+  output:
+    # 7,043 - 7,040 = 3. 3 x 50% = 1.50 rounds to 2, and 6,205 + 2 = 6,207.
+    pell_grant_dependent_contribution: 2
+    pell_grant_efc: 6_207
+    pell_grant: 0
+
+- name: Case 49, Formula A rounds parent assets before the 12% rate.
+  period: 2022
+  input:
+    <<: *parent_worksheet
+    pell_grant_head_assets: 4.17
+  output:
+    # 4.17 rounds to 4, and 4 x 12% = 0.48 rounds to 0. The rest is as in case 30.
+    pell_grant_contribution_from_assets: 0
+    pell_grant_efc: 6_206
+    pell_grant: 692
+
+- name: Case 50, Formula B rounds available income before the 50% assessment.
+  period: 2022
+  input:
+    cost_of_attending_college: 20_000
+    pell_grant_months_in_school: 9
+    pell_grant_formula: B
+    pell_grant_simplified_formula_applies: false
+    pell_grant_primary_income: 22_412.99
+    pell_grant_head_allowances: 10_000
+    pell_grant_head_assets: 0
+    pell_grant_dependents_in_college: 1
+  output:
+    # 22,413 - 10,000 = 12,413. 12,413 x 50% = 6,206.50 rounds to 6,207.
+    pell_grant_head_available_income: 6_207
+    pell_grant_efc: 6_207
+    pell_grant: 0
+
+- name: Case 51, more than nine months in school cannot exceed the remaining cost.
+  period: 2022
+  input:
+    people:
+      person1: &long_enrollment
+        cost_of_attending_college: 6_898
+        pell_grant_efc: 6_206
+        pell_grant_months_in_school: 10
+      person2:
+        <<: *long_enrollment
+        pell_grant_months_in_school: 12
+  output:
+    # 692 x 10/9 = 768.89 and 692 x 12/9 = 922.67 exceed 6,898 - 6,206 = 692.
+    pell_grant: [692, 692]
+
+- name: Case 52, a family at the 2023-24 automatic zero income gets the maximum award.
+  period: 2023
+  input:
+    people:
+      person1: &automatic_zero_student
+        cost_of_attending_college: 20_000
+        pell_grant_months_in_school: 9
+        pell_grant_formula: A
+        pell_grant_head_contribution: 7_000
+        pell_grant_dependent_contribution: 0
+      person2:
+        <<: *automatic_zero_student
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        pell_grant_primary_income: 29_000
+      tax_unit2:
+        members: [person2]
+        pell_grant_primary_income: 29_001
+  output:
+    # The 2023-24 EFC Formula Guide, p. 5, raised the threshold from 27,000 to 29,000.
+    pell_grant_efc: [0, 7_000]
+    pell_grant: [7_395, 0]

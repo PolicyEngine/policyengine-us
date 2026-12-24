@@ -15,6 +15,9 @@ class pell_grant_contribution_from_assets(Variable):
         simplified = person("pell_grant_simplified_formula_applies", period)
         formula = person("pell_grant_formula", period)
         p = parameters(period).gov.ed.pell_grant
+        if not p.uses_sai:
+            # The EFC worksheet applies the rate to whole-dollar assets.
+            assets = np.floor(assets + 0.5)
         contribution = assets * p.head.asset_assessment_rate[formula] * ~simplified
         if p.uses_sai:
             return contribution

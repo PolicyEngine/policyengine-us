@@ -16,6 +16,9 @@ class pell_grant_head_contribution(Variable):
         )
         formula = person("pell_grant_formula", period)
         p = parameters(period).gov.ed.pell_grant
+        if not p.uses_sai:
+            # The EFC worksheet applies the rates to a whole-dollar amount.
+            adjusted_available_income = np.floor(adjusted_available_income + 0.5)
         positive_head_contribution = p.head.marginal_rate.calc(
             adjusted_available_income
         )
@@ -39,7 +42,9 @@ class pell_grant_head_contribution(Variable):
         else:
             # EFC line 26 rounds the total before dividing by the number
             # in college. The EFC formula rounds each student's share.
-            total = np.floor(total + 0.5)
+            # Whole dollars times whole percents give whole cents. Restore
+            # them so that a floating-point 0.49999 still rounds up.
+            total = np.floor(np.round(total, 2) + 0.5)
             dependents = person.tax_unit("pell_grant_dependents_in_college", period)
             amount_per_dependent = np.zeros_like(total)
             mask = dependents > 0

@@ -20,6 +20,11 @@ class pell_grant_dependent_contribution(Variable):
         income = person("pell_grant_dependent_available_income", period)
         allowances = person("pell_grant_dependent_allowances", period)
         p = parameters(period).gov.ed.pell_grant
+        if not p.uses_sai:
+            # Each worksheet line is a whole dollar before a rate applies.
+            income = np.floor(income + 0.5)
+            allowances = np.floor(allowances + 0.5)
+            assets = np.floor(assets + 0.5)
         # Only income has a floor (EFC line 44, SAI line 30).
         income_contribution = max_(
             (income - allowances) * p.dependent.income_assessment_rate,

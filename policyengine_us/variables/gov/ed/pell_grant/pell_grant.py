@@ -56,7 +56,11 @@ class pell_grant(Variable):
             eligible = (efc <= p.efc.max_eligible) & (remaining_cost >= p.amount.min)
             scheduled = max_(p.amount.max - efc, p.amount.min)
             amount = where(eligible, min_(scheduled, remaining_cost), 0)
-            uncapped = amount * (months_in_school / p.months_in_school_year)
+            prorated = amount * (months_in_school / p.months_in_school_year)
+            # Costs and EFC cover the full year, so the limit applies before
+            # proration. It applies again after it because more than nine
+            # months would otherwise exceed the remaining cost.
+            uncapped = min_(prorated, remaining_cost)
 
         max_amount = min_(coa, p.amount.max)
         return max_(0, min_(max_amount, uncapped))
