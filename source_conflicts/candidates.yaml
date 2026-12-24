@@ -32844,7 +32844,7 @@ candidates:
     - policyengine_us/variables/gov/states/ak/dol/unemployment_insurance/ak_ui.py
     - policyengine_us/variables/gov/states/ak/dol/unemployment_insurance/ak_ui_meets_requalifying_test.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12947
   state: unreviewed
   note: 'Awaits a ruling from the project lead, because CONTRIBUTING.md sends a regulation that contradicts its statute there. Until then the model follows the regulation, which is what the department applies. No formula depends on the ruling. The model tests the pay entered, and ak_ui tells users to leave self-employment out. The same question covers bonuses and back pay, which section 23.20.530(a) says "shall be treated as wages" and 8 AAC 85.255(b)(1) leaves out. It may also cover dismissal pay that the employer legally owes, since section 23.20.530(b)(8) takes only "dismissal payments that the employing unit is not legally required to make" out of wages. AS 44.62.030 says that a regulation "is not valid or effective unless consistent with the statute". The manual digests a Tribunal decision, 98 1519 (July 30, 1998), that applied the regulation to concrete labor for a private person. The decision itself was not read, and no court decision was found.'
 - id: us:medicaid-adult-group-child-coverage-dependent-child
