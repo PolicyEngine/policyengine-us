@@ -286,3 +286,50 @@
     # Rev. Proc. 2025-32, section 4.06: with two children the credit is at its
     # maximum, $7,316, from $18,290 of earnings to $23,890.
     eitc: 7_316
+
+- name: Case 10, 2026 green card holders entered as having no taxpayer number bring no credit.
+  # 26 U.S.C. 32(c)(1)(E), 32(c)(3)(D) and 24(h)(7) need the number itself, not
+  # only permission to work. Each parent has $20,000 of wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_without_number:
+        age: 35
+        employment_income: 20_000
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        has_tin: false
+      citizen_child:
+        age: 4
+      citizen_parent:
+        age: 35
+        employment_income: 20_000
+      child_without_number:
+        age: 4
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        has_tin: false
+      parent_with_number:
+        age: 35
+        employment_income: 20_000
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+      child_with_number:
+        age: 4
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+    tax_units:
+      parent_without_number_unit:
+        members: [parent_without_number, citizen_child]
+      child_without_number_unit:
+        members: [citizen_parent, child_without_number]
+      both_with_numbers_unit:
+        members: [parent_with_number, child_with_number]
+  output:
+    eitc_child_count: [1, 0, 1]
+    # The second parent earns too much for the credit without a child. With one
+    # child the 2026 credit is at its maximum, $4,427, at $20,000 of earnings.
+    eitc: [0, 0, 4_427]
+    # 15% x ($20,000 - $2,500) = $2,625, capped at $1,700.
+    refundable_ctc: [0, 0, 1_700]

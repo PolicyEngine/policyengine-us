@@ -127,7 +127,7 @@
         state_code: MN
   output:
     eitc_child_count: 1
-    mn_wfc_eligible: true
+    mn_wfc_eligible: false
     mn_wfc: 0
 
 - name: 2021 green card holder gets the credit for a child with a green card

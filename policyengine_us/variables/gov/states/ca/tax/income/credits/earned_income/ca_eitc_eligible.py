@@ -58,10 +58,17 @@ class ca_eitc_eligible(Variable):
         # R&TC 17052(a) follows IRC 32, so through 2019 the filer and any
         # spouse need a social security number valid for the EITC (2019 FTB
         # 3514 instructions, Step 1). From 2020, R&TC 17052(p) also accepts an
-        # individual taxpayer identification number.
-        meets_identification_requirements = p.eligibility.itin_eligible | tax_unit(
-            "filer_meets_eitc_identification_requirements", period
-        )
+        # individual taxpayer identification number, so each of them needs one
+        # or the other.
+        if p.eligibility.itin_eligible:
+            is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+            meets_identification_requirements = tax_unit.all(
+                ~is_head_or_spouse | person("has_tin", period)
+            )
+        else:
+            meets_identification_requirements = tax_unit(
+                "filer_meets_eitc_identification_requirements", period
+            )
 
         return (
             meets_age_requirements

@@ -116,3 +116,40 @@
         immigration_status: LEGAL_PERMANENT_RESIDENT
   output:
     has_ssn_valid_for_work: [true, true, false]
+
+- name: Case 5, a person entered as having no taxpayer number has none valid for work.
+  # has_tin false means neither a social security number nor an ITIN.
+  period: 2026
+  input:
+    people:
+      citizen:
+        ssn_card_type: CITIZEN
+        has_tin: false
+      work_permit:
+        ssn_card_type: NON_CITIZEN_VALID_EAD
+        has_tin: false
+      permanent_resident:
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        has_tin: false
+      permanent_resident_with_number:
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        has_tin: true
+  output:
+    has_ssn_valid_for_work: [false, false, false, true]
+
+- name: Case 6, the older has_itin input works the same way.
+  period: 2026
+  input:
+    people:
+      permanent_resident:
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        has_itin: false
+      permanent_resident_with_number:
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        has_itin: true
+  output:
+    has_ssn_valid_for_work: [false, true]

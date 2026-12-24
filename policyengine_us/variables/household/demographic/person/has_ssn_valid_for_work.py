@@ -12,10 +12,11 @@ class has_ssn_valid_for_work(Variable):
         "work. True for the card types CITIZEN and NON_CITIZEN_VALID_EAD. True "
         "for OTHER_NON_CITIZEN only when immigration_status is one that allows "
         "work by itself, such as LEGAL_PERMANENT_RESIDENT, REFUGEE or ASYLEE. "
-        "The model assumes these people have applied for their number; give the "
-        "card type NONE for someone who has none. OTHER_NON_CITIZEN with the "
-        "default status, CITIZEN, means that no status was given, so it is "
-        "false. From 2026 a separate test decides whether some credits can be "
+        "The model assumes these people have applied for their number. For "
+        "someone who has none, give the card type NONE, or has_tin false if "
+        "they have no ITIN either: has_tin false makes this false whatever the "
+        "card type and status. OTHER_NON_CITIZEN with the default status, "
+        "CITIZEN, means that no status was given, so it is false. From 2026 a separate test decides whether some credits can be "
         "refunded to a noncitizen; see "
         "refundable_credits_denied_by_immigration_status."
     )
@@ -41,4 +42,7 @@ class has_ssn_valid_for_work(Variable):
         status = person("immigration_status", period)
         works_by_status = np.isin(status.decode_to_str(), p.work_authorized_status)
         other_noncitizen = card_type == card_types.OTHER_NON_CITIZEN
-        return always_valid | (other_noncitizen & works_by_status)
+        # has_tin is false only for a person entered as having neither a social
+        # security number nor an ITIN. Left blank, it is true.
+        has_number = person("has_tin", period)
+        return has_number & (always_valid | (other_noncitizen & works_by_status))
