@@ -1,4 +1,6 @@
 Source: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Reports/ACF-202-Overall-2026.pdf#page=2
+Retrieved: 2026-12-24
+Source PDF SHA-256: 7eb02fd371e6269030fe35dfecf975ba4cd82a5ea223509cb3b634fc7abe4214
 PDF page(s) 2, text extracted with pdftotext (Poppler), layout order.
 
 FORM ACF-202 – TANF CASELOAD REDUCTION REPORT

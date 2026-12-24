@@ -1,4 +1,6 @@
 Source: https://secure.vermont.gov/SOS/rules/display.php?r=538
+Retrieved: 2026-12-24
+Source HTML SHA-256: dbbd8ca33f23c55b4e7f01f339b7b14aeba10acbd7360d3be2d6a6f3ddfd1208
 Rule details, extracted from HTML with pandoc. Normalized the section sign.
 
 Rule Number:        18P001

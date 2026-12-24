@@ -1,4 +1,6 @@
 Source: https://legislature.vermont.gov/Documents/2018/Docs/ACTS/ACT029/ACT029%20As%20Enacted.pdf#page=2
+Retrieved: 2026-12-24
+Source PDF SHA-256: 83cf37039f80bc127554690f6ecf2fdc0235c1ff69f6aac12ec2f45348cc4e75
 PDF page(s) 2-4, text extracted with pdftotext (Poppler), layout order.
 The PDF uses strikethrough and underline to show the amendment.
 
