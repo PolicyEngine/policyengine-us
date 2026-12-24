@@ -24589,7 +24589,7 @@ candidates:
     - policyengine_us/variables/gov/states/wv/workforce/unemployment_insurance/wv_ui_meets_requalifying_test.py
     - policyengine_us/variables/gov/states/wv/workforce/unemployment_insurance/wv_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12965
   state: unreviewed
   note: The model counts the pay, as the poster's wording does, because the statute leaves "returned to work" undefined. It has no input that tells a job that never stopped from a new one; wv_ui says that this is the model's choice. The federal act asks a state only for a claimant who "had work since the beginning of such year" (26 U.S.C. 3304(a)(7)). No court or Board of Review decision on the point was found, but Board decisions could not be searched. Case 18 of wv_ui_meets_requalifying_test.yaml tests this example.
 - id: us-wv:ui-requalifying-taxable-wage-limit
@@ -24618,7 +24618,7 @@ candidates:
     - policyengine_us/variables/gov/states/wv/workforce/unemployment_insurance/wv_ui_meets_requalifying_test.py
     - policyengine_us/variables/gov/states/wv/workforce/unemployment_insurance/wv_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12965
   state: unreviewed
   note: 'This needs a ruling. The model counts all of the pay, as the poster''s wording does, and the statute read word for word points the other way, except for pay that is subject to a federal tax against which credit may be taken for state unemployment contributions. The 1985 act that last amended §21A-6-1b had the same gap in its list. No authority that applies the limit to this test was found. The test never asks for more than 8 × $662 = $5,296, so the limit matters only when the same employer had already paid much of the $9,500 earlier in the calendar year. The model has no input for pay by employer; to follow the statute word for word, users would leave the excess out of the wages they enter, unless that federal tax applies to it. Case 21 of wv_ui_meets_requalifying_test.yaml tests this example.'
 - id: us-wy:ccap-continuing-eligibility-employment-condition
