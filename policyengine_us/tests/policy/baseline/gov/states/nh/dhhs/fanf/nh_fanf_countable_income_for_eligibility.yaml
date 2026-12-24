@@ -1,6 +1,6 @@
 # Tests for NH FANF countable income for the eligibility test
-# Formula: countable earned income for eligibility + gross unearned income
-# Source: He-W 654.02(b)(5)
+# Add unearned income to net earnings, then subtract support paid.
+# Source: He-W 654.02(b)(5)-(6) and 654.20(b)
 
 - name: Case 1, earned and unearned income combined.
   period: 2024-01
@@ -45,6 +45,29 @@
       2026-04: 0
     nh_fanf_countable_income:
       2026-03: 600
+      2026-04: 0
+
+- name: Child support paid reduces countable income with a floor of zero.
+  period: 2026-03
+  input:
+    state_code:
+      2026: NH
+    age:
+      2026: 30
+    child_support_expense:
+      2026: 1_200
+    tanf_gross_earned_income:
+      2026-03: 1_000
+      2026-04: 100
+  output:
+    # He-W 654.02(a), (b)(6) and 654.20(b)(1): monthly support paid is
+    # $1,200 / 12 = $100. March: $800 - $100 = $700, $500 - $100 = $400.
+    # April: $80 - $100 and $50 - $100 are both floored at $0.
+    nh_fanf_countable_income_for_eligibility:
+      2026-03: 700
+      2026-04: 0
+    nh_fanf_countable_income:
+      2026-03: 400
       2026-04: 0
 
 - name: A dependent outside secondary school turns 18 in June.
@@ -96,6 +119,19 @@
     # $3,600 / 12 + $600 = $900 for both tests.
     nh_fanf_countable_income_for_eligibility: 900
     nh_fanf_countable_income: 900
+
+- name: Both kinds of support paid can offset unearned income.
+  period: 2026-03
+  input:
+    state_code: {2026: NH}
+    age: {2026: 40}
+    social_security: {2026: 3_600}
+    alimony_expense: {2026: 2_400}
+    child_support_expense: {2026: 600}
+  output:
+    # ($3,600 - $2,400 - $600) / 12 = $50.
+    nh_fanf_countable_income_for_eligibility: 50
+    nh_fanf_countable_income: 50
 
 - name: A young head of household keeps countable wages even while in school.
   period: 2026-03
