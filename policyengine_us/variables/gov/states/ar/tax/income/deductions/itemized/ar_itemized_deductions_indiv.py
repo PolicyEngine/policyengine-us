@@ -31,8 +31,9 @@ class ar_itemized_deductions_indiv(Variable):
         person_agi = person("ar_agi_indiv", period)
         is_head = person("is_tax_unit_head", period)
         is_spouse = person("is_tax_unit_spouse", period)
-        # Work in whole cents, so that storing AGI as a 32-bit number can't move
-        # an exact half percent.
+        # Work in whole cents, so that storing AGI as a 32-bit number doesn't move
+        # an exact half percent. Above $131,072, 32-bit storage can't hold every
+        # cent, so there a tie that includes cents can still fall either way.
         head_cents = np.round(
             person.tax_unit.sum(where(is_head, person_agi, 0)).astype(float) * 100
         )
