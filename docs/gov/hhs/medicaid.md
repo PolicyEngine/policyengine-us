@@ -7,7 +7,7 @@ PolicyEngine determines Medicaid eligibility and enrollment for each person and 
 `medicaid_category` (`policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medicaid_category.py`) assigns each person the first coverage category they meet, in this order:
 
 1. SSI recipient
-2. Infant, young child or older child. An infant whose mother was eligible for and received Medicaid services for the date of birth (`mother_had_medicaid_at_birth`, an input that defaults to false) is in the infant category until age one at any income (42 CFR 435.117).
+2. Infant, young child or older child. An infant whose mother was eligible for and received Medicaid services, or CHIP pregnancy services with income within the state's Medicaid limit for infants, for the date of birth (`mother_had_medicaid_at_birth`, an input that defaults to false) is in the infant category until age one at any income (42 CFR 435.117).
 3. Pregnant
 4. Parent or caretaker relative
 5. Young adult (ages 19-20)

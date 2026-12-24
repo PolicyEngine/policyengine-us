@@ -5,7 +5,8 @@ class mother_had_medicaid_at_birth(Variable):
     value_type = bool
     entity = Person
     label = (
-        "Mother was eligible for and received Medicaid services at this person's birth"
+        "Mother received Medicaid services, or qualifying CHIP pregnancy services, "
+        "at this person's birth"
     )
     definition_period = ETERNITY
     documentation = (

@@ -103,8 +103,8 @@
     medicaid_category: [SSI_RECIPIENT, INFANT]
 
 # The mother's coverage at the birth is a fact that doesn't change from year to
-# year, so an entry under one year holds in every year. Each household's entry
-# leaves the others alone. 500% of the poverty guideline is over Ohio's 211% limit.
+# year, so an entry under one year holds in every year. Both entries here are under
+# 2026, and each leaves the other households alone. 500% of the poverty guideline is over Ohio's 211% limit.
 - name: One entry for the birth holds in both years under age one and leaves other households alone
   period: 2026
   input:
