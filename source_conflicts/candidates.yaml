@@ -25100,9 +25100,10 @@ candidates:
   state: ruled
   note: One statutory definition of parent governs both income tests, and family size alone does not establish
     parenthood. This replaces the family-size reading that PolicyEngine/policyengine-us#12526 gave the minimum limit.
-    The statute gives no age limit for the child, so a dependent adult child counts. No input separates the
-    student's child from a younger sibling, niece, nephew or other relative, so the model counts any related
-    dependent younger than the older filer, although supporting one does not make the student a parent.
+    The statute gives no age limit for the child, so a dependent adult child counts. The model does not
+    separate the student's child from a younger sibling, niece, nephew or other relative. It counts any dependent
+    younger than the older filer who is not recorded as unrelated or as a filer's parent or grandparent, although
+    supporting such a relative does not make the student a parent.
 - id: us:medicaid-abd-budgeting-together-stricter-than-ssi
   program: medicaid
   years:

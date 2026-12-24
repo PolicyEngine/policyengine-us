@@ -21,7 +21,8 @@ class pell_grant_student_is_parent(Variable):
         related = dependent & ~fails_child_relationship_test(person, period)
         # The statute says "a parent" without an age limit for the child, so any
         # related dependent younger than the older filer counts as a child. One
-        # who is the same age or older can't be a filer's child.
+        # who is the same age or older doesn't, unless a filer is recorded as a
+        # parent below.
         age = person("age", period)
         older_filer_age = person.tax_unit.max(where(dependent, -np.inf, age))
         child = related & (age < older_filer_age)

@@ -291,3 +291,24 @@
     # 20 USC 1070a(b)(1)(C)(ii)(III): 275 / 100 for a student who is not a parent.
     pell_grant_student_is_parent: [false, false]
     pell_grant_min_fpg_percent_limit: [2.75, 3.25]
+
+- name: A couple's dependent child who is older than one spouse still makes the couple parents.
+  period: 2026
+  input:
+    people:
+      student:
+        age: 25
+        is_tax_unit_head: true
+      spouse:
+        age: 45
+        is_tax_unit_spouse: true
+      child:
+        age: 30
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [student, spouse, child]
+  output:
+    # 20 USC 1070a(b)(1)(C)(ii): 350 / 100 for a parent who is not single.
+    # The child is younger than the 45-year-old spouse.
+    pell_grant_min_fpg_percent_limit: [3.5, 3.5, 2.75]
