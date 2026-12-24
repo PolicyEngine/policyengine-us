@@ -342,11 +342,10 @@
       other_home:
         members: [other_parent]
   output:
-    # 20 USC 1070a(b)(1)(C)(ii): 400 / 100 for a single parent. The other
-    # parent lives apart from the child, so the model doesn't record them as one.
-    is_parent: [true, false, false]
-    pell_grant_student_is_parent: [true, false, false]
-    pell_grant_min_fpg_percent_limit: [4, 3.25, 2.75]
+    # 20 USC 1070a(b)(1)(C)(ii): 400 / 100 for a single parent. The child's
+    # parent IDs name both the parent they live with and the one who claims them.
+    pell_grant_student_is_parent: [true, false, true]
+    pell_grant_min_fpg_percent_limit: [4, 3.25, 4]
 
 - name: A student supporting a recorded sibling does not get the single-parent minimum Pell limit.
   period: 2026

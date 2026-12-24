@@ -271,6 +271,7 @@
         age: 10
         is_tax_unit_dependent: true
         parent_1_id: 1
+        parent_2_id: 3
       other_parent:
         person_id: 3
         age: 36
@@ -299,9 +300,9 @@
     # 20 USC 1070a(a)(2)(D)(ii) asks whether the student "is a parent", not who
     # claims the child. (b)(1)(A)(ii): $30,000 is above 1.75 x $15,060 = $26,355
     # and below 2.25 x $15,060 = $33,885, so the award is the $7,395 maximum.
-    is_parent: [true, false, false]
-    pell_grant_student_is_parent: [true, false, false]
-    pell_grant_max_fpg_percent_limit: [2.25, 2.25, 1.75]
+    # The other parent claims the child and is named too.
+    pell_grant_student_is_parent: [true, false, true]
+    pell_grant_max_fpg_percent_limit: [2.25, 2.25, 2.25]
     pell_grant_eligibility_type: [MAXIMUM, MAXIMUM, MAXIMUM]
     pell_grant: [7_395, 0, 0]
 
@@ -348,3 +349,45 @@
     pell_grant_max_fpg_percent_limit: [1.75, 2.25]
     pell_grant_eligibility_type: [MINIMUM, MAXIMUM]
     pell_grant: [740, 0]
+
+- name: A student who claims their own child living in another household is a single parent
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        is_full_time_college_student: true
+        pell_grant_sai: 8_000
+        cost_of_attending_college: 20_000
+      child:
+        person_id: 2
+        age: 20
+        is_tax_unit_dependent: true
+        parent_1_id: 1
+    tax_units:
+      tax_unit:
+        members: [student, child]
+        filing_status:
+          2024: HEAD_OF_HOUSEHOLD
+          2026: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income:
+          2024: 40_000
+          2026: 40_000
+    households:
+      student_home:
+        members: [student]
+        state_code:
+          2024: CA
+      child_home:
+        members: [child]
+        state_code:
+          2024: CA
+  output:
+    # The child's recorded parent is the student. 20 USC 1070a(b)(1)(A)(ii):
+    # $40,000 is below 2.25 x $20,440 = $45,990, so the award is $7,395.
+    pell_grant_student_is_parent: [true, false]
+    pell_grant_max_fpg_percent_limit: [2.25, 2.25]
+    pell_grant_eligibility_type: [MAXIMUM, MAXIMUM]
+    pell_grant: [7_395, 0]

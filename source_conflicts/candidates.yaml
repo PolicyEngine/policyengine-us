@@ -25101,7 +25101,7 @@ candidates:
   note: One statutory definition of parent governs both income tests, and family size alone does not establish
     parenthood. This replaces the family-size reading that PolicyEngine/policyengine-us#12526 gave the minimum limit.
     The statute gives no age limit for the child, so a dependent adult child counts. A student
-    recorded as a parent counts whoever claims the child. Otherwise the model counts any related dependent with no
+    recorded as a parent, or named by the parent ID of someone in their household or tax unit, counts whoever claims the child. Otherwise the model counts any related dependent with no
     recorded parent who is younger than the older filer and is not recorded as a filer's parent or grandparent.
     Without parent IDs it cannot separate the student's child from a younger sibling, niece, nephew or other
     relative, although supporting such a relative does not make the student a parent.
