@@ -37,7 +37,7 @@ class or_ssp(Variable):
         category = person("or_ssp_category", period)
         c = category.possible_values
         income = person("or_ssp_countable_income", period)
-        ssi = person("ssi", period)
+        ssi = person("ssi_before_combined_limit", period)
         receives_ssi = (ssi > 0) | person("receives_ssi", period)
         in_home = (category == c.IN_HOME) & receives_ssi & (income == ssi)
         # Community care and SSI restoration amounts depend on the SSI payment,

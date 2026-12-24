@@ -27,7 +27,7 @@ class wi_ssp_regular(Variable):
             _ssi_couple_total(person, period.this_year, ineligible_spouse.astype(int))
             - ineligible_spouse
         ) > 0
-        arrangement = person("ssi_federal_living_arrangement", period)
+        arrangement = person("ssi_state_supplement_living_arrangement", period)
         other_household = (
             arrangement == arrangement.possible_values.ANOTHER_PERSONS_HOUSEHOLD
         )

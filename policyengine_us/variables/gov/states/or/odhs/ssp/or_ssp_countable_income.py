@@ -37,7 +37,7 @@ class or_ssp_countable_income(Variable):
         # 0095(2) also applies it to other earned income of the financial
         # group, such as a spouse's wages.
         earned = max_(person("ssi_earned_income", period), 0)
-        income = person("ssi", period) + earned
+        income = person("ssi_before_combined_limit", period) + earned
         for name in p.ssa.ssi.income.sources.unearned:
             if name not in excluded:
                 income = income + max_(person(name, period), 0)

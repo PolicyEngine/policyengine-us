@@ -18,7 +18,9 @@ class nm_ssi_state_supplement_eligible(Variable):
         # supplemental security income (SSI)". 8.106.400.10(C) NMAC: two SSI
         # recipients who would be a family at home are two separate benefit
         # groups in residential care, so each spouse receives the payment.
-        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+        receives_ssi = (person("ssi_before_combined_limit", period) > 0) | person(
+            "receives_ssi", period
+        )
         age = person("age", period.this_year)
         p = parameters(period).gov.states.nm.hca.ssi_supplement
         meets_age = age >= p.min_age

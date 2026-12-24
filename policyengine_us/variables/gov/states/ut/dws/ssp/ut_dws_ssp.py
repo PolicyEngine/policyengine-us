@@ -41,7 +41,7 @@ class ut_dws_ssp(Variable):
         # couples "who live alone or with others in their own household". SSA
         # paid the same rows by federal living arrangement codes B and A
         # (205-10, 2004-2013 edition; SSA's January 2011 table).
-        arrangement = person("ssi_federal_living_arrangement", period)
+        arrangement = person("ssi_state_supplement_living_arrangement", period)
         another_household = (
             arrangement == SSIFederalLivingArrangement.ANOTHER_PERSONS_HOUSEHOLD
         )
