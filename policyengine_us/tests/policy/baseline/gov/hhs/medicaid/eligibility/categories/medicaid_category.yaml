@@ -708,3 +708,18 @@
   output:
     # 12,433.20 / 12 - 20 = 1,016.10. The payable difference is zero.
     medicaid_category: SENIOR_OR_DISABLED
+
+- name: PA personal care supplement already qualified in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    age: 65
+    taxable_private_pension_income: 19_440
+    pa_ssp_care_home: PERSONAL_CARE
+  output:
+    # POMS SI 01415.057 K.2.a H. (967 + 639.30 - (19,440 / 12 - 20)) * 12.
+    ssi: 0
+    pa_ssp: 75.60
+    medicaid_category: SSI_RECIPIENT
+    is_medicaid_eligible: true
