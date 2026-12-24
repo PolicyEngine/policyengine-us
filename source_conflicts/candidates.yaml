@@ -25103,7 +25103,8 @@ candidates:
     The statute gives no age limit for the child, so a dependent adult child counts. The model does not
     separate the student's child from a younger sibling, niece, nephew or other relative. It counts any dependent
     younger than the older filer who is not recorded as unrelated or as a filer's parent or grandparent, although
-    supporting such a relative does not make the student a parent.
+    supporting such a relative does not make the student a parent. For a student recorded as a parent it skips the
+    age comparison.
 - id: us:medicaid-abd-budgeting-together-stricter-than-ssi
   program: medicaid
   years:
