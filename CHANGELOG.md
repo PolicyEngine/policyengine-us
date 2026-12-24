@@ -1,3 +1,24 @@
+## [2.273.0] - 2026-12-24
+
+### Added
+
+- Apply Kansas's wage test for a later unemployment insurance benefit year: a claimant who has not earned eight times the new weekly benefit amount since the earlier claim loses the wages the law names, and is paid on the wages left if they still qualify. The model also asks a claimant who was paid in the earlier year for some work since it began, because federal law requires a state's law to ask for it.
+
+
+## [2.272.0] - 2026-12-24
+
+### Added
+
+- Apply Montana's requalifying wage test for a later unemployment insurance benefit year.
+
+
+## [2.271.1] - 2026-12-24
+
+### Fixed
+
+- Keep the Washington Working Families Tax Credit's income and investment income limits when a reform changes the federal EITC, and drop Nebraska's additional standard deduction for age or blindness when a reform sets the federal additional amount to 0.
+
+
 ## [2.271.0] - 2026-12-24
 
 ### Added
