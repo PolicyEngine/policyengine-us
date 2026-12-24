@@ -279,11 +279,8 @@ class sd_ui(Variable):
       amount and with it the four-times test. A claimant who met the test can
       then fall short, and is paid only on the wages left, or nothing if those
       are blank. If only some are entered again, the wages left can grow past
-      the full ones, and the model then refuses the claim. Each amount that
-      grows also counts to the nearest cent on its own, so a total of four
-      equal quarters can come out a cent above four times the highest quarter.
-      The model refuses that too. sd_ui_second_high_quarter_wages grows too,
-      but no formula reads it.
+      the full ones, and the model then refuses the claim.
+      sd_ui_second_high_quarter_wages grows too, but no formula reads it.
     - Also enter the new year's own weeks_unemployed, which otherwise keeps the
       last number entered, and sd_ui_gross_weekly_earnings, which grows with
       incomes when carried over, so enter it even if it has not changed.
