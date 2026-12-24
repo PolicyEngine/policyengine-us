@@ -46,3 +46,16 @@
   output:
     # One payable month out of twelve is sufficient for the annual flag.
     is_pa_ssp_only_for_medicaid: true
+
+- name: PA reported SSI in January keeps the mandatory group
+  period: 2026
+  input:
+    state_code: PA
+    age: 65
+    ssi: 0
+    receives_ssi: {2026-01: true, 2026-02: false}
+    pa_ssp: {2026-01: 0.01, 2026-02: 0}
+  output:
+    # One reported SSI month makes this an SSI year despite the penny of SSP.
+    is_pa_ssp_only_for_medicaid: false
+    is_ssi_recipient_for_medicaid: true

@@ -15,11 +15,7 @@ class is_pa_ssp_only_for_medicaid(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.pa.dhs.ssp
-        if not p.medicaid_covers_ssp_only:
-            return False
-        receives_ssi = (person("ssi", period) > 0) | (
-            add(person, period, ["receives_ssi"]) > 0
-        )
+        receives_ssi = any_month(person, period, ["ssi", "receives_ssi"])
         # Test gross income before the SSI exclusions. Both sources are
         # annual in the model, so use their monthly equivalent.
         gross = add(person, period, ["ssi_earned_income", "ssi_gross_unearned_income"])
@@ -36,4 +32,9 @@ class is_pa_ssp_only_for_medicaid(Variable):
                 for month in period.get_subperiods(MONTH)
             ]
         )
-        return ~receives_ssi & (monthly_gross <= limit) & payable
+        return (
+            p.medicaid_covers_ssp_only
+            & ~receives_ssi
+            & (monthly_gross <= limit)
+            & payable
+        )
