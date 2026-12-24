@@ -122,3 +122,13 @@
     # disregard until the person has been off assistance for 12 months.
     # Only the $90 work exemption applies.
     mo_tanf_earned_income_deductions_person: 90
+
+- name: Entered earnings work before the list of earnings sources starts
+  period: 2009-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: MO
+    tanf_gross_earned_income: 390
+  output:
+    # $90 + $30 + $270 / 3 = $210.
+    mo_tanf_earned_income_deductions_person: 210

@@ -30,9 +30,9 @@ class mo_tanf_non_parent_caretaker(Variable):
         dependent_child = person("mo_tanf_dependent_child", period)
         head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
         is_dependent = person("is_tax_unit_dependent", period.this_year)
-        caretaker = (
-            head_or_spouse & ~is_dependent & person.tax_unit.any(dependent_child)
-        )
+        status_eligible = person("mo_tanf_immigration_status_eligible", period)
+        case_child = dependent_child & status_eligible
+        caretaker = head_or_spouse & ~is_dependent & person.tax_unit.any(case_child)
         non_parent = person("mo_tanf_is_non_parent_caretaker", period.this_year)
         # 13 CSR 40-2.300(5)(D) admits a needy non-parent caretaker relative
         # or guardian only "if there are no natural or adoptive parents in
@@ -55,12 +55,11 @@ class mo_tanf_non_parent_caretaker(Variable):
         # home does not count.
         excluding_benefit = person("mo_tanf_receives_excluding_benefit", period)
         # A child who fails the immigration rules is not cash-eligible either.
-        status_eligible = person("mo_tanf_immigration_status_eligible", period)
-        cash_eligible_child = dependent_child & ~excluding_benefit & status_eligible
+        cash_eligible_child = case_child & ~excluding_benefit
         parent = person("mo_tanf_is_parent_of_dependent_child", period.this_year)
-        own_parent = tax_unit_parent(person, period, dependent_child)
+        own_parent = tax_unit_parent(person, period, dependent_child, case_child)
         other_parent = own_parent & ~cash_eligible_child
-        unknown_child = dependent_child & ~has_parent_ids(person, period.this_year)
+        unknown_child = case_child & ~has_parent_ids(person, period.this_year)
         # A known child's ids override the presumed parenthood of an
         # unmarked head/spouse; retain the proxy only for unknown links.
         parent_caretaker = caretaker & (own_parent | person.tax_unit.any(unknown_child))
@@ -72,7 +71,7 @@ class mo_tanf_non_parent_caretaker(Variable):
         for index in established_parent_indices(person, period):
             linked_parent_in_home |= (index >= 0) & excludes_caretaker[index]
         parent_in_home = parent_in_home | person.tax_unit.any(
-            dependent_child & linked_parent_in_home
+            case_child & linked_parent_in_home
         )
         # DSS Manual 0210.005.35: an NPCR who receives SSI, SSI-SP or SP
         # cannot have their needs and income included.

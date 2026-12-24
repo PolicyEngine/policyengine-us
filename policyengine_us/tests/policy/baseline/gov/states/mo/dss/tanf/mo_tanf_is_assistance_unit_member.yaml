@@ -704,3 +704,19 @@
     mo_tanf_assistance_unit_size: 2
     mo_tanf_gross_unearned_income: 50
     mo_tanf: 184
+
+- name: A grandmother is not paid when her own minor child fails the immigration rules
+  period: 2026-01
+  input:
+    people:
+      grandmother: {person_id: 1, age: 45}
+      mother: {person_id: 2, age: 16, parent_1_id: 1, immigration_status: UNDOCUMENTED, is_tax_unit_dependent: true}
+      infant: {person_id: 3, age: 0, parent_1_id: 2, is_tax_unit_dependent: true}
+    households:
+      home: {members: [grandmother, mother, infant], state_code: MO}
+  output:
+    # The infant is the only eligible child. The mother is the infant's parent
+    # and is excluded, and the grandmother's own child is not eligible: $136.
+    mo_tanf_is_assistance_unit_member: [false, true, true]
+    mo_tanf_assistance_unit_size: 1
+    mo_tanf: 136

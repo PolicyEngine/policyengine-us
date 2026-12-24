@@ -34,7 +34,8 @@ class mo_tanf_deemed_stepparent_income(Variable):
         spm_id = spm_unit.members_entity_id
         tax_unit_id = person.tax_unit.reference_entity.members_entity_id
         household_id = person.household.reference_entity.members_entity_id
-        child = person("mo_tanf_dependent_child", period)
+        status_eligible = person("mo_tanf_immigration_status_eligible", period)
+        child = person("mo_tanf_dependent_child", period) & status_eligible
         member = person("mo_tanf_is_assistance_unit_member", period)
         excluding_benefit = person("mo_tanf_receives_excluding_benefit", period)
         parent = person("mo_tanf_is_parent_of_dependent_child", year)
@@ -74,7 +75,7 @@ class mo_tanf_deemed_stepparent_income(Variable):
         # stepparent as a parent.
         tax_dependent = person("is_tax_unit_dependent", year)
         files_return = person("is_tax_unit_head_or_spouse", year) & ~tax_dependent
-        payable = member & person("mo_tanf_immigration_status_eligible", period)
+        payable = member & status_eligible
         dependents = np.zeros(person.count, dtype=int)
         named = [person(f"co_resident_parent_{n}_index", year) for n in (1, 2)]
         for other in household_member_indices(person):

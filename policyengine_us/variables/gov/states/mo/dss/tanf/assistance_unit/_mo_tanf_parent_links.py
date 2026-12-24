@@ -37,17 +37,18 @@ def parents_of(person, period, children, group=None):
     return parents
 
 
-def tax_unit_parent(person, period, children):
-    """The annual parent flag, for a parent of a child in their own tax unit.
+def tax_unit_parent(person, period, dependent_child, case_child):
+    """The annual parent flag, for a parent of a case child in their tax unit.
 
-    The flag covers the whole home. When every child in the person's tax unit
-    has known ids and the only children who name the person are on another
-    return, the flag says nothing about the children here.
+    The flag covers every dependent child in the home. A case child is a
+    dependent child who meets the immigration rules. When all case children
+    in the person's tax unit have known ids, and the person is named only by
+    other children, the flag says nothing about the case children here.
     """
     flag = person("mo_tanf_is_parent_of_dependent_child", period.this_year)
     tax_unit_id = person.tax_unit.reference_entity.members_entity_id
-    only_elsewhere = parents_of(person, period, children) & ~parents_of(
-        person, period, children, tax_unit_id
+    only_of_others = parents_of(person, period, dependent_child) & ~parents_of(
+        person, period, case_child, tax_unit_id
     )
-    unknown_child = children & ~has_parent_ids(person, period.this_year)
-    return flag & ~(only_elsewhere & ~person.tax_unit.any(unknown_child))
+    unknown_child = case_child & ~has_parent_ids(person, period.this_year)
+    return flag & ~(only_of_others & ~person.tax_unit.any(unknown_child))
