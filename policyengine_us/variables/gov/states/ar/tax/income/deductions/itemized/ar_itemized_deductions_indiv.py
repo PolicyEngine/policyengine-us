@@ -31,9 +31,8 @@ class ar_itemized_deductions_indiv(Variable):
         person_agi = person("ar_agi_indiv", period)
         is_head = person("is_tax_unit_head", period)
         is_spouse = person("is_tax_unit_spouse", period)
-        # Divide in 64-bit so that a share a cent below a tie isn't rounded up.
-        head_agi = person.tax_unit.sum(where(is_head, person_agi, 0)).astype(float)
-        spouse_agi = person.tax_unit.sum(where(is_spouse, person_agi, 0)).astype(float)
+        head_agi = person.tax_unit.sum(where(is_head, person_agi, 0))
+        spouse_agi = person.tax_unit.sum(where(is_spouse, person_agi, 0))
         total_agi = head_agi + spouse_agi
 
         # AR3 rounds the primary filer's AGI share to the nearest whole percent.
