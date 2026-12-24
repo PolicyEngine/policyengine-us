@@ -15,8 +15,9 @@ class ky_ccap_is_applicant_or_responsible_adult(Variable):
         "spouse of a caregiver acting in loco parentis. Report false (0) for "
         "other members. A monthly report applies only to that month. An annual "
         "report sets every month. For each omitted role (-1), the model uses "
-        "known caregivers and their spouses, then estimates from the child's "
-        "tax unit if it cannot identify a caregiver."
+        "known caregivers and their spouses. If it cannot identify a "
+        "caregiver, it uses the adults in the child's tax unit and their "
+        "spouses in the same home."
     )
     reference = (
         # PDF pages 1-3
