@@ -116,3 +116,49 @@
     oh_529_plan_deduction_person: [0, 0]
     oh_deductions: [0, 0]
     oh_agi: 60_000
+
+- name: A Pell grant is not deducted, because it is not in federal AGI
+  # 2025 IT 1040 booklet, line 38: "Deduct any portion of a federal Pell grant
+  # ... included in your federal adjusted gross income (AGI)" that paid room
+  # and board (R.C. 5747.01(A)(27)). Our federal income has no Pell grant in
+  # it, so the deduction is zero.
+  period: 2025
+  input:
+    people:
+      student:
+        age: 25
+        employment_income: 40_000
+        pell_grant: 3_000
+    households:
+      household:
+        members: [student]
+        state_code: OH
+  output:
+    adjusted_gross_income: 40_000
+    oh_deductions: 0
+    # 40,000 - 0. Deducting the grant gave 37,000.
+    oh_agi: 40_000
+
+- name: A taxable Pell grant for room and board can be entered by hand
+  # The student enters the $2,000 that is in federal income as miscellaneous
+  # income, and the same $2,000, spent on room and board, as an other
+  # subtraction.
+  period: 2025
+  input:
+    people:
+      student:
+        age: 25
+        employment_income: 40_000
+        pell_grant: 3_000
+        miscellaneous_income: 2_000
+        oh_other_subtractions: 2_000
+    households:
+      household:
+        members: [student]
+        state_code: OH
+  output:
+    # 40,000 + 2,000.
+    adjusted_gross_income: 42_000
+    oh_deductions: 2_000
+    # 42,000 - 2,000.
+    oh_agi: 40_000

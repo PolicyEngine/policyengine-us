@@ -5,7 +5,11 @@ values:
     - taxable_social_security
     - oh_uniformed_services_retirement_income_deduction
     - oh_529_plan_deduction_person
-    - pell_grant
+    # pell_grant is left out. R.C. 5747.01(A)(27) deducts only the part of a
+    # Pell grant or Ohio College Opportunity Grant that is in federal AGI and
+    # paid room and board, and irs_gross_income has no such grant in it. Before
+    # this can come back, the model needs the taxable part of the grant in
+    # federal gross income, and the amount of it spent on room and board.
     - oh_educator_expense_deduction_person
     - taxable_disability_benefits
     - oh_unreimbursed_medical_care_expense_deduction_person
