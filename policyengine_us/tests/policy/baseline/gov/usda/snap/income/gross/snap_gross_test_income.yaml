@@ -207,3 +207,30 @@
     snap_gross_income: 1_333.33
     # Gross test counts the full $2,000.
     snap_gross_test_income: 2_000
+
+- name: An entered gross income is tested as entered in a household with a full-count alien.
+  # Arkansas counts the first person's $2,000 a month in full for the gross test. The
+  # entered income replaces that.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 33
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        snap_gross_income: 1_500.50
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: AR
+  output:
+    snap_gross_test_income: 1_500.50

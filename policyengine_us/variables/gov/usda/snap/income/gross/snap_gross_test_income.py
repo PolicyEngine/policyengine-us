@@ -41,7 +41,8 @@ class snap_gross_test_income(Variable):
         # share substituted for these aliens' income counted share.
         person = spm_unit.members
         full_count = person("is_snap_gross_test_full_income_count_alien", period)
-        share = where(full_count, 1, person("snap_income_counted_share", period))
+        counted_share = person("snap_income_counted_share", period)
+        full_share = where(full_count, 1, counted_share)
         # Count these aliens' child support payments in full as well, in
         # states that exclude child support from gross income
         # (7 CFR 273.9(c)(17)).
@@ -50,7 +51,7 @@ class snap_gross_test_income(Variable):
             period
         ).gov.usda.snap.income.deductions.child_support[state]
 
-        def full_count_income(rounding):
+        def income(share, rounding):
             return (
                 counted_earned_income(spm_unit, period, share, rounding)
                 + counted_unearned_income(spm_unit, period, parameters, share, rounding)
@@ -59,19 +60,16 @@ class snap_gross_test_income(Variable):
             )
 
         rounding = snap_rounding(spm_unit, period, parameters)
-        rounded = full_count_income(rounding)
+        gross_income = spm_unit("snap_gross_income", period)
+        # Income that was entered directly is tested as entered.
+        calculated = is_calculated(gross_income, income(counted_share, rounding))
         # Households without full-count aliens use snap_gross_income itself
         # so both tests read an identical income concept.
-        gross_income = where(
-            spm_unit.any(full_count), rounded, spm_unit("snap_gross_income", period)
+        rounded = where(
+            spm_unit.any(full_count), income(full_share, rounding), gross_income
         )
         # 7 USC 2014(c) bars a household whose income exceeds the limit. One
         # whose actual income is at the limit doesn't, though rounding two of
-        # its amounts up can add a dollar. Income that was entered directly is
-        # tested as entered.
-        actual = full_count_income(keep_cents(rounding))
-        return where(
-            is_calculated(gross_income, rounded),
-            min_(gross_income, actual),
-            gross_income,
-        )
+        # its amounts up can add a dollar.
+        actual = income(full_share, keep_cents(rounding))
+        return where(calculated, min_(rounded, actual), gross_income)

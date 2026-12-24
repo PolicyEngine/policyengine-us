@@ -85,16 +85,23 @@ class snap_net_test_income(Variable):
             )
             return gross, deductions + shelter, max_(pre_shelter - shelter, 0)
 
-        gross, deductions, net = budget(rounding)
-        # Income or a deduction that was entered directly isn't what the
-        # underlying amounts add up to, so their rounding isn't part of it.
-        calculated = (
-            is_calculated(net_income, round_net_income(net, rounding))
-            & is_calculated(spm_unit("snap_gross_income", period), gross)
-            & is_calculated(spm_unit("snap_deductions", period), deductions)
+        stored_gross = spm_unit("snap_gross_income", period)
+        stored_deductions = spm_unit("snap_deductions", period)
+        gross, deductions, _ = budget(rounding)
+        # Income that was entered directly isn't what the underlying amounts add
+        # up to, so their rounding isn't part of it.
+        calculated = is_calculated(stored_gross, gross) & is_calculated(
+            net_income,
+            round_net_income(max_(stored_gross - stored_deductions, 0), rounding),
         )
         # 7 USC 2014(c) bars a household whose income exceeds the limit. One
         # whose actual income is at the limit doesn't, though rounding its
-        # amounts can add a dollar or two.
-        _, _, actual = budget(keep_cents(rounding))
+        # amounts can add a dollar or two. Deductions that were entered, or that
+        # a reform changed, count as they are.
+        actual_gross, _, actual_net = budget(keep_cents(rounding))
+        actual = where(
+            is_calculated(stored_deductions, deductions),
+            actual_net,
+            max_(actual_gross - stored_deductions, 0),
+        )
         return where(rounds & calculated, min_(net_income, actual), net_income)
