@@ -25,6 +25,8 @@ class ssi_federal_living_arrangement(Variable):
         "https://www.law.cornell.edu/cfr/text/20/416.414",
         "https://www.law.cornell.edu/uscode/text/42/1382c#c",
         "https://secure.ssa.gov/apps10/poms.nsf/lnx/0500520011#e3",
+        "https://www.law.cornell.edu/cfr/text/20/416.212#b",
+        "https://secure.ssa.gov/apps10/poms.nsf/lnx/0500520140#e",
     )
 
     def formula(person, period, parameters):
@@ -46,6 +48,7 @@ class ssi_federal_living_arrangement(Variable):
                 )
                 & ~person("is_ssi_married", period.this_year)
                 & ~person("is_household_head", period.this_year)
+                & ~person("ssi_temporary_institutionalization_applies", period)
                 & person(
                     "ssi_medicaid_and_private_insurance_pay_majority_of_care", period
                 )
