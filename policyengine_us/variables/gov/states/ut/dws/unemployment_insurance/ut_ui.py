@@ -34,8 +34,8 @@ class ut_ui(Variable):
     $52,700 (75% of the insured average fiscal year wage, § 35A-4-208(2))
     implies a 2027 requirement of $5,700 under § 35A-4-201(16).
 
-    One claim per year: inputs describe one claim whose 52-week benefit year
-    the simulated calendar year covers.
+    One claim per year: inputs describe one claim with weeks in the simulated
+    calendar year.
 
     Inputs: ut_ui_base_period_wages, ut_ui_high_quarter_wages and
     ut_ui_quarters_with_wages describe the standard base period.
