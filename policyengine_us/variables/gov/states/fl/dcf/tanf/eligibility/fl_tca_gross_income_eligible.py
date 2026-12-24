@@ -29,4 +29,6 @@ class fl_tca_gross_income_eligible(Variable):
         fpg = spm_unit("spm_unit_fpg", period)
         gross_income_limit = fpg * p.gross_income_limit_rate
 
-        return gross_income <= gross_income_limit
+        # Gross income is in whole cents (DCF 2420.0600), so compare it with the
+        # limit to the nearest cent. An income exactly at the limit still passes.
+        return np.round(gross_income - gross_income_limit, 2) <= 0

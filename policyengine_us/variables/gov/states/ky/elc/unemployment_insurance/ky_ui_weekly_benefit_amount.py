@@ -17,5 +17,9 @@ class ky_ui_weekly_benefit_amount(Variable):
         # benefits calculator rounds half up to the nearest dollar, then applies
         # the minimum and maximum:
         # https://kcc.ky.gov/Style%20Library/UICalculator.js
-        calculated = np.floor(wages * p.base_period_wages_rate + 0.5)
+        # Wages are held in single precision, so go back to whole cents before
+        # taking a percentage and rounding.
+        wages_cents = np.round(wages.astype(np.float64) * 100)
+        calculated_cents = np.round(wages_cents * p.base_period_wages_rate, 6)
+        calculated = np.floor((calculated_cents + 50) / 100)
         return min_(max_(calculated, p.min_amount), p.max_amount)
