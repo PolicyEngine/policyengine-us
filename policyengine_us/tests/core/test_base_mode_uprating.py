@@ -81,6 +81,14 @@ MT_TUITION = "gov.states.mt.tax.income.subtractions.tuition"
 NY_ITEMIZED_PHASE_OUT = "gov.states.ny.tax.income.deductions.itemized.phase_out"
 NY_ITEMIZED_START = f"{NY_ITEMIZED_PHASE_OUT}.start"
 NY_ITEMIZED_INDEX = f"{NY_ITEMIZED_PHASE_OUT}.cpi"
+EITC_PHASE_OUT = "gov.irs.credits.eitc.phase_out"
+# Washington's copy of the federal amounts.
+WA_EITC_PHASE_OUT = (
+    "gov.states.wa.tax.income.credits.working_families_tax_credit"
+    ".federal_eitc.phase_out"
+)
+EITC_INVESTMENT_LIMIT = f"{EITC_PHASE_OUT}.max_investment_income"
+WA_INVESTMENT_LIMIT = f"{WA_EITC_PHASE_OUT}.max_investment_income"
 ME_STFC_STATUSES = (
     "SINGLE",
     "SEPARATE",
@@ -106,6 +114,8 @@ def test_base_mode_covers_the_statutory_amounts():
         ),
         "gov.irs.deductions.qbi.deduction_floor.amount[1].threshold",
         "gov.irs.deductions.qbi.deduction_floor.amount[1].amount",
+        EITC_INVESTMENT_LIMIT,
+        WA_INVESTMENT_LIMIT,
         "gov.irs.ald.educator_expense.cap",
         "gov.irs.gross_income.health_savings_account_contributions.limit.self_only",
         "gov.irs.gross_income.health_savings_account_contributions.limit.family",
@@ -385,6 +395,14 @@ STATUTE = {
     "gov.irs.deductions.qbi.deduction_floor.amount[1].amount": Statute(
         "26 U.S.C. 199A(i)", IRS_UPRATING, 400, 2026, True, "nearest", 5
     ),
+    # 32(i)(2) $10,000 for 2021, whose index value covers calendar year 2020;
+    # 32(j)(2)(B) next lowest $50. Washington copies the federal limit.
+    **{
+        name: Statute(
+            "26 U.S.C. 32(i)(2), (j)", IRS_UPRATING, 10_000, 2021, True, "downwards", 50
+        )
+        for name in (EITC_INVESTMENT_LIMIT, WA_INVESTMENT_LIMIT)
+    },
     # 62(a)(2)(D) $250; 62(d)(3) base year 2014, nearest $50.
     "gov.irs.ald.educator_expense.cap": Statute(
         "26 U.S.C. 62(a)(2)(D), (d)(3)",
@@ -641,6 +659,9 @@ def test_projections_follow_the_statute_table(parameter):
         ("gov.irs.deductions.standard.aged_or_blind.amount.SEPARATE", 2019),
         ("gov.irs.deductions.standard.aged_or_blind.amount.SURVIVING_SPOUSE", 2019),
         ("gov.irs.deductions.qbi.deduction_floor.amount[1].threshold", 2026),
+        # From 2023: the 2022 departure is in the back-tests below.
+        (EITC_INVESTMENT_LIMIT, 2023),
+        (WA_INVESTMENT_LIMIT, 2023),
     ],
 )
 def test_statute_table_gives_the_published_amounts_through_2027(name, first):
@@ -652,6 +673,58 @@ def test_statute_table_gives_the_published_amounts_through_2027(name, first):
     for year in range(first, 2028):
         published = parameter(f"{year}-01-01")
         assert _statutory_value(statute, statute.base, year) == published, year
+
+
+# Amounts that grow from the IRS's 2027 amount instead of the statute's base.
+# Each row gives the base amount, the base period on gov.irs.indexing.c_cpi_u
+# and the rounding interval ("nearest"). The model's index is about 0.2% below
+# the one the IRS's 2027 amounts imply, so projecting from these bases would
+# put 2028 below the growth of the IRS's 2027 amount: $50 below for the EITC
+# start with children and $600 for the AMT threshold. These round to the
+# nearest $10 or $100, so growing the published amount loses at most half an
+# interval. Amounts rounded down to $50 lose up to a whole one, so those
+# project from the base.
+GROWN_FROM_PUBLISHED = {
+    **{
+        f"{phase_out}.{name}[{bracket}].amount": (base, period, 10)
+        for phase_out in (EITC_PHASE_OUT, WA_EITC_PHASE_OUT)
+        for name, bracket, base, period in (
+            ("start", 0, 5_280, 1996),
+            ("start", 1, 11_610, 1996),
+            ("start", 2, 11_610, 1996),
+            ("start", 3, 11_610, 1996),
+            ("joint_bonus", 0, 5_000, 2009),
+            ("joint_bonus", 1, 5_000, 2009),
+        )
+    },
+    "gov.irs.income.amt.brackets[1].threshold": (175_000, 2012, 100),
+}
+
+
+@pytest.mark.parametrize("name", GROWN_FROM_PUBLISHED)
+def test_growth_from_2027_differs_from_the_base_only_by_the_2027_gap(name):
+    """For each year to 2100, compare growth from the IRS's 2027 amount with
+    the projection from the statute's base. Scaling the base projection by the
+    2027 gap gives the parameter's amount to within half a rounding interval,
+    so no other error builds up over time."""
+    base, period, interval = GROWN_FROM_PUBLISHED[name]
+    parameter = get_parameter(PARAMETERS, name)
+    index = get_parameter(PARAMETERS, IRS_C_CPI_U)
+
+    def formula(year):
+        return base * index(f"{year}-01-01") / index(f"{period}-01-01")
+
+    # The base amounts give the IRS's 2015 to 2017 amounts. A joint bonus is
+    # the difference of two rounded amounts, so it can be an interval off.
+    for year in range(2015, 2018):
+        assert abs(parameter(f"{year}-01-01") - formula(year)) <= interval, year
+    published = parameter("2027-01-01")
+    gap = published / formula(2027)
+    assert 1 < gap < 1.004
+    assert _last_stated_year(parameter) == 2027
+    for year in range(2028, LAST_YEAR + 1):
+        difference = parameter(f"{year}-01-01") - formula(year) * gap
+        assert abs(difference) <= interval / 2 + 1e-6, year
 
 
 def test_joint_standard_deduction_is_twice_the_single_amount_in_every_year():
@@ -845,6 +918,18 @@ BACK_TESTS = [
         _down,
         # The formula's 2018 increase, $699.76, is just short of $700.
         {2018: (1_300, 1_250)},
+    ),
+    # 32(i)(2) and (j): $10,000 for 2021, from calendar year 2020.
+    (
+        "EITC investment income limit",
+        PARAMETERS.gov.irs.credits.eitc.phase_out.max_investment_income,
+        10_000,
+        2020,
+        2021,
+        2027,
+        50,
+        _down,
+        {2022: (10_300, 10_250)},
     ),
     # 62(d)(3): $250 from 2014, to the nearest $50.
     (
