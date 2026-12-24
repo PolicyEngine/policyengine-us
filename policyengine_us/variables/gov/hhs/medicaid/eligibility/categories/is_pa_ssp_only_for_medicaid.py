@@ -19,4 +19,16 @@ class is_pa_ssp_only_for_medicaid(Variable):
         receives_ssi = (person("ssi", period) > 0) | (
             add(person, period, ["receives_ssi"]) > 0
         )
-        return ~receives_ssi & (add(person, period, ["pa_ssp"]) > 0)
+        # Test gross income before the SSI exclusions. Both sources are
+        # annual in the model, so use their monthly equivalent.
+        gross = add(person, period, ["ssi_earned_income", "ssi_gross_unearned_income"])
+        monthly_gross = np.round(gross / MONTHS_IN_YEAR, 2)
+        limit = (
+            parameters(period).gov.ssa.ssi.amount.individual
+            * p.medicaid_gross_income_limit_rate
+        )
+        return (
+            ~receives_ssi
+            & (monthly_gross <= limit)
+            & (add(person, period, ["pa_ssp"]) > 0)
+        )

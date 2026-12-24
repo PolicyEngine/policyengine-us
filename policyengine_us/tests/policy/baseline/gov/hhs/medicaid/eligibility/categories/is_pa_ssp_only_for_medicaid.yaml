@@ -4,11 +4,11 @@
   input:
     state_code: PA
     age: 65
-    employment_income:
-      2026: 39_900
+    taxable_private_pension_income:
+      2026: 19_680
     pa_ssp_care_home: PERSONAL_CARE
   output:
-    # Countable income is (39,900 / 12 - 20 - 65) / 2 = 1,620.
+    # Countable income is 19,680 / 12 - 20 = 1,620.
     # The federal rate is 994. The PA payment is 994 + 639.30 - 1,620 = 13.30.
     ssi: 0
     pa_ssp: 13.30
@@ -25,10 +25,10 @@
   input:
     state_code: PA
     age: 65
-    employment_income: 39_900
+    taxable_private_pension_income: 19_680
     pa_ssp_care_home: PERSONAL_CARE
   output:
-    # Countable income is (39,900 / 12 - 20 - 65) / 2 = 1,620 each month.
+    # Countable income is 19,680 / 12 - 20 = 1,620 each month.
     # Federal SSI is 0. The PA payment is (994 + 639.30 - 1,620) * 12 = 159.60.
     ssi: 0
     pa_ssp: 159.60

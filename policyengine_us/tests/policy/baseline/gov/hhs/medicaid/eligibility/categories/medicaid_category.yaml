@@ -637,3 +637,43 @@
     pa_ssp: 13.20
     is_adult_for_medicaid: true
     medicaid_category: ADULT
+
+- name: PA personal care wages exceed the federal SSP ceiling before exclusions
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    age: 65
+    employment_income: 39_900
+    pa_ssp_care_home: PERSONAL_CARE
+  output:
+    # (3,325 - 85) / 2 = 1,620. SSP = 13.30 * 12, but 3,325 > 3 * 994.
+    ssi: 0
+    pa_ssp: 159.60
+    medicaid_category: NONE
+    medicaid_federal_share: 0
+    medicaid_federal_cost: 0
+
+- name: PA gross monthly income a cent below, at and a cent above the SSP ceiling
+  period: 2026
+  input:
+    # 42 USC 1396b(f)(4)(C). 3 * 994 = 2,982 before the SSI exclusions.
+    # At the ceiling (2,982 - 85) / 2 = 1,448.50 < 1,633.30.
+    people:
+      below: {age: 65, employment_income: 35_783.88, pa_ssp_care_home: PERSONAL_CARE}
+      exact: {age: 65, employment_income: 35_784, pa_ssp_care_home: PERSONAL_CARE}
+      above: {age: 65, employment_income: 35_784.12, pa_ssp_care_home: PERSONAL_CARE}
+    households:
+      h1: {members: [below], state_code: PA}
+      h2: {members: [exact], state_code: PA}
+      h3: {members: [above], state_code: PA}
+    marital_units:
+      m1: {members: [below]}
+      m2: {members: [exact]}
+      m3: {members: [above]}
+    tax_units:
+      t1: {members: [below]}
+      t2: {members: [exact]}
+      t3: {members: [above]}
+  output:
+    medicaid_category: [SSI_RECIPIENT, SSI_RECIPIENT, NONE]
