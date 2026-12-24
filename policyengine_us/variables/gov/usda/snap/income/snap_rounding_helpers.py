@@ -63,7 +63,9 @@ def snap_rounding(spm_unit, period, parameters):
         ),
         half_of_income=if_listed(p.half_of_income_states, method),
         homeless_shelter=if_listed(
-            p.homeless_shelter.round_half_up_states, ROUND_HALF_UP, method
+            p.homeless_shelter.round_half_up_states,
+            ROUND_HALF_UP,
+            if_listed(p.homeless_shelter.drop_cents_states, DROP_CENTS, method),
         ),
         gross_limit=if_listed(p.gross_limit_drop_cents_states, DROP_CENTS),
     )

@@ -137,7 +137,7 @@
 
 - name: Illinois drops the cents of the homeless shelter deduction until October 2025 and rounds it to the nearest dollar after.
   # The state lists $179 (10/23), $190 (10/24) and $206 (10/26):
-  # https://www.dhs.state.il.us/page.aspx?item=21738. Manual Release 25.33 gives
+  # https://www.dhs.state.il.us/page.aspx?item=21871. Manual Release 25.33 gives
   # $199 from October 2025: https://www.dhs.state.il.us/page.aspx?item=171481.
   period: 2024
   absolute_error_margin: 0.01
@@ -166,6 +166,60 @@
   output:
     # RFT 255 lists $206.
     snap_excess_shelter_expense_deduction: 206
+
+# These four states keep the cents of income. The deduction is $198.99.
+
+- name: Washington drops the cents of the homeless shelter deduction.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    is_homeless: true
+    housing_cost: 1
+    snap_utility_allowance: 0
+    weekly_hours_worked_before_lsr: 40
+  output:
+    # WSR 26-02-071 raised the deduction from $190 to $198.
+    snap_excess_shelter_expense_deduction: 198
+
+- name: Wisconsin rounds the homeless shelter deduction to the nearest dollar.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: WI
+    is_homeless: true
+    housing_cost: 1
+    snap_utility_allowance: 0
+    weekly_hours_worked_before_lsr: 40
+  output:
+    # Operations Memo 25-13: "The homeless shelter deduction is $199."
+    snap_excess_shelter_expense_deduction: 199
+
+- name: Florida rounds the homeless shelter deduction to the nearest dollar.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: FL
+    is_homeless: true
+    housing_cost: 1
+    snap_utility_allowance: 0
+    weekly_hours_worked_before_lsr: 40
+  output:
+    # Fla. Admin. Code 65A-1.603(4) prints $199.
+    snap_excess_shelter_expense_deduction: 199
+
+- name: Georgia rounds the homeless shelter deduction to the nearest dollar.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: GA
+    is_homeless: true
+    housing_cost: 1
+    snap_utility_allowance: 0
+    weekly_hours_worked_before_lsr: 40
+  output:
+    # SNAP Policy Manual 3618: "homeless shelter deduction amount of $199".
+    snap_excess_shelter_expense_deduction: 199
 
 - name: Maryland's printed budget drops the 50 cents of half of income.
   # Food Supplement Program Manual 409.3.I (2/09): "$600-316 (633x.50)=$284

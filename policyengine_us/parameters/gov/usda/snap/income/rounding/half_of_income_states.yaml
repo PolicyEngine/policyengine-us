@@ -8,7 +8,8 @@ values:
     # "Round down to the nearest dollar calculations that end in 1 through 49
     # cents." Only individual shelter and medical costs are excepted.
     - AL
-    # Until August 30, 2024, "Each monthly income figure" rounded.
+    # Until August 30, 2024. The rule doesn't mention half of income. It rounds as
+    # 7 CFR 273.10(e)(1)(ii)(A) does.
     - CO
     # "Less 1/2 of Adjusted Net Income $765 = ($1531 ÷ 2)"
     - IL

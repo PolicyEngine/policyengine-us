@@ -28,6 +28,8 @@ AZ:
   # No rule on cents was found. The state's policy site couldn't be opened.
   2005-01-01: 0
 CA:
+  # In 2003 the state dropped the cents of averaged income under quarterly
+  # reporting (ACIN I-54-03). The model doesn't. The rule since at least 2011:
   # "the entire calculation process ... must include exact dollars and cents.
   # The final figure must be rounded down for calculations that end in 1
   # through 49 cents and rounded up for calculations that end in 50 through 99
@@ -48,8 +50,10 @@ DC:
 DE:
   2005-01-01: 0
 FL:
-  # "With the exception of the benefit reduction, cents resulting from budget
-  # calculations are retained at each level". So net income keeps its cents.
+  # Until October 20, 2026: "With the exception of the benefit reduction, cents
+  # resulting from budget calculations are retained at each level". The rule no
+  # longer mentions cents. The state's manual (2410.0601) still rounds only 30
+  # percent of net income, so net income keeps its cents.
   2005-01-01: 0
 GA:
   # "In Steps 1-10 leave amounts in dollars and cents." Step 12 rounds net
@@ -87,7 +91,8 @@ MA:
   # cents."
   2005-01-01: 1
 MD:
-  # "compute net monthly income by rounding down to whole dollar amounts by
+  # "When doing a manual calculation, compute net monthly income by rounding
+  # down to whole dollar amounts by
   # dropping all cents. Round down before and after each calculation, except
   # for the computation of shelter costs and medical costs."
   2005-01-01: 2
@@ -212,8 +217,10 @@ metadata:
       href: https://www.law.cornell.edu/regulations/colorado/10-CCR-2506-1-4.207
     - title: "Colorado 10 CCR 2506-1, 4.402(A)(2), 4.407(A) and 4.407.2(A), version effective November 30, 2023 #page 83,105-106"
       href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=11167&fileName=10%20CCR%202506-1#page=83
-    - title: Florida Administrative Code 65A-1.603(1)
+    - title: Florida Administrative Code 65A-1.603(1), version effective February 5, 2025
       href: https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-1-603
+    - title: Florida DCF ESS Program Policy Manual, chapter 2400, passages 2410.0600 and 2410.0601
+      href: https://ffic.myflfamilies.com/manual/2400.pdf#page=24
     - title: Georgia SNAP Policy Manual 3610, Completing the Budget
       href: https://pamms.dhs.ga.gov/dfcs/snap/3610/
     - title: Illinois IDHS WAG 13-02-00, Computing Gross and Net Monthly Income
@@ -232,7 +239,7 @@ metadata:
       href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/556.pdf#page=2
     - title: Missouri DSS, Manually Calculating a SNAP Budget, October 2026
       href: https://dssmanuals.mo.gov/wp-content/uploads/2019/08/manually-calculating-fs-budget.pdf#page=1
-    - title: Missouri Food Stamp Manual 1115.035.35, archived in April 2025 without a change in policy
+    - title: Missouri Food Stamp Manual 1115.035.35
       href: https://dssmanuals.mo.gov/food-stamps/1115-000-00/1115-035-00/1115-035-35/
     - title: "New Jersey N.J.A.C. 10:87-6.16(b) and (c) #page 268-269"
       href: https://nj.gov/humanservices/notices/documents/rules-and-regulations/SNAPManual_10.14.25.pdf#page=268

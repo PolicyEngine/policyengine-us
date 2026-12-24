@@ -8,8 +8,9 @@ values:
     # cents", and the standard deduction applies to costs "greater than
     # thirty-five dollars ($35)".
     - CO
-    # "medical expenses of at least $35.01 if the individual is to receive the
-    # SMD"
+    # "Monthly expenses of at least $35.01 but not over $205 will result in the
+    # standard medical deduction" (page 255). Page 271 says to round the total
+    # first, which would leave out costs of $35.01 to $35.49.
     - OR
   2024-09-01:
     - OR
@@ -24,5 +25,5 @@ metadata:
       href: https://www.dhs.state.il.us/page.aspx?item=16141
     - title: Massachusetts DTA Online Guide, Overview of Medical Expense Deduction
       href: https://eohhs.ehs.state.ma.us/DTA/PolicyOnline/BEACON5/%21SSL%21/WebHelp/SNAP/ExpensesDeductions/Med_DeductionOvw.htm
-    - title: Oregon Programs Eligibility Notebook, Medical costs at application, July 2026
-      href: https://www.oregon.gov/odhs/benefits/open/open-2026-07.pdf#page=256
+    - title: "Oregon Programs Eligibility Notebook, Medical costs and Benefit calculation, July 2026 #page 255,271"
+      href: https://www.oregon.gov/odhs/benefits/open/open-2026-07.pdf#page=255

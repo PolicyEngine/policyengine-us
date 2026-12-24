@@ -16,7 +16,8 @@ values:
     # "applied to all calculations including shelter and medical computations"
     - PA
     # "individual shelter and medical costs will not be rounded until the
-    # monthly amount is determined"
+    # monthly amount is determined". This reads the monthly amount as the total
+    # of all the costs, not each one's.
     - TN
 metadata:
   unit: list
