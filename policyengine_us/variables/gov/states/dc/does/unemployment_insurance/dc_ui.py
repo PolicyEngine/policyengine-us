@@ -114,8 +114,9 @@ class dc_ui(Variable):
       choice is not to mark it, unless D.C. did start a benefit year on it.
     - The amount is the full weekly benefit amount, after any $1 or $2 cut for
       a small shortfall in wages and before deductions for earnings or a
-      pension. If it was corrected, enter the last one in effect, which is the
-      model's choice.
+      pension. If that claim was itself paid on the wages left, it is the
+      amount that those wages gave. If it was corrected, enter the last one in
+      effect, which is the model's choice.
 
     Pay since the earlier year began, for the ten times:
     - Both must be true: the work was done on or after the Sunday that began

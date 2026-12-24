@@ -33,11 +33,12 @@ class dc_ui_monetarily_eligible(Variable):
       than in the full record.
     - The total must fall by at least as much as the highest quarter does, and
       by a cent more for each quarter that disappears.
-    The model stores each amount on its own, and again when it grows into a
-    later year. The checks allow for the most that this can put the amounts
-    off. That is less than a cent for low wages, and more as wages rise. So a
-    real claim passes, unless incomes fell and some quarters held only a cent
-    or a few.
+    The model stores each amount in single precision, and again when it grows
+    into a later year. The checks allow for the most that this can put the
+    amounts off. So a real claim passes, unless incomes fell and some quarters
+    held only a cent or a few. In exchange, entries that are a cent off can
+    pass once the full total is about $16,384 or more, and larger amounts can
+    be further off.
     These checks catch entry errors. They are not in the law, and they do not
     catch every record that could not happen.
     """
