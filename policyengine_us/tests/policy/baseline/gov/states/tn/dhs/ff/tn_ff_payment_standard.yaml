@@ -275,3 +275,18 @@
       home: {members: [caretaker, child, relative], state_code: TN}
   output:
     tn_ff_payment_standard: 487  # $387 + $100 for the named caretaker.
+
+- name: The differential ends after five people
+  period: 2021-07
+  input:
+    people:
+      older: {age: {2021: 70}}
+      other: {age: {2021: 70}}
+    spm_units:
+      five: {members: [older], spm_unit_size: {2021: 5}}
+      six: {members: [other], spm_unit_size: {2021: 6}}
+    households:
+      a: {members: [older], state_code: {2021: TN}}
+      b: {members: [other], state_code: {2021: TN}}
+  output:
+    tn_ff_payment_standard: [571, 502]  # DHS allotments, p. 1: $471 + $100 and $502 + $0.
