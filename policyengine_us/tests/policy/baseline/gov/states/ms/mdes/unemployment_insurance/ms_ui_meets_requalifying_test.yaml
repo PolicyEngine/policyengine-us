@@ -2530,7 +2530,7 @@
     ms_ui_maximum_benefit_amount: [1_333, 1_333, 1_333]
     ms_ui: [0, 0, 0]
 
-- name: Case 33, amounts that are not multiples of 5 or 10, and blank wage entries.
+- name: Case 33, weekly amounts of 30, 31 and 231 at each limit, and blank wage entries.
   period: 2026
   input:
     people:
