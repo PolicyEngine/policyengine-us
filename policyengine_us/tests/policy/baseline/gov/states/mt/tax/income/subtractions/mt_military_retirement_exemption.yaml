@@ -1008,3 +1008,123 @@
   output:
     # 2029 is the sixth year from 2024.
     mt_military_retirement_exemption: 15_000
+
+- name: Wages for work outside Montana are taken out of the limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_name: MT
+    age: 45
+    military_retirement_pay: 30_000
+    employment_income: 40_000
+    # All of the work was in North Dakota.
+    mt_military_retirement_wage_income_adjustment: -40_000
+  output:
+    # MCA 15-30-2120(8)(b)(i): min(15,000, 0).
+    mt_military_retirement_exemption: 0
+    # 70,000 - 16,100.
+    mt_taxable_income_joint: 53_900
+    # 47,500 * 0.047 + 6,400 * 0.0565.
+    mt_income_tax: 2_594.10
+
+- name: Only the part of the wages earned in Montana limits the exemption
+  period: 2026
+  input:
+    state_name: MT
+    military_retirement_pay: 30_000
+    employment_income: 40_000
+    mt_military_retirement_wage_income_adjustment: -39_000
+  output:
+    mt_military_retirement_exemption: 1_000
+
+- name: A wage limit adjustment applies only to its own year and return
+  period: 2026
+  input:
+    people:
+      commuter:
+        military_retirement_pay: {2026: 30_000, 2027: 30_000}
+        employment_income: {2026: 40_000, 2027: 40_000}
+      local_worker:
+        military_retirement_pay: {2026: 20_000, 2027: 20_000}
+        employment_income: {2026: 25_000, 2027: 25_000}
+    tax_units:
+      commuter_return:
+        members: [commuter]
+        mt_military_retirement_wage_income_adjustment: {2026: -40_000}
+      local_return: {members: [local_worker]}
+    households:
+      household:
+        members: [commuter, local_worker]
+        state_name: {2026: MT, 2027: MT}
+  output:
+    mt_military_retirement_exemption: {2026: [0, 10_000], 2027: [15_000, 10_000]}
+
+- name: Passive sole proprietorship and farm income is taken out of the limit
+  period: 2026
+  input:
+    state_name: MT
+    military_retirement_pay: 40_000
+    self_employment_income: 10_000
+    farm_operations_income: 8_000
+    # ARM 42.15.1501(2): the 10,000 business is a passive activity.
+    mt_military_retirement_wage_income_adjustment: -10_000
+  output:
+    mt_military_retirement_exemption: 8_000
+
+- name: A Montana rental business that is not passive raises the limit
+  period: 2026
+  input:
+    state_name: MT
+    military_retirement_pay: 30_000
+    rental_income: 10_000
+    mt_military_retirement_wage_income_adjustment: 10_000
+  output:
+    # MCA 15-30-2120(8)(b)(ii): min(15,000, 10,000).
+    mt_military_retirement_exemption: 10_000
+
+- name: A business loss outside Montana does not reduce Montana business income
+  period: 2026
+  input:
+    state_name: MT
+    military_retirement_pay: 80_000
+    # 30,000 from Montana and a 10,000 loss from Wyoming.
+    self_employment_income: 20_000
+    mt_military_retirement_wage_income_adjustment: 10_000
+  output:
+    mt_military_retirement_exemption: 30_000
+
+- name: An adjustment larger than the income leaves a limit of zero
+  period: 2026
+  input:
+    state_name: MT
+    military_retirement_pay: 30_000
+    military_retirement_pay_survivors: 10_000
+    employment_income: 5_000
+    mt_military_retirement_wage_income_adjustment: -6_000
+  output:
+    # The survivor benefits still give 0.5 * 10,000.
+    mt_military_retirement_exemption: 5_000
+
+- name: A negative NOAA survivor entry offsets armed forces retirement pay
+  period: 2026
+  input:
+    state_name: MT
+    age: 45
+    employment_income: 50_000
+    military_retirement_pay: 30_000
+    military_retirement_pay_survivors: -30_000
+    military_retirement_pay_survivors_is_armed_forces: false
+  output:
+    # Federal gross income has no military income left to subtract.
+    adjusted_gross_income: 50_000
+    mt_military_retirement_exemption: 0
+
+- name: A negative NOAA retirement entry offsets armed forces survivor benefits
+  period: 2026
+  input:
+    state_name: MT
+    military_retirement_pay: -10_000
+    military_retirement_pay_is_armed_forces: false
+    military_retirement_pay_survivors: 10_000
+  output:
+    mt_military_retirement_exemption: 0

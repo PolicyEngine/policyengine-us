@@ -9,11 +9,10 @@ class mt_military_retirement_exemption(Variable):
     definition_period = YEAR
     documentation = (
         "The tax unit head carries the return's Form WMRE exemption. The "
-        "federal income inputs do not say where the work was done, so the "
-        "limit on the retirement exemption counts wages, business and farm "
-        "income from every state, although MCA 15-30-2120(8)(b) counts only "
-        "work in Montana. A sole proprietorship or farm counts even if it is "
-        "a passive activity, which ARM 42.15.1501(2) leaves out."
+        "federal income inputs do not say where the work was done or whether "
+        "a sole proprietorship or farm is a passive activity, so the limit on "
+        "the retirement exemption counts all of it unless "
+        "mt_military_retirement_wage_income_adjustment corrects the total."
     )
     reference = (
         "https://archive.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html",
@@ -34,9 +33,12 @@ class mt_military_retirement_exemption(Variable):
         pay = person("armed_forces_retirement_pay", period)
         survivor = person("armed_forces_retirement_pay_survivors", period)
         # Federal gross income nets a negative entry in one payment against
-        # the other, and only the federally taxed amount qualifies.
-        taxable_pay = max_(0, pay + min_(0, survivor))
-        taxable_survivor = max_(0, survivor + min_(0, pay))
+        # the other, whatever the service, and only the federally taxed amount
+        # qualifies.
+        all_pay = person("military_retirement_pay", period)
+        all_survivor = person("military_retirement_pay_survivors", period)
+        taxable_pay = max_(0, pay + min_(0, all_survivor))
+        taxable_survivor = max_(0, survivor + min_(0, all_pay))
         eligible_pay = taxable_pay * person(
             "mt_military_retirement_exemption_eligible", period
         )
@@ -60,9 +62,14 @@ class mt_military_retirement_exemption(Variable):
         farm = person("farm_operations_income", period)
         # The form floors each line at zero, so a loss on one line does not
         # reduce another.
-        wage_income = sum(
+        form_income = sum(
             max_(0, tax_unit.sum(filer * income))
             for income in (wages, business, partnership, farm)
+        )
+        wage_income = max_(
+            0,
+            form_income
+            + tax_unit("mt_military_retirement_wage_income_adjustment", period),
         )
 
         retirement_exemption = min_(

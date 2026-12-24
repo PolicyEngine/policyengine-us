@@ -14174,7 +14174,8 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10713
   state: ruled
   note: PE-US counts partnership and S corporation income less its reported passive part. Rents, royalties, Form 4835
-    rent and estate income stay out, so a rental business that is nonpassive under 26 USC 469 is missed. The cases "Only
+    rent and estate income stay out, so a rental business that is nonpassive under
+    26 USC 469 counts only if entered in mt_military_retirement_wage_income_adjustment. The cases "Only
     active Montana partnership income counts from Schedule 1 line 5", "Rents, royalties, farm rent and estate income are not
     earned income" and "Passive partnership and S corporation income does not count" in mt_military_retirement_exemption.yaml
     pin the reading.
@@ -14219,11 +14220,12 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10713
   state: ruled
-  note: Ruled for MCA 15-30-2120(8)(b), but PE-US cannot apply it because its federal income inputs do not say where the
-    work was done. It counts the head's and spouse's wages, Schedule C, nonpassive partnership and S corporation, and Schedule
-    F income from every state, which is what the line 2 to 5 instructions ask of a full-year resident. In the example it gives
-    $15,000. PE-US uses Schedule F income, which goes on federal Schedule 1 line 6; the printed line 5 instruction points to
-    Schedule 1 line 11, which reports educator expenses.
+  note: Ruled for MCA 15-30-2120(8)(b). The federal income inputs do not say where the work was done, so by default PE-US
+    counts the head's and spouse's wages, Schedule C, nonpassive partnership and S corporation, and Schedule F income from
+    every state, which is what the line 2 to 5 instructions ask of a full-year resident, and gives $15,000 in the example.
+    An entry of -$39,000 in mt_military_retirement_wage_income_adjustment gives the statute's $1,000, as the case "Only the
+    part of the wages earned in Montana limits the exemption" shows. PE-US uses Schedule F income, which goes on federal
+    Schedule 1 line 6; the printed line 5 instruction points to Schedule 1 line 11, which reports educator expenses.
 - id: us-mt:tanf-student-earnings-at-age-18
   program: tanf
   years:
