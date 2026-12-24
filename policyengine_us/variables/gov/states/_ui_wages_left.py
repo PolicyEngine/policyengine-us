@@ -15,10 +15,13 @@ second highest and so on, their rest and the total can only fall or stay.
 
 import numpy as np
 
-from policyengine_us.variables.gov.states._ui_wage_records import nearest_cents
+from policyengine_us.variables.gov.states._ui_wage_records import (
+    nearest_cents,
+    reading_error_cents,
+)
 
-# Amounts that carry over to a later year, or are above $131,072, are each
-# rounded when stored, so equal falls can differ by some cents.
+# Amounts that carry over to a later year have fractions of a cent and are
+# each rounded when stored, so equal falls can differ by some cents.
 ROUNDING_ALLOWANCE_CENTS = 100
 
 
@@ -36,6 +39,12 @@ def ui_wages_left_fit(
     the highest quarter's wages, then the second highest and so on, as far as
     the state's inputs go. quarters and quarters_left count the quarters with
     wages, where the state asks for them.
+
+    Single precision does not hold every cent above $131,072, and at $16.8
+    million it holds only even dollars. So the comparison of the total with
+    the named quarters also allows for the most that each stored amount can be
+    off, twice: once for when it was entered and once for when it carried over.
+    Below $131,072 that is nothing.
     """
     falls = [
         nearest_cents(full) - nearest_cents(left)
@@ -43,13 +52,19 @@ def ui_wages_left_fit(
     ]
     total_fall = nearest_cents(total) - nearest_cents(total_left)
     rest_fall = total_fall - sum(falls)
+    amounts = (total, total_left, *highest_quarters, *highest_quarters_left)
+    storage_error = 2 * sum(reading_error_cents(amount) for amount in amounts)
     fits = total_fall >= 0
     for fall in falls:
         fits = fits & (fall >= 0)
     if quarters is None:
-        return fits & (rest_fall >= -ROUNDING_ALLOWANCE_CENTS)
+        return fits & (rest_fall >= -ROUNDING_ALLOWANCE_CENTS - storage_error)
     # A quarter that disappears from the rest had at least a cent.
     named = len(falls)
     rest_lost = np.maximum(quarters, named) - np.maximum(quarters_left, named)
     least_rest_fall = np.where(rest_lost > 0, rest_lost, -ROUNDING_ALLOWANCE_CENTS)
-    return fits & (quarters >= quarters_left) & (rest_fall >= least_rest_fall)
+    return (
+        fits
+        & (quarters >= quarters_left)
+        & (rest_fall >= least_rest_fall - storage_error)
+    )
