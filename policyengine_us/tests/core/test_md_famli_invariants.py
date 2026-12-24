@@ -371,6 +371,32 @@ def test_net_income_falls_by_the_employee_share_without_overrides():
     )
 
 
+def test_a_branch_named_like_the_temporary_one_keeps_its_own_inputs():
+    # The wage base sets the pickup to zero in a temporary branch. A caller's
+    # branch of the same name, or one opened inside it, must not get that zero.
+    # YAML cases can't name a branch.
+    year = 2027
+    inputs = {
+        "employment_income": 60_000,
+        "dependent_care_employer_benefits": 4_000,
+        "employer_state_payroll_premium_deduction_share": 0,
+    }
+    sim = Simulation(situation=_situation([("MD", inputs)], year))
+    same_name = sim.get_branch("md_famli_before_employer_pickup")
+    inside_it = same_name.get_branch("inside")
+    for branch in (inside_it, same_name, sim):
+        # None of the 4,000 is excludable: 60,000 * 0.45% = 270, and federal
+        # wages are 60,000 - 4,000 + 270 = 56,270.
+        wages = branch.calculate("md_famli_taxable_wages", year)
+        pickup = branch.calculate("md_famli_employer_pickup", year)
+        irs_wages = branch.calculate("irs_employment_income", year)
+        assert [wages[0], pickup[0], irs_wages[0]] == pytest.approx(
+            [60_000, 270, 56_270], abs=TOLERANCE
+        )
+    assert sim.branches == {"md_famli_before_employer_pickup": same_name}
+    assert same_name.branches == {"inside": inside_it}
+
+
 def test_parameters_stay_within_the_statute():
     # s. 8.3-601(a)(1)(ii) caps the total rate at 1.2%, whatever the Secretary
     # sets each year.

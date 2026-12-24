@@ -22,6 +22,10 @@ def md_famli_wages_added_to_pay(person, period, pay):
         # Calculate the section 129 exclusion on pay before the pickup.
         # The pickup itself depends on the Maryland wage base.
         name = "md_famli_before_employer_pickup"
+        # Under a name this simulation reads, the overrides would land in the
+        # caller's own branch, so take one that it doesn't.
+        while name in person.simulation._get_visible_branch_names():
+            name += "_"
         overrides = {
             "md_famli_employer_pickup": np.zeros_like(benefits),
             # Set, not recalculated: the wage change it includes reads this.
