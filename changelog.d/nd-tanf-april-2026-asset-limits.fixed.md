@@ -1,1 +1,1 @@
-Count a unit's available nonexempt real estate equity toward North Dakota's TANF asset limit, and let the unit report its own monthly amount.
+Count a household's real estate equity other than its home and rental property toward North Dakota's TANF asset limit when one unit makes up the household, and let each unit report its own monthly amount.

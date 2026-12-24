@@ -266,6 +266,110 @@
       2026-04: true
       2026-12: true
 
+- name: A month's own report replaces the annual report for that month only.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {"2026": 30}
+        bank_account_assets: {"2026": 10_000}
+      child:
+        age: {"2026": 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        nd_tanf_reported_real_estate_equity: {"2026": 0, "2026-05": 6_000}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 6_000}
+  output:
+    nd_tanf_countable_real_estate_equity:
+      2026-04: 0
+      2026-05: 6_000
+      2026-06: 0
+
+- name: Units that report different months do not affect each other.
+  period: 2026-04
+  input:
+    people:
+      parent_a:
+        age: {"2026": 30}
+        bank_account_assets: {"2026": 10_000}
+      child_a:
+        age: {"2026": 8}
+      parent_b:
+        age: {"2026": 30}
+        bank_account_assets: {"2026": 10_000}
+      child_b:
+        age: {"2026": 8}
+    spm_units:
+      family_a:
+        members: [parent_a, child_a]
+        nd_tanf_reported_real_estate_equity: {"2026-04": 0}
+      family_b:
+        members: [parent_b, child_b]
+        nd_tanf_reported_real_estate_equity: {"2026-05": 5_000}
+    households:
+      home_a:
+        members: [parent_a, child_a]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 6_000}
+      home_b:
+        members: [parent_b, child_b]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 6_000}
+  output:
+    # A month without a report counts the presumed $6,000.
+    nd_tanf_countable_real_estate_equity:
+      2026-04: [0, 6_000]
+      2026-05: [6_000, 5_000]
+    # $10,000 + $5,000 = $15,000 <= $15,000 < $16,000.
+    nd_tanf_resources_eligible:
+      2026-04: [true, false]
+      2026-05: [false, true]
+
+- name: One unit's annual report does not extend another unit's April report.
+  period: 2026-04
+  input:
+    people:
+      parent_a:
+        age: {"2026": 30}
+        bank_account_assets: {"2026": 10_000}
+      child_a:
+        age: {"2026": 8}
+      parent_b:
+        age: {"2026": 30}
+        bank_account_assets: {"2026": 10_000}
+      child_b:
+        age: {"2026": 8}
+    spm_units:
+      family_a:
+        members: [parent_a, child_a]
+        nd_tanf_reported_real_estate_equity: {"2026-04": 0}
+      family_b:
+        members: [parent_b, child_b]
+        nd_tanf_reported_real_estate_equity: {"2026": 5_000}
+    households:
+      home_a:
+        members: [parent_a, child_a]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 6_000}
+      home_b:
+        members: [parent_b, child_b]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 6_000}
+  output:
+    # Family A has no report for May, so it counts the presumed $6,000.
+    nd_tanf_countable_real_estate_equity:
+      2026-04: [0, 5_000]
+      2026-05: [6_000, 5_000]
+    # $10,000 + $5,000 = $15,000 <= $15,000 < $16,000.
+    nd_tanf_resources_eligible:
+      2026-04: [true, true]
+      2026-05: [false, true]
+
 - name: Rental property equity does not count.
   period: 2026-04
   input:
