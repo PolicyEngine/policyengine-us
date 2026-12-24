@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
+    ssi_before_combined_limit,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
     _ssi_spouse_index,
@@ -72,7 +75,11 @@ class vt_aabd_ep_countable_income(Variable):
             person,
             period.this_year,
             in_household
-            * (veterans + person("ssi", period) + person("vt_aabd_federal", period)),
+            * (
+                veterans
+                + ssi_before_combined_limit(person, period, "ssi")
+                + person("vt_aabd_federal", period)
+            ),
         )
         additional_income = max_(
             person("vt_aabd_ep_additional_countable_income", period), 0

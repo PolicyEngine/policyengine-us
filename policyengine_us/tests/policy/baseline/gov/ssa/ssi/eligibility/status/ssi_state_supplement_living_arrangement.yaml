@@ -746,3 +746,23 @@
   output:
     # Not the $852 that $30 of SSI would leave.
     md_paa: 0
+
+- name: Vermont's Essential Person payment counts SSI without the $30 limit
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 12}
+        is_blind: {2026: true}
+        meets_ssi_disability_criteria: {2026: true}
+        vt_aabd_ep_level: FULL
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      child: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: VT}}
+  output:
+    # As on main, where SSI counts as $994. Counting $30 would add $964.
+    vt_aabd: 602.68
