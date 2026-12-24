@@ -178,3 +178,92 @@
   output:
     ar_tea_countable_income: 2_400
     ar_tea: 0
+
+# The father is a parent. $3,000 x 80% = $2,400, above $513.
+- name: A father who supports his own mother still counts
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 30, own_children_in_household: 1}
+      father: {age: 40, own_children_in_household: 1, tanf_gross_earned_income: 3000}
+      gran: {age: 60, is_tax_unit_dependent: true}
+      child: {age: 5}
+    tax_units:
+      a: {members: [mother, child]}
+      b: {members: [father, gran]}
+    spm_units:
+      u: {members: [mother, father, gran, child], spm_unit_cash_assets: 0}
+    households:
+      h: {members: [mother, father, gran, child], state_code: AR}
+  output:
+    ar_tea: 0
+
+# The mother is a resident parent, whoever claims the child. Two members get $162.
+- name: A partner claims the child of a resident mother
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 30, own_children_in_household: 1}
+      partner: {age: 35}
+      child: {age: 5, is_related_to_head_or_spouse: false}
+    tax_units:
+      a: {members: [partner, child]}
+      b: {members: [mother]}
+    spm_units:
+      u: {members: [mother, partner, child], spm_unit_cash_assets: 0}
+    households:
+      h: {members: [mother, partner, child], state_code: AR}
+  output:
+    ar_tea: 162
+
+# The grandmother is not the own child the mother reports. Two members get $162.
+- name: A 16-year-old files alone and the mother supports her own mother
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 40, own_children_in_household: 1}
+      gran: {age: 60, is_tax_unit_dependent: true}
+      child: {age: 16}
+    tax_units:
+      a: {members: [mother, gran]}
+      b: {members: [child]}
+    spm_units:
+      u: {members: [mother, gran, child], spm_unit_cash_assets: 0}
+    households:
+      h: {members: [mother, gran, child], state_code: AR}
+  output:
+    ar_tea: 162
+
+# The same family on one return. The partner is not a parent.
+- name: A partner claims both the mother and her child
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 30, is_tax_unit_dependent: true, own_children_in_household: 1}
+      partner: {age: 35}
+      child: {age: 5, is_related_to_head_or_spouse: false}
+    tax_units:
+      a: {members: [partner, mother, child]}
+    spm_units:
+      u: {members: [mother, partner, child], spm_unit_cash_assets: 0}
+    households:
+      h: {members: [mother, partner, child], state_code: AR}
+  output:
+    ar_tea: 162
+
+
+# The parent's own child is the 5-year-old. The unrelated 8-year-old stays out.
+- name: An unrelated dependent next to the filer's own child stays out
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 35, own_children_in_household: 1}
+      child: {age: 5}
+      unrelated: {age: 8, is_related_to_head_or_spouse: false}
+    spm_units:
+      u: {members: [parent, child, unrelated], spm_unit_cash_assets: 0}
+    households:
+      h: {members: [parent, child, unrelated], state_code: AR}
+  output:
+    ar_tea_unit_member: [true, true, false]
+    ar_tea: 162

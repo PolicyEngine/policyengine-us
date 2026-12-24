@@ -8,7 +8,9 @@ class ar_tea_caretaker_relative_joins(Variable):
     documentation = (
         "Whether a relative who cares for a child whose parents live elsewhere "
         "chooses to be in the assistance unit. A relative who stays out adds "
-        "nothing to the grant, and their income and resources don't count."
+        "nothing to the grant, and their income and resources don't count. It "
+        "only matters when both parent ids of the child name people who live "
+        "elsewhere."
     )
     definition_period = MONTH
     default_value = True

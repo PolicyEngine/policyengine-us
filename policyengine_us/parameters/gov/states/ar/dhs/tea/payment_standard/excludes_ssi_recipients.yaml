@@ -1,7 +1,7 @@
 description: Arkansas excludes Supplemental Security Income recipients from the assistance unit under the Transitional Employment Assistance program.
 values:
   1900-01-01: false
-  # Section 4134 is the earliest dated text that leaves an SSI recipient out.
+  # Section 4134, on adding a new spouse, carries this date.
   2011-12-06: true
 metadata:
   unit: bool

@@ -1,7 +1,7 @@
 """Who belongs to an Arkansas TEA family, from the relationships a run gives.
 
 A parent id decides who a child's parent is. Without ids, the parents are the
-head and spouse of the child's tax unit, and anyone in the SPM unit who has more
+adult head and spouse of the child's tax unit, and anyone in the SPM unit who has more
 own children than their ids and their own return show. When both ids name people
 who live elsewhere, the head and spouse are caretaker relatives, not parents.
 """
@@ -50,12 +50,22 @@ def parents_live_elsewhere(person, period):
     return both_named & ~lives_with_linked_parent(person, period)
 
 
-def parent_of_child_on_another_return(person, period):
-    """Whether someone has own children that no id and not their return shows."""
+def has_child_not_shown(person, period):
+    """Whether someone has own children that neither ids nor their return shows.
+
+    A return shows a child as a related dependent younger than its filers.
+    """
     year = period.this_year
     filer = person("is_tax_unit_head_or_spouse", year)
-    dependent = ~filer & ~has_parent_ids(person, year)
-    others = count_in_shared_units(person, dependent) - dependent
+    age = person("monthly_age", period)
+    youngest_filer_age = person.tax_unit.min(np.where(filer, age, np.inf))
+    shown = (
+        ~filer
+        & ~has_parent_ids(person, year)
+        & person("is_related_to_head_or_spouse", year)
+        & (age < youngest_filer_age)
+    )
+    others = count_in_shared_units(person, shown) - shown
     return unlinked_parent(person, year) & (
         person("own_children_in_household", year) > others
     )
@@ -68,14 +78,16 @@ def lives_with_parent_or_relative(person, period, age_limit):
     on_return = adult_filer(person, period, age_limit) | (
         unlinked_parent(person, year) & without_ids
     )
-    with_filer = ~person("is_tax_unit_head_or_spouse", year) & (
-        count_in_shared_units(person, on_return) > on_return
+    with_relative = (
+        ~person("is_tax_unit_head_or_spouse", year)
+        & person("is_related_to_head_or_spouse", year)
+        & (count_in_shared_units(person, on_return) > on_return)
     )
-    elsewhere = parent_of_child_on_another_return(person, period)
-    with_other_parent = without_ids & (person.spm_unit.sum(elsewhere) > elsewhere)
-    return lives_with_linked_parent(person, period) | (
-        person("is_related_to_head_or_spouse", year) & (with_filer | with_other_parent)
-    )
+    # The relationship flag is about the return, so a parent who isn't on it
+    # counts whatever the flag says.
+    parent = has_child_not_shown(person, period)
+    with_parent = without_ids & (person.spm_unit.sum(parent) > parent)
+    return lives_with_linked_parent(person, period) | with_relative | with_parent
 
 
 def linked_to_filer(person, period, filer):
@@ -99,13 +111,14 @@ def parent_or_stepparent(person, period, age_limit):
     without_ids = child & ~has_parent_ids(person, year)
     presumed_children = (
         child
+        & person("is_related_to_head_or_spouse", year)
         & ~lives_with_linked_parent(person, period)
         & ~parents_live_elsewhere(person, period)
     )
     parent = (
         is_parent_of_any(person, year, child)
         | (
-            parent_of_child_on_another_return(person, period)
+            has_child_not_shown(person, period)
             & (person.spm_unit.sum(without_ids) > without_ids)
         )
         | (
