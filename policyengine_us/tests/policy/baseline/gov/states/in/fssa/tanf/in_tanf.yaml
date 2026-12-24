@@ -296,9 +296,10 @@
         members: [parent, child]
         is_tanf_enrolled: {2026-10: true, 2026-11: true}
         receives_tanf: {2026-09: true}
+        in_tanf_minimum_grant_disqualified: {2026-10: false, 2026-11: true}
   output:
     # October's $4,000 exceeds $1,804. November's $425 payment income
-    # exceeds $409, and October paid $0, so November also pays $0.
+    # exceeds $409. October paid no cash, so the entry rules out the minimum.
     in_tanf_eligible: {2026-10: false, 2026-11: true}
     in_tanf: {2026-10: 0, 2026-11: 0}
 
@@ -334,3 +335,129 @@
     in_tanf_countable_income_eligible: [true, true, true]
     in_tanf_eligible: [true, false, false]
     in_tanf: [10, 0, 0]
+
+- name: Only a citizen stepparent who declines to participate has wages
+  period: 2026-11
+  input:
+    people:
+      parent: {age: {2026: 32}}
+      child: {age: {2026: 5}}
+      stepparent:
+        age: {2026: 31}
+        tanf_gross_earned_income: 2_100
+        in_tanf_is_nonrecipient: true
+    spm_units:
+      family:
+        members: [parent, child, stepparent]
+        is_tanf_enrolled: true
+    households:
+      home: {members: [parent, child, stepparent], state_code: {2026: IN}}
+  output:
+    # $2,100 x 25% = $525 > $513, and no participating caretaker has earnings.
+    in_tanf_eligible: true
+    in_tanf_minimum_grant_eligible: false
+    in_tanf: 0
+
+- name: A recent permanent resident is not a participating caretaker
+  period: 2026-11
+  input:
+    people:
+      recent:
+        age: {2026: 30}
+        immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: {2026: 1}
+        tanf_gross_earned_income: 1_700
+      child_1: {age: {2026: 5}}
+      veteran:
+        age: {2026: 30}
+        immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: {2026: 1}
+        is_veteran: {2026: true}
+        tanf_gross_earned_income: 1_700
+      child_2: {age: {2026: 5}}
+    marital_units:
+      m1: {members: [recent]}
+      m2: {members: [veteran]}
+      m3: {members: [child_1]}
+      m4: {members: [child_2]}
+    tax_units:
+      t1: {members: [recent, child_1]}
+      t2: {members: [veteran, child_2]}
+    spm_units:
+      one: {members: [recent, child_1], is_tanf_enrolled: true}
+      two: {members: [veteran, child_2], is_tanf_enrolled: true}
+    households:
+      home_1: {members: [recent, child_1], state_code: {2026: IN}}
+      home_2: {members: [veteran, child_2], state_code: {2026: IN}}
+  output:
+    # 8 U.S.C. 1613 bars the first parent for five years, not the veteran.
+    in_tanf_minimum_grant_eligible: [false, true]
+    in_tanf: [0, 10]
+
+- name: Families with different enrollment do not change each other
+  period: 2026-11
+  input:
+    people:
+      parent_a: {age: {2026: 30}, tanf_gross_earned_income: 1_700}
+      child_a: {age: {2026: 5}}
+      parent_b: {age: {2026: 30}, tanf_gross_earned_income: 1_700}
+      child_b: {age: {2026: 5}}
+    spm_units:
+      a: {members: [parent_a, child_a], is_tanf_enrolled: {2026-11: true}}
+      b: {members: [parent_b, child_b], is_tanf_enrolled: {2026-11: false}}
+    households:
+      home_a: {members: [parent_a, child_a], state_code: {2026: IN}}
+      home_b: {members: [parent_b, child_b], state_code: {2026: IN}}
+  output:
+    # B's $1,700 exceeds the $632 applicant limit.
+    in_tanf_eligible: [true, false]
+    in_tanf: [10, 0]
+
+- name: A September closure does not change an enrolled November
+  period: 2026-11
+  input:
+    people:
+      parent: {age: {2026: 30}, tanf_gross_earned_income: 1_700}
+      child: {age: {2026: 5}}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: {2026-09: false, 2026-11: true}
+        receives_tanf: {2026-10: true, 2026-11: false}
+    households:
+      home: {members: [parent, child], state_code: {2026: IN}}
+  output:
+    in_tanf_eligible: true
+    in_tanf: 10
+
+- name: Recorded closure restores the applicant resource limit
+  period: 2026-11
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child: {age: {2026: 5}}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: {2026-09: true, 2026-11: false}
+        in_tanf_countable_resources: {2026-09: 5_000, 2026-11: 5_000}
+    households:
+      home: {members: [parent, child], state_code: {2026: IN}}
+  output:
+    # $5,000 is below the $10,000 recipient limit and above the $1,000 applicant limit.
+    in_tanf_resources_eligible: {2026-09: true, 2026-11: false}
+
+- name: The minimum grant first applies in October 2011
+  period: 2011-10
+  input:
+    people:
+      parent: {age: {2011: 30}, tanf_gross_earned_income: {2011-09: 1_000, 2011-10: 1_000}}
+      child: {age: {2011: 5}}
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: {2011-09: true, 2011-10: true}}
+    households:
+      home: {members: [parent, child], state_code: {2011: IN}}
+  output:
+    # $1,000 x 25% = $250, above the $229 grant. $1,000 is below
+    # $14,710 / 12, rounded up to $1,226.
+    in_tanf: {2011-09: 0, 2011-10: 10}

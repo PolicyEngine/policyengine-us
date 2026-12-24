@@ -1,0 +1,58 @@
+# Healthier Oregon prices an enrollee at Oregon's Medicaid spending on a group
+# (MACPAC MACStats Exhibit 21) divided by the people ever enrolled in it (Exhibit 14).
+- name: Case 1, fiscal 2024 price for each group.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: 10
+        or_healthier_oregon_eligible: true
+      adult:
+        age: 30
+        or_healthier_oregon_eligible: true
+      pregnant:
+        age: 28
+        is_pregnant: true
+        or_healthier_oregon_eligible: true
+      senior:
+        age: 70
+        or_healthier_oregon_eligible: true
+    households:
+      household:
+        members: [child, adult, pregnant, senior]
+        state_code: OR
+  output:
+    or_healthier_oregon_group: [CHILD, EXPANSION_ADULT, NON_EXPANSION_ADULT, AGED_DISABLED]
+    # Child 1,437,000,000 / 326,000; new adult 6,664,000,000 / 857,000; other adult
+    # 595,000,000 / 87,000; aged and disabled (4,199,000,000 + 3,158,000,000) /
+    # (138,000 + 115,000).
+    or_healthier_oregon_cost_if_enrolled: [4_407.98, 7_775.96, 6_839.08, 29_079.05]
+
+- name: Case 2, fiscal 2023 still uses its own figures.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: 10
+        or_healthier_oregon_eligible: true
+      adult:
+        age: 30
+        or_healthier_oregon_eligible: true
+      pregnant:
+        age: 28
+        is_pregnant: true
+        or_healthier_oregon_eligible: true
+      senior:
+        age: 70
+        or_healthier_oregon_eligible: true
+    households:
+      household:
+        members: [child, adult, pregnant, senior]
+        state_code: OR
+  output:
+    # Child 1,338,000,000 / 345,000; new adult 6,248,000,000 / 818,000; other adult
+    # 424,000,000 / 81,000; aged and disabled (3,761,000,000 + 2,950,000,000) /
+    # (134,000 + 118,000).
+    or_healthier_oregon_cost_if_enrolled: [3_878.26, 7_638.14, 5_234.57, 26_630.95]

@@ -96,10 +96,10 @@
         state_code: IN
   output:
     spm_unit_size: 2
-    in_tanf_countable_earned_income_for_eligibility: 120.01
-    # $300 - $90 = $210 -> $210 - $30 = $180 -> $180 * 0.6667 = $120.01
+    in_tanf_countable_earned_income_for_eligibility: 120
+    # $300 - $90 = $210 -> $210 - $30 = $180 -> $180 * 2/3 = $120
     in_tanf_countable_income_for_eligibility: 220.01
-    # $120.01 (earned) + $100 (unearned) = $220.01
+    # $120 (earned) + $100 (unearned) = $220
     in_tanf_countable_earned_income: 75
     # $300 * 0.25 = $75
     in_tanf_countable_income_for_payment: 175
@@ -175,14 +175,14 @@
         state_code: IN
   output:
     spm_unit_size: 4
-    in_tanf_countable_earned_income_for_eligibility: 120.01
-    # $300 - $90 = $210 -> $210 - $30 = $180 -> $180 * 0.6667 = $120.01
-    in_tanf_countable_income_for_eligibility: 120.01
+    in_tanf_countable_earned_income_for_eligibility: 120
+    # $300 - $90 = $210 -> $210 - $30 = $180 -> $180 * 2/3 = $120
+    in_tanf_countable_income_for_eligibility: 120
     in_tanf_countable_earned_income: 75
     # $300 * 0.25 = $75
     in_tanf_countable_income_for_payment: 75
     in_tanf_countable_income_eligible: true
-    # Enrolled: countable for elig ($120.01) < 100% FPL for 4 -> eligible
+    # Enrolled: countable for elig ($120) < 100% FPL for 4 -> eligible
     in_tanf_payment_eligible: true
     # Countable for benefit ($75) < standard of need ($385) -> eligible
     in_tanf_payment_standard: 385

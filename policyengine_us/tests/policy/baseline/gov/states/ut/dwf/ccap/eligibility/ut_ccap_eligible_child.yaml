@@ -130,3 +130,22 @@
         state_code: UT
   output:
     ut_ccap_eligible_child: true
+
+- name: Approved special-needs care extends child eligibility through age 17.
+  # R986-700-702(4)(b), PDF p. 2: 17 < 18, but 18 is outside
+  # the extended age limit.
+  period: 2026-10
+  input:
+    people:
+      first_child:
+        age: {2026: 17}
+        ut_ccap_special_needs_approved: true
+      second_child:
+        age: {2026: 18}
+        ut_ccap_special_needs_approved: true
+    households:
+      household:
+        members: [first_child, second_child]
+        state_code: {2026: UT}
+  output:
+    ut_ccap_eligible_child: [true, false]

@@ -14,8 +14,8 @@
         members: [parent, child]
         state_code: GA
   output:
-    # Family size 2: GIC = $356 × 1.85 = $658.60, SON = $356
-    # Gross income: $0 < $658.60 ✅
+    # Family size 2: GIC = $356 × 1.85 = $658.60, published as $659, SON = $356
+    # Gross income: $0 < $659 ✅
     # Countable income: $0 < $356 ✅
     ga_tanf_income_eligible: true
 
@@ -36,8 +36,8 @@
         members: [parent, child]
         state_code: GA
   output:
-    # Family size 2: GIC = $658.60, SON = $356
-    # Gross: $500 < $658.60 ✅
+    # Family size 2: GIC = $659, SON = $356
+    # Gross: $500 < $659 ✅
     # Countable: $500 - $250 = $250 < $356 ✅
     ga_tanf_income_eligible: true
 
@@ -60,8 +60,8 @@
         members: [parent, child1, child2]
         state_code: GA
   output:
-    # Family size 3: GIC = $424 × 1.85 = $784.40
-    # Gross: $850 > $784.40 ✅ FAILS gross test
+    # Family size 3: GIC = $424 × 1.85 = $784.40, published as $784
+    # Gross: $850 > $784 ✅ FAILS gross test
     ga_tanf_income_eligible: false
 
 - name: Pass gross test but fail net income test.
@@ -83,8 +83,8 @@
         members: [parent, child1, child2]
         state_code: GA
   output:
-    # Family size 3: GIC = $784.40, SON = $424
-    # Gross: $750 < $784.40 ✅ PASSES gross test
+    # Family size 3: GIC = $784, SON = $424
+    # Gross: $750 < $784 ✅ PASSES gross test
     # Countable: $750 - $250 = $500 >= $424 ✅ FAILS net test
     ga_tanf_income_eligible: false
 
@@ -107,8 +107,8 @@
         members: [parent, child1, child2]
         state_code: GA
   output:
-    # Family size 3: GIC = $784.40, SON = $424
-    # Gross: $673 < $784.40 ✅
+    # Family size 3: GIC = $784, SON = $424
+    # Gross: $673 < $784 ✅
     # Countable: $673 - $250 = $423 < $424 ✅
     ga_tanf_income_eligible: true
 
@@ -130,8 +130,8 @@
         members: [parent, child]
         state_code: GA
   output:
-    # Family size 2: GIC = $658.60, SON = $356
-    # Gross: $300 + $100 = $400 < $658.60 ✅
+    # Family size 2: GIC = $659, SON = $356
+    # Gross: $300 + $100 = $400 < $659 ✅
     # Countable: ($300 - $250) + $100 = $150 < $356 ✅
     ga_tanf_income_eligible: true
 
@@ -153,13 +153,13 @@
         members: [parent, child]
         state_code: GA
   output:
-    # Family size 2: GIC = $658.60, SON = $356
-    # Gross: $600 < $658.60 ✅
+    # Family size 2: GIC = $659, SON = $356
+    # Gross: $600 < $659 ✅
     # Net earned: ($600 - $250) - $200 = $150
     # Countable: $150 < $356 ✅
     ga_tanf_income_eligible: true
 
-- name: Gross income exactly at GIC boundary passes.
+- name: Gross income exactly at GIC boundary fails.
   period: 2025-01
   input:
     people:
@@ -178,8 +178,8 @@
         members: [person1, person2, person3]
         state_code: GA
   output:
-    # Family size 3: GIC = $424 × 1.85 = $784.40
-    # Gross: $784 <= $784.40 ✅ PASSES gross test
+    # Family size 3: GIC = $424 × 1.85 = $784.40, published as $784
+    # Gross: $784 equals the ceiling and fails the gross test
     # Countable: $784 - $250 = $534 >= $424 ❌ FAILS net test
     ga_tanf_income_eligible: false
 
@@ -202,6 +202,405 @@
         members: [person1, person2, person3]
         state_code: GA
   output:
-    # Family size 3: GIC = $424 × 1.85 = $784.40
-    # Gross: $785 > $784.40 ❌ FAILS gross test
+    # Family size 3: GIC = $424 × 1.85 = $784.40, published as $784
+    # Gross: $785 > $784 ❌ FAILS gross test
     ga_tanf_income_eligible: false
+
+- name: An applicant's child support counts in the standard of need test.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        child_support_received: 5_400  # $450/month
+      person2:
+        age: 10
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Family size 3: GIC = $784, SON = $424
+    # Gross: $450 < $784 passes
+    # Net: $450 >= $424 fails
+    ga_tanf_income_eligible: false
+
+- name: An applicant's child support counts in the gross income ceiling test.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income_before_lsr: 4_800  # $400/month
+        child_support_received: 4_800  # $400/month
+      person2:
+        age: 10
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Family size 3: GIC = $784
+    # Gross: $400 + $400 = $800 > $784 fails
+    ga_tanf_income_eligible: false
+
+- name: A recipient's child support above the Gap counts in both tests.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income_before_lsr: 4_800  # $400/month
+        child_support_received: 4_800  # $400/month
+      person2:
+        age: 10
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Family size 3: GIC = $784, SON = $424, family maximum = $280
+    # Net countable income: $400 - $250 = $150
+    # Gap: max($424 - $280 - $150, 0) = $0, so all $400 of child support counts
+    # Gross: $400 + $400 = $800 > $784 fails
+    # Net: $150 + $400 = $550 >= $424 fails
+    ga_tanf_income_eligible: false
+
+- name: Investment interest alone does not count in either test.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        taxable_interest_income: 12_000  # $1,000/month
+      person2:
+        age: 10
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # Family size 2: GIC = $659
+    # Chart 1530.1 excludes interest, so gross and net income are $0.
+    ga_tanf_income_eligible: true
+
+- name: Rounding boundary, net income of $423.50 rounds up to the standard of need.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        social_security_disability: 5_082  # $423.50/month
+      person2:
+        age: 10
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Family size 3: SON = $424
+    # Net: $423.50 rounds to $424, which is not below $424
+    ga_tanf_income_eligible: false
+
+- name: Rounding boundary, net income of $423.49 rounds down and passes.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        social_security_disability: 5_081.88  # $423.49/month
+      person2:
+        age: 10
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Net: $423.49 rounds to $423 < $424
+    ga_tanf_income_eligible: true
+
+- name: Ceiling boundary, gross income equal to the $784 ceiling fails.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income_before_lsr: 4_704  # $392/month
+        is_tax_unit_dependent: false
+      person2:
+        age: 30
+        employment_income_before_lsr: 4_704  # $392/month
+        is_tax_unit_dependent: false
+      person3:
+        age: 8
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Family size 3: GIC = $784, SON = $424
+    # Gross: $392 + $392 = $784 fails the strict ceiling test
+    # Net: ($392 - $250) × 2 = $284 < $424 passes
+    ga_tanf_income_eligible: false
+
+- name: Ceiling boundary, gross income of $784.20 exceeds the whole-dollar ceiling.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income_before_lsr: 4_705.20  # $392.10/month
+        is_tax_unit_dependent: false
+      person2:
+        age: 30
+        employment_income_before_lsr: 4_705.20  # $392.10/month
+        is_tax_unit_dependent: false
+      person3:
+        age: 8
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Family size 3: GIC = $784, SON = $424
+    # Gross: $392.10 + $392.10 = $784.20 > $784 fails, although it is
+    # under 185% of the standard of need ($784.40)
+    ga_tanf_income_eligible: false
+
+- name: Case 18, one more cent of annual child support puts net income at $423.50.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income_before_lsr: 6_881.76
+        child_support_received: 1_200.23
+      person2:
+        age: 5
+      person3:
+        age: 8
+      person4:
+        age: 40
+        employment_income_before_lsr: 6_881.76
+        child_support_received: 1_200.24
+      person5:
+        age: 5
+      person6:
+        age: 8
+    spm_units:
+      unit1:
+        members: [person1, person2, person3]
+        is_tanf_enrolled:
+          2026-06: false
+      unit2:
+        members: [person4, person5, person6]
+        is_tanf_enrolled:
+          2026-06: false
+    households:
+      household1:
+        members: [person1, person2, person3]
+        state_code: GA
+      household2:
+        members: [person4, person5, person6]
+        state_code: GA
+  output:
+    # Section 1605 drops subcents from $1,200.23 / 12, leaving $100.01.
+    # Net income of $573.48 - $250 + $100.01 = $423.49 rounds to $423.
+    # With $1,200.24 in support, $423.50 rounds up to the $424 limit.
+    ga_tanf_income_eligible:
+      2026-06: [true, false]
+    # Section 1645 excludes DCSS support from the applicant's grant.
+    # The first family receives $424 - $323 = $101.
+    ga_tanf:
+      2026-06: [101, 0]
+
+- name: Case 19, wages and child support add up to the $784 gross ceiling.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income_before_lsr: 7_789.80
+        child_support_received: 1_618.20
+      person2:
+        age: 5
+        is_tax_unit_dependent: true
+      person3:
+        age: 8
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        childcare_expenses: 2_100
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # $649.15 + $134.85 = $784 gross. Net is $784 - $250 - $175 = $359.
+    ga_tanf_income_eligible: false
+
+- name: Case 20, a family of two must have gross income below $659.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income_before_lsr: 7_907.88
+      person2:
+        age: 5
+        is_tax_unit_dependent: true
+      person3:
+        age: 35
+        employment_income_before_lsr: 7_908
+      person4:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      unit1:
+        members: [person1, person2]
+        childcare_expenses: 2_100
+      unit2:
+        members: [person3, person4]
+        childcare_expenses: 2_100
+    households:
+      household1:
+        members: [person1, person2]
+        state_code: GA
+      household2:
+        members: [person3, person4]
+        state_code: GA
+  output:
+    # Both net amounts round to $234 after $250 for work and $175 for care.
+    # Only the family earning $658.99 passes the gross test.
+    ga_tanf_income_eligible:
+      2026-06: [true, false]
+    ga_tanf:
+      2026-06: [122, 0]  # $356 - $234 for the eligible family.
+
+- name: Case 21, wages and child support drop fractional cents separately before the net and gross tests.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income_before_lsr: 6_002
+        child_support_received: 2_080
+      person2:
+        age: 5
+        is_tax_unit_dependent: true
+      person3:
+        age: 8
+        is_tax_unit_dependent: true
+      person4:
+        age: 40
+        employment_income_before_lsr: 6_002
+        child_support_received: 3_406
+      person5:
+        age: 5
+        is_tax_unit_dependent: true
+      person6:
+        age: 8
+        is_tax_unit_dependent: true
+    spm_units:
+      unit1:
+        members: [person1, person2, person3]
+        is_tanf_enrolled:
+          2026-06: false
+      unit2:
+        members: [person4, person5, person6]
+        is_tanf_enrolled:
+          2026-06: false
+        childcare_expenses: 2_100
+    households:
+      household1:
+        members: [person1, person2, person3]
+        state_code: GA
+      household2:
+        members: [person4, person5, person6]
+        state_code: GA
+  output:
+    # Sections 1605 and 1610 drop fractional cents from $6,002 / 12.
+    # Unit 1 nets $500.16 - $250 + $173.33 = $423.49, rounded to $423.
+    # Unit 2 has $500.16 + $283.83 = $783.99 gross, below $784.
+    ga_tanf_countable_child_support:
+      2026-06: [173.33, 283.83]
+    ga_tanf_income_eligible:
+      2026-06: [true, true]
+    # Applicant grants exclude support. Unit 1 receives $424 - $250.
+    # Unit 2 deducts $175 for care and receives the $280 maximum.
+    ga_tanf:
+      2026-06: [174, 280]
+
+- name: Deemed parental income brings one family exactly to the gross ceiling while both pass the net test.
+  period: 2026-01
+  input:
+    people:
+      person1: &earner {age: 34, employment_income_before_lsr: 7_200}
+      person2: &parent
+        age: 36
+        immigration_status: UNDOCUMENTED
+        employment_income_before_lsr: 6_516  # $543 monthly
+      person3: &child {age: 5}
+      person4: *earner
+      person5: {<<: *parent, employment_income_before_lsr: 6_528}  # $544 monthly
+      person6: *child
+    tax_units:
+      tax_unit1: &family1 {members: [person1, person2, person3]}
+      tax_unit2: &family2 {members: [person4, person5, person6]}
+    spm_units:
+      spm_unit1: {<<: *family1, childcare_expenses: 2_100}
+      spm_unit2: {<<: *family2, childcare_expenses: 2_100}
+    households:
+      household1: {<<: *family1, state_code: GA}
+      household2: {<<: *family2, state_code: GA}
+  output:
+    # Section 1626 leaves $58 or $59 after the $250 deduction and $235 for the parent.
+    ga_tanf_deemed_income: [58, 59]
+    # Both families deduct $250 for work and $175 for care from $600.
+    ga_tanf_countable_income: [233, 234]
+    ga_tanf_standard_of_need: [356, 356]
+    # The gross test uses $600 plus deemed income before deductions.
+    ga_tanf_gross_income_ceiling: [659, 659]
+    ga_tanf_income_eligible: [true, false]
+    ga_tanf: [123, 0]

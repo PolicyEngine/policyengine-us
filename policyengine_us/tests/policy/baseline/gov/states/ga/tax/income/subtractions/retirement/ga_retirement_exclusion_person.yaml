@@ -1,6 +1,7 @@
 - name: person is disabled, so eligible for younger cap
   period: 2023
   input:
+    state_code: GA
     age: 50
     ga_retirement_exclusion_eligible_person: true
     ga_retirement_income_exclusion_retirement_income: 69_000
@@ -10,6 +11,7 @@
 - name: person is not eligible
   period: 2023
   input:
+    state_code: GA
     age: 50
     ga_retirement_exclusion_eligible_person: false
     ga_retirement_income_exclusion_retirement_income: 69_000
@@ -19,6 +21,7 @@
 - name: person is eligible for older cap
   period: 2023
   input:
+    state_code: GA
     age: 65
     ga_retirement_exclusion_eligible_person: true
     ga_retirement_income_exclusion_retirement_income: 60_000
@@ -28,8 +31,58 @@
 - name: person is eligible for younger cap
   period: 2023
   input:
+    state_code: GA
     age: 63
     ga_retirement_exclusion_eligible_person: true
     ga_retirement_income_exclusion_retirement_income: 37_700
   output:
     ga_retirement_exclusion_person: 35_000
+
+- name: A capital loss limit of $0 counts no capital loss in Georgia retirement income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.loss.capital.max.SINGLE: 0
+    gov.irs.ald.loss.capital.max.SEPARATE: 0
+    gov.irs.ald.loss.capital.max.HEAD_OF_HOUSEHOLD: 0
+    people:
+      person:
+        age: 66
+        employment_income: 40_000
+        taxable_private_pension_income: 20_000
+        taxable_interest_income: 5_000
+        long_term_capital_gains: -8_000
+    tax_units:
+      tax_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: GA
+  output:
+    # Earned income up to 5,000 + pension 20,000 + interest 5,000.
+    ga_retirement_exclusion: 30_000
+    ga_income_tax: 998
+
+- name: A capital loss limit of $10,000 counts the full capital loss in Georgia retirement income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.loss.capital.max.SINGLE: 10_000
+    people:
+      person:
+        age: 66
+        employment_income: 40_000
+        taxable_private_pension_income: 20_000
+        taxable_interest_income: 5_000
+        long_term_capital_gains: -8_000
+    tax_units:
+      tax_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: GA
+  output:
+    # 5,000 + 20,000 + 5,000 - 8,000
+    ga_retirement_exclusion: 22_000

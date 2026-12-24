@@ -21,6 +21,8 @@ metadata:
       href: https://www.mass.gov/doc/130-cmr-504000-masshealth-citizenship-and-immigration-1/download#page=13
     - title: New York Social Services Law section 122
       href: https://www.nysenate.gov/legislation/laws/SOS/122
+    - title: District of Columbia Department of Health Care Finance, DC Health Care Alliance
+      href: https://dhcf.dc.gov/service/dc-health-care-alliance-adults-alliance
 
 AL:
   2021-01-01: false
@@ -37,6 +39,10 @@ CO:
 CT:
   2021-01-01: false
 DC:
+  # The model counts locally funded DC Health Care Alliance coverage and the
+  # former Immigrant Children's Program in Medicaid for undocumented residents.
+  # Medicaid categories and income limits serve as a proxy. The proxy omits
+  # Alliance-specific rules such as its exclusion for other health coverage.
   2021-01-01: true
 DE:
   2021-01-01: false

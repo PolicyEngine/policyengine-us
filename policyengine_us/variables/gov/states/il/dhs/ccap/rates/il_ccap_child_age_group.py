@@ -19,7 +19,7 @@ class il_ccap_child_age_group(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.il.dhs.ccap.rates.age_group
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         return select(
             [
                 age < p.age_two_minimum,
