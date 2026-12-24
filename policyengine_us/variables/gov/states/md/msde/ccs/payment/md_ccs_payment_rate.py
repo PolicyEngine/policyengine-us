@@ -11,7 +11,12 @@ class md_ccs_payment_rate(Variable):
     label = "Maryland Child Care Scholarship (CCS) weekly payment rate"
     definition_period = MONTH
     defined_for = "md_ccs_eligible_child"
-    reference = "https://earlychildhood.marylandpublicschools.org/families/child-care-scholarship-program/child-care-scholarship-rates"
+    documentation = (
+        "COMAR 13A.14.06.11 B–D specifies how to prorate full-time rates. "
+        "The model uses the separate provider rate schedules in the payment "
+        "parameters, which differ from the dollar amounts printed in COMAR."
+    )
+    reference = "https://regs.maryland.gov/us/md/exec/comar/13A.14.06.11"
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.md.msde.ccs.payment
