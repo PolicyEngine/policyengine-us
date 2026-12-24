@@ -1297,8 +1297,8 @@
     sstb_self_employment_income: -1_000
     earned_income: 1_858.70
   output:
-    # $2,000 - $141.30 = $1,858.70 of earned income shows no wages. The limit
-    # is $3,000 - $141.30 = $2,858.70.
+    # The limit does not read earned_income. It is $3,000 - $141.30 =
+    # $2,858.70, as in the case above without earned_income.
     tip_income_after_sstb_net_income_limit: 2_858.70
     tip_income_deduction: 2_858.70
 
