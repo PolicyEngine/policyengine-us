@@ -1,0 +1,5 @@
+Source: https://www.cms.gov/files/document/2015-lis-income-and-resourcespdf#page=2
+Extraction: pdftotext, PDF page 2, Attachment 1, excerpt below the annual table.
+
+For family units of more than 8 members, add $4,060 for each additional
+member.

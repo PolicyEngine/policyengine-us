@@ -1,0 +1,142 @@
+# A copy of gov.irs.credits.eitc.phase_out.joint_bonus, so that a
+# federal reform does not move Washington's limit. Update both when the IRS
+# publishes a new year's amounts.
+# Years before 2022, when the credit began, hold the federal values of the time.
+description: Washington adds this amount to the federal earned income credit phase-out start for joint filers, under the Internal Revenue Code as of June 9, 2022, to set the income limit of the Working Families Tax Credit.
+metadata:
+  label: Washington WFTC federal EITC joint filer phase-out bonus
+  rate_unit: currency-USD
+  propagate_metadata_to_children: true
+  threshold_unit: child
+  type: single_amount
+  reference:
+    - title: RCW 82.08.0206(2)(d) - Internal Revenue Code as of June 9, 2022
+      href: https://app.leg.wa.gov/RCW/default.aspx?cite=82.08.0206
+    # Recorded in IRS data releases as the difference between
+    # Row 3: Threshold Phaseout Amount (Single, Surviving Spouse, or Head of
+    #        Household), and
+    # Row 5: Threshold Phaseout Amount (Married Filing Jointly)
+    - title: 2027 IRS data release
+      href: https://www.irs.gov/pub/irs-drop/rp-26-35.pdf#page=10
+    - title: 2026 IRS data release
+      href: https://www.irs.gov/pub/irs-drop/rp-25-32.pdf#page=15
+    - title: 2025 IRS data release
+      href: https://www.irs.gov/pub/irs-drop/rp-24-40.pdf#page=9
+    - title: 2024 IRS data release
+      href: https://www.irs.gov/pub/irs-drop/rp-23-34.pdf#page=9
+    - title: IRS data release 2023
+      href: https://www.irs.gov/pub/irs-drop/rp-22-38.pdf#page=10
+    - title: 2022 IRS data release
+      href: https://www.irs.gov/pub/irs-drop/rp-21-45.pdf#page=10
+    - title: IRS Rev. Proc. 2021-23, section 4.01
+      href: https://www.irs.gov/pub/irs-drop/rp-21-23.pdf#page=4
+    - title: 2021 IRS data release
+      href: https://www.irs.gov/pub/irs-drop/rp-20-45.pdf#page=10
+    - title: 2020 IRS data release
+      href: https://www.irs.gov/pub/irs-drop/rp-19-44.pdf#page=10
+    - title: 2019 IRS data release
+      href: https://www.irs.gov/pub/irs-drop/rp-18-57.pdf#page=13
+    - title: IRS Rev. Proc. 2018-18, section 3.05(1)
+      href: https://www.irs.gov/irb/2018-10_IRB#RP-2018-18
+    - title: IRS Rev. Proc. 2015-53, section 3.06(1)
+      href: https://www.irs.gov/pub/irs-drop/rp-15-53.pdf#page=10
+    - title: IRS Rev. Proc. 2014-61, section 3.06(1)
+      href: https://www.irs.gov/pub/irs-drop/rp-14-61.pdf#page=10
+    - title: EITC Parameters | TPC
+      href: https://www.taxpolicycenter.org/statistics/eitc-parameters
+    - title: CBO Tax Parameters and Effective Marginal Tax Rates | Feb 2024
+      # 1. Tax Parameters.
+      href: https://www.cbo.gov/system/files/2024-02/53724-2024-02-Tax-Parameters.xlsx
+    - title: CBO Tax Parameters and Effective Marginal Tax Rates | Jan 2025
+      # 1. Tax Parameters.
+      href: https://www.cbo.gov/system/files/2025-01/53724-2025-01-Tax-Parameters.xlsx
+
+brackets:
+  - amount:
+      values:
+        2002-01-01: 1_000
+        2005-01-01: 2_000
+        2008-01-01: 3_000
+        2009-01-01: 5_000
+        2010-01-01: 5_010
+        2011-01-01: 5_080
+        2012-01-01: 5_210
+        2013-01-01: 5_340
+        2014-01-01: 5_430
+        2015-01-01: 5_510 # 13_750 - 8_240
+        2016-01-01: 5_550 # 13_820 - 8_270
+        2017-01-01: 5_590 # 13_930 - 8_340
+        2018-01-01: 5_680 # 14_170 - 8_490
+        2019-01-01: 5_800 # 14_450 - 8_650
+        2020-01-01: 5_890 # 14_680 - 8_790
+        2021-01-01: 5_950 # 17_560 - 11_610 (Rev. Proc. 2021-23, section 4.01)
+        2022-01-01: 6_130 # 15_290 - 9_160
+        2023-01-01: 6_570 # 16_370 - 9_800
+        2024-01-01: 6_920 # 17_250 - 10_330
+        2025-01-01: 7_110 # 17_730 - 10_620
+        2026-01-01: 7_280 # 18_140 - 10_860
+        2027-01-01: 7_520 # 18_730 - 11_210
+        # CBO forecast.
+        2028-01-01: 7_570
+        2029-01-01: 7_710
+        2030-01-01: 7_870
+        2031-01-01: 8_020
+        2032-01-01: 8_180
+        2033-01-01: 8_340
+        2034-01-01: 8_510
+        2035-01-01: 8_670
+      metadata:
+        unit: currency-USD
+        uprating:
+          parameter: gov.irs.uprating
+          rounding:
+            type: nearest
+            interval: 10
+        period: year
+        label: EITC phase-out start joint filer bonus (no children)
+    threshold:
+      2013-01-01: 0
+  - amount:
+      values:
+        2002-01-01: 1_000
+        2005-01-01: 2_000
+        2008-01-01: 3_000
+        2009-01-01: 5_000
+        2010-01-01: 5_010
+        2011-01-01: 5_080
+        2012-01-01: 5_210
+        2013-01-01: 5_340
+        2014-01-01: 5_430
+        2015-01-01: 5_520 # 23_630 - 18_110
+        2016-01-01: 5_550 # 23_740 - 18_190
+        2017-01-01: 5_590 # 23_930 - 18_340
+        2018-01-01: 5_690 # 24_350 - 18_660
+        2019-01-01: 5_790 # 24_820 - 19_030
+        2020-01-01: 5_890 # 25_220 - 19_330
+        2021-01-01: 5_950 # 25_470 - 19_520
+        2022-01-01: 6_130 # 26_260 - 20_130
+        2023-01-01: 6_560 # 28_120 - 21_560
+        2024-01-01: 6_920 # 29_640 - 22_720
+        2025-01-01: 7_120 # 30_470 - 23_350
+        2026-01-01: 7_270 # 31_160 - 23_890
+        2027-01-01: 7_510 # 32_170 - 24_660
+        # CBO forecast.
+        2028-01-01: 7_570
+        2029-01-01: 7_720
+        2030-01-01: 7_870
+        2031-01-01: 8_020
+        2032-01-01: 8_180
+        2033-01-01: 8_340
+        2034-01-01: 8_510
+        2035-01-01: 8_680
+      metadata:
+        unit: currency-USD
+        uprating:
+          parameter: gov.irs.uprating
+          rounding:
+            type: nearest
+            interval: 10
+        period: year
+        label: EITC phase-out start joint filer bonus (with children)
+    threshold:
+      2013-01-01: 1

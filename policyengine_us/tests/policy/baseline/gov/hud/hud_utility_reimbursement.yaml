@@ -1,0 +1,97 @@
+# HUD utility reimbursement. Public housing (income-based rent): the excess of
+# the utility allowance over the total tenant payment (24 CFR 5.632(b)(1)).
+# Voucher program: the excess of the housing assistance payment over the rent
+# to owner (24 CFR 982.514(b)).
+
+- name: Case 1, public housing utility allowance above the total tenant payment.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+    spm_units:
+      spm_unit:
+        members: [person1]
+        hud_ttp: 1_800
+    households:
+      household:
+        members: [person1]
+        is_in_public_housing: true
+        hud_utility_allowance: 2_400
+  output:
+    # 2,400 - 1,800 = 600.
+    hud_utility_reimbursement: 600
+
+- name: Case 2, public housing utility allowance equal to the total tenant payment pays nothing.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+    spm_units:
+      spm_unit:
+        members: [person1]
+        hud_ttp: 1_800
+    households:
+      household:
+        members: [person1]
+        is_in_public_housing: true
+        hud_utility_allowance: 1_800
+  output:
+    # The allowance does not exceed the total tenant payment.
+    hud_utility_reimbursement: 0
+
+- name: Case 3, voucher payment above the rent to owner.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        pre_subsidy_rent: 8_400
+    spm_units:
+      spm_unit:
+        members: [person1]
+        receives_housing_assistance: true
+        hud_hap: 9_000
+    households:
+      household:
+        members: [person1]
+  output:
+    # 9,000 - 8,400 = 600.
+    hud_utility_reimbursement: 600
+
+- name: Case 4, voucher payment below the rent to owner pays nothing.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        pre_subsidy_rent: 8_400
+    spm_units:
+      spm_unit:
+        members: [person1]
+        receives_housing_assistance: true
+        hud_hap: 6_000
+    households:
+      household:
+        members: [person1]
+  output:
+    hud_utility_reimbursement: 0
+
+- name: Case 5, an unassisted renter receives no reimbursement.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        pre_subsidy_rent: 8_400
+    spm_units:
+      spm_unit:
+        members: [person1]
+        hud_ttp: 0
+    households:
+      household:
+        members: [person1]
+        hud_utility_allowance: 2_400
+  output:
+    hud_utility_reimbursement: 0
