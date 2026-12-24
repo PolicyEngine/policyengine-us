@@ -10,12 +10,22 @@ class wy_ssp_countable_gambling_winnings(Variable):
     reference = "https://ecom.wyo.gov/m200-definition-of-terms"
 
     def formula(person, period, parameters):
-        annual_winnings = person("gambling_winnings", period.this_year)
-        annual_reported = person("wy_ssp_monthly_gambling_winnings", period.this_year)
-        monthly_reported = person("wy_ssp_monthly_gambling_winnings", period)
-        # Spread the rest of the annual total evenly over the year.
-        recurring_winnings = max_(annual_winnings - max_(annual_reported, 0), 0) / 12
-        deductions = person("wy_ssp_gambling_winnings_deductions", period)
-        return max_(
-            recurring_winnings + max_(monthly_reported, 0) - max_(deductions, 0), 0
+        # Reconcile each receipt in cents before summing. A float32
+        # residual would fail the statutory zero-income test.
+        def cents(amount):
+            return np.rint(amount.astype(np.float64) * 100)
+
+        year = period.this_year
+        annual = cents(person("gambling_winnings", year))
+        receipts = [
+            cents(person("wy_ssp_monthly_gambling_winnings", month))
+            for month in year.get_subperiods(MONTH)
+        ]
+        dated = max_(receipts[period.start.month - 1], 0)
+        # Spread only the unallocated balance, retaining fractions of a
+        # cent when a positive annual remainder is divided across months.
+        recurring = max_(annual - max_(sum(receipts), 0), 0) / 12
+        deductions = max_(
+            cents(person("wy_ssp_gambling_winnings_deductions", period)), 0
         )
+        return max_(recurring + dated - deductions, 0) / 100

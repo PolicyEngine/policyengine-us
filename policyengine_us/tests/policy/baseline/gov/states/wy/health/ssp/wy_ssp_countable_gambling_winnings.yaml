@@ -1,0 +1,37 @@
+# W.S. 42-2-103(d) requires zero other income. M1804 pays $20 if eligible.
+- name: Fully allocated prizes leave no March income.
+  period: 2026-03
+  input:
+    state_code: WY
+    age: 65
+    gambling_winnings: {2026: 30.03}
+    wy_ssp_monthly_gambling_winnings: {2026-01: 19.99, 2026-02: 10.04}
+  output:
+    # 3,003 - 1,999 - 1,004 = 0 cents remaining.
+    wy_ssp_countable_gambling_winnings: 0
+    wy_ssp_eligible: true
+    wy_ssp: 20
+
+- name: One cent of unallocated annual income still counts.
+  period: 2026-03
+  input:
+    state_code: WY
+    receives_ssi: true
+    gambling_winnings: {2026: 30.04}
+    wy_ssp_monthly_gambling_winnings: {2026-01: 19.99, 2026-02: 10.04}
+  output:
+    # ($30.04 - $30.03) / 12 > $0 in March.
+    wy_ssp_eligible: false
+    wy_ssp: 0
+
+- name: Dated cash takes precedence when the annual total is one cent short.
+  period: 2026-07
+  input:
+    state_code: WY
+    age: 65
+    gambling_winnings: {2026: 119.99}
+    wy_ssp_monthly_gambling_winnings: {2026-07: 120}
+  output:
+    # max($119.99 - $120, 0) = $0 to spread. July retains $120.
+    wy_ssp_countable_gambling_winnings: {2026-06: 0, 2026-07: 120, 2026-08: 0}
+    wy_ssp: {2026-06: 20, 2026-07: 0, 2026-08: 20}
