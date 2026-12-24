@@ -1626,3 +1626,17 @@
     de_income_tax: 25
     de_eitc: 235
     taxsim_state_eitc: 235
+
+- name: Oklahoma child care credit under the reform keeps a 100% ratio when federal AGI is negative
+  period: 2026
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    adjusted_gross_income: -1_000
+    ok_agi: -500
+    cdcc: 500
+    state_code: OK
+  output:
+    # OAC 710:50-15-71(d): 100% when federal AGI is zero or less, so
+    # $500 * 20% = $100. Clipping -500 / -1,000 = 0.5 would give $50.
+    ok_child_care_child_tax_credit: 100

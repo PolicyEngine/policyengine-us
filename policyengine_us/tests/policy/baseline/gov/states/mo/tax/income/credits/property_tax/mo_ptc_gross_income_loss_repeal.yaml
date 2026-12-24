@@ -1,0 +1,70 @@
+# RSMo 135.010(5): income is Missouri adjusted gross income, "increased, where
+# necessary, to reflect ... (d) No deduction being allowed for losses not
+# incurred in a trade or business". When a reform takes loss_ald off
+# gov.irs.ald.deductions, no loss was deducted and nothing is added back.
+# The cases named Control give the same income when Missouri both deducts a
+# loss and adds it back, so the business loss case is the one that tells them
+# apart.
+
+- name: Current law adds a rental loss back.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    state_code: MO
+    employment_income: 20_000
+    rental_income: -5_000
+  output:
+    # Missouri AGI 20,000 - 5,000 = 15,000; 15,000 + 5,000 = 20,000.
+    mo_ptc_gross_income: 20_000
+
+- name: Control, after a repeal a rental loss is neither deducted nor added back.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.deductions: []
+    age: 45
+    state_code: MO
+    employment_income: 20_000
+    rental_income: -5_000
+  output:
+    # Missouri AGI is the wages, 20,000. Adding the loss would give 25,000.
+    mo_ptc_gross_income: 20_000
+
+- name: Control, after a repeal a capital loss is neither deducted nor added back.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.deductions: []
+    age: 45
+    state_code: MO
+    employment_income: 20_000
+    long_term_capital_gains: -4_000
+  output:
+    # Missouri AGI is the wages, 20,000. Adding the 3,000 that 26 U.S.C.
+    # 1211(b) allows would give 23,000.
+    mo_ptc_gross_income: 20_000
+
+- name: Current law deducts a business loss and does not add it back.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    state_code: MO
+    employment_income: 20_000
+    self_employment_income: -5_000
+  output:
+    # 20,000 - 5,000 = 15,000.
+    mo_ptc_gross_income: 15_000
+
+- name: After a repeal a business loss is not deducted.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.deductions: []
+    age: 45
+    state_code: MO
+    employment_income: 20_000
+    self_employment_income: -5_000
+  output:
+    mo_ptc_gross_income: 20_000

@@ -7,6 +7,8 @@ class mi_ui_monetarily_eligible(Variable):
     either the regular high-quarter ratio test or the alternate earnings
     qualifier. The regular test implies wages in more than one quarter;
     the alternate test expressly requires at least two quarters with wages.
+    A claimant paid in the prior benefit year must also meet subsection (c)'s
+    requalifying test, in mi_ui_meets_requalifying_test.
     """
 
     value_type = bool
@@ -36,4 +38,5 @@ class mi_ui_monetarily_eligible(Variable):
             meets_high_quarter_minimum
             & meets_quarters
             & (regular_test | alternate_test)
+            & person("mi_ui_meets_requalifying_test", period)
         )

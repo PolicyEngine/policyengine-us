@@ -51,3 +51,25 @@
   output:
     # Line 10 is "the income or loss from federal Schedule E": 30,000 - 5,000.
     ia_gross_income: 25_000
+
+- name: Alimony received under a 2018 divorce is Iowa gross income
+  period: 2022
+  input:
+    irs_employment_income: 50_000
+    alimony_income: 12_000
+    divorce_year: 2018
+    state_code: IA
+  output:
+    # 2022 IA 1040 line 4, the same alimony as on the federal return: 50,000 + 12,000.
+    ia_gross_income: 62_000
+
+- name: Alimony received under a 2019 divorce is not Iowa gross income
+  period: 2022
+  input:
+    irs_employment_income: 50_000
+    alimony_income: 12_000
+    divorce_year: 2019
+    state_code: IA
+  output:
+    # The federal return shows no alimony, so line 4 is zero.
+    ia_gross_income: 50_000
