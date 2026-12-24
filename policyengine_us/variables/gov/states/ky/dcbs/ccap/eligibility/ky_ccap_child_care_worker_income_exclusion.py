@@ -15,11 +15,12 @@ class ky_ccap_child_care_worker_income_exclusion(Variable):
         "a licensed child care center or certified family child care home. "
         "This also establishes compliance with the activity requirement. "
         "A monthly report applies only to that month. An omitted month "
-        "defaults to false. An annual report sets every month, so use monthly "
-        "reports for partial years. An annual report can be lost if anyone in "
-        "the simulation has a monthly report, so then report every unit "
-        "monthly. For October 2022, report true only for "
-        "determinations on or after October 24."
+        "defaults to false, except when the simulation also holds an annual "
+        "report for another household. Then a monthly report can carry into "
+        "later omitted months, and the annual report can be lost. Entering "
+        "all twelve months for everyone avoids both. An annual report sets "
+        "every month, so use monthly reports for partial years. For October "
+        "2022, report true only for determinations on or after October 24."
     )
     reference = (
         # PDF pages 5-6

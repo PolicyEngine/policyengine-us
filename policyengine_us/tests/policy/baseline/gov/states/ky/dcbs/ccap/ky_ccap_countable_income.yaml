@@ -804,3 +804,655 @@
     ky_ccap_income_eligible: {2023-07: false}
     ky_ccap_activity_eligible: {2023-07: true}
     ky_ccap_eligible: {2023-07: false}
+
+- name: Case 25, an unmarried parent at home who reports the child contributes wages and hours.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 32
+        employment_income: 48_000
+        weekly_hours_worked_before_lsr: 30
+        own_children_in_household: 1
+      person2:
+        age: 4
+        immigration_status: CITIZEN
+      person3:
+        age: 32
+        ky_ccap_is_applicant_or_responsible_adult: {2023-08: false}
+        employment_income: 9_600
+        weekly_hours_worked_before_lsr: 10
+        own_children_in_household: 1
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+      tax_unit2:
+        members: [person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KY
+  output:
+    # No id or marriage links the second adult, but the count can only mean this child.
+    # ($48,000 + $9,600) / 12 = $4,800, above the $4,623 limit. 30 + 10 = 40 hours.
+    # August reports that the second adult is not a caregiver: $48,000 / 12 = $4,000.
+    ky_ccap_countable_income: {2023-07: 4_800, 2023-08: 4_000}
+    ky_ccap_income_eligible: {2023-07: false, 2023-08: true}
+    ky_ccap_activity_eligible: {2023-07: true, 2023-08: true}
+    ky_ccap_eligible: {2023-07: false, 2023-08: true}
+
+- name: Case 26, an unmarried parent at home without work hours also fails the activity test.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 32
+        employment_income: 48_000
+        weekly_hours_worked_before_lsr: 30
+        own_children_in_household: 1
+      person2:
+        age: 4
+        immigration_status: CITIZEN
+      person3:
+        age: 32
+        employment_income: 9_600
+        weekly_hours_worked_before_lsr: 0
+        own_children_in_household: 1
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+      tax_unit2:
+        members: [person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KY
+  output:
+    # Two caregivers need 40 combined hours and 5 from the lesser-working adult.
+    # They have 30 and 0. Income is still $57,600 / 12 = $4,800.
+    ky_ccap_countable_income: {2023-07: 4_800}
+    ky_ccap_income_eligible: {2023-07: false}
+    ky_ccap_activity_eligible: {2023-07: false}
+    ky_ccap_eligible: {2023-07: false}
+
+- name: Case 27, naming only the first parent leaves room for the unmarried second parent.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 32
+        person_id: 1
+        employment_income: 48_000
+        weekly_hours_worked_before_lsr: 30
+        own_children_in_household: 1
+      person2:
+        age: 4
+        person_id: 2
+        parent_1_id: 1
+        immigration_status: CITIZEN
+      person3:
+        age: 32
+        person_id: 3
+        employment_income: 9_600
+        weekly_hours_worked_before_lsr: 10
+        own_children_in_household: 1
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+      tax_unit2:
+        members: [person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KY
+  output:
+    # parent_2_id is unknown, so the second adult's count still means this child.
+    # ($48,000 + $9,600) / 12 = $4,800, above the $4,623 limit.
+    ky_ccap_countable_income: {2023-07: 4_800}
+    ky_ccap_income_eligible: {2023-07: false}
+    ky_ccap_activity_eligible: {2023-07: true}
+    ky_ccap_eligible: {2023-07: false}
+
+- name: Case 28, a child whose two parents are both named has no room for a third.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 32
+        person_id: 1
+        employment_income: 48_000
+        weekly_hours_worked_before_lsr: 30
+        own_children_in_household: 1
+      person2:
+        age: 4
+        person_id: 2
+        parent_1_id: 1
+        parent_2_id: 99
+        immigration_status: CITIZEN
+      person3:
+        age: 32
+        person_id: 3
+        employment_income: 9_600
+        weekly_hours_worked_before_lsr: 10
+        own_children_in_household: 1
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+      tax_unit2:
+        members: [person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KY
+  output:
+    # The other named parent lives elsewhere, so only $48,000 / 12 = $4,000 counts.
+    ky_ccap_countable_income: {2023-07: 4_000}
+    ky_ccap_income_eligible: {2023-07: true}
+    ky_ccap_activity_eligible: {2023-07: true}
+    ky_ccap_eligible: {2023-07: true}
+
+- name: Case 29, a second parent does not replace an applicant who reports no children.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 32
+        employment_income: 48_000
+        weekly_hours_worked_before_lsr: 30
+      person2:
+        age: 4
+        immigration_status: CITIZEN
+      person3:
+        age: 32
+        employment_income: 9_600
+        weekly_hours_worked_before_lsr: 10
+        own_children_in_household: 1
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+      tax_unit2:
+        members: [person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KY
+  output:
+    # The adult in the child's tax unit still counts: ($48,000 + $9,600) / 12 = $4,800.
+    ky_ccap_countable_income: {2023-07: 4_800}
+    ky_ccap_income_eligible: {2023-07: false}
+    ky_ccap_activity_eligible: {2023-07: true}
+    ky_ccap_eligible: {2023-07: false}
+
+- name: Case 30, two families in one unit keep separate parents when only one is identified.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 32
+        employment_income: 42_000
+        weekly_hours_worked_before_lsr: 30
+        own_children_in_household: 1
+      person2:
+        age: 4
+        immigration_status: CITIZEN
+      person3:
+        age: 32
+        employment_income: 30_000
+        weekly_hours_worked_before_lsr: 30
+      person4:
+        age: 4
+        immigration_status: CITIZEN
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+      tax_unit2:
+        members: [person3, person4]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: KY
+  output:
+    # The children are in two tax units, and only the first adult reports a child.
+    # $42,000 / 12 = $3,500. The second adult's $2,500 stays out.
+    ky_ccap_countable_income: {2023-07: 3_500}
+    ky_ccap_income_eligible: {2023-07: true}
+    ky_ccap_activity_eligible: {2023-07: true}
+    ky_ccap_eligible: {2023-07: true}
+
+- name: Case 31, a reported child could belong to either of two families in one unit.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 32
+        employment_income: 36_000
+        weekly_hours_worked_before_lsr: 30
+        own_children_in_household: 1
+      person2:
+        age: 4
+        immigration_status: CITIZEN
+      person3:
+        age: 32
+        employment_income: 12_000
+        weekly_hours_worked_before_lsr: 30
+        own_children_in_household: 1
+      person4:
+        age: 4
+        immigration_status: CITIZEN
+      person5:
+        age: 32
+        employment_income: 24_000
+        weekly_hours_worked_before_lsr: 0
+        own_children_in_household: 1
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+      tax_unit2:
+        members: [person3, person4]
+      tax_unit3:
+        members: [person5]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4, person5]
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5]
+        state_code: KY
+  output:
+    # The children are in two tax units, so the fifth person's count is ambiguous.
+    # The two adults with a child in their tax unit earn ($36,000 + $12,000) / 12 = $4,000.
+    ky_ccap_countable_income: {2023-07: 4_000}
+    ky_ccap_income_eligible: {2023-07: true}
+    ky_ccap_activity_eligible: {2023-07: true}
+    ky_ccap_eligible: {2023-07: true}
+
+- name: Case 32, a grandparent whose own child is named by an id is not a second parent.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 32
+        person_id: 1
+        parent_1_id: 3
+        employment_income: 42_000
+        weekly_hours_worked_before_lsr: 30
+        own_children_in_household: 1
+      person2:
+        age: 4
+        person_id: 2
+        immigration_status: CITIZEN
+      person3:
+        age: 61
+        person_id: 3
+        employment_income: 24_000
+        weekly_hours_worked_before_lsr: 0
+        own_children_in_household: 1
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+      tax_unit2:
+        members: [person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KY
+  output:
+    # The id shows that the grandparent's one child is the applicant.
+    # Only the applicant's $42,000 / 12 = $3,500 and 30 hours count.
+    ky_ccap_countable_income: {2023-07: 3_500}
+    ky_ccap_income_eligible: {2023-07: true}
+    ky_ccap_activity_eligible: {2023-07: true}
+    ky_ccap_eligible: {2023-07: true}
+
+- name: Case 33, married parents leave no room for a grandparent who reports a child.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 32
+        employment_income: 36_000
+        weekly_hours_worked_before_lsr: 30
+        own_children_in_household: 1
+      person2:
+        age: 32
+        employment_income: 6_000
+        weekly_hours_worked_before_lsr: 10
+        own_children_in_household: 1
+      person3:
+        age: 4
+        immigration_status: CITIZEN
+      person4:
+        age: 61
+        employment_income: 24_000
+        weekly_hours_worked_before_lsr: 0
+        own_children_in_household: 1
+    marital_units:
+      marital_unit1:
+        members: [person1, person2]
+      marital_unit2:
+        members: [person3]
+      marital_unit3:
+        members: [person4]
+    tax_units:
+      tax_unit1:
+        members: [person1, person2, person3]
+      tax_unit2:
+        members: [person4]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: KY
+  output:
+    # Both parents are found, so the grandparent's count means a grown child.
+    # ($36,000 + $6,000) / 12 = $3,500, with 30 + 10 = 40 hours.
+    ky_ccap_countable_income: {2023-07: 3_500}
+    ky_ccap_income_eligible: {2023-07: true}
+    ky_ccap_activity_eligible: {2023-07: true}
+    ky_ccap_eligible: {2023-07: true}
+
+- name: Case 34, an unmarried parent's own spouse at home also counts.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 32
+        employment_income: 48_000
+        weekly_hours_worked_before_lsr: 30
+        own_children_in_household: 1
+      person2:
+        age: 4
+        immigration_status: CITIZEN
+      person3:
+        age: 32
+        ky_ccap_is_applicant_or_responsible_adult: {2023-08: false}
+        employment_income: 9_600
+        weekly_hours_worked_before_lsr: 10
+        own_children_in_household: 1
+      person4:
+        age: 30
+        employment_income: 12_000
+        weekly_hours_worked_before_lsr: 10
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+      marital_unit3:
+        members: [person3, person4]
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+      tax_unit2:
+        members: [person3, person4]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: KY
+  output:
+    # The spouse is the child's stepparent.
+    # ($48,000 + $9,600 + $12,000) / 12 = $5,800, above the four-person $5,504 limit.
+    # August reports that the second parent is not a caregiver, so neither is the spouse.
+    ky_ccap_countable_income: {2023-07: 5_800, 2023-08: 4_000}
+    ky_ccap_income_eligible: {2023-07: false, 2023-08: true}
+    ky_ccap_activity_eligible: {2023-07: true, 2023-08: true}
+    ky_ccap_eligible: {2023-07: false, 2023-08: true}
+
+- name: Case 35, a parent with a grown dependent could be reporting that child instead.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 32
+        employment_income: 48_000
+        weekly_hours_worked_before_lsr: 30
+        own_children_in_household: 1
+      person2:
+        age: 4
+        immigration_status: CITIZEN
+      person3:
+        age: 45
+        tax_unit_role_input: HEAD
+        employment_income: 9_600
+        weekly_hours_worked_before_lsr: 10
+        own_children_in_household: 1
+      person4:
+        age: 19
+        tax_unit_role_input: DEPENDENT
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+      tax_unit2:
+        members: [person3, person4]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: KY
+  output:
+    # The third person's count can mean the 19-year-old in their own tax unit.
+    # Only $48,000 / 12 = $4,000 counts.
+    ky_ccap_countable_income: {2023-07: 4_000}
+    ky_ccap_income_eligible: {2023-07: true}
+    ky_ccap_activity_eligible: {2023-07: true}
+    ky_ccap_eligible: {2023-07: true}
+
+- name: Case 36, an unmarried parent claimed by the grandparent still counts.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 22
+        employment_income: 48_000
+        weekly_hours_worked_before_lsr: 30
+        own_children_in_household: 1
+      person2:
+        age: 4
+        immigration_status: CITIZEN
+      person3:
+        age: 50
+        tax_unit_role_input: HEAD
+        employment_income: 24_000
+        weekly_hours_worked_before_lsr: 0
+        own_children_in_household: 1
+      person4:
+        age: 22
+        tax_unit_role_input: DEPENDENT
+        employment_income: 19_200
+        weekly_hours_worked_before_lsr: 10
+        own_children_in_household: 1
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+      tax_unit2:
+        members: [person3, person4]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: KY
+  output:
+    # The grandparent's count can mean their dependent, who reports the eligible child.
+    # ($48,000 + $19,200) / 12 = $5,600, above the four-person $5,504 limit.
+    # The grandparent's $2,000 stays out.
+    ky_ccap_countable_income: {2023-07: 5_600}
+    ky_ccap_income_eligible: {2023-07: false}
+    ky_ccap_activity_eligible: {2023-07: true}
+    ky_ccap_eligible: {2023-07: false}
+
+- name: Case 37, unmarried parents in separate homes are each tested at the limits.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 32
+        employment_income: 48_000
+        weekly_hours_worked_before_lsr: 30
+        own_children_in_household: 1
+      person2:
+        age: 4
+        immigration_status: CITIZEN
+      person3:
+        age: 32
+        employment_income: 7_464
+        weekly_hours_worked_before_lsr: 10
+        own_children_in_household: 1
+      person4:
+        age: 32
+        employment_income: 48_000
+        weekly_hours_worked_before_lsr: 30
+        own_children_in_household: 1
+      person5:
+        age: 4
+        immigration_status: CITIZEN
+      person6:
+        age: 32
+        employment_income: 7475.88
+        weekly_hours_worked_before_lsr: 9
+        own_children_in_household: 1
+      person7:
+        age: 32
+        employment_income: 48_000
+        weekly_hours_worked_before_lsr: 35
+        own_children_in_household: 1
+      person8:
+        age: 4
+        immigration_status: CITIZEN
+      person9:
+        age: 32
+        employment_income: 7_476
+        weekly_hours_worked_before_lsr: 5
+        own_children_in_household: 1
+      person10:
+        age: 32
+        employment_income: 48_000
+        weekly_hours_worked_before_lsr: 36
+        own_children_in_household: 1
+      person11:
+        age: 4
+        immigration_status: CITIZEN
+      person12:
+        age: 32
+        employment_income: 7476.12
+        weekly_hours_worked_before_lsr: 4
+        own_children_in_household: 1
+      person13:
+        age: 32
+        employment_income: 48_000
+        weekly_hours_worked_before_lsr: 31
+        own_children_in_household: 1
+      person14:
+        age: 4
+        immigration_status: CITIZEN
+      person15:
+        age: 32
+        employment_income: 7_488
+        weekly_hours_worked_before_lsr: 10
+        own_children_in_household: 1
+      person16:
+        age: 32
+        employment_income: 48_000
+        weekly_hours_worked_before_lsr: 30
+        own_children_in_household: 1
+      person17:
+        age: 4
+        immigration_status: CITIZEN
+      person18:
+        age: 32
+        employment_income: 7_488
+        weekly_hours_worked_before_lsr: 10
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+      tax_unit2:
+        members: [person3]
+      tax_unit3:
+        members: [person4, person5]
+      tax_unit4:
+        members: [person6]
+      tax_unit5:
+        members: [person7, person8]
+      tax_unit6:
+        members: [person9]
+      tax_unit7:
+        members: [person10, person11]
+      tax_unit8:
+        members: [person12]
+      tax_unit9:
+        members: [person13, person14]
+      tax_unit10:
+        members: [person15]
+      tax_unit11:
+        members: [person16, person17]
+      tax_unit12:
+        members: [person18]
+    spm_units:
+      spm_unit1:
+        members: [person1, person2, person3]
+      spm_unit2:
+        members: [person4, person5, person6]
+      spm_unit3:
+        members: [person7, person8, person9]
+      spm_unit4:
+        members: [person10, person11, person12]
+      spm_unit5:
+        members: [person13, person14, person15]
+      spm_unit6:
+        members: [person16, person17, person18]
+    households:
+      household1:
+        members: [person1, person2, person3]
+        state_code: KY
+      household2:
+        members: [person4, person5, person6]
+        state_code: KY
+      household3:
+        members: [person7, person8, person9]
+        state_code: KY
+      household4:
+        members: [person10, person11, person12]
+        state_code: KY
+      household5:
+        members: [person13, person14, person15]
+        state_code: KY
+      household6:
+        members: [person16, person17, person18]
+        state_code: KY
+  output:
+    # The first parent earns $4,000 a month. The second adds $622, $622.99, $623,
+    # $623.01 and $624, against the $4,623 limit. The last home reports no second parent.
+    # Hours: 30 + 10, 30 + 9 (39 combined), 35 + 5, 36 + 4 (under 5), 31 + 10, and 30 alone.
+    ky_ccap_countable_income: {2023-07: [4_622, 4622.99, 4_623, 4623.01, 4_624, 4_000]}
+    ky_ccap_income_eligible: {2023-07: [true, true, true, false, false, true]}
+    ky_ccap_activity_eligible: {2023-07: [true, false, true, false, true, true]}
+    ky_ccap_eligible: {2023-07: [true, false, true, false, false, true]}
