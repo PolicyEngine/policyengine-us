@@ -89,3 +89,17 @@
     ak_ui_adjusted_base_period_wages: [13_500, 13_499.90, 2_500, 2_499.90]
     # $56 + 44 x $2 = $144; $56 + 43 x $2 = $142; $56 at the $2,500 minimum; below it, $0.
     ak_ui_weekly_benefit_amount: [144, 142, 56, 0]
+
+- name: Concentrated wages a cent short of $250.00 outside a large high quarter
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: AK
+    ak_ui_high_quarter_wages: 65_647.87
+    ak_ui_base_period_wages: 65_897.86
+    ak_ui_quarters_with_wages: 2
+  output:
+    # 10 x (65,897.86 - 65,647.87) = 10 x 249.99. Dropping the fraction from 100 times
+    # 65,647.87 in single precision makes that 250.00, which qualifies for $56.
+    ak_ui_adjusted_base_period_wages: 2_499.90
+    ak_ui_weekly_benefit_amount: 0

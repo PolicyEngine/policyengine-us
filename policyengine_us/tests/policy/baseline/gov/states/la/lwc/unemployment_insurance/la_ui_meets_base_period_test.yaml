@@ -59,3 +59,14 @@
     # 1.5 x $83,886.33 = $125,829.495, so $125,829.49 is short. The ratio of the two is
     # exactly 1.5 in single precision.
     la_ui_meets_base_period_test: [false, true, true, false, false]
+
+- name: Low base wages with cents, exactly 1.5 times the high quarter
+  period: 2026
+  input:
+    state_code: LA
+    la_ui_high_quarter_wages: 800.58
+    la_ui_base_period_wages: 1_200.87
+  output:
+    # 1.5 x $800.58 = $1,200.87. In whole-cent dollars, even in double precision, the
+    # product comes out a hair above the wages.
+    la_ui_meets_base_period_test: true

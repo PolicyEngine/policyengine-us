@@ -78,7 +78,7 @@
   # $8000 / $2000 = 4.00; 26 weeks in the 8% column, one less per column below it. The
   # first six rates are the last single-precision numbers before the one that stores the
   # start of each column, so the column before it applies. So does it at 2.999%. Rounding
-  # the rate to any number of decimals would move some of these up.
+  # the rate to between three and eight decimals would move some of these up.
   period: 2026
   input:
     state_code: [ID, ID, ID, ID, ID, ID, ID]
@@ -123,3 +123,17 @@
     id_ui_forecasted_unemployment_rate: [0.085, 0.085, 0.085, 0.085]
   output:
     id_ui_max_weeks: [10, 11, 10, 0]
+- name: Wages exactly at the 1.25 row, a cent short of the 1.8001 row, and a cent short of 1.25
+  # 1.25 * $65,613.52 = $82,016.90 and 1.25 * $2,048.32 = $2,560.40, both exact: 10 weeks.
+  # 1.8001 * $36,412.08 = $65,545.3852, a cent more than $65,545.38: 11 weeks, from the
+  # 1.6001 row. 1.25 * $52,449.08 = $65,561.35, a cent more than $65,561.34. Dollars
+  # rounded to cents, and cents worked out in single precision, each miss some of these.
+  period: 2026
+  input:
+    state_code: [ID, ID, ID, ID]
+    id_ui_high_quarter_wages: [65_613.52, 2_048.32, 36_412.08, 52_449.08]
+    id_ui_base_period_wages: [82_016.90, 2_560.40, 65_545.38, 65_561.34]
+    id_ui_forecasted_unemployment_rate: [0.085, 0.085, 0.085, 0.085]
+  output:
+    id_ui_monetarily_eligible: [true, true, true, false]
+    id_ui_max_weeks: [10, 10, 11, 0]

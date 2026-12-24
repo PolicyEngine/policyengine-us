@@ -227,3 +227,17 @@
     az_ui_quarters_with_wages: [4, 4]
   output:
     az_ui_monetarily_eligible: [false, true]
+
+# $6,910.00 and $10,365.00 of 2026 wages, exactly 1.5 times, grow to about these amounts.
+# They count as $7,125.40 and $10,688.09, a cent below 1.5 × $7,125.40 = $10,688.10.
+# Rounding to a tenth of a cent first would read $10,688.10. $7,125.40 ÷ 25 gives $285, so
+# the alternate test does not apply.
+- name: 2026 wages exactly at 1.5 times read as a cent below it in 2027
+  period: 2027
+  input:
+    state_code: AZ
+    az_ui_high_quarter_wages: 7_125.3965
+    az_ui_base_period_wages: 10_688.095
+    az_ui_quarters_with_wages: 2
+  output:
+    az_ui_monetarily_eligible: false

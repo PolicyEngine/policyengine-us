@@ -145,6 +145,21 @@
   output:
     ga_ui_weekly_benefit_amount: [107, 0, 107]
 
+# ($2,048.20 + $513.80) / 42 = $61 exactly. 1.5 × $2,048.20 = $3,072.30, below the
+# $3,075.80 of three quarters. ($2,064.99 + $455.01) / 42 = $60 exactly, and 1.5 ×
+# $2,064.99 = $3,097.485. Rounding the dollars before turning them into cents gives a
+# hair less than each whole dollar.
+- name: Two highest quarters with cents in a longer record, exactly at a whole-dollar benefit
+  period: 2026
+  input:
+    state_code: [GA, GA]
+    ga_ui_high_quarter_wages: [2_048.20, 2_064.99]
+    ga_ui_second_high_quarter_wages: [513.80, 455.01]
+    ga_ui_base_period_wages: [3_075.80, 3_120]
+    ga_ui_quarters_with_wages: [3, 4]
+  output:
+    ga_ui_weekly_benefit_amount: [61, 60]
+
 # $14,700 < 1.5 × $10,000, and floor($10,000 / 21) = $476 is capped at $365. $14,700 is
 # above 40 × $365 = $14,600.
 - name: Alternate calculation with more than 40 times the weekly benefit
@@ -187,3 +202,18 @@
     ga_ui_quarters_with_wages: [4, 4]
   output:
     ga_ui_weekly_benefit_amount: [365, 106]
+
+# $6,899.04, $3,446.47 and $10,348.56 of 2026 wages grow to about these amounts. They count
+# as $7,114.09, $3,553.90 and $10,671.14: 1.5 × $7,114.09 = $10,671.135, and ($7,114.09 +
+# $3,553.90) / 42 = $253.9998, so $253. In single precision, 100 times the high quarter is
+# half a cent more and rounds to $7,114.10, which would give $254.
+- name: 2026 wages carried to 2027 just below a whole-dollar benefit
+  period: 2027
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 7_114.0947
+    ga_ui_second_high_quarter_wages: 3_553.9023
+    ga_ui_base_period_wages: 10_671.142
+    ga_ui_quarters_with_wages: 4
+  output:
+    ga_ui_weekly_benefit_amount: 253

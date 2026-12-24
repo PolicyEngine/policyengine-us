@@ -109,3 +109,15 @@
     sc_ui_base_period_wages: [98_305.84, 98_305.85, 125_829.49]
   output:
     sc_ui_monetarily_eligible: [false, true, false]
+
+# 1.5 * $2,971.82 = $4,457.73 and 1.5 * $65,537.34 = $98,306.01, both exact. In whole-cent
+# dollars, even in double precision, the first product comes out a hair above the wages.
+# In single precision, 100 times $65,537.34 rounds to a cent more.
+- name: Base period wages with cents exactly at 1.5 times a low and a high quarter's wages
+  period: 2026
+  input:
+    state_code: [SC, SC]
+    sc_ui_high_quarter_wages: [2_971.82, 65_537.34]
+    sc_ui_base_period_wages: [4_457.73, 98_306.01]
+  output:
+    sc_ui_monetarily_eligible: [true, true]

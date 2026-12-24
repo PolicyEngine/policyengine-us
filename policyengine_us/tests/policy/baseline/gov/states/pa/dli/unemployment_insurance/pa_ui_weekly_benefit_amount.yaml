@@ -608,16 +608,17 @@
     pa_ui_weekly_benefit_amount: [254, 253, 100, 99]
 
 # On the top line, 63% of $25,000 is $15,750, so exactly 37% is outside the highest
-# quarter. A cent less of base-year wages leaves less than 37%.
+# quarter. A cent less of base-year wages leaves less than 37%. The highest quarter counts to
+# the nearest dollar (§ 404(b)), so $15,750.40 is $15,750 too.
 - name: Exactly 37 percent of base-year wages outside the highest quarter, and a cent either side
   period: 2026
   input:
-    state_code: [PA, PA, PA]
-    pa_ui_high_quarter_wages: [15_750, 15_750, 15_750]
-    pa_ui_base_period_wages: [24_999.99, 25_000, 25_000.01]
-    pa_ui_credit_weeks: [26, 26, 26]
+    state_code: [PA, PA, PA, PA]
+    pa_ui_high_quarter_wages: [15_750, 15_750, 15_750, 15_750.40]
+    pa_ui_base_period_wages: [24_999.99, 25_000, 25_000.01, 25_000]
+    pa_ui_credit_weeks: [26, 26, 26, 26]
   output:
-    pa_ui_weekly_benefit_amount: [0, 605, 605]
+    pa_ui_weekly_benefit_amount: [0, 605, 605, 605]
 
 # $1,912.50 rounds up to $1,913, the first entry of line "$1,913—$1,937 | $77";
 # $1,912.49 rounds down to $1,912, on "$1,888—$1,912 | $76". $4,000 exceeds both lines'

@@ -77,3 +77,16 @@
     # 1.5 x 65,536.09 = 98,304.135: 98,304.14 reaches it and 98,304.13 does not. In single
     # precision, 100 times 65,536.09 is a cent more, which would refuse both.
     ak_ui_max_weeks: [20, 22, 18, 16]
+
+- name: Low wages with cents, exactly at a ratio of 2.5 and a cent below 2
+  period: 2026
+  input:
+    state_code: [AK, AK]
+    ak_ui_high_quarter_wages: [1_036.88, 1_250.69]
+    ak_ui_base_period_wages: [2_592.20, 2_501.37]
+    ak_ui_quarters_with_wages: [3, 2]
+  output:
+    # 2.5 x 1,036.88 = 2,592.20, which a ratio of dollars can miss. 2 x 1,250.69 =
+    # 2,501.38, a cent above the second claimant's wages. Dropping the fraction from 100
+    # times 1,250.69 in single precision would lose that cent.
+    ak_ui_max_weeks: [22, 18]

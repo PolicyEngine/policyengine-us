@@ -166,3 +166,17 @@
     ca_ui_base_period_wages: 1_832.9994
   output:
     ca_ui_weekly_benefit_amount: 71
+
+# $1,777.58 and $3,529.97 of 2026 wages, all in one quarter, grow to about these amounts.
+# $1,832.9901 counts as $1,832.99, on the table's last line: $70. The formula starts at
+# $1,833 and would give $71. $3,640.0051 counts as $3,640.01: $3,640.01 × 0.5 / 13 =
+# $140.0004, rounded up to $141. In single precision, 100 times it ends in exactly half a
+# cent, which would round down to $3,640.00 and give $140.
+- name: Carried wages just below the formula's first dollar, and just above a whole-dollar benefit
+  period: 2027
+  input:
+    state_code: [CA, CA]
+    ca_ui_high_quarter_wages: [1_832.9901, 3_640.0051]
+    ca_ui_base_period_wages: [1_832.9901, 3_640.0051]
+  output:
+    ca_ui_weekly_benefit_amount: [70, 141]

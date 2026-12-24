@@ -186,6 +186,18 @@
     ny_ui_quarters_with_wages: [3, 3]
   output:
     ny_ui_weekly_benefit_amount: [144, 145]
+- name: Three quarters with a high quarter above $4,000, and four with one above the maximum
+  # Quarters of $5,000, $4,000 and $1,000: ($5,000 + $4,000) / 2 / 26 = $173.08, so $173.
+  # With four quarters, $26,000 / 26 = $1,000, capped at $869.
+  period: 2026
+  input:
+    state_code: [NY, NY]
+    ny_ui_high_quarter_wages: [5_000, 26_000]
+    ny_ui_second_high_quarter_wages: [4_000, 8_000]
+    ny_ui_base_period_wages: [10_000, 40_000]
+    ny_ui_quarters_with_wages: [3, 4]
+  output:
+    ny_ui_weekly_benefit_amount: [173, 869]
 - name: Wages too large to hold as whole cents in an integer
   # Not a real record. The rate stays at the $869 maximum.
   period: 2026
