@@ -18,13 +18,7 @@ class de_tanf_payment_standard(Variable):
         unit_size = spm_unit("spm_unit_size", period)
         capped_unit_size = min_(unit_size, p.max_unit_size)
         base_amount = p.amount[capped_unit_size]
-        # Add the period's increment for each person above the table size.
+        # Add the per-person amount for each person beyond max_unit_size
         additional_persons = max_(unit_size - p.max_unit_size, 0)
         additional_amount = additional_persons * p.additional_person
-        calculated_standard = base_amount + additional_amount
-        published_standard = p.ten_person_amount
-        return where(
-            (unit_size == 10) & (published_standard > 0),
-            published_standard,
-            calculated_standard,
-        )
+        return base_amount + additional_amount

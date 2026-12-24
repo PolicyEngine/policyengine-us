@@ -116,25 +116,52 @@
     # 75% = $2,353.125
     de_tanf_standard_of_need: 2_353.125
 
-- name: October 2026 standard of need for four people
+# DHSS, Income Limits and Payment Amounts, October 1, 2026 to September 30, 2027:
+# https://dhss.delaware.gov/dss/division-of-social-services/temporary-assistance-for-needy-families-tanf/
+
+- name: Case 6, published October 2026 standards for 1 to 10 people.
   period: 2026-10
   input:
-    people:
-      parent:
-        age: {2026: 35}
-      child1:
-        age: {2026: 12}
-      child2:
-        age: {2026: 8}
-      child3:
-        age: {2026: 4}
-    spm_units:
-      family:
-        members: [parent, child1, child2, child3]
-    households:
-      household:
-        members: [parent, child1, child2, child3]
-        state_code: {2026: DE}
+    spm_unit_size: {2026: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
+    state_code: {2026: [DE, DE, DE, DE, DE, DE, DE, DE, DE, DE]}
   output:
-    # $2,750 x 75% = $2,062.50. The DHSS table gives $2,063.
+    # "Recipient Maximum Net Monthly Income" column.
+    de_tanf_standard_of_need: [998, 1_353, 1_708, 2_063, 2_418, 2_773, 3_128, 3_483, 3_839, 4_194]
+
+- name: Case 7, September 2026 still uses 75% of the poverty guideline.
+  period: 2026-09
+  input:
+    spm_unit_size: {2026: [1, 4]}
+    state_code: {2026: [DE, DE]}
+  output:
+    # 2026 guideline: $15,960 for one person and $33,000 for four.
+    # $15,960 * 75% / 12 = $997.50. $33,000 * 75% / 12 = $2,062.50.
+    de_tanf_standard_of_need: [997.50, 2_062.50]
+
+- name: Case 8, eleven people are above the published table.
+  period: 2026-10
+  input:
+    spm_unit_size: {2026: 11}
+    state_code: {2026: DE}
+  output:
+    # $15,960 + 10 * $5,680 = $72,760. $72,760 * 75% / 12 = $4,547.50.
+    de_tanf_standard_of_need: 4_547.50
+
+- name: Case 9, September 2027 is the last month of the published table.
+  period: 2027-09
+  input:
+    spm_unit_size: {2027: 4}
+    spm_unit_fpg: {2027: 33_600}
+    state_code: {2027: DE}
+  output:
     de_tanf_standard_of_need: 2_063
+
+- name: Case 10, the percentage applies again from October 2027.
+  period: 2027-10
+  input:
+    spm_unit_size: {2027: 4}
+    spm_unit_fpg: {2027: 33_600}
+    state_code: {2027: DE}
+  output:
+    # $33,600 * 75% / 12 = $2,100.
+    de_tanf_standard_of_need: 2_100

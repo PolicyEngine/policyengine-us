@@ -134,3 +134,41 @@
   output:
     # 47 CFR 54.409(b): Tribal households keep the standard routes in 54.409(a).
     is_lifeline_eligible: true
+
+# 47 CFR 54.409(a)(2) lists the Veterans and Survivors Pension Benefit among
+# the programs whose participants qualify for Lifeline.
+- name: Family with income >135% of FPG that receives the Veterans Pension is eligible
+  period: 2022
+  input:
+    fcc_fpg_ratio: 1.5
+    snap: 0
+    ssi: 0
+    medicaid_enrolled: false
+    receives_housing_assistance: false
+    receives_veterans_pension: true
+  output:
+    is_lifeline_eligible: true
+
+- name: One month of a listed benefit makes a family with income >135% of FPG eligible
+  period: 2022
+  # In June only: SSI; TANF on Tribal land; TANF elsewhere. The last family has
+  # neither. July's value holds until December.
+  input:
+    fcc_fpg_ratio: [1.5, 1.5, 1.5, 1.5]
+    is_on_tribal_land: [false, true, false, false]
+    medicaid_enrolled: [false, false, false, false]
+    head_start: [0, 0, 0, 0]
+    fdpir: [0, 0, 0, 0]
+    snap: [0, 0, 0, 0]
+    ssi: [0, 0, 0, 0]
+    tanf: [0, 0, 0, 0]
+    receives_ssi:
+      2022-06: [true, false, false, false]
+      2022-07: [false, false, false, false]
+    receives_tanf:
+      2022-06: [false, true, true, false]
+      2022-07: [false, false, false, false]
+  output:
+    # SSI is on the list for every household (47 CFR 54.409(a)(2)), TANF only on
+    # the Tribal list (54.409(b)).
+    is_lifeline_eligible: [true, true, false, false]

@@ -37,9 +37,9 @@
         members: [person1, person2]
         state_code: TX
   output:
-    tx_fpp_countable_income: [45_000, 45_000]
+    tx_fpp_countable_income: 45_000
     tx_fpp_age_eligible: [true, true]
-    tx_fpp_income_eligible: [true, true]
+    tx_fpp_income_eligible: true
     tx_fpp_eligible: [true, true]
     tx_fpp_benefit: [266.84, 266.84]
 
@@ -61,7 +61,7 @@
         state_code: TX
   output:
     tx_fpp_age_eligible: [true, false]
-    tx_fpp_income_eligible: [true, true]
+    tx_fpp_income_eligible: true
     tx_fpp_eligible: [true, false]
     tx_fpp_benefit: [266.84, 0]
 
@@ -85,7 +85,7 @@
         state_code: TX
   output:
     tx_fpp_age_eligible: [true, true, true]
-    tx_fpp_income_eligible: [false, false, false]
+    tx_fpp_income_eligible: false
     tx_fpp_eligible: [false, false, false]
     tx_fpp_benefit: [0, 0, 0]
 
@@ -111,9 +111,9 @@
         members: [person1, person2, person3, person4]
         state_code: TX
   output:
-    tx_fpp_countable_income: [70_000, 70_000, 70_000, 70_000]
+    tx_fpp_countable_income: 70_000
     tx_fpp_age_eligible: [true, true, true, true]
-    tx_fpp_income_eligible: [true, true, true, true]
+    tx_fpp_income_eligible: true
     tx_fpp_eligible: [true, true, true, true]
     tx_fpp_benefit: [266.84, 266.84, 266.84, 266.84]
 

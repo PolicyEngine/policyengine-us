@@ -1,8 +1,24 @@
 Source: https://dhss.delaware.gov/wp-content/uploads/sites/2/2026/10/TANF-State-Plan-2026-2029.pdf#page=12
-Retrieved (UTC): 2026-12-01
+Retrieved (UTC): 2026-12-23
 Source SHA-256: 6e2a952f3aae111b4b77b879844727d3802c301db1e0115fbffde300101508c0
-Text capture: Payment table heading and final entries from PDF page 12, extracted with pdftotext.
+Extraction: pdftotext -layout. The first line below is the effective date on the cover (PDF page 1). The rest is PDF page 12 (printed page 10), from the standard of need to the end of the payment standard table.
 
-Family Size    Payment Standard
-8              $817
-For each additional person add: $83
+Effective October 1, 2026 – September 30, 2029
+
+185% of the standard of need will be used in the gross income test. The standard of
+need used is 75% of the federal poverty level. This includes allowances for food,
+clothes, utilities, personal items, and household supplies.
+
+
+                                 Family Size              Payment Standard
+
+                                          1                      $241
+                                          2                      $324
+                                          3                      $405
+                                          4                      $488
+                                          5                      $570
+                                          6                      $652
+                                          7                      $734
+                                          8                      $817
+                             For each additional person
+                            add:                                 $83
