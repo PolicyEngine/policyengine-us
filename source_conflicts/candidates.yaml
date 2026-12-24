@@ -34973,6 +34973,108 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12783
   state: ruled
   note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The two readings differ only at exactly the level.
+- id: us-md:ui-requalifying-dependents-allowance
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does the weekly benefit amount that Maryland multiplies by 10 in its requalifying wage test for a later benefit year include the dependents' allowance?
+  sources:
+  - kind: statute
+    citation: Md. Code, Lab. & Empl. § 8-910
+    url: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-910.pdf#page=1
+  - kind: statute
+    citation: Md. Code, Lab. & Empl. § 8-804(a)(1)
+    url: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-804.pdf#page=1
+  - kind: statute
+    citation: Md. Code, Lab. & Empl. § 8-803(a)
+    url: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-803.pdf#page=1
+  - kind: regulation
+    citation: COMAR 09.32.02.17A
+    url: https://regs.maryland.gov/us/md/exec/comar/09.32.02.17
+  - kind: regulation
+    citation: COMAR 09.32.02.02B(2) and (18)
+    url: https://regs.maryland.gov/us/md/exec/comar/09.32.02.02
+  - kind: statute
+    citation: Md. Code, Lab. & Empl. § 8-803(d)(1)
+    url: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-803.pdf#page=19
+  - kind: regulation
+    citation: COMAR 09.32.02.09A(2)
+    url: https://regs.maryland.gov/us/md/exec/comar/09.32.02.09
+  - kind: regulation
+    citation: COMAR 09.32.02.10B(2)
+    url: https://regs.maryland.gov/us/md/exec/comar/09.32.02.10
+  - kind: statute
+    citation: 1991 Laws of Maryland Ch. 8, Revisor's Note to § 8-910, printed page 724
+    url: https://msa.maryland.gov/megafile/msa/speccol/sc2900/sc2908/000001/000806/pdf/am806--724.pdf#page=1
+  readings:
+    statute: No. Section 8-910 asks for wages "that equal at least 10 times the weekly benefit amount for the subsequent benefit year". Section 8-803(a) assigns a claimant "the weekly benefit amount in column (B) of the schedule", and § 8-804(a)(1) pays the allowance "in addition to the weekly benefit amount in the schedule of benefits". But § 8-910 does not mention the allowance, and § 8-803(d)(1) also uses "weekly benefit amount" for the payment after the allowance is added.
+    regulation: Yes, read literally. Rule .17A asks for wages "equal to not less than 10 times the claimant's weekly benefit amount", and rule .02B(18) defines that term for the chapter as "the weekly benefit amount for a week of total unemployment including any dependents' allowance". Rule .02B(2) has a separate term, "Basic weekly benefit amount", for the amount "excluding any allowance for dependents".
+  example: A claimant paid in an earlier Maryland benefit year supports two children, aged 9 and 7, and claims again in 2026 with covered Maryland wages of $3,600 in the high quarter and $5,400 across two base-period quarters. The weekly benefit amount is $150 and the allowance is 2 × $8 = $16. For covered Maryland work done after the earlier year began and before the new claim, the claimant earned $1,600 in regular wages, all paid while the job went on. The claimant then has no work or pay for 10 weeks. The statute needs 10 × $150 = $1,500, and 10 weeks pay 10 × $166 = $1,660. The rule's definition needs 10 × $166 = $1,660, and the claimant gets nothing.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/md/labor/unemployment_insurance/md_ui_meets_requalifying_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12916
+  state: unreviewed
+  note: The two thresholds differ by at most 10 × 5 children × $8 = $400, and not at all at the $430 maximum, where no allowance can be added. The rule's chapter does not hold to its definition. Rule .09A(2) says "weekly benefit amount plus any allowance for a dependent", and rule .10B(2) says "weekly benefit amount without the allowance". The Revisor's Note to § 8-910 in chapter 8 of the 1991 Laws of Maryland (printed page 724) points to § 8-803(b) for the schedule of benefits. No decision found applies the test to a claimant with dependents. CONTRIBUTING.md sends a regulation that flatly contradicts its statute to the project lead.
+- id: us-md:ui-requalifying-bonus-at-separation
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does a bonus paid when a job ends count toward the wages Maryland requires before it pays benefits in a later benefit year?
+  sources:
+  - kind: statute
+    citation: Md. Code, Lab. & Empl. § 8-910
+    url: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-910.pdf#page=1
+  - kind: statute
+    citation: Md. Code, Lab. & Empl. § 8-101(aa)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gle&section=8-101&enactments=false
+  - kind: regulation
+    citation: COMAR 09.32.02.17B
+    url: https://regs.maryland.gov/us/md/exec/comar/09.32.02.17
+  - kind: regulation
+    citation: COMAR 09.32.02.14A
+    url: https://regs.maryland.gov/us/md/exec/comar/09.32.02.14
+  readings:
+    statute: Yes, if it is for covered work done since the earlier year began. Section 8-910 asks that the individual "earns wages for covered employment", and § 8-101(aa)(2) says that wages include "a bonus". Its list of exceptions does not name bonuses, and neither section turns on when the bonus is paid.
+    regulation: No. Rule .17B says "Special pay, severance pay, vacation pay, holiday pay, or prior earnings paid to a claimant at or after separation from employment do not constitute wages as a result of performing services in insured work", and rule .14A defines special pay as "the gross amount of any bonus or other special payment" that is not holiday, vacation, severance or pension pay.
+  example: A claimant without children, paid in an earlier Maryland benefit year, claims again in 2026 with covered Maryland wages of $3,600 in the high quarter and $5,400 across two base-period quarters, so the weekly benefit amount is $150 and the test asks for $1,500. For covered Maryland work done after the earlier year began and before the new claim, the claimant earned $1,300 in regular wages, all paid while the job went on, and a $300 bonus, paid when the job ended. The claimant then has no work or pay for 10 weeks. The statute counts $1,600, and 10 weeks pay $1,500. The rule counts $1,300, and the claimant gets nothing.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/md/labor/unemployment_insurance/md_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12916
+  state: unreviewed
+  note: The model tests the amount entered, and md_ui tells users to follow the rule because it is written for this test. CONTRIBUTING.md sends a regulation that flatly contradicts its statute to the project lead. The rule can also be read with the statute, as saying which payments are not earned by performing services. Whether its words "at or after separation" limit every kind of pay it lists is not settled.
+- id: us-md:ui-requalifying-other-state-work
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Do wages from work insured only by another state count toward the wages Maryland requires before it pays benefits in a later benefit year?
+  sources:
+  - kind: statute
+    citation: Md. Code, Lab. & Empl. § 8-910
+    url: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-910.pdf#page=1
+  - kind: regulation
+    citation: COMAR 09.32.02.17C
+    url: https://regs.maryland.gov/us/md/exec/comar/09.32.02.17
+  readings:
+    statute: No, read literally. The individual must earn "wages for covered employment under this title", which is Maryland's unemployment insurance law.
+    regulation: Yes. Rule .17C says that pay "earned by a claimant for performing services in another state in insured work as defined by that state's unemployment insurance law shall be treated the same as remuneration earned for services performed in Maryland in covered employment."
+  example: A claimant without children, paid in an earlier Maryland benefit year, claims again in 2026 with $3,600 in the high quarter and $5,400 across two base-period quarters, all from covered Maryland work done before that year began. The weekly benefit amount is $150 and the test asks for $1,500. After that year began and before the new claim, the claimant earned $1,600 in regular wages in a Pennsylvania job that only Pennsylvania's law insures, all paid while the job went on. The claimant then has no work or pay for 10 weeks. The rule counts it, and 10 weeks pay $1,500. The statute's words leave it out, and the claimant gets nothing.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/md/labor/unemployment_insurance/md_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12916
+  state: unreviewed
+  note: The model tests the amount entered, and md_ui tells users to include these wages because the rule speaks to this exact test. CONTRIBUTING.md sends a regulation that flatly contradicts its statute to the project lead.
 - id: us-ne:federal-tax-limit-ptc-repayment
   program: income-tax
   years:
