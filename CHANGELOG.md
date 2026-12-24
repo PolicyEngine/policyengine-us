@@ -1,3 +1,24 @@
+## [2.275.5] - 2026-12-24
+
+### Fixed
+
+- Remove every limit on Puerto Rico's home mortgage interest deduction when either spouse is 65 or older, on joint and separate returns, and add optional inputs for exempt income and the highest limit of the three earlier years.
+
+
+## [2.275.4] - 2026-12-24
+
+### Fixed
+
+- Cite the enacted draft (C.D. 2) of Act 24 of 2026 and the 2025 tax publications for Hawaii's income tax rates.
+
+
+## [2.275.3] - 2026-12-24
+
+### Fixed
+
+- Give a Nebraska separate filer no extra standard deduction for age or blindness when the spouse itemizes, and give the same filer no Iowa standard deduction in the separate-column calculation from 2023.
+
+
 ## [2.275.2] - 2026-12-24
 
 ### Fixed
