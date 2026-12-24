@@ -66,6 +66,9 @@ values:
     # AGI already includes taxable pension income; only the tax-exempt
     # portion is added back here per § 15-30-2337(9)(a)(i).
     - tax_exempt_pension_income
+    # Qualified Medicaid waiver pay is left out of federal AGI and a
+    # dependent's gross income, but is nontaxable income under (9)(a).
+    - excluded_medicaid_waiver_payments
     - veterans_benefits # § 15-30-2337(9)(a)(i) – veterans' disability benefits
     # § 15-30-2337(9)(a)(iii) – alimony: the part federal gross income leaves
     # out (instruments executed after 2018); Schedule 2EC line 9 counts "the
@@ -127,6 +130,7 @@ values:
     - us_bonds_for_higher_ed
     - tax_exempt_retirement_distributions
     - tax_exempt_pension_income
+    - excluded_medicaid_waiver_payments
     - veterans_benefits
     - mt_elderly_homeowner_or_renter_credit_alimony_addback
     - child_support_received
@@ -152,6 +156,7 @@ values:
     - us_bonds_for_higher_ed
     - tax_exempt_retirement_distributions
     - tax_exempt_pension_income
+    - excluded_medicaid_waiver_payments
     - veterans_benefits
     - mt_elderly_homeowner_or_renter_credit_alimony_addback
     - child_support_received

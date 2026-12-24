@@ -46,6 +46,11 @@ def dependent_positive_income(person, period, parameters):
 
     if "capital_gains" in sources:
         gross_income += gross_capital_gains(person, period)
+    # Live-in Medicaid waiver pay stays in employment income but is excluded
+    # as difficulty of care payments (IRS Notice 2014-7, IRC 131). The
+    # exclusion is already limited to the wages counted above.
+    if "irs_employment_income" in sources:
+        gross_income -= person("excluded_medicaid_waiver_payments", period)
     return gross_income
 
 
@@ -80,12 +85,6 @@ class dependent_gross_income(Variable):
     def formula(person, period, parameters):
         sources = parameters(period).gov.irs.gross_income.sources
         gross_income = dependent_positive_income(person, period, parameters)
-
-        # Live-in Medicaid waiver pay stays in employment income but is
-        # excluded as difficulty of care payments (IRS Notice 2014-7, IRC
-        # 131). The exclusion is already limited to the wages counted above.
-        if "irs_employment_income" in sources:
-            gross_income -= person("excluded_medicaid_waiver_payments", period)
 
         if "taxable_social_security" in sources:
             gross_income += person("dependent_taxable_social_security", period)

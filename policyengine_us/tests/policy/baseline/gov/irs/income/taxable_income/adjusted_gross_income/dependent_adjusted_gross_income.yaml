@@ -194,3 +194,27 @@
         members: [head, dependent]
   output:
     dependent_adjusted_gross_income: [0, 17_000]
+
+- name: A dependent's Medicaid waiver payments are not in their own AGI.
+  period: 2024
+  input:
+    people:
+      head:
+        age: 45
+        is_tax_unit_head: true
+      dependent:
+        age: 30
+        is_tax_unit_dependent: true
+        employment_income: 30_000
+        qualified_medicaid_waiver_payments: 30_000
+    tax_units:
+      tax_unit:
+        members: [head, dependent]
+    households:
+      household:
+        members: [head, dependent]
+        state_code: MT
+  output:
+    # All 30,000 of wages is excluded (IRS Notice 2014-7).
+    dependent_adjusted_gross_income: [0, 0]
+    dependent_taxable_income: [0, 0]
