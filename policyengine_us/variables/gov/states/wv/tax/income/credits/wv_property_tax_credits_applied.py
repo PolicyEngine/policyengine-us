@@ -1,7 +1,28 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.wv.tax.income.credits.heptc.wv_heptc_coordination_available import (
+from policyengine_us.variables.gov.states.wv.tax.income.credits.sctc.wv_sctc_eligible import (
     _uses_verified_property_tax_facts,
 )
+
+# Credits are amounts in cents, so half a cent absorbs only binary rounding.
+CENT_TOLERANCE = 0.005
+
+
+def _reaches(amount, minimum):
+    return amount >= minimum - CENT_TOLERANCE
+
+
+def _apply_in_order(first, first_minimum, second, second_minimum, liability):
+    """Offset tax with one credit, then the other, and refund what may be refunded."""
+    first_offset = min_(first, liability)
+    second_offset = min_(second, liability - first_offset)
+    first_left = first - first_offset
+    second_left = second - second_offset
+    return (
+        first_offset
+        + second_offset
+        + where(_reaches(first_left, first_minimum), first_left, 0)
+        + where(_reaches(second_left, second_minimum), second_left, 0)
+    )
 
 
 class wv_property_tax_credits_applied(Variable):
@@ -15,6 +36,7 @@ class wv_property_tax_credits_applied(Variable):
     reference = (
         "https://code.wvlegislature.gov/11-21-21/",
         "https://code.wvlegislature.gov/11-21-23/",
+        "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf#page=27",
     )
     defined_for = StateCode.WV
 
@@ -26,13 +48,14 @@ class wv_property_tax_credits_applied(Variable):
 
         coordinated = tax_unit("wv_heptc_coordination_available", period)
         uses_verified_facts = _uses_verified_property_tax_facts(tax_unit, period)
+        senior_eligible = tax_unit("wv_sctc_eligible", period)
         homestead_eligible = tax_unit(
             "wv_homestead_excess_property_tax_credit_eligible", period
         )
         ordinary = (
             ~(coordinated | uses_verified_facts)
-            & homestead_eligible
-            & (senior_credit == 0)
+            & (senior_eligible | (homestead_eligible & (senior_credit == 0)))
+            & np.isfinite(senior_credit)
             & np.isfinite(homestead_credit)
             & (homestead_credit >= 0)
             & np.isfinite(tax)
@@ -42,17 +65,34 @@ class wv_property_tax_credits_applied(Variable):
         homestead_credit = where(can_apply, homestead_credit, 0)
         liability = where(can_apply, max_(tax, 0), 0)
 
-        # Use the statutory calculation order to allocate the single tax balance.
-        senior_offset = min_(senior_credit, liability)
-        homestead_offset = min_(homestead_credit, liability - senior_offset)
-        senior_remainder = senior_credit - senior_offset
-        homestead_remainder = homestead_credit - homestead_offset
-
+        # W. Va. Code 11-21-21(a)(2)-(3) and 11-21-23(a)-(b) allow each credit
+        # "against the taxes imposed by this article" and bar only a refund of
+        # less than $10. Neither says which credit pays the tax first, and IT-140
+        # line 23 pools them, so split the tax in the way that uses the most.
         p = parameters(period).gov.states.wv.tax.income.credits
-        senior_refund = where(
-            senior_remainder >= p.sctc.refund_minimum, senior_remainder, 0
+        senior_minimum = p.sctc.refund_minimum
+        homestead_minimum = p.heptc.refund_minimum
+        senior_first = _apply_in_order(
+            senior_credit,
+            senior_minimum,
+            homestead_credit,
+            homestead_minimum,
+            liability,
         )
-        homestead_refund = where(
-            homestead_remainder >= p.heptc.refund_minimum, homestead_remainder, 0
+        homestead_first = _apply_in_order(
+            homestead_credit,
+            homestead_minimum,
+            senior_credit,
+            senior_minimum,
+            liability,
         )
-        return senior_offset + homestead_offset + senior_refund + homestead_refund
+        # Sharing the tax can leave both credits a refundable amount when neither
+        # order does: $45 and $45 against $40 of tax.
+        total = senior_credit + homestead_credit
+        both_refundable = (
+            _reaches(senior_credit, senior_minimum)
+            & _reaches(homestead_credit, homestead_minimum)
+            & _reaches(total - liability, senior_minimum + homestead_minimum)
+        )
+        shared = where(both_refundable, total, 0)
+        return max_(max_(senior_first, homestead_first), shared)

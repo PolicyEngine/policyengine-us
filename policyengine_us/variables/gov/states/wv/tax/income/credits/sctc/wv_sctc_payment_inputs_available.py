@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wv.tax.income.credits.sctc.wv_sctc_eligible import (
+    _has_reported_covered_tax,
+)
 
 
 class wv_sctc_payment_inputs_available(Variable):
@@ -11,13 +14,6 @@ class wv_sctc_payment_inputs_available(Variable):
 
     def formula_2025_01_01(tax_unit, period, parameters):
         confirmed = tax_unit("wv_sctc_payment_facts_available", period)
-        value = tax_unit("wv_sctc_taxable_assessed_value", period)
-        paid = tax_unit("wv_sctc_qualified_property_taxes_paid", period)
-        return (
-            confirmed
-            & np.isfinite(value)
-            & np.isfinite(paid)
-            & (value >= 0)
-            & (paid >= 0)
-            & ((value > 0) | (paid == 0))
-        )
+        covered_tax = tax_unit("wv_sctc_property_tax_paid_on_covered_value", period)
+        verified = confirmed & np.isfinite(covered_tax) & (covered_tax >= 0)
+        return verified | _has_reported_covered_tax(tax_unit, period)

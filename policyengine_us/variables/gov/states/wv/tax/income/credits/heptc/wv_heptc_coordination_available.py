@@ -4,16 +4,6 @@ from policyengine_us.variables.gov.states.wv.tax.income.credits.sctc.wv_sctc_eli
 )
 
 
-def _uses_verified_property_tax_facts(tax_unit, period):
-    dv_claim = tax_unit("wv_sctc_disabled_veteran_credit_claim_status", period)
-    return (
-        tax_unit("wv_sctc_homestead_facts_available", period)
-        | tax_unit("wv_sctc_income_facts_available", period)
-        | tax_unit("wv_sctc_payment_facts_available", period)
-        | (dv_claim != dv_claim.possible_values.UNKNOWN)
-    )
-
-
 class wv_heptc_coordination_available(Variable):
     """Availability of SCTC, AMT and DV coordination, not complete HEPTC eligibility."""
 
@@ -28,7 +18,7 @@ class wv_heptc_coordination_available(Variable):
     defined_for = StateCode.WV
 
     def formula_2025_01_01(tax_unit, period, parameters):
-        income_known, _, amt, _ = _sctc_income_facts(tax_unit, period)
+        income_known, amt, _ = _sctc_income_facts(tax_unit, period)
         dv_claim = tax_unit("wv_sctc_disabled_veteran_credit_claim_status", period)
         dv_claimed = dv_claim == dv_claim.possible_values.CLAIMED
         dv_not_claimed = dv_claim == dv_claim.possible_values.NOT_CLAIMED

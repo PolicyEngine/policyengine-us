@@ -2,11 +2,10 @@ from policyengine_us.model_api import *
 
 
 class wv_sctc_payment_facts_available(Variable):
-    """Confirm a complete fully paid cohort with one uniform taxable-value base.
+    """Confirm wv_sctc_property_tax_paid_on_covered_value, including a zero.
 
-    The full value and paid principal must concern the same homestead and cohort,
-    include coherent discounts and all levies, and contain no duplicate claim.
-    Partial payments, mixed cohorts and nonuniform bases are outside this receipt.
+    The amount must be SCTC-A, Part III, line 2 for the qualifying homestead: tax
+    paid on the covered assessment, after discounts, without penalties or interest.
     """
 
     value_type = bool

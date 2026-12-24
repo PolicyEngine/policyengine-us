@@ -1,4 +1,6 @@
-description: West Virginia requires the refundable Senior Citizens Tax Credit to reach this amount before it may be refunded.
+description: West Virginia refunds the part of the Senior Citizens Tax Credit left after it offsets income tax only when that part is at least this amount.
+# The $10 minimum has been law since 2007. The model applies it from 2025; earlier
+# model years refund the whole credit.
 values:
   2025-01-01: 10
 metadata:
@@ -8,3 +10,5 @@ metadata:
   reference:
     - title: W. Va. Code 11-21-21(a)(3)
       href: https://code.wvlegislature.gov/11-21-21/
+    - title: Enrolled S.B. 2001 (2006, second special session), title
+      href: https://www.wvlegislature.gov/Bill_Text_HTML/2006_SESSIONS/2X/BILLS/SB2001%20ENR.htm

@@ -1,7 +1,7 @@
 # Source-derived 2025 tests: W.Va. Code 11-21-21(a)(2),(b),(e);11-21-23(a),(e);2025
 # IT-140 physicalpp 11/36.
-# Paid-tax cases require a verified fully paid single homogeneous cohort; no supplied
-# credit or forced eligibility.
+# wv_sctc_property_tax_paid_on_covered_value is SCTC-A, Part III, line 2. $200 is the
+# tax on the first $20,000 of taxable assessment at a 1% levy.
 
 # Section 21(e)/23(a),(e): knownSCTC 0 can be subtracted, missingSCTC cannot. A known
 # sharedAMT/DV bar fixes HEPTC 0 without irrelevant facts; homestead-only SCTC denial
@@ -38,8 +38,7 @@
         wv_sctc_income_facts_available: true
         wv_sctc_disabled_veteran_credit_claim_status: NOT_CLAIMED
         wv_sctc_payment_facts_available: true
-        wv_sctc_taxable_assessed_value: 100_000
-        wv_sctc_qualified_property_taxes_paid: 1_000
+        wv_sctc_property_tax_paid_on_covered_value: 200
       tax_unit2:
         members:
         - person2
@@ -89,8 +88,7 @@
         wv_sctc_income_facts_available: true
         wv_sctc_disabled_veteran_credit_claim_status: UNKNOWN
         wv_sctc_payment_facts_available: true
-        wv_sctc_taxable_assessed_value: 100_000
-        wv_sctc_qualified_property_taxes_paid: 1_000
+        wv_sctc_property_tax_paid_on_covered_value: 200
       tax_unit8:
         members:
         - person8
@@ -102,8 +100,7 @@
         wv_sctc_income_facts_available: false
         wv_sctc_disabled_veteran_credit_claim_status: NOT_CLAIMED
         wv_sctc_payment_facts_available: true
-        wv_sctc_taxable_assessed_value: 100_000
-        wv_sctc_qualified_property_taxes_paid: 1_000
+        wv_sctc_property_tax_paid_on_covered_value: 200
     spm_units:
       spm_unit1:
         members:

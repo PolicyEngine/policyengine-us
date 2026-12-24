@@ -445,3 +445,60 @@
     - false
     - false
     - true
+
+# An SCTC-A tax amount is entered and no verified fact is set, so the modeled facts
+# decide. The assessment covers the full $20,000 exemption except in the fifth home.
+# 1: income at the one-person limit of 1.5 x $15,650 = $23,475. 2: $1 over it.
+# 3: at $25,000 with a relative in the family; the two-person limit is $31,725.
+# 4: federal alternative minimum tax is due. 5: no homestead exemption is modeled.
+- name: Case 9, a reported covered tax amount uses the modeled facts.
+  period: 2025
+  input:
+    people:
+      at_limit: {age: 70, assessed_property_value: 60_000}
+      over_limit: {age: 70, assessed_property_value: 60_000}
+      with_child: {age: 70, assessed_property_value: 60_000}
+      child: {age: 23}
+      pays_amt: {age: 70, assessed_property_value: 60_000}
+      no_exemption: {age: 70}
+    families:
+      at_limit: {members: [at_limit]}
+      over_limit: {members: [over_limit]}
+      with_child: {members: [with_child, child]}
+      pays_amt: {members: [pays_amt]}
+      no_exemption: {members: [no_exemption]}
+    tax_units:
+      at_limit:
+        members: [at_limit]
+        adjusted_gross_income: 23_475
+        alternative_minimum_tax: 0
+        wv_sctc_property_tax_paid_on_covered_value: 200
+      over_limit:
+        members: [over_limit]
+        adjusted_gross_income: 23_476
+        alternative_minimum_tax: 0
+        wv_sctc_property_tax_paid_on_covered_value: 200
+      with_child:
+        members: [with_child]
+        adjusted_gross_income: 25_000
+        alternative_minimum_tax: 0
+        wv_sctc_property_tax_paid_on_covered_value: 200
+      child: {members: [child]}
+      pays_amt:
+        members: [pays_amt]
+        adjusted_gross_income: 15_000
+        alternative_minimum_tax: 1
+        wv_sctc_property_tax_paid_on_covered_value: 200
+      no_exemption:
+        members: [no_exemption]
+        adjusted_gross_income: 15_000
+        alternative_minimum_tax: 0
+        wv_sctc_property_tax_paid_on_covered_value: 200
+    households:
+      at_limit: {members: [at_limit], state_code: WV}
+      over_limit: {members: [over_limit], state_code: WV}
+      with_child: {members: [with_child, child], state_code: WV}
+      pays_amt: {members: [pays_amt], state_code: WV}
+      no_exemption: {members: [no_exemption], state_code: WV}
+  output:
+    wv_sctc_eligible: [true, false, true, false, false, false]

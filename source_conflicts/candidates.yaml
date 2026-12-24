@@ -27898,8 +27898,60 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10927
   state: ruled
-  note: Use declared family size when supplied and tax-unit size otherwise. The 2025 form and
-    instructions are captured in source_conflicts/sources/us-wv-heptc-family-unit-size.txt.
+  note: Use declared family size when supplied. Otherwise count the modeled family, or the people on the
+    return when that is larger or the household lists no family groups. The modeled family is an
+    approximation of the family unit residing in the homestead. The 2025 form and instructions are captured
+    in source_conflicts/sources/us-wv-heptc-family-unit-size.txt.
+- id: us-wv:property-tax-credit-refund-minimum
+  program: wv_property_tax_credits_applied
+  years:
+    from: 2025
+    to: 2026
+    type: calendar
+  question: Does the $10 refund minimum for the Senior Citizens Tax Credit and the Homestead Excess Property
+    Tax Credit look at the part of the credit left after it offsets income tax, or at the credit itself?
+  sources:
+  - kind: statute
+    citation: W. Va. Code §11-21-21(a)(2)-(3) and (e)
+    url: https://code.wvlegislature.gov/11-21-21/
+  - kind: statute
+    citation: W. Va. Code §11-21-23(a)-(b)
+    url: https://code.wvlegislature.gov/11-21-23/
+  - kind: statute
+    citation: Enrolled S.B. 2001 (2006, second special session), title
+    url: https://www.wvlegislature.gov/Bill_Text_HTML/2006_SESSIONS/2X/BILLS/SB2001%20ENR.htm
+  - kind: form
+    citation: 2025 IT-140 booklet, lines 23, 25 and 28, physical page 27
+    url: https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf#page=27
+  - kind: guidance
+    citation: West Virginia State Tax Department, Publication TSD-411 (Rev. December 2010)
+    url: https://www.lincolninst.edu/sites/default/files/gwipp/upload/sources/West%20Virginia/2011/WV_Senior_Citizens_Tax_Credit_by_West_Virginia_State_Tax_Department_docpub_2010_Dec.pdf
+  readings:
+    statute: Each section says the refundable credit "may not be refunded if less than $10." The model tests
+      the part that would be refunded. The title of S.B. 2001, which added the bar to the senior credit, speaks
+      of "the amount of the refund". The literal subject of both sections is the credit, so the text leaves
+      room for the other reading.
+    other: TSD-411 (Rev. December 2010) says "this credit will not be refunded if the credit is less than
+      ten dollars." The IT-140 adds both credits to payments at line 23 and subtracts the tax once at line
+      25, with no $10 test, so a credit of $10 or more is paid in full.
+  example: A $109 credit against $100 of tax leaves $9. The model uses $100 of the credit and refunds $0.
+    Testing the credit itself, or following the form, refunds $9.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wv/tax/income/credits/wv_property_tax_credits_applied.py
+    - policyengine_us/parameters/gov/states/wv/tax/income/credits/sctc/refund_minimum.yaml
+    - policyengine_us/parameters/gov/states/wv/tax/income/credits/heptc/refund_minimum.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10927
+  state: open
+  note: The model takes the leftover reading until this is decided. If the credit test wins, a credit of $10
+    or more is paid in full and a smaller one only reduces tax. No source says which credit pays the tax first.
+    Section 11-21-21(e) only orders the calculation, 110 CSR 21B is silent, and the IT-140 pools the credits,
+    so the model splits the tax in the way that uses the most credit. The S.B. 2001 title covers only the senior
+    credit. The TSD-411 sentence is absent from the January 2023 and July 2026 revisions. The bar has been
+    law since 2007 for the senior credit and 2008 for the homestead excess credit, but the model applies it
+    from 2025. Excerpts are captured in source_conflicts/sources/us-wv-property-tax-credit-refund-minimum.txt.
 - id: us:medicaid-parental-child-allocation-ssi-floor
   program: medicaid
   years:
