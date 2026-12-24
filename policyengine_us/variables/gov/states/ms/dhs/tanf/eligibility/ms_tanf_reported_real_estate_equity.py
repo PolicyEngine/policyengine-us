@@ -23,10 +23,10 @@ class ms_tanf_reported_real_estate_equity(Variable):
         "counts the annual household_other_real_estate_equity, floored at zero. "
         "It counts zero in a shared household, or when an adult in the unit is "
         "outside the assistance unit, such as a grandparent, a stepparent, an "
-        "unrelated partner or a parent on SSI. Rental equity never counts "
-        "without a report. A report keeps its amount until the next month in "
-        "which any unit reports, so supply every reporting unit's amount in each "
-        "such month. Property doesn't count before July 2019."
+        "unrelated partner, an adult child or a parent on SSI. Rental equity "
+        "never counts without a report. A report keeps its amount until the next "
+        "month in which any unit reports, so supply every reporting unit's amount "
+        "in each such month. Property doesn't count before July 2019."
     )
     # PDF pages 403, 407, 411, 415, 420-421, 428-429
     reference = "https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=403"
