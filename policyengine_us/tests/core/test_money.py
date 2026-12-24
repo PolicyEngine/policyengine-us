@@ -28,7 +28,7 @@ def test_monthly_income():
     assert money.at_most(np.float32(10_000.20) / np.float32(12), 833.35)
     assert money.at_least(np.float32(15_649.20) / np.float32(12), 1_304.10)
     parts = np.array([3_200, 200, 200], dtype=np.float32) / 12
-    assert money.drop_cents(parts.sum()) == 300
+    assert money.truncate_to_dollar(parts.sum()) == 300
     assert money.round_up_to_dollar(300.00003) == 300
 
 
@@ -52,7 +52,7 @@ def test_rounding(dtype):
     rounded = money.to_cents(values)
     assert rounded.dtype == np.float64
     np.testing.assert_array_equal(rounded, [-2.5, -1.01, 0, 1, 1.01, 2.5])
-    np.testing.assert_array_equal(money.drop_cents(values), [-2, -1, 0, 1, 1, 2])
+    np.testing.assert_array_equal(money.truncate_to_dollar(values), [-2, -1, 0, 1, 1, 2])
     np.testing.assert_array_equal(
         money.round_up_to_dollar(values), [-2, -1, 0, 1, 2, 3]
     )

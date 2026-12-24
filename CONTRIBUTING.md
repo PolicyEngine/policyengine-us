@@ -94,7 +94,7 @@ when testing a dollar limit. Match the wording of the rule.
   larger magnitude, whichever is greater, as equal. Keep verified integer
   cents when every cent matters at high incomes. Comparisons with NaN fail.
 - Use `to_cents` for float64 dollars rounded to cents, with ties away from zero.
-- For whole dollars, `drop_cents` truncates toward zero, `round_up_to_dollar`
+- For whole dollars, `truncate_to_dollar` truncates toward zero, `round_up_to_dollar`
   takes the ceiling, and `round_half_up_to_dollar` rounds to the nearest
   dollar with ties away from zero. Each rounds to cents first.
 - Follow any specific rounding instructions in the source. Test equality

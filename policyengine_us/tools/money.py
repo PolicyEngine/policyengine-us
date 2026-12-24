@@ -13,7 +13,7 @@ __all__ = [
     "below",
     "at_least",
     "above",
-    "drop_cents",
+    "truncate_to_dollar",
     "round_up_to_dollar",
     "round_half_up_to_dollar",
 ]
@@ -71,7 +71,7 @@ def above(amount, limit):
     return value > upper
 
 
-def drop_cents(amount):
+def truncate_to_dollar(amount):
     """Truncate to whole dollars toward zero after rounding to cents."""
     return np.trunc(to_cents(amount))
 
