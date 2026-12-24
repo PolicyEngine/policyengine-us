@@ -270,7 +270,9 @@
       2021-07: true
       2021-08: true
       2021-09: false
-    # Eligible months receive min($18,000 / 12, $1,733) - $0 = $1,500.
+    # The modeled Exhibit I cap is $1,733. The 2021 emergency cap
+    # reported in review was $2,000. Either gives min($18,000 / 12,
+    # cap) - $0 = $1,500. This case does not establish the July rate.
     hi_ccap:
       2021-07: 1_500
       2021-08: 1_500
