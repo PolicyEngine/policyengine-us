@@ -774,7 +774,7 @@
     # Brown and several other counties publish this minimum for ages 3–5.
     sd_cca_hourly_rate: 2.65
 
-- name: Every provider type and age band changes in the first full month of each schedule.
+- name: Each hourly schedule first applies in its first full month across provider types and age bands.
   period: 2016
   absolute_error_margin: 0.0001
   input:
