@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
+    ssi_before_combined_limit,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status.ssi_federal_living_arrangement import (
     SSIFederalLivingArrangement,
 )
@@ -59,15 +62,17 @@ def _ssa_ism(person, period, parameters):
     # (3.520.79(B)(6), 3.520.71(E)), so read that month's
     # ssi_in_kind_support_and_maintenance. It dates food by the
     # 20 CFR 416.420(a) income month and shelter by the payment month.
-    pmv_ism = person("ssi_in_kind_support_and_maintenance_monthly", period)
+    pmv_ism = ssi_before_combined_limit(
+        person, period, "ssi_in_kind_support_and_maintenance_monthly"
+    )
     couple_computation = person("ssi_couple_computation_applies", period)
     pmv_ism = where(couple_computation, pmv_ism / 2, pmv_ism)
-    arrangement = person("ssi_federal_living_arrangement", period)
+    arrangement = person("ssi_state_supplement_living_arrangement", period)
     one_third_reduction_applies = (
         arrangement == SSIFederalLivingArrangement.ANOTHER_PERSONS_HOUSEHOLD
     )
     rate = parameters(period).gov.ssa.ssi.amount.one_third_reduction_rate
-    reduced_rate = person("ssi_amount_if_eligible", period)
+    reduced_rate = ssi_before_combined_limit(person, period, "ssi_amount_if_eligible")
     one_third = reduced_rate * rate / (1 - rate)
     return where(one_third_reduction_applies, one_third, pmv_ism)
 
@@ -109,7 +114,9 @@ class co_ssa_in_kind_support_and_maintenance(Variable):
         # value, so in these years AND-CS counts no ISM for a client in
         # another person's household and still offsets that reduction in
         # full.
-        ism = person("ssi_in_kind_support_and_maintenance_monthly", period)
+        ism = ssi_before_combined_limit(
+            person, period, "ssi_in_kind_support_and_maintenance_monthly"
+        )
         couple_computation = person("ssi_couple_computation_applies", period)
         return where(couple_computation, ism / 2, ism)
 

@@ -681,3 +681,68 @@
     # supplements only SSI recipients.
     ssi: [0, 30]
     wy_ssp: [0, 0]
+
+- name: Colorado counts the same shelter support as the SSI it assumes
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        ssi_receives_outside_shelter_support: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      child: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: CO}}
+  output:
+    # Without the limit, shelter support counts for $351.33 - $20 = $331.33 and
+    # SSI is $662.67. Together they reach the $994 grant standard.
+    co_state_supplement: 0
+
+- name: California CAPI still counts a parent's income for a child who cannot get SSI
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        own_children_in_household: {2026: 1}
+        employment_income: {2026: 60_000}
+      child:
+        age: {2026: 12}
+        is_blind: {2026: true}
+        meets_ssi_disability_criteria: {2026: true}
+        immigration_status: {2026: TPS}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: CA}}
+  output:
+    # $1,443.50 is countable, above the $994 + $324.32 standard.
+    ca_capi: 0
+    ssi: [0, 0]
+
+- name: Maryland CARE home needs are measured against SSI without the $30 limit
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        md_paa_living_arrangement: CARE_HOME_LEVEL_A
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      child: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: MD}}
+  output:
+    # Not the $852 that $30 of SSI would leave.
+    md_paa: 0

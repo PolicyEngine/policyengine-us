@@ -303,5 +303,7 @@
     # SI 01320.630 C caps the first share at the $50 that brings the modeled $30
     # rate to zero, and the child at home takes the other $163.50:
     # $994 - ($163.50 - $20) = $850.50.
+    # The first child's own SSI shows $0 because the model still uses the $30
+    # rate here. The caller supplies the community-rate payment instead.
     ssi_unearned_income_deemed_from_ineligible_parent_monthly: [0, 50, 163.50]
     ssi: [0, 0, 850.50]

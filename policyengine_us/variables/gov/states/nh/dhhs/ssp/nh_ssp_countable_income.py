@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
+    ssi_before_combined_limit,
+)
 from policyengine_us.variables.gov.states.nh.dhhs.ssp._nh_ssp_couple import (
     nh_ssp_spouse,
     spouse_value,
@@ -59,9 +62,9 @@ class nh_ssp_countable_income(Variable):
         # NOTE: He-W 654.04(b)(5) treats automatically reinvested dividends
         # and interest added to an account as a resource; the inputs do not
         # separate those, so all of it is counted.
-        unearned = max_(person("ssi_gross_unearned_income", period), 0) + person(
-            "ssi", period
-        )
+        unearned = max_(
+            person("ssi_gross_unearned_income", period), 0
+        ) + ssi_before_combined_limit(person, period, "ssi")
         # Blind children use the parental allocation in He-W 652.03(f)-(g),
         # with siblings limited to those He-W 652.03(h)(1) allows.
         # NOTE: that term uses SSI's earned income, so the parents' pre-tax

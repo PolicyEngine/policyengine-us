@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
+    ssi_before_combined_limit,
+)
 from policyengine_us.variables.gov.states._spouses import state_couple_total
 
 
@@ -30,7 +33,9 @@ class va_ag_eligible(Variable):
             joint, state_couple_total(person, period.this_year, resources), resources
         )
         limits = parameters(period).gov.ssa.ssi.eligibility.resources.limit
-        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+        receives_ssi = (ssi_before_combined_limit(person, period, "ssi") > 0) | person(
+            "receives_ssi", period
+        )
         resource_eligible = receives_ssi | (
             resources <= where(joint, limits.couple, limits.individual)
         )
@@ -38,7 +43,7 @@ class va_ag_eligible(Variable):
         # must apply for SSI, and 8.2.2.2.1 denies AG otherwise; 8.2.1 exempts
         # an applicant over income for SSI.
         pursues_ssi = person("takes_up_ssi_if_eligible", period.this_year) | (
-            person("uncapped_ssi", period) <= 0
+            ssi_before_combined_limit(person, period, "uncapped_ssi") <= 0
         )
         return (
             person("va_ag_certified", period)
