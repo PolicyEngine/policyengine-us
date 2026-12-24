@@ -11,3 +11,15 @@
   output:
     # 640 + 200 = 840
     nh_fanf_countable_income_for_eligibility: 840
+
+- name: A young head of household keeps countable wages even while in school.
+  period: 2026-03
+  input:
+    state_code: {2026: NH}
+    age: {2026: 17}
+    is_tax_unit_head: {2026: true}
+    tanf_gross_earned_income: {2026-03: 1_000}
+  output:
+    # The head is not a dependent. Count 80% and 50% of $1,000.
+    nh_fanf_countable_income_for_eligibility: 800
+    nh_fanf_countable_income: 500

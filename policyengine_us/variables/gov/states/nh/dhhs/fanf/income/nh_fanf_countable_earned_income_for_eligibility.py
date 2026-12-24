@@ -20,7 +20,7 @@ class nh_fanf_countable_earned_income_for_eligibility(Variable):
         # eligibility. Per He-W 654.13(e)(1) and (2), recipients and applicants
         # who received FANF in that period use 50%.
         p = parameters(period).gov.states.nh.dhhs.fanf.income.earned_income_disregard
-        gross_earned = add(spm_unit, period, ["tanf_gross_earned_income"])
+        gross_earned = add(spm_unit, period, ["nh_fanf_gross_earned_income"])
         is_recipient = spm_unit("nh_fanf_current_or_recent_recipient", period)
         disregard_rate = where(is_recipient, p.recipient_rate, p.applicant_rate)
         after_disregard = gross_earned * (1 - disregard_rate)

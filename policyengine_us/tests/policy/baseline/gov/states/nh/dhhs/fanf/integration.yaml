@@ -575,6 +575,40 @@
     # 1,022 - 637.50 = 384.50
     nh_fanf: 384.50
 
+- name: A dependent student's wages do not reduce the family's grant.
+  period: 2026-03
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+      child:
+        age:
+          2026: 16
+        is_in_secondary_school:
+          2026: true
+        is_full_time_student:
+          2026: true
+        employment_income_before_lsr:
+          2026: 18_000
+    spm_units:
+      unit:
+        members: [parent, child]
+    tax_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: NH
+  output:
+    # $18,000 / 12 = $1,500 excluded. The grant is $1,082 - $0.
+    nh_fanf_countable_earned_income_for_eligibility: 0
+    nh_fanf_countable_earned_income: 0
+    nh_fanf: 1_082
+
 - name: February receipt qualifies the family for recipient rules in March and April.
   period: 2026-03
   absolute_error_margin: 0.001

@@ -81,6 +81,33 @@
     # Countable: max(80 - 100, 0) = 0
     nh_fanf_countable_earned_income_for_eligibility: 0
 
+- name: A 16-year-old dependent defaults to full-time K-12 attendance.
+  period: 2026-03
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+      child:
+        age:
+          2026: 16
+        employment_income_before_lsr:
+          2026: 18_000
+    spm_units:
+      unit:
+        members: [parent, child]
+    tax_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: NH
+  output:
+    # RSA 167:80 IV(b): exclude all $1,500 of monthly earnings.
+    nh_fanf_countable_earned_income_for_eligibility: 0
+
 - name: Receipt six months ago gets the recipient disregard, and seven months ago does not.
   period: 2026-03
   absolute_error_margin: 0.001
