@@ -36464,3 +36464,27 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11095
   state: unreviewed
   note: Applies to unsubsidized claims for 2025 that report the rental months. Only Chittenden County returns with three or more exemptions have a fair market rent amount above the maximum. Claims that don't report the months, and other years, still follow the Department's capped table. For a home shared with another tax unit the model halves the credit after the cap, as it did before this entry. Like the workbook, the model rounds the year's credit to whole dollars before it applies the months. The workbook's cell G17 multiplies a subsidized claim by the months too, and the model does not; the capture lacks cell G10, which would show whether the workbook's rent is annualized. source_conflicts/sources/us-vt/2025-renter-credit-calculator-cells.json holds the workbook's formulas.
+- id: us-nc:special-assistance-first-month-income-ceiling
+  program: ssi-state-supplement
+  years:
+    from: 2026
+    type: calendar
+  question: Can a resident whose countable income equals the published rate plus the personal needs allowance receive a prorated first payment?
+  sources:
+  - kind: statute
+    citation: North Carolina G.S. 108A-41(b)(2), page 1
+    url: https://www.ncleg.gov/EnactedLegislation/Statutes/PDF/BySection/Chapter_108A/GS_108A-41.pdf#page=1
+  - kind: manual
+    citation: North Carolina Special Assistance Manual (June 2026), SA-3220 II.E, III.C and IV (PDF pages 207, 209-211)
+    url: https://policies.ncdhhs.gov/wp-content/uploads/Special-Assistance-Manual-Rev-June-2026.pdf#page=207
+  readings:
+    statute: Countable income "shall not exceed" the published rate plus the allowance. Equality passes the income test.
+    other: The manual denies eligibility when the rounded full-month grant is zero, even when the first payment would be prorated without subtracting income.
+  example: In October 2026, $1,487 of Social Security less $20 equals $1,467, the $1,397 basic rate plus $70. The manual test pays zero. At the inclusive ceiling, 15 days at $45.06 plus $70 gives $745.90, rounded to $746.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/nc/ncdhhs/sa/nc_sa_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11511
+  state: unreviewed
