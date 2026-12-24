@@ -1,0 +1,56 @@
+# MACStats Exhibit 22, full benefits per full-year equivalent enrollee.
+- name: Case 1, fiscal 2024 price for each group.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: 10
+        or_healthier_oregon_eligible: true
+      adult:
+        age: 30
+        or_healthier_oregon_eligible: true
+      pregnant:
+        age: 28
+        is_pregnant: true
+        or_healthier_oregon_eligible: true
+      senior:
+        age: 70
+        or_healthier_oregon_eligible: true
+      disabled:
+        age: 40
+        is_ssi_recipient_for_medicaid: true
+        or_healthier_oregon_eligible: true
+    households:
+      household:
+        members: [child, adult, pregnant, senior, disabled]
+        state_code: OR
+  output:
+    or_healthier_oregon_group: [CHILD, EXPANSION_ADULT, NON_EXPANSION_ADULT, AGED_DISABLED, AGED_DISABLED]
+    # Aged 45,039.01 x 0.52 and disabled 32,039.48 x 0.89.
+    or_healthier_oregon_cost_if_enrolled: [5_077.27, 9_328.28, 10_803.76, 23_420.29, 28_515.14]
+
+- name: Case 2, fiscal 2023 still uses its own figures.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: 10
+        or_healthier_oregon_eligible: true
+      adult:
+        age: 30
+        or_healthier_oregon_eligible: true
+      pregnant:
+        age: 28
+        is_pregnant: true
+        or_healthier_oregon_eligible: true
+      senior:
+        age: 70
+        or_healthier_oregon_eligible: true
+    households:
+      household:
+        members: [child, adult, pregnant, senior]
+        state_code: OR
+  output:
+    or_healthier_oregon_cost_if_enrolled: [4_647.04, 8_582.55, 11_522.99, 22_099.66]

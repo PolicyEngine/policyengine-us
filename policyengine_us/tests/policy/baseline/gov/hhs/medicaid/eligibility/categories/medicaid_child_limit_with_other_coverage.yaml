@@ -1,0 +1,285 @@
+# California's and South Carolina's only income-based route for children above
+# their ordinary Medicaid standards is the optional targeted low-income children
+# group, which takes uninsured children only (plan page S54 in each state).
+
+- name: California child aged 10 at 200% FPL with employer coverage is above the ordinary 138% limit
+  period: 2026
+  input:
+    age: 10
+    state_code: CA
+    medicaid_income_level: 2.0
+    has_esi: true
+  output:
+    medicaid_child_has_other_coverage: true
+    is_older_child_for_medicaid_fc: false
+
+- name: California child aged 10 at 200% FPL without other coverage stays under the 266% limit
+  period: 2026
+  input:
+    age: 10
+    state_code: CA
+    medicaid_income_level: 2.0
+  output:
+    medicaid_child_has_other_coverage: false
+    is_older_child_for_medicaid_fc: true
+
+- name: California child aged 10 at 136% FPL with employer coverage is under the ordinary limit
+  period: 2026
+  input:
+    age: 10
+    state_code: CA
+    medicaid_income_level: 1.36
+    has_esi: true
+  output:
+    is_older_child_for_medicaid_fc: true
+
+- name: California child aged 10 at 200% FPL with Marketplace coverage is above the ordinary limit
+  period: 2026
+  input:
+    age: 10
+    state_code: CA
+    medicaid_income_level: 2.0
+    has_marketplace_health_coverage_at_interview: true
+  output:
+    medicaid_child_has_other_coverage: true
+    is_older_child_for_medicaid_fc: false
+
+- name: Medicaid enrollment is not other coverage for this test
+  period: 2026
+  input:
+    age: 10
+    state_code: CA
+    medicaid_income_level: 2.0
+    medicaid_enrolled: true
+  output:
+    medicaid_child_has_other_coverage: false
+    is_older_child_for_medicaid_fc: true
+
+- name: TRICARE is not a group health plan or health insurance coverage
+  period: 2026
+  input:
+    age: 10
+    state_code: CA
+    medicaid_income_level: 2.0
+    has_tricare_health_coverage_at_interview: true
+  output:
+    medicaid_child_has_other_coverage: false
+    is_older_child_for_medicaid_fc: true
+
+- name: California child aged 3 at 145% FPL with employer coverage is under the ordinary 147% limit
+  period: 2026
+  input:
+    age: 3
+    state_code: CA
+    medicaid_income_level: 1.45
+    has_esi: true
+  output:
+    is_young_child_for_medicaid_fc: true
+
+- name: California child aged 3 at 150% FPL with employer coverage is above the ordinary limit
+  period: 2026
+  input:
+    age: 3
+    state_code: CA
+    medicaid_income_level: 1.5
+    has_esi: true
+  output:
+    is_young_child_for_medicaid_fc: false
+
+- name: California infant at 210% FPL with employer coverage is under the ordinary 213% limit
+  period: 2026
+  input:
+    age: 0
+    state_code: CA
+    medicaid_income_level: 2.1
+    has_esi: true
+  output:
+    is_infant_for_medicaid_fc: true
+
+- name: California infant at 220% FPL with employer coverage is above the ordinary limit
+  period: 2026
+  input:
+    age: 0
+    state_code: CA
+    medicaid_income_level: 2.2
+    has_esi: true
+  output:
+    is_infant_for_medicaid_fc: false
+
+- name: South Carolina child aged 1 at 155% FPL with employer coverage is above the ordinary 148% limit
+  period: 2026
+  input:
+    age: 1
+    state_code: SC
+    medicaid_income_level: 1.55
+    has_esi: true
+  output:
+    is_young_child_for_medicaid_fc: false
+
+- name: South Carolina child aged 1 at 155% FPL without other coverage stays under the 213% limit
+  period: 2026
+  input:
+    age: 1
+    state_code: SC
+    medicaid_income_level: 1.55
+  output:
+    is_young_child_for_medicaid_fc: true
+
+- name: South Carolina infant at 195% FPL with employer coverage is under the ordinary 199% limit
+  period: 2026
+  input:
+    age: 0
+    state_code: SC
+    medicaid_income_level: 1.95
+    has_esi: true
+  output:
+    is_infant_for_medicaid_fc: true
+
+- name: South Carolina infant at 205% FPL with employer coverage is above the ordinary limit
+  period: 2026
+  input:
+    age: 0
+    state_code: SC
+    medicaid_income_level: 2.05
+    has_esi: true
+  output:
+    is_infant_for_medicaid_fc: false
+
+- name: South Carolina child aged 10 at 150% FPL with employer coverage is above the ordinary 138% limit
+  period: 2026
+  input:
+    age: 10
+    state_code: SC
+    medicaid_income_level: 1.5
+    has_esi: true
+  output:
+    is_older_child_for_medicaid_fc: false
+
+- name: New York has no separate limit, so its 154% limit applies with employer coverage
+  period: 2026
+  input:
+    age: 10
+    state_code: NY
+    medicaid_income_level: 1.5
+    has_esi: true
+  output:
+    is_older_child_for_medicaid_fc: true
+
+- name: New York child at 160% FPL with employer coverage stays above the 154% limit
+  period: 2026
+  input:
+    age: 10
+    state_code: NY
+    medicaid_income_level: 1.6
+    has_esi: true
+  output:
+    is_older_child_for_medicaid_fc: false
+
+- name: California one-year-old at 160% FPL with employer coverage is neither an eligible infant nor young child
+  period: 2026
+  input:
+    age: 1
+    state_code: CA
+    medicaid_income_level: 1.6
+    has_esi: true
+  output:
+    is_infant_for_medicaid: false
+    is_young_child_for_medicaid: false
+
+- name: California one-year-old at 145% FPL with employer coverage qualifies as a young child, not an infant
+  period: 2026
+  input:
+    age: 1
+    state_code: CA
+    medicaid_income_level: 1.45
+    has_esi: true
+  output:
+    is_infant_for_medicaid: false
+    is_young_child_for_medicaid: true
+
+- name: California one-year-old at 160% FPL without other coverage qualifies as a young child, not an infant
+  period: 2026
+  input:
+    age: 1
+    state_code: CA
+    medicaid_income_level: 1.6
+  output:
+    is_infant_for_medicaid: false
+    is_young_child_for_medicaid: true
+
+# 2026 poverty guideline for three people: $27,320; $45,000 is 164.7% FPL.
+- name: California family of three at 165% FPL, children with employer coverage are not Medicaid eligible
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 45_000
+        has_esi: true
+      child1:
+        age: 7
+        has_esi: true
+      child2:
+        age: 10
+        has_esi: true
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2]
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: CA
+  output:
+    is_medicaid_eligible: [false, false, false]
+
+- name: California family of three at 165% FPL, children without other coverage are Medicaid eligible
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 45_000
+      child1:
+        age: 7
+      child2:
+        age: 10
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2]
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: CA
+  output:
+    is_medicaid_eligible: [false, true, true]
+
+- name: California family of three at 165% FPL, only the child with direct-purchase coverage loses Medicaid
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 45_000
+      child1:
+        age: 7
+        has_non_marketplace_direct_purchase_health_coverage_at_interview: true
+      child2:
+        age: 10
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2]
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: CA
+  output:
+    is_medicaid_eligible: [false, false, true]

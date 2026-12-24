@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_gross_unearned_sources import (
+    ssi_gross_unearned_sources,
+)
 
 
 class wy_ssp_eligible(Variable):
@@ -14,17 +17,18 @@ class wy_ssp_eligible(Variable):
 
     def formula(person, period, parameters):
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
-        p = parameters(period).gov.ssa.ssi.income.sources
+        earned_sources = parameters(period).gov.ssa.ssi.income.sources.earned
         ssp = parameters(period).gov.states.wy.health.ssp
         # W.S. 42-2-103(d) requires no other income in the month. The test
-        # precedes SSI exclusions, and only positive amounts count, so a loss
-        # in one source cannot offset a positive payment from another source.
+        # precedes SSI exclusions, so it reads the gross sources, which keep
+        # interest and dividends. Only positive amounts count, so a loss in one
+        # source cannot offset a positive payment from another source.
         # NOTE: only the person's own sources count. Income deemed from a parent
         # or an ineligible spouse, and the other spouse's income in an eligible
         # couple, are not treated as the person's other income. The statute does
         # not define "income", and EOM M1804 lists child cases in a parent's
         # household (living arrangement C) among its pay-rate codes.
-        sources = list(p.earned) + list(p.unearned)
+        sources = list(earned_sources) + ssi_gross_unearned_sources(parameters, period)
         has_other_income = np.zeros_like(receives_ssi)
         for source in [*sources, *ssp.additional_income_sources]:
             has_other_income = has_other_income | (person(source, period) > 0)

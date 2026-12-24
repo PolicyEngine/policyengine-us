@@ -17,8 +17,8 @@ class is_fully_disabled_service_connected_veteran(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/38/1114#j",
-        "https://www.law.cornell.edu/uscode/text/38/1155",
+        "https://uscode.house.gov/us/usc/t38/s1114/#j",
+        "https://uscode.house.gov/us/usc/t38/s1155/",
         "https://www.ecfr.gov/current/title-38/section-3.340#p-3.340(a)(1)",
         "https://www.ecfr.gov/current/title-38/section-4.16#p-4.16(a)",
     )

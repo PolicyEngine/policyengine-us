@@ -1,0 +1,9 @@
+- name: A month reads the year's reweighting marker
+  period: 2029
+  input:
+    projected_year_reweighted: 1
+  output:
+    projected_year_reweighted:
+      2029: 1
+      2029-01: 1
+      2029-07: 1

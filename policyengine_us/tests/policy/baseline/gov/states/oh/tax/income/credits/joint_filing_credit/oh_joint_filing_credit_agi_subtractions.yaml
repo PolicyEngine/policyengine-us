@@ -1,0 +1,58 @@
+# R.C. 5747.05(E)(1): each spouse needs adjusted gross income of at least 500
+# "exclusive of interest, dividends and distributions, royalties, rent, and
+# capital gains". A reform that takes loss_ald off gov.irs.ald.deductions ends
+# the federal deduction for losses, so adjusted gross income includes the
+# interest with no rental loss taken off.
+
+- name: Current law nets a spouse's rental loss against their interest.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 45
+        employment_income: 50_000
+      spouse:
+        age: 45
+        taxable_interest_income: 10_000
+        rental_income: -10_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: OH
+  output:
+    # Spouse: AGI 10,000 - 10,000 = 0, less 10,000 - 10,000 = 0.
+    oh_joint_filing_credit_agi_subtractions: [0, 0]
+    oh_joint_filing_credit_qualifying_income: [50_000, 0]
+    oh_joint_filing_credit_eligible: false
+
+- name: After a repeal all of the spouse's interest comes out.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.deductions: []
+    people:
+      head:
+        age: 45
+        employment_income: 50_000
+      spouse:
+        age: 45
+        taxable_interest_income: 10_000
+        rental_income: -10_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: OH
+  output:
+    adjusted_gross_income: 60_000  # 50,000 + 10,000
+    # Netting the rental loss would take out 0, leave the spouse 10,000 and
+    # give the couple the credit.
+    oh_joint_filing_credit_agi_subtractions: [0, 10_000]
+    oh_joint_filing_credit_qualifying_income: [50_000, 0]
+    oh_joint_filing_credit_eligible: false
