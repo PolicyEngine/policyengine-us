@@ -7,7 +7,8 @@ metadata:
   # a spouse filing separately is left out. state_sales_tax_income_bracket
   # counts these for the head, a joint spouse, the member of a one-person
   # unit and the oldest member of a larger unit with no head. income_sources
-  # also counts any other member whose income the model's AGI counts.
+  # also counts any other member who isn't a dependent or a spouse filing
+  # separately.
   reference:
     - title: 2015 Instructions for Schedule A (Form 1040), Optional Sales Tax Tables, Income
       href: https://www.irs.gov/pub/irs-prior/i1040sca--2015.pdf#page=4

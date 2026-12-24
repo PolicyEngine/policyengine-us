@@ -1789,3 +1789,187 @@
     # Each benefit total includes $1,000 + $1,200 = $2,200.
     household_benefits: 2_200
     spm_unit_benefits: 2_200
+
+# Three ways to enter the same $10,000 of Social Security. Section 86 taxes
+# $8,500, and the untaxed $1,500 brings AGI of $118,500 to $120,000. Page 16
+# of the 2025 Schedule A instructions gives a Texas family of one $992 there.
+# $118,500 - $30,000 - $992 - $3,390 senior deduction = $84,118 of taxable
+# income, where $3,390 = $6,000 - 6% x ($118,500 - $75,000).
+# $5,578.50 + 22% x ($84,118 - $48,475) = $13,419.96.
+- name: A Texas filer's Social Security entered for the person raises the sales tax row, 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 67
+        employment_income: 110_000
+        deductible_interest_expense: 30_000
+        social_security: 10_000
+    tax_units:
+      tax_unit:
+        members: [filer]
+    spm_units:
+      spm_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer]
+        state_code: TX
+  output:
+    adjusted_gross_income: 118_500
+    state_sales_tax_income_bracket: 11
+    state_sales_tax: 992
+    income_tax: 13_419.96
+
+- name: A Texas filer's Social Security entered for the tax unit raises the sales tax row, 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 67
+        employment_income: 110_000
+        deductible_interest_expense: 30_000
+    tax_units:
+      tax_unit:
+        members: [filer]
+        tax_unit_social_security: 10_000
+    spm_units:
+      spm_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer]
+        state_code: TX
+  output:
+    adjusted_gross_income: 118_500
+    state_sales_tax_income_bracket: 11
+    state_sales_tax: 992
+    income_tax: 13_419.96
+
+- name: A Texas filer's untaxed Social Security entered with AGI raises the sales tax row, 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 67
+        employment_income: 110_000
+        deductible_interest_expense: 30_000
+    tax_units:
+      tax_unit:
+        members: [filer]
+        adjusted_gross_income: 118_500
+        tax_exempt_social_security: 1_500
+    spm_units:
+      spm_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer]
+        state_code: TX
+  output:
+    adjusted_gross_income: 118_500
+    state_sales_tax_income_bracket: 11
+    state_sales_tax: 992
+    income_tax: 13_419.96
+
+# "If married filing separately, don't include your spouse's income" (2025
+# Schedule A instructions, page 5), so the filer's $118,000 stays in the
+# $100,000-$120,000 row whatever VA payment the spouse receives. Page 16 gives
+# a Texas family of two $1,084 there.
+# $118,000 - $30,000 - $1,084 = $86,916 of taxable income.
+# $5,578.50 + 22% x ($86,916 - $48,475) = $14,035.52.
+- name: A separate Texas filer whose spouse has no VA payment keeps the filer's own row, 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 40
+        tax_unit_role_input: HEAD
+        employment_income: 118_000
+        deductible_interest_expense: 30_000
+      spouse:
+        age: 40
+        tax_unit_role_input: SPOUSE
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+        filing_status: SEPARATE
+    spm_units:
+      spm_unit:
+        members: [filer, spouse]
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: TX
+  output:
+    adjusted_gross_income: 118_000
+    state_sales_tax_income_bracket: 10
+    state_sales_tax: 1_084
+    income_tax: 14_035.52
+
+- name: A separate Texas filer whose spouse has VA book aid keeps the filer's own row, 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 40
+        tax_unit_role_input: HEAD
+        employment_income: 118_000
+        deductible_interest_expense: 30_000
+      spouse:
+        age: 40
+        tax_unit_role_input: SPOUSE
+        educational_assistance: 2_000
+        va_educational_assistance_cash: 2_000
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+        filing_status: SEPARATE
+    spm_units:
+      spm_unit:
+        members: [filer, spouse]
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: TX
+  output:
+    adjusted_gross_income: 118_000
+    state_sales_tax_income_bracket: 10
+    state_sales_tax: 1_084
+    income_tax: 14_035.52
+
+- name: A separate Texas filer whose spouse has VA room and board keeps the filer's own row, 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 40
+        tax_unit_role_input: HEAD
+        employment_income: 118_000
+        deductible_interest_expense: 30_000
+      spouse:
+        age: 40
+        tax_unit_role_input: SPOUSE
+        veterans_benefits: 2_000
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+        filing_status: SEPARATE
+    spm_units:
+      spm_unit:
+        members: [filer, spouse]
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: TX
+  output:
+    adjusted_gross_income: 118_000
+    state_sales_tax_income_bracket: 10
+    state_sales_tax: 1_084
+    income_tax: 14_035.52

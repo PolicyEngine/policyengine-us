@@ -1,3 +1,3 @@
 Count veterans' benefits and Railroad Retirement Board benefits in household and SPM benefits, so both net incomes and SPM resources include them. The BOOST, End Child Poverty Act, Economic Dignity for All Agenda and Texas rebate reforms inherit both benefits from the baseline lists.
-Count tagged VA education cash in Schedule A sales tax table income. Leave out the nontaxable income that dependents receive in their own names. TANF still counts by each return's members, because the model holds it per SPM unit.
+Count tagged VA education cash in Schedule A sales tax table income. Leave out the nontaxable income that dependents receive in their own names, and all of a spouse's nontaxable income on a separate return. A dependent's share of TANF still counts, because the model holds TANF per SPM unit.
 Count tagged VA education cash in income for the Oregon retirement credit, Tennessee elderly property tax relief, and Wisconsin homestead credit.

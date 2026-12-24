@@ -146,7 +146,11 @@
     # $119,000 + $1,000 = $120,000.
     state_sales_tax_income_bracket: 11
 
-- name: A separate return counts the spouse's workers' compensation, as its AGI counts the spouse's income, 2025
+# "If married filing separately, don't include your spouse's income" (2025
+# Schedule A instructions, page 5). The model's AGI still pools a couple held
+# in one tax unit, so the cases below leave out only the spouse's nontaxable
+# items.
+- name: A separate return leaves out the spouse's workers' compensation, 2025
   period: 2025
   input:
     people:
@@ -172,12 +176,9 @@
         members: [filer, spouse]
         state_code: TX
   output:
-    # Model compatibility case. The model's AGI for a return marked separate
-    # includes both spouses' income, so the spouse's $1,000 of workers'
-    # compensation counts, as on main: $119,000 + $1,000 = $120,000. The
-    # spouse's VA education cash counts only for the people on the return.
-    # The filer's own return would show $119,000, row 10.
-    state_sales_tax_income_bracket: 11
+    # The filer's own return shows $119,000, row 10. Either of the spouse's
+    # $1,000 payments would reach $120,000, row 11.
+    state_sales_tax_income_bracket: 10
 
 - name: A separate return leaves out the spouse's VA education cash, 2025
   period: 2025
@@ -374,7 +375,7 @@
     adjusted_gross_income: 115_500
     state_sales_tax_income_bracket: 11
 
-- name: A separate return counts the spouse's tax-exempt interest with the filer's Social Security, 2025
+- name: A separate return counts the filer's Social Security and leaves out the spouse's tax-exempt interest, 2025
   period: 2025
   input:
     people:
@@ -401,15 +402,12 @@
         members: [filer, spouse]
         state_code: TX
   output:
-    # Model compatibility case. The model's AGI and section 86 amount for a
-    # return marked separate include the spouse, so the spouse's interest
-    # counts, as on main. Whatever part of the $1,000 section 86 taxes, AGI
-    # and the untaxed rest add up to $19,100 + $1,000 = $20,100, and the
-    # spouse's $10,000 of interest makes $30,100. The filer's own return
-    # would show $20,100, row 2.
-    state_sales_tax_income_bracket: 3
+    # Whatever part of the $1,000 section 86 taxes, AGI and the untaxed rest
+    # add up to $19,100 + $1,000 = $20,100, row 2. The spouse's $10,000 of
+    # interest would make $30,100, row 3.
+    state_sales_tax_income_bracket: 2
 
-- name: A separate filer with a supplied AGI keeps main's row when the spouse has tax-exempt interest, 2025
+- name: A separate filer with a supplied AGI leaves out the spouse's tax-exempt interest, 2025
   period: 2025
   input:
     people:
@@ -437,13 +435,15 @@
         members: [filer, spouse]
         state_code: TX
   output:
-    # Model compatibility case. Supplied AGI of $19,000, the spouse's $8,000
-    # and the part of the $1,000 that section 86 leaves untaxed stay between
-    # $20,000 and $30,000, as on main. The filer's own return would show
-    # $19,000 + $1,000 = $20,000, also row 2.
-    state_sales_tax_income_bracket: 2
+    # The model pools the couple under section 86. Combined income is $19,000
+    # + $8,000 + $1,000 / 2 = $27,500, over the $25,000 base amount, so half
+    # of the $1,000 is taxable. The untaxed $500 lifts the supplied AGI of
+    # $19,000 to $19,500, row 1. The spouse's $8,000 would make $27,500,
+    # row 2.
+    tax_unit_taxable_social_security: 500
+    state_sales_tax_income_bracket: 1
 
-- name: A separate return with a supplied AGI adds the untaxed part of both spouses' Social Security, 2025
+- name: A separate return with a supplied AGI adds the untaxed part of the filer's Social Security, 2025
   period: 2025
   input:
     people:
@@ -469,15 +469,15 @@
         members: [filer, spouse]
         state_code: TX
   output:
-    # Model compatibility case. Section 86 taxes 85% of the return's
-    # $60,000, or $51,000. The untaxed $9,000 lifts the supplied AGI of
-    # $113,625 to $122,625. Splitting the taxable amount between the
-    # spouses in single precision once put this return in row 10. The
-    # filer's own return would show $77,500 + $42,500 = $120,000, also
-    # row 11.
+    # Section 86 taxes 85% of the couple's $60,000, or $51,000, and
+    # $51,000 x $42,500 / $60,000 = $36,125 of it is the filer's. The filer's
+    # untaxed $6,375 lifts the supplied AGI of $113,625 to exactly $120,000.
+    # Splitting the taxable amount between the spouses in single precision
+    # would put this return in row 10.
+    tax_unit_taxable_social_security: 51_000
     state_sales_tax_income_bracket: 11
 
-- name: A separate return counts both spouses' untaxed Social Security, 2025
+- name: A separate return leaves out the spouse's untaxed Social Security, 2025
   period: 2025
   input:
     people:
@@ -502,12 +502,73 @@
         members: [filer, spouse]
         state_code: TX
   output:
-    # Model compatibility case. Section 86 taxes $21,250 of the return's
-    # $25,000. The untaxed $3,750 lifts AGI of $98,000 to $101,750. The
-    # filer's untaxed $750 alone would leave it at $98,750. The filer's own
-    # return would show $76,750 + $5,000 = $81,750.
+    # The model's AGI pools the couple: section 86 taxes $21,250 of their
+    # $25,000, so AGI is $76,750 + $21,250 = $98,000. The filer's untaxed
+    # $750 makes $98,750, row 9. The spouse's untaxed $3,000 would make
+    # $101,750, row 10.
     adjusted_gross_income: 98_000
-    state_sales_tax_income_bracket: 10
+    state_sales_tax_income_bracket: 9
+
+- name: A spouse's net Social Security repayment leaves a separate filer's own benefits whole, 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 110_000
+        social_security: 10_000
+      spouse:
+        age: 67
+        tax_unit_role_input: SPOUSE
+        social_security: -3_000
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+        filing_status: SEPARATE
+    spm_units:
+      spm_unit:
+        members: [filer, spouse]
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: TX
+  output:
+    # Section 86 taxes 85% of the couple's net $7,000, or $5,950, so AGI is
+    # $115,950. The filer's untaxed $10,000 - $5,950 = $4,050 makes exactly
+    # $120,000. The spouse's repayment would lower it to $117,000, row 10.
+    adjusted_gross_income: 115_950
+    state_sales_tax_income_bracket: 11
+
+- name: A separate return leaves out the spouse's share of TANF, 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 40
+        tax_unit_role_input: HEAD
+        employment_income: 19_400
+      spouse:
+        age: 40
+        tax_unit_role_input: SPOUSE
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+        filing_status: SEPARATE
+    spm_units:
+      spm_unit:
+        members: [filer, spouse]
+        tanf: 1_000
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: TX
+  output:
+    # The model gives each member an equal $500 of the SPM unit's TANF:
+    # $19,400 + $500 = $19,900, row 1. Both shares would make $20,400, row 2.
+    state_sales_tax_income_bracket: 1
 
 - name: A member the user marks as not a dependent counts, as their income does in AGI, 2025
   period: 2025
@@ -682,3 +743,347 @@
     adjusted_gross_income: 28_100
     tax_unit_taxable_social_security: 28_100
     state_sales_tax_income_bracket: 12
+
+# The untaxed part of Social Security counts whichever way it is entered. An
+# entered unit amount includes any dependent's benefits, as in
+# tax_unit_social_security_for_taxability, and the row leaves them out.
+- name: Social Security entered for the person counts its untaxed part on both sides of a row's threshold, 2025
+  period: 2025
+  input:
+    people:
+      below:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 109_999
+        social_security_retirement: 10_000
+      at:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 110_000
+        social_security_retirement: 10_000
+      above:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 110_001
+        social_security_retirement: 10_000
+    tax_units:
+      below_tax_unit:
+        members: [below]
+      at_tax_unit:
+        members: [at]
+      above_tax_unit:
+        members: [above]
+    spm_units:
+      below_spm_unit:
+        members: [below]
+      at_spm_unit:
+        members: [at]
+      above_spm_unit:
+        members: [above]
+    households:
+      below_household:
+        members: [below]
+        state_code: TX
+      at_household:
+        members: [at]
+        state_code: TX
+      above_household:
+        members: [above]
+        state_code: TX
+  output:
+    # AGI includes 85% of the filer's $10,000. The untaxed $1,500 brings the
+    # three totals to $119,999, $120,000 and $120,001.
+    adjusted_gross_income: [118_499, 118_500, 118_501]
+    state_sales_tax_income_bracket: [10, 11, 11]
+
+- name: Social Security entered as the tax unit's total counts its untaxed part on both sides of a row's threshold, 2025
+  period: 2025
+  input:
+    people:
+      below:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 109_999
+      at:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 110_000
+      above:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 110_001
+    tax_units:
+      below_tax_unit:
+        members: [below]
+        tax_unit_social_security: 10_000
+      at_tax_unit:
+        members: [at]
+        tax_unit_social_security: 10_000
+      above_tax_unit:
+        members: [above]
+        tax_unit_social_security: 10_000
+    spm_units:
+      below_spm_unit:
+        members: [below]
+      at_spm_unit:
+        members: [at]
+      above_spm_unit:
+        members: [above]
+    households:
+      below_household:
+        members: [below]
+        state_code: TX
+      at_household:
+        members: [at]
+        state_code: TX
+      above_household:
+        members: [above]
+        state_code: TX
+  output:
+    # AGI includes 85% of the filer's $10,000. The untaxed $1,500 brings the
+    # three totals to $119,999, $120,000 and $120,001.
+    adjusted_gross_income: [118_499, 118_500, 118_501]
+    state_sales_tax_income_bracket: [10, 11, 11]
+
+- name: Social Security entered as the tax unit's untaxed amount counts its untaxed part on both sides of a row's threshold, 2025
+  period: 2025
+  input:
+    people:
+      below:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 109_999
+      at:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 110_000
+      above:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 110_001
+    tax_units:
+      below_tax_unit:
+        members: [below]
+        adjusted_gross_income: 118_499
+        tax_exempt_social_security: 1_500
+      at_tax_unit:
+        members: [at]
+        adjusted_gross_income: 118_500
+        tax_exempt_social_security: 1_500
+      above_tax_unit:
+        members: [above]
+        adjusted_gross_income: 118_501
+        tax_exempt_social_security: 1_500
+    spm_units:
+      below_spm_unit:
+        members: [below]
+      at_spm_unit:
+        members: [at]
+      above_spm_unit:
+        members: [above]
+    households:
+      below_household:
+        members: [below]
+        state_code: TX
+      at_household:
+        members: [at]
+        state_code: TX
+      above_household:
+        members: [above]
+        state_code: TX
+  output:
+    # AGI includes 85% of the filer's $10,000. The untaxed $1,500 brings the
+    # three totals to $119,999, $120,000 and $120,001.
+    adjusted_gross_income: [118_499, 118_500, 118_501]
+    state_sales_tax_income_bracket: [10, 11, 11]
+
+- name: Social Security entered for the person leaves out a dependent's benefits on both sides of a row's threshold, 2025
+  period: 2025
+  input:
+    people:
+      below:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 109_999
+        social_security_retirement: 10_000
+      below_dependent:
+        age: 17
+        tax_unit_role_input: DEPENDENT
+        social_security_survivors: 6_000
+      at:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 110_000
+        social_security_retirement: 10_000
+      at_dependent:
+        age: 17
+        tax_unit_role_input: DEPENDENT
+        social_security_survivors: 6_000
+      above:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 110_001
+        social_security_retirement: 10_000
+      above_dependent:
+        age: 17
+        tax_unit_role_input: DEPENDENT
+        social_security_survivors: 6_000
+    tax_units:
+      below_tax_unit:
+        members: [below, below_dependent]
+      at_tax_unit:
+        members: [at, at_dependent]
+      above_tax_unit:
+        members: [above, above_dependent]
+    spm_units:
+      below_spm_unit:
+        members: [below, below_dependent]
+      at_spm_unit:
+        members: [at, at_dependent]
+      above_spm_unit:
+        members: [above, above_dependent]
+    households:
+      below_household:
+        members: [below, below_dependent]
+        state_code: TX
+      at_household:
+        members: [at, at_dependent]
+        state_code: TX
+      above_household:
+        members: [above, above_dependent]
+        state_code: TX
+  output:
+    # AGI includes 85% of the filer's $10,000. The untaxed $1,500 brings the
+    # three totals to $119,999, $120,000 and $120,001.
+    # The dependent's benefits would put all three in row 11.
+    adjusted_gross_income: [118_499, 118_500, 118_501]
+    state_sales_tax_income_bracket: [10, 11, 11]
+
+- name: Social Security entered as the tax unit's total leaves out a dependent's benefits on both sides of a row's threshold, 2025
+  period: 2025
+  input:
+    people:
+      below:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 109_999
+      below_dependent:
+        age: 17
+        tax_unit_role_input: DEPENDENT
+        social_security_survivors: 6_000
+      at:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 110_000
+      at_dependent:
+        age: 17
+        tax_unit_role_input: DEPENDENT
+        social_security_survivors: 6_000
+      above:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 110_001
+      above_dependent:
+        age: 17
+        tax_unit_role_input: DEPENDENT
+        social_security_survivors: 6_000
+    tax_units:
+      below_tax_unit:
+        members: [below, below_dependent]
+        tax_unit_social_security: 16_000
+      at_tax_unit:
+        members: [at, at_dependent]
+        tax_unit_social_security: 16_000
+      above_tax_unit:
+        members: [above, above_dependent]
+        tax_unit_social_security: 16_000
+    spm_units:
+      below_spm_unit:
+        members: [below, below_dependent]
+      at_spm_unit:
+        members: [at, at_dependent]
+      above_spm_unit:
+        members: [above, above_dependent]
+    households:
+      below_household:
+        members: [below, below_dependent]
+        state_code: TX
+      at_household:
+        members: [at, at_dependent]
+        state_code: TX
+      above_household:
+        members: [above, above_dependent]
+        state_code: TX
+  output:
+    # The $16,000 total includes the dependent's $6,000.
+    # AGI includes 85% of the filer's $10,000. The untaxed $1,500 brings the
+    # three totals to $119,999, $120,000 and $120,001.
+    # The dependent's benefits would put all three in row 11.
+    adjusted_gross_income: [118_499, 118_500, 118_501]
+    state_sales_tax_income_bracket: [10, 11, 11]
+
+- name: Social Security entered as the tax unit's untaxed amount leaves out a dependent's benefits on both sides of a row's threshold, 2025
+  period: 2025
+  input:
+    people:
+      below:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 109_999
+      below_dependent:
+        age: 17
+        tax_unit_role_input: DEPENDENT
+        social_security_survivors: 6_000
+      at:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 110_000
+      at_dependent:
+        age: 17
+        tax_unit_role_input: DEPENDENT
+        social_security_survivors: 6_000
+      above:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 110_001
+      above_dependent:
+        age: 17
+        tax_unit_role_input: DEPENDENT
+        social_security_survivors: 6_000
+    tax_units:
+      below_tax_unit:
+        members: [below, below_dependent]
+        adjusted_gross_income: 118_499
+        tax_exempt_social_security: 7_500
+      at_tax_unit:
+        members: [at, at_dependent]
+        adjusted_gross_income: 118_500
+        tax_exempt_social_security: 7_500
+      above_tax_unit:
+        members: [above, above_dependent]
+        adjusted_gross_income: 118_501
+        tax_exempt_social_security: 7_500
+    spm_units:
+      below_spm_unit:
+        members: [below, below_dependent]
+      at_spm_unit:
+        members: [at, at_dependent]
+      above_spm_unit:
+        members: [above, above_dependent]
+    households:
+      below_household:
+        members: [below, below_dependent]
+        state_code: TX
+      at_household:
+        members: [at, at_dependent]
+        state_code: TX
+      above_household:
+        members: [above, above_dependent]
+        state_code: TX
+  output:
+    # The $7,500 includes the dependent's $6,000.
+    # AGI includes 85% of the filer's $10,000. The untaxed $1,500 brings the
+    # three totals to $119,999, $120,000 and $120,001.
+    # The dependent's benefits would put all three in row 11.
+    adjusted_gross_income: [118_499, 118_500, 118_501]
+    state_sales_tax_income_bracket: [10, 11, 11]
