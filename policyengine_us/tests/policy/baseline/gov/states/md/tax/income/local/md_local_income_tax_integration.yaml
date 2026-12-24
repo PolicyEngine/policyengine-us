@@ -27,3 +27,31 @@
     spm_unit_local_tax: 2_897.28
     household_tax: 27_117.44
     spm_unit_taxes: 27_117.44
+
+- name: Montgomery County graduated tax reaches the local tax aggregates (2027)
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 40
+    tax_units:
+      tax_unit:
+        members: [person]
+        md_taxable_income: 150_000
+        md_must_file: true
+        eitc: 0
+        is_eligible_md_poverty_line_credit: false
+    spm_units:
+      spm_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code_str: MD
+        county_str: MONTGOMERY_COUNTY_MD
+  output:
+    # 50,000 * 0.027 + 100,000 * 0.03 = 4,350
+    md_local_income_tax_before_refundable_credits: 4_350
+    local_income_tax_before_refundable_credits: 4_350
+    local_tax: 4_350

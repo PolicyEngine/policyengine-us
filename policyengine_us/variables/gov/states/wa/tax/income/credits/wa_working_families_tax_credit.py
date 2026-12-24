@@ -51,7 +51,8 @@ class wa_working_families_tax_credit(Variable):
         # the structural rules (age band, disabled-dependent waiver,
         # separate-filer rule) stay on the frozen snapshot. Washington DOR
         # publishes the current-year federal investment-income limit each year.
-        eitc = parameters(period).gov.irs.credits.eitc
+        # The indexed amounts come from Washington's own parameters, so a later
+        # change to the federal credit does not move them.
         person = tax_unit.members
         has_tin = person("has_tin", period)
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
@@ -93,7 +94,7 @@ class wa_working_families_tax_credit(Variable):
         )
         investment_income_eligible = (
             tax_unit("eitc_relevant_investment_income", period)
-            <= eitc.phase_out.max_investment_income
+            <= p.federal_eitc.phase_out.max_investment_income
         )
         # RCW 82.08.0206(2)(b): income is earned income under 26 U.S.C. 32,
         # both spouses combined on a joint return, net of a self-employment
