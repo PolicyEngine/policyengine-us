@@ -1,3 +1,21 @@
+## [2.260.0] - 2026-12-24
+
+### Added
+
+- Apply New Jersey's requalifying wage and work test for a later unemployment insurance benefit year.
+
+
+## [2.259.0] - 2026-12-24
+
+### Added
+
+- Apply Maryland's requalifying wage test for a later unemployment insurance benefit year.
+
+### Fixed
+
+- Stop counting an unborn child in Indiana Energy Assistance Program household size and vulnerability points from October 2026, as the program year 2027 manual directs.
+
+
 ## [2.258.0] - 2026-12-24
 
 ### Added

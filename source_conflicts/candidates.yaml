@@ -34924,6 +34924,67 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10943
   state: ruled
   note: "PolicyEngine follows the enacted statute under CONTRIBUTING.md. This candidate records the 2021-2022 Worksheet J overlap (resolved in 2023 Worksheet J, p. 45). The 2018-2020 Worksheet J tables agree with P.L.2018 c.45 at exactly $60,000; their final row applies only over $60,000."
+- id: us-nj:ui-requalifying-covered-pay
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Must the pay that New Jersey requires for a later benefit year, six times the earlier weekly benefit rate, come from covered work, or does pay from any work count?
+  sources:
+  - kind: statute
+    citation: N.J.S.A. 43:21-4(e)(6)
+    url: https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=18
+  - kind: statute
+    citation: N.J.S.A. 43:21-5(a)
+    url: https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=25
+  - kind: guidance
+    citation: NJDOL Division of Unemployment Insurance, Benefit Calculator, How we calculate benefits
+    url: https://www.nj.gov/labor/myunemployment/before/about/calculator/
+  - kind: guidance
+    citation: NJDOL Division of Unemployment Insurance, booklet PR-94 (July 2026), PDF page 29
+    url: https://nj.gov/labor/myunemployment/assets/pdfs/PR-94.pdf#page=29
+  readings:
+    statute: 'The text does not settle it. The claimant must have "earned at least six times his previous weekly benefit amount" and "had four weeks of employment since the beginning of the immediately preceding benefit year". Only the weeks are tied to "employment". Section 43:21-5(a), on quitting, says "earned in employment", which suggests that pay from any work counts here.'
+    other: 'Covered work only. The calculator page says "You need to have worked at least four weeks and earned six times your last claim''s weekly benefit rate in covered employment." The booklet asks for covered employment only when it lists the four weeks.'
+  example: 'A claimant''s earlier New Jersey benefit year began on Sunday, March 30, 2025 at a $400 weekly benefit rate, on wages from October 2023 to September 2024. The claimant files again on Sunday, March 29, 2026. The base year, October 2024 to September 2025, holds 20 weeks of covered work at $500, all done from October 2024 to March 28, 2025 and paid as earned, or $10,000. That passes the base-year test and gives a new rate of 60% × $500 = $300. In November 2025 the claimant earned $300 a week for four weeks in a covered shop job, $1,200. In December 2025 the claimant earned $500 a week for three weeks from a church, $1,500, which § 43:21-19(i)(1)(D)(i) leaves out of employment. All of it was paid by the end of 2025, and there was no other work since March 30, 2025. The test asks for four weeks of employment, which the shop job gives, and 6 × $400 = $2,400. The claimant is then out of work for 10 weeks with no earnings or dependents. If pay from any work counts, $2,700 passes and the claimant gets 10 × $300 = $3,000, below the $6,000 maximum. If only covered pay counts, $1,200 fails and the claimant gets nothing.'
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12904
+  state: unreviewed
+  note: The model counts covered pay only, as the calculator page says. CONTRIBUTING.md follows the agency where the text and the canons do not settle a reading. N.J.A.C. 12:17-10.1(b), on gross misconduct, also asks for "four weeks in employment" and pay of at least six times the weekly benefit rate without tying the pay to employment, so the missing words may mean nothing. The U.S. Department of Labor's 2016 comparison of state laws lists New Jersey's test and does not mark it as needing insured work; no later edition was read. No court decision on the point was found. The years start with the pages checked in December 2026. Case 21 of nj_ui_meets_requalifying_test.yaml tests this example.
+- id: us-nj:ui-requalifying-unpaid-prior-year
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does New Jersey's test for a later benefit year, six times the earlier weekly benefit rate and four weeks of employment, apply to a claimant whose earlier benefit year paid nothing?
+  sources:
+  - kind: statute
+    citation: N.J.S.A. 43:21-4(e)(6)
+    url: https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=18
+  - kind: statute
+    citation: N.J.S.A. 43:21-19(d)
+    url: https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=125
+  - kind: guidance
+    citation: NJDOL Division of Unemployment Insurance, booklet PR-94 (July 2026), PDF page 29
+    url: https://nj.gov/labor/myunemployment/assets/pdfs/PR-94.pdf#page=29
+  readings:
+    statute: 'Yes. The test applies to "The individual applying for benefits in any successive benefit year". A benefit year begins when a claimant "first files a valid claim for benefits", whether or not it pays anything.'
+    other: 'No, if the booklet''s words are read as a limit: "So if you received benefits on one claim, you must have worked since the start date of that claim."'
+  example: 'A claimant filed a valid New Jersey claim on Sunday, March 30, 2025, on wages from October 2023 to September 2024, with a $400 weekly benefit rate. The claimant was paid no benefits that year and has done no work since. The claimant files again on Sunday, March 29, 2026. The base year, October 2024 to September 2025, holds 20 weeks of covered work at $500, all done from October 2024 to March 28, 2025 and paid as earned, or $10,000. That passes the base-year test and gives a new rate of 60% × $500 = $300. The claimant is then out of work for 10 weeks with no earnings or dependents. Under the statute the claimant needs 6 × $400 = $2,400 and four weeks of work, has none, and gets nothing. If the test reaches only claimants who received benefits, the claimant gets 10 × $300 = $3,000, below the $6,000 maximum.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12904
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The booklet may only be summarizing the rule, and the numbered list after that sentence has no such limit. Two appellate decisions describe the test as one for claimants who received benefits (No. A-1154-17T3, unpublished, and 273 N.J. Super. 536), but payment was not at issue in either. The years start with the booklet checked in December 2026. Case 5 of nj_ui_meets_requalifying_test.yaml tests this example.
 - id: us-nc:work-first-workers-compensation-classification
   program: tanf
   years:
@@ -35037,6 +35098,108 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12783
   state: ruled
   note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The two readings differ only at exactly the level.
+- id: us-md:ui-requalifying-dependents-allowance
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does the weekly benefit amount that Maryland multiplies by 10 in its requalifying wage test for a later benefit year include the dependents' allowance?
+  sources:
+  - kind: statute
+    citation: Md. Code, Lab. & Empl. § 8-910
+    url: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-910.pdf#page=1
+  - kind: statute
+    citation: Md. Code, Lab. & Empl. § 8-804(a)(1)
+    url: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-804.pdf#page=1
+  - kind: statute
+    citation: Md. Code, Lab. & Empl. § 8-803(a)
+    url: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-803.pdf#page=1
+  - kind: regulation
+    citation: COMAR 09.32.02.17A
+    url: https://regs.maryland.gov/us/md/exec/comar/09.32.02.17
+  - kind: regulation
+    citation: COMAR 09.32.02.02B(2) and (18)
+    url: https://regs.maryland.gov/us/md/exec/comar/09.32.02.02
+  - kind: statute
+    citation: Md. Code, Lab. & Empl. § 8-803(d)(1)
+    url: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-803.pdf#page=19
+  - kind: regulation
+    citation: COMAR 09.32.02.09A(2)
+    url: https://regs.maryland.gov/us/md/exec/comar/09.32.02.09
+  - kind: regulation
+    citation: COMAR 09.32.02.10B(2)
+    url: https://regs.maryland.gov/us/md/exec/comar/09.32.02.10
+  - kind: statute
+    citation: 1991 Laws of Maryland Ch. 8, Revisor's Note to § 8-910, printed page 724
+    url: https://msa.maryland.gov/megafile/msa/speccol/sc2900/sc2908/000001/000806/pdf/am806--724.pdf#page=1
+  readings:
+    statute: No. Section 8-910 asks for wages "that equal at least 10 times the weekly benefit amount for the subsequent benefit year". Section 8-803(a) assigns a claimant "the weekly benefit amount in column (B) of the schedule", and § 8-804(a)(1) pays the allowance "in addition to the weekly benefit amount in the schedule of benefits". But § 8-910 does not mention the allowance, and § 8-803(d)(1) also uses "weekly benefit amount" for the payment after the allowance is added.
+    regulation: Yes, read literally. Rule .17A asks for wages "equal to not less than 10 times the claimant's weekly benefit amount", and rule .02B(18) defines that term for the chapter as "the weekly benefit amount for a week of total unemployment including any dependents' allowance". Rule .02B(2) has a separate term, "Basic weekly benefit amount", for the amount "excluding any allowance for dependents".
+  example: A claimant paid in an earlier Maryland benefit year supports two children, aged 9 and 7, and claims again in 2026 with covered Maryland wages of $3,600 in the high quarter and $5,400 across two base-period quarters. The weekly benefit amount is $150 and the allowance is 2 × $8 = $16. For covered Maryland work done after the earlier year began and before the new claim, the claimant earned $1,600 in regular wages, all paid while the job went on. The claimant then has no work or pay for 10 weeks. The statute needs 10 × $150 = $1,500, and 10 weeks pay 10 × $166 = $1,660. The rule's definition needs 10 × $166 = $1,660, and the claimant gets nothing.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/md/labor/unemployment_insurance/md_ui_meets_requalifying_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12916
+  state: unreviewed
+  note: The two thresholds differ by at most 10 × 5 children × $8 = $400, and not at all at the $430 maximum, where no allowance can be added. The rule's chapter does not hold to its definition. Rule .09A(2) says "weekly benefit amount plus any allowance for a dependent", and rule .10B(2) says "weekly benefit amount without the allowance". The Revisor's Note to § 8-910 in chapter 8 of the 1991 Laws of Maryland (printed page 724) points to § 8-803(b) for the schedule of benefits. No decision found applies the test to a claimant with dependents. CONTRIBUTING.md sends a regulation that flatly contradicts its statute to the project lead.
+- id: us-md:ui-requalifying-bonus-at-separation
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does a bonus paid when a job ends count toward the wages Maryland requires before it pays benefits in a later benefit year?
+  sources:
+  - kind: statute
+    citation: Md. Code, Lab. & Empl. § 8-910
+    url: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-910.pdf#page=1
+  - kind: statute
+    citation: Md. Code, Lab. & Empl. § 8-101(aa)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gle&section=8-101&enactments=false
+  - kind: regulation
+    citation: COMAR 09.32.02.17B
+    url: https://regs.maryland.gov/us/md/exec/comar/09.32.02.17
+  - kind: regulation
+    citation: COMAR 09.32.02.14A
+    url: https://regs.maryland.gov/us/md/exec/comar/09.32.02.14
+  readings:
+    statute: Yes, if it is for covered work done since the earlier year began. Section 8-910 asks that the individual "earns wages for covered employment", and § 8-101(aa)(2) says that wages include "a bonus". Its list of exceptions does not name bonuses, and neither section turns on when the bonus is paid.
+    regulation: No. Rule .17B says "Special pay, severance pay, vacation pay, holiday pay, or prior earnings paid to a claimant at or after separation from employment do not constitute wages as a result of performing services in insured work", and rule .14A defines special pay as "the gross amount of any bonus or other special payment" that is not holiday, vacation, severance or pension pay.
+  example: A claimant without children, paid in an earlier Maryland benefit year, claims again in 2026 with covered Maryland wages of $3,600 in the high quarter and $5,400 across two base-period quarters, so the weekly benefit amount is $150 and the test asks for $1,500. For covered Maryland work done after the earlier year began and before the new claim, the claimant earned $1,300 in regular wages, all paid while the job went on, and a $300 bonus, paid when the job ended. The claimant then has no work or pay for 10 weeks. The statute counts $1,600, and 10 weeks pay $1,500. The rule counts $1,300, and the claimant gets nothing.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/md/labor/unemployment_insurance/md_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12916
+  state: unreviewed
+  note: The model tests the amount entered, and md_ui tells users to follow the rule because it is written for this test. CONTRIBUTING.md sends a regulation that flatly contradicts its statute to the project lead. The rule can also be read with the statute, as saying which payments are not earned by performing services. Whether its words "at or after separation" limit every kind of pay it lists is not settled.
+- id: us-md:ui-requalifying-other-state-work
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Do wages from work insured only by another state count toward the wages Maryland requires before it pays benefits in a later benefit year?
+  sources:
+  - kind: statute
+    citation: Md. Code, Lab. & Empl. § 8-910
+    url: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-910.pdf#page=1
+  - kind: regulation
+    citation: COMAR 09.32.02.17C
+    url: https://regs.maryland.gov/us/md/exec/comar/09.32.02.17
+  readings:
+    statute: No, read literally. The individual must earn "wages for covered employment under this title", which is Maryland's unemployment insurance law.
+    regulation: Yes. Rule .17C says that pay "earned by a claimant for performing services in another state in insured work as defined by that state's unemployment insurance law shall be treated the same as remuneration earned for services performed in Maryland in covered employment."
+  example: A claimant without children, paid in an earlier Maryland benefit year, claims again in 2026 with $3,600 in the high quarter and $5,400 across two base-period quarters, all from covered Maryland work done before that year began. The weekly benefit amount is $150 and the test asks for $1,500. After that year began and before the new claim, the claimant earned $1,600 in regular wages in a Pennsylvania job that only Pennsylvania's law insures, all paid while the job went on. The claimant then has no work or pay for 10 weeks. The rule counts it, and 10 weeks pay $1,500. The statute's words leave it out, and the claimant gets nothing.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/md/labor/unemployment_insurance/md_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12916
+  state: unreviewed
+  note: The model tests the amount entered, and md_ui tells users to include these wages because the rule speaks to this exact test. CONTRIBUTING.md sends a regulation that flatly contradicts its statute to the project lead.
 - id: us-ne:federal-tax-limit-ptc-repayment
   program: income-tax
   years:
