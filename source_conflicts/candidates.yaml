@@ -30014,7 +30014,7 @@ candidates:
     - policyengine_us/variables/gov/states/sd/dlr/unemployment_insurance/sd_ui_monetarily_eligible.py
     - policyengine_us/variables/gov/states/sd/dlr/unemployment_insurance/sd_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/13003
   state: ruled
   note: 'The statute-first rule settles this: the words name the wages that are lost, and no source we opened says that every claimant who falls short is refused. "Ruled" covers only that question. The code works out the weekly benefit amount, the $728 and 20-times tests and the maximum benefit from the wages left, which users enter. The statute does not settle a second question, whether the "current weekly benefit amount" is the amount before or after the wages come out. The code tests against the amount with all wages in and pays the amount without the lost ones. If the wages come out first, the test in the example is 4 × $30 = $120, the claimant meets it, keeps all the wages and gets $400 a week, up to $7,133. The handbook says: "After a Benefit Year ends, you are eligible to file a new claim." If page 22 is read as the whole rule, no wages are lost and the example also pays $7,133. We found no page of the department that states the rule and no decision that applies it. The second claimant of Case 3 of sd_ui_meets_requalifying_test.yaml is the example.'
 - id: us-sd:ui-requalifying-base-period-employers
@@ -30040,7 +30040,7 @@ candidates:
     - policyengine_us/variables/gov/states/sd/dlr/unemployment_insurance/sd_ui.py
     - policyengine_us/variables/gov/states/sd/dlr/unemployment_insurance/sd_ui_monetarily_eligible.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/13003
   state: unreviewed
   note: 'Not settled. The wages left are an input, and the notes on sd_ui tell users to take out only pay from employers who also paid the claimant in the earlier claim''s base period. They also say what to enter on the other reading. We found no decision and no page of the department on the point. The second claimant of Case 11 of sd_ui_meets_requalifying_test.yaml is the example.'
 - id: us-sd:ui-requalifying-work-since-paid-year
@@ -30075,7 +30075,7 @@ candidates:
     - policyengine_us/variables/gov/states/sd/dlr/unemployment_insurance/sd_ui_monetarily_eligible.py
     - policyengine_us/variables/gov/states/sd/dlr/unemployment_insurance/sd_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/13003
   state: unreviewed
   note: 'The code asks for the work, and pays nothing in the example. A cent of pay for any work is enough, insured or not, from the Sunday that began the earlier year to the day of the new filing. A claimant whose earlier year paid nothing is not asked. Federal law leaves the amount of work, and whether it must be covered, to state law. South Dakota sets them only in the four-times clause, which decides whether the earlier wages are lost. For a claimant whose wages left do not depend on that clause, the model asks only for some paid work of any kind. That is the model''s choice. No section we found asks for the work outright or says that the whole title must be read to conform to federal law; § 61-6-64 says so for extended benefits only. The example rests on reading "base period employers" as the earlier claim''s (us-sd:ui-requalifying-base-period-employers). On the other reading B''s wages are lost too, and the worker gets nothing either way. The program letter gives an expiration date of March 31, 1994. The Department''s page on this rule still cites it. The ninth and seventeenth claimants of Case 13 of sd_ui_meets_requalifying_test.yaml are the example. The first has the same wages and an earlier year that paid nothing, and gets $4,000.'
 - id: us-ms:medicaid-ltss-onset-month-csra-cap
