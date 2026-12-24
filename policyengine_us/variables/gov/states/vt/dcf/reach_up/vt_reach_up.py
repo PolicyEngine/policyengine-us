@@ -24,7 +24,11 @@ class vt_reach_up(Variable):
 
     def formula_2020_02_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.vt.dcf.reach_up
-        benefit = vt_reach_up.formula(spm_unit, period, parameters)
-        # Round to cents first so float32 error cannot reduce a whole-dollar grant.
-        whole_dollar_benefit = np.floor(np.round(benefit, 2))
-        return where(whole_dollar_benefit >= p.minimum_grant, whole_dollar_benefit, 0)
+        standard = spm_unit("vt_reach_up_payment_standard", period)
+        income = spm_unit("vt_reach_up_countable_income", period)
+        # Subtract in float64. Each stored input can be off by half its
+        # float32 spacing, even when their true difference is integral.
+        benefit = standard.astype(np.float64) - max_(income, 0)
+        error = (np.spacing(standard) + np.spacing(max_(income, 0))) / 2
+        whole_dollars = np.floor(benefit + error)
+        return where(whole_dollars >= p.minimum_grant, whole_dollars, 0)

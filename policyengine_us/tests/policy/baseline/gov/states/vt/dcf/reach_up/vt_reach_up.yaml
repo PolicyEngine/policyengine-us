@@ -163,3 +163,34 @@
       2020-01: 620.25
       # $1,024.20 - $404.20 = $620.00, despite float32 error.
       2020-02: 620
+
+- name: Withhold a raw grant of 9.996 from the ordinary calculation
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 32
+        immigration_status: CITIZEN
+        taxable_pension_income: 7326
+        pre_subsidy_rent: 3708
+      child: {age: 8}
+    households:
+      home:
+        members: [parent, child]
+        state_code: VT
+        county: WASHINGTON_COUNTY_VT
+  output:
+    # ($942 + $309) x 0.496 - $610.50 = $9.996. Rule 2242 withholds $9.
+    vt_reach_up_eligible: true
+    vt_reach_up: 0
+
+- name: Floor a raw grant of 20.996 to 20
+  period: 2026-01
+  input:
+    state_code: VT
+    vt_reach_up_eligible: true
+    vt_reach_up_payment_standard: 620.496
+    vt_reach_up_countable_income: 599.50
+  output:
+    # $620.496 - $599.50 = $20.996. Drop the fraction under Rule 2242.
+    vt_reach_up: 20
