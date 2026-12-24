@@ -20,11 +20,12 @@
   # Raw input: employment_income 25_000 for a 40-year-old single Connecticut filer.
   # Derived (read from the model): aca_magi = 25_000; aca_magi_fraction = 1.59
   #   (~160% FPL, below the 175% ceiling -> eligible); the federal applicable %
-  #   lands at aca_required_contribution_percentage = 0.046238; slcsp annualizes
+  #   lands at aca_required_contribution_percentage = 0.0462 (0.046238 rounded
+  #   to the nearest 0.01%, 26 CFR 1.36B-3(g)(1)); slcsp annualizes
   #   to 11_186.34.
-  # Federal APTC = max(0, slcsp - income*fed_pct) = 11_186.34 - 25_000*0.046238
-  #   = 11_186.34 - 1_155.95 = 10_030.39 (matches the model).
-  # CT residual = max(0, slcsp - aca_ptc) = 11_186.34 - 10_030.39 = 1_155.95.
+  # Federal APTC = max(0, slcsp - income*fed_pct) = 11_186.34 - 25_000*0.0462
+  #   = 11_186.34 - 1_155 = 10_031.34 (matches the model).
+  # CT residual = max(0, slcsp - aca_ptc) = 11_186.34 - 10_031.34 = 1_155.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -44,9 +45,9 @@
     aca_magi_fraction: 1.59
     is_aca_ptc_eligible: true
     slcsp: 11_186.34
-    aca_ptc: 10_030.39
+    aca_ptc: 10_031.34
     ct_covered_connecticut_eligible: true
-    ct_covered_connecticut: 1_155.95
+    ct_covered_connecticut: 1_155
 
 # ---- Scenario 2: injected, ~150% FPL small residual ----
 - name: Scenario 2, 150% FPL injected inputs give a small residual of 500.

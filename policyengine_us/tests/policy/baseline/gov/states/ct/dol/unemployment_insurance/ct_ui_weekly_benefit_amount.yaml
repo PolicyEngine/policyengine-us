@@ -1,0 +1,289 @@
+# Tests for the Connecticut UI total unemployment benefit rate.
+# Conn. Gen. Stat. § 31-231a: floor(average of the two highest base-period
+# quarters / 26), or floor(highest quarter / 26) for a construction worker,
+# held between the 2026 minimum of $44 and the maximum of $721. A YEAR run
+# reads the maximum in force on January 1: $667 (from October 4, 2020) in
+# 2021, $685 (from October 3, 2021) in 2022, $703 (from October 2, 2022) in
+# 2023 and $721 (from October 1, 2023) from 2024. Earlier cases use the 2024
+# minimum of $40 and the 2021 minimum of $15.
+# Reference: CGS § 31-231a; CT DOL benefits guide, Appendix C; CT DOL rate
+# notices of 2020, 2022, 2023 and 2027.
+
+- name: Case 1, CT DOL Appendix C example rounds $152.08 down to $152.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 4_000
+        ct_ui_second_high_quarter_wages: 3_908
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # CT DOL Appendix C example: ($4,000 + $3,908) / 2 = $3,954;
+    # $3,954 / 26 = $152.08, rounded down to $152.
+    ct_ui_weekly_benefit_amount: 152
+
+- name: Case 2, CT DOL Appendix C construction worker example uses the high quarter alone.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 4_000
+        ct_ui_second_high_quarter_wages: 3_908
+        ct_ui_construction_worker: true
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # CT DOL Appendix C construction worker example: $4,000 / 26 = $153.85,
+    # rounded down to $153 (§ 31-231a(a)(1)).
+    ct_ui_weekly_benefit_amount: 153
+
+- name: Case 3, wages in one quarter are averaged with zero.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 8_000
+        ct_ui_second_high_quarter_wages: 0
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # ($8,000 + $0) / 2 = $4,000; $4,000 / 26 = $153.85 -> $153.
+    ct_ui_weekly_benefit_amount: 153
+
+- name: Case 4, low wages are raised to the 2026 minimum of $44.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 1_000
+        ct_ui_second_high_quarter_wages: 0
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # ($1,000 + $0) / 2 = $500; $500 / 26 = $19.23 -> $19, below the $44
+    # minimum -> $44.
+    ct_ui_weekly_benefit_amount: 44
+
+- name: Case 5, wages one dollar of rate above the minimum.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 1_170
+        ct_ui_second_high_quarter_wages: 1_170
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # ($1,170 + $1,170) / 2 = $1,170; $1,170 / 26 = $45, above the $44 minimum.
+    ct_ui_weekly_benefit_amount: 45
+
+- name: Case 6, a fractional rate is rounded down, not to the nearest dollar.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 13_039
+        ct_ui_second_high_quarter_wages: 13_000
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # ($13,039 + $13,000) / 2 = $13,019.50; / 26 = $500.75 -> $500 ("rounded
+    # to the next lower dollar"); rounding to the nearest dollar would give
+    # $501.
+    ct_ui_weekly_benefit_amount: 500
+
+- name: Case 7, average just below the maximum rate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 18_746
+        ct_ui_second_high_quarter_wages: 18_744
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # ($18,746 + $18,744) / 2 = $18,745; / 26 = $720.96 -> $720.
+    ct_ui_weekly_benefit_amount: 720
+
+- name: Case 8, average exactly at the maximum rate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 18_746
+        ct_ui_second_high_quarter_wages: 18_746
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # ($18,746 + $18,746) / 2 = $18,746; / 26 = $721, the maximum.
+    ct_ui_weekly_benefit_amount: 721
+
+- name: Case 9, high wages are capped at the $721 maximum.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 20_000
+        ct_ui_second_high_quarter_wages: 18_000
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # ($20,000 + $18,000) / 2 = $19,000; / 26 = $730.77 -> $730, above the
+    # $721 maximum (frozen until October 2028) -> $721.
+    ct_ui_weekly_benefit_amount: 721
+
+- name: Case 10, a construction worker's rate is also capped at $721.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 20_000
+        ct_ui_second_high_quarter_wages: 0
+        ct_ui_construction_worker: true
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # $20,000 / 26 = $769.23 -> $769, above the maximum -> $721
+    # (§ 31-231a(a)(4)).
+    ct_ui_weekly_benefit_amount: 721
+
+- name: Case 11, in 2022 high wages are capped at the $685 maximum in force on January 1.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 20_000
+        ct_ui_second_high_quarter_wages: 18_000
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # ($20,000 + $18,000) / 2 = $19,000; / 26 = $730.77 -> $730, above the
+    # $685 maximum in force on January 1, 2022 (from October 3, 2021; U.S.
+    # DOL Significant Provisions, January 2022; $703 only from October 2,
+    # 2022) -> $685.
+    ct_ui_weekly_benefit_amount: 685
+
+- name: Case 12, in 2024 low wages are raised to the $40 minimum.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 2_000
+        ct_ui_second_high_quarter_wages: 0
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # ($2,000 + $0) / 2 = $1,000; / 26 = $38.46 -> $38, below the $40
+    # minimum CT DOL applies to calendar year 2024 (Appendix C, 2024 row)
+    # -> $40. With the $15 floor of § 31-231a(b)(1) instead, the rate would
+    # stay $38.
+    ct_ui_weekly_benefit_amount: 40
+
+- name: Case 13, in 2021 high wages are capped at the $667 maximum.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 20_000
+        ct_ui_second_high_quarter_wages: 18_000
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # ($20,000 + $18,000) / 2 = $19,000; / 26 = $730.77 -> $730, above the
+    # $667 maximum in force on January 1, 2021 (CT DOL: benefit years starting
+    # on or after October 4, 2020) -> $667.
+    ct_ui_weekly_benefit_amount: 667
+
+- name: Case 14, in 2021 low wages are raised to the $15 minimum.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 600
+        ct_ui_second_high_quarter_wages: 0
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # ($600 + $0) / 2 = $300; / 26 = $11.54 -> $11, below the $15 minimum
+    # (§ 31-231a(b)(1)) -> $15.
+    ct_ui_weekly_benefit_amount: 15
+
+- name: Case 15, in 2023 the cap is the $703 maximum in force on January 1.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 20_000
+        ct_ui_second_high_quarter_wages: 18_000
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # ($20,000 + $18,000) / 2 = $19,000; / 26 = $730.77 -> $730, above the
+    # $703 maximum in force on January 1, 2023 (from October 2, 2022) -> $703.
+    # CT DOL gives a claim effective on or after October 1, 2023 the $721
+    # maximum; a 2023 run reads January 1, so that claim gets $721 only in a
+    # 2024 run (Case 16).
+    ct_ui_weekly_benefit_amount: 703
+
+- name: Case 16, from 2024 the cap is the $721 maximum.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 20_000
+        ct_ui_second_high_quarter_wages: 18_000
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # $730, above the $721 maximum in force on January 1, 2024 (from
+    # October 1, 2023) -> $721.
+    ct_ui_weekly_benefit_amount: 721
