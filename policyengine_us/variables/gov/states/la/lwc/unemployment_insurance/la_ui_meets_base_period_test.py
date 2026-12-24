@@ -1,6 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states._ui_wage_records import (
+    reaches_multiple,
     ui_wage_record_fits,
+    whole_cents,
 )
 
 
@@ -32,8 +34,14 @@ class la_ui_meets_base_period_test(Variable):
         bpw = person("la_ui_base_period_wages", period)
         hqw = person("la_ui_high_quarter_wages", period)
         wage_record_fits = ui_wage_record_fits(bpw, hqw)
+        # Compare whole cents: float32 dollars can land on the wrong side of a limit.
+        bpw_cents = whole_cents(bpw)
         return (
             wage_record_fits
-            & (bpw >= p.eligibility.min_base_period_wages)
-            & (bpw >= p.eligibility.high_quarter_wage_multiplier * hqw)
+            & (bpw_cents >= p.eligibility.min_base_period_wages * 100)
+            & reaches_multiple(
+                bpw_cents,
+                p.eligibility.high_quarter_wage_multiplier,
+                whole_cents(hqw),
+            )
         )

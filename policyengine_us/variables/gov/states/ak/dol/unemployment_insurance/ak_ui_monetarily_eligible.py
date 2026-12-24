@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states._ui_wage_records import (
     ui_wage_record_fits,
+    whole_cents,
 )
 
 
@@ -53,7 +54,7 @@ class ak_ui_monetarily_eligible(Variable):
         )
         return (
             wage_record_fits
-            & (wages >= p.min_base_period_wages)
+            & (whole_cents(wages) >= p.min_base_period_wages * 100)
             & (quarters >= p.min_quarters)
             & (adjusted >= p.min_base_period_wages)
             & person("ak_ui_meets_requalifying_test", period)

@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
 
 
 class ny_ui_weekly_benefit_amount(Variable):
@@ -24,16 +25,18 @@ class ny_ui_weekly_benefit_amount(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ny.dol.unemployment_insurance.wba
-        high = person("ny_ui_high_quarter_wages", period)
-        second = person("ny_ui_second_high_quarter_wages", period)
         quarters = person("ny_ui_quarters_with_wages", period)
         # Convert once to integer cents so binary floating point cannot move a
-        # value across the statute's final whole-dollar floor.
-        high_cents = np.round(high * 100).astype(int)
-        second_cents = np.round(second * 100).astype(int)
-        low = high <= p.low_high_quarter_threshold
+        # value across a threshold or the statute's final whole-dollar floor.
+        high_cents = whole_cents(person("ny_ui_high_quarter_wages", period)).astype(int)
+        second_cents = whole_cents(
+            person("ny_ui_second_high_quarter_wages", period)
+        ).astype(int)
+        low = high_cents <= p.low_high_quarter_threshold * 100
         four_quarters = quarters == 4
-        two_or_three_standard = (~four_quarters) & (high > p.two_quarter_threshold)
+        two_or_three_standard = (~four_quarters) & (
+            high_cents > p.two_quarter_threshold * 100
+        )
         raw = where(
             low,
             high_cents // (p.low_remuneration_divisor * 100),
@@ -43,8 +46,6 @@ class ny_ui_weekly_benefit_amount(Variable):
                 high_cents // (p.standard_divisor * 100),
             ),
         )
-        floored = where(
-            high > p.low_high_quarter_threshold, max_(raw, p.formula_minimum), raw
-        )
+        floored = where(low, raw, max_(raw, p.formula_minimum))
         # Section 590(5)(a) lowers a non-whole-dollar result once, after computing the rate.
         return min_(floored, p.max_amount)

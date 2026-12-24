@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import (
+    reaches_multiple,
+    whole_cents,
+)
 
 
 class id_ui_monetarily_eligible(Variable):
@@ -22,13 +26,15 @@ class id_ui_monetarily_eligible(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.id.dol.unemployment_insurance.eligibility
-        high_quarter_wages = person("id_ui_high_quarter_wages", period)
-        base_period_wages = person("id_ui_base_period_wages", period)
+        # Compare whole cents: float32 dollars can land on the wrong side of a limit.
+        high_quarter_cents = whole_cents(person("id_ui_high_quarter_wages", period))
+        base_period_cents = whole_cents(person("id_ui_base_period_wages", period))
         return (
-            (high_quarter_wages >= p.minimum_high_quarter_wages)
-            & (
-                base_period_wages
-                >= p.base_period_high_quarter_multiplier * high_quarter_wages
+            (high_quarter_cents >= p.minimum_high_quarter_wages * 100)
+            & reaches_multiple(
+                base_period_cents,
+                p.base_period_high_quarter_multiplier,
+                high_quarter_cents,
             )
             & person("id_ui_meets_requalifying_test", period)
         )
