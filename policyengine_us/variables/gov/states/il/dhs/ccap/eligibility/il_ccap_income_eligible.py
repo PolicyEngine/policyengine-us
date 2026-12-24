@@ -26,10 +26,9 @@ class il_ccap_income_eligible(Variable):
         if p.published_limits.in_effect:
             fpg = spm_unit("il_ccap_fpg", period)
             smi = spm_unit("il_ccap_smi", period)
-            smi_limit = p.smi_rate * smi
             continuing_income_limit = where(
                 p.smi_rate > 0,
-                smi_limit,
+                p.smi_rate * smi,
                 p.redetermination_rate * fpg,
             )
         else:
@@ -48,8 +47,8 @@ class il_ccap_income_eligible(Variable):
             income_limit = np.floor(income_limit + 0.5)
             # Apply the federal applicant ceiling after rounding the Illinois
             # schedule so rounding cannot admit income above 85% of SMI.
-            if p.smi_rate > 0:
-                income_limit = where(
-                    enrolled_in_ccap, income_limit, min_(income_limit, smi_limit)
-                )
+            federal_limit = parameters(period).gov.hhs.ccdf.income_limit_smi * smi
+            income_limit = where(
+                enrolled_in_ccap, income_limit, min_(income_limit, federal_limit)
+            )
         return countable_income <= income_limit
