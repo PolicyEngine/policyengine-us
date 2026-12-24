@@ -1,3 +1,10 @@
+## [2.272.0] - 2026-12-24
+
+### Added
+
+- Apply Montana's requalifying wage test for a later unemployment insurance benefit year.
+
+
 ## [2.271.1] - 2026-12-24
 
 ### Fixed
