@@ -41,9 +41,10 @@ class dc_ui_monetarily_eligible(Variable):
     no quarter disappears, the total may fall by up to a dollar too little.
     Storing an amount above $131,072 can also put it off by some cents or more,
     and the checks allow for that. After amounts have grown, a claim that loses
-    a quarter with only a few cents in it can still be refused. These checks
-    catch entry errors. They are not in the law, and they do not catch every
-    record that could not happen.
+    a quarter with only a few cents in it, or keeps one with a single cent, can
+    still be refused. Entering the wages again for the new year avoids that.
+    These checks catch entry errors. They are not in the law, and they do not
+    catch every record that could not happen.
     """
 
     value_type = bool
