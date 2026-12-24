@@ -34,19 +34,23 @@ class la_general_relief_spouse_case(Variable):
         # Spouses who file separately each head their own tax unit, so no one
         # has the spouse role. Their marital unit identifies them.
         marital_unit = person.marital_unit
+        separated = person("is_separated", period)
         spouses_on_two_returns = (
             has_eligible_couple(marital_unit)
             & (marital_unit.min(tax_unit_id) != marital_unit.max(tax_unit_id))
-            & ~marital_unit.any(person("is_separated", period))
+            & ~marital_unit.any(separated)
         )
         # A caller can say a family is married without grouping the spouses.
-        # If all its tax unit heads and spouses are eligible, so is the couple.
+        # If everyone who files is eligible, so is the couple. This doesn't apply
+        # when someone has the spouse role, since their partner may live elsewhere.
         family = person.family
-        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        head = person("is_tax_unit_head", period)
+        spouse = person("is_tax_unit_spouse", period)
         whole_family_eligible = (
             married_family
             & (family.sum(eligible) >= 2)
-            & (family.sum(eligible) == family.sum(head_or_spouse))
+            & (family.sum(eligible) == family.sum(head))
+            & ~family.any(spouse | separated)
             & eligible_members_share_spm_unit(family)
         )
         # Read each couple only in the SPM unit where they live. Relatives in

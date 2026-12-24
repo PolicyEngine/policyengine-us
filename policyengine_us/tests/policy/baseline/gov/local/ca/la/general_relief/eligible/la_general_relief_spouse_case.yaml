@@ -447,3 +447,52 @@
     la_general_relief_net_income_limit: [775, 621]
     la_general_relief_base_amount: [375, 221]
     la_general_relief: [375, 221]
+
+- name: Spouse living apart is not paired with an adult child
+  period: 2026-06
+  input:
+    people:
+      head:
+        age: {2026: 40}
+      spouse:
+        age: {2026: 40}
+      adult_child:
+        age: {2026: 25}
+    marital_units:
+      couple:
+        members: [head, spouse]
+      child_marital_unit:
+        members: [adult_child]
+    families:
+      head_family:
+        members: [head]
+      spouse_family:
+        members: [spouse, adult_child]
+    tax_units:
+      couple_tax_unit:
+        members: [head, spouse]
+      child_tax_unit:
+        members: [adult_child]
+    spm_units:
+      head_home:
+        members: [head]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 8_160} # $680 per month
+      spouse_home:
+        members: [spouse, adult_child]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 8_160} # $680 per month
+    households:
+      head_household:
+        members: [head]
+        in_la: {2026: true}
+      spouse_household:
+        members: [spouse, adult_child]
+        in_la: {2026: true}
+  output:
+    # Neither home holds two spouses. $680 is over the $621 limit for one.
+    la_general_relief_spouse_case: [false, false]
+    la_general_relief_net_income_limit: [621, 621]
+    la_general_relief_eligible: [false, false]
+    la_general_relief_base_amount: [0, 0]
+    la_general_relief: [0, 0]
