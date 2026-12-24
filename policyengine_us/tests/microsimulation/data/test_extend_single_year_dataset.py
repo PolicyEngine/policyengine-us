@@ -447,6 +447,7 @@ class TestExtendSingleYearDataset:
         reports = {
             "wa_pte_reported_combined_disposable_income": 25_000.0,
             "wa_pte_assessor_approved_value": 200_000.0,
+            "wa_pte_reported_tier": 1,
         }
         for name, amount in reports.items():
             base_dataset.tax_unit[name] = amount

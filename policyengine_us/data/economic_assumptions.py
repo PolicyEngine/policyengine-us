@@ -45,10 +45,11 @@ _EXACT_YEAR_DERIVED_COLUMNS = ("medicaid_slcsp_relative_cost_index",)
 # Household inputs that hold only for the year whose file sets them.
 _EXACT_YEAR_HOUSEHOLD_INPUTS = ("projected_year_reweighted",)
 # Tax unit inputs reported for one claim year. A copy in a generated year
-# would read as a new report.
+# would read as a new report, or for the tier as a new assessor's decision.
 _EXACT_YEAR_TAX_UNIT_INPUTS = (
     "wa_pte_assessor_approved_value",
     "wa_pte_reported_combined_disposable_income",
+    "wa_pte_reported_tier",
 )
 
 # Core's population columns also have to survive taking a single year or
@@ -164,8 +165,8 @@ def extend_single_year_dataset(
     (which are dropped in generated years so they are recomputed rather than
     carried forward stale). ``projected_year_reweighted`` is also dropped in
     generated years: their weights are extended, not reweighted. So are the
-    income and frozen valuation reported for one Washington property tax claim
-    year, because a copied figure would read as a new report.
+    income, frozen valuation and tier entered for one Washington property tax
+    claim year, because a copy would read as a new report.
     """
     if system is None:
         from policyengine_us.system import system as _system

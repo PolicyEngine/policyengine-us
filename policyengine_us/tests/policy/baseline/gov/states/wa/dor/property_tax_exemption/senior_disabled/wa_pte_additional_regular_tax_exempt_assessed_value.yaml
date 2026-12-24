@@ -374,6 +374,62 @@
     # With no approved value, the exemption is $0.
     wa_pte_additional_regular_tax_exempt_assessed_value: 0
 
+# An entered tier stands for the county assessor's own decision. It replaces the
+# calculated tier, so it needs no income report. It counts only for its own year.
+- name: Tier 1 entered without an income report exempts 60 percent of the valuation.
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    state_code: WA
+    wa_pte_reported_tier: 1
+    wa_pte_assessor_approved_value: 200_000
+  output:
+    # $200,000 × 60% = $120,000, above the $60,000 floor.
+    wa_pte_additional_regular_tax_exempt_assessed_value: 120_000
+
+- name: Tier 2 entered without an income report exempts 35 percent of the valuation.
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    state_code: WA
+    wa_pte_reported_tier: 2
+    wa_pte_assessor_approved_value: 200_000
+  output:
+    # $200,000 × 35% = $70,000, which equals the cap.
+    wa_pte_additional_regular_tax_exempt_assessed_value: 70_000
+
+- name: A tier entered for 2024 collections doesn't count for 2025.
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    state_code: {2024: WA, 2025: WA}
+    county_fips: {2024: "53033", 2025: "53033"}
+    wa_pte_assessment_year_age: {2024: 61, 2025: 62}
+    wa_pte_owner_occupant: {2024: true, 2025: true}
+    wa_pte_reported_tier: {2024: 1}
+    wa_pte_assessor_approved_value: {2024: 200_000, 2025: 200_000}
+  output:
+    # The 2025 claim lacks only an income report, so its calculated tier is 0.
+    wa_pte_reported_tier: {2024: 1, 2025: 0}
+    wa_pte_additional_regular_tax_exempt_assessed_value:
+      2024: 120_000  # $200,000 × 60%
+      2025: 0
+
+- name: With no tier entered, a reported income of zero gives Tier 1.
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    state_code: WA
+    county_fips: "53033"
+    wa_pte_assessment_year_age: 61
+    wa_pte_owner_occupant: true
+    wa_pte_reported_combined_disposable_income: 0
+    wa_pte_assessor_approved_value: 200_000
+  output:
+    # $0 is within King County's $60,000 Tier 1 ceiling.
+    wa_pte_reported_tier: 1
+    wa_pte_additional_regular_tax_exempt_assessed_value: 120_000  # $200,000 × 60%
+
 - name: Age at the end of 2024 determines eligibility for 2025 collections.
   period: 2025
   absolute_error_margin: 0.01

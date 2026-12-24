@@ -52,6 +52,8 @@ class wa_pte_additional_regular_tax_exempt_assessed_value(Variable):
         )
         has_approved_value = np.isfinite(assessed_value) & (assessed_value >= 0)
         assessed_value = where(has_approved_value, assessed_value, 0)
+        # An entered tier is the assessor's decision and replaces the income
+        # report. A calculated tier is 0 without one.
         tier = tax_unit("wa_pte_reported_tier", period)
         return regular_exempt_assessed_value(
             assessed_value, tier, p.benefit, product=four_decimal_product
