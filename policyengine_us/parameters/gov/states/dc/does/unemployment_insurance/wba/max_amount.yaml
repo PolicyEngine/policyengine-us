@@ -1,0 +1,18 @@
+description: District of Columbia limits the weekly benefit amount to this amount under the Unemployment Insurance program.
+
+values:
+  2016-10-01: 425
+  2018-01-07: 432
+  2020-01-05: 444
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: District of Columbia UI maximum weekly benefit amount
+  reference:
+    - title: D.C. Code § 51-107(b)(2)-(3)
+      href: https://code.dccouncil.gov/us/dc/council/code/sections/51-107
+    - title: District of Columbia Department of Employment Services, Maximum Weekly Benefit Amount FAQs, effective January 7, 2018
+      href: https://does.dc.gov/sites/default/files/dc/sites/does/publication/attachments/MWBA%20FAQs_Effective%201-7-18_FINAL%20%28v2%29.pdf#page=1
+    - title: District of Columbia Department of Employment Services, UI Taxes
+      href: https://www.does.dc.gov/page/ui-taxes

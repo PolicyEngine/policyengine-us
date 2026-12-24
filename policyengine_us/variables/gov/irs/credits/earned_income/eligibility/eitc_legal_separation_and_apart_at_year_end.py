@@ -8,8 +8,8 @@ class eitc_legal_separation_and_apart_at_year_end(Variable):
     definition_period = YEAR
     default_value = False
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/32#d_2_B_iii_II",
-        "https://www.law.cornell.edu/uscode/text/26/121#d_3_C",
+        "https://uscode.house.gov/us/usc/t26/s32/#d-2-B-iii-II",
+        "https://uscode.house.gov/us/usc/t26/s121/#d-3-C",
     )
     documentation = """
     Whether the filer has a decree of separate maintenance, written

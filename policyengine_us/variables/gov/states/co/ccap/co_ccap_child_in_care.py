@@ -28,8 +28,6 @@ class co_ccap_child_in_care(Variable):
             | (person("childcare_attending_days_per_month", year) > 0)
         )
         expenses = add(
-            person,
-            year,
-            ["pre_subsidy_childcare_expenses", "after_school_expenses"],
+            person, period, ["co_ccap_childcare_charges", "after_school_expenses"]
         )
         return eligible & (has_schedule | (expenses > 0))

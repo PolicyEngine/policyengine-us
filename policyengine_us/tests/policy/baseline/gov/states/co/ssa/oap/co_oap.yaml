@@ -2,6 +2,7 @@
   # 9 CCR 2503-5 3.533(B): 952 - 100 = 852/month, or 10,224/year.
   period: 2023
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 1_200
     ssi: 0
@@ -13,6 +14,7 @@
   # or 9,024/year.
   period: 2023
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 0
     ssi: 2_400
@@ -22,6 +24,7 @@
 - name: Case 3, total countable income above the grant standard.
   period: 2023
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 6_000
     ssi: 6_000
@@ -31,6 +34,7 @@
 - name: Case 4, 2026 grant standard.
   period: 2026
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 0
     ssi: 0
@@ -43,6 +47,7 @@
   # 189 x 12 = 2,268.
   period: 2026
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 0
     ssi: 11_928
@@ -53,6 +58,7 @@
   # 1,032 - 843 = 189/month.
   period: 2026
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 10_116
     ssi: 0
@@ -63,6 +69,7 @@
   # 1,032 - 800 = 232/month, or 2,784/year.
   period: 2026
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 9_600
     ssi: 0
@@ -73,6 +80,7 @@
   # 1,032 - 1,031.50 = 0.50/month, raised to 189.
   period: 2026
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 12_378
     ssi: 0
@@ -85,6 +93,7 @@
   # grant to raise.
   period: 2026
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 6_000
     ssi: 6_384
@@ -94,6 +103,7 @@
 - name: Case 10, income above the grant standard gets no floor.
   period: 2026
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 13_200
     ssi: 0
@@ -105,6 +115,7 @@
   # requirement by total expenditures until the 2026 rule.
   period: 2025
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 12_000
     ssi: 0
@@ -116,6 +127,7 @@
   # 1,100 exceeds the standard, so nothing is paid. 6 x 189 = 1,134.
   period: 2026
   input:
+    state_code: CO
     co_oap_eligible: true
     ssi: 0
     co_oap_countable_income:
@@ -137,6 +149,7 @@
 - name: Case 13, an ineligible person gets nothing.
   period: 2026
   input:
+    state_code: CO
     co_oap_eligible: false
     co_oap_countable_income: 0
     ssi: 0
@@ -519,6 +532,7 @@
   # 12,383.9988 / 12 = 1,031.9999, the residue of an income of 1,032.
   period: 2026
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 12_383.9988
     ssi: 0
@@ -529,6 +543,7 @@
   # 12,383.94 / 12 = 1,031.995 leaves a grant of 0.005, raised to 189.
   period: 2026
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 12_383.94
     ssi: 0
