@@ -443,3 +443,78 @@
     ia_is_tax_exempt: false
     # ($23,000 - $17,350) × 3.8% - $60 = $154.70.
     ia_income_tax_before_refundable_credits: 154.70
+
+- name: A loss carry election bars both separate exemptions
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 40, employment_income: 8_000}
+      spouse: {age: 40, self_employment_income: -1_000}
+    tax_units:
+      return1: {members: [filer], filing_status: SEPARATE, tax_unit_itemizes: true, itemized_taxable_income_deductions: 1_000}
+      return2: {members: [spouse], filing_status: SEPARATE, ia_elects_to_carry_net_operating_loss: true}
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      household: {members: [filer, spouse], state_code: IA}
+  output:
+    # $8,000 - $1,000 = $7,000 is under $13,500, but the election bars both.
+    ia_is_tax_exempt: [false, false]
+    # ($8,000 - $1,000) × 3.8% - $40 = $226.
+    ia_income_tax_before_refundable_credits: [226, 0]
+
+- name: An out-of-state spouse's loss carry election counts
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 40, employment_income: 8_000}
+      spouse: {age: 40, self_employment_income: -1_000}
+    tax_units:
+      return1: {members: [filer], filing_status: SEPARATE, tax_unit_itemizes: true, itemized_taxable_income_deductions: 1_000}
+      return2: {members: [spouse], filing_status: SEPARATE, ia_elects_to_carry_net_operating_loss: true}
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      iowa: {members: [filer], state_code: IA}
+      illinois: {members: [spouse], state_code: IL}
+  output:
+    ia_is_tax_exempt: [false, false]
+    ia_income_tax_before_refundable_credits: [226, 0]
+
+- name: A nonfiling 65-year-old spouse brings in the senior limits
+  period: 2025
+  input:
+    people:
+      filer: {age: 64, employment_income: 20_000}
+      spouse: {age: 65}
+    tax_units:
+      filer_return:
+        members: [filer]
+        filing_status: SEPARATE
+        ia_nonfiling_spouse_modified_income: 0
+      nonfiler: {members: [spouse], filing_status: SINGLE}
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      household: {members: [filer, spouse], state_code: IA}
+  output:
+    # $20,000 <= $24,000 and $20,000 + $0 <= $32,000.
+    ia_is_tax_exempt: [true, true]
+    ia_income_tax_before_refundable_credits: [0, 0]
+
+- name: A separate filer reports a nonfiling spouse's loss carry election
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: IA
+    age: 66
+    filing_status: SEPARATE
+    employment_income: 23_000
+    ia_nonfiling_spouse_modified_income: -1_000
+    ia_elects_to_carry_net_operating_loss: true
+  output:
+    # ($23,000 - $17,350) × 3.8% - $60 = $154.70.
+    ia_is_tax_exempt: false
+    ia_income_tax_before_refundable_credits: 154.70

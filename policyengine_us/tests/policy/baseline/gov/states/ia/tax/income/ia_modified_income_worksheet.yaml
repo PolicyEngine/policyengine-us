@@ -160,3 +160,81 @@
     ia_modified_income_worksheet_taxable_income: 250
     ia_modified_income: 24_000
     ia_is_tax_exempt: true
+
+- name: An Iowa loss carryover lowers taxable income and is added back
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: IA
+    age: 65
+    employment_income: 25_000
+    ia_net_operating_loss_carryover: 1_100
+  output:
+    # $25,000 - $16,550 - $1,100 = $7,350.
+    ia_taxable_income_consolidated: 7_350
+    # $7,350 + $16,550 + $1,100 = $25,000, over the $24,000 senior limit.
+    ia_modified_income: 25_000
+    ia_is_tax_exempt: false
+
+- name: A 2024 lump sum counts in full
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: IA
+    age: 89
+    employment_income: 23_900
+    form_4972_lumpsum_distributions: 500
+  output:
+    # $23,900 + $500 = $24,400, over the $24,000 senior limit.
+    ia_modified_income: 24_400
+    ia_is_tax_exempt: false
+
+- name: A 2025 lump sum that Iowa exempts does not count
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: IA
+    age: 89
+    employment_income: 23_900
+    form_4972_lumpsum_distributions: 500
+  output:
+    # The recipient is 55 or older, so Iowa does not tax the $500.
+    ia_exempt_lump_sum_distributions: 500
+    ia_modified_income: 23_900
+    ia_is_tax_exempt: true
+
+- name: A 2025 lump sum that Iowa taxes still counts
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: IA
+    age: 40
+    employment_income: 8_900
+    form_4972_lumpsum_distributions: 200
+  output:
+    # $8,900 + $200 = $9,100, over the $9,000 limit.
+    ia_exempt_lump_sum_distributions: 0
+    ia_modified_income: 9_100
+    ia_is_tax_exempt: false
+
+- name: An out-of-state spouse's Iowa subtractions lower the couple's income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 66, employment_income: 20_000}
+      spouse: {age: 66, employment_income: 14_000, long_term_capital_gains: 3_000, ia_farm_capital_gain: 3_000, health_insurance_premiums: 2_000}
+    tax_units:
+      return1: {members: [filer], filing_status: SEPARATE}
+      return2: {members: [spouse], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      iowa: {members: [filer], state_code: IA}
+      illinois: {members: [spouse], state_code: IL}
+  output:
+    # Schedule 1 lines 15 and 16 take off $2,000 of premiums and $3,000 of
+    # farm gain: $17,000 - $5,000 = $12,000. $20,000 + $12,000 = $32,000.
+    ia_modified_income: [20_000, 12_000]
+    ia_is_tax_exempt: [true, false]
+    ia_income_tax_before_refundable_credits: [0, 0]

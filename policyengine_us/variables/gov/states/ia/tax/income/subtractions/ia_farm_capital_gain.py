@@ -21,4 +21,4 @@ class ia_farm_capital_gain(Variable):
         "https://revenue.iowa.gov/media/4394/download?inline=#page=7",
         "https://revenue.iowa.gov/media/4395/download?inline=#page=4",
     )
-    defined_for = StateCode.IA
+    defined_for = "ia_income_tax_base_applies"

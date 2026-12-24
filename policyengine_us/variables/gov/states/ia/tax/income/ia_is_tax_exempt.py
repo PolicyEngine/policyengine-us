@@ -22,6 +22,9 @@ class ia_is_tax_exempt(Variable):
         "https://www.legis.iowa.gov/docs/code/2026/422.pdf#page=7",
         # 422.5(3)(a) before the 2023 renumbering.
         "https://www.legis.iowa.gov/docs/code/2022/422.5.pdf#page=3",
+        # PDF pages 7-8: Iowa Admin. Code r. 701-301.5(11) and (13), which name
+        # separate filers from February 14, 2024.
+        "https://www.legis.iowa.gov/docs/iac/chapter/701.301.pdf#page=7",
     )
     defined_for = StateCode.IA
 
@@ -50,11 +53,13 @@ class ia_is_tax_exempt(Variable):
     def formula_2023(tax_unit, period, parameters):
         exempt = ia_is_tax_exempt.formula(tax_unit, period, parameters)
         separate, spouse = separate_filers(tax_unit, period)
-        income, individual_limit, combined_qualifies = separate_filer_income_limits(
+        # Iowa Code 422.5(2)(a) and (3)(a) also bar the couple when either spouse
+        # elects to carry a net operating loss.
+        income, individual_limit, couple_qualifies = separate_filer_income_limits(
             tax_unit, period, parameters, spouse
         )
         disqualified = tax_unit("ia_claimed_filer_income_disqualified", period)
         separate_exempt = (
-            combined_qualifies & (income <= individual_limit) & ~disqualified
+            couple_qualifies & (income <= individual_limit) & ~disqualified
         )
         return where(separate, separate_exempt, exempt)

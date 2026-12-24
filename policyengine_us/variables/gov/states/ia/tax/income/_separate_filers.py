@@ -1,13 +1,17 @@
 import numpy as np
 
 
-def separate_filers(tax_unit, period):
-    """Return the MFS mask and each filer's spouse return index, or their own."""
+def _separate_heads(tax_unit, period):
     filing_status = tax_unit("filing_status", period)
     separate = filing_status == filing_status.possible_values.SEPARATE
-    person = tax_unit.members
-    marital_unit = person.marital_unit
-    separate_head = person("is_tax_unit_head", period) & tax_unit.project(separate)
+    head = tax_unit.members("is_tax_unit_head", period)
+    return separate, head & tax_unit.project(separate)
+
+
+def separate_filers(tax_unit, period):
+    """Return the MFS mask and each filer's spouse return index, or their own."""
+    separate, separate_head = _separate_heads(tax_unit, period)
+    marital_unit = tax_unit.members.marital_unit
     person_return = tax_unit.members_entity_id
 
     # Pair heads of two distinct returns in the same two-person marital unit.
@@ -24,11 +28,40 @@ def separate_filers(tax_unit, period):
     return separate, spouse.astype(np.intp)
 
 
-def separate_filer_income_limits(tax_unit, period, parameters, spouse):
-    """Return own modified income, its limit, and whether combined income qualifies."""
-    p = parameters(period).gov.states.ia.tax.income.tax_exempt
+def older_spouse_age(tax_unit, period, spouse):
+    """Return the older spouse's age, counting a separate filer's spouse.
+
+    Iowa Code 422.5(3)(c) reads the age of either spouse, so a spouse in the
+    marital unit counts even without a separate return of their own.
+    """
     age = tax_unit("greater_age_head_spouse", period)
-    senior = np.maximum(age, age[spouse]) >= p.elderly_age
+    _, separate_head = _separate_heads(tax_unit, period)
+    person = tax_unit.members
+    couple_age = person.marital_unit.max(person("age", period))
+    marital_age = tax_unit.max(np.where(separate_head, couple_age, 0))
+    return np.maximum(np.maximum(age, age[spouse]), marital_age)
+
+
+def separate_filer_carries_loss(tax_unit, period):
+    """Return whether either spouse of a separate filer elects to carry a loss."""
+    separate, separate_head = _separate_heads(tax_unit, period)
+    person = tax_unit.members
+    elects = tax_unit("ia_elects_to_carry_net_operating_loss", period)
+    filer_elects = tax_unit.project(elects) & person(
+        "is_tax_unit_head_or_spouse", period
+    )
+    couple_elects = person.marital_unit.sum(filer_elects) > 0
+    return separate & (elects | tax_unit.any(separate_head & couple_elects))
+
+
+def separate_filer_income_limits(tax_unit, period, parameters, spouse):
+    """Return own modified income, its limit, and whether the couple qualifies.
+
+    The couple qualifies when combined income is within the limit and neither
+    spouse elects to carry a net operating loss.
+    """
+    p = parameters(period).gov.states.ia.tax.income.tax_exempt
+    senior = older_spouse_age(tax_unit, period, spouse) >= p.elderly_age
     limits = p.income_limit
     individual_limit = np.where(senior, limits.single_elderly, limits.single_nonelderly)
     combined_limit = np.where(senior, limits.other_elderly, limits.other_nonelderly)
@@ -38,4 +71,7 @@ def separate_filer_income_limits(tax_unit, period, parameters, spouse):
         income[spouse],
         tax_unit("ia_nonfiling_spouse_modified_income", period),
     )
-    return income, individual_limit, income + spouse_income <= combined_limit
+    couple_qualifies = (
+        income + spouse_income <= combined_limit
+    ) & ~separate_filer_carries_loss(tax_unit, period)
+    return income, individual_limit, couple_qualifies

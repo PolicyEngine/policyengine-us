@@ -21,6 +21,9 @@ class ia_reduced_tax(Variable):
         "https://www.legis.iowa.gov/docs/code/2022/422.5.pdf#page=3",
         # PDF pages 1-2
         "https://www.legis.iowa.gov/docs/code/2024/422.5.pdf#page=1",
+        # PDF pages 7-8: Iowa Admin. Code r. 701-301.5(11) and (13), which name
+        # separate filers from February 14, 2024.
+        "https://www.legis.iowa.gov/docs/iac/chapter/701.301.pdf#page=7",
     )
     defined_for = StateCode.IA
 
@@ -47,14 +50,16 @@ class ia_reduced_tax(Variable):
     def formula_2023(tax_unit, period, parameters):
         single_cap = ia_reduced_tax.formula(tax_unit, period, parameters)
         separate, spouse = separate_filers(tax_unit, period)
-        income, individual_limit, combined_qualifies = separate_filer_income_limits(
+        income, individual_limit, couple_qualifies = separate_filer_income_limits(
             tax_unit, period, parameters, spouse
         )
         disqualified = tax_unit("ia_claimed_filer_income_disqualified", period)
         # Iowa Code 422.5(2)(a) and (3)(a) protect the individual retention
-        # amount on separate returns when the couple meets the combined limit.
+        # amount on separate returns when the couple meets the combined limit
+        # and neither spouse elects to carry a net operating loss. Rule
+        # 701-301.5(11)b and (13)d gives separate filers the same reduction.
         return where(
-            separate & combined_qualifies & ~disqualified,
+            separate & couple_qualifies & ~disqualified,
             max_(0, income - individual_limit),
             single_cap,
         )

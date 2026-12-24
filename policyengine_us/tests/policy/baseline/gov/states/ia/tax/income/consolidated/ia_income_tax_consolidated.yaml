@@ -81,6 +81,6 @@
   output:
     # Regular tax is $2,000 × 3.8% + $13,500 × 3.8% = $76 + $513 = $589.
     # Both itemized deductions are added back. ($35,000 - $32,000) × 4.3% = $129.
-    # $76 < $129 < $589. Use the Iowa share, 57.1% × $129 = $73.66.
+    # $76 < $129 < $589. The Iowa share is $129 × 20/35 = $73.71.
     ia_regular_tax_consolidated: [76, 513]
-    ia_income_tax_consolidated: [73.66, 0]
+    ia_income_tax_consolidated: [73.71, 0]

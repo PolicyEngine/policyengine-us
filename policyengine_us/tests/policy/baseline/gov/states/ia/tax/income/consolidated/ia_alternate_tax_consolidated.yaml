@@ -34,10 +34,11 @@
       household: {members: [filer, spouse], state_code: IA}
   output:
     # ($35,000 - $32,000) × 4.3% = $129, below the $556.70 combined regular tax.
-    # $32,000 / $35,000 rounds to 91.4%. $129 × 91.4% = $117.91.
-    # The second return gets the $11.09 remainder, even with zero regular tax.
-    ia_alternate_tax_consolidated: [117.91, 11.09]
-    ia_income_tax_consolidated: [117.91, 11.09]
+    # $129 × $32,000 / $35,000 = $117.94.
+    # The second return gets $129 × $3,000 / $35,000 = $11.06, even with zero
+    # regular tax.
+    ia_alternate_tax_consolidated: [117.94, 11.06]
+    ia_income_tax_consolidated: [117.94, 11.06]
     ia_is_tax_exempt: [false, false]
 
 - name: Separate non-senior filers use the lower combined regular tax
@@ -77,9 +78,9 @@
       illinois: {members: [spouse], state_code: IL}
   output:
     # ($35,000 - $32,000) × 4.3% = $129 < $594.70 regular tax.
-    # $33,000 / $35,000 rounds to 94.3%; $129 × 94.3% = $121.65.
-    ia_alternate_tax_consolidated: [121.65, 7.35]
-    ia_income_tax_consolidated: [121.65, 0]
+    # $129 × $33,000 / $35,000 = $121.63.
+    ia_alternate_tax_consolidated: [121.63, 7.37]
+    ia_income_tax_consolidated: [121.63, 0]
 
 - name: Separate filers allocate alternate tax using signed modified income
   period: 2025
@@ -97,9 +98,66 @@
       household: {members: [filer, spouse], state_code: IA}
   output:
     # The spouse uses the loss this year. ($35,000 - $32,000) × 4.3% = $129.
-    # $40,000 / $35,000 rounds to 114.3%; $129 × 114.3% = $147.45.
-    # The spouse reports the remainder, $129 - $147.45 = -$18.45, on line 5.
-    ia_alternate_tax_consolidated: [147.45, -18.45]
-    ia_income_tax_consolidated: [147.45, -18.45]
-    # Line 12 floors the spouse's balance at zero. $147.45 - $60 = $87.45.
-    ia_income_tax_before_refundable_credits: [87.45, 0]
+    # $129 × $40,000 / $35,000 = $147.43.
+    # The spouse reports $129 × -$5,000 / $35,000 = -$18.43 on line 5.
+    ia_alternate_tax_consolidated: [147.43, -18.43]
+    ia_income_tax_consolidated: [147.43, -18.43]
+    # Line 12 floors the spouse's balance at zero. $147.43 - $60 = $87.43.
+    ia_income_tax_before_refundable_credits: [87.43, 0]
+
+- name: A loss carry election bars the alternate tax for both spouses
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 66, employment_income: 40_000}
+      spouse: {age: 66, self_employment_income: -5_000}
+    tax_units:
+      return1: {members: [filer], filing_status: SEPARATE}
+      return2: {members: [spouse], filing_status: SEPARATE, ia_elects_to_carry_net_operating_loss: true}
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      household: {members: [filer, spouse], state_code: IA}
+  output:
+    # Combined income is $35,000, over $32,000, but the election bars both.
+    ia_alternate_tax_eligible: [false, false]
+    # ($40,000 - $17,350) × 3.8% = $860.70, less $60 of credits.
+    ia_income_tax_consolidated: [860.70, 0]
+    ia_income_tax_before_refundable_credits: [800.70, 0]
+
+- name: A filer whose spouse files no return cannot use the alternate tax
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: IA
+    age: 66
+    filing_status: SEPARATE
+    employment_income: 33_000
+    ia_nonfiling_spouse_modified_income: 2_000
+  output:
+    # ($33,000 - $17,350) × 3.8% = $594.70, less $60 of credits.
+    ia_alternate_tax_consolidated: 0
+    ia_income_tax_consolidated: 594.70
+    ia_income_tax_before_refundable_credits: 534.70
+
+- name: Separate filers split the alternate tax by the unrounded income ratio
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 66, employment_income: 24_525}
+      spouse: {age: 66, employment_income: 25_475}
+    tax_units:
+      return1: {members: [filer], filing_status: SEPARATE, tax_unit_itemizes: true, itemized_taxable_income_deductions: 1_000}
+      return2: {members: [spouse], filing_status: SEPARATE, tax_unit_itemizes: true, itemized_taxable_income_deductions: 1_000}
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      iowa: {members: [filer], state_code: IA}
+      illinois: {members: [spouse], state_code: IL}
+  output:
+    # ($50,000 - $32,000) × 4.3% = $774, below $1,824 of regular tax.
+    # $774 × $24,525 / $50,000 = $379.65.
+    ia_alternate_tax_consolidated: [379.65, 394.35]
+    ia_income_tax_before_refundable_credits: [319.65, 0]
