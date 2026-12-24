@@ -1,0 +1,77 @@
+from itertools import product
+
+import numpy as np
+import pytest
+
+from policyengine_us.variables.gov.states._ui_wages_left import ui_wages_left_fit
+
+AMOUNTS = (0, 0.01, 0.02, 700, 1_500.25)
+
+
+def dollars(*values):
+    return np.array(values, dtype=np.float32)
+
+
+def fits(full, left, named, count):
+    """Whether two wage records, given as quarters in calendar order, fit."""
+    high, high_left = (sorted(r, reverse=True)[:named] for r in (full, left))
+    counts = [np.array([sum(q > 0 for q in r)]) for r in (full, left)] if count else ()
+    return ui_wages_left_fit(
+        dollars(sum(full)),
+        dollars(sum(left)),
+        tuple(dollars(q) for q in high),
+        tuple(dollars(q) for q in high_left),
+        *counts,
+    )[0]
+
+
+@pytest.mark.parametrize("named", [1, 2, 3])
+@pytest.mark.parametrize("count", [True, False])
+def test_every_record_that_taking_wages_out_gives_fits(named, count):
+    full = (1_500.25, 700, 0.02, 0.01)
+    for left in product(AMOUNTS, repeat=4):
+        if all(a <= b for a, b in zip(left, full)):
+            assert fits(full, left, named, count), left
+
+
+@pytest.mark.parametrize("factor", [1.0312, 1.0951, 1.3])
+def test_records_that_carry_over_with_rounding_fit(factor):
+    # Equal falls of $13,686.66 before the amounts grow.
+    full = [16_265.63, 18_729.34]
+    left = [2_578.97, 5_042.68]
+    high, total = (dollars(v * factor) for v in full)
+    high_left, total_left = (dollars(v * factor) for v in left)
+    two = np.array([2])
+    assert ui_wages_left_fit(total, total_left, (high,), (high_left,), two, two)[0]
+
+
+@pytest.mark.parametrize(
+    "high, total, quarters, high_left, total_left, quarters_left",
+    [
+        (5_000, 9_000, 3, 5_000.01, 9_000, 3),  # The highest quarter rises.
+        (5_000, 9_000, 3, 4_000, 9_000.01, 3),  # The total rises.
+        (5_000, 9_000, 2, 4_000, 7_000, 3),  # The count rises.
+        (5_000, 9_000, 3, 3_000, 7_000, 2),  # The lost quarter had no wages.
+        (5_000, 9_000, 3, 3_000, 7_001.01, 3),  # The other quarters rise.
+    ],
+)
+def test_records_that_taking_wages_out_cannot_give(
+    high, total, quarters, high_left, total_left, quarters_left
+):
+    assert not ui_wages_left_fit(
+        dollars(total),
+        dollars(total_left),
+        (dollars(high),),
+        (dollars(high_left),),
+        np.array([quarters]),
+        np.array([quarters_left]),
+    )[0]
+
+
+def test_second_highest_quarter_cannot_rise():
+    assert not ui_wages_left_fit(
+        dollars(9_000),
+        dollars(7_000),
+        (dollars(5_000), dollars(2_000)),
+        (dollars(3_000), dollars(2_000.01)),
+    )[0]
