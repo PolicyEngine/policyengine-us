@@ -12,8 +12,9 @@ class de_ui_gross_weekly_earnings(Variable):
     of less than full-time work" with wages payable below the weekly benefit
     amount plus the greater of $10 or 50% of it. A full-time week is not a week
     of unemployment and belongs neither here nor in weeks_unemployed. de_ui
-    says which weeks to count, including those of a claimant who keeps a
-    separate part-time job after losing a full-time one.
+    says which weeks to count. They include those of a claimant who keeps a
+    separate part-time job after losing a full-time one: enter the wages
+    payable from that job here.
 
     For a claim that continues past January 1, enter the new year's amount even
     if it has not changed. Left out, it grows with incomes.

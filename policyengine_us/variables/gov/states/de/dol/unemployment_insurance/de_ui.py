@@ -60,14 +60,14 @@ class de_ui(Variable):
       de_ui_second_high_quarter_wages_after_removal and
       de_ui_base_period_wages_after_removal. The wages left are not put to the
       10-times test again.
-    - Example, with 2026 amounts: a claim filed February 5, 2025, and a new one
-      filed February 10, 2026. The claimant was paid $13,000 in October to
-      December 2024, $5,000 from January 1 to February 4, 2025, a last paycheck
-      of $1,000 on February 7, 2025, and $4,000 from a new job in July to
-      September 2025. With all wages in, the weekly benefit amount is $19,000 /
-      46, or $413, and $4,000 is below 10 x $413 = $4,130. The $18,000 paid
-      before February 5, 2025 is lost. The $5,000 left gives $108 a week, up to
-      $2,500 in all.
+    - Example, with 2026 amounts: a claim filed February 5, 2025 on the regular
+      base period, and a new one filed February 10, 2026. The claimant was paid
+      $13,000 in October to December 2024, $5,000 from January 1 to February 4,
+      2025, a last paycheck of $1,000 on February 7, 2025, and $4,000 from a
+      new job in July to September 2025. With all wages in, the weekly benefit
+      amount is $19,000 / 46, or $413, and $4,000 is below 10 x $413 = $4,130.
+      The $18,000 paid before February 5, 2025 is lost. The $5,000 left gives
+      $108 a week, up to $2,500 in all.
     - A claimant who was paid in the earlier year and has no pay for work since
       it began: nothing is payable, whichever wages the claim rests on.
     - If a claimant falls short and the wages left are blank, the model takes
@@ -87,8 +87,15 @@ class de_ui(Variable):
     - Both base periods are counted back from the Sunday that began the benefit
       year (§ 3302(3) and (5); 19 DE Admin. Code 1202 § 6.1.1), but the wages
       are lost up to the day before the filing itself. In the example, the
-      earlier year began February 2, 2025. Its base period was October 2023 to
-      September 2024, so pay from October 1, 2024 to February 4, 2025 is lost.
+      earlier year began February 2, 2025. Its regular base period was October
+      2023 to September 2024, so pay from October 1, 2024 to February 4, 2025
+      is lost.
+    - If the regular base period held too few wages, the earlier claim rested
+      on the four latest completed quarters instead (§ 3302(3)). That base
+      period ended with the last quarter completed before its year began, so
+      less is lost: in the example, only pay from January 1 to February 4,
+      2025. The pay of October to December 2024 then stays, though the earlier
+      claim used it too. We found no rule that takes it out.
     - The dates matter near the end of a quarter. A claim filed Friday, January
       2, 2026 has a year that began December 28, 2025 and a base period that
       ended June 30, 2025, so pay from July 1, 2025 to January 1, 2026 is lost.
@@ -153,7 +160,9 @@ class de_ui(Variable):
       these three, so they are the model's choice.
     - Covered work: § 3315(6)a. defines wages for the whole of paragraph (6) as
       "wages for employment by employers", so the model counts only covered
-      work. § 3315(6)b. does not repeat the point.
+      work. § 3315(6)b. does not repeat the point. The same definition counts
+      an employer's wages only if it became a covered employer before the new
+      benefit year began.
     - Kinds of pay to count from a new job: gross pay, part-time work included,
       tips, commissions, bonuses, noncash pay, holiday pay, back pay awards and
       severance (§ 3302(27)), and pay above the yearly taxable limit, which
@@ -253,12 +262,13 @@ class de_ui(Variable):
     Maximum weekly benefit amount. The law fixes it by when the benefit year
     begins: $330 from January 1, 2004, $400 from June 30, 2019 and $450 from
     April 2, 2023, unchanged since. The model reads one amount for a whole
-    calendar year: $400 for all of 2019 and $450 for all of 2023. So claims
-    whose benefit year began before those dates get the later maximum when run
-    for that year. They can be paid too much. Their 10-times test is also too
-    high: at the maximum, new-job wages of $4,000.00 to $4,499.99 in a 2023
-    run, or $3,300.00 to $3,999.99 in a 2019 run, wrongly fall short. No other
-    amount has changed during a year since the model's start in 2004.
+    calendar year, the one in force for most of its days: $400 for all of 2019
+    and $450 for all of 2023. So claims whose benefit year began before those
+    dates get the later maximum when run for that year. They can be paid too
+    much. Their 10-times test is also too high: at the maximum, new-job wages
+    of $4,000.00 to $4,499.99 in a 2023 run, or $3,300.00 to $3,999.99 in a
+    2019 run, wrongly fall short. No other amount has changed during a year
+    since the model's start in 2004.
 
     weeks_unemployed counts only weeks of unemployment as § 3302(26) defines
     them: a week in which the claimant "performs no services and with respect
@@ -270,28 +280,31 @@ class de_ui(Variable):
       claimed week. The model uses the same earnings for every week claimed.
     - Count every other qualifying week. That includes a week after a layoff
       from a full-time job in which the claimant goes on working unchanged
-      hours at a separate part-time job (the Department's employer FAQs).
+      hours at a separate part-time job (the Department's employer FAQs). Enter
+      that job's weekly wages in de_ui_gross_weekly_earnings.
     - A cut in established part-time hours can also qualify. In C.A. No.
       S10A-05-003 (Del. Super. Ct. 2011) a part-time worker with his own small
       company was refused because he had done some work. The court reversed,
       because the full definition covers weeks of fewer hours than normal.
-    - Changing hours in an as-needed job do not qualify by themselves. 19 DE
-      Admin. Code 1202 § 22.1 defines a "partially unemployed individual" as
-      one "still employed by his or her employer but worked less than his or
-      her regular full-time hours because of the lack of full-time work". In
-      C.A. No. N23A-02-001 (Del. Super. Ct. 2023) a part-time worker paid by
+    - Changing hours in an as-needed job do not qualify by themselves. For the
+      partial claims of workers still attached to an employer, 19 DE Admin.
+      Code 1202 § 22.1 defines a "partially unemployed individual" as one
+      "still employed by his or her employer but worked less than his or her
+      regular full-time hours because of the lack of full-time work". In C.A.
+      No. N23A-02-001 (Del. Super. Ct. 2023) a part-time worker paid by
       commission, with no guaranteed hours, was refused partial benefits. The
       court affirmed, because without regular full-time hours she could not
       work less than them.
 
     Not modeled:
-    - The base period of the four latest completed quarters, for a claimant
-      with too few wages in the regular one (§ 3302(3)). A claimant whose wages
-      left are too low may qualify on it, but the model then pays nothing.
+    - The base period of the four latest completed quarters for the new claim,
+      when the regular one holds too few wages (§ 3302(3)). A claimant whose
+      wages left are too low may qualify on it, but the model then pays
+      nothing.
     - Non-monetary eligibility under § 3315(1) to (4), such as registration,
-      weekly claims, being able to work and seeking it, and reemployment
-      services; disqualifications (§ 3314); limits on seasonal work (§ 3316);
-      and school employees between terms (§ 3315(7)).
+      weekly claims, being able and available to work and seeking it, and
+      reemployment services; disqualifications (§ 3314); limits on seasonal
+      work (§ 3316); and school employees between terms (§ 3315(7)).
     - Offsets for pensions, annuities, disability pay and workers'
       compensation (§ 3313(p)), and for severance; and money withheld for child
       support and food stamps (§ 3313(q) and (r)). Severance still counts as

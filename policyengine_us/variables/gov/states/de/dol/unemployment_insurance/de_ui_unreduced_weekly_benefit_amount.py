@@ -23,8 +23,9 @@ class de_ui_unreduced_weekly_benefit_amount(Variable):
     The maximum depends on when the benefit year begins: $330 from January 1,
     2004 (§ 3313(k)), $400 from June 30, 2019 (82 Del. Laws c. 80 as enacted;
     the codified § 3313(s) reads July 1, 2019) and $450 from April 2, 2023
-    (§ 3313(t)). The model applies the $400 to all of 2019 and the $450 to all
-    of 2023. de_ui says which claims that gets wrong.
+    (§ 3313(t)). The model reads one maximum for a whole calendar year, the one
+    in force for most of its days: $400 for all of 2019 and $450 for all of
+    2023. de_ui says which claims that gets wrong.
     """
 
     value_type = float
