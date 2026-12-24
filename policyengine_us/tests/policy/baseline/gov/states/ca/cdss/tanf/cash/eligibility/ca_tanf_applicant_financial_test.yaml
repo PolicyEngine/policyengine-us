@@ -487,7 +487,7 @@
   # The disregard is $90 through June and $450 from July. The lower two earn under $450 a month,
   # so only January to June count: ($2,000.01 + $2,000.01) / 2 - 2 x 6 x $90 = $920.01.
   # $24,231.99 - 6 x $90 - 6 x $450 = $20,991.99. The total is $21,912.00 = 12 x $1,826.
-  # One worker's $2,000.01 / 2 - $540 = $460.005 has half a cent, so rounding each worker fails.
+  # One worker's $2,000.01 / 2 - $540 = $460.005 has half a cent, so rounding each worker would give $21,911.99.
   input:
     people:
       a_parent1: {age: 40, employment_income: 24_231.99, immigration_status: CITIZEN}
@@ -561,3 +561,96 @@
     ca_tanf_recipient_financial_test: [true, true]
     ca_tanf_financial_eligible: [true, true]
     ca_tanf: [2_575.99, 2_575.99]
+
+- name: Three Los Angeles workers in 2022, both splits of the same pay half a cent below
+  period: 2022
+  absolute_error_margin: 0.01
+  # $24,231.99 - $3,240 + ($2,000.00 + $2,000.01) / 2 - $1,080 = $21,911.995 < $21,912.
+  # $24,231.98 - $3,240 + ($2,000.01 + $2,000.02) / 2 - $1,080 = $21,911.995 < $21,912.
+  # Cash is 12 x $1,116 - ($28,232.00 - 12 x $550) / 2 = $2,576.
+  input:
+    people:
+      a_parent1: {age: 40, employment_income: 24_231.99, immigration_status: CITIZEN}
+      a_parent2: {age: 40, employment_income: 2_000.00, immigration_status: CITIZEN}
+      a_teen: {age: 17, employment_income: 2_000.01, immigration_status: CITIZEN}
+      a_child: {age: 5, immigration_status: CITIZEN}
+      b_parent1: {age: 40, employment_income: 24_231.98, immigration_status: CITIZEN}
+      b_parent2: {age: 40, employment_income: 2_000.01, immigration_status: CITIZEN}
+      b_teen: {age: 17, employment_income: 2_000.02, immigration_status: CITIZEN}
+      b_child: {age: 5, immigration_status: CITIZEN}
+    spm_units:
+      a_unit:
+        members: &half_a [a_parent1, a_parent2, a_teen, a_child]
+        is_tanf_enrolled: {2022-01: false}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 0
+      b_unit:
+        members: &half_b [b_parent1, b_parent2, b_teen, b_child]
+        is_tanf_enrolled: {2022-01: false}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 0
+    households:
+      a_home: {members: *half_a, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      b_home: {members: *half_b, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_income_limit: [21_912, 21_912]
+    ca_tanf_countable_income_applicant: [21_911.99, 21_911.99]
+    ca_tanf_applicant_financial_test: [true, true]
+    ca_tanf_recipient_financial_test: [true, true]
+    ca_tanf_financial_eligible: [true, true]
+    ca_tanf: [2_576, 2_576]
+
+- name: Five Los Angeles workers in 2026, one annual cent below MBSAC and exactly at it
+  period: 2026
+  absolute_error_margin: 0.004
+  # Pay is $13,030.41 + $24,705.23 + $6,223.51 + $25,456.73 + $6,255.62 = $75,671.50.
+  # $75,671.50 - 5 x 12 x $450 = $48,671.50. With $0.49 of unearned income the total is
+  # $48,671.99 < 12 x $4,056 = $48,672. With $0.50 it equals the limit and fails.
+  # Cash is 12 x $2,876 - (($75,671.50 - 12 x $600) / 2 + $0.49) = $275.76.
+  input:
+    people:
+      below_worker1: {age: 40, employment_income: 13_030.41, immigration_status: CITIZEN}
+      below_worker2: {age: 40, employment_income: 24_705.23, immigration_status: CITIZEN}
+      below_worker3: {age: 40, employment_income: 6_223.51, immigration_status: CITIZEN}
+      below_worker4: {age: 40, employment_income: 25_456.73, immigration_status: CITIZEN}
+      below_worker5: {age: 40, employment_income: 6_255.62, immigration_status: CITIZEN}
+      below_child1: {age: 5, immigration_status: CITIZEN}
+      below_child2: {age: 5, immigration_status: CITIZEN}
+      below_child3: {age: 5, immigration_status: CITIZEN}
+      below_child4: {age: 5, immigration_status: CITIZEN}
+      below_child5: {age: 5, immigration_status: CITIZEN}
+      at_worker1: {age: 40, employment_income: 13_030.41, immigration_status: CITIZEN}
+      at_worker2: {age: 40, employment_income: 24_705.23, immigration_status: CITIZEN}
+      at_worker3: {age: 40, employment_income: 6_223.51, immigration_status: CITIZEN}
+      at_worker4: {age: 40, employment_income: 25_456.73, immigration_status: CITIZEN}
+      at_worker5: {age: 40, employment_income: 6_255.62, immigration_status: CITIZEN}
+      at_child1: {age: 5, immigration_status: CITIZEN}
+      at_child2: {age: 5, immigration_status: CITIZEN}
+      at_child3: {age: 5, immigration_status: CITIZEN}
+      at_child4: {age: 5, immigration_status: CITIZEN}
+      at_child5: {age: 5, immigration_status: CITIZEN}
+    spm_units:
+      below_unit:
+        members: &five_below [below_worker1, below_worker2, below_worker3, below_worker4, below_worker5, below_child1, below_child2, below_child3, below_child4, below_child5]
+        is_tanf_enrolled: {2026-01: false}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 0.49
+      at_unit:
+        members: &five_at [at_worker1, at_worker2, at_worker3, at_worker4, at_worker5, at_child1, at_child2, at_child3, at_child4, at_child5]
+        is_tanf_enrolled: {2026-01: false}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 0.50
+    households:
+      below_home: {members: *five_below, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      at_home: {members: *five_at, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_income_limit: [48_672, 48_672]
+    ca_tanf_countable_income_applicant: [48_671.99, 48_672]
+    ca_tanf_applicant_financial_test: [true, false]
+    ca_tanf_recipient_financial_test: [true, true]
+    ca_tanf_financial_eligible: [true, false]
+    ca_tanf: [275.76, 0]
