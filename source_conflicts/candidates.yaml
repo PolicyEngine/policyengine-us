@@ -18265,11 +18265,26 @@ candidates:
 - id: us-oh:rss-couple-income-standard
   program: ssi-state-supplement
   years:
-    from: 2026
+    from: 2016
     type: calendar
-  question: Is an Ohio RSS couple's pooled countable income tested against the SSI couple rate that OAC 5160:1-5-01(E)(2)
-    cites, or against twice the $1,800 RSS income standard?
+  question: Which ceiling applies to pooled Ohio RSS couple income from January 2016, and how is the payment
+    calculated below it? Does the $2,600 couple standard continue after the July 2023 individual increase?
   sources:
+  - kind: guidance
+    citation: Ohio Medicaid Eligibility Procedure Letter 102, p. 1 (January 2016)
+    url: https://dam.assets.ohio.gov/image/upload/medicaid.ohio.gov/About%20Us/PoliciesGuidelines/MEPL/MEPL-ResidentialSupplementGuidelines.pdf#page=1
+  - kind: plan
+    citation: Ohio Medicaid state plan amendment OH-16-003, p. 4
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/OH/OH-16-003.pdf#page=4
+  - kind: regulation
+    citation: OAC 5160:1-5-01(E)(2) and (G)(1), effective December 14, 2020, pp. 3–4
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5160/1/5/5160%241-5-01_20201214.pdf#page=3
+  - kind: guidance
+    citation: Ohio Medicaid Eligibility Procedure Letter 175, p. 1 (July 2023)
+    url: https://dam.assets.ohio.gov/image/upload/medicaid.ohio.gov/About%20Us/PoliciesGuidelines/MEPL/MEPL-175.pdf#page=1
+  - kind: plan
+    citation: Ohio Medicaid state plan amendment OH-23-0028, pp. 13–14
+    url: https://www.medicaid.gov/sites/default/files/2023-10/OH-23-0028.pdf#page=13
   - kind: regulation
     citation: OAC 5160:1-5-01(B)(2), (E)(2) and (G)(1)
     url: https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-5-01
@@ -18281,7 +18296,10 @@ candidates:
       appropriate couple income standard as defined in rule 5160:1-3-03.5", which is "the current supplemental security
       income (SSI) benefit rate for a couple".
     other: 5160:1-5-01(B)(2) defines a single RSS income standard, the allowable fee plus the personal needs allowance
-      ($1,800), and the model applies it to each spouse.
+      ($1,300 through June 2023 and $1,800 from July 2023), and the model applies it to each spouse.
+      MEPL 102 gives a $2,600 couple standard from January 2016. MEPL 175 raises the individual standard
+      without specifying a couple amount. PR 11430 reports $2,600 in both plan amendments. Verify the plan
+      pages and whether this is an eligibility ceiling distinct from the grant calculation.
   example: 'Integration Case 1: both spouses are approved and their only income is $1,491 of SSI. The SSI couple
     standard leaves them at the standard and ineligible; twice the RSS standard pays each (3,600 - 1,491) / 2 =
     1,054.50.'
@@ -18292,8 +18310,12 @@ candidates:
     - policyengine_us/variables/gov/states/oh/dbh/rss/oh_rss.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10164
+    - https://github.com/PolicyEngine/policyengine-us/pull/11430
   state: unreviewed
-  note: The model compares pooled countable income with twice the RSS income standard (NOTE in oh_rss_countable_income.py);
+  note: At $2,600 pooled monthly countable income, each spouse receives $1,300 - $1,300 = $0 in June 2023
+    and $1,800 - $1,300 = $500 in July. Both a $2,600 ceiling and the $1,371 SSI couple rate exclude
+    that July payment. The model compares pooled countable income with twice the RSS income standard
+    (NOTE in oh_rss_countable_income.py);
     integration.yaml Cases 1 and 8 pin it. Read literally, (E)(2) makes a couple whose only income is SSI ineligible.
 - id: us-oh:rss-one-eligible-spouse-income-standard
   program: ssi-state-supplement
