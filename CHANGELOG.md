@@ -1,3 +1,10 @@
+## [2.273.3] - 2026-12-24
+
+### Fixed
+
+- Carry the Part D low-income subsidy into the next year for people the model finds eligible for a Medicare Savings Program in July through December.
+
+
 ## [2.273.2] - 2026-12-24
 
 ### Fixed
