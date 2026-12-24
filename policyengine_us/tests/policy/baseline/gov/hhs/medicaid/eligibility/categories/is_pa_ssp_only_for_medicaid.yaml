@@ -42,12 +42,15 @@
     state_code: PA
     age: 65
     ssi: 0
+    # The pension exhausts the independent supplement in every month.
+    # 12,600 / 12 - 20 = 1,030 > 1,016.10.
+    taxable_private_pension_income: 12_600
     pa_ssp: {2026-12: 0.01}
   output:
     # One payable month out of twelve is sufficient for the annual flag.
     is_pa_ssp_only_for_medicaid: true
 
-- name: PA reported SSI in January keeps the mandatory group
+- name: PA reported SSI in January excludes the SSP-only group
   period: 2026
   input:
     state_code: PA
@@ -57,5 +60,17 @@
     pa_ssp: {2026-01: 0.01, 2026-02: 0}
   output:
     # One reported SSI month makes this an SSI year despite the penny of SSP.
+    is_pa_ssp_only_for_medicaid: false
+
+- name: PA reported SSI throughout the year keeps the mandatory group
+  period: 2026
+  input:
+    state_code: PA
+    age: 65
+    ssi: 0
+    receives_ssi: true
+    pa_ssp: 12
+  output:
+    # A dollar of SSP each month accompanies reported federal SSI.
     is_pa_ssp_only_for_medicaid: false
     is_ssi_recipient_for_medicaid: true
