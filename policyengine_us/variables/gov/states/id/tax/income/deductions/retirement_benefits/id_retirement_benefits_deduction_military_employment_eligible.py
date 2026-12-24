@@ -81,11 +81,19 @@ class id_retirement_benefits_deduction_military_employment_eligible(Variable):
         p = parameters(
             period
         ).gov.states.id.tax.income.deductions.retirement_benefits.military.employment
-        employment_income = 0
+
+        # The simulation stores amounts in single precision, where adding
+        # sources can move an income at the threshold by a cent. Each source
+        # is rounded to the cent in double precision before adding.
+        def to_cents(amount):
+            return np.round(np.asarray(amount, dtype=np.float64), 2)
+
+        employment_income = 0.0
         for source in p.income_sources:
             employment_income = employment_income + max_(
-                0, add(person, period, [source])
+                0, to_cents(add(person, period, [source]))
             )
+        employment_income = to_cents(employment_income)
         employed = employment_income > 0
 
         # Federal gross income thresholds for the person's tax unit.
@@ -94,18 +102,15 @@ class id_retirement_benefits_deduction_military_employment_eligible(Variable):
                 person.tax_unit, period, parameters, ordinary_joint_amount=True
             )
         )
-        # Compared to the cent, as the federal test does.
         p_irs = parameters(period).gov.irs
         if p_irs.income.filing_requirement.standard_deduction_rule.applies:
             # Section 6012(f): gross income over the standard deduction, and
             # any gross income on a separate return.
-            requires_return = (
-                np.round(employment_income - standard_deduction_threshold, 2) > 0
-            )
+            requires_return = employment_income > to_cents(standard_deduction_threshold)
         else:
             # Section 6012(a)(1)(A) and (B): gross income of at least the
             # basic standard deduction plus the additions for age. A separate
             # return, or one whose standard deduction is zero under section
             # 63(c)(6), has no exception.
-            requires_return = np.round(employment_income - basic_threshold, 2) >= 0
+            requires_return = employment_income >= to_cents(basic_threshold)
         return p.in_effect & employed & requires_return

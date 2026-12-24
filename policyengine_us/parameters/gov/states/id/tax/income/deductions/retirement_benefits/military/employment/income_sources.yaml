@@ -9,8 +9,11 @@ values:
     # employer dependent care benefits.
     - irs_employment_income
     # The taxable part of those benefits: Form 2441 line 26 (Form 1040 line
-    # 1e) as taxable_dependent_care_benefits computes it, the W-2 box 10
-    # benefits less the excluded amount (line 25). Section 129(a)(1)
+    # 1e) as taxable_dependent_care_benefits computes it: line 15, the W-2
+    # box 10 benefits less amounts forfeited or carried forward (line 14),
+    # less the excluded amount (line 25). A supplied line 26,
+    # taxable_dependent_care_benefits_reported, replaces that amount.
+    # Section 129(a)(1)
     # excludes only dependent care assistance, which (e)(1) ties to
     # qualified expenses (line 16,
     # dependent_care_assistance_qualified_expenses); section 129(b) limits

@@ -961,3 +961,319 @@
     taxable_dependent_care_benefits: [0, 0]
     id_retirement_benefits_deduction_military_employment_eligible: [false, false]
     id_retirement_benefits_deduction: 0
+
+- name: 2025 income from three sources that adds up to exactly $33,100 does not meet the test.
+  period: 2025
+  input:
+    people:
+      a_retiree:
+        age: 45
+        employment_income: 39_409.17
+        pre_tax_health_insurance_premiums: 6_422.01
+        business_gross_income_reported: 37.92
+        farm_gross_income_reported: 74.92
+        military_retirement_pay: 30_000
+      a_spouse:
+        age: 66
+    tax_units:
+      a:
+        members: [a_retiree, a_spouse]
+        filing_status: JOINT
+    households:
+      a_household:
+        members: [a_retiree, a_spouse]
+        state_code: ID
+  output:
+    # $39,409.17 - $6,422.01 + $37.92 + $74.92
+    # = $33,100.00. The test needs over $33,100.
+    id_retirement_benefits_deduction_military_employment_eligible: [false, false]
+    id_retirement_benefits_deduction: [0]
+
+- name: 2025 income to the cent around $33,100, from three or five sources, for six couples in one run.
+  period: 2025
+  input:
+    people:
+      a_retiree:
+        age: 45
+        employment_income: 39_409.17
+        pre_tax_health_insurance_premiums: 6_422.01
+        business_gross_income_reported: 37.92
+        farm_gross_income_reported: 74.92
+        military_retirement_pay: 30_000
+      a_spouse:
+        age: 66
+      b_retiree:
+        age: 45
+        employment_income: 34_278.66
+        pre_tax_health_insurance_premiums: 1_331.24
+        taxable_dependent_care_benefits_reported: 39.26
+        business_gross_income_reported: 18.28
+        farm_gross_income_reported: 29.62
+        foreign_earned_income_exclusion_gross_person_reported: 65.42
+        military_retirement_pay: 30_000
+      b_spouse:
+        age: 66
+      c_retiree:
+        age: 45
+        employment_income: 39_409.18
+        pre_tax_health_insurance_premiums: 6_422.01
+        business_gross_income_reported: 37.92
+        farm_gross_income_reported: 74.92
+        military_retirement_pay: 30_000
+      c_spouse:
+        age: 66
+      d_retiree:
+        age: 45
+        employment_income: 39_409.16
+        pre_tax_health_insurance_premiums: 6_422.01
+        business_gross_income_reported: 37.92
+        farm_gross_income_reported: 74.92
+        military_retirement_pay: 30_000
+      d_spouse:
+        age: 66
+      e_retiree:
+        age: 45
+        employment_income: 34_278.67
+        pre_tax_health_insurance_premiums: 1_331.24
+        taxable_dependent_care_benefits_reported: 39.26
+        business_gross_income_reported: 18.28
+        farm_gross_income_reported: 29.62
+        foreign_earned_income_exclusion_gross_person_reported: 65.42
+        military_retirement_pay: 30_000
+      e_spouse:
+        age: 66
+      f_retiree:
+        age: 45
+        employment_income: 34_278.65
+        pre_tax_health_insurance_premiums: 1_331.24
+        taxable_dependent_care_benefits_reported: 39.26
+        business_gross_income_reported: 18.28
+        farm_gross_income_reported: 29.62
+        foreign_earned_income_exclusion_gross_person_reported: 65.42
+        military_retirement_pay: 30_000
+      f_spouse:
+        age: 66
+    tax_units:
+      a:
+        members: [a_retiree, a_spouse]
+        filing_status: JOINT
+      b:
+        members: [b_retiree, b_spouse]
+        filing_status: JOINT
+      c:
+        members: [c_retiree, c_spouse]
+        filing_status: JOINT
+      d:
+        members: [d_retiree, d_spouse]
+        filing_status: JOINT
+      e:
+        members: [e_retiree, e_spouse]
+        filing_status: JOINT
+      f:
+        members: [f_retiree, f_spouse]
+        filing_status: JOINT
+    households:
+      a_household:
+        members: [a_retiree, a_spouse]
+        state_code: ID
+      b_household:
+        members: [b_retiree, b_spouse]
+        state_code: ID
+      c_household:
+        members: [c_retiree, c_spouse]
+        state_code: ID
+      d_household:
+        members: [d_retiree, d_spouse]
+        state_code: ID
+      e_household:
+        members: [e_retiree, e_spouse]
+        state_code: ID
+      f_household:
+        members: [f_retiree, f_spouse]
+        state_code: ID
+  output:
+    # A, C and D: $39,409.17 - $6,422.01 + $37.92 + $74.92
+    # = $33,100.00, then a cent more and a cent less of wages.
+    # B, E and F: $34,278.66 - $1,331.24 + $39.26 + $18.28 + $29.62 + $65.42
+    # = $33,100.00, then a cent more and a cent less of wages.
+    # The test needs over $33,100.
+    id_retirement_benefits_deduction_military_employment_eligible: [false, false, false, false, true, false, false, false, true, false, false, false]
+    id_retirement_benefits_deduction: [0, 0, 30_000, 0, 30_000, 0]
+
+- name: 2026 income from three sources that adds up to exactly $33,850 meets the test.
+  period: 2026
+  input:
+    people:
+      a_retiree:
+        age: 45
+        employment_income: 40_009.58
+        pre_tax_health_insurance_premiums: 6_235.99
+        business_gross_income_reported: 29.58
+        farm_gross_income_reported: 46.83
+        military_retirement_pay: 30_000
+      a_spouse:
+        age: 66
+    tax_units:
+      a:
+        members: [a_retiree, a_spouse]
+        filing_status: JOINT
+    households:
+      a_household:
+        members: [a_retiree, a_spouse]
+        state_code: ID
+  output:
+    # $40,009.58 - $6,235.99 + $29.58 + $46.83
+    # = $33,850.00. The test needs at least $33,850.
+    id_retirement_benefits_deduction_military_employment_eligible: [true, false]
+    id_retirement_benefits_deduction: [30_000]
+
+- name: 2026 income to the cent around $33,850, from three or five sources, for six couples in one run.
+  period: 2026
+  input:
+    people:
+      a_retiree:
+        age: 45
+        employment_income: 40_009.58
+        pre_tax_health_insurance_premiums: 6_235.99
+        business_gross_income_reported: 29.58
+        farm_gross_income_reported: 46.83
+        military_retirement_pay: 30_000
+      a_spouse:
+        age: 66
+      b_retiree:
+        age: 45
+        employment_income: 38_711.63
+        pre_tax_health_insurance_premiums: 5_019.16
+        taxable_dependent_care_benefits_reported: 37.65
+        business_gross_income_reported: 17.99
+        farm_gross_income_reported: 18.15
+        foreign_earned_income_exclusion_gross_person_reported: 83.74
+        military_retirement_pay: 30_000
+      b_spouse:
+        age: 66
+      c_retiree:
+        age: 45
+        employment_income: 40_009.59
+        pre_tax_health_insurance_premiums: 6_235.99
+        business_gross_income_reported: 29.58
+        farm_gross_income_reported: 46.83
+        military_retirement_pay: 30_000
+      c_spouse:
+        age: 66
+      d_retiree:
+        age: 45
+        employment_income: 40_009.57
+        pre_tax_health_insurance_premiums: 6_235.99
+        business_gross_income_reported: 29.58
+        farm_gross_income_reported: 46.83
+        military_retirement_pay: 30_000
+      d_spouse:
+        age: 66
+      e_retiree:
+        age: 45
+        employment_income: 38_711.64
+        pre_tax_health_insurance_premiums: 5_019.16
+        taxable_dependent_care_benefits_reported: 37.65
+        business_gross_income_reported: 17.99
+        farm_gross_income_reported: 18.15
+        foreign_earned_income_exclusion_gross_person_reported: 83.74
+        military_retirement_pay: 30_000
+      e_spouse:
+        age: 66
+      f_retiree:
+        age: 45
+        employment_income: 38_711.62
+        pre_tax_health_insurance_premiums: 5_019.16
+        taxable_dependent_care_benefits_reported: 37.65
+        business_gross_income_reported: 17.99
+        farm_gross_income_reported: 18.15
+        foreign_earned_income_exclusion_gross_person_reported: 83.74
+        military_retirement_pay: 30_000
+      f_spouse:
+        age: 66
+    tax_units:
+      a:
+        members: [a_retiree, a_spouse]
+        filing_status: JOINT
+      b:
+        members: [b_retiree, b_spouse]
+        filing_status: JOINT
+      c:
+        members: [c_retiree, c_spouse]
+        filing_status: JOINT
+      d:
+        members: [d_retiree, d_spouse]
+        filing_status: JOINT
+      e:
+        members: [e_retiree, e_spouse]
+        filing_status: JOINT
+      f:
+        members: [f_retiree, f_spouse]
+        filing_status: JOINT
+    households:
+      a_household:
+        members: [a_retiree, a_spouse]
+        state_code: ID
+      b_household:
+        members: [b_retiree, b_spouse]
+        state_code: ID
+      c_household:
+        members: [c_retiree, c_spouse]
+        state_code: ID
+      d_household:
+        members: [d_retiree, d_spouse]
+        state_code: ID
+      e_household:
+        members: [e_retiree, e_spouse]
+        state_code: ID
+      f_household:
+        members: [f_retiree, f_spouse]
+        state_code: ID
+  output:
+    # A, C and D: $40,009.58 - $6,235.99 + $29.58 + $46.83
+    # = $33,850.00, then a cent more and a cent less of wages.
+    # B, E and F: $38,711.63 - $5,019.16 + $37.65 + $17.99 + $18.15 + $83.74
+    # = $33,850.00, then a cent more and a cent less of wages.
+    # The test needs at least $33,850.
+    id_retirement_benefits_deduction_military_employment_eligible: [true, false, true, false, true, false, false, false, true, false, false, false]
+    id_retirement_benefits_deduction: [30_000, 30_000, 30_000, 0, 30_000, 0]
+
+- name: 2025 excluded foreign wages entered only for a joint return count for neither spouse.
+  period: 2025
+  input:
+    people:
+      a_retiree:
+        age: 45
+        employment_income: 20_000
+        military_retirement_pay: 30_000
+      a_spouse:
+        age: 43
+      b_retiree:
+        age: 45
+        employment_income: 20_000
+        foreign_earned_income_exclusion_gross_person_reported: 20_000
+        military_retirement_pay: 30_000
+      b_spouse:
+        age: 43
+    tax_units:
+      a:
+        members: [a_retiree, a_spouse]
+        filing_status: JOINT
+        foreign_earned_income_exclusion_amount: 20_000
+      b:
+        members: [b_retiree, b_spouse]
+        filing_status: JOINT
+        foreign_earned_income_exclusion_amount: 20_000
+    households:
+      a_household:
+        members: [a_retiree, a_spouse]
+        state_code: ID
+      b_household:
+        members: [b_retiree, b_spouse]
+        state_code: ID
+  output:
+    # A: $20,000 of income from employment, under $31,500.
+    # B: $20,000 + the retiree's own $20,000 = $40,000.
+    foreign_earned_income_exclusion_gross_person: [0, 0, 20_000, 0]
+    id_retirement_benefits_deduction_military_employment_eligible: [false, false, true, false]
+    id_retirement_benefits_deduction: [0, 30_000]
