@@ -36383,6 +36383,7 @@ candidates:
     code:
     - policyengine_us/variables/household/demographic/person/is_qualifying_child_of_another_taxpayer.py
     - policyengine_us/variables/gov/irs/credits/earned_income/eligibility/eitc_demographic_eligible.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13037
   state: unreviewed
-  note: The statute doesn't say whether a person who needn't file is a "taxpayer" here, so the model follows the IRS's reading. It applies the exception only when dependent_claimant_filing_exception is entered as true. PolicyEngine has recorded no ruling.
+  note: The statute doesn't say whether a person who needn't file is a "taxpayer" here, so the model follows the IRS's reading. It applies the exception only when dependent_claimant_filing_exception is entered as true. Only the 2025 edition of Publication 596 was read for this entry. The editions for 2015 to 2024 were not, and the model applies the exception in those years too. PolicyEngine has recorded no ruling.
