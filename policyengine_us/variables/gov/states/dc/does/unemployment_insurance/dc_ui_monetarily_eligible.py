@@ -4,10 +4,7 @@ from policyengine_us.variables.gov.states._ui_wage_records import (
     ui_wage_record_fits,
     whole_cents,
 )
-from policyengine_us.variables.gov.states._ui_wages_left import (
-    ROUNDING_ALLOWANCE_CENTS,
-    ui_wages_left_fit,
-)
+from policyengine_us.variables.gov.states._ui_wages_left import ui_wages_left_fit
 
 
 class dc_ui_monetarily_eligible(Variable):
@@ -36,13 +33,11 @@ class dc_ui_monetarily_eligible(Variable):
       than in the full record.
     - The total must fall by at least as much as the highest quarter does, and
       by a cent more for each quarter that disappears.
-    The model rounds amounts that grow into a later year, each on its own. So
-    the wages left may be up to a dollar too much for their quarters, and, if
-    no quarter disappears, the total may fall by up to a dollar too little.
-    Storing an amount above $131,072 can also put it off by some cents or more,
-    and the checks allow for that. After amounts have grown, a claim that loses
-    a quarter with only a few cents in it, or keeps one with a single cent, can
-    still be refused. Entering the wages again for the new year avoids that.
+    The model stores each amount on its own, and again when it grows into a
+    later year. The checks allow for the most that this can put the amounts
+    off. That is less than a cent for low wages, and more as wages rise. So a
+    real claim passes, unless incomes fell and some quarters held only a cent
+    or a few.
     These checks catch entry errors. They are not in the law, and they do not
     catch every record that could not happen.
     """
@@ -79,15 +74,8 @@ class dc_ui_monetarily_eligible(Variable):
             p.eligibility.base_period_wages_multiplier,
             whole_cents(high_quarter_for_test),
         )
-        # Equal quarters can add up to a few cents less than a total that was rounded
-        # as it grew. So the record check takes off up to a dollar of the excess.
-        total_left_cents = whole_cents(total_left)
-        checked_total_cents = max_(
-            min_(total_left_cents, quarters_left * whole_cents(high_left)),
-            total_left_cents - ROUNDING_ALLOWANCE_CENTS,
-        )
         wages_left_are_possible = ui_wage_record_fits(
-            checked_total_cents / 100, high_left, quarters_with_wages=quarters_left
+            total_left, high_left, quarters_with_wages=quarters_left
         ) & ui_wages_left_fit(
             total, total_left, (high,), (high_left,), quarters, quarters_left
         )
