@@ -1,0 +1,14 @@
+description: New Mexico rounds weekly hours of care to the nearest whole hour before assigning a Child Care Assistance Program service unit.
+values:
+  2023-08-01: false
+  2025-11-04: true
+
+metadata:
+  unit: bool
+  period: month
+  label: New Mexico CCAP weekly hours rounding
+  reference:
+    - title: 8.9.3.17(E)-(F) NMAC, Hours of care (effective November 4, 2025)
+      href: https://www.nmececd.org/wp-content/uploads/2025/11/8.9.3_integrated_FULL-TEXT.pdf#page=16
+    - title: 8.9.3.19(E)-(F) NMAC, Hours of care (effective September 9, 2026)
+      href: https://prod-rf-lambda.rtssaas.com/PublicFiles/d89c47bd0d70402dba89b03a22bda6d1/b0e207a9-a1a3-412d-9660-0a6e925f6f25/8.9.3.pdf#page=18

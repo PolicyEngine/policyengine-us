@@ -1,10 +1,11 @@
 # NM CCAP service unit classification by average weekly hours of care
 # (rate flyer definitions; rates/service_unit/hours.yaml).
-# Bracket boundaries:
+# August 2023 schedule through the November 2025 monthly snapshot:
 #   0-7 hours/week   -> PART_TIME_3 (25%)
 #   8-29 hours/week  -> PART_TIME_1 (75%)
 #   30+ hours/week   -> FULL_TIME   (100%)
-# PART_TIME_2 (split custody, 50%) is not derivable from hours alone and is
+# From December 2025, rounded hours of 8-28 are PART_TIME_1 and 29+ are FULL_TIME.
+# PART_TIME_2 (split custody) is not derivable from hours alone and is
 # reachable only via explicit input, so it never appears from this bracket.
 
 - name: Case 1, seven or fewer hours is part time three.
@@ -130,3 +131,25 @@
     nm_ccap_service_unit:
       2025-11: PART_TIME_1
       2025-12: FULL_TIME
+
+- name: Case 9, round weekly hours before classifying care under both amended schedules.
+  period: 2026-10
+  input:
+    people:
+      below: {childcare_hours_per_week: {2025: 28.49, 2026: 28.49}}
+      half: {childcare_hours_per_week: {2025: 28.50, 2026: 28.50}}
+      above: {childcare_hours_per_week: {2025: 28.51, 2026: 28.51}}
+      low: {childcare_hours_per_week: {2025: 7.49, 2026: 7.49}}
+      middle: {childcare_hours_per_week: {2025: 7.50, 2026: 7.50}}
+      high: {childcare_hours_per_week: {2025: 7.51, 2026: 7.51}}
+    households:
+      household:
+        members: [below, half, above, low, middle, high]
+        state_code: {2025: NM, 2026: NM}
+  output:
+    # 8.9.3.17(E)-(F) and 8.9.3.19(E)-(F). Round halves up to get
+    # 28, 29, 29, 7, 8 and 8. The November snapshot still uses raw hours.
+    nm_ccap_service_unit:
+      2025-11: [PART_TIME_1, PART_TIME_1, PART_TIME_1, PART_TIME_3, PART_TIME_3, PART_TIME_3]
+      2025-12: [PART_TIME_1, FULL_TIME, FULL_TIME, PART_TIME_3, PART_TIME_1, PART_TIME_1]
+      2026-10: [PART_TIME_1, FULL_TIME, FULL_TIME, PART_TIME_3, PART_TIME_1, PART_TIME_1]

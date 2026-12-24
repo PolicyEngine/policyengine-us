@@ -32,4 +32,7 @@ class nm_ccap_service_unit(Variable):
         # with period.this_year so it is not auto-divided to a monthly value.
         hours = person("childcare_hours_per_week", period.this_year)
         p = parameters(period).gov.states.nm.ececd.ccap.rates.service_unit
+        if p.round_hours:
+            # Nearest whole hour, with half hours rounded up.
+            hours = np.floor(hours + 0.5)
         return p.hours.calc(hours)

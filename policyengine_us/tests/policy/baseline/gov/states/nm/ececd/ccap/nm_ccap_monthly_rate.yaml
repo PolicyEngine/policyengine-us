@@ -725,3 +725,19 @@
     # 8.9.3.17(G), (J), pp. 16-17. September 1 precedes September 9.
     # Each prior full-time rate x 1, with no supplement.
     nm_ccap_monthly_rate: [914, 998, 998, 1_129, 1_219]
+
+- name: Case 35, fractional hours qualify for the full two-star center rate.
+  period: 2026-10
+  input:
+    people:
+      first: {age: {2026: 3}, childcare_hours_per_week: {2026: 28.6}}
+      second: {age: {2026: 3}, childcare_hours_per_week: {2026: 28.75}}
+    households:
+      household:
+        members: [first, second]
+        state_code: {2026: NM}
+  output:
+    # Both round to 29 hours. Two-star center preschool full time = $735 x 1.
+    nm_ccap_monthly_rate:
+      2026-01: [735, 735]
+      2026-10: [735, 735]
