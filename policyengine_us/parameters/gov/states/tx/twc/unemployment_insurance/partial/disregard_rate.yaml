@@ -1,0 +1,14 @@
+description: Texas disregards this share of the weekly benefit amount from weekly earnings, subject to a minimum disregard, under the Unemployment Insurance program.
+
+values:
+  1993-09-01: 0.25
+
+metadata:
+  unit: /1
+  period: week
+  label: Texas UI partial benefit earnings disregard rate
+  reference:
+    - title: Tex. Labor Code § 207.003(b)(1)
+      href: https://tcss.legis.texas.gov/resources/LA/htm/LA.207.htm#207.003
+    - title: TWC Calculate and Report Earnings
+      href: https://www.twc.texas.gov/files/jobseekers/calculate-report-earnings-twc.pdf#page=4

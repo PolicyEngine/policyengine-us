@@ -1,0 +1,21 @@
+description: Hawaii requires a claimant with an earlier benefit year to be paid at least this multiple of the new weekly benefit amount, for covered work done since that year began, before receiving benefits in a later one under the Unemployment Insurance program.
+
+values:
+  # Dated from the start of the HRS §383-29(a)(5) regime that 1991 Act 68
+  # began, for benefit years beginning after January 4, 1992. The requirement
+  # is older: 1990 Act 88, approved May 24, 1990, added it.
+  1992-01-05: 5
+
+metadata:
+  unit: /1
+  period: year
+  label: Hawaii UI requalifying wage multiple of the new weekly benefit amount
+  reference:
+    - title: HRS §383-29(a)(5)
+      href: https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0029.htm
+    - title: 1991 Hawaii Session Laws, Act 68, section 5, HRS §383-29(a)(5)
+      href: https://data.capitol.hawaii.gov/sessions/sessionlaws/Years/SLH1991/SLH1991_Act68.pdf#page=7
+    - title: 1990 Hawaii Session Laws, Act 88, section 1, HRS §383-29(a)(5)
+      href: https://data.capitol.hawaii.gov/sessions/sessionlaws/Years/SLH1990/SLH1990_Act88.pdf#page=2
+    - title: 2025 Hawaii Session Laws, Act 214, section 2, HRS §383-29(a)(5)
+      href: https://data.capitol.hawaii.gov/sessions/sessionlaws/Years/SLH2025/SLH2025_Act214.pdf#page=3

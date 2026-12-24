@@ -8,12 +8,18 @@ class ca_tanf_maximum_payment(Variable):
     unit = USD
     definition_period = YEAR
     defined_for = StateCode.CA
-    reference = "https://cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACLs/2024/24-55.pdf#page=7"
+    reference = (
+        "https://cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACLs/2024/24-55.pdf#page=7",
+        "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/23EAS.pdf#page=20",
+    )
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ca.cdss.tanf.cash.monthly_payment
-        unit_size = spm_unit("spm_unit_size", period)
-        au_size = min_(unit_size, p.max_au_size)
+        # Per MPP 82-832.1(d), SSI/SSP recipients are excluded from the AU.
+        # NOTE: a unit with no AU members is ineligible (ca_tanf_eligible), so
+        # the lookup is floored at one person to keep the table index valid.
+        unit_size = spm_unit("ca_tanf_assistance_unit_size", period)
+        au_size = max_(min_(unit_size, p.max_au_size), 1)
         region1 = spm_unit.household("ca_tanf_region1", period)
         exempt = spm_unit("ca_tanf_exempt", period)
         # Indexing on exempt_name works, but not a similar string for region.

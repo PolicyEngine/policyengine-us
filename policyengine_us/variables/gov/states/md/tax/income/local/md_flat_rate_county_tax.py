@@ -23,13 +23,18 @@ class md_flat_rate_county_tax(Variable):
         # non-MD path already falls back to the same default county.
         safe_county = where(in_md & (county != "UNKNOWN"), county, "ALLEGANY_COUNTY_MD")
 
-        p = parameters(period).gov.local.md.flat_rate
-        flat_rate = p[safe_county]
+        p = parameters(period).gov.local.md
+        flat_rate = p.flat_rate[safe_county]
 
-        # Progressive counties should not use flat rate
+        # Progressive counties should not use flat rate. Montgomery County's
+        # graduated schedule replaces its flat rate once it has nonzero rates.
         is_anne_arundel = county == "ANNE_ARUNDEL_COUNTY_MD"
         is_frederick = county == "FREDERICK_COUNTY_MD"
-        is_progressive_county = is_anne_arundel | is_frederick
+        montgomery_is_graduated = any(p.montgomery_county.tax.income.rates.rates)
+        is_montgomery = county == "MONTGOMERY_COUNTY_MD"
+        is_progressive_county = (
+            is_anne_arundel | is_frederick | (is_montgomery & montgomery_is_graduated)
+        )
 
         flat_rate_tax = flat_rate * taxable_income
 

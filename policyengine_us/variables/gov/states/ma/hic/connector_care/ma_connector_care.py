@@ -13,6 +13,8 @@ class ma_connector_care(Variable):
         "https://www.mahealthconnector.org/wp-content/uploads/amended-956CMR12.00.pdf#page=4",
         "https://www.mahealthconnector.org/wp-content/uploads/amended-956CMR12.00.pdf#page=5",
         "https://www.mahealthconnector.org/wp-content/uploads/amended-956CMR12.00.pdf#page=6",
+        # PDF pages 1-2: 2025 Plan Types and per-person premiums.
+        "https://betterhealthconnector.com/wp-content/uploads/ConnectorCare-Overview-2025.pdf#page=1",
         "https://www.mahealthconnector.org/wp-content/uploads/ConnectorCare-Overview-2026.pdf#page=1",
         "https://www.mahealthconnector.org/wp-content/uploads/ConnectorCare-Overview-2026.pdf#page=2",
         # The Health Connector uses the 2025 guidelines for plan year 2026 and
