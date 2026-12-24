@@ -1,14 +1,11 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states._ui_wage_records import (
+    _sum_test,
     reaches_multiple,
     ui_wage_record_fits,
     whole_cents,
 )
-from policyengine_us.variables.gov.states._ui_wages_left import (
-    ROUNDING_ALLOWANCE_CENTS,
-    storage_error_cents,
-    ui_wages_left_fit,
-)
+from policyengine_us.variables.gov.states._ui_wages_left import ui_wages_left_fit
 from policyengine_us.variables.gov.states.nd.jsnd.unemployment_insurance._unbounded_weekly_amount import (
     nd_ui_unbounded_weekly_amount,
 )
@@ -52,13 +49,11 @@ class nd_ui_monetarily_eligible(Variable):
     out.
 
     The fourth quarter is the total less the other three, so the rounding of
-    each amount adds up in it.
-    - The checks allow it a dollar for amounts that grew into a later year, plus
-      the most that single precision can put each amount off when it is above
-      $131,072.
-    - A quarter that is gone needs a cent, less that storage error. So the model
-      can still refuse a real claim whose amounts grew into a later year and
-      that lost a quarter of only a few cents.
+    each amount adds up in it. The checks allow for the most that storing the
+    amounts can put them off, before and after they grow into a later year. That
+    is less than a cent for low wages, and more as wages rise. So a real claim
+    passes, unless incomes fell and a quarter that is gone held only a cent or a
+    few.
 
     The 1.5-times test has no allowance. When a total is above $131,072, a
     claimant within a few cents of the line can land on either side of it: a
@@ -92,7 +87,6 @@ class nd_ui_monetarily_eligible(Variable):
         wba = person("nd_ui_weekly_benefit_amount", period)
         raw_wba = nd_ui_unbounded_weekly_amount(high, second, third, p.wba.divisor)
         high_cents = whole_cents(high)
-        second_cents = whole_cents(second)
         third_cents = whole_cents(third)
         total_cents = whole_cents(total)
         meets_multiplier = reaches_multiple(
@@ -100,23 +94,16 @@ class nd_ui_monetarily_eligible(Variable):
         )
         # Check the entries of a claimant who falls short: whether the wages left, which
         # are then the wages used, are a real record and can come from the full one.
-        fourth_cents = total_cents - high_cents - second_cents - third_cents
-        most_in_fourth = where(quarters == 4, third_cents, 0)
-        fourth_error = ROUNDING_ALLOWANCE_CENTS + storage_error_cents(
-            total, high, second, third
-        )
-        # Equal quarters can add up to a cent less than a total that was rounded as it
-        # grew. ui_wage_record_fits would refuse that, so give it no more than they add
-        # up to. The limits on the fourth quarter refuse a total further over than that
-        # allowance.
-        capped_total = min_(total_cents, quarters * high_cents) / 100
+        # What the three highest quarters leave of the total is the fourth quarter: from
+        # a cent to the third quarter's wages if there are four, and nothing if not.
+        has_fourth = quarters == 4
+        at_most_zero = _sum_test({"b": total, "h": high, "s": second, "t": third})
         wages_left_fit = (
-            ui_wage_record_fits(capped_total, high, quarters_with_wages=quarters)
+            ui_wage_record_fits(total, high, second, quarters_with_wages=quarters)
             & where(quarters >= 3, third_cents > 0, third_cents == 0)
-            & (second_cents <= high_cents)
-            & (third_cents <= second_cents)
-            & (fourth_cents >= -fourth_error)
-            & (fourth_cents <= most_in_fourth + fourth_error)
+            & (third_cents <= whole_cents(second))
+            & at_most_zero(extra_quarters=has_fourth, h=1, s=1, t=1, b=-1)
+            & at_most_zero(b=1, h=-1, s=-1, t=-1 - has_fourth.astype(int))
             & ui_wages_left_fit(
                 person("nd_ui_base_period_wages", period),
                 total,
