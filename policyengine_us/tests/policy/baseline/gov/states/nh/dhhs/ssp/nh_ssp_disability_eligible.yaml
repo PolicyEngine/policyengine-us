@@ -60,3 +60,108 @@
     # The separate blindness route passes with $20,400 / 12 = $1,700.
     nh_ssp_eligible:
       2026-08: [true, false, true]
+
+- name: A section 1619(a) recipient above SGA retains disability and counts special cash SSI.
+  period: 2026
+  input:
+    people:
+      recipient:
+        age: 40
+        employment_income: 20_400
+        meets_ssi_disability_criteria: true
+        is_permanently_and_totally_disabled: true
+        ssi_section_1619a_continuing_recipient: true
+      applicant:
+        age: 40
+        employment_income: 20_400
+        meets_ssi_disability_criteria: true
+        is_permanently_and_totally_disabled: true
+        ssi_section_1619a_continuing_recipient: false
+    households:
+      continuing:
+        members: [recipient]
+        state_code: NH
+      initial:
+        members: [applicant]
+        state_code: NH
+  output:
+    # $20,400 / 12 = $1,700 > $1,690. Only the initial applicant fails.
+    nh_ssp_disability_eligible: [true, false]
+    nh_ssp_eligible:
+      2026-08: [true, false]
+    # 20 CFR 416.261: $994 - ($1,700 - $20 - $65) / 2 = $186.50.
+    ssi:
+      2026-08: [186.50, 0]
+    # He-W 654.04(c): $1,700 - $20 - $30 - $130.05 FICA - $13
+    # = $1,506.95 before adding the recipient's $186.50 SSI.
+    nh_ssp_countable_income:
+      2026-08: [1_693.45, 1_506.95]
+
+- name: The state disability override and supplied special cash SSI yield the three-person grant.
+  period: 2026-08
+  input:
+    people:
+      recipient:
+        age:
+          2026: 40
+        employment_income:
+          2026: 20_400
+        meets_ssi_disability_criteria:
+          2026: true
+        is_permanently_and_totally_disabled:
+          2026: true
+        nh_ssp_disability_eligible:
+          2026: true
+        nh_ssp_has_essential_person: true
+        # $994 - ($1,700 - $20 - $65) / 2 = $186.50.
+        ssi: 186.50
+      spouse:
+        age:
+          2026: 40
+      caregiver:
+        age:
+          2026: 40
+    marital_units:
+      couple:
+        members: [recipient, spouse]
+      caregiver_unit:
+        members: [caregiver]
+    households:
+      home:
+        members: [recipient, spouse, caregiver]
+        state_code:
+          2026: NH
+  output:
+    nh_ssp_eligible: [true, false, false]
+    # $1,700 - $20 - $30 - $130.05 FICA - $25 + $186.50 = $1,681.45.
+    nh_ssp_countable_income: [1_681.45, 1_681.45, 0]
+    # He-W 670.03(a): $1,976 - $1,681.45 = $294.55, rounded to $295.
+    nh_ssp: [295, 0, 0]
+
+- name: Initial applicants one cent below, at and one cent above monthly SGA.
+  period: 2026
+  input:
+    people:
+      below:
+        age: 40
+        employment_income: 20_279.88
+        meets_ssi_disability_criteria: true
+        is_permanently_and_totally_disabled: true
+      equal:
+        age: 40
+        employment_income: 20_280
+        meets_ssi_disability_criteria: true
+        is_permanently_and_totally_disabled: true
+      above:
+        age: 40
+        employment_income: 20_280.12
+        meets_ssi_disability_criteria: true
+        is_permanently_and_totally_disabled: true
+    households:
+      home:
+        members: [below, equal, above]
+        state_code: NH
+  output:
+    # Annual wages / 12 = $1,689.99, $1,690 and $1,690.01.
+    # Only the last exceeds the 2026 nonblind guideline.
+    nh_ssp_disability_eligible: [true, true, false]
