@@ -346,6 +346,209 @@
     # Each is at or below $2,000. Two legal parents count the full $3,000.
     ms_tanf_resources_eligible: [true, true, true, true, false]
 
+- name: Property of a pregnant adult outside the case does not count by default.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      ssi_parent: {age: 32, is_pregnant: true, receives_ssi: true}
+      child: {age: 5, is_tax_unit_dependent: true}
+      parent_with_stepparent: {age: 30, own_children_in_household: 1}
+      stepparent: {age: 32, own_children_in_household: 0, is_pregnant: true}
+      stepchild: {age: 5, is_tax_unit_dependent: true}
+      parent_with_partner: {age: 30}
+      child_with_partner: {age: 5, is_tax_unit_dependent: true}
+      unrelated_partner: {age: 28, is_pregnant: true}
+      pregnant_parent: {age: 30, is_pregnant: true}
+      child_of_pregnant_parent: {age: 5, is_tax_unit_dependent: true}
+      alone: {age: 28, is_pregnant: true}
+    spm_units:
+      ssi: {members: [parent, ssi_parent, child]}
+      step: {members: [parent_with_stepparent, stepparent, stepchild]}
+      partner: {members: [parent_with_partner, child_with_partner, unrelated_partner]}
+      pregnant_parent: {members: [pregnant_parent, child_of_pregnant_parent]}
+      alone: {members: [alone]}
+    tax_units:
+      ssi: {members: [parent, ssi_parent, child]}
+      step: {members: [parent_with_stepparent, stepparent, stepchild]}
+      partner: {members: [parent_with_partner, child_with_partner]}
+      unrelated_partner: {members: [unrelated_partner]}
+      pregnant_parent: {members: [pregnant_parent, child_of_pregnant_parent]}
+      alone: {members: [alone]}
+    marital_units:
+      parent: {members: [parent, ssi_parent]}
+      child: {members: [child]}
+      parent_with_stepparent: {members: [parent_with_stepparent, stepparent]}
+      stepchild: {members: [stepchild]}
+      parent_with_partner: {members: [parent_with_partner]}
+      child_with_partner: {members: [child_with_partner]}
+      unrelated_partner: {members: [unrelated_partner]}
+      pregnant_parent: {members: [pregnant_parent]}
+      child_of_pregnant_parent: {members: [child_of_pregnant_parent]}
+      alone: {members: [alone]}
+    households:
+      ssi:
+        members: [parent, ssi_parent, child]
+        state_code: MS
+        household_other_real_estate_equity: {2026: 3_000}
+      step:
+        members: [parent_with_stepparent, stepparent, stepchild]
+        state_code: MS
+        household_other_real_estate_equity: {2026: 3_000}
+      partner:
+        members: [parent_with_partner, child_with_partner, unrelated_partner]
+        state_code: MS
+        household_other_real_estate_equity: {2026: 3_000}
+      pregnant_parent:
+        members: [pregnant_parent, child_of_pregnant_parent]
+        state_code: MS
+        household_other_real_estate_equity: {2026: 3_000}
+      alone:
+        members: [alone]
+        state_code: MS
+        household_other_real_estate_equity: {2026: 3_000}
+  output:
+    # If the pregnant adult owns the $3,000, the family counts $0 when she
+    # receives SSI (PDF p. 421, item 5) or is unrelated (PDF p. 403, item 8), and
+    # at most $1,500 when she is a stepparent (PDF pp. 402-403, item 5). A
+    # pregnant parent, and a pregnant woman without a child, count the full
+    # $3,000. The model pays for the whole SPM unit: $200 + $36 + $24 = $260.
+    ms_tanf_resources_eligible: [true, true, true, false, false]
+    ms_tanf: [260, 260, 260, 0, 0]
+
+- name: Property of a grandmother with an own-child count does not count by default.
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 62, own_children_in_household: 1}
+      daughter: {age: 30, is_tax_unit_dependent: true, own_children_in_household: 1}
+      grandchild: {age: 5, is_tax_unit_dependent: true}
+      grandmother_of_pregnant: {age: 62}
+      pregnant_daughter: {age: 30, is_tax_unit_dependent: true, is_pregnant: true}
+      her_grandchild: {age: 5, is_tax_unit_dependent: true}
+      mixed_grandmother: {age: 62, person_id: 11, own_children_in_household: 1}
+      mixed_daughter: {age: 30, is_tax_unit_dependent: true, person_id: 12}
+      linked_grandchild: {age: 14, is_tax_unit_dependent: true, person_id: 13, parent_1_id: 12}
+      unlinked_grandchild: {age: 5, is_tax_unit_dependent: true, person_id: 14}
+      named_grandmother: {age: 50, person_id: 21}
+      linked_daughter: {age: 30, is_tax_unit_dependent: true, person_id: 22, parent_1_id: 21, own_children_in_household: 1}
+      grandchild_without_link: {age: 5, is_tax_unit_dependent: true, person_id: 23}
+    spm_units:
+      counts: {members: [grandmother, daughter, grandchild]}
+      pregnant_daughter: {members: [grandmother_of_pregnant, pregnant_daughter, her_grandchild]}
+      mixed: {members: [mixed_grandmother, mixed_daughter, linked_grandchild, unlinked_grandchild]}
+      named: {members: [named_grandmother, linked_daughter, grandchild_without_link]}
+    tax_units:
+      counts: {members: [grandmother, daughter, grandchild]}
+      pregnant_daughter: {members: [grandmother_of_pregnant, pregnant_daughter, her_grandchild]}
+      mixed: {members: [mixed_grandmother, mixed_daughter, linked_grandchild, unlinked_grandchild]}
+      named: {members: [named_grandmother, linked_daughter, grandchild_without_link]}
+    marital_units:
+      grandmother: {members: [grandmother]}
+      daughter: {members: [daughter]}
+      grandchild: {members: [grandchild]}
+      grandmother_of_pregnant: {members: [grandmother_of_pregnant]}
+      pregnant_daughter: {members: [pregnant_daughter]}
+      her_grandchild: {members: [her_grandchild]}
+      mixed_grandmother: {members: [mixed_grandmother]}
+      mixed_daughter: {members: [mixed_daughter]}
+      linked_grandchild: {members: [linked_grandchild]}
+      unlinked_grandchild: {members: [unlinked_grandchild]}
+      named_grandmother: {members: [named_grandmother]}
+      linked_daughter: {members: [linked_daughter]}
+      grandchild_without_link: {members: [grandchild_without_link]}
+    households:
+      counts:
+        members: [grandmother, daughter, grandchild]
+        state_code: MS
+        household_other_real_estate_equity: {2026: 3_000}
+      pregnant_daughter:
+        members: [grandmother_of_pregnant, pregnant_daughter, her_grandchild]
+        state_code: MS
+        household_other_real_estate_equity: {2026: 3_000}
+      mixed:
+        members: [mixed_grandmother, mixed_daughter, linked_grandchild, unlinked_grandchild]
+        state_code: MS
+        household_other_real_estate_equity: {2026: 3_000}
+      named:
+        members: [named_grandmother, linked_daughter, grandchild_without_link]
+        state_code: MS
+        household_other_real_estate_equity: {2026: 3_000}
+  output:
+    # The grandmother can own the $3,000 and be left out of the case (PDF p.
+    # 421, item 7). The model pays for the whole SPM unit: $260 for three
+    # people and $284 for four.
+    ms_tanf_resources_eligible: [true, true, true, true]
+    ms_tanf: [260, 260, 284, 260]
+
+- name: Property of a legal parent counts whatever the ages and other parent ids.
+  period: 2026-01
+  input:
+    people:
+      parent_of_minor: {age: 45}
+      pregnant_minor: {age: 17, is_tax_unit_dependent: true, is_pregnant: true}
+      parent_of_student: {age: 45}
+      pregnant_student: {age: 18, is_tax_unit_dependent: true, is_pregnant: true, is_in_secondary_school: true}
+      sibling: {age: 10, is_tax_unit_dependent: true}
+      older_parent: {age: 58, person_id: 31}
+      child_of_older_parent: {age: 5, is_tax_unit_dependent: true, person_id: 32, parent_1_id: 31}
+      mother: {age: 52}
+      minor_mother: {age: 17, is_tax_unit_dependent: true}
+      baby: {age: 0, is_tax_unit_dependent: true}
+      parent_with_absent_parent: {age: 30, person_id: 41, parent_1_id: 99}
+      child: {age: 5, is_tax_unit_dependent: true, person_id: 42}
+    spm_units:
+      minor: {members: [parent_of_minor, pregnant_minor]}
+      student: {members: [parent_of_student, pregnant_student, sibling]}
+      older_parent: {members: [older_parent, child_of_older_parent]}
+      three_generations: {members: [mother, minor_mother, baby]}
+      absent: {members: [parent_with_absent_parent, child]}
+    tax_units:
+      minor: {members: [parent_of_minor, pregnant_minor]}
+      student: {members: [parent_of_student, pregnant_student, sibling]}
+      older_parent: {members: [older_parent, child_of_older_parent]}
+      three_generations: {members: [mother, minor_mother, baby]}
+      absent: {members: [parent_with_absent_parent, child]}
+    marital_units:
+      parent_of_minor: {members: [parent_of_minor]}
+      pregnant_minor: {members: [pregnant_minor]}
+      parent_of_student: {members: [parent_of_student]}
+      pregnant_student: {members: [pregnant_student]}
+      sibling: {members: [sibling]}
+      older_parent: {members: [older_parent]}
+      child_of_older_parent: {members: [child_of_older_parent]}
+      mother: {members: [mother]}
+      minor_mother: {members: [minor_mother]}
+      baby: {members: [baby]}
+      parent_with_absent_parent: {members: [parent_with_absent_parent]}
+      child: {members: [child]}
+    households:
+      minor:
+        members: [parent_of_minor, pregnant_minor]
+        state_code: MS
+        household_other_real_estate_equity: {2026: 3_000}
+      student:
+        members: [parent_of_student, pregnant_student, sibling]
+        state_code: MS
+        household_other_real_estate_equity: {2026: 3_000}
+      older_parent:
+        members: [older_parent, child_of_older_parent]
+        state_code: MS
+        household_other_real_estate_equity: {2026: 3_000}
+      three_generations:
+        members: [mother, minor_mother, baby]
+        state_code: MS
+        household_other_real_estate_equity: {2026: 3_000}
+      absent:
+        members: [parent_with_absent_parent, child]
+        state_code: MS
+        household_other_real_estate_equity: {2026: 3_000}
+  output:
+    # Every adult is the legal parent of a minor in the home (PDF p. 112), so
+    # $3,000 is over the $2,000 limit (PDF p. 420).
+    ms_tanf_resources_eligible: [false, false, false, false, false]
+    ms_tanf: [0, 0, 0, 0, 0]
+
 - name: Property counts from July 2019, when every family's resources are evaluated.
   period: 2019-06
   input:

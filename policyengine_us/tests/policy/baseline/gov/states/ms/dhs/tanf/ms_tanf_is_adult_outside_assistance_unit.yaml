@@ -135,6 +135,236 @@
   output:
     ms_tanf_is_adult_outside_assistance_unit: [false, false, false, false, true]
 
+- name: Pregnancy does not bring an adult into the case when there is a child.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      ssi_parent: {age: 32, is_pregnant: true, receives_ssi: true}
+      child: {age: 5, is_tax_unit_dependent: true}
+      parent_with_stepparent: {age: 30, own_children_in_household: 1}
+      stepparent: {age: 32, own_children_in_household: 0, is_pregnant: true}
+      stepchild: {age: 5, is_tax_unit_dependent: true}
+      parent_with_partner: {age: 30}
+      child_with_partner: {age: 5, is_tax_unit_dependent: true}
+      unrelated_partner: {age: 28, is_pregnant: true}
+      pregnant_parent: {age: 30, is_pregnant: true}
+      child_of_pregnant_parent: {age: 5, is_tax_unit_dependent: true}
+      linked_parent: {age: 32, person_id: 1}
+      linked_pregnant_parent: {age: 30, is_pregnant: true, person_id: 2}
+      linked_child: {age: 5, is_tax_unit_dependent: true, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    spm_units:
+      ssi: {members: [parent, ssi_parent, child]}
+      step: {members: [parent_with_stepparent, stepparent, stepchild]}
+      partner: {members: [parent_with_partner, child_with_partner, unrelated_partner]}
+      pregnant_parent: {members: [pregnant_parent, child_of_pregnant_parent]}
+      linked: {members: [linked_parent, linked_pregnant_parent, linked_child]}
+    tax_units:
+      ssi: {members: [parent, ssi_parent, child]}
+      step: {members: [parent_with_stepparent, stepparent, stepchild]}
+      partner: {members: [parent_with_partner, child_with_partner]}
+      unrelated_partner: {members: [unrelated_partner]}
+      pregnant_parent: {members: [pregnant_parent, child_of_pregnant_parent]}
+      linked: {members: [linked_parent, linked_pregnant_parent, linked_child]}
+    marital_units:
+      parent: {members: [parent, ssi_parent]}
+      child: {members: [child]}
+      parent_with_stepparent: {members: [parent_with_stepparent, stepparent]}
+      stepchild: {members: [stepchild]}
+      parent_with_partner: {members: [parent_with_partner]}
+      child_with_partner: {members: [child_with_partner]}
+      unrelated_partner: {members: [unrelated_partner]}
+      pregnant_parent: {members: [pregnant_parent]}
+      child_of_pregnant_parent: {members: [child_of_pregnant_parent]}
+      linked_parent: {members: [linked_parent, linked_pregnant_parent]}
+      linked_child: {members: [linked_child]}
+    households:
+      ssi: {members: [parent, ssi_parent, child], state_code: MS}
+      step: {members: [parent_with_stepparent, stepparent, stepchild], state_code: MS}
+      partner: {members: [parent_with_partner, child_with_partner, unrelated_partner], state_code: MS}
+      pregnant_parent: {members: [pregnant_parent, child_of_pregnant_parent], state_code: MS}
+      linked: {members: [linked_parent, linked_pregnant_parent, linked_child], state_code: MS}
+  output:
+    # Only a legal parent who does not receive SSI is in the case, pregnant or not
+    # (PDF pp. 112, 402-403, 421).
+    ms_tanf_is_adult_outside_assistance_unit:
+      [false, true, false, false, true, false, false, false, true, false, false, false, false, false]
+
+- name: A pregnant minor or student is a child, and a pregnant adult child is not.
+  period: 2026-01
+  input:
+    people:
+      parent_of_minor: {age: 45}
+      pregnant_minor: {age: 17, is_tax_unit_dependent: true, is_pregnant: true}
+      parent_of_student: {age: 45}
+      pregnant_student: {age: 18, is_tax_unit_dependent: true, is_pregnant: true, is_in_secondary_school: true}
+      sibling: {age: 10, is_tax_unit_dependent: true}
+      parent_of_adult: {age: 45}
+      pregnant_adult_child: {age: 18, is_tax_unit_dependent: true, is_pregnant: true}
+      younger_child: {age: 10, is_tax_unit_dependent: true}
+    spm_units:
+      minor: {members: [parent_of_minor, pregnant_minor]}
+      student: {members: [parent_of_student, pregnant_student, sibling]}
+      adult_child: {members: [parent_of_adult, pregnant_adult_child, younger_child]}
+    tax_units:
+      minor: {members: [parent_of_minor, pregnant_minor]}
+      student: {members: [parent_of_student, pregnant_student, sibling]}
+      adult_child: {members: [parent_of_adult, pregnant_adult_child, younger_child]}
+    marital_units:
+      parent_of_minor: {members: [parent_of_minor]}
+      pregnant_minor: {members: [pregnant_minor]}
+      parent_of_student: {members: [parent_of_student]}
+      pregnant_student: {members: [pregnant_student]}
+      sibling: {members: [sibling]}
+      parent_of_adult: {members: [parent_of_adult]}
+      pregnant_adult_child: {members: [pregnant_adult_child]}
+      younger_child: {members: [younger_child]}
+    households:
+      minor: {members: [parent_of_minor, pregnant_minor], state_code: MS}
+      student: {members: [parent_of_student, pregnant_student, sibling], state_code: MS}
+      adult_child: {members: [parent_of_adult, pregnant_adult_child, younger_child], state_code: MS}
+  output:
+    # The child age limit is 18, or 19 for a secondary school student
+    # (45 CFR 260.30). The parents of each minor are in the case.
+    ms_tanf_is_adult_outside_assistance_unit: [false, false, false, false, false, false, true, false]
+
+- name: A pregnant woman without a child is the case, and her unmarried partner is outside.
+  period: 2026-01
+  input:
+    people:
+      alone: {age: 28, is_pregnant: true}
+      pregnant_woman: {age: 28, is_pregnant: true}
+      partner: {age: 30}
+    spm_units:
+      alone: {members: [alone]}
+      with_partner: {members: [pregnant_woman, partner]}
+    tax_units:
+      alone: {members: [alone]}
+      with_partner: {members: [pregnant_woman]}
+      partner: {members: [partner]}
+    marital_units:
+      alone: {members: [alone]}
+      pregnant_woman: {members: [pregnant_woman]}
+      partner: {members: [partner]}
+    households:
+      alone: {members: [alone], state_code: MS}
+      with_partner: {members: [pregnant_woman, partner], state_code: MS}
+  output:
+    # Unrelated adults: PDF p. 403, item 8.
+    ms_tanf_is_adult_outside_assistance_unit: [false, false, true]
+
+- name: An own-child count alone does not make a grandmother the grandchild's parent.
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 62, own_children_in_household: 1}
+      daughter: {age: 30, is_tax_unit_dependent: true, own_children_in_household: 1}
+      grandchild: {age: 5, is_tax_unit_dependent: true}
+      grandmother_of_pregnant: {age: 62}
+      pregnant_daughter: {age: 30, is_tax_unit_dependent: true, is_pregnant: true}
+      her_grandchild: {age: 5, is_tax_unit_dependent: true}
+      flagged_grandmother: {age: 48, own_children_in_household: 1, is_grandparent_raising_grandchild: true}
+      flagged_daughter: {age: 28, is_tax_unit_dependent: true, own_children_in_household: 1}
+      flagged_grandchild: {age: 5, is_tax_unit_dependent: true}
+      mixed_grandmother: {age: 62, person_id: 11, own_children_in_household: 1}
+      mixed_daughter: {age: 30, is_tax_unit_dependent: true, person_id: 12}
+      linked_grandchild: {age: 14, is_tax_unit_dependent: true, person_id: 13, parent_1_id: 12}
+      unlinked_grandchild: {age: 5, is_tax_unit_dependent: true, person_id: 14}
+      named_grandmother: {age: 50, person_id: 21}
+      linked_daughter: {age: 30, is_tax_unit_dependent: true, person_id: 22, parent_1_id: 21, own_children_in_household: 1}
+      grandchild_without_link: {age: 5, is_tax_unit_dependent: true, person_id: 23}
+    spm_units:
+      counts: {members: [grandmother, daughter, grandchild]}
+      pregnant_daughter: {members: [grandmother_of_pregnant, pregnant_daughter, her_grandchild]}
+      flagged: {members: [flagged_grandmother, flagged_daughter, flagged_grandchild]}
+      mixed: {members: [mixed_grandmother, mixed_daughter, linked_grandchild, unlinked_grandchild]}
+      named: {members: [named_grandmother, linked_daughter, grandchild_without_link]}
+    tax_units:
+      counts: {members: [grandmother, daughter, grandchild]}
+      pregnant_daughter: {members: [grandmother_of_pregnant, pregnant_daughter, her_grandchild]}
+      flagged: {members: [flagged_grandmother, flagged_daughter, flagged_grandchild]}
+      mixed: {members: [mixed_grandmother, mixed_daughter, linked_grandchild, unlinked_grandchild]}
+      named: {members: [named_grandmother, linked_daughter, grandchild_without_link]}
+    marital_units:
+      grandmother: {members: [grandmother]}
+      daughter: {members: [daughter]}
+      grandchild: {members: [grandchild]}
+      grandmother_of_pregnant: {members: [grandmother_of_pregnant]}
+      pregnant_daughter: {members: [pregnant_daughter]}
+      her_grandchild: {members: [her_grandchild]}
+      flagged_grandmother: {members: [flagged_grandmother]}
+      flagged_daughter: {members: [flagged_daughter]}
+      flagged_grandchild: {members: [flagged_grandchild]}
+      mixed_grandmother: {members: [mixed_grandmother]}
+      mixed_daughter: {members: [mixed_daughter]}
+      linked_grandchild: {members: [linked_grandchild]}
+      unlinked_grandchild: {members: [unlinked_grandchild]}
+      named_grandmother: {members: [named_grandmother]}
+      linked_daughter: {members: [linked_daughter]}
+      grandchild_without_link: {members: [grandchild_without_link]}
+    households:
+      counts: {members: [grandmother, daughter, grandchild], state_code: MS}
+      pregnant_daughter: {members: [grandmother_of_pregnant, pregnant_daughter, her_grandchild], state_code: MS}
+      flagged: {members: [flagged_grandmother, flagged_daughter, flagged_grandchild], state_code: MS}
+      mixed: {members: [mixed_grandmother, mixed_daughter, linked_grandchild, unlinked_grandchild], state_code: MS}
+      named: {members: [named_grandmother, linked_daughter, grandchild_without_link], state_code: MS}
+  output:
+    # Each count or id for the grandmother fits her adult daughter. The daughter
+    # is the legal parent (PDF p. 112), and the grandmother can be left out (PDF
+    # p. 421, item 7). The second home has no inputs that name the grandchild's
+    # parent, so the adult daughter is outside too.
+    ms_tanf_is_adult_outside_assistance_unit:
+      [true, false, false, true, true, false, true, false, false, true, false, false, false, true, false, false]
+
+- name: A legal parent is in the case whatever the age gap to the youngest child.
+  period: 2026-01
+  input:
+    people:
+      older_parent: {age: 58, person_id: 31}
+      child_of_older_parent: {age: 5, is_tax_unit_dependent: true, person_id: 32, parent_1_id: 31}
+      mother: {age: 52}
+      minor_mother: {age: 17, is_tax_unit_dependent: true}
+      baby: {age: 0, is_tax_unit_dependent: true}
+    spm_units:
+      older_parent: {members: [older_parent, child_of_older_parent]}
+      three_generations: {members: [mother, minor_mother, baby]}
+    tax_units:
+      older_parent: {members: [older_parent, child_of_older_parent]}
+      three_generations: {members: [mother, minor_mother, baby]}
+    marital_units:
+      older_parent: {members: [older_parent]}
+      child_of_older_parent: {members: [child_of_older_parent]}
+      mother: {members: [mother]}
+      minor_mother: {members: [minor_mother]}
+      baby: {members: [baby]}
+    households:
+      older_parent: {members: [older_parent, child_of_older_parent], state_code: MS}
+      three_generations: {members: [mother, minor_mother, baby], state_code: MS}
+  output:
+    # The first parent is 53 years older than her child, and a parent id names
+    # her. The second is 52 years older than the baby, and is the parent of the
+    # minor mother (PDF p. 112).
+    ms_tanf_is_adult_outside_assistance_unit: [false, false, false, false, false]
+
+- name: An id for a parent's own absent parent says nothing about the child.
+  period: 2026-01
+  input:
+    people:
+      parent_with_absent_parent: {age: 30, person_id: 1, parent_1_id: 99}
+      child: {age: 5, is_tax_unit_dependent: true, person_id: 2}
+    spm_units:
+      absent: {members: [parent_with_absent_parent, child]}
+    tax_units:
+      absent: {members: [parent_with_absent_parent, child]}
+    marital_units:
+      parent_with_absent_parent: {members: [parent_with_absent_parent]}
+      child: {members: [child]}
+    households:
+      absent: {members: [parent_with_absent_parent, child], state_code: MS}
+  output:
+    # The parent is the legal parent of the child (PDF p. 112).
+    ms_tanf_is_adult_outside_assistance_unit: [false, false]
+
 - name: There is no case to be outside without a child or outside Mississippi.
   period: 2026-01
   input:
