@@ -1,1 +1,0 @@
-Undo the change in 2.273.3 that carried Extra Help into the next year for people the model finds eligible for a Medicare Savings Program (#12893). With the newest policyengine-core, two ways of entering a payment lost the subsidy. It returns once those are fixed.
