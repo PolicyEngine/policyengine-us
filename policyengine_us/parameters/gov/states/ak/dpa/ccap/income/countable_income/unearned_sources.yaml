@@ -12,7 +12,7 @@ values:
     - social_security
     - railroad_benefits_excluding_lump_sums
     # Manual 4080-3 C(2)(f) counts the part of a lump sum above $500, prorated
-    # from the application month: over 12 months for a lump sum of $1,000 or more.
+    # from the application month: "$1,000.00 and over = prorate over twelve (12) months."
     # Without a receipt month, the model spreads any amount over the calendar year.
     - ak_ccap_countable_railroad_lump_sums
     - ssi
