@@ -16236,6 +16236,68 @@ candidates:
     immigration test. The question affects model year 2023 only: Maine''s separate band in gov.hhs.chip.child.income_limit
     ends on 2023-03-28. chip_federal_share.yaml Case 10 and is_chip_immigration_status_eligible.yaml Cases 26 to 28 hold this
     reading. A 2022 edition of the manual was not found.'
+- id: us-me:ui-requalifying-reimbursing-employers
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: Does pay from an employer that reimburses Maine's unemployment fund, instead of paying unemployment taxes, count toward the eight times the weekly benefit amount that a claimant paid in an earlier benefit year needs before being paid in a later one?
+  sources:
+  - kind: statute
+    citation: 26 MRSA § 1192-A(2)(F), PDF page 3 (§ 1192(5) before September 24, 2025)
+    url: https://www.mainelegislature.org/legis/Statutes/26/title26sec1192-A.pdf#page=3
+  - kind: statute
+    citation: 26 MRSA § 1043(9), PDF pages 4-5
+    url: https://www.mainelegislature.org/legis/Statutes/26/title26sec1043.pdf#page=4
+  - kind: statute
+    citation: 26 MRSA § 1221(10), PDF page 13
+    url: https://www.mainelegislature.org/legis/Statutes/26/title26sec1221.pdf#page=13
+  - kind: manual
+    citation: Maine unemployment insurance booklet (2010), Establishing a Second Benefit Year, PDF page 12, copy on the Legislature's law library site
+    url: https://lldc.mainelegislature.org/Open/Rpts/hd7096_u6w52_2010.pdf#page=12
+  - kind: manual
+    citation: Maine unemployment insurance guide (2015), Establishing a Second Benefit Year, PDF page 10, copy on the Legislature's law library site
+    url: https://lldc.mainelegislature.org/Open/Rpts/kf3615_z99m264_2015.pdf#page=10
+  readings:
+    statute: Yes. Section 1192-A(2)(F) asks for pay "in employment by an employer". Section 1043(9) makes governments and nonprofits employers, and § 1221(10) lets them pay the fund "in lieu of contributions".
+    other: No, read literally. The 2010 booklet asks for work "for an employer that pays unemployment taxes" and calls that "subject" employment. It defines a subject employer as "one that pays unemployment insurance taxes on your wages". The 2015 guide repeats the first phrase, but its definition adds an employer "who may have liability for your unemployment insurance benefits", which agrees with the statute.
+  example: A claimant paid in an earlier benefit year that began March 9, 2025 files again the week of March 15, 2026. Base-period wages are $8,800 in the fourth quarter of 2024, $8,800 in January and February 2025, and $2,400 in the third quarter of 2025, $20,000 in all, which gives a $400 weekly benefit amount and a test of 8 × $400 = $3,200. The $2,400 came from a nonprofit that reimburses the fund, and the claimant earned $800 more in the fourth quarter of 2025 at a store that pays contributions. All the work was covered by Maine's law, and all the pay was for work done in the quarter in which it was paid. The statute counts $3,200, and 10 weeks out of work pay 9 × $400 = $3,600. The 2010 booklet counts $800, and the claimant gets nothing.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/me/dol/unemployment_insurance/me_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12951
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The model tests the amount entered, and me_ui tells users to include pay from employers that reimburse the fund.
+- id: us-me:ui-requalifying-start-year
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: For a claimant paid in two or more earlier Maine benefit years, from the start of which year does pay count toward the eight times the weekly benefit amount needed in a later one?
+  sources:
+  - kind: statute
+    citation: 26 MRSA § 1192-A(2)(F), PDF page 3 (§ 1192(5) before September 24, 2025)
+    url: https://www.mainelegislature.org/legis/Statutes/26/title26sec1192-A.pdf#page=3
+  - kind: manual
+    citation: Maine unemployment insurance guide (2015), Establishing a Second Benefit Year, PDF page 10, copy on the Legislature's law library site
+    url: https://lldc.mainelegislature.org/Open/Rpts/kf3615_z99m264_2015.pdf#page=10
+  - kind: manual
+    citation: Maine unemployment insurance booklet (2010), Establishing a Second Benefit Year, PDF page 12, copy on the Legislature's law library site
+    url: https://lldc.mainelegislature.org/Open/Rpts/hd7096_u6w52_2010.pdf#page=12
+  readings:
+    statute: The most recent year that paid benefits. Section 1192-A(2)(F) counts work done "subsequent to the beginning of the next preceding benefit year during which that individual received benefits".
+    other: The first year, read literally. The 2015 guide says "This requires that you have worked since the beginning of the first benefit year and earned eight times the weekly benefit amount of your new benefit year", and the 2010 booklet says nearly the same. Both describe a claimant setting up a second benefit year, so they seem to have only one earlier year in mind.
+  example: A claimant was paid in benefit years that began March 10, 2024 and March 16, 2025, and files again the week of March 22, 2026. Base-period wages are $8,800 in the fourth quarter of 2024, $8,800 in January and February 2025, and $2,400 in the third quarter of 2025, $20,000 in all, and the claimant earned nothing else after March 10, 2024. All the work was covered by Maine's law, and all the pay was for work done in the quarter in which it was paid. The weekly benefit amount is $400, so the test is 8 × $400 = $3,200. The statute counts the $2,400 earned since March 16, 2025, and the claimant gets nothing. The guides, read literally, count $20,000, and 10 weeks out of work pay 9 × $400 = $3,600.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/me/dol/unemployment_insurance/me_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12951
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The model tests the amount entered, and me_ui tells users to count pay from the start of the last year that paid benefits.
 - id: us-nj:school-meals-income-limit-carryforward
   program: school-meals
   years:
